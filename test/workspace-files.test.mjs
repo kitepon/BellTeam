@@ -288,3 +288,16 @@ test('ブラウザ/差分タブでも狭幅・レールではツリーを閉じ�
   const bar = /<div class="browser-bar">[\s\S]*?<\/div>\n/.exec(renderWorkspacePanelHtml().split('<body')[1])[0]
   for (const id of ['browserSessionSelect', 'navBackBtn', 'navReloadBtn', 'browserUrlInput', 'browserGoBtn', 'handoffDoneBtn', 'openOwnerBrowserBtn']) assert.match(bar, new RegExp('id="' + id + '"'))
 })
+
+test('tab=browserはチケット交換とパネルbootへ引き継がれ、既定では付かない', async t => {
+  const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
+  assert.match(renderWorkspacePanelHtml({ tab: 'browser' }), /"tab":"browser"/)
+  assert.match(renderWorkspacePanelHtml({ tab: 'x' }), /"tab":""/)
+  const { ownerBase, authHeaders } = await setupServer(t)
+  const { openPath } = await (await fetch(ownerBase + '/api/workspace/panel-ticket', { method: 'POST', headers: authHeaders, body: '{}' })).json()
+  const open = await fetch(ownerBase + openPath + '&tab=browser&rail=right', { redirect: 'manual' })
+  const loc = new URL(open.headers.get('location'), ownerBase)
+  assert.equal(loc.searchParams.get('tab'), 'browser'); assert.equal(loc.searchParams.get('rail'), 'right')
+  const cookie = open.headers.get('set-cookie').split(';')[0]
+  assert.match(await (await fetch(ownerBase + '/api/workspace/panel/?tab=browser', { headers: { cookie } })).text(), /"tab":"browser"/)
+})

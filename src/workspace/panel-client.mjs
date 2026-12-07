@@ -13,6 +13,7 @@ const state = {
   rail: boot.rail || '',
   dismissedSessions: new Set(), // browser sessions whose tab the user closed: do not surface them again
   lastSessions: [],
+  freshCount: null, // non-dismissed scoped browser sessions at the last poll; null before the first one
   activeSpecial: '',
   sideBySide: window.innerWidth >= 900,
   diffData: null,
@@ -72,14 +73,21 @@ function scopedBrowserSessions(all) {
   return state.roomId ? roomBrowserSessions(all, state.bots.map(b => b.id)) : all.filter(s => !s.ownerBotId || s.ownerBotId === state.botId)
 }
 
+// Focus moves to the Browser tab only on a 0 -> 1 transition of non-dismissed sessions (or ?tab=browser at load), never on 1 -> 2, navigation or a re-poll.
 async function surfaceBrowserTab() {
-  if (state.special.includes('browser')) return
   try {
     const data = await api('/api/browser/sessions')
     state.lastSessions = scopedBrowserSessions(data.sessions || []).map(s => s.sessionId)
-    if (!state.lastSessions.some(id => !state.dismissedSessions.has(id))) return
-    state.special.push('browser')
-    if (!state.tabs.length && !state.activeSpecial) state.activeSpecial = 'browser'
+    const fresh = state.lastSessions.filter(id => !state.dismissedSessions.has(id)).length
+    const was = state.freshCount
+    state.freshCount = fresh
+    if (!fresh) return
+    const first = was === null
+    const focus = was === 0 || (first && !state.tabs.length && !state.activeSpecial)
+    const has = state.special.includes('browser')
+    if (has && !focus) return
+    if (!has) state.special.push('browser')
+    if (focus) state.activeSpecial = 'browser'
     showActive()
   } catch { /* browser module not mounted */ }
 }
@@ -789,7 +797,8 @@ async function init() {
   // The Bot picker is only for a panel opened with no Bot and no room; 1:1 and room panels already know who they are about.
   sel.style.display = state.roomId || boot.initialBotId ? 'none' : ''
   await loadTree(state.roomId && !boot.initialPath ? MEMBERS : state.currentDir)
-  showActive()
+  if (boot.tab === 'browser') addSpecial('browser')
+  else showActive()
   await surfaceBrowserTab()
 }
 

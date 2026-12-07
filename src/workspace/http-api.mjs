@@ -79,6 +79,7 @@ export function createWorkspacePublicRoutes({ workspace, internal = false }) {
       if (exchanged.path) params.set('path', exchanged.path)
       if (exchanged.roomId) params.set('roomId', exchanged.roomId)
       if (url.searchParams.get('rail') === 'right') params.set('rail', 'right')
+      if (url.searchParams.get('tab') === 'browser') params.set('tab', 'browser')
       const location = '/api/workspace/panel/' + (params.toString() ? `?${params.toString()}` : '')
       response.writeHead(303, { 'set-cookie': exchanged.cookie, location, 'cache-control': 'no-store' })
       response.end()
@@ -145,6 +146,7 @@ export function createWorkspaceApi({ workspace, internal = false }) {
           initialPath: url.searchParams.get('path') ?? '',
           initialRoomId: url.searchParams.get('roomId') ?? '',
           rail: url.searchParams.get('rail') === 'right' ? 'right' : '',
+          tab: url.searchParams.get('tab') === 'browser' ? 'browser' : '',
         })
         return sendStatic(response, 200, 'text/html; charset=utf-8', html, { 'content-security-policy': PANEL_CSP })
       }
