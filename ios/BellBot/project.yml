@@ -45,6 +45,8 @@ targets:
         buildPhase: resources
       - path: ../../docs/server-installation.md
         buildPhase: resources
+      - path: ../../docs/server-installation.en.md
+        buildPhase: resources
     info:
       path: BellBot/Info.plist
       properties:

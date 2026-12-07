@@ -10,7 +10,9 @@ struct ServerInstallationGuide: View {
     }
 
     private static let source: String = {
-        let url = Bundle.main.url(forResource: "server-installation", withExtension: "md")!
+        // Only ja and en guides exist; every other language reads the English one.
+        let name = Locale.current.language.languageCode?.identifier == "ja" ? "server-installation" : "server-installation.en"
+        let url = Bundle.main.url(forResource: name, withExtension: "md")!
         return try! String(contentsOf: url, encoding: .utf8)
     }()
 

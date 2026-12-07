@@ -437,6 +437,16 @@ struct LatticeChartCard: View {
         return LatticePerson(botId: botId, name: bot.displayName, color: bot.color, known: true)
     }
 
+    private func accessibilityLabel(title: String, faces: [LatticePerson]) -> String {
+        var parts = [title]
+        if chart.isCoordinator { parts.append(String(localized: "統括の工程表")) }
+        parts.append(String(localized: "完了 \(chart.done)/\(chart.total)"))
+        parts.append(String(localized: "接続 \(chart.connections)"))
+        if chart.nudgeOn { parts.append(String(localized: "催促オン")) }
+        if !faces.isEmpty { parts.append(String(localized: "動いているのは\(faces.map(\.name).listJoined())")) }
+        return parts.listJoined()
+    }
+
     var body: some View {
         let title = store.latticeChartName(chart)
         // 統括の行は統括の工程表だけ（他の工程表に統括がいるように読めないように）。
@@ -495,7 +505,7 @@ struct LatticeChartCard: View {
             .strokeBorder(pinned ? BellTheme.violet.opacity(0.45) : LatticePalette.line.opacity(0.7), lineWidth: pinned ? 1.5 : 0.5))
         .shadow(color: (pinned ? BellTheme.violet : .black).opacity(pinned ? 0.12 : 0.05), radius: pinned ? 16 : 8, y: 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title)\(chart.isCoordinator ? String(localized: "、統括の工程表") : "")、完了 \(chart.done)/\(chart.total)、接続 \(chart.connections)\(chart.nudgeOn ? String(localized: "、催促オン") : "")\(faces.isEmpty ? "" : String(localized: "、動いているのは\(faces.map(\.name).joined(separator: "、"))"))")
+        .accessibilityLabel(accessibilityLabel(title: title, faces: faces))
         .accessibilityAddTraits(.isButton)
     }
 }

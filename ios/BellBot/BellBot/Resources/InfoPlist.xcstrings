@@ -1,50 +1,1058 @@
 {
-  "sourceLanguage": "ja",
-  "strings": {
-    "NSLocalNetworkUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LAN上のBellTeamへ接続するため、また同じネットワーク（同じLAN）の別の端末と購読を確かめ合うために、ローカルネットワークを使います。"
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LAN上のBellTeamへ接続するため、また同じネットワーク（同じLAN）の別の端末と購読を確かめ合うために、ローカルネットワークを使います。"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LAN-এ থাকা BellTeam-এ সংযুক্ত হতে এবং একই নেটওয়ার্কের (একই LAN) অন্য ডিভাইসের সঙ্গে সাবস্ক্রিপশন পরস্পর যাচাই করতে লোকাল নেটওয়ার্ক ব্যবহার করা হয়।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'usa la xarxa local per connectar-se a BellTeam a la LAN i per comprovar la subscripció amb un altre dispositiu de la mateixa xarxa (la mateixa LAN)."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam používá místní síť k připojení k BellTeamu v síti LAN a k vzájemnému ověření předplatného se zařízením ve stejné síti (stejné LAN)."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam bruger det lokale netværk til at oprette forbindelse til BellTeam på LAN og til at bekræfte abonnementet med en anden enhed på samme netværk (samme LAN)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam nutzt das lokale Netzwerk, um sich mit BellTeam im LAN zu verbinden und um das Abo mit anderen Geräten im selben Netzwerk (gleiches LAN) gegenseitig zu prüfen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το BellTeam χρησιμοποιεί το τοπικό δίκτυο για να συνδεθεί με το BellTeam στο LAN και για να επιβεβαιώνει τη συνδρομή με άλλες συσκευές στο ίδιο δίκτυο (ίδιο LAN)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam uses the local network to connect to BellTeam on your LAN and to verify subscriptions with another device on the same network (same LAN)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usamos la red local para conectar con BellTeam en tu LAN y para verificar la suscripción con otros dispositivos de la misma red (la misma LAN)."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa la red local para conectarse a BellTeam en la LAN y para verificar la suscripción con otro dispositivo de la misma red (la misma LAN)."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytämme paikallista verkkoa yhdistääksemme LAN-verkon BellTeamiin ja vahvistaaksemme tilauksen samassa verkossa (samassa LAN:ssa) olevan toisen laitteen kanssa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise le réseau local pour se connecter à BellTeam sur le LAN et vérifier l'abonnement avec un autre appareil du même réseau (même LAN)."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise le réseau local pour se connecter à BellTeam sur le réseau local et pour confirmer l’abonnement avec un autre appareil du même réseau (même réseau local)."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LAN પરના BellTeam સાથે જોડાવા, તેમજ એ જ નેટવર્ક (એ જ LAN) ના બીજા ડિવાઇસ સાથે સબ્સ્ક્રિપ્શન ચકાસવા માટે લોકલ નેટવર્ક વાપરે છે."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LAN पर BellTeam से जुड़ने और उसी नेटवर्क (एक ही LAN) के दूसरे डिवाइस के साथ सदस्यता की आपसी जाँच करने के लिए स्थानीय नेटवर्क का उपयोग करता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi lokalnu mrežu za povezivanje s BellTeamom na LAN-u i za međusobnu provjeru pretplate s drugim uređajima u istoj mreži (isti LAN)."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A BellTeamhez a helyi hálózatot használjuk, hogy csatlakozzunk a LAN-on lévő BellTeamhez, és hogy ugyanazon a hálózaton (LAN) lévő másik eszközzel kölcsönösen ellenőrizzük az előfizetést."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jaringan lokal dipakai untuk terhubung ke BellTeam di LAN dan untuk saling memeriksa langganan dengan perangkat lain di jaringan yang sama (LAN yang sama)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam usa la rete locale per connettersi a BellTeam sulla LAN e per verificare l'abbonamento con altri dispositivi sulla stessa rete (stessa LAN)."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LAN ನಲ್ಲಿರುವ BellTeam ಗೆ ಸಂಪರ್ಕಿಸಲು ಮತ್ತು ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ನ (ಅದೇ LAN) ಇತರ ಸಾಧನಗಳೊಂದಿಗೆ ಚಂದಾದಾರಿಕೆಯನ್ನು ಪರಸ್ಪರ ಪರಿಶೀಲಿಸಲು ಸ್ಥಳೀಯ ನೆಟ್‌ವರ್ಕ್ ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LAN상의 BellTeam에 연결하고, 같은 네트워크(같은 LAN)의 다른 기기와 구독을 서로 확인하기 위해 로컬 네트워크를 사용합니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LAN-ലെ BellTeam-ലേക്ക് ബന്ധിപ്പിക്കാനും, അതേ നെറ്റ്‌വർക്കിലെ (അതേ LAN) മറ്റ് ഉപകരണങ്ങളുമായി സബ്സ്ക്രിപ്ഷൻ പരസ്പരം പരിശോധിക്കാനും ലോക്കൽ നെറ്റ്‌വർക്ക് ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LAN वरील BellTeam शी जोडण्यासाठी आणि एकाच नेटवर्कवरील (एकाच LAN) दुसऱ्या डिव्हाइससोबत सबस्क्रिप्शन तपासण्यासाठी लोकल नेटवर्क वापरले जाते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam menggunakan rangkaian setempat untuk bersambung ke BellTeam pada LAN, dan untuk saling mengesahkan langganan dengan peranti lain pada rangkaian yang sama (LAN yang sama)."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam bruker lokalnettverket for å koble til BellTeam på LAN-et, og for å bekrefte abonnement med andre enheter på samme nettverk (samme LAN)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokaal netwerk wordt gebruikt om verbinding te maken met BellTeam in je LAN en om abonnementen te controleren met andere apparaten op hetzelfde netwerk (hetzelfde LAN)."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LAN ਤੇ BellTeam ਨਾਲ ਜੁੜਨ ਲਈ, ਅਤੇ ਉਸੇ ਨੈੱਟਵਰਕ (ਉਸੇ LAN) ਦੀਆਂ ਹੋਰ ਡਿਵਾਈਸਾਂ ਨਾਲ ਗਾਹਕੀ ਦੀ ਆਪਸੀ ਜਾਂਚ ਲਈ, ਲੋਕਲ ਨੈੱਟਵਰਕ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używa sieci lokalnej, aby połączyć się z BellTeam w sieci LAN i wzajemnie sprawdzać subskrypcję z innym urządzeniem w tej samej sieci (tym samym LAN)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BellTeam usa a rede local para se conectar ao BellTeam na LAN e para confirmar a assinatura com outro dispositivo da mesma rede (mesma LAN)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa a rede local para ligar ao BellTeam na LAN e para verificar a subscrição com outro dispositivo na mesma rede (mesma LAN)."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam folosește rețeaua locală pentru a se conecta la BellTeam din LAN și pentru a verifica abonamentul cu alt dispozitiv din aceeași rețea (același LAN)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam использует локальную сеть для подключения к BellTeam в вашей LAN и для взаимной проверки подписки с другим устройством в той же сети (LAN)."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na pripojenie k BellTeam v sieti LAN a na vzájomné overovanie predplatného s iným zariadením v tej istej sieti (LAN) používame lokálnu sieť."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokalno omrežje uporabljamo za povezavo z BellTeam v LAN in za medsebojno preverjanje naročnine z drugo napravo v istem omrežju (istem LAN)."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokalt nätverk används för att ansluta till BellTeam på LAN och för att kontrollera prenumerationen med en annan enhet på samma nätverk (samma LAN)."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LAN இல் உள்ள BellTeam உடன் இணையவும், ஒரே நெட்வொர்க்கில் (ஒரே LAN) உள்ள மற்ற சாதனத்துடன் சந்தாவைச் சரிபார்க்கவும் உள்ளூர் நெட்வொர்க்கைப் பயன்படுத்துகிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LANలోని BellTeamకు కనెక్ట్ అవడానికి, అలాగే అదే నెట్‌వర్క్‌లోని (అదే LAN) ఇతర పరికరంతో సబ్‌స్క్రిప్షన్‌ను పరస్పరం తనిఖీ చేయడానికి లోకల్ నెట్‌వర్క్‌ను వాడతాము."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้เครือข่ายท้องถิ่นเพื่อเชื่อมต่อ BellTeam บน LAN และเพื่อตรวจสอบการสมัครสมาชิกร่วมกับอุปกรณ์อื่นในเครือข่ายเดียวกัน (LAN เดียวกัน)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam'e LAN üzerinden bağlanmak ve aynı ağdaki (aynı LAN) başka bir cihazla abonelik doğrulaması yapmak için yerel ağı kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовується локальна мережа, щоб підключатися до BellTeam у LAN і взаємно перевіряти підписку з іншим пристроєм у тій самій мережі (тій самій LAN)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng mạng cục bộ để kết nối với BellTeam trong LAN và để kiểm tra đăng ký lẫn nhau với thiết bị khác trong cùng mạng (cùng LAN)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为了连接局域网上的 BellTeam，以及与同一网络（同一局域网）中的其他设备相互确认订阅，需要使用本地网络。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam 需要使用本地網路，以連線到 LAN 上的 BellTeam，並與同一個網路（同一個 LAN）上的其他裝置互相確認訂閱。"
           }
         }
       }
     },
-    "NSPhotoLibraryUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "会話へ添付する画像を選ぶために写真を使います。"
+    "NSPhotoLibraryUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話へ添付する画像を選ぶために写真を使います。"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কথোপকথনে সংযুক্ত করার ছবি বাছতে ফটো ব্যবহার করা হয়।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'usen les fotos per triar les imatges que s'adjunten a la conversa."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky se používají k výběru obrázků přikládaných ke konverzaci."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos bruges til at vælge billeder, der vedhæftes samtaler."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam nutzt Ihre Fotos, damit Sie Bilder zum Anhängen an Gespräche auswählen können."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το BellTeam χρησιμοποιεί τις Φωτογραφίες για να επιλέγετε εικόνες που θα επισυνάψετε σε συνομιλίες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos are used to choose images to attach to conversations."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usamos Fotos para que elijas imágenes que adjuntar a la conversación."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa las fotos para elegir imágenes que adjuntar a la conversación."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytämme kuvia, jotta voit valita keskusteluun liitettävän kuvan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise vos photos pour choisir les images à joindre à une conversation."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise vos photos pour choisir les images à joindre aux conversations."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "વાતચીતમાં એટેચ કરવાની ઇમેજ પસંદ કરવા ફોટા વાપરે છે."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बातचीत में संलग्न करने के लिए छवि चुनने हेतु फ़ोटो का उपयोग करता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi fotografije za odabir slika koje se prilažu razgovoru."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fotókat azért használjuk, hogy képet választhass a beszélgetéshez csatoláshoz."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto dipakai untuk memilih gambar yang dilampirkan ke percakapan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam usa le foto per scegliere le immagini da allegare alla conversazione."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸಂಭಾಷಣೆಗೆ ಲಗತ್ತಿಸುವ ಚಿತ್ರ ಆರಿಸಲು ಫೋಟೋಗಳನ್ನು ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화에 첨부할 이미지를 선택하기 위해 사진을 사용합니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സംഭാഷണത്തിൽ അറ്റാച്ച് ചെയ്യാനുള്ള ചിത്രം തിരഞ്ഞെടുക്കാൻ ഫോട്ടോകൾ ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संभाषणात जोडायची इमेज निवडण्यासाठी फोटो वापरले जातात."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto digunakan untuk memilih imej yang dilampirkan pada perbualan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam bruker Bilder for å la deg velge bilder som skal legges ved samtalen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto's worden gebruikt om afbeeldingen te kiezen die je aan een gesprek bijvoegt."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਗੱਲਬਾਤ ਨਾਲ ਅਟੈਚ ਕਰਨ ਵਾਲੀ ਤਸਵੀਰ ਚੁਣਨ ਲਈ ਫੋਟੋਆਂ ਵਰਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używa Zdjęć, aby wybrać obrazy do załączenia w rozmowie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BellTeam usa suas fotos para escolher imagens a anexar nas conversas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa as fotos para escolher imagens a anexar à conversa."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folosește Fotografii pentru a alege imagini de atașat la conversație."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото используются для выбора изображений, прикрепляемых к беседе."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografie používame na výber obrázkov, ktoré sa priložia ku konverzácii."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografije uporabljamo za izbiro slik, ki jih priložite pogovoru."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foton används för att välja bilder som ska bifogas i konversationen."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உரையாடலுடன் இணைக்கும் படத்தைத் தேர்ந்தெடுக்க புகைப்படங்களைப் பயன்படுத்துகிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సంభాషణకు జోడించే చిత్రాన్ని ఎంచుకోవడానికి ఫోటోలను వాడతాము."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้รูปภาพเพื่อเลือกรูปที่จะแนบในบทสนทนา"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüşmeye eklenecek görselleri seçmek için fotoğrafları kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовується «Фото», щоб вибирати зображення для вкладення до розмови."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng ảnh để chọn hình đính kèm vào cuộc trò chuyện."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于选择要添加到对话的图片，需要使用照片。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用相簿，以選擇要附加到對話的圖片。"
           }
         }
       }
     },
-    "NSCameraUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "承認用のQRコードを読み取るためにカメラを使います。"
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "承認用のQRコードを読み取るためにカメラを使います。"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অনুমোদনের QR কোড স্ক্যান করতে ক্যামেরা ব্যবহার করা হয়।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'usa la càmera per llegir el codi QR d'aprovació."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoaparát se používá ke skenování QR kódů pro schválení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameraet bruges til at scanne QR-koder til godkendelse."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam nutzt die Kamera, um QR-Codes für Genehmigungen zu scannen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το BellTeam χρησιμοποιεί την κάμερα για να σαρώνει κωδικούς QR έγκρισης."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera is used to scan the QR code for approval."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usamos la cámara para leer el código QR de aprobación."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa la cámara para leer el código QR de aprobación."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytämme kameraa hyväksyntään tarvittavan QR-koodin lukemiseen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise la caméra pour scanner le QR code d'approbation."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise la caméra pour lire les codes QR d’approbation."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "મંજૂરી માટેનો QR કોડ સ્કેન કરવા કેમેરા વાપરે છે."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वीकृति के QR कोड को स्कैन करने के लिए कैमरे का उपयोग करता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi kameru za skeniranje QR kôda za odobrenje."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kamerát a jóváhagyáshoz szükséges QR-kód beolvasására használjuk."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera dipakai untuk memindai kode QR persetujuan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam usa la fotocamera per leggere il QR di approvazione."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಅನುಮೋದನೆಗಾಗಿ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಲು ಕ್ಯಾಮೆರಾ ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "승인용 QR 코드를 읽기 위해 카메라를 사용합니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അംഗീകാരത്തിനുള്ള QR കോഡ് സ്കാൻ ചെയ്യാൻ ക്യാമറ ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मंजुरीसाठीचा QR कोड स्कॅन करण्यासाठी कॅमेरा वापरला जातो."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera digunakan untuk mengimbas kod QR untuk kelulusan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam bruker kameraet til å skanne QR-koder for godkjenning."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De camera wordt gebruikt om de QR-code voor goedkeuring te scannen."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਮਨਜ਼ੂਰੀ ਵਾਲਾ QR ਕੋਡ ਸਕੈਨ ਕਰਨ ਲਈ ਕੈਮਰਾ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używa aparatu, aby zeskanować kod QR do zatwierdzenia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BellTeam usa a câmera para ler o QR code de aprovação."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa a câmara para ler o QR de aprovação."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folosește camera pentru a scana codul QR de aprobare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камера используется для сканирования QR-кода для одобрения."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameru používame na skenovanie QR kódu na schválenie."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamero uporabljamo za branje QR kod za odobritev."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameran används för att läsa QR-koden för godkännande."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஏற்புக்கான QR குறியீட்டை ஸ்கேன் செய்ய கேமராவைப் பயன்படுத்துகிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఆమోదం QR కోడ్ స్కాన్ చేయడానికి కెమెరాను వాడతాము."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้กล้องเพื่อสแกนคิวอาร์โค้ดสำหรับการอนุมัติ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onay için QR kodunu okumak üzere kamerayı kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовується камера, щоб зчитувати QR-код для схвалення."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng camera để quét mã QR phê duyệt."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于扫描批准所需的二维码，需要使用相机。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用相機，以掃描核准用的 QR Code。"
           }
         }
       }
     },
-    "NSPhotoLibraryAddUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "会話の画像を写真に保存するために使います。"
+    "NSPhotoLibraryAddUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話の画像を写真に保存するために使います。"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কথোপকথনের ছবি ফটোতে সংরক্ষণ করতে ব্যবহার করা হয়।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'usa per desar a Fotos les imatges de la conversa."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používá se k ukládání obrázků z konverzace do Fotek."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruges til at gemme billeder fra samtaler i Fotos."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam nutzt dies, um Bilder aus Gesprächen in Ihren Fotos zu speichern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρησιμοποιείται για την αποθήκευση εικόνων συνομιλίας στις Φωτογραφίες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is used to save images from conversations to Photos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo usamos para guardar en Fotos las imágenes de la conversación."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa para guardar en Fotos las imágenes de la conversación."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytämme tätä keskustelun kuvien tallentamiseen Kuviin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé pour enregistrer dans Photos les images d'une conversation."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé pour enregistrer dans Photos les images des conversations."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "વાતચીતની ઇમેજ ફોટામાં સેવ કરવા વપરાય છે."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बातचीत की छवि को फ़ोटो में सहेजने के लिए उपयोग करता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi se za spremanje slika iz razgovora u Fotografije."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A beszélgetés képeinek Fotók közé mentéséhez használjuk."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dipakai untuk menyimpan gambar percakapan ke Foto."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam lo usa per salvare nelle foto le immagini della conversazione."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸಂಭಾಷಣೆಯ ಚಿತ್ರಗಳನ್ನು ಫೋಟೋಗಳಿಗೆ ಉಳಿಸಲು ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화의 이미지를 사진에 저장하기 위해 사용합니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സംഭാഷണത്തിലെ ചിത്രങ്ങൾ ഫോട്ടോകളിൽ സേവ് ചെയ്യാൻ ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संभाषणातील इमेज फोटोंमध्ये सेव्ह करण्यासाठी वापरले जाते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digunakan untuk menyimpan imej perbualan ke Foto."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam bruker dette for å lagre bilder fra samtalen i Bilder."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wordt gebruikt om afbeeldingen uit gesprekken in Foto's op te slaan."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਗੱਲਬਾਤ ਦੀਆਂ ਤਸਵੀਰਾਂ ਫੋਟੋਆਂ ਵਿੱਚ ਸੇਵ ਕਰਨ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Służy do zapisywania obrazów z rozmowy w Zdjęciach."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BellTeam usa isto para salvar em Fotos as imagens das conversas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa as fotos para guardar imagens da conversa."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se folosește pentru a salva imaginile din conversație în Fotografii."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется для сохранения изображений из беседы в «Фото»."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používa sa na uloženie obrázkov z konverzácie do Fotiek."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uporabljeno za shranjevanje slik iz pogovora v Fotografije."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Används för att spara bilder från konversationen i Bilder."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உரையாடலின் படங்களை புகைப்படங்களில் சேமிக்கப் பயன்படுகிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సంభాషణలోని చిత్రాలను ఫోటోలలో సేవ్ చేయడానికి వాడతాము."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้เพื่อบันทึกรูปในบทสนทนาลงในรูปภาพ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüşmedeki görselleri fotoğraflara kaydetmek için kullanılır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовується, щоб зберігати зображення з розмови у «Фото»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng để lưu hình ảnh trong cuộc trò chuyện vào Ảnh."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于将对话中的图片保存到照片，需要使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於將對話中的圖片儲存到相簿。"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

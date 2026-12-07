@@ -270,7 +270,7 @@ struct MachineRequestCard: View {
         let labels = (answer?.indexes ?? []).compactMap { index in question.options.first { $0.index == index }?.label } + [answer?.other].compactMap { $0 }
         return Group {
             if !labels.isEmpty {
-                Label("回答: \(labels.joined(separator: "、"))", systemImage: "checkmark.circle.fill")
+                Label("回答: \(labels.listJoined())", systemImage: "checkmark.circle.fill")
                     .font(.subheadline.weight(.semibold)).foregroundStyle(BellTheme.violet)
             }
         }

@@ -1516,7 +1516,7 @@ private struct MessageRow: View, Equatable {
                 .foregroundStyle(BellTheme.muted)
                 .accessibilityIdentifier("origin-mark-\(message.id)")
             if origin.isForward, let name = origin.fromName {
-                Text([name, origin.at.map(BellDate.short)].compactMap { $0 }.joined(separator: "・"))
+                Text(origin.at.map { String(localized: "\(name)・\(BellDate.short($0))") } ?? name)
                     .font(.system(size: 11)).foregroundStyle(BellTheme.muted)
             }
             if !parts.comment.isEmpty {

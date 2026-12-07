@@ -65,7 +65,7 @@ struct RunningExclusionEntry: Decodable, Equatable, Identifiable {
     func scopeWords(_ nameOf: (String) -> String?) -> String {
         switch scope {
         case .all: String(localized: "全員")
-        case .members(let ids): ids.map { nameOf($0) ?? $0 }.joined(separator: "、")
+        case .members(let ids): ids.map { nameOf($0) ?? $0 }.listJoined()
         }
     }
 }
