@@ -70,6 +70,15 @@ enum BellEventTopic: String, CaseIterable, Sendable {
     case timeline, queue, bots, rooms, owner, settings, requests, questions, aiControl = "ai-control", setup, schedules, updates, seatApprovals = "seat_approvals"
 }
 
+struct BrowserSessionOpened: Sendable, Equatable, Identifiable {
+    let id = UUID()
+    let ownerBotId: String?
+    let previousCount: Int
+    let activeCount: Int
+    /// The Bot's first browser session: the only moment the app opens the workspace by itself.
+    var isFirst: Bool { previousCount == 0 && activeCount == 1 }
+}
+
 struct BellEvent: Sendable {
     enum Scope: Sendable {
         case all
@@ -78,6 +87,8 @@ struct BellEvent: Sendable {
 
     let type: String?
     let scope: Scope
+    /// browser_session_opened only: a Bot's first browser session just opened.
+    var browserOpened: BrowserSessionOpened?
 
     init(payload: [String: Any], eventName: String?) {
         if let rawType = payload["type"], !(rawType is String) {
@@ -86,6 +97,11 @@ struct BellEvent: Sendable {
             return
         }
         type = payload["type"] as? String ?? eventName
+        if type == "browser_session_opened" {
+            browserOpened = BrowserSessionOpened(ownerBotId: payload["ownerBotId"] as? String,
+                                                 previousCount: (payload["previousCountForBot"] as? Int) ?? -1,
+                                                 activeCount: (payload["activeCountForBot"] as? Int) ?? -1)
+        }
         guard type == "messages", let rawAll = payload["all"] as? NSNumber,
               CFGetTypeID(rawAll) == CFBooleanGetTypeID(), !rawAll.boolValue,
               let rawTopics = payload["topics"] as? [String], !rawTopics.isEmpty,

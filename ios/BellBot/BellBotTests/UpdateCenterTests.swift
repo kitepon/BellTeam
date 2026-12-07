@@ -594,6 +594,16 @@ final class UpdateNotificationTests: XCTestCase {
         XCTAssertNil(BellNotificationRoute(userInfo: userInfo()), "既存の解析はkind=updateを受けない")
     }
 
+    func testBrowserSessionOpenedCarriesTheFirstSessionFacts() {
+        let first = BellEvent(payload: ["type": "browser_session_opened", "sessionId": "s", "ownerBotId": "bot-x", "previousCountForBot": 0, "activeCountForBot": 1], eventName: "messages")
+        XCTAssertEqual(first.type, "browser_session_opened")
+        XCTAssertEqual(first.browserOpened?.ownerBotId, "bot-x")
+        XCTAssertEqual(first.browserOpened?.isFirst, true)
+        let second = BellEvent(payload: ["type": "browser_session_opened", "ownerBotId": NSNull(), "previousCountForBot": 1, "activeCountForBot": 2], eventName: "messages")
+        XCTAssertEqual(second.browserOpened?.isFirst, false)
+        XCTAssertNil(second.browserOpened?.ownerBotId)
+    }
+
     func testEventTypeUpdatesIsNotAFullRefresh() {
         let event = BellEvent(payload: ["at": "2026-11-04T00:00:00Z", "topics": ["updates"], "botIds": [], "roomIds": [], "type": "updates", "all": true],
                               eventName: "messages")

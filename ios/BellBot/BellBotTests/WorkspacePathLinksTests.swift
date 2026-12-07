@@ -14,6 +14,16 @@ final class WorkspacePathLinksTests: XCTestCase {
         XCTAssertEqual(out, "見て \(link("/srv/bellteam/a.md")) と \(link("/home/bell/x/y.txt", code: true)) と https://example.com/a/b と /tmp と 末尾 \(link("/srv/z/q")).")
     }
 
+    func testRelativePathsNeedASlashAndAKnownExtension() {
+        let out = WorkspacePathLinks.linkify("見て docs/plan.md と `src/workspace/panel-html.mjs` と iOS/Mac と A/B と a/b.zzz と https://example.com/a/b.md と plan.md")
+        XCTAssertEqual(out, "見て \(link("docs/plan.md")) と \(link("src/workspace/panel-html.mjs", code: true)) と iOS/Mac と A/B と a/b.zzz と https://example.com/a/b.md と plan.md")
+    }
+
+    func testFileLinkOpensItsDecodedPathWithoutTheLineFragment() throws {
+        let url = try XCTUnwrap(URL(string: "file:///srv/bellteam/a%20b/plan.md#L10-L20"))
+        XCTAssertEqual(WorkspacePathLinks.path(from: url), "/srv/bellteam/a b/plan.md")
+    }
+
     func testFencedCodeAndExistingLinksAreLeftAlone() {
         let text = "```\n/srv/a/b\n```\n[x](/srv/a/b) `ls /srv/a/b`"
         XCTAssertEqual(WorkspacePathLinks.linkify(text), text)

@@ -17,8 +17,8 @@ extension BellAPI {
 /// Server file paths in a message become links that open the panel on that file.
 enum WorkspacePathLinks {
     static let scheme = "bellworkspace"
-    // shortcut: two or more segments, no spaces in names; upgrade if the server prints other path shapes.
-    private static let pathPattern = try! NSRegularExpression(pattern: #"(?<![\p{L}\p{N}_/.:~\-\[(])(?:/[\p{L}\p{N}_.@+\-]+){2,}"#)
+    // shortcut: absolute = two or more segments; relative = at least one "/" and a known extension (so iOS/Mac or A/B never link). No spaces in names; upgrade if the server prints other path shapes.
+    private static let pathPattern = try! NSRegularExpression(pattern: #"(?<![\p{L}\p{N}_/.:~\-\[(])(?:(?:/[\p{L}\p{N}_.@+\-]+){2,}|(?:[\p{L}\p{N}_@+\-][\p{L}\p{N}_.@+\-]*/)+[\p{L}\p{N}_@+\-][\p{L}\p{N}_.@+\-]*\.(?i:mdx?|mjs|cjs|jsx?|tsx?|json|swift|py|sh|ya?ml|toml|txt|html|css|go|rs|kt|java|cpp|sql|plist|xml|csv|log)(?![\p{L}\p{N}_]))"#)
     private static let codePattern = try! NSRegularExpression(pattern: "`([^`\\n]+)`")
 
     static func url(for path: String) -> String {
@@ -28,6 +28,8 @@ enum WorkspacePathLinks {
     }
 
     static func path(from url: URL) -> String? {
+        // A file:/// link names a server path; url.path is already decoded and drops the #L10-L20 fragment.
+        if url.isFileURL { return url.path.isEmpty ? nil : url.path }
         guard url.scheme == scheme else { return nil }
         return URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "path" }?.value
     }

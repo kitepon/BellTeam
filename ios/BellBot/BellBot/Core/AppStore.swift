@@ -120,6 +120,8 @@ final class AppStore: ObservableObject {
     @Published var rooms: [Room] = []
     @Published var owner: Owner?
     @Published var eventRevision = 0
+    /// Latest browser_session_opened event (no reload); the desktop workspace decides whether to show it.
+    @Published var browserSessionOpened: BrowserSessionOpened?
     @Published private(set) var eventConnectionRevision = 0
     let conversationChanges = PassthroughSubject<ChatTarget, Never>()
     let scheduleChanges = PassthroughSubject<Set<ChatTarget>, Never>()
@@ -910,6 +912,7 @@ final class AppStore: ObservableObject {
                         case "setup": self.requestSideRefresh([.setup])
                         case "ai-control": self.requestSideRefresh([.aiControl])
                         case "bots": self.requestRefreshFromEvent()
+                        case "browser_session_opened": self.browserSessionOpened = event.browserOpened
                         case "messages":
                             switch event.scope {
                             case .all:

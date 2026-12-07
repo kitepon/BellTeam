@@ -128,6 +128,9 @@ private struct ConversationContent: View {
     private var accent: Color { target.isRoom ? BellTheme.violet : BellTheme.accent(bot?.color ?? "violet") }
     private var appIsActive: Bool { UIApplication.shared.applicationState == .active }
 
+    private var openWorkspacePath: (String) -> Void {
+        { if hosted { onOpenWorkspace?($0) } else { workspacePath = WorkspaceRequest(path: $0) } }
+    }
     // Regular width under the desktop host: the host's right pane shows the workspace; elsewhere (iPhone) a sheet does.
     private var hosted: Bool { sizeClass == .regular && onOpenWorkspace != nil }
 
@@ -170,6 +173,8 @@ private struct ConversationContent: View {
                         }
                     }
                     .environmentObject(store)
+                    // Rows live in UIHostingConfiguration cells, which do not inherit the environment: without this no path is linkified (build 241).
+                    .environment(\.openWorkspacePath, openWorkspacePath)
                 }
             }
         }
@@ -203,7 +208,7 @@ private struct ConversationContent: View {
         .onReceive(store.conversationChanges) { changedTarget in
             if changedTarget == target && appIsActive { Task { await load() } }
         }
-        .environment(\.openWorkspacePath, { if hosted { onOpenWorkspace?($0) } else { workspacePath = WorkspaceRequest(path: $0) } })
+        .environment(\.openWorkspacePath, openWorkspacePath)
         .sheet(item: $workspacePath) { request in
             WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path)
                 .environmentObject(store)
@@ -262,7 +267,7 @@ private struct ConversationContent: View {
             }
             if !hosted {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { workspacePath = WorkspaceRequest(path: nil) } label: { Image(systemName: "folder") }
+                    Button { workspacePath = WorkspaceRequest(path: nil) } label: { Image(systemName: "macwindow") }
                         .accessibilityLabel("ワークスペース")
                         .accessibilityIdentifier("conversation-workspace")
                 }
@@ -1062,6 +1067,8 @@ private struct ConversationContent: View {
 struct WorkspaceRequest: Identifiable {
     let id = UUID()
     let path: String?
+    /// Panel tab to open (e.g. "browser"); nil lets the server choose.
+    var tab: String? = nil
 }
 
 enum ConversationSheet: Identifiable {
