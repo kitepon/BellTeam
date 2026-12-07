@@ -59,6 +59,18 @@ flowchart LR
 
 The explorer stops at `/srv/bellteam/bots` (the Bot list). `GET /api/workspace/tree` answers `403 WORKSPACE_PATH_ABOVE_ROOT` for `/`, `/srv` and `/srv/bellteam` (`ABOVE_BOT_LIST`), the panel hides `←` when the parent would be one of them (so also at `/home`), and the quick roots are Bot Root / shared / home / Bots (no `/`). Opening a file by path (`?path=/home/bell/.gemini/...`, chat links) is not a listing and is unchanged; the tree then shows that file's folder.
 
-## Default view of a file tab
+## File-type previews
 
-`showActive()` gives a new tab `view = 'preview'` when `isPreviewable(tab)` (`.html`, `.htm`, `.md`, not binary), otherwise `'code'`. `openFile(path, line)` with a line sets `'code'` first, so `file:///x.md#L10` / `?line=` land on the exact line. The `プレビュー | コード` pill switches any time and the choice stays with the tab. Replaces the earlier rule where only HTML opened rendered.
+`isPreviewable(tab)` = `.html .htm .md .svg .csv .tsv` (text, not binary) or `.pdf`. A new tab opens in `preview`; `openFile(path, line)` with a line opens `code` at that line. The `プレビュー | コード` pill stays on every previewable text type and the choice sticks per tab; a PDF has no pill (no text to edit). `refreshPreview()` picks the viewer:
+
+```mermaid
+flowchart LR
+  tab["file tab (view = preview)"] --> k{"extension"}
+  k -->|html, htm| sb["sandboxed iframe via preview-token (unchanged)"]
+  k -->|md| md["rendered markdown / mermaid cards"]
+  k -->|svg| img["<img src=data:image/svg+xml;base64> in a checker backdrop (never inline DOM: scripts cannot run)"]
+  k -->|csv, tsv| tbl["parseDelimited (RFC 4180) -> sticky-header table, escaped, max 2000 rows x 100 cols + note"]
+  k -->|pdf| pdf["iframe -> GET /api/workspace/raw (inline, nosniff)"]
+```
+
+`GET /api/workspace/raw?botId&path` (owner / panel cookie) serves ONLY `.pdf` files whose bytes start with `%PDF-` (`415 WORKSPACE_RAW_TYPE_UNSUPPORTED` otherwise), `Content-Type: application/pdf`, `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, within the 8 MiB read limit and the same path resolution as `/content`. Remote SSH seats answer `501 WORKSPACE_RAW_REMOTE_UNSUPPORTED` (their helper has no binary read yet). SVG/CSV/TSV/MD are rendered from the text already in the tab, so unsaved edits show in the preview.

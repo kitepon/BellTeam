@@ -243,9 +243,9 @@ test('パネル上部はブラウザ型タブ1本: 固定モード・Jump・全�
   assert.match(WORKSPACE_PANEL_JS, /sel\.style\.display = state\.roomId \|\| boot\.initialBotId \? 'none' : ''/)
 })
 
-test('プレビュー可否: html/htm/md だけがプレビュー切替の対象で、バイナリは除く', async () => {
+test('プレビュー可否: html/htm/md/svg/csv/tsv とPDFが対象で、バイナリのhtmlなどは除く', async () => {
   const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
-  const src = /function isHtmlTab[^\n]*\n[^\n]*function isPreviewable[^\n]*\n/.exec(js)[0]
+  const src = /function isHtmlTab[^\n]*\nfunction isPdfTab[^\n]*\nfunction isPreviewable[^\n]*\n/.exec(js)[0]
   const { isHtmlTab, isPreviewable } = new Function(src + '; return { isHtmlTab, isPreviewable }')()
   assert.ok(isHtmlTab({ path: '/a/index.HTML' }) && isHtmlTab({ path: 'x.htm' }) && !isHtmlTab({ path: 'a.md' }))
   assert.ok(isPreviewable({ path: 'r.md' }) && isPreviewable({ path: 'r.html' }))
@@ -402,6 +402,47 @@ test('mdファイルは既定でプレビュー、行ジャンプはコード表
   const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
   assert.match(js, /if \(!tab\.view\) tab\.view = isPreviewable\(tab\) \? 'preview' : 'code'/)
   assert.match(js, /if \(jumpLine\) tab\.view = 'code'/)
-  const { isPreviewable } = new Function(/function isPreviewable[^\n]*\n/.exec(js)[0] + '; return { isPreviewable }')()
+  const { isPreviewable } = new Function(/function isPdfTab[^\n]*\nfunction isPreviewable[^\n]*\n/.exec(js)[0] + '; return { isPreviewable }')()
   assert.ok(isPreviewable({ path: '/a/plan.md' }) && isPreviewable({ path: 'x.HTML' }) && !isPreviewable({ path: 'x.mjs' }))
+})
+
+test('CSV/TSVはRFC4180どおり解釈し、表は上限で切り、HTMLは無害化する', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const src = /function parseDelimited[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\')
+  const parse = new Function(src + '; return parseDelimited')()
+  assert.deepEqual(parse('a,b,c\n1,2,3\n', ','), [['a', 'b', 'c'], ['1', '2', '3']])
+  assert.deepEqual(parse('a,"b,1","say ""hi"""\r\n"x\ny",,z', ','), [['a', 'b,1', 'say "hi"'], ['x\ny', '', 'z']])
+  assert.deepEqual(parse('﻿h1\th2\nv1\tv2', '\t'), [['h1', 'h2'], ['v1', 'v2']])
+  assert.deepEqual(parse('a,b\n\n', ','), [['a', 'b'], ['']]) // a blank line is a one-empty-field row; a final newline adds nothing
+  assert.deepEqual(parse('', ','), [])
+  assert.deepEqual(parse('a,"', ','), [['a', '']]) // an unterminated quote keeps what it has
+  // table rendering (needs escapeHtml from the same source)
+  const full = new Function(
+    /function escapeHtml[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + src + /const TABLE_MAX_ROWS[^\n]*\n/.exec(js)[0] + /function renderTable[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + '; return renderTable')()
+  const html = full('n,v\n<img src=x onerror=1>,2\n', ',')
+  assert.match(html, /<th>n<\/th><th>v<\/th>/); assert.doesNotMatch(html, /<img/); assert.match(html, /&lt;img/)
+  const big = full('h\n' + Array.from({ length: 2500 }, (_, i) => i).join('\n'), ',')
+  assert.match(big, /先頭 2000 行のみ表示（全 2501 行）/); assert.equal(big.match(/<tr>/g).length, 2000)
+})
+
+test('SVGはimg+data URLで表示し（DOMへインライン展開しない）、PDFはrawで返しPDF以外は断る', async t => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  assert.match(js, /img\.src = svgDataUrl\(tab\.content\)/)
+  assert.doesNotMatch(js, /innerHTML = (?:tab\.content|svg)/)
+  const { ownerBase, authHeaders, botDir } = await setupServer(t)
+  await writeFile(join(botDir, 'pic.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
+  const svg = await (await fetch(ownerBase + '/api/workspace/content?botId=bot-cinderella&path=' + encodeURIComponent('pic.svg'), { headers: authHeaders })).json()
+  assert.equal(svg.isBinary, false); assert.match(svg.content, /<svg/) // editable text
+  await writeFile(join(botDir, 'doc.pdf'), Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.from([0, 1, 2, 255]), Buffer.from('\n%%EOF')]))
+  await writeFile(join(botDir, 'fake.pdf'), '<html><script>alert(1)</script></html>')
+  const raw = path => fetch(ownerBase + '/api/workspace/raw?botId=bot-cinderella&path=' + encodeURIComponent(path), { headers: authHeaders })
+  const ok = await raw('doc.pdf')
+  assert.equal(ok.status, 200); assert.equal(ok.headers.get('content-type'), 'application/pdf'); assert.equal(ok.headers.get('x-content-type-options'), 'nosniff')
+  assert.match(ok.headers.get('content-disposition'), /^inline/)
+  assert.equal(Buffer.from(await ok.arrayBuffer()).subarray(0, 5).toString(), '%PDF-')
+  assert.equal((await raw('fake.pdf')).status, 415) // wrong header: not served
+  assert.equal((await raw('hello.mjs')).status, 415) // only .pdf
+  assert.equal((await raw('pic.svg')).status, 415) // no raw SVG/HTML in the panel origin
+  assert.equal((await raw('../x.pdf')).status, 400)
+  assert.equal((await fetch(ownerBase + '/api/workspace/raw?botId=bot-cinderella&path=doc.pdf')).status, 401)
 })
