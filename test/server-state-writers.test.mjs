@@ -120,3 +120,21 @@ test('run host siblings writing only run-state and run-host-control do not block
   }
   assert.throws(run([bind(dir('run-host-control')), bind('/runtime/data')]), /WRITERS_RUNNING/)
 })
+
+test('run host subpath mounts of the state volume do not block; any other RW mount of that volume still does', () => {
+  const sPlan = { ...plan, roots: ['/runtime/data', '/runtime/home', '/runtime/server-only'], stateVolume: 'state-vol' }
+  const volumes = [volumeInfo('state-vol', '/docker/state-vol/_data', { optionCount: 3, type: 'none', device: '/runtime/server-only/state-data', options: 'bind' })]
+  const sub = (target, subpath) => ({ Type: 'volume', Name: 'state-vol', Source: '/docker/state-vol/_data', Destination: target, RW: true, subpath })
+  const cfg = (target, Subpath) => ({ Type: 'volume', Source: 'state-vol', Target: target, VolumeOptions: { NoCopy: true, ...(Subpath ? { Subpath } : {}) } })
+  const run = (mounts, configMounts) => { const cs = [container(mounts, { configMounts })]; return () => assertStateWritersStopped(sPlan, cs, aliases(cs, volumes, sPlan), volumes) }
+  const a = '/srv/bellteam/state/auth-mediation/run-state', b = '/srv/bellteam/state/auth-mediation/run-host-control'
+  const ok = [sub(a), sub(b)], okCfg = [cfg(a, 'state/auth-mediation/run-state'), cfg(b, 'state/auth-mediation/run-host-control/inner')]
+  assert.deepEqual(run(ok, okCfg)(), { writers: 0 })
+  assert.throws(run(ok, undefined), /WRITERS_RUNNING/)
+  assert.throws(run(ok, null), /WRITERS_RUNNING/)
+  for (const other of [undefined, 'state', 'state/auth-mediation', 'state/auth-mediation/run-state-other', 'state/rooms', '../x']) {
+    assert.throws(run([...ok, sub('/x')], [...okCfg, cfg('/x', other)]), /WRITERS_RUNNING/)
+  }
+  assert.throws(run([sub(a)], [cfg('/elsewhere', 'state/auth-mediation/run-state')]), /WRITERS_RUNNING/)
+  assert.throws(run(ok, 'bad'), /WRITER_METADATA_INVALID/)
+})

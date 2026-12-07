@@ -9,6 +9,8 @@ const path = value => {
   return posix.resolve(value)
 }
 const overlaps = (a, b) => a === b || a.startsWith(b === '/' ? '/' : b + '/') || b.startsWith(a === '/' ? '/' : a + '/')
+// The same two directories as subpath mounts of the state volume (docker HostConfig.Mounts VolumeOptions.Subpath, relative to the volume root).
+const runHostSubpaths = ['state/auth-mediation/run-state', 'state/auth-mediation/run-host-control']
 const runHostDirs = ['auth-mediation/run-state', 'auth-mediation/run-host-control']
 const stateTargets = ['state', 'rooms', 'owner', 'logs', 'shared/tools/bellteam-settings', 'shared/tools/apns'].map(name => '/srv/bellteam/' + name)
 // A snapshot finds existing writers; maintenance locks and the sealed data root cover the mutation interval.
@@ -96,6 +98,7 @@ function validate(plan, containers) {
     if (typeof container.id !== 'string' || !container.id || typeof container.running !== 'boolean'
       || typeof container.restarting !== 'boolean' || !Array.isArray(container.mounts)
       || !['', 'no', 'on-failure', 'always', 'unless-stopped'].includes(container.restartPolicy)) invalid()
+    if (container.configMounts !== undefined && container.configMounts !== null && !Array.isArray(container.configMounts)) invalid()
     for (const mount of container.mounts) {
       if (typeof mount.RW !== 'boolean') invalid()
       if (mount.Type === 'bind') path(mount.Source)
@@ -185,7 +188,10 @@ export function assertStateWritersStopped(plan, containers, canonical, volumes =
     if (group !== 'bots' || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(id ?? '')) return false
     return ['bot.json', 'schedule.json', 'messages/assets'].some(name => overlaps(posix.join(data, 'bots', id, name), source))
   }
-  const writers = containers.filter(c => participates(plan, c)).filter(c => c.mounts.some(m => m.RW && (
+  // A subpath mount of the state volume names the volume but touches only a run host directory; judge it by its subpath, never by the volume name.
+  const exemptSubpath = (c, m) => m.Type === 'volume' && m.Name === plan.stateVolume && (c.configMounts ?? []).some(cm => cm?.Type === 'volume'
+    && cm.Source === m.Name && cm.Target === m.Destination && runHostSubpaths.some(sub => cm.VolumeOptions?.Subpath === sub || cm.VolumeOptions?.Subpath?.startsWith(sub + '/')))
+  const writers = containers.filter(c => participates(plan, c)).filter(c => c.mounts.some(m => m.RW && !exemptSubpath(c, m) && (
     m.Type === 'volume' && [plan.volume, plan.stateVolume, ...(plan.resumeVolumes ?? [])].includes(m.Name)
     || m.Type === 'volume' && backing.get(m.Name).some(source => touchesState(aliases.get(source)))
     || m.Type === 'bind' && touchesState(aliases.get(m.Source))
