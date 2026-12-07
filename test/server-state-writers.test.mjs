@@ -107,3 +107,16 @@ test('proved disjoint local volumes remain allowed; stopped/RO volumes need no b
   containers[0].mounts[0].RW = true; containers[0].running = false
   assert.deepEqual(assertStateWritersStopped(plan, containers, aliases(containers)), { writers: 0 })
 })
+
+test('run host siblings writing only run-state and run-host-control do not block; anything else in state still does', () => {
+  const sPlan = { ...plan, roots: ['/runtime/data', '/runtime/home', '/runtime/server-only'], stateVolume: 'state-vol' }
+  const device = '/runtime/server-only/state-data'
+  const volumes = [volumeInfo('state-vol', '/docker/state-vol/_data', { optionCount: 3, type: 'none', device, options: 'bind' })]
+  const dir = name => device + '/state/auth-mediation/' + name
+  const run = mounts => { const cs = [container(mounts)]; return () => assertStateWritersStopped(sPlan, cs, aliases(cs, volumes, sPlan), volumes) }
+  assert.deepEqual(run([bind(dir('run-state')), bind(dir('run-host-control')), bind(dir('run-state') + '/sub')])(), { writers: 0 })
+  for (const source of [device + '/state', device + '/state/auth-mediation', dir('run-state-other'), device + '/state/rooms', device + '/owner']) {
+    assert.throws(run([bind(dir('run-state')), bind(source)]), /WRITERS_RUNNING/)
+  }
+  assert.throws(run([bind(dir('run-host-control')), bind('/runtime/data')]), /WRITERS_RUNNING/)
+})
