@@ -174,11 +174,14 @@ export function reportConversationChildExitOrigin(childSequence, observation) {
   } catch {}
 }
 
-export function reportModuleChildExit(component, { code, signal }, observation, onModuleChildExit) {
+// context (closed, optional): who ended the child. parentSignal = the signal this parent itself sent (null when none: the end came from outside), uptimeMs = spawn to exit.
+export function reportModuleChildExit(component, { code, signal }, observation, onModuleChildExit, context = {}) {
+  const parentSignal = childSignals.includes(context.parentSignal) ? context.parentSignal : null
+  const uptimeMs = Number.isSafeInteger(context.uptimeMs) && context.uptimeMs >= 0 ? context.uptimeMs : null
   const exitCode = Number.isInteger(code) && code >= -2147483648 && code <= 2147483647 ? code : null
   signal = childSignals.includes(signal) ? signal : null
   // The console stays fixed; only the closed numeric evidence DTO reaches diagnostics.
-  console.error(JSON.stringify({ code: 'MODULE_CHILD_EXITED', component, stderrCodes: observation.stderrCodes, exitCode, signal }))
+  console.error(JSON.stringify({ code: 'MODULE_CHILD_EXITED', component, stderrCodes: observation.stderrCodes, exitCode, signal, parentSignal, uptimeMs }))
   if (typeof onModuleChildExit !== 'function') return
   try {
     const value = { schema: 'bellteam.module-child-exit.v1', component, exitCode, signal,
