@@ -5,7 +5,7 @@
   { "product": "throughline", "command": ["throughline", "harness-entries", "--json", "--home", "{home}"] },
   { "product": "rtk", "file": "/srv/bellteam/shared/tools/rtk/harness-entries.json", "scope": "internal" },
   { "product": "caveat", "command": ["node", "/srv/bellteam/shared/tools/caveat/current/node_modules/caveat-cli/dist/caveat.js", "harness-entries", "--json", "--harness", "codex", "--harness", "grok"], "scope": "internal" },
-  { "product": "approval-box", "file": "/srv/bellteam/state/approval-box-entries/harness-entries.json", "wrap": "mcp-lazy" },
+  { "product": "approval-box", "file": "/srv/bellteam/state/approval-box-entries/harness-entries.json", "wrap": "mcp-lazy", "optional": true },
   { "product": "aiterm", "command": ["aiterm-setup", "hook-entries", "--json", "--home", "{home}", "--state-root", "{stateRoot}", "--socket", "{socket}", "--steer-provider", "{steerProvider}", "--codex-binary", "{codexBinary}", "--clients", "claude,cursor,codex"] },
   { "product": "ratchet", "file": "/srv/bellteam/shared/tools/ratchet/current/harness-entries.json", "scope": "internal" },
   { "product": "rtk", "file": "/app/config/rtk-harness-entries.json", "scope": "commercial" }
