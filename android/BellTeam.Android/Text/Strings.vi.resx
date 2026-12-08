@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Liên hệ</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Đơn vị vận hành</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Nhấn lần nữa để đăng xuất (các cuộc trò chuyện và cài đặt trên máy chủ sẽ không bị xóa)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Gói tự động gia hạn hằng tháng và tiếp tục trừ khi bạn hủy trong mục “Gói đăng ký” của Google Play ít nhất 24 giờ trước ngày gia hạn.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Dữ liệu vẫn ở máy chủ của bạn. Google Play quản lý việc đăng ký, tự động gia hạn và khôi phục.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Quản lý hoặc hủy gói</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Đã kiểm tra. Gói đăng ký đang hoạt động.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Đã kiểm tra. Không tìm thấy gói đăng ký đang hoạt động.</value></data>

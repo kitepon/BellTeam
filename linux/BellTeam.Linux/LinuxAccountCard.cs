@@ -90,9 +90,6 @@ public sealed class LinuxAccountCard : StackPanel
         if (busy && request is null && attempt is { } signing) { inner.Children.Add(Waiting(SignInText.Waiting)); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); inner.Children.Add(stop); }
         if (failure is not null) inner.Children.Add(Banner(failure));
         Children.Add(SettingsUi.Card(inner));
-        // F9: a signed-in PC that is not paid (or whose period ended) can still sign out and delete the account from the first screen.
-        if (Local?.KeptSignIn() is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); Reload(); Render(); return Task.CompletedTask; }, Look.Secondary));
-        RenderDelete();
     }
 
     // The waiting screen: the title, the QR, how long it holds, the Owner's sentence, the way out (Approval Box 0.2.2's qr-screen; BellTeam has no 「この端末を親にする」).
@@ -129,14 +126,14 @@ public sealed class LinuxAccountCard : StackPanel
             Children.Add(Text(LocalFormText.Title, 16, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)));
             Children.Add(Text(LocalFormText.Lead, 13, Muted, null, new Thickness(0, 6, 0, 0)));
             Children.Add(Text(LocalFormText.FirstSignInChildOnly, 13, Ink, null, new Thickness(0, 6, 0, 0)));
-            Children.Add(Button(LocalFormText.Google, () => RequestAsync("google"), Look.Primary));
-            Children.Add(Button(LocalFormText.Apple, () => RequestAsync("apple"), Look.Primary));
+            Children.Add(Button(LocalFormText.Apple, () => RequestAsync("apple"), Look.Apple));   // Apple's rule: black and first; Google's is white
+            Children.Add(Button(LocalFormText.Google, () => RequestAsync("google"), Look.Google));
         }
         else Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); Reload(); Render(); return Task.CompletedTask; }, Look.Secondary));
         // The browser sign-in has no signal when the person closes the tab: it waits for the return, so this is the way out (Apple's and Google's alike).
         if (busy && request is null && attempt is { } signing) { Children.Add(Waiting(StoreAccountText.SigningInWeb)); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); Children.Add(stop); }
+        if (failure is not null) Children.Add(Banner(failure));   // 1.73: beside the pressed button, above the account-deletion item
         RenderDelete();
-        if (failure is not null) Children.Add(Banner(failure));
     }
 
     // The QR of one request: the phone that holds the purchase reads it; this PC waits (10 minutes) and has one way out.

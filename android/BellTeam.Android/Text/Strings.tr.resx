@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>İletişim</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>İşletmeci</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Tekrar basarsanız oturum kapanır (sunucudaki konuşmalar ve ayarlar silinmez)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Her ay otomatik yenilenir. Yenilemeden en az 24 saat önce Google Play’deki “Abonelikler” bölümünden iptal edilmediği sürece devam eder.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Veriler kendi sunucunuzda kalır. Aboneliği Google Play yönetir; otomatik yenileme ve geri yükleme de Google Play'de yapılır.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Aboneliği yönet veya iptal et</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Kontrol edildi. Abonelik etkin.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Kontrol edildi. Etkin abonelik bulunamadı.</value></data>

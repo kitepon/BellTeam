@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>संपर्क</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>संचालक</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>पुन्हा दाबल्यास साइन आउट होईल (सर्व्हरवरील संभाषणे व सेटिंग्ज हटणार नाहीत)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>दर महिन्याला आपोआप नूतनीकरण होईल. नूतनीकरणाच्या 24 तास आधी Google Play मधील "सदस्यता" येथे रद्द न केल्यास ते सुरू राहील.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>डेटा तुमच्याच सर्व्हरवर राहतो. सदस्यता Google Play व्यवस्थापित करते; स्वयं-नूतनीकरण व पुनर्स्थापनही Google Play वर होते.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>सदस्यता व्यवस्थापित/रद्द करा</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>तपासले. सदस्यता सक्रिय आहे.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>तपासले. सक्रिय सदस्यता सापडली नाही.</value></data>

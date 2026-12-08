@@ -66,7 +66,7 @@ internal static class AndroidStrings
     public static string PhoneSettingsPage_About_Contact => Get("PhoneSettingsPage_About_Contact");
     public static string PhoneSettingsPage_About_Operator => Get("PhoneSettingsPage_About_Operator");
     public static string PhoneSettingsPage_Confirm_SignOut => Get("PhoneSettingsPage_Confirm_SignOut");
-    public static string AccountCard_Renewal => Get("AccountCard_Renewal");
+    public static string AccountCard_Footnote => Get("AccountCard_Footnote");
     public static string AccountCard_Manage => Get("AccountCard_Manage");
     public static string AccountCard_RecheckedYes => Get("AccountCard_RecheckedYes");
     public static string AccountCard_RecheckedNo => Get("AccountCard_RecheckedNo");

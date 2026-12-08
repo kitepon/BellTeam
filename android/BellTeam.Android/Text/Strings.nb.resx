@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Kontakt oss</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Drift</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Trykk én gang til for å logge ut (samtaler og innstillinger på serveren slettes ikke)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Fornyes automatisk hver måned. Det fortsetter med mindre du avslutter under «Abonnementer» i Google Play minst 24 timer før fornyelsesdatoen.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Dataene blir på serveren din. Google Play administrerer abonnementet, automatisk fornyelse og gjenoppretting.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Administrer eller avslutt abonnement</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Kontrollert. Abonnementet er aktivt.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Kontrollert. Fant ikke noe aktivt abonnement.</value></data>

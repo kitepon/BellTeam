@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>যোগাযোগ করুন</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>পরিচালনা</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>আরেকবার চাপলে সাইন আউট হবে (সার্ভারের কথোপকথন বা সেটিংস মুছবে না)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>প্রতি মাসে স্বয়ংক্রিয়ভাবে নবায়ন হবে। নবায়নের ২৪ ঘণ্টা আগে Google Play-এর “সাবস্ক্রিপশন” থেকে বাতিল না করলে চলবে।</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>ডেটা আপনার সার্ভারেই থাকে। সাবস্ক্রিপশন Google Play পরিচালনা করে; স্বয়ংক্রিয় নবায়ন ও পুনরুদ্ধারও Google Play-তেই হয়।</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>সাবস্ক্রিপশন পরিচালনা ও বাতিল</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>যাচাই হয়েছে। সাবস্ক্রিপশন সক্রিয়।</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>যাচাই হয়েছে। সক্রিয় সাবস্ক্রিপশন পাওয়া যায়নি।</value></data>

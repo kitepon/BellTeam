@@ -24,9 +24,10 @@ internal static class ReturnLinkBox
             var pasted = (box.Text ?? "").Trim();   // read at the press, not from TextChanged
             if (pasted.Length == 0) return;
             go.IsEnabled = false; result.Children.Clear();
+            var spin = new ProgressBar { IsIndeterminate = true, Width = 72, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) }; result.Children.Add(spin);   // 1.73: a spinner while the library checks the reply
             try { if (await take(pasted) is { } refused) result.Children.Add(Banner(LocalFormText.Failure(refused))); }
             catch (Exception error) { result.Children.Add(Banner(error.Message)); }   // the cards turn the library's refusals into a code; anything else is shown as it is
-            go.IsEnabled = true;
+            result.Children.Remove(spin); go.IsEnabled = true;
         };
         column.Children.Add(box); column.Children.Add(go); column.Children.Add(result);
         return column;

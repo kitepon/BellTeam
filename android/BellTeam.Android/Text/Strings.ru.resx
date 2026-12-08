@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Связаться с нами</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Оператор</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Нажмите ещё раз, чтобы выйти (чаты и настройки сервера сохранятся)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Подписка продлевается ежемесячно, пока вы не отмените её в разделе «Подписки» Google Play не позднее чем за 24 часа до даты продления.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Данные остаются на вашем сервере. Google Play управляет подпиской, её автопродлением и восстановлением.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Управление подпиской</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Проверено. Подписка активна.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Проверено. Активная подписка не найдена.</value></data>

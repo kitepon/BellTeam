@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Contact Us</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Operator</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Press again to sign out (server conversations and settings won’t be deleted)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Renews monthly unless canceled under Subscriptions in Google Play at least 24 hours before renewal.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Your data stays on your server. Google Play manages subscriptions, including auto-renewal and purchase restoration.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Manage or Cancel Subscription</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Checked. Your subscription is active.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Checked. No active subscription found.</value></data>

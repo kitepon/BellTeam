@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Kontakt</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Operator</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Naciśnij ponownie, aby się wylogować (rozmowy i ustawienia serwera nie zostaną usunięte)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Subskrypcja odnawia się automatycznie co miesiąc. Będzie trwać, dopóki nie anulujesz jej w sekcji „Subskrypcje” Google Play co najmniej 24 godziny przed datą odnowienia.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Dane pozostają na Twoim serwerze. Subskrypcją, automatycznym odnawianiem i przywracaniem zarządza Google Play.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Zarządzaj lub anuluj</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Sprawdzono. Subskrypcja jest aktywna.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Sprawdzono. Nie znaleziono aktywnej subskrypcji.</value></data>

@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>ಸಂಪರ್ಕಿಸಿ</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>ನಿರ್ವಹಣೆ</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>ಸೈನ್ ಔಟ್ ಮಾಡಲು ಮತ್ತೊಮ್ಮೆ ಒತ್ತಿ (ಸರ್ವರ್‌ನ ಸಂಭಾಷಣೆಗಳು ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಅಳುವುದಿಲ್ಲ)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>ಪ್ರತಿ ತಿಂಗಳು ಸ್ವಯಂ ನವೀಕರಣವಾಗುತ್ತದೆ. ನವೀಕರಣದ 24 ಗಂಟೆ ಮೊದಲು Google Play ನ “ಚಂದಾದಾರಿಕೆಗಳು”ಯಲ್ಲಿ ರದ್ದುಮಾಡದಿದ್ದರೆ ಮುಂದುವರಿಯುತ್ತದೆ.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>ನಿಮ್ಮ ಡೇಟಾ ನಿಮ್ಮದೇ ಸರ್ವರ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ. ಚಂದಾದಾರಿಕೆಯನ್ನು Google Play ನಿರ್ವಹಿಸುತ್ತದೆ; ಸ್ವಯಂ ನವೀಕರಣ ಮತ್ತು ಮರುಸ್ಥಾಪನೆಯೂ Google Play ಮೂಲಕ ನಡೆಯುತ್ತದೆ.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ನಿರ್ವಹಿಸಿ/ರದ್ದುಮಾಡಿ</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಚಂದಾದಾರಿಕೆ ಸಕ್ರಿಯವಾಗಿದೆ.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಸಕ್ರಿಯ ಚಂದಾದಾರಿಕೆ ಸಿಗಲಿಲ್ಲ.</value></data>

@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Contact</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Beheerder</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Druk nogmaals om af te melden (gesprekken en instellingen op de server blijven behouden)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Wordt maandelijks automatisch verlengd. Dit loopt door tenzij je uiterlijk 24 uur vóór de verlengdatum opzegt via "Abonnementen" in Google Play.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Uw gegevens blijven op uw server. Google Play beheert, verlengt en herstelt uw abonnement.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Abonnement beheren/opzeggen</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Gecontroleerd. Je abonnement is actief.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Gecontroleerd. Geen actief abonnement gevonden.</value></data>

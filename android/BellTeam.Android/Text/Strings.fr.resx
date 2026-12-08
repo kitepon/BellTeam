@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Nous contacter</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Éditeur</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Appuyez encore pour vous déconnecter (les conversations et réglages du serveur seront conservés)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Renouvellement automatique chaque mois, sauf résiliation dans « Abonnements » de Google Play au moins 24 heures avant la date de renouvellement.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Vos données restent sur votre serveur. Google Play gère l’abonnement, son renouvellement automatique et sa restauration.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Gérer ou résilier l’abonnement</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Vérification terminée. L’abonnement est actif.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Vérification terminée. Aucun abonnement actif trouvé.</value></data>

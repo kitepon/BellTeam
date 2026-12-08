@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>聯絡我們</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>營運</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>再按一次即可登出（伺服器上的對話與設定不會刪除）</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>每月自動續訂。除非在續訂日前至少 24 小時於 Google Play 的「訂閱」取消，否則將持續訂閱。</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>資料會保留在您的伺服器上。訂閱由Google Play管理，自動續訂與還原也透過Google Play進行。</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>管理／取消訂閱</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>已確認。訂閱有效。</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>已確認。找不到有效訂閱。</value></data>

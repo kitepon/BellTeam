@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Зв’язатися з нами</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Оператор</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Натисніть ще раз, щоб вийти (розмови й налаштування на сервері не видаляються)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Підписка поновлюється щомісяця. Вона діє, доки ви не скасуєте її в розділі «Підписки» Google Play щонайменше за 24 години до дати поновлення.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Дані залишаються на вашому сервері. Підпискою, автопоновленням і відновленням керує Google Play.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Керувати або скасувати підписку</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Перевірено. Підписка активна.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Перевірено. Активної підписки не знайдено.</value></data>

@@ -21,7 +21,7 @@ public static class AccountStore
 #endif
     internal static string? Product(string key) { using var product = JsonDocument.Parse(EmbeddedAsset.Text("product.json")); return product.RootElement.TryGetProperty(key, out var value) ? value.GetString() : null; }
     public static LbLocalForm? Local => local ??= !LocalFormIds.AndroidReady ? null : new LbLocalForm(MainActivity.Current, ServerClientId,
-        Config(), log: AppleReturnLine);
+        Config(), RoleStorage, AppleReturnLine, new LocalKeyholes("child"));   // 1.73 (11.2): the same store as the device-roles key, so the first sign-in (a QR answer) binds that unbound key in place
 
     private static LocalConfig Config() => new([.. LocalFormIds.GoogleClientIds, LocalFormIds.AppleBundleId, LocalFormIds.AppleServicesId],
         Apple: new LocalAppleRules([LocalFormIds.AppleBundleId], [LocalFormIds.ProductId], LocalFormIds.AppleAcceptsSandbox),
@@ -43,9 +43,28 @@ public static class AccountStore
         if (keys.PublicKey() is null) return null;
         var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes("child"));
         return new DeviceRoleOperations(
-            async () => (await keys.MeAsync().WaitAsync(token)).Role,
-            async provider => (await form.RecoverParentAsync(activity, provider, keys).WaitAsync(token)).Role,
-            (code, confirm) => form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token));
+            async () =>
+            {
+                try { return (await keys.MeAsync().WaitAsync(token)).Role; }
+                // A parent that has only its unbound key is not in an entry yet: it starts one (contract 1.73), only when Play holds its own purchase.
+                catch (LoginBillingException error) when (error.Code == "not_signed_in")
+                {
+                    if (!(await form.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId))) throw;
+                    await keys.StartAsync().WaitAsync(token); return (await keys.MeAsync().WaitAsync(token)).Role;
+                }
+            },
+            async provider =>
+            {
+                try { return (await form.RecoverParentAsync(activity, provider, keys).WaitAsync(token)).Role; }
+                catch (LoginBillingException error) when (error.Code == "signin_required")   // the first sign-in happens on demand, here
+                { await form.SignInLocalAsync(activity, provider).WaitAsync(token); return (await form.RecoverParentAsync(activity, provider, keys).WaitAsync(token)).Role; }
+            },
+            async (code, confirm) =>
+            {
+                try { return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }
+                catch (LoginBillingException error) when (error.Code == "signin_required")
+                { await form.SignInLocalAsync(activity, "google").WaitAsync(token); return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }
+            });
     }, error => error is LoginBillingException billing
         ? BellTeam.Core.LocalFormText.Failure(billing.Code, billing.Status)
         : DeviceRoleCard.Unexpected, token);

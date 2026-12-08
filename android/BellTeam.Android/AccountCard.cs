@@ -81,44 +81,27 @@ public sealed class AccountCard : StackPanel
         if (!token.IsCancellationRequested) await ReloadAsync(was);
     }
 
-    private bool warning;   // contract 1.69 11.13 (1): the notice shown before the Play purchase starts
-    private bool handOver;  // contract 1.69 11.13 (2): the next QR asks for the parent role (a replacement phone while the old parent still works)
+    private bool handOver;  // contract 1.74 11.13: the quiet footer link of layer 2 turns it on; the next QR then asks for the parent role (a replacement phone while the old parent still works)
 
-    private Task AskBuy() { warning = true; Render(); return Task.CompletedTask; }
-
-    // F24: the system Back key leaves one sub-state of the card (the purchase notice, the join form, the deletion question) instead of the whole screen; false at the card's first level.
+    // F24: the system Back key leaves one sub-state of the card (the join form, the deletion question) instead of the whole screen; false at the card's first level.
     public bool GoBack()
     {
         if (busy) return false;
-        if (warning) warning = false; else if (joining) joining = false; else if (confirmingDelete) confirmingDelete = false; else return false;
+        if (joining) joining = false; else if (confirmingDelete) confirmingDelete = false; else return false;
         Render(); return true;
-    }
-
-    // Contract 1.69 11.13 (1), the Owner 2026-12-03: before the store purchase, say plainly what is lost when every device is lost and why (the privacy policy), and recommend a child device.
-    private Control WarningPanel(ProductInfo offered)
-    {
-        var inner = new StackPanel { Spacing = 8 };
-        inner.Children.Add(Text(LocalFormText.WarnTitle, 18, Ink, FontWeight.Bold));
-        inner.Children.Add(Text(AndroidStrings.AccountCard_Renewal, 14, Ink));   // F14: the renewal and where to cancel, before the store purchase starts
-        inner.Children.Add(Text(LocalFormText.WarnLoss, 14, Ink));
-        inner.Children.Add(Text(LocalFormText.WarnChild, 14, Ink, FontWeight.SemiBold));
-        var go = Button(LocalFormText.WarnContinue, () => { warning = false; return RunAsync(async local => await local.PurchaseAsync(MainActivity.Current, offered.ProductId, offered.Offers.FirstOrDefault()?.OfferToken)); }, Look.Primary);
-        var back = Button(LocalFormText.Cancel, () => { warning = false; Render(); return Task.CompletedTask; }, Look.Secondary);
-        inner.Children.Add(go); inner.Children.Add(back);
-        return SettingsUi.Card(inner);
     }
 
     private bool joining;   // contract 1.68 11.12 layer 2: the child-join screen (Apple and Google), opened without any sign-in
 
-    // Layer 1, the parent button (contract 1.73): no sign-in. Play's purchases are read first; an active one resumes at once (the tail ReloadAsync makes the unbound key and raises EntitledChanged),
-    // otherwise the compact purchase confirmation opens (WarningPanel) and its button goes to the Play sheet.
+    // Layer 1, the parent button (contract 1.74 11.12): no sign-in, no confirmation. Play's purchases are read first; an active one resumes at once (the tail ReloadAsync makes the unbound key and raises EntitledChanged),
+    // otherwise the Play purchase sheet opens directly: one tap.
     private async Task ParentAsync()
     {
         await RunAsync(async local =>
         {
             if ((await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId))) return;
             product ??= (await local.ProductDetailsAsync([LocalFormIds.ProductId], subscription: true)).FirstOrDefault();
-            warning = product is not null;
+            if (product is { } offered) await local.PurchaseAsync(MainActivity.Current, offered.ProductId, offered.Offers.FirstOrDefault()?.OfferToken);
         });
         if (!Entitled && product is null && failure is null && !token.IsCancellationRequested) { failure = StoreAccountText.NotConfigured; Render(); }
     }
@@ -134,7 +117,6 @@ public sealed class AccountCard : StackPanel
     private void Render()
     {
         Children.Clear();
-        if (warning && product is { } offering) { Children.Add(WarningPanel(offering)); return; }
         if (firstScreen && !Entitled && Local is not null) { RenderFirstScreen(); return; }
         RenderBody();
         if (firstScreen) { var items = Children.ToList(); Children.Clear(); var inner = new StackPanel(); inner.Children.AddRange(items); Children.Add(SettingsUi.Card(inner)); }
@@ -172,32 +154,35 @@ public sealed class AccountCard : StackPanel
         if (!joining)
         {
             if (product?.Offers.FirstOrDefault()?.Phases.FirstOrDefault(phase => phase.PriceMicros == 0) is { } free && StoreAccountText.FreeFirst(free.BillingPeriod) is { } freeLine)
-                yield return Text(free.BillingPeriod == "P1M" ? FreePeriod : freeLine, 15, Ink, FontWeight.Bold, new Thickness(0, 6, 0, 0));   // the Play offer's own free phase, as read from Play
-            yield return Way(LocalFormText.StartHere, ParentAsync, Look.Primary, stretch);   // contract 1.73: the two choices only; the renewal and loss notices live in the purchase confirmation (WarningPanel)
+                yield return Text(freeLine, 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 6));   // one line from the Play offer's own free phase
+            yield return Way(LocalFormText.StartHere, ParentAsync, Look.Primary, stretch);   // contract 1.74: the two choices only; the purchase opens Play's own sheet in one tap
             yield return Way(LocalFormText.JoinFromOther, () => { joining = true; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
+            yield return Text(AndroidStrings.AccountCard_Footnote, 12, Muted, null, new Thickness(0, 12, 0, 0));   // contract 1.74: two lines at most, then the terms and the privacy policy
+            yield return Links();
             yield break;
         }
         yield return Text(LocalFormText.FirstSignIn, 13, Secondary, null, new Thickness(0, 6, 0, 8));   // Apple's rule: its button is black and the first
-        var replace = SettingsUi.Violeted(new CheckBox { Content = LocalFormText.HandOverCheck, IsChecked = handOver, Margin = new Thickness(0, 0, 0, 8) });
-        replace.IsCheckedChanged += (_, _) => handOver = replace.IsChecked == true;
-        yield return replace;
         yield return Way(SignInText.Apple, () => RequestAsync("apple"), Look.Apple, stretch);
         yield return Way(SignInText.Google, () => RequestAsync("google"), Look.Google, stretch);
         yield return Way(LocalFormText.JoinBack, () => { joining = false; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
+        var quiet = Capsule((handOver ? "✓ " : "") + LocalFormText.HandOverCheck, Brushes.Transparent, Muted, 8, 12, new Thickness(0, 6));   // contract 1.74: the replacement-phone hand-over is a quiet footer link, not a toggle above the sign-in
+        quiet.Content = new TextBlock { Text = (handOver ? "✓ " : "") + LocalFormText.HandOverCheck, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Left }; quiet.HorizontalContentAlignment = HorizontalAlignment.Left; quiet.HorizontalAlignment = HorizontalAlignment.Stretch; quiet.FontWeight = FontWeight.Normal; quiet.Margin = new Thickness(0, 12, 0, 0); quiet.IsEnabled = !busy;
+        quiet.Click += (_, _) => { handOver = !handOver; Render(); };
+        yield return quiet;
+    }
+
+    private static Control Links()
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
+        foreach (var (label, url) in new[] { (AndroidStrings.PhoneSettingsPage_About_Terms, SettingsWindow.TermsUrl), (AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl) })
+        {
+            var link = Capsule(label, Brushes.Transparent, Muted, 8, 12, new Thickness(0, 6)); link.FontWeight = FontWeight.Normal; link.Click += (_, _) => ExternalLink.Launch(new Uri(url)); row.Children.Add(link);
+        }
+        return row;
     }
 
     private Button Way(string label, Func<Task> click, Look look, bool stretch)
     { var way = Button(label, click, look); if (stretch) { way.HorizontalAlignment = HorizontalAlignment.Stretch; way.HorizontalContentAlignment = HorizontalAlignment.Center; } return way; }
-
-    // Only a phone can buy: the Play product, when it can be read (the same button as the settings card).
-    private Button? PurchaseButton()
-    {
-        if (product is not { } offered) return null;
-        var price = offered.Offers.FirstOrDefault()?.Phases.LastOrDefault(phase => phase.PriceMicros > 0);   // a free-trial phase comes first
-        var buy = Button(price is not null ? StoreAccountText.Buy(price.FormattedPrice, price.BillingPeriod) : StoreAccountText.Buy(offered.OneTimePrice?.FormattedPrice ?? offered.Title),
-            AskBuy, Look.Secondary);
-        buy.HorizontalAlignment = HorizontalAlignment.Stretch; buy.HorizontalContentAlignment = HorizontalAlignment.Center; return buy;
-    }
 
     // The waiting screen: the title, the QR, how long it holds, the Owner's sentence, the way out (Approval Box 0.2.2's qr-screen; BellTeam has no 「この端末を親にする」).
     private Control QrScreen(string qr, string? joinCode = null)
@@ -212,7 +197,6 @@ public sealed class AccountCard : StackPanel
         column.Children.Add(Text(LocalFormText.Qr, 14, Ink, null, new Thickness(0, 6, 0, 0)));
         if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) column.Children.Add(join);
         if (Local is { } taking) column.Children.Add(BellTeam.Linux.ReturnLinkBox.Create(async text => { try { return (await taking.TakeAsync(text)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
-        if (PurchaseButton() is { } buy) column.Children.Add(buy);
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         column.Children.Add(stop);
         return column;
@@ -243,8 +227,8 @@ public sealed class AccountCard : StackPanel
         if (busy && request is null) Children.Add(Progress(attempt is null ? LocalFormText.Checking : SignInText.Waiting));
         if (busy && request is null && attempt is { } signing) { Children.Add(Text(StoreAccountText.SigningInWeb, 13, Muted, null, new Thickness(0, 12, 0, 0))); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); Children.Add(stop); }
         if (!owned && request is null) Children.Add(Button(StoreAccountText.Refresh, async () => { await ReloadAsync(); if (failure is null) { notice = Entitled ? AndroidStrings.AccountCard_RecheckedYes : AndroidStrings.AccountCard_RecheckedNo; Render(); } }, Look.Secondary));
+        if (failure is not null) Children.Add(Banner(failure));   // 1.73: the error sits under the pressed button, above the account-deletion item
         RenderDelete();
-        if (failure is not null) Children.Add(Banner(failure));
     }
 
     // The QR of one request: the paying phone reads it; this phone waits (10 minutes) and has one way out.
@@ -271,7 +255,6 @@ public sealed class AccountCard : StackPanel
     // 「アカウントを削除」: the last item, under a divider (Rapi's Mac reference); only the subscription sentences name this platform's store.
     private static string Subscription  => AndroidStrings.AccountCard_Subscription_1;
         private static string Cancel  => AndroidStrings.AccountCard_Cancel_1;
-    private static string FreePeriod  => AndroidStrings.AccountCard_FreePeriod_1;
     private void RenderDelete()
     {
         if (AccountDeletion.Run is null) return;

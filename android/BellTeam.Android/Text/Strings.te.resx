@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>మమ్మల్ని సంప్రదించండి</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>నిర్వాహకుడు</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>మళ్లీ నొక్కితే సైన్ అవుట్ అవుతారు (సర్వర్ సంభాషణలు, సెట్టింగ్‌లు తొలగవు)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>ప్రతి నెల ఆటోమేటిక్‌గా పునరుద్ధరించబడుతుంది. పునరుద్ధరణ తేదీకి 24 గంటల ముందు Google Playలోని “సబ్‌స్క్రిప్షన్‌లు”లో రద్దు చేయకపోతే కొనసాగుతుంది.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>డేటా మీ సర్వర్‌లోనే ఉంటుంది. సబ్‌స్క్రిప్షన్‌ను Google Play నిర్వహిస్తుంది; ఆటో-రిన్యువల్, పునరుద్ధరణ కూడా Google Playలోనే జరుగుతాయి.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>సబ్‌స్క్రిప్షన్ నిర్వహణ/రద్దు</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>తనిఖీ పూర్తయింది. సబ్‌స్క్రిప్షన్ సక్రియంగా ఉంది.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>తనిఖీ పూర్తయింది. సక్రియ సబ్‌స్క్రిప్షన్ దొరకలేదు.</value></data>

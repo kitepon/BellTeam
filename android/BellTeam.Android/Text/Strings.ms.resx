@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Hubungi Kami</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Pengendali</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Tekan sekali lagi untuk log keluar (perbualan dan tetapan pelayan tidak akan dipadam)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Diperbaharui secara automatik setiap bulan. Langganan berterusan melainkan dibatalkan dalam “Langganan” Google Play sekurang-kurangnya 24 jam sebelum tarikh pembaharuan.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Data kekal pada pelayan anda. Langganan, pembaharuan automatik dan pemulihan diurus oleh Google Play.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Urus/batal langganan</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Disahkan. Langganan anda aktif.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Disahkan. Tiada langganan aktif ditemui.</value></data>

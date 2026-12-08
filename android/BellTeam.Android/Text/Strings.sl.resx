@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Stik</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Upravljavec</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Za odjavo pritisnite še enkrat (pogovori in nastavitve na strežniku ne bodo izbrisani)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Naročnina se vsak mesec samodejno podaljša. Velja, dokler je vsaj 24 ur pred datumom podaljšanja ne prekličete med »Naročninami« v Google Play.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Podatki ostanejo na vašem strežniku. Naročnino upravlja Google Play, kjer potekata tudi samodejno podaljšanje in obnovitev.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Upravljaj ali prekliči naročnino</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Preverjeno. Naročnina je aktivna.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Preverjeno. Aktivne naročnine ni bilo mogoče najti.</value></data>

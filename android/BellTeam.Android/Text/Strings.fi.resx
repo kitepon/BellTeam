@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Ota yhteyttä</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Ylläpito</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Kirjaudu ulos painamalla uudelleen (palvelimen keskustelut ja asetukset säilyvät)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Tilaus uusiutuu kuukausittain. Se jatkuu, ellet peru sitä Google Playn Tilaukset-kohdassa viimeistään 24 tuntia ennen uusimispäivää.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Tietosi säilyvät omalla palvelimellasi. Google Play hallinnoi tilausta sekä automaattista uusimista ja palautusta.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Hallitse tai peru tilaus</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Tarkistettu. Tilaus on voimassa.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Tarkistettu. Voimassa olevaa tilausta ei löytynyt.</value></data>
