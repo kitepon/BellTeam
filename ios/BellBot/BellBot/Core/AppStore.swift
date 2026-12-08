@@ -134,6 +134,7 @@ final class AppStore: ObservableObject {
     @Published private(set) var aiControlError: String?
     @Published var connectionError: String?
     private var refreshFailure = MemberListRefreshError()
+    private var refreshRetryTask: Task<Void, Never>?
     private var eventsError: String?
     private var notificationError: String?
     @Published var selectedTab = 0 { didSet { if selectedTab != 0 { chatReturnTab = nil } } }
@@ -817,6 +818,33 @@ final class AppStore: ObservableObject {
             refreshFailure.fullRefreshFailed(error.localizedDescription)
             updateConnectionError()
             api.diagnostics.report(error, path: "/api/bots", method: "GET", observation: .read(error, retainedData: !bots.isEmpty || !rooms.isEmpty))
+            retryRefreshWhileFailed()
+        }
+    }
+
+    /// A failed list read is re-read after 1, 2, 4 … 30 s until it works (no attempt limit), so the red line never waits for the next event.
+    /// Success clears `refreshFailure`; leaving the ready state ends the loop. A running loop is never doubled.
+    private func retryRefreshWhileFailed() {
+        guard refreshRetryTask == nil else { return }
+        refreshRetryTask = Task { [weak self] in
+            var wait = 1.0
+            while let self, !Task.isCancelled, refreshFailure.message != nil, case .ready = phase {
+                try? await Task.sleep(for: .seconds(wait))
+                wait = min(wait * 2, 30)
+                if Task.isCancelled || scenePhase == .background { continue }
+                await refreshFromView(origin: .unspecified, refreshSubscription: false)
+            }
+            self?.refreshRetryTask = nil
+        }
+    }
+
+    /// Runs `read` until it reports done: after each failure it waits 1, 2, 4 … 30 s, with no attempt limit. Cancellation ends it.
+    static func readUntilDone(_ read: () async -> Bool) async {
+        var wait = 1.0
+        while !(await read()) {
+            try? await Task.sleep(for: .seconds(wait))
+            if Task.isCancelled { return }
+            wait = min(wait * 2, 30)
         }
     }
 
@@ -858,6 +886,7 @@ final class AppStore: ObservableObject {
             updateConnectionError()
             api.diagnostics.report(error, path: "/api/bots", method: "GET",
                                    observation: .read(error, retainedData: !bots.isEmpty || !rooms.isEmpty))
+            retryRefreshWhileFailed()
         }
     }
 

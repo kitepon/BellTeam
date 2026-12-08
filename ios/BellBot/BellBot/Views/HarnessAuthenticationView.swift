@@ -9,6 +9,7 @@ struct HarnessAuthenticationList: View {
     @State private var accountsFailures = 0
     @State private var loading = true
     @State private var errorText: String?
+    @State private var loadFailures = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
@@ -49,6 +50,11 @@ struct HarnessAuthenticationList: View {
         // アカウントの登録・上限の変化はSSEのsettingsで届く。
         .onChange(of: store.eventRevision) { _, _ in Task { await loadAccounts() } }
         // 読めない時は理由を出したまま、2・4・8…秒（上限60秒）で読み直し続ける。手動の「一覧を更新」は待たずに読む。
+        .task(id: loadFailures) {
+            guard loadFailures > 0 else { return }
+            try? await Task.sleep(for: .seconds(min(30, 1 << min(loadFailures, 5))))
+            if !Task.isCancelled { await load() }
+        }
         .task(id: accountsFailures) {
             guard accountsFailures > 0 else { return }
             try? await Task.sleep(for: .seconds(min(60, 1 << min(accountsFailures, 6))))
@@ -88,10 +94,12 @@ struct HarnessAuthenticationList: View {
         do {
             let response: HarnessAuthenticationsResponse = try await store.api.get("/api/harness-auth")
             harnesses = response.harnesses
+            loadFailures = 0
         } catch is CancellationError { }
         catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch {
             errorText = error.localizedDescription
+            loadFailures += 1
             store.api.diagnostics.report(error, path: "/api/harness-auth", method: "GET", observation: .read(error, retainedData: !harnesses.isEmpty))
         }
     }

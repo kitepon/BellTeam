@@ -63,12 +63,15 @@ struct RelocatedFeatureCard: View {
             }
         }
         .task {
-            do { try await store.refreshSettings(); errorText = nil }
-            catch is CancellationError { }
-            catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
-            catch {
-                errorText = error.localizedDescription
-                store.api.diagnostics.report(error, path: "/api/settings", method: "GET", observation: .read(error, retainedData: !store.featureSettings.isEmpty))
+            await AppStore.readUntilDone {
+                do { try await store.refreshSettings(); errorText = nil; return true }
+                catch is CancellationError { return true }
+                catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error); return true }
+                catch {
+                    errorText = error.localizedDescription
+                    store.api.diagnostics.report(error, path: "/api/settings", method: "GET", observation: .read(error, retainedData: !store.featureSettings.isEmpty))
+                    return false
+                }
             }
         }
     }
@@ -97,12 +100,15 @@ struct RelocatedFeatureFormSection: View {
         }
         .task {
             guard setting == nil else { return }
-            do { try await store.refreshSettings(); errorText = nil }
-            catch is CancellationError { }
-            catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
-            catch {
-                errorText = error.localizedDescription
-                store.api.diagnostics.report(error, path: "/api/settings", method: "GET", observation: .read(error, retainedData: !store.featureSettings.isEmpty))
+            await AppStore.readUntilDone {
+                do { try await store.refreshSettings(); errorText = nil; return true }
+                catch is CancellationError { return true }
+                catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error); return true }
+                catch {
+                    errorText = error.localizedDescription
+                    store.api.diagnostics.report(error, path: "/api/settings", method: "GET", observation: .read(error, retainedData: !store.featureSettings.isEmpty))
+                    return false
+                }
             }
         }
     }
