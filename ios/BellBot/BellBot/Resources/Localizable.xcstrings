@@ -1025,262 +1025,6 @@
         }
       }
     },
-    "購読は、期間が終わる24時間前までに解約しない限り、自動で更新されます。解約は、iPhoneとiPadでは「設定」→ 自分の名前 →「サブスクリプション」→ BellTeam →「サブスクリプションをキャンセルする」、Macでは App Store →「アカウント」→「サブスクリプション」から行います。" : {
-      "localizations" : {
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "মেয়াদ শেষের ২৪ ঘণ্টা আগে বাতিল না করলে সাবস্ক্রিপশন নিজে থেকেই নবায়ন হয়। বাতিল করতে iPhone ও iPad-এ “সেটিংস” → আপনার নাম → “সাবস্ক্রিপশন” → BellTeam → “সাবস্ক্রিপশন বাতিল করুন”, Mac-এ App Store → “অ্যাকাউন্ট” → “সাবস্ক্রিপশন” থেকে করুন।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La subscripció es renova automàticament si no la cancel·les com a mínim 24 hores abans que acabi el període. Per cancel·lar-la, a l'iPhone i l'iPad vés a «Configuració» → el teu nom → «Subscripcions» → BellTeam → «Cancel·la la subscripció»; al Mac, a l'App Store → «Compte» → «Subscripcions»."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Předplatné se automaticky obnovuje, pokud ho nezrušíte nejpozději 24 hodin před koncem období. Zrušit ho můžete na iPhonu a iPadu v „Nastavení“ → vaše jméno → „Předplatná“ → BellTeam → „Zrušit předplatné“, na Macu v App Store → „Účet“ → „Předplatná“."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonnementet fornyes automatisk, medmindre du opsiger det senest 24 timer før periodens udløb. På iPhone og iPad opsiger du under \"Indstillinger\" → dit navn → \"Abonnementer\" → BellTeam → \"Annuller abonnement\", på Mac via App Store → \"Konto\" → \"Abonnementer\"."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Abo verlängert sich automatisch, sofern Sie nicht mindestens 24 Stunden vor Ablauf des Zeitraums kündigen. Kündigen: auf iPhone und iPad unter „Einstellungen“ → Ihr Name → „Abonnements“ → BellTeam → „Abo kündigen“, auf dem Mac im App Store unter „Account“ → „Abonnements“."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Η συνδρομή ανανεώνεται αυτόματα, εκτός αν την ακυρώσετε τουλάχιστον 24 ώρες πριν από το τέλος της περιόδου. Η ακύρωση γίνεται σε iPhone και iPad από «Ρυθμίσεις» → το όνομά σας → «Συνδρομές» → BellTeam → «Ακύρωση συνδρομής», και σε Mac από App Store → «Λογαριασμός» → «Συνδρομές»."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your subscription renews automatically unless you cancel at least 24 hours before the period ends. To cancel, on iPhone and iPad go to “Settings” → your name → “Subscriptions” → BellTeam → “Cancel Subscription”; on Mac go to App Store → “Account” → “Subscriptions”."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La suscripción se renueva automáticamente salvo que la canceles al menos 24 horas antes de que termine el periodo. Para cancelarla, en iPhone y iPad ve a Ajustes → tu nombre → Suscripciones → BellTeam → Cancelar suscripción; en Mac, a App Store → Cuenta → Suscripciones."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La suscripción se renueva automáticamente, salvo que la canceles al menos 24 horas antes de que termine el período. Para cancelar, en iPhone y iPad ve a «Ajustes» → tu nombre → «Suscripciones» → BellTeam → «Cancelar suscripción»; en Mac, ve a App Store → «Cuenta» → «Suscripciones»."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tilaus uusiutuu automaattisesti, ellet peruuta sitä vähintään 24 tuntia ennen jakson päättymistä. iPhonessa ja iPadissa peruutus tehdään kohdasta Asetukset → oma nimesi → Tilaukset → BellTeam → Peruuta tilaus, Macissa kohdasta App Store → Tili → Tilaukset."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'abonnement se renouvelle automatiquement, sauf résiliation au moins 24 heures avant la fin de la période. Pour résilier : sur iPhone et iPad, Réglages → votre nom → Abonnements → BellTeam → Annuler l'abonnement ; sur Mac, App Store → Compte → Abonnements."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’abonnement se renouvelle automatiquement, sauf annulation au moins 24 heures avant la fin de la période. Pour annuler : sur iPhone et iPad, Réglages → votre nom → Abonnements → BellTeam → Annuler l’abonnement; sur Mac, App Store → Compte → Abonnements."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "સબ્સ્ક્રિપ્શન સમયગાળો પૂરો થવાના 24 કલાક પહેલાં રદ ન કરો તો આપમેળે રિન્યૂ થાય છે. iPhone અને iPadમાં “સેટિંગ્સ” → તમારું નામ → “સબ્સ્ક્રિપ્શન” → BellTeam → “સબ્સ્ક્રિપ્શન રદ કરો”, Macમાં App Store → “એકાઉન્ટ” → “સબ્સ્ક્રિપ્શન” માંથી રદ કરો."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अवधि समाप्त होने से 24 घंटे पहले तक रद्द न करने पर सदस्यता अपने आप नवीनीकृत होती है। रद्द करने के लिए iPhone और iPad पर \"सेटिंग\" → अपना नाम → \"सदस्यताएँ\" → BellTeam → \"सदस्यता रद्द करें\", और Mac पर App Store → \"खाता\" → \"सदस्यताएँ\" में जाएँ।"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pretplata se automatski obnavlja ako je ne otkažete najmanje 24 sata prije kraja razdoblja. Otkazivanje: na iPhoneu i iPadu u „Postavke” → vaše ime → „Pretplate” → BellTeam → „Otkaži pretplatu”; na Macu u App Storeu → „Račun” → „Pretplate”."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Az előfizetés automatikusan megújul, ha az időszak vége előtt legalább 24 órával nem mondod le. Lemondás iPhone-on és iPaddel: Beállítások → a neved → Előfizetések → BellTeam → Előfizetés lemondása; Macen: App Store → Fiók → Előfizetések."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langganan diperpanjang otomatis kecuali dibatalkan paling lambat 24 jam sebelum periode berakhir. Untuk membatalkan: di iPhone dan iPad, buka \"Pengaturan\" → nama Anda → \"Langganan\" → BellTeam → \"Batalkan Langganan\"; di Mac, buka App Store → \"Akun\" → \"Langganan\"."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'abbonamento si rinnova automaticamente, a meno che non venga annullato almeno 24 ore prima della fine del periodo. Per annullare: su iPhone e iPad vai in «Impostazioni» → il tuo nome → «Abbonamenti» → BellTeam → «Annulla abbonamento»; su Mac vai in App Store → «Account» → «Abbonamenti»."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಅವಧಿ ಮುಗಿಯುವ 24 ಗಂಟೆ ಮೊದಲು ರದ್ದುಪಡಿಸದಿದ್ದರೆ ಚಂದಾದಾರಿಕೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. iPhone ಮತ್ತು iPad ನಲ್ಲಿ \"ಸೆಟ್ಟಿಂಗ್‌ಗಳು\" → ನಿಮ್ಮ ಹೆಸರು → \"ಚಂದಾದಾರಿಕೆಗಳು\" → BellTeam → \"ಚಂದಾದಾರಿಕೆ ರದ್ದುಮಾಡಿ\" ಮೂಲಕ, Mac ನಲ್ಲಿ App Store → \"ಖಾತೆ\" → \"ಚಂದಾದಾರಿಕೆಗಳು\" ಮೂಲಕ ರದ್ದುಪಡಿಸಿ."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구독은 기간이 끝나기 24시간 전까지 해지하지 않으면 자동으로 갱신됩니다. 해지는 iPhone과 iPad에서는 「설정」→ 내 이름 →「구독」→ BellTeam →「구독 취소」, Mac에서는 App Store →「계정」→「구독」에서 할 수 있습니다."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "കാലാവധി തീരുന്നതിന് 24 മണിക്കൂർ മുമ്പെങ്കിലും റദ്ദാക്കിയില്ലെങ്കിൽ സബ്സ്ക്രിപ്ഷൻ സ്വയം പുതുക്കപ്പെടും. iPhone, iPad എന്നിവയിൽ “ക്രമീകരണങ്ങൾ” → നിങ്ങളുടെ പേര് → “സബ്സ്ക്രിപ്ഷനുകൾ” → BellTeam → “സബ്സ്ക്രിപ്ഷൻ റദ്ദാക്കുക” എന്നിങ്ങനെയും, Mac-ൽ App Store → “അക്കൗണ്ട്” → “സബ്സ്ക്രിപ്ഷനുകൾ” വഴിയും റദ്ദാക്കാം."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सबस्क्रिप्शन कालावधी संपण्याच्या 24 तास आधी रद्द न केल्यास ते आपोआप नूतनीकरण होते. iPhone आणि iPad वर \"सेटिंग्ज\" → तुमचे नाव → \"सबस्क्रिप्शन\" → BellTeam → \"सबस्क्रिप्शन रद्द करा\" येथून, तर Mac वर App Store → \"खाते\" → \"सबस्क्रिप्शन\" येथून रद्द करा."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langganan diperbaharui secara automatik melainkan dibatalkan sekurang-kurangnya 24 jam sebelum tempoh tamat. Untuk membatalkan, pada iPhone dan iPad pergi ke “Tetapan” → nama anda → “Langganan” → BellTeam → “Batalkan Langganan”; pada Mac, pergi ke App Store → “Akaun” → “Langganan”."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonnementet fornyes automatisk, med mindre du sier det opp senest 24 timer før perioden utløper. Du sier det opp på iPhone og iPad under «Innstillinger» → navnet ditt → «Abonnementer» → BellTeam → «Avslutt abonnement», og på Mac i App Store → «Konto» → «Abonnementer»."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een abonnement wordt automatisch verlengd, tenzij je het uiterlijk 24 uur voor het einde van de periode opzegt. Opzeggen: op iPhone en iPad via Instellingen → je naam → Abonnementen → BellTeam → Abonnement annuleren; op de Mac via App Store → Account → Abonnementen."
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਗਾਹਕੀ ਆਪਣੇ ਆਪ ਨਵੀਂ ਹੁੰਦੀ ਰਹਿੰਦੀ ਹੈ, ਜਦ ਤੱਕ ਤੁਸੀਂ ਮਿਆਦ ਖਤਮ ਹੋਣ ਤੋਂ 24 ਘੰਟੇ ਪਹਿਲਾਂ ਰੱਦ ਨਾ ਕਰੋ। ਰੱਦ ਕਰਨ ਲਈ: iPhone ਅਤੇ iPad ਵਿੱਚ \"ਸੈਟਿੰਗਾਂ\" → ਆਪਣਾ ਨਾਮ → \"ਗਾਹਕੀਆਂ\" → BellTeam → \"ਗਾਹਕੀ ਰੱਦ ਕਰੋ\"; Mac ਵਿੱਚ App Store → \"ਖਾਤਾ\" → \"ਗਾਹਕੀਆਂ\"।"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subskrypcja odnawia się automatycznie, o ile nie anulujesz jej co najmniej 24 godziny przed końcem okresu. Na iPhonie i iPadzie anuluj w: Ustawienia → Twoje imię → Subskrypcje → BellTeam → Anuluj subskrypcję. Na Macu: App Store → Konto → Subskrypcje."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A assinatura renova automaticamente, a menos que seja cancelada até 24 horas antes do fim do período. No iPhone e iPad, cancele em Ajustes → seu nome → Assinaturas → BellTeam → Cancelar Assinatura; no Mac, em App Store → Conta → Assinaturas."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A subscrição renova automaticamente, a menos que a cancele pelo menos 24 horas antes do fim do período. Para cancelar: no iPhone e iPad, em Definições → o seu nome → Subscrições → BellTeam → Cancelar subscrição; no Mac, em App Store → Conta → Subscrições."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonamentul se reînnoiește automat, dacă nu îl anulați cu cel puțin 24 de ore înainte de sfârșitul perioadei. Pe iPhone și iPad anulați din „Setări” → numele dvs. → „Abonamente” → BellTeam → „Anulează abonamentul”; pe Mac, din App Store → „Cont” → „Abonamente”."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подписка продлевается автоматически, если не отменить её минимум за 24 часа до конца периода. Отмена: на iPhone и iPad — «Настройки» → ваше имя → «Подписки» → BellTeam → «Отменить подписку»; на Mac — App Store → «Учётная запись» → «Подписки»."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Predplatné sa automaticky obnovuje, ak ho nezrušíte aspoň 24 hodín pred koncom obdobia. Na iPhone a iPade ho zrušíte cez Nastavenia → vaše meno → Predplatné → BellTeam → Zrušiť predplatné, na Macu cez App Store → Účet → Predplatné."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Naročnina se samodejno obnovi, razen če jo prekličete vsaj 24 ur pred koncem obdobja. Preklic: v iPhonu in iPadu »Nastavitve« → vaše ime → »Naročnine« → BellTeam → »Prekliči naročnino«; v Macu App Store → »Račun« → »Naročnine«."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prenumerationen förnyas automatiskt om du inte säger upp den senast 24 timmar före periodens slut. På iPhone och iPad säger du upp den under Inställningar → ditt namn → Prenumerationer → BellTeam → Avsluta prenumerationen. På Mac gör du det via App Store → Konto → Prenumerationer."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "காலம் முடிவதற்கு 24 மணி நேரத்துக்கு முன் ரத்து செய்யாவிட்டால் சந்தா தானாகப் புதுப்பிக்கப்படும். ரத்து செய்ய: iPhone, iPad-ல் \"அமைப்புகள்\" → உங்கள் பெயர் → \"சந்தாக்கள்\" → BellTeam → \"சந்தாவை ரத்து செய்\"; Mac-ல் App Store → \"கணக்கு\" → \"சந்தாக்கள்\"."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "కాలవ్యవధి ముగిసే 24 గంటల ముందు వరకు రద్దు చేయకపోతే సబ్‌స్క్రిప్షన్ ఆటోమేటిగ్గా పునరుద్ధరించబడుతుంది. iPhone, iPadలో \"సెట్టింగ్‌లు\" → మీ పేరు → \"సబ్‌స్క్రిప్షన్‌లు\" → BellTeam → \"సబ్‌స్క్రిప్షన్ రద్దు చేయి\" నుంచి, Macలో App Store → \"ఖాతా\" → \"సబ్‌స్క్రిప్షన్‌లు\" నుంచి రద్దు చేయండి."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การสมัครสมาชิกจะต่ออายุอัตโนมัติ เว้นแต่จะยกเลิกก่อนสิ้นสุดระยะเวลาอย่างน้อย 24 ชั่วโมง วิธียกเลิก: บน iPhone และ iPad ไปที่ \"การตั้งค่า\" → ชื่อของคุณ → \"การสมัครสมาชิก\" → BellTeam → \"ยกเลิกการสมัครสมาชิก\" บน Mac ไปที่ App Store → \"บัญชี\" → \"การสมัครสมาชิก\""
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse otomatik olarak yenilenir. iPhone ve iPad'de iptal için \"Ayarlar\" → adınız → \"Abonelikler\" → BellTeam → \"Aboneliği İptal Et\" yolunu izleyin; Mac'te App Store → \"Hesap\" → \"Abonelikler\" bölümünü kullanın."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Підписка автоматично поновлюється, якщо її не скасувати щонайменше за 24 години до кінця періоду. Скасувати: на iPhone та iPad — «Параметри» → ваше ім’я → «Підписки» → BellTeam → «Скасувати підписку»; на Mac — App Store → «Обліковий запис» → «Підписки»."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gói đăng ký tự động gia hạn trừ khi bạn hủy ít nhất 24 giờ trước khi hết kỳ. Trên iPhone và iPad, hủy tại \"Cài đặt\" → tên của bạn → \"Đăng ký\" → BellTeam → \"Hủy đăng ký\". Trên Mac, hủy tại App Store → \"Tài khoản\" → \"Đăng ký\"."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "订阅会自动续订，除非在当前周期结束前 24 小时取消。取消方式：iPhone 和 iPad 上依次进入“设置”→ 你的姓名 →“订阅”→ BellTeam →“取消订阅”；Mac 上从 App Store →“账户”→“订阅”操作。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "除非在期間結束前至少 24 小時取消，否則訂閱會自動續訂。取消方式：iPhone 與 iPad 請至「設定」→ 您的名字 →「訂閱項目」→ BellTeam →「取消訂閱」；Mac 請至 App Store →「帳號」→「訂閱項目」。"
-          }
-        }
-      }
-    },
     "この端末のサインインを終えます。Appleの購読と、サーバーの会話・設定は消えません。もう一度サインインすると、続きから使えます。" : {
       "localizations" : {
         "bn" : {
@@ -333466,262 +333210,6 @@
         }
       }
     },
-    "決裁箱でコピーしたリンクを、ここに貼り付けてください" : {
-      "localizations" : {
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approval Box-এ কপি করা লিংক এখানে পেস্ট করুন"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enganxa aquí l'enllaç copiat a Approval Box"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vložte sem odkaz zkopírovaný v Approval Box"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indsæt det link, du har kopieret i Approval Box, her"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fügen Sie hier den in der Approval Box kopierten Link ein"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Επικολλήστε εδώ τον σύνδεσμο που αντιγράψατε στο Approval Box"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paste the link you copied in Approval Box here"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pega aquí el enlace copiado en Approval Box"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pega aquí el enlace copiado en Approval Box"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liitä tähän Approval Boxista kopioitu linkki"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collez ici le lien copié dans Approval Box"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collez ici le lien copié dans Approval Box"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "મંજૂરી બોક્સમાં કૉપિ કરેલી લિંક અહીં પેસ્ટ કરો"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approval Box में कॉपी किया लिंक यहाँ पेस्ट करें"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zalijepite ovdje vezu kopiranu u Approval Boxu"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Illeszd be ide az Approval Boxban másolt hivatkozást"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tempel tautan yang disalin di Approval Box di sini"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incolla qui il link copiato in Approval Box"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approval Box ನಲ್ಲಿ ನಕಲಿಸಿದ ಲಿಂಕ್ ಅನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "결재함에서 복사한 링크를 여기에 붙여넣으세요"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approval Box-ൽ പകർത്തിയ ലിങ്ക് ഇവിടെ ഒട്ടിക്കുക"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approval Box मध्ये कॉपी केलेली लिंक येथे पेस्ट करा"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tampal di sini pautan yang disalin dalam Approval Box"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lim inn lenken du kopierte i Approval Box her"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plak hier de link die je in Approval Box hebt gekopieerd"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approval Box ਵਿੱਚ ਕਾਪੀ ਕੀਤਾ ਲਿੰਕ ਇੱਥੇ ਪੇਸਟ ਕਰੋ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wklej tutaj link skopiowany w Approval Box"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cole aqui o link copiado no Approval Box"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cole aqui a ligação copiada no Approval Box"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lipiți aici linkul copiat în Approval Box"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вставьте сюда ссылку, скопированную в Approval Box"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sem vložte odkaz skopírovaný v Approval Box"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prilepite povezavo, kopirano v Approval Box"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klistra in länken du kopierade i Approval Box här"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approval Box இல் நகலெடுத்த இணைப்பை இங்கே ஒட்டவும்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approval Boxలో కాపీ చేసిన లింక్‌ను ఇక్కడ అతికించండి"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "วางลิงก์ที่คัดลอกจาก Approval Box ที่นี่"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approval Box'ta kopyaladığınız bağlantıyı buraya yapıştırın"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вставте сюди посилання, скопійоване в Approval Box"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hãy dán vào đây liên kết đã sao chép trong Approval Box"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请将在 Approval Box 中复制的链接粘贴到此处"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請將在 Approval Box 複製的連結貼到這裡"
-          }
-        }
-      }
-    },
     "決裁箱で開く" : {
       "localizations" : {
         "bn" : {
@@ -426209,1286 +425697,6 @@
         }
       }
     },
-    "購読する前に、必ずお読みください" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Please read before subscribing"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "订阅前请务必阅读"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "訂閱前請務必閱讀"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구독하기 전에 꼭 읽어 주세요"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Léelo antes de suscribirte"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Léelo antes de suscribirte"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À lire avant de vous abonner"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À lire avant de vous abonner"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitte vor dem Abonnieren lesen"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da leggere prima di abbonarti"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leia antes de assinar"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leia antes de subscrever"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lees dit voordat je je abonneert"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прочитайте перед подпиской"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Обов’язково прочитайте перед підпискою"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przeczytaj obowiązkowo przed zasubskrybowaniem"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abone olmadan önce mutlaka okuyun"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vui lòng đọc kỹ trước khi đăng ký"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "โปรดอ่านก่อนสมัครสมาชิก"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Harap baca sebelum berlangganan"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sila baca sebelum melanggan"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सब्सक्राइब करने से पहले ज़रूर पढ़ें"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "সাবস্ক্রাইব করার আগে অবশ্যই পড়ুন"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "சந்தா பெறும் முன் கட்டாயம் படிக்கவும்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "సబ్‌స్క్రైబ్ చేసే ముందు తప్పక చదవండి"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सबस्क्राइब करण्यापूर्वी अवश्य वाचा"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "સબ્સ્ક્રાઇબ કરતાં પહેલાં જરૂર વાંચો"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಚಂದಾದಾರರಾಗುವ ಮೊದಲು ಖಂಡಿತ ಓದಿ"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "സബ്സ്ക്രൈബ് ചെയ്യുന്നതിന് മുമ്പ് ദയവായി വായിക്കുക"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਗਾਹਕੀ ਲੈਣ ਤੋਂ ਪਹਿਲਾਂ ਜ਼ਰੂਰ ਪੜ੍ਹੋ"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Llegeix això abans de subscriure't"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Před předplatným si to prosím přečtěte"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Læs dette, før du abonnerer"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Διαβάστε πριν εγγραφείτε στη συνδρομή"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lue tämä ennen tilaamista"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pročitajte prije pretplate"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Előfizetés előtt feltétlenül olvasd el"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les dette før du abonnerer"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Citește înainte de a te abona"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pred predplatným si to prečítajte"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preberite pred naročilom"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läs detta innan du prenumererar"
-          }
-        }
-      }
-    },
-    "親の端末と、登録したすべての子の端末を失うと、運営のサーバーにある端末の登録は取り戻せません。その場合、新しい端末では新しく登録し直しになります。購読そのものはApp Storeで管理され、解約や復元はApp Storeからできます。自分のBellTeamサーバーのデータは、自分のサーバーに残ります。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you lose the parent device and all registered child devices, the device registrations on the operator's server cannot be recovered. You would then have to register again on a new device. The subscription itself is managed by the App Store, and you can cancel or restore it there. Data on your own BellTeam server stays on your own server."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果丢失父设备和所有已注册的子设备，运营方服务器上的设备注册将无法找回。届时需要在新设备上重新注册。订阅本身由 App Store 管理，可在 App Store 中取消或恢复。你自己的 BellTeam 服务器上的数据会保留在你自己的服务器上。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "若遺失父裝置和所有已註冊的子裝置，營運方伺服器上的裝置註冊將無法找回。屆時需要在新裝置上重新註冊。訂閱本身由 App Store 管理，可在 App Store 中取消或恢復。你自己的 BellTeam 伺服器上的資料會保留在你自己的伺服器上。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "부모 기기와 등록한 모든 자식 기기를 잃으면 운영 서버에 있는 기기 등록을 되찾을 수 없습니다. 그 경우 새 기기에서 처음부터 다시 등록해야 합니다. 구독 자체는 App Store에서 관리되며, 해지와 복원은 App Store에서 할 수 있습니다. 내 BellTeam 서버의 데이터는 내 서버에 남습니다."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si pierdes el dispositivo padre y todos los dispositivos hijo registrados, no podrás recuperar el registro de dispositivos que está en el servidor del operador. Tendrás que registrarte de nuevo en un dispositivo nuevo. La suscripción se gestiona en el App Store, donde puedes cancelarla o restaurarla. Los datos de tu propio servidor BellTeam permanecen en tu servidor."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si pierdes el dispositivo padre y todos los dispositivos hijo registrados, no podrás recuperar el registro de dispositivos que está en el servidor del operador. Tendrás que registrarte de nuevo en un dispositivo nuevo. La suscripción se administra en el App Store, donde puedes cancelarla o restaurarla. Los datos de tu propio servidor BellTeam se quedan en tu servidor."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si vous perdez l’appareil parent et tous les appareils enfants enregistrés, les enregistrements d’appareils stockés sur le serveur de l’exploitant ne pourront pas être récupérés. Vous devrez alors vous réenregistrer sur un nouvel appareil. L’abonnement lui-même est géré par l’App Store, où vous pouvez le résilier ou le restaurer. Les données de votre propre serveur BellTeam restent sur votre serveur."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si vous perdez l’appareil parent et tous les appareils enfants enregistrés, les enregistrements d’appareils stockés sur le serveur de l’exploitant ne pourront pas être récupérés. Vous devrez alors vous réenregistrer sur un nouvel appareil. L’abonnement lui-même est géré par l’App Store, où vous pouvez le résilier ou le restaurer. Les données de votre propre serveur BellTeam restent sur votre serveur."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn Sie das Eltern-Gerät und alle registrierten Kind-Geräte verlieren, lassen sich die Geräteregistrierungen auf dem Server des Betreibers nicht wiederherstellen. Auf einem neuen Gerät müssen Sie sich dann neu registrieren. Das Abo selbst wird über den App Store verwaltet; dort können Sie es kündigen oder wiederherstellen. Die Daten Ihres eigenen BellTeam-Servers bleiben auf Ihrem eigenen Server."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se perdi il dispositivo genitore e tutti i dispositivi figlio registrati, le registrazioni dei dispositivi sul server dell’operatore non potranno essere recuperate. Dovrai registrarti di nuovo su un nuovo dispositivo. L’abbonamento è gestito dall’App Store, dove puoi annullarlo o ripristinarlo. I dati del tuo server BellTeam restano sul tuo server."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se você perder o dispositivo pai e todos os dispositivos filho registrados, não será possível recuperar os registros de dispositivos que estão no servidor do operador. Nesse caso, será preciso registrar tudo de novo em um dispositivo novo. A assinatura em si é gerenciada pela App Store, onde você pode cancelá-la ou restaurá-la. Os dados do seu próprio servidor BellTeam ficam no seu servidor."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se perder o dispositivo principal e todos os dispositivos secundários registados, os registos de dispositivos existentes no servidor do operador não poderão ser recuperados. Nesse caso, terá de se registar de novo num dispositivo novo. A subscrição em si é gerida pela App Store, onde pode cancelá-la ou restaurá-la. Os dados do seu próprio servidor BellTeam ficam no seu servidor."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als je het ouderapparaat en alle geregistreerde kindapparaten kwijtraakt, zijn de apparaatregistraties op de server van de beheerder niet meer terug te halen. Je moet je dan opnieuw registreren op een nieuw apparaat. Het abonnement zelf wordt beheerd via de App Store, waar je het kunt opzeggen of herstellen. De gegevens op je eigen BellTeam-server blijven op je eigen server."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Если вы потеряете родительское устройство и все зарегистрированные дочерние устройства, регистрации устройств на сервере оператора восстановить будет нельзя. Тогда на новом устройстве придётся регистрироваться заново. Сама подписка управляется через App Store, там её можно отменить или восстановить. Данные вашего собственного сервера BellTeam остаются на вашем сервере."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Якщо втратити батьківський пристрій і всі зареєстровані дочірні пристрої, реєстрацію пристроїв на сервері оператора відновити не можна. Тоді на новому пристрої доведеться реєструватися заново. Саму підписку керується в App Store, скасувати й відновити її можна там. Дані вашого сервера BellTeam залишаються на вашому сервері."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeśli utracisz urządzenie nadrzędne i wszystkie zarejestrowane urządzenia podrzędne, rejestracji urządzeń na serwerze operatora nie da się odzyskać. Na nowym urządzeniu trzeba będzie wtedy zarejestrować się od nowa. Sama subskrypcja jest zarządzana w App Store, tam też ją anulujesz lub przywrócisz. Dane Twojego serwera BellTeam pozostają na Twoim serwerze."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ana cihazı ve kayıtlı tüm alt cihazları kaybederseniz, işletmenin sunucusundaki cihaz kaydı geri alınamaz. Bu durumda yeni cihazda baştan kayıt yapmanız gerekir. Abonelik App Store tarafından yönetilir; iptal ve geri yükleme App Store’dan yapılır. Kendi BellTeam sunucunuzun verileri kendi sunucunuzda kalır."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nếu mất thiết bị chính và tất cả thiết bị con đã đăng ký, bạn không thể khôi phục việc đăng ký thiết bị trên máy chủ của nhà vận hành. Khi đó, thiết bị mới phải đăng ký lại từ đầu. Bản thân gói đăng ký do App Store quản lý; bạn hủy và khôi phục qua App Store. Dữ liệu của máy chủ BellTeam của bạn vẫn nằm trên máy chủ của bạn."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "หากสูญเสียอุปกรณ์หลักและอุปกรณ์ย่อยที่ลงทะเบียนไว้ทั้งหมด จะกู้คืนการลงทะเบียนอุปกรณ์บนเซิร์ฟเวอร์ของผู้ให้บริการไม่ได้ และอุปกรณ์ใหม่จะต้องลงทะเบียนใหม่ ส่วนการสมัครสมาชิกจัดการผ่าน App Store ยกเลิกและกู้คืนได้ที่ App Store ข้อมูลของเซิร์ฟเวอร์ BellTeam ของคุณจะยังอยู่บนเซิร์ฟเวอร์ของคุณ"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jika Anda kehilangan perangkat induk dan semua perangkat anak yang terdaftar, pendaftaran perangkat di server operator tidak dapat dipulihkan. Perangkat baru harus mendaftar ulang. Langganan itu sendiri dikelola App Store; pembatalan dan pemulihan dilakukan lewat App Store. Data server BellTeam Anda tetap ada di server Anda."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jika anda kehilangan peranti induk dan semua peranti anak yang didaftarkan, pendaftaran peranti pada pelayan operator tidak dapat dipulihkan. Peranti baharu perlu didaftarkan semula. Langganan itu sendiri diurus oleh App Store; pembatalan dan pemulihan dibuat melalui App Store. Data pelayan BellTeam anda kekal pada pelayan anda."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अगर आप पैरेंट डिवाइस और सभी रजिस्टर किए चाइल्ड डिवाइस खो देते हैं, तो ऑपरेटर के सर्वर पर डिवाइस का रजिस्ट्रेशन वापस नहीं मिल सकता। तब नए डिवाइस पर नए सिरे से रजिस्टर करना होगा। सब्सक्रिप्शन खुद App Store से मैनेज होता है, रद्द करना और रिस्टोर करना App Store से होता है। आपके अपने BellTeam सर्वर का डेटा आपके सर्वर पर ही रहता है।"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "প্যারেন্ট ডিভাইস ও নিবন্ধিত সব চাইল্ড ডিভাইস হারিয়ে গেলে অপারেটরের সার্ভারে ডিভাইসের নিবন্ধন ফেরত পাওয়া যায় না। তখন নতুন ডিভাইসে নতুন করে নিবন্ধন করতে হবে। সাবস্ক্রিপশন নিজে App Store-এ পরিচালিত হয়; বাতিল ও পুনরুদ্ধার App Store থেকে করা যায়। আপনার নিজের BellTeam সার্ভারের ডেটা আপনার সার্ভারেই থাকে।"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "பெற்றோர் சாதனத்தையும் பதிவு செய்த அனைத்து குழந்தை சாதனங்களையும் இழந்தால், இயக்குநரின் சேவையகத்திலுள்ள சாதனப் பதிவை மீட்க முடியாது. அப்போது புதிய சாதனத்தில் மீண்டும் புதிதாகப் பதிவு செய்ய வேண்டும். சந்தா App Store-இல் நிர்வகிக்கப்படுகிறது; ரத்து செய்வதும் மீட்பதும் App Store-இல் செய்யலாம். உங்கள் BellTeam சேவையகத் தரவு உங்கள் சேவையகத்திலேயே இருக்கும்."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "పేరెంట్ పరికరం మరియు నమోదు చేసిన అన్ని చైల్డ్ పరికరాలను కోల్పోతే, ఆపరేటర్ సర్వర్‌లోని పరికర నమోదును తిరిగి పొందలేరు. అప్పుడు కొత్త పరికరంలో మళ్లీ కొత్తగా నమోదు చేయాలి. సబ్‌స్క్రిప్షన్‌ను App Store నిర్వహిస్తుంది; రద్దు, పునరుద్ధరణ App Store నుండే చేయవచ్చు. మీ సొంత BellTeam సర్వర్ డేటా మీ సర్వర్‌లోనే ఉంటుంది."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पालक डिव्हाइस आणि नोंदवलेली सर्व चाइल्ड डिव्हाइस हरवल्यास, ऑपरेटरच्या सर्व्हरवरील डिव्हाइस नोंदणी परत मिळवता येत नाही. तेव्हा नवीन डिव्हाइसवर पुन्हा नव्याने नोंदणी करावी लागेल. सबस्क्रिप्शन स्वतः App Store मध्ये व्यवस्थापित होते; रद्द करणे आणि रिस्टोअर App Store मधून करता येते. तुमच्या स्वतःच्या BellTeam सर्व्हरचा डेटा तुमच्या सर्व्हरवरच राहतो."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "પેરેન્ટ ડિવાઇસ અને નોંધાયેલા બધા ચાઇલ્ડ ડિવાઇસ ગુમાવો તો ઑપરેટરના સર્વર પરનું ડિવાઇસ રજિસ્ટ્રેશન પાછું મળતું નથી. ત્યારે નવા ડિવાઇસ પર નવેસરથી નોંધણી કરવી પડશે. સબ્સ્ક્રિપ્શન પોતે App Store માં મેનેજ થાય છે; રદ કરવું અને રીસ્ટોર App Store માંથી થાય છે. તમારા પોતાના BellTeam સર્વરનો ડેટા તમારા સર્વર પર જ રહે છે."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಪೋಷಕ ಸಾಧನ ಮತ್ತು ನೋಂದಾಯಿಸಿದ ಎಲ್ಲ ಚೈಲ್ಡ್ ಸಾಧನಗಳನ್ನು ಕಳೆದುಕೊಂಡರೆ, ಆಪರೇಟರ್‌ನ ಸರ್ವರ್‌ನಲ್ಲಿರುವ ಸಾಧನ ನೋಂದಣಿಯನ್ನು ಮರಳಿ ಪಡೆಯಲಾಗದು. ಆಗ ಹೊಸ ಸಾಧನದಲ್ಲಿ ಹೊಸದಾಗಿ ನೋಂದಾಯಿಸಬೇಕು. ಚಂದಾದಾರಿಕೆಯನ್ನು App Store ನಿರ್ವಹಿಸುತ್ತದೆ; ರದ್ದು ಮತ್ತು ಮರುಸ್ಥಾಪನೆ App Store ನಿಂದ ಮಾಡಬಹುದು. ನಿಮ್ಮ ಸ್ವಂತ BellTeam ಸರ್ವರ್‌ನ ಡೇಟಾ ನಿಮ್ಮ ಸರ್ವರ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "പാരന്റ് ഉപകരണവും രജിസ്റ്റർ ചെയ്ത എല്ലാ ചൈൽഡ് ഉപകരണങ്ങളും നഷ്ടപ്പെട്ടാൽ, ഓപ്പറേറ്ററുടെ സെർവറിലെ ഉപകരണ രജിസ്ട്രേഷൻ വീണ്ടെടുക്കാനാവില്ല. അപ്പോൾ പുതിയ ഉപകരണത്തിൽ വീണ്ടും രജിസ്റ്റർ ചെയ്യണം. സബ്സ്ക്രിപ്ഷൻ App Store ആണ് നിയന്ത്രിക്കുന്നത്; റദ്ദാക്കലും പുനഃസ്ഥാപിക്കലും App Store-ൽ നിന്ന് ചെയ്യാം. നിങ്ങളുടെ സ്വന്തം BellTeam സെർവറിലെ ഡാറ്റ നിങ്ങളുടെ സെർവറിൽ തന്നെ തുടരും."
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਜੇ ਤੁਸੀਂ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਅਤੇ ਸਾਰੇ ਰਜਿਸਟਰ ਕੀਤੇ ਚਾਈਲਡ ਡਿਵਾਈਸ ਗੁਆ ਦਿੰਦੇ ਹੋ, ਤਾਂ ਆਪਰੇਟਰ ਦੇ ਸਰਵਰ ’ਤੇ ਡਿਵਾਈਸ ਦੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਵਾਪਸ ਨਹੀਂ ਮਿਲ ਸਕਦੀ। ਫਿਰ ਨਵੇਂ ਡਿਵਾਈਸ ’ਤੇ ਦੁਬਾਰਾ ਰਜਿਸਟਰ ਕਰਨਾ ਪਵੇਗਾ। ਗਾਹਕੀ ਖ਼ੁਦ App Store ਸੰਭਾਲਦਾ ਹੈ; ਰੱਦ ਕਰਨਾ ਅਤੇ ਬਹਾਲ ਕਰਨਾ App Store ਤੋਂ ਹੋ ਸਕਦਾ ਹੈ। ਤੁਹਾਡੇ ਆਪਣੇ BellTeam ਸਰਵਰ ਦਾ ਡੇਟਾ ਤੁਹਾਡੇ ਸਰਵਰ ’ਤੇ ਹੀ ਰਹਿੰਦਾ ਹੈ।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si perds el dispositiu pare i tots els dispositius fill registrats, no es pot recuperar el registre dels dispositius al servidor de l'operador. Llavors, al dispositiu nou hauràs de tornar a registrar-te. La subscripció es gestiona a l'App Store, des d'on pots cancel·lar-la i restaurar-la. Les dades del teu servidor BellTeam romanen al teu servidor."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokud ztratíte nadřazené zařízení i všechna registrovaná podřízená zařízení, registraci zařízení na serveru provozovatele nelze obnovit. Na novém zařízení se pak budete muset zaregistrovat znovu. Samotné předplatné spravuje App Store, kde ho můžete zrušit i obnovit. Data vašeho serveru BellTeam zůstávají na vašem serveru."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mister du den overordnede enhed og alle registrerede underordnede enheder, kan enhedsregistreringen på operatørens server ikke gendannes. Så skal du registrere dig forfra på den nye enhed. Selve abonnementet administreres i App Store, hvor du kan opsige og gendanne det. Data på din egen BellTeam-server forbliver på din egen server."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Αν χάσετε τη γονική συσκευή και όλες τις καταχωρισμένες παιδικές συσκευές, η καταχώριση συσκευών στον διακομιστή του φορέα λειτουργίας δεν μπορεί να ανακτηθεί. Τότε θα χρειαστεί νέα καταχώριση στη νέα συσκευή. Η ίδια η συνδρομή διαχειρίζεται από το App Store, όπου μπορείτε να την ακυρώσετε και να την επαναφέρετε. Τα δεδομένα του δικού σας διακομιστή BellTeam παραμένουν στον δικό σας διακομιστή."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jos menetät päälaitteen ja kaikki rekisteröidyt lapsilaitteet, laitteiden rekisteröintiä ylläpitäjän palvelimella ei voi palauttaa. Silloin uusi laite on rekisteröitävä alusta. Tilausta hallitaan App Storessa, jossa voit perua ja palauttaa sen. Oman BellTeam-palvelimesi tiedot pysyvät omalla palvelimellasi."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ako izgubite nadređeni uređaj i sve registrirane podređene uređaje, registracija uređaja na poslužitelju operatera ne može se vratiti. Tada se novi uređaj mora ponovno registrirati. Samom pretplatom upravlja App Store, gdje je možete otkazati i vratiti. Podaci vašeg BellTeam poslužitelja ostaju na vašem poslužitelju."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ha elveszíted a szülő eszközt és az összes regisztrált gyermek eszközt, az eszközök regisztrációja az üzemeltető szerverén nem állítható vissza. Ilyenkor az új eszközön újra regisztrálni kell. Magát az előfizetést az App Store kezeli, ott mondhatod le és állíthatod vissza. A saját BellTeam-szervered adatai a saját szervereden maradnak."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mister du foreldreenheten og alle registrerte barneenheter, kan enhetsregistreringen på operatørens server ikke gjenopprettes. Da må du registrere deg på nytt på den nye enheten. Selve abonnementet administreres i App Store, der du kan si det opp og gjenopprette det. Data på din egen BellTeam-server blir værende på din egen server."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dacă pierzi dispozitivul părinte și toate dispozitivele copil înregistrate, înregistrarea dispozitivelor de pe serverul operatorului nu poate fi recuperată. Atunci, pe noul dispozitiv va trebui să te înregistrezi din nou. Abonamentul în sine este gestionat de App Store, unde îl poți anula și restaura. Datele serverului tău BellTeam rămân pe serverul tău."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ak stratíte nadradené zariadenie aj všetky registrované podriadené zariadenia, registráciu zariadení na serveri prevádzkovateľa nie je možné obnoviť. Na novom zariadení sa potom musíte zaregistrovať odznova. Samotné predplatné spravuje App Store, kde ho môžete zrušiť aj obnoviť. Údaje vášho servera BellTeam zostávajú na vašom serveri."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Če izgubite nadrejeno napravo in vse registrirane podrejene naprave, registracije naprav na strežniku upravljavca ni mogoče obnoviti. Takrat se morate v novi napravi registrirati znova. Naročnino samo upravlja App Store, kjer jo lahko prekličete in obnovite. Podatki vašega strežnika BellTeam ostanejo na vašem strežniku."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Om du förlorar föräldraenheten och alla registrerade barnenheter kan enhetsregistreringen på operatörens server inte återskapas. Då måste du registrera dig på nytt på den nya enheten. Själva prenumerationen hanteras i App Store, där du kan säga upp och återställa den. Data på din egen BellTeam-server finns kvar på din egen server."
-          }
-        }
-      }
-    },
-    "これは、運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のためです。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is because of our privacy policy: the operator's server holds no personally identifiable information at all, encrypted or not."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这是出于隐私保护方针：运营方服务器不保存任何可识别个人身份的信息，无论是否加密。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這是出於隱私保護方針：營運方伺服器不保存任何可識別個人身分的資訊，無論是否加密。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이는 운영 서버가 암호화 여부와 관계없이 개인을 식별할 수 있는 정보를 일절 보관하지 않는다는 개인정보 보호 방침 때문입니다."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto se debe a nuestra política de privacidad: el servidor del operador no almacena ninguna información que identifique a personas, ni cifrada ni sin cifrar."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto se debe a nuestra política de privacidad: el servidor del operador no almacena ninguna información que identifique a personas, ni cifrada ni sin cifrar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cela découle de notre politique de confidentialité : le serveur de l’exploitant ne conserve aucune information permettant d’identifier une personne, chiffrée ou non."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C’est en raison de notre politique de confidentialité : le serveur de l’exploitant ne conserve aucun renseignement permettant d’identifier une personne, chiffré ou non."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das liegt an unserer Datenschutzrichtlinie: Der Server des Betreibers speichert keinerlei personenbezogene Daten, ob verschlüsselt oder nicht."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il motivo è la nostra politica sulla privacy: il server dell’operatore non conserva alcuna informazione che identifichi le persone, né cifrata né in chiaro."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isso se deve à nossa política de privacidade: o servidor do operador não guarda nenhuma informação que identifique pessoas, com ou sem criptografia."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isto deve-se à nossa política de privacidade: o servidor do operador não guarda qualquer informação que identifique pessoas, cifrada ou não."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dit komt door ons privacybeleid: de server van de beheerder bewaart geen enkele persoonsgegevens, versleuteld of niet."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это связано с политикой конфиденциальности: сервер оператора не хранит никакой информации, позволяющей установить личность, ни в зашифрованном, ни в открытом виде."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Це випливає з політики захисту персональних даних: сервер оператора не зберігає жодних даних, що ідентифікують особу, ні зашифрованих, ні відкритих."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wynika to z zasad ochrony prywatności: serwer operatora nie przechowuje żadnych danych osobowych, ani szyfrowanych, ani nie."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunun nedeni, işletmenin sunucusunda şifreli olsun olmasın kişiyi tanımlayabilecek hiçbir bilginin tutulmadığı gizlilik politikasıdır."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đây là do chính sách bảo vệ thông tin cá nhân: máy chủ của nhà vận hành không lưu bất kỳ thông tin nhận dạng cá nhân nào, dù có mã hóa hay không."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เป็นไปตามนโยบายคุ้มครองข้อมูลส่วนบุคคลที่เซิร์ฟเวอร์ของผู้ให้บริการไม่เก็บข้อมูลที่ระบุตัวบุคคลได้เลย ไม่ว่าจะเข้ารหัสหรือไม่ก็ตาม"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ini sesuai kebijakan perlindungan data pribadi: server operator tidak menyimpan informasi pengenal pribadi apa pun, baik terenkripsi maupun tidak."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ini mengikut dasar perlindungan data peribadi: pelayan operator tidak menyimpan sebarang maklumat yang mengenal pasti individu, sama ada disulitkan atau tidak."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यह निजी जानकारी की सुरक्षा की नीति के कारण है: ऑपरेटर के सर्वर पर, एन्क्रिप्टेड हो या नहीं, व्यक्ति की पहचान कराने वाली कोई जानकारी नहीं रखी जाती।"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এটি ব্যক্তিগত তথ্য সুরক্ষার নীতির কারণে: এনক্রিপ্ট করা হোক বা না হোক, অপারেটরের সার্ভারে ব্যক্তি শনাক্ত করার মতো কোনো তথ্য রাখা হয় না।"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "குறியாக்கம் செய்தாலும் செய்யாவிட்டாலும், நபரை அடையாளம் காட்டும் எந்தத் தகவலையும் இயக்குநரின் சேவையகம் வைத்திருக்காது என்ற தனியுரிமைக் கொள்கையின் காரணமாக இது."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ఎన్‌క్రిప్ట్ చేసినా చేయకపోయినా, వ్యక్తిని గుర్తించే ఏ సమాచారాన్నీ ఆపరేటర్ సర్వర్ ఉంచుకోదనే గోప్యతా విధానం వల్ల ఇది."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "हे वैयक्तिक माहिती संरक्षण धोरणामुळे आहे: एन्क्रिप्ट केलेली असो वा नसो, व्यक्तीची ओळख पटवणारी कोणतीही माहिती ऑपरेटरच्या सर्व्हरवर ठेवली जात नाही."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "આ વ્યક્તિગત માહિતી સુરક્ષાની નીતિને કારણે છે: એન્ક્રિપ્ટ કરેલી હોય કે ન હોય, વ્યક્તિને ઓળખી શકાય તેવી કોઈ માહિતી ઑપરેટરના સર્વર પર રાખવામાં આવતી નથી."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿರಲಿ ಇಲ್ಲದಿರಲಿ, ವ್ಯಕ್ತಿಯನ್ನು ಗುರುತಿಸುವ ಯಾವುದೇ ಮಾಹಿತಿಯನ್ನು ಆಪರೇಟರ್‌ನ ಸರ್ವರ್ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ ಎಂಬ ಗೌಪ್ಯತಾ ನೀತಿಯ ಕಾರಣ ಇದು."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഇത് സ്വകാര്യതാ നയം കാരണമാണ്: ഓപ്പറേറ്ററുടെ സെർവർ വ്യക്തിയെ തിരിച്ചറിയാവുന്ന ഒരു വിവരവും, എൻക്രിപ്റ്റ് ചെയ്തതോ അല്ലാത്തതോ, സൂക്ഷിക്കുന്നില്ല."
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਇਹ ਪਰਦੇਦਾਰੀ ਨੀਤੀ ਕਰਕੇ ਹੈ: ਆਪਰੇਟਰ ਦਾ ਸਰਵਰ ਕੋਈ ਵੀ ਪਛਾਣਯੋਗ ਨਿੱਜੀ ਜਾਣਕਾਰੀ, ਏਨਕ੍ਰਿਪਟ ਕੀਤੀ ਹੋਵੇ ਜਾਂ ਨਾ, ਨਹੀਂ ਰੱਖਦਾ।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Això es deu a la política de privadesa: el servidor de l'operador no conserva cap informació que identifiqui persones, ni xifrada ni sense xifrar."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Důvodem je zásada ochrany osobních údajů: server provozovatele neuchovává žádné údaje identifikující osobu, ať už šifrované, nebo ne."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Det skyldes privatlivspolitikken: Operatørens server gemmer ingen personidentificerbare oplysninger, hverken krypterede eller ukrypterede."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Αυτό οφείλεται στην πολιτική προστασίας προσωπικών δεδομένων: ο διακομιστής του φορέα λειτουργίας δεν διατηρεί καμία πληροφορία που προσδιορίζει πρόσωπα, κρυπτογραφημένη ή μη."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Syynä on tietosuojalinjaus: ylläpitäjän palvelin ei säilytä henkilöä tunnistavia tietoja, ei salattuina eikä salaamattomina."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To je zbog pravila zaštite privatnosti: poslužitelj operatera ne pohranjuje nikakve podatke kojima se može identificirati osoba, ni šifrirane ni nešifrirane."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ez az adatvédelmi irányelv miatt van így: az üzemeltető szervere semmilyen személyt azonosító adatot nem tárol, sem titkosítva, sem titkosítás nélkül."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dette skyldes personvernpolicyen: Operatørens server lagrer ingen personidentifiserbar informasjon, verken kryptert eller ukryptert."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aceasta se datorează politicii de confidențialitate: serverul operatorului nu păstrează nicio informație care identifică persoane, criptată sau necriptată."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dôvodom je zásada ochrany osobných údajov: server prevádzkovateľa neuchováva žiadne údaje identifikujúce osobu, šifrované ani nešifrované."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To je zaradi pravilnika o zasebnosti: strežnik upravljavca ne hrani nobenih podatkov, po katerih bi bilo mogoče prepoznati osebo, niti šifriranih niti nešifriranih."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Det beror på integritetspolicyn: operatörens server lagrar ingen personidentifierbar information, vare sig krypterad eller okrypterad."
-          }
-        }
-      }
-    },
-    "親の端末が壊れたり失くなったりしても子の端末から親に昇格できるよう、スマホ・タブレット・Macの子の端末を少なくとも1台登録しておくことを強くお勧めします。WindowsとLinuxのPCは子として登録できますが、親には昇格できません。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So that a child device can be promoted to parent if the parent device breaks or is lost, we strongly recommend registering at least one child device that is a phone, tablet, or Mac. Windows and Linux PCs can be registered as children but cannot be promoted to parent."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为了在父设备损坏或丢失时能将子设备升级为父设备，强烈建议至少注册 1 台手机、平板或 Mac 作为子设备。Windows 和 Linux 电脑可注册为子设备，但无法升级为父设备。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "為了在父裝置損壞或遺失時能將子裝置升級為父裝置，強烈建議至少註冊 1 台手機、平板或 Mac 作為子裝置。Windows 和 Linux 電腦可註冊為子裝置，但無法升級為父裝置。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "부모 기기가 고장 나거나 분실되어도 자식 기기를 부모로 승격할 수 있도록, 스마트폰·태블릿·Mac 자식 기기를 최소 1대 등록해 두기를 강력히 권장합니다. Windows와 Linux PC는 자식으로 등록할 수 있지만 부모로 승격할 수 없습니다."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para poder promover un dispositivo hijo a padre si el padre se rompe o se pierde, te recomendamos encarecidamente registrar al menos un dispositivo hijo que sea móvil, tableta o Mac. Los PC con Windows y Linux se pueden registrar como hijo, pero no se pueden promover a padre."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para poder promover un dispositivo hijo a padre si el padre se rompe o se pierde, te recomendamos encarecidamente registrar al menos un dispositivo hijo que sea móvil, tableta o Mac. Los PC con Windows y Linux se pueden registrar como hijo, pero no se pueden promover a padre."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour pouvoir promouvoir un appareil enfant en parent si l’appareil parent est cassé ou perdu, nous vous recommandons vivement d’enregistrer au moins un appareil enfant parmi un smartphone, une tablette ou un Mac. Les PC Windows et Linux peuvent être enregistrés comme enfants, mais ne peuvent pas devenir parents."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour pouvoir promouvoir un appareil enfant en parent si l’appareil parent est cassé ou perdu, nous vous recommandons vivement d’enregistrer au moins un appareil enfant parmi un smartphone, une tablette ou un Mac. Les PC Windows et Linux peuvent être enregistrés comme enfants, mais ne peuvent pas devenir parents."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Damit ein Kind-Gerät zum Eltern-Gerät aufgestuft werden kann, falls das Eltern-Gerät defekt ist oder verloren geht, empfehlen wir dringend, mindestens ein Kind-Gerät (Smartphone, Tablet oder Mac) zu registrieren. Windows- und Linux-PCs können als Kind registriert, aber nicht zum Eltern-Gerät aufgestuft werden."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perché un dispositivo figlio possa diventare genitore se il genitore si rompe o va perso, consigliamo vivamente di registrare almeno un dispositivo figlio tra smartphone, tablet o Mac. I PC Windows e Linux possono essere registrati come figlio, ma non possono diventare genitore."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para poder promover um dispositivo filho a pai se o pai quebrar ou for perdido, recomendamos fortemente registrar pelo menos um dispositivo filho que seja celular, tablet ou Mac. PCs com Windows e Linux podem ser registrados como filho, mas não podem ser promovidos a pai."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para poder promover um dispositivo secundário a principal se o principal avariar ou se perder, recomendamos vivamente registar pelo menos um dispositivo secundário que seja telemóvel, tablet ou Mac. Os PC Windows e Linux podem ser registados como secundários, mas não podem ser promovidos a principal."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zodat een kindapparaat kan worden gepromoveerd tot ouder als het ouderapparaat kapotgaat of zoekraakt, raden we sterk aan ten minste één kindapparaat te registreren: een telefoon, tablet of Mac. Windows- en Linux-pc's kunnen als kind worden geregistreerd, maar niet tot ouder worden gepromoveerd."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чтобы дочернее устройство можно было повысить до родительского, если родительское сломается или потеряется, настоятельно рекомендуем зарегистрировать хотя бы одно дочернее устройство: смартфон, планшет или Mac. ПК с Windows и Linux можно зарегистрировать как дочерние, но нельзя повысить до родительских."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Щоб у разі поломки чи втрати батьківського пристрою можна було підвищити дочірній пристрій до батьківського, наполегливо радимо зареєструвати принаймні один дочірній пристрій: смартфон, планшет або Mac. ПК з Windows і Linux можна зареєструвати як дочірні, але підвищити до батьківських не можна."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aby w razie awarii lub zgubienia urządzenia nadrzędnego móc awansować urządzenie podrzędne, zdecydowanie zalecamy zarejestrować co najmniej jedno urządzenie podrzędne: smartfon, tablet lub Mac. Komputery z Windows i Linux można zarejestrować jako podrzędne, ale nie można ich awansować."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ana cihaz bozulur veya kaybolursa bir alt cihazı ana cihaza yükseltebilmek için, telefon, tablet veya Mac’ten en az bir alt cihaz kaydetmenizi önemle öneririz. Windows ve Linux PC’ler alt cihaz olarak kaydedilebilir ancak ana cihaza yükseltilemez."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Để có thể nâng thiết bị con lên làm thiết bị chính khi thiết bị chính hỏng hoặc mất, chúng tôi rất khuyên bạn đăng ký ít nhất một thiết bị con là điện thoại, máy tính bảng hoặc Mac. PC Windows và Linux có thể đăng ký làm thiết bị con nhưng không thể nâng lên làm thiết bị chính."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เพื่อให้เลื่อนอุปกรณ์ย่อยขึ้นเป็นอุปกรณ์หลักได้เมื่ออุปกรณ์หลักเสียหรือหาย เราขอแนะนำอย่างยิ่งให้ลงทะเบียนอุปกรณ์ย่อยที่เป็นสมาร์ทโฟน แท็บเล็ต หรือ Mac อย่างน้อย 1 เครื่อง พีซี Windows และ Linux ลงทะเบียนเป็นอุปกรณ์ย่อยได้ แต่เลื่อนขึ้นเป็นอุปกรณ์หลักไม่ได้"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agar perangkat anak dapat dinaikkan menjadi induk jika perangkat induk rusak atau hilang, kami sangat menyarankan mendaftarkan minimal satu perangkat anak berupa ponsel, tablet, atau Mac. PC Windows dan Linux dapat didaftarkan sebagai anak, tetapi tidak dapat dinaikkan menjadi induk."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supaya peranti anak boleh dinaikkan menjadi induk jika peranti induk rosak atau hilang, kami sangat mengesyorkan anda mendaftarkan sekurang-kurangnya satu peranti anak berupa telefon, tablet atau Mac. PC Windows dan Linux boleh didaftarkan sebagai anak tetapi tidak boleh dinaikkan menjadi induk."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पैरेंट डिवाइस खराब या गुम होने पर भी चाइल्ड डिवाइस को पैरेंट बनाया जा सके, इसके लिए स्मार्टफ़ोन, टैबलेट या Mac में से कम से कम एक चाइल्ड डिवाइस रजिस्टर रखने की हम पुरज़ोर सलाह देते हैं। Windows और Linux PC चाइल्ड के रूप में रजिस्टर हो सकते हैं, पर पैरेंट नहीं बन सकते।"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "প্যারেন্ট ডিভাইস নষ্ট বা হারিয়ে গেলেও যেন চাইল্ড ডিভাইসকে প্যারেন্ট করা যায়, তাই স্মার্টফোন, ট্যাবলেট বা Mac-এর অন্তত একটি চাইল্ড ডিভাইস নিবন্ধন করে রাখার জোর পরামর্শ দিই। Windows ও Linux PC চাইল্ড হিসেবে নিবন্ধন করা যায়, কিন্তু প্যারেন্ট করা যায় না।"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "பெற்றோர் சாதனம் பழுதானாலும் தொலைந்தாலும் குழந்தை சாதனத்தைப் பெற்றோராக உயர்த்த, ஸ்மார்ட்போன், டேப்லெட் அல்லது Mac-இல் குறைந்தது ஒரு குழந்தை சாதனத்தைப் பதிவு செய்து வைக்க வலியுறுத்துகிறோம். Windows, Linux PC-களைக் குழந்தையாகப் பதிவு செய்யலாம்; பெற்றோராக உயர்த்த முடியாது."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "పేరెంట్ పరికరం పాడైనా పోయినా చైల్డ్ పరికరాన్ని పేరెంట్‌గా మార్చగలిగేలా, స్మార్ట్‌ఫోన్, టాబ్లెట్ లేదా Macలో కనీసం ఒక చైల్డ్ పరికరాన్ని నమోదు చేసి ఉంచమని గట్టిగా సిఫార్సు చేస్తున్నాం. Windows, Linux PCలను చైల్డ్‌గా నమోదు చేయవచ్చు, కానీ పేరెంట్‌గా మార్చలేరు."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पालक डिव्हाइस बिघडले किंवा हरवले तरी चाइल्ड डिव्हाइसला पालक बनवता यावे, म्हणून स्मार्टफोन, टॅबलेट किंवा Mac पैकी किमान एक चाइल्ड डिव्हाइस नोंदवून ठेवण्याची आम्ही जोरदार शिफारस करतो. Windows आणि Linux PC चाइल्ड म्हणून नोंदवता येतात, पण पालक बनवता येत नाहीत."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "પેરેન્ટ ડિવાઇસ બગડે કે ખોવાય તો પણ ચાઇલ્ડ ડિવાઇસને પેરેન્ટ બનાવી શકાય, તે માટે સ્માર્ટફોન, ટેબ્લેટ કે Mac માંથી ઓછામાં ઓછું એક ચાઇલ્ડ ડિવાઇસ નોંધાવી રાખવાની અમે ભારપૂર્વક ભલામણ કરીએ છીએ. Windows અને Linux PC ચાઇલ્ડ તરીકે નોંધી શકાય છે, પણ પેરેન્ટ બની શકતા નથી."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಪೋಷಕ ಸಾಧನ ಹಾಳಾದರೂ ಕಳೆದುಹೋದರೂ ಚೈಲ್ಡ್ ಸಾಧನವನ್ನು ಪೋಷಕವಾಗಿ ಮಾಡಲು, ಸ್ಮಾರ್ಟ್‌ಫೋನ್, ಟ್ಯಾಬ್ಲೆಟ್ ಅಥವಾ Mac ನಲ್ಲಿ ಕನಿಷ್ಠ ಒಂದು ಚೈಲ್ಡ್ ಸಾಧನವನ್ನು ನೋಂದಾಯಿಸಿಡಲು ಬಲವಾಗಿ ಶಿಫಾರಸು ಮಾಡುತ್ತೇವೆ. Windows ಮತ್ತು Linux PC ಗಳನ್ನು ಚೈಲ್ಡ್ ಆಗಿ ನೋಂದಾಯಿಸಬಹುದು, ಆದರೆ ಪೋಷಕವಾಗಿ ಮಾಡಲಾಗದು."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "പാരന്റ് ഉപകരണം കേടായാലോ നഷ്ടപ്പെട്ടാലോ ഒരു ചൈൽഡ് ഉപകരണത്തെ പാരന്റ് ആക്കാൻ, ഫോൺ, ടാബ്‌ലെറ്റ് അല്ലെങ്കിൽ Mac-ൽ ഒരു ചൈൽഡ് ഉപകരണമെങ്കിലും രജിസ്റ്റർ ചെയ്യാൻ ശക്തമായി ശുപാർശ ചെയ്യുന്നു. Windows, Linux PC-കൾ ചൈൽഡ് ആയി രജിസ്റ്റർ ചെയ്യാം, പക്ഷേ പാരന്റ് ആക്കാനാവില്ല."
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਖ਼ਰਾਬ ਜਾਂ ਗੁੰਮ ਹੋ ਜਾਵੇ ਤਾਂ ਚਾਈਲਡ ਡਿਵਾਈਸ ਨੂੰ ਪੇਰੈਂਟ ਬਣਾਉਣ ਲਈ, ਫ਼ੋਨ, ਟੈਬਲੇਟ ਜਾਂ Mac ਦਾ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਚਾਈਲਡ ਡਿਵਾਈਸ ਰਜਿਸਟਰ ਕਰਨ ਦੀ ਸਖ਼ਤ ਸਿਫ਼ਾਰਸ਼ ਹੈ। Windows ਅਤੇ Linux PC ਚਾਈਲਡ ਵਜੋਂ ਰਜਿਸਟਰ ਹੋ ਸਕਦੇ ਹਨ, ਪਰ ਪੇਰੈਂਟ ਨਹੀਂ ਬਣ ਸਕਦੇ।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perquè un dispositiu fill pugui passar a ser pare si el dispositiu pare es fa malbé o es perd, et recomanem molt registrar com a mínim un dispositiu fill (mòbil, tauleta o Mac). Els ordinadors Windows i Linux es poden registrar com a fill, però no es poden promoure a pare."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aby bylo možné povýšit podřízené zařízení na nadřazené, když se nadřazené zařízení rozbije nebo ztratí, důrazně doporučujeme zaregistrovat alespoň jedno podřízené zařízení (telefon, tablet nebo Mac). Počítače s Windows a Linuxem lze zaregistrovat jako podřízené, ale nelze je povýšit na nadřazené."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Så en underordnet enhed kan opgraderes til overordnet, hvis den overordnede enhed går i stykker eller bliver væk, anbefaler vi kraftigt at registrere mindst én underordnet enhed (telefon, tablet eller Mac). Windows- og Linux-pc'er kan registreres som underordnede, men kan ikke opgraderes til overordnede."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Για να μπορεί μια παιδική συσκευή να γίνει γονική αν η γονική συσκευή χαλάσει ή χαθεί, συνιστούμε ανεπιφύλακτα να καταχωρίσετε τουλάχιστον μία παιδική συσκευή (κινητό, tablet ή Mac). Οι υπολογιστές Windows και Linux μπορούν να καταχωριστούν ως παιδικές συσκευές, αλλά δεν μπορούν να γίνουν γονικές."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jotta lapsilaite voidaan ylentää päälaitteeksi, jos päälaite rikkoutuu tai katoaa, suosittelemme vahvasti rekisteröimään vähintään yhden lapsilaitteen (puhelin, tabletti tai Mac). Windows- ja Linux-tietokoneet voi rekisteröidä lapsilaitteiksi, mutta ei ylentää päälaitteiksi."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kako bi se podređeni uređaj mogao unaprijediti u nadređeni ako se nadređeni uređaj pokvari ili izgubi, toplo preporučujemo registraciju barem jednog podređenog uređaja (mobitel, tablet ili Mac). Windows i Linux računala mogu se registrirati kao podređena, ali se ne mogu unaprijediti u nadređena."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hogy a szülő eszköz meghibásodása vagy elvesztése esetén egy gyermek eszköz szülővé léptethető legyen, erősen javasoljuk legalább egy gyermek eszköz (telefon, táblagép vagy Mac) regisztrálását. A Windows és Linux PC-k gyermekként regisztrálhatók, de szülővé nem léptethetők elő."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For at en barneenhet kan oppgraderes til foreldreenhet hvis foreldreenheten går i stykker eller blir borte, anbefaler vi på det sterkeste å registrere minst én barneenhet (telefon, nettbrett eller Mac). Windows- og Linux-PC-er kan registreres som barneenheter, men kan ikke oppgraderes til foreldreenhet."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pentru ca un dispozitiv copil să poată fi promovat la părinte dacă dispozitivul părinte se defectează sau se pierde, îți recomandăm insistent să înregistrezi cel puțin un dispozitiv copil (telefon, tabletă sau Mac). PC-urile Windows și Linux pot fi înregistrate ca dispozitive copil, dar nu pot fi promovate la părinte."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aby sa podriadené zariadenie dalo povýšiť na nadradené, ak sa nadradené zariadenie pokazí alebo stratí, dôrazne odporúčame zaregistrovať aspoň jedno podriadené zariadenie (telefón, tablet alebo Mac). Počítače s Windowsom a Linuxom možno zaregistrovať ako podriadené, ale nemožno ich povýšiť na nadradené."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da je mogoče podrejeno napravo povišati v nadrejeno, če se nadrejena naprava pokvari ali izgubi, vam močno priporočamo, da registrirate vsaj eno podrejeno napravo (telefon, tablični računalnik ali Mac). Računalnike z Windows in Linux je mogoče registrirati kot podrejene, ne pa povišati v nadrejene."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "För att en barnenhet ska kunna uppgraderas till förälder om föräldraenheten går sönder eller försvinner rekommenderar vi starkt att du registrerar minst en barnenhet (mobil, surfplatta eller Mac). Windows- och Linux-datorer kan registreras som barnenheter men inte uppgraderas till förälder."
-          }
-        }
-      }
-    },
-    "機種変更では、今の親の端末が動くうちに、新しい端末へQRで親を引き継いでください。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When changing devices, transfer the parent to the new device by QR while the current parent device still works."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "换机时，请趁当前父设备仍可使用，通过 QR 码将父设备转移到新设备。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "換機時，請趁目前的父裝置仍可使用，透過 QR 碼將父裝置轉移到新裝置。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기기를 바꿀 때는 현재 부모 기기가 작동하는 동안 QR로 새 기기에 부모를 이전하세요."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al cambiar de dispositivo, transfiere el dispositivo padre al nuevo por QR mientras el actual siga funcionando."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al cambiar de dispositivo, transfiere el dispositivo padre al nuevo por QR mientras el actual siga funcionando."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lors d’un changement d’appareil, transférez l’appareil parent vers le nouvel appareil par QR tant que l’appareil parent actuel fonctionne."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lors d’un changement d’appareil, transférez l’appareil parent vers le nouvel appareil par QR tant que l’appareil parent actuel fonctionne."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Übertragen Sie beim Gerätewechsel das Eltern-Gerät per QR auf das neue Gerät, solange das aktuelle Eltern-Gerät noch funktioniert."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando cambi dispositivo, trasferisci il genitore sul nuovo dispositivo tramite QR finché quello attuale funziona."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ao trocar de aparelho, transfira o dispositivo pai para o novo por QR enquanto o atual ainda funcionar."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ao mudar de aparelho, transfira o dispositivo principal para o novo por QR enquanto o atual ainda funcionar."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Draag bij een nieuw apparaat het ouderapparaat met een QR-code over zolang het huidige ouderapparaat nog werkt."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "При смене устройства передайте родительскую роль на новое устройство по QR, пока текущее родительское устройство работает."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Під час заміни пристрою, поки поточний батьківський пристрій працює, передайте роль батьківського на новий пристрій через QR."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przy zmianie urządzenia, póki obecne urządzenie nadrzędne działa, przenieś rolę nadrzędnego na nowe urządzenie przez QR."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cihaz değiştirirken, mevcut ana cihaz çalışırken ana cihaz rolünü QR ile yeni cihaza taşıyın."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khi đổi máy, hãy chuyển vai trò thiết bị chính sang thiết bị mới bằng QR trong lúc thiết bị chính hiện tại còn hoạt động."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เมื่อเปลี่ยนเครื่อง ให้ย้ายบทบาทอุปกรณ์หลักไปยังอุปกรณ์ใหม่ด้วย QR ขณะที่อุปกรณ์หลักปัจจุบันยังใช้งานได้"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saat ganti perangkat, pindahkan peran induk ke perangkat baru dengan QR selagi perangkat induk saat ini masih berfungsi."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Semasa tukar peranti, pindahkan peranan induk ke peranti baharu dengan QR ketika peranti induk semasa masih berfungsi."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "डिवाइस बदलते समय, मौजूदा पैरेंट डिवाइस चालू रहते हुए QR से पैरेंट की भूमिका नए डिवाइस पर ट्रांसफ़र करें।"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ডিভাইস বদলের সময় বর্তমান প্যারেন্ট ডিভাইস চালু থাকতেই QR দিয়ে প্যারেন্টের ভূমিকা নতুন ডিভাইসে স্থানান্তর করুন।"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "சாதனம் மாற்றும்போது, தற்போதைய பெற்றோர் சாதனம் இயங்கும்போதே QR மூலம் பெற்றோர் பங்கைப் புதிய சாதனத்துக்கு மாற்றுங்கள்."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "పరికరం మార్చేప్పుడు, ప్రస్తుత పేరెంట్ పరికరం పనిచేస్తుండగానే QR ద్వారా పేరెంట్ పాత్రను కొత్త పరికరానికి బదిలీ చేయండి."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "डिव्हाइस बदलताना, सध्याचे पालक डिव्हाइस चालू असतानाच QR द्वारे पालकाची भूमिका नवीन डिव्हाइसवर ट्रान्सफर करा."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ડિવાઇસ બદલતી વખતે, હાલનું પેરેન્ટ ડિવાઇસ ચાલતું હોય ત્યારે જ QR થી પેરેન્ટની ભૂમિકા નવા ડિવાઇસ પર ટ્રાન્સફર કરો."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಸಾಧನ ಬದಲಾಯಿಸುವಾಗ, ಈಗಿನ ಪೋಷಕ ಸಾಧನ ಕೆಲಸ ಮಾಡುತ್ತಿರುವಾಗಲೇ QR ಮೂಲಕ ಪೋಷಕ ಪಾತ್ರವನ್ನು ಹೊಸ ಸಾಧನಕ್ಕೆ ವರ್ಗಾಯಿಸಿ."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഉപകരണം മാറുമ്പോൾ, നിലവിലെ പാരന്റ് ഉപകരണം പ്രവർത്തിക്കുന്നതിനിടെ QR വഴി പുതിയ ഉപകരണത്തിലേക്ക് പാരന്റ് കൈമാറുക."
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਡਿਵਾਈਸ ਬਦਲਣ ’ਤੇ, ਮੌਜੂਦਾ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਚੱਲਦੇ ਹੋਏ ਹੀ QR ਰਾਹੀਂ ਪੇਰੈਂਟ ਨਵੇਂ ਡਿਵਾਈਸ ’ਤੇ ਤਬਦੀਲ ਕਰੋ।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En canviar de dispositiu, mentre el dispositiu pare actual funcioni, transfereix el pare al dispositiu nou amb un QR."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Při výměně zařízení předejte nadřazené zařízení novému zařízení pomocí QR, dokud současné nadřazené zařízení funguje."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ved enhedsskift skal du overføre den overordnede enhed til den nye enhed med QR, mens den nuværende overordnede enhed stadig virker."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Όταν αλλάζετε συσκευή, όσο λειτουργεί η τρέχουσα γονική συσκευή, μεταφέρετε τον γονικό ρόλο στη νέα συσκευή με QR."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laitetta vaihtaessasi siirrä päälaite uudelle laitteelle QR-koodilla, kun nykyinen päälaite vielä toimii."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pri promjeni uređaja prenesite nadređeni uređaj na novi pomoću QR-a dok trenutačni nadređeni uređaj još radi."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eszközcserekor, amíg a jelenlegi szülő eszköz működik, vidd át a szülő szerepet az új eszközre QR-kóddal."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ved enhetsbytte overfører du foreldreenheten til den nye enheten med QR mens den nåværende foreldreenheten fortsatt fungerer."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La schimbarea dispozitivului, cât timp dispozitivul părinte actual funcționează, transferă rolul de părinte pe noul dispozitiv prin QR."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pri výmene zariadenia odovzdajte nadradené zariadenie novému zariadeniu pomocou QR, kým súčasné nadradené zariadenie funguje."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ob zamenjavi naprave prenesite nadrejeno napravo na novo z QR, dokler trenutna nadrejena naprava še deluje."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vid enhetsbyte överför du föräldraenheten till den nya enheten med QR medan den nuvarande föräldraenheten fortfarande fungerar."
-          }
-        }
-      }
-    },
     "親端末の役割を引き継ぎますか？" : {
       "localizations" : {
         "en" : {
@@ -433117,6 +431325,774 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ange anslutningskoden för enheten som ska registreras som barnenhet."
+          }
+        }
+      }
+    },
+    "BellTeamのデータは、ご自身のサーバーに保存されます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your BellTeam data is stored on your own server."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam 的数据保存在您自己的服务器上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam 的資料會儲存在您自己的伺服器上。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam 데이터는 사용자의 서버에 저장됩니다."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos de BellTeam se guardan en tu propio servidor."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos de BellTeam se guardan en tu propio servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les données de BellTeam sont enregistrées sur votre propre serveur."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les données de BellTeam sont enregistrées sur votre propre serveur."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre BellTeam-Daten werden auf Ihrem eigenen Server gespeichert."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dati di BellTeam vengono salvati sul tuo server."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dados do BellTeam ficam salvos no seu próprio servidor."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dados do BellTeam são guardados no seu próprio servidor."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je BellTeam-gegevens worden opgeslagen op je eigen server."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные BellTeam хранятся на вашем собственном сервере."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дані BellTeam зберігаються на вашому власному сервері."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dane BellTeam są przechowywane na Twoim własnym serwerze."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam verileri kendi sunucunuzda saklanır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dữ liệu BellTeam được lưu trên máy chủ của chính bạn."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อมูลของ BellTeam จะถูกจัดเก็บไว้บนเซิร์ฟเวอร์ของคุณเอง"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data BellTeam disimpan di server Anda sendiri."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data BellTeam disimpan pada pelayan anda sendiri."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam का डेटा आपके अपने सर्वर पर सहेजा जाता है।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam-এর ডেটা আপনার নিজের সার্ভারে সংরক্ষিত হয়।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam தரவு உங்கள் சொந்த சேவையகத்தில் சேமிக்கப்படும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam డేటా మీ స్వంత సర్వర్‌లో నిల్వ చేయబడుతుంది."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam चा डेटा तुमच्या स्वतःच्या सर्व्हरवर साठवला जातो."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeamનો ડેટા તમારા પોતાના સર્વર પર સંગ્રહિત થાય છે."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam ಡೇಟಾ ನಿಮ್ಮ ಸ್ವಂತ ಸರ್ವರ್‌ನಲ್ಲಿ ಸಂಗ್ರಹವಾಗುತ್ತದೆ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam-ന്റെ ഡാറ്റ നിങ്ങളുടെ സ്വന്തം സെർവറിൽ സംഭരിക്കപ്പെടുന്നു."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam ਦਾ ਡਾਟਾ ਤੁਹਾਡੇ ਆਪਣੇ ਸਰਵਰ 'ਤੇ ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dades de BellTeam es desen al teu propi servidor."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data BellTeam se ukládají na váš vlastní server."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeams data gemmes på din egen server."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα δεδομένα του BellTeam αποθηκεύονται στον δικό σας διακομιστή."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeamin tiedot tallennetaan omalle palvelimellesi."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam podaci spremaju se na vaš vlastiti poslužitelj."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A BellTeam adatai a saját szerveredre kerülnek mentésre."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam-dataene lagres på din egen server."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datele BellTeam sunt stocate pe propriul tău server."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Údaje BellTeam sa ukladajú na váš vlastný server."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podatki BellTeam so shranjeni na vašem lastnem strežniku."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeams data sparas på din egen server."
+          }
+        }
+      }
+    },
+    "購読はApp Storeで管理され、自動で更新されます。解約と復元もApp Storeからできます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscriptions are managed through the App Store and renew automatically. You can also cancel and restore them from the App Store."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅通过 App Store 管理，并会自动续订。您也可以在 App Store 中取消和恢复订阅。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱透過 App Store 管理，並會自動續訂。您也可以在 App Store 中取消與恢復訂閱。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독은 App Store에서 관리되며 자동으로 갱신됩니다. 구독 해지와 복원도 App Store에서 할 수 있습니다."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las suscripciones se gestionan en la App Store y se renuevan automáticamente. También puedes cancelarlas y restaurarlas desde la App Store."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las suscripciones se administran en la App Store y se renuevan automáticamente. También puedes cancelarlas y restaurarlas desde la App Store."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les abonnements sont gérés dans l'App Store et se renouvellent automatiquement. Vous pouvez aussi les résilier et les restaurer depuis l'App Store."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les abonnements sont gérés dans l'App Store et se renouvellent automatiquement. Vous pouvez aussi les résilier et les restaurer depuis l'App Store."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abos werden im App Store verwaltet und verlängern sich automatisch. Kündigen und Wiederherstellen ist ebenfalls im App Store möglich."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli abbonamenti sono gestiti nell'App Store e si rinnovano automaticamente. Puoi anche annullarli e ripristinarli dall'App Store."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As assinaturas são gerenciadas na App Store e renovadas automaticamente. Você também pode cancelá-las e restaurá-las pela App Store."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As subscrições são geridas na App Store e renovam-se automaticamente. Também pode cancelá-las e restaurá-las a partir da App Store."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnementen worden beheerd in de App Store en worden automatisch verlengd. Opzeggen en herstellen kan ook via de App Store."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписками можно управлять в App Store, они продлеваются автоматически. Отменить и восстановить подписку также можно в App Store."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підписка керується в App Store і поновлюється автоматично. Скасувати її та відновити можна також в App Store."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subskrypcją zarządza się w App Store i odnawia się ona automatycznie. Anulować ją i przywrócić można również w App Store."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonelik App Store üzerinden yönetilir ve otomatik olarak yenilenir. İptal ve geri yükleme de App Store'dan yapılabilir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gói đăng ký được quản lý trên App Store và tự động gia hạn. Bạn cũng có thể hủy và khôi phục từ App Store."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การสมัครสมาชิกจัดการผ่าน App Store และต่ออายุโดยอัตโนมัติ คุณสามารถยกเลิกและกู้คืนได้จาก App Store เช่นกัน"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langganan dikelola di App Store dan diperpanjang secara otomatis. Pembatalan dan pemulihan juga dapat dilakukan dari App Store."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langganan diurus di App Store dan diperbaharui secara automatik. Pembatalan dan pemulihan juga boleh dibuat dari App Store."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सदस्यता App Store में प्रबंधित होती है और अपने आप नवीनीकृत होती है। रद्द करना और पुनर्स्थापित करना भी App Store से किया जा सकता है।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সাবস্ক্রিপশন App Store-এ পরিচালিত হয় এবং স্বয়ংক্রিয়ভাবে নবায়ন হয়। বাতিল ও পুনরুদ্ধারও App Store থেকে করা যায়।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சந்தா App Store இல் நிர்வகிக்கப்பட்டு தானாகப் புதுப்பிக்கப்படும். ரத்து செய்வதும் மீட்டெடுப்பதும் App Store இலிருந்தே செய்யலாம்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సబ్‌స్క్రిప్షన్ App Storeలో నిర్వహించబడుతుంది మరియు ఆటోమేటిక్‌గా పునరుద్ధరించబడుతుంది. రద్దు చేయడం, పునరుద్ధరించడం కూడా App Store నుండే చేయవచ్చు."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सदस्यत्व App Store मध्ये व्यवस्थापित केले जाते आणि आपोआप नूतनीकरण होते. रद्द करणे आणि पुनर्संचयित करणे देखील App Store मधून करता येते."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સબ્સ્ક્રિપ્શન App Store માં સંચાલિત થાય છે અને આપમેળે રિન્યુ થાય છે. રદ કરવું અને પુનઃસ્થાપિત કરવું પણ App Store માંથી થઈ શકે છે."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಚಂದಾದಾರಿಕೆಯನ್ನು App Storeನಲ್ಲಿ ನಿರ್ವಹಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಿಸಲಾಗುತ್ತದೆ. ರದ್ದುಪಡಿಸುವುದು ಮತ್ತು ಮರುಸ್ಥಾಪಿಸುವುದು ಕೂಡ App Store ನಿಂದ ಸಾಧ್ಯ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സബ്സ്ക്രിപ്ഷൻ App Store വഴി നിയന്ത്രിക്കപ്പെടുകയും സ്വയമേവ പുതുക്കപ്പെടുകയും ചെയ്യുന്നു. റദ്ദാക്കലും പുനഃസ്ഥാപനവും App Store-ൽ നിന്ന് ചെയ്യാം."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਸਬਸਕ੍ਰਿਪਸ਼ਨ App Store ਵਿੱਚ ਸੰਭਾਲੀ ਜਾਂਦੀ ਹੈ ਅਤੇ ਆਪਣੇ-ਆਪ ਨਵੀਂ ਹੋ ਜਾਂਦੀ ਹੈ। ਰੱਦ ਕਰਨਾ ਅਤੇ ਮੁੜ ਬਹਾਲ ਕਰਨਾ ਵੀ App Store ਤੋਂ ਹੋ ਸਕਦਾ ਹੈ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La subscripció es gestiona a l'App Store i es renova automàticament. També pots cancel·lar-la i restaurar-la des de l'App Store."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předplatné se spravuje v App Store a obnovuje se automaticky. Zrušit a obnovit ho můžete také v App Store."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnementet administreres i App Store og fornyes automatisk. Du kan også opsige og gendanne det i App Store."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συνδρομή διαχειρίζεται από το App Store και ανανεώνεται αυτόματα. Μπορείτε επίσης να την ακυρώσετε και να την επαναφέρετε από το App Store."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilausta hallitaan App Storessa, ja se uusiutuu automaattisesti. Voit myös peruuttaa ja palauttaa sen App Storessa."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretplatom se upravlja u App Storeu i obnavlja se automatski. Otkazivanje i vraćanje također su mogući u App Storeu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az előfizetést az App Store kezeli, és automatikusan megújul. A lemondás és a visszaállítás is az App Store-ban végezhető el."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnementet administreres i App Store og fornyes automatisk. Du kan også si opp og gjenopprette det i App Store."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonamentul este gestionat în App Store și se reînnoiește automat. Îl poți anula și restaura tot din App Store."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predplatné sa spravuje v App Store a obnovuje sa automaticky. Zrušiť a obnoviť ho môžete tiež v App Store."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naročnino upravlja App Store in se samodejno obnavlja. Preklic in obnovitev sta prav tako mogoča v App Store."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenumerationen hanteras i App Store och förnyas automatiskt. Du kan också avsluta och återställa den i App Store."
+          }
+        }
+      }
+    },
+    "親の端末でコピーしたリンクを、ここに貼り付けてください" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste the link you copied on your parent device here"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在此粘贴您在父设备上复制的链接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在此貼上您在父裝置上拷貝的連結"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부모 기기에서 복사한 링크를 여기에 붙여넣으세요"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega aquí el enlace que copiaste en tu dispositivo principal"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega aquí el enlace que copiaste en tu dispositivo principal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez ici le lien copié sur votre appareil parent"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez ici le lien copié sur votre appareil parent"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge hier den Link ein, den du auf deinem übergeordneten Gerät kopiert hast"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incolla qui il link che hai copiato sul dispositivo principale"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cole aqui o link que você copiou no dispositivo principal"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cole aqui a ligação que copiou no dispositivo principal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plak hier de link die je op je hoofdapparaat hebt gekopieerd"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставьте сюда ссылку, скопированную на родительском устройстве"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставте сюди посилання, скопійоване на батьківському пристрої"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wklej tutaj link skopiowany na urządzeniu nadrzędnym"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana cihazda kopyaladığınız bağlantıyı buraya yapıştırın"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dán liên kết đã sao chép trên thiết bị chính vào đây"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วางลิงก์ที่คัดลอกจากอุปกรณ์หลักไว้ที่นี่"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempel di sini tautan yang disalin di perangkat induk"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampal di sini pautan yang disalin pada peranti induk"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुख्य डिवाइस पर कॉपी किया गया लिंक यहाँ पेस्ट करें"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রধান ডিভাইসে কপি করা লিংকটি এখানে পেস্ট করুন"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பிரதான சாதனத்தில் நகலெடுத்த இணைப்பை இங்கே ஒட்டவும்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ప్రధాన పరికరంలో కాపీ చేసిన లింక్‌ను ఇక్కడ అతికించండి"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुख्य डिव्हाइसवर कॉपी केलेली लिंक येथे पेस्ट करा"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "મુખ્ય ડિવાઇસ પર કૉપી કરેલી લિંક અહીં પેસ્ટ કરો"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಮುಖ್ಯ ಸಾಧನದಲ್ಲಿ ನಕಲಿಸಿದ ಲಿಂಕ್ ಅನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "രക്ഷിതാവിന്റെ ഉപകരണത്തിൽ പകർത്തിയ ലിങ്ക് ഇവിടെ ഒട്ടിക്കുക"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਮੁੱਖ ਡਿਵਾਈਸ 'ਤੇ ਕਾਪੀ ਕੀਤਾ ਲਿੰਕ ਇੱਥੇ ਪੇਸਟ ਕਰੋ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enganxa aquí l'enllaç copiat al dispositiu principal"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem vložte odkaz zkopírovaný v nadřazeném zařízení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indsæt linket, du kopierede på den overordnede enhed, her"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επικολλήστε εδώ τον σύνδεσμο που αντιγράψατε στη γονική συσκευή"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liitä tähän vanhemman laitteella kopioimasi linkki"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovdje zalijepite poveznicu kopiranu na roditeljskom uređaju"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illeszd be ide a szülő eszközén kimásolt hivatkozást"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lim inn lenken du kopierte på forelder-enheten her"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lipește aici linkul copiat pe dispozitivul părinte"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem vložte odkaz skopírovaný v nadradenom zariadení"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tukaj prilepite povezavo, kopirano v nadrejeni napravi"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klistra in länken du kopierade på den överordnade enheten här"
           }
         }
       }

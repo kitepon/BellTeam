@@ -150,13 +150,11 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertEqual(AccountDeletionWords.signOut, "サインアウト")
     }
 
-    /// Contract 1.69 11.13 rule 1: the warning carries the Owner's privacy reason and the four points.
-    func testThePurchaseWarningCarriesTheFourPoints() {
-        XCTAssertTrue(LocalAccount.PurchaseWarning.privacy.contains("運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のため"))
-        XCTAssertTrue(LocalAccount.PurchaseWarning.lost.contains("すべての子の端末を失うと"))
-        XCTAssertTrue(LocalAccount.PurchaseWarning.child.contains("少なくとも1台登録"))
-        XCTAssertTrue(LocalAccount.PurchaseWarning.child.contains("WindowsとLinuxのPCは子として登録できますが、親には昇格できません"))
-        XCTAssertTrue(LocalAccount.PurchaseWarning.replace.contains("QRで親を引き継いでください"))
+    /// Contract 1.74 11.13: two plain lines under the buttons; the lost-devices warning is gone.
+    func testTheFootnoteIsTwoPlainLines() {
+        XCTAssertEqual(LocalAccount.dataNotice, "BellTeamのデータは、ご自身のサーバーに保存されます。")
+        XCTAssertTrue(LocalAccount.subscriptionNotice.contains("App Storeで管理され、自動で更新されます"))
+        XCTAssertFalse((LocalAccount.dataNotice + LocalAccount.subscriptionNotice).contains("失う"))
     }
 
     func testTheGuidanceIsBellTeamsOwnWordForWord() {

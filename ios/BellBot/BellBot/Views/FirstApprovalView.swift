@@ -10,10 +10,12 @@ enum FirstScreenWords {
 /// The app, or the first approval screen when this device's own store check found nothing paid (a540). It stands before every other screen, the server setup included: the local form needs no server.
 struct ReadyGate<Content: View>: View {
     @ObservedObject var billing: BillingStore
+    @EnvironmentObject private var store: AppStore
     @ViewBuilder let content: Content
 
     var body: some View {
-        if billing.requiresPurchase { FirstApprovalView() } else { content }
+        if billing.requiresPurchase { FirstApprovalView() }
+        else { content.task(id: store.serverURL) { await store.localAccount.resumePendingEntry(for: store) } }
     }
 }
 
@@ -42,10 +44,9 @@ struct FirstApprovalView: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            .sheet(isPresented: $account.confirmingStart) { PurchaseConfirmation(account: account) }
         }
 
-        /// Layer 1 and 2 (contract 1.73 11.12): a pure two-choice screen. No Apple or Google sign-in stands before the start button, and no device or subscription management lives here (Settings).
+        /// Layer 1 and 2 (contract 1.74 11.12): a pure two-choice screen. No Apple or Google sign-in stands before the start button, and no device or subscription management lives here (Settings).
         @ViewBuilder private var start: some View {
             VStack(spacing: 8) {
                 Image("BellAppIcon").resizable().scaledToFit().frame(width: 88, height: 88)
@@ -64,6 +65,11 @@ struct FirstApprovalView: View {
                         .disabled(account.busy).accessibilityIdentifier("first-screen-start")
                     Text(LocalAccount.freePeriodNotice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                         .accessibilityIdentifier("first-screen-free-period")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalAccount.dataNotice)
+                        Text(LocalAccount.subscriptionNotice)
+                    }
+                    .font(.footnote).foregroundStyle(BellTheme.muted).accessibilityIdentifier("first-screen-footnote")
                     Button { joining = true } label: { Text("他の端末から参加する").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).controlSize(.large)
                         .disabled(account.busy).accessibilityIdentifier("first-screen-join")
@@ -82,7 +88,6 @@ struct FirstApprovalView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(LocalAccount.signInGuidance).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                     .accessibilityIdentifier("first-screen-join-guidance")
-                Toggle("機種変更で親を引き継ぐ", isOn: $handOver).disabled(account.busy).accessibilityIdentifier("first-screen-handover")
                 Button { Task { await account.showRequest("apple", handOver: handOver) } } label: { Text("Appleでサインイン").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).tint(.black).controlSize(.large)
                     .disabled(account.busy).accessibilityIdentifier("first-screen-join-apple")
@@ -93,6 +98,10 @@ struct FirstApprovalView: View {
                 }
                 Button("戻る") { joining = false }.buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("first-screen-join-back")
                 status
+                // 1.74 11.12: the device-replacement hand-over is a quiet footer, not a switch above the sign-in buttons.
+                Button { handOver.toggle() } label: { Label("機種変更で親を引き継ぐ", systemImage: handOver ? "checkmark.circle.fill" : "circle") }
+                    .buttonStyle(.plain).font(.footnote).foregroundStyle(BellTheme.muted).disabled(account.busy)
+                    .accessibilityIdentifier("first-screen-handover")
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(20).bellCard()
         }
@@ -148,32 +157,8 @@ struct LegalLinks: View {
 extension LocalAccount {
     /// The entry the product starts once this device is paid: with a server it asks the server, with none it stops at the key.
     func openEntry(for store: AppStore) async throws {
-        guard let body = store.serverURL else { return }
+        guard let body = store.serverURL else { UserDefaults.standard.set(true, forKey: Self.entryPendingKey); return }
+        UserDefaults.standard.removeObject(forKey: Self.entryPendingKey)
         try await makeRegisteredDeviceRecovery(for: body, cookieStorage: store.api.cookieStorage).openEntry()
-    }
-}
-
-/// Contract 1.73 11.13 rule 1: the warning, the privacy reason and the child advice are in this compact confirmation, opened only when the store has no active subscription (first screen and Settings). Never inline.
-struct PurchaseConfirmation: View {
-    @ObservedObject var account: LocalAccount
-    @EnvironmentObject private var store: AppStore
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                PurchaseWarningView()
-                Button { Task { await account.subscribeAndStart { try await account.openEntry(for: store) } } } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent).controlSize(.large).disabled(account.busy)
-                    .accessibilityIdentifier("first-screen-purchase")
-                Button("購入を復元") { Task { await account.restoreAndStart { try await account.openEntry(for: store) } } }
-                    .buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("first-screen-restore")
-                Button("やめる", role: .cancel) { account.confirmingStart = false }
-                    .buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("first-screen-purchase-cancel")
-                AccountStatusLines(account: account, prefix: "first-screen")
-                LegalLinks()
-            }
-            .padding(24)
-        }
-        .presentationDetents([.large])
     }
 }

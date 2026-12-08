@@ -35,14 +35,14 @@ flowchart TD
   SI --> Ap
 ```
 
-## 最初の画面の置き方（契約1.73 11.2・11.12・11.13：親は一層、子は二層、サインインは設定で）
+## 最初の画面の置き方（契約1.74 11.2・11.12・11.13：親は一層、子は二層、サインインは設定で）
 
 ```mermaid
 flowchart TD
   L1["Layer 1（根の最初の画面）: 親の「この端末で始める・再開」と子の「他の端末から参加する」だけ。Apple／Googleのサインイン・設定・復旧の操作は置かない"] -->|親| Read["LocalAccount.startHere: Storeのcurrent entitlements（start）を読む"]
   Read -->|有効| Own["0円で再開: ensureUnboundKey → entry（サーバーがあれば me、無ければ start）"]
-  Read -->|なし| Conf["コンパクトな確認シート（PurchaseWarningView＝全端末を失う免責・方針の理由・子の登録の勧め・更新の説明、購読する／購入を復元／やめる）"]
-  Conf -->|購読する| Buy["subscribeAndStart: purchaseLocal → 返った .purchased(own) をその場で verifyAppleTransaction → ensureUnboundKey → entry"]
+  Read -->|なし| Buy["中間シートなし・同じ1タップで purchaseLocal（ストアのネイティブ購入シート）→ 返った .purchased(own) をその場で verifyAppleTransaction → ensureUnboundKey → entry"]
+  Own --> Pend["サーバーが未設定なら entryPending を残す。サーバーが入った時、ReadyGate が resumePendingEntry で openEntry を1回だけ実行（承認されただけの端末は印が無いので始めない）"]
   L1 -->|子| L2["Layer 2: Apple／Googleを選ぶ（Googleは本体にGoogleクライアントIDがある時だけ）"]
   L2 -->|1回押す| Req["LocalAccount.showRequest(provider) = makeRequest 1回（サインインはその中の1回）→ QRと参加コード"]
   Req --> Wait["承認待ち: 「親となる端末…のカメラでQRコードを読んでください」"]
@@ -51,13 +51,13 @@ flowchart TD
 
 状態の置き場：親の鍵は`LocalAccount.keys`（Keychain `dev.kitepon.loginbilling.keyholes.bellteam`）が持ち、Layer 1（`ensureUnboundKey()`、サインインなし）と役割のフォーム（最初のサインインで結ぶ）が同じものを使う。entryの開始は`RegisteredDeviceRecovery.openEntry`（Layer 1）と`startParent`（設定。どちらもサインインなし）。Layer 1の押した結果は、スピナー・文・エラーを押したボタンのすぐ下のカードの中に出す（`first-screen-busy`・`first-screen-message`・`first-screen-error`）。
 
-iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれないため、Layer 1にGoogleの親ボタンは置かない（Owner 2026-12-03）。Googleは、既存のAndroid（Google）の親へ参加する子のLayer 2にだけある。禁止の配置：Layer 1にAppleやGoogleのサインインボタンや`signInLocal`を置く／Layer 1に警告の長文を直に並べる／Layer 1に復旧・端末管理・サインアウトを置く／`signInLocal`のあとに`makeRequest`でQRを出す（サインイン二重）／Apple専用に固定してGoogleの親へ参加する道を消す。`LocalRules`（`googleClientId`・`play`・`audiences`にGoogleクライアント全部とServices ID）は今のまま契約に適合する。Layer 1の主ボタンの下に、ストアの初回無料特典を`LocalAccount.freePeriodNotice`（識別子`first-screen-free-period`）で1行告げる。文言は実際の特典（ASC購読6816773787のFREE_TRIAL・1か月・日本・終了日なし）に合わせ、製品側に試用状態は持たない。特典を変えたらこの文言も同じ差分で変える。文言：Layer 2は`signInGuidance`、QRの横は`qrGuidance`。設定の「利用と課金」の「QRを出す（Apple／Google）」は最初の画面の外なので変えない。試験の識別子：`first-screen-start`（親）・`first-screen-purchase`・`first-screen-restore`（確認シート）・`first-screen-join`・`first-screen-join-apple`・`first-screen-join-google`・`first-screen-join-back`。
+iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれないため、Layer 1にGoogleの親ボタンは置かない（Owner 2026-12-03）。Googleは、既存のAndroid（Google）の親へ参加する子のLayer 2にだけある。禁止の配置：Layer 1にAppleやGoogleのサインインボタンや`signInLocal`を置く／購入前の中間シートや警告の長文（全端末を失う文を含む）を置く／Layer 2の上に機種変更の切替を置く／Layer 1に復旧・端末管理・サインアウトを置く／`signInLocal`のあとに`makeRequest`でQRを出す（サインイン二重）／Apple専用に固定してGoogleの親へ参加する道を消す。`LocalRules`（`googleClientId`・`play`・`audiences`にGoogleクライアント全部とServices ID）は今のまま契約に適合する。Layer 1の主ボタンの下に、ストアの初回無料特典を`LocalAccount.freePeriodNotice`（識別子`first-screen-free-period`）で1行告げる。文言は実際の特典（ASC購読6816773787のFREE_TRIAL・1か月・日本・終了日なし）に合わせ、製品側に試用状態は持たない。特典を変えたらこの文言も同じ差分で変える。文言：Layer 2は`signInGuidance`、QRの横は`qrGuidance`。設定の「利用と課金」の「QRを出す（Apple／Google）」は最初の画面の外なので変えない。Layer 1の特典の下に、`LocalAccount.dataNotice`・`subscriptionNotice`の2行（識別子`first-screen-footnote`）と規約・プライバシー・サポートのリンクだけを置く。機種変更の引き継ぎはLayer 2の下端の静かなリンク（`first-screen-handover`）。試験の識別子：`first-screen-start`（親）・`first-screen-join`・`first-screen-join-apple`・`first-screen-join-google`・`first-screen-join-back`。
 
 ## 機種変更の必須3点（契約1.69 11.13）
 
 | 必須 | Appleの実装 |
 | --- | --- |
-| 1. 購入時の警告・免責・方針の理由・子の登録の勧め | `PurchaseWarningView`（`LocalAccount.PurchaseWarning`の4文：全端末を失うと運営サーバーの登録は戻らない・個人を特定できる情報を一切持たない方針のため・子を1台以上登録・機種変更はQRで引き継ぐ）を、購入ボタン「購読する」の真上に出す。最初の画面ではコンパクトな確認シート（Storeに有効な購読が無い時だけ開く。1.73）の中、「利用と課金」では従来の位置。どちらもストアの購入シートが開く前に読める位置 |
+| 1. 購入前の説明（契約1.74で改定） | 中間の確認シートも長い警告も置かない。最初の画面の主ボタンと設定の「購読する」は、Storeの有効な購読を先に読み、あれば0円で再開、なければ同じ1タップでストアのネイティブ購入シートを開く。ボタンの下には2行の脚注（自分のサーバーにデータが残る・購読はApp Storeで管理され自動更新・解約と復元もApp Storeから）と規約・プライバシーのリンクだけを置く |
 | 2. 親の引き継ぎ（QR） | Layer 2の「機種変更で親を引き継ぐ」トグル。ONで`showRequest(provider, handOver: true)`＝`makeRequest(handOver:)`1回（先の`signInLocal`なし）。払っている古い親は、これまでの「別の端末を承認する」で読む |
 | 3. 子から親への昇格 | 「利用と課金」の登録済みの子の画面（`RegisteredDeviceRecoveryCard`）が持つ`recoverParent`。通常のサインインでは呼ばない（変更なし） |
 

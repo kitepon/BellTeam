@@ -161,7 +161,6 @@ struct StoreAccountCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20).bellCard()
             .task { await account.start() }
-            .sheet(isPresented: $account.confirmingStart) { PurchaseConfirmation(account: account) }
             .sheet(isPresented: $scanning, onDismiss: {
                 guard let payload = pendingPayload else { return }
                 pendingPayload = nil
@@ -186,7 +185,7 @@ struct StoreAccountCard: View {
 
         /// 払っていない端末: この端末のStoreで買うか、購読しているスマホにQRを読んでもらう。
         @ViewBuilder private var unpaid: some View {
-            Button { account.confirmingStart = true } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
+            Button { Task { await account.startHere { try await account.openEntry(for: appStore) } } } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
                 .buttonStyle(.bellPrimary).controlSize(.large).disabled(account.busy)
                 .accessibilityIdentifier("store-purchase")
             Divider()

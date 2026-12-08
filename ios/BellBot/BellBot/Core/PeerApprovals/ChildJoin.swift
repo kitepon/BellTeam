@@ -42,7 +42,7 @@ enum ChildJoinWords {
     static let leaveConfirm = String(localized: "外す")
     static let cancel = String(localized: "やめる")
     static let signingIn = String(localized: "サインインしています…")
-    static let pasteReturn = String(localized: "決裁箱でコピーしたリンクを、ここに貼り付けてください")
+    static let pasteReturn = String(localized: "親の端末でコピーしたリンクを、ここに貼り付けてください")
     static let useReturn = String(localized: "このリンクでつなぐ")
     static let returnRefused = String(localized: "このリンクではつなげませんでした。決裁箱でリンクをコピーし直して、貼り付けてください。")
 

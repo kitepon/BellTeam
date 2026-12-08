@@ -9,23 +9,25 @@ final class FirstScreenEvidenceUITests: XCTestCase {
         try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
     }
 
-    func testColdStartLayerOneConfirmationAndLayerTwo() throws {
+    func testColdStartLayerOneOneTapAndLayerTwo() throws {
         let app = XCUIApplication()
         app.launch()
         XCTAssertTrue(app.staticTexts["first-screen-title"].waitForExistence(timeout: 30))
         shot(app, "1-layer1-cold-start")
+        XCTAssertTrue(app.staticTexts["first-screen-footnote"].exists || app.otherElements["first-screen-footnote"].exists)
+        // 1.74: no intermediate sheet; the one tap goes to the store's own purchase sheet (the Simulator has no Apple ID, so the store asks to sign in or refuses).
         app.buttons["first-screen-start"].tap()
-        let purchase = app.buttons["first-screen-purchase"]
-        XCTAssertTrue(purchase.waitForExistence(timeout: 20))
-        shot(app, "2-confirmation-sheet")
-        purchase.tap()
-        shot(app, "3a-confirmation-spinner")
-        _ = app.staticTexts["first-screen-error"].waitForExistence(timeout: 30)
-        shot(app, "3b-confirmation-result")
-        app.buttons["first-screen-purchase-cancel"].tap()
+        XCTAssertFalse(app.buttons["first-screen-purchase"].waitForExistence(timeout: 3))
+        shot(app, "2-one-tap-store-sheet")
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for label in ["Cancel", "キャンセル", "Not Now", "今はしない"] where springboard.buttons[label].exists { springboard.buttons[label].tap(); break }
+        _ = app.staticTexts["first-screen-error"].waitForExistence(timeout: 20)
+        shot(app, "3-after-store-sheet")
         XCTAssertTrue(app.buttons["first-screen-join"].waitForExistence(timeout: 10))
         app.buttons["first-screen-join"].tap()
         XCTAssertTrue(app.buttons["first-screen-join-apple"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.switches["first-screen-handover"].exists)
+        XCTAssertTrue(app.buttons["first-screen-handover"].exists)
         shot(app, "4-layer2-join")
     }
 

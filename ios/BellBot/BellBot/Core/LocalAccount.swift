@@ -117,8 +117,6 @@ final class LocalAccount: ObservableObject {
     @Published private(set) var message: String?
     @Published private(set) var errorText: String?
     @Published private(set) var request: Request?
-    /// Layer 1: the compact purchase confirmation (contract 1.73, 11.13 rule 1), shown only when the store holds no active entitlement.
-    @Published var confirmingStart = false
     @Published var returnLink: Return?
     /// 返事を送る前の確認。答えるまでライブラリは待つ。
     @Published private(set) var approval: ApprovalPrompt?
@@ -174,15 +172,9 @@ final class LocalAccount: ObservableObject {
     /// Layer 1 (contract 1.68/1.69 11.12, Owner addendum 2026-12-03): the App Store introductory offer, announced on the main screen. Matches the store: ASC 6816773787 has one FREE_TRIAL, ONE_MONTH, JPN, no end date.
     static let freePeriodNotice = String(localized: "最初の1か月は無料です（App Storeの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。")
 
-    /// Purchase-time warning (contract 1.69 11.13 rule 1), shown above every 購読する button before the store purchase. Four points: privacy reason, all-devices-lost disclaimer, child registration advice, device replacement.
-    enum PurchaseWarning {
-        static let title = String(localized: "購読する前に、必ずお読みください")
-        static let lost = String(localized: "親の端末と、登録したすべての子の端末を失うと、運営のサーバーにある端末の登録は取り戻せません。その場合、新しい端末では新しく登録し直しになります。購読そのものはApp Storeで管理され、解約や復元はApp Storeからできます。自分のBellTeamサーバーのデータは、自分のサーバーに残ります。")
-        static let privacy = String(localized: "これは、運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のためです。")
-        static let child = String(localized: "親の端末が壊れたり失くなったりしても子の端末から親に昇格できるよう、スマホ・タブレット・Macの子の端末を少なくとも1台登録しておくことを強くお勧めします。WindowsとLinuxのPCは子として登録できますが、親には昇格できません。")
-        static let replace = String(localized: "機種変更では、今の親の端末が動くうちに、新しい端末へQRで親を引き継いでください。")
-        static let renewal = String(localized: "購読は、期間が終わる24時間前までに解約しない限り、自動で更新されます。解約は、iPhoneとiPadでは「設定」→ 自分の名前 →「サブスクリプション」→ BellTeam →「サブスクリプションをキャンセルする」、Macでは App Store →「アカウント」→「サブスクリプション」から行います。")
-    }
+    /// Layer 1 footnote (contract 1.74 11.13): at most two lines under the buttons. Never says what happens when every device is lost.
+    static let dataNotice = String(localized: "BellTeamのデータは、ご自身のサーバーに保存されます。")
+    static let subscriptionNotice = String(localized: "購読はApp Storeで管理され、自動で更新されます。解約と復元もApp Storeからできます。")
 
     var offersGoogle: Bool { rules.googleClientId != nil }
     var hasLiveContract: Bool { paid != nil }
@@ -283,40 +275,34 @@ final class LocalAccount: ObservableObject {
         }
     }
 
-    /// Layer 1 primary button (contract 1.73 11.12): no sign-in. The store's own entitlements decide: active means resume at once for 0 yen; none opens the confirmation.
+    /// Layer 1 primary button and Settings 購読する (contract 1.74 11.12/11.13): no sign-in, no intermediate sheet. The store's own entitlements decide: active means resume at once for 0 yen; none opens the native purchase sheet in this one tap, its returned proof verified at once (`buy`).
     /// `entry` is the product's step that starts the entry (it may do nothing while no server is set); it runs once the store says this device is paid.
     func startHere(entry: @escaping () async throws -> Void) async {
         await run {
             UserDefaults.standard.removeObject(forKey: Self.signedOutKey)
             await self.start()
-            if self.hasLiveContract { try await self.startEntry(entry) } else { self.confirmingStart = true }
+            if !self.hasLiveContract {
+                try await self.buy()
+                guard self.verifiedPurchase != nil else { return }
+            }
+            try await self.startEntry(entry)
         }
     }
 
     /// 1.73: the parent key exists (unbound, no sign-in) before the entry step, which needs a server and does nothing without one.
+    /// 1.74: a start that found no server is remembered (`entryPendingKey`, set by `openEntry(for:)`) and finished by `resumePendingEntry` once the server is entered.
     private func startEntry(_ entry: () async throws -> Void) async throws {
         _ = try keys.ensureUnboundKey()
         try await entry()
     }
 
-    /// The confirmation's button: the native purchase, its returned proof verified at once (`buy`), then the entry.
-    func subscribeAndStart(entry: @escaping () async throws -> Void) async {
-        await run {
-            try await self.buy()
-            if self.verifiedPurchase != nil { try await self.startEntry(entry) }
-        }
-        if hasLiveContract { confirmingStart = false }
-    }
+    static let entryPendingKey = "bellbot.localAccount.entryPending"
 
-    /// The confirmation's restore: the App Store history is synced, then the entry starts if a subscription is found.
-    func restoreAndStart(entry: @escaping () async throws -> Void) async {
-        await run {
-            try await StoreKit.AppStore.sync()
-            UserDefaults.standard.removeObject(forKey: Self.signedOutKey)
-            await self.start()
-            if self.hasLiveContract { try await self.startEntry(entry) } else { self.message = String(localized: "このApple Accountに有効な購読はありません。") }
-        }
-        if hasLiveContract { confirmingStart = false }
+    /// Runs the entry a paid start left open for lack of a server. A device that was only approved by a parent never set the flag, so it never starts an entry of its own.
+    func resumePendingEntry(for store: AppStore) async {
+        guard UserDefaults.standard.bool(forKey: Self.entryPendingKey), hasLiveContract, store.serverURL != nil else { return }
+        await run { try await self.openEntry(for: store) }
+        if errorText == nil { UserDefaults.standard.removeObject(forKey: Self.entryPendingKey) }
     }
 
     /// 「購入を復元」: App Storeの履歴を同期して、読み直す。
