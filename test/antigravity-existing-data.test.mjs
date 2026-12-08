@@ -144,6 +144,7 @@ test('public member HTTP creates, edits and lists Antigravity', async function p
   const request = async (method, path, input) => {
     const body = Readable.from(input === undefined ? [] : [Buffer.from(JSON.stringify(input))])
     body.method = method
+    body.headers = {}
     const response = { writeHead(status) { this.status = status }, end(text) { this.body = JSON.parse(text) } }
     const url = new URL(path, 'http://fixture')
     await (url.pathname === '/api/models' ? picker : api)(body, response, url)
