@@ -84,8 +84,6 @@ public sealed class AccountCard : StackPanel
     private bool warning;   // contract 1.69 11.13 (1): the notice shown before the Play purchase starts
     private bool handOver;  // contract 1.69 11.13 (2): the next QR asks for the parent role (a replacement phone while the old parent still works)
 
-    private Task AskBuy() { warning = true; Render(); return Task.CompletedTask; }
-
     // F24: the system Back key leaves one sub-state of the card (the purchase notice, the join form, the deletion question) instead of the whole screen; false at the card's first level.
     public bool GoBack()
     {
@@ -172,7 +170,7 @@ public sealed class AccountCard : StackPanel
         if (!joining)
         {
             if (product?.Offers.FirstOrDefault()?.Phases.FirstOrDefault(phase => phase.PriceMicros == 0) is { } free && StoreAccountText.FreeFirst(free.BillingPeriod) is { } freeLine)
-                yield return Text(free.BillingPeriod == "P1M" ? FreePeriod : freeLine, 15, Ink, FontWeight.Bold, new Thickness(0, 6, 0, 0));   // the Play offer's own free phase, as read from Play
+                yield return Text(freeLine, 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 6));   // one line from the Play offer's own free phase; the renewal prose stays in the purchase confirmation
             yield return Way(LocalFormText.StartHere, ParentAsync, Look.Primary, stretch);   // contract 1.73: the two choices only; the renewal and loss notices live in the purchase confirmation (WarningPanel)
             yield return Way(LocalFormText.JoinFromOther, () => { joining = true; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
             yield break;
@@ -189,16 +187,6 @@ public sealed class AccountCard : StackPanel
     private Button Way(string label, Func<Task> click, Look look, bool stretch)
     { var way = Button(label, click, look); if (stretch) { way.HorizontalAlignment = HorizontalAlignment.Stretch; way.HorizontalContentAlignment = HorizontalAlignment.Center; } return way; }
 
-    // Only a phone can buy: the Play product, when it can be read (the same button as the settings card).
-    private Button? PurchaseButton()
-    {
-        if (product is not { } offered) return null;
-        var price = offered.Offers.FirstOrDefault()?.Phases.LastOrDefault(phase => phase.PriceMicros > 0);   // a free-trial phase comes first
-        var buy = Button(price is not null ? StoreAccountText.Buy(price.FormattedPrice, price.BillingPeriod) : StoreAccountText.Buy(offered.OneTimePrice?.FormattedPrice ?? offered.Title),
-            AskBuy, Look.Secondary);
-        buy.HorizontalAlignment = HorizontalAlignment.Stretch; buy.HorizontalContentAlignment = HorizontalAlignment.Center; return buy;
-    }
-
     // The waiting screen: the title, the QR, how long it holds, the Owner's sentence, the way out (Approval Box 0.2.2's qr-screen; BellTeam has no 「この端末を親にする」).
     private Control QrScreen(string qr, string? joinCode = null)
     {
@@ -212,7 +200,6 @@ public sealed class AccountCard : StackPanel
         column.Children.Add(Text(LocalFormText.Qr, 14, Ink, null, new Thickness(0, 6, 0, 0)));
         if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) column.Children.Add(join);
         if (Local is { } taking) column.Children.Add(BellTeam.Linux.ReturnLinkBox.Create(async text => { try { return (await taking.TakeAsync(text)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
-        if (PurchaseButton() is { } buy) column.Children.Add(buy);
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         column.Children.Add(stop);
         return column;
@@ -243,8 +230,8 @@ public sealed class AccountCard : StackPanel
         if (busy && request is null) Children.Add(Progress(attempt is null ? LocalFormText.Checking : SignInText.Waiting));
         if (busy && request is null && attempt is { } signing) { Children.Add(Text(StoreAccountText.SigningInWeb, 13, Muted, null, new Thickness(0, 12, 0, 0))); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); Children.Add(stop); }
         if (!owned && request is null) Children.Add(Button(StoreAccountText.Refresh, async () => { await ReloadAsync(); if (failure is null) { notice = Entitled ? AndroidStrings.AccountCard_RecheckedYes : AndroidStrings.AccountCard_RecheckedNo; Render(); } }, Look.Secondary));
+        if (failure is not null) Children.Add(Banner(failure));   // 1.73: the error sits under the pressed button, above the account-deletion item
         RenderDelete();
-        if (failure is not null) Children.Add(Banner(failure));
     }
 
     // The QR of one request: the paying phone reads it; this phone waits (10 minutes) and has one way out.
@@ -271,7 +258,6 @@ public sealed class AccountCard : StackPanel
     // 「アカウントを削除」: the last item, under a divider (Rapi's Mac reference); only the subscription sentences name this platform's store.
     private static string Subscription  => AndroidStrings.AccountCard_Subscription_1;
         private static string Cancel  => AndroidStrings.AccountCard_Cancel_1;
-    private static string FreePeriod  => AndroidStrings.AccountCard_FreePeriod_1;
     private void RenderDelete()
     {
         if (AccountDeletion.Run is null) return;
