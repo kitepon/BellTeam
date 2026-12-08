@@ -265,6 +265,8 @@ struct RegisteredDeviceRecoveryCard: View {
     @State private var returnLink: LocalAccount.Return?
     @State private var addition: CheckedContinuation<Bool, Never>?
     @State private var submittedCode: String?
+    /// The pasted code that waits for the parent's first Apple or Google sign-in (contract 1.73: it happens here, on demand).
+    @State private var signInForCode: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -316,9 +318,13 @@ struct RegisteredDeviceRecoveryCard: View {
         .confirmationDialog("この端末を登録しますか？",
                             isPresented: Binding(get: { enrollmentRole != nil }, set: { if !$0 { enrollmentRole = nil } }),
                             titleVisibility: .visible, presenting: enrollmentRole) { role in
-            Button("Appleで登録する") { Task { await enroll(role, provider: "apple") } }
-            if offersGoogle {
-                Button("Googleで登録する") { Task { await enroll(role, provider: "google") } }
+            if role == .parent {
+                Button("この端末から親として始める") { Task { await enroll(role, provider: nil) } }
+            } else {
+                Button("Appleで登録する") { Task { await enroll(role, provider: "apple") } }
+                if offersGoogle {
+                    Button("Googleで登録する") { Task { await enroll(role, provider: "google") } }
+                }
             }
             Button("やめる", role: .cancel) {}
         } message: { role in
@@ -327,6 +333,13 @@ struct RegisteredDeviceRecoveryCard: View {
             } else {
                 Text("既存の親端末と同じアカウントでサインインします。")
             }
+        }
+        .confirmationDialog("別の端末を承認する", isPresented: Binding(get: { signInForCode != nil }, set: { if !$0 { signInForCode = nil } }), titleVisibility: .visible) {
+            Button("Appleでサインイン") { Task { await signInThenApprove("apple") } }
+            if offersGoogle {
+                Button("Googleでサインイン") { Task { await signInThenApprove("google") } }
+            }
+            Button("やめる", role: .cancel) {}
         }
         .sheet(isPresented: Binding(get: { addition != nil }, set: { if !$0 { answer(false) } })) {
             VStack(alignment: .leading, spacing: 16) {
@@ -394,11 +407,11 @@ struct RegisteredDeviceRecoveryCard: View {
         }
     }
 
-    private func enroll(_ role: KeyholeRole, provider: String) async {
+    private func enroll(_ role: KeyholeRole, provider: String?) async {
         await perform {
             if role == .parent {
-                entry = try await recovery.startParent(provider: provider)
-            } else {
+                entry = try await recovery.startParent()
+            } else if let provider {
                 try await recovery.requestChildCode(provider: provider)
             }
         }
@@ -430,7 +443,21 @@ struct RegisteredDeviceRecoveryCard: View {
         }
     }
 
+    /// Contract 1.73 (11.2): a parent that started with no sign-in signs in here, the first time it adds a device; the sign-in binds its key in place (no new key, no leave).
     private func approve(_ text: String) async {
+        if await recovery.form.keptSignIn() == nil { signInForCode = text; return }
+        await answerCode(text)
+    }
+
+    private func signInThenApprove(_ provider: String) async {
+        guard let text = signInForCode else { return }
+        signInForCode = nil
+        await perform { try await recovery.form.signInLocal(provider) }
+        guard await recovery.form.keptSignIn() != nil else { return }
+        await answerCode(text)
+    }
+
+    private func answerCode(_ text: String) async {
         await perform {
             if let link = try await recovery.form.answerReplacementCode(text, confirm: { role in
                 await confirmAddition(role)
