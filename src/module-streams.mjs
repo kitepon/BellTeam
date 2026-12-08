@@ -6,7 +6,13 @@ const exact = (value, keys) => value && typeof value === 'object' && !Array.isAr
   && Object.keys(value).sort().join(',') === keys.split(',').sort().join(',')
 const validId = value => Number.isSafeInteger(value) && value > 0
 export const conversationStreamError = code => Object.assign(new Error(code), { code, outcome: 'unknown' })
-const check = condition => { if (!condition) throw conversationStreamError('CONVERSATION_STREAM_INVALID') }
+const check = (condition, reason) => { if (!condition) throw Object.assign(conversationStreamError('CONVERSATION_STREAM_INVALID'), { reason }) }
+// 1fc891ba: the invalid frame itself never reached a log. Frame type and key names only (no values), from fixed spellings.
+const frameShape = frame => {
+  const type = typeof frame?.type === 'string' && /^[a-z-]{1,24}$/u.test(frame.type) ? frame.type : 'other'
+  const keys = frame && typeof frame === 'object' ? Object.keys(frame).slice(0, 8).map(key => /^[a-z_]{1,24}$/u.test(key) ? key : '?') : []
+  return `type=${type} keys=${keys.join(',')}`
+}
 
 // Private conversation transport: the production channel supplies the closed method/authority validators.
 export function createConversationStreams(endpoint, { onStream, onOpen = () => true, onControl, onFailure, idleMs = 60000, rpcFrames = false }) {
@@ -117,7 +123,7 @@ export function createConversationStreams(endpoint, { onStream, onOpen = () => t
         Promise.resolve().then(() => onControl(frame)).catch(failure).finally(() => { receivedControlBytes -= bytes })
         return
       }
-      check(frame && validId(frame.stream))
+      check(frame && validId(frame.stream), 'stream_id')
       if (frame.type !== 'data') check(Buffer.byteLength(JSON.stringify(frame)) <= CONTROL)
       if (frame.type === 'open') {
         check(exact(frame, 'type,stream,lane,operation,length') && lanes.has(frame.lane) && validId(frame.operation)
@@ -170,8 +176,11 @@ export function createConversationStreams(endpoint, { onStream, onOpen = () => t
       } else if (frame.type === 'abort') {
         check(exact(frame, 'type,stream') && (sending.has(frame.stream) || receiving.has(frame.stream)))
         failure(conversationStreamError('CONVERSATION_STREAM_ABORTED'))
-      } else throw conversationStreamError('CONVERSATION_STREAM_INVALID')
-    } catch (error) { failure(error) }
+      } else check(false, 'frame_type')
+    } catch (error) {
+      if (error.code === 'CONVERSATION_STREAM_INVALID') process.stderr.write(`BellTeam conversation stream invalid: check=${error.reason ?? 'frame'} ${frameShape(frame)}\n`)
+      failure(error)
+    }
   }
   let lastReceived = 0
   endpoint.on('message', message)

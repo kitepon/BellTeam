@@ -127,7 +127,7 @@ test('control段階の型付き503は他moduleの定数codeも保存しroute型�
   const log = JSON.parse(records[0].diagnostic_log)
   assert.equal(log.error_code, 'UPDATE_EXECUTOR_UNAVAILABLE')
   assert.equal(log.http_stage, 'control')
-  assert.equal(log.request_route, '/api/other')
+  assert.equal(log.request_route, '/api/updates/*')
   assert.doesNotMatch(records[0].diagnostic_log, /private-/u)
 })
 
@@ -140,7 +140,7 @@ test('UNREADABLE 503 keeps its body and also records which state path could not 
   assert.equal(sent.status, 503)
   assert.deepEqual(sent.body, { error: 'UNREADABLE', message: 'ECONNREFUSED', path: '/run/bellteam-updater/update.sock', reason: 'ECONNREFUSED' })
   const log = JSON.parse(rows[0].diagnostic_log)
-  assert.equal(rows[0].code, 'SERVER_HTTP_503'); assert.equal(log.error_code, 'UNREADABLE'); assert.equal(log.request_route, '/api/other')
+  assert.equal(rows[0].code, 'SERVER_HTTP_503'); assert.equal(log.error_code, 'UNREADABLE'); assert.equal(log.request_route, '/api/updates')
   assert.equal(log.unreadable_path, '/run/bellteam-updater/update.sock'); assert.equal(log.unreadable_reason, 'ECONNREFUSED')
   rows.length = 0
   await respondHttpError({ method: 'GET', url: '/api/updates' }, response, { ...error, path: '/x y', reason: 'bad reason!' }, { record: async row => rows.push(row) })

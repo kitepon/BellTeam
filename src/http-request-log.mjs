@@ -9,7 +9,7 @@ export function recordSlowOrAborted(request, response, diagnostics, now = Date.n
   const path = String(request.url).split('?')[0]
   if (!diagnostics || !path.startsWith('/api/') || path === '/api/events') return
   const started = now()
-  let finished = false, eventStream = false
+  let finished = false, eventStream = false, declaredType = ''
   response.once('finish', () => { finished = true })
   // 8c6f: writeHead(status, {headers}) never reaches getHeader(), so read the type there too (the SSE routes all use it).
   // shortcut: object form of the headers only (every writeHead here passes an object), upgrade if an array form appears.
@@ -17,17 +17,21 @@ export function recordSlowOrAborted(request, response, diagnostics, now = Date.n
   if (typeof writeHead === 'function') response.writeHead = function (...args) {
     const headers = args.find(arg => arg && typeof arg === 'object' && !Array.isArray(arg))
     const type = headers && Object.entries(headers).find(([name]) => name.toLowerCase() === 'content-type')?.[1]
-    if (String(type ?? '').startsWith('text/event-stream')) eventStream = true
+    declaredType = String(type ?? '')
+    if (declaredType.startsWith('text/event-stream')) eventStream = true
     return writeHead.apply(this, args)
   }
   response.once('close', () => {
     const duration = now() - started
+    const contentType = String(response.getHeader?.('content-type') ?? declaredType).split(';')[0].trim().toLowerCase()
     if (duration < SLOW_REQUEST_MS) return
     if (eventStream || String(response.getHeader?.('content-type') ?? '').startsWith('text/event-stream')) return
     Promise.resolve().then(() => diagnostics.record({ code: 'SERVER_HTTP_SLOW_OR_ABORTED', module: 'server', diagnostic_log: JSON.stringify({
       schema: 'bellteam.http-slow.v1',
       http_method: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) ? request.method : 'unknown',
       request_route: httpRouteType(request.url), request_started_at_ms: started, duration_ms: duration,
+      // 8c6fded6: with the route family, tells a cut file/image download from a held JSON answer (media type token only).
+      response_content_type: /^[a-z]+\/[a-z0-9.+-]{1,40}$/u.test(contentType) ? contentType : null,
       response_headers_sent: response.headersSent === true, response_finished: finished, http_status: finished ? response.statusCode : null,
       ending: finished ? 'slow' : 'client_closed_first',
     }) })).catch(() => process.stderr.write('BellTeam: 遅い要求の診断を保存できませんでした\n'))
