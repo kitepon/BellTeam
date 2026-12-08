@@ -171,12 +171,32 @@ public sealed class AppLoginTests
             Assert.Equal(("appleid.apple.com", "dev.kitepon.bellbot.signin", "https://login-billing.kitepon.dev/apple-return", "code id_token", "fragment"), (opened[0].Host, query["client_id"], query["redirect_uri"], query["response_type"], query["response_mode"]));
             Assert.Matches(@"^[A-Za-z0-9_-]+\.\d+$", query["state"]!); Assert.False(string.IsNullOrEmpty(query["nonce"]));   // state = the loopback's path token and its port
             Assert.Contains(SignInText.Waiting, Texts(gate)); Assert.Empty(Descendants<QrView>(gate));
+            Assert.Single(Descendants<Spinner>(gate));   // contract 1.73: a spinner while the sign-in runs
             Assert.Equal([SignInText.Cancel], Descendants<Button>(gate).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)));   // the browser step has its one way out
             Click(gate, SignInText.Cancel); Until(() => Descendants<Button>(gate).Any(b => System.Windows.Automation.AutomationProperties.GetName(b) == SignInText.Google));
             Click(gate, SignInText.Google); Until(() => opened.Count == 2);
             Assert.Contains(SignInText.Waiting, Texts(gate)); Assert.False(gate.Account.Entitled);
             Assert.DoesNotContain(Descendants<Button>(gate), b => b.Visibility == Visibility.Visible && System.Windows.Automation.AutomationProperties.GetName(b) == StoreAccountText.GateNext);
             Click(gate, SignInText.Cancel); Until(() => Descendants<Button>(gate).Any(b => System.Windows.Automation.AutomationProperties.GetName(b) == SignInText.Apple));
+            gate.Dispose();
+        }
+        finally { AccountStore.OpenBrowser = before; }
+    });
+
+    // Contract 1.73 (screen-placement.md "Showing state and errors"): a failed try says so right under the two sign-in buttons, inside the card.
+    [Fact]
+    public void AFailedTryShowsItsErrorRightUnderTheSignInButtons() => RunSta(() =>
+    {
+        var before = AccountStore.OpenBrowser; AccountStore.OpenBrowser = _ => throw new Kitepon.LoginBilling.Desktop.LoginBillingException("signin_failed", 0, "x");
+        try
+        {
+            var gate = new AccountGateView(Local(), () => { });
+            Until(() => Descendants<Button>(gate).Any(b => System.Windows.Automation.AutomationProperties.GetName(b) == SignInText.Google));
+            Click(gate, SignInText.Google);
+            Until(() => Descendants<TextBlock>(gate).Any(t => System.Windows.Automation.AutomationProperties.GetAutomationId(t) == "first-screen-error"));
+            var card = (Panel)((FrameworkElement)Descendants<TextBlock>(gate).First(t => System.Windows.Automation.AutomationProperties.GetAutomationId(t) == "first-screen-error")).Parent;
+            var google = Descendants<Button>(gate).First(b => System.Windows.Automation.AutomationProperties.GetName(b) == SignInText.Google);
+            Assert.Equal(card.Children.IndexOf(google) + 1, card.Children.Count - 1);   // the error is the element right after the Google button
             gate.Dispose();
         }
         finally { AccountStore.OpenBrowser = before; }

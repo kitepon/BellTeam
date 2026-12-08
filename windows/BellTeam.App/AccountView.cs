@@ -138,7 +138,9 @@ internal sealed class AccountView : StackPanel, IDisposable
         else if (signingIn && request is null)
         {
             // Google signs in for this request: the browser step before the QR.
-            Children.Add(Text(SignInText.Waiting, 14, Muted, null, new Thickness(0, 10, 0, 0)));
+            var waiting = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };   // contract 1.73: a spinner while the sign-in runs
+            waiting.Children.Add(new Spinner { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center }); waiting.Children.Add(Text(SignInText.Waiting, 14, Muted));
+            Children.Add(waiting);
             Children.Add(Button(SignInText.Cancel, () => { CancelBrowser(); return Task.CompletedTask; }, Look.Secondary));
         }
         else Children.Add(requestBlock);
