@@ -20,7 +20,7 @@ const gitDir = join(work, 'repo'); mkdirSync(join(gitDir, '.git'), { recursive: 
 const plainDir = join(work, 'plain'); mkdirSync(plainDir)
 const hookCommand = { claude: entries.hooks.claude.PreToolUse[0].hooks[0].command, codex: entries.hooks.codex.PreToolUse[0].hooks[0].command, cursor: entries.hooks.cursor.preToolUse[0].command }
 const agyCommand = entries.hooks.antigravity.ratchet.PreToolUse[0].hooks[0].command
-const agy = (cwd, CommandLine, env = {}) => spawnSync('bash', ['-c', agyCommand.replace(CUR + '/config', cfg).replace(CUR + '/bin/ratchet', bin)], { cwd, encoding: 'utf8', env: { ...process.env, ...env },
+const agy = (cwd, CommandLine, env = {}) => spawnSync('bash', ['-c', agyCommand.replace(CUR, mod)], { cwd, encoding: 'utf8', env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg, ...env },
   input: JSON.stringify({ conversationId: 'c', workspacePaths: [cwd], hookEventName: 'PreToolUse', cwd, stepIdx: 1, toolCall: { id: 't', name: 'run_command', args: { CommandLine } } }) })
 const call = (h, cwd, command, env = {}) => spawnSync('bash', ['-c', hookCommand[h].replace(CUR, mod).replace('/bin/', '/bin/')], { cwd, encoding: 'utf8',
   env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg, ...env },
@@ -28,8 +28,9 @@ const call = (h, cwd, command, env = {}) => spawnSync('bash', ['-c', hookCommand
 const msg = (r) => { if (!r.stdout) return ''; const o = JSON.parse(r.stdout); return o.systemMessage ?? o.user_message ?? '' } // one JSON object or nothing
 const HARNESS = ['claude', 'codex', 'cursor']
 
-test('entries: the wrapper for claude/codex/cursor, stock upstream for the Antigravity group named ratchet', () => {
+test('entries: the one wrapper for claude/codex/cursor and the Antigravity group named ratchet; Grok reads the claude entry', () => {
   for (const [h, c] of Object.entries(hookCommand)) assert.equal(c, `node ${CUR}/bin/bellteam-ratchet.mjs hook ${h}`)
+  assert.equal(agyCommand, `node ${CUR}/bin/bellteam-ratchet.mjs hook antigravity`)
   assert.deepEqual(Object.keys(entries.hooks).sort(), ['antigravity', 'claude', 'codex', 'cursor'])
   assert.deepEqual(Object.keys(entries.hooks.antigravity), ['ratchet']) // Runtime accepts only the group named by the product id
   const g = entries.hooks.antigravity.ratchet.PreToolUse[0]
@@ -103,10 +104,20 @@ for (const h of HARNESS) test(`approval-box-receive is blocked with the recovery
   for (const c of RECEIVE) { const r = call(h, gitDir, c); assert.equal(r.status, 0); assert.match(r.stdout, /deny|block/i, c); assert.match(r.stdout, /request_decision/, c) }
   for (const c of RECEIVE_OK) assert.doesNotMatch(call(h, gitDir, c).stdout, /deny|block|ratchet:/i, c)
 })
-test('Antigravity: the same rules through the stock binary: receiver denied, ordinary commands silent', () => {
+test('Antigravity: the same rules through the wrapper: receiver denied, ordinary commands silent', () => {
   for (const c of RECEIVE) { const r = agy(gitDir, c); assert.equal(r.status, 0); const o = JSON.parse(r.stdout); assert.equal(o.decision, 'deny'); assert.match(o.reason, /request_decision/) }
   for (const c of [...RECEIVE_OK, 'sleep 5 && npm test']) { const r = agy(gitDir, c); assert.equal(r.status, 0); assert.equal(r.stdout, '', c) }
   assert.equal(agy(plainDir, RECEIVE[0]).stdout, '') // upstream evaluates only inside Git work trees (documented)
+})
+
+test('Antigravity: the loop warning is added once, the call is not blocked', () => {
+  const r = agy(gitDir, WARN[0]); assert.equal(r.status, 0); assert.match(JSON.parse(r.stdout).systemMessage, /poll-loop-in-foreground/)
+})
+test('Grok (claude entry, tool run_terminal_command): same denial, advice and loop warning as Bash', () => {
+  const grok = (command) => spawnSync('bash', ['-c', hookCommand.claude.replace(CUR, mod)], { cwd: gitDir, encoding: 'utf8', env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg },
+    input: JSON.stringify({ hook_event_name: 'PreToolUse', cwd: gitDir, tool_name: 'run_terminal_command', tool_input: { command }, toolName: 'run_terminal_command', toolInput: { command } }) })
+  assert.match(grok(RECEIVE[0]).stdout, /deny/); assert.match(msg(grok('sudo git pull')), /repo owner/); assert.match(msg(grok(WARN[0])), /poll-loop-in-foreground/)
+  assert.equal(grok('sleep 5 && npm test').stdout, '')
 })
 
 test('other native prohibitions still carry their alternative', () => {
