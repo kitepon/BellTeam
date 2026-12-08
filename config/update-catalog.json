@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-08T07:09:49Z",
-  "expiresAt": "2026-12-15T07:09:49Z",
+  "publishedAt": "2026-12-08T08:14:21Z",
+  "expiresAt": "2026-12-15T08:14:21Z",
   "releases": [
     {
       "componentId": "usage",
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "af3af8735f90d1a67d8be28acaab54d64411594a",
-      "versionId": "sha256:161750aa7220173a10041b2b91a2aa26a753a61117603046eb7382702f89512a",
+      "sourceCommit": "42cf25e966098189344574f03162c044bed10442",
+      "versionId": "sha256:32f04a174875fdca156cb44483abb60f687288f6ef8d02917e623cadb875ce0d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:161750aa7220173a10041b2b91a2aa26a753a61117603046eb7382702f89512a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:32f04a174875fdca156cb44483abb60f687288f6ef8d02917e623cadb875ce0d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "同梱の Lattice を 0.122.5 に更新します。工程表の下書きを足すときの、書き込み鍵の自己競合を直します。"
+        "同梱の Lattice を 0.123.0 に更新します。`todo update` の動詞が足されます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "af3af8735f90d1a67d8be28acaab54d64411594a",
-      "versionId": "sha256:161750aa7220173a10041b2b91a2aa26a753a61117603046eb7382702f89512a",
+      "sourceCommit": "42cf25e966098189344574f03162c044bed10442",
+      "versionId": "sha256:32f04a174875fdca156cb44483abb60f687288f6ef8d02917e623cadb875ce0d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:161750aa7220173a10041b2b91a2aa26a753a61117603046eb7382702f89512a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:32f04a174875fdca156cb44483abb60f687288f6ef8d02917e623cadb875ce0d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,13 +742,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "同梱の Lattice を 0.122.5 に更新します。工程表の下書きを足すときの、書き込み鍵の自己競合を直します。"
+        "同梱の Lattice を 0.123.0 に更新します。`todo update` の動詞が足されます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "b4b451f1029f78203832d8f18cb36316dbe3e71c",
-      "versionId": "95f0c5bd37914a4cf583dfb5d01eaa1f2902b3ce7f213ec80d1e55e99af74e44",
+      "sourceCommit": "42cf25e966098189344574f03162c044bed10442",
+      "versionId": "3461d3606b063a6643f61c655788a47630546018ba67cf36d95e540b188167e7",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -756,16 +756,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T070815Z/lattice-b4b451f1029f78203832d8f18cb36316dbe3e71c-linux-amd64.tar.gz",
-          "bytes": 15441403,
-          "sha256": "95f0c5bd37914a4cf583dfb5d01eaa1f2902b3ce7f213ec80d1e55e99af74e44"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T081317Z/lattice-42cf25e966098189344574f03162c044bed10442-linux-amd64.tar.gz",
+          "bytes": 15441922,
+          "sha256": "3461d3606b063a6643f61c655788a47630546018ba67cf36d95e540b188167e7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T070815Z/lattice-b4b451f1029f78203832d8f18cb36316dbe3e71c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10761,
-          "sha256": "a50f62ca09c701b9cb29d0b456e0364477961ca95930e5a2ac9d02c638e66976"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T081317Z/lattice-42cf25e966098189344574f03162c044bed10442-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11090,
+          "sha256": "ca5bde4456aacbb0718642df03532b249134bd9fa5be34e75bbabc22e8304d3f"
         },
-        "signerCommit": "b4b451f1029f78203832d8f18cb36316dbe3e71c"
+        "signerCommit": "42cf25e966098189344574f03162c044bed10442"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -777,13 +777,13 @@
         }
       },
       "changes": [
-        "Lattice 0.122.5。工程表の下書きを足すときの、書き込み鍵の自己競合を直します。"
+        "Lattice 0.123.0。`todo update` の動詞が足されます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "b4b451f1029f78203832d8f18cb36316dbe3e71c",
-      "versionId": "cb71f597b4c52d8df14e282b56469740fdc7530ecf9d16ffcf2f5962b46c0667",
+      "sourceCommit": "42cf25e966098189344574f03162c044bed10442",
+      "versionId": "2ffbb1d1564a231f0e999c39cb18ec118ccd67973598c0b2dd06ebccd4a418ef",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -791,16 +791,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T070815Z/lattice-b4b451f1029f78203832d8f18cb36316dbe3e71c-linux-arm64.tar.gz",
-          "bytes": 15441397,
-          "sha256": "cb71f597b4c52d8df14e282b56469740fdc7530ecf9d16ffcf2f5962b46c0667"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T081317Z/lattice-42cf25e966098189344574f03162c044bed10442-linux-arm64.tar.gz",
+          "bytes": 15441932,
+          "sha256": "2ffbb1d1564a231f0e999c39cb18ec118ccd67973598c0b2dd06ebccd4a418ef"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T070815Z/lattice-b4b451f1029f78203832d8f18cb36316dbe3e71c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10718,
-          "sha256": "a2c5ac73950f06cf60784e72a1c5e1c27e12ead81fc7389cdfb77becedab7dd5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T081317Z/lattice-42cf25e966098189344574f03162c044bed10442-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10996,
+          "sha256": "5525e4dc1974feca8596844d0e86a1fd1a73e225e70bac8cbebfa816b8a5a21d"
         },
-        "signerCommit": "b4b451f1029f78203832d8f18cb36316dbe3e71c"
+        "signerCommit": "42cf25e966098189344574f03162c044bed10442"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -812,7 +812,7 @@
         }
       },
       "changes": [
-        "Lattice 0.122.5。工程表の下書きを足すときの、書き込み鍵の自己競合を直します。"
+        "Lattice 0.123.0。`todo update` の動詞が足されます。"
       ]
     },
     {
