@@ -14,8 +14,8 @@ internal sealed record DeviceRoleOperations(
     Func<string, Func<string?, Task<bool>>, Task<string?>>? Approve,   // null on a PC: approving another device is a parent act, and a PC is never a parent
     Func<string, Action<HandOverView>, CancellationToken, Task<string>>? HandOver = null);   // contract 1.75 11.12: a child asks the working old parent to hand the parent role over (makeRequest(provider, handOver: true)); null on a PC; returns the role after the old parent answered
 
-// What the old parent reads: the request's QR, its join code, and where a pasted return link goes (the LAN did not take the answer).
-internal sealed record HandOverView(string Qr, string? Code, Func<string, Task<string?>> Take);
+// What the old parent reads: the request's QR, its join code (on demand), and where a pasted return link goes (the LAN did not take the answer).
+internal sealed record HandOverView(string Qr, Func<CancellationToken, Task<string>>? BoundCode, Func<string, Task<string?>> Take);   // BoundCode: the lbc1 join code, made only when the person asks for it (it signs in; never before the QR shows)
 
 internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exception, string> describe, CancellationToken token) : StackPanel
 {
@@ -31,8 +31,16 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
     protected override void OnLoaded(Avalonia.Interactivity.RoutedEventArgs e)
     {
         base.OnLoaded(e);
+        RoleChanged += Reload;
         _ = LoadAsync();
     }
+
+    protected override void OnUnloaded(Avalonia.Interactivity.RoutedEventArgs e) { RoleChanged -= Reload; base.OnUnloaded(e); }
+
+    // The old parent's other approval path (the QR scan, ApprovePanel) changed this device's role on the server: read it again at once.
+    internal static event Action? RoleChanged;
+    internal static void NoteRoleChanged() => RoleChanged?.Invoke();
+    private void Reload() => Dispatcher.UIThread.Post(() => _ = LoadAsync());
 
     internal Task LoadAsync() => RunAsync(async () =>
     {
@@ -119,7 +127,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
             var qr = new QrView(view.Qr, 220) { HorizontalAlignment = HorizontalAlignment.Left };
             Avalonia.Automation.AutomationProperties.SetName(qr, LinuxStrings.DeviceRoleCard_Render_10);
             Children.Add(qr);
-            if (JoinCodeView.Create(view.Code ?? view.Qr, "") is { } text) Children.Add(text);
+            if (view.BoundCode is { } bound) Children.Add(ApprovalsWindow.BoundJoinCode(bound, ""));
             Children.Add(ReturnLinkBox.Create(view.Take));
             Children.Add(ActionButton(LinuxStrings.ApprovalsDetail_Answering_5, () => { handOverAttempt?.Cancel(); return Task.CompletedTask; }));
         }
@@ -130,7 +138,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
             Avalonia.Automation.AutomationProperties.SetName(qr, LinuxStrings.DeviceRoleCard_Render_10);
             Children.Add(qr);
             if (JoinCodeView.Create(link, "") is { } text) Children.Add(text);   // 11.12: the QR's own text beside it, selectable, with copy
-            Children.Add(ActionButton(LinuxStrings.ApprovalsViews_NotUsable_1, () => { returnLink = null; Render(); return Task.CompletedTask; }));
+            Children.Add(ActionButton(LinuxStrings.ApprovalsViews_NotUsable_1, () => { returnLink = null; return LoadAsync(); }));   // closing the answer shows the role the server holds now (the old parent became a child)
         }
         else if (!busy && role == "child" && operations?.Recover is not null)
         {

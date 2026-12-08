@@ -703,13 +703,15 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         if (route != StartupPhase.Failure) attempt = 0;
         switch (route)
         {
-            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); ShowList(); break;
+            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); ShowList(); _ = SyncRoleAsync(); break;
             case StartupPhase.Onboarding: ShowStartup(StartupPhase.Onboarding, setup: setup); break;
             case StartupPhase.SignIn: ShowStartup(StartupPhase.SignIn); break;
             case StartupPhase.Paywall: ShowStartup(StartupPhase.Paywall); break;
             default: ShowStartup(StartupPhase.Failure, failure); if (model.ConnectionRetryable) ScheduleRetry(mine); break;
         }
     }
+    // Contract 1.75 11.12: the kept signed add and an unbound parent's start go out on the authenticated connection itself. A failure is not shown here: the Settings role card runs the same read and shows it, and the next connection retries.
+    private async Task SyncRoleAsync() { try { await AccountStore.SyncRoleAsync(model.Management.Api.Origin, access, tokens, CancellationToken.None); } catch (Exception) { } }
     // The failure page leaves by itself with the Core backoff (no attempt limit); a new connection or page cancels it.
     private void ScheduleRetry(int mine)
     {

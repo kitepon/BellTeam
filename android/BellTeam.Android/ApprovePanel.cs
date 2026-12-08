@@ -132,6 +132,7 @@ public sealed class ApprovePanel : StackPanel
             await local.SignInLocalAsync(MainActivity.Current);
             answered = await local.AnswerAsync(MainActivity.Current, qr, Confirm);
         }
+        if (answered.Answered == LocalAnswered.Taken) DeviceRoleCard.NoteRoleChanged();   // a hand-over answered: this phone may now be a child
         if (answered.Answered == LocalAnswered.ReturnLink) { returnLink = answered.ReturnLink; returnCause = answered.Cause; return; }
         result = answered.Answered switch { LocalAnswered.Taken => StoreAccountText.ApprovedLine, LocalAnswered.NoPurchase => StoreAccountText.ApproveNoPurchase, _ => StoreAccountText.DeclinedLine };
     });

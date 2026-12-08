@@ -43,7 +43,7 @@ internal sealed class DebugRoleHarness : IDisposable
 
     internal DeviceRoleOperations Operations()
     {
-        var sample = new HandOverView("https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:render-only-sample-not-a-real-request", "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbc1:render-only-sample-not-a-real-code", _ => Task.FromResult<string?>(null));
+        var sample = new HandOverView("https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:render-only-sample-not-a-real-request", _ => Task.FromResult("https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbc1:render-only-sample-not-a-real-code"), _ => Task.FromResult<string?>(null));
         return new DeviceRoleOperations(
             async () => (await Keys.MeAsync()).Role,
             async _ => { role = "parent"; return (await Keys.MeAsync()).Role; },

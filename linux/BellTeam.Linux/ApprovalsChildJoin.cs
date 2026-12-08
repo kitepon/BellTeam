@@ -70,7 +70,7 @@ internal sealed partial class ApprovalsWindow
         column.Children.Add(Wide(Action(ChildJoinText.LeaveNo, null), cancel));
     }
 
-    private static Control BoundJoinCode(Func<CancellationToken, Task<string>> boundCode, string hint)
+    internal static Control BoundJoinCode(Func<CancellationToken, Task<string>> boundCode, string hint)
     {
         var panel = new StackPanel { Spacing = 6 };
         var show = Action(ChildJoinText.CodeLabel, null);

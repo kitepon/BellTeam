@@ -67,7 +67,7 @@ public sealed class DeviceRoleCardTests
             () => Task.FromResult("child"),
             _ => Task.FromResult("parent"),
             null,
-            async (provider, show, cancel) => { asked = provider; show(new HandOverView("lbq4:sample", "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbj1:sample", _ => Task.FromResult<string?>(null))); shown.SetResult(); await Task.Delay(Timeout.Infinite, cancel); return "child"; }),
+            async (provider, show, cancel) => { asked = provider; show(new HandOverView("lbq4:sample", _ => Task.FromResult("lbc1:sample"), _ => Task.FromResult<string?>(null))); shown.SetResult(); await Task.Delay(Timeout.Infinite, cancel); return "child"; }),
             error => error.Message, CancellationToken.None);
         await childCard.LoadAsync();
         Click(childCard, "使える親端末から引き継ぐ");
