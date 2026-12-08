@@ -17,3 +17,5 @@ linux/BellTeam.Linux/SettingsRatchetRules.cs|、
 windows/BellTeam.App/SettingsRatchetRules.cs|、
 # Language names shown by their own script (autonyms) are the same in every UI language; they are not translated.
 file:windows/BellTeam.Core/AppLanguage.cs|the language picker's own-language names
+# Windows twin of the language picker: the same own-language names.
+file:windows/BellTeam.App/AppLanguage.cs|the language picker own-language names
