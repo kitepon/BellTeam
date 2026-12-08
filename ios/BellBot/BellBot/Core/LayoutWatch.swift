@@ -45,6 +45,9 @@ struct LayoutRecord {
     /// for a second or more before it means the main thread was blocked; a kill with a live main queue means the wait was elsewhere.
     var mainAliveTick: UInt64 = 0
     var watcherTick: UInt64 = 0
+    /// Burst start tick, and passes within the burst that began with a different bounds width (a width change re-measures every cell; a height-only change does not).
+    var burstStartTick: UInt64 = 0
+    var burstWidthChanged: UInt64 = 0
 }
 
 final class LayoutWatch: @unchecked Sendable {
@@ -113,10 +116,12 @@ final class LayoutWatch: @unchecked Sendable {
         if t &- r.pointee.lastExitTick > Self.burstGapNs { r.pointee.burstPasses = 0; r.pointee.burstNs = 0
             r.pointee.burstContentChanged = 0; r.pointee.burstBoundsChanged = 0; r.pointee.burstOffsetChanged = 0
             r.pointee.burstPinMoves = 0; r.pointee.burstMeasuredPasses = 0
+            r.pointee.burstStartTick = t; r.pointee.burstWidthChanged = 0
         }
         let now = (content: Int64(contentHeight), width: Int64(width), height: Int64(height), offset: Int64(offsetY))
         if now.content != seen.content { r.pointee.burstContentChanged &+= 1 }
         if now.width != seen.width || now.height != seen.height { r.pointee.burstBoundsChanged &+= 1 }
+        if now.width != seen.width { r.pointee.burstWidthChanged &+= 1 }
         if now.offset != seen.offset { r.pointee.burstOffsetChanged &+= 1 }
         seen = now
         r.pointee.passes &+= 1
@@ -179,9 +184,9 @@ final class LayoutWatch: @unchecked Sendable {
             "unfinished_applied=\(unfinished ? r.applied : 0)", "unfinished_measured=\(unfinished ? r.measured : 0)",
             "last_pass_rows=\(r.rows)", "last_pass_content_height_pt=\(r.contentHeight)", "last_pass_offset_y_pt=\(r.offsetY)",
             "last_pass_bounds_w_pt=\(r.boundsWidth)", "last_pass_bounds_h_pt=\(r.boundsHeight)", "last_pass_bottom_inset_pt=\(r.bottomInset)",
-            "passes_in_launch=\(r.passes)", "burst_passes=\(r.burstPasses)", "burst_ms=\(ms(r.burstNs))",
+            "passes_in_launch=\(r.passes)", "burst_passes=\(r.burstPasses)", "burst_ms=\(ms(r.burstNs))", "burst_wall_ms=\(ms(r.lastExitTick &- r.burstStartTick))",
             "max_pass_ms=\(ms(r.maxPassNs))", "max_applied_in_pass=\(r.maxApplied)", "max_measured_in_pass=\(r.maxMeasured)",
-            "burst_content_changed=\(r.burstContentChanged)", "burst_bounds_changed=\(r.burstBoundsChanged)", "burst_offset_changed=\(r.burstOffsetChanged)",
+            "burst_content_changed=\(r.burstContentChanged)", "burst_bounds_changed=\(r.burstBoundsChanged)", "burst_width_changed=\(r.burstWidthChanged)", "burst_offset_changed=\(r.burstOffsetChanged)",
             "burst_pin_moves=\(r.burstPinMoves)", "burst_measured_passes=\(r.burstMeasuredPasses)", "last_pin_distance_cpt=\(r.lastPinDistance)",
         ].joined(separator: "\n")
     }
