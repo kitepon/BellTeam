@@ -81,7 +81,6 @@ public sealed class AccountCard : StackPanel
         if (!token.IsCancellationRequested) await ReloadAsync(was);
     }
 
-    private bool handOver;  // contract 1.74 11.13: the quiet footer link of layer 2 turns it on; the next QR then asks for the parent role (a replacement phone while the old parent still works)
 
     // F24: the system Back key leaves one sub-state of the card (the join form, the deletion question) instead of the whole screen; false at the card's first level.
     public bool GoBack()
@@ -110,7 +109,7 @@ public sealed class AccountCard : StackPanel
     private Task RequestAsync(string provider) => RunAsync(async local =>
     {
         attempt = CancellationTokenSource.CreateLinkedTokenSource(token); Render();
-        request = await local.MakeRequestAsync(MainActivity.Current, provider, handOver, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt.Token); JoinLink.Takers.Add(taker = JoinLink.Taker(link => local.TakeAsync(link))); expiry = DateTimeOffset.Now.AddMinutes(BellTeam.Core.LocalForm.ListenMinutes); Render();
+        request = await local.MakeRequestAsync(MainActivity.Current, provider, false, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt.Token); JoinLink.Takers.Add(taker = JoinLink.Taker(link => local.TakeAsync(link))); expiry = DateTimeOffset.Now.AddMinutes(BellTeam.Core.LocalForm.ListenMinutes); Render();
         paid = await request.AwaitPaidAsync().WaitAsync(attempt.Token); notice = LocalFormText.PaidOk;
     });
 
@@ -127,7 +126,7 @@ public sealed class AccountCard : StackPanel
     {
         if ((request?.Qr ?? (preview is { Length: > 0 } ? preview : null)) is { } qr) { Children.Add(QrScreen(qr, request?.Code ?? (preview is { Length: > 0 } ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbj1:render-only-sample-not-a-real-code" : null))); return; }   // preview: render scenes only
         // The app's own portrait above the name, 88 px with rounded corners (Windows' first screen has the same tile).
-        var icon = Round.Clip(new Image { Source = EmbeddedAsset.Portrait(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; icon.Margin = new Thickness(0, 16, 0, 0);
+        var icon = Round.Clip(new Image { Source = EmbeddedAsset.Icon(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; icon.Margin = new Thickness(0, 16, 0, 0);
         var name = Text(LocalFormText.AppName, 34, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)); name.HorizontalAlignment = HorizontalAlignment.Center;
         var purpose = Text(LocalFormText.Purpose, 16, Muted, null, new Thickness(0, 8, 0, 24)); purpose.HorizontalAlignment = HorizontalAlignment.Center; purpose.TextAlignment = TextAlignment.Center;
         Children.Add(icon); Children.Add(name); Children.Add(purpose);
@@ -165,10 +164,6 @@ public sealed class AccountCard : StackPanel
         yield return Way(SignInText.Apple, () => RequestAsync("apple"), Look.Apple, stretch);
         yield return Way(SignInText.Google, () => RequestAsync("google"), Look.Google, stretch);
         yield return Way(LocalFormText.JoinBack, () => { joining = false; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
-        var quiet = Capsule((handOver ? "✓ " : "") + LocalFormText.HandOverCheck, Brushes.Transparent, Muted, 8, 12, new Thickness(0, 6));   // contract 1.74: the replacement-phone hand-over is a quiet footer link, not a toggle above the sign-in
-        quiet.Content = new TextBlock { Text = (handOver ? "✓ " : "") + LocalFormText.HandOverCheck, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Left }; quiet.HorizontalContentAlignment = HorizontalAlignment.Left; quiet.HorizontalAlignment = HorizontalAlignment.Stretch; quiet.FontWeight = FontWeight.Normal; quiet.Margin = new Thickness(0, 12, 0, 0); quiet.IsEnabled = !busy;
-        quiet.Click += (_, _) => { handOver = !handOver; Render(); };
-        yield return quiet;
     }
 
     private static Control Links()

@@ -167,6 +167,10 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>வேறொரு சாதனத்தின் சேர்க்கைக் குறியீடு</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>வேறொரு சாதனத்தை ஒப்புதல் செய்</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>சரிபார்க்கிறது…</value></data>
+  <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>பயன்பாட்டிலுள்ள முதன்மைச் சாதனத்திலிருந்து மாற்றவும்</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>சாதனத்தை மாற்றும்போது, தற்போதைய முதன்மைச் சாதனத்திலிருந்து இதற்கு முதன்மை நிலை மாற்றப்படும். எதில் உள்நுழைவீர்கள்?</value></data>
+  <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>தற்போதைய முதன்மைச் சாதனத்தில் இந்த QR-ஐப் படிக்கவும் அல்லது சேரும் குறியீட்டை ஒட்டி அங்கீகரிக்கவும்.</value></data>
+  <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>சேரும் குறியீட்டை வழங்கிய சாதனம் புதிய முதன்மைச் சாதனமாகப் பதிவுசெய்யப்படும்.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>சேர்க்கைக் குறியீட்டை வழங்கிய சாதனம் துணைச் சாதனமாகப் பதிவாகும்.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>ஒப்புதல்</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>முந்தைய முதன்மைச் சாதனத்தின் பதிவு நீங்கும். இந்தச் சாதனம் முதன்மையாகும்; மற்ற துணைச் சாதனங்கள் தொடரும்.</value></data>

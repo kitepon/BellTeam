@@ -167,6 +167,10 @@ Também não foi possível encerrar as notificações. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Código de entrada de outro dispositivo</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Aprovar outro dispositivo</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Verificando…</value></data>
+  <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Transferir do dispositivo principal atual</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ao trocar de aparelho, transfira a função principal do dispositivo atual para este. Em qual deseja iniciar sessão?</value></data>
+  <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>No dispositivo principal atual, leia este QR ou cole o código de ingresso para aprovar.</value></data>
+  <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>O dispositivo que exibiu o código de ingresso será registrado como novo dispositivo principal.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>O dispositivo que gerou o código de entrada será registrado como secundário.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Aprovar</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>O dispositivo principal anterior será desvinculado. Este se tornará o principal, e os demais dispositivos secundários serão mantidos.</value></data>

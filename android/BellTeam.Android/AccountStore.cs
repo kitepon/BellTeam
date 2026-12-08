@@ -64,6 +64,19 @@ public static class AccountStore
                 try { return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }
                 catch (LoginBillingException error) when (error.Code == "signin_required")
                 { await form.SignInLocalAsync(activity, "google").WaitAsync(token); return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }
+            },
+            // Contract 1.75 11.12: a child asks the working old parent to hand the parent role over: one makeRequest(provider, handOver: true), the QR and the join code for the old parent, then the wait for its answer.
+            async (provider, show, attempt) =>
+            {
+                var request = await form.MakeRequestAsync(activity, provider, true, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt);
+                var taker = JoinLink.Taker(link => form.TakeAsync(link)); JoinLink.Takers.Add(taker);
+                try
+                {
+                    show(new HandOverView(request.Qr, request.Code, async pasted => { try { return (await form.TakeAsync(pasted)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
+                    await request.AwaitPaidAsync().WaitAsync(attempt);
+                }
+                finally { JoinLink.Takers.Remove(taker); request.Dispose(); }
+                return (await keys.MeAsync().WaitAsync(token)).Role;
             });
     }, error => error is LoginBillingException billing
         ? BellTeam.Core.LocalFormText.Failure(billing.Code, billing.Status)

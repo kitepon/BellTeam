@@ -22,7 +22,7 @@ public sealed class DeviceRoleCardTests
             async (code, confirm) =>
             {
                 Assert.Equal("bound-code", code);
-                Assert.False(await confirm("parent"));
+                Assert.False(await confirm("owner"));
                 var accepted = await confirm("child");
                 approved.SetResult(accepted);
                 return accepted ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbr1:fixture" : null;
@@ -41,6 +41,39 @@ public sealed class DeviceRoleCardTests
         Assert.True(await approved.Task.WaitAsync(TimeSpan.FromSeconds(2)));
         Dispatcher.UIThread.RunJobs();
         Assert.Single(card.Children.OfType<QrView>());
+    });
+
+    // Contract 1.75 11.12: the working old parent answers a hand-over request (role parent) like a child's; the child's Settings route asks with handOver and shows the QR and the join code.
+    [Fact]
+    public Task OldParentAcceptsAParentRequestAndChildAsksForHandOver() => Ui.Run(async () =>
+    {
+        string? asked = null;
+        var parentCard = new DeviceRoleCard(() => new DeviceRoleOperations(
+            () => Task.FromResult("parent"), null,
+            async (code, confirm) => { var yes = await confirm("parent"); return yes ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbr1:fixture" : null; }), error => error.Message, CancellationToken.None);
+        await parentCard.LoadAsync();
+        Assert.Single(parentCard.Children.OfType<TextBox>()).Text = "pasted-parent-request";
+        Dispatcher.UIThread.RunJobs();
+        Click(parentCard, "別の端末を承認する");
+        Click(parentCard, "承認");
+        Dispatcher.UIThread.RunJobs();
+        await Task.Delay(50); Dispatcher.UIThread.RunJobs();
+        Assert.Single(parentCard.Children.OfType<QrView>());
+
+        var shown = new TaskCompletionSource();
+        var childCard = new DeviceRoleCard(() => new DeviceRoleOperations(
+            () => Task.FromResult("child"),
+            _ => Task.FromResult("parent"),
+            null,
+            async (provider, show, cancel) => { asked = provider; show(new HandOverView("lbq4:sample", "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbj1:sample", _ => Task.FromResult<string?>(null))); shown.SetResult(); await Task.Delay(Timeout.Infinite, cancel); return "child"; }),
+            error => error.Message, CancellationToken.None);
+        await childCard.LoadAsync();
+        Click(childCard, "使える親端末から引き継ぐ");
+        Assert.Contains(childCard.Children.OfType<Button>(), button => (string?)button.Content == "使えない親端末から引き継ぐ" || (string?)button.Content == "Appleで引き継ぐ");
+        Click(childCard, "Googleで引き継ぐ");
+        await shown.Task.WaitAsync(TimeSpan.FromSeconds(2)); Dispatcher.UIThread.RunJobs();
+        Assert.Equal("google", asked);
+        Assert.Single(childCard.Children.OfType<QrView>());
     });
 
     [Theory]

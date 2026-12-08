@@ -167,6 +167,10 @@ Impossibile completare anche l'arresto delle notifiche. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Codice di partecipazione di un altro dispositivo</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Approva altro dispositivo</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Verifica…</value></data>
+  <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Trasferisci da un dispositivo principale</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Trasferisci il ruolo principale dal dispositivo attuale a questo. Con quale vuoi accedere?</value></data>
+  <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Sul dispositivo principale attuale, scansiona questo QR o incolla il codice di partecipazione per approvare.</value></data>
+  <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Registra come nuovo dispositivo principale quello che ha generato il codice di partecipazione.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Il dispositivo che ha generato il codice di partecipazione verrà registrato come secondario.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Approva</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>La registrazione del precedente dispositivo principale verrà rimossa. Questo diventerà quello principale; gli altri secondari resteranno.</value></data>

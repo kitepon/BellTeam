@@ -167,6 +167,10 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>অন্য ডিভাইসের Join Code</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>অন্য ডিভাইস অনুমোদন করুন</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>যাচাই হচ্ছে…</value></data>
+  <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>সচল প্রধান ডিভাইস থেকে স্থানান্তর</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ডিভাইস বদলালে, বর্তমান প্রধান ডিভাইস থেকে এই ডিভাইসে প্রধানের ভূমিকা সরবে। কোনটিতে সাইন ইন করবেন?</value></data>
+  <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>বর্তমান প্রধান ডিভাইসে এই QR স্ক্যান করুন অথবা যোগদান কোড পেস্ট করে অনুমোদন দিন।</value></data>
+  <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>যোগদান কোড দেওয়া ডিভাইসটি নতুন প্রধান ডিভাইস হিসেবে নিবন্ধিত হবে।</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Join Code দেওয়া ডিভাইসটি অধীন ডিভাইস হিসেবে নিবন্ধিত হবে।</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>অনুমোদন</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>আগের মূল ডিভাইসের নিবন্ধন সরবে। এই ডিভাইসটি মূল হবে, অন্য অধীন ডিভাইসগুলো থাকবে।</value></data>
