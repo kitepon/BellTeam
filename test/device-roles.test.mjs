@@ -116,3 +116,38 @@ test('lookalike public paths and the internal listener keep ordinary body author
     assert.deepEqual(await response.json(), { error: 'UNAUTHORIZED' })
   }
 })
+
+test('SEC-174: bad signatures spend no budget and new keyhole rows are capped per day', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-device-roles-'))
+  const server = createBellTeamServer({ ...options, deviceRoles: createDeviceRoleApi({ root, publicUrl: () => 'https://bellteam.example' }) })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(async () => { await close(server); await rm(root, { recursive: true, force: true }) })
+  const origin = `http://127.0.0.1:${server.address().port}`
+  const peerOf = n => `10.${n >> 16 & 255}.${n >> 8 & 255}.${n & 255}`
+  const api = async (name, device, value, peer) => {
+    const request = signed(device, origin, `${BASE}/keys/${name}`, value)
+    const response = await fetch(`${origin}${BASE}/keys/${name}`, { ...request, headers: { ...request.headers, 'x-bellteam-peer': peer } })
+    return { status: response.status, body: await response.json() }
+  }
+  const parent = device()
+  assert.equal((await api('start', parent, { role: 'parent' }, peerOf(1))).status, 200)
+  // 200 requests whose signature fails (body differs from the signed one) leave the shared peer's budget untouched.
+  const forged = device(), shared = peerOf(2)
+  for (let i = 0; i < 200; i++) {
+    const request = signed(forged, origin, `${BASE}/keys/me`, {})
+    const response = await fetch(`${origin}${BASE}/keys/me`, { ...request, body: '{"x":1}', headers: { ...request.headers, 'x-bellteam-peer': shared } })
+    assert.equal(response.status, 401)
+    assert.deepEqual(await response.json(), { error: 'key_invalid' })
+  }
+  assert.equal((await api('me', parent, {}, shared)).status, 200)
+  // signed requests still spend it: 119 more fit in the minute, the next is refused.
+  for (let i = 0; i < 119; i++) assert.equal((await api('me', parent, {}, shared)).status, 200)
+  assert.deepEqual(await api('me', parent, {}, shared), { status: 429, body: { error: 'rate_limited' } })
+  // the cap: 999 more fresh keys fit (1,000 rows today including the first), the 1,001st is refused and not stored.
+  for (let i = 0; i < 999; i++) assert.equal((await api('start', device(), { role: 'parent' }, peerOf(100 + i))).status, 200)
+  const late = device()
+  assert.deepEqual(await api('start', late, { role: 'parent' }, peerOf(5000)), { status: 429, body: { error: 'keyholes_full' } })
+  assert.equal((await api('me', parent, {}, peerOf(5001))).status, 200)
+  assert.deepEqual(await api('me', late, {}, peerOf(5002)), { status: 401, body: { error: 'not_signed_in' } })
+})
