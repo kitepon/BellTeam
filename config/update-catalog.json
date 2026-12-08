@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-08T23:14:53Z",
-  "expiresAt": "2026-12-15T23:14:53Z",
+  "publishedAt": "2026-12-08T23:33:45Z",
+  "expiresAt": "2026-12-15T23:33:45Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "ba0da1706fb49d3c8744cb5412301df2f1b1fdf4",
-      "versionId": "ab413329dd8a80ffffc7367320127944e19f24ae39e28b42e971277a7518da8c",
+      "sourceCommit": "73345ca147e605f019901323b4ea63b6b362ac59",
+      "versionId": "a36e4359a0778990b3df54f9b5a90d7bea821b0041345e58be860444b822b0b6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T231337Z/members-ba0da1706fb49d3c8744cb5412301df2f1b1fdf4-linux-amd64.tar.gz",
-          "bytes": 5004854,
-          "sha256": "ab413329dd8a80ffffc7367320127944e19f24ae39e28b42e971277a7518da8c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T233232Z/members-73345ca147e605f019901323b4ea63b6b362ac59-linux-amd64.tar.gz",
+          "bytes": 5004970,
+          "sha256": "a36e4359a0778990b3df54f9b5a90d7bea821b0041345e58be860444b822b0b6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T231337Z/members-ba0da1706fb49d3c8744cb5412301df2f1b1fdf4-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "9b937a1ebe837cf8eb55e5aee406b2fce8e476ab24ea84df7c92a1254cb3fde1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T233232Z/members-73345ca147e605f019901323b4ea63b6b362ac59-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11043,
+          "sha256": "622f342e5ed716cf79bef9ef07c99f4f766c7135dc30580972860315215e3304"
         },
-        "signerCommit": "ba0da1706fb49d3c8744cb5412301df2f1b1fdf4"
+        "signerCommit": "73345ca147e605f019901323b4ea63b6b362ac59"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -588,13 +588,13 @@
         }
       },
       "changes": [
-        "共通ルールの文面を短くし、Antigravity の上限（24,000 バイト）に収めます。"
+        "共通ルールに、着手できる工程は重大度の高いものから選ぶ、という1行を足します。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "ba0da1706fb49d3c8744cb5412301df2f1b1fdf4",
-      "versionId": "9500689fc6aac07cc7e2a51a569ba56f9c360096243bfa63d04a0c4c20b0d6b9",
+      "sourceCommit": "73345ca147e605f019901323b4ea63b6b362ac59",
+      "versionId": "b120548cc969869c602f91d2accecd77ae9fe264f41fa3deaa820c4383c96d6a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -602,16 +602,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T231337Z/members-ba0da1706fb49d3c8744cb5412301df2f1b1fdf4-linux-arm64.tar.gz",
-          "bytes": 5004858,
-          "sha256": "9500689fc6aac07cc7e2a51a569ba56f9c360096243bfa63d04a0c4c20b0d6b9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T233232Z/members-73345ca147e605f019901323b4ea63b6b362ac59-linux-arm64.tar.gz",
+          "bytes": 5004977,
+          "sha256": "b120548cc969869c602f91d2accecd77ae9fe264f41fa3deaa820c4383c96d6a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T231337Z/members-ba0da1706fb49d3c8744cb5412301df2f1b1fdf4-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11043,
-          "sha256": "5ef43000ea9ddbfafaa5858ec068889cc7aa3d8c962b8c7264016eb21e767bfc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T233232Z/members-73345ca147e605f019901323b4ea63b6b362ac59-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11047,
+          "sha256": "fd088ae0d08c8768c2f4582de5d53ac552d8e78040534f4f35d619cc0c1945bb"
         },
-        "signerCommit": "ba0da1706fb49d3c8744cb5412301df2f1b1fdf4"
+        "signerCommit": "73345ca147e605f019901323b4ea63b6b362ac59"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -628,7 +628,7 @@
         }
       },
       "changes": [
-        "共通ルールの文面を短くし、Antigravity の上限（24,000 バイト）に収めます。"
+        "共通ルールに、着手できる工程は重大度の高いものから選ぶ、という1行を足します。"
       ]
     },
     {
