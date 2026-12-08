@@ -1,4 +1,5 @@
 import { dirname, join } from 'node:path'
+import { diagnosticFailureDetails } from './diagnostic-report-context.mjs'
 import { ModelHandoff } from './model-handoff.mjs'
 import { createManagedTransport } from './aiterm-transport.mjs'
 import { BotAdministration } from './bot-administration.mjs'
@@ -456,6 +457,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
                 cause_code: ['AGENT_RESUME_UNAVAILABLE', 'RESUME_CAPABILITY_UNAVAILABLE', 'RESTART_RESUME_UNCONFIRMED'].includes(error?.code) ? error.code : null,
                 // cause_code null named nothing (14 rows): keep the refusal's own symbolic code so the next sample says why.
                 error_code: /^[A-Z][A-Z0-9_]{2,96}$/u.test(error?.aitermErrorCode ?? error?.code ?? '') ? (error.aitermErrorCode ?? error.code) : null,
+                // BugHub d23c7c27: 12-06 06:25 JST both codes were null; the error's type and known-cause tokens say what kind of failure it was (no text).
+                failure: diagnosticFailureDetails(error),
                 ...(continuation ? { continuation } : {}),
               }),
             })).catch(() => {}) } catch {} }
