@@ -172,7 +172,7 @@ methodは下表の固定列挙。任意objectのメソッド名、関数、Map�
 
 ### 規範/ProjectFilesの更新可能な実装
 
-現在のSeatRuntimeはimage内`run-seat-runtime.mjs`からProjectFilesをimportする。子へRegistryだけ移すと個別AGENTSの生成コードがimageに残る。membersに純粋な本文生成を置き、runtimeには既botIdの固定fileを読み書きする公開操作を依頼する。previous-session読取→本文生成→AGENTS/CLAUDE保存は同じBotのmutation/drainに含める。global-instructionsもmembers配布物の共通テンプレートと生成関数を用い、物理書込だけ既runtimeへ渡す。共通規範の内容所有は変えない。
+現在のSeatRuntimeはimage内`run-seat-runtime.mjs`からProjectFilesをimportする。子へRegistryだけ移すと個別AGENTSの生成コードがimageに残る。membersに純粋な本文生成を置き、runtimeには既botIdの固定fileを読み書きする公開操作を依頼する。previous-session読取→本文生成→AGENTS/CLAUDE保存は同じBotのmutation/drainに含める。共通テンプレートと生成関数もmembers配布物へ置き、物理書込だけ既runtimeへ渡す。共通規範の内容所有は変えない。
 
 ## 受付と部分成功
 
@@ -247,7 +247,7 @@ stateDiagram-v2
 
 | 担当 | 具体sourceと依頼する接点 |
 | --- | --- |
-| members（当席） | `bot-registry.mjs`のattach/mutation/drain、`scheduler.mjs`のclaim発行と親command/maintenance公開窓口への委譲、`project-files.mjs`/`global-instructions.mjs`の生成、`owner-profile.mjs`/`user-rules.mjs`、`members/*`専用DTO/dispatcher/facade、`mcp-owner-{server,tools}.mjs`。module図/直接試験も同差分 |
+| members（当席） | `bot-registry.mjs`のattach/mutation/drain、`scheduler.mjs`のclaim発行と親command/maintenance公開窓口への委譲、`project-files.mjs`の生成、`owner-profile.mjs`/`user-rules.mjs`、`members/*`専用DTO/dispatcher/facade、`mcp-owner-{server,tools}.mjs`。module図/直接試験も同差分 |
 | モリー | bootstrap/application-services/application-runtimeの一実体組立、共通HTTP/MCP認証・エラー/未受付unknown・SSE/Update接続、専用owner proxy。既public schemaや他担当内部を当席が編集しない |
 | エピネル | `notifications-{ipc,process,locks,release}.mjs`の必要機構再利用、members固定entry/lock/reader/controller、`seat-runtime.mjs`/`run-seat-runtime.mjs`の固定内容writer、保守とCLI同期。任意policy/RPC基盤を作らない |
 | N102 | RoomRegistry唯一writerのclaim/skip/資格/targets、Bot削除時の対象MessageAssets drain。部屋保存場所は動かさない |
