@@ -16,6 +16,18 @@ function validate(value) {
   return null
 }
 
+const disconnects = new WeakMap()
+
+// Why the aiterm-mcp child closed: exit code, signal and who closed it. No stderr, args or message text.
+export function captureMcpDisconnect(error, { exit_code, signal, initiator }) {
+  const value = { exit_code: Number.isInteger(exit_code) ? exit_code : null,
+    signal: /^SIG[A-Z0-9]{1,12}$/u.test(signal ?? '') ? signal : null, initiator: initiator === 'self' ? 'self' : 'child' }
+  if (error && ['object', 'function'].includes(typeof error)) disconnects.set(error, value)
+  return error
+}
+
+export const mcpDisconnectContext = error => (error && typeof error === 'object' ? disconnects.get(error) : null) ?? null
+
 export function mcpRequestContext(error) {
   try { return validate(contexts.get(error) ?? error?.mcp_request) } catch { return null }
 }

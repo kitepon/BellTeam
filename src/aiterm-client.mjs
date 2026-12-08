@@ -13,7 +13,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { runtimeEnvironment, runtimeEnvironmentKeys, runtimeHome } from './runtime-home.mjs'
 import { returnedExecutionError, ERROR_META } from './execution-error.mjs'
 import { ERROR_CODE_META, errorCode, LAUNCH_ERROR_META, authenticationPreflightFailure, launchRefusal, resumeUnavailable, startupScreenExcerpt, isMachineHarness } from './agent-launch-error.mjs'
-import { captureMcpRequest } from './mcp-request-context.mjs'
+import { captureMcpDisconnect, captureMcpRequest } from './mcp-request-context.mjs'
 import { captureMcpError } from './returned-mcp-error.mjs'
 import { configurationConnection, configurationError, markConfigurationNotIssued, CONFIGURATION_SCHEMA } from './configuration-request.mjs'
 
@@ -47,6 +47,9 @@ export async function accountLoginEnvironment(slot, environment = process.env) {
 export function seatConnectionEnvironment(generation, claudeConfigRoots) {
   return [`BELLTEAM_RUNTIME_GENERATION=${generation}`, ...(claudeConfigRoots ? [`AITERM_CLAUDE_CONFIG_ROOTS=${claudeConfigRoots}`] : [])]
 }
+
+// Per connection: how the child process ended (7b37d734: SDK close errors carried no cause).
+const childEnds = new WeakMap()
 
 export class AitermClient {
   constructor(options = {}) {
@@ -88,8 +91,12 @@ export class AitermClient {
       client.onclose = () => {
         if (this.client === client) { this.client = null; this.transport = null }
       }
+      const end = {}
+      childEnds.set(client, end)
       try {
         await client.connect(transport)
+        // shortcut: the SDK keeps the child private and drops its exit code; read it via _process, upgrade when the SDK exposes it.
+        transport._process?.once('exit', (code, signal) => Object.assign(end, { exit_code: code, signal }))
       } catch (error) {
         // 失敗した接続を次の要求へ持ち越さない。この要求そのものを自動再送はしない。
         await transport.close().catch(() => {})
@@ -289,7 +296,9 @@ export class AitermClient {
         // agent_wait holds the request for wait_ms (up to 600 s), far past the SDK's 60 s default.
         : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000 } : undefined) }
       catch (error) {
-        throw captureMcpRequest(error, 'call', name)
+        const end = childEnds.get(callClient)
+        const captured = captureMcpRequest(error, 'call', name)
+        return Promise.reject(end && 'exit_code' in end ? captureMcpDisconnect(captured, end) : captured)
       }
     }
     let result = await issue()
@@ -418,6 +427,8 @@ export class AitermClient {
   }
 
   async close() {
+    const end = childEnds.get(this.client)
+    if (end) end.initiator = 'self'
     await this.transport?.close()
     this.client = null
     this.transport = null
