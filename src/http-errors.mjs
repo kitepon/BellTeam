@@ -17,12 +17,15 @@ const PUBLIC_MESSAGES = {
 // Typed 503 codes are product constants (no input/ID/message); anything else is recorded as unknown.
 const safeCode = /^[A-Z][A-Z0-9_]{2,63}$/u
 const httpStages = new Set(['url', 'authorize', 'members_authorization', 'seat_mcp', 'control', 'members_refresh', 'feature', 'static'])
+// 8c6fded6: the route families of this server, fixed (a path outside them stays '/api/other', so a request can never invent a type).
+const routeFamilies = new Set(['workspace', 'settings', 'bots', 'setup', 'browser', 'updates', 'deliveries', 'owner', 'notifications', 'secret-requests', 'subscription', 'user-rules', 'rooms', 'ratchet-rules', 'models', 'home', 'schedules', 'queue', 'oauth', 'admin', 'work-graph', 'owner-questions', 'diagnostics', 'accounts', 'session', 'security', 'message-images', 'lattice', 'goals', 'web-gateway-release', 'seat-mcp', 'seat-approvals', 'notifications-release', 'message-files', 'harness-auth', 'device-roles', 'approvals', 'ai-control'])
 const unavailableRoutes = new Set(['/api/bots', '/api/rooms', '/api/owner', '/api/queue', '/api/models', '/api/settings', '/api/schedules'])
 // The route TYPE only (never an id, query or body), shared by the 503 and slow/aborted request records.
 export function httpRouteType(url) {
   const path = typeof url === 'string' ? url.split(/[?#]/u, 1)[0] : ''
   const scoped = /^\/api\/(bots|rooms)\/[a-z0-9-]+\/(messages|queue|avatar|screen)$/u.exec(path)
-  return unavailableRoutes.has(path) ? path : scoped ? `/api/${scoped[1]}/:id/${scoped[2]}` : '/api/other'
+  const family = /^\/api\/([a-z-]+)(\/|$)/u.exec(path)
+  return unavailableRoutes.has(path) ? path : scoped ? `/api/${scoped[1]}/:id/${scoped[2]}` : family && routeFamilies.has(family[1]) ? `/api/${family[1]}${family[2] ? '/*' : ''}` : '/api/other'
 }
 
 export async function respondHttpError(request, response, error, diagnostics, context = {}) {
@@ -31,7 +34,10 @@ export async function respondHttpError(request, response, error, diagnostics, co
     // A designed update hold ends by itself when the swap is released (update-hold.md H2), so it is not a failure to file (a444m).
     // A request cut by the Body's own stop (closeAllConnections) finishes after its client is gone: no client received this 503 (BugHub ef83d4ee).
     const undelivered = response.destroyed === true || request.socket?.destroyed === true
-    if (error.status === 503 && error.code !== 'BOT_UPDATE_HOLD' && diagnostics && !undelivered) {
+    // The updater socket is bound again by the module-installer a little after a body swap (update-jobs.md): ENOENT there is that window, not a fault (BugHub ef83d4ee).
+    const swapWindow = unreadable && error.reason === 'ENOENT' && /^\/run\/bellteam(?:-container)?-updater\/update\.sock$/u.test(error.path ?? '')
+    if (swapWindow) process.stderr.write(`BellTeam: 更新用ソケットがまだありません（本体の入れ替え直後）: ${error.path}\n`)
+    if (error.status === 503 && error.code !== 'BOT_UPDATE_HOLD' && diagnostics && !undelivered && !swapWindow) {
       try {
         await diagnostics.record({ code: 'SERVER_HTTP_503', module: 'server', diagnostic_log: JSON.stringify({
           schema: 'bellteam.http-unavailable.v1',
@@ -51,6 +57,8 @@ export async function respondHttpError(request, response, error, diagnostics, co
     if (unreadable) return json(response, 503, { error: error.code, message: error.reason, path: error.path, reason: error.reason })
     return json(response, error.status, { error: error.code, message: error.publicMessage ?? (Object.hasOwn(PUBLIC_MESSAGES, error.code) ? PUBLIC_MESSAGES[error.code] : error.message), ...(['AUTH_RESPONSE_NOT_ISSUED', 'AUTH_RESPONSE_UNCONFIRMED', 'HARNESS_AUTH_RESPONSE_UNCONFIRMED', 'SETUP_AUTH_RESPONSE_UNCONFIRMED'].includes(error.code) ? { effect: error.effect ?? 'unknown' } : {}) })
   }
+  // 401cb849: the client closed the connection while its body was still being read; nobody is left to answer and nothing failed here.
+  if (error.code === 'ECONNRESET' && error.message === 'aborted') { if (!response.destroyed) response.destroy(); return }
   if (error instanceof SubscriptionAccessError) return json(response, error.status, { error: error.code, message: error.message })
   if (request.url?.startsWith('/api/subscription') && ['INVALID_JSON', 'REQUEST_TOO_LARGE'].includes(error.message))
     return json(response, 400, { error: error.message, message: '購入情報または動作確認のリクエスト形式を確認してください。' })

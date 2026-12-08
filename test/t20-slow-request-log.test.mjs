@@ -37,10 +37,10 @@ test('t20: a public API request taking 60 s or more (finished slow, or closed by
   await new Promise(setImmediate)
   assert.equal(rows.length, 2)
   const [closed, slow] = rows.map(row => ({ code: row.code, ...JSON.parse(row.diagnostic_log) }))
-  assert.deepEqual(closed, { code: 'SERVER_HTTP_SLOW_OR_ABORTED', schema: 'bellteam.http-slow.v1', http_method: 'GET', request_route: '/api/bots/:id/screen',
+  assert.deepEqual(closed, { code: 'SERVER_HTTP_SLOW_OR_ABORTED', schema: 'bellteam.http-slow.v1', http_method: 'GET', request_route: '/api/bots/:id/screen', response_content_type: 'application/json',
     request_started_at_ms: 1_000, duration_ms: 60_500, response_headers_sent: false, response_finished: false, http_status: null, ending: 'client_closed_first' })
   assert.equal(slow.ending, 'slow'); assert.equal(slow.http_status, 200); assert.equal(slow.request_route, '/api/bots/:id/messages'); assert.equal(slow.duration_ms, 61_000)
-  assert.equal(httpRouteType('/api/bots/bot-a/secret-value?token=x'), '/api/other') // never an id or query
+  assert.equal(httpRouteType('/api/bots/bot-a/secret-value?token=x'), '/api/bots/*') // a fixed family, never an id or query
 })
 
 // 8c6f: the real Node server. An event stream opened with writeHead(status, {headers}) is invisible to getHeader(), so the
