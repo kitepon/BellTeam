@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>ਸੰਪਰਕ ਕਰੋ</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>ਸੰਚਾਲਨ</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>ਦੁਬਾਰਾ ਦਬਾਉਣ ’ਤੇ ਸਾਈਨ ਆਉਟ ਹੋਵੇਗਾ（ਸਰਵਰ ਦੀਆਂ ਗੱਲਬਾਤਾਂ ਤੇ ਸੈਟਿੰਗਾਂ ਨਹੀਂ ਮਿਟਣਗੀਆਂ）</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>ਹਰ ਮਹੀਨੇ ਆਪਣੇ ਆਪ ਨਵੀਨੀਕਰਨ ਹੋਵੇਗਾ। ਨਵੀਨੀਕਰਨ ਦੀ ਮਿਤੀ ਤੋਂ 24 ਘੰਟੇ ਪਹਿਲਾਂ Google Play ਦੀਆਂ「ਗਾਹਕੀਆਂ」ਵਿੱਚ ਰੱਦ ਨਾ ਕਰਨ ਤੱਕ ਇਹ ਜਾਰੀ ਰਹੇਗਾ।</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>ਡਾਟਾ ਤੁਹਾਡੇ ਸਰਵਰ 'ਤੇ ਰਹਿੰਦਾ ਹੈ। ਸਬਸਕ੍ਰਿਪਸ਼ਨ, ਆਟੋ-ਨਵੀਨੀਕਰਨ ਅਤੇ ਰੀਸਟੋਰ Google Play ਸੰਭਾਲਦਾ ਹੈ।</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>ਗਾਹਕੀ ਸੰਭਾਲੋ ਜਾਂ ਰੱਦ ਕਰੋ</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>ਜਾਂਚ ਪੂਰੀ। ਗਾਹਕੀ ਚਾਲੂ ਹੈ।</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>ਜਾਂਚ ਪੂਰੀ। ਕੋਈ ਚਾਲੂ ਗਾਹਕੀ ਨਹੀਂ ਮਿਲੀ।</value></data>

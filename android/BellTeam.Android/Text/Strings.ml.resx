@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>ബന്ധപ്പെടുക</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>നടത്തിപ്പ്</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>വീണ്ടും അമർത്തിയാൽ സൈൻ ഔട്ട് ചെയ്യും (സെർവറിലെ സംഭാഷണങ്ങളും ക്രമീകരണങ്ങളും മായില്ല)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>എല്ലാ മാസവും സ്വയം പുതുക്കും. പുതുക്കൽ തീയതിക്ക് 24 മണിക്കൂർ മുമ്പ് Google Play-യിലെ “സബ്‌സ്‌ക്രിപ്‌ഷനുകൾ” വഴി റദ്ദാക്കാത്ത പക്ഷം തുടരും.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>ഡാറ്റ നിങ്ങളുടെ സ്വന്തം സെർവറിൽ തുടരും. സബ്‌സ്‌ക്രിപ്‌ഷൻ Google Play നിയന്ത്രിക്കുന്നു; സ്വയമേവ പുതുക്കലും പുനഃസ്ഥാപിക്കലും Google Play വഴിയാണ്.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്‌ഷൻ നിയന്ത്രിക്കുക/റദ്ദാക്കുക</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>പരിശോധിച്ചു. സബ്‌സ്‌ക്രിപ്‌ഷൻ സജീവമാണ്.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>പരിശോധിച്ചു. സജീവ സബ്‌സ്‌ക്രിപ്‌ഷൻ കണ്ടെത്തിയില്ല.</value></data>

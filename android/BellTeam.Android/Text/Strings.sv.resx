@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Kontakta oss</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Operatör</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Tryck igen för att logga ut (serverns konversationer och inställningar raderas inte)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Förnyas automatiskt varje månad. Prenumerationen fortsätter tills du avslutar den under Prenumerationer i Google Play senast 24 timmar före förnyelsedagen.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Dina data stannar på din server. Google Play hanterar prenumerationen, automatisk förnyelse och återställning.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Hantera eller avsluta prenumeration</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Kontrollerat. Prenumerationen är aktiv.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Kontrollerat. Ingen aktiv prenumeration hittades.</value></data>

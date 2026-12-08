@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Fale conosco</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Operador</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Pressione de novo para sair (as conversas e configurações do servidor não serão apagadas)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Renovação automática mensal. Continua, a menos que seja cancelada em “Assinaturas” no Google Play até 24 horas antes da renovação.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Seus dados ficam no seu servidor. O Google Play gerencia a assinatura, a renovação automática e a restauração.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Gerenciar ou cancelar assinatura</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Verificado. A assinatura está ativa.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Verificado. Nenhuma assinatura ativa foi encontrada.</value></data>

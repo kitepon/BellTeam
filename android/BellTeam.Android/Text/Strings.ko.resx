@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>문의하기</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>운영</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>한 번 더 누르면 로그아웃됩니다(서버의 대화와 설정은 삭제되지 않습니다)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>매월 자동 갱신됩니다. 갱신일 24시간 전까지 Google Play의 ‘정기 결제’에서 해지하지 않으면 계속됩니다.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>데이터는 본인 서버에 남습니다. 구독은 Google Play에서 관리하며 자동 갱신과 복원도 Google Play에서 처리합니다.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>정기 결제 관리·해지</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>확인했습니다. 구독이 유효합니다.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>확인했습니다. 유효한 구독이 없습니다.</value></data>

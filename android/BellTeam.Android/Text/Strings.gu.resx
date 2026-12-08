@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>સંપર્ક</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>સંચાલન</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>ફરી દબાવવાથી સાઇન આઉટ થશે (સર્વરની વાતચીત કે સેટિંગ્સ નહીં મટે)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>દર મહિને આપમેળે રિન્યૂ થશે. રિન્યૂ તારીખના 24 કલાક પહેલાં Google Playના “સબ્સ્ક્રિપ્શન”માં રદ ન કરો ત્યાં સુધી ચાલુ રહેશે.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>ડેટા તમારા સર્વર પર જ રહે છે. સબ્સ્ક્રિપ્શનનું સંચાલન Google Play કરે છે અને આપમેળે નવીકરણ તથા પુનઃસ્થાપન પણ Google Play પર થાય છે.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>સબ્સ્ક્રિપ્શન મેનેજ/રદ કરો</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>ચકાસ્યું. સબ્સ્ક્રિપ્શન સક્રિય છે.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>ચકાસ્યું. સક્રિય સબ્સ્ક્રિપ્શન મળ્યું નથી.</value></data>

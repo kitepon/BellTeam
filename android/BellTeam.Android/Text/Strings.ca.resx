@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Contacte</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Operador</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Torna a prémer per tancar la sessió (les converses i la configuració del servidor no s'esborraran)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Es renova automàticament cada mes. Continuarà tret que la cancel·lis a «Subscripcions» de Google Play com a mínim 24 hores abans de la data de renovació.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Les dades es queden al vostre servidor. Google Play gestiona la subscripció, la renovació automàtica i la restauració.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Gestiona o cancel·la la subscripció</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Comprovat. La subscripció està activa.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Comprovat. No s'ha trobat cap subscripció activa.</value></data>

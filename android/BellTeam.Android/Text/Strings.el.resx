@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Επικοινωνία</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Πάροχος</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Πατήστε ξανά για αποσύνδεση (οι συνομιλίες και οι ρυθμίσεις του διακομιστή δεν θα διαγραφούν)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Ανανεώνεται αυτόματα κάθε μήνα. Συνεχίζεται, εκτός αν ακυρωθεί στις «Συνδρομές» του Google Play τουλάχιστον 24 ώρες πριν από την ανανέωση.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Τα δεδομένα παραμένουν στον δικό σας διακομιστή. Η συνδρομή διαχειρίζεται από το Google Play, μαζί με την αυτόματη ανανέωση και επαναφορά.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Διαχείριση ή ακύρωση συνδρομής</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Ο έλεγχος ολοκληρώθηκε. Η συνδρομή είναι ενεργή.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Ο έλεγχος ολοκληρώθηκε. Δεν βρέθηκε ενεργή συνδρομή.</value></data>

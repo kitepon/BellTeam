@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>ติดต่อเรา</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>ผู้ให้บริการ</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>กดอีกครั้งเพื่อออกจากระบบ (การสนทนาและการตั้งค่าบนเซิร์ฟเวอร์จะไม่ถูกลบ)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>ระบบจะต่ออายุทุกเดือนโดยอัตโนมัติ และจะดำเนินต่อไปเว้นแต่ยกเลิกใน「การสมัครใช้บริการ」ของ Google Play อย่างน้อย 24 ชั่วโมงก่อนวันต่ออายุ</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>ข้อมูลยังอยู่ในเซิร์ฟเวอร์ของคุณ Google Play จัดการการสมัครใช้บริการ การต่ออายุอัตโนมัติ และการกู้คืน</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>จัดการหรือยกเลิกการสมัคร</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>ตรวจสอบแล้ว การสมัครใช้บริการยังใช้งานได้</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>ตรวจสอบแล้ว ไม่พบการสมัครใช้บริการที่ใช้งานได้</value></data>

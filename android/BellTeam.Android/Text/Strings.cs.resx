@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Kontakt</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Provozovatel</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Dalším stisknutím se odhlásíte (konverzace ani nastavení na serveru se nesmažou)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Předplatné se obnovuje každý měsíc. Pokračuje, dokud ho nezrušíte v části „Předplatná“ na Google Play nejméně 24 hodin před datem obnovení.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Vaše data zůstávají na vašem serveru. Předplatné spravuje Google Play; automatické prodlužování i obnova probíhají přes Google Play.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Spravovat či zrušit předplatné</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Ověřeno. Předplatné je aktivní.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Ověřeno. Aktivní předplatné nebylo nalezeno.</value></data>

@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Contatti</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Gestore</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Premi di nuovo per uscire (le conversazioni e le impostazioni del server non saranno eliminate)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Si rinnova automaticamente ogni mese e continua finché non lo annulli in «Abbonamenti» di Google Play almeno 24 ore prima del rinnovo.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>I dati restano sul tuo server. Google Play gestisce l’abbonamento, il rinnovo automatico e il ripristino.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Gestisci o annulla l’abbonamento</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Verifica completata. L’abbonamento è attivo.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Verifica completata. Nessun abbonamento attivo trovato.</value></data>

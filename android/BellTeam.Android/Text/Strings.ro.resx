@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Contact</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Operator</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Apăsați din nou pentru a vă deconecta (conversațiile și setările serverului nu se șterg)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Se reînnoiește automat lunar și continuă dacă nu îl anulați din „Abonamente” în Google Play cu cel puțin 24 de ore înainte de data reînnoirii.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Datele rămân pe serverul dvs. Google Play gestionează abonamentul, reînnoirea automată și restaurarea.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Gestionează/anulează abonamentul</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Verificare finalizată. Abonamentul este activ.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Verificare finalizată. Nu s-a găsit niciun abonament activ.</value></data>

@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>お問い合わせ</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 6</comment></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>運営</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 2</comment></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>もう一度押すとサインアウトします（サーバーの会話や設定は消えません）</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 34</comment></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>毎月自動で更新されます。更新日の24時間前までにGoogle Playの「定期購入」で解約しない限り続きます。</value><comment> | sites: AccountCard.cs Ways, WarningPanel | ja chars: 55</comment></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>データはご自身のサーバーに残ります。購読はGoogle Playが管理し、自動更新・復元もGoogle Playで行います。</value><comment> | sites: AccountCard.cs Ways | ja chars: 52</comment></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>定期購入を管理・解約</value><comment> | sites: AccountCard.cs RenderBody | ja chars: 10</comment></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>確認しました。購読は有効です。</value><comment> | sites: AccountCard.cs Refresh | ja chars: 15</comment></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>確認しました。有効な購読は見つかりませんでした。</value><comment> | sites: AccountCard.cs Refresh | ja chars: 24</comment></data>

@@ -62,7 +62,7 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Kontakt</value></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Betreiber</value></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Erneut drücken, um sich abzumelden (Unterhaltungen und Einstellungen auf dem Server bleiben erhalten)</value></data>
-  <data name="AccountCard_Renewal" xml:space="preserve"><value>Das Abo verlängert sich monatlich. Es läuft weiter, sofern Sie es nicht spätestens 24 Stunden vor dem Verlängerungstag unter „Abos“ in Google Play kündigen.</value></data>
+  <data name="AccountCard_Footnote" xml:space="preserve"><value>Ihre Daten bleiben auf Ihrem Server. Google Play verwaltet das Abo sowie automatische Verlängerung und Wiederherstellung.</value></data>
   <data name="AccountCard_Manage" xml:space="preserve"><value>Abo verwalten/kündigen</value></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Geprüft. Das Abo ist aktiv.</value></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Geprüft. Kein aktives Abo gefunden.</value></data>
