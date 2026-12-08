@@ -50,7 +50,7 @@ if [ -n "$ids" ]; then
   # Docker emits hexadecimal IDs, never arbitrary shell input.
   set -- $ids
   for id do case "$id" in *[!a-f0-9]*|'') echo SERVER_STATE_CONTAINER_ID_INVALID >&2; exit 1;; esac; done
-  docker inspect --format '{"id":{{json .Id}},"running":{{json .State.Running}},"restarting":{{json .State.Restarting}},"restartPolicy":{{json .HostConfig.RestartPolicy.Name}},"mounts":{{json .Mounts}},"configMounts":{{json .HostConfig.Mounts}}}' \
+  docker inspect --format '{"id":{{json .Id}},"running":{{json .State.Running}},"restarting":{{json .State.Restarting}},"restartPolicy":{{json .HostConfig.RestartPolicy.Name}},"mounts":{{json .Mounts}},"configMounts":{{json (index .HostConfig "Mounts")}}}' \
     "$@" > "$staging/containers.jsonl"
 fi
 reader() {
