@@ -281,3 +281,11 @@ test('動いていない席はseat_idleの休止中、本当の取得失敗はre
     ['unavailable', 'seat_idle', '休止中です。メッセージを送ると再開します。', '2026-10-25T06:00:00Z'])
   assert.equal(fresh.reports.length, 0)
 })
+
+test('遠隔席の経路が取れない読み取りは診断せずunavailable、他の失敗は従来どおり診断する', async () => {
+  const route = Object.assign(new Error('REMOTE_ROUTE_UNAVAILABLE: AGENT_EMPTY'), { code: 'REMOTE_ROUTE_UNAVAILABLE' })
+  const read = fixture({ observe: async () => { throw route } })
+  assert.equal((await read.service.inspect(bot)).availability, 'unavailable'); assert.equal(read.reports.length, 0)
+  const other = fixture({ observe: async () => { throw Error('boom') } })
+  assert.equal((await other.service.inspect(bot)).availability, 'unavailable'); assert.equal(other.reports.length, 1)
+})
