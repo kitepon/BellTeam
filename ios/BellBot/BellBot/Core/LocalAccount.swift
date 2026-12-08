@@ -355,9 +355,7 @@ final class LocalAccount: ObservableObject {
     /// A return link (lbr1) the parent copied, pasted on the waiting screen: the open request takes it, as when the link is opened.
     func takePasted(_ text: String) async {
         guard isLibraryQR(text) else { errorText = ApproveCodeWords.notACode; return }
-        errorText = nil
-        do { _ = try await form.take(text); await start() }
-        catch { errorText = Self.words(error) }
+        await run { _ = try await self.form.take(text) }
     }
 
     /// 払っている端末: 相手のQRを読んで、確認のあと、このStoreの購入の証明を返す。
@@ -378,10 +376,12 @@ final class LocalAccount: ObservableObject {
     func approve(_ qr: String) async {
         outcome = nil
         returnLink = nil
+        // F2: with a server the answer runs on the roles form, so the first sign-in binds the unbound parent key in place and the add is signed with it (§11.2); with none there is no entry to add to.
+        let answering = registeredRecovery?.form ?? form
         await run {
             switch try await Self.answerWithSignIn(ask: { [weak self] in await self?.ask() ?? false },
-                                                   answer: { confirm in try await self.form.answer(qr: qr, confirm: confirm) },
-                                                   signIn: { try await self.form.signInLocal("apple") }) {
+                                                   answer: { confirm in try await answering.answer(qr: qr, confirm: confirm) },
+                                                   signIn: { try await answering.signInLocal("apple") }) {
             case .sent: self.message = String(localized: "確認の返事を送りました。")
             case .noPurchase: self.errorText = String(localized: "この端末には購読がありません。先に購読してください。")
             case .declined: break

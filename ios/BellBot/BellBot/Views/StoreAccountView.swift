@@ -88,22 +88,28 @@ struct AccountExitButtons: View {
 }
 
 /// The parent's return link (lbr1) pasted on the waiting QR screen, for when the answer did not reach this device over the LAN.
+/// `statusPrefix`: when given, the spinner and the result stand right under the button (first screen); Settings shows them at the foot of its card.
 struct ReturnLinkPasteBox: View {
     @ObservedObject var account: LocalAccount
+    var statusPrefix: String?
     @State private var pasted = ""
+    @FocusState private var focused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             TextField(ChildJoinWords.pasteReturn, text: $pasted)
                 .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
+                .focused($focused)
                 .accessibilityIdentifier("return-link-field")
             Button(ChildJoinWords.useReturn) {
                 let text = pasted.trimmingCharacters(in: .whitespacesAndNewlines)
-                pasted = ""
-                Task { await account.takePasted(text) }
+                focused = false
+                // The text stays until the library took it, so a refusal can be corrected and sent again.
+                Task { await account.takePasted(text); if account.errorText == nil { pasted = "" } }
             }
             .buttonStyle(.bordered).disabled(account.busy || pasted.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .accessibilityIdentifier("return-link-use")
+            if let statusPrefix { AccountStatusLines(account: account, prefix: statusPrefix) }
         }
     }
 }
@@ -148,14 +154,14 @@ struct StoreAccountCard: View {
                 Text("BellTeamの購読").font(.headline)
                 Text(status).font(.subheadline.weight(.semibold)).accessibilityIdentifier("store-contract")
                 if !account.hasLiveContract { unpaid } else { approver }
-                if let message = account.message { Text(message).font(BellTheme.secondaryFont) }
-                if let error = account.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(.red) }
+                AccountStatusLines(account: account, prefix: "store")
                 Divider()
                 AccountExitButtons(account: account)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20).bellCard()
             .task { await account.start() }
+            .sheet(isPresented: $account.confirmingStart) { PurchaseConfirmation(account: account) }
             .sheet(isPresented: $scanning, onDismiss: {
                 guard let payload = pendingPayload else { return }
                 pendingPayload = nil
@@ -180,8 +186,7 @@ struct StoreAccountCard: View {
 
         /// 払っていない端末: この端末のStoreで買うか、購読しているスマホにQRを読んでもらう。
         @ViewBuilder private var unpaid: some View {
-            PurchaseWarningView()
-            Button { Task { await account.purchase() } } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
+            Button { account.confirmingStart = true } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
                 .buttonStyle(.bellPrimary).controlSize(.large).disabled(account.busy)
                 .accessibilityIdentifier("store-purchase")
             Divider()

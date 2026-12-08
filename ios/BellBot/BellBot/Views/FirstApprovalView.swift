@@ -42,13 +42,7 @@ struct FirstApprovalView: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            .sheet(isPresented: $account.confirmingStart) { confirmation }
-        }
-
-        /// The entry the product starts once this device is paid: with a server it asks the server, with none it stops at the key.
-        private func entry() async throws {
-            guard let body = store.serverURL else { return }
-            try await account.makeRegisteredDeviceRecovery(for: body, cookieStorage: store.api.cookieStorage).openEntry()
+            .sheet(isPresented: $account.confirmingStart) { PurchaseConfirmation(account: account) }
         }
 
         /// Layer 1 and 2 (contract 1.73 11.12): a pure two-choice screen. No Apple or Google sign-in stands before the start button, and no device or subscription management lives here (Settings).
@@ -65,7 +59,7 @@ struct FirstApprovalView: View {
             .frame(maxWidth: .infinity)
             if joining { joinChoice } else {
                 VStack(alignment: .leading, spacing: 14) {
-                    Button { Task { await account.startHere(entry: entry) } } label: { Text("この端末で始める・再開").frame(maxWidth: .infinity) }
+                    Button { Task { await account.startHere { try await account.openEntry(for: store) } } } label: { Text("この端末で始める・再開").frame(maxWidth: .infinity) }
                         .buttonStyle(.borderedProminent).controlSize(.large)
                         .disabled(account.busy).accessibilityIdentifier("first-screen-start")
                     Text(LocalAccount.freePeriodNotice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
@@ -80,40 +74,8 @@ struct FirstApprovalView: View {
             }
         }
 
-        /// The spinner and the result of a press stand right under the buttons, inside the card (Owner 2026-12-08; contract 1.73).
-        @ViewBuilder private var status: some View {
-            if account.busy { ProgressView().frame(maxWidth: .infinity).accessibilityIdentifier("first-screen-busy") }
-            if let message = account.message { Text(message).font(BellTheme.secondaryFont).accessibilityIdentifier("first-screen-message") }
-            if let error = account.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(.red).accessibilityIdentifier("first-screen-error") }
-        }
-
-        private var legalLinks: some View {
-            HStack(spacing: 16) {
-                Link("利用規約", destination: BillingStore.configuration.termsUrl)
-                Link("プライバシー方針", destination: BillingStore.configuration.privacyPolicyUrl)
-                Link("サポート", destination: BillingStore.configuration.supportUrl)
-            }.font(.footnote)
-        }
-
-        /// Contract 1.73 11.13 rule 1: the warning, the privacy reason and the child advice are in this compact confirmation, opened only when the store has no active subscription. Never inline on Layer 1.
-        private var confirmation: some View {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    PurchaseWarningView()
-                    Button { Task { await account.subscribeAndStart(entry: entry) } } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
-                        .buttonStyle(.borderedProminent).controlSize(.large).disabled(account.busy)
-                        .accessibilityIdentifier("first-screen-purchase")
-                    Button("購入を復元") { Task { await account.restoreAndStart(entry: entry) } }
-                        .buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("first-screen-restore")
-                    Button("やめる", role: .cancel) { account.confirmingStart = false }
-                        .buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("first-screen-purchase-cancel")
-                    status
-                    legalLinks
-                }
-                .padding(24)
-            }
-            .presentationDetents([.large])
-        }
+        private var status: some View { AccountStatusLines(account: account, prefix: "first-screen") }
+        private var legalLinks: some View { LegalLinks() }
 
         /// Layer 2: the child picks Apple or Google; one tap makes the single request (it signs in once itself) and shows the QR.
         @ViewBuilder private var joinChoice: some View {
@@ -153,10 +115,65 @@ struct FirstApprovalView: View {
                 }
                 Text(LocalAccount.qrGuidance).font(.subheadline.weight(.semibold)).accessibilityIdentifier("first-screen-qr-guidance")
                 if let code = request.code { JoinCodeBlock(code: code, hint: JoinCodeWords.ownHint) }
-                ReturnLinkPasteBox(account: account)
+                ReturnLinkPasteBox(account: account, statusPrefix: "first-screen")
                 Button("やめる") { account.cancelRequest() }.buttonStyle(.bordered).accessibilityIdentifier("first-screen-cancel")
             }
             .frame(maxWidth: .infinity)
         }
+    }
+}
+
+/// The spinner, the result and the error of a press, right under the pressed buttons inside the visible card (Owner 2026-12-08; contract 1.73).
+struct AccountStatusLines: View {
+    @ObservedObject var account: LocalAccount
+    let prefix: String
+
+    var body: some View {
+        if account.busy { ProgressView().frame(maxWidth: .infinity).accessibilityIdentifier("\(prefix)-busy") }
+        if let message = account.message { Text(message).font(BellTheme.secondaryFont).accessibilityIdentifier("\(prefix)-message") }
+        if let error = account.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(.red).accessibilityIdentifier("\(prefix)-error") }
+    }
+}
+
+struct LegalLinks: View {
+    var body: some View {
+        HStack(spacing: 16) {
+            Link("利用規約", destination: BillingStore.configuration.termsUrl)
+            Link("プライバシー方針", destination: BillingStore.configuration.privacyPolicyUrl)
+            Link("サポート", destination: BillingStore.configuration.supportUrl)
+        }.font(.footnote)
+    }
+}
+
+extension LocalAccount {
+    /// The entry the product starts once this device is paid: with a server it asks the server, with none it stops at the key.
+    func openEntry(for store: AppStore) async throws {
+        guard let body = store.serverURL else { return }
+        try await makeRegisteredDeviceRecovery(for: body, cookieStorage: store.api.cookieStorage).openEntry()
+    }
+}
+
+/// Contract 1.73 11.13 rule 1: the warning, the privacy reason and the child advice are in this compact confirmation, opened only when the store has no active subscription (first screen and Settings). Never inline.
+struct PurchaseConfirmation: View {
+    @ObservedObject var account: LocalAccount
+    @EnvironmentObject private var store: AppStore
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                PurchaseWarningView()
+                Button { Task { await account.subscribeAndStart { try await account.openEntry(for: store) } } } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
+                    .buttonStyle(.borderedProminent).controlSize(.large).disabled(account.busy)
+                    .accessibilityIdentifier("first-screen-purchase")
+                Button("購入を復元") { Task { await account.restoreAndStart { try await account.openEntry(for: store) } } }
+                    .buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("first-screen-restore")
+                Button("やめる", role: .cancel) { account.confirmingStart = false }
+                    .buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("first-screen-purchase-cancel")
+                AccountStatusLines(account: account, prefix: "first-screen")
+                LegalLinks()
+            }
+            .padding(24)
+        }
+        .presentationDetents([.large])
     }
 }
