@@ -117,3 +117,18 @@ test('a rejecting report callback does not trigger an unhandled rejection or sto
   assert.equal(runs, 3)
   holder.stop()
 })
+
+// BugHub e99c95e8: the holder's own output counted against maxBuffer, so it was killed with SEAT_BUFFER_EXCEEDED every ~64 KiB of agent log lines.
+test('the holder command discards its output instead of counting it against a buffer limit', async () => {
+  let seen
+  const run = async (command, _args, options) => {
+    if (command === AUTH_CLIENT) { seen = options; return new Promise(() => {}) }
+    return { stdout: '', code: 0 }
+  }
+  const holder = createTerminalKeyHolder({ run, now: () => 0, sleep: async () => {} })
+  void holder.start()
+  await new Promise(resolve => setImmediate(resolve))
+  holder.stop()
+  assert.equal(seen.discardOutput, true)
+  assert.equal(seen.maxBuffer, undefined)
+})

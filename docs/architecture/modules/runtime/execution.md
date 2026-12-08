@@ -64,7 +64,7 @@ flowchart TD
 | env選択 | `run-seat-command` → `baseBotEnvironment/loadBotEnvironment` | configuredのみprojectのenv.shを評価。baseはsetupや短命操作用。env.shのJSON値を通常logへ出さない。シェルの出力はpipeでなくfileで受け、終了だけを待つ（env.shの背景jobがpipeを握っても起動は止まらない） |
 | H1固定base | `fixedResumeBase/checkResumeEnvironment` | 信頼済み固定pathをclearenv後に適用し、configured読込後の逸脱は拒否。汎用dynamic envは許可しない |
 | 子の取消 | `run-seat-command.run/signalGroup` | detached process groupへsignal。250ms後のKILLを受信時に予約し、leader終了後もgroupが残れば待つ |
-| JSONの回収 | `createSeatProcessRunner` | stdout/stderr合計maxBuffer、stdin EOF、start/input/nonzero/abortを区別。stdio close前に取消完了を返さない |
+| JSONの回収 | `createSeatProcessRunner` | stdout/stderr合計maxBuffer（長く動かし続けるコマンドだけ`discardOutput: true`で出力を保持せず数えもしない。端末鍵保持が合計で64KiBを超えて殺される不具合の修理）、stdin EOF、start/input/nonzero/abortを区別。stdio close前に取消完了を返さない |
 | 許可操作 | `run-seat-runtime.operate` | UID/cwd/root/home検証後、project/memoryは公開method集合だけ。通常memory操作で全件initializeしない |
 | 会話添付の一時file | `SeatRuntime.writeTemporaryImage/removeTemporaryImage` | UID1000で生成名の画像を0600/wx作成・削除し、読むCLIと所有者を揃える。server UID1001で作らない |
 | project管理 | `ProjectFiles.claim/initialize/writeInstructions/prepareStartupContext/remove` | 既存projectをclaimしない。docs/environment/設定画、git初期化、個別AGENTSと短期記憶を所有 |
