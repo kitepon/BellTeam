@@ -818,7 +818,7 @@ test('Codexが無い家では、codexの手順を「省いた」と報告し、�
 })
 
 test('production E2 item for approval-box reads the published seat entry of the module (a parent-side file in a folder the seat uid can read) and wraps it with mcp-lazy', () => {
-  assert.deepEqual(E2_AB, { product: 'approval-box', file: '/srv/bellteam/state/approval-box-entries/harness-entries.json', wrap: 'mcp-lazy' })
+  assert.deepEqual(E2_AB, { product: 'approval-box', file: '/srv/bellteam/state/approval-box-entries/harness-entries.json', wrap: 'mcp-lazy', optional: true })
 })
 
 // Commercial split (t08): items with scope 'internal' need the owner's shared-tools overlay and are skipped silently where it is absent; scope 'commercial' is baked in the image.
@@ -854,4 +854,15 @@ test('config/harness-products.json: shared-tools items are internal; exactly one
   assert.equal(commands.length, 4)
   assert.ok(commands.every(text => text.startsWith('"command":"/usr/local/bin/rtk hook ')), commands.join())
   assert.deepEqual(parsed.owns, ['/usr/local/bin/rtk hook '])
+})
+test('optional: a missing file of an optional item is silent; a missing file of a normal item is still reported', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'bellteam-optional-'))
+  const registry = join(dir, 'registry.json')
+  await writeFile(registry, JSON.stringify([{ product: 'later', file: join(dir, 'later.json'), optional: true }, { product: 'needed', file: join(dir, 'needed.json') }]))
+  const reports = []
+  await configureHarnessEntries(join(dir, 'home'), { registry, internal: true, run: async () => ({ stdout: '[]' }), report: message => reports.push(message) })
+  assert.equal(reports.length, 1, reports.join('\n'))
+  assert.match(reports[0], /needed/u)
+  const products = JSON.parse(await readFile(new URL('../config/harness-products.json', import.meta.url), 'utf8'))
+  assert.equal(products.find(item => item.product === 'approval-box').optional, true)
 })

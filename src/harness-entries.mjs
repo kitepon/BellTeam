@@ -16,7 +16,8 @@ const HOOK_HARNESSES = ['claude', 'codex', 'cursor', 'grok', 'antigravity']
 const HOOK_FILES = { claude: '.claude/settings.json', codex: '.codex/hooks.json', cursor: '.cursor/hooks.json', antigravity: '.gemini/config/hooks.json' }
 const CURSOR_CLI_CONFIG = '.cursor/cli-config.json'
 const REGISTRY = fileURLToPath(new URL('../config/harness-products.json', import.meta.url))
-const INTERNAL_TOOLS = '/srv/bellteam/shared/tools'
+// Commercial containers also have a /srv/bellteam/shared/tools directory (settings, apns and runtime mounts), so only a file the owner's overlay alone carries marks an internal host.
+const INTERNAL_MARKER = '/srv/bellteam/shared/tools/rtk/harness-entries.json'
 const execFileAsync = promisify(execFile)
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 // E1 merge rule (contract v1.1): the product's declared keys win; existing keys it does not declare stay; env merges by key (E1 wins), so env:{} clears nothing.
@@ -120,7 +121,7 @@ async function wrapEntry(run, relay, env, home, product, harness, entry, idleSto
   return wrapped
 }
 
-export async function configureHarnessEntries(home, { vars = {}, relay = null, registry = REGISTRY, run = execFileAsync, appServer = codexAppServer, report = message => process.stderr.write(`${message}\n`), internal = existsSync(INTERNAL_TOOLS) } = {}) {
+export async function configureHarnessEntries(home, { vars = {}, relay = null, registry = REGISTRY, run = execFileAsync, appServer = codexAppServer, report = message => process.stderr.write(`${message}\n`), internal = existsSync(INTERNAL_MARKER) } = {}) {
   const env = runtimeEnvironment(process.env, home)
   const recordPath = join(home, '.bellteam-cli-registration/applied.json')
   const applied = (await readJson(recordPath).catch(() => null)) ?? {}
@@ -129,11 +130,13 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
   const products = await readJson(registry)
   if (!Array.isArray(products)) throw new Error(`E2 ${registry} がありません`)
   // An E2 item is a shared-tool file or a command (`{home}` becomes the seat home in the program and its arguments, `{name}` becomes `vars[name]` in the arguments) that prints the E1; a failed command, an unresolved `{name}` or unreadable output is the same "E1 unusable" as a bad file.
-  for (const { product, file, command, wrap, idleStop = '0', scope } of products) {
+  for (const { product, file, command, wrap, idleStop = '0', scope, optional } of products) {
     // scope 'internal' = the owner's shared-tools overlay (only where that directory exists); 'commercial' = baked in the image; no scope = both. A skipped item is silent.
     if (scope !== undefined && (scope === 'internal') !== internal) continue
     try {
       const value = command ? await readCommandEntries(product, command, { vars, home, run, env }) : await readJson(file)
+      // optional: a file the body itself publishes later (approval-box seat entries); absent on a first boot is normal, not a fault.
+      if (value === null && optional) continue
       if (value === null) throw new Error(`${file ?? command[0]} がありません`)
       if (wrap !== undefined && wrap !== 'mcp-lazy') throw new Error(`wrap ${JSON.stringify(wrap)} は未対応です`)
       if (!/^(0|(\d+(ms|s|m|h))+)$/u.test(idleStop)) throw new Error(`idleStop ${JSON.stringify(idleStop)} は時間の書式ではありません`)
