@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T23:34:21Z",
-  "expiresAt": "2026-12-14T23:34:21Z",
+  "publishedAt": "2026-12-08T00:17:11Z",
+  "expiresAt": "2026-12-15T00:17:11Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "7bf09c2dfd8ed2848949585b0381bc76c93495c7",
-      "versionId": "54ee43ba20b8e97c1d455e7ab33505a55dbdd420aae2adea4acb8f543b2d60c5",
+      "sourceCommit": "e043a06ec3c7be7ebb360358f863ebcb4395eaf0",
+      "versionId": "6e8d78d14da52819545bd53d425887ad099bb2e492ff5d46ff86907bf5e38db3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T233301Z/usage-7bf09c2dfd8ed2848949585b0381bc76c93495c7-linux-amd64.tar.gz",
-          "bytes": 205873,
-          "sha256": "54ee43ba20b8e97c1d455e7ab33505a55dbdd420aae2adea4acb8f543b2d60c5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T001553Z/usage-e043a06ec3c7be7ebb360358f863ebcb4395eaf0-linux-amd64.tar.gz",
+          "bytes": 205871,
+          "sha256": "6e8d78d14da52819545bd53d425887ad099bb2e492ff5d46ff86907bf5e38db3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T233301Z/usage-7bf09c2dfd8ed2848949585b0381bc76c93495c7-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10858,
-          "sha256": "a42954c616dc7a00aeafc180d9d7fa28dfbb0a12fb738bd01a7351816228a324"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T001553Z/usage-e043a06ec3c7be7ebb360358f863ebcb4395eaf0-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10999,
+          "sha256": "23064593d74be6ccbe332cc8156c271eb4bcdf0c38f0603dede6e45a1d1d38ad"
         },
-        "signerCommit": "7bf09c2dfd8ed2848949585b0381bc76c93495c7"
+        "signerCommit": "e043a06ec3c7be7ebb360358f863ebcb4395eaf0"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -52,8 +52,8 @@
     },
     {
       "componentId": "usage",
-      "sourceCommit": "7bf09c2dfd8ed2848949585b0381bc76c93495c7",
-      "versionId": "4904a6999656b74b342ad23e18821b5c7597ba8e25a40e14db8fe605ba25ad92",
+      "sourceCommit": "e043a06ec3c7be7ebb360358f863ebcb4395eaf0",
+      "versionId": "2b1cbd1453abf6119ad30ec52d765dcd5a683a8fe168b45a43130b5e45e168b3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T233301Z/usage-7bf09c2dfd8ed2848949585b0381bc76c93495c7-linux-arm64.tar.gz",
-          "bytes": 205873,
-          "sha256": "4904a6999656b74b342ad23e18821b5c7597ba8e25a40e14db8fe605ba25ad92"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T001553Z/usage-e043a06ec3c7be7ebb360358f863ebcb4395eaf0-linux-arm64.tar.gz",
+          "bytes": 205871,
+          "sha256": "2b1cbd1453abf6119ad30ec52d765dcd5a683a8fe168b45a43130b5e45e168b3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T233301Z/usage-7bf09c2dfd8ed2848949585b0381bc76c93495c7-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10964,
-          "sha256": "d13ca8bba156fd19f72c34b13148f54d954a5d3c080cff9108e969ca838476c9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T001553Z/usage-e043a06ec3c7be7ebb360358f863ebcb4395eaf0-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10952,
+          "sha256": "43bd0ebe2d47f716cf112c8cf6bc320c12773c9dbf7c5ae06fd41a49683f0068"
         },
-        "signerCommit": "7bf09c2dfd8ed2848949585b0381bc76c93495c7"
+        "signerCommit": "e043a06ec3c7be7ebb360358f863ebcb4395eaf0"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "7bf09c2dfd8ed2848949585b0381bc76c93495c7",
-      "versionId": "sha256:dc679caea57b0c9b41db368c9b3364778a2bc59c8919c081eced40940bd4bc45",
+      "sourceCommit": "e043a06ec3c7be7ebb360358f863ebcb4395eaf0",
+      "versionId": "sha256:e5d24344585879c273bcc9eb1e664c4b1d888936d804a1ded23db62318cc92b0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc679caea57b0c9b41db368c9b3364778a2bc59c8919c081eced40940bd4bc45"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5d24344585879c273bcc9eb1e664c4b1d888936d804a1ded23db62318cc92b0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート端末のAIログインで、応答の形が合わず503になる不具合を直します。"
+        "入れ替えの途中で、動いたままの実行コンテナ（run-host）が検査に止められて、本体が戻らなくなる不具合を直します。リモート端末のAIログインが503になる不具合も直ります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "7bf09c2dfd8ed2848949585b0381bc76c93495c7",
-      "versionId": "sha256:dc679caea57b0c9b41db368c9b3364778a2bc59c8919c081eced40940bd4bc45",
+      "sourceCommit": "e043a06ec3c7be7ebb360358f863ebcb4395eaf0",
+      "versionId": "sha256:e5d24344585879c273bcc9eb1e664c4b1d888936d804a1ded23db62318cc92b0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc679caea57b0c9b41db368c9b3364778a2bc59c8919c081eced40940bd4bc45"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5d24344585879c273bcc9eb1e664c4b1d888936d804a1ded23db62318cc92b0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート端末のAIログインで、応答の形が合わず503になる不具合を直します。"
+        "入れ替えの途中で、動いたままの実行コンテナ（run-host）が検査に止められて、本体が戻らなくなる不具合を直します。リモート端末のAIログインが503になる不具合も直ります。"
       ]
     },
     {
