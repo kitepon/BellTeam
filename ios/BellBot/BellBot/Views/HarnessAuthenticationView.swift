@@ -150,6 +150,7 @@ private struct AuthenticationBadge: View {
     var install: CLIInstall?
     @State private var auth: SetupAuthentication?
     @State private var loaded = false
+    @State private var loadFailures = 0
 
     private var progress: AuthenticationProgress { AuthenticationProgress(auth, install: install, loaded: loaded, signedOut: signedOut) }
     private var polling: Bool { scenePhase == .active && progress.inProgress }
@@ -171,6 +172,11 @@ private struct AuthenticationBadge: View {
             }
         }
         .task { await load() }
+        .task(id: loadFailures) {
+            guard loadFailures > 0 else { return }
+            try? await Task.sleep(for: .seconds(min(30, 1 << min(loadFailures, 5))))
+            if !Task.isCancelled { await load() }
+        }
         .onChange(of: store.eventRevision) { _, _ in Task { await load() } }
         .onChange(of: install) { _, _ in Task { await load() } }
         .task(id: polling) {
@@ -188,11 +194,13 @@ private struct AuthenticationBadge: View {
             let response: HarnessAuthenticationResponse = try await store.api.get(path)
             auth = response.auth
             loaded = true
+            loadFailures = 0
         } catch is CancellationError { }
         catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch {
             auth = nil
             loaded = true
+            loadFailures += 1
             store.api.diagnostics.report(error, path: "/api/harness-auth", method: "GET", observation: .read(error, retainedData: false))
         }
     }
@@ -231,6 +239,7 @@ struct HarnessAuthenticationView: View {
     @State private var confirmingRemoval = false
     @State private var errorText: String?
     @State private var acting: Acting?
+    @State private var readFailures = 0
     /// A press changed the login here: the list's older "signed out" mark no longer applies to this screen.
     @State private var acted = false
     private let title: String
@@ -310,6 +319,11 @@ struct HarnessAuthenticationView: View {
             Text(flow.harness.id == "claude" ? removal + String(localized: "動いているメンバーは、再起動するまで今の認証で動き続けます。") : removal)
         }
         .task { if installFlow.install?.isMissing != true { await perform(method: "GET") { try await flow.refresh() } } }
+        .task(id: readFailures) {
+            guard readFailures > 0, installFlow.install?.isMissing != true else { return }
+            try? await Task.sleep(for: .seconds(min(30, 1 << min(readFailures, 5))))
+            if !Task.isCancelled { await perform(method: "GET") { try await flow.refresh() } }
+        }
         // The press ended and the CLI is there: the login can be read now.
         .onChange(of: installFlow.install) { old, next in
             if old?.isMissing == true, next?.isMissing == false { Task { await perform(method: "GET") { try await flow.refresh() } } }
@@ -443,10 +457,11 @@ struct HarnessAuthenticationView: View {
 
     private func perform(method: String = "POST", _ action: () async throws -> Void) async {
         errorText = nil
-        do { try await action() }
+        do { try await action(); if method == "GET" { readFailures = 0 } }
         catch is CancellationError { }
         catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch {
+            if method == "GET" { readFailures += 1 }
             errorText = method == "GET" ? error.localizedDescription : BellAPIError.operationFailureMessage(error)
             store.api.diagnostics.report(error, path: "/api/harness-auth", method: method, observation: method == "GET" ? .read(error, retainedData: flow.auth != nil) : .secretWrite)
         }
