@@ -338,6 +338,7 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
             appStateChangedContinuousTick = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
             appStateRevision += 1
             if state == "background" { backgroundEntries += 1 }
+            layoutWatch?.phase(background: state == "background")
         }
         lock.unlock()
     }

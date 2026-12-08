@@ -66,7 +66,8 @@ flowchart TD
   Layout["ConversationCollectionView.layoutSubviews&lt;br/&gt;enter（行数・内容高さ・位置・境界・下余白）→ super → exit"] --> Rec["LayoutWatch 記録&lt;br/&gt;Caches/layout-watch.bin（mmap共有）"]
   Cell["ConversationCell.apply / preferredLayoutAttributesFitting&lt;br/&gt;配置中の属性適用数・測定数を+1"] --> Rec
   Pin["ConversationList.Coordinator.schedulePinIfNeeded → ConversationCollectionView.pinToBottom&lt;br/&gt;layoutSubviews の外（次の主キュー）で1回へ束ねて移動。同一の(内容高さ・下余白・移動先)への再移動は行わず、動いた時だけ pinMoved(distance)"] --> Rec
-  Timer["1秒おきのタイマー&lt;br/&gt;配置が1秒以上続く間だけ heartbeat を書く"] --> Rec
+  Timer["1秒おきのタイマー&lt;br/&gt;配置が1秒以上続く間だけ heartbeat を書く。背景の間は主キューへ1行投げ、返った時刻（mainAliveTick）も書く"] --> Rec
+  Phase["BellDiagnostics.updateAppState（scenePhase）&lt;br/&gt;LayoutWatch.phase(background:)"] --> Rec
   Rec -->|"終了（強制終了を含む）後の次の起動"| Open["LayoutWatch.init が前回の記録を previous に退避し新しい記録で始める"]
   Open --> Rep["LayoutWatch.report&lt;br/&gt;未完 / 連続 / 多すぎる / 遅い配置の時だけ数値の行を作る"]
   Rep --> Conf["BellDiagnostics.configure が1起動1回 send(IOS_HANG, app)"]
@@ -80,6 +81,7 @@ flowchart TD
 | 事件ごとの項目 | 記録の行はその1回の終了の値（`shape`・`unfinished_*`・`last_pass_*`・`burst_*`・`max_*`）。MXSignpostMetricなどの集計（回数・分布）は使わず、事件ごとの値と混ぜない |
 | `shape` | `unfinished_layout`：配置が戻らないまま終わり、1秒以上走り続けた目印がある。`unfinished_min_ms`が下限、`unfinished_applied`／`unfinished_measured`がその1回の中の進み具合。`sequential_layouts`：250ms未満の間隔で続いた終了済みの配置が20回以上・合計1秒以上（`burst_passes`・`burst_ms`、1回ずつは`max_pass_ms`）。`oversized_pass`：1回の配置で属性を当てたセルが300以上（`max_applied_in_pass`を行数`last_pass_rows`と比べる）。`slow_pass`：1回が1秒以上 |
 | 連なりの引き金（`burst_*`、連なり内の回数） | `burst_content_changed`／`burst_bounds_changed`／`burst_offset_changed`：前の周より内容高さ／境界の大きさ／位置が違う状態で始まった周の数。`burst_pin_moves`：末尾へ寄せる処理が位置を動かした回数（`last_pin_distance_cpt`はその時の末尾までの距離、1/100pt）。位置の変化のうちピン以外（`burst_offset_changed` − `burst_pin_moves`）はレイアウト自身の補正か利用者の操作。`burst_measured_passes`：セルを測り直した周の数（内容高さが変わらず測り直しだけが続く＝自己再配置）。いずれも事件の記録に載るだけで、判定や制限には使わない |
+| 背景での主キュー停止 | `background_main_stall`：背景へ入った後に主キューが1秒以上応答しないまま終わった時（0x8BADF00D「終了を5秒待った」）。`background_ms`＝背景に入ってから最後の起床まで、`background_main_silent_ms`＝主キューの無応答の長さ、`layout_in_progress`＝その時配置の最中だったか。無応答が短ければ、待ちは主スレッドの外にある。前面へ戻ると記録を外す |
 | 報告しない時 | 未完でも1秒の目印が付く前の終了、通常の配置だけの起動。読んだ後の起動は新しい記録から始まる |
 | 通常経路の重さ | 配置1回に時計1回・数値の書込み十数個、セルごとに加算1回、1秒おきの起床1回。診断の通信・ファイル読込みは配置の中で行わない |
 | 限界 | 配置が入れ子で再入すると内側のexitで外側の進行中が閉じる（計測では再入は無かった）。端末が電源断・OS更新で記録が消えた時は送れない |
