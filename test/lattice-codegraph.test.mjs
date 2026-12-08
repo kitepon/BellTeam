@@ -14,9 +14,11 @@ test('lattice code graph: the E1 file is valid, MCP only, for every CLI, and E2 
   assert.deepEqual(parsed.servers.map(item => `${item.harness}:${item.name}`).sort(),
     ['claude', 'codex', 'cursor', 'gemini', 'grok'].map(harness => `${harness}:lattice-code-graph`))
   assert.ok(parsed.servers.every(item => item.entry.command === '/usr/local/bin/lattice-mcp'))
-  // Official `lattice hooks emit` (0.123.0) knows claude/codex/cursor only; antigravity and grok have no official host, so none is registered for them.
-  assert.deepEqual(Object.keys(parsed.hooks).sort(), ['claude', 'codex', 'cursor'])
-  assert.deepEqual(Object.values(parsed.hooks).flatMap(native => Object.keys(native)).sort(), ['UserPromptSubmit', 'UserPromptSubmit', 'beforeSubmitPrompt'])
+  // Official `lattice hooks emit` (0.124.0) covers the five harnesses: UserPromptSubmit (claude, codex, grok), beforeSubmitPrompt (cursor), PreInvocation (antigravity, group `lattice`).
+  assert.deepEqual(Object.keys(parsed.hooks).sort(), ['antigravity', 'claude', 'codex', 'cursor', 'grok'])
+  assert.deepEqual(Object.keys(parsed.hooks.antigravity), ['lattice'])
+  assert.deepEqual(Object.keys(parsed.hooks.antigravity.lattice), ['PreInvocation'])
+  assert.deepEqual(Object.keys(parsed.hooks.grok.hooks), ['UserPromptSubmit'])
   for (const [host, native] of Object.entries(parsed.hooks)) assert.ok(JSON.stringify(native).includes(`hooks emit --host ${host}`) && parsed.owns.some(part => JSON.stringify(native).includes(part)))
   const e2 = (await read('config/harness-products.json')).find(item => item.product === 'lattice')
   assert.equal(e2.file, '/app/config/lattice-harness-entries.json')

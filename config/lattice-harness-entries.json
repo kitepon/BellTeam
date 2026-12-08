@@ -14,7 +14,9 @@
   "hooks": {
     "claude": { "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node /app/src/lattice/node_modules/@quolu/lattice/bin/lattice.mjs hooks emit --host claude", "timeout": 5 }] }] },
     "codex": { "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node /app/src/lattice/node_modules/@quolu/lattice/bin/lattice.mjs hooks emit --host codex", "timeout": 5 }] }] },
-    "cursor": { "beforeSubmitPrompt": [{ "command": "node /app/src/lattice/node_modules/@quolu/lattice/bin/lattice.mjs hooks emit --host cursor", "timeout": 5 }] }
+    "cursor": { "beforeSubmitPrompt": [{ "command": "node /app/src/lattice/node_modules/@quolu/lattice/bin/lattice.mjs hooks emit --host cursor", "timeout": 5 }] },
+    "grok": { "hooks": { "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node /app/src/lattice/node_modules/@quolu/lattice/bin/lattice.mjs hooks emit --host grok", "timeout": 5 }] }] } },
+    "antigravity": { "lattice": { "PreInvocation": [{ "type": "command", "command": "node /app/src/lattice/node_modules/@quolu/lattice/bin/lattice.mjs hooks emit --host antigravity", "timeout": 5 }] } }
   },
   "owns": { "commandIncludes": ["lattice.mjs hooks emit --host "] }
 }
