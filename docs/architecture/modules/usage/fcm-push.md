@@ -41,7 +41,7 @@ flowchart LR
   Store -->|per device| Msg
   Msg --> Send[messages:send with bearer from service account JWT, cached to expiry, one in flight]
   Send -->|200| Ok[clear error]
-  Send -->|404 UNREGISTERED| Drop[remove device]
+  Send -->|404 UNREGISTERED, or 400 INVALID_ARGUMENT naming message.token or saying the registration token is not valid| Drop[remove device]
   Send -->|403 SENDER_ID_MISMATCH| Drop2[remove device + report once]
   Send -->|other| Rep[report fixed code; no retry]
 ```

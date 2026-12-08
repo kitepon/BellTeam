@@ -32,7 +32,7 @@ function google(answers = {}) {
     const message = JSON.parse(options.body).message
     calls.sends.push(message)
     const answer = answers[message.token]
-    return answer ? Response.json({ error: { status: answer.status, details: [answer.field ? { fieldViolations: [{ field: answer.field }] } : { errorCode: answer.errorCode }] } }, { status: answer.http }) : Response.json({ name: 'projects/x/messages/1' })
+    return answer ? Response.json({ error: { status: answer.status, ...(answer.message ? { message: answer.message } : {}), details: [answer.field ? { fieldViolations: [{ field: answer.field }] } : { errorCode: answer.errorCode }] } }, { status: answer.http }) : Response.json({ name: 'projects/x/messages/1' })
   }
   return { calls, fetch }
 }
@@ -150,6 +150,15 @@ test('a token FCM calls malformed (INVALID_ARGUMENT on message.token) is dropped
   service.publish(reply); await settle(service)
   assert.deepEqual([...service.devices.keys()].sort(), [tokenA, tokenB].sort())
   assert.deepEqual(reports, [{ code: 'SERVER_PUSH_SEND_FAILED', module: 'notifications', diagnostic_log: 'FCM_INVALID_ARGUMENT_MESSAGE_DATA' }])
+})
+
+test('a token FCM calls not a valid registration token (INVALID_ARGUMENT, message only, no field violation) is dropped like UNREGISTERED, with no report', async t => {
+  const bad = 'e'.repeat(40), reports = []
+  const { service } = await fixture(t, { reports, answers: { [bad]: { http: 400, status: 'INVALID_ARGUMENT', errorCode: 'INVALID_ARGUMENT', message: 'The registration token is not a valid FCM registration token' } } })
+  for (const token of [tokenA, bad]) await service.register({ token, server })
+  service.publish(reply); await settle(service)
+  assert.deepEqual([...service.devices.keys()], [tokenA])
+  assert.deepEqual(reports, [])
 })
 
 test('the update notice reaches Android with the APNs wording; the Owner notification setting keeps FCM quiet', async t => {

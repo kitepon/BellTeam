@@ -6,6 +6,7 @@ import { isSupportedServerURL } from './server-address.mjs'
 import { UpdatePushAttempts, apnsReceipt, jstNow, updatePushReason } from './update-push-attempts.mjs'
 
 // A token another app (bundle id) registered can never receive this topic, like 410; dropped, but reported once since a wrong topic setting also looks like this.
+const RELAY_FAILURES_BEFORE_REPORT = 3
 const APNS_NOT_FOR_TOPIC = 'APNS_HTTP_400_DEVICETOKENNOTFORTOPIC'
 
 export const APNS_IDLE_TIMEOUT_MS = 5 * 60 * 1000
@@ -18,6 +19,7 @@ export class PushNotifications {
     this.injected = provider
     this.request = request
     this.error = null
+    this.relayFailures = 0
     this.devices = new Map()
     this.saving = Promise.resolve()
     this.inflight = new Set()
@@ -60,10 +62,15 @@ export class PushNotifications {
       const provider = new NotificationRelayProvider({ relayUrl, fetch: this.request })
       await provider.initialize()
       this.provider = provider
+      this.relayFailures = 0
       return this.status()
     } catch (error) {
       // 通知の機能が動いていない状態。1件の送信の失敗（SERVER_PUSH_SEND_FAILED）とは影響が違うので、分けて記録する。
-      await this.recordFailure(error, 'SERVER_PUSH_UNAVAILABLE')
+      // A relay that answered badly or not at all is retried by the Body (30 s to 5 min) and is usually back at once (BugHub 4f3903c8/593f17c0 reopened on every
+      // restart while the relay's tunnel was still coming up): the status shows the error at once, the row waits for the third failure in a row. shortcut: a fixed count, not time; upgrade if retries change.
+      const transient = ['PUSH_RELAY_RESPONSE_INVALID', 'PUSH_RELAY_CONNECTION_FAILED'].includes(error.code)
+      this.relayFailures = transient ? this.relayFailures + 1 : 0
+      await this.recordFailure(error, 'SERVER_PUSH_UNAVAILABLE', !transient || this.relayFailures >= RELAY_FAILURES_BEFORE_REPORT)
       throw error
     }
   }
@@ -177,14 +184,14 @@ export class PushNotifications {
     if (provider && !attempt.devices.some(row => row.errorReason) && !this.updateAttempts.writeError) this.error = null
   }
 
-  async recordFailure(error, report = 'SERVER_PUSH_SEND_FAILED') {
+  async recordFailure(error, report = 'SERVER_PUSH_SEND_FAILED', record = true) {
     // 接続URL・端末トークン・署名付き取引・秘密鍵は診断へ含めない。
     const code = /^[A-Z_0-9]+$/u.test(error.code ?? '') ? error.code : 'PUSH_SEND_FAILED'
     // A relay answer's HTTP status and a fixed class (never the body, URL, credential or content) go to the diagnostic only; this.error and the apply error keep the bare code.
     const log = /^[A-Z_0-9]{1,100}$/u.test(error.diagnostic ?? '') ? error.diagnostic : code
     // a495b: Apple rejecting the key is the one send failure that drops the kept key; the next load reads 1Password again.
     this.error = { code, message: '通知の設定・送信を確認できませんでした。設定と診断情報を確認してください。' }
-    await this.diagnostics.record({ code: report, module: 'notifications', diagnostic_log: log })
+    if (record) await this.diagnostics.record({ code: report, module: 'notifications', diagnostic_log: log })
   }
 
   save() {
