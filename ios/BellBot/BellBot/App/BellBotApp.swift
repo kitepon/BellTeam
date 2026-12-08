@@ -276,8 +276,8 @@ private struct LocalLinkHost: ViewModifier {
             .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                 if let url = activity.webpageURL { Task { await account.open(link: url, child: openChild) } }
             }
-            .sheet(item: Binding(get: { account.approval }, set: { if $0 == nil { account.answer(false) } })) { _ in
-                LocalApprovalSheet { account.answer($0) }
+            .sheet(item: Binding(get: { account.approval }, set: { if $0 == nil { account.answer(false) } })) { prompt in
+                LocalApprovalSheet(role: prompt.role) { account.answer($0) }
             }
             .sheet(item: $account.returnLink) { back in LocalReturnSheet(back: back) { account.returnLink = nil } }
             .alert(item: $account.outcome) { result in

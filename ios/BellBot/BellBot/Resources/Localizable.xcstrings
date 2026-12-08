@@ -433120,6 +433120,1030 @@
           }
         }
       }
+    },
+    "親の引き継ぎを完了する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish parent hand-over"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成父设备转移"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成父裝置轉移"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부모 기기 이전 완료"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completar la transferencia del dispositivo padre"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completar la transferencia del dispositivo padre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer le transfert de l’appareil parent"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer le transfert de l’appareil parent"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übertragung des Eltern-Geräts abschließen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa il trasferimento del dispositivo genitore"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir a transferência do dispositivo pai"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir a transferência do dispositivo principal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdracht van het ouderapparaat voltooien"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить передачу родительского устройства"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершити передачу батьківського пристрою"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokończ przenoszenie urządzenia nadrzędnego"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana cihaz taşımayı tamamla"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoàn tất chuyển thiết bị chính"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ย้ายอุปกรณ์หลักให้เสร็จสิ้น"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesaikan pemindahan perangkat induk"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesaikan pemindahan peranti induk"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पैरेंट ट्रांसफ़र पूरा करें"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্যারেন্ট স্থানান্তর সম্পূর্ণ করুন"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பெற்றோர் மாற்றத்தை முடி"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పేరెంట్ బదిలీని పూర్తి చేయి"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पालक ट्रान्सफर पूर्ण करा"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "પેરેન્ટ ટ્રાન્સફર પૂર્ણ કરો"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಪೋಷಕ ವರ್ಗಾವಣೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പാരന്റ് കൈമാറ്റം പൂർത്തിയാക്കുക"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਪੇਰੈਂਟ ਤਬਦੀਲੀ ਪੂਰੀ ਕਰੋ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa el traspàs del dispositiu pare"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončit převzetí nadřazeného zařízení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuldfør overførsel af overordnet enhed"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ολοκλήρωση μεταφοράς γονικής συσκευής"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viimeistele päälaitteen siirto"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovrši prijenos nadređenog uređaja"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szülő eszköz átvitelének befejezése"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fullfør overføring av foreldreenheten"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finalizează preluarea dispozitivului părinte"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončiť prevzatie nadradeného zariadenia"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončaj prenos nadrejene naprave"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutför överföringen av föräldraenheten"
+          }
+        }
+      }
+    },
+    "親の引き継ぎを再試行する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry parent hand-over"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试父设备转移"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重試父裝置轉移"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부모 기기 이전 다시 시도"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar la transferencia del dispositivo padre"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar la transferencia del dispositivo padre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer le transfert de l’appareil parent"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer le transfert de l’appareil parent"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übertragung des Eltern-Geräts wiederholen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova il trasferimento del dispositivo genitore"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar a transferência do dispositivo pai de novo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir a transferência do dispositivo principal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdracht van het ouderapparaat opnieuw proberen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить передачу родительского устройства"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторити передачу батьківського пристрою"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponów przenoszenie urządzenia nadrzędnego"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana cihaz taşımayı yeniden dene"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử chuyển thiết bị chính lại"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลองย้ายอุปกรณ์หลักอีกครั้ง"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coba pindahkan perangkat induk lagi"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuba pindahkan peranti induk semula"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पैरेंट ट्रांसफ़र फिर आज़माएँ"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্যারেন্ট স্থানান্তর আবার চেষ্টা করুন"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பெற்றோர் மாற்றத்தை மீண்டும் முயல்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పేరెంట్ బదిలీని మళ్లీ ప్రయత్నించు"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पालक ट्रान्सफर पुन्हा करून पहा"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "પેરેન્ટ ટ્રાન્સફર ફરી અજમાવો"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಪೋಷಕ ವರ್ಗಾವಣೆಯನ್ನು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പാരന്റ് കൈമാറ്റം വീണ്ടും ശ്രമിക്കുക"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਪੇਰੈਂਟ ਤਬਦੀਲੀ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna a provar el traspàs del dispositiu pare"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkusit převzetí nadřazeného zařízení znovu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøv overførsel af overordnet enhed igen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επανάληψη μεταφοράς γονικής συσκευής"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yritä päälaitteen siirtoa uudelleen"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponovno pokušaj prijenos nadređenog uređaja"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szülő eszköz átvitelének újrapróbálása"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøv overføring av foreldreenheten på nytt"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reîncearcă preluarea dispozitivului părinte"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skúsiť prevzatie nadradeného zariadenia znova"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponovno poskusi prenos nadrejene naprave"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Försök överföra föräldraenheten igen"
+          }
+        }
+      }
+    },
+    "親の引き継ぎを承認しますか" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve parent hand-over?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批准父设备转移吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要核准父裝置轉移嗎？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부모 기기 이전을 승인할까요?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Aprobar la transferencia del dispositivo padre?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Aprobar la transferencia del dispositivo padre?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuver le transfert de l’appareil parent ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuver le transfert de l’appareil parent?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übertragung des Eltern-Geräts genehmigen?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approvare il trasferimento del dispositivo genitore?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovar a transferência do dispositivo pai?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovar a transferência do dispositivo principal?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdracht van het ouderapparaat goedkeuren?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одобрить передачу родительского устройства?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схвалити передачу батьківського пристрою?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatwierdzić przeniesienie urządzenia nadrzędnego?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana cihaz taşıma onaylansın mı"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phê duyệt chuyển thiết bị chính?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุมัติการย้ายอุปกรณ์หลักหรือไม่"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setujui pemindahan perangkat induk?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luluskan pemindahan peranti induk?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पैरेंट ट्रांसफ़र स्वीकृत करें?"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্যারেন্ট স্থানান্তর অনুমোদন করবেন?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பெற்றோர் மாற்றத்தை ஏற்கவா"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పేరెంట్ బదిలీని ఆమోదించాలా"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पालक ट्रान्सफर मंजूर करायचे?"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "પેરેન્ટ ટ્રાન્સફર મંજૂર કરવું છે?"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಪೋಷಕ ವರ್ಗಾವಣೆಯನ್ನು ಅನುಮೋದಿಸುವಿರಾ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പാരന്റ് കൈമാറ്റം അംഗീകരിക്കണോ"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਕੀ ਪੇਰੈਂਟ ਤਬਦੀਲੀ ਮਨਜ਼ੂਰ ਕਰਨੀ ਹੈ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vols aprovar el traspàs del dispositiu pare?"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schválit převzetí nadřazeného zařízení?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du godkende overførsel af overordnet enhed?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να εγκρίνετε τη μεταφορά γονικής συσκευής;"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyväksytäänkö päälaitteen siirto?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odobriti prijenos nadređenog uređaja?"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jóváhagyod a szülő eszköz átvitelét?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkjenne overføring av foreldreenheten?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobați preluarea dispozitivului părinte?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schváliť prevzatie nadradeného zariadenia?"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Želite odobriti prenos nadrejene naprave?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänna överföring av föräldraenheten?"
+          }
+        }
+      }
+    },
+    "読み取ったQRの端末を新しい親にします。承認すると、この端末は親ではなくなります。その端末が目の前にあり、自分で始めたものだけ承認してください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device whose QR you scanned becomes the new parent. After you approve, this device will no longer be a parent. Approve only a device that is in front of you and that you started yourself."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扫描到的二维码所在设备将成为新的父设备。批准后，此设备将不再是父设备。仅批准你面前的、由你自己发起的设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "掃描到的 QR 所屬裝置將成為新的父裝置。核准後，此裝置將不再是父裝置。請只核准就在您眼前、且由您自己發起的裝置。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽은 QR의 기기가 새 부모 기기가 됩니다. 승인하면 이 기기는 더 이상 부모 기기가 아닙니다. 눈앞에 있고 직접 시작한 기기만 승인하세요."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo cuyo QR has leído pasará a ser el nuevo dispositivo padre. Al aprobar, este dispositivo dejará de serlo. Aprueba solo un dispositivo que tengas delante y que hayas iniciado tú."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo del QR leído será el nuevo dispositivo padre. Al aprobar, este dispositivo dejará de serlo. Aprueba solo un dispositivo que tengas frente a ti y que hayas iniciado tú."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’appareil dont vous avez scanné le QR devient le nouvel appareil parent. Après approbation, cet appareil ne sera plus parent. N’approuvez qu’un appareil qui est devant vous et que vous avez vous-même lancé."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’appareil dont vous avez lu le QR devient le nouvel appareil parent. Après l’approbation, cet appareil ne sera plus parent. N’approuvez qu’un appareil qui est devant vous et que vous avez lancé vous-même."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Gerät, dessen QR-Code gescannt wurde, wird das neue Eltern-Gerät. Nach der Genehmigung ist dieses Gerät kein Eltern-Gerät mehr. Genehmigen Sie nur ein Gerät, das vor Ihnen liegt und das Sie selbst gestartet haben."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il dispositivo del QR letto diventa il nuovo dispositivo genitore. Dopo l’approvazione, questo dispositivo non sarà più genitore. Approva solo un dispositivo che hai davanti e che hai avviato tu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O dispositivo do QR lido se torna o novo dispositivo pai. Após a aprovação, este dispositivo deixa de ser pai. Aprove apenas um dispositivo que esteja à sua frente e que você mesmo iniciou."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O dispositivo do QR lido passa a ser o novo dispositivo principal. Após a aprovação, este dispositivo deixa de o ser. Aprove apenas um dispositivo que esteja à sua frente e que tenha sido você a iniciar."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het apparaat van de gescande QR-code wordt het nieuwe ouderapparaat. Na goedkeuring is dit apparaat geen ouderapparaat meer. Keur alleen een apparaat goed dat je voor je hebt en dat je zelf hebt gestart."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство, чей QR вы отсканировали, станет новым родительским. После одобрения это устройство перестанет быть родительским. Одобряйте только то устройство, которое находится перед вами и которое вы сами запустили."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрій зі зчитаного QR стане новим батьківським. Після схвалення цей пристрій перестане бути батьківським. Схвалюйте лише те, що ви самі почали й що пристрій у вас перед очима."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenie, którego kod QR zeskanowano, stanie się nowym urządzeniem nadrzędnym. Po zatwierdzeniu to urządzenie przestanie być nadrzędne. Zatwierdź tylko, jeśli masz je przed sobą i to Ty to zainicjowałeś."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okuttuğunuz QR'ın cihazı yeni ana cihaz olur. Onayladığınızda bu cihaz artık ana cihaz olmaz. Yalnızca o cihaz önünüzdeyse ve işlemi kendiniz başlattıysanız onaylayın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị đã quét QR sẽ trở thành thiết bị chính mới. Sau khi phê duyệt, thiết bị này không còn là thiết bị chính. Chỉ phê duyệt khi thiết bị đó đang ở trước mặt bạn và do chính bạn bắt đầu."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ที่สแกน QR จะเป็นอุปกรณ์หลักเครื่องใหม่ เมื่ออนุมัติแล้วเครื่องนี้จะไม่เป็นอุปกรณ์หลักอีกต่อไป อนุมัติเฉพาะเมื่ออุปกรณ์นั้นอยู่ตรงหน้าและคุณเป็นคนเริ่มเอง"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat pemilik QR yang dipindai akan menjadi perangkat induk baru. Setelah disetujui, perangkat ini bukan lagi perangkat induk. Setujui hanya jika perangkat itu ada di depan Anda dan Anda sendiri yang memulainya."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peranti yang QR-nya diimbas akan menjadi peranti induk baharu. Selepas diluluskan, peranti ini bukan lagi peranti induk. Luluskan hanya jika peranti itu ada di depan anda dan anda sendiri yang memulakannya."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जिस डिवाइस का QR पढ़ा गया वह नया पैरेंट बनेगा। स्वीकृत करने के बाद यह डिवाइस पैरेंट नहीं रहेगा। केवल वही अनुरोध स्वीकार करें जो डिवाइस आपके सामने हो और जिसे आपने स्वयं शुरू किया हो।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্ক্যান করা QR-এর ডিভাইসটি নতুন প্যারেন্ট হবে। অনুমোদনের পর এই ডিভাইসটি আর প্যারেন্ট থাকবে না। ডিভাইসটি আপনার সামনে থাকলে এবং আপনি নিজে শুরু করলেই শুধু অনুমোদন করুন।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஸ்கேன் செய்த QR சாதனம் புதிய பெற்றோராகும். ஏற்றபின் இந்தச் சாதனம் பெற்றோராக இருக்காது. அந்தச் சாதனம் உங்கள் கையில் இருந்து, நீங்களே தொடங்கியதை மட்டும் ஏற்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "స్కాన్ చేసిన QR పరికరం కొత్త పేరెంట్ అవుతుంది. ఆమోదించిన తర్వాత ఈ పరికరం పేరెంట్ కాదు. ఆ పరికరం మీ ముందే ఉండి, మీరే ప్రారంభించినదైతేనే ఆమోదించండి."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वाचलेल्या QR चे डिव्हाइस नवीन पालक होईल. मंजूर केल्यानंतर हे डिव्हाइस पालक राहणार नाही. ते डिव्हाइस तुमच्या समोर असेल आणि तुम्हीच सुरू केले असेल तरच मंजूर करा."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સ્કેન કરેલા QR વાળું ડિવાઇસ નવું પેરેન્ટ બનશે. મંજૂર કર્યા પછી આ ડિવાઇસ પેરેન્ટ રહેશે નહીં. તે ડિવાઇસ તમારી સામે હોય અને તમે જાતે શરૂ કર્યું હોય તો જ મંજૂર કરો."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ QR ನ ಸಾಧನ ಹೊಸ ಪೋಷಕವಾಗುತ್ತದೆ. ಅನುಮೋದಿಸಿದ ಮೇಲೆ ಈ ಸಾಧನ ಪೋಷಕವಾಗಿರುವುದಿಲ್ಲ. ಆ ಸಾಧನ ನಿಮ್ಮ ಮುಂದೆ ಇದ್ದು, ನೀವೇ ಆರಂಭಿಸಿದ್ದನ್ನು ಮಾತ್ರ ಅನುಮೋದಿಸಿ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സ്കാൻ ചെയ്ത QR-ന്റെ ഉപകരണം പുതിയ പാരന്റ് ആകും. അംഗീകരിച്ചാൽ ഈ ഉപകരണം പാരന്റ് ആയിരിക്കില്ല. ആ ഉപകരണം മുന്നിലുണ്ടെങ്കിൽ, നിങ്ങൾ തുടങ്ങിയത് മാത്രം അംഗീകരിക്കുക."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਸਕੈਨ ਹੋਏ QR ਵਾਲੀ ਡਿਵਾਈਸ ਨਵੀਂ ਪੇਰੈਂਟ ਬਣੇਗੀ। ਮਨਜ਼ੂਰ ਕਰਨ ਤੋਂ ਬਾਅਦ ਇਹ ਡਿਵਾਈਸ ਪੇਰੈਂਟ ਨਹੀਂ ਰਹੇਗੀ। ਸਿਰਫ਼ ਉਹੀ ਮਨਜ਼ੂਰ ਕਰੋ ਜੋ ਤੁਹਾਡੇ ਸਾਹਮਣੇ ਹੈ ਅਤੇ ਜਿਸਨੂੰ ਤੁਸੀਂ ਆਪ ਸ਼ੁਰੂ ਕੀਤਾ ਹੈ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositiu del QR llegit passarà a ser el nou dispositiu pare. Si ho aproves, aquest dispositiu deixarà de ser-ho. Aprova-ho només si tens aquest dispositiu davant i ho has iniciat tu."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zařízení, jehož QR kód jste naskenovali, se stane novým nadřazeným zařízením. Po schválení toto zařízení nadřazené nebude. Schvalte jen to, které máte před sebou a které jste sami spustili."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheden, hvis QR-kode blev scannet, bliver den nye overordnede enhed. Efter godkendelse er denne enhed ikke længere overordnet. Godkend kun, hvis enheden er foran dig, og du selv har startet det."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συσκευή του QR που σαρώσατε γίνεται η νέα γονική συσκευή. Μετά την έγκριση, αυτή η συσκευή δεν θα είναι πια γονική. Εγκρίνετε μόνο αν η συσκευή είναι μπροστά σας και το ξεκινήσατε εσείς."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laite, jonka QR luit, tulee uudeksi päälaitteeksi. Hyväksynnän jälkeen tämä laite ei ole enää päälaite. Hyväksy vain, jos laite on edessäsi ja aloitit toiminnon itse."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uređaj čiji je QR skeniran postaje novi nadređeni uređaj. Nakon odobrenja ovaj uređaj više neće biti nadređen. Odobrite samo ako je taj uređaj pred vama i ako ste ga sami pokrenuli."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A beolvasott QR-kódot mutató eszköz lesz az új szülő eszköz. Jóváhagyás után ez az eszköz már nem lesz szülő eszköz. Csak akkor hagyd jóvá, ha az eszköz előtted van, és te indítottad."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheten som viser QR-koden du skannet, blir ny foreldreenhet. Etter godkjenning er ikke denne enheten lenger foreldreenhet. Godkjenn bare hvis du har den enheten foran deg og selv startet dette."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispozitivul al cărui QR l-ați scanat devine noul dispozitiv părinte. După aprobare, acest dispozitiv nu va mai fi părinte. Aprobați doar dacă dispozitivul este în fața dvs. și ați pornit dvs. acțiunea."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zariadenie, ktorého QR kód ste naskenovali, sa stane novým nadradeným zariadením. Po schválení toto zariadenie nadradené nebude. Schváľte len to, čo ste sami začali a to zariadenie máte pred sebou."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naprava, katere QR ste prebrali, postane nova nadrejena naprava. Po odobritvi ta naprava ne bo več nadrejena. Odobrite le, če imate tisto napravo pred seboj in ste postopek sami začeli."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheten vars QR-kod du läste blir den nya föräldraenheten. Efter godkännandet är den här enheten inte längre förälder. Godkänn bara om enheten finns framför dig och du startade det själv."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

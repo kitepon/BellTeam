@@ -28,8 +28,25 @@ final class RegisteredDeviceRecovery: ObservableObject {
     let client: KeyholeClient
     let keys: DeviceKeys
     @Published private(set) var enrollmentCode: String?
+    /// The QR of the open request, shown beside the code: the old parent reads it and the answer comes back over the LAN.
+    @Published private(set) var enrollmentQR: String?
     @Published private(set) var pendingAdd: Add?
+    /// True while the open request or the retained add is a parent hand-over (1.75), so the words name the right role.
+    @Published private(set) var enrollmentHandOver = false
+    /// Set when the LAN (or a pasted link) completed the enrollment; the card shows the new role at once.
+    @Published private(set) var enrolled: KeyholeEntry?
+    @Published private(set) var enrollmentFailure: String?
+    /// Bumped when this device's role may have changed from outside the card (it approved a hand-over): the card reads the role again.
+    @Published private(set) var roleVersion = 0
     private var enrollment: LocalRequest?
+    private var waiter: Task<KeyholeEntry, Error>?
+
+    func roleChanged() { roleVersion += 1 }
+
+    #if DEBUG
+    /// 画面確認用: the screen after the Apple / Google choice. The simulator has no Apple ID to sign in with, so the request's QR and code are placeholders.
+    func setPreviewEnrollment(qr: String, code: String, handOver: Bool) { enrollmentQR = qr; enrollmentCode = code; enrollmentHandOver = handOver }
+    #endif
 
     init(base: URL, form: LocalForm, client: KeyholeClient, keys: DeviceKeys) {
         self.base = base
@@ -53,6 +70,7 @@ final class RegisteredDeviceRecovery: ObservableObject {
     }
 
     /// handOver: the person's choice to take the parent role from a working old parent (1.75: Settings only).
+    /// The QR and the code both stay; the request waits for the LAN answer (the old parent reads the QR) and takes a pasted return link as well. Either one completes the enrollment once.
     func requestCode(provider: String, handOver: Bool) async throws {
         let request = try await form.makeRequest(provider: provider, handOver: handOver)
         do {
@@ -60,6 +78,20 @@ final class RegisteredDeviceRecovery: ObservableObject {
             try Task.checkCancellation()
             enrollment = request
             enrollmentCode = code
+            enrollmentQR = request.qr
+            enrollmentHandOver = handOver
+            enrollmentFailure = nil
+            let waiting = Task { [weak self] in
+                let outcome = try await request.awaitOutcome()
+                guard let add = outcome.add, let self else { throw LoginBillingError(code: "request_invalid") }
+                return try await self.completeEnrollment(add)
+            }
+            waiter = waiting
+            Task { [weak self] in
+                do { _ = try await waiting.value }
+                catch let error as LoginBillingError where error.code == "request_gone" {}
+                catch { self?.failEnrollment(error) }
+            }
         } catch {
             request.close()
             throw error
@@ -68,17 +100,34 @@ final class RegisteredDeviceRecovery: ObservableObject {
 
     func cancelEnrollment() {
         enrollment?.close()
-        enrollment = nil
-        enrollmentCode = nil
+        clearRequest()
     }
 
-    func takeEnrollment(_ link: String) async throws -> KeyholeEntry {
-        guard enrollment != nil else { throw LoginBillingError(code: "request_gone") }
-        let outcome = try await form.take(link)
+    private func clearRequest() {
         enrollment = nil
         enrollmentCode = nil
-        guard let add = outcome.add else { throw LoginBillingError(code: "request_invalid") }
-        return try await finishEnrollment(add)
+        enrollmentQR = nil
+        waiter = nil
+    }
+
+    private func failEnrollment(_ error: Error) {
+        guard enrollment != nil || pendingAdd != nil else { return }
+        enrollmentFailure = LocalAccount.words(error)
+        if pendingAdd == nil { clearRequest() }
+    }
+
+    private func completeEnrollment(_ add: Add) async throws -> KeyholeEntry {
+        clearRequest()
+        let entry = try await finishEnrollment(add)
+        enrolled = entry
+        return entry
+    }
+
+    /// A pasted return link goes to the same open request; the one waiter finishes the enrollment, so the add is sent once.
+    func takeEnrollment(_ link: String) async throws -> KeyholeEntry {
+        guard enrollment != nil, let waiter else { throw LoginBillingError(code: "request_gone") }
+        _ = try await form.take(link)
+        return try await waiter.value
     }
 
     func finishEnrollment(_ add: Add? = nil) async throws -> KeyholeEntry {
@@ -86,6 +135,8 @@ final class RegisteredDeviceRecovery: ObservableObject {
         guard let pendingAdd else { throw LoginBillingError(code: "request_gone") }
         let entry = try await client.sendAdd(pendingAdd)
         self.pendingAdd = nil
+        enrollmentFailure = nil
+        enrollmentHandOver = false
         return entry
     }
 
@@ -97,6 +148,7 @@ final class RegisteredDeviceRecovery: ObservableObject {
             entry = nil
         }
         pendingAdd = nil
+        enrollmentHandOver = false
         return entry
     }
 }
@@ -109,7 +161,8 @@ final class LocalAccount: ObservableObject {
     struct Request: Equatable { let qr: String; let expiresAt: Date; var code: String? = nil }
     /// The answer that did not reach the wanting device over the LAN (login-billing 1.60): the link back to it, and why when the library says.
     struct Return: Identifiable, Equatable { let link: String; let words: String?; var id: String { link } }
-    struct ApprovalPrompt: Identifiable, Equatable { let id = UUID() }
+    /// role: what the wanting device asks for as its hello says it (.parent = a hand-over of the parent role, 1.54); nil when none.
+    struct ApprovalPrompt: Identifiable, Equatable { let id = UUID(); let role: KeyholeRole? }
 
     @Published private(set) var paid: Paid?
     /// 最初の読み取りが済んだか。済むまで「購読が必要」の壁は出さない。
@@ -203,6 +256,8 @@ final class LocalAccount: ObservableObject {
     #if DEBUG
     /// 試験用: この端末の購読確認の結果を直接置く（StoreKitに触れない）。
     func setPaid(_ value: Paid?) { paid = value; checked = true }
+    /// 画面確認用: the old parent's confirmation of a hand-over, without a second device (the library's own prompt is the same sheet).
+    func setPreviewApproval(_ role: KeyholeRole) { approval = ApprovalPrompt(role: role) }
     /// 画面確認用: QRの待ち画面を、ライブラリへ触れずに出す。
     func setPreviewRequest(_ qr: String, code: String? = nil) { request = Request(qr: qr, expiresAt: Date().addingTimeInterval(600), code: code) }
     #endif
@@ -256,6 +311,10 @@ final class LocalAccount: ObservableObject {
             found = Paid(productId: accepted.productId, until: accepted.until, store: accepted.store)
         }
         Self.log.notice("start own=\(own.count, privacy: .public) paid=\(found != nil, privacy: .public)")
+        #if DEBUG
+        // Screen checks (-bellbot-preview-paid): the simulator has no store contract, so the card says what the header says.
+        if ProcessInfo.processInfo.arguments.contains("-bellbot-preview-paid") { found = Paid(productId: productId, until: nil, store: "apple") }
+        #endif
         paid = found
         checked = true
     }
@@ -366,10 +425,10 @@ final class LocalAccount: ObservableObject {
         // F2: with a server the answer runs on the roles form, so the first sign-in binds the unbound parent key in place and the add is signed with it (§11.2); with none there is no entry to add to.
         let answering = registeredRecovery?.form ?? form
         await run {
-            switch try await Self.answerWithSignIn(ask: { [weak self] in await self?.ask() ?? false },
+            switch try await Self.answerWithSignIn(ask: { [weak self] role in await self?.ask(role) ?? false },
                                                    answer: { confirm in try await answering.answer(qr: qr, confirm: confirm) },
                                                    signIn: { try await answering.signInLocal("apple") }) {
-            case .sent: self.message = String(localized: "確認の返事を送りました。")
+            case .sent: self.message = String(localized: "確認の返事を送りました。"); self.registeredRecovery?.roleChanged()
             case .noPurchase: self.errorText = String(localized: "この端末には購読がありません。先に購読してください。")
             case .declined: break
             case .returnLink(let link, let cause): self.returnLink = Return(link: link, words: cause.flatMap(LocalWords.ja))
@@ -385,13 +444,13 @@ final class LocalAccount: ObservableObject {
     }
 
     /// The answer to one question, kept for the second answer after the sign-in (the library asks again on every answer).
-    static func answerWithSignIn(ask: @escaping @Sendable () async -> Bool,
-                                 answer: (@escaping @Sendable () async -> Bool) async throws -> LocalAnswer,
+    static func answerWithSignIn(ask: @escaping @Sendable (KeyholeRole?) async -> Bool,
+                                 answer: (@escaping @Sendable (KeyholeRole?) async -> Bool) async throws -> LocalAnswer,
                                  signIn: () async throws -> Void) async throws -> LocalAnswer {
         let kept = Kept()
-        let confirm: @Sendable () async -> Bool = {
+        let confirm: @Sendable (KeyholeRole?) async -> Bool = { role in
             if let value = kept.value { return value }
-            let value = await ask(); kept.value = value; return value
+            let value = await ask(role); kept.value = value; return value
         }
         do { return try await answer(confirm) }
         catch let error as LoginBillingError where error.code == "signin_required" {
@@ -424,10 +483,10 @@ final class LocalAccount: ObservableObject {
         await start()
     }
 
-    private func ask() async -> Bool {
+    private func ask(_ role: KeyholeRole?) async -> Bool {
         await withCheckedContinuation { continuation in
             decision = continuation
-            approval = ApprovalPrompt()
+            approval = ApprovalPrompt(role: role)
         }
     }
 

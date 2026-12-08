@@ -136,6 +136,12 @@ struct StoreAccountCard: View {
             guard let body = appStore.serverURL else { return }
             do {
                 recovery = try appStore.localAccount.makeRegisteredDeviceRecovery(for: body, cookieStorage: appStore.api.cookieStorage)
+                #if DEBUG
+                let arguments = ProcessInfo.processInfo.arguments
+                if arguments.contains("-bellbot-preview-handover-qr") {
+                    recovery?.setPreviewEnrollment(qr: "lbq4:preview", code: "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbc1:preview-not-a-real-code", handOver: true)
+                }
+                #endif
             } catch {
                 recoverySetupError = LocalAccount.words(error)
             }
@@ -311,8 +317,13 @@ struct RegisteredDeviceRecoveryCard: View {
             if let errorText {
                 Text(errorText).font(BellTheme.secondaryFont).foregroundStyle(.red)
             }
+            if let failure = recovery.enrollmentFailure {
+                Text(failure).font(BellTheme.secondaryFont).foregroundStyle(.red)
+            }
         }
         .task { await readRole() }
+        .onChange(of: recovery.enrolled) { _, new in if let new { entry = new } }
+        .onChange(of: recovery.roleVersion) { _, _ in Task { await readRole() } }
         .task(id: submittedCode) {
             guard let submittedCode else { return }
             await approve(submittedCode)
@@ -381,7 +392,7 @@ struct RegisteredDeviceRecoveryCard: View {
 
     @ViewBuilder private var enrollmentControls: some View {
         if recovery.pendingAdd != nil {
-            Button("子端末の登録を再試行する") {
+            Button(recovery.enrollmentHandOver ? Self.handOverRetry : String(localized: "子端末の登録を再試行する")) {
                 Task { await perform { entry = try await recovery.finishEnrollment() } }
             }
             .buttonStyle(.borderedProminent)
@@ -397,6 +408,11 @@ struct RegisteredDeviceRecoveryCard: View {
             }
             .disabled(busy)
         } else if let enrollmentCode = recovery.enrollmentCode {
+            if let qr = recovery.enrollmentQR, let image = ServerLoginView.qrImage(qr) {
+                Image(uiImage: image).interpolation(.none).resizable().scaledToFit().frame(width: 200, height: 200)
+                    .accessibilityLabel("確認用のQRコード").accessibilityIdentifier("settings-enrollment-qr")
+                Text(LocalAccount.qrGuidance).font(BellTheme.secondaryFont)
+            }
             JoinCodeBlock(code: enrollmentCode, hint: String(localized: "親端末の「別の端末を承認する」に参加コードを貼り付けてください。"))
             if let expiresAt = recovery.enrollmentExpiresAt {
                 Text(ChildJoinWords.until(expiresAt))
@@ -405,7 +421,7 @@ struct RegisteredDeviceRecoveryCard: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textFieldStyle(.roundedBorder)
-            Button("子端末の登録を完了する") {
+            Button(recovery.enrollmentHandOver ? Self.handOverFinish : String(localized: "子端末の登録を完了する")) {
                 let text = enrollmentLink.trimmingCharacters(in: .whitespacesAndNewlines)
                 Task { await perform { entry = try await recovery.takeEnrollment(text); enrollmentLink = "" } }
             }
@@ -427,6 +443,8 @@ struct RegisteredDeviceRecoveryCard: View {
         }
     }
 
+    static let handOverFinish = String(localized: "親の引き継ぎを完了する")
+    static let handOverRetry = String(localized: "親の引き継ぎを再試行する")
     static let handOverTitle = String(localized: "機種変更で親を引き継ぎますか？")
     static let handOverMessage = String(localized: "今も使えている古い親端末が手元にある時の引き継ぎです。この端末に出る参加コードを、古い親端末の「別の端末を承認する」に貼り付けます。古い親端末が使えない時は「使えない親端末から引き継ぐ」を使ってください。")
 
@@ -508,6 +526,8 @@ struct RegisteredDeviceRecoveryCard: View {
                 code = ""
             }
         }
+        // A handed-away parent role changes this device's role: read it again so no stale "親端末です" stays.
+        await readRole()
     }
 
     @MainActor private func confirmAddition(_ role: KeyholeRole) async -> Bool {
@@ -561,12 +581,23 @@ struct LocalReturnSheet: View {
 
 /// 返事の前の確認。自分で始めたものだけ承認してもらう。QRの読み取りでもカメラからのリンクでも出るので、画面でなく根（RootView）が持つ。
 struct LocalApprovalSheet: View {
+        var role: KeyholeRole?
         let onAnswer: (Bool) -> Void
+
+        /// 1.75: a hand-over of the parent role says that this device steps down; an ordinary add keeps the old words.
+        static func title(_ role: KeyholeRole?) -> String {
+            role == .parent ? String(localized: "親の引き継ぎを承認しますか") : String(localized: "別の端末を承認しますか")
+        }
+        static func message(_ role: KeyholeRole?) -> String {
+            role == .parent
+                ? String(localized: "読み取ったQRの端末を新しい親にします。承認すると、この端末は親ではなくなります。その端末が目の前にあり、自分で始めたものだけ承認してください。")
+                : String(localized: "この端末の購読の証明を、読み取ったQRの端末へ送ります。その端末が目の前にあり、自分で始めたものだけ承認してください。")
+        }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
-                Text("別の端末を承認しますか").font(.title2.bold())
-                Text("この端末の購読の証明を、読み取ったQRの端末へ送ります。その端末が目の前にあり、自分で始めたものだけ承認してください。")
+                Text(Self.title(role)).font(.title2.bold())
+                Text(Self.message(role))
                     .font(.subheadline).foregroundStyle(BellTheme.muted)
                 HStack {
                     Button("承認") { onAnswer(true) }.buttonStyle(.bellPrimary).accessibilityIdentifier("store-allow")

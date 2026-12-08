@@ -41,21 +41,54 @@ final class FirstScreenEvidenceUITests: XCTestCase {
         XCTAssertLessThan(app.descendants(matching: .any)["first-screen-free-period"].firstMatch.frame.minY, join.minY)
     }
 
-    /// The Settings hand-over route of a paid device with a server and no role yet (no network is needed to reach it).
-    func testSettingsOffersTheParentHandOver() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-bellbot-preview-paid", "-bellbot-preview-settings", "-bellbot-preview-server", "http://127.0.0.1:9"]
-        app.launch()
-        let handOver = app.buttons["settings-handover"]
+    private func openBilling(_ app: XCUIApplication) {
         let page = app.buttons["settings-row-billing"]
         for _ in 0..<6 where !page.exists || !page.isHittable { app.swipeUp() }
         XCTAssertTrue(page.waitForExistence(timeout: 30))
         page.tap()
+    }
+
+    private func settingsArguments(_ extra: [String] = []) -> [String] {
+        ["-bellbot-preview-paid", "-bellbot-preview-settings", "-bellbot-preview-server", "http://127.0.0.1:9"] + extra
+    }
+
+    /// Settings of a paid device with a server that is not reachable: header and card agree (-bellbot-preview-paid sets the card too), the quiet hand-over link and its choice.
+    func testSettingsOffersTheParentHandOver() throws {
+        let app = XCUIApplication()
+        app.launchArguments = settingsArguments()
+        app.launch()
+        openBilling(app)
+        let handOver = app.buttons["settings-handover"]
         XCTAssertTrue(handOver.waitForExistence(timeout: 30))
+        XCTAssertFalse(app.staticTexts["購読はまだありません。"].exists)
         shot(app, "6-settings-handover")
         handOver.tap()
         XCTAssertTrue(app.buttons["Appleで引き継ぐ"].waitForExistence(timeout: 10))
         shot(app, "7-settings-handover-choice")
+    }
+
+    /// After the choice (the simulator cannot sign in with Apple, so the request's QR and code are placeholders): QR and code both, parent-handover words.
+    func testSettingsHandOverShowsQRAndCode() throws {
+        let app = XCUIApplication()
+        app.launchArguments = settingsArguments(["-bellbot-preview-handover-qr"])
+        app.launch()
+        openBilling(app)
+        XCTAssertTrue(app.images["settings-enrollment-qr"].waitForExistence(timeout: 30) || app.otherElements["settings-enrollment-qr"].exists)
+        XCTAssertTrue(app.buttons["親の引き継ぎを完了する"].exists)
+        XCTAssertFalse(app.buttons["子端末の登録を完了する"].exists)
+        app.swipeUp()
+        shot(app, "8a-settings-handover-qr")
+        app.swipeUp()
+        shot(app, "8b-settings-handover-code-and-buttons")
+    }
+
+    /// The old parent's confirmation of a parent-role request (the same sheet the QR read opens).
+    func testOldParentApprovalWarnsItStepsDown() throws {
+        let app = XCUIApplication()
+        app.launchArguments = settingsArguments(["-bellbot-preview-approval-parent"])
+        app.launch()
+        XCTAssertTrue(app.staticTexts["親の引き継ぎを承認しますか"].waitForExistence(timeout: 30))
+        shot(app, "9-old-parent-confirmation")
     }
 
     func testWaitingQrPasteErrorKeepsTheText() throws {
