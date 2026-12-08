@@ -628,12 +628,15 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private void RebuildList()
     {
         list.Children.Clear();
-        string? group = null;
-        foreach (var entry in model.Entries)
+        foreach (var group in model.Entries.GroupBy(entry => entry.Group))
         {
-            if (entry.Group != group) { group = entry.Group; list.Children.Add(BellTheme.Text(group, 13, BellTheme.Muted, FontWeight.SemiBold, new Thickness(18, 12, 0, 2))); }
-            if (!rows.TryGetValue(entry.Target, out var row)) rows[entry.Target] = row = new ConversationRow(model, entry, Select); else row.Update(entry);
-            list.Children.Add(row);
+            var key = SidebarGroups.Key(group.First().Target.IsRoom);
+            list.Children.Add(SidebarGroups.Header(key, group.Key, group.Count(), group.Count(entry => entry.SeatApproval is not null), QueueListRebuild, new Thickness(18, 8, 18, 2)));
+            foreach (var entry in group)
+            {
+                if (!rows.TryGetValue(entry.Target, out var row)) rows[entry.Target] = row = new ConversationRow(model, entry, Select); else row.Update(entry);
+                if (!SidebarGroups.IsFolded(key)) list.Children.Add(row);
+            }
         }
     }
     private async void Select(ConversationEntry entry)
