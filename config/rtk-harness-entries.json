@@ -1,0 +1,62 @@
+{
+  "schema": "bellteam.harness-entries.v1",
+  "product": "rtk",
+  "version": "rtk 1.2.1 baked in the image",
+  "mcpServers": {},
+  "hooks": {
+    "claude": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "/usr/local/bin/rtk hook claude"
+            }
+          ]
+        }
+      ]
+    },
+    "codex": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "/usr/local/bin/rtk hook codex"
+            }
+          ]
+        }
+      ]
+    },
+    "cursor": {
+      "preToolUse": [
+        {
+          "command": "/usr/local/bin/rtk hook cursor",
+          "matcher": "Shell"
+        }
+      ]
+    },
+    "antigravity": {
+      "rtk": {
+        "PreToolUse": [
+          {
+            "matcher": "run_command",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "/usr/local/bin/rtk hook antigravity"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "owns": {
+    "commandIncludes": [
+      "/usr/local/bin/rtk hook "
+    ]
+  }
+}

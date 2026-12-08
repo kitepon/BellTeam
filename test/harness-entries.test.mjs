@@ -820,3 +820,38 @@ test('Codexが無い家では、codexの手順を「省いた」と報告し、�
 test('production E2 item for approval-box reads the published seat entry of the module (a parent-side file in a folder the seat uid can read) and wraps it with mcp-lazy', () => {
   assert.deepEqual(E2_AB, { product: 'approval-box', file: '/srv/bellteam/state/approval-box-entries/harness-entries.json', wrap: 'mcp-lazy' })
 })
+
+// Commercial split (t08): items with scope 'internal' need the owner's shared-tools overlay and are skipped silently where it is absent; scope 'commercial' is baked in the image.
+test('scope: an internal item is skipped without a report where the shared-tools overlay is absent, a commercial item only there; no scope = both', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'bellteam-scope-'))
+  const registry = join(dir, 'registry.json')
+  await writeFile(registry, JSON.stringify([
+    { product: 'inside', file: join(dir, 'inside.json'), scope: 'internal' },
+    { product: 'baked', file: join(dir, 'baked.json'), scope: 'commercial' },
+    { product: 'both', file: join(dir, 'both.json') },
+  ]))
+  for (const [internal, expected] of [[false, ['baked', 'both']], [true, ['inside', 'both']]]) {
+    const reports = []
+    await configureHarnessEntries(join(dir, 'home'), { registry, internal, run: async () => ({ stdout: '[]' }), report: message => reports.push(message) })
+    // each present item reports its missing file (the files are absent on purpose); a skipped item reports nothing
+    assert.deepEqual(expected.map(name => reports.some(line => line.includes(name + ' ') || line.includes('MCP ' + name))), [true, true], reports.join('\n'))
+    assert.equal(reports.length, expected.length, reports.join('\n'))
+  }
+})
+
+test('config/harness-products.json: shared-tools items are internal; exactly one rtk item per scope; the commercial rtk E1 hooks the baked binary for every hook harness', async () => {
+  const products = JSON.parse(await readFile(new URL('../config/harness-products.json', import.meta.url), 'utf8'))
+  for (const item of products) {
+    assert.ok([undefined, 'internal', 'commercial'].includes(item.scope), item.product)
+    const usesTools = JSON.stringify([item.file, item.command]).includes('/srv/bellteam/shared/tools/')
+    assert.equal(usesTools, item.scope === 'internal', item.product)
+  }
+  assert.deepEqual(products.filter(item => item.product === 'rtk').map(item => item.scope).sort(), ['commercial', 'internal'])
+  const e1 = JSON.parse(await readFile(new URL('../config/rtk-harness-entries.json', import.meta.url), 'utf8'))
+  const parsed = parseEntries('rtk', e1)
+  assert.deepEqual(Object.keys(parsed.hooks).sort(), ['antigravity', 'claude', 'codex', 'cursor'])
+  const commands = JSON.stringify(e1.hooks).match(/"command":"[^"]+"/gu)
+  assert.equal(commands.length, 4)
+  assert.ok(commands.every(text => text.startsWith('"command":"/usr/local/bin/rtk hook ')), commands.join())
+  assert.deepEqual(parsed.owns, ['/usr/local/bin/rtk hook '])
+})

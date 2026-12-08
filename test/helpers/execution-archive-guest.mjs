@@ -10,9 +10,8 @@ export async function probeExecutionArchive(payload, data, uid) {
   const from = name => import(pathToFileURL(join(payload, 'src', name)).href)
   const { createExecutionDispatcher, EXECUTION_STATE_COMPATIBILITY } = await from('execution-dispatcher.mjs')
   const { MembersAdmission } = await from('members-admission.mjs')
-  const { taskSettingsReminder } = await from('global-instructions.mjs')
   const rules = await readFile(join(payload, 'config/common-agents.md'), 'utf8')
-  assert.ok(rules.length); assert.equal(await taskSettingsReminder(), '') // model usage lives in the user rules
+  assert.ok(rules.length)
   assert.equal(EXECUTION_STATE_COMPATIBILITY, 'bellteam.execution-state.v1')
   const bot = { id: 'bot-synthetic', session: 'synthetic-session', harness: 'codex' }
   let nativeCloses = 0, reads = 0

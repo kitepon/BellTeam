@@ -10,7 +10,6 @@
 | schedule-mutations / schedule-generation.test | owner直列化、同ID編集、削除後復活0、失敗後lock解放 | 発行前claimへfixture停止位置を移す。旧dispatch後markの順番自体はassertしない |
 | members/deletion / member-deletion.test | pending再開、stop不要、cleanupとCLI同期の別失敗 | 対象画像writer終端前rename0、背景削除のdrain追跡 |
 | project-files / bot-registry.test | previous-sessionから個別指示 | 純粋生成と固定内容writerで本文bytes・順序・部分失敗を保持 |
-| global-instructions / global-instructions.test | 全CLIで同じ規範 | child生成と親writerの一致、保存後生成失敗の正本残存 |
 | mcp-owner-tools / mcp-owner-tools.test | 全文更新と再生成 | 専用登録経路のみ更新可、通常MCPから更新0 |
 
 ## members内部fixture

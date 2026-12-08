@@ -79,7 +79,6 @@
     "src/project-instructions.mjs",
     "src/owner-profile.mjs",
     "src/user-rules.mjs",
-    "src/global-instructions.mjs",
     "src/scheduler.mjs",
     "src/schedule-definition.mjs",
     "src/schedule-mutations.mjs",
