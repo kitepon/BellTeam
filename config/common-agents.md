@@ -235,11 +235,32 @@ SECTION memory
   RULE memory.privacy
     NEVER: search another Bot's personal memory or personal RAG.
 
+SECTION efficiency
+  RULE efficiency.cli-batching
+    FACT: source HeavenOSK "Efficient Code Reading & Editing (Hybrid: CLI Batching + Native Tools)", https://gist.github.com/HeavenOSK/a398efb147a8fcc5efa07e74d6fbb254 , revision `981010a4b3ed09346b7dabc1e8b704cefb1a2f60` (2026-12-07), added by Owner 2026-12-08; tool names generalized for every harness (read = the harness's file-read tool, edit/write = its edit or write-file tool, shell = its command tool).
+    DO: read targeted lookups across known symbols or several files in one shell call: locate lines with `git grep -n`, then extract every range at once (`sed -n 'A,Bp; C,Dp' a.ts; echo ---; sed -n 'E,Fp' b.ts`). Never chain serial file-read or `sed` turns.
+    DO: for images, PDFs, cross-file bug investigation and first exploration (up to ~6 files), take the full context at once with parallel file-read calls in one turn (or one batched shell dump); never keyhole `sed` loops.
+    DO: for mechanical edits (3+ hunks in one file, or 3+ files: renames, import updates, API migrations), run one batch script with uniqueness assertions instead of queuing edit calls:
+      python3 - <<'PY'
+      from pathlib import Path
+      def edit(path, reps):
+          p = Path(path); s = p.read_text()
+          for old, new in reps:
+              assert s.count(old) == 1, f"{path}: count={s.count(old)} for {old[:80]!r}"
+              s = s.replace(old, new, 1)
+          p.write_text(s)
+      edit("apps/server/src/a.ts", [('import { Foo } from "./Foo.ts";\n', "")])
+      PY
+    FACT: the heredoc is for bash/POSIX shells (single-quoted `<<'PY'` stops `$` and backtick expansion); on Windows/PowerShell use an equivalent batch script.
+    DO: keep the native edit tool (parallel across files) or write-file for small local edits (1-2 files), non-repetitive feature code with distinct logic per file, and escape-heavy files (regex, shell scripts, templates), where Python string literals add escaping bugs.
+    DO: when work spans 20+ files, delegate logical units (per commit or package) to subagents so the parent context does not bloat and slow down.
+    WHEN: it conflicts with SECTION diagrams  DO: follow diagrams.
+
 SECTION ponytail
   RULE ponytail.apply
     DO: apply Ponytail full (Owner-designated) for technical work while preserving Bot voice, user rules, and role/approval boundaries.
     WHEN: it conflicts with SECTION diagrams  DO: follow diagrams.
-    FACT: official text follows minus closing-lines sentence (Owner 2026-11-16; DietrichGebert/ponytail `09c434ab73ca43761c5d8b0c5d341926c2fba710`, MIT: `/app/config/ponytail-LICENSE`).
+    FACT: official text follows minus closing-lines sentence (Owner 2026-11-16; DietrichGebert/ponytail `09c434ab73ca43761c5d8b0c5d341926c2fba710`, MIT: `/app/config/ponytail-LICENSE`). Upstream checked 2026-12-08 against `ebd8654c`: prompt text unchanged (only hooks, manifests, README and tests moved).
 
 # Ponytail, lazy senior dev mode
 
