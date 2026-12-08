@@ -28,7 +28,7 @@ test('get: built-in rules are listed, custom is empty and the hook works without
   const g = port(['get'])
   assert.equal(g.ok, true); assert.equal(g.custom.hash, 'none'); assert.deepEqual(g.custom.rules, [])
   assert.ok(g.builtin.rules.some(r => r.id === 'no-abx-receive-in-seat' && r.level === 'enforce' && r.fix))
-  assert.match(hook('gh run watch 1'), /wait-ci-in-foreground/) // custom file missing: built-in rules still evaluate
+  assert.match(hook('watch -n 30 gh run list'), /wait-ci-in-foreground/) // custom file missing: built-in rules still evaluate
 })
 
 test('put saves a valid rule and the next hook call enforces it; put keeps one .prev', () => {
@@ -57,7 +57,7 @@ test('invalid text is refused, the saved file and the hooks stay as they were', 
     assert.equal(port(['validate'], text).ok, false, name)
   }
   assert.equal(port(['get']).custom.hash, before)
-  assert.match(hook('gh run watch 1'), /wait-ci-in-foreground/)
+  assert.match(hook('watch -n 30 gh run list'), /wait-ci-in-foreground/)
   assert.match(hook('foo y'), /no-foo/)
 })
 

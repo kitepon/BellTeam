@@ -72,10 +72,21 @@ for (const [kind, cwd] of [['Git', gitDir], ['non-Git', plainDir]])
   }
 
 for (const h of HARNESS) test(`native warning preserved and not doubled, ${h}`, () => {
-  assert.match(msg(call(h, gitDir, 'gh run watch 123')), /ratchet: \[wait-ci-in-foreground\]/)
-  const both = msg(call(h, gitDir, 'while true; do gh run watch 1; sleep 30; done'))
+  assert.match(msg(call(h, gitDir, 'watch -n 30 gh run list')), /ratchet: \[wait-ci-in-foreground\]/)
+  const both = msg(call(h, gitDir, 'while true; do watch -n 30 gh run list; sleep 30; done'))
   assert.match(both, /ratchet: \[wait-ci-in-foreground\]/); assert.doesNotMatch(both, /bellteam:/)
-  assert.doesNotMatch(msg(call(h, plainDir, 'gh run watch 123')), /ratchet:/) // upstream is silent outside Git (documented)
+  assert.doesNotMatch(msg(call(h, plainDir, 'watch -n 30 gh run list')), /ratchet:/) // upstream is silent outside Git (documented)
+})
+
+const WATCH = ['gh run watch 123', 'gh pr checks 9 --watch', 'cd x && gh run watch 1', 'while true; do gh run watch 1; sleep 30; done', 'gh -R a/b run watch 1', 'nohup gh run watch 1', 'bash -c "gh run watch 1"']
+const WATCH_OK = ['gh pr checks 9', 'gh pr checks 9 --watch=false', 'gh run list --limit 1', 'echo "never gh run watch"', 'git commit -m "ban gh pr checks --watch"', 'gh run view 1 --log-failed']
+for (const h of HARNESS) test(`CI watch is denied with the set_schedule route, benign forms are not, ${h}`, () => {
+  for (const c of WATCH) { const r = call(h, gitDir, c); assert.equal(r.status, 0); assert.match(r.stdout, /deny|block/i, c); assert.match(r.stdout, /set_schedule/, c) }
+  for (const c of WATCH_OK) assert.doesNotMatch(call(h, gitDir, c).stdout, /deny|block|no-ci-watch/i, c)
+})
+test('Antigravity and Grok: CI watch is denied too', () => {
+  const r = agy(gitDir, WATCH[0]); assert.equal(JSON.parse(r.stdout).decision, 'deny'); assert.match(JSON.parse(r.stdout).reason, /set_schedule/)
+  assert.equal(agy(gitDir, WATCH_OK[1]).stdout, '')
 })
 
 const OVERLAP = 'sudo git pull; for i in 1 2 3; do v=$(npm view @example/dummy version); sleep 17; done'
