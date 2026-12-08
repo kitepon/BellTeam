@@ -120,8 +120,11 @@ public static class ImageActions
     // The default app for the type opens a copy under the temp folder. The Owner reads plain words and the next step; the opener's name and exit code go to the log only.
     public static async Task OpenWithAsync(string name, byte[] bytes, Func<string, Task<int>>? open = null)
     {
-        var folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "bellteam-images")).FullName;
-        var file = Path.Combine(folder, name); await File.WriteAllBytesAsync(file, bytes);
+        // SEC-175: a fresh random 0700 folder (CreateTempSubdirectory) and an exclusive 0600 create, so no foreign folder or symlink at a predictable name is ever used.
+        var file = Path.Combine(Directory.CreateTempSubdirectory("bellteam-images-").FullName, Path.GetFileName(name));
+        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
+        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        await using (var stream = new FileStream(file, options)) await stream.WriteAsync(bytes);
         int code;
         try { code = await (open ?? XdgOpen)(file); }
         catch (System.ComponentModel.Win32Exception error) { Console.Error.WriteLine(LinuxStrings.ImageViewer_OpenWithAsync_1(error.Message)); code = 127; }
