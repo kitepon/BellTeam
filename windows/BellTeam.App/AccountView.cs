@@ -23,6 +23,8 @@ internal sealed class AccountView : StackPanel, IDisposable
     // What the first screen (FirstScreenView) draws from: the browser step before the QR, the request on screen, what the last try ended with.
     public bool SigningInWithBrowser => signingIn && request is null;
     public LocalRequest? Request => request;
+    // The return-link paste of the request on screen (null while no request is shown); the first screen draws its field.
+    internal Func<string, Task<string?>>? Take { get; private set; }
     public string? Sentence { get; private set; }
     public bool StoreBroken { get; private set; }
     public string? Failure { get; private set; }
@@ -80,12 +82,12 @@ internal sealed class AccountView : StackPanel, IDisposable
         {
             var made = await local.MakeRequestAsync(provider, AccountStore.OpenBrowser, mine.Token);
             if (mine.IsCancellationRequested) { made.Dispose(); return; }
-            request = made; signingIn = false; requestView.ShowRequest(made.Qr, made.ExpiresAt, made.Code, text => TakeAsync(text, mine)); Render();
+            Take = text => TakeAsync(text, mine); request = made; signingIn = false; requestView.ShowRequest(made.Qr, made.ExpiresAt, made.Code, Take); Render();
             Paid = await made.AwaitPaidAsync(mine.Token); justPaid = true;
         }
         catch (OperationCanceledException) { Sentence = null; requestView.ShowIdle(); }
         catch (LoginBillingException error) { Sentence = SentenceOf(error); requestView.ShowIdle(Sentence); }
-        finally { if (ReferenceEquals(attempt, mine)) { signingIn = false; request?.Dispose(); request = null; } }
+        finally { if (ReferenceEquals(attempt, mine)) { signingIn = false; request?.Dispose(); request = null; Take = null; } }
         if (!life.IsCancellationRequested && ReferenceEquals(attempt, mine)) Render();
     }
 
@@ -145,8 +147,8 @@ internal sealed class AccountView : StackPanel, IDisposable
         }
         else Children.Add(requestBlock);
         if (!signingIn || request is not null || Paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { if (ConfirmationWindow.Ask(AppStrings.Audit_SignOutTitle, AppStrings.Audit_SignOutMessage)) SignOut(); return Task.CompletedTask; }, Look.Secondary));
+        if (Failure is not null) Children.Add(Banner(Failure));   // contract 1.73: beside the buttons it answers, above the delete section
         RenderDelete();
-        if (Failure is not null) Children.Add(Banner(Failure));
         Changed?.Invoke();
     }
 
