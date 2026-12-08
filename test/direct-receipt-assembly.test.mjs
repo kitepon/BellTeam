@@ -251,7 +251,7 @@ test('direct first failure reaches registered diagnostics with bound safe fields
     // a444n: the status stage gets execution's failure object without mcp_request, so an unknown outcome is read from the thrown error and filed under its own code.
     delivery_id: receipt.delivery_id, target: 'bot-quincy', stage: 'status',
     code: 'BOT_SEND_OUTCOME_UNKNOWN', cause_code: null, returned: true,
-    tool: 'pty_send', request_phase: 'call', effect: null, outcome: 'unknown',
+    tool: 'pty_send', request_phase: 'call', effect: null, outcome: 'unknown', mcp_error: null,
   })
   assert.equal(rows[0].category, 'SERVER_DELIVERY_OUTCOME_UNKNOWN'); assert.equal(rows[0].severity, 'warn')
   assert.ok(!JSON.stringify(rows).includes(secret))
@@ -520,4 +520,11 @@ test('a not-started launch refusal asked again is filed once per delivery', asyn
   for (let n = 0; n < 400 && asks < 2; n++) await new Promise(resolve => setTimeout(resolve, 10)) // #3414: the second ask comes after the 1 s wait
   assert.ok(asks >= 2)
   assert.equal(f.errors.filter(error => error.code === 'BOT_LAUNCH_FAILED').length, 1)
+})
+
+test('a failure that carries the cleaned Aiterm error names it in the diagnostic (BugHub 7681ba25 b740c850 3beb1932 95f155b7)', () => {
+  const mcp_error = { tool: 'pty_send', message: 'text is 87295 bytes, the limit is 65536', truncated: false }
+  const log = JSON.parse(directFailureReport(Object.assign(new Error('x'), { code: 'BOT_SEND_FAILED', mcp_error }), { stage: 'status' }).diagnostic_log)
+  assert.deepEqual(log.mcp_error, mcp_error)
+  assert.equal(JSON.parse(directFailureReport({ code: 'BOT_SEND_FAILED', mcp_error: { tool: 'agent_launch', message: 'secret', truncated: false } }, { stage: 'status' }).diagnostic_log).mcp_error, null)
 })

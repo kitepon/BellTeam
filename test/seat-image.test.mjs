@@ -121,3 +121,31 @@ test('files: an invalid file removes the images and files already created, nothi
   for (const request of requests.slice(0, 2)) await assert.rejects(access(request.path), { code: 'ENOENT' })
 })
 
+
+test('oversize message body goes as a 0600 file, the text stays under the Aiterm limit (BugHub 3beb1932)', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'seat-long-body-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const requests = [], seat = runtime(root, requests), body = 'あ'.repeat(30_000)
+  let sent, path
+  const transport = new AitermTransport({
+    tempRoot: join(root, 'files'),
+    writeTemporaryImage: (file, data) => seat.writeTemporaryImage(file, data),
+    removeTemporaryImage: file => seat.removeTemporaryImage(file),
+    handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }),
+    client: { async call(name, args) {
+      if (name === 'pty_send') {
+        sent = args
+        path = /: (\/\S+bellteam-file-\S+\.txt)$/mu.exec(args.text)[1]
+        assert.equal((await readFile(path, 'utf8')), body)
+        return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: 'synthetic', args: [] } } }
+      }
+      if (name === 'pty_read') return { content: [{ type: 'text', text: 'synthetic result' }] }
+      throw new Error(name)
+    } },
+  })
+  await transport.notify({ id: 'bot-long', session: 'bot-long', harness: 'codex', project: root }, body)
+  await transport.idle('bot-long')
+  assert.ok(Buffer.byteLength(sent.text) < 65_536)
+  assert.match(sent.text, /全文は下の添付ファイル/u)
+  await assert.rejects(access(path), { code: 'ENOENT' })
+})

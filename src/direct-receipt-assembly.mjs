@@ -4,6 +4,7 @@ import { normalInputPending } from './conversation-channel.mjs'
 import { diagnosticCauseCodes, failureCode } from './diagnostic-report-context.mjs'
 import { mcpRequestContext, sendOutcomeUnknown } from './mcp-request-context.mjs'
 import { returnedExecutionError } from './execution-error.mjs'
+import { returnedMcpError } from './returned-mcp-error.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 
 const directFailureCodes = new Set([...diagnosticCauseCodes,
@@ -46,6 +47,8 @@ export function directFailureReport(error, context) {
     tool: request?.tool ?? null, request_phase: request?.phase ?? null,
     effect: boundPending ? 'not_started' : execution?.effect ?? null,
     outcome: request?.outcome ?? null,
+    // BugHub 7681ba25 b740c850 3beb1932 95f155b7: the cause was null for every delivery stage; the Aiterm error captureMcpError already cleaned (no inputs, no secrets) names it.
+    mcp_error: returnedMcpError(error),
   }) }
 }
 
