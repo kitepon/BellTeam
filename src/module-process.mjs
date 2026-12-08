@@ -139,7 +139,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     if (!target || target.ended) return
     // Never kill a previously resumed writer as an exchange timeout shortcut.
     if (target.resumed) throw fail('DRAIN_REQUIRED')
-    target.child.kill('SIGKILL')
+    target.parentSignal = 'SIGKILL'; target.child.kill('SIGKILL')
     await target.end
   }
   const launch = async (versionId, ticket, mode, handoff, markStage = () => {}, recovering = false) => {
@@ -161,7 +161,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     // Pipes are drained; only masked complete stderr lines are kept (module-process.md ML01-ML05).
     child.stdout?.resume(); child.stderr?.resume()
     childSequence = Math.min(Number.MAX_SAFE_INTEGER, childSequence + 1)
-    const target = { sequence: childSequence, versionId, child, generation: nextGeneration, ticket, ended: false, resumed: false, channel: null }
+    const target = { spawnedAt: Date.now(), parentSignal: null, sequence: childSequence, versionId, child, generation: nextGeneration, ticket, ended: false, resumed: false, channel: null }
     target.stderrObservation = observeModuleChild(child, line => stderrLog.append(target.sequence, line))
     instance = target
     const osClosed = waitNotificationsChildClose(child)
@@ -205,7 +205,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       if (target.unexpected) {
         closeAdmission('module_child_exit'); state('unavailable')
         recovery.exited(result)
-        reportModuleChildExit(component, result, target.stderrObservation(), onModuleChildExit)
+        reportModuleChildExit(component, result, target.stderrObservation(), onModuleChildExit, { parentSignal: target.parentSignal, uptimeMs: Date.now() - target.spawnedAt })
       }
       await target.finishTermination()
     })
@@ -266,7 +266,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     let timer
     try {
       void target.channel.control('exit').catch(() => {})
-      timer = setTimeout(() => { if (!target.ended) target.child.kill('SIGKILL') }, 5000)
+      timer = setTimeout(() => { if (!target.ended) { target.parentSignal = 'SIGKILL'; target.child.kill('SIGKILL') } }, 5000)
       await target.end
     } finally { clearTimeout(timer) }
   }
