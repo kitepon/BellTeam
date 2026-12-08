@@ -195,7 +195,8 @@ export class BotGoals {
       return target && this.transport.session(bot) !== target.session_id ? this.unavailable(bot) : this.snapshot(bot, result)
     }
     catch (error) {
-      if (error.code !== 'GOAL_UNAVAILABLE') await this.reportError(error)
+      // A remote seat's route cannot be named (machine unreachable): the reachability notice already tells the Owner; a read-only inspect is unavailable, not a warn.
+      if (error.code !== 'GOAL_UNAVAILABLE' && error.code !== 'REMOTE_ROUTE_UNAVAILABLE') await this.reportError(error)
       return error.seatIdle ? this.idle(bot) : this.unavailable(bot, 'read_failed')
     }
   }
