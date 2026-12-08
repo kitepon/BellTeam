@@ -12,6 +12,10 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Lettura dati di accesso a BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Impossibile aprire i dati di accesso. Verifica WebView2 Runtime e l’URL, poi riprova.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Apertura accesso…</value></data>
+  <data name="AppLanguage_Restart" xml:space="preserve"><value>Riapri BellTeam per applicare la lingua.</value></data>
+  <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Lingua non salvata. {0}</value></data>
+  <data name="AppLanguage_Section" xml:space="preserve"><value>Lingua</value></data>
+  <data name="AppLanguage_System" xml:space="preserve"><value>Come il sistema</value></data>
   <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>Impossibile mostrare i dettagli dell’aggiornamento.</value></data>
   <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>Nessuna immagine da mostrare.</value></data>
   <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>Organizza gli impegni e le priorità di oggi e avvisami in anticipo.</value></data>

@@ -12,6 +12,10 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Leyendo datos de acceso de BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>No se abrieron los datos de acceso. Revisa WebView2 Runtime y la URL, y vuelve a abrirlos.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Abriendo inicio de sesión…</value></data>
+  <data name="AppLanguage_Restart" xml:space="preserve"><value>El cambio de idioma se aplica al volver a abrir BellTeam.</value></data>
+  <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>No se pudo guardar el idioma. {0}</value></data>
+  <data name="AppLanguage_Section" xml:space="preserve"><value>Idioma</value></data>
+  <data name="AppLanguage_System" xml:space="preserve"><value>Según el sistema</value></data>
   <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>No se pueden mostrar los detalles de la actualización.</value></data>
   <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>No hay imágenes para mostrar.</value></data>
   <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>今日の予定と優先事項を整理して、先に知らせてほしい。</value></data>

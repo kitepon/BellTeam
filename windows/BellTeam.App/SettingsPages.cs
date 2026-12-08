@@ -716,8 +716,27 @@ public sealed partial class SettingsWindow
             line.MouseLeftButtonUp += (_, _) => choose(); line.KeyDown += (_, e) => { if (e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Space) { choose(); e.Handled = true; } };
             group.Add(Row(line));
         }
-        page.Children.Add(FormSection(AppStrings.SettingsPages_DisplayPage_2, group, AppStrings.SettingsPages_DisplayPage_7)); page.Children.Add(notice);
+        page.Children.Add(FormSection(AppStrings.SettingsPages_DisplayPage_2, group, AppStrings.SettingsPages_DisplayPage_7));
+        page.Children.Add(FormSection(AppStrings.AppLanguage_Section, new GroupCard(Row(LanguageRow(notice))), AppStrings.AppLanguage_Restart)); page.Children.Add(notice);
         await AppendFeatureSectionAsync(page, AppStrings.SettingsPages_Heading_ThinkingDisplay, token, "thinkingDisplay");
+    }
+
+    // System (OS language) first, then every language by its own name. The UI language applies at the next start.
+    private static Grid LanguageRow(StackPanel notice)
+    {
+        var options = new[] { new FormOption("", AppStrings.AppLanguage_System) }.Concat(AppLanguage.Choices.Select(choice => new FormOption(choice.Id, choice.Name))).ToArray();
+        var combo = new ComboBox { ItemsSource = options, DisplayMemberPath = nameof(FormOption.Label), SelectedValuePath = nameof(FormOption.Id), SelectedValue = AppLanguage.Current, FontSize = 13, Padding = new Thickness(10, 5, 10, 5), HorizontalAlignment = HorizontalAlignment.Right, MinWidth = 220, MaxWidth = 360 };
+        System.Windows.Automation.AutomationProperties.SetName(combo, AppStrings.AppLanguage_Section);
+        combo.SelectionChanged += (_, _) =>
+        {
+            if (combo.SelectedValue is not string id || id == AppLanguage.Current) return;
+            notice.Children.Clear();
+            try { AppLanguage.Save(id); }
+            catch (Exception error) { notice.Children.Add(Banner(AppStrings.AppLanguage_SaveFailed(UserError.Text(error)))); combo.SelectedValue = AppLanguage.Current; }
+        };
+        var row = new Grid(); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.Children.Add(Text(AppStrings.AppLanguage_Section, 13)); Grid.SetColumn(combo, 1); row.Children.Add(combo);
+        return row;
     }
 
     // ---- 利用と課金 ----
