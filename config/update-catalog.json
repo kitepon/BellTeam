@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-08T08:14:21Z",
-  "expiresAt": "2026-12-15T08:14:21Z",
+  "publishedAt": "2026-12-08T09:26:44Z",
+  "expiresAt": "2026-12-15T09:26:44Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "3b372e7699ca8ba598ae73158f028f40d5d62ec4",
-      "versionId": "f9d1ffb467871ca239953162ac69a1a8e60ce302aca1cdea3af22a0b410b0845",
+      "sourceCommit": "d9d3edb4114112d16020e1d3b912e9860976ddc6",
+      "versionId": "c78998c590581a053d77446184f2d179c3c37b514d49c3768a8205d7be244832",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T215933Z/members-3b372e7699ca8ba598ae73158f028f40d5d62ec4-linux-amd64.tar.gz",
-          "bytes": 4998964,
-          "sha256": "f9d1ffb467871ca239953162ac69a1a8e60ce302aca1cdea3af22a0b410b0845"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T092636Z/members-d9d3edb4114112d16020e1d3b912e9860976ddc6-linux-amd64.tar.gz",
+          "bytes": 5000741,
+          "sha256": "c78998c590581a053d77446184f2d179c3c37b514d49c3768a8205d7be244832"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T215933Z/members-3b372e7699ca8ba598ae73158f028f40d5d62ec4-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10902,
-          "sha256": "909494e14470a955568aa3bb622d046367d0ddcb9d2ce83f2ffaee3b712e866b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T092636Z/members-d9d3edb4114112d16020e1d3b912e9860976ddc6-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10953,
+          "sha256": "c59bbf99d5883dcc2b7f023ea81a027b63b312aa81050ea8c8ec252cae62e9b1"
         },
-        "signerCommit": "3b372e7699ca8ba598ae73158f028f40d5d62ec4"
+        "signerCommit": "d9d3edb4114112d16020e1d3b912e9860976ddc6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -588,13 +588,13 @@
         }
       },
       "changes": [
-        "廃止したAIの通知などの文を、画面の言語に合わせます。"
+        "共通ルールに、CLI をまとめて読み書きする手順の規則を足します。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "3b372e7699ca8ba598ae73158f028f40d5d62ec4",
-      "versionId": "c77493f5364d485e2ae9d84d1e1b7c81853f45d6b1d35d93d805b015aee4e476",
+      "sourceCommit": "d9d3edb4114112d16020e1d3b912e9860976ddc6",
+      "versionId": "af88d38ada44b69a366fb3dc029291dbe7a9b6101bf9e3ec634574cdeb4edc5f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -602,16 +602,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T215933Z/members-3b372e7699ca8ba598ae73158f028f40d5d62ec4-linux-arm64.tar.gz",
-          "bytes": 4998961,
-          "sha256": "c77493f5364d485e2ae9d84d1e1b7c81853f45d6b1d35d93d805b015aee4e476"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T092636Z/members-d9d3edb4114112d16020e1d3b912e9860976ddc6-linux-arm64.tar.gz",
+          "bytes": 5000748,
+          "sha256": "af88d38ada44b69a366fb3dc029291dbe7a9b6101bf9e3ec634574cdeb4edc5f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T215933Z/members-3b372e7699ca8ba598ae73158f028f40d5d62ec4-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10949,
-          "sha256": "27fa58c08d3ce53808b2458a8d6e4867ecc5112f6c29e38db0d67f3f9c4b7b95"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T092636Z/members-d9d3edb4114112d16020e1d3b912e9860976ddc6-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11043,
+          "sha256": "d2cf6cac9508585356dd901e82c8f9ac6f6b8313551810e479109ec8b571ee82"
         },
-        "signerCommit": "3b372e7699ca8ba598ae73158f028f40d5d62ec4"
+        "signerCommit": "d9d3edb4114112d16020e1d3b912e9860976ddc6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -628,7 +628,7 @@
         }
       },
       "changes": [
-        "廃止したAIの通知などの文を、画面の言語に合わせます。"
+        "共通ルールに、CLI をまとめて読み書きする手順の規則を足します。"
       ]
     },
     {
