@@ -32,7 +32,6 @@ import { normalizeSeatCapabilities, OBSERVE_RESULT_SCHEMA } from './execution-se
 import { MachineStreamReaders } from './machine-stream-reader.mjs'
 import { writeAtomic } from './json-file.mjs'
 import { readRunningExclusions, exclusionsMeta } from './running-exclusions.mjs'
-import { retiredHarness, RETIRED_HARNESS_NOTICE } from './retired-harness.mjs'
 import { genericSeatData, SeatViewShadow } from './seat-view-shadow.mjs'
 import { isRemoteBot, seatTarget, KEY_RELOAD, remoteSeatNotStarted, SEAT_MCP_LAUNCH_HEADERS } from './remote-seats.mjs'
 
@@ -724,8 +723,7 @@ export class AitermTransport {
     else if (legacyResume) bot = { ...bot, harness: 'codex', model: null, reasoningEffort: null, fastMode: undefined }
     const crossedProvider = !boundSession && !fallback && fallbackSession(bot.id, currentSession)
     const harness = HARNESS.get(bot.harness)
-    if (!harness) throw Object.assign(new Error(retiredHarness(bot.harness) ? RETIRED_HARNESS_NOTICE : `HARNESS_UNSUPPORTED: ${bot.harness}`),
-      { code: retiredHarness(bot.harness) ? 'HARNESS_RETIRED' : 'HARNESS_UNSUPPORTED', effect: 'not_started' })
+    if (!harness) throw Object.assign(new Error(`HARNESS_UNSUPPORTED: ${bot.harness}`), { code: 'HARNESS_UNSUPPORTED', effect: 'not_started' })
     const antigravity = harness === 'antigravity-machine'
     // a451: a local seat whose CLI is not ready is refused before anything is prepared; remote terminals run their own CLI.
     if (!isRemoteBot(bot)) this.requireCli(bot)
