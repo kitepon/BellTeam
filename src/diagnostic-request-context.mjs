@@ -1,4 +1,4 @@
-import { mcpRequestContext } from './mcp-request-context.mjs'
+import { mcpDisconnectContext, mcpRequestContext } from './mcp-request-context.mjs'
 import { diagnosticFailureDetails } from './diagnostic-report-context.mjs'
 import { returnedExecutionError } from './execution-error.mjs'
 import { authenticationPreflightFailure } from './agent-launch-error.mjs'
@@ -25,6 +25,7 @@ export function diagnosticRequestContext({ method, url }, frames = [], error = n
   const preflight = authenticationPreflightFailure(error?.agentLaunchError)
   const mcpError = returnedMcpError(error)
   const mcpRequest = mcpRequestContext(error)
+  const mcpDisconnect = mcpDisconnectContext(error)
   const requestMethod = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].includes(method) ? method : 'unknown'
   const path = typeof url === 'string' ? url.split(/[?#]/u, 1)[0] : ''
   let operation = 'unknown'
@@ -103,6 +104,7 @@ export function diagnosticRequestContext({ method, url }, frames = [], error = n
     ] : []),
     ...(mcpError ? [`mcp_error=${JSON.stringify(mcpError)}`] : []),
     ...(mcpRequest ? [`mcp_request=${JSON.stringify(mcpRequest)}`] : []),
+    ...(mcpDisconnect ? [`mcp_disconnect=${JSON.stringify(mcpDisconnect)}`] : []),
     ...(preflight ? [
       `native_launch_phase=${preflight.phase}`,
       `native_launch_effect=${preflight.effect}`,
