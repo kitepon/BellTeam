@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} अजून इंस्टॉल केलेले नाही. AI च्या ऑथेंटिकेशनमधून इंस्टॉल करा",
   "cli.notice.installing": "{name} इंस्टॉल करत आहे. पूर्ण होईपर्यंत थांबा",
   "cli.notice.failed": "{name} इंस्टॉल करता आले नाही. AI च्या ऑथेंटिकेशनमधून पुन्हा इंस्टॉल करा",
-  "retired.notice": "हे AI (Antigravity) आता वापरता येत नाही. Claude, Codex, Grok किंवा Cursor पैकी एकावर बदला.",
   "auth.reloginConnectionChanged": "पुन्हा ऑथेंटिकेशन सुरू करण्यापूर्वी Aiterm चे कनेक्शन बदलले. पुन्हा “पुन्हा ऑथेंटिकेट करा” दाबा.",
   "auth.antigravityInstallUnsupported": "BellTeam ची ही आवृत्ती अजून Antigravity च्या इंस्टॉलेशनला सपोर्ट करत नाही.",
   "setup.guideRequired": "मार्गदर्शकासोबतच्या संभाषणात सुरुवातीचे सेटअप पुढे चालवा.",

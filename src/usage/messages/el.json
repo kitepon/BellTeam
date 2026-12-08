@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "Το {name} δεν έχει εγκατασταθεί ακόμη. Εγκαταστήστε το από την ταυτοποίηση AI",
   "cli.notice.installing": "Το {name} εγκαθίσταται. Περιμένετε μέχρι να ολοκληρωθεί",
   "cli.notice.failed": "Δεν ήταν δυνατή η εγκατάσταση του {name}. Εγκαταστήστε το ξανά από την ταυτοποίηση AI",
-  "retired.notice": "Αυτό το AI (Antigravity) δεν μπορεί πλέον να χρησιμοποιηθεί. Αλλάξτε σε Claude, Codex, Grok ή Cursor.",
   "auth.reloginConnectionChanged": "Η σύνδεση του Aiterm άλλαξε πριν ξεκινήσει η νέα ταυτοποίηση. Πατήστε ξανά «Νέα ταυτοποίηση».",
   "auth.antigravityInstallUnsupported": "Αυτό το BellTeam δεν υποστηρίζει ακόμη την εγκατάσταση του Antigravity.",
   "setup.guideRequired": "Συνεχίστε τη βασική ρύθμιση στη συζήτηση με τον οδηγό.",

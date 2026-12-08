@@ -2,7 +2,6 @@ import { isAbsolute } from 'node:path'
 import { HARNESS, GUIDE_BOT_ID } from '../onboarding.mjs'
 import { usageError, validateUsageActor } from './process-schema.mjs'
 import { usageProjectionRecordValid } from './projection.mjs'
-import { retiredHarness, retiredHarnessKind } from '../retired-harness.mjs'
 import { backgroundHarnesses, backgroundRecordValid, backgroundModelsValid } from './background-agent-settings.mjs'
 import { memoryBudgetRecordValid } from './memory-budget-settings.mjs'
 import { CLI_IDS } from './harness-cli-notice.mjs'
@@ -26,7 +25,7 @@ export const marker = value => exact(value, 'streamed,collection,count') && valu
   && Number.isSafeInteger(value.count) && value.count >= 0 && (value.collection || value.count === 1)
 export const publicationValid = value => exact(value, 'phase,row') && ['seed', 'snapshot', 'update'].includes(value.phase) && usageProjectionRecordValid(value.row)
 // a399 (module-ipc.md): effect results are data the other half only reads; a field a newer body adds is not refused.
-const metadata = value => object(value) && Object.hasOwn(value, 'harness') && typeof value.id === 'string' && typeof value.name === 'string' && (value.harness === null || Object.hasOwn(HARNESS, value.harness) || retiredHarness(value.harness))
+const metadata = value => object(value) && Object.hasOwn(value, 'harness') && typeof value.id === 'string' && typeof value.name === 'string' && (value.harness === null || Object.hasOwn(HARNESS, value.harness) || value.harness === 'antigravity')
 const text = value => typeof value === 'string'
 const named = (value, required, optional = []) => object(value) && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => [...required, ...optional].includes(key))
 const authActions = {
@@ -70,7 +69,7 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
     && Object.hasOwn(params, 'login') === Object.hasOwn(params, 'token_file')
     && (!Object.hasOwn(params, 'login') || params.login === 'oauth_token' && rootParams.harness === 'claude'
       && params.harness === HARNESS.claude && typeof params.token_file === 'string' && isAbsolute(params.token_file) && !params.token_file.includes('\0'))
-    && (Object.values(HARNESS).includes(params.harness) || retiredHarnessKind(params.harness)) && authActions[context.method]?.includes(params.action)
+    && (Object.values(HARNESS).includes(params.harness) || params.harness === 'antigravity-cli') && authActions[context.method]?.includes(params.action)
     && (context.method !== 'auth.start' || params.action !== 'status'
       || params.harness === 'antigravity-cli' && rootParams.antigravityRelogin === true)
     && (params.harness !== 'antigravity-cli' || (!context.method.startsWith('auth.') || rootParams.harness === 'antigravity')

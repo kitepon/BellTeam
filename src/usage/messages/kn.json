@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} ಇನ್ನೂ ಸ್ಥಾಪಿಸಿಲ್ಲ. AI ದೃಢೀಕರಣದಿಂದ ಸ್ಥಾಪಿಸಿ",
   "cli.notice.installing": "{name} ಸ್ಥಾಪಿಸಲಾಗುತ್ತಿದೆ. ಮುಗಿಯುವವರೆಗೆ ಕಾಯಿರಿ",
   "cli.notice.failed": "{name} ಸ್ಥಾಪಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. AI ದೃಢೀಕರಣದಿಂದ ಮತ್ತೊಮ್ಮೆ ಸ್ಥಾಪಿಸಿ",
-  "retired.notice": "ಈ AI (Antigravity) ಇನ್ನು ಬಳಸಲು ಸಾಧ್ಯವಿಲ್ಲ. Claude, Codex, Grok ಅಥವಾ Cursor ನಲ್ಲಿ ಒಂದಕ್ಕೆ ಬದಲಾಯಿಸಿ.",
   "auth.reloginConnectionChanged": "ಮರು ದೃಢೀಕರಣ ಆರಂಭಿಸುವ ಮೊದಲು Aiterm ಸಂಪರ್ಕ ಬದಲಾಯಿತು. ಮತ್ತೊಮ್ಮೆ “ಮತ್ತೆ ದೃಢೀಕರಿಸಿ” ಒತ್ತಿ.",
   "auth.antigravityInstallUnsupported": "ಈ BellTeam ಆವೃತ್ತಿ ಇನ್ನೂ Antigravity ಸ್ಥಾಪನೆಯನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.",
   "setup.guideRequired": "ಮಾರ್ಗದರ್ಶಕರೊಂದಿಗಿನ ಸಂಭಾಷಣೆಯಲ್ಲಿ ಆರಂಭಿಕ ಸೆಟಪ್ ಮುಂದುವರಿಸಿ.",

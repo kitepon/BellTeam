@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} ещё не установлен. Установите его через аутентификацию ИИ",
   "cli.notice.installing": "Устанавливается {name}. Дождитесь завершения",
   "cli.notice.failed": "Не удалось установить {name}. Установите ещё раз через аутентификацию ИИ",
-  "retired.notice": "Этот ИИ (Antigravity) больше недоступен. Перейдите на Claude, Codex, Grok или Cursor.",
   "auth.reloginConnectionChanged": "Подключение Aiterm сменилось до начала повторной аутентификации. Нажмите «Аутентифицировать заново» ещё раз.",
   "auth.antigravityInstallUnsupported": "Эта версия BellTeam пока не поддерживает установку Antigravity.",
   "setup.guideRequired": "Продолжите первоначальную настройку в беседе с проводником.",

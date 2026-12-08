@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} এখনও ইনস্টল করা নেই। AI প্রমাণীকরণ থেকে ইনস্টল করুন",
   "cli.notice.installing": "{name} ইনস্টল করা হচ্ছে। অনুগ্রহ করে শেষ না হওয়া পর্যন্ত অপেক্ষা করুন",
   "cli.notice.failed": "{name} ইনস্টল করা যায়নি। অনুগ্রহ করে AI প্রমাণীকরণ থেকে আবার ইনস্টল করুন",
-  "retired.notice": "এই AI (Antigravity) আর ব্যবহার করা যায় না। অনুগ্রহ করে Claude, Codex, Grok বা Cursor-এর যেকোনো একটিতে বদলান।",
   "auth.reloginConnectionChanged": "পুনরায় প্রমাণীকরণ শুরুর আগেই Aiterm-এর সংযোগ বদলে গেছে। অনুগ্রহ করে আবার “পুনরায় প্রমাণীকরণ করুন” চাপুন।",
   "auth.antigravityInstallUnsupported": "BellTeam-এর এই মূল অংশ এখনও Antigravity ইনস্টল সমর্থন করে না।",
   "setup.guideRequired": "অনুগ্রহ করে গাইডের সঙ্গে কথোপকথনে প্রাথমিক সেটআপ চালিয়ে যান।",

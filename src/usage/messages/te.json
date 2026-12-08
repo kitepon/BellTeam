@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} ఇంకా ఇన్‌స్టాల్ కాలేదు. AI ప్రమాణీకరణ నుంచి ఇన్‌స్టాల్ చేయండి",
   "cli.notice.installing": "{name}ను ఇన్‌స్టాల్ చేస్తున్నాము. పూర్తయ్యే వరకు వేచి ఉండండి",
   "cli.notice.failed": "{name}ను ఇన్‌స్టాల్ చేయలేకపోయాము. AI ప్రమాణీకరణ నుంచి మళ్లీ ఇన్‌స్టాల్ చేయండి",
-  "retired.notice": "ఈ AI (Antigravity) ఇకపై ఉపయోగించలేరు. Claude, Codex, Grok, Cursor లలో ఒకదానికి మార్చండి.",
   "auth.reloginConnectionChanged": "మళ్లీ ప్రమాణీకరణ ప్రారంభించే ముందు Aiterm కనెక్షన్ మారింది. “మళ్లీ ప్రమాణీకరించు” మరోసారి నొక్కండి.",
   "auth.antigravityInstallUnsupported": "ఈ BellTeam ప్రధాన భాగం Antigravity ఇన్‌స్టాలేషన్‌కు ఇంకా మద్దతు ఇవ్వదు.",
   "setup.guideRequired": "గైడ్‌తో సంభాషణలో ప్రారంభ సెటప్‌ను కొనసాగించండి.",

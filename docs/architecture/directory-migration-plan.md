@@ -85,7 +85,7 @@
 8. `execution-bridge.mjs`（execution / conversation）
 9. `execution-error.mjs`（execution / conversation）
 10. `resume-policy.mjs`（execution / conversation）
-11. `retired-harness.mjs`（execution / usage）
+11. （`retired-harness.mjs`は2026-12-08に削除。Antigravityは現役のharness）
 12. `returned-mcp-error.mjs`（execution / conversation）
 13. `runtime-selection.mjs`（execution / conversation）
 14. `seat-command.mjs`（execution / conversation）

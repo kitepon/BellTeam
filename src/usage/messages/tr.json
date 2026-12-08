@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} henüz kurulu değil. Yapay zekanın kimlik doğrulamasından kurun",
   "cli.notice.installing": "{name} kuruluyor. Bitene kadar bekleyin",
   "cli.notice.failed": "{name} kurulamadı. Yapay zekanın kimlik doğrulamasından yeniden kurun",
-  "retired.notice": "Bu yapay zeka (Antigravity) artık kullanılamıyor. Claude, Codex, Grok veya Cursor'dan birine geçin.",
   "auth.reloginConnectionChanged": "Yeniden kimlik doğrulama başlamadan önce Aiterm bağlantısı değişti. “Yeniden kimlik doğrula” düğmesine yeniden basın.",
   "auth.antigravityInstallUnsupported": "Bu BellTeam ana yazılımı henüz Antigravity kurulumunu desteklemiyor.",
   "setup.guideRequired": "İlk kurulumu rehberle yaptığınız sohbette sürdürün.",

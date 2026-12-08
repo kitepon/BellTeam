@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "ยังไม่ได้ติดตั้ง {name} โปรดติดตั้งจากการยืนยันตัวตนของ AI",
   "cli.notice.installing": "กำลังติดตั้ง {name} โปรดรอจนกว่าจะเสร็จ",
   "cli.notice.failed": "ติดตั้ง {name} ไม่สำเร็จ โปรดติดตั้งอีกครั้งจากการยืนยันตัวตนของ AI",
-  "retired.notice": "AI ตัวนี้ (Antigravity) ใช้งานไม่ได้อีกแล้ว โปรดเปลี่ยนไปใช้ Claude, Codex, Grok หรือ Cursor",
   "auth.reloginConnectionChanged": "การเชื่อมต่อ Aiterm เปลี่ยนไปก่อนเริ่มยืนยันตัวตนใหม่ โปรดกด “ยืนยันตัวตนใหม่” อีกครั้ง",
   "auth.antigravityInstallUnsupported": "BellTeam ตัวหลักนี้ยังไม่รองรับการติดตั้ง Antigravity",
   "setup.guideRequired": "โปรดตั้งค่าเริ่มต้นต่อในการสนทนากับผู้แนะนำ",

@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} še ni nameščen. Namestite ga prek overitve AI",
   "cli.notice.installing": "Nameščanje: {name}. Počakajte, da se konča",
   "cli.notice.failed": "{name} ni bilo mogoče namestiti. Znova ga namestite prek overitve AI",
-  "retired.notice": "Ta AI (Antigravity) ni več na voljo. Preklopite na Claude, Codex, Grok ali Cursor.",
   "auth.reloginConnectionChanged": "Povezava Aiterm se je spremenila, preden se je začela ponovna overitev. Znova pritisnite »Overi znova«.",
   "auth.antigravityInstallUnsupported": "To jedro BellTeam še ne podpira namestitve Antigravity.",
   "setup.guideRequired": "Začetno nastavitev nadaljujte v pogovoru z vodnikom.",

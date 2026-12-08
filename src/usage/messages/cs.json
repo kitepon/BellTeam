@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} ještě není nainstalován. Nainstalujte ho v části ověření AI",
   "cli.notice.installing": "{name} se instaluje. Počkejte, prosím, na dokončení",
   "cli.notice.failed": "{name} se nepodařilo nainstalovat. Nainstalujte ho prosím znovu v části ověření AI",
-  "retired.notice": "Tato AI (Antigravity) už nelze používat. Přepněte prosím na Claude, Codex, Grok nebo Cursor.",
   "auth.reloginConnectionChanged": "Připojení Aiterm se změnilo před zahájením opětovného ověření. Klikněte znovu na „Ověřit znovu“.",
   "auth.antigravityInstallUnsupported": "Tento BellTeam zatím nepodporuje instalaci Antigravity.",
   "setup.guideRequired": "Pokračujte v počátečním nastavení v konverzaci s průvodcem.",

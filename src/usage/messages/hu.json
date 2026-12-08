@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "A(z) {name} még nincs telepítve. Telepítse az AI hitelesítésénél",
   "cli.notice.installing": "A(z) {name} telepítése folyamatban van. Kérjük, várja meg a végét",
   "cli.notice.failed": "A(z) {name} telepítése nem sikerült. Telepítse újra az AI hitelesítésénél",
-  "retired.notice": "Ez az AI (Antigravity) már nem használható. Váltson a Claude, Codex, Grok vagy Cursor egyikére.",
   "auth.reloginConnectionChanged": "Az újrahitelesítés megkezdése előtt az Aiterm kapcsolata megváltozott. Nyomja meg újra az „Újrahitelesítés” gombot.",
   "auth.antigravityInstallUnsupported": "A BellTeam jelen változata még nem támogatja az Antigravity telepítését.",
   "setup.guideRequired": "A kezdeti beállítást a vezetővel folytatott beszélgetésben végezze el.",

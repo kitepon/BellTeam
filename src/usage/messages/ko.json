@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name}이(가) 아직 설치되어 있지 않습니다. AI 인증에서 설치해 주세요",
   "cli.notice.installing": "{name}을(를) 설치하고 있습니다. 끝날 때까지 기다려 주세요",
   "cli.notice.failed": "{name}을(를) 설치하지 못했습니다. AI 인증에서 다시 설치해 주세요",
-  "retired.notice": "이 AI(Antigravity)는 더 이상 사용할 수 없습니다. Claude, Codex, Grok, Cursor 중 하나로 변경해 주세요.",
   "auth.reloginConnectionChanged": "재인증을 시작하기 전에 Aiterm의 연결이 바뀌었습니다. 다시 “다시 인증하기”를 눌러 주세요.",
   "auth.antigravityInstallUnsupported": "이 BellTeam 본체는 아직 Antigravity 설치를 지원하지 않습니다.",
   "setup.guideRequired": "안내 담당과의 대화에서 초기 설정을 진행해 주세요.",

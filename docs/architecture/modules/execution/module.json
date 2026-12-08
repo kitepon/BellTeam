@@ -97,7 +97,6 @@
     "src/seat-view-shadow.mjs",
     "src/execution-seat-capabilities.mjs",
     "src/running-exclusions.mjs",
-    "src/retired-harness.mjs",
     "src/usage/messages.mjs",
     "src/usage/messages/ja.json",
     "src/usage/messages/en.json",

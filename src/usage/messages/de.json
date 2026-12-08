@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} ist noch nicht installiert. Installiere es über die KI-Authentifizierung",
   "cli.notice.installing": "{name} wird installiert. Bitte warte, bis der Vorgang abgeschlossen ist",
   "cli.notice.failed": "{name} konnte nicht installiert werden. Installiere es bitte erneut über die KI-Authentifizierung",
-  "retired.notice": "Diese KI (Antigravity) kann nicht mehr verwendet werden. Wechsle bitte zu Claude, Codex, Grok oder Cursor.",
   "auth.reloginConnectionChanged": "Die Aiterm-Verbindung wurde gewechselt, bevor die erneute Authentifizierung begann. Klicke erneut auf „Erneut authentifizieren“.",
   "auth.antigravityInstallUnsupported": "Dieses BellTeam unterstützt die Installation von Antigravity noch nicht.",
   "setup.guideRequired": "Setze die Ersteinrichtung bitte im Gespräch mit dem Guide fort.",

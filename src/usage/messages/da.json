@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} er endnu ikke installeret. Installer det fra AI-godkendelsen",
   "cli.notice.installing": "{name} installeres. Vent venligst, til det er færdigt",
   "cli.notice.failed": "{name} kunne ikke installeres. Installer det igen fra AI-godkendelsen",
-  "retired.notice": "Denne AI (Antigravity) kan ikke bruges længere. Skift til Claude, Codex, Grok eller Cursor.",
   "auth.reloginConnectionChanged": "Aiterms forbindelse blev skiftet, før den nye godkendelse startede. Tryk på “Godkend igen” igen.",
   "auth.antigravityInstallUnsupported": "Denne BellTeam understøtter endnu ikke installation af Antigravity.",
   "setup.guideRequired": "Fortsæt den indledende opsætning i samtalen med guiden.",

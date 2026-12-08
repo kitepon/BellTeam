@@ -7,7 +7,6 @@ import { memoryBudgetError, memoryBudgetInputValid } from './memory-budget-setti
 import { cliNotice } from './harness-cli-notice.mjs'
 import { errorText, localizeJsonText, message, resolveLocale } from './messages.mjs'
 import { antigravityReloginAvailable } from '../usage-parent-effects.mjs'
-import { retiredHarness, RETIRED_HARNESS_NOTICE, harnessNoticeFor } from '../retired-harness.mjs'
 
 export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat }) {
   // a374: the setup record crosses the usage IPC with its six fields; the notice for a retired AI is added here.
@@ -17,10 +16,9 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
     let timer
     return Promise.race([pending, new Promise(resolve => { timer = setTimeout(resolve, 1500); timer.unref?.() })]).finally(() => clearTimeout(timer))
   }
-  const withNotice = setup => ({ ...setup, ...harnessNoticeFor(setup) })
   const handle = async (request, response, url) => {
     const context = method => captureUsageContext?.(request, method)
-    if (url.pathname === '/api/setup' && request.method === 'GET') return json(response, 200, onboarding ? withNotice(await onboarding.status(await context('onboarding.status'))) : { phase: 'ready', harness: null, harnesses: [], guideBotId: null, complete: true, auth: null })
+    if (url.pathname === '/api/setup' && request.method === 'GET') return json(response, 200, onboarding ? await onboarding.status(await context('onboarding.status')) : { phase: 'ready', harness: null, harnesses: [], guideBotId: null, complete: true, auth: null })
     if (url.pathname.startsWith('/api/setup/') && request.method === 'POST') {
       if (!onboarding) return json(response, 404, { error: 'NOT_FOUND' })
       if (internal && ['/api/setup/harness', '/api/setup/auth/input', '/api/setup/install'].includes(url.pathname)) return json(response, 403, { error: 'HARNESS_AUTH_OWNER_REQUIRED' })
@@ -42,7 +40,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       if (!actions[url.pathname]) return json(response, 404, { error: 'NOT_FOUND' })
       const setup = await actions[url.pathname]()
       notify({ type: 'setup' })
-      return json(response, 200, withNotice(setup))
+      return json(response, 200, setup)
     }
     // 初期設定の後に、AIの公式認証をやり直す入口。認証が切れて全員が止まった時も、利用者がここから戻せる。
     const harnessAuthMatch = url.pathname.match(/^\/api\/harness-auth(?:\/([a-z]+)(?:\/(start|input|cancel|remove|install))?)?$/u)
@@ -118,7 +116,6 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       return json(response, 200, {
         settings: settings?.list() ?? [],
         ...(backgroundAgent ? { backgroundAgent } : {}),
-        ...(retiredHarness(backgroundAgent?.selection?.harness) ? { backgroundAgentNotice: RETIRED_HARNESS_NOTICE } : {}),
         ...(memoryBudget ? { memoryBudget } : {}),
       })
     }

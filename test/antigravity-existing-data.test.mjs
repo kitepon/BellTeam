@@ -13,7 +13,6 @@ import { BackgroundAgentSettings, backgroundRecordValid, backgroundInputValid } 
 import { readRunningExclusions } from '../src/running-exclusions.mjs'
 import { validateMembersEffect, validateMembersEffectResult, validateMembersProjection, validateMembersRequest } from '../src/members/protocol.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
-import { RETIRED_HARNESS_NOTICE } from '../src/retired-harness.mjs'
 import { usageEffectResultValid } from '../src/usage/channel-protocol.mjs'
 import { createUsageRegistryPorts } from '../src/usage/registry-ports.mjs'
 import { createMemberProfileApi } from '../src/members/profiles-http.mjs'
@@ -28,7 +27,7 @@ import { authReceipt, authUi } from '../src/auth-ui.mjs'
 // A data dir written before machine-only member admission still loads without changing its records.
 const models = { forHarness: async () => ({ efforts: ['low', 'high'], models: [] }) }
 async function dataDir(t) {
-  const root = await mkdtemp(join(tmpdir(), 'bellteam-retired-'))
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-antigravity-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const seedPath = join(root, 'bots.json')
   await writeFile(seedPath, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [{ id: 'bot-old', displayName: '旧メンバー', harness: 'antigravity', session: 'bot-old', project: '/old' }] }))
@@ -84,13 +83,13 @@ test('初期設定の保存にAntigravityが残っていても読み込める', 
     const snapshot = onboarding.snapshot()
     assert.equal(snapshot.phase, phase)
     assert.equal(snapshot.harness, harness)
-    // a374: the record keeps its six fields (the body's IPC check is exact); the notice is added at the HTTP edge.
+    // the record keeps its six fields (the body's IPC check is exact).
     assert.deepEqual(Object.keys(snapshot).sort(), ['auth', 'complete', 'guideBotId', 'harness', 'harnesses', 'phase'])
     assert.equal(JSON.parse(await readFile(path, 'utf8')).harness, 'antigravity')
   }
 })
 
-test('背景agentの保存はAntigravityのまま読めるが、新しく選べない', async t => {
+test('背景agentの保存はAntigravityのまま読めるが、要約の実行は4つの同梱harnessだけ', async t => {
   const { root } = await dataDir(t)
   const record = { revision: '11111111-1111-4111-8111-111111111111', selection: { harness: 'antigravity', model: 'old-model', reasoningEffort: '' } }
   assert.equal(backgroundRecordValid(record), true)
@@ -115,7 +114,7 @@ test('実行中の除外の保存にAntigravityの子の席が残っていても
 
 test('未知のharnessの席は起動せず、HARNESS_UNSUPPORTEDを返す（Antigravityは通常のharness）', async () => {
   const transport = new AitermTransport({ client: { call: async name => { if (name === 'pty_list') return { content: [{ type: 'text', text: '(セッション無し)' }] }; throw new Error('Aitermを起動してはならない') } } })
-  await assert.rejects(transport.ensure({ id: 'bot-old', session: 'bot-old', harness: 'no-such-harness', project: join(tmpdir(), 'bellteam-retired-seat') }),
+  await assert.rejects(transport.ensure({ id: 'bot-old', session: 'bot-old', harness: 'no-such-harness', project: join(tmpdir(), 'bellteam-antigravity-seat') }),
     { code: 'HARNESS_UNSUPPORTED', effect: 'not_started' })
 })
 
@@ -130,7 +129,7 @@ test('Antigravityのメンバーを含む一覧を、本体の結果検査とusa
   assert.throws(() => createUsageRegistryPorts({ effect: async () => [], initialMembers: [{ id: 'x', name: 'x', harness: 'gemini' }] }), { code: 'USAGE_MEMBERS_INVALID' })
 })
 
-test('public member HTTP creates, edits and lists Antigravity without a retirement notice', async function projectsMemberWithoutRetirementNotice(t) {
+test('public member HTTP creates, edits and lists Antigravity', async function projectsMember(t) {
   const { root, seedPath } = await dataDir(t)
   const offerings = { efforts: ['quick', 'deep'], models: [{ id: 'picker-model', efforts: ['quick', 'deep'] }] }
   const reads = []
@@ -152,6 +151,7 @@ test('public member HTTP creates, edits and lists Antigravity without a retireme
   const request = async (method, path, input) => {
     const body = Readable.from(input === undefined ? [] : [Buffer.from(JSON.stringify(input))])
     body.method = method
+    body.headers = {}
     const response = { writeHead(status) { this.status = status }, end(text) { this.body = JSON.parse(text) } }
     const url = new URL(path, 'http://fixture')
     await (url.pathname === '/api/models' ? picker : api)(body, response, url)
@@ -183,7 +183,7 @@ test('public member HTTP creates, edits and lists Antigravity without a retireme
   }
 })
 
-// a374: body and usage ship separately and each checks the other's records exactly, so these run the real pair.
+// Body and usage ship separately and each checks the other's records exactly, so these run the real pair.
 const guide = root => ({ id: 'bot-guide', name: '案内役', harness: 'antigravity', project: join(root, 'bots/bot-guide') })
 function bodyServices(root, aiterm) {
   const bots = new Map([['bot-guide', guide(root)]])
@@ -221,30 +221,22 @@ for (const started of [false, true]) test(`Antigravityが残る保存領域で�
     assert.deepEqual([chosen.phase, chosen.harness, services.bots.get('bot-guide').harness], ['authenticate', 'claude', 'claude'])
   }
   assert.equal(aiterm.some(call => call.startsWith('antigravity')), false)
-  // The body's HTTP edge adds the notice from the stored value.
   const api = createUsageApi({ onboarding: assembly.facade.onboarding, notify() {}, captureUsageContext: (_request, method) => owner(method) })
   const response = { writeHead(status) { this.status = status }, end(body) { this.body = JSON.parse(body) } }
   await api({ method: 'GET', headers: {} }, response, new URL('http://fixture/api/setup'))
-  assert.equal(response.body.harnessNotice, started ? RETIRED_HARNESS_NOTICE : undefined)
+  assert.equal(Object.hasOwn(response.body, 'harnessNotice'), false)
 })
 
 test('古いusageの部品が送る形を、新しい本体が受け入れて答える', async () => {
   const context = { generation: 'g', rootId: '1', kind: 'root', method: 'onboarding.status', mode: null, actor: { kind: 'system', botId: null }, continuation: false }
-  // An older usage child asks sign-in status for a stored Antigravity choice before the guide conversation starts.
+  // Antigravity is not an onboarding sign-in choice: the parent runs no Aiterm call for it there.
   const params = { harness: 'antigravity-cli', action: 'status' }
-  assert.equal(usageEffectValid('auth.call', params, context), true)
-  assert.equal(usageEffectValid('auth.call', { harness: 'gemini-cli', action: 'status' }, context), false)
   const aiterm = [], services = bodyServices('/unused', aiterm)
   const effects = createUsageParentEffects({ getServices: () => services, getFeatures: () => null, seatRuntime: null })
-  const result = await effects('auth.call', params, context)
+  await assert.rejects(effects('auth.call', params, context), { code: 'USAGE_EFFECT_INVALID' })
   assert.deepEqual(aiterm, [])
-  // The older child reads the answer with these same two functions.
-  const receipt = authReceipt(result, null, () => new Error('invalid'))
-  assert.deepEqual([receipt.status, receipt.message, authUi(receipt, null).stage, authUi(receipt, null).message], ['failed', RETIRED_HARNESS_NOTICE, 'failed', RETIRED_HARNESS_NOTICE])
-  // Its setup record names the stored value and still lists five AIs.
-  const old = { phase: 'authenticate', harness: 'antigravity', harnesses: ['claude', 'codex', 'grok', 'cursor', 'antigravity'].map(id => ({ id, name: id })), guideBotId: 'bot-guide', complete: false,
-    auth: { status: 'failed', url: null, user_code: null, input_required: false, message: RETIRED_HARNESS_NOTICE, session_id: null, auth_ui: authUi(receipt, null) } }
+  assert.equal(usageEffectValid('auth.call', { harness: 'gemini-cli', action: 'status' }, context), false)
+  // A stored setup record that names Antigravity and lists five AIs is still read.
+  const old = { phase: 'authenticate', harness: 'antigravity', harnesses: ['claude', 'codex', 'grok', 'cursor', 'antigravity'].map(id => ({ id, name: id })), guideBotId: 'bot-guide', complete: false, auth: null }
   assert.equal(usageResultValid('onboarding.status', old), true)
-  // a399: from this body on an added field is read past (module-ipc.md); bodies before it refused the record, which is why a374 put the notice at the HTTP edge.
-  assert.equal(usageResultValid('onboarding.status', { ...old, harnessNotice: RETIRED_HARNESS_NOTICE }), true)
 })

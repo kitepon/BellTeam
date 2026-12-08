@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { writeAtomic } from '../json-file.mjs'
-import { retiredHarness } from '../retired-harness.mjs'
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const exact = (value, names) => object(value) && Object.keys(value).length === names.length && names.every(key => Object.hasOwn(value, key))
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u.test(value)
 const text = value => typeof value === 'string' && value.length > 0 && value.length <= 200 && !value.includes('\0')
+// The summary agent runs only on the four container-bundled harnesses; a stored Antigravity (host agy acp) selection stays readable.
 export const backgroundHarnesses = ['claude', 'codex', 'grok', 'cursor']
 const messages = {
   BACKGROUND_AGENT_INPUT_INVALID: '設定変更の形式を確認してください。',
@@ -23,7 +23,7 @@ const messages = {
 }
 export const backgroundAgentError = (code, status = 400) => Object.assign(new Error(messages[code] ?? code), { code, status })
 export function backgroundSelectionValid(value) {
-  return exact(value, ['harness', 'model', 'reasoningEffort']) && (backgroundHarnesses.includes(value.harness) || retiredHarness(value.harness))
+  return exact(value, ['harness', 'model', 'reasoningEffort']) && (backgroundHarnesses.includes(value.harness) || value.harness === 'antigravity')
     && text(value.model) && typeof value.reasoningEffort === 'string' && value.reasoningEffort.length <= 50 && !value.reasoningEffort.includes('\0')
 }
 export function backgroundRecordValid(value) {
