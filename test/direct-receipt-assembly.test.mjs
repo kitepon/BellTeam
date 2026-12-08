@@ -252,6 +252,7 @@ test('direct first failure reaches registered diagnostics with bound safe fields
     delivery_id: receipt.delivery_id, target: 'bot-quincy', stage: 'status',
     code: 'BOT_SEND_OUTCOME_UNKNOWN', cause_code: null, returned: true,
     tool: 'pty_send', request_phase: 'call', effect: null, outcome: 'unknown', mcp_error: null,
+    failure: { error_type: 'Error', error_code: 'unknown', cause_code: 'unknown' },
   })
   assert.equal(rows[0].category, 'SERVER_DELIVERY_OUTCOME_UNKNOWN'); assert.equal(rows[0].severity, 'warn')
   assert.ok(!JSON.stringify(rows).includes(secret))

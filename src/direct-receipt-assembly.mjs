@@ -1,7 +1,7 @@
 import { DurableMessageReceipts } from './durable-message-receipts.mjs'
 import { directEnvelope, userEnvelope } from './messenger.mjs'
 import { normalInputPending } from './conversation-channel.mjs'
-import { diagnosticCauseCodes, failureCode } from './diagnostic-report-context.mjs'
+import { diagnosticCauseCodes, diagnosticFailureDetails, failureCode } from './diagnostic-report-context.mjs'
 import { mcpRequestContext, sendOutcomeUnknown } from './mcp-request-context.mjs'
 import { returnedExecutionError } from './execution-error.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
@@ -49,6 +49,8 @@ export function directFailureReport(error, context) {
     outcome: request?.outcome ?? null,
     // BugHub 7681ba25 b740c850 3beb1932 95f155b7: the cause was null for every delivery stage; the Aiterm error captureMcpError already cleaned (no inputs, no secrets) names it.
     mcp_error: returnedMcpError(error),
+    // BugHub 8c23f7cd: an agent_launch whose answer was lost has no text (private tool); its error type and known-cause tokens name the kind.
+    failure: diagnosticFailureDetails(error),
   }) }
 }
 
