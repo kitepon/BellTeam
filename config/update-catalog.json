@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-08T18:07:08Z",
-  "expiresAt": "2026-12-15T18:07:08Z",
+  "publishedAt": "2026-12-08T23:14:53Z",
+  "expiresAt": "2026-12-15T23:14:53Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "a11d1918dc5fbbfc99eb944364f1f488913db0c8",
-      "versionId": "a7001ee4a4c60ef91c4903ba86d8a817f77051ee6f69c96cb8df088b20952272",
+      "sourceCommit": "ba0da1706fb49d3c8744cb5412301df2f1b1fdf4",
+      "versionId": "ab413329dd8a80ffffc7367320127944e19f24ae39e28b42e971277a7518da8c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T160603Z/members-a11d1918dc5fbbfc99eb944364f1f488913db0c8-linux-amd64.tar.gz",
-          "bytes": 5005625,
-          "sha256": "a7001ee4a4c60ef91c4903ba86d8a817f77051ee6f69c96cb8df088b20952272"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T231337Z/members-ba0da1706fb49d3c8744cb5412301df2f1b1fdf4-linux-amd64.tar.gz",
+          "bytes": 5004854,
+          "sha256": "ab413329dd8a80ffffc7367320127944e19f24ae39e28b42e971277a7518da8c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T160603Z/members-a11d1918dc5fbbfc99eb944364f1f488913db0c8-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10855,
-          "sha256": "39a617244810e352c833f911609829661ed88d52301e6a58e0e90fd5925aa73b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T231337Z/members-ba0da1706fb49d3c8744cb5412301df2f1b1fdf4-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11090,
+          "sha256": "9b937a1ebe837cf8eb55e5aee406b2fce8e476ab24ea84df7c92a1254cb3fde1"
         },
-        "signerCommit": "a11d1918dc5fbbfc99eb944364f1f488913db0c8"
+        "signerCommit": "ba0da1706fb49d3c8744cb5412301df2f1b1fdf4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -588,13 +588,13 @@
         }
       },
       "changes": [
-        "席の記録に、本体との接続が切れた時の終了コード・信号・切った側を残します（BugHub 7b37d734 の記録強化）。"
+        "共通ルールの文面を短くし、Antigravity の上限（24,000 バイト）に収めます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "a11d1918dc5fbbfc99eb944364f1f488913db0c8",
-      "versionId": "f31dda783be6e0807897baf62dc4fecace5da5f3a6d9ebbda519e062705466be",
+      "sourceCommit": "ba0da1706fb49d3c8744cb5412301df2f1b1fdf4",
+      "versionId": "9500689fc6aac07cc7e2a51a569ba56f9c360096243bfa63d04a0c4c20b0d6b9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -602,16 +602,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T160603Z/members-a11d1918dc5fbbfc99eb944364f1f488913db0c8-linux-arm64.tar.gz",
-          "bytes": 5005625,
-          "sha256": "f31dda783be6e0807897baf62dc4fecace5da5f3a6d9ebbda519e062705466be"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T231337Z/members-ba0da1706fb49d3c8744cb5412301df2f1b1fdf4-linux-arm64.tar.gz",
+          "bytes": 5004858,
+          "sha256": "9500689fc6aac07cc7e2a51a569ba56f9c360096243bfa63d04a0c4c20b0d6b9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T160603Z/members-a11d1918dc5fbbfc99eb944364f1f488913db0c8-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10808,
-          "sha256": "d0fb5ac0da4223a728e1c9a660d8469c942dca3489ead4c85a683cf1d0223e94"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T231337Z/members-ba0da1706fb49d3c8744cb5412301df2f1b1fdf4-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11043,
+          "sha256": "5ef43000ea9ddbfafaa5858ec068889cc7aa3d8c962b8c7264016eb21e767bfc"
         },
-        "signerCommit": "a11d1918dc5fbbfc99eb944364f1f488913db0c8"
+        "signerCommit": "ba0da1706fb49d3c8744cb5412301df2f1b1fdf4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -628,7 +628,7 @@
         }
       },
       "changes": [
-        "席の記録に、本体との接続が切れた時の終了コード・信号・切った側を残します（BugHub 7b37d734 の記録強化）。"
+        "共通ルールの文面を短くし、Antigravity の上限（24,000 バイト）に収めます。"
       ]
     },
     {
