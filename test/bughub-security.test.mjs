@@ -64,13 +64,14 @@ test('書く道具は、契約どおりの口へ送り、request_id を付けて
   const hub = bugHub(({ method }) => [method === 'POST' ? 201 : 200, { finding: { finding_id: 'SEC-009', version: 1 }, replayed: false }])
   const call = createBugHubSecurity({ root: await configured('http://bughub.test/api/security/v1'), request: hub.request })
   const finding = { finding_id: 'SEC-009', target: 'ホスト', title: '題', severity: 'warn', summary: '要約',
+    product_ids: ['license-server'], note: '初回登録メモ',
     discovered_at: '2026-10-12T13:08:00+09:00', observed_at: '2026-10-12T13:12:00+09:00' }
 
   const created = await call({ name: 'bughub_create_security_finding', args: finding, from: 'bot-0000000a' })
   assert.match(created.request_id, UUID)
   assert.deepEqual({ ...created, request_id: undefined }, { finding: { finding_id: 'SEC-009', version: 1 }, replayed: false, request_id: undefined })
   const fixed = '11111111-1111-4111-8111-111111111111'
-  await call({ name: 'bughub_update_security_finding', args: { request_id: fixed, finding_id: 'SEC-009', expected_version: 1, patch: { title: '直した題' } }, from: 'bot-0000000a' })
+  await call({ name: 'bughub_update_security_finding', args: { request_id: fixed, finding_id: 'SEC-009', expected_version: 1, patch: { title: '直した題', note: '再確認メモ' } }, from: 'bot-0000000a' })
   await call({ name: 'bughub_resolve_security_finding', args: { finding_id: 'SEC-009', expected_version: 2,
     resolution: { summary: '塞がった', verified_at: '2026-10-12T15:00:00+09:00' } }, from: 'bot-0000000b' })
   await call({ name: 'bughub_reopen_security_finding', args: { finding_id: 'SEC-009', expected_version: 3, reason: 'また開いた', observed_at: '2026-10-13T09:00:00+09:00' }, from: 'bot-0000000b' })
@@ -79,7 +80,7 @@ test('書く道具は、契約どおりの口へ送り、request_id を付けて
   assert.deepEqual([create.method, create.url, create.headers['content-type']], ['POST', 'http://bughub.test/api/security/v1/findings', 'application/json'])
   assert.deepEqual(create.body, { ...finding, request_id: created.request_id })
   assert.deepEqual([update.method, update.url, update.body], ['PATCH', 'http://bughub.test/api/security/v1/findings/SEC-009',
-    { request_id: fixed, expected_version: 1, patch: { title: '直した題' } }])
+    { request_id: fixed, expected_version: 1, patch: { title: '直した題', note: '再確認メモ' } }])
   assert.deepEqual([resolve.method, resolve.url, resolve.headers['x-bughub-actor']], ['POST', 'http://bughub.test/api/security/v1/findings/SEC-009/resolve', 'bot-0000000b'])
   assert.deepEqual(Object.keys(resolve.body).sort(), ['expected_version', 'request_id', 'resolution'])
   assert.deepEqual([reopen.url, reopen.body.reason, reopen.body.observed_at], ['http://bughub.test/api/security/v1/findings/SEC-009/reopen', 'また開いた', '2026-10-13T09:00:00+09:00'])
@@ -132,6 +133,12 @@ test('共通MCPの入口は、名札で決まった席を呼んだ席として�
 
   assert.deepEqual(await callBellTeamTool({ ...context, name: 'bughub_list_security_findings', arguments: { state: 'resolved' } }), { findings: [] })
   assert.deepEqual(calls, [{ name: 'bughub_list_security_findings', args: { state: 'resolved' }, from: 'bot-0000000a' }])
+  await callBellTeamTool({ ...context, name: 'bughub_create_security_finding', arguments: {
+    finding_id: 'SEC-210', target: 'kitepon/License-DB', title: 't', severity: 'warn', summary: 's',
+    product_ids: ['license-server'], note: 'rechecked', discovered_at: '2026-12-08T10:00:00Z', observed_at: '2026-12-08T10:00:00Z',
+  } })
+  assert.deepEqual(calls.at(-1).args.product_ids, ['license-server'])
+  assert.equal(calls.at(-1).args.note, 'rechecked')
   await assert.rejects(callBellTeamTool({ ...context, name: 'bughub_get_security_finding', arguments: { finding_id: 'SEC-002', actor: 'bot-0000000b' } }),
     /TOOL_ARGUMENT_INVALID: actor/u)
   await assert.rejects(callBellTeamTool({ ...context, bugHubSecurity: undefined, name: 'bughub_list_security_findings', arguments: {} }),
