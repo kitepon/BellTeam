@@ -12,6 +12,7 @@ import { Onboarding } from '../src/onboarding.mjs'
 import { BackgroundAgentSettings, backgroundRecordValid, backgroundInputValid } from '../src/usage/background-agent-settings.mjs'
 import { readRunningExclusions } from '../src/running-exclusions.mjs'
 import { validateMembersEffect, validateMembersEffectResult, validateMembersProjection, validateMembersRequest } from '../src/members/protocol.mjs'
+import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { usageEffectResultValid } from '../src/usage/channel-protocol.mjs'
 import { createUsageRegistryPorts } from '../src/usage/registry-ports.mjs'
 import { createMemberProfileApi } from '../src/members/profiles-http.mjs'
@@ -109,6 +110,12 @@ test('実行中の除外の保存にAntigravityの子の席が残っていても
   const entries = [{ id: 'x1', kind: 'child', harness: 'antigravity-cli', session: null, scope: 'all' }, { id: 'x2', kind: 'child', harness: 'claude-code', session: null, scope: 'all' }]
   await writeFile(path, JSON.stringify({ schema: 'bellteam.running-exclusions.v1', entries }))
   assert.deepEqual(await readRunningExclusions(path), entries)
+})
+
+test('未知のharnessの席は起動せず、HARNESS_UNSUPPORTEDを返す（Antigravityは通常のharness）', async () => {
+  const transport = new AitermTransport({ client: { call: async name => { if (name === 'pty_list') return { content: [{ type: 'text', text: '(セッション無し)' }] }; throw new Error('Aitermを起動してはならない') } } })
+  await assert.rejects(transport.ensure({ id: 'bot-old', session: 'bot-old', harness: 'no-such-harness', project: join(tmpdir(), 'bellteam-antigravity-seat') }),
+    { code: 'HARNESS_UNSUPPORTED', effect: 'not_started' })
 })
 
 // a368: the train swaps one component at a time, so each half must accept a member list that still names Antigravity.

@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.harness-entries.v1",
   "product": "ratchet",
-  "version": "ratchet 0.1.2 (unmodified) + bellteam-rules v1 + warning wrapper",
+  "version": "ratchet 0.2.0 (unmodified) + bellteam-rules v1 + warning wrapper",
   "mcpServers": {},
   "hooks": {
     "claude": {
@@ -46,7 +46,7 @@
             "hooks": [
               {
                 "type": "command",
-                "command": "env RATCHET_CONFIG_DIR=/srv/bellteam/shared/tools/ratchet/current/config XDG_STATE_HOME=/dev/null /srv/bellteam/shared/tools/ratchet/current/bin/ratchet hook PreToolUse --harness antigravity",
+                "command": "node /srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs hook antigravity",
                 "timeout": 5
               }
             ]

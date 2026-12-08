@@ -29,7 +29,9 @@ export function pollLoop(command) {
 
 function main() {
   const harness = process.argv[3] || 'claude'
-  const raw = readFileSync(0)
+  let raw = readFileSync(0)
+  // Grok runs ~/.claude/settings.json hooks but names its shell tool run_terminal_command, which upstream's claude adapter ignores: say Bash.
+  try { const i = JSON.parse(raw.toString()); if (i.tool_name === 'run_terminal_command') raw = Buffer.from(JSON.stringify({ ...i, tool_name: 'Bash' })) } catch {}
   let native = ''
   try {
     const r = spawnSync(bin, ['hook', 'PreToolUse', '--harness', harness], { input: raw, encoding: 'utf8', timeout: 4000,
@@ -39,7 +41,7 @@ function main() {
   let out = native.trim() // any native response (warning or decision) is forwarded unchanged
   const bareAllow = (s) => { try { const o = JSON.parse(s); return Object.keys(o).join() === 'permission' && o.permission === 'allow' } catch { return false } } // Cursor's silent allow
   if (!out || bareAllow(out)) { // silent allow: add the one BellTeam warning, in the harness's existing form
-    let hit = false; try { const i = JSON.parse(raw.toString()); hit = pollLoop(i.tool_input?.command ?? i.command) } catch {}
+    let hit = false; try { const i = JSON.parse(raw.toString()); hit = pollLoop(i.tool_input?.command ?? i.command ?? i.toolCall?.args?.CommandLine) } catch {}
     if (hit) out = JSON.stringify(harness === 'cursor' ? { permission: 'allow', user_message: WARNING } : { systemMessage: WARNING })
   }
   if (out) process.stdout.write(out)

@@ -41,7 +41,7 @@ flowchart LR
   Hook[bin/bellteam-ratchet.mjs 警告ラッパー] -->|元のstdinとcwd| Up
   Up -->|ネイティブ警告| Hook
   Up -.->|harness-entries.json| Runtime[runtime 単一書込口]
-  Runtime -->|PreToolUse 登録（Antigravity は hooks.json の ratchet グループ）| Harness[Claude / Codex / Cursor / Antigravity]
+  Runtime -->|PreToolUse 登録（Antigravity は hooks.json の ratchet グループ、Grok は Claude 登録を読む）| Harness[Claude / Codex / Grok / Cursor / Antigravity]
   Harness -->|hook stdin| Hook
   Hook -->|出力は最大1件（警告のみ）| Harness
 ```
@@ -53,7 +53,7 @@ flowchart LR
 3. 上流が何か返したら（警告でも判定でも）そのまま返し、何も足さない。Cursor の何もない許可（`{"permission":"allow"}` だけ）は無警告として扱う。
 4. 上流が無警告の時だけ、ラッパーが同じコマンド全体を調べる。`for/while/until` のループが、明らかに外部の照会と10秒以上の `sleep` を同じループ内に持つ場合に、警告を1件足す。外部の照会: `npm view|info|show`、`pnpm view|info`、`yarn info`、`pip index`、`docker manifest|pull`、`gh run|pr|release|api|workflow`、公開ホスト名（ドットを含み、`localhost`・私的アドレス・`.local`/`.internal`/`.svc` 等でない）への `curl`/`wget`。宛先が曖昧（URL無し、変数、ドット無しのホスト名、私的名・アドレス）なら警告しない。`sh -c` は1段展開し、`echo`/`printf`/`grep`/コミットメッセージの文章は無視する。ネットワーク照会はしない。
 5. 出力は最大1件。形は既存のまま: Claude/Codex は `systemMessage`、Cursor は `permission: allow` + `user_message`。ツール呼び出しは止まらない。
-6. Antigravity（`~/.gemini/config/hooks.json` の `ratchet` グループ、`PreToolUse`、matcher `run_command`）は、ラッパーを通さず無改造の上流を固定設定で直接呼ぶ（`--harness antigravity`、入力は `toolCall.args.CommandLine`、出力は `{decision, reason}`）。同じルールファイルを使う。
+6. Antigravity（`~/.gemini/config/hooks.json` の `ratchet` グループ、`PreToolUse`、matcher `run_command`）も同じラッパーを `hook antigravity` で呼ぶ（入力は `toolCall.args.CommandLine`、拒否は上流の `{decision, reason}` をそのまま返す）。Grok は専用の登録を持たない: Grok は `~/.claude/settings.json` の Claude 登録（matcher `Bash`）を読んで同じラッパーを `hook claude` で呼び、シェルのツール名 `run_terminal_command` は上流の Claude 用が知らないので、ラッパーが `Bash` に直してから上流へ渡す。いずれも同じルールファイルを使う。
 7. 上流が使えない時（バイナリなし、失敗、4秒超過）は上流の出力なしとして扱い、ラッパーの判定だけを出す。通常コマンドは無出力で実行される。何も保存しない。
 
 ## ルール（助言は警告、`no-abx-receive-in-seat` だけ拒否）
@@ -63,11 +63,12 @@ no-abx-receive-in-seat（止めるルール。守る対象: 席の停止と返�
 ## 上流の制限（初回の範囲）
 
 - **Git外の作業場**: 上流の標準ルール（`gh run watch` 等、sudo git、再帰 chown、OSパッケージ導入）はGit外では評価されない。ラッパーのループ警告はGitの内外を問わず働く。
-- **ループ形の待機**: 上流 v0.1.2 は単純コマンドを1つずつ照合し、同じ行のコマンドを結ぶルール項目が無い。そのためループ全体の検出は BellTeam 側のラッパーが持つ（上の手順4）。文字列の目安で、シェルの解析ではない。見えないもの: `sleep $n` のような変数、呼ばれたスクリプトや関数の中の照会、複数回のツール呼び出しに分かれたループ。宛先が曖昧な待ち（社内サービス名など）は警告しない。
-- **保存されるもの**: 上流 v0.1.2 は、該当した呼び出しのコマンド先頭512バイトを状態ディレクトリ（`$XDG_STATE_HOME/ratchet/…`）の `events.jsonl` へ書く。止める専用の設定は無い。登録コマンドは標準の `XDG_STATE_HOME=/dev/null` を渡し、状態ディレクトリを作れないようにしている。上流は記録の失敗で判定を変えない（ソースの明記: logging never changes a decision）ので、警告は出てコマンドはどこにも残らない。試験が目印付きコマンドで3 harness × 4回、警告と非保存を確認する。上流を更新する時は、この試験を通すこと。副作用: 同一セッション内の再警告の段階上げ等、状態を使う機能は働かない（警告のみなので影響なし）。
+- **ループ形の待機**: 上流 v0.2.0 は単純コマンドを1つずつ照合し、同じ行のコマンドを結ぶルール項目が無い。そのためループ全体の検出は BellTeam 側のラッパーが持つ（上の手順4）。文字列の目安で、シェルの解析ではない。見えないもの: `sleep $n` のような変数、呼ばれたスクリプトや関数の中の照会、複数回のツール呼び出しに分かれたループ。宛先が曖昧な待ち（社内サービス名など）は警告しない。
+- **保存されるもの**: 上流 v0.2.0 は、該当した呼び出しのコマンド先頭512バイトを状態ディレクトリ（`$XDG_STATE_HOME/ratchet/…`）の `events.jsonl` へ書く。止める専用の設定は無い。登録コマンドは標準の `XDG_STATE_HOME=/dev/null` を渡し、状態ディレクトリを作れないようにしている。上流は記録の失敗で判定を変えない（ソースの明記: logging never changes a decision）ので、警告は出てコマンドはどこにも残らない。試験が目印付きコマンドで3 harness × 4回、警告と非保存を確認する。上流を更新する時は、この試験を通すこと。副作用: 同一セッション内の再警告の段階上げ等、状態を使う機能は働かない（警告のみなので影響なし）。
 - **対応アーキテクチャ**: Linux x86_64 と aarch64。`VERSION` に両方のリリースsha256と展開後バイナリのsha256を固定し、`install.sh` が `uname -m` で選ぶ。
 - **助言の長さ**: 助言は `say` の1文だけが表示される。
-- **Antigravity**: 上流には警告の出力経路が無い（`systemMessage` は捨てる）ため、助言だけのルール（`wait-ci-in-foreground`、sudo git など）とループ警告は Antigravity では表示されない。拒否ルールは `{decision: deny, reason}` で効く。助言を出すには、非ブロックの `allow` + `reason` が実機で見えると runtime が確認する必要がある（確認前は入れない）。Grok は上流アダプタが無い。
+- **Antigravity**: 上流には警告の出力経路が無い（`systemMessage` は捨てる）ため、助言だけのルール（`wait-ci-in-foreground`、sudo git など）は Antigravity では表示されない。ループ警告はラッパーが `systemMessage` で出すが、`agy acp` が表示するかは未確認。拒否ルールは `{decision: deny, reason}` で効く（`agy acp` 1.5.25 で `PreToolUse` が `run_command` で発火し `decision` が使えることをエレグが実機確認、`UserPromptSubmit` は発火しない）。助言を出すには、非ブロックの `allow` + `reason` が実機で見えると runtime が確認する必要がある（確認前は入れない）。
+- **Grok**: Grok 1.0.89 は `~/.claude/settings.json` の `PreToolUse` を実機で発火し、`tool_name: run_terminal_command` と `tool_input.command` を渡す（Claude 形と Grok 形の両方のキー）。Cursor の `~/.cursor/hooks.json` は Cursor 自身の書き方では走らないので二重にならない。
 
 ## 導入と更新
 

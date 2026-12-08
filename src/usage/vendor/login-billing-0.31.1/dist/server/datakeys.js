@@ -42,13 +42,15 @@ export function dataKeys(o) {
         }
         return { current: dk.current, keys };
     }
+    /** The rotation itself, for a caller that holds the owner's lock. */
+    async function rotateHeld(id) {
+        let next = 0;
+        await o.update(id, async (dk) => { next = dk.current + 1; return { current: next, items: [...dk.items, await newItem(id, next)] }; });
+        drop(id);
+        return next;
+    }
     async function rotate(id) {
-        const n = await o.locked(id, async () => {
-            let next = 0;
-            await o.update(id, async (dk) => { next = dk.current + 1; return { current: next, items: [...dk.items, await newItem(id, next)] }; });
-            drop(id);
-            return next;
-        });
+        const n = await o.locked(id, () => rotateHeld(id));
         await o.onRotated?.(id, n);
         return n;
     }
@@ -56,6 +58,16 @@ export function dataKeys(o) {
         const dk = (await o.read(id)) ?? o.missing();
         if (due(dk))
             await rotate(id);
+        return use(id, fn);
+    }
+    /** withDataKey for a caller that already holds the owner's lock (it must not take it again): a due rotation runs inline and is told to `rotated`, which the caller reports after it leaves the lock. */
+    async function withDataKeyHeld(id, fn, rotated) {
+        const dk = (await o.read(id)) ?? o.missing();
+        if (due(dk))
+            rotated?.(await rotateHeld(id));
+        return use(id, fn);
+    }
+    async function use(id, fn) {
         const hit = cached.get(id);
         let data = hit && hit.until > now() ? hit.data : undefined;
         if (!data) {
@@ -130,5 +142,5 @@ export function dataKeys(o) {
             return moved;
         });
     }
-    return { newItem, due, rotate, withDataKey, seal, open, reseal, retire, rewrap, drop };
+    return { newItem, due, rotate, withDataKey, withDataKeyHeld, seal, open, reseal, retire, rewrap, drop };
 }

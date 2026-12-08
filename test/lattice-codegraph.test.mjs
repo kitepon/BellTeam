@@ -14,7 +14,10 @@ test('lattice code graph: the E1 file is valid, MCP only, for every CLI, and E2 
   assert.deepEqual(parsed.servers.map(item => `${item.harness}:${item.name}`).sort(),
     ['claude', 'codex', 'cursor', 'gemini', 'grok'].map(harness => `${harness}:lattice-code-graph`))
   assert.ok(parsed.servers.every(item => item.entry.command === '/usr/local/bin/lattice-mcp'))
-  assert.deepEqual(parsed.hooks, {})
+  // Official `lattice hooks emit` (0.123.0) knows claude/codex/cursor only; antigravity and grok have no official host, so none is registered for them.
+  assert.deepEqual(Object.keys(parsed.hooks).sort(), ['claude', 'codex', 'cursor'])
+  assert.deepEqual(Object.values(parsed.hooks).flatMap(native => Object.keys(native)).sort(), ['UserPromptSubmit', 'UserPromptSubmit', 'beforeSubmitPrompt'])
+  for (const [host, native] of Object.entries(parsed.hooks)) assert.ok(JSON.stringify(native).includes(`hooks emit --host ${host}`) && parsed.owns.some(part => JSON.stringify(native).includes(part)))
   const e2 = (await read('config/harness-products.json')).find(item => item.product === 'lattice')
   assert.equal(e2.file, '/app/config/lattice-harness-entries.json')
 })
