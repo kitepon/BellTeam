@@ -58,16 +58,33 @@ public sealed class ImageViewerTests
     [InlineData("/api/message-images/owner/", "image.png")]
     public void TheSavedNameIsTheUrlsLastSegmentWithTheExtensionOfTheBytes(string path, string expected) => Assert.Equal(expected, ImageActions.FileName(path, Png));
 
-    [Fact]
+    [Fact, System.Runtime.Versioning.SupportedOSPlatform("linux")]
     public async Task OpenWithWritesTheOriginalBytesAndReportsAFailedOpener()
     {
         string? opened = null;
         await ImageActions.OpenWithAsync("viewer-test.png", Png, file => { opened = file; return Task.FromResult(0); });
         Assert.Equal(Png, await File.ReadAllBytesAsync(opened!));
+        Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(opened!));   // SEC-175: private file in a private folder
+        Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(Path.GetDirectoryName(opened!)!));
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => ImageActions.OpenWithAsync("viewer-test.png", Png, _ => Task.FromResult(3)));
         Assert.Equal(ImageActions.OpenWithMissing, error.Message);   // exit code 3: no app for the type; the tool name and the code stay out of the words
         Assert.DoesNotContain("xdg-open", error.Message);
         Assert.Equal(ImageActions.OpenWithFailed, (await Assert.ThrowsAsync<InvalidOperationException>(() => ImageActions.OpenWithAsync("viewer-test.png", Png, _ => Task.FromResult(4)))).Message);
+    }
+
+    [Fact]
+    public async Task OpenWithIgnoresAPredictableFolderAndASymlinkInIt()   // SEC-175
+    {
+        var decoy = Path.Combine(Path.GetTempPath(), "bellteam-images"); var victim = Path.Combine(Path.GetTempPath(), "sec175-victim-" + Guid.NewGuid());
+        await File.WriteAllTextAsync(victim, "keep"); Directory.CreateDirectory(decoy); var link = Path.Combine(decoy, "sec175.png"); File.CreateSymbolicLink(link, victim);
+        try
+        {
+            string? opened = null;
+            await ImageActions.OpenWithAsync("sec175.png", Png, file => { opened = file; return Task.FromResult(0); });
+            Assert.Equal("keep", await File.ReadAllTextAsync(victim));
+            Assert.NotEqual(decoy, Path.GetDirectoryName(opened!));
+        }
+        finally { File.Delete(link); File.Delete(victim); }
     }
 
     [Fact]
