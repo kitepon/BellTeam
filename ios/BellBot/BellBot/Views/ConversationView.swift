@@ -101,6 +101,8 @@ private struct ConversationContent: View {
     @State private var jumpHighlight: (id: String, highlight: MarkdownHighlight)?
     @State private var errorText: String?
     @State private var initialLoadFailed = false
+    /// Consecutive failed reads; the read task keyed on it re-reads after a capped wait until one works.
+    @State private var loadFailures = 0
     #if !targetEnvironment(macCatalyst)
     @State private var showingDetail = false
     #endif
@@ -298,6 +300,11 @@ private struct ConversationContent: View {
             if case .failure(let error) = result { errorText = error.localizedDescription }
         }
         .task(id: scenePhase) { if scenePhase == .active { await load() } }
+        .task(id: loadFailures) {
+            guard loadFailures > 0 else { return }
+            try? await Task.sleep(for: .seconds(min(30, 1 << min(loadFailures, 5))))
+            if !Task.isCancelled { await load() }
+        }
         .onChange(of: scenePhase) { _, next in
             if next != .active {
                 reader.task?.cancel()
@@ -870,6 +877,7 @@ private struct ConversationContent: View {
             loading = false
             errorText = nil
             initialLoadFailed = false
+            loadFailures = 0
             do {
                 let queued = try await waiting
                 try Task.checkCancellation()
@@ -882,6 +890,7 @@ private struct ConversationContent: View {
             catch {
                 guard !stale() else { return }
                 errorText = error.localizedDescription
+                loadFailures += 1
                 store.api.diagnostics.report(error, path: target.path + "/queue", method: "GET", observation: .read(error, retainedData: true))
             }
         } catch let error where BellAPIError.isAuthenticationError(error) {
@@ -891,6 +900,7 @@ private struct ConversationContent: View {
             if stale() || awaitingSendResponse { loading = false; return }
             errorText = error.localizedDescription
             initialLoadFailed = true
+            loadFailures += 1
             store.api.diagnostics.report(error, path: target.path + "/messages", method: "GET", observation: .read(error, retainedData: !messages.isEmpty))
         }
         loading = false
@@ -955,12 +965,14 @@ private struct ConversationContent: View {
             }
             errorText = nil
             initialLoadFailed = false
+            loadFailures = 0
         } catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch is CancellationError { }
         catch {
             if awaitingSendResponse { return }
             errorText = error.localizedDescription
             if messages.isEmpty { initialLoadFailed = true }
+            loadFailures += 1
             store.api.diagnostics.report(error, path: target.path + "/messages", method: "GET", observation: .read(error, retainedData: !messages.isEmpty))
         }
     }

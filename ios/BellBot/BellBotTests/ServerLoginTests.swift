@@ -205,6 +205,12 @@ final class ServerLoginTests: XCTestCase {
         await waitUntil("自動で読み直して先へ進む") { if case .serverLogin = store.phase { true } else { false } }
     }
 
+    func testReadUntilDoneReadsAgainAfterAFailure() async {
+        var calls = 0
+        await AppStore.readUntilDone { calls += 1; return calls == 2 }
+        XCTAssertEqual(calls, 2)
+    }
+
     func testLocalServerProbeReturnsTrueForReachableStatusesAndFalseForServerError() async {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [ServerLoginProtocol.self]
