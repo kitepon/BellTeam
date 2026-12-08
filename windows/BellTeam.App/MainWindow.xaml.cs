@@ -128,6 +128,19 @@ public partial class MainWindow : Window, IInspectorHost
     }
     private void Row_ContextMenuOpening(object sender, ContextMenuEventArgs e) { if (sender is FrameworkElement { DataContext: ConversationEntry { IsMember: false } }) e.Handled = true; }
     // a480: one PATCH per click, never resent on failure (a repeat gives the same result); the roster comes back in the server's order.
+    private static bool? RoomGroup(object sender) => (sender as FrameworkElement)?.DataContext is System.Windows.Data.CollectionViewGroup group ? group.Items.OfType<ConversationEntry>().FirstOrDefault()?.Target.IsRoom : null;
+    private void Fold_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (RoomGroup(sender) is not { } rooms) return;
+        try { ((System.Windows.Controls.Primitives.ToggleButton)sender).IsChecked = !SidebarFold.IsExpanded(rooms); }
+        catch (Exception error) { model.ReportActionError(AppStrings.SettingsPages_DisplayPage_5(UserError.Text(error))); }
+    }
+    private void Fold_Click(object sender, RoutedEventArgs e)
+    {
+        if (RoomGroup(sender) is not { } rooms) return;
+        try { SidebarFold.Set(rooms, ((System.Windows.Controls.Primitives.ToggleButton)sender).IsChecked != true); }
+        catch (Exception error) { model.ReportActionError(AppStrings.SettingsPages_DisplayPage_5(UserError.Text(error))); }
+    }
     private async void Pin_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: ConversationEntry entry }) return;
