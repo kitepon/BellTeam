@@ -136,6 +136,12 @@ struct StoreAccountCard: View {
             guard let body = appStore.serverURL else { return }
             do {
                 recovery = try appStore.localAccount.makeRegisteredDeviceRecovery(for: body, cookieStorage: appStore.api.cookieStorage)
+                #if DEBUG
+                let arguments = ProcessInfo.processInfo.arguments
+                if arguments.contains("-bellbot-preview-handover-qr") {
+                    recovery?.setPreviewEnrollment(qr: "lbq4:preview", handOver: true)
+                }
+                #endif
             } catch {
                 recoverySetupError = LocalAccount.words(error)
             }
@@ -197,8 +203,7 @@ struct StoreAccountCard: View {
                     Image(uiImage: image).interpolation(.none).resizable().scaledToFit().frame(width: 200, height: 200)
                         .accessibilityLabel("確認用のQRコード")
                 }
-                Text(LocalAccount.qrGuidance).font(BellTheme.secondaryFont).accessibilityIdentifier("store-qr-guidance")
-                if let code = request.code { JoinCodeBlock(code: code, hint: JoinCodeWords.ownHint) }
+                ChildBoundCodeView(initialCode: request.code, boundCode: account.boundCode, hint: JoinCodeWords.ownHint).id(request.qr)
                 ReturnLinkPasteBox(account: account)
                 ProgressView("スマホの返事を待っています（\(request.expiresAt.formatted(date: .omitted, time: .shortened))まで）")
                 Button("やめる") { account.cancelRequest() }.buttonStyle(.bordered).accessibilityIdentifier("store-request-cancel")
@@ -263,14 +268,10 @@ struct RegisteredDeviceRecoveryCard: View {
     @State private var enrollmentRole: KeyholeRole?
     @State private var enrollmentLink = ""
     @State private var confirmingRecovery = false
-    @State private var code = ""
     @State private var busy = false
     @State private var errorText: String?
-    @State private var returnLink: LocalAccount.Return?
-    @State private var addition: CheckedContinuation<Bool, Never>?
-    @State private var submittedCode: String?
-    /// The pasted code that waits for the parent's first Apple or Google sign-in (contract 1.73: it happens here, on demand).
-    @State private var signInForCode: String?
+    /// 1.75: a working parent hands its role to this device; it asks for Apple or Google first, then shows the code.
+    @State private var choosingHandOver = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -280,20 +281,17 @@ struct RegisteredDeviceRecoveryCard: View {
                     if entry == nil {
                         enrollmentControls
                     } else if entry?.role == .child {
-                        Button("使えない親端末から引き継ぐ") { confirmingRecovery = true }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(busy)
-                    } else {
-                        Text("この端末は親端末です。")
-                        TextField("別の端末の参加コード", text: $code)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .textFieldStyle(.roundedBorder)
-                        Button("別の端末を承認する") {
-                            submittedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if recovery.enrollmentQR != nil || recovery.pendingAdd != nil {
+                            enrollmentControls
+                        } else {
+                            Button("使えない親端末から引き継ぐ") { confirmingRecovery = true }
+                                .buttonStyle(.borderedProminent)
+                                .disabled(busy)
+                            handOverButton
                         }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(busy || code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    } else {
+                        // Approving another device lives in the one card above (scan or paste, Apple or Google).
+                        Text("この端末は親端末です。")
                     }
                     if busy { ProgressView() }
                 }
@@ -303,13 +301,13 @@ struct RegisteredDeviceRecoveryCard: View {
             if let errorText {
                 Text(errorText).font(BellTheme.secondaryFont).foregroundStyle(.red)
             }
+            if let failure = recovery.enrollmentFailure {
+                Text(failure).font(BellTheme.secondaryFont).foregroundStyle(.red)
+            }
         }
         .task { await readRole() }
-        .task(id: submittedCode) {
-            guard let submittedCode else { return }
-            await approve(submittedCode)
-            self.submittedCode = nil
-        }
+        .onChange(of: recovery.enrolled) { _, new in if let new { entry = new } }
+        .onChange(of: recovery.roleVersion) { _, _ in Task { await readRole() } }
         .confirmationDialog("親端末の役割を引き継ぎますか？", isPresented: $confirmingRecovery, titleVisibility: .visible) {
             Button("Appleで引き継ぐ") { Task { await recover(provider: "apple") } }
             if offersGoogle {
@@ -319,6 +317,13 @@ struct RegisteredDeviceRecoveryCard: View {
         } message: {
             Text("これまでの親端末はサインアウトされます。この端末が親になり、登録済みの子端末は残ります。")
         }
+        .confirmationDialog(Self.handOverTitle, isPresented: $choosingHandOver, titleVisibility: .visible) {
+            Button("Appleで引き継ぐ") { Task { await handOver(provider: "apple") } }
+            if offersGoogle {
+                Button("Googleで引き継ぐ") { Task { await handOver(provider: "google") } }
+            }
+            Button("やめる", role: .cancel) {}
+        } message: { Text(Self.handOverMessage) }
         .confirmationDialog("この端末を登録しますか？",
                             isPresented: Binding(get: { enrollmentRole != nil }, set: { if !$0 { enrollmentRole = nil } }),
                             titleVisibility: .visible, presenting: enrollmentRole) { role in
@@ -338,35 +343,11 @@ struct RegisteredDeviceRecoveryCard: View {
                 Text("既存の親端末と同じアカウントでサインインします。")
             }
         }
-        .confirmationDialog("別の端末を承認する", isPresented: Binding(get: { signInForCode != nil }, set: { if !$0 { signInForCode = nil } }), titleVisibility: .visible) {
-            Button("Appleでサインイン") { Task { await signInThenApprove("apple") } }
-            if offersGoogle {
-                Button("Googleでサインイン") { Task { await signInThenApprove("google") } }
-            }
-            Button("やめる", role: .cancel) {}
-        }
-        .sheet(isPresented: Binding(get: { addition != nil }, set: { if !$0 { answer(false) } })) {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("別の端末を承認しますか").font(.title2.bold())
-                Text("参加コードを出した端末を子として登録します。")
-                HStack {
-                    Button("承認") { answer(true) }.buttonStyle(.bellPrimary)
-                    Button("やめる", role: .cancel) { answer(false) }.buttonStyle(.bordered)
-                }
-            }
-            .padding(24)
-            .presentationDetents([.medium])
-        }
-        .sheet(item: $returnLink) { back in LocalReturnSheet(back: back) { returnLink = nil } }
-        .onDisappear {
-            submittedCode = nil
-            answer(false)
-        }
     }
 
     @ViewBuilder private var enrollmentControls: some View {
         if recovery.pendingAdd != nil {
-            Button("子端末の登録を再試行する") {
+            Button(recovery.enrollmentHandOver ? Self.handOverRetry : String(localized: "子端末の登録を再試行する")) {
                 Task { await perform { entry = try await recovery.finishEnrollment() } }
             }
             .buttonStyle(.borderedProminent)
@@ -381,8 +362,16 @@ struct RegisteredDeviceRecoveryCard: View {
                 }
             }
             .disabled(busy)
-        } else if let enrollmentCode = recovery.enrollmentCode {
-            JoinCodeBlock(code: enrollmentCode, hint: String(localized: "親端末の「別の端末を承認する」に参加コードを貼り付けてください。"))
+        } else if let qr = recovery.enrollmentQR {
+            if let image = ServerLoginView.qrImage(qr) {
+                Image(uiImage: image).interpolation(.none).resizable().scaledToFit().frame(width: 200, height: 200)
+                    .padding(10).background(.white, in: RoundedRectangle(cornerRadius: 8))
+                    .accessibilityLabel("確認用のQRコード").accessibilityIdentifier("settings-enrollment-qr")
+            }
+            // The code is made only when asked (one more identity proof), so the QR shows after the single sign-in.
+            ChildBoundCodeView(initialCode: recovery.enrollmentCode, boundCode: recovery.boundCode,
+                               guidance: recovery.enrollmentHandOver ? LocalAccount.handOverQRGuidance : LocalAccount.qrGuidance,
+                               hint: String(localized: "親端末の「別の端末を承認する」に参加コードを貼り付けてください。")).id(qr)
             if let expiresAt = recovery.enrollmentExpiresAt {
                 Text(ChildJoinWords.until(expiresAt))
             }
@@ -390,7 +379,7 @@ struct RegisteredDeviceRecoveryCard: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textFieldStyle(.roundedBorder)
-            Button("子端末の登録を完了する") {
+            Button(recovery.enrollmentHandOver ? Self.handOverFinish : String(localized: "子端末の登録を完了する")) {
                 let text = enrollmentLink.trimmingCharacters(in: .whitespacesAndNewlines)
                 Task { await perform { entry = try await recovery.takeEnrollment(text); enrollmentLink = "" } }
             }
@@ -408,7 +397,25 @@ struct RegisteredDeviceRecoveryCard: View {
             Button("子端末として登録する") { enrollmentRole = .child }
                 .buttonStyle(.borderedProminent)
                 .disabled(busy)
+            handOverButton
         }
+    }
+
+    static let handOverFinish = String(localized: "親の引き継ぎを完了する")
+    static let handOverRetry = String(localized: "親の引き継ぎを再試行する")
+    static let handOverTitle = String(localized: "機種変更で親を引き継ぎますか？")
+    static let handOverMessage = String(localized: "今も使えている古い親端末が手元にある時の引き継ぎです。この端末に出るQRコードを古い親端末のカメラで読みます。読めない時は、参加コードを作り、古い親端末の「別の端末を承認する」に貼り付けてください。古い親端末が使えない時は「使えない親端末から引き継ぐ」を使ってください。")
+
+    /// 1.75: the working-parent hand-over, a quiet link in Settings (Layer 2 no longer has it).
+    private var handOverButton: some View {
+        Button("機種変更で親を引き継ぐ（古い親端末が使える時）") { choosingHandOver = true }
+            .buttonStyle(.plain).font(.footnote).foregroundStyle(BellTheme.muted)
+            .disabled(busy)
+            .accessibilityIdentifier("settings-handover")
+    }
+
+    private func handOver(provider: String) async {
+        await perform { try await recovery.requestCode(provider: provider, handOver: true) }
     }
 
     private func enroll(_ role: KeyholeRole, provider: String?) async {
@@ -416,7 +423,7 @@ struct RegisteredDeviceRecoveryCard: View {
             if role == .parent {
                 entry = try await recovery.startParent()
             } else if let provider {
-                try await recovery.requestChildCode(provider: provider)
+                try await recovery.requestCode(provider: provider, handOver: false)
             }
         }
     }
@@ -445,46 +452,6 @@ struct RegisteredDeviceRecoveryCard: View {
         await perform {
             entry = try await Self.recoverRegisteredChild(recovery, provider: provider)
         }
-    }
-
-    /// Contract 1.73 (11.2): a parent that started with no sign-in signs in here, the first time it adds a device; the sign-in binds its key in place (no new key, no leave).
-    private func approve(_ text: String) async {
-        if await recovery.form.keptSignIn() == nil { signInForCode = text; return }
-        await answerCode(text)
-    }
-
-    private func signInThenApprove(_ provider: String) async {
-        guard let text = signInForCode else { return }
-        signInForCode = nil
-        await perform { try await recovery.form.signInLocal(provider) }
-        guard await recovery.form.keptSignIn() != nil else { return }
-        await answerCode(text)
-    }
-
-    private func answerCode(_ text: String) async {
-        await perform {
-            if let link = try await recovery.form.answerReplacementCode(text, confirm: { role in
-                await confirmAddition(role)
-            }) {
-                returnLink = LocalAccount.Return(link: link, words: nil)
-                code = ""
-            }
-        }
-    }
-
-    @MainActor private func confirmAddition(_ role: KeyholeRole) async -> Bool {
-        guard !Task.isCancelled else { return false }
-        guard role == .child else {
-            errorText = String(localized: "子として登録する端末の参加コードを入力してください。")
-            return false
-        }
-        return await withCheckedContinuation { addition = $0 }
-    }
-
-    private func answer(_ accepted: Bool) {
-        let decision = addition
-        addition = nil
-        decision?.resume(returning: accepted)
     }
 
     private func perform(_ work: () async throws -> Void) async {
@@ -526,12 +493,23 @@ struct LocalReturnSheet: View {
 
 /// 返事の前の確認。自分で始めたものだけ承認してもらう。QRの読み取りでもカメラからのリンクでも出るので、画面でなく根（RootView）が持つ。
 struct LocalApprovalSheet: View {
+        var role: KeyholeRole?
         let onAnswer: (Bool) -> Void
+
+        /// 1.75: a hand-over of the parent role says that this device steps down; an ordinary add keeps the old words.
+        static func title(_ role: KeyholeRole?) -> String {
+            role == .parent ? String(localized: "親の引き継ぎを承認しますか") : String(localized: "別の端末を承認しますか")
+        }
+        static func message(_ role: KeyholeRole?) -> String {
+            role == .parent
+                ? String(localized: "読み取ったQRの端末を新しい親にします。承認すると、この端末は親ではなくなります。その端末が目の前にあり、自分で始めたものだけ承認してください。")
+                : String(localized: "この端末の購読の証明を、読み取ったQRの端末へ送ります。その端末が目の前にあり、自分で始めたものだけ承認してください。")
+        }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
-                Text("別の端末を承認しますか").font(.title2.bold())
-                Text("この端末の購読の証明を、読み取ったQRの端末へ送ります。その端末が目の前にあり、自分で始めたものだけ承認してください。")
+                Text(Self.title(role)).font(.title2.bold())
+                Text(Self.message(role))
                     .font(.subheadline).foregroundStyle(BellTheme.muted)
                 HStack {
                     Button("承認") { onAnswer(true) }.buttonStyle(.bellPrimary).accessibilityIdentifier("store-allow")

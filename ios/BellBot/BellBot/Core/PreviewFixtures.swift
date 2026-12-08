@@ -78,6 +78,7 @@ extension AppStore {
             }
         }
         if arguments.contains("-bellbot-preview-settings") { try! prepareSettingsPreview() }
+        if arguments.contains("-bellbot-preview-approval-parent") { localAccount.setPreviewApproval(.parent) }
         // 相関図を直接開く（iPhone/iPadはタブ、Macは窓をDesktopWorkspaceViewが開く）。
         if arguments.contains("-bellbot-preview-work-graph") { selectedTab = 4 }
         // `-bellbot-preview-seat-approval [tui]`: a seat waiting on a tool approval (the list badge and the card on ユキ's screen); `tui` = no command text.

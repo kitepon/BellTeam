@@ -276,10 +276,15 @@ private struct LocalLinkHost: ViewModifier {
             .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                 if let url = activity.webpageURL { Task { await account.open(link: url, child: openChild) } }
             }
-            .sheet(item: Binding(get: { account.approval }, set: { if $0 == nil { account.answer(false) } })) { _ in
-                LocalApprovalSheet { account.answer($0) }
+            .sheet(item: Binding(get: { account.approval }, set: { if $0 == nil { account.answer(false) } })) { prompt in
+                LocalApprovalSheet(role: prompt.role) { account.answer($0) }
             }
             .sheet(item: $account.returnLink) { back in LocalReturnSheet(back: back) { account.returnLink = nil } }
+            .confirmationDialog("別の端末を承認する", isPresented: Binding(get: { account.choosingProvider }, set: { if !$0 { account.chooseProvider(nil) } }), titleVisibility: .visible) {
+                Button("Appleでサインイン") { account.chooseProvider("apple") }
+                Button("Googleでサインイン") { account.chooseProvider("google") }
+                Button("やめる", role: .cancel) { account.chooseProvider(nil) }
+            }
             .alert(item: $account.outcome) { result in
                 Alert(title: Text(result.title ?? (result.isError ? "承認できませんでした" : "別の端末を承認しました")), message: Text(result.code.map { "\(result.text)（\($0)）" } ?? result.text), dismissButton: .default(Text("閉じる")))
             }

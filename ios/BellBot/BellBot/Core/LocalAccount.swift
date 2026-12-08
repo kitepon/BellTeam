@@ -28,8 +28,25 @@ final class RegisteredDeviceRecovery: ObservableObject {
     let client: KeyholeClient
     let keys: DeviceKeys
     @Published private(set) var enrollmentCode: String?
+    /// The QR of the open request, shown beside the code: the old parent reads it and the answer comes back over the LAN.
+    @Published private(set) var enrollmentQR: String?
     @Published private(set) var pendingAdd: Add?
+    /// True while the open request or the retained add is a parent hand-over (1.75), so the words name the right role.
+    @Published private(set) var enrollmentHandOver = false
+    /// Set when the LAN (or a pasted link) completed the enrollment; the card shows the new role at once.
+    @Published private(set) var enrolled: KeyholeEntry?
+    @Published private(set) var enrollmentFailure: String?
+    /// Bumped when this device's role may have changed from outside the card (it approved a hand-over): the card reads the role again.
+    @Published private(set) var roleVersion = 0
     private var enrollment: LocalRequest?
+    private var waiter: Task<KeyholeEntry, Error>?
+
+    func roleChanged() { roleVersion += 1 }
+
+    #if DEBUG
+    /// 画面確認用: the screen after the Apple / Google choice. The simulator has no Apple ID to sign in with, so the request's QR is a placeholder (the code is made on demand).
+    func setPreviewEnrollment(qr: String, handOver: Bool) { enrollmentQR = qr; enrollmentHandOver = handOver }
+    #endif
 
     init(base: URL, form: LocalForm, client: KeyholeClient, keys: DeviceKeys) {
         self.base = base
@@ -52,32 +69,73 @@ final class RegisteredDeviceRecovery: ObservableObject {
         catch let error as LoginBillingError where error.code == "key_missing" || error.code == "not_signed_in" { _ = try await client.start() }
     }
 
-    func requestChildCode(provider: String) async throws {
-        let request = try await form.makeRequest(provider: provider, handOver: false)
+    /// handOver: the person's choice to take the parent role from a working old parent (1.75: Settings only).
+    /// The QR and the code both stay; the request waits for the LAN answer (the old parent reads the QR) and takes a pasted return link as well. Either one completes the enrollment once.
+    func requestCode(provider: String, handOver: Bool) async throws {
+        let request = try await form.makeRequest(provider: provider, handOver: handOver)
         do {
-            let code = try await request.boundCode()
             try Task.checkCancellation()
             enrollment = request
-            enrollmentCode = code
+            // 1.75: the QR shows after this one sign-in; the code is made only when the person asks (`boundCode`), with its own proof.
+            enrollmentCode = request.code
+            enrollmentQR = request.qr
+            enrollmentHandOver = handOver
+            enrollmentFailure = nil
+            let waiting = Task { [weak self] in
+                let outcome = try await request.awaitOutcome()
+                guard let add = outcome.add, let self else { throw LoginBillingError(code: "request_invalid") }
+                return try await self.completeEnrollment(add)
+            }
+            waiter = waiting
+            Task { [weak self] in
+                do { _ = try await waiting.value }
+                catch let error as LoginBillingError where error.code == "request_gone" {}
+                catch { self?.failEnrollment(error) }
+            }
         } catch {
             request.close()
             throw error
         }
     }
 
-    func cancelEnrollment() {
-        enrollment?.close()
-        enrollment = nil
-        enrollmentCode = nil
+    /// The join code of the open request, made on demand (one more identity proof); the same words a Layer-2 child uses.
+    func boundCode() async throws -> String {
+        guard let enrollment else { throw LoginBillingError(code: "request_gone") }
+        let code = try await enrollment.boundCode()
+        enrollmentCode = code
+        return code
     }
 
-    func takeEnrollment(_ link: String) async throws -> KeyholeEntry {
-        guard enrollment != nil else { throw LoginBillingError(code: "request_gone") }
-        let outcome = try await form.take(link)
+    func cancelEnrollment() {
+        enrollment?.close()
+        clearRequest()
+    }
+
+    private func clearRequest() {
         enrollment = nil
         enrollmentCode = nil
-        guard let add = outcome.add else { throw LoginBillingError(code: "request_invalid") }
-        return try await finishEnrollment(add)
+        enrollmentQR = nil
+        waiter = nil
+    }
+
+    private func failEnrollment(_ error: Error) {
+        guard enrollment != nil || pendingAdd != nil else { return }
+        enrollmentFailure = LocalAccount.words(error)
+        if pendingAdd == nil { clearRequest() }
+    }
+
+    private func completeEnrollment(_ add: Add) async throws -> KeyholeEntry {
+        clearRequest()
+        let entry = try await finishEnrollment(add)
+        enrolled = entry
+        return entry
+    }
+
+    /// A pasted return link goes to the same open request; the one waiter finishes the enrollment, so the add is sent once.
+    func takeEnrollment(_ link: String) async throws -> KeyholeEntry {
+        guard enrollment != nil, let waiter else { throw LoginBillingError(code: "request_gone") }
+        _ = try await form.take(link)
+        return try await waiter.value
     }
 
     func finishEnrollment(_ add: Add? = nil) async throws -> KeyholeEntry {
@@ -85,6 +143,8 @@ final class RegisteredDeviceRecovery: ObservableObject {
         guard let pendingAdd else { throw LoginBillingError(code: "request_gone") }
         let entry = try await client.sendAdd(pendingAdd)
         self.pendingAdd = nil
+        enrollmentFailure = nil
+        enrollmentHandOver = false
         return entry
     }
 
@@ -96,6 +156,7 @@ final class RegisteredDeviceRecovery: ObservableObject {
             entry = nil
         }
         pendingAdd = nil
+        enrollmentHandOver = false
         return entry
     }
 }
@@ -108,7 +169,8 @@ final class LocalAccount: ObservableObject {
     struct Request: Equatable { let qr: String; let expiresAt: Date; var code: String? = nil }
     /// The answer that did not reach the wanting device over the LAN (login-billing 1.60): the link back to it, and why when the library says.
     struct Return: Identifiable, Equatable { let link: String; let words: String?; var id: String { link } }
-    struct ApprovalPrompt: Identifiable, Equatable { let id = UUID() }
+    /// role: what the wanting device asks for as its hello says it (.parent = a hand-over of the parent role, 1.54); nil when none.
+    struct ApprovalPrompt: Identifiable, Equatable { let id = UUID(); let role: KeyholeRole? }
 
     @Published private(set) var paid: Paid?
     /// 最初の読み取りが済んだか。済むまで「購読が必要」の壁は出さない。
@@ -168,6 +230,8 @@ final class LocalAccount: ObservableObject {
     static let qrLead = String(localized: "この端末にQRを出します。2台は同じネットワーク（同じLAN）につないでください。")
     static let signInGuidance = String(localized: "すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。")
     static let qrGuidance = String(localized: "親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。")
+    /// 1.75 hand-over: the reader is the parent this device replaces, not a new parent.
+    static let handOverQRGuidance = String(localized: "今の親端末（機種変更前の端末）のカメラでQRコードを読んでください。")
 
     /// Layer 1 (contract 1.68/1.69 11.12, Owner addendum 2026-12-03): the App Store introductory offer, announced on the main screen. Matches the store: ASC 6816773787 has one FREE_TRIAL, ONE_MONTH, JPN, no end date.
     static let freePeriodNotice = String(localized: "最初の1か月は無料です（App Storeの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。")
@@ -187,7 +251,9 @@ final class LocalAccount: ObservableObject {
         let play = PlayRules(packageName: "dev.kitepon.bellbot", products: [productId], publicKey: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAri9WbSLPgiw3xak9MEg8udMt8egmWdY7T3gM15nxWWPLmdWp08NXaXmDgRcHobfYn003GlaGxCzeZZktrJjjQHM28gteK4p2qnSkuVVkF9N/JIgyubCw7MQtu+jrsg24leLUfGJfOTHB5BO1sxr8g+x3HeKCfAlISaj/XpN0p6e05/lIf/vcQoDV3e72Dd5WXcDdoM9M7YCXhPSUFZ5ydxZSCOc/N/0uAvhXey/kEFjBu8rpth+n/a3gFzNDayXMcUri2yKazEww9EfDGbKoUrXQNGJOV91vpH5SKOV4IfgnHsoglxWkFTerfVUgVqrTUhV2Nh8kMPyEw2RUj/ZWQwIDAQAB")
         rules = LocalRules(apple: AppleRules(bundleIds: [bundleId], products: [productId], sandbox: true), play: play,
                            audiences: [bundleId, Self.appleServicesId] + Self.googleAudiences, googleClientId: google, appId: "dev.kitepon.bellbot")
-        form = LocalForm(rules: rules, anchor: Self.anchor, store: KeychainPassStore(service: "dev.kitepon.loginbilling.local", accessGroup: Self.passGroup))
+        // Layer 2 asks for a child key too (1.75): the parent's add for this key is kept and sent to the server once one is entered (`flushPendingAdd`, §11.13 recoverParent). The app id is a valid constant.
+        let keyholes = try! LocalKeyholes(appId: "dev.kitepon.bellbot", keys: keys)
+        form = LocalForm(rules: rules, anchor: Self.anchor, store: KeychainPassStore(service: "dev.kitepon.loginbilling.local", accessGroup: Self.passGroup), keyholes: keyholes)
         // A renewal or restore the Store delivers after launch (the device's copy can be behind on the first launch after an update) opens the app without 購入を復元.
         updates = Task { [weak self] in
             for await result in Transaction.updates {
@@ -202,6 +268,8 @@ final class LocalAccount: ObservableObject {
     #if DEBUG
     /// 試験用: この端末の購読確認の結果を直接置く（StoreKitに触れない）。
     func setPaid(_ value: Paid?) { paid = value; checked = true }
+    /// 画面確認用: the old parent's confirmation of a hand-over, without a second device (the library's own prompt is the same sheet).
+    func setPreviewApproval(_ role: KeyholeRole) { approval = ApprovalPrompt(role: role) }
     /// 画面確認用: QRの待ち画面を、ライブラリへ触れずに出す。
     func setPreviewRequest(_ qr: String, code: String? = nil) { request = Request(qr: qr, expiresAt: Date().addingTimeInterval(600), code: code) }
     #endif
@@ -255,6 +323,10 @@ final class LocalAccount: ObservableObject {
             found = Paid(productId: accepted.productId, until: accepted.until, store: accepted.store)
         }
         Self.log.notice("start own=\(own.count, privacy: .public) paid=\(found != nil, privacy: .public)")
+        #if DEBUG
+        // Screen checks (-bellbot-preview-paid): the simulator has no store contract, so the card says what the header says.
+        if ProcessInfo.processInfo.arguments.contains("-bellbot-preview-paid") { found = Paid(productId: productId, until: nil, store: "apple") }
+        #endif
         paid = found
         checked = true
     }
@@ -297,12 +369,28 @@ final class LocalAccount: ObservableObject {
     }
 
     static let entryPendingKey = "bellbot.localAccount.entryPending"
+    /// The parent's add for this device's child key, kept until the server takes it (it is a signed statement, no secret).
+    static let pendingAddKey = "bellbot.localAccount.pendingAdd"
 
     /// Runs the entry a paid start left open for lack of a server. A device that was only approved by a parent never set the flag, so it never starts an entry of its own.
     func resumePendingEntry(for store: AppStore) async {
-        guard UserDefaults.standard.bool(forKey: Self.entryPendingKey), hasLiveContract, store.serverURL != nil else { return }
+        guard hasLiveContract, store.serverURL != nil else { return }
+        await flushPendingAdd(for: store)
+        guard UserDefaults.standard.bool(forKey: Self.entryPendingKey) else { return }
         await run { try await self.openEntry(for: store) }
         if errorText == nil { UserDefaults.standard.removeObject(forKey: Self.entryPendingKey) }
+    }
+
+    /// A Layer-2 child's add goes to the server's keyhole ledger as soon as a server is entered, so this device becomes a child with no second enrollment. A failure keeps the add for the next try.
+    private func flushPendingAdd(for store: AppStore) async {
+        guard let body = store.serverURL, let data = UserDefaults.standard.data(forKey: Self.pendingAddKey),
+              let add = try? JSONDecoder().decode(Add.self, from: data) else { return }
+        await run {
+            let recovery = try self.makeRegisteredDeviceRecovery(for: body, cookieStorage: store.api.cookieStorage)
+            _ = try await recovery.finishEnrollment(add)
+            UserDefaults.standard.removeObject(forKey: Self.pendingAddKey)
+            recovery.roleChanged()
+        }
     }
 
     /// 「購入を復元」: App Storeの履歴を同期して、読み直す。
@@ -326,9 +414,11 @@ final class LocalAccount: ObservableObject {
             open = made
             request = Request(qr: made.qr, expiresAt: made.expiresAt, code: made.code)
             busy = false
-            let reply = try await made.awaitPaid()
-            if reply != nil { UserDefaults.standard.removeObject(forKey: Self.signedOutKey) }
-            message = reply == nil ? String(localized: "その端末には購読がありません。購読している端末で読み取ってください。") : String(localized: "購読を確認しました。")
+            let outcome = try await made.awaitOutcome()
+            if let add = outcome.add, let data = try? JSONEncoder().encode(add) { UserDefaults.standard.set(data, forKey: Self.pendingAddKey) }
+            if let refused = outcome.refused { throw LoginBillingError(code: refused) }
+            if outcome.paid != nil { UserDefaults.standard.removeObject(forKey: Self.signedOutKey) }
+            message = outcome.paid == nil ? String(localized: "その端末には購読がありません。購読している端末で読み取ってください。") : String(localized: "購読を確認しました。")
         } catch { errorText = Self.words(error) }
         open = nil
         request = nil
@@ -337,6 +427,12 @@ final class LocalAccount: ObservableObject {
     }
 
     func cancelRequest() { open?.close() }
+
+    /// The join code of the open Layer-2 request, made on demand (it needs one more identity proof).
+    func boundCode() async throws -> String {
+        guard let open else { throw LoginBillingError(code: "request_gone") }
+        return try await open.boundCode()
+    }
 
     /// A return link (lbr1) the parent copied, pasted on the waiting screen: the open request takes it, as when the link is opened.
     func takePasted(_ text: String) async {
@@ -365,10 +461,13 @@ final class LocalAccount: ObservableObject {
         // F2: with a server the answer runs on the roles form, so the first sign-in binds the unbound parent key in place and the add is signed with it (§11.2); with none there is no entry to add to.
         let answering = registeredRecovery?.form ?? form
         await run {
-            switch try await Self.answerWithSignIn(ask: { [weak self] in await self?.ask() ?? false },
+            switch try await Self.answerWithSignIn(ask: { [weak self] role in await self?.ask(role) ?? false },
                                                    answer: { confirm in try await answering.answer(qr: qr, confirm: confirm) },
-                                                   signIn: { try await answering.signInLocal("apple") }) {
-            case .sent: self.message = String(localized: "確認の返事を送りました。")
+                                                   signIn: {
+                guard let provider = await self.pickProvider() else { throw LoginBillingError(code: "signin_cancelled") }
+                try await answering.signInLocal(provider)
+            }) {
+            case .sent: self.message = String(localized: "確認の返事を送りました。"); self.registeredRecovery?.roleChanged()
             case .noPurchase: self.errorText = String(localized: "この端末には購読がありません。先に購読してください。")
             case .declined: break
             case .returnLink(let link, let cause): self.returnLink = Return(link: link, words: cause.flatMap(LocalWords.ja))
@@ -384,13 +483,13 @@ final class LocalAccount: ObservableObject {
     }
 
     /// The answer to one question, kept for the second answer after the sign-in (the library asks again on every answer).
-    static func answerWithSignIn(ask: @escaping @Sendable () async -> Bool,
-                                 answer: (@escaping @Sendable () async -> Bool) async throws -> LocalAnswer,
+    static func answerWithSignIn(ask: @escaping @Sendable (KeyholeRole?) async -> Bool,
+                                 answer: (@escaping @Sendable (KeyholeRole?) async -> Bool) async throws -> LocalAnswer,
                                  signIn: () async throws -> Void) async throws -> LocalAnswer {
         let kept = Kept()
-        let confirm: @Sendable () async -> Bool = {
+        let confirm: @Sendable (KeyholeRole?) async -> Bool = { role in
             if let value = kept.value { return value }
-            let value = await ask(); kept.value = value; return value
+            let value = await ask(role); kept.value = value; return value
         }
         do { return try await answer(confirm) }
         catch let error as LoginBillingError where error.code == "signin_required" {
@@ -423,10 +522,25 @@ final class LocalAccount: ObservableObject {
         await start()
     }
 
-    private func ask() async -> Bool {
+    /// The one approval path asks Apple or Google once when the device must sign in first; with no Google client it is Apple.
+    @Published private(set) var choosingProvider = false
+    private var providerChoice: CheckedContinuation<String?, Never>?
+
+    func chooseProvider(_ provider: String?) {
+        choosingProvider = false
+        providerChoice?.resume(returning: provider)
+        providerChoice = nil
+    }
+
+    private func pickProvider() async -> String? {
+        guard offersGoogle else { return "apple" }
+        return await withCheckedContinuation { providerChoice = $0; choosingProvider = true }
+    }
+
+    private func ask(_ role: KeyholeRole?) async -> Bool {
         await withCheckedContinuation { continuation in
             decision = continuation
-            approval = ApprovalPrompt()
+            approval = ApprovalPrompt(role: role)
         }
     }
 

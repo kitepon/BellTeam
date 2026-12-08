@@ -430817,262 +430817,6 @@
         }
       }
     },
-    "参加コードを出した端末を子として登録します。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registers the device that issued the join code as a child."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将生成加入码的设备注册为子设备。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "將產生加入碼的裝置註冊為子裝置。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "참가 코드를 발급한 기기를 자식으로 등록합니다."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra como hijo el dispositivo que generó el código de unión."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra como hijo el dispositivo que generó el código de unión."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistre comme enfant l’appareil qui a émis le code de participation."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistre comme enfant l’appareil qui a émis le code de participation."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registriert das Gerät, das den Beitrittscode erstellt hat, als Kind."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra come figlio il dispositivo che ha generato il codice di adesione."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra como filho o dispositivo que gerou o código de entrada."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regista como secundário o dispositivo que gerou o código de adesão."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registreert het apparaat dat de deelnamecode heeft aangemaakt als kind."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Регистрирует устройство, выдавшее код присоединения, как дочернее."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пристрій, що видав код приєднання, буде зареєстровано як дочірній."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Urządzenie, które wygenerowało kod dołączenia, zostanie zarejestrowane jako podrzędne."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Katılım kodunu oluşturan cihaz alt cihaz olarak kaydedilir."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thiết bị đã tạo mã tham gia sẽ được đăng ký làm thiết bị con."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "อุปกรณ์ที่สร้างรหัสเข้าร่วมจะถูกลงทะเบียนเป็นอุปกรณ์ย่อย"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perangkat yang membuat kode gabung akan didaftarkan sebagai perangkat anak."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peranti yang menjana kod sertai akan didaftarkan sebagai peranti anak."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जॉइन कोड बनाने वाला डिवाइस चाइल्ड के रूप में रजिस्टर होगा।"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "যে ডিভাইস জয়েন কোড তৈরি করেছে সেটি চাইল্ড হিসেবে নিবন্ধিত হবে।"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "சேர்வு குறியீட்டை உருவாக்கிய சாதனம் குழந்தையாகப் பதிவு செய்யப்படும்."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "జాయిన్ కోడ్ సృష్టించిన పరికరం చైల్డ్‌గా నమోదు అవుతుంది."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जॉइन कोड देणारे डिव्हाइस चाइल्ड म्हणून नोंदवले जाईल."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "જોઇન કોડ આપનાર ડિવાઇસ ચાઇલ્ડ તરીકે નોંધાશે."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಸೇರ್ಪಡೆ ಕೋಡ್ ನೀಡಿದ ಸಾಧನ ಚೈಲ್ಡ್ ಆಗಿ ನೋಂದಣಿಯಾಗುತ್ತದೆ."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ജോയിൻ കോഡ് നൽകിയ ഉപകരണം ചൈൽഡ് ആയി രജിസ്റ്റർ ചെയ്യുന്നു."
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਸ਼ਾਮਲ ਹੋਣ ਦਾ ਕੋਡ ਜਾਰੀ ਕਰਨ ਵਾਲੀ ਡਿਵਾਈਸ ਨੂੰ ਚਾਈਲਡ ਵਜੋਂ ਰਜਿਸਟਰ ਕਰਦਾ ਹੈ।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra com a fill el dispositiu que ha generat el codi d'unió."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaregistruje zařízení, které vydalo kód pro připojení, jako podřízené."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrerer enheden, der udstedte tilslutningskoden, som underordnet."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Καταχωρίζει ως παιδική τη συσκευή που εξέδωσε τον κωδικό συμμετοχής."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rekisteröi liittymiskoodin antaneen laitteen lapsilaitteeksi."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrira uređaj koji je izdao kôd za pridruživanje kao podređeni."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gyermekként regisztrálja a csatlakozási kódot kiadó eszközt."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrerer enheten som utstedte tilkoblingskoden, som barneenhet."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Înregistrează ca dispozitiv copil dispozitivul care a emis codul de alăturare."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaregistruje zariadenie, ktoré vydalo kód na pripojenie, ako podriadené."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kot podrejeno registrira napravo, ki je izdala kodo za pridružitev."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrerar enheten som utfärdade anslutningskoden som barnenhet."
-          }
-        }
-      }
-    },
     "子として登録する端末の参加コードを入力してください。" : {
       "localizations" : {
         "en" : {
@@ -432093,6 +431837,2566 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klistra in länken du kopierade på den överordnade enheten här"
+          }
+        }
+      }
+    },
+    "機種変更で親を引き継ぎますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switching devices and keeping your parent role?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "换新设备后要转移父设备身份吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換新裝置後要轉移父裝置身分嗎？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기를 바꿔서 부모를 이전하시겠어요?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cambias de dispositivo y quieres transferir el padre?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cambias de dispositivo y quieres transferir el padre?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous changez d’appareil et souhaitez transférer le parent ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous changez d’appareil et souhaitez transférer le parent ?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerät gewechselt und Eltern-Rolle übernehmen?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambi dispositivo e vuoi trasferire il genitore?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trocou de dispositivo e quer transferir o pai?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudou de dispositivo e quer transferir o principal?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van apparaat gewisseld en de ouder overdragen?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меняете устройство и хотите передать родителя?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передати роль батьківського пристрою під час заміни пристрою?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieść rolę urządzenia nadrzędnego przy zmianie urządzenia?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cihaz değişiminde ana cihaz rolü devredilsin mi?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển thiết bị chính khi đổi máy?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ย้ายอุปกรณ์หลักเมื่อเปลี่ยนเครื่องหรือไม่"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alihkan perangkat induk saat ganti perangkat?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alihkan peranti induk semasa tukar peranti?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिवाइस बदलने पर पैरेंट डिवाइस ट्रांसफ़र करें?"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডিভাইস বদলালে প্যারেন্ট ডিভাইস স্থানান্তর করবেন?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சாதனம் மாற்றும்போது பெற்றோர் சாதனத்தை மாற்றவா?"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పరికరం మార్చినప్పుడు పేరెంట్ పరికరాన్ని బదిలీ చేయాలా?"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिव्हाइस बदलताना पालक डिव्हाइस ट्रान्सफर करायचे?"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ડિવાઇસ બદલતી વખતે પેરેન્ટ ડિવાઇસ ટ્રાન્સફર કરવું છે?"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸಾಧನ ಬದಲಿಸುವಾಗ ಪೋಷಕ ಸಾಧನವನ್ನು ವರ್ಗಾಯಿಸಬೇಕೆ?"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഉപകരണം മാറ്റുമ്പോൾ പാരന്റ് ഏറ്റെടുക്കണോ?"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਡਿਵਾਈਸ ਬਦਲਣ ਵੇਲੇ ਪੇਰੈਂਟ ਨੂੰ ਤਬਦੀਲ ਕਰਨਾ ਹੈ?"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vols transferir el dispositiu pare en canviar de dispositiu?"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Převzít nadřazené zařízení při výměně zařízení?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du overføre den overordnede enhed ved skift af enhed?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να γίνει μεταφορά της γονικής συσκευής κατά την αλλαγή συσκευής;"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siirretäänkö päälaite laitetta vaihdettaessa?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenijeti nadređeni uređaj pri promjeni uređaja?"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Átveszi a szülő eszköz szerepét eszközcsere esetén?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du overføre foreldreenheten når du bytter enhet?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preiei dispozitivul părinte la schimbarea dispozitivului?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prevziať nadradené zariadenie pri výmene zariadenia?"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Želite prenesti nadrejeno napravo ob zamenjavi naprave?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vill du överföra föräldraenheten när du byter enhet?"
+          }
+        }
+      }
+    },
+    "機種変更で親を引き継ぐ（古い親端末が使える時）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer the parent role to a new device (old parent device still works)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "换新设备并转移父设备身份（旧父设备可用时）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換新裝置並轉移父裝置身分（舊父裝置可用時）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기를 바꿔 부모 이전(이전 부모 기기를 사용할 수 있을 때)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir el padre a un dispositivo nuevo (si el dispositivo padre anterior funciona)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir el padre a un dispositivo nuevo (si el dispositivo padre anterior funciona)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transférer le parent vers un nouvel appareil (si l’ancien appareil parent fonctionne)"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transférer le parent vers un nouvel appareil (si l’ancien appareil parent fonctionne)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eltern-Rolle auf neues Gerät übernehmen (altes Eltern-Gerät nutzbar)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trasferisci il genitore a un nuovo dispositivo (vecchio dispositivo genitore utilizzabile)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir o pai para um novo dispositivo (dispositivo pai antigo utilizável)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir o principal para um novo dispositivo (dispositivo principal antigo utilizável)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De ouder overdragen aan een nieuw apparaat (oud ouderapparaat bruikbaar)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передать родителя на новое устройство (старое родительское устройство работает)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передати роль батьківського пристрою (старий батьківський пристрій працює)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś rolę urządzenia nadrzędnego (stare urządzenie nadrzędne działa)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cihaz değişiminde ana cihazı devral (eski ana cihaz çalışıyor)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển thiết bị chính khi đổi máy (thiết bị chính cũ dùng được)"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ย้ายอุปกรณ์หลักเมื่อเปลี่ยนเครื่อง (อุปกรณ์หลักเครื่องเก่ายังใช้ได้)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alihkan perangkat induk saat ganti perangkat (perangkat induk lama bisa dipakai)"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alihkan peranti induk semasa tukar peranti (peranti induk lama boleh digunakan)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिवाइस बदलने पर पैरेंट डिवाइस ट्रांसफ़र करें (पुराना पैरेंट डिवाइस काम कर रहा है)"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডিভাইস বদলালে প্যারেন্ট ডিভাইস স্থানান্তর (পুরনো প্যারেন্ট ডিভাইস কাজ করছে)"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சாதனம் மாற்றும்போது பெற்றோர் சாதனத்தை மாற்று (பழைய பெற்றோர் சாதனம் வேலை செய்கிறது)"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పరికరం మార్చినప్పుడు పేరెంట్ పరికరాన్ని బదిలీ చేయండి (పాత పేరెంట్ పరికరం పనిచేస్తోంది)"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिव्हाइस बदलताना पालक डिव्हाइस ट्रान्सफर करा (जुने पालक डिव्हाइस चालते)"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ડિવાઇસ બદલતી વખતે પેરેન્ટ ડિવાઇસ ટ્રાન્સફર કરો (જૂનું પેરેન્ટ ડિવાઇસ ચાલે છે)"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸಾಧನ ಬದಲಿಸುವಾಗ ಪೋಷಕ ಸಾಧನ ವರ್ಗಾಯಿಸಿ (ಹಳೆಯ ಪೋಷಕ ಸಾಧನ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ)"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഉപകരണം മാറ്റുമ്പോൾ പാരന്റ് ഏറ്റെടുക്കുക (പഴയ പാരന്റ് ഉപകരണം പ്രവർത്തിക്കുമ്പോൾ)"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਡਿਵਾਈਸ ਬਦਲਣ ਵੇਲੇ ਪੇਰੈਂਟ ਨੂੰ ਤਬਦੀਲ ਕਰੋ (ਪੁਰਾਣਾ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਚੱਲਦਾ ਹੋਵੇ)"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfereix el pare en canviar de dispositiu (l'antic dispositiu pare funciona)"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Převzít nadřazené zařízení při výměně zařízení (staré nadřazené zařízení funguje)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overfør den overordnede enhed ved skift af enhed (den gamle overordnede enhed virker)"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μεταφορά της γονικής συσκευής κατά την αλλαγή συσκευής (η παλιά γονική συσκευή λειτουργεί)"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siirrä päälaite laitetta vaihdettaessa (vanha päälaite toimii)"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenesi nadređeni uređaj pri promjeni uređaja (stari nadređeni uređaj radi)"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szülő eszköz átvétele eszközcserekor (a régi szülő eszköz működik)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overfør foreldreenheten ved bytte av enhet (den gamle foreldreenheten fungerer)"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preia dispozitivul părinte la schimbarea dispozitivului (vechiul dispozitiv părinte funcționează)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prevziať nadradené zariadenie pri výmene zariadenia (staré nadradené zariadenie funguje)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenesi nadrejeno napravo ob zamenjavi naprave (stara nadrejena naprava deluje)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Överför föräldraenheten vid byte av enhet (den gamla föräldraenheten fungerar)"
+          }
+        }
+      }
+    },
+    "親の引き継ぎを完了する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish parent hand-over"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成父设备转移"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成父裝置轉移"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부모 기기 이전 완료"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completar la transferencia del dispositivo padre"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completar la transferencia del dispositivo padre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer le transfert de l’appareil parent"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer le transfert de l’appareil parent"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übertragung des Eltern-Geräts abschließen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa il trasferimento del dispositivo genitore"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir a transferência do dispositivo pai"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir a transferência do dispositivo principal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdracht van het ouderapparaat voltooien"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить передачу родительского устройства"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершити передачу батьківського пристрою"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokończ przenoszenie urządzenia nadrzędnego"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana cihaz taşımayı tamamla"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoàn tất chuyển thiết bị chính"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ย้ายอุปกรณ์หลักให้เสร็จสิ้น"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesaikan pemindahan perangkat induk"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesaikan pemindahan peranti induk"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पैरेंट ट्रांसफ़र पूरा करें"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্যারেন্ট স্থানান্তর সম্পূর্ণ করুন"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பெற்றோர் மாற்றத்தை முடி"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పేరెంట్ బదిలీని పూర్తి చేయి"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पालक ट्रान्सफर पूर्ण करा"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "પેરેન્ટ ટ્રાન્સફર પૂર્ણ કરો"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಪೋಷಕ ವರ್ಗಾವಣೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പാരന്റ് കൈമാറ്റം പൂർത്തിയാക്കുക"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਪੇਰੈਂਟ ਤਬਦੀਲੀ ਪੂਰੀ ਕਰੋ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa el traspàs del dispositiu pare"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončit převzetí nadřazeného zařízení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuldfør overførsel af overordnet enhed"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ολοκλήρωση μεταφοράς γονικής συσκευής"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viimeistele päälaitteen siirto"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovrši prijenos nadređenog uređaja"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szülő eszköz átvitelének befejezése"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fullfør overføring av foreldreenheten"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finalizează preluarea dispozitivului părinte"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončiť prevzatie nadradeného zariadenia"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončaj prenos nadrejene naprave"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutför överföringen av föräldraenheten"
+          }
+        }
+      }
+    },
+    "親の引き継ぎを再試行する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry parent hand-over"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试父设备转移"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重試父裝置轉移"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부모 기기 이전 다시 시도"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar la transferencia del dispositivo padre"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar la transferencia del dispositivo padre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer le transfert de l’appareil parent"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer le transfert de l’appareil parent"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übertragung des Eltern-Geräts wiederholen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova il trasferimento del dispositivo genitore"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar a transferência do dispositivo pai de novo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir a transferência do dispositivo principal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdracht van het ouderapparaat opnieuw proberen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить передачу родительского устройства"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторити передачу батьківського пристрою"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponów przenoszenie urządzenia nadrzędnego"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana cihaz taşımayı yeniden dene"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử chuyển thiết bị chính lại"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลองย้ายอุปกรณ์หลักอีกครั้ง"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coba pindahkan perangkat induk lagi"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuba pindahkan peranti induk semula"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पैरेंट ट्रांसफ़र फिर आज़माएँ"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্যারেন্ট স্থানান্তর আবার চেষ্টা করুন"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பெற்றோர் மாற்றத்தை மீண்டும் முயல்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పేరెంట్ బదిలీని మళ్లీ ప్రయత్నించు"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पालक ट्रान्सफर पुन्हा करून पहा"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "પેરેન્ટ ટ્રાન્સફર ફરી અજમાવો"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಪೋಷಕ ವರ್ಗಾವಣೆಯನ್ನು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പാരന്റ് കൈമാറ്റം വീണ്ടും ശ്രമിക്കുക"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਪੇਰੈਂਟ ਤਬਦੀਲੀ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna a provar el traspàs del dispositiu pare"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkusit převzetí nadřazeného zařízení znovu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøv overførsel af overordnet enhed igen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επανάληψη μεταφοράς γονικής συσκευής"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yritä päälaitteen siirtoa uudelleen"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponovno pokušaj prijenos nadređenog uređaja"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szülő eszköz átvitelének újrapróbálása"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøv overføring av foreldreenheten på nytt"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reîncearcă preluarea dispozitivului părinte"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skúsiť prevzatie nadradeného zariadenia znova"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponovno poskusi prenos nadrejene naprave"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Försök överföra föräldraenheten igen"
+          }
+        }
+      }
+    },
+    "親の引き継ぎを承認しますか" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve parent hand-over?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批准父设备转移吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要核准父裝置轉移嗎？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부모 기기 이전을 승인할까요?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Aprobar la transferencia del dispositivo padre?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Aprobar la transferencia del dispositivo padre?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuver le transfert de l’appareil parent ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuver le transfert de l’appareil parent?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übertragung des Eltern-Geräts genehmigen?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approvare il trasferimento del dispositivo genitore?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovar a transferência do dispositivo pai?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovar a transferência do dispositivo principal?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdracht van het ouderapparaat goedkeuren?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одобрить передачу родительского устройства?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схвалити передачу батьківського пристрою?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatwierdzić przeniesienie urządzenia nadrzędnego?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana cihaz taşıma onaylansın mı"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phê duyệt chuyển thiết bị chính?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุมัติการย้ายอุปกรณ์หลักหรือไม่"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setujui pemindahan perangkat induk?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luluskan pemindahan peranti induk?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पैरेंट ट्रांसफ़र स्वीकृत करें?"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্যারেন্ট স্থানান্তর অনুমোদন করবেন?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பெற்றோர் மாற்றத்தை ஏற்கவா"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పేరెంట్ బదిలీని ఆమోదించాలా"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पालक ट्रान्सफर मंजूर करायचे?"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "પેરેન્ટ ટ્રાન્સફર મંજૂર કરવું છે?"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಪೋಷಕ ವರ್ಗಾವಣೆಯನ್ನು ಅನುಮೋದಿಸುವಿರಾ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പാരന്റ് കൈമാറ്റം അംഗീകരിക്കണോ"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਕੀ ਪੇਰੈਂਟ ਤਬਦੀਲੀ ਮਨਜ਼ੂਰ ਕਰਨੀ ਹੈ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vols aprovar el traspàs del dispositiu pare?"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schválit převzetí nadřazeného zařízení?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du godkende overførsel af overordnet enhed?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να εγκρίνετε τη μεταφορά γονικής συσκευής;"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyväksytäänkö päälaitteen siirto?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odobriti prijenos nadređenog uređaja?"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jóváhagyod a szülő eszköz átvitelét?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkjenne overføring av foreldreenheten?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobați preluarea dispozitivului părinte?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schváliť prevzatie nadradeného zariadenia?"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Želite odobriti prenos nadrejene naprave?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänna överföring av föräldraenheten?"
+          }
+        }
+      }
+    },
+    "読み取ったQRの端末を新しい親にします。承認すると、この端末は親ではなくなります。その端末が目の前にあり、自分で始めたものだけ承認してください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device whose QR you scanned becomes the new parent. After you approve, this device will no longer be a parent. Approve only a device that is in front of you and that you started yourself."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扫描到的二维码所在设备将成为新的父设备。批准后，此设备将不再是父设备。仅批准你面前的、由你自己发起的设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "掃描到的 QR 所屬裝置將成為新的父裝置。核准後，此裝置將不再是父裝置。請只核准就在您眼前、且由您自己發起的裝置。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽은 QR의 기기가 새 부모 기기가 됩니다. 승인하면 이 기기는 더 이상 부모 기기가 아닙니다. 눈앞에 있고 직접 시작한 기기만 승인하세요."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo cuyo QR has leído pasará a ser el nuevo dispositivo padre. Al aprobar, este dispositivo dejará de serlo. Aprueba solo un dispositivo que tengas delante y que hayas iniciado tú."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo del QR leído será el nuevo dispositivo padre. Al aprobar, este dispositivo dejará de serlo. Aprueba solo un dispositivo que tengas frente a ti y que hayas iniciado tú."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’appareil dont vous avez scanné le QR devient le nouvel appareil parent. Après approbation, cet appareil ne sera plus parent. N’approuvez qu’un appareil qui est devant vous et que vous avez vous-même lancé."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’appareil dont vous avez lu le QR devient le nouvel appareil parent. Après l’approbation, cet appareil ne sera plus parent. N’approuvez qu’un appareil qui est devant vous et que vous avez lancé vous-même."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Gerät, dessen QR-Code gescannt wurde, wird das neue Eltern-Gerät. Nach der Genehmigung ist dieses Gerät kein Eltern-Gerät mehr. Genehmigen Sie nur ein Gerät, das vor Ihnen liegt und das Sie selbst gestartet haben."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il dispositivo del QR letto diventa il nuovo dispositivo genitore. Dopo l’approvazione, questo dispositivo non sarà più genitore. Approva solo un dispositivo che hai davanti e che hai avviato tu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O dispositivo do QR lido se torna o novo dispositivo pai. Após a aprovação, este dispositivo deixa de ser pai. Aprove apenas um dispositivo que esteja à sua frente e que você mesmo iniciou."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O dispositivo do QR lido passa a ser o novo dispositivo principal. Após a aprovação, este dispositivo deixa de o ser. Aprove apenas um dispositivo que esteja à sua frente e que tenha sido você a iniciar."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het apparaat van de gescande QR-code wordt het nieuwe ouderapparaat. Na goedkeuring is dit apparaat geen ouderapparaat meer. Keur alleen een apparaat goed dat je voor je hebt en dat je zelf hebt gestart."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство, чей QR вы отсканировали, станет новым родительским. После одобрения это устройство перестанет быть родительским. Одобряйте только то устройство, которое находится перед вами и которое вы сами запустили."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрій зі зчитаного QR стане новим батьківським. Після схвалення цей пристрій перестане бути батьківським. Схвалюйте лише те, що ви самі почали й що пристрій у вас перед очима."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenie, którego kod QR zeskanowano, stanie się nowym urządzeniem nadrzędnym. Po zatwierdzeniu to urządzenie przestanie być nadrzędne. Zatwierdź tylko, jeśli masz je przed sobą i to Ty to zainicjowałeś."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okuttuğunuz QR'ın cihazı yeni ana cihaz olur. Onayladığınızda bu cihaz artık ana cihaz olmaz. Yalnızca o cihaz önünüzdeyse ve işlemi kendiniz başlattıysanız onaylayın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị đã quét QR sẽ trở thành thiết bị chính mới. Sau khi phê duyệt, thiết bị này không còn là thiết bị chính. Chỉ phê duyệt khi thiết bị đó đang ở trước mặt bạn và do chính bạn bắt đầu."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ที่สแกน QR จะเป็นอุปกรณ์หลักเครื่องใหม่ เมื่ออนุมัติแล้วเครื่องนี้จะไม่เป็นอุปกรณ์หลักอีกต่อไป อนุมัติเฉพาะเมื่ออุปกรณ์นั้นอยู่ตรงหน้าและคุณเป็นคนเริ่มเอง"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat pemilik QR yang dipindai akan menjadi perangkat induk baru. Setelah disetujui, perangkat ini bukan lagi perangkat induk. Setujui hanya jika perangkat itu ada di depan Anda dan Anda sendiri yang memulainya."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peranti yang QR-nya diimbas akan menjadi peranti induk baharu. Selepas diluluskan, peranti ini bukan lagi peranti induk. Luluskan hanya jika peranti itu ada di depan anda dan anda sendiri yang memulakannya."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जिस डिवाइस का QR पढ़ा गया वह नया पैरेंट बनेगा। स्वीकृत करने के बाद यह डिवाइस पैरेंट नहीं रहेगा। केवल वही अनुरोध स्वीकार करें जो डिवाइस आपके सामने हो और जिसे आपने स्वयं शुरू किया हो।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্ক্যান করা QR-এর ডিভাইসটি নতুন প্যারেন্ট হবে। অনুমোদনের পর এই ডিভাইসটি আর প্যারেন্ট থাকবে না। ডিভাইসটি আপনার সামনে থাকলে এবং আপনি নিজে শুরু করলেই শুধু অনুমোদন করুন।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஸ்கேன் செய்த QR சாதனம் புதிய பெற்றோராகும். ஏற்றபின் இந்தச் சாதனம் பெற்றோராக இருக்காது. அந்தச் சாதனம் உங்கள் கையில் இருந்து, நீங்களே தொடங்கியதை மட்டும் ஏற்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "స్కాన్ చేసిన QR పరికరం కొత్త పేరెంట్ అవుతుంది. ఆమోదించిన తర్వాత ఈ పరికరం పేరెంట్ కాదు. ఆ పరికరం మీ ముందే ఉండి, మీరే ప్రారంభించినదైతేనే ఆమోదించండి."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वाचलेल्या QR चे डिव्हाइस नवीन पालक होईल. मंजूर केल्यानंतर हे डिव्हाइस पालक राहणार नाही. ते डिव्हाइस तुमच्या समोर असेल आणि तुम्हीच सुरू केले असेल तरच मंजूर करा."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સ્કેન કરેલા QR વાળું ડિવાઇસ નવું પેરેન્ટ બનશે. મંજૂર કર્યા પછી આ ડિવાઇસ પેરેન્ટ રહેશે નહીં. તે ડિવાઇસ તમારી સામે હોય અને તમે જાતે શરૂ કર્યું હોય તો જ મંજૂર કરો."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ QR ನ ಸಾಧನ ಹೊಸ ಪೋಷಕವಾಗುತ್ತದೆ. ಅನುಮೋದಿಸಿದ ಮೇಲೆ ಈ ಸಾಧನ ಪೋಷಕವಾಗಿರುವುದಿಲ್ಲ. ಆ ಸಾಧನ ನಿಮ್ಮ ಮುಂದೆ ಇದ್ದು, ನೀವೇ ಆರಂಭಿಸಿದ್ದನ್ನು ಮಾತ್ರ ಅನುಮೋದಿಸಿ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സ്കാൻ ചെയ്ത QR-ന്റെ ഉപകരണം പുതിയ പാരന്റ് ആകും. അംഗീകരിച്ചാൽ ഈ ഉപകരണം പാരന്റ് ആയിരിക്കില്ല. ആ ഉപകരണം മുന്നിലുണ്ടെങ്കിൽ, നിങ്ങൾ തുടങ്ങിയത് മാത്രം അംഗീകരിക്കുക."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਸਕੈਨ ਹੋਏ QR ਵਾਲੀ ਡਿਵਾਈਸ ਨਵੀਂ ਪੇਰੈਂਟ ਬਣੇਗੀ। ਮਨਜ਼ੂਰ ਕਰਨ ਤੋਂ ਬਾਅਦ ਇਹ ਡਿਵਾਈਸ ਪੇਰੈਂਟ ਨਹੀਂ ਰਹੇਗੀ। ਸਿਰਫ਼ ਉਹੀ ਮਨਜ਼ੂਰ ਕਰੋ ਜੋ ਤੁਹਾਡੇ ਸਾਹਮਣੇ ਹੈ ਅਤੇ ਜਿਸਨੂੰ ਤੁਸੀਂ ਆਪ ਸ਼ੁਰੂ ਕੀਤਾ ਹੈ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositiu del QR llegit passarà a ser el nou dispositiu pare. Si ho aproves, aquest dispositiu deixarà de ser-ho. Aprova-ho només si tens aquest dispositiu davant i ho has iniciat tu."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zařízení, jehož QR kód jste naskenovali, se stane novým nadřazeným zařízením. Po schválení toto zařízení nadřazené nebude. Schvalte jen to, které máte před sebou a které jste sami spustili."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheden, hvis QR-kode blev scannet, bliver den nye overordnede enhed. Efter godkendelse er denne enhed ikke længere overordnet. Godkend kun, hvis enheden er foran dig, og du selv har startet det."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συσκευή του QR που σαρώσατε γίνεται η νέα γονική συσκευή. Μετά την έγκριση, αυτή η συσκευή δεν θα είναι πια γονική. Εγκρίνετε μόνο αν η συσκευή είναι μπροστά σας και το ξεκινήσατε εσείς."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laite, jonka QR luit, tulee uudeksi päälaitteeksi. Hyväksynnän jälkeen tämä laite ei ole enää päälaite. Hyväksy vain, jos laite on edessäsi ja aloitit toiminnon itse."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uređaj čiji je QR skeniran postaje novi nadređeni uređaj. Nakon odobrenja ovaj uređaj više neće biti nadređen. Odobrite samo ako je taj uređaj pred vama i ako ste ga sami pokrenuli."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A beolvasott QR-kódot mutató eszköz lesz az új szülő eszköz. Jóváhagyás után ez az eszköz már nem lesz szülő eszköz. Csak akkor hagyd jóvá, ha az eszköz előtted van, és te indítottad."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheten som viser QR-koden du skannet, blir ny foreldreenhet. Etter godkjenning er ikke denne enheten lenger foreldreenhet. Godkjenn bare hvis du har den enheten foran deg og selv startet dette."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispozitivul al cărui QR l-ați scanat devine noul dispozitiv părinte. După aprobare, acest dispozitiv nu va mai fi părinte. Aprobați doar dacă dispozitivul este în fața dvs. și ați pornit dvs. acțiunea."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zariadenie, ktorého QR kód ste naskenovali, sa stane novým nadradeným zariadením. Po schválení toto zariadenie nadradené nebude. Schváľte len to, čo ste sami začali a to zariadenie máte pred sebou."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naprava, katere QR ste prebrali, postane nova nadrejena naprava. Po odobritvi ta naprava ne bo več nadrejena. Odobrite le, če imate tisto napravo pred seboj in ste postopek sami začeli."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheten vars QR-kod du läste blir den nya föräldraenheten. Efter godkännandet är den här enheten inte längre förälder. Godkänn bara om enheten finns framför dig och du startade det själv."
+          }
+        }
+      }
+    },
+    "今の親端末（機種変更前の端末）のカメラでQRコードを読んでください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan the QR code with the camera of your current parent device (the one you are replacing)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请用当前父设备（换机前的设备）的相机扫描二维码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請用目前的父裝置（換機前的裝置）的相機掃描 QR Code。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 부모 기기(기기 변경 전의 기기)의 카메라로 QR 코드를 읽으세요."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee el código QR con la cámara del dispositivo padre actual (el anterior al cambio de dispositivo)."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee el código QR con la cámara del dispositivo padre actual (el anterior al cambio de dispositivo)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scannez le QR code avec la caméra de l’appareil parent actuel (celui d’avant le changement d’appareil)."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisez le code QR avec la caméra de l’appareil parent actuel (celui d’avant le changement d’appareil)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lies den QR-Code mit der Kamera des aktuellen Eltern-Geräts (das Gerät vor dem Gerätewechsel)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggi il QR con la fotocamera del dispositivo genitore attuale (quello precedente al cambio di dispositivo)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leia o QR code com a câmera do dispositivo pai atual (o dispositivo anterior à troca)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leia o QR com a câmara do dispositivo principal atual (o dispositivo anterior à troca)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan de QR-code met de camera van het huidige ouderapparaat (het apparaat van vóór de overstap)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отсканируйте QR-код камерой текущего родительского устройства (устройства до смены)."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скануйте QR-код камерою поточного батьківського пристрою (пристрою, який ви замінюєте)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeskanuj kod QR aparatem obecnego urządzenia nadrzędnego (urządzenia sprzed zmiany)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mevcut ana cihazın (değiştirmeden önceki cihaz) kamerasıyla QR kodunu okutun."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy quét mã QR bằng camera của thiết bị chính hiện tại (thiết bị trước khi đổi máy)."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โปรดสแกนคิวอาร์โค้ดด้วยกล้องของอุปกรณ์หลักเครื่องปัจจุบัน (เครื่องก่อนเปลี่ยนเครื่อง)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pindai kode QR dengan kamera perangkat induk saat ini (perangkat sebelum diganti)."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imbas kod QR dengan kamera peranti induk semasa (peranti sebelum bertukar peranti)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मौजूदा पैरेंट डिवाइस (डिवाइस बदलने से पहले वाला) के कैमरे से QR कोड स्कैन करें।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বর্তমান প্যারেন্ট ডিভাইসের (ডিভাইস বদলানোর আগের ডিভাইস) ক্যামেরায় QR কোড স্ক্যান করুন।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தற்போதைய பெற்றோர் சாதனத்தின் (சாதனம் மாற்றுவதற்கு முந்தையது) கேமராவால் QR குறியீட்டை ஸ்கேன் செய்யவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ప్రస్తుత పేరెంట్ పరికరం (పరికరం మార్చడానికి ముందుది) కెమెరాతో QR కోడ్ స్కాన్ చేయండి."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सध्याच्या पालक डिव्हाइसच्या (डिव्हाइस बदलण्यापूर्वीच्या) कॅमेऱ्याने QR कोड स्कॅन करा."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "હાલના પેરેન્ટ ડિવાઇસ (ડિવાઇસ બદલતા પહેલાનું) ના કેમેરાથી QR કોડ સ્કેન કરો."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಪ್ರಸ್ತುತ ಪೋಷಕ ಸಾಧನದ (ಸಾಧನ ಬದಲಾಯಿಸುವ ಮೊದಲಿನದು) ಕ್ಯಾಮೆರಾದಿಂದ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിലവിലെ പാരന്റ് ഉപകരണത്തിന്റെ (ഉപകരണം മാറ്റുന്നതിന് മുമ്പുള്ളത്) ക്യാമറ ഉപയോഗിച്ച് QR കോഡ് സ്കാൻ ചെയ്യുക."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਮੌਜੂਦਾ ਪੇਰੈਂਟ ਡਿਵਾਈਸ (ਡਿਵਾਈਸ ਬਦਲਣ ਤੋਂ ਪਹਿਲਾਂ ਵਾਲਾ) ਦੇ ਕੈਮਰੇ ਨਾਲ QR ਕੋਡ ਸਕੈਨ ਕਰੋ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegeix el codi QR amb la càmera del dispositiu pare actual (el d'abans del canvi de dispositiu)."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naskenujte QR kód fotoaparátem současného nadřazeného zařízení (zařízení před výměnou)."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan QR-koden med kameraet på den nuværende overordnede enhed (enheden før udskiftningen)."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σαρώστε τον κωδικό QR με την κάμερα της τρέχουσας γονικής συσκευής (της συσκευής πριν από την αλλαγή)."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lue QR-koodi nykyisen päälaitteen (ennen laitteenvaihtoa käytetyn laitteen) kameralla."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skenirajte QR kôd kamerom sadašnjeg nadređenog uređaja (uređaja prije zamjene)."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvassa be a QR-kódot a jelenlegi szülő eszköz (a csere előtti eszköz) kamerájával."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skann QR-koden med kameraet på den nåværende foreldreenheten (enheten før enhetsbyttet)."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanați codul QR cu camera dispozitivului părinte actual (dispozitivul dinaintea schimbării)."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naskenujte QR kód kamerou súčasného nadradeného zariadenia (zariadenia pred výmenou)."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preberite QR kodo s kamero trenutne nadrejene naprave (naprave pred zamenjavo)."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs QR-koden med kameran på den nuvarande föräldraenheten (enheten före bytet)."
+          }
+        }
+      }
+    },
+    "今も使えている古い親端末が手元にある時の引き継ぎです。この端末に出るQRコードを古い親端末のカメラで読みます。読めない時は、参加コードを作り、古い親端末の「別の端末を承認する」に貼り付けてください。古い親端末が使えない時は「使えない親端末から引き継ぐ」を使ってください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this when your old parent device is still usable and within reach. Scan the QR code shown on this device with the camera of the old parent device. If it can’t be scanned, create a join code and paste it into “Approve another device” on the old parent device. If the old parent device is unusable, use “Transfer from an unusable parent device” instead."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于旧父设备仍可使用且就在手边的情况。请用旧父设备的相机扫描本设备上显示的二维码。无法扫描时，请生成加入码，并粘贴到旧父设备的“批准其他设备”中。旧父设备无法使用时，请使用“从无法使用的父设备转移”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用於舊父裝置仍可使用且在手邊的情況。請用舊父裝置的相機掃描此裝置上顯示的 QR Code。無法掃描時，請產生加入碼，並貼到舊父裝置的「核准其他裝置」中。舊父裝置無法使用時，請使用「從無法使用的父裝置轉移」。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 부모 기기를 아직 사용할 수 있고 가까이에 있을 때의 이전 방법입니다. 이 기기에 표시되는 QR 코드를 이전 부모 기기의 카메라로 읽으세요. 읽을 수 없으면 참가 코드를 만들어 이전 부모 기기의 “다른 기기 승인”에 붙여넣으세요. 이전 부모 기기를 사용할 수 없으면 “사용할 수 없는 부모 기기에서 이전”을 이용하세요."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úsalo cuando el dispositivo padre anterior aún funcione y lo tengas a mano. Lee el código QR que aparece en este dispositivo con la cámara del dispositivo padre anterior. Si no se puede leer, crea un código de unión y pégalo en «Aprobar otro dispositivo» del dispositivo padre anterior. Si el dispositivo padre anterior no se puede usar, elige «Transferir desde un dispositivo padre inutilizable»."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úsalo cuando el dispositivo padre anterior aún funcione y lo tengas a mano. Lee el código QR que aparece en este dispositivo con la cámara del dispositivo padre anterior. Si no se puede leer, crea un código de unión y pégalo en «Aprobar otro dispositivo» del dispositivo padre anterior. Si el dispositivo padre anterior no se puede usar, elige «Transferir desde un dispositivo padre inutilizable»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À utiliser quand l’ancien appareil parent fonctionne encore et que vous l’avez à portée de main. Scannez le QR code affiché sur cet appareil avec la caméra de l’ancien appareil parent. S’il ne peut pas être lu, créez un code de participation et collez-le dans « Approuver un autre appareil » sur l’ancien appareil parent. Si l’ancien appareil parent est inutilisable, choisissez « Transférer depuis un appareil parent inutilisable »."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À utiliser quand l’ancien appareil parent fonctionne encore et que vous l’avez à portée de main. Lisez le code QR affiché sur cet appareil avec la caméra de l’ancien appareil parent. S’il ne peut pas être lu, créez un code de participation et collez-le dans « Approuver un autre appareil » sur l’ancien appareil parent. Si l’ancien appareil parent est inutilisable, choisissez « Transférer depuis un appareil parent inutilisable »."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist die Übernahme, wenn das alte Eltern-Gerät noch funktioniert und griffbereit ist. Lies den QR-Code, der auf diesem Gerät angezeigt wird, mit der Kamera des alten Eltern-Geräts. Lässt er sich nicht lesen, erstelle einen Beitrittscode und füge ihn beim alten Eltern-Gerät unter „Anderes Gerät genehmigen“ ein. Ist das alte Eltern-Gerät nicht nutzbar, verwende „Von nicht nutzbarem Eltern-Gerät übernehmen“."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa questa opzione se il vecchio dispositivo genitore funziona ancora e lo hai a portata di mano. Leggi il QR mostrato su questo dispositivo con la fotocamera del vecchio dispositivo genitore. Se non si riesce a leggerlo, crea un codice di adesione e incollalo in «Approva un altro dispositivo» sul vecchio dispositivo genitore. Se il vecchio dispositivo genitore non è utilizzabile, scegli «Trasferisci da un dispositivo genitore non utilizzabile»."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use quando o dispositivo pai antigo ainda funciona e está à mão. Leia o QR code exibido neste dispositivo com a câmera do dispositivo pai antigo. Se não for possível ler, crie um código de entrada e cole em “Aprovar outro dispositivo” no dispositivo pai antigo. Se o dispositivo pai antigo estiver inutilizável, use “Transferir de um dispositivo pai inutilizável”."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use quando o dispositivo principal antigo ainda funciona e está à mão. Leia o QR apresentado neste dispositivo com a câmara do dispositivo principal antigo. Se não for possível ler, crie um código de adesão e cole-o em “Aprovar outro dispositivo” no dispositivo principal antigo. Se o dispositivo principal antigo estiver inutilizável, use “Transferir de um dispositivo principal inutilizável”."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik dit als het oude ouderapparaat nog werkt en binnen handbereik is. Scan de QR-code die op dit apparaat staat met de camera van het oude ouderapparaat. Lukt dat niet, maak dan een deelnamecode en plak die bij “Ander apparaat goedkeuren” op het oude ouderapparaat. Als het oude ouderapparaat onbruikbaar is, gebruik dan “Overnemen van een onbruikbaar ouderapparaat”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подходит, если старое родительское устройство ещё работает и находится под рукой. Отсканируйте QR-код, показанный на этом устройстве, камерой старого родительского устройства. Если отсканировать не получается, создайте код присоединения и вставьте его в пункт «Одобрить другое устройство» на старом родительском устройстве. Если старое родительское устройство неисправно, выберите «Передать с неисправного родительского устройства»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це передача, коли старий батьківський пристрій ще працює. Скануйте QR-код, що з’являється на цьому пристрої, камерою старого батьківського пристрою. Якщо не вдається зчитати, створіть код приєднання й вставте його в «Схвалити інший пристрій» на старому батьківському пристрої. Якщо старий батьківський пристрій не працює, скористайтеся «Передати з непрацюючого батьківського пристрою»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To przeniesienie na wypadek, gdy stare urządzenie nadrzędne nadal działa. Zeskanuj kod QR wyświetlony na tym urządzeniu aparatem starego urządzenia nadrzędnego. Jeśli nie da się go odczytać, utwórz kod dołączenia i wklej go w „Zatwierdź inne urządzenie” na starym urządzeniu nadrzędnym. Jeśli stare urządzenie nadrzędne nie działa, użyj „Przenieś z niedziałającego urządzenia nadrzędnego”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, eski ana cihazınız hâlâ çalışıyorsa kullanılan devirdir. Bu cihazda görünen QR kodunu eski ana cihazın kamerasıyla okutun. Okutulamazsa bir katılım kodu oluşturup eski ana cihazdaki “Başka bir cihazı onayla” bölümüne yapıştırın. Eski ana cihaz kullanılamıyorsa “Kullanılamayan ana cihazdan devral” seçeneğini kullanın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đây là cách chuyển khi thiết bị chính cũ vẫn còn dùng được. Hãy dùng camera của thiết bị chính cũ để quét mã QR hiển thị trên thiết bị này. Nếu không quét được, hãy tạo mã tham gia và dán vào “Phê duyệt thiết bị khác” trên thiết bị chính cũ. Nếu thiết bị chính cũ không dùng được, hãy dùng “Chuyển từ thiết bị chính không dùng được”."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้เมื่ออุปกรณ์หลักเครื่องเก่ายังใช้งานได้ ให้สแกนคิวอาร์โค้ดที่แสดงบนอุปกรณ์นี้ด้วยกล้องของอุปกรณ์หลักเครื่องเก่า หากสแกนไม่ได้ ให้สร้างรหัสเข้าร่วมแล้ววางลงใน “อนุมัติอุปกรณ์อื่น” บนอุปกรณ์หลักเครื่องเก่า หากอุปกรณ์หลักเครื่องเก่าใช้ไม่ได้ ให้ใช้ “รับช่วงจากอุปกรณ์หลักที่ใช้ไม่ได้”"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini untuk pengalihan saat perangkat induk lama masih bisa dipakai. Pindai kode QR yang tampil di perangkat ini dengan kamera perangkat induk lama. Jika tidak terbaca, buat kode gabung lalu tempel ke “Setujui perangkat lain” di perangkat induk lama. Jika perangkat induk lama tak bisa dipakai, gunakan “Ambil alih dari perangkat induk yang tak bisa dipakai”."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini untuk pemindahan apabila peranti induk lama masih boleh digunakan. Imbas kod QR yang dipaparkan pada peranti ini dengan kamera peranti induk lama. Jika tidak dapat dibaca, cipta kod sertai dan tampal ke dalam “Luluskan peranti lain” pada peranti induk lama. Jika peranti induk lama tidak boleh digunakan, gunakan “Ambil alih daripada peranti induk yang tidak boleh digunakan”."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह तब का ट्रांसफ़र है जब पुराना पैरेंट डिवाइस अब भी काम कर रहा हो। इस डिवाइस पर दिख रहे QR कोड को पुराने पैरेंट डिवाइस के कैमरे से स्कैन करें। स्कैन न हो सके, तो जॉइन कोड बनाएँ और उसे पुराने पैरेंट डिवाइस के “दूसरे डिवाइस को स्वीकृत करें” में पेस्ट करें। अगर पुराना पैरेंट डिवाइस काम नहीं कर रहा, तो “बेकार पैरेंट डिवाइस से ट्रांसफ़र करें” इस्तेमाल करें।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পুরনো প্যারেন্ট ডিভাইস এখনও কাজ করলে এই স্থানান্তর ব্যবহার করুন। এই ডিভাইসে দেখানো QR কোড পুরনো প্যারেন্ট ডিভাইসের ক্যামেরায় স্ক্যান করুন। স্ক্যান করা না গেলে একটি জয়েন কোড তৈরি করে পুরনো প্যারেন্ট ডিভাইসের “অন্য ডিভাইস অনুমোদন করুন”-এ পেস্ট করুন। পুরনো প্যারেন্ট ডিভাইস কাজ না করলে “অচল প্যারেন্ট ডিভাইস থেকে স্থানান্তর করুন” ব্যবহার করুন।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பழைய பெற்றோர் சாதனம் இன்னும் வேலை செய்தால் இந்த மாற்றம் பயன்படும். இந்தச் சாதனத்தில் தோன்றும் QR குறியீட்டை பழைய பெற்றோர் சாதனத்தின் கேமராவால் ஸ்கேன் செய்யவும். ஸ்கேன் செய்ய முடியவில்லை என்றால், சேர்வு குறியீட்டை உருவாக்கி பழைய பெற்றோர் சாதனத்தின் “வேறு சாதனத்தை ஏற்று” பகுதியில் ஒட்டவும். பழைய பெற்றோர் சாதனம் வேலை செய்யவில்லை என்றால் “பயன்படுத்த முடியாத பெற்றோர் சாதனத்திலிருந்து மாற்று” என்பதைப் பயன்படுத்தவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పాత పేరెంట్ పరికరం ఇంకా పనిచేస్తున్నప్పుడు ఇది బదిలీ. ఈ పరికరంలో చూపిన QR కోడ్‌ను పాత పేరెంట్ పరికరం కెమెరాతో స్కాన్ చేయండి. స్కాన్ కాకపోతే జాయిన్ కోడ్‌ను సృష్టించి, పాత పేరెంట్ పరికరంలోని “వేరే పరికరాన్ని ఆమోదించు”లో పేస్ట్ చేయండి. పాత పేరెంట్ పరికరం పనిచేయకపోతే “పనిచేయని పేరెంట్ పరికరం నుండి బదిలీ చేయి” ఉపయోగించండి."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जुने पालक डिव्हाइस अजून चालत असेल तर हे ट्रान्सफर वापरा. या डिव्हाइसवर दिसणारा QR कोड जुन्या पालक डिव्हाइसच्या कॅमेऱ्याने स्कॅन करा. स्कॅन न झाल्यास जॉइन कोड तयार करा आणि जुन्या पालक डिव्हाइसवरील “दुसरे डिव्हाइस मंजूर करा” मध्ये पेस्ट करा. जुने पालक डिव्हाइस चालत नसेल तर “न चालणाऱ्या पालक डिव्हाइसवरून ट्रान्सफर करा” वापरा."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "જૂનું પેરેન્ટ ડિવાઇસ હજી ચાલતું હોય ત્યારે આ ટ્રાન્સફર છે. આ ડિવાઇસ પર દેખાતો QR કોડ જૂના પેરેન્ટ ડિવાઇસના કેમેરાથી સ્કેન કરો. સ્કેન ન થાય તો જોઇન કોડ બનાવો અને જૂના પેરેન્ટ ડિવાઇસના “બીજું ડિવાઇસ મંજૂર કરો”માં પેસ્ટ કરો. જૂનું પેરેન્ટ ડિવાઇસ ન ચાલતું હોય તો “ન ચાલતા પેરેન્ટ ડિવાઇસ પરથી ટ્રાન્સફર કરો” વાપરો."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಹಳೆಯ ಪೋಷಕ ಸಾಧನ ಇನ್ನೂ ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದರೆ ಈ ವರ್ಗಾವಣೆ ಬಳಸಿ. ಈ ಸಾಧನದಲ್ಲಿ ತೋರಿಸಿದ QR ಕೋಡ್ ಅನ್ನು ಹಳೆಯ ಪೋಷಕ ಸಾಧನದ ಕ್ಯಾಮೆರಾದಿಂದ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. ಸ್ಕ್ಯಾನ್ ಆಗದಿದ್ದರೆ ಸೇರ್ಪಡೆ ಕೋಡ್ ರಚಿಸಿ, ಹಳೆಯ ಪೋಷಕ ಸಾಧನದ “ಬೇರೆ ಸಾಧನ ಅನುಮೋದಿಸಿ”ಯಲ್ಲಿ ಅಂಟಿಸಿ. ಹಳೆಯ ಪೋಷಕ ಸಾಧನ ಕೆಲಸ ಮಾಡದಿದ್ದರೆ “ಬಳಸಲಾಗದ ಪೋಷಕ ಸಾಧನದಿಂದ ವರ್ಗಾಯಿಸಿ” ಬಳಸಿ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഇപ്പോഴും പ്രവർത്തിക്കുന്ന പഴയ പാരന്റ് ഉപകരണം കയ്യിലുണ്ടെങ്കിലുള്ള കൈമാറ്റമാണിത്. ഈ ഉപകരണത്തിൽ കാണിക്കുന്ന QR കോഡ് പഴയ പാരന്റ് ഉപകരണത്തിന്റെ ക്യാമറ ഉപയോഗിച്ച് സ്കാൻ ചെയ്യുക. സ്കാൻ ചെയ്യാനായില്ലെങ്കിൽ ജോയിൻ കോഡ് ഉണ്ടാക്കി പഴയ പാരന്റ് ഉപകരണത്തിലെ “മറ്റൊരു ഉപകരണം അംഗീകരിക്കുക” എന്നതിൽ ഒട്ടിക്കുക. പഴയ പാരന്റ് ഉപകരണം പ്രവർത്തിക്കുന്നില്ലെങ്കിൽ “പ്രവർത്തിക്കാത്ത പാരന്റ് ഉപകരണത്തിൽ നിന്ന് ഏറ്റെടുക്കുക” ഉപയോഗിക്കുക."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਹ ਉਸ ਸਮੇਂ ਲਈ ਹੈ ਜਦੋਂ ਪੁਰਾਣਾ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਤੁਹਾਡੇ ਕੋਲ ਹੈ ਅਤੇ ਅਜੇ ਵੀ ਚੱਲ ਰਿਹਾ ਹੈ। ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਦਿਖਾਈ ਦੇਣ ਵਾਲਾ QR ਕੋਡ ਪੁਰਾਣੇ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਦੇ ਕੈਮਰੇ ਨਾਲ ਸਕੈਨ ਕਰੋ। ਜੇ ਸਕੈਨ ਨਾ ਹੋ ਸਕੇ, ਤਾਂ ਸ਼ਾਮਲ ਹੋਣ ਦਾ ਕੋਡ ਬਣਾਓ ਅਤੇ ਪੁਰਾਣੇ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਦੇ “ਹੋਰ ਡਿਵਾਈਸ ਮਨਜ਼ੂਰ ਕਰੋ” ਵਿੱਚ ਪੇਸਟ ਕਰੋ। ਜੇ ਪੁਰਾਣਾ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਨਹੀਂ ਚੱਲਦਾ, ਤਾਂ “ਨਾ ਚੱਲਣ ਵਾਲੇ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਤੋਂ ਤਬਦੀਲ ਕਰੋ” ਵਰਤੋ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Això és per a quan encara tens a mà l'antic dispositiu pare i funciona. Llegeix el codi QR que apareix en aquest dispositiu amb la càmera de l'antic dispositiu pare. Si no es pot llegir, crea un codi d'unió i enganxa'l a «Aprova un altre dispositiu» de l'antic dispositiu pare. Si l'antic dispositiu pare no funciona, fes servir «Transfereix des d'un dispositiu pare que no funciona»."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jde o převzetí, když máte staré nadřazené zařízení po ruce a stále funguje. QR kód zobrazený na tomto zařízení naskenujte fotoaparátem starého nadřazeného zařízení. Pokud se nedá načíst, vytvořte kód pro připojení a vložte ho do volby „Schválit jiné zařízení“ na starém nadřazeném zařízení. Pokud staré nadřazené zařízení nefunguje, použijte „Převzít z nefunkčního nadřazeného zařízení“."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette er til overførsel, når den gamle overordnede enhed stadig er ved hånden og virker. Scan QR-koden, der vises på denne enhed, med kameraet på den gamle overordnede enhed. Hvis den ikke kan scannes, skal du oprette en tilslutningskode og indsætte den i »Godkend en anden enhed« på den gamle overordnede enhed. Hvis den gamle overordnede enhed ikke virker, skal du bruge »Overfør fra en overordnet enhed, der ikke virker«."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό αφορά τη μεταφορά όταν η παλιά γονική συσκευή είναι διαθέσιμη και λειτουργεί ακόμη. Σαρώστε τον κωδικό QR που εμφανίζεται σε αυτή τη συσκευή με την κάμερα της παλιάς γονικής συσκευής. Αν δεν σαρώνεται, δημιουργήστε έναν κωδικό συμμετοχής και επικολλήστε τον στην επιλογή «Έγκριση άλλης συσκευής» της παλιάς γονικής συσκευής. Αν η παλιά γονική συσκευή δεν λειτουργεί, χρησιμοποιήστε την επιλογή «Μεταφορά από γονική συσκευή που δεν λειτουργεί»."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä on siirtoa varten, kun vanha päälaite on käsillä ja toimii yhä. Lue tällä laitteella näkyvä QR-koodi vanhan päälaitteen kameralla. Jos koodia ei voi lukea, luo liittymiskoodi ja liitä se vanhan päälaitteen kohtaan ”Hyväksy toinen laite”. Jos vanha päälaite ei toimi, käytä kohtaa ”Siirrä toimimattomalta päälaitteelta”."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovo je prijenos kada je stari nadređeni uređaj pri ruci i još radi. Skenirajte QR kôd prikazan na ovom uređaju kamerom starog nadređenog uređaja. Ako se ne može skenirati, izradite kôd za pridruživanje i zalijepite ga u „Odobri drugi uređaj“ na starom nadređenom uređaju. Ako stari nadređeni uređaj ne radi, upotrijebite „Prenesi s nadređenog uređaja koji ne radi“."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez az átvétel arra az esetre szól, amikor a régi szülő eszköz kéznél van, és még működik. Olvassa be az ezen az eszközön megjelenő QR-kódot a régi szülő eszköz kamerájával. Ha nem olvasható be, hozzon létre csatlakozási kódot, és illessze be a régi szülő eszköz „Másik eszköz jóváhagyása” pontjába. Ha a régi szülő eszköz nem működik, használja a „Átvétel nem működő szülő eszközről” pontot."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette er for overføring når den gamle foreldreenheten er for hånden og fortsatt fungerer. Skann QR-koden som vises på denne enheten, med kameraet på den gamle foreldreenheten. Hvis den ikke lar seg skanne, oppretter du en tilkoblingskode og limer den inn i «Godkjenn en annen enhet» på den gamle foreldreenheten. Hvis den gamle foreldreenheten ikke fungerer, bruker du «Overfør fra en foreldreenhet som ikke fungerer»."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceasta este pentru preluarea de pe vechiul dispozitiv părinte, când îl aveți la îndemână și încă funcționează. Scanați codul QR afișat pe acest dispozitiv cu camera vechiului dispozitiv părinte. Dacă nu poate fi scanat, creați un cod de alăturare și lipiți-l la „Aprobă alt dispozitiv” de pe vechiul dispozitiv părinte. Dacă vechiul dispozitiv părinte nu funcționează, folosiți „Preia de la un dispozitiv părinte care nu funcționează”."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ide o prevzatie, keď máte staré nadradené zariadenie poruke a stále funguje. QR kód zobrazený na tomto zariadení naskenujte kamerou starého nadradeného zariadenia. Ak sa nedá naskenovať, vytvorte kód na pripojenie a vložte ho do možnosti „Schváliť iné zariadenie“ na starom nadradenom zariadení. Ak staré nadradené zariadenie nefunguje, použite „Prevziať z nefunkčného nadradeného zariadenia“."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To je prenos, kadar imate staro nadrejeno napravo pri roki in še deluje. QR kodo, ki se prikaže na tej napravi, preberite s kamero stare nadrejene naprave. Če je ni mogoče prebrati, ustvarite kodo za pridružitev in jo prilepite v „Odobri drugo napravo“ na stari nadrejeni napravi. Če stara nadrejena naprava ne deluje, uporabite „Prenesi iz nadrejene naprave, ki ne deluje“."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här är för överföring när den gamla föräldraenheten finns till hands och fortfarande fungerar. Läs QR-koden som visas på den här enheten med kameran på den gamla föräldraenheten. Om den inte går att läsa skapar du en anslutningskod och klistrar in den i ”Godkänn en annan enhet” på den gamla föräldraenheten. Om den gamla föräldraenheten inte fungerar använder du ”Överför från en föräldraenhet som inte fungerar”."
+          }
+        }
+      }
+    },
+    "参加コードを作る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Join Code"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建加入码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立加入代碼"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가 코드 만들기"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear código de unión"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear código de unión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer un code de participation"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer un code d’adhésion"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beitrittscode erstellen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea codice di adesione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar código de entrada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar código de adesão"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deelnamecode maken"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать код присоединения"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створити код приєднання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utwórz kod dołączenia"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katılım kodu oluştur"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo mã tham gia"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สร้างรหัสเข้าร่วม"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buat kode gabung"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buat kod penyertaan"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जुड़ने का कोड बनाएँ"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জয়েন কোড তৈরি করুন"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இணைப்புக் குறியீட்டை உருவாக்கு"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "జాయిన్ కోడ్ సృష్టించండి"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जॉइन कोड तयार करा"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "જોડાણ કોડ બનાવો"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಜಾಯಿನ್ ಕೋಡ್ ರಚಿಸಿ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ജോയിൻ കോഡ് സൃഷ്ടിക്കുക"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਜੁੜਨ ਦਾ ਕੋਡ ਬਣਾਓ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un codi per unir-se"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvořit kód pro připojení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opret tilslutningskode"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δημιουργία κωδικού συμμετοχής"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luo liittymiskoodi"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izradi kôd za pridruživanje"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csatlakozási kód létrehozása"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lag tilkoblingskode"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creează cod de alăturare"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvoriť kód na pripojenie"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustvari kodo za pridružitev"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skapa anslutningskod"
+          }
+        }
+      }
+    },
+    "コード作成を取り消す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel Creating Code"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消创建加入码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消建立加入代碼"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드 만들기 취소"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar la creación del código"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar la creación del código"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler la création du code"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler la création du code"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code-Erstellung abbrechen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla creazione del codice"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar criação do código"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar criação do código"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code maken annuleren"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить создание кода"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати створення коду"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj tworzenie kodu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kod oluşturmayı iptal et"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy tạo mã"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยกเลิกการสร้างรหัส"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batalkan pembuatan kode"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batalkan penciptaan kod"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोड बनाना रद्द करें"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কোড তৈরি বাতিল করুন"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "குறியீடு உருவாக்குவதை ரத்துசெய்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "కోడ్ సృష్టిని రద్దు చేయండి"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोड तयार करणे रद्द करा"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "કોડ બનાવવાનું રદ કરો"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಕೋಡ್ ರಚನೆಯನ್ನು ರದ್ದುಗೊಳಿಸಿ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "കോഡ് സൃഷ്ടിക്കൽ റദ്ദാക്കുക"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਕੋਡ ਬਣਾਉਣਾ ਰੱਦ ਕਰੋ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel·la la creació del codi"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit vytváření kódu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuller oprettelse af koden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ακύρωση δημιουργίας κωδικού"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peruuta koodin luonti"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otkaži izradu koda"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kód létrehozásának megszakítása"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt opprettelsen av koden"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulează crearea codului"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušiť vytváranie kódu"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prekliči ustvarjanje kode"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt skapandet av koden"
           }
         }
       }

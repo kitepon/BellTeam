@@ -60,6 +60,20 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertEqual(try keys.ensureUnboundKey(), unbound)
     }
 
+    /// 1.75 (Cecil Pass 2): the hand-over QR is read by the parent this device replaces, so its words differ from a child's.
+    func testHandOverQRGuidanceNamesTheCurrentParent() {
+        XCTAssertNotEqual(LocalAccount.handOverQRGuidance, LocalAccount.qrGuidance)
+        XCTAssertTrue(LocalAccount.handOverQRGuidance.contains("今の親端末"))
+    }
+
+    /// 1.75 (Cecil F2): the approving old parent is told it steps down when the QR asks for the parent role.
+    func testTheApprovalSheetNamesTheHandOver() {
+        XCTAssertNotEqual(LocalApprovalSheet.title(.parent), LocalApprovalSheet.title(.child))
+        XCTAssertTrue(LocalApprovalSheet.message(.parent).contains("親ではなくなります"))
+        XCTAssertEqual(LocalApprovalSheet.message(.child), LocalApprovalSheet.message(nil))
+        XCTAssertEqual(LocalApprovalSheet.title(.child), LocalApprovalSheet.title(nil))
+    }
+
     func testRoleEnrollmentRetainsAnAddForRetry() async throws {
         let (recovery, add, session) = try await roleEnrollmentFixture()
         defer { session.invalidateAndCancel() }
@@ -178,17 +192,17 @@ final class LocalAccountTests: XCTestCase {
         final class Count: @unchecked Sendable { var asked = 0, answers = 0, signIns = 0 }
         let count = Count()
         let result = try await LocalAccount.answerWithSignIn(
-            ask: { count.asked += 1; return true },
+            ask: { _ in count.asked += 1; return true },
             answer: { confirm in
                 count.answers += 1
-                guard await confirm() else { return .declined }
+                guard await confirm(nil) else { return .declined }
                 if count.answers == 1 { throw LoginBillingError(code: "signin_required") }
                 return .sent
             },
             signIn: { count.signIns += 1 })
         XCTAssertEqual([count.asked, count.answers, count.signIns], [1, 2, 1])
         XCTAssertEqual(String(describing: result), "sent")
-        let declined = try await LocalAccount.answerWithSignIn(ask: { count.asked += 1; return false }, answer: { confirm in await confirm() ? .sent : .declined }, signIn: { XCTFail("no sign-in after a no") })
+        let declined = try await LocalAccount.answerWithSignIn(ask: { _ in count.asked += 1; return false }, answer: { confirm in await confirm(nil) ? .sent : .declined }, signIn: { XCTFail("no sign-in after a no") })
         XCTAssertEqual(String(describing: declined), "declined")
     }
 

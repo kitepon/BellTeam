@@ -44,24 +44,25 @@ flowchart TD
   Read -->|なし| Buy["中間シートなし・同じ1タップで purchaseLocal（ストアのネイティブ購入シート）→ 返った .purchased(own) をその場で verifyAppleTransaction → ensureUnboundKey → entry"]
   Own --> Pend["サーバーが未設定なら entryPending を残す。サーバーが入った時、ReadyGate が resumePendingEntry で openEntry を1回だけ実行（承認されただけの端末は印が無いので始めない）"]
   L1 -->|子| L2["Layer 2: Apple／Googleを選ぶ（Googleは本体にGoogleクライアントIDがある時だけ）"]
-  L2 -->|1回押す| Req["LocalAccount.showRequest(provider) = makeRequest 1回（サインインはその中の1回）→ QRと参加コード"]
-  Req --> Wait["承認待ち: 「親となる端末…のカメラでQRコードを読んでください」"]
-  Set["設定「利用と課金」: 別の端末を承認する（親の最初のサインインをその場で）・子の recoverParent・購読の管理"] -->|最初の承認| Bind["recovery.form.signInLocal(apple|google) → DeviceKeys.use が unbound の鍵をaccountHashへその場で結ぶ（鍵・鍵穴・entryは変わらない）→ answerReplacementCode"]
+  L2 -->|1回押す| Req["LocalAccount.showRequest(provider) = makeRequest 1回（サインインはその中の1回、鍵つき）→ QR。参加コードは求めた時だけ boundCode()（ChildBoundCodeView）"]
+  Req --> Wait["承認待ち: 「親となる端末…のカメラでQRコードを読んでください」。awaitOutcome の add を pendingAdd（UserDefaults）へ保存"]
+  Wait -->|サーバーが入る| Flush["resumePendingEntry → flushPendingAdd: sendAdd。この端末は子として台帳に載る（§11.13 recoverParent の前提）"]
+  Set["設定「利用と課金」: 別の端末を承認する（StoreAccountCard の1か所だけ。QR読み取り・貼り付け）・子の recoverParent・購読の管理"] -->|最初の承認でsignin_required| Bind["LocalAccount.pickProvider（Googleがある時だけ Apple／Google を聞く）→ registeredRecovery.form.signInLocal → DeviceKeys.use が unbound の鍵をaccountHashへその場で結ぶ → 同じQRでもう一度answer"]
 ```
 
 状態の置き場：親の鍵は`LocalAccount.keys`（Keychain `dev.kitepon.loginbilling.keyholes.bellteam`）が持ち、Layer 1（`ensureUnboundKey()`、サインインなし）と役割のフォーム（最初のサインインで結ぶ）が同じものを使う。entryの開始は`RegisteredDeviceRecovery.openEntry`（Layer 1）と`startParent`（設定。どちらもサインインなし）。Layer 1の押した結果は、スピナー・文・エラーを押したボタンのすぐ下のカードの中に出す（`first-screen-busy`・`first-screen-message`・`first-screen-error`）。
 
-iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれないため、Layer 1にGoogleの親ボタンは置かない（Owner 2026-12-03）。Googleは、既存のAndroid（Google）の親へ参加する子のLayer 2にだけある。禁止の配置：Layer 1にAppleやGoogleのサインインボタンや`signInLocal`を置く／購入前の中間シートや警告の長文（全端末を失う文を含む）を置く／Layer 2の上に機種変更の切替を置く／Layer 1に復旧・端末管理・サインアウトを置く／`signInLocal`のあとに`makeRequest`でQRを出す（サインイン二重）／Apple専用に固定してGoogleの親へ参加する道を消す。`LocalRules`（`googleClientId`・`play`・`audiences`にGoogleクライアント全部とServices ID）は今のまま契約に適合する。Layer 1の主ボタンの下に、ストアの初回無料特典を`LocalAccount.freePeriodNotice`（識別子`first-screen-free-period`）で1行告げる。文言は実際の特典（ASC購読6816773787のFREE_TRIAL・1か月・日本・終了日なし）に合わせ、製品側に試用状態は持たない。特典を変えたらこの文言も同じ差分で変える。文言：Layer 2は`signInGuidance`、QRの横は`qrGuidance`。設定の「利用と課金」の「QRを出す（Apple／Google）」は最初の画面の外なので変えない。Layer 1の特典の下に、`LocalAccount.dataNotice`・`subscriptionNotice`の2行（識別子`first-screen-footnote`）と規約・プライバシー・サポートのリンクだけを置く。機種変更の引き継ぎはLayer 2の下端の静かなリンク（`first-screen-handover`）。試験の識別子：`first-screen-start`（親）・`first-screen-join`・`first-screen-join-apple`・`first-screen-join-google`・`first-screen-join-back`。
+iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれないため、Layer 1にGoogleの親ボタンは置かない（Owner 2026-12-03）。Googleは、既存のAndroid（Google）の親へ参加する子のLayer 2にだけある。禁止の配置：Layer 1にAppleやGoogleのサインインボタンや`signInLocal`を置く／購入前の中間シートや警告の長文（全端末を失う文を含む）を置く／Layer 2に機種変更の切替やリンクを置く／Layer 1の主ボタンと「他の端末から参加する」の間に脚注を置く／Layer 1に復旧・端末管理・サインアウトを置く／`signInLocal`のあとに`makeRequest`でQRを出す（サインイン二重）／Apple専用に固定してGoogleの親へ参加する道を消す。`LocalRules`（`googleClientId`・`play`・`audiences`にGoogleクライアント全部とServices ID）は今のまま契約に適合する。Layer 1の主ボタンの下に、ストアの初回無料特典を`LocalAccount.freePeriodNotice`（識別子`first-screen-free-period`）で1行告げる。文言は実際の特典（ASC購読6816773787のFREE_TRIAL・1か月・日本・終了日なし）に合わせ、製品側に試用状態は持たない。特典を変えたらこの文言も同じ差分で変える。文言：Layer 2は`signInGuidance`、QRの横は`qrGuidance`。設定の「利用と課金」の「QRを出す（Apple／Google）」は最初の画面の外なので変えない。Layer 1の特典の下に、`LocalAccount.dataNotice`・`subscriptionNotice`の2行（識別子`first-screen-footnote`）と規約・プライバシー・サポートのリンクだけを置く。Layer 1は主ボタン・無料期間の1行・「他の端末から参加する」を続けて置き、脚注・状態・規約リンクはその下に置く（契約1.75）。機種変更の引き継ぎは設定の「利用と課金・機種変更」の静かなリンク（`settings-handover`、`RegisteredDeviceRecoveryCard`）だけ。選択後はQRと参加コードの両方を出し、LANの返事（`awaitOutcome`）と貼り付けたリンクのどちらでも1回だけ登録を完了する。完了の文言は親の引き継ぎ用（子の文言を使わない）。承認する側は、QRでも参加コードでも`LocalApprovalSheet`が役割を受け取り、親の引き継ぎなら「この端末は親ではなくなります」と告げ、承認のあと`readRole()`で役割を読み直す。新しい端末がApple／Googleを選び、`requestCode(provider:handOver: true)`でQRと参加コードを出す。使えない親からの引き継ぎ（`recoverParent`）とは別の入口。古い親は「別の端末を承認する」で、子のコードも親のコードも承認できる（`confirmAddition`は役割で止めない）。試験の識別子：`first-screen-start`（親）・`first-screen-join`・`first-screen-join-apple`・`first-screen-join-google`・`first-screen-join-back`。
 
 ## 機種変更の必須3点（契約1.69 11.13）
 
 | 必須 | Appleの実装 |
 | --- | --- |
 | 1. 購入前の説明（契約1.74で改定） | 中間の確認シートも長い警告も置かない。最初の画面の主ボタンと設定の「購読する」は、Storeの有効な購読を先に読み、あれば0円で再開、なければ同じ1タップでストアのネイティブ購入シートを開く。ボタンの下には2行の脚注（自分のサーバーにデータが残る・購読はApp Storeで管理され自動更新・解約と復元もApp Storeから）と規約・プライバシーのリンクだけを置く |
-| 2. 親の引き継ぎ（QR） | Layer 2の「機種変更で親を引き継ぐ」トグル。ONで`showRequest(provider, handOver: true)`＝`makeRequest(handOver:)`1回（先の`signInLocal`なし）。払っている古い親は、これまでの「別の端末を承認する」で読む |
+| 2. 親の引き継ぎ（QR） | 設定の静かなリンク「機種変更で親を引き継ぐ」（Layer 2にはない）。Apple／Google選択後に`requestCode(provider, handOver: true)`＝`makeRequest(handOver:)`1回（先の`signInLocal`なし）で、QRだけをすぐ出す。参加コードは「参加コードを作る」を押した時だけ`RegisteredDeviceRecovery.boundCode()`で作る。QRの案内は今の親端末（`handOverQRGuidance`）。払っている古い親は、設定の「別の端末を承認する」（1か所）で読む |
 | 3. 子から親への昇格 | 「利用と課金」の登録済みの子の画面（`RegisteredDeviceRecoveryCard`）が持つ`recoverParent`。通常のサインインでは呼ばない（変更なし） |
 
-`boundCode()`は端末の役割の登録で鍵つきの要求を出す所（`RegisteredDeviceRecovery.requestChildCode`）が使い済み。ここのQRは鍵なしの要求で`code`を出す。
+Layer 2・引き継ぎ・端末の役割の登録は、どれも鍵つきの要求で、QRの後に`boundCode()`（もう一度サインイン）を求めた時だけ呼ぶ。`LocalAccount.form`も`LocalKeyholes`（親の鍵と同じ`keys`）を持つので、Layer 2の端末は親のadd（`outcome.add`）を受け取り、`pendingAddKey`へ保存して、サーバーが入った時に`sendAdd`する。
 
 ## 参加コードと戻りのリンク（login-billing 1.60・1.61。Android #2714 と同じ）
 
@@ -69,10 +70,10 @@ iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれな�
 
 | 側 | 出すもの | すること |
 | --- | --- | --- |
-| 待つ端末（BellTeam 自身の QR：最初の画面と「利用と課金」） | QR の下に「参加コード」・コード・「コードをコピー」・「QRを読めない時は、このコードをコピーして、親となる端末の「コードを貼り付ける」に貼り付けてください。」 | `LocalRequest.code` を出すだけ。戻りのリンクは `LocalForm.take` |
+| 待つ端末（BellTeam 自身の QR：最初の画面と「利用と課金」） | QR の下に「参加コードを作る」。押すと「参加コード」・コード・「コードをコピー」・「QRを読めない時は、このコードをコピーして、親となる端末の「コードを貼り付ける」に貼り付けてください。」 | `LocalAccount.boundCode()`（`ChildBoundCodeView`）。戻りのリンクは `LocalForm.take` |
 | 払っている iPhone・iPad・Mac（「別の端末を承認する」） | 読めるカメラがある端末（`QRScannerView.isAvailable`）は QR の読み取り。その下に、カメラの有無を問わず（Mac も）貼り付け欄「コードを貼り付ける」・「このコードで承認する」。LAN で届かなければ、戻りのシート：「相手の端末には直接届きませんでした。次のリンクで、QRを出している端末に戻ってください。」・ある時は理由の文・「リンクを開く」・「リンクをコピー」 | 貼った文は `isLibraryQR` を通ったものだけ `approve` へ。`answer` の結果 `returnLink` を戻りのシートにする（確認シートと同じく根の `LocalLinkHost` が持つ。画面を問わず出る） |
 
-契約 1.70 11.12（QR には必ずコピーできる文字コード）：BellTeam 自身の QR（最初の画面と「利用と課金」）は鍵なしの要求なので `LocalRequest.code` を QR の横に出す。決裁箱の子の参加（`ChildJoinView`）は、鍵なしならコードを出し、鍵付きなら QR の横の「参加コードを作る」で `boundCode()`（もう一度サインインのシートが出るので、押した時だけ呼ぶ。0.29.2 の読み）。Apple アプリが出すライブラリの QR はこの3画面だけ。
+契約 1.70 11.12（QR には必ずコピーできる文字コード）：BellTeam 自身の QR（最初の画面と「利用と課金」）は鍵つきの要求なので、QR の横の「参加コードを作る」で `boundCode()` を呼ぶ（鍵なしの要求は `LocalRequest.code` をそのまま出す）。決裁箱の子の参加（`ChildJoinView`）は、鍵なしならコードを出し、鍵付きなら QR の横の「参加コードを作る」で `boundCode()`（もう一度サインインのシートが出るので、押した時だけ呼ぶ。0.29.2 の読み）。Apple アプリが出すライブラリの QR はこの3画面だけ。
 
 失敗の文は、ライブラリが文を持つ3コード（`LocalWords.ja`）はそのまま、ほかは下の `LocalAccount.words`。
 
@@ -137,7 +138,7 @@ flowchart TD
   Confirm -->|Confirm| Recover["LocalForm.recoverParent with the selected provider"]
   Recover -->|Same entry becomes parent| Parent["Approve another device by pasting its bound code"]
   Role -->|Registered parent| Parent
-  Parent --> Check["LocalForm.answerReplacementCode verifies the same account and asks for approval"]
+  Parent --> Check["Settings 別の端末を承認する (StoreAccountCard, the one approval box) → LocalAccount.approve → LocalForm.answer verifies the same account and asks for approval"]
   Check -->|Approved| Return["Show the sealed return link to the requesting device"]
   Role -->|key_missing, no_key, or not_signed_in| Enroll["Choose initial parent or join as a child"]
   Enroll -->|Initial parent| Start["Fresh LocalForm sign-in → signed keys/start"]

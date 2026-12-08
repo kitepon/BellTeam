@@ -28,8 +28,6 @@ struct FirstApprovalView: View {
         @ObservedObject var account: LocalAccount
         @EnvironmentObject private var store: AppStore
         @State private var joining = false
-        /// Layer 2: the new phone takes the parent role from a working old parent (makeRequest handOver; contract 1.69 11.13 rule 2).
-        @State private var handOver = false
 
         var body: some View {
             ZStack {
@@ -65,14 +63,15 @@ struct FirstApprovalView: View {
                         .disabled(account.busy).accessibilityIdentifier("first-screen-start")
                     Text(LocalAccount.freePeriodNotice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                         .accessibilityIdentifier("first-screen-free-period")
+                    Button { joining = true } label: { Text("他の端末から参加する").frame(maxWidth: .infinity) }
+                        .buttonStyle(.bordered).controlSize(.large)
+                        .disabled(account.busy).accessibilityIdentifier("first-screen-join")
+                    // 1.75: the two choices stand together; the footnote, the status and the links come below both.
                     VStack(alignment: .leading, spacing: 2) {
                         Text(LocalAccount.dataNotice)
                         Text(LocalAccount.subscriptionNotice)
                     }
                     .font(.footnote).foregroundStyle(BellTheme.muted).accessibilityIdentifier("first-screen-footnote")
-                    Button { joining = true } label: { Text("他の端末から参加する").frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered).controlSize(.large)
-                        .disabled(account.busy).accessibilityIdentifier("first-screen-join")
                     status
                     legalLinks
                 }
@@ -83,25 +82,21 @@ struct FirstApprovalView: View {
         private var status: some View { AccountStatusLines(account: account, prefix: "first-screen") }
         private var legalLinks: some View { LegalLinks() }
 
-        /// Layer 2: the child picks Apple or Google; one tap makes the single request (it signs in once itself) and shows the QR.
+        /// Layer 2 (1.75): pure Apple / Google / Back; the parent hand-over lives only in Settings. The child picks Apple or Google; one tap makes the single request (it signs in once itself) and shows the QR.
         @ViewBuilder private var joinChoice: some View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(LocalAccount.signInGuidance).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                     .accessibilityIdentifier("first-screen-join-guidance")
-                Button { Task { await account.showRequest("apple", handOver: handOver) } } label: { Text("Appleでサインイン").frame(maxWidth: .infinity) }
+                Button { Task { await account.showRequest("apple", handOver: false) } } label: { Text("Appleでサインイン").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).tint(.black).controlSize(.large)
                     .disabled(account.busy).accessibilityIdentifier("first-screen-join-apple")
                 if account.offersGoogle {
-                    Button { Task { await account.showRequest("google", handOver: handOver) } } label: { Text("Googleでサインイン").frame(maxWidth: .infinity) }
+                    Button { Task { await account.showRequest("google", handOver: false) } } label: { Text("Googleでサインイン").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).controlSize(.large)
                         .disabled(account.busy).accessibilityIdentifier("first-screen-join-google")
                 }
                 Button("戻る") { joining = false }.buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("first-screen-join-back")
                 status
-                // 1.74 11.12: the device-replacement hand-over is a quiet footer, not a switch above the sign-in buttons.
-                Button { handOver.toggle() } label: { Label("機種変更で親を引き継ぐ", systemImage: handOver ? "checkmark.circle.fill" : "circle") }
-                    .buttonStyle(.plain).font(.footnote).foregroundStyle(BellTheme.muted).disabled(account.busy)
-                    .accessibilityIdentifier("first-screen-handover")
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(20).bellCard()
         }
@@ -122,8 +117,7 @@ struct FirstApprovalView: View {
                     Text("\(request.expiresAt.formatted(Date.FormatStyle(locale: Locale(identifier: "ja_JP")).hour(.defaultDigits(amPM: .omitted)).minute(.twoDigits))) まで有効")
                         .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                 }
-                Text(LocalAccount.qrGuidance).font(.subheadline.weight(.semibold)).accessibilityIdentifier("first-screen-qr-guidance")
-                if let code = request.code { JoinCodeBlock(code: code, hint: JoinCodeWords.ownHint) }
+                ChildBoundCodeView(initialCode: request.code, boundCode: account.boundCode, hint: JoinCodeWords.ownHint).id(request.qr)
                 ReturnLinkPasteBox(account: account, statusPrefix: "first-screen")
                 Button("やめる") { account.cancelRequest() }.buttonStyle(.bordered).accessibilityIdentifier("first-screen-cancel")
             }
