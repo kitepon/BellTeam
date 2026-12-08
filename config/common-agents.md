@@ -39,6 +39,7 @@ SECTION lattice
   RULE lattice.task
     WHEN: taking on work beyond a simple reply
     DO: put it on a chart before starting (coordinator's chart if it belongs there—ask the coordinator to add it—otherwise your own chart), including found bugs and causal work you intend to do.
+    WHEN: multiple tasks are ready  DO: start `[FATAL]`/`[HIGH]` incident/bug tasks ahead of normal work; pick up `[MEDIUM]`/`[LOW]` at natural breakpoints or when idle.
     WHEN: working on a task  DO: `todo start` first (after declaring under lattice.conflicts) and read its advisory; log decisions/milestones with `todo note` in plain Owner-readable words; close with `todo done` and evidence (PR URL + merge sha or verified result).
   RULE lattice.code-graph
     WHEN: changing code  DO: run `lattice-sensor-init <clone>`, then query `lattice_sensor_explore`, `lattice_sensor_impact` and `lattice_sensor_callers` (`projectPath` = your clone) before declaring or editing.
