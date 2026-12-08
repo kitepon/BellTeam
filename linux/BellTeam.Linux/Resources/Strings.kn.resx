@@ -167,6 +167,11 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>ಬೇರೆ ಸಾಧನದ ಸೇರ್ಪಡೆ ಕೋಡ್</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>ಬೇರೆ ಸಾಧನ ಅನುಮೋದಿಸಿ</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>ಬಳಕೆಯಲ್ಲಿರುವ ಪೋಷಕ ಸಾಧನದಿಂದ ವರ್ಗಾಯಿಸಿ</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ಸಾಧನ ಬದಲಿಸುವಾಗ, ಈಗಿನ ಪೋಷಕ ಸಾಧನದಿಂದ ಈ ಸಾಧನಕ್ಕೆ ಪೋಷಕ ಪಾತ್ರವನ್ನು ವರ್ಗಾಯಿಸಲಾಗುತ್ತದೆ. ಯಾವುದರಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡುತ್ತೀರಿ?</value></data>
+  <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>ಈಗಿನ ಪೋಷಕ ಸಾಧನದಲ್ಲಿ ಈ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಅಥವಾ ಸೇರ್ಪಡೆ ಕೋಡ್ ಅಂಟಿಸಿ ಅನುಮೋದಿಸಿ.</value></data>
+  <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>ಸೇರ್ಪಡೆ ಕೋಡ್ ನೀಡಿದ ಸಾಧನವನ್ನು ಹೊಸ ಪೋಷಕ ಸಾಧನವಾಗಿ ನೋಂದಾಯಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>ಅನುಮೋದಿಸಿದರೆ, ಈ ಸಾಧನ ಪೋಷಕದಿಂದ ಉಪ ಸಾಧನವಾಗುತ್ತದೆ.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>ಸೇರ್ಪಡೆ ಕೋಡ್ ನೀಡಿದ ಸಾಧನವನ್ನು ಉಪಸಾಧನವಾಗಿ ನೋಂದಾಯಿಸಲಾಗುತ್ತದೆ.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>ಅನುಮೋದಿಸಿ</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>ಹಿಂದಿನ ಮೂಲ ಸಾಧನದ ನೋಂದಣಿ ತೆರವಾಗುತ್ತದೆ. ಈ ಸಾಧನ ಮೂಲವಾಗುತ್ತದೆ; ಇತರೆ ಉಪಸಾಧನಗಳು ಉಳಿಯುತ್ತವೆ.</value></data>

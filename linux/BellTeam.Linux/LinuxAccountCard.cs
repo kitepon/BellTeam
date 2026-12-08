@@ -77,7 +77,7 @@ public sealed class LinuxAccountCard : StackPanel
     {
         if ((request?.Qr ?? preview) is { } qr) { Children.Add(QrScreen(qr, request?.Code ?? (preview is not null ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbj1:render-only-sample-not-a-real-code" : null))); return; }   // preview: render scenes only
         // The app's own portrait above the name, 88 px with rounded corners (Windows' first screen has the same tile).
-        var icon = Round.Clip(new Image { Source = EmbeddedAsset.Portrait(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; icon.Margin = new Thickness(0, 16, 0, 0);
+        var icon = Round.Clip(new Image { Source = EmbeddedAsset.Icon(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; icon.Margin = new Thickness(0, 16, 0, 0);
         var name = Text(LocalFormText.AppName, 34, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)); name.HorizontalAlignment = HorizontalAlignment.Center;
         var purpose = Text(LocalFormText.Purpose, 16, Muted, null, new Thickness(0, 8, 0, 24)); purpose.HorizontalAlignment = HorizontalAlignment.Center; purpose.TextAlignment = TextAlignment.Center;
         Children.Add(icon); Children.Add(name); Children.Add(purpose);

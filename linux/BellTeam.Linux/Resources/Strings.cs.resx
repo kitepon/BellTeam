@@ -167,6 +167,11 @@ Nepodařilo se ani dokončit ukončení oznámení. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Kód připojení jiného zařízení</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Schválit jiné zařízení</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Probíhá kontrola…</value></data>
+  <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Převzít z dostupného hlavního zařízení</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Při změně zařízení přenesete roli hlavního zařízení z aktuálního na toto. Kde se chcete přihlásit?</value></data>
+  <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Na aktuálním hlavním zařízení naskenujte tento QR nebo vložte kód pro připojení a schvalte.</value></data>
+  <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Zařízení, které zobrazilo kód pro připojení, bude zaregistrováno jako nové hlavní zařízení.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Po schválení už toto zařízení nebude nadřazené, ale podřízené.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Zařízení s kódem připojení se zaregistruje jako podřízené.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Schválit</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Dosavadní hlavní zařízení bude odregistrováno. Toto zařízení se stane hlavním, ostatní podřízená zůstanou.</value></data>

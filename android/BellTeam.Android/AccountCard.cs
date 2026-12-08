@@ -81,7 +81,6 @@ public sealed class AccountCard : StackPanel
         if (!token.IsCancellationRequested) await ReloadAsync(was);
     }
 
-    private bool handOver;  // contract 1.74 11.13: the quiet footer link of layer 2 turns it on; the next QR then asks for the parent role (a replacement phone while the old parent still works)
 
     // F24: the system Back key leaves one sub-state of the card (the join form, the deletion question) instead of the whole screen; false at the card's first level.
     public bool GoBack()
@@ -110,8 +109,11 @@ public sealed class AccountCard : StackPanel
     private Task RequestAsync(string provider) => RunAsync(async local =>
     {
         attempt = CancellationTokenSource.CreateLinkedTokenSource(token); Render();
-        request = await local.MakeRequestAsync(MainActivity.Current, provider, handOver, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt.Token); JoinLink.Takers.Add(taker = JoinLink.Taker(link => local.TakeAsync(link))); expiry = DateTimeOffset.Now.AddMinutes(BellTeam.Core.LocalForm.ListenMinutes); Render();
-        paid = await request.AwaitPaidAsync().WaitAsync(attempt.Token); notice = LocalFormText.PaidOk;
+        request = await local.MakeRequestAsync(MainActivity.Current, provider, false, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt.Token); JoinLink.Takers.Add(taker = JoinLink.Taker(link => local.TakeAsync(link))); expiry = DateTimeOffset.Now.AddMinutes(BellTeam.Core.LocalForm.ListenMinutes); Render();
+        var outcome = await request.AwaitOutcomeAsync().WaitAsync(attempt.Token);   // 1.63: the paying phone's reply, its signed add of this device's key kept for keys/accept (AccountStore.PendingAdd)
+        if (outcome.Refused is { } refused) throw AccountStore.Refusal(refused);
+        if (outcome is { Joined: true, Add: { } add }) AccountStore.PendingAdd = add;
+        paid = outcome.Paid ?? throw AccountStore.Refusal("not_paid"); notice = LocalFormText.PaidOk;
     });
 
     private void Render()
@@ -125,9 +127,9 @@ public sealed class AccountCard : StackPanel
     // The first screen while this phone is not yet approved: before sign-in the name, the one line and the Owner's sentence with the two ways in (and the purchase, which only a phone can make); once a request is open the screen that waits for the parent device.
     private void RenderFirstScreen()
     {
-        if ((request?.Qr ?? (preview is { Length: > 0 } ? preview : null)) is { } qr) { Children.Add(QrScreen(qr, request?.Code ?? (preview is { Length: > 0 } ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbj1:render-only-sample-not-a-real-code" : null))); return; }   // preview: render scenes only
+        if ((request?.Qr ?? (preview is { Length: > 0 } ? preview : null)) is { } qr) { Children.Add(QrScreen(qr, request is { } open ? Bound(open) : _ => Task.FromResult("https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbc1:render-only-sample-not-a-real-code"))); return; }   // preview: render scenes only
         // The app's own portrait above the name, 88 px with rounded corners (Windows' first screen has the same tile).
-        var icon = Round.Clip(new Image { Source = EmbeddedAsset.Portrait(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; icon.Margin = new Thickness(0, 16, 0, 0);
+        var icon = Round.Clip(new Image { Source = EmbeddedAsset.Icon(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; icon.Margin = new Thickness(0, 16, 0, 0);
         var name = Text(LocalFormText.AppName, 34, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)); name.HorizontalAlignment = HorizontalAlignment.Center;
         var purpose = Text(LocalFormText.Purpose, 16, Muted, null, new Thickness(0, 8, 0, 24)); purpose.HorizontalAlignment = HorizontalAlignment.Center; purpose.TextAlignment = TextAlignment.Center;
         Children.Add(icon); Children.Add(name); Children.Add(purpose);
@@ -165,10 +167,6 @@ public sealed class AccountCard : StackPanel
         yield return Way(SignInText.Apple, () => RequestAsync("apple"), Look.Apple, stretch);
         yield return Way(SignInText.Google, () => RequestAsync("google"), Look.Google, stretch);
         yield return Way(LocalFormText.JoinBack, () => { joining = false; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
-        var quiet = Capsule((handOver ? "✓ " : "") + LocalFormText.HandOverCheck, Brushes.Transparent, Muted, 8, 12, new Thickness(0, 6));   // contract 1.74: the replacement-phone hand-over is a quiet footer link, not a toggle above the sign-in
-        quiet.Content = new TextBlock { Text = (handOver ? "✓ " : "") + LocalFormText.HandOverCheck, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Left }; quiet.HorizontalContentAlignment = HorizontalAlignment.Left; quiet.HorizontalAlignment = HorizontalAlignment.Stretch; quiet.FontWeight = FontWeight.Normal; quiet.Margin = new Thickness(0, 12, 0, 0); quiet.IsEnabled = !busy;
-        quiet.Click += (_, _) => { handOver = !handOver; Render(); };
-        yield return quiet;
     }
 
     private static Control Links()
@@ -185,7 +183,10 @@ public sealed class AccountCard : StackPanel
     { var way = Button(label, click, look); if (stretch) { way.HorizontalAlignment = HorizontalAlignment.Stretch; way.HorizontalContentAlignment = HorizontalAlignment.Center; } return way; }
 
     // The waiting screen: the title, the QR, how long it holds, the Owner's sentence, the way out (Approval Box 0.2.2's qr-screen; BellTeam has no 「この端末を親にする」).
-    private Control QrScreen(string qr, string? joinCode = null)
+    // The join code of a real request is the library's bound code (lbc1), made on the press (it signs in); request.Code is null on a keyed request.
+    private static Func<CancellationToken, Task<string>> Bound(LocalRequest open) => cancel => open.BoundCodeAsync(MainActivity.Current).WaitAsync(cancel);
+
+    private Control QrScreen(string qr, Func<CancellationToken, Task<string>> boundCode)
     {
         var column = new StackPanel { Spacing = 6, Margin = new Thickness(0, 24, 0, 0) };
         column.Children.Add(Text(LocalFormText.WaitingTitle, 20, Ink, FontWeight.Bold));
@@ -195,7 +196,7 @@ public sealed class AccountCard : StackPanel
         waiting.Children.Add(Glyph(SettingsIcons.Waiting, 16, Muted)); var wt = Text(LocalFormText.ValidUntil(request is null ? DateTimeOffset.Now.AddMinutes(BellTeam.Core.LocalForm.ListenMinutes) : expiry), 13, Muted); wt.VerticalAlignment = VerticalAlignment.Center; waiting.Children.Add(wt);
         column.Children.Add(waiting);
         column.Children.Add(Text(LocalFormText.Qr, 14, Ink, null, new Thickness(0, 6, 0, 0)));
-        if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) column.Children.Add(join);
+        column.Children.Add(ApprovalsWindow.BoundJoinCode(boundCode, LocalFormText.CodeHint));
         if (Local is { } taking) column.Children.Add(BellTeam.Linux.ReturnLinkBox.Create(async text => { try { return (await taking.TakeAsync(text)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         column.Children.Add(stop);
@@ -215,7 +216,7 @@ public sealed class AccountCard : StackPanel
         if (notice is not null && request is null) Children.Add(Text(notice, 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 0)));
 
         if (owned) { Children.Add(approve ??= new ApprovePanel(token)); Children.Add(Button(AndroidStrings.AccountCard_Manage, () => { ExternalLink.Launch(new Uri("https://play.google.com/store/account/subscriptions?package=dev.kitepon.bellbot")); return Task.CompletedTask; }, Look.Secondary)); }   // one panel for the card's life: a rebuilt one lost the asking question and the result line
-        else if (request is { } open) Children.Add(QrBlock(open.Qr, open.Code));
+        else if (request is { } open) Children.Add(QrBlock(open.Qr, Bound(open)));
         else if (paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); paid = null; EntitledChanged?.Invoke(); Render(); return Task.CompletedTask; }, Look.Secondary));
         else
         {
@@ -232,7 +233,7 @@ public sealed class AccountCard : StackPanel
     }
 
     // The QR of one request: the paying phone reads it; this phone waits (10 minutes) and has one way out.
-    private Control QrBlock(string qr, string? joinCode = null)
+    private Control QrBlock(string qr, Func<CancellationToken, Task<string>> boundCode)
     {
         var block = new StackPanel { Margin = new Thickness(0, 14, 0, 0), Spacing = 6 };
         block.Children.Add(Text(LocalFormText.Title, 16, Ink, FontWeight.Bold));
@@ -241,7 +242,7 @@ public sealed class AccountCard : StackPanel
         block.Children.Add(code);
         // 1.49 (11.12): the library's own sentence, word for word, directly under the QR on every client.
         var guidance = Text(LocalFormText.Qr, 14, Ink); guidance.TextAlignment = TextAlignment.Center; block.Children.Add(guidance);
-        if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) block.Children.Add(join);
+        block.Children.Add(ApprovalsWindow.BoundJoinCode(boundCode, LocalFormText.CodeHint));
         var waiting = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 4, 0, 0) };
         waiting.Children.Add(Glyph(SettingsIcons.Waiting, 16, Muted)); var wt = Text(LocalFormText.WaitingUntil(expiry), 13, Muted); wt.VerticalAlignment = VerticalAlignment.Center; waiting.Children.Add(wt);
         block.Children.Add(waiting);

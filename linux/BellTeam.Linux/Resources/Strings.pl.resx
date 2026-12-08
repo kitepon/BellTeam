@@ -167,6 +167,11 @@ Nie udało się też zakończyć powiadomień. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Kod dołączenia z innego urządzenia</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Zatwierdź inne urządzenie</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Sprawdzanie…</value></data>
+  <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Przenieś z dostępnego urządzenia głównego</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Przy zmianie urządzenia przenieś rolę głównego z obecnego urządzenia na to. Gdzie chcesz się zalogować?</value></data>
+  <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Na obecnym urządzeniu głównym zeskanuj ten kod QR lub wklej kod dołączenia i zatwierdź.</value></data>
+  <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Urządzenie, które wyświetliło kod dołączenia, zostanie zarejestrowane jako nowe urządzenie główne.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Po zatwierdzeniu to urządzenie przestanie być nadrzędne i stanie się podrzędne.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Urządzenie z kodem dołączenia zostanie zarejestrowane jako podrzędne.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Zatwierdź</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Dotychczasowe urządzenie nadrzędne zostanie odłączone. To urządzenie stanie się nadrzędne, a pozostałe podrzędne pozostaną.</value></data>

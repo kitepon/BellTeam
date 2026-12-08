@@ -240,6 +240,12 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
             ApprovalsWindow.AddWaiting(column, new ChildJoinState(JoinPhase.Waiting, "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbq4:render-only-sample-not-a-real-request", DateTimeOffset.Now.AddMinutes(5), JoinCode: "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbj1:render-only-sample-not-a-real-code"), "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbq4:render-only-sample-not-a-real-request", () => { });
             startupHost.Child = new ScrollViewer { Content = column, Background = SettingsUi.Canvas }; startupHost.IsVisible = true; return;
         }
+        // adb ... --es bellteam.gate settings|settings-parent: the Settings card of a child (or of the old parent) over a local keyhole server (DebugRoleHarness); no Google, no Play.
+        if (MainActivity.Current.Intent?.GetStringExtra("bellteam.gate") is ("settings" or "settings-parent") and { } settingsScene)
+        {
+            var harness = new DebugRoleHarness(settingsScene == "settings" ? "child" : "parent");
+            startupHost.Child = new ScrollViewer { Content = new StackPanel { Margin = new Thickness(16, 40, 16, 24), Children = { harness.Card() } }, Background = SettingsUi.Canvas }; startupHost.IsVisible = true; return;
+        }
         if (MainActivity.Current.Intent?.GetStringExtra("bellteam.gate") is { } scene) { startupHost.Child = new AccountGate(() => Begin(), CancellationToken.None, scene == "qr" ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:render-only-sample-not-a-real-request" : ""); startupHost.IsVisible = true; return; }
 #endif
         if (AccountStore.Local is not { } local) { Begin(); return; }
@@ -697,13 +703,15 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         if (route != StartupPhase.Failure) attempt = 0;
         switch (route)
         {
-            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); ShowList(); break;
+            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); ShowList(); _ = SyncRoleAsync(); break;
             case StartupPhase.Onboarding: ShowStartup(StartupPhase.Onboarding, setup: setup); break;
             case StartupPhase.SignIn: ShowStartup(StartupPhase.SignIn); break;
             case StartupPhase.Paywall: ShowStartup(StartupPhase.Paywall); break;
             default: ShowStartup(StartupPhase.Failure, failure); if (model.ConnectionRetryable) ScheduleRetry(mine); break;
         }
     }
+    // Contract 1.75 11.12: the kept signed add and an unbound parent's start go out on the authenticated connection itself. A failure is not shown here: the Settings role card runs the same read and shows it, and the next connection retries.
+    private async Task SyncRoleAsync() { try { await AccountStore.SyncRoleAsync(model.Management.Api.Origin, access, tokens, CancellationToken.None); } catch (Exception) { } }
     // The failure page leaves by itself with the Core backoff (no attempt limit); a new connection or page cancels it.
     private void ScheduleRetry(int mine)
     {

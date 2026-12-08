@@ -32,8 +32,29 @@ public static class AccountStore
     // The base URL is never called here (a local key operation); the role card builds its own Keyholes with the server origin over the same store.
     internal static void EnsureParentKey() => new Keyholes(MainActivity.Current, "https://login-billing.kitepon.dev/unused", LocalFormIds.AppleBundleId, RoleStorage).EnsureUnboundKey();
     private const string RoleStorage = "bellteam_device_roles";
+    // Contract 1.75 11.12: the parent's signed add taken on layer 2 (before any server is known) waits here until the role card reaches the body's keyholes (keys/accept) and sends it.
+    // Kept in the app's private files so a process death before the first body connection does not lose it; the next authenticated connection (PhoneShell.EnterAsync) sends it.
+    private static string PendingAddPath => Path.Combine(global::Android.App.Application.Context.FilesDir!.AbsolutePath, "pending-add.json");
+    internal static KeyholeAdd? PendingAdd
+    {
+        get
+        {
+            if (!File.Exists(PendingAddPath)) return null;
+            try { var add = JsonDocument.Parse(File.ReadAllText(PendingAddPath)).RootElement; return new KeyholeAdd(add.GetProperty("key").GetString()!, add.GetProperty("role").GetString()!, add.GetProperty("issued").GetInt64(), add.GetProperty("signer").GetString()!, add.GetProperty("s").GetString()!); }
+            catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException) { File.Delete(PendingAddPath); return null; }   // a file this app wrote and cannot read back is no add
+        }
+        set { if (value is null) File.Delete(PendingAddPath); else File.WriteAllText(PendingAddPath, JsonSerializer.Serialize(new { key = value.Key, role = value.Role, issued = value.Issued, signer = value.Signer, s = value.S })); }
+    }
+    internal static LoginBillingException Refusal(string code) => new(code, 0, null, null);
 
-    internal static DeviceRoleCard CreateRoleCard(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token) => new(() =>
+    internal static DeviceRoleCard CreateRoleCard(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token) => new(() => RoleOperations(origin, access, tokens, token), error => error is LoginBillingException billing
+        ? BellTeam.Core.LocalFormText.Failure(billing.Code, billing.Status)
+        : DeviceRoleCard.Unexpected, token);
+
+    // Contract 1.75 11.12: on every authenticated body connection (PhoneShell.EnterAsync) the kept add is sent and an unbound parent starts its entry (both are what Read does), so no visit to Settings is needed.
+    internal static Task SyncRoleAsync(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token) => RoleOperations(origin, access, tokens, token) is { } operations ? operations.Read() : Task.CompletedTask;
+
+    private static DeviceRoleOperations? RoleOperations(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token)
     {
         if (origin.Scheme != Uri.UriSchemeHttps) return null;
         const string storage = RoleStorage;
@@ -41,10 +62,12 @@ public static class AccountStore
         var keys = new Keyholes(activity, new Uri(origin, "/api/device-roles").AbsoluteUri, LocalFormIds.AppleBundleId, storage, access.Cookies,
             authorization: _ => tokens.Load(origin) is { Length: > 0 } bearer ? new AuthenticationHeaderValue("Bearer", bearer) : null);
         if (keys.PublicKey() is null) return null;
+        async Task FlushPendingAddAsync() { if (PendingAdd is { } add) { await keys.SendAddAsync(add).WaitAsync(token); PendingAdd = null; } }
         var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes("child"));
         return new DeviceRoleOperations(
             async () =>
             {
+                await FlushPendingAddAsync();
                 try { return (await keys.MeAsync().WaitAsync(token)).Role; }
                 // A parent that has only its unbound key is not in an entry yet: it starts one (contract 1.73), only when Play holds its own purchase.
                 catch (LoginBillingException error) when (error.Code == "not_signed_in")
@@ -63,11 +86,24 @@ public static class AccountStore
             {
                 try { return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }
                 catch (LoginBillingException error) when (error.Code == "signin_required")
-                { await form.SignInLocalAsync(activity, "google").WaitAsync(token); return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }
+                { await form.SignInLocalAsync(activity, form.KeptSignIn()?.Provider ?? "google").WaitAsync(token); return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }   // the provider this phone signed in with; Google only when none is kept
+            },
+            // Contract 1.75 11.12: a child asks the working old parent to hand the parent role over: one makeRequest(provider, handOver: true), the QR and the join code for the old parent, then the wait for its answer.
+            async (provider, show, attempt) =>
+            {
+                var request = await form.MakeRequestAsync(activity, provider, true, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt);
+                var taker = JoinLink.Taker(link => form.TakeAsync(link)); JoinLink.Takers.Add(taker);
+                try
+                {
+                    show(new HandOverView(request.Qr, cancel => request.BoundCodeAsync(activity).WaitAsync(cancel), async pasted => { try { return (await form.TakeAsync(pasted)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
+                    var outcome = await request.AwaitOutcomeAsync().WaitAsync(attempt);   // a pasted return link ends the request the same way (the taker above), so one path sends the add
+                    if (outcome is not { Joined: true, Add: { } add }) throw Refusal(outcome.Refused ?? "add_missing");
+                    await keys.SendAddAsync(add).WaitAsync(attempt);
+                }
+                finally { JoinLink.Takers.Remove(taker); request.Dispose(); }
+                return (await keys.MeAsync().WaitAsync(token)).Role;
             });
-    }, error => error is LoginBillingException billing
-        ? BellTeam.Core.LocalFormText.Failure(billing.Code, billing.Status)
-        : DeviceRoleCard.Unexpected, token);
+    }
     // One line per Apple return (the library builds it: time, fields, Apple's error code; never a token, code or subject) goes to the app's own log file in its private files folder, and nowhere else.
     internal static string AppleReturnLogPath => Path.Combine(global::Android.App.Application.Context.FilesDir!.AbsolutePath, "apple-return.log");
     private static void AppleReturnLine(string line) => AppleReturnLog.Append(AppleReturnLogPath, line);

@@ -167,6 +167,11 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Beitrittscode eines anderen Geräts</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Anderes Gerät genehmigen</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Wird geprüft…</value></data>
+  <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Von einem verfügbaren Hauptgerät übernehmen</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Beim Gerätewechsel wird die Hauptgerätrolle vom aktuellen Hauptgerät auf dieses Gerät übertragen. Wo möchten Sie sich anmelden?</value></data>
+  <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Scannen Sie diesen QR-Code auf dem aktuellen Hauptgerät oder fügen Sie den Beitrittscode ein und bestätigen Sie.</value></data>
+  <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Das Gerät, das den Beitrittscode ausgegeben hat, wird als neues Hauptgerät registriert.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Nach der Bestätigung ist dieses Gerät nicht mehr übergeordnet, sondern untergeordnet.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Das Gerät mit dem Beitrittscode wird als untergeordnetes Gerät registriert.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Genehmigen</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Die bisherige Registrierung des Hauptgeräts wird entfernt. Dieses Gerät wird zum Hauptgerät; andere untergeordnete Geräte bleiben.</value></data>

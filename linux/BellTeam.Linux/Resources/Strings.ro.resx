@@ -167,6 +167,11 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Codul de participare al altui dispozitiv</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Aprobă alt dispozitiv</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Se verifică…</value></data>
+  <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Preia de pe un dispozitiv părinte disponibil</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>La schimbarea dispozitivului, rolul de părinte va fi mutat de pe dispozitivul actual pe acesta. Pe care vă autentificați?</value></data>
+  <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Pe dispozitivul părinte actual, scanați acest QR sau lipiți codul de alăturare pentru aprobare.</value></data>
+  <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Dispozitivul care a afișat codul de alăturare va fi înregistrat ca noul dispozitiv părinte.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>După aprobare, acest dispozitiv nu va mai fi principal, ci secundar.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Dispozitivul care a generat codul de participare va fi înregistrat drept copil.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Aprobă</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Vechiul dispozitiv părinte va fi eliminat. Acesta va deveni părinte, iar celelalte dispozitive copil vor rămâne.</value></data>
