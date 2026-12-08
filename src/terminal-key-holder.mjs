@@ -26,7 +26,7 @@ export function createTerminalKeyHolder({ run, keys = TERMINAL_KEYS, path = TERM
     let delay = 0
     while (!control.signal.aborted) {
       const startedAt = now()
-      try { await run(auth, ['ssh', holderNames, '--', '/bin/sh', '-c', HOLDER_SCRIPT, 'terminal-key-holder', path], { signal: control.signal, maxBuffer: 64 * 1024 }) }
+      try { await run(auth, ['ssh', holderNames, '--', '/bin/sh', '-c', HOLDER_SCRIPT, 'terminal-key-holder', path], { signal: control.signal, discardOutput: true }) }
       catch (error) {
         if (!control.signal.aborted && !delay) {
           emitReport({ code: 'TERMINAL_KEY_HOLDER_EXITED', reason: String(error?.code ?? error?.message ?? 'EXIT').slice(0, 80) })

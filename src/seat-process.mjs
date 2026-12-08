@@ -11,10 +11,12 @@ export function createSeatProcessRunner(project, { environment = 'configured' } 
   seatCommandSpec('true', [], { project, environment })
   return (command, args = [], options = {}) => {
     if (Object.hasOwn(options, 'env')) throw failure('SEAT_DYNAMIC_ENV_UNWIRED')
-    const { signal, input, maxBuffer = 16 * 1024 * 1024, acceptNonzero = false, secretEnv } = options
+    const { signal, input, maxBuffer = 16 * 1024 * 1024, acceptNonzero = false, secretEnv, discardOutput = false } = options
     // O2: the only way an environment enters. Validated before a process starts; the value goes on the stdin line, never into argv or a file.
     if (secretEnv !== undefined) validateSecretEnv(secretEnv)
     if (typeof acceptNonzero !== 'boolean') throw failure('SEAT_EXIT_MODE_INVALID')
+    // A long-lived command (the terminal key holder) writes for as long as it runs: its output is never read, so it is neither kept nor counted against maxBuffer.
+    if (typeof discardOutput !== 'boolean') throw failure('SEAT_DISCARD_INVALID')
     const spec = seatCommandSpec(command, args, { project, environment, secretEnv: secretEnv !== undefined })
     if (!Number.isSafeInteger(maxBuffer) || maxBuffer < 1) throw failure('SEAT_BUFFER_INVALID')
     if (input !== undefined && typeof input !== 'string' && !Buffer.isBuffer(input)) throw failure('SEAT_INPUT_INVALID')
@@ -34,6 +36,7 @@ export function createSeatProcessRunner(project, { environment = 'configured' } 
       signal?.addEventListener('abort', abort, { once: true })
       if (signal?.aborted) abort()
       const capture = list => chunk => {
+        if (discardOutput) return
         size += chunk.length
         if (size > maxBuffer) stop(failure('SEAT_BUFFER_EXCEEDED'))
         else if (!stopped) list.push(chunk)
