@@ -166,17 +166,40 @@ public sealed class AppLoginTests
             var icon = Assert.Single(Descendants<Image>(gate)); Assert.Equal(88, icon.Width); Assert.True(icon.Source.Width > 0);   // the BellTeam app icon (the same image as Apple's), not a glyph   // the name, one line of purpose, then the Owner's text
             Assert.Equal([SignInText.Apple, SignInText.Google], Descendants<Button>(gate).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)));   // Apple first, shown once
             Assert.DoesNotContain(Texts(gate), text => text == LocalFormText.CardTitle || text == LocalFormText.StatusUnpaid);   // no billing card on the first screen (the Owner's lead itself says 購読済み)
+            Render(gate, "01-initial-child-screen");
             Click(gate, SignInText.Apple); Until(() => opened.Count == 1);
             var query = System.Web.HttpUtility.ParseQueryString(opened[0].Query);   // Apple's own page, BellTeam's Services ID, the library's return page, the fragment way
             Assert.Equal(("appleid.apple.com", "dev.kitepon.bellbot.signin", "https://login-billing.kitepon.dev/apple-return", "code id_token", "fragment"), (opened[0].Host, query["client_id"], query["redirect_uri"], query["response_type"], query["response_mode"]));
             Assert.Matches(@"^[A-Za-z0-9_-]+\.\d+$", query["state"]!); Assert.False(string.IsNullOrEmpty(query["nonce"]));   // state = the loopback's path token and its port
             Assert.Contains(SignInText.Waiting, Texts(gate)); Assert.Empty(Descendants<QrView>(gate));
+            Assert.Single(Descendants<Spinner>(gate));   // contract 1.73: a spinner while the sign-in runs
+            Render(gate, "02-signing-in-spinner");
             Assert.Equal([SignInText.Cancel], Descendants<Button>(gate).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)));   // the browser step has its one way out
             Click(gate, SignInText.Cancel); Until(() => Descendants<Button>(gate).Any(b => System.Windows.Automation.AutomationProperties.GetName(b) == SignInText.Google));
             Click(gate, SignInText.Google); Until(() => opened.Count == 2);
             Assert.Contains(SignInText.Waiting, Texts(gate)); Assert.False(gate.Account.Entitled);
             Assert.DoesNotContain(Descendants<Button>(gate), b => b.Visibility == Visibility.Visible && System.Windows.Automation.AutomationProperties.GetName(b) == StoreAccountText.GateNext);
             Click(gate, SignInText.Cancel); Until(() => Descendants<Button>(gate).Any(b => System.Windows.Automation.AutomationProperties.GetName(b) == SignInText.Apple));
+            gate.Dispose();
+        }
+        finally { AccountStore.OpenBrowser = before; }
+    });
+
+    // Contract 1.73 (screen-placement.md "Showing state and errors"): a failed try says so right under the two sign-in buttons, inside the card.
+    [Fact]
+    public void AFailedTryShowsItsErrorRightUnderTheSignInButtons() => RunSta(() =>
+    {
+        var before = AccountStore.OpenBrowser; AccountStore.OpenBrowser = _ => throw new Kitepon.LoginBilling.Desktop.LoginBillingException("signin_failed", 0, "x");
+        try
+        {
+            var gate = new AccountGateView(Local(), () => { });
+            Until(() => Descendants<Button>(gate).Any(b => System.Windows.Automation.AutomationProperties.GetName(b) == SignInText.Google));
+            Click(gate, SignInText.Google);
+            Until(() => Descendants<TextBlock>(gate).Any(t => System.Windows.Automation.AutomationProperties.GetAutomationId(t) == "first-screen-error"));
+            var card = (Panel)((FrameworkElement)Descendants<TextBlock>(gate).First(t => System.Windows.Automation.AutomationProperties.GetAutomationId(t) == "first-screen-error")).Parent;
+            var google = Descendants<Button>(gate).First(b => System.Windows.Automation.AutomationProperties.GetName(b) == SignInText.Google);
+            Assert.Equal(card.Children.IndexOf(google) + 1, card.Children.Count - 1);   // the error is the element right after the Google button
+            Render(gate, "03-error-under-buttons");
             gate.Dispose();
         }
         finally { AccountStore.OpenBrowser = before; }
@@ -195,7 +218,49 @@ public sealed class AppLoginTests
         Assert.DoesNotContain(texts, text => text.Contains("親にする", StringComparison.Ordinal));   // BellTeam has no keyholes: no start choice
     });
 
-    // Contract 1.70 s11.12: the QR's text code stands beside it: selectable, with a copy button.
+        // Contract 1.73 / Cecil F7: the waiting QR screen carries the return-link paste (field, button, spinner while checked, the refusal under the button) so a first-time PC is never dead-ended when the LAN reply cannot reach it.
+    // BT_RENDER_DIR set: the same states are also drawn to PNG (RenderTargetBitmap, the L4 renders of the audit).
+    [Fact]
+    public void TheWaitingQrScreenHasTheReturnLinkPasteWithSpinnerAndErrorUnderTheButton() => RunSta(() =>
+    {
+        var done = new TaskCompletionSource<string?>(); var seen = new List<string>();
+        var view = new FirstScreenView(new AccountView(Local())); view.ShowApproval("QR-LINK", DateTimeOffset.Now.AddMinutes(10), "QR-CODE", text => { seen.Add(text); return done.Task; });
+        string Id(DependencyObject o) => System.Windows.Automation.AutomationProperties.GetAutomationId(o);
+        var go = Descendants<Button>(view).Single(b => Id(b) == "first-screen-paste-go"); var box = Descendants<TextBox>(view).Single(b => Id(b) != "first-screen-code");
+        var busy = Descendants<Spinner>(view).Single(s => Id(s) == "first-screen-paste-busy"); var error = Descendants<TextBlock>(view).Single(t => Id(t) == "first-screen-paste-error");
+        Assert.Equal(Visibility.Collapsed, busy.Visibility); Assert.Equal(Visibility.Collapsed, error.Visibility);
+        Render(view, "04a-waiting-qr");
+        box.Text = "lbr1:abc"; go.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        Assert.Equal(["lbr1:abc"], seen); Assert.Equal(Visibility.Visible, busy.Visibility); Render(view, "04b-waiting-qr-paste-spinner");
+        done.SetResult("QRを読み取れませんでした。"); Until(() => busy.Visibility == Visibility.Collapsed);
+        Assert.Equal(Visibility.Visible, error.Visibility); Assert.Equal("QRを読み取れませんでした。", error.Text);
+        var panel = (Panel)error.Parent; Assert.Equal(panel.Children.IndexOf(go) + 2, panel.Children.IndexOf(error));   // go, spinner, then the refusal
+        Render(view, "04c-waiting-qr-paste-error");
+    });
+
+    // L4: the paid device's gate (サーバーにつなぐ) drawn to PNG; no assertion beyond the button being shown.
+    [Fact]
+    public void TheGateOfAPaidDeviceShowsTheConnectButton() => RunSta(() =>
+    {
+        var gate = new AccountGateView(Local(), () => { });
+        var type = typeof(AccountView); type.GetProperty("Paid")!.SetValue(gate.Account, new Kitepon.LoginBilling.Desktop.LocalPaid("p", DateTimeOffset.Now.AddDays(30), "s"));
+        type.GetMethod("Render", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly, Type.EmptyTypes)!.Invoke(gate.Account, null);
+        Assert.Contains(Descendants<Button>(gate), b => b.Visibility == Visibility.Visible && System.Windows.Automation.AutomationProperties.GetName(b) == StoreAccountText.GateNext);
+        Render(gate, "05-post-approval-connect"); gate.Dispose();
+    });
+
+    // L4 render helper: cold-start child screens to PNG when BT_RENDER_DIR is set, else nothing.
+    private static void Render(FrameworkElement view, string name)
+    {
+        var dir = Environment.GetEnvironmentVariable("BT_RENDER_DIR"); if (string.IsNullOrEmpty(dir)) return;
+        Directory.CreateDirectory(dir); var host = new Border { Background = System.Windows.Media.Brushes.White, Child = view };
+        host.Measure(new Size(720, 1400)); host.Arrange(new Rect(0, 0, 720, host.DesiredSize.Height)); host.UpdateLayout();
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(720, (int)Math.Ceiling(host.DesiredSize.Height), 96, 96, System.Windows.Media.PixelFormats.Pbgra32); bitmap.Render(host);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder(); encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using var stream = File.Create(Path.Combine(dir, name + ".png")); encoder.Save(stream); host.Child = null;
+    }
+
+// Contract 1.70 s11.12: the QR's text code stands beside it: selectable, with a copy button.
     [Fact]
     public void TheFirstScreenShowsTheQrTextCodeBesideTheQr() => RunSta(() =>
     {

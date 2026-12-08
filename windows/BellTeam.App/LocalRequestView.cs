@@ -21,14 +21,14 @@ internal sealed class LocalRequestView : StackPanel
         var first = Text(LocalFormText.FirstSignInChildOnly, 13, Ink, FontWeights.SemiBold, new Thickness(0, 10, 0, 0));   // before the Apple / Google buttons, below the lead
         System.Windows.Automation.AutomationProperties.SetAutomationId(first, "local-request-first-signin"); Children.Add(first);
         Children.Add(Text(LocalFormText.Firewall, 12, Muted, null, new Thickness(0, 4, 0, 0)));
-        if (sentence is not null) Children.Add(Text(sentence, 13, Red, null, new Thickness(0, 10, 0, 0)));
         var buttons = new WrapPanel();
         buttons.Children.Add(Button(LocalFormText.Apple, () => start("apple"))); buttons.Children.Add(Button(LocalFormText.Google, () => start("google")));
         Children.Add(buttons);
+        // contract 1.73: what the pressed button ended with stands right under the buttons.
+        if (sentence is not null) Children.Add(Text(sentence, 13, Red, null, new Thickness(0, 6, 0, 0)));
     }
 
     // The request is on screen and the listener waits until expiry.
-    private TextBlock? takeNote;
     public void ShowRequest(string qrPayload, DateTimeOffset expiry, string? code = null, Func<string, Task<string?>>? take = null)
     {
         Head();
@@ -38,17 +38,22 @@ internal sealed class LocalRequestView : StackPanel
         System.Windows.Automation.AutomationProperties.SetAutomationId(guidance, "local-request-guidance");
         Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 10), Children = { qr, guidance } });
         ChildJoinView.AddCodeBlock(this, code, "local-request");
-        if (take is not null)
-        {
-            Children.Add(Text(AppStrings.Audit_PasteHint, 13, Ink, null, new Thickness(0, 4, 0, 0)));
-            var (field, box) = SettingsUi.Field(AppStrings.Audit_PasteHint, ""); Children.Add(field);
-            takeNote = Text("", 13, Red, null, new Thickness(0, 4, 0, 0)); takeNote.Visibility = Visibility.Collapsed;
-            var go = Button(AppStrings.Audit_PasteGo, async () => { var text = box.Text.Trim(); if (text.Length == 0) return; var sentence = await take(text); takeNote.Text = sentence ?? ""; takeNote.Visibility = sentence is null ? Visibility.Collapsed : Visibility.Visible; });
-            Children.Add(go); Children.Add(takeNote);
-        }
+        if (take is not null) AddPaste(this, take, (label, click) => Button(label, click), "local-request");
         foreach (var note in NetworkNotes.Lines()) Children.Add(Text(note, 12, Muted, null, new Thickness(0, 0, 0, 4)));
         Children.Add(Text(LocalFormText.WaitingUntil(expiry), 13, Muted, null, new Thickness(0, 8, 0, 0)));
         Children.Add(Button(LocalFormText.Cancel, cancel));
+    }
+
+    // The return-link paste (F11) shared by the Settings card and the first screen: hint, field, button, a spinner while the text is checked (contract 1.73) and the refusal right under the button.
+    internal static void AddPaste(Panel host, Func<string, Task<string?>> take, Func<string, Func<Task>, Button> makeButton, string id)
+    {
+        host.Children.Add(Text(AppStrings.Audit_PasteHint, 13, Ink, null, new Thickness(0, 4, 0, 0)));
+        var (field, box) = SettingsUi.Field(AppStrings.Audit_PasteHint, ""); host.Children.Add(field);
+        var note = Text("", 13, Red, null, new Thickness(0, 4, 0, 0)); note.Visibility = Visibility.Collapsed; System.Windows.Automation.AutomationProperties.SetAutomationId(note, id + "-paste-error");
+        var busy = new Spinner { Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed }; System.Windows.Automation.AutomationProperties.SetAutomationId(busy, id + "-paste-busy");
+        var go = makeButton(AppStrings.Audit_PasteGo, async () => { var text = box.Text.Trim(); if (text.Length == 0) return; busy.Visibility = Visibility.Visible; try { var sentence = await take(text); note.Text = sentence ?? ""; note.Visibility = sentence is null ? Visibility.Collapsed : Visibility.Visible; } finally { busy.Visibility = Visibility.Collapsed; } });
+        System.Windows.Automation.AutomationProperties.SetAutomationId(go, id + "-paste-go");
+        host.Children.Add(go); host.Children.Add(busy); host.Children.Add(note);
     }
 
     private void Head()
