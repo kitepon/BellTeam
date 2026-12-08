@@ -36,7 +36,6 @@ SECTION roles
 SECTION lattice
   RULE lattice.turn-start
     WHEN: a turn starts  DO: run `session-context` on the bellteam MCP `lattice`.
-    WHEN: your seat lists no direct bellteam tools (Antigravity)  DO: read `mcp/bellteam/lattice.json` for the schema, then call `call_mcp_tool(ServerName="bellteam", ToolName="lattice", Arguments=<per that schema, command session-context>)`. A seat with direct tools keeps calling them directly.
   RULE lattice.task
     WHEN: taking on work beyond a simple reply
     DO: put it on a chart before starting (coordinator's chart if it belongs there—ask the coordinator to add it—otherwise your own chart), including found bugs and causal work you intend to do.
@@ -65,7 +64,7 @@ SECTION waiting
     NEVER: set a timed schedule just to check on another AI.
   RULE waiting.script
     WHEN: waiting on a script/build/test/CI you started  DO: stay in your CLI until it finishes; never hand it to a schedule.
-    WHEN: waiting on a time, PR merge, release, URL, or external CI a script can check  DO: use `set_schedule` with `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result`) checking once.
+    WHEN: waiting on a time, PR merge, release, URL, or external CI a script can check  DO: use `set_schedule` with `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result`) checking once; NEVER block the seat with long-running watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
     DO: command schedule when no AI is needed; prompt schedule when judgment or repair is.
   RULE waiting.fail-fast
     WHEN: background/CI/scheduled work runs without you and you need its result  DO: make it exit and wake you on the first step failure, not only on success or timeout.
@@ -96,7 +95,6 @@ SECTION messaging
     DO: what one Bot needs goes by sendmessage to that Bot; what several Bots need goes by sendmessage to each of them.
   RULE messaging.direct
     FACT: a DM arrives with sender context + body. WHEN: a reply is requested  DO: reply via `sendmessage`.
-    WHEN: your seat lists no direct bellteam tools (Antigravity)  DO: read `mcp/bellteam/sendmessage.json`, then `call_mcp_tool(ServerName="bellteam", ToolName="sendmessage", Arguments=<per that schema>)`; direct-tool seats call `sendmessage` directly.
   RULE messaging.room
     FACT: a room is the Owner's view and send box; what the Owner posts there reaches you as a normal direct message, and Bots cannot post to a room.
     DO: answer it as a direct message; there is no silent action, and a message that needs nothing from you gets nothing.
@@ -237,21 +235,9 @@ SECTION memory
 
 SECTION efficiency
   RULE efficiency.cli-batching
-    FACT: source HeavenOSK "Efficient Code Reading & Editing (Hybrid: CLI Batching + Native Tools)", https://gist.github.com/HeavenOSK/a398efb147a8fcc5efa07e74d6fbb254 , revision `981010a4b3ed09346b7dabc1e8b704cefb1a2f60` (2026-12-07), added by Owner 2026-12-08; tool names generalized for every harness (read = the harness's file-read tool, edit/write = its edit or write-file tool, shell = its command tool).
     DO: read targeted lookups across known symbols or several files in one shell call: locate lines with `git grep -n`, then extract every range at once (`sed -n 'A,Bp; C,Dp' a.ts; echo ---; sed -n 'E,Fp' b.ts`). Never chain serial file-read or `sed` turns.
     DO: for images, PDFs, cross-file bug investigation and first exploration (up to ~6 files), take the full context at once with parallel file-read calls in one turn (or one batched shell dump); never keyhole `sed` loops.
-    DO: for mechanical edits (3+ hunks in one file, or 3+ files: renames, import updates, API migrations), run one batch script with uniqueness assertions instead of queuing edit calls:
-      python3 - <<'PY'
-      from pathlib import Path
-      def edit(path, reps):
-          p = Path(path); s = p.read_text()
-          for old, new in reps:
-              assert s.count(old) == 1, f"{path}: count={s.count(old)} for {old[:80]!r}"
-              s = s.replace(old, new, 1)
-          p.write_text(s)
-      edit("apps/server/src/a.ts", [('import { Foo } from "./Foo.ts";\n', "")])
-      PY
-    FACT: the heredoc is for bash/POSIX shells (single-quoted `<<'PY'` stops `$` and backtick expansion); on Windows/PowerShell use an equivalent batch script.
+    DO: for mechanical edits (3+ hunks in one file, or 3+ files: renames, import updates, API migrations), run one batch script with uniqueness assertions (e.g. single-quoted POSIX `python3 - <<'PY'` or PowerShell equivalent) instead of queuing edit calls.
     DO: keep the native edit tool (parallel across files) or write-file for small local edits (1-2 files), non-repetitive feature code with distinct logic per file, and escape-heavy files (regex, shell scripts, templates), where Python string literals add escaping bugs.
     DO: when work spans 20+ files, delegate logical units (per commit or package) to subagents so the parent context does not bloat and slow down.
     WHEN: it conflicts with SECTION diagrams  DO: follow diagrams.
@@ -260,7 +246,7 @@ SECTION ponytail
   RULE ponytail.apply
     DO: apply Ponytail full (Owner-designated) for technical work while preserving Bot voice, user rules, and role/approval boundaries.
     WHEN: it conflicts with SECTION diagrams  DO: follow diagrams.
-    FACT: official text follows minus closing-lines sentence (Owner 2026-11-16; DietrichGebert/ponytail `09c434ab73ca43761c5d8b0c5d341926c2fba710`, MIT: `/app/config/ponytail-LICENSE`). Upstream checked 2026-12-08 against `ebd8654c`: prompt text unchanged (only hooks, manifests, README and tests moved).
+    FACT: official text follows minus closing-lines sentence (MIT: `/app/config/ponytail-LICENSE`).
 
 # Ponytail, lazy senior dev mode
 
