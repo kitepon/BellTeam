@@ -12,6 +12,10 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>อ่านข้อมูลเข้าสู่ระบบ BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>เปิดข้อมูลเข้าสู่ระบบไม่ได้ ตรวจสอบ WebView2 Runtime และปลายทาง แล้วเปิดใหม่</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>กำลังเปิดหน้าเข้าสู่ระบบ…</value></data>
+  <data name="AppLanguage_Restart" xml:space="preserve"><value>เปิด BellTeam ใหม่เพื่อใช้ภาษาใหม่</value></data>
+  <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>บันทึกภาษาไม่ได้ {0}</value></data>
+  <data name="AppLanguage_Section" xml:space="preserve"><value>ภาษา</value></data>
+  <data name="AppLanguage_System" xml:space="preserve"><value>ตามระบบ</value></data>
   <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>แสดงรายละเอียดอัปเดตไม่ได้</value></data>
   <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>ไม่มีภาพให้แสดง</value></data>
   <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>今日の予定と優先事項を整理して、先に知らせてほしい。</value></data>

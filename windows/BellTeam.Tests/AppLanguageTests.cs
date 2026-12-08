@@ -1,0 +1,50 @@
+using System.IO;
+using System.Net;
+using System.Text.Json;
+using BellTeam.App;
+
+namespace BellTeam.Tests;
+
+[Collection("AppLanguage")]
+public sealed class AppLanguageTests
+{
+    private static string Fresh() { var dir = Path.Combine(Path.GetTempPath(), "bell-lang-" + Guid.NewGuid().ToString("N")); AppLanguage.Directory = dir; return dir; }
+
+    [Fact]
+    public void ChoicesAreExactlyTheSharedLocaleList()
+    {
+        var dir = AppContext.BaseDirectory; while (!File.Exists(Path.Combine(dir, "config", "i18n-locales.json"))) dir = Path.GetDirectoryName(dir)!;
+        var ids = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "config", "i18n-locales.json"))).RootElement.GetProperty("locales").EnumerateArray().Select(l => l.GetProperty("dotnet").GetString()!).ToArray();
+        Assert.Equal(ids, AppLanguage.Choices.Select(c => c.Id).ToArray()); Assert.Equal(43, ids.Length);
+        Assert.Contains(("ja", "日本語"), AppLanguage.Choices);
+    }
+
+    [Fact]
+    public void SaveThenLoadKeepsTheChoiceAndSystemIsEmpty()
+    {
+        // Stored(), not Load(): Load changes the process UI culture, which other tests in parallel would see.
+        Fresh(); Assert.Equal("", AppLanguage.Stored());
+        AppLanguage.Save("ko"); AppLanguage.Save("ko"); Assert.Equal("ko", AppLanguage.Stored());
+        Assert.Throws<ArgumentException>(() => AppLanguage.Save("xx"));
+        AppLanguage.Save(""); Assert.Equal("", AppLanguage.Stored());
+    }
+
+    [Fact]
+    public async Task AcceptLanguageIsSentOnlyWhenOverridden()
+    {
+        Fresh(); AppLanguage.Save("");
+        // The handler is private; the header is read from a real request through AppLanguage.Api.
+        var header = await Header("pt-BR"); Assert.Equal("pt-BR", header);
+        Assert.Null(await Header(""));
+    }
+
+    private static async Task<string?> Header(string id)
+    {
+        AppLanguage.Save(id);
+        using var listener = new HttpListener(); var port = Random.Shared.Next(20000, 40000); listener.Prefixes.Add($"http://127.0.0.1:{port}/"); listener.Start();
+        var served = Task.Run(async () => { var context = await listener.GetContextAsync(); var value = context.Request.Headers["Accept-Language"]; context.Response.ContentType = "application/json"; await context.Response.OutputStream.WriteAsync("{}"u8.ToArray()); context.Response.Close(); return value; });
+        using var api = AppLanguage.Api(new Uri($"http://127.0.0.1:{port}/"));
+        await api.GetAsync<JsonElement>("/x");
+        return await served;
+    }
+}

@@ -615,7 +615,7 @@ public partial class MainWindow : Window, IInspectorHost
         var origin = ServerOrigin.Parse(model.Server);
         try
         {
-            using var api = new BellApi(origin, cookies: access?.Cookies);
+            using var api = AppLanguage.Api(origin, access?.Cookies);
             var answer = await new HomeLoginApi(api).ConsoleAsync(code);
             tokens?.Save(origin, answer.Token!);
         }

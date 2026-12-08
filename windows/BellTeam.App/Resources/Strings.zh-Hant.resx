@@ -12,6 +12,10 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>讀取 BellTeam 登入資訊</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>無法開啟登入資訊。請確認 WebView2 Runtime 與連線位址，再重新開啟。</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>正在開啟登入畫面…</value></data>
+  <data name="AppLanguage_Restart" xml:space="preserve"><value>重新開啟 BellTeam 後，介面會套用新的語言。</value></data>
+  <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>無法儲存語言設定。{0}</value></data>
+  <data name="AppLanguage_Section" xml:space="preserve"><value>語言</value></data>
+  <data name="AppLanguage_System" xml:space="preserve"><value>依系統設定</value></data>
   <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>無法顯示更新詳細資料。</value></data>
   <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>沒有可顯示的圖片。</value></data>
   <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>請整理今天的排程和優先事項，先通知我。</value></data>

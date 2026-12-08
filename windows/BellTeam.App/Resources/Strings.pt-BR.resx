@@ -12,6 +12,10 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Lendo dados de login do BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Falha ao abrir os dados de login. Confira o WebView2 Runtime e o endereço, e abra de novo.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Abrindo login…</value></data>
+  <data name="AppLanguage_Restart" xml:space="preserve"><value>Reabra o BellTeam para aplicar o idioma.</value></data>
+  <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Falha ao salvar o idioma. {0}</value></data>
+  <data name="AppLanguage_Section" xml:space="preserve"><value>Idioma</value></data>
+  <data name="AppLanguage_System" xml:space="preserve"><value>Seguir sistema</value></data>
   <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>Falha ao exibir detalhes da atualização.</value></data>
   <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>Nenhuma imagem para exibir.</value></data>
   <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>Organize a agenda e as prioridades de hoje e me avise com antecedência.</value></data>

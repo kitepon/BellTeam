@@ -12,6 +12,10 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeamログイン情報の読み取り</value><comment> | sites: AccessLogin.cs:33 WithBrowserAsync: new HwndSourceParameters() {Width = 1, Height = 1} | ja chars: 19</comment></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>ログイン情報を開けませんでした。WebView2 Runtimeと接続先を確認して、開き直してください。</value><comment> | sites: AccessLogin.cs:39 WithBrowserAsync: new BellApiException() | ja chars: 52</comment></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>ログイン画面を開いています…</value><comment> | sites: AccessLogin.cs:53 status: Text = ...; {TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12)} | ja chars: 14</comment></data>
+  <data name="AppLanguage_Restart" xml:space="preserve"><value>言語の変更は、BellTeamを開き直すと画面に反映されます。</value><comment> | sites: SettingsPages.cs LanguageRow: FormSection() footer | ja chars: 31</comment></data>
+  <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>言語を保存できませんでした。{0}</value><comment>{0} = error text;  | sites: SettingsPages.cs LanguageRow: Banner() | ja chars: 17</comment></data>
+  <data name="AppLanguage_Section" xml:space="preserve"><value>言語</value><comment> | sites: SettingsPages.cs LanguageRow: label and section header | ja chars: 2</comment></data>
+  <data name="AppLanguage_System" xml:space="preserve"><value>システムの設定に従う</value><comment> | sites: SettingsPages.cs LanguageRow: first choice, follow the OS | ja chars: 10</comment></data>
   <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>更新の詳細を描画できません。</value><comment> | sites: App.xaml.cs:538 FindExpander: new InvalidOperationException() | ja chars: 14</comment></data>
   <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>表示する画像がありません。</value><comment> | sites: App.xaml.cs:43 OnStartup: new BellApiException() | ja chars: 13</comment></data>
   <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>今日の予定と優先事項を整理して、先に知らせてほしい。</value><comment> | sites: App.xaml.cs:132 OnStartup: Prefill() | ja chars: 26</comment></data>

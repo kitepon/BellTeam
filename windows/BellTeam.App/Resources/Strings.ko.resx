@@ -12,6 +12,10 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam 로그인 정보 읽기</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>로그인 정보를 열 수 없습니다. WebView2 Runtime과 접속 주소를 확인한 뒤 다시 여세요.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>로그인 화면 여는 중…</value></data>
+  <data name="AppLanguage_Restart" xml:space="preserve"><value>BellTeam을 다시 열면 언어 변경이 적용됩니다.</value></data>
+  <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>언어를 저장하지 못했습니다.{0}</value></data>
+  <data name="AppLanguage_Section" xml:space="preserve"><value>언어</value></data>
+  <data name="AppLanguage_System" xml:space="preserve"><value>시스템 설정 따르기</value></data>
   <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>업데이트 상세를 표시할 수 없습니다.</value></data>
   <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>표시할 이미지가 없습니다.</value></data>
   <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>今日の予定と優先事項を整理して、先に知らせてほしい。</value></data>

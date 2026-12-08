@@ -18,6 +18,10 @@ internal static class AppStrings
     public static string AccessLogin_WithBrowserAsync_1 => Get("AccessLogin_WithBrowserAsync_1");
     public static string AccessLogin_WithBrowserAsync_2 => Get("AccessLogin_WithBrowserAsync_2");
     public static string AccessLogin_status_1 => Get("AccessLogin_status_1");
+    public static string AppLanguage_Restart => Get("AppLanguage_Restart");
+    public static string AppLanguage_SaveFailed(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("AppLanguage_SaveFailed"), a0);
+    public static string AppLanguage_Section => Get("AppLanguage_Section");
+    public static string AppLanguage_System => Get("AppLanguage_System");
     public static string App_xaml_FindExpander_1 => Get("App_xaml_FindExpander_1");
     public static string App_xaml_OnStartup_1 => Get("App_xaml_OnStartup_1");
     public static string App_xaml_OnStartup_10 => Get("App_xaml_OnStartup_10");

@@ -89,7 +89,7 @@ public sealed class AccessLoginView : DockPanel, IDisposable
         try
         {
             if (!await access.CopyCookiesAsync(browser.CoreWebView2, origin) || closed) return;
-            using var api = new BellApi(origin, cookies: access.Cookies);
+            using var api = AppLanguage.Api(origin, access.Cookies);
             var session = await api.GetAsync<SessionInfo>("/api/session", lifetime.Token);
             if (session.Authenticated && !closed) loggedIn();
         }

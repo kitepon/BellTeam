@@ -12,6 +12,7 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        AppLanguage.Load();
         // Renders are screenshots taken right after layout; the card entrance animation would leave cards transparent.
         if (e.Args.Any(argument => argument.StartsWith("--render", StringComparison.Ordinal))) MessageEntrance.Enabled = false;
         try
@@ -487,7 +488,7 @@ public partial class App : Application
             {
                 var shareAccess = new DesktopAccess();
                 var shareTokens = DpapiSessionTokenStore.Local;
-                var shareWorkspace = new Workspace(origin => new BellApi(origin, cookies: shareAccess.Cookies) { SessionToken = shareTokens.Load(origin) }, shareAccess.RestoreAsync);
+                var shareWorkspace = new Workspace(origin => AppLanguage.Api(origin, shareAccess.Cookies, shareTokens.Load(origin)), shareAccess.RestoreAsync);
                 var shareWindow = new ShareWindow(shareWorkspace, shared.Content, shared.Images, shared.Skipped) { Completed = () => shared.Operation?.ReportCompleted() };
                 shareWindow.Closed += (_, _) => { shareWorkspace.Dispose(); Shutdown(0); };
                 MainWindow = shareWindow; shareWindow.Show();
@@ -499,7 +500,7 @@ public partial class App : Application
             if (!instance.IsPrimary) { Shutdown(0); return; }
             var access = new DesktopAccess();
             var tokens = DpapiSessionTokenStore.Local;
-            var workspace = new Workspace(origin => new BellApi(origin, cookies: access.Cookies) { SessionToken = tokens.Load(origin) }, access.RestoreAsync);
+            var workspace = new Workspace(origin => AppLanguage.Api(origin, access.Cookies, tokens.Load(origin)), access.RestoreAsync);
             var notifications = new DesktopNotifications(new WindowsNotificationSink(), new SettingsStore(SettingsStore.UserDirectory), (server, target) => Dispatcher.BeginInvoke(() => _ = main!.OpenNotificationAsync(server, target)));
             main = new MainWindow(workspace, access: access, notifications: notifications, approvalBox: new ApprovalBoxDevice(SettingsStore.UserDirectory), tokens: tokens);
             MainWindow = main;
