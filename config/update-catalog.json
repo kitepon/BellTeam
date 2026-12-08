@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-08T00:17:11Z",
-  "expiresAt": "2026-12-15T00:17:11Z",
+  "publishedAt": "2026-12-08T07:09:49Z",
+  "expiresAt": "2026-12-15T07:09:49Z",
   "releases": [
     {
       "componentId": "usage",
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e043a06ec3c7be7ebb360358f863ebcb4395eaf0",
-      "versionId": "sha256:e5d24344585879c273bcc9eb1e664c4b1d888936d804a1ded23db62318cc92b0",
+      "sourceCommit": "af3af8735f90d1a67d8be28acaab54d64411594a",
+      "versionId": "sha256:161750aa7220173a10041b2b91a2aa26a753a61117603046eb7382702f89512a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5d24344585879c273bcc9eb1e664c4b1d888936d804a1ded23db62318cc92b0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:161750aa7220173a10041b2b91a2aa26a753a61117603046eb7382702f89512a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "入れ替えの途中で、動いたままの実行コンテナ（run-host）が検査に止められて、本体が戻らなくなる不具合を直します。リモート端末のAIログインが503になる不具合も直ります。"
+        "同梱の Lattice を 0.122.5 に更新します。工程表の下書きを足すときの、書き込み鍵の自己競合を直します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e043a06ec3c7be7ebb360358f863ebcb4395eaf0",
-      "versionId": "sha256:e5d24344585879c273bcc9eb1e664c4b1d888936d804a1ded23db62318cc92b0",
+      "sourceCommit": "af3af8735f90d1a67d8be28acaab54d64411594a",
+      "versionId": "sha256:161750aa7220173a10041b2b91a2aa26a753a61117603046eb7382702f89512a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5d24344585879c273bcc9eb1e664c4b1d888936d804a1ded23db62318cc92b0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:161750aa7220173a10041b2b91a2aa26a753a61117603046eb7382702f89512a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,13 +742,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "入れ替えの途中で、動いたままの実行コンテナ（run-host）が検査に止められて、本体が戻らなくなる不具合を直します。リモート端末のAIログインが503になる不具合も直ります。"
+        "同梱の Lattice を 0.122.5 に更新します。工程表の下書きを足すときの、書き込み鍵の自己競合を直します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "2c67748dbeecf7377261c6aead838de7f1bbd187",
-      "versionId": "dae602c9cd7607decb7669e7bb499ea00fe7185222824e2bab39be8091680f9c",
+      "sourceCommit": "b4b451f1029f78203832d8f18cb36316dbe3e71c",
+      "versionId": "95f0c5bd37914a4cf583dfb5d01eaa1f2902b3ce7f213ec80d1e55e99af74e44",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -756,16 +756,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T064801Z/lattice-2c67748dbeecf7377261c6aead838de7f1bbd187-linux-amd64.tar.gz",
-          "bytes": 15441295,
-          "sha256": "dae602c9cd7607decb7669e7bb499ea00fe7185222824e2bab39be8091680f9c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T070815Z/lattice-b4b451f1029f78203832d8f18cb36316dbe3e71c-linux-amd64.tar.gz",
+          "bytes": 15441403,
+          "sha256": "95f0c5bd37914a4cf583dfb5d01eaa1f2902b3ce7f213ec80d1e55e99af74e44"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T064801Z/lattice-2c67748dbeecf7377261c6aead838de7f1bbd187-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10902,
-          "sha256": "346b8afc01084b2c95b46e1821f619f748a9d25944beb1817da0815a1d24e005"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T070815Z/lattice-b4b451f1029f78203832d8f18cb36316dbe3e71c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10761,
+          "sha256": "a50f62ca09c701b9cb29d0b456e0364477961ca95930e5a2ac9d02c638e66976"
         },
-        "signerCommit": "2c67748dbeecf7377261c6aead838de7f1bbd187"
+        "signerCommit": "b4b451f1029f78203832d8f18cb36316dbe3e71c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -777,13 +777,13 @@
         }
       },
       "changes": [
-        "催促の文面を直します。"
+        "Lattice 0.122.5。工程表の下書きを足すときの、書き込み鍵の自己競合を直します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "2c67748dbeecf7377261c6aead838de7f1bbd187",
-      "versionId": "04b9ad7431ddfbbcea862757e932023b309c8b767a727b9494a4712f027f73bb",
+      "sourceCommit": "b4b451f1029f78203832d8f18cb36316dbe3e71c",
+      "versionId": "cb71f597b4c52d8df14e282b56469740fdc7530ecf9d16ffcf2f5962b46c0667",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -791,16 +791,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T064801Z/lattice-2c67748dbeecf7377261c6aead838de7f1bbd187-linux-arm64.tar.gz",
-          "bytes": 15441298,
-          "sha256": "04b9ad7431ddfbbcea862757e932023b309c8b767a727b9494a4712f027f73bb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T070815Z/lattice-b4b451f1029f78203832d8f18cb36316dbe3e71c-linux-arm64.tar.gz",
+          "bytes": 15441397,
+          "sha256": "cb71f597b4c52d8df14e282b56469740fdc7530ecf9d16ffcf2f5962b46c0667"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T064801Z/lattice-2c67748dbeecf7377261c6aead838de7f1bbd187-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10902,
-          "sha256": "011321a4ae3c7c95672f3843a3b0e9ed8cfb669e10e18c161fcac7b9479cbdc7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T070815Z/lattice-b4b451f1029f78203832d8f18cb36316dbe3e71c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10718,
+          "sha256": "a2c5ac73950f06cf60784e72a1c5e1c27e12ead81fc7389cdfb77becedab7dd5"
         },
-        "signerCommit": "2c67748dbeecf7377261c6aead838de7f1bbd187"
+        "signerCommit": "b4b451f1029f78203832d8f18cb36316dbe3e71c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -812,7 +812,7 @@
         }
       },
       "changes": [
-        "催促の文面を直します。"
+        "Lattice 0.122.5。工程表の下書きを足すときの、書き込み鍵の自己競合を直します。"
       ]
     },
     {
