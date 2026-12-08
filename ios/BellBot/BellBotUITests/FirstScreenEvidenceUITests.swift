@@ -1,4 +1,30 @@
+import Network
 import XCTest
+
+/// A live loopback stand-in for the server's /api/device-roles, so the Settings screens read a real answer (not a dead port) and the post-hand-over refresh runs clean.
+private final class RoleServer {
+    private let listener: NWListener
+    let url: String
+
+    init() throws {
+        listener = try NWListener(using: .tcp, on: .any)
+        listener.newConnectionHandler = { connection in
+            connection.start(queue: .global())
+            connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { _, _, _, _ in
+                let body = #"{"entry":"preview","role":"child"}"#
+                let head = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n"
+                connection.send(content: Data((head + body).utf8), completion: .contentProcessed { _ in connection.cancel() })
+            }
+        }
+        let ready = DispatchSemaphore(value: 0)
+        listener.stateUpdateHandler = { if case .ready = $0 { ready.signal() } }
+        listener.start(queue: .global())
+        guard ready.wait(timeout: .now() + 10) == .success, let port = listener.port else { throw XCTSkip("loopback server did not start") }
+        url = "http://127.0.0.1:\(port.rawValue)"
+    }
+
+    deinit { listener.cancel() }
+}
 
 /// L4 evidence (contract 1.73, Cecil F6): the cold start of an unregistered, unsubscribed device, walked on a real simulator. PNGs go to /tmp/bellteam-248-evidence.
 final class FirstScreenEvidenceUITests: XCTestCase {
@@ -48,44 +74,66 @@ final class FirstScreenEvidenceUITests: XCTestCase {
         page.tap()
     }
 
-    private func settingsArguments(_ extra: [String] = []) -> [String] {
-        ["-bellbot-preview-paid", "-bellbot-preview-settings", "-bellbot-preview-server", "http://127.0.0.1:9"] + extra
+    private func settingsArguments(_ server: RoleServer, _ extra: [String] = []) -> [String] {
+        ["-bellbot-preview-paid", "-bellbot-preview-settings", "-bellbot-preview-server", server.url] + extra
+    }
+
+    /// Scrolls until the element sits fully between the back button / title and the floating tab bar, so a shot never shows it half hidden.
+    private func scrollClear(_ app: XCUIApplication, _ element: XCUIElement) {
+        let window = app.windows.firstMatch
+        let top = window.frame.minY + 140, bottom = window.frame.maxY - 140
+        for _ in 0..<12 {
+            let frame = element.frame
+            if frame.minY >= top && frame.maxY <= bottom { return }
+            let up = frame.maxY > bottom
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.7 : 0.4))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.4 : 0.7)))
+        }
+        XCTFail("\(element) never came clear of the bars")
     }
 
     /// Settings of a paid device with a server that is not reachable: header and card agree (-bellbot-preview-paid sets the card too), the quiet hand-over link and its choice.
     func testSettingsOffersTheParentHandOver() throws {
+        let server = try RoleServer()
         let app = XCUIApplication()
-        app.launchArguments = settingsArguments()
+        app.launchArguments = settingsArguments(server)
         app.launch()
         openBilling(app)
         let handOver = app.buttons["settings-handover"]
         XCTAssertTrue(handOver.waitForExistence(timeout: 30))
         XCTAssertFalse(app.staticTexts["購読はまだありません。"].exists)
+        scrollClear(app, handOver)
         shot(app, "6-settings-handover")
         handOver.tap()
         XCTAssertTrue(app.buttons["Appleで引き継ぐ"].waitForExistence(timeout: 10))
         shot(app, "7-settings-handover-choice")
     }
 
-    /// After the choice (the simulator cannot sign in with Apple, so the request's QR and code are placeholders): QR and code both, parent-handover words.
+    /// After the choice (the simulator cannot sign in with Apple, so the request's QR is a placeholder): the QR at once, the code on demand, parent-handover words.
     func testSettingsHandOverShowsQRAndCode() throws {
+        let server = try RoleServer()
         let app = XCUIApplication()
-        app.launchArguments = settingsArguments(["-bellbot-preview-handover-qr"])
+        app.launchArguments = settingsArguments(server, ["-bellbot-preview-handover-qr"])
         app.launch()
         openBilling(app)
-        XCTAssertTrue(app.images["settings-enrollment-qr"].waitForExistence(timeout: 30) || app.otherElements["settings-enrollment-qr"].exists)
+        let qr = app.descendants(matching: .any)["settings-enrollment-qr"].firstMatch
+        XCTAssertTrue(qr.waitForExistence(timeout: 30))
         XCTAssertTrue(app.buttons["親の引き継ぎを完了する"].exists)
         XCTAssertFalse(app.buttons["子端末の登録を完了する"].exists)
-        app.swipeUp()
+        scrollClear(app, qr)
         shot(app, "8a-settings-handover-qr")
-        app.swipeUp()
+        // The code is not there until asked for: the button stands under the hand-over guidance.
+        XCTAssertTrue(app.staticTexts["child-join-qr-guidance"].exists)
+        let generate = app.buttons["child-join-generate-code"]
+        scrollClear(app, generate)
         shot(app, "8b-settings-handover-code-and-buttons")
     }
 
     /// The old parent's confirmation of a parent-role request (the same sheet the QR read opens).
     func testOldParentApprovalWarnsItStepsDown() throws {
+        let server = try RoleServer()
         let app = XCUIApplication()
-        app.launchArguments = settingsArguments(["-bellbot-preview-approval-parent"])
+        app.launchArguments = settingsArguments(server, ["-bellbot-preview-approval-parent"])
         app.launch()
         XCTAssertTrue(app.staticTexts["親の引き継ぎを承認しますか"].waitForExistence(timeout: 30))
         shot(app, "9-old-parent-confirmation")

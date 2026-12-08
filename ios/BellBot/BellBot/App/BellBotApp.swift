@@ -280,6 +280,11 @@ private struct LocalLinkHost: ViewModifier {
                 LocalApprovalSheet(role: prompt.role) { account.answer($0) }
             }
             .sheet(item: $account.returnLink) { back in LocalReturnSheet(back: back) { account.returnLink = nil } }
+            .confirmationDialog("別の端末を承認する", isPresented: Binding(get: { account.choosingProvider }, set: { if !$0 { account.chooseProvider(nil) } }), titleVisibility: .visible) {
+                Button("Appleでサインイン") { account.chooseProvider("apple") }
+                Button("Googleでサインイン") { account.chooseProvider("google") }
+                Button("やめる", role: .cancel) { account.chooseProvider(nil) }
+            }
             .alert(item: $account.outcome) { result in
                 Alert(title: Text(result.title ?? (result.isError ? "承認できませんでした" : "別の端末を承認しました")), message: Text(result.code.map { "\(result.text)（\($0)）" } ?? result.text), dismissButton: .default(Text("閉じる")))
             }

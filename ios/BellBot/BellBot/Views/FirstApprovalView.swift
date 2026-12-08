@@ -117,8 +117,7 @@ struct FirstApprovalView: View {
                     Text("\(request.expiresAt.formatted(Date.FormatStyle(locale: Locale(identifier: "ja_JP")).hour(.defaultDigits(amPM: .omitted)).minute(.twoDigits))) まで有効")
                         .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                 }
-                Text(LocalAccount.qrGuidance).font(.subheadline.weight(.semibold)).accessibilityIdentifier("first-screen-qr-guidance")
-                if let code = request.code { JoinCodeBlock(code: code, hint: JoinCodeWords.ownHint) }
+                ChildBoundCodeView(initialCode: request.code, boundCode: account.boundCode, hint: JoinCodeWords.ownHint).id(request.qr)
                 ReturnLinkPasteBox(account: account, statusPrefix: "first-screen")
                 Button("やめる") { account.cancelRequest() }.buttonStyle(.bordered).accessibilityIdentifier("first-screen-cancel")
             }

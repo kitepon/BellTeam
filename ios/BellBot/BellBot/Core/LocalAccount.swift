@@ -44,8 +44,8 @@ final class RegisteredDeviceRecovery: ObservableObject {
     func roleChanged() { roleVersion += 1 }
 
     #if DEBUG
-    /// 画面確認用: the screen after the Apple / Google choice. The simulator has no Apple ID to sign in with, so the request's QR and code are placeholders.
-    func setPreviewEnrollment(qr: String, code: String, handOver: Bool) { enrollmentQR = qr; enrollmentCode = code; enrollmentHandOver = handOver }
+    /// 画面確認用: the screen after the Apple / Google choice. The simulator has no Apple ID to sign in with, so the request's QR is a placeholder (the code is made on demand).
+    func setPreviewEnrollment(qr: String, handOver: Bool) { enrollmentQR = qr; enrollmentHandOver = handOver }
     #endif
 
     init(base: URL, form: LocalForm, client: KeyholeClient, keys: DeviceKeys) {
@@ -74,10 +74,10 @@ final class RegisteredDeviceRecovery: ObservableObject {
     func requestCode(provider: String, handOver: Bool) async throws {
         let request = try await form.makeRequest(provider: provider, handOver: handOver)
         do {
-            let code = try await request.boundCode()
             try Task.checkCancellation()
             enrollment = request
-            enrollmentCode = code
+            // 1.75: the QR shows after this one sign-in; the code is made only when the person asks (`boundCode`), with its own proof.
+            enrollmentCode = request.code
             enrollmentQR = request.qr
             enrollmentHandOver = handOver
             enrollmentFailure = nil
@@ -96,6 +96,14 @@ final class RegisteredDeviceRecovery: ObservableObject {
             request.close()
             throw error
         }
+    }
+
+    /// The join code of the open request, made on demand (one more identity proof); the same words a Layer-2 child uses.
+    func boundCode() async throws -> String {
+        guard let enrollment else { throw LoginBillingError(code: "request_gone") }
+        let code = try await enrollment.boundCode()
+        enrollmentCode = code
+        return code
     }
 
     func cancelEnrollment() {
@@ -222,6 +230,8 @@ final class LocalAccount: ObservableObject {
     static let qrLead = String(localized: "この端末にQRを出します。2台は同じネットワーク（同じLAN）につないでください。")
     static let signInGuidance = String(localized: "すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。")
     static let qrGuidance = String(localized: "親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。")
+    /// 1.75 hand-over: the reader is the parent this device replaces, not a new parent.
+    static let handOverQRGuidance = String(localized: "今の親端末（機種変更前の端末）のカメラでQRコードを読んでください。")
 
     /// Layer 1 (contract 1.68/1.69 11.12, Owner addendum 2026-12-03): the App Store introductory offer, announced on the main screen. Matches the store: ASC 6816773787 has one FREE_TRIAL, ONE_MONTH, JPN, no end date.
     static let freePeriodNotice = String(localized: "最初の1か月は無料です（App Storeの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。")
@@ -241,7 +251,9 @@ final class LocalAccount: ObservableObject {
         let play = PlayRules(packageName: "dev.kitepon.bellbot", products: [productId], publicKey: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAri9WbSLPgiw3xak9MEg8udMt8egmWdY7T3gM15nxWWPLmdWp08NXaXmDgRcHobfYn003GlaGxCzeZZktrJjjQHM28gteK4p2qnSkuVVkF9N/JIgyubCw7MQtu+jrsg24leLUfGJfOTHB5BO1sxr8g+x3HeKCfAlISaj/XpN0p6e05/lIf/vcQoDV3e72Dd5WXcDdoM9M7YCXhPSUFZ5ydxZSCOc/N/0uAvhXey/kEFjBu8rpth+n/a3gFzNDayXMcUri2yKazEww9EfDGbKoUrXQNGJOV91vpH5SKOV4IfgnHsoglxWkFTerfVUgVqrTUhV2Nh8kMPyEw2RUj/ZWQwIDAQAB")
         rules = LocalRules(apple: AppleRules(bundleIds: [bundleId], products: [productId], sandbox: true), play: play,
                            audiences: [bundleId, Self.appleServicesId] + Self.googleAudiences, googleClientId: google, appId: "dev.kitepon.bellbot")
-        form = LocalForm(rules: rules, anchor: Self.anchor, store: KeychainPassStore(service: "dev.kitepon.loginbilling.local", accessGroup: Self.passGroup))
+        // Layer 2 asks for a child key too (1.75): the parent's add for this key is kept and sent to the server once one is entered (`flushPendingAdd`, §11.13 recoverParent). The app id is a valid constant.
+        let keyholes = try! LocalKeyholes(appId: "dev.kitepon.bellbot", keys: keys)
+        form = LocalForm(rules: rules, anchor: Self.anchor, store: KeychainPassStore(service: "dev.kitepon.loginbilling.local", accessGroup: Self.passGroup), keyholes: keyholes)
         // A renewal or restore the Store delivers after launch (the device's copy can be behind on the first launch after an update) opens the app without 購入を復元.
         updates = Task { [weak self] in
             for await result in Transaction.updates {
@@ -357,12 +369,28 @@ final class LocalAccount: ObservableObject {
     }
 
     static let entryPendingKey = "bellbot.localAccount.entryPending"
+    /// The parent's add for this device's child key, kept until the server takes it (it is a signed statement, no secret).
+    static let pendingAddKey = "bellbot.localAccount.pendingAdd"
 
     /// Runs the entry a paid start left open for lack of a server. A device that was only approved by a parent never set the flag, so it never starts an entry of its own.
     func resumePendingEntry(for store: AppStore) async {
-        guard UserDefaults.standard.bool(forKey: Self.entryPendingKey), hasLiveContract, store.serverURL != nil else { return }
+        guard hasLiveContract, store.serverURL != nil else { return }
+        await flushPendingAdd(for: store)
+        guard UserDefaults.standard.bool(forKey: Self.entryPendingKey) else { return }
         await run { try await self.openEntry(for: store) }
         if errorText == nil { UserDefaults.standard.removeObject(forKey: Self.entryPendingKey) }
+    }
+
+    /// A Layer-2 child's add goes to the server's keyhole ledger as soon as a server is entered, so this device becomes a child with no second enrollment. A failure keeps the add for the next try.
+    private func flushPendingAdd(for store: AppStore) async {
+        guard let body = store.serverURL, let data = UserDefaults.standard.data(forKey: Self.pendingAddKey),
+              let add = try? JSONDecoder().decode(Add.self, from: data) else { return }
+        await run {
+            let recovery = try self.makeRegisteredDeviceRecovery(for: body, cookieStorage: store.api.cookieStorage)
+            _ = try await recovery.finishEnrollment(add)
+            UserDefaults.standard.removeObject(forKey: Self.pendingAddKey)
+            recovery.roleChanged()
+        }
     }
 
     /// 「購入を復元」: App Storeの履歴を同期して、読み直す。
@@ -386,9 +414,11 @@ final class LocalAccount: ObservableObject {
             open = made
             request = Request(qr: made.qr, expiresAt: made.expiresAt, code: made.code)
             busy = false
-            let reply = try await made.awaitPaid()
-            if reply != nil { UserDefaults.standard.removeObject(forKey: Self.signedOutKey) }
-            message = reply == nil ? String(localized: "その端末には購読がありません。購読している端末で読み取ってください。") : String(localized: "購読を確認しました。")
+            let outcome = try await made.awaitOutcome()
+            if let add = outcome.add, let data = try? JSONEncoder().encode(add) { UserDefaults.standard.set(data, forKey: Self.pendingAddKey) }
+            if let refused = outcome.refused { throw LoginBillingError(code: refused) }
+            if outcome.paid != nil { UserDefaults.standard.removeObject(forKey: Self.signedOutKey) }
+            message = outcome.paid == nil ? String(localized: "その端末には購読がありません。購読している端末で読み取ってください。") : String(localized: "購読を確認しました。")
         } catch { errorText = Self.words(error) }
         open = nil
         request = nil
@@ -397,6 +427,12 @@ final class LocalAccount: ObservableObject {
     }
 
     func cancelRequest() { open?.close() }
+
+    /// The join code of the open Layer-2 request, made on demand (it needs one more identity proof).
+    func boundCode() async throws -> String {
+        guard let open else { throw LoginBillingError(code: "request_gone") }
+        return try await open.boundCode()
+    }
 
     /// A return link (lbr1) the parent copied, pasted on the waiting screen: the open request takes it, as when the link is opened.
     func takePasted(_ text: String) async {
@@ -427,7 +463,10 @@ final class LocalAccount: ObservableObject {
         await run {
             switch try await Self.answerWithSignIn(ask: { [weak self] role in await self?.ask(role) ?? false },
                                                    answer: { confirm in try await answering.answer(qr: qr, confirm: confirm) },
-                                                   signIn: { try await answering.signInLocal("apple") }) {
+                                                   signIn: {
+                guard let provider = await self.pickProvider() else { throw LoginBillingError(code: "signin_cancelled") }
+                try await answering.signInLocal(provider)
+            }) {
             case .sent: self.message = String(localized: "確認の返事を送りました。"); self.registeredRecovery?.roleChanged()
             case .noPurchase: self.errorText = String(localized: "この端末には購読がありません。先に購読してください。")
             case .declined: break
@@ -481,6 +520,21 @@ final class LocalAccount: ObservableObject {
     func removeLocal() async throws {
         try await form.signOutLocal()
         await start()
+    }
+
+    /// The one approval path asks Apple or Google once when the device must sign in first; with no Google client it is Apple.
+    @Published private(set) var choosingProvider = false
+    private var providerChoice: CheckedContinuation<String?, Never>?
+
+    func chooseProvider(_ provider: String?) {
+        choosingProvider = false
+        providerChoice?.resume(returning: provider)
+        providerChoice = nil
+    }
+
+    private func pickProvider() async -> String? {
+        guard offersGoogle else { return "apple" }
+        return await withCheckedContinuation { providerChoice = $0; choosingProvider = true }
     }
 
     private func ask(_ role: KeyholeRole?) async -> Bool {

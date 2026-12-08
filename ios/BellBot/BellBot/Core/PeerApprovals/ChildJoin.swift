@@ -106,9 +106,12 @@ struct JoinCodeBlock: View {
 }
 
 /// Code generation can stop while the component continues waiting for the parent's reply.
-private struct ChildBoundCodeView: View {
+struct ChildBoundCodeView: View {
     let initialCode: String?
     let boundCode: () async throws -> String
+    /// Who reads the QR, and what to do with the code: a child's words by default; BellTeam's own requests and the hand-over give theirs.
+    var guidance: String = LocalAccount.qrGuidance
+    var hint: String? = nil
     @State private var generatedCode: String?
     @State private var generating = false
     @State private var errorText: String?
@@ -116,11 +119,11 @@ private struct ChildBoundCodeView: View {
     var body: some View {
         let code = generatedCode ?? initialCode
         if code == nil || !JoinCodeWords.onPhone {
-            Text(LocalAccount.qrGuidance).font(.subheadline.weight(.semibold)).accessibilityIdentifier("child-join-qr-guidance")
+            Text(guidance).font(.subheadline.weight(.semibold)).accessibilityIdentifier("child-join-qr-guidance")
         }
         if let code {
-            JoinCodeBlock(code: code, hint: JoinCodeWords.onPhone ? JoinCodeWords.childHintPhone : JoinCodeWords.childHint,
-                          openLabel: JoinCodeWords.onPhone ? JoinCodeWords.open : nil)
+            JoinCodeBlock(code: code, hint: hint ?? (JoinCodeWords.onPhone ? JoinCodeWords.childHintPhone : JoinCodeWords.childHint),
+                          openLabel: hint == nil && JoinCodeWords.onPhone ? JoinCodeWords.open : nil)
         }
         if code == nil {
             Button(generating ? String(localized: "コード作成を取り消す") : String(localized: "参加コードを作る")) {

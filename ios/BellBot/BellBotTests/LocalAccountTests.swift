@@ -60,11 +60,10 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertEqual(try keys.ensureUnboundKey(), unbound)
     }
 
-    /// 1.75: the old parent accepts a code of either role; a parent code (hand-over) says the old parent steps down.
-    func testTheApprovingParentWordsBothRoles() {
-        XCTAssertEqual(RegisteredDeviceRecoveryCard.additionWords(.child), "参加コードを出した端末を子として登録します。")
-        XCTAssertTrue(RegisteredDeviceRecoveryCard.additionWords(.parent).contains("新しい親"))
-        XCTAssertNotEqual(RegisteredDeviceRecoveryCard.additionWords(.parent), RegisteredDeviceRecoveryCard.additionWords(.child))
+    /// 1.75 (Cecil Pass 2): the hand-over QR is read by the parent this device replaces, so its words differ from a child's.
+    func testHandOverQRGuidanceNamesTheCurrentParent() {
+        XCTAssertNotEqual(LocalAccount.handOverQRGuidance, LocalAccount.qrGuidance)
+        XCTAssertTrue(LocalAccount.handOverQRGuidance.contains("今の親端末"))
     }
 
     /// 1.75 (Cecil F2): the approving old parent is told it steps down when the QR asks for the parent role.
