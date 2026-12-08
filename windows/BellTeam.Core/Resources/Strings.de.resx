@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Verstanden, weiter zum Kauf</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Wenn Sie das Hauptgerät und alle registrierten Zusatzgeräte verlieren, können die serverseitigen Daten nicht wiederhergestellt werden. Grund ist unsere Datenschutzrichtlinie: Auf den Servern des Betreibers werden keinerlei personenbezogene Daten gespeichert, weder verschlüsselt noch unverschlüsselt. Daten auf einem von Ihnen bereitgestellten Server bleiben dort erhalten. Das Abonnement bleibt bestehen, da es von Google Play verwaltet wird.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Bitte vor dem Kauf lesen</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Auf diesem Gerät starten/fortsetzen</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Store wird geprüft…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Von anderem Gerät beitreten</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Wenn Sie BellTeam bereits auf einem anderen Gerät nutzen, wählen Sie „Von anderem Gerät beitreten“.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR anzeigen (Google)</value></data>

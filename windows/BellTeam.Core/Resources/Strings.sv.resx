@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Jag förstår, fortsätt till köp</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Om du förlorar huvudenheten och alla registrerade sekundära enheter kan data på serversidan inte återställas. Det beror på vår integritetspolicy: driftservern lagrar aldrig personidentifierande uppgifter, krypterade eller ej. Data på en server du själv tillhandahåller finns kvar där. Själva prenumerationen går inte förlorad eftersom den hanteras av Google Play.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Läs detta före köpet</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Starta eller fortsätt här</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Kontrollerar butiken…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Gå med från en annan enhet</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Om du redan använder BellTeam på en annan enhet väljer du ”Gå med från en annan enhet”.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Visa QR (Google)</value></data>

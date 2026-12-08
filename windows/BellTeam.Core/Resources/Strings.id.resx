@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Saya paham, lanjutkan pembelian</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Jika perangkat induk dan semua perangkat anak yang terdaftar hilang, data di server layanan tidak dapat dipulihkan. Ini karena kebijakan privasi kami tidak menyimpan informasi apa pun yang dapat mengidentifikasi Anda di server layanan, baik terenkripsi maupun tidak. Data di server yang Anda siapkan sendiri tetap berada di server tersebut. Langganan Anda dikelola oleh Google Play dan tidak akan hilang.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Baca sebelum membeli</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Mulai/lanjut di perangkat ini</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Memeriksa toko…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Bergabung dari perangkat lain</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Jika sudah digunakan di perangkat lain, pilih “Bergabung dari perangkat lain”.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Tampilkan QR (Google)</value></data>

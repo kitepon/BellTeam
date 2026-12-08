@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>புரிந்தது; வாங்கத் தொடரவும்</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>முதன்மைச் சாதனத்தையும் பதிவுசெய்த அனைத்துத் துணைச் சாதனங்களையும் இழந்தால், சர்வர் தரவை மீட்டெடுக்க முடியாது. குறியாக்கம் இருந்தாலும் இல்லாவிட்டாலும், சேவைச் சர்வரில் தனிநபரை அடையாளம் காணும் தகவலை வைத்திருக்காத தனியுரிமைக் கொள்கையே இதற்குக் காரணம். நீங்கள் அமைத்த சர்வரின் தரவு அதிலேயே இருக்கும். சந்தாவை Google Play நிர்வகிப்பதால் அது இழக்கப்படாது.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>வாங்கும் முன் படிக்கவும்</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>இந்தச் சாதனத்தில் தொடங்கு/தொடர்</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>ஸ்டோர் சரிபார்க்கப்படுகிறது…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>வேறு சாதனத்திலிருந்து சேரவும்</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>வேறு சாதனத்தில் ஏற்கெனவே பயன்படுத்தினால், “வேறு சாதனத்திலிருந்து சேரவும்” என்பதைத் தேர்ந்தெடுக்கவும்.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR காட்டு (Google)</value></data>

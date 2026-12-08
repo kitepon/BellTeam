@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Am înțeles; continuă la achiziție</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Dacă pierdeți dispozitivul părinte și toate dispozitivele copil înregistrate, datele de pe server nu pot fi recuperate. Motivul este politica noastră de confidențialitate: nu păstrăm pe serverul operat de noi nicio informație de identificare personală, criptată sau nu. Datele de pe un server pregătit de dvs. rămân pe acel server. Abonamentul nu se pierde, fiind gestionat de Google Play.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Citiți înainte de cumpărare</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Începe/reia aici</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Se verifică magazinul…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Participă de pe alt dispozitiv</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Dacă folosiți deja BellTeam pe alt dispozitiv, selectați „Participă de pe alt dispozitiv”.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Afișează QR (Google)</value></data>

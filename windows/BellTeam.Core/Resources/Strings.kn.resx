@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>ಅರ್ಥವಾಗಿದೆ, ಖರೀದಿಗೆ ಮುಂದುವರಿಯಿರಿ</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>ಪೋಷಕ ಸಾಧನ ಮತ್ತು ನೋಂದಾಯಿಸಿದ ಎಲ್ಲಾ ಉಪ ಸಾಧನಗಳನ್ನು ಕಳೆದುಕೊಂಡರೆ, ಸರ್ವರ್‌ನ ಡೇಟಾವನ್ನು ಮರುಪಡೆಯಲಾಗದು. ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ್ದರೂ ಮಾಡದಿದ್ದರೂ, ನಿರ್ವಹಿತ ಸರ್ವರ್‌ನಲ್ಲಿ ವ್ಯಕ್ತಿಯನ್ನು ಗುರುತಿಸಬಲ್ಲ ಯಾವುದೇ ಮಾಹಿತಿಯನ್ನು ಇಡದಿರುವ ಗೌಪ್ಯತಾ ನೀತಿಯೇ ಇದಕ್ಕೆ ಕಾರಣ. ನೀವು ಸಿದ್ಧಪಡಿಸಿದ ಸರ್ವರ್‌ನ ಡೇಟಾ ಆ ಸರ್ವರ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ. ಚಂದಾದಾರಿಕೆಯನ್ನು Google Play ನಿರ್ವಹಿಸುವುದರಿಂದ ಅದು ಕಳೆದುಹೋಗುವುದಿಲ್ಲ.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>ಖರೀದಿಸುವ ಮೊದಲು ಓದಿ</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>ಈ ಸಾಧನದಲ್ಲಿ ಆರಂಭಿಸಿ/ಮುಂದುವರಿಸಿ</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>ಸ್ಟೋರ್ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>ಮತ್ತೊಂದು ಸಾಧನದಿಂದ ಸೇರಿ</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>ಈಗಾಗಲೇ ಮತ್ತೊಂದು ಸಾಧನದಲ್ಲಿ ಬಳಸುತ್ತಿದ್ದರೆ, “ಮತ್ತೊಂದು ಸಾಧನದಿಂದ ಸೇರಿ” ಆಯ್ಕೆಮಾಡಿ.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR ತೋರಿಸಿ (Google)</value></data>

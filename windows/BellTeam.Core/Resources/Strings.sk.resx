@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Rozumiem, pokračovať k nákupu</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Ak stratíte rodičovské zariadenie aj všetky zaregistrované podriadené zariadenia, údaje na strane servera nemožno obnoviť. Je to dôsledok zásad ochrany súkromia, podľa ktorých prevádzkový server neuchováva žiadne osobne identifikovateľné údaje bez ohľadu na ich šifrovanie. Údaje na vlastnom serveri na ňom zostanú. Samotné predplatné spravuje Google Play, takže sa nestratí.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Prečítajte si pred nákupom</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Začať/pokračovať tu</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Kontrola obchodu…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Pripojiť sa z iného zariadenia</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Ak BellTeam už používate na inom zariadení, vyberte „Pripojiť sa z iného zariadenia“.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Zobraziť QR (Google)</value></data>

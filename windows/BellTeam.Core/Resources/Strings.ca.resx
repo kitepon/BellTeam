@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Ho entenc i continuo amb la compra</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Si perdeu el dispositiu pare i tots els dispositius fills registrats, les dades del servidor no es podran recuperar. Això es deu a la política de privadesa de no conservar als nostres servidors cap informació que pugui identificar una persona, estigui xifrada o no. Les dades d'un servidor que hàgiu preparat vosaltres es conservaran en aquell servidor. La subscripció no es perdrà perquè la gestiona Google Play.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Llegiu això abans de comprar</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Comença o reprèn aquí</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>S’està comprovant la botiga…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Participa des d'un altre dispositiu</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Si ja el feu servir en un altre dispositiu, seleccioneu «Participa des d'un altre dispositiu».</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Mostra QR (Google)</value></data>

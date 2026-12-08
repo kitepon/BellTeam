@@ -28,10 +28,15 @@ public static class AccountStore
         Play: new LocalPlayRules(LocalFormIds.PlayPackage, [LocalFormIds.ProductId], LocalFormIds.PlayPublicKey), FreeAccounts: ReviewFreeAccounts,
         AppleWeb: new LocalAppleWeb(LocalFormIds.AppleServicesId, LocalFormIds.AppleReturnUrl), AppId: LocalFormIds.AppleBundleId);
 
+    // Contract 1.73 (11.2): the parent's device key is made (or the kept one reused) with no Apple or Google sign-in, in the device-roles store; the first sign-in (Settings, answering a QR) binds it in place.
+    // The base URL is never called here (a local key operation); the role card builds its own Keyholes with the server origin over the same store.
+    internal static void EnsureParentKey() => new Keyholes(MainActivity.Current, "https://login-billing.kitepon.dev/unused", LocalFormIds.AppleBundleId, RoleStorage).EnsureUnboundKey();
+    private const string RoleStorage = "bellteam_device_roles";
+
     internal static DeviceRoleCard CreateRoleCard(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token) => new(() =>
     {
         if (origin.Scheme != Uri.UriSchemeHttps) return null;
-        const string storage = "bellteam_device_roles";
+        const string storage = RoleStorage;
         var activity = MainActivity.Current;
         var keys = new Keyholes(activity, new Uri(origin, "/api/device-roles").AbsoluteUri, LocalFormIds.AppleBundleId, storage, access.Cookies,
             authorization: _ => tokens.Load(origin) is { Length: > 0 } bearer ? new AuthenticationHeaderValue("Bearer", bearer) : null);

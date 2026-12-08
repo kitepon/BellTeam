@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>മനസ്സിലാക്കി വാങ്ങുക</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>പാരന്റ് ഉപകരണവും രജിസ്റ്റർ ചെയ്‌ത എല്ലാ ചൈൽഡ് ഉപകരണങ്ങളും നഷ്ടപ്പെട്ടാൽ സെർവർ ഡാറ്റ വീണ്ടെടുക്കാനാവില്ല. എൻക്രിപ്റ്റ് ചെയ്‌തതാണോ അല്ലയോ എന്നതിനെ ആശ്രയിക്കാതെ, വ്യക്തിയെ തിരിച്ചറിയുന്ന ഒരു വിവരവും ഓപ്പറേറ്റിങ് സെർവറിൽ സൂക്ഷിക്കില്ലെന്ന സ്വകാര്യതാ നയമാണ് കാരണം. നിങ്ങളുടെ സ്വന്തം സെർവറിലെ ഡാറ്റ അവിടെ തുടരും. സബ്‌സ്‌ക്രിപ്ഷൻ Google Play നിയന്ത്രിക്കുന്നതിനാൽ അത് നഷ്ടമാകില്ല.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>വാങ്ങുന്നതിനുമുമ്പ് വായിക്കുക</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>ഈ ഉപകരണത്തിൽ തുടങ്ങുക/തുടരുക</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>സ്റ്റോർ പരിശോധിക്കുന്നു…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>മറ്റൊരു ഉപകരണത്തിൽനിന്ന് ചേരുക</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>മറ്റൊരു ഉപകരണത്തിൽ ഇതിനകം ഉപയോഗിക്കുന്നവർ “മറ്റൊരു ഉപകരണത്തിൽനിന്ന് ചേരുക” തിരഞ്ഞെടുക്കുക.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR കാണിക്കുക (Google)</value></data>

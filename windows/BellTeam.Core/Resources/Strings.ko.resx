@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>이해하고 구매 계속</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>부모 기기와 등록한 모든 자식 기기를 잃으면 서버 측 데이터를 복구할 수 없습니다. 이는 운영 서버에 개인 식별 정보를 암호화 여부와 관계없이 일절 보관하지 않는 개인정보 보호 방침 때문입니다. 직접 마련한 서버의 데이터는 해당 서버에 남습니다. 구독 자체는 Google Play에서 관리하므로 사라지지 않습니다.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>구매 전에 읽어 주세요</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>이 기기에서 시작·재개</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>스토어 확인 중…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>다른 기기에서 참가</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>이미 다른 기기에서 사용 중이라면 ‘다른 기기에서 참가’를 선택하세요.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR 표시(Google)</value></data>

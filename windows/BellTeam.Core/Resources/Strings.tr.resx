@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Anladım, satın almaya geç</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Ana cihazı ve kayıtlı tüm bağlı cihazları kaybederseniz sunucudaki veriler geri yüklenemez. Bunun nedeni, şifreli olsun olmasın, kimliğinizi belirleyebilecek hiçbir bilgiyi hizmet sunucularında tutmama gizlilik politikamızdır. Kendi sunucunuzdaki veriler o sunucuda kalır. Abonelik Google Play tarafından yönetildiği için kaybolmaz.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Satın almadan önce okuyun</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Bu cihazda başlat/sürdür</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Mağaza kontrol ediliyor…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Başka cihazdan katıl</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Başka bir cihazda zaten kullanıyorsanız “Başka cihazdan katıl”ı seçin.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR göster (Google)</value></data>

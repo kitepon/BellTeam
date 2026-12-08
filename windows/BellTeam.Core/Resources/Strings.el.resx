@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Κατανοώ και συνεχίζω στην αγορά</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Αν χάσετε τη γονική συσκευή και όλες τις καταχωρισμένες θυγατρικές συσκευές, τα δεδομένα στον διακομιστή δεν μπορούν να ανακτηθούν. Αυτό οφείλεται στην πολιτική απορρήτου, βάσει της οποίας οι διακομιστές της υπηρεσίας δεν διατηρούν καμία πληροφορία που μπορεί να ταυτοποιήσει άτομο, κρυπτογραφημένη ή μη. Τα δεδομένα σε διακομιστή που διαθέτετε εσείς παραμένουν εκεί. Η ίδια η συνδρομή δεν χάνεται, επειδή τη διαχειρίζεται το Google Play.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Διαβάστε πριν από την αγορά</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Έναρξη ή συνέχεια εδώ</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Έλεγχος καταστήματος…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Συμμετοχή από άλλη συσκευή</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Αν χρησιμοποιείτε ήδη το BellTeam σε άλλη συσκευή, επιλέξτε «Συμμετοχή από άλλη συσκευή».</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Εμφάνιση QR (Google)</value></data>

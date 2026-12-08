@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>理解して購入に進む</value><comment>contract 1.69 11.13 (1) continue; LocalForm.cs WarnContinue</comment></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>親の端末と、登録したすべての子の端末を失うと、サーバー側のデータは復元できません。運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のためです。ご自身で用意したサーバーのデータは、そのサーバーに残ります。購読そのものはGoogle Playが管理しているので、失われません。</value><comment>contract 1.69 11.13 (1) warning with the privacy reason (Owner 2026-12-03 22:25); LocalForm.cs WarnLoss</comment></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>購入の前にお読みください</value><comment>contract 1.69 11.13 (1) title; LocalForm.cs WarnTitle</comment></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>この端末で始める・再開</value><comment>contract 1.73 11.12 layer 1 parent button; LocalForm.cs StartHere</comment></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>ストアを確認しています…</value><comment>contract 1.73 11.12 spinner line while the Play purchases are read; LocalForm.cs Checking</comment></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>別の端末から参加する</value><comment>contract 1.68 11.12 layer 1 child join button; LocalForm.cs JoinFromOther</comment></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>すでにほかの端末で使っている方は、「別の端末から参加する」を選んでください。</value><comment>contract 1.68 11.12 layer 1 guidance for existing users; LocalForm.cs JoinLead</comment></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QRを出す（Google）</value><comment> | sites: LocalForm.cs:48 Google: - | ja chars: 13</comment></data>

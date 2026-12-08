@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>เข้าใจแล้ว ไปซื้อ</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>หากสูญเสียอุปกรณ์หลักและอุปกรณ์ลูกที่ลงทะเบียนไว้ทั้งหมด จะกู้คืนข้อมูลฝั่งเซิร์ฟเวอร์ไม่ได้ เนื่องจากนโยบายความเป็นส่วนตัวกำหนดให้เซิร์ฟเวอร์ของบริการไม่เก็บข้อมูลใด ๆ ที่ระบุตัวบุคคลได้ ไม่ว่าจะเข้ารหัสหรือไม่ ข้อมูลบนเซิร์ฟเวอร์ที่คุณจัดเตรียมเองจะยังคงอยู่ การสมัครใช้บริการจะไม่สูญหาย เพราะ Google Play เป็นผู้จัดการ</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>โปรดอ่านก่อนซื้อ</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>เริ่มหรือทำต่อในอุปกรณ์นี้</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>กำลังตรวจสอบสโตร์…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>เข้าร่วมจากอุปกรณ์อื่น</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>หากใช้งานบนอุปกรณ์อื่นอยู่แล้ว ให้เลือก “เข้าร่วมจากอุปกรณ์อื่น”</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>แสดง QR (Google)</value></data>

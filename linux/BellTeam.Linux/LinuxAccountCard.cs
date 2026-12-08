@@ -161,7 +161,7 @@ public sealed class LinuxAccountCard : StackPanel
     private static Control Waiting(string words)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 12, 0, 0) };
-        row.Children.Add(Glyph(SettingsIcons.Waiting, 16, Muted)); var text = Text(words, 13, Muted); text.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(text);
+        row.Children.Add(new ProgressBar { IsIndeterminate = true, Width = 72, VerticalAlignment = VerticalAlignment.Center }); var text = Text(words, 13, Muted); text.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(text);
         return row;
     }
 

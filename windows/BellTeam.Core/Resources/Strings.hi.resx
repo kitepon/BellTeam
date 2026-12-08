@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>समझकर खरीदें</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>पैरेंट डिवाइस और सभी पंजीकृत चाइल्ड डिवाइस खोने पर सर्वर का डेटा वापस नहीं मिल सकता।कारण यह गोपनीयता नीति है कि संचालन सर्वर व्यक्तिगत पहचान योग्य कोई जानकारी, एन्क्रिप्टेड हो या नहीं, नहीं रखते।आपके अपने सर्वर का डेटा उसी पर रहेगा।सदस्यता Google Play संभालता है, इसलिए वह नहीं खोएगी।</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>खरीदने से पहले पढ़ें</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>इस डिवाइस पर शुरू/फिर शुरू करें</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>स्टोर की जाँच हो रही है…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>दूसरे डिवाइस से जुड़ें</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>अगर दूसरे डिवाइस पर पहले से उपयोग कर रहे हैं, तो “दूसरे डिवाइस से जुड़ें” चुनें।</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR दिखाएँ（Google）</value></data>

@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>বুঝেছি, কেনাকাটায় এগোই</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>প্যারেন্ট ডিভাইস ও নিবন্ধিত সব চাইল্ড ডিভাইস হারালে সার্ভারের ডেটা পুনরুদ্ধার করা যাবে না।কারণ গোপনীয়তা নীতি অনুযায়ী পরিচালিত সার্ভারে এনক্রিপ্ট করা হোক বা না হোক, ব্যক্তিকে শনাক্তকারী কোনো তথ্য রাখা হয় না।নিজের প্রস্তুত করা সার্ভারের ডেটা সেই সার্ভারেই থাকবে।সাবস্ক্রিপশন Google Play পরিচালনা করে, তাই সেটি হারাবে না।</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>কেনার আগে পড়ুন</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>এই ডিভাইসে শুরু/আবার শুরু</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>স্টোর যাচাই হচ্ছে…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>অন্য ডিভাইস থেকে যোগ দিন</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>অন্য ডিভাইসে আগে থেকেই ব্যবহার করলে, “অন্য ডিভাইস থেকে যোগ দিন” বেছে নিন।</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR দেখান (Google)</value></data>
