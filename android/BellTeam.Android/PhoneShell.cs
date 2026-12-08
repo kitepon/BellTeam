@@ -240,6 +240,15 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
             ApprovalsWindow.AddWaiting(column, new ChildJoinState(JoinPhase.Waiting, "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbq4:render-only-sample-not-a-real-request", DateTimeOffset.Now.AddMinutes(5), JoinCode: "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbj1:render-only-sample-not-a-real-code"), "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbq4:render-only-sample-not-a-real-request", () => { });
             startupHost.Child = new ScrollViewer { Content = column, Background = SettingsUi.Canvas }; startupHost.IsVisible = true; return;
         }
+        // adb ... --es bellteam.gate settings: the Settings card of a child phone (the real DeviceRoleCard in the settings Card; the hand-over opens a sample QR, no server, no Play).
+        if (MainActivity.Current.Intent?.GetStringExtra("bellteam.gate") == "settings")
+        {
+            var sample = new HandOverView("https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:render-only-sample-not-a-real-request", "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbj1:render-only-sample-not-a-real-code", _ => Task.FromResult<string?>(null));
+            var sampleOps = new DeviceRoleOperations(() => Task.FromResult("child"), _ => Task.FromResult("child"), null,
+                async (_, show, attempt) => { show(sample); await Task.Delay(Timeout.Infinite, attempt); return "child"; });
+            var roleCard = new DeviceRoleCard(() => sampleOps, _ => "", CancellationToken.None);
+            startupHost.Child = new ScrollViewer { Content = new StackPanel { Margin = new Thickness(16, 40, 16, 24), Children = { SettingsUi.Card(roleCard) } }, Background = SettingsUi.Canvas }; startupHost.IsVisible = true; return;
+        }
         if (MainActivity.Current.Intent?.GetStringExtra("bellteam.gate") is { } scene) { startupHost.Child = new AccountGate(() => Begin(), CancellationToken.None, scene == "qr" ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:render-only-sample-not-a-real-request" : ""); startupHost.IsVisible = true; return; }
 #endif
         if (AccountStore.Local is not { } local) { Begin(); return; }

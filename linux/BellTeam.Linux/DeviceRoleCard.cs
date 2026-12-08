@@ -157,7 +157,8 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
 
     private Button ActionButton(string title, Func<Task> action)
     {
-        var button = new Button { Content = title, HorizontalAlignment = HorizontalAlignment.Left };
+        var button = Capsule(title, Fill, Ink, 8, 13, new Thickness(14, 8));   // the same capsule as the other settings cards (a bare Button is the grey default)
+        button.FontWeight = Avalonia.Media.FontWeight.Normal; button.HorizontalAlignment = HorizontalAlignment.Left;
         button.Click += async (_, _) =>
         {
             if (token.IsCancellationRequested) return;
