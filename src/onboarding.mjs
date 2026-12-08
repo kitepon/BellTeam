@@ -3,7 +3,6 @@ import { dirname, join } from 'node:path'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { authUi, authResponse, authReceipt } from './auth-ui.mjs'
 import guide from '../config/setup-guide.json' with { type: 'json' }
-import { retiredHarness } from './retired-harness.mjs'
 import { message } from './usage/messages.mjs'
 
 export const HARNESS = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli' }
@@ -32,12 +31,12 @@ export class Onboarding {
   async initialize({ readOnly = false } = {}) {
     try {
       const state = JSON.parse(await readFile(this.path, 'utf8'))
-      if (state.schema !== 'bellteam.onboarding.v1' || (state.harness !== null && !Object.hasOwn(HARNESS, state.harness) && !retiredHarness(state.harness))
+      if (state.schema !== 'bellteam.onboarding.v1' || (state.harness !== null && !Object.hasOwn(HARNESS, state.harness) && state.harness !== 'antigravity')
         || typeof state.started !== 'boolean' || typeof state.complete !== 'boolean'
         || !(state.guideBotId === null || typeof state.guideBotId === 'string')
         || !(state.authSession === null || typeof state.authSession === 'string')) throw new OnboardingError('SETUP_STATE_INVALID', 500, message('onboarding.stateInvalid'))
-      // a365: a retired choice before the guide conversation started means no choice yet; the file itself is left as it is.
-      this.state = retiredHarness(state.harness) && !state.started ? { ...state, harness: null, authSession: null } : state
+      // Antigravity (host agy acp) is not one of the four setup choices: a stored one before the guide conversation started means no choice yet; the file itself is left as it is.
+      this.state = state.harness === 'antigravity' && !state.started ? { ...state, harness: null, authSession: null } : state
     } catch (error) {
       if (error.code !== 'ENOENT' || readOnly) throw error
       // 既存の利用環境では初回設定を要求せず、現在のメンバーを保持する。

@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name}がまだ入っていません。AIの認証から入れてください",
   "cli.notice.installing": "{name}を入れています。終わるまでお待ちください",
   "cli.notice.failed": "{name}を入れられませんでした。AIの認証からもう一度入れてください",
-  "retired.notice": "このAI（Antigravity）は使えなくなりました。Claude・Codex・Grok・Cursorのどれかへ変更してください。",
   "auth.reloginConnectionChanged": "再認証を始める前にAitermの接続が切り替わりました。もう一度「認証し直す」を押してください。",
   "auth.antigravityInstallUnsupported": "このBellTeamの本体は、Antigravityの導入にまだ対応していません。",
   "setup.guideRequired": "案内役との会話で初期設定を進めてください。",

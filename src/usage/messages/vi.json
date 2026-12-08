@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} chưa được cài. Hãy cài từ phần xác thực AI",
   "cli.notice.installing": "Đang cài {name}. Vui lòng chờ đến khi xong",
   "cli.notice.failed": "Không cài được {name}. Hãy cài lại từ phần xác thực AI",
-  "retired.notice": "AI này (Antigravity) không còn dùng được nữa. Hãy chuyển sang Claude, Codex, Grok hoặc Cursor.",
   "auth.reloginConnectionChanged": "Kết nối Aiterm đã thay đổi trước khi bắt đầu xác thực lại. Hãy nhấn “Xác thực lại” lần nữa.",
   "auth.antigravityInstallUnsupported": "Phần lõi BellTeam này chưa hỗ trợ cài Antigravity.",
   "setup.guideRequired": "Hãy tiếp tục thiết lập ban đầu trong cuộc trò chuyện với người hướng dẫn.",

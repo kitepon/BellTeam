@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} n'est pas encore installé. Installez-le depuis l'authentification de l'IA",
   "cli.notice.installing": "{name} est en cours d'installation. Veuillez patienter jusqu'à la fin",
   "cli.notice.failed": "{name} n'a pas pu être installé. Réinstallez-le depuis l'authentification de l'IA",
-  "retired.notice": "Cette IA (Antigravity) n'est plus disponible. Passez à Claude, Codex, Grok ou Cursor.",
   "auth.reloginConnectionChanged": "La connexion d'Aiterm a changé avant le début de la réauthentification. Cliquez de nouveau sur « Se réauthentifier ».",
   "auth.antigravityInstallUnsupported": "Ce BellTeam ne prend pas encore en charge l'installation d'Antigravity.",
   "setup.guideRequired": "Poursuivez la configuration initiale dans la conversation avec le guide.",

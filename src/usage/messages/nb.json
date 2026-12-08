@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} er ikke installert ennå. Installer fra AI-autentiseringen",
   "cli.notice.installing": "{name} installeres. Vent til det er ferdig",
   "cli.notice.failed": "Kunne ikke installere {name}. Installer på nytt fra AI-autentiseringen",
-  "retired.notice": "Denne AI-en (Antigravity) kan ikke brukes lenger. Bytt til en av Claude, Codex, Grok eller Cursor.",
   "auth.reloginConnectionChanged": "Aiterm-tilkoblingen ble byttet før ny autentisering startet. Trykk «Autentiser på nytt» igjen.",
   "auth.antigravityInstallUnsupported": "Denne versjonen av BellTeam støtter ikke installering av Antigravity ennå.",
   "setup.guideRequired": "Gjør førstegangsoppsettet i samtalen med veilederen.",

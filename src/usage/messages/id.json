@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} belum terpasang. Pasang melalui autentikasi AI",
   "cli.notice.installing": "{name} sedang dipasang. Mohon tunggu hingga selesai",
   "cli.notice.failed": "{name} gagal dipasang. Pasang lagi melalui autentikasi AI",
-  "retired.notice": "AI ini (Antigravity) tidak dapat digunakan lagi. Ganti ke salah satu dari Claude, Codex, Grok, atau Cursor.",
   "auth.reloginConnectionChanged": "Koneksi Aiterm berganti sebelum autentikasi ulang dimulai. Klik \"Autentikasi ulang\" sekali lagi.",
   "auth.antigravityInstallUnsupported": "BellTeam versi ini belum mendukung pemasangan Antigravity.",
   "setup.guideRequired": "Lanjutkan pengaturan awal dalam percakapan dengan pemandu.",

@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "尚未安装{name}。请从 AI 认证中安装",
   "cli.notice.installing": "正在安装{name}。请等待完成",
   "cli.notice.failed": "无法安装{name}。请从 AI 认证中重新安装",
-  "retired.notice": "此 AI（Antigravity）已无法使用。请改用 Claude、Codex、Grok 或 Cursor。",
   "auth.reloginConnectionChanged": "在开始重新认证之前，Aiterm 的连接已切换。请再次点击“重新认证”。",
   "auth.antigravityInstallUnsupported": "此 BellTeam 主体尚不支持安装 Antigravity。",
   "setup.guideRequired": "请在与向导的对话中继续进行初始设置。",

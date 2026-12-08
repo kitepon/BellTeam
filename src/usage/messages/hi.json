@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} अभी इंस्टॉल नहीं है। AI प्रमाणीकरण से इसे इंस्टॉल करें",
   "cli.notice.installing": "{name} इंस्टॉल हो रहा है। कृपया पूरा होने तक प्रतीक्षा करें",
   "cli.notice.failed": "{name} इंस्टॉल नहीं हो सका। कृपया AI प्रमाणीकरण से इसे फिर से इंस्टॉल करें",
-  "retired.notice": "यह AI (Antigravity) अब उपयोग में नहीं है। कृपया Claude, Codex, Grok या Cursor में से किसी एक पर बदलें।",
   "auth.reloginConnectionChanged": "पुनः प्रमाणीकरण शुरू होने से पहले Aiterm का कनेक्शन बदल गया। कृपया “दोबारा प्रमाणित करें” फिर से दबाएँ।",
   "auth.antigravityInstallUnsupported": "BellTeam का यह मुख्य भाग अभी Antigravity के इंस्टॉल का समर्थन नहीं करता।",
   "setup.guideRequired": "कृपया मार्गदर्शक के साथ बातचीत में प्रारंभिक सेटअप जारी रखें।",

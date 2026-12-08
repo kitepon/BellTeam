@@ -49,7 +49,6 @@
   "cli.notice.notInstalled": "{name} ഇതുവരെ ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. AI പ്രാമാണീകരണത്തിൽ നിന്ന് ഇൻസ്റ്റാൾ ചെയ്യുക",
   "cli.notice.installing": "{name} ഇൻസ്റ്റാൾ ചെയ്യുകയാണ്. പൂർത്തിയാകുന്നതുവരെ കാത്തിരിക്കുക",
   "cli.notice.failed": "{name} ഇൻസ്റ്റാൾ ചെയ്യാൻ കഴിഞ്ഞില്ല. AI പ്രാമാണീകരണത്തിൽ നിന്ന് വീണ്ടും ഇൻസ്റ്റാൾ ചെയ്യുക",
-  "retired.notice": "ഈ AI (Antigravity) ഇനി ഉപയോഗിക്കാൻ കഴിയില്ല. Claude, Codex, Grok, Cursor എന്നിവയിൽ ഒന്നിലേക്ക് മാറ്റുക.",
   "auth.reloginConnectionChanged": "വീണ്ടും പ്രാമാണീകരണം തുടങ്ങുന്നതിന് മുമ്പ് Aiterm കണക്ഷൻ മാറി. വീണ്ടും “വീണ്ടും പ്രാമാണീകരിക്കുക” അമർത്തുക.",
   "auth.antigravityInstallUnsupported": "BellTeam-ന്റെ ഈ പതിപ്പ് Antigravity ഇൻസ്റ്റാളേഷൻ ഇതുവരെ പിന്തുണയ്ക്കുന്നില്ല.",
   "setup.guideRequired": "ഗൈഡുമായുള്ള സംഭാഷണത്തിലൂടെ പ്രാരംഭ സജ്ജീകരണം തുടരുക.",

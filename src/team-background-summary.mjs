@@ -1,6 +1,5 @@
 import { isDeepStrictEqual as same } from 'node:util'
 import { performance } from 'node:perf_hooks'
-import { retiredHarness } from './retired-harness.mjs'
 
 const TTL = 600_000
 // While a Bot works, its summary is re-read at most this often and re-run only when its input changed (current-work.md "Live refresh").
@@ -28,7 +27,7 @@ function configuration(value) {
   if ((value.revision === null) !== (value.selection === null)
     || value.revision !== null && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(value.revision)) fail()
   if (value.selection !== null && (!value.revision || !exact(value.selection, ['harness', 'model', 'reasoningEffort'])
-    || !['claude', 'codex', 'grok', 'cursor'].includes(value.selection.harness) && !retiredHarness(value.selection.harness)
+    || !['claude', 'codex', 'grok', 'cursor', 'antigravity'].includes(value.selection.harness)
     || !id(value.selection.model) || typeof value.selection.reasoningEffort !== 'string' || value.selection.reasoningEffort.length > 256)) fail()
   return structuredClone(value)
 }

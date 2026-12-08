@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto'
-import { RETIRED_HARNESSES } from './retired-harness.mjs'
 import { baseHarness } from './agent-launch-error.mjs'
 
 // Persisted common intent contract; compatible producer releases still need structural capability checks.
@@ -74,7 +73,7 @@ export function configurationReceipt(value, expected) {
     const result = value.result
     if (!result || typeof result !== 'object' || Array.isArray(result)) invalid()
     const { applies_from: appliesFrom, ...coreResult } = result
-    const harnesses = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', ...RETIRED_HARNESSES }
+    const harnesses = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', antigravity: 'antigravity-cli' }
     if ((appliesFrom !== undefined && appliesFrom !== 'next_turn')
       || !exact(coreResult, 'schema,session_id,provider,harness,model,reasoning_effort,fast')
       || result.schema !== 'aiterm.agent-configure-result.v1' || result.session_id !== binding.session_id
