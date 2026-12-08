@@ -768,6 +768,9 @@ Também não foi possível concluir o encerramento das notificações. {0}</valu
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Não foi possível ler as definições deste PC. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Abertura das conversas</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Não foi possível guardar esta definição. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>O idioma escolhido será aplicado ao reabrir a app.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Usar idioma do sistema</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Será aplicado ao reabrir a conversa.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Funcionalidades adicionais</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>As funcionalidades não configuradas estão desativadas. Também pode configurá-las na conversa com o guia.</value></data>

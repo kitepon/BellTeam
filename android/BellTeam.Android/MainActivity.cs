@@ -4,6 +4,7 @@ using Android.Content.PM;
 using Android.OS;
 using Android.Views;
 using Avalonia.Android;
+using BellTeam.Core;
 
 namespace BellTeam.Android;
 
@@ -15,6 +16,8 @@ public class MainActivity : AvaloniaMainActivity
     public static MainActivity Current { get; private set; } = null!;
     protected override void OnCreate(Bundle? savedInstanceState)
     {
+        // The saved in-app language applies before any text is built; a broken settings file leaves the OS language (the settings page shows the reason).
+        try { AppLanguage.Start(new SettingsStore(SettingsStore.UserDirectory).Load().Language); } catch (Exception error) when (error is IOException or System.Text.Json.JsonException or InvalidDataException or ArgumentException) { Console.Error.WriteLine(error.Message); }
         Current = this; base.OnCreate(savedInstanceState);
         // login-billing 1.60: on a phone a join code can be opened in the parent app that is on this same phone (Approval Box's App Link).
         BellTeam.Linux.JoinCodeView.OpenOnThisPhone = link => StartActivity(new Intent(Intent.ActionView, global::Android.Net.Uri.Parse(link)));

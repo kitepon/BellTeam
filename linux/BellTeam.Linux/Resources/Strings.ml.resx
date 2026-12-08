@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>ഈ PCയുടെ ക്രമീകരണം വായിക്കാനായില്ല. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>സംഭാഷണം തുറക്കുന്ന വിധം</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>ഈ ക്രമീകരണം സംരക്ഷിക്കാനായില്ല. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>ഭാഷ</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>തിരഞ്ഞെടുത്ത ഭാഷ ആപ്പ് വീണ്ടും തുറക്കുമ്പോൾ പ്രയോഗിക്കും.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>സിസ്റ്റം ഭാഷ ഉപയോഗിക്കുക</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>സംഭാഷണം വീണ്ടും തുറക്കുമ്പോൾ പ്രയോഗിക്കും.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>അധിക ഫീച്ചറുകൾ</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>സജ്ജീകരിക്കാത്ത ഫീച്ചറുകൾ പ്രവർത്തനരഹിതമാണ്. വഴികാട്ടിയുമായുള്ള സംഭാഷണത്തിലൂടെയും സജ്ജീകരിക്കാം.</value></data>

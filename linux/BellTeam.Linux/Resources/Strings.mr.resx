@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>या PC ची सेटिंग्ज वाचता आली नाहीत. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>संभाषण उघडण्याची पद्धत</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>ही सेटिंग जतन करता आली नाही. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>भाषा</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>निवडलेली भाषा अॅप पुन्हा उघडल्यावर लागू होईल.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>सिस्टमची भाषा वापरा</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>संभाषण पुन्हा उघडल्यावर लागू होईल.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>अतिरिक्त वैशिष्ट्ये</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>सेट न केलेली वैशिष्ट्ये बंद आहेत. मार्गदर्शकाशी बोलूनही ती सेट करता येतात.</value></data>

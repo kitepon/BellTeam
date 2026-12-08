@@ -768,6 +768,9 @@ Az értesítések leállítása sem fejeződött be. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Nem sikerült beolvasni a PC beállításait. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Beszélgetés megnyitása</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Nem sikerült menteni ezt a beállítást. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Nyelv</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>A választott nyelv az app újranyitásakor lép életbe.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Rendszernyelv követése</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>A beszélgetés újbóli megnyitásakor lép életbe.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>További funkciók</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>A be nem állított funkciók ki vannak kapcsolva. A segítővel beszélgetve is beállíthatók.</value></data>

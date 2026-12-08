@@ -768,6 +768,9 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Die Einstellungen dieses PCs konnten nicht gelesen werden. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Gespräche öffnen</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Diese Einstellung konnte nicht gespeichert werden. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Die gewählte Sprache gilt nach dem App-Neustart.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Systemsprache verwenden</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Wird nach erneutem Öffnen des Gesprächs wirksam.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Zusatzfunktionen</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Nicht eingerichtete Funktionen sind deaktiviert. Sie lassen sich auch im Gespräch mit dem Assistenten einrichten.</value></data>

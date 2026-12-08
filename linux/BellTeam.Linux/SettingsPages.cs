@@ -620,6 +620,7 @@ public sealed partial class SettingsWindow
             group.Add(Row(line));
         }
         page.Children.Add(FormSection(LinuxStrings.SettingsPages_DisplayPage_2, group, LinuxStrings.SettingsPages_DisplayPage_7)); page.Children.Add(notice);
+        page.Children.Add(SettingsLanguage.Section(store));
         await AppendFeatureSectionAsync(page, LinuxStrings.Settings_Heading_ThinkingDisplay, token, "thinkingDisplay");
     }
 

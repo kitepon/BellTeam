@@ -768,6 +768,9 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Không thể đọc cài đặt của PC này. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Cách mở cuộc trò chuyện</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Không thể lưu cài đặt này. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Ngôn ngữ</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Ngôn ngữ đã chọn sẽ áp dụng khi mở lại ứng dụng.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Theo ngôn ngữ hệ thống</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Có hiệu lực khi mở lại cuộc trò chuyện.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Tính năng bổ sung</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Tính năng chưa cấu hình sẽ bị tắt. Bạn cũng có thể cấu hình qua cuộc trò chuyện với người hướng dẫn.</value></data>

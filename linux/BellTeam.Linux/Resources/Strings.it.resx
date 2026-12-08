@@ -768,6 +768,9 @@ Impossibile completare anche l'arresto delle notifiche. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Impossibile leggere le impostazioni di questo PC. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Apertura conversazioni</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Impossibile salvare questa impostazione. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Lingua</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>La lingua scelta verrà applicata al riavvio dell’app.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Usa la lingua di sistema</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Si applica riaprendo la conversazione.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Funzioni extra</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Le funzioni non configurate sono disattivate. Puoi configurarle anche conversando con la guida.</value></data>

@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεων αυτού του PC. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Άνοιγμα συνομιλίας</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση αυτής της ρύθμισης. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Γλώσσα</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Η επιλεγμένη γλώσσα εφαρμόζεται μετά την επανεκκίνηση.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Χρήση γλώσσας συστήματος</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Εφαρμόζεται όταν ανοίξετε ξανά τη συνομιλία.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Πρόσθετες λειτουργίες</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Οι μη ρυθμισμένες λειτουργίες είναι ανενεργές. Μπορείτε να τις ρυθμίσετε και μέσω συνομιλίας με τον οδηγό.</value></data>

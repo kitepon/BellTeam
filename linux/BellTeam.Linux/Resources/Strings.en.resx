@@ -768,6 +768,9 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Could not read this PC's settings. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Conversation opening</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Could not save this setting. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Language</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Reopen the app to apply the selected language.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Use system language</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Takes effect when you reopen the conversation.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Extra Features</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Unconfigured features are disabled. You can also configure them by chatting with your guide.</value></data>

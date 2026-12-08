@@ -48,6 +48,7 @@ public sealed class BellApi : IDisposable
             BaseAddress = origin,
             Timeout = Timeout.InfiniteTimeSpan
         };
+        if (AppLanguage.Current is { } language) client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(language);
     }
 
     public async Task<T> GetAsync<T>(string path, CancellationToken token = default)
