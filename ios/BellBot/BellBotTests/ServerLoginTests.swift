@@ -194,6 +194,17 @@ final class ServerLoginTests: XCTestCase {
         if case .checking = store.phase {} else { XCTFail("準備中の表示のまま待つ") }
     }
 
+    func testFailedStartupShowsTheReasonAndReadsAgainByItself() async {
+        ServerLoginProtocol.script["GET /api/session"] = [
+            .json(502, #"{"error":"BAD_GATEWAY"}"#),
+            .json(200, #"{"authenticated":false,"authMode":"local","login":{"capability":true,"bound":true,"enforced":true}}"#)]
+        let store = AppStore(api: makeAPI(token: "keep-me"))
+        await store.bootstrap()
+        if case .failure = store.phase {} else { XCTFail("理由を見せる失敗の画面") }
+        XCTAssertFalse(store.bootstrapping)
+        await waitUntil("自動で読み直して先へ進む") { if case .serverLogin = store.phase { true } else { false } }
+    }
+
     func testLocalServerProbeReturnsTrueForReachableStatusesAndFalseForServerError() async {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [ServerLoginProtocol.self]
