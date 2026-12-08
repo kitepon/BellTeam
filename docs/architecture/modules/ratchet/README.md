@@ -56,9 +56,9 @@ flowchart LR
 6. Antigravity（`~/.gemini/config/hooks.json` の `ratchet` グループ、`PreToolUse`、matcher `run_command`）も同じラッパーを `hook antigravity` で呼ぶ（入力は `toolCall.args.CommandLine`、拒否は上流の `{decision, reason}` をそのまま返す）。Grok は専用の登録を持たない: Grok は `~/.claude/settings.json` の Claude 登録（matcher `Bash`）を読んで同じラッパーを `hook claude` で呼び、シェルのツール名 `run_terminal_command` は上流の Claude 用が知らないので、ラッパーが `Bash` に直してから上流へ渡す。いずれも同じルールファイルを使う。
 7. 上流が使えない時（バイナリなし、失敗、4秒超過）は上流の出力なしとして扱い、ラッパーの判定だけを出す。通常コマンドは無出力で実行される。何も保存しない。
 
-## ルール（助言は警告、`no-abx-receive-in-seat` だけ拒否）
+## ルール（助言は警告、`no-abx-receive-in-seat` と `no-ci-watch-in-seat` だけ拒否）
 
-no-abx-receive-in-seat（止めるルール。守る対象: 席の停止と返信の消失。`approval-box-receive.mjs` の起動を拒否し、回復は `request_decision` → Owner へ通知 → ターンを終える。読むだけの操作は通る）、wait-ci-in-foreground（`gh run/workflow watch`、`--watch`、`watch gh|curl`。`set_schedule` か自分のCLIセッションへ誘導）、no-sudo-git-in-user-repo、no-recursive-chown、no-os-package-install。止めるルールを足す時は、守る対象と回復手順を先に示す。
+no-abx-receive-in-seat（止めるルール。守る対象: 席の停止と返信の消失。`approval-box-receive.mjs` の起動を拒否し、回復は `request_decision` → Owner へ通知 → ターンを終える。読むだけの操作は通る）、no-ci-watch-in-seat（止めるルール。Owner の規範 `waiting.no-watch-blocking` の機械的な実施。守る対象: 席の停止と返信の消失。コマンド先頭（`nohup`・`bash -c`・`-R repo` 付きも）の `gh run watch`、`gh workflow watch`、`gh run|pr|release|workflow … --watch` を拒否し、回復は `set_schedule`（一回きりの確認コマンドか待つ工程へ接続）→ ターンを終える。`--watch=false`、`gh pr checks 9`、引用文中の文字列は通る。複合コマンドは上流が単純コマンドごとに見るので `cd x && gh run watch` や `while …; do gh run watch; done` も拒否される）、wait-ci-in-foreground（警告のまま。`watch gh|curl` の形。`set_schedule` か自分のCLIセッションへ誘導）、no-sudo-git-in-user-repo、no-recursive-chown、no-os-package-install。止めるルールを足す時は、守る対象と回復手順を先に示す。
 
 ## 上流の制限（初回の範囲）
 

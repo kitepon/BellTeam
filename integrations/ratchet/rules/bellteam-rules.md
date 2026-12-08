@@ -10,15 +10,38 @@ The same holds for a for, while or until loop that repeats an external lookup (n
 ```rule
 when: run
 level: warn
-pattern: \bgh\s+(run|workflow)\s+watch\b|\bgh\s+(run|pr|release)\b.*\s--watch\b|^watch\s.*\b(gh|curl)\b
+pattern: ^watch\s.*\b(gh|curl)\b
 say: Foreground polling of an external release or CI holds this seat: Use set_schedule (connect a waiting task, or a repeating command schedule with notify=result); for a script you started, stay in its CLI session.
 ok: gh pr checks 123
 ok: sleep 5 && npm test
 ok: gh run list --limit 1
-bad: gh run watch 12345
-bad: gh pr checks 123 --watch
-bad: gh workflow watch ci.yml
 bad: watch -n 30 gh run list
+```
+
+## no-ci-watch-in-seat
+Never run a blocking CI, PR or release watch (gh run watch, gh pr checks --watch) from a seat. Protection: a watch command holds the turn until the external run ends, so the seat cannot answer and its replies never reach BellTeam chat. Recovery: wait with set_schedule (a repeating one-shot check command, or connect to the waiting task) and end the turn; for a script you started yourself, stay in its CLI session.
+
+```rule
+when: run
+level: enforce
+pattern: ^(?:(?:nohup|setsid|exec|time|timeout\s+\S+|env\s+\S+=\S+)\s+)*(?:(?:ba|z)?sh\s+-c\s+['"])?gh\s+(?:(?:-R|--repo)\s+\S+\s+)?(?:(?:run|workflow)\s+watch\b|(?:run|pr|release|workflow)\s+.*--watch(?:=(?:true|1))?(?:\s|$|['"]))
+say: A blocking CI watch holds this seat until the run ends: wait with set_schedule (a repeating one-shot check command, or connect the waiting task) and end the turn.
+fix: set_schedule (command check, notify=result, or connect to the waiting task), then end the turn
+ok: gh pr checks 123
+ok: gh pr checks 123 --watch=false
+ok: gh run list --limit 1
+ok: gh run view 12345 --log-failed
+ok: echo "do not run gh run watch"
+ok: git commit -m "ban gh run watch"
+ok: grep -n "gh run watch" docs/README.md
+bad: gh run watch 12345
+bad: gh run watch 12345 --exit-status
+bad: gh pr checks 123 --watch
+bad: gh pr checks --watch --interval 30
+bad: gh -R kitepon/BellTeam run watch 1
+bad: nohup gh run watch 12345
+bad: gh workflow watch ci.yml
+bad: bash -c 'gh run watch 1'
 ```
 
 ## no-sudo-git-in-user-repo

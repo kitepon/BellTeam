@@ -2,7 +2,7 @@
   "title": "Ratchet共通ルール評価",
   "owner": "ギルティ",
   "botId": "bot-79aa6ed7",
-  "scope": "版を固定した無改造の上流Ratchetと、BellTeam共通ルール（版付き）・固定設定・禁止ルールの閲覧・検証・更新の窓口（追加ルールは本体の state、検査後に原子的に保存）・警告専用ラッパー（既存フック上で上流の結果を保ち、外部待ちループの警告を足す）・Claude/Codex/Cursor/Antigravity向けread-only harness entries（Grokは読み込むClaude登録で同じラッパーに入る）。助言は警告、席を止める起動（approval-box-receive.mjs）だけ拒否。CLIファイルへの書込と署名配布はモリー、main採用はエピネル、製品試験はセンチ、本番はトロニー",
+  "scope": "版を固定した無改造の上流Ratchetと、BellTeam共通ルール（版付き）・固定設定・禁止ルールの閲覧・検証・更新の窓口（追加ルールは本体の state、検査後に原子的に保存）・警告専用ラッパー（既存フック上で上流の結果を保ち、外部待ちループの警告を足す）・Claude/Codex/Cursor/Antigravity向けread-only harness entries（Grokは読み込むClaude登録で同じラッパーに入る）。助言は警告、席を止める起動（approval-box-receive.mjs）と席を塞ぐCI待機（gh run watch、--watch）だけ拒否。CLIファイルへの書込と署名配布はモリー、main採用はエピネル、製品試験はセンチ、本番はトロニー",
   "external": false,
   "provides": [
     "bellteam.harness-entries.v1 (ratchet)",
