@@ -316,12 +316,12 @@ private struct ConnectionFailureView: View {
                 VStack(spacing: 10) {
                     Button {
                         retrying = true
-                        Task { await store.bootstrap(); retrying = false }
+                        Task { await store.retryBootstrapNow(); retrying = false }
                     } label: {
-                        Text(retrying ? "接続しています…" : "もう一度試す").frame(maxWidth: 280)
+                        Text(retrying || store.bootstrapping ? "接続しています…" : "もう一度試す").frame(maxWidth: 280)
                     }
                     .buttonStyle(.bellPrimary).controlSize(.large)
-                    .disabled(retrying)
+                    .disabled(retrying || store.bootstrapping)
                     .accessibilityIdentifier("connection-retry")
                     Button("接続先を変更") { confirmingChange = true }
                         .buttonStyle(.bordered).disabled(retrying)

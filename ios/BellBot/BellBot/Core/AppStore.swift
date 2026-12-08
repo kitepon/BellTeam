@@ -98,6 +98,9 @@ final class AppStore: ObservableObject {
     /// 本体が今はセッションを判断できない（503 SESSION_STORE_UNAVAILABLE）。トークンは残し、1・2・4…30秒で読み直す。
     @Published private(set) var serverPreparing = false
     private var preparingDelay: TimeInterval = 1
+    /// 起動の読み込みが失敗した後の自動再試行の待ち（1・2・4…30秒、成功で1へ戻る）。回数では打ち切らない。
+    private var failureDelay: TimeInterval = 1
+    @Published private(set) var bootstrapping = false
     private var preparingTask: Task<Void, Never>?
     @Published var setup: SetupResponse?
     @Published private(set) var setupAuthNeedsRefresh = false
@@ -310,6 +313,8 @@ final class AppStore: ObservableObject {
 
     func bootstrap() async {
         guard serverURL != nil else { phase = .setup; return }
+        bootstrapping = true
+        defer { bootstrapping = false }
         await syncCookies()
         do {
             homeProbe = try await probeHome()
@@ -327,6 +332,7 @@ final class AppStore: ObservableObject {
             // 持ち主が決まっていないホームサーバーは、コンソールのコードが最初の持ち主になる。
             if let probe = homeProbe, !probe.bound, api.sessionToken == nil { showServerLogin(); return }
             try await loadInitialState(origin: .bootstrap)
+            failureDelay = 1
         } catch let error where BellAPIError.isAuthenticationError(error) {
             requireLogin(for: error)
         } catch BellAPIError.httpStatus(503, let code, _) where code == "SESSION_STORE_UNAVAILABLE" {
@@ -334,7 +340,15 @@ final class AppStore: ObservableObject {
         } catch {
             phase = .failure(error.localizedDescription)
             api.diagnostics.report(error, path: "/api/session", method: "GET", observation: .startup)
+            // 一時的な失敗（時間切れを含む）は、理由を見せたまま上限付きの待ちで読み直し続ける。キャンセル（接続先の変更）では続けない。
+            if !Task.isCancelled { retryBootstrapSoon(preparing: false) }
         }
+    }
+
+    /// 「もう一度試す」：待っている次の自動試行を今実行する（並列に増やさない）。
+    func retryBootstrapNow() async {
+        preparingTask?.cancel()
+        await bootstrap()
     }
 
     /// 404（ホームの契約が無い旧本体）と、JSONでない応答だけが「ホームではない」。接続の失敗などは呼び出し元の失敗として返す。
@@ -1061,11 +1075,10 @@ final class AppStore: ObservableObject {
         await bootstrap()
     }
 
-    private func retryBootstrapSoon() {
-        serverPreparing = true
-        phase = .checking
-        let delay = preparingDelay
-        preparingDelay = min(preparingDelay * 2, 30)
+    private func retryBootstrapSoon(preparing: Bool = true) {
+        if preparing { serverPreparing = true; phase = .checking }
+        let delay = preparing ? preparingDelay : failureDelay
+        if preparing { preparingDelay = min(preparingDelay * 2, 30) } else { failureDelay = min(failureDelay * 2, 30) }
         preparingTask?.cancel()
         preparingTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
