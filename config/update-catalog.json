@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-08T12:22:14Z",
-  "expiresAt": "2026-12-15T12:22:14Z",
+  "publishedAt": "2026-12-08T13:35:53Z",
+  "expiresAt": "2026-12-15T13:35:53Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "e1491bef79f1103f3ddd9a404a9eb3eeec7dc7c9",
-      "versionId": "060c09bd2ec9a627693148f0809f2f75a35797ab04ac29c64f8a2c1359fbd169",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "af4f1900b36ee80db9741205d1912e67732fc192aa47ddb8e8bc344ce4e8e659",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T112144Z/usage-e1491bef79f1103f3ddd9a404a9eb3eeec7dc7c9-linux-amd64.tar.gz",
-          "bytes": 204030,
-          "sha256": "060c09bd2ec9a627693148f0809f2f75a35797ab04ac29c64f8a2c1359fbd169"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133407Z/usage-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-amd64.tar.gz",
+          "bytes": 204371,
+          "sha256": "af4f1900b36ee80db9741205d1912e67732fc192aa47ddb8e8bc344ce4e8e659"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T112144Z/usage-e1491bef79f1103f3ddd9a404a9eb3eeec7dc7c9-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11093,
-          "sha256": "b4ba901e8ab520b641effad0cec9d1692eabf66824ab204a38dc01de60964d88"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133407Z/usage-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10952,
+          "sha256": "f2f21a84a319b87e6ee95fd8cd271f59b896a02c258132d2945b48e7ead8d930"
         },
-        "signerCommit": "e1491bef79f1103f3ddd9a404a9eb3eeec7dc7c9"
+        "signerCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,13 +47,13 @@
         }
       },
       "changes": [
-        "初回の案内などで、Antigravity を通常のハーネスとして扱います。"
+        "部品間の通信で不正な枠を受けた時、原因を追えるよう記録します。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "e1491bef79f1103f3ddd9a404a9eb3eeec7dc7c9",
-      "versionId": "52ae287a90c7035f63600c85060fc2fd0550cd2369d59af78c946cb048893ec9",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "29b35d9de65e4306fade2e77317bf55fdfd83a5feca2cd65b9b80b15eb41ad1e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T112144Z/usage-e1491bef79f1103f3ddd9a404a9eb3eeec7dc7c9-linux-arm64.tar.gz",
-          "bytes": 204030,
-          "sha256": "52ae287a90c7035f63600c85060fc2fd0550cd2369d59af78c946cb048893ec9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133407Z/usage-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-arm64.tar.gz",
+          "bytes": 204371,
+          "sha256": "29b35d9de65e4306fade2e77317bf55fdfd83a5feca2cd65b9b80b15eb41ad1e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T112144Z/usage-e1491bef79f1103f3ddd9a404a9eb3eeec7dc7c9-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10952,
-          "sha256": "eb49c3832a7a3d2182286f4bef7ef10dc527cc6d62f8ed6bfb4db8383d34b83a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133407Z/usage-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10956,
+          "sha256": "a46b693401cd03c1f61cc9c59e956fb6686ee8bab765efdadd6a66dcf34459f2"
         },
-        "signerCommit": "e1491bef79f1103f3ddd9a404a9eb3eeec7dc7c9"
+        "signerCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "初回の案内などで、Antigravity を通常のハーネスとして扱います。"
+        "部品間の通信で不正な枠を受けた時、原因を追えるよう記録します。"
       ]
     },
     {
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d",
-      "versionId": "3827b0e4f9f323b7a63bd310d290aed74e46f238a9ec5d5812ffe4e326e146e7",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "437d5bb518fa1ba6220d6774c642c5091e6f08243c0146f9adad60a75e8e9fd3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T121914Z/conversation-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-amd64.tar.gz",
-          "bytes": 3809226,
-          "sha256": "3827b0e4f9f323b7a63bd310d290aed74e46f238a9ec5d5812ffe4e326e146e7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133338Z/conversation-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-amd64.tar.gz",
+          "bytes": 3809522,
+          "sha256": "437d5bb518fa1ba6220d6774c642c5091e6f08243c0146f9adad60a75e8e9fd3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T121914Z/conversation-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11084,
-          "sha256": "45b022db27e67cc9e2d82231322a510532decd93e78a07ca972fbe1894bd22a8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133338Z/conversation-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11221,
+          "sha256": "169780a314cfeb13a571490e00e956673b3ab9a4e2509c6b0808e78caecb99e5"
         },
-        "signerCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d"
+        "signerCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "席の実行の出力の扱いを整えます（端末の鍵を持つ処理の修理と同じ部品を使うため）。"
+        "会話の通信で不正な枠を受けた時、原因を追えるよう記録します。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d",
-      "versionId": "b5abe110ff2542f7f367194b846031e72fd34758ec638bae81c85db798c45d41",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "d9a115003614324c00836f427a69985012af19f7b7f5cf72f69b3c6566446fec",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T121914Z/conversation-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-arm64.tar.gz",
-          "bytes": 3809226,
-          "sha256": "b5abe110ff2542f7f367194b846031e72fd34758ec638bae81c85db798c45d41"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133338Z/conversation-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-arm64.tar.gz",
+          "bytes": 3809522,
+          "sha256": "d9a115003614324c00836f427a69985012af19f7b7f5cf72f69b3c6566446fec"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T121914Z/conversation-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11174,
-          "sha256": "b242abda15d6560e936c5b84e9c1129f6170bda571dfd92e0f364d38db888c9c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133338Z/conversation-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11139,
+          "sha256": "034a5fa7a33e118c727725faac1b58fac545e11cea72fde7443f4ca85b4b3036"
         },
-        "signerCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d"
+        "signerCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "席の実行の出力の扱いを整えます（端末の鍵を持つ処理の修理と同じ部品を使うため）。"
+        "会話の通信で不正な枠を受けた時、原因を追えるよう記録します。"
       ]
     },
     {
@@ -351,8 +351,8 @@
     },
     {
       "componentId": "diagnostics",
-      "sourceCommit": "691af09c0a1a22183e1315c8a13667b0a099f3a2",
-      "versionId": "82aca44cb20a1a937c2bfc5517fb234b3b7eba61e5e46a839f03b2419aa029d2",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "d5d4ab8a8e0d84d2e7362ab0ecb603203900429e5cd042f5101d62109e0e9b34",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -360,16 +360,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T131830Z/diagnostics-691af09c0a1a22183e1315c8a13667b0a099f3a2-linux-amd64.tar.gz",
-          "bytes": 3712308,
-          "sha256": "82aca44cb20a1a937c2bfc5517fb234b3b7eba61e5e46a839f03b2419aa029d2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133347Z/diagnostics-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-amd64.tar.gz",
+          "bytes": 3713993,
+          "sha256": "d5d4ab8a8e0d84d2e7362ab0ecb603203900429e5cd042f5101d62109e0e9b34"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T131830Z/diagnostics-691af09c0a1a22183e1315c8a13667b0a099f3a2-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11021,
-          "sha256": "9cd36b7125cf997b45ae0c994bfae49add8a1b4b5e78da69ab62bd99fc3e8da9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133347Z/diagnostics-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11264,
+          "sha256": "677291e1a6f8cb026e99b50840edf65ab077f68f04b2af2289b821afff5766f0"
         },
-        "signerCommit": "691af09c0a1a22183e1315c8a13667b0a099f3a2"
+        "signerCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -382,13 +382,13 @@
         }
       },
       "changes": [
-        "診断の保存をまとめて確定し、書き込みを減らします。"
+        "部品間の通信で不正な枠を受けた時、原因を追えるよう記録します。"
       ]
     },
     {
       "componentId": "diagnostics",
-      "sourceCommit": "691af09c0a1a22183e1315c8a13667b0a099f3a2",
-      "versionId": "5c6c5d676cd9f910c767d1c82f054e75047f78f9566614f233ae4fd167fcecf8",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "aac5cc3334c08e129976319db6c2db7618a7bdfaeb13da98e9eb559e912d7d21",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -396,16 +396,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T131830Z/diagnostics-691af09c0a1a22183e1315c8a13667b0a099f3a2-linux-arm64.tar.gz",
-          "bytes": 3712308,
-          "sha256": "5c6c5d676cd9f910c767d1c82f054e75047f78f9566614f233ae4fd167fcecf8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133347Z/diagnostics-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-arm64.tar.gz",
+          "bytes": 3713993,
+          "sha256": "aac5cc3334c08e129976319db6c2db7618a7bdfaeb13da98e9eb559e912d7d21"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T131830Z/diagnostics-691af09c0a1a22183e1315c8a13667b0a099f3a2-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11029,
-          "sha256": "3ee3f8c712e89902450ac524ebf26b476120089fbb6853710a4c02db58cc2559"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133347Z/diagnostics-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11064,
+          "sha256": "6fffb9657d57ce6bf64b3d9e97768313d7ea4aba61bfa3f81ac9680b4174b52a"
         },
-        "signerCommit": "691af09c0a1a22183e1315c8a13667b0a099f3a2"
+        "signerCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -418,13 +418,13 @@
         }
       },
       "changes": [
-        "診断の保存をまとめて確定し、書き込みを減らします。"
+        "部品間の通信で不正な枠を受けた時、原因を追えるよう記録します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d",
-      "versionId": "01b7790e57ea9c99056a34118f911c4a68c53908a098954b87cd72d34527fe22",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "36f0479ce2907dd087093191c8c33af4f73232096260a9a73a7ae07bce542bcf",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T122024Z/web-gateway-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-amd64.tar.gz",
-          "bytes": 4992629,
-          "sha256": "01b7790e57ea9c99056a34118f911c4a68c53908a098954b87cd72d34527fe22"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133414Z/web-gateway-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-amd64.tar.gz",
+          "bytes": 4993838,
+          "sha256": "36f0479ce2907dd087093191c8c33af4f73232096260a9a73a7ae07bce542bcf"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T122024Z/web-gateway-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11017,
-          "sha256": "8668e46dbf9de974e9bdf0011096caf2b407f10fd4ae60260ae83bb5073ef059"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133414Z/web-gateway-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11064,
+          "sha256": "3f337071735181a98f283c3a2c4a79c45e6a5187b86c65b4d418f29693aae6ec"
         },
-        "signerCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d"
+        "signerCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "席の実行の出力の扱いと、端末の役割の扱いを整えます。"
+        "利用できない応答と60秒かかった要求の記録を、経路ごとに読めるようにします。更新用ソケットが入れ替え直後にまだ無い場合は障害として記録しません。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d",
-      "versionId": "f9f98f657bfc2e933b6b044e7d4818b2c1483f8ca06690baff310375218368ae",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "bb9a26f21702b5bfb559297f7d292fae4d3684a1e2531a4f543431cd4b1d466c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T122024Z/web-gateway-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-arm64.tar.gz",
-          "bytes": 4992624,
-          "sha256": "f9f98f657bfc2e933b6b044e7d4818b2c1483f8ca06690baff310375218368ae"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133414Z/web-gateway-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-arm64.tar.gz",
+          "bytes": 4993834,
+          "sha256": "bb9a26f21702b5bfb559297f7d292fae4d3684a1e2531a4f543431cd4b1d466c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T122024Z/web-gateway-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11068,
-          "sha256": "b66b5d0bfbe94098eb0a3e9950a457f3fa9ad6840a59ede9a81a49366f8d6483"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133414Z/web-gateway-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11052,
+          "sha256": "fee9fa9a2f27c0acc18414c565f641219f98d559b6a1b9a2452d0e351783ad3a"
         },
-        "signerCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d"
+        "signerCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,13 +482,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "席の実行の出力の扱いと、端末の役割の扱いを整えます。"
+        "利用できない応答と60秒かかった要求の記録を、経路ごとに読めるようにします。更新用ソケットが入れ替え直後にまだ無い場合は障害として記録しません。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d",
-      "versionId": "e84afe8a24e35fdfc6ef2344ab779a50bfc564ea78490d2d454479e3a25c92c8",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "f4a4fe4c8d9e6b0c12fc2e867e56aa570c4dbfdd0105c6b06b891ca7cb886500",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T121930Z/execution-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-amd64.tar.gz",
-          "bytes": 4018872,
-          "sha256": "e84afe8a24e35fdfc6ef2344ab779a50bfc564ea78490d2d454479e3a25c92c8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133357Z/execution-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-amd64.tar.gz",
+          "bytes": 4018954,
+          "sha256": "f4a4fe4c8d9e6b0c12fc2e867e56aa570c4dbfdd0105c6b06b891ca7cb886500"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T121930Z/execution-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10973,
-          "sha256": "08da65ce1b98cf5e88ab682432d1e1fa7bde6ead43ec32a5061f403d8a045f6c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133357Z/execution-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11083,
+          "sha256": "4b693f2761086dab0ef98d3d2fdcace79f4df05f6733709855b5b6609e1df46e"
         },
-        "signerCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d"
+        "signerCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の実行の出力の扱いを整えます。"
+        "席の受領の記録の扱いを整えます（BugHub の記録強化）。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d",
-      "versionId": "8ead79fc18e0a31f1d45d8ee41da4e6d7645c03c9ec00b571eb866c4c23a1cd2",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "c57d51bce5db210b927285e844e95d4cda9311fb6bba4c750f076015a6a0fc0a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T121930Z/execution-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-arm64.tar.gz",
-          "bytes": 4018872,
-          "sha256": "8ead79fc18e0a31f1d45d8ee41da4e6d7645c03c9ec00b571eb866c4c23a1cd2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133357Z/execution-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-arm64.tar.gz",
+          "bytes": 4018954,
+          "sha256": "c57d51bce5db210b927285e844e95d4cda9311fb6bba4c750f076015a6a0fc0a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T121930Z/execution-b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11130,
-          "sha256": "3818255b3ad907d70afa1b6fda18d9ec36b4f74f4ad8bc416b06a86ceeb3a600"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T133357Z/execution-a9f5e596537b94b0bd6f6f4fc8324f267dd19224-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11036,
+          "sha256": "2364e985075148e55c9c189bb262cb13388b8047d4d914c64cf6e167486f3a78"
         },
-        "signerCommit": "b8f4e139bdee3a129b6b475f8c591e51ae3b2b0d"
+        "signerCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の実行の出力の扱いを整えます。"
+        "席の受領の記録の扱いを整えます（BugHub の記録強化）。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "27739edec00a062d0bdf13a2896318828e93f142",
-      "versionId": "sha256:31f5caa2e709b381384e6969a7a69b7bd3896ade501782d85adb4bc9f5a36020",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "sha256:cb529bf83c58a0b3d323aa81061f82928be67eaf875ad71c8cd2a33353b2c0ec",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:31f5caa2e709b381384e6969a7a69b7bd3896ade501782d85adb4bc9f5a36020"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cb529bf83c58a0b3d323aa81061f82928be67eaf875ad71c8cd2a33353b2c0ec"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "端末の鍵を持つ処理が64KiBで止まる不具合の修理、部品の終了の記録の強化、npm 同梱の部品の脆弱性の修正（28件のうち6件）、Lattice 0.124.0 を載せます。"
+        "HTTP の障害記録の誤りと、会話の通信で不正な枠を受けた時の記録を直します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "27739edec00a062d0bdf13a2896318828e93f142",
-      "versionId": "sha256:31f5caa2e709b381384e6969a7a69b7bd3896ade501782d85adb4bc9f5a36020",
+      "sourceCommit": "a9f5e596537b94b0bd6f6f4fc8324f267dd19224",
+      "versionId": "sha256:cb529bf83c58a0b3d323aa81061f82928be67eaf875ad71c8cd2a33353b2c0ec",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:31f5caa2e709b381384e6969a7a69b7bd3896ade501782d85adb4bc9f5a36020"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cb529bf83c58a0b3d323aa81061f82928be67eaf875ad71c8cd2a33353b2c0ec"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "端末の鍵を持つ処理が64KiBで止まる不具合の修理、部品の終了の記録の強化、npm 同梱の部品の脆弱性の修正（28件のうち6件）、Lattice 0.124.0 を載せます。"
+        "HTTP の障害記録の誤りと、会話の通信で不正な枠を受けた時の記録を直します。"
       ]
     },
     {
