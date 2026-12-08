@@ -26,9 +26,36 @@ final class FirstScreenEvidenceUITests: XCTestCase {
         XCTAssertTrue(app.buttons["first-screen-join"].waitForExistence(timeout: 10))
         app.buttons["first-screen-join"].tap()
         XCTAssertTrue(app.buttons["first-screen-join-apple"].waitForExistence(timeout: 10))
+        // 1.75: Layer 2 is Apple / Google / Back only; the hand-over is in Settings.
         XCTAssertFalse(app.switches["first-screen-handover"].exists)
-        XCTAssertTrue(app.buttons["first-screen-handover"].exists)
+        XCTAssertFalse(app.buttons["first-screen-handover"].exists)
         shot(app, "4-layer2-join")
+    }
+
+    func testLayerOneStandsAsATwoChoicePairWithTheFootnoteBelow() throws {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["first-screen-join"].waitForExistence(timeout: 30))
+        let join = app.buttons["first-screen-join"].frame
+        XCTAssertGreaterThan(app.descendants(matching: .any)["first-screen-footnote"].firstMatch.frame.minY, join.maxY)
+        XCTAssertLessThan(app.descendants(matching: .any)["first-screen-free-period"].firstMatch.frame.minY, join.minY)
+    }
+
+    /// The Settings hand-over route of a paid device with a server and no role yet (no network is needed to reach it).
+    func testSettingsOffersTheParentHandOver() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview-paid", "-bellbot-preview-settings", "-bellbot-preview-server", "http://127.0.0.1:9"]
+        app.launch()
+        let handOver = app.buttons["settings-handover"]
+        let page = app.buttons["settings-row-billing"]
+        for _ in 0..<6 where !page.exists || !page.isHittable { app.swipeUp() }
+        XCTAssertTrue(page.waitForExistence(timeout: 30))
+        page.tap()
+        XCTAssertTrue(handOver.waitForExistence(timeout: 30))
+        shot(app, "6-settings-handover")
+        handOver.tap()
+        XCTAssertTrue(app.buttons["Appleで引き継ぐ"].waitForExistence(timeout: 10))
+        shot(app, "7-settings-handover-choice")
     }
 
     func testWaitingQrPasteErrorKeepsTheText() throws {

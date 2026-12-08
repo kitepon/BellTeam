@@ -52,8 +52,9 @@ final class RegisteredDeviceRecovery: ObservableObject {
         catch let error as LoginBillingError where error.code == "key_missing" || error.code == "not_signed_in" { _ = try await client.start() }
     }
 
-    func requestChildCode(provider: String) async throws {
-        let request = try await form.makeRequest(provider: provider, handOver: false)
+    /// handOver: the person's choice to take the parent role from a working old parent (1.75: Settings only).
+    func requestCode(provider: String, handOver: Bool) async throws {
+        let request = try await form.makeRequest(provider: provider, handOver: handOver)
         do {
             let code = try await request.boundCode()
             try Task.checkCancellation()

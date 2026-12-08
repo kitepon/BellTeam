@@ -60,6 +60,13 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertEqual(try keys.ensureUnboundKey(), unbound)
     }
 
+    /// 1.75: the old parent accepts a code of either role; a parent code (hand-over) says the old parent steps down.
+    func testTheApprovingParentWordsBothRoles() {
+        XCTAssertEqual(RegisteredDeviceRecoveryCard.additionWords(.child), "参加コードを出した端末を子として登録します。")
+        XCTAssertTrue(RegisteredDeviceRecoveryCard.additionWords(.parent).contains("新しい親"))
+        XCTAssertNotEqual(RegisteredDeviceRecoveryCard.additionWords(.parent), RegisteredDeviceRecoveryCard.additionWords(.child))
+    }
+
     func testRoleEnrollmentRetainsAnAddForRetry() async throws {
         let (recovery, add, session) = try await roleEnrollmentFixture()
         defer { session.invalidateAndCancel() }

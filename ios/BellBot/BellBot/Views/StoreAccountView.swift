@@ -268,6 +268,9 @@ struct RegisteredDeviceRecoveryCard: View {
     @State private var errorText: String?
     @State private var returnLink: LocalAccount.Return?
     @State private var addition: CheckedContinuation<Bool, Never>?
+    @State private var additionRole: KeyholeRole = .child
+    /// 1.75: a working parent hands its role to this device; it asks for Apple or Google first, then shows the code.
+    @State private var choosingHandOver = false
     @State private var submittedCode: String?
     /// The pasted code that waits for the parent's first Apple or Google sign-in (contract 1.73: it happens here, on demand).
     @State private var signInForCode: String?
@@ -280,9 +283,14 @@ struct RegisteredDeviceRecoveryCard: View {
                     if entry == nil {
                         enrollmentControls
                     } else if entry?.role == .child {
-                        Button("使えない親端末から引き継ぐ") { confirmingRecovery = true }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(busy)
+                        if recovery.enrollmentCode != nil || recovery.pendingAdd != nil {
+                            enrollmentControls
+                        } else {
+                            Button("使えない親端末から引き継ぐ") { confirmingRecovery = true }
+                                .buttonStyle(.borderedProminent)
+                                .disabled(busy)
+                            handOverButton
+                        }
                     } else {
                         Text("この端末は親端末です。")
                         TextField("別の端末の参加コード", text: $code)
@@ -319,6 +327,13 @@ struct RegisteredDeviceRecoveryCard: View {
         } message: {
             Text("これまでの親端末はサインアウトされます。この端末が親になり、登録済みの子端末は残ります。")
         }
+        .confirmationDialog(Self.handOverTitle, isPresented: $choosingHandOver, titleVisibility: .visible) {
+            Button("Appleで引き継ぐ") { Task { await handOver(provider: "apple") } }
+            if offersGoogle {
+                Button("Googleで引き継ぐ") { Task { await handOver(provider: "google") } }
+            }
+            Button("やめる", role: .cancel) {}
+        } message: { Text(Self.handOverMessage) }
         .confirmationDialog("この端末を登録しますか？",
                             isPresented: Binding(get: { enrollmentRole != nil }, set: { if !$0 { enrollmentRole = nil } }),
                             titleVisibility: .visible, presenting: enrollmentRole) { role in
@@ -348,7 +363,7 @@ struct RegisteredDeviceRecoveryCard: View {
         .sheet(isPresented: Binding(get: { addition != nil }, set: { if !$0 { answer(false) } })) {
             VStack(alignment: .leading, spacing: 16) {
                 Text("別の端末を承認しますか").font(.title2.bold())
-                Text("参加コードを出した端末を子として登録します。")
+                Text(Self.additionWords(additionRole))
                 HStack {
                     Button("承認") { answer(true) }.buttonStyle(.bellPrimary)
                     Button("やめる", role: .cancel) { answer(false) }.buttonStyle(.bordered)
@@ -408,7 +423,30 @@ struct RegisteredDeviceRecoveryCard: View {
             Button("子端末として登録する") { enrollmentRole = .child }
                 .buttonStyle(.borderedProminent)
                 .disabled(busy)
+            handOverButton
         }
+    }
+
+    static let handOverTitle = String(localized: "機種変更で親を引き継ぎますか？")
+    static let handOverMessage = String(localized: "今も使えている古い親端末が手元にある時の引き継ぎです。この端末に出る参加コードを、古い親端末の「別の端末を承認する」に貼り付けます。古い親端末が使えない時は「使えない親端末から引き継ぐ」を使ってください。")
+
+    /// 1.75: the working-parent hand-over, a quiet link in Settings (Layer 2 no longer has it).
+    private var handOverButton: some View {
+        Button("機種変更で親を引き継ぐ（古い親端末が使える時）") { choosingHandOver = true }
+            .buttonStyle(.plain).font(.footnote).foregroundStyle(BellTheme.muted)
+            .disabled(busy)
+            .accessibilityIdentifier("settings-handover")
+    }
+
+    /// What the approving parent confirms: the code's role is child (add a device) or parent (hand the parent role over; the old parent steps down).
+    static func additionWords(_ role: KeyholeRole) -> String {
+        role == .parent
+            ? String(localized: "参加コードを出した端末を新しい親にします。この端末は親ではなくなります。")
+            : String(localized: "参加コードを出した端末を子として登録します。")
+    }
+
+    private func handOver(provider: String) async {
+        await perform { try await recovery.requestCode(provider: provider, handOver: true) }
     }
 
     private func enroll(_ role: KeyholeRole, provider: String?) async {
@@ -416,7 +454,7 @@ struct RegisteredDeviceRecoveryCard: View {
             if role == .parent {
                 entry = try await recovery.startParent()
             } else if let provider {
-                try await recovery.requestChildCode(provider: provider)
+                try await recovery.requestCode(provider: provider, handOver: false)
             }
         }
     }
@@ -474,10 +512,7 @@ struct RegisteredDeviceRecoveryCard: View {
 
     @MainActor private func confirmAddition(_ role: KeyholeRole) async -> Bool {
         guard !Task.isCancelled else { return false }
-        guard role == .child else {
-            errorText = String(localized: "子として登録する端末の参加コードを入力してください。")
-            return false
-        }
+        additionRole = role
         return await withCheckedContinuation { addition = $0 }
     }
 
