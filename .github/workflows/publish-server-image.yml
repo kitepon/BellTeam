@@ -34,6 +34,7 @@ on:
       - scripts/lattice-sensor-init
       - config/lattice-harness-entries.json
       - scripts/assert-state-writers-stopped.sh
+      - scripts/patch-npm-bundled.sh
       - scripts/update-cursor.sh
       - scripts/cursor-update-entrypoint.sh
       - scripts/bellteam-console.mjs

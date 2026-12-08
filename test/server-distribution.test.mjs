@@ -34,7 +34,7 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
     'compose.cursor-update.yaml', 'compose.state-maintenance.json', 'src/server-state-transfer.mjs', 'scripts/update-cursor.sh', 'scripts/cursor-update-entrypoint.sh', 'scripts/bellteam-console.mjs',
     'scripts/module-start.c', 'scripts/usage-start.c', 'scripts/diagnostics-start.c',
     'scripts/seat-exec.c', 'scripts/server-start.c',
-    'scripts/assert-state-writers-stopped.sh',
+    'scripts/assert-state-writers-stopped.sh', 'scripts/patch-npm-bundled.sh',
     'scripts/install-sce-headers.py',
     'distribution/server/install-resume-state.sh', 'distribution/server/emergency-body.sh', 'scripts/emergency-body.py',
     'distribution/lattice/package.json', 'distribution/lattice/package-lock.json',
