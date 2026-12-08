@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>इस PC की सेटिंग पढ़ी नहीं जा सकी।{0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>बातचीत खोलने का तरीका</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>यह सेटिंग सहेजी नहीं जा सकी।{0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>भाषा</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>चुनी भाषा ऐप दोबारा खोलने पर लागू होगी।</value></data>
+  <data name="Language_System" xml:space="preserve"><value>सिस्टम की भाषा अपनाएँ</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>बातचीत फिर खोलने पर लागू होगा।</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>अतिरिक्त सुविधाएँ</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>बिना सेटअप वाली सुविधाएँ बंद हैं। इन्हें मार्गदर्शक से बातचीत में भी सेट कर सकते हैं।</value></data>

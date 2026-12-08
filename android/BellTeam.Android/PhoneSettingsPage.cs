@@ -51,6 +51,8 @@ public sealed class PhoneSettingsPage : ScrollViewer
         billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl, notice)); billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_9, SettingsWindow.SupportUrl, notice)); billing.Children.Add(notice);
         column.Children.Add(Card(billing));
 
+        column.Children.Add(SettingsLanguage.Section(new SettingsStore(SettingsStore.UserDirectory)));
+
         var about = new StackPanel();
         about.Children.Add(CardTitle(SettingsIcons.Info, AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_10, 17));
         about.Children.Add(Text(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_11, 13, Muted, null, new Thickness(0, 12, 0, 2)));

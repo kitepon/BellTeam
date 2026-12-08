@@ -768,6 +768,9 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Nastavitev tega PC-ja ni bilo mogoče prebrati. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Odpiranje pogovorov</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Te nastavitve ni bilo mogoče shraniti. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Jezik</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Izbrani jezik se uporabi, ko znova odprete aplikacijo.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Uporabi sistemski jezik</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Uveljavi se, ko znova odprete pogovor.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Dodatne funkcije</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Nenastavljene funkcije so onemogočene. Nastavite jih lahko tudi v pogovoru z vodnikom.</value></data>

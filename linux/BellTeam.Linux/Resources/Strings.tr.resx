@@ -768,6 +768,9 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Bu PC'nin ayarları okunamadı. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Sohbetleri açma</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Bu ayar kaydedilemedi. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Dil</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Seçilen dil, uygulama yeniden açılınca uygulanır.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Sistem dilini kullan</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Sohbet yeniden açıldığında uygulanır.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Ek özellikler</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Ayarlanmamış özellikler devre dışıdır. Rehberle sohbet ederek de ayarlanabilir.</value></data>

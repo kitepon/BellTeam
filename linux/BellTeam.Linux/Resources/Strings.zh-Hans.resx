@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>无法读取此PC的设置。{0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>会话打开方式</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>无法保存此设置。{0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>语言</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>所选语言将在重新打开应用后生效。</value></data>
+  <data name="Language_System" xml:space="preserve"><value>跟随系统语言</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>重新打开会话后生效。</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>附加功能</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>未设置的功能已禁用。也可在与向导对话时设置。</value></data>

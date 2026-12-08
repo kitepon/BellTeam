@@ -768,6 +768,9 @@ Proses penghentian notifikasi juga gagal diselesaikan. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Pengaturan PC ini tidak dapat dibaca. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Cara membuka percakapan</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Pengaturan ini tidak dapat disimpan. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Bahasa</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Bahasa pilihan diterapkan setelah aplikasi dibuka ulang.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Ikuti bahasa sistem</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Berlaku setelah percakapan dibuka ulang.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Fitur tambahan</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Fitur yang belum disiapkan dinonaktifkan. Anda juga dapat menyiapkannya lewat percakapan dengan pemandu.</value></data>

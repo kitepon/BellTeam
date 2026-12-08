@@ -768,6 +768,9 @@ Nepodarilo sa dokončiť ani ukončenie oznámení. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Nastavenie tohto PC sa nepodarilo načítať. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Otváranie konverzácie</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Toto nastavenie sa nepodarilo uložiť. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Jazyk</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Vybraný jazyk sa použije po opätovnom otvorení aplikácie.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Použiť jazyk systému</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Prejaví sa po opätovnom otvorení konverzácie.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Ďalšie funkcie</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Nenastavené funkcie sú vypnuté. Nastaviť ich možno aj v rozhovore so sprievodcom.</value></data>

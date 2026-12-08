@@ -768,6 +768,9 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>De instellingen van deze pc konden niet worden gelezen. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Gesprekken openen</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Deze instelling kon niet worden opgeslagen. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Taal</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>De gekozen taal geldt na het heropenen van de app.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Systeemtaal volgen</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Wordt toegepast als je het gesprek opnieuw opent.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Extra functies</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Niet-ingestelde functies zijn uitgeschakeld. Je kunt ze ook instellen in gesprek met de gids.</value></data>

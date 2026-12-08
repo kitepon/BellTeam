@@ -768,6 +768,9 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Nije moguće pročitati postavke ovog računala. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Otvaranje razgovora</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Nije moguće spremiti ovu postavku. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Jezik</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Odabrani jezik primijenit će se nakon ponovnog otvaranja aplikacije.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Prema jeziku sustava</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Primijenit će se kad ponovno otvorite razgovor.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Dodatne značajke</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Nepostavljene značajke su isključene. Možete ih postaviti i u razgovoru s vodičem.</value></data>

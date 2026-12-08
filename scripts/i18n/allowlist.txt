@@ -15,3 +15,5 @@ windows/BellTeam.Core/Approvals.cs|今日
 windows/BellTeam.Core/Workspace.cs|未設定
 linux/BellTeam.Linux/SettingsRatchetRules.cs|、
 windows/BellTeam.App/SettingsRatchetRules.cs|、
+# Language names shown by their own script (autonyms) are the same in every UI language; they are not translated.
+file:windows/BellTeam.Core/AppLanguage.cs|the language picker's own-language names

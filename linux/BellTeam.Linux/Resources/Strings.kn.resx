@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>ಈ PC ಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಓದಲಾಗಲಿಲ್ಲ.{0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>ಸಂಭಾಷಣೆ ತೆರೆಯುವ ವಿಧಾನ</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>ಈ ಸೆಟ್ಟಿಂಗ್ ಉಳಿಸಲಾಗಲಿಲ್ಲ.{0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>ಭಾಷೆ</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>ಆಯ್ದ ಭಾಷೆ ಆ್ಯಪ್ ಮರುತೆರೆದಾಗ ಅನ್ವಯಿಸುತ್ತದೆ.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>ಸಿಸ್ಟಂ ಭಾಷೆಗೆ ಹೊಂದಿಸಿ</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>ಸಂಭಾಷಣೆಯನ್ನು ಮತ್ತೆ ತೆರೆದಾಗ ಅನ್ವಯಿಸುತ್ತದೆ.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>ಹೆಚ್ಚುವರಿ ವೈಶಿಷ್ಟ್ಯಗಳು</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>ಹೊಂದಿಸದ ವೈಶಿಷ್ಟ್ಯಗಳು ನಿಷ್ಕ್ರಿಯವಾಗಿವೆ. ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಮಾತನಾಡಿಯೂ ಹೊಂದಿಸಬಹುದು.</value></data>

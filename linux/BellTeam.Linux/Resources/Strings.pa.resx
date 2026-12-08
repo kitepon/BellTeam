@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>ਇਸ PC ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਨਹੀਂ ਪੜ੍ਹੀਆਂ ਜਾ ਸਕੀਆਂ।{0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>ਗੱਲਬਾਤ ਖੋਲ੍ਹਣ ਦਾ ਢੰਗ</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>ਇਹ ਸੈਟਿੰਗ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕੀ।{0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>ਭਾਸ਼ਾ</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>ਚੁਣੀ ਭਾਸ਼ਾ ਐਪ ਮੁੜ ਖੋਲ੍ਹਣ ’ਤੇ ਲਾਗੂ ਹੋਵੇਗੀ।</value></data>
+  <data name="Language_System" xml:space="preserve"><value>ਸਿਸਟਮ ਦੀ ਭਾਸ਼ਾ ਅਨੁਸਾਰ</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>ਗੱਲਬਾਤ ਮੁੜ ਖੋਲ੍ਹਣ ਉੱਤੇ ਲਾਗੂ ਹੋਵੇਗਾ।</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>ਵਾਧੂ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>ਸੈੱਟ ਨਾ ਕੀਤੀਆਂ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਬੰਦ ਹਨ। ਗਾਈਡ ਨਾਲ ਗੱਲਬਾਤ ਵਿੱਚ ਵੀ ਸੈੱਟ ਕਰ ਸਕਦੇ ਹੋ।</value></data>

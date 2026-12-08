@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>ఈ PC సెట్టింగ్‌లను చదవలేకపోయాం.{0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>సంభాషణ తెరుచుకునే విధానం</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>ఈ సెట్టింగ్‌ను సేవ్ చేయలేకపోయాం.{0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>భాష</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>ఎంచుకున్న భాష యాప్‌ను మళ్లీ తెరిచినప్పుడు వర్తిస్తుంది.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>సిస్టమ్ భాషకు సరిపోల్చు</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>సంభాషణను మళ్లీ తెరిస్తే వర్తిస్తుంది.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>అదనపు ఫీచర్లు</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>సెట్ చేయని ఫీచర్లు నిలిపివేయబడతాయి. మార్గదర్శితో సంభాషణలోనూ సెట్ చేయవచ్చు.</value></data>

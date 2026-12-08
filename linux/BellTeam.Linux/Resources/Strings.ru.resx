@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Не удалось прочитать настройки этого ПК. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Открытие бесед</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Не удалось сохранить эту настройку. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Язык</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Выбранный язык применится после перезапуска.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Как в системе</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Применится при повторном открытии беседы.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Дополнительные функции</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Ненастроенные функции отключены. Настроить их можно и в беседе с помощником.</value></data>

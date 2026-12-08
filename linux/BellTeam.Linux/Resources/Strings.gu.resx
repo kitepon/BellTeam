@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>આ PCની સેટિંગ્સ વાંચી શકાઈ નહીં. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>વાતચીત ખોલવાની રીત</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>આ સેટિંગ સાચવી શકાઈ નહીં. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>ભાષા</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>પસંદ કરેલી ભાષા એપ ફરી ખોલતાં લાગુ થશે.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>સિસ્ટમની ભાષા અનુસરો</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>વાતચીત ફરી ખોલતાં લાગુ થશે.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>વધારાની સુવિધાઓ</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>સેટ ન કરેલી સુવિધાઓ બંધ છે. માર્ગદર્શક સાથે વાત કરતાં પણ સેટ કરી શકો છો.</value></data>

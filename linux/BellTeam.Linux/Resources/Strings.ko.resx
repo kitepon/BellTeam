@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>이 PC의 설정을 읽지 못했습니다. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>대화 열기 방식</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>이 설정을 저장하지 못했습니다. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>언어</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>선택한 언어는 앱을 다시 열면 적용됩니다.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>시스템 언어에 맞추기</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>대화를 다시 열면 적용됩니다.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>추가 기능</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>설정하지 않은 기능은 비활성화됩니다. 안내 담당자와 대화하며 설정할 수도 있습니다.</value></data>

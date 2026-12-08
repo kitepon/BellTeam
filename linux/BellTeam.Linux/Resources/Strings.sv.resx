@@ -768,6 +768,9 @@ Aviseringarna kunde inte heller avslutas. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Datorns inställningar kunde inte läsas. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Hur samtal öppnas</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Inställningen kunde inte sparas. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Språk</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Det valda språket används när appen öppnas igen.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Följ systemspråket</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Gäller när samtalet öppnas igen.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Extrafunktioner</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Funktioner som inte har ställts in är avstängda. De kan även ställas in med guiden.</value></data>

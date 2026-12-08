@@ -768,6 +768,9 @@
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>このPCの設定を読み取れませんでした。{0}</value><comment>{0} = error.Message;  | sites: SettingsPages.cs:426 DisplayPage: Banner() | ja chars: 22</comment></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>会話の開き方</value><comment> | sites: SettingsPages.cs:427 DisplayPage: Text(13) ; SettingsPages.cs:443 DisplayPage: FormSection() | ja chars: 6</comment></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>この設定を保存できませんでした。{0}</value><comment>{0} = error.Message;  | sites: SettingsPages.cs:439 DisplayPage: Banner() | ja chars: 19</comment></data>
+  <data name="Language_Heading" xml:space="preserve"><value>言語</value><comment> | sites: SettingsLanguage.cs Section | ja chars: 2</comment></data>
+  <data name="Language_Restart" xml:space="preserve"><value>選んだ言語は、アプリを開き直すと反映します。</value><comment> | sites: SettingsLanguage.cs Section | ja chars: 22</comment></data>
+  <data name="Language_System" xml:space="preserve"><value>システムの言語に合わせる</value><comment> | sites: SettingsLanguage.cs Section | ja chars: 12</comment></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>会話を開き直すと反映します。</value><comment> | sites: SettingsPages.cs:443 DisplayPage: FormSection() | ja chars: 14</comment></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>追加機能</value><comment> | sites: SettingsPages.cs:336 FeaturesPageAsync: CardTitle() ; SettingsUi.cs:25 Title: - | ja chars: 4</comment></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>未設定の機能は無効です。案内役との会話でも設定できます。</value><comment> | sites: SettingsPages.cs:337 FeaturesPageAsync: Text(14) | ja chars: 28</comment></data>

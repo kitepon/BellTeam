@@ -768,6 +768,9 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Setările acestui PC nu au putut fi citite. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Deschiderea conversațiilor</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Această setare nu a putut fi salvată. {0}</value></data>
+  <data name="Language_Heading" xml:space="preserve"><value>Limbă</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Limba selectată se aplică după redeschiderea aplicației.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Folosește limba sistemului</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Se aplică după redeschiderea conversației.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Funcții suplimentare</value></data>
   <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Funcțiile neconfigurate sunt dezactivate. Le poți configura și vorbind cu ghidul.</value></data>
