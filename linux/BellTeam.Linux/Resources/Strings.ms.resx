@@ -171,6 +171,7 @@ Proses menutup pemberitahuan juga gagal. {0}</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Apabila menukar peranti, pindahkan peranan induk daripada peranti semasa ke peranti ini. Log masuk dengan yang mana?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Pada peranti induk semasa, imbas QR ini atau tampal Kod Penyertaan untuk meluluskan.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Daftarkan peranti yang mengeluarkan Kod Penyertaan sebagai peranti induk baharu.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Setelah diluluskan, peranti ini bukan lagi induk dan akan menjadi anak.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Daftarkan peranti yang memaparkan Kod Penyertaan sebagai anak.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Luluskan</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Pendaftaran peranti induk terdahulu akan dibuang. Peranti ini menjadi induk dan peranti anak lain kekal.</value></data>

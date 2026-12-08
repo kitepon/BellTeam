@@ -175,6 +175,7 @@ internal static class LinuxStrings
     public static string DeviceRoleCard_HandOverLead => Get("DeviceRoleCard_HandOverLead");
     public static string DeviceRoleCard_HandOverWaiting => Get("DeviceRoleCard_HandOverWaiting");
     public static string DeviceRoleCard_ConfirmParent => Get("DeviceRoleCard_ConfirmParent");
+    public static string DeviceRoleCard_StepDown => Get("DeviceRoleCard_StepDown");
     public static string DeviceRoleCard_Render_2 => Get("DeviceRoleCard_Render_2");
     public static string DeviceRoleCard_Render_3 => Get("DeviceRoleCard_Render_3");
     public static string DeviceRoleCard_Render_5 => Get("DeviceRoleCard_Render_5");

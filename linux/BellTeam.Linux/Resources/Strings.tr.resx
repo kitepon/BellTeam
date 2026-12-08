@@ -171,6 +171,7 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Cihaz değiştirirken ana cihaz rolünü mevcut cihazdan buna aktarın. Hangisinde oturum açacaksınız?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Mevcut ana cihazda bu QR’ı tarayın veya Katılım Kodunu yapıştırıp onaylayın.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Katılım Kodunu oluşturan cihazı yeni ana cihaz olarak kaydedin.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Onaylayınca bu cihaz ana olmaktan çıkar ve alt cihaz olur.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Katılım kodunu veren cihaz alt cihaz olarak kaydedilir.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Onayla</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Önceki ana cihazın kaydı kaldırılır. Bu cihaz ana cihaz olur, diğer alt cihazlar korunur.</value></data>

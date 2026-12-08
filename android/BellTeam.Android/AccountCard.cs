@@ -110,7 +110,10 @@ public sealed class AccountCard : StackPanel
     {
         attempt = CancellationTokenSource.CreateLinkedTokenSource(token); Render();
         request = await local.MakeRequestAsync(MainActivity.Current, provider, false, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt.Token); JoinLink.Takers.Add(taker = JoinLink.Taker(link => local.TakeAsync(link))); expiry = DateTimeOffset.Now.AddMinutes(BellTeam.Core.LocalForm.ListenMinutes); Render();
-        paid = await request.AwaitPaidAsync().WaitAsync(attempt.Token); notice = LocalFormText.PaidOk;
+        var outcome = await request.AwaitOutcomeAsync().WaitAsync(attempt.Token);   // 1.63: the paying phone's reply, its signed add of this device's key kept for keys/accept (AccountStore.PendingAdd)
+        if (outcome.Refused is { } refused) throw AccountStore.Refusal(refused);
+        if (outcome is { Joined: true, Add: { } add }) AccountStore.PendingAdd = add;
+        paid = outcome.Paid ?? throw AccountStore.Refusal("not_paid"); notice = LocalFormText.PaidOk;
     });
 
     private void Render()

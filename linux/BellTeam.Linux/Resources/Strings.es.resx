@@ -171,6 +171,7 @@ Tampoco se pudo finalizar el proceso de notificación. {0}</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Al cambiar de dispositivo, el rol principal pasará del dispositivo actual a este. ¿En cuál quieres iniciar sesión?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>En el dispositivo principal actual, escanea este QR o pega el código de acceso para aprobarlo.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>El dispositivo que generó el código de acceso se registrará como nuevo dispositivo principal.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Al aprobar, este dispositivo dejará de ser el principal y pasará a ser secundario.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>El dispositivo que generó el código de unión se registrará como secundario.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Aprobar</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Se desvinculará el dispositivo principal anterior. Este pasará a ser el principal y los demás dispositivos secundarios se conservarán.</value></data>

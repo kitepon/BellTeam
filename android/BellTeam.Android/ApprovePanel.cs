@@ -22,6 +22,7 @@ public sealed class ApprovePanel : StackPanel
     private bool busy;
     private string? result, failure, pasted, returnLink, returnCause;   // returnLink/returnCause: 1.60 a code the LAN did not take, and why (1.61)
     private TaskCompletionSource<bool>? asking;
+    private string? askedRole;   // 1.54: the role the wanting device asks for; "parent" = a hand-over, this phone steps down
 
     public ApprovePanel(CancellationToken token)
     {
@@ -58,6 +59,7 @@ public sealed class ApprovePanel : StackPanel
     {
         Children.Add(Text(StoreAccountText.ApproveConfirmAsk, 14, Ink, FontWeight.SemiBold, new Thickness(0, 8, 0, 0)));
         Children.Add(Text(StoreAccountText.ApproveOwnLine, 13, Muted, null, new Thickness(0, 6, 0, 0)));
+        if (askedRole == "parent") Children.Add(Text(LinuxStrings.DeviceRoleCard_StepDown, 14, Ink, FontWeight.SemiBold, new Thickness(0, 8, 0, 0)));
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         row.Children.Add(Button(StoreAccountText.ApproveYes, () => { answer.TrySetResult(true); return Task.CompletedTask; }, true));
         row.Children.Add(Button(StoreAccountText.ApproveNo, () => { answer.TrySetResult(false); return Task.CompletedTask; }, false));
@@ -111,8 +113,9 @@ public sealed class ApprovePanel : StackPanel
         public void OnCanceled() => done.TrySetResult(null);   // closing the scanner is not a failure
     }
 
-    private Task<bool> Confirm()
+    private Task<bool> Confirm(string? role)
     {
+        askedRole = role;
         var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         asking = answer; Dispatcher.UIThread.Post(Render);
         return answer.Task;
@@ -140,7 +143,7 @@ public sealed class ApprovePanel : StackPanel
         try { await action(local); }
         catch (LoginBillingException error) when (error.Code == "signin_cancelled") { }   // the person's own choice says nothing
         catch (LoginBillingException error) { failure = LocalWords.Ja(error.Code) ?? LocalFormText.Failure(error.Code, error.Reason, error.Detail); }
-        asking = null; busy = false;
+        asking = null; askedRole = null; busy = false;
         if (!token.IsCancellationRequested) Render();
     }
 

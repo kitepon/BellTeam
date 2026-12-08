@@ -32,6 +32,10 @@ public static class AccountStore
     // The base URL is never called here (a local key operation); the role card builds its own Keyholes with the server origin over the same store.
     internal static void EnsureParentKey() => new Keyholes(MainActivity.Current, "https://login-billing.kitepon.dev/unused", LocalFormIds.AppleBundleId, RoleStorage).EnsureUnboundKey();
     private const string RoleStorage = "bellteam_device_roles";
+    // Contract 1.75 11.12: the parent's signed add taken on layer 2 (before any server is known) waits here until the role card reaches the body's keyholes (keys/accept) and sends it.
+    // shortcut: held in memory, lost if the process dies before the first body connection; upgrade to the library's own kept add if the library adds one.
+    internal static KeyholeAdd? PendingAdd;
+    internal static LoginBillingException Refusal(string code) => new(code, 0, null, null);
 
     internal static DeviceRoleCard CreateRoleCard(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token) => new(() =>
     {
@@ -41,10 +45,12 @@ public static class AccountStore
         var keys = new Keyholes(activity, new Uri(origin, "/api/device-roles").AbsoluteUri, LocalFormIds.AppleBundleId, storage, access.Cookies,
             authorization: _ => tokens.Load(origin) is { Length: > 0 } bearer ? new AuthenticationHeaderValue("Bearer", bearer) : null);
         if (keys.PublicKey() is null) return null;
+        async Task FlushPendingAddAsync() { if (PendingAdd is { } add) { await keys.SendAddAsync(add).WaitAsync(token); PendingAdd = null; } }
         var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes("child"));
         return new DeviceRoleOperations(
             async () =>
             {
+                await FlushPendingAddAsync();
                 try { return (await keys.MeAsync().WaitAsync(token)).Role; }
                 // A parent that has only its unbound key is not in an entry yet: it starts one (contract 1.73), only when Play holds its own purchase.
                 catch (LoginBillingException error) when (error.Code == "not_signed_in")
@@ -63,17 +69,20 @@ public static class AccountStore
             {
                 try { return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }
                 catch (LoginBillingException error) when (error.Code == "signin_required")
-                { await form.SignInLocalAsync(activity, "google").WaitAsync(token); return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }
+                { await form.SignInLocalAsync(activity, form.KeptSignIn()?.Provider ?? "google").WaitAsync(token); return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }   // the provider this phone signed in with; Google only when none is kept
             },
             // Contract 1.75 11.12: a child asks the working old parent to hand the parent role over: one makeRequest(provider, handOver: true), the QR and the join code for the old parent, then the wait for its answer.
             async (provider, show, attempt) =>
             {
                 var request = await form.MakeRequestAsync(activity, provider, true, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt);
+                var bound = await request.BoundCodeAsync(activity).WaitAsync(attempt);   // lbc1: the code the old parent's role card (AnswerReplacementCodeAsync) takes; the QR goes to its scanner
                 var taker = JoinLink.Taker(link => form.TakeAsync(link)); JoinLink.Takers.Add(taker);
                 try
                 {
-                    show(new HandOverView(request.Qr, request.Code, async pasted => { try { return (await form.TakeAsync(pasted)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
-                    await request.AwaitPaidAsync().WaitAsync(attempt);
+                    show(new HandOverView(request.Qr, bound, async pasted => { try { return (await form.TakeAsync(pasted)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
+                    var outcome = await request.AwaitOutcomeAsync().WaitAsync(attempt);   // a pasted return link ends the request the same way (the taker above), so one path sends the add
+                    if (outcome is not { Joined: true, Add: { } add }) throw Refusal(outcome.Refused ?? "add_missing");
+                    await keys.SendAddAsync(add).WaitAsync(attempt);
                 }
                 finally { JoinLink.Takers.Remove(taker); request.Dispose(); }
                 return (await keys.MeAsync().WaitAsync(token)).Role;

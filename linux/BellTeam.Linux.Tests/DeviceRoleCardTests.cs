@@ -55,6 +55,8 @@ public sealed class DeviceRoleCardTests
         Assert.Single(parentCard.Children.OfType<TextBox>()).Text = "pasted-parent-request";
         Dispatcher.UIThread.RunJobs();
         Click(parentCard, "別の端末を承認する");
+        await Task.Delay(50); Dispatcher.UIThread.RunJobs();
+        Assert.Contains(parentCard.Children.OfType<TextBlock>(), text => text.Text == LinuxStrings.DeviceRoleCard_StepDown);   // the old parent is warned that it steps down
         Click(parentCard, "承認");
         Dispatcher.UIThread.RunJobs();
         await Task.Delay(50); Dispatcher.UIThread.RunJobs();

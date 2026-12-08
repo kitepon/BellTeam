@@ -171,6 +171,7 @@
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>పరికరం మారుస్తున్నప్పుడు, ప్రస్తుత పేరెంట్ పరికరం నుంచి దీనికి పేరెంట్ హోదాను బదిలీ చేస్తారు. దేనితో సైన్ ఇన్ చేస్తారు?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>ప్రస్తుత పేరెంట్ పరికరంలో ఈ QRను స్కాన్ చేయండి లేదా చేరిక కోడ్‌ను అతికించి ఆమోదించండి.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>చేరిక కోడ్‌ను ఇచ్చిన పరికరాన్ని కొత్త పేరెంట్‌గా నమోదు చేస్తారు.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>ఆమోదిస్తే, ఈ పరికరం పేరెంట్ నుంచి చైల్డ్‌గా మారుతుంది.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>చేరిక కోడ్ ఇచ్చిన పరికరాన్ని చైల్డ్‌గా నమోదు చేస్తాం.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>ఆమోదించు</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>ఇప్పటి పేరెంట్ పరికరం నమోదు తొలగుతుంది. ఈ పరికరం పేరెంట్ అవుతుంది; మిగతా చైల్డ్ పరికరాలు అలాగే ఉంటాయి.</value></data>

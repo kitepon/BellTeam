@@ -171,6 +171,7 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Khi đổi máy, hãy chuyển vai trò thiết bị chính từ thiết bị hiện tại sang thiết bị này. Bạn sẽ đăng nhập trên thiết bị nào?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Trên thiết bị chính hiện tại, hãy quét mã QR này hoặc dán Mã tham gia để phê duyệt.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Đăng ký thiết bị đã tạo Mã tham gia làm thiết bị chính mới.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Sau khi phê duyệt, thiết bị này sẽ không còn là máy chính mà trở thành máy phụ.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Đăng ký thiết bị đã tạo Join Code làm thiết bị phụ.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Phê duyệt</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Thiết bị chính cũ sẽ bị hủy đăng ký. Thiết bị này sẽ thành thiết bị chính; các thiết bị phụ khác vẫn giữ nguyên.</value></data>

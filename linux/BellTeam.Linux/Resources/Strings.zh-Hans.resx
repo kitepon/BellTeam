@@ -171,6 +171,7 @@
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>更换设备时，会将主设备角色从当前设备转移到此设备。要在哪台设备上登录？</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>请在当前主设备上扫描此 QR，或粘贴加入代码并批准。</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>将生成加入代码的设备注册为新的主设备。</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>确认后，此设备将不再是主设备，而会成为子设备。</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>将生成加入代码的设备注册为子设备。</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>批准</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>将解除原父设备的注册。此设备将成为父设备，其他子设备会保留。</value></data>

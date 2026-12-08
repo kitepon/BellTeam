@@ -171,6 +171,7 @@
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>更換機型時，會將主裝置從目前使用的裝置移轉至此裝置。您要在哪一台裝置登入？</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>請在目前的主裝置掃描此 QR，或貼上參加代碼並核准。</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>將顯示參加代碼的裝置註冊為新的主裝置。</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>核准後，此裝置將不再是父裝置，而會成為子裝置。</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>將產生加入代碼的裝置登記為子裝置。</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>核准</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>原有父裝置將取消登記。此裝置會成為父裝置，其他子裝置則會保留。</value></data>

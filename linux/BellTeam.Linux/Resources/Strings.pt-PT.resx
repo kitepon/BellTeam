@@ -171,6 +171,7 @@ Também não foi possível concluir o encerramento das notificações. {0}</valu
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ao mudar de dispositivo, transfira a função principal do dispositivo atual para este. Em qual pretende iniciar sessão?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>No dispositivo principal atual, leia este QR ou cole o código de adesão para aprovar.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>O dispositivo que apresentou o código de adesão será registado como novo dispositivo principal.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Ao aprovar, este dispositivo deixa de ser principal e passa a secundário.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>O dispositivo que gerou o código de adesão será registado como secundário.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Aprovar</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Será removido o registo do anterior dispositivo principal. Este passa a principal e os restantes secundários mantêm-se.</value></data>

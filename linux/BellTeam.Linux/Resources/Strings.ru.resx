@@ -171,6 +171,7 @@
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>При смене устройства роль главного будет перенесена с текущего устройства на это. Где войти?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>На текущем главном устройстве отсканируйте этот QR или вставьте код подключения и подтвердите.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Устройство, выдавшее код подключения, будет зарегистрировано как новое главное.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>После подтверждения это устройство перестанет быть главным и станет дочерним.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Устройство, выдавшее код подключения, будет зарегистрировано как дочернее.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Одобрить</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Регистрация прежнего родительского устройства будет удалена. Это устройство станет родительским, остальные дочерние устройства сохранятся.</value></data>

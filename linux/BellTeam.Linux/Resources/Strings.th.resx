@@ -171,6 +171,7 @@
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>เมื่อเปลี่ยนเครื่อง จะย้ายสิทธิ์อุปกรณ์หลักจากเครื่องปัจจุบันมายังเครื่องนี้ คุณจะลงชื่อเข้าใช้ที่เครื่องใด</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>บนอุปกรณ์หลักปัจจุบัน โปรดสแกน QR นี้หรือวางรหัสเข้าร่วมเพื่ออนุมัติ</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>จะลงทะเบียนอุปกรณ์ที่ออกรหัสเข้าร่วมเป็นอุปกรณ์หลักเครื่องใหม่</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>เมื่ออนุมัติ อุปกรณ์นี้จะเปลี่ยนจากเครื่องแม่เป็นเครื่องลูก</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>ลงทะเบียนอุปกรณ์ที่ออกรหัสเข้าร่วมเป็นอุปกรณ์ลูก</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>อนุมัติ</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>การลงทะเบียนอุปกรณ์หลักเดิมจะถูกยกเลิก อุปกรณ์นี้จะเป็นอุปกรณ์หลัก และอุปกรณ์ลูกอื่นจะยังอยู่</value></data>

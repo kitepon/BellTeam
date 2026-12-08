@@ -171,6 +171,7 @@
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ਡਿਵਾਈਸ ਬਦਲਣ ਵੇਲੇ, ਮੌਜੂਦਾ ਮੁੱਖ ਡਿਵਾਈਸ ਤੋਂ ਮੁੱਖ ਭੂਮਿਕਾ ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਲਿਜਾਓ। ਤੁਸੀਂ ਕਿਸ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋਗੇ?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>ਮੌਜੂਦਾ ਮੁੱਖ ਡਿਵਾਈਸ 'ਤੇ ਇਹ QR ਸਕੈਨ ਕਰੋ ਜਾਂ ਸ਼ਾਮਲ ਹੋਣ ਦਾ ਕੋਡ ਪੇਸਟ ਕਰਕੇ ਮਨਜ਼ੂਰ ਕਰੋ।</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>ਸ਼ਾਮਲ ਹੋਣ ਦਾ ਕੋਡ ਦਿਖਾਉਣ ਵਾਲੇ ਡਿਵਾਈਸ ਨੂੰ ਨਵੇਂ ਮੁੱਖ ਡਿਵਾਈਸ ਵਜੋਂ ਰਜਿਸਟਰ ਕਰੋ।</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>ਮਨਜ਼ੂਰੀ ਮਗਰੋਂ, ਇਹ ਡਿਵਾਈਸ ਪੇਰੈਂਟ ਨਹੀਂ ਰਹੇਗੀ ਅਤੇ ਚਾਈਲਡ ਬਣ ਜਾਵੇਗੀ।</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Join Code ਵਾਲਾ ਡਿਵਾਈਸ ਸਹਾਇਕ ਵਜੋਂ ਦਰਜ ਹੋਵੇਗਾ।</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>ਮਨਜ਼ੂਰ ਕਰੋ</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>ਪਿਛਲੇ ਮੁੱਖ ਡਿਵਾਈਸ ਦੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਹਟੇਗੀ।ਇਹ ਮੁੱਖ ਬਣੇਗਾ ਅਤੇ ਹੋਰ ਸਹਾਇਕ ਡਿਵਾਈਸ ਰਹਿਣਗੇ।</value></data>

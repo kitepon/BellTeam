@@ -171,6 +171,7 @@
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ഉപകരണം മാറ്റുമ്പോൾ, ഇപ്പോഴത്തെ മുഖ്യ ഉപകരണത്തിൽ നിന്ന് ഇതിലേക്ക് മുഖ്യപദവി മാറ്റും. ഏത് ഉപകരണത്തിൽ സൈൻ ഇൻ ചെയ്യും?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>ഇപ്പോഴത്തെ മുഖ്യ ഉപകരണത്തിൽ ഈ QR സ്കാൻ ചെയ്യുക, അല്ലെങ്കിൽ ചേരൽ കോഡ് ഒട്ടിച്ച് അംഗീകരിക്കുക.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>ചേരൽ കോഡ് നൽകിയ ഉപകരണം പുതിയ മുഖ്യ ഉപകരണമായി രജിസ്റ്റർ ചെയ്യും.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>അംഗീകരിച്ചാൽ, ഈ ഉപകരണം ഇനി പാരന്റ് ആയിരിക്കില്ല; ചൈൽഡ് ആകും.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>ചേരൽ കോഡ് നൽകിയ ഉപകരണം ഉപ-ഉപകരണമായി രജിസ്റ്റർ ചെയ്യും.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>അംഗീകരിക്കുക</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>മുൻ മാതൃ ഉപകരണത്തിന്റെ രജിസ്ട്രേഷൻ നീക്കും. ഈ ഉപകരണം മാതൃ ഉപകരണമാകും; മറ്റ് ഉപ-ഉപകരണങ്ങൾ നിലനിൽക്കും.</value></data>

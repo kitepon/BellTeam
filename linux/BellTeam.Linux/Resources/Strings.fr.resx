@@ -171,6 +171,7 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Lors d’un changement d’appareil, transférez le rôle de parent de l’appareil actuel vers celui-ci. Sur lequel vous connecter ?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Sur l’appareil parent actuel, scannez ce QR ou collez le code de participation pour approuver.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>L’appareil ayant généré le code de participation sera enregistré comme nouvel appareil parent.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Après approbation, cet appareil ne sera plus parent et deviendra enfant.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>L’appareil ayant généré le code sera enregistré comme enfant.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Approuver</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>L’ancien appareil parent sera désenregistré. Celui-ci deviendra le parent et les autres appareils enfants resteront enregistrés.</value></data>

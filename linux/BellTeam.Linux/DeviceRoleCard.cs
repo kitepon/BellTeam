@@ -95,6 +95,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         if (confirmAddition is { } answer)
         {
             Children.Add(Text(askedRole == "parent" ? LinuxStrings.DeviceRoleCard_ConfirmParent : LinuxStrings.DeviceRoleCard_Render_2, 14, Ink));
+            if (askedRole == "parent") Children.Add(Text(LinuxStrings.DeviceRoleCard_StepDown, 14, Ink, Avalonia.Media.FontWeight.SemiBold));
             Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_3, () => { answer.TrySetResult(true); return Task.CompletedTask; }));
             Children.Add(ActionButton(LinuxStrings.ApprovalsDetail_Answering_5, () => { answer.TrySetResult(false); return Task.CompletedTask; }));
         }

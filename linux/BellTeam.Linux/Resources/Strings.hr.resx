@@ -171,6 +171,7 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Pri promjeni uređaja prenijet ćete ulogu glavnog uređaja s trenutačnog na ovaj uređaj. Gdje se želite prijaviti?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Na trenutačnom glavnom uređaju skenirajte ovaj QR ili zalijepite kod za pridruživanje i odobrite.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Uređaj koji je izdao kod za pridruživanje registrirat će se kao novi glavni uređaj.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Nakon odobrenja ovaj uređaj više neće biti roditelj, nego dijete.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Uređaj koji je izdao kôd za pridruživanje bit će registriran kao podređeni.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Odobri</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Dosadašnji glavni uređaj bit će odjavljen. Ovaj će postati glavni, a ostali podređeni uređaji ostaju.</value></data>

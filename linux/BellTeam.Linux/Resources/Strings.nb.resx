@@ -171,6 +171,7 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ved enhetsbytte flyttes hovedrollen fra enheten du bruker nå, til denne. Hvor vil du logge på?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Skann denne QR-koden på hovedenheten, eller lim inn deltakelseskoden for å godkjenne.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Enheten som viste deltakelseskoden, registreres som ny hovedenhet.</value></data>
+  <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Ved godkjenning blir denne enheten en underenhet og er ikke lenger overordnet.</value></data>
   <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Enheten som viste deltakelseskoden, registreres som underenhet.</value></data>
   <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Godkjenn</value></data>
   <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Den tidligere hovedenheten fjernes. Denne enheten blir hovedenhet, og de andre underenhetene beholdes.</value></data>
