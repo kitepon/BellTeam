@@ -138,3 +138,15 @@ test('run host subpath mounts of the state volume do not block; any other RW mou
   assert.throws(run([sub(a)], [cfg('/elsewhere', 'state/auth-mediation/run-state')]), /WRITERS_RUNNING/)
   assert.throws(run(ok, 'bad'), /WRITER_METADATA_INVALID/)
 })
+test('real docker 29 inspect of the run host (compose.run-host.yaml) is not a writer; the body mounting the whole state volume is', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const real = JSON.parse(await readFile(new URL('./fixtures/run-host-inspect-docker-29.json', import.meta.url), 'utf8'))
+  const name = real.volume.Name, runtime = real.installRoot + '/runtime'
+  const rPlan = { roots: [runtime + '/data', runtime + '/home', runtime + '/server-only'], volume: 'cursor-vol', stateVolume: name }
+  const volumes = [volumeInfo(name, real.volume.Mountpoint, { optionCount: 3, type: 'none', device: real.volume.Options.device, options: real.volume.Options.o })]
+  const runHost = container(real.mounts, { configMounts: real.hostConfigMounts })
+  const check = cs => () => assertStateWritersStopped(rPlan, cs, aliases(cs, volumes, rPlan), volumes)
+  assert.deepEqual(check([runHost])(), { writers: 0 })
+  const body = container([{ Type: 'volume', Name: name, Source: real.volume.Mountpoint, Destination: '/srv/bellteam/state', RW: true }], { id: 'body-id' })
+  assert.throws(check([runHost, body]), error => error.message === 'SERVER_STATE_WRITERS_RUNNING' && error.writers.join() === 'body-id')
+})
