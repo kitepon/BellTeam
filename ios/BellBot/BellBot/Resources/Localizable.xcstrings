@@ -432096,6 +432096,1030 @@
           }
         }
       }
+    },
+    "機種変更で親を引き継ぎますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switching devices and keeping your parent role?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "换新设备后要转移父设备身份吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換新裝置後要轉移父裝置身分嗎？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기를 바꿔서 부모를 이전하시겠어요?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cambias de dispositivo y quieres transferir el padre?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cambias de dispositivo y quieres transferir el padre?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous changez d’appareil et souhaitez transférer le parent ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous changez d’appareil et souhaitez transférer le parent ?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerät gewechselt und Eltern-Rolle übernehmen?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambi dispositivo e vuoi trasferire il genitore?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trocou de dispositivo e quer transferir o pai?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudou de dispositivo e quer transferir o principal?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van apparaat gewisseld en de ouder overdragen?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меняете устройство и хотите передать родителя?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передати роль батьківського пристрою під час заміни пристрою?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieść rolę urządzenia nadrzędnego przy zmianie urządzenia?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cihaz değişiminde ana cihaz rolü devredilsin mi?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển thiết bị chính khi đổi máy?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ย้ายอุปกรณ์หลักเมื่อเปลี่ยนเครื่องหรือไม่"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alihkan perangkat induk saat ganti perangkat?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alihkan peranti induk semasa tukar peranti?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिवाइस बदलने पर पैरेंट डिवाइस ट्रांसफ़र करें?"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডিভাইস বদলালে প্যারেন্ট ডিভাইস স্থানান্তর করবেন?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சாதனம் மாற்றும்போது பெற்றோர் சாதனத்தை மாற்றவா?"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పరికరం మార్చినప్పుడు పేరెంట్ పరికరాన్ని బదిలీ చేయాలా?"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिव्हाइस बदलताना पालक डिव्हाइस ट्रान्सफर करायचे?"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ડિવાઇસ બદલતી વખતે પેરેન્ટ ડિવાઇસ ટ્રાન્સફર કરવું છે?"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸಾಧನ ಬದಲಿಸುವಾಗ ಪೋಷಕ ಸಾಧನವನ್ನು ವರ್ಗಾಯಿಸಬೇಕೆ?"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഉപകരണം മാറ്റുമ്പോൾ പാരന്റ് ഏറ്റെടുക്കണോ?"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਡਿਵਾਈਸ ਬਦਲਣ ਵੇਲੇ ਪੇਰੈਂਟ ਨੂੰ ਤਬਦੀਲ ਕਰਨਾ ਹੈ?"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vols transferir el dispositiu pare en canviar de dispositiu?"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Převzít nadřazené zařízení při výměně zařízení?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du overføre den overordnede enhed ved skift af enhed?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να γίνει μεταφορά της γονικής συσκευής κατά την αλλαγή συσκευής;"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siirretäänkö päälaite laitetta vaihdettaessa?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenijeti nadređeni uređaj pri promjeni uređaja?"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Átveszi a szülő eszköz szerepét eszközcsere esetén?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du overføre foreldreenheten når du bytter enhet?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preiei dispozitivul părinte la schimbarea dispozitivului?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prevziať nadradené zariadenie pri výmene zariadenia?"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Želite prenesti nadrejeno napravo ob zamenjavi naprave?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vill du överföra föräldraenheten när du byter enhet?"
+          }
+        }
+      }
+    },
+    "今も使えている古い親端末が手元にある時の引き継ぎです。この端末に出る参加コードを、古い親端末の「別の端末を承認する」に貼り付けます。古い親端末が使えない時は「使えない親端末から引き継ぐ」を使ってください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this when your old parent device still works. Paste the join code shown on this device into “Approve another device” on the old parent device. If the old parent device is unusable, use “Transfer from an unusable parent device” instead."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于旧父设备仍可使用的情况。请将本设备上显示的加入码粘贴到旧父设备的“批准其他设备”中。旧父设备无法使用时，请使用“从无法使用的父设备转移”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用於舊父裝置仍可使用的情況。請將此裝置上顯示的加入碼貼到舊父裝置的「核准其他裝置」中。舊父裝置無法使用時，請使用「從無法使用的父裝置轉移」。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 부모 기기를 아직 사용할 수 있을 때의 이전 방법입니다. 이 기기에 표시되는 참가 코드를 이전 부모 기기의 “다른 기기 승인”에 붙여넣으세요. 이전 부모 기기를 사용할 수 없으면 “사용할 수 없는 부모 기기에서 이전”을 이용하세요."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úsalo cuando el dispositivo padre anterior aún funcione. Pega el código de unión que aparece en este dispositivo en «Aprobar otro dispositivo» del dispositivo padre anterior. Si el dispositivo padre anterior no se puede usar, elige «Transferir desde un dispositivo padre inutilizable»."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úsalo cuando el dispositivo padre anterior aún funcione. Pega el código de unión que aparece en este dispositivo en «Aprobar otro dispositivo» del dispositivo padre anterior. Si el dispositivo padre anterior no se puede usar, elige «Transferir desde un dispositivo padre inutilizable»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À utiliser quand l’ancien appareil parent fonctionne encore. Collez le code de participation affiché sur cet appareil dans « Approuver un autre appareil » sur l’ancien appareil parent. Si l’ancien appareil parent est inutilisable, choisissez « Transférer depuis un appareil parent inutilisable »."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À utiliser quand l’ancien appareil parent fonctionne encore. Collez le code de participation affiché sur cet appareil dans « Approuver un autre appareil » sur l’ancien appareil parent. Si l’ancien appareil parent est inutilisable, choisissez « Transférer depuis un appareil parent inutilisable »."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist die Übernahme, wenn das alte Eltern-Gerät noch funktioniert. Füge den Beitrittscode, der auf diesem Gerät angezeigt wird, beim alten Eltern-Gerät unter „Anderes Gerät genehmigen“ ein. Ist das alte Eltern-Gerät nicht nutzbar, verwende „Von nicht nutzbarem Eltern-Gerät übernehmen“."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa questa opzione se il vecchio dispositivo genitore funziona ancora. Incolla il codice di adesione mostrato su questo dispositivo in «Approva un altro dispositivo» sul vecchio dispositivo genitore. Se il vecchio dispositivo genitore non è utilizzabile, scegli «Trasferisci da un dispositivo genitore non utilizzabile»."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use quando o dispositivo pai antigo ainda funciona. Cole o código de entrada exibido neste dispositivo em “Aprovar outro dispositivo” no dispositivo pai antigo. Se o dispositivo pai antigo estiver inutilizável, use “Transferir de um dispositivo pai inutilizável”."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use quando o dispositivo principal antigo ainda funciona. Cole o código de adesão apresentado neste dispositivo em “Aprovar outro dispositivo” no dispositivo principal antigo. Se o dispositivo principal antigo estiver inutilizável, use “Transferir de um dispositivo principal inutilizável”."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik dit als het oude ouderapparaat nog werkt. Plak de deelnamecode die op dit apparaat staat bij “Ander apparaat goedkeuren” op het oude ouderapparaat. Als het oude ouderapparaat onbruikbaar is, gebruik dan “Overnemen van een onbruikbaar ouderapparaat”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подходит, если старое родительское устройство ещё работает. Вставьте код присоединения, показанный на этом устройстве, в пункт «Одобрить другое устройство» на старом родительском устройстве. Если старое родительское устройство неисправно, выберите «Передать с неисправного родительского устройства»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це передача, коли старий батьківський пристрій ще працює. Вставте код приєднання, який показано на цьому пристрої, у «Схвалити інший пристрій» на старому батьківському пристрої. Якщо старий батьківський пристрій не працює, скористайтеся «Передати з непрацюючого батьківського пристрою»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To przeniesienie na wypadek, gdy stare urządzenie nadrzędne nadal działa. Wklej kod dołączenia wyświetlony na tym urządzeniu w „Zatwierdź inne urządzenie” na starym urządzeniu nadrzędnym. Jeśli stare urządzenie nadrzędne nie działa, użyj „Przenieś z niedziałającego urządzenia nadrzędnego”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, eski ana cihazınız hâlâ çalışıyorsa kullanılan devirdir. Bu cihazda görünen katılım kodunu eski ana cihazdaki “Başka bir cihazı onayla” bölümüne yapıştırın. Eski ana cihaz kullanılamıyorsa “Kullanılamayan ana cihazdan devral” seçeneğini kullanın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đây là cách chuyển khi thiết bị chính cũ vẫn còn dùng được. Hãy dán mã tham gia hiển thị trên thiết bị này vào “Phê duyệt thiết bị khác” trên thiết bị chính cũ. Nếu thiết bị chính cũ không dùng được, hãy dùng “Chuyển từ thiết bị chính không dùng được”."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้เมื่ออุปกรณ์หลักเครื่องเก่ายังใช้งานได้ ให้วางรหัสเข้าร่วมที่แสดงบนอุปกรณ์นี้ลงใน “อนุมัติอุปกรณ์อื่น” บนอุปกรณ์หลักเครื่องเก่า หากอุปกรณ์หลักเครื่องเก่าใช้ไม่ได้ ให้ใช้ “รับช่วงจากอุปกรณ์หลักที่ใช้ไม่ได้”"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini untuk pengalihan saat perangkat induk lama masih bisa dipakai. Tempel kode gabung yang tampil di perangkat ini ke “Setujui perangkat lain” di perangkat induk lama. Jika perangkat induk lama tak bisa dipakai, gunakan “Ambil alih dari perangkat induk yang tak bisa dipakai”."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini untuk pemindahan apabila peranti induk lama masih boleh digunakan. Tampal kod sertai yang dipaparkan pada peranti ini ke dalam “Luluskan peranti lain” pada peranti induk lama. Jika peranti induk lama tidak boleh digunakan, gunakan “Ambil alih daripada peranti induk yang tidak boleh digunakan”."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह तब का ट्रांसफ़र है जब पुराना पैरेंट डिवाइस अब भी काम कर रहा हो। इस डिवाइस पर दिख रहा जॉइन कोड पुराने पैरेंट डिवाइस के “दूसरे डिवाइस को स्वीकृत करें” में पेस्ट करें। अगर पुराना पैरेंट डिवाइस काम नहीं कर रहा, तो “बेकार पैरेंट डिवाइस से ट्रांसफ़र करें” इस्तेमाल करें।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পুরনো প্যারেন্ট ডিভাইস এখনও কাজ করলে এই স্থানান্তর ব্যবহার করুন। এই ডিভাইসে দেখানো জয়েন কোড পুরনো প্যারেন্ট ডিভাইসের “অন্য ডিভাইস অনুমোদন করুন”-এ পেস্ট করুন। পুরনো প্যারেন্ট ডিভাইস কাজ না করলে “অচল প্যারেন্ট ডিভাইস থেকে স্থানান্তর করুন” ব্যবহার করুন।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பழைய பெற்றோர் சாதனம் இன்னும் வேலை செய்தால் இந்த மாற்றம் பயன்படும். இந்தச் சாதனத்தில் தோன்றும் சேர்வு குறியீட்டை பழைய பெற்றோர் சாதனத்தின் “வேறு சாதனத்தை ஏற்று” பகுதியில் ஒட்டவும். பழைய பெற்றோர் சாதனம் வேலை செய்யவில்லை என்றால் “பயன்படுத்த முடியாத பெற்றோர் சாதனத்திலிருந்து மாற்று” என்பதைப் பயன்படுத்தவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పాత పేరెంట్ పరికరం ఇంకా పనిచేస్తున్నప్పుడు ఇది బదిలీ. ఈ పరికరంలో చూపిన జాయిన్ కోడ్‌ను పాత పేరెంట్ పరికరంలోని “వేరే పరికరాన్ని ఆమోదించు”లో పేస్ట్ చేయండి. పాత పేరెంట్ పరికరం పనిచేయకపోతే “పనిచేయని పేరెంట్ పరికరం నుండి బదిలీ చేయి” ఉపయోగించండి."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जुने पालक डिव्हाइस अजून चालत असेल तर हे ट्रान्सफर वापरा. या डिव्हाइसवर दिसणारा जॉइन कोड जुन्या पालक डिव्हाइसवरील “दुसरे डिव्हाइस मंजूर करा” मध्ये पेस्ट करा. जुने पालक डिव्हाइस चालत नसेल तर “न चालणाऱ्या पालक डिव्हाइसवरून ट्रान्सफर करा” वापरा."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "જૂનું પેરેન્ટ ડિવાઇસ હજી ચાલતું હોય ત્યારે આ ટ્રાન્સફર છે. આ ડિવાઇસ પર દેખાતો જોઇન કોડ જૂના પેરેન્ટ ડિવાઇસના “બીજું ડિવાઇસ મંજૂર કરો”માં પેસ્ટ કરો. જૂનું પેરેન્ટ ડિવાઇસ ન ચાલતું હોય તો “ન ચાલતા પેરેન્ટ ડિવાઇસ પરથી ટ્રાન્સફર કરો” વાપરો."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಹಳೆಯ ಪೋಷಕ ಸಾಧನ ಇನ್ನೂ ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದರೆ ಈ ವರ್ಗಾವಣೆ ಬಳಸಿ. ಈ ಸಾಧನದಲ್ಲಿ ತೋರಿಸಿದ ಸೇರ್ಪಡೆ ಕೋಡ್ ಅನ್ನು ಹಳೆಯ ಪೋಷಕ ಸಾಧನದ “ಬೇರೆ ಸಾಧನ ಅನುಮೋದಿಸಿ”ಯಲ್ಲಿ ಅಂಟಿಸಿ. ಹಳೆಯ ಪೋಷಕ ಸಾಧನ ಕೆಲಸ ಮಾಡದಿದ್ದರೆ “ಬಳಸಲಾಗದ ಪೋಷಕ ಸಾಧನದಿಂದ ವರ್ಗಾಯಿಸಿ” ಬಳಸಿ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഇപ്പോഴും പ്രവർത്തിക്കുന്ന പഴയ പാരന്റ് ഉപകരണം കയ്യിലുണ്ടെങ്കിലുള്ള കൈമാറ്റമാണിത്. ഈ ഉപകരണത്തിൽ കാണിക്കുന്ന ജോയിൻ കോഡ് പഴയ പാരന്റ് ഉപകരണത്തിലെ “മറ്റൊരു ഉപകരണം അംഗീകരിക്കുക” എന്നതിൽ ഒട്ടിക്കുക. പഴയ പാരന്റ് ഉപകരണം പ്രവർത്തിക്കുന്നില്ലെങ്കിൽ “പ്രവർത്തിക്കാത്ത പാരന്റ് ഉപകരണത്തിൽ നിന്ന് ഏറ്റെടുക്കുക” ഉപയോഗിക്കുക."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਹ ਉਸ ਸਮੇਂ ਲਈ ਹੈ ਜਦੋਂ ਪੁਰਾਣਾ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਤੁਹਾਡੇ ਕੋਲ ਹੈ ਅਤੇ ਅਜੇ ਵੀ ਚੱਲ ਰਿਹਾ ਹੈ। ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਦਿਖਾਈ ਦੇਣ ਵਾਲਾ ਸ਼ਾਮਲ ਹੋਣ ਦਾ ਕੋਡ ਪੁਰਾਣੇ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਦੇ “ਹੋਰ ਡਿਵਾਈਸ ਮਨਜ਼ੂਰ ਕਰੋ” ਵਿੱਚ ਪੇਸਟ ਕਰੋ। ਜੇ ਪੁਰਾਣਾ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਨਹੀਂ ਚੱਲਦਾ, ਤਾਂ “ਨਾ ਚੱਲਣ ਵਾਲੇ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਤੋਂ ਤਬਦੀਲ ਕਰੋ” ਵਰਤੋ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Això és per a quan encara tens a mà l'antic dispositiu pare i funciona. Enganxa el codi d'unió que apareix en aquest dispositiu a «Aprova un altre dispositiu» de l'antic dispositiu pare. Si l'antic dispositiu pare no funciona, fes servir «Transfereix des d'un dispositiu pare que no funciona»."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jde o převzetí, když máte staré nadřazené zařízení po ruce a stále funguje. Kód pro připojení zobrazený na tomto zařízení vložte do volby „Schválit jiné zařízení“ na starém nadřazeném zařízení. Pokud staré nadřazené zařízení nefunguje, použijte „Převzít z nefunkčního nadřazeného zařízení“."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette er til overførsel, når den gamle overordnede enhed stadig er ved hånden og virker. Indsæt tilslutningskoden, der vises på denne enhed, i »Godkend en anden enhed« på den gamle overordnede enhed. Hvis den gamle overordnede enhed ikke virker, skal du bruge »Overfør fra en overordnet enhed, der ikke virker«."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό αφορά τη μεταφορά όταν η παλιά γονική συσκευή είναι διαθέσιμη και λειτουργεί ακόμη. Επικολλήστε τον κωδικό συμμετοχής που εμφανίζεται σε αυτή τη συσκευή στην επιλογή «Έγκριση άλλης συσκευής» της παλιάς γονικής συσκευής. Αν η παλιά γονική συσκευή δεν λειτουργεί, χρησιμοποιήστε την επιλογή «Μεταφορά από γονική συσκευή που δεν λειτουργεί»."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä on siirtoa varten, kun vanha päälaite on käsillä ja toimii yhä. Liitä tällä laitteella näkyvä liittymiskoodi vanhan päälaitteen kohtaan ”Hyväksy toinen laite”. Jos vanha päälaite ei toimi, käytä kohtaa ”Siirrä toimimattomalta päälaitteelta”."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovo je prijenos kada je stari nadređeni uređaj pri ruci i još radi. Zalijepite kôd za pridruživanje prikazan na ovom uređaju u „Odobri drugi uređaj“ na starom nadređenom uređaju. Ako stari nadređeni uređaj ne radi, upotrijebite „Prenesi s nadređenog uređaja koji ne radi“."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez az átvétel arra az esetre szól, amikor a régi szülő eszköz kéznél van, és még működik. Illessze be az ezen az eszközön megjelenő csatlakozási kódot a régi szülő eszköz „Másik eszköz jóváhagyása” pontjába. Ha a régi szülő eszköz nem működik, használja a „Átvétel nem működő szülő eszközről” pontot."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette er for overføring når den gamle foreldreenheten er for hånden og fortsatt fungerer. Lim inn tilkoblingskoden som vises på denne enheten, i «Godkjenn en annen enhet» på den gamle foreldreenheten. Hvis den gamle foreldreenheten ikke fungerer, bruker du «Overfør fra en foreldreenhet som ikke fungerer»."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceasta este pentru preluarea de pe vechiul dispozitiv părinte, când îl ai la îndemână și încă funcționează. Lipește codul de alăturare afișat pe acest dispozitiv la „Aprobă alt dispozitiv” de pe vechiul dispozitiv părinte. Dacă vechiul dispozitiv părinte nu funcționează, folosește „Preia de la un dispozitiv părinte care nu funcționează”."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ide o prevzatie, keď máte staré nadradené zariadenie poruke a stále funguje. Kód na pripojenie zobrazený na tomto zariadení vložte do možnosti „Schváliť iné zariadenie“ na starom nadradenom zariadení. Ak staré nadradené zariadenie nefunguje, použite „Prevziať z nefunkčného nadradeného zariadenia“."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To je prenos, kadar imate staro nadrejeno napravo pri roki in še deluje. Kodo za pridružitev, ki se prikaže na tej napravi, prilepite v „Odobri drugo napravo“ na stari nadrejeni napravi. Če stara nadrejena naprava ne deluje, uporabite „Prenesi iz nadrejene naprave, ki ne deluje“."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här är för överföring när den gamla föräldraenheten finns till hands och fortfarande fungerar. Klistra in anslutningskoden som visas på den här enheten i ”Godkänn en annan enhet” på den gamla föräldraenheten. Om den gamla föräldraenheten inte fungerar använder du ”Överför från en föräldraenhet som inte fungerar”."
+          }
+        }
+      }
+    },
+    "機種変更で親を引き継ぐ（古い親端末が使える時）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer the parent role to a new device (old parent device still works)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "换新设备并转移父设备身份（旧父设备可用时）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換新裝置並轉移父裝置身分（舊父裝置可用時）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기를 바꿔 부모 이전(이전 부모 기기를 사용할 수 있을 때)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir el padre a un dispositivo nuevo (si el dispositivo padre anterior funciona)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir el padre a un dispositivo nuevo (si el dispositivo padre anterior funciona)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transférer le parent vers un nouvel appareil (si l’ancien appareil parent fonctionne)"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transférer le parent vers un nouvel appareil (si l’ancien appareil parent fonctionne)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eltern-Rolle auf neues Gerät übernehmen (altes Eltern-Gerät nutzbar)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trasferisci il genitore a un nuovo dispositivo (vecchio dispositivo genitore utilizzabile)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir o pai para um novo dispositivo (dispositivo pai antigo utilizável)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir o principal para um novo dispositivo (dispositivo principal antigo utilizável)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De ouder overdragen aan een nieuw apparaat (oud ouderapparaat bruikbaar)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передать родителя на новое устройство (старое родительское устройство работает)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передати роль батьківського пристрою (старий батьківський пристрій працює)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś rolę urządzenia nadrzędnego (stare urządzenie nadrzędne działa)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cihaz değişiminde ana cihazı devral (eski ana cihaz çalışıyor)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển thiết bị chính khi đổi máy (thiết bị chính cũ dùng được)"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ย้ายอุปกรณ์หลักเมื่อเปลี่ยนเครื่อง (อุปกรณ์หลักเครื่องเก่ายังใช้ได้)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alihkan perangkat induk saat ganti perangkat (perangkat induk lama bisa dipakai)"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alihkan peranti induk semasa tukar peranti (peranti induk lama boleh digunakan)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिवाइस बदलने पर पैरेंट डिवाइस ट्रांसफ़र करें (पुराना पैरेंट डिवाइस काम कर रहा है)"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডিভাইস বদলালে প্যারেন্ট ডিভাইস স্থানান্তর (পুরনো প্যারেন্ট ডিভাইস কাজ করছে)"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சாதனம் மாற்றும்போது பெற்றோர் சாதனத்தை மாற்று (பழைய பெற்றோர் சாதனம் வேலை செய்கிறது)"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పరికరం మార్చినప్పుడు పేరెంట్ పరికరాన్ని బదిలీ చేయండి (పాత పేరెంట్ పరికరం పనిచేస్తోంది)"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिव्हाइस बदलताना पालक डिव्हाइस ट्रान्सफर करा (जुने पालक डिव्हाइस चालते)"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ડિવાઇસ બદલતી વખતે પેરેન્ટ ડિવાઇસ ટ્રાન્સફર કરો (જૂનું પેરેન્ટ ડિવાઇસ ચાલે છે)"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸಾಧನ ಬದಲಿಸುವಾಗ ಪೋಷಕ ಸಾಧನ ವರ್ಗಾಯಿಸಿ (ಹಳೆಯ ಪೋಷಕ ಸಾಧನ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ)"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഉപകരണം മാറ്റുമ്പോൾ പാരന്റ് ഏറ്റെടുക്കുക (പഴയ പാരന്റ് ഉപകരണം പ്രവർത്തിക്കുമ്പോൾ)"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਡਿਵਾਈਸ ਬਦਲਣ ਵੇਲੇ ਪੇਰੈਂਟ ਨੂੰ ਤਬਦੀਲ ਕਰੋ (ਪੁਰਾਣਾ ਪੇਰੈਂਟ ਡਿਵਾਈਸ ਚੱਲਦਾ ਹੋਵੇ)"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfereix el pare en canviar de dispositiu (l'antic dispositiu pare funciona)"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Převzít nadřazené zařízení při výměně zařízení (staré nadřazené zařízení funguje)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overfør den overordnede enhed ved skift af enhed (den gamle overordnede enhed virker)"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μεταφορά της γονικής συσκευής κατά την αλλαγή συσκευής (η παλιά γονική συσκευή λειτουργεί)"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siirrä päälaite laitetta vaihdettaessa (vanha päälaite toimii)"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenesi nadređeni uređaj pri promjeni uređaja (stari nadređeni uređaj radi)"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szülő eszköz átvétele eszközcserekor (a régi szülő eszköz működik)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overfør foreldreenheten ved bytte av enhet (den gamle foreldreenheten fungerer)"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preia dispozitivul părinte la schimbarea dispozitivului (vechiul dispozitiv părinte funcționează)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prevziať nadradené zariadenie pri výmene zariadenia (staré nadradené zariadenie funguje)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenesi nadrejeno napravo ob zamenjavi naprave (stara nadrejena naprava deluje)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Överför föräldraenheten vid byte av enhet (den gamla föräldraenheten fungerar)"
+          }
+        }
+      }
+    },
+    "参加コードを出した端末を新しい親にします。この端末は親ではなくなります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device that issued the join code becomes the new parent. This device will no longer be a parent."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将生成加入码的设备设为新的父设备。本设备将不再是父设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將產生加入碼的裝置設為新的父裝置。此裝置將不再是父裝置。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가 코드를 발급한 기기를 새 부모로 지정합니다. 이 기기는 더 이상 부모가 아닙니다."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo que generó el código de unión pasa a ser el nuevo padre. Este dispositivo dejará de ser padre."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo que generó el código de unión pasa a ser el nuevo padre. Este dispositivo dejará de ser padre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’appareil qui a émis le code de participation devient le nouveau parent. Cet appareil ne sera plus parent."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’appareil qui a émis le code de participation devient le nouveau parent. Cet appareil ne sera plus parent."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Gerät, das den Beitrittscode erstellt hat, wird das neue Eltern-Gerät. Dieses Gerät ist dann kein Eltern-Gerät mehr."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il dispositivo che ha generato il codice di adesione diventa il nuovo genitore. Questo dispositivo non sarà più genitore."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O dispositivo que gerou o código de entrada passa a ser o novo pai. Este dispositivo deixará de ser pai."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O dispositivo que gerou o código de adesão passa a ser o novo principal. Este dispositivo deixará de ser principal."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het apparaat dat de deelnamecode heeft aangemaakt wordt de nieuwe ouder. Dit apparaat is dan geen ouder meer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство, выдавшее код присоединения, становится новым родителем. Это устройство перестанет быть родительским."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрій, що видав код приєднання, стане новим батьківським. Цей пристрій більше не буде батьківським."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenie, które wygenerowało kod dołączenia, zostanie nowym urządzeniem nadrzędnym. To urządzenie przestanie być nadrzędne."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katılım kodunu oluşturan cihaz yeni ana cihaz olur. Bu cihaz artık ana cihaz olmaz."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị đã tạo mã tham gia sẽ trở thành thiết bị chính mới. Thiết bị này sẽ không còn là thiết bị chính."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ที่สร้างรหัสเข้าร่วมจะเป็นอุปกรณ์หลักเครื่องใหม่ และอุปกรณ์นี้จะไม่เป็นอุปกรณ์หลักอีกต่อไป"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat yang membuat kode gabung menjadi perangkat induk baru. Perangkat ini tidak lagi menjadi perangkat induk."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peranti yang menjana kod sertai menjadi peranti induk baharu. Peranti ini tidak lagi menjadi peranti induk."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जॉइन कोड बनाने वाला डिवाइस नया पैरेंट डिवाइस बनेगा। यह डिवाइस अब पैरेंट नहीं रहेगा।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যে ডিভাইস জয়েন কোড তৈরি করেছে সেটি নতুন প্যারেন্ট ডিভাইস হবে। এই ডিভাইস আর প্যারেন্ট থাকবে না।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சேர்வு குறியீட்டை உருவாக்கிய சாதனம் புதிய பெற்றோர் சாதனமாகும். இந்தச் சாதனம் இனி பெற்றோர் சாதனமாக இருக்காது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "జాయిన్ కోడ్ సృష్టించిన పరికరం కొత్త పేరెంట్ పరికరం అవుతుంది. ఈ పరికరం ఇక పేరెంట్ కాదు."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जॉइन कोड देणारे डिव्हाइस नवे पालक डिव्हाइस होईल. हे डिव्हाइस यापुढे पालक राहणार नाही."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "જોઇન કોડ આપનાર ડિવાઇસ નવું પેરેન્ટ ડિવાઇસ બનશે. આ ડિવાઇસ હવે પેરેન્ટ રહેશે નહીં."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸೇರ್ಪಡೆ ಕೋಡ್ ನೀಡಿದ ಸಾಧನ ಹೊಸ ಪೋಷಕ ಸಾಧನವಾಗುತ್ತದೆ. ಈ ಸಾಧನ ಇನ್ನು ಪೋಷಕವಾಗಿರುವುದಿಲ್ಲ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ജോയിൻ കോഡ് നൽകിയ ഉപകരണം പുതിയ പാരന്റ് ആകും. ഈ ഉപകരണം പാരന്റ് അല്ലാതാകും."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਸ਼ਾਮਲ ਹੋਣ ਦਾ ਕੋਡ ਜਾਰੀ ਕਰਨ ਵਾਲਾ ਡਿਵਾਈਸ ਨਵਾਂ ਪੇਰੈਂਟ ਬਣੇਗਾ। ਇਹ ਡਿਵਾਈਸ ਹੁਣ ਪੇਰੈਂਟ ਨਹੀਂ ਰਹੇਗਾ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositiu que ha generat el codi d'unió passa a ser el nou pare. Aquest dispositiu deixarà de ser pare."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zařízení, které vydalo kód pro připojení, se stane novým nadřazeným zařízením. Toto zařízení již nadřazené nebude."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheden, der udstedte tilslutningskoden, bliver den nye overordnede enhed. Denne enhed er ikke længere overordnet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συσκευή που εξέδωσε τον κωδικό συμμετοχής γίνεται η νέα γονική συσκευή. Αυτή η συσκευή παύει να είναι γονική."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liittymiskoodin antanut laite tulee uudeksi päälaitteeksi. Tämä laite ei enää ole päälaite."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uređaj koji je izdao kôd za pridruživanje postaje novi nadređeni uređaj. Ovaj uređaj više neće biti nadređeni."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A csatlakozási kódot kiadó eszköz lesz az új szülő eszköz. Ez az eszköz már nem lesz szülő eszköz."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheten som utstedte tilkoblingskoden, blir den nye foreldreenheten. Denne enheten er ikke lenger en foreldreenhet."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispozitivul care a emis codul de alăturare devine noul dispozitiv părinte. Acest dispozitiv nu va mai fi părinte."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zariadenie, ktoré vydalo kód na pripojenie, sa stane novým nadradeným zariadením. Toto zariadenie už nadradené nebude."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naprava, ki je izdala kodo za pridružitev, postane nova nadrejena naprava. Ta naprava ne bo več nadrejena."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheten som utfärdade anslutningskoden blir den nya föräldraenheten. Den här enheten är inte längre en föräldraenhet."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
