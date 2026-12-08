@@ -38,6 +38,13 @@ struct LayoutRecord {
     var burstMeasuredPasses: UInt64 = 0
     /// Distance from the newest edge (hundredths of a point) the last pin move started from.
     var lastPinDistance: Int64 = 0
+    /// 1 while the app is in the background; `phaseTick` is when it last changed.
+    var background: UInt64 = 0
+    var phaseTick: UInt64 = 0
+    /// While in the background: last tick the main queue ran a block, and last tick the watcher woke. A watchdog kill with the main queue silent
+    /// for a second or more before it means the main thread was blocked; a kill with a live main queue means the wait was elsewhere.
+    var mainAliveTick: UInt64 = 0
+    var watcherTick: UInt64 = 0
 }
 
 final class LayoutWatch: @unchecked Sendable {
@@ -83,9 +90,21 @@ final class LayoutWatch: @unchecked Sendable {
     }
 
     func watch() {
-        guard record.pointee.inLayout == 1 else { return }
         let t = now()
+        if record.pointee.background == 1 {
+            record.pointee.watcherTick = t
+            DispatchQueue.main.async { [self] in record.pointee.mainAliveTick = now() }
+        }
+        guard record.pointee.inLayout == 1 else { return }
         if t &- record.pointee.enterTick >= Self.stallNs { record.pointee.heartbeatTick = t }
+    }
+
+    /// Scene phase change (main thread). Entering the background starts the main-queue liveness record.
+    func phase(background: Bool) {
+        let t = now()
+        record.pointee.background = background ? 1 : 0
+        record.pointee.phaseTick = t
+        if background { record.pointee.mainAliveTick = t; record.pointee.watcherTick = t }
     }
 
     func enter(rows: Int, contentHeight: CGFloat, offsetY: CGFloat, width: CGFloat, height: CGFloat, bottomInset: CGFloat) {
@@ -140,8 +159,13 @@ final class LayoutWatch: @unchecked Sendable {
     /// The previous launch's figures as diagnostic lines, only when it ended in a pass that never returned (seen running for a second or more),
     /// ran as many back-to-back passes as to cost a second, had a pass of a second or more, or applied attributes to hundreds of cells in one pass.
     static func report(_ r: LayoutRecord) -> String? {
-        guard r.passes > 0 else { return nil }
         let ms: (UInt64) -> UInt64 = { $0 / 1_000_000 }
+        if r.background == 1, r.watcherTick &- r.mainAliveTick >= stallNs, r.watcherTick >= r.mainAliveTick {
+            return ["source=layout_watch", "shape=background_main_stall", "app_build=\(r.build)",
+                    "background_ms=\(ms(r.watcherTick &- r.phaseTick))", "background_main_silent_ms=\(ms(r.watcherTick &- r.mainAliveTick))",
+                    "layout_in_progress=\(r.inLayout)", "last_pass_rows=\(r.rows)", "passes_in_launch=\(r.passes)"].joined(separator: "\n")
+        }
+        guard r.passes > 0 else { return nil }
         let unfinished = r.inLayout == 1 && r.heartbeatTick > r.enterTick
         let sequential = r.burstPasses >= 20 && r.burstNs >= stallNs
         let oversized = r.maxApplied >= 300 || (unfinished && r.applied >= 300)

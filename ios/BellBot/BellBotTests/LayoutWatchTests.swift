@@ -113,6 +113,26 @@ final class LayoutWatchTests: XCTestCase {
         XCTAssertNil(try relaunch(), "1秒の目印が付く前の終了は固まりと見なさない")
     }
 
+    func testBackgroundKillWithSilentMainQueueIsReported() throws {
+        let watch = try launch()
+        watch.phase(background: true)
+        tick += 2_000_000_000; watch.watch() // the main queue never answers (blocked)
+        let log = try XCTUnwrap(try relaunch())
+        XCTAssertTrue(log.contains("shape=background_main_stall"))
+        XCTAssertTrue(log.contains("background_main_silent_ms=2000"))
+    }
+
+    func testBackgroundKillWithLiveMainQueueOrForegroundIsNotReported() throws {
+        let watch = try launch()
+        watch.phase(background: true)
+        tick += 500_000_000; watch.watch()
+        XCTAssertNil(try relaunch(), "main queue silent under 1 s")
+        let fg = try launch()
+        fg.phase(background: true); fg.phase(background: false)
+        tick += 2_000_000_000; fg.watch()
+        XCTAssertNil(try relaunch(), "back in the foreground")
+    }
+
     func testPayloadIsNumbersAndFixedWordsOnly() throws {
         let watch = try launch()
         watch.enter(rows: 100, contentHeight: 5000, offsetY: 4200, width: 393, height: 700, bottomInset: 80)
