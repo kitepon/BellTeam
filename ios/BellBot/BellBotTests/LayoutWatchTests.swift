@@ -83,6 +83,8 @@ final class LayoutWatchTests: XCTestCase {
         XCTAssertTrue(log.contains("burst_passes=31"), log)
         XCTAssertTrue(log.contains("burst_content_changed=31"), "最初の周（0から）と、毎周の1pt揺れ。\(log)")
         XCTAssertTrue(log.contains("burst_bounds_changed=1"), "最初の周だけ")
+        XCTAssertTrue(log.contains("burst_width_changed=1"), "幅も最初の周だけ（高さだけの変化は bounds − width）")
+        XCTAssertTrue(log.contains("burst_wall_ms=1270"), "31周×40ms＋隙間30×1ms。\(log)")
         XCTAssertTrue(log.contains("burst_offset_changed=31"), log)
         XCTAssertTrue(log.contains("burst_pin_moves=30"), log)
         XCTAssertTrue(log.contains("burst_measured_passes=30"), log)
