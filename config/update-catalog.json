@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-08T16:10:03Z",
-  "expiresAt": "2026-12-15T16:10:03Z",
+  "publishedAt": "2026-12-08T18:07:08Z",
+  "expiresAt": "2026-12-15T18:07:08Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "a11d1918dc5fbbfc99eb944364f1f488913db0c8",
-      "versionId": "0fbb33140e1bec8fc7abd32066029dbc7574c84b0f500fc448781a310ffa3118",
+      "sourceCommit": "3eb4deffb3402960537c7ba6f4c53f2b5e25834c",
+      "versionId": "b40119c53677780539d04b45bd61fff2ef8fae50988fb01b1d994f6ba487cfb8",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T160553Z/execution-a11d1918dc5fbbfc99eb944364f1f488913db0c8-linux-amd64.tar.gz",
-          "bytes": 4019436,
-          "sha256": "0fbb33140e1bec8fc7abd32066029dbc7574c84b0f500fc448781a310ffa3118"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T180350Z/execution-3eb4deffb3402960537c7ba6f4c53f2b5e25834c-linux-amd64.tar.gz",
+          "bytes": 4019533,
+          "sha256": "b40119c53677780539d04b45bd61fff2ef8fae50988fb01b1d994f6ba487cfb8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T160553Z/execution-a11d1918dc5fbbfc99eb944364f1f488913db0c8-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10942,
-          "sha256": "83a27531a2cf49f65bee590d4e203e7d8b224e3fa5bd719361e49863e3e6ff5d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T180350Z/execution-3eb4deffb3402960537c7ba6f4c53f2b5e25834c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11130,
+          "sha256": "655fd990450e5c8e6e8000037d9c818e2a594cc95df17ef364bed3a4673f7b2a"
         },
-        "signerCommit": "a11d1918dc5fbbfc99eb944364f1f488913db0c8"
+        "signerCommit": "3eb4deffb3402960537c7ba6f4c53f2b5e25834c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の記録に、本体との接続が切れた時の終了コード・信号・切った側を残します（BugHub 7b37d734 の記録強化）。"
+        "目標の確認で、遠隔の経路が使えない時に警告を出さないようにします。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "a11d1918dc5fbbfc99eb944364f1f488913db0c8",
-      "versionId": "cfe7a40992225e82ddd14c604e686594b6c1628a2671e6946f27fd79aaee1d10",
+      "sourceCommit": "3eb4deffb3402960537c7ba6f4c53f2b5e25834c",
+      "versionId": "6349d0633749ff2059b122604018d31701d100b640d6ec91980d3950caf9402a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T160553Z/execution-a11d1918dc5fbbfc99eb944364f1f488913db0c8-linux-arm64.tar.gz",
-          "bytes": 4019436,
-          "sha256": "cfe7a40992225e82ddd14c604e686594b6c1628a2671e6946f27fd79aaee1d10"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T180350Z/execution-3eb4deffb3402960537c7ba6f4c53f2b5e25834c-linux-arm64.tar.gz",
+          "bytes": 4019533,
+          "sha256": "6349d0633749ff2059b122604018d31701d100b640d6ec91980d3950caf9402a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T160553Z/execution-a11d1918dc5fbbfc99eb944364f1f488913db0c8-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10989,
-          "sha256": "3a080cd405622d1fbbc84096359dd8bee47fa0eaaf232caab5c4bd3eb8d6f9e5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261208T180350Z/execution-3eb4deffb3402960537c7ba6f4c53f2b5e25834c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10942,
+          "sha256": "38f076037aa9d1527c277d5686453e4963dc5530721546cd1d9d0396ac9980a4"
         },
-        "signerCommit": "a11d1918dc5fbbfc99eb944364f1f488913db0c8"
+        "signerCommit": "3eb4deffb3402960537c7ba6f4c53f2b5e25834c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の記録に、本体との接続が切れた時の終了コード・信号・切った側を残します（BugHub 7b37d734 の記録強化）。"
+        "目標の確認で、遠隔の経路が使えない時に警告を出さないようにします。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "a11d1918dc5fbbfc99eb944364f1f488913db0c8",
-      "versionId": "sha256:1c73f7b794f9442de304185104a778a6b66a89f8197c12ba3f48dd1709aa9c87",
+      "sourceCommit": "3eb4deffb3402960537c7ba6f4c53f2b5e25834c",
+      "versionId": "sha256:a002c7852d8c0078c51a7b075146e3b6b3c0b371c7e1cbbb7928eb82964eeaf6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1c73f7b794f9442de304185104a778a6b66a89f8197c12ba3f48dd1709aa9c87"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a002c7852d8c0078c51a7b075146e3b6b3c0b371c7e1cbbb7928eb82964eeaf6"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席が本体との接続を失った時の原因を記録し、Antigravity の席が開けない不具合（ACP の設定拒否）を直した Aiterm 0.70.156 を入れます。"
+        "目標の確認で、遠隔の経路が使えない時に警告を出さないようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "a11d1918dc5fbbfc99eb944364f1f488913db0c8",
-      "versionId": "sha256:1c73f7b794f9442de304185104a778a6b66a89f8197c12ba3f48dd1709aa9c87",
+      "sourceCommit": "3eb4deffb3402960537c7ba6f4c53f2b5e25834c",
+      "versionId": "sha256:a002c7852d8c0078c51a7b075146e3b6b3c0b371c7e1cbbb7928eb82964eeaf6",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1c73f7b794f9442de304185104a778a6b66a89f8197c12ba3f48dd1709aa9c87"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a002c7852d8c0078c51a7b075146e3b6b3c0b371c7e1cbbb7928eb82964eeaf6"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席が本体との接続を失った時の原因を記録し、Antigravity の席が開けない不具合（ACP の設定拒否）を直した Aiterm 0.70.156 を入れます。"
+        "目標の確認で、遠隔の経路が使えない時に警告を出さないようにします。"
       ]
     },
     {
