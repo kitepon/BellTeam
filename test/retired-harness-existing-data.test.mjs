@@ -113,10 +113,10 @@ test('実行中の除外の保存にAntigravityの子の席が残っていても
   assert.deepEqual(await readRunningExclusions(path), entries)
 })
 
-test('Antigravityの席は起動せず、案内文つきのHARNESS_RETIREDを返す', async () => {
+test('未知のharnessの席は起動せず、HARNESS_UNSUPPORTEDを返す（Antigravityは通常のharness）', async () => {
   const transport = new AitermTransport({ client: { call: async name => { if (name === 'pty_list') return { content: [{ type: 'text', text: '(セッション無し)' }] }; throw new Error('Aitermを起動してはならない') } } })
-  await assert.rejects(transport.ensure({ id: 'bot-old', session: 'bot-old', harness: 'antigravity', project: join(tmpdir(), 'bellteam-retired-seat') }),
-    { code: 'HARNESS_RETIRED', effect: 'not_started', message: RETIRED_HARNESS_NOTICE })
+  await assert.rejects(transport.ensure({ id: 'bot-old', session: 'bot-old', harness: 'no-such-harness', project: join(tmpdir(), 'bellteam-retired-seat') }),
+    { code: 'HARNESS_UNSUPPORTED', effect: 'not_started' })
 })
 
 // a368: the train swaps one component at a time, so each half must accept a member list that still names Antigravity.
