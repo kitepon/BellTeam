@@ -182,12 +182,28 @@ test('relayの設定反映は実接続を待ち、失敗を診断と状態へ残
   assert.equal(calls, 1)
   assert.equal(service.status().configured, false)
   assert.equal(service.status().error.code, 'PUSH_RELAY_CONNECTION_FAILED')
+  // A relay that may be back soon shows on the status at once; the diagnostic row waits for the third failure in a row.
+  assert.deepEqual(reports, [])
+  for (let i = 0; i < 2; i++) await assert.rejects(service.configure({ enabled: true, relayUrl: 'https://relay.example' }), /PUSH_RELAY_CONNECTION_FAILED/)
   assert.equal(reports.at(-1).diagnostic_log, 'PUSH_RELAY_CONNECTION_FAILED')
   assert.equal(reports.at(-1).code, 'SERVER_PUSH_UNAVAILABLE')
+  assert.equal(reports.length, 1)
   assert.ok(!JSON.stringify(reports).includes('PRIVATE_URL'))
   service.request = async () => Response.json({ configured: true, environments: ['production'] })
   await service.configure({ enabled: true, relayUrl: 'https://relay.example' })
   assert.deepEqual(service.status(), { configured: true, environments: ['production'] })
+  // a recovered relay starts the count again
+  service.request = async () => { throw new Error('PRIVATE_URL') }
+  await assert.rejects(service.configure({ enabled: true, relayUrl: 'https://relay.example' }), /PUSH_RELAY_CONNECTION_FAILED/)
+  assert.equal(reports.length, 1)
+})
+
+test('a relay URL that can never work reports at the first failure', async t => {
+  const { root, bots, diagnostics, reports } = await fixture(t)
+  const service = new PushNotifications({ root, bots, diagnostics })
+  await service.initialize()
+  await assert.rejects(service.configure({ enabled: true, relayUrl: 'not a url' }), /PUSH_RELAY_URL_INVALID/)
+  assert.deepEqual(reports.map(row => row.code), ['SERVER_PUSH_UNAVAILABLE'])
 })
 
 test('relayへは証明なしで送り、古いアプリのsignedTransactionは受けて捨て、未登録・不正な成功応答を明示する', async t => {
@@ -480,7 +496,8 @@ test('a relay status failure keeps only the HTTP status and a fixed class in the
   for (const [answer, expected] of failures) {
     const service = new PushNotifications({ root, bots: new Map(), diagnostics: { async record(value) { reports.push(value) } }, fetch: async () => answer() })
     await service.initialize()
-    await assert.rejects(service.configure({ enabled: true, relayUrl: 'http://127.0.0.1:18920' }), { code: 'PUSH_RELAY_RESPONSE_INVALID' }) // the apply error code stays bare
+    // the apply error code stays bare; the row (with the class) comes at the third failure in a row
+    for (let i = 0; i < 3; i++) await assert.rejects(service.configure({ enabled: true, relayUrl: 'http://127.0.0.1:18920' }), { code: 'PUSH_RELAY_RESPONSE_INVALID' })
     assert.equal(reports.at(-1).diagnostic_log, expected)
     assert.equal(service.status().error.code, 'PUSH_RELAY_RESPONSE_INVALID')
   }

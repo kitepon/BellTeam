@@ -225,7 +225,7 @@ flowchart LR
   Settings[通知設定: enabled / relayUrl] --> Configure[PushNotifications.configure]
   Configure -->|enabled かつ relayUrl あり| Relay[NotificationRelayProvider.initialize: GET /v1/notifications/status]
   Relay -->|configured=true・environments あり| Ready[provider 有り: POST /v1/notifications/send]
-  Relay -->|届かない・形が違う| Unavailable[provider 無し + PUSH_RELAY_* code: SERVER_PUSH_UNAVAILABLE診断 / status.error平易文]
+  Relay -->|届かない・形が違う| Unavailable[provider 無し + PUSH_RELAY_* code: status.error平易文は即時、SERVER_PUSH_UNAVAILABLE診断は同じ失敗が3回続いた時（本体が30秒〜5分で再適用する間に戻る一時的な不通は行を作らない）。URL不正など戻らない失敗は初回から診断]
   Configure -->|enabled かつ relayUrl 空| NotConfigured[provider 無し + PUSH_NOT_CONFIGURED]
   Configure -->|enabled=false| Off[provider 無し・エラー無し]
   Unavailable --> Configure
