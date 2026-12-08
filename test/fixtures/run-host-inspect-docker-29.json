@@ -1,0 +1,90 @@
+{
+ "engine": "Docker 29.1.3 (API 1.52)",
+ "mounts": [
+  {
+   "Type": "bind",
+   "Source": "/srv/bellteam/bots/bot-8bc1fb5d/integrations/fresh-mt-20261208/run/install/runtime/data/shared/tools",
+   "Destination": "/srv/bellteam/shared/tools",
+   "Mode": "",
+   "RW": false,
+   "Propagation": "rprivate"
+  },
+  {
+   "Type": "bind",
+   "Source": "/srv/bellteam/bots/bot-8bc1fb5d/integrations/fresh-mt-20261208/run/install/runtime/data/shared/tools/auth-mediation/run-sockets",
+   "Destination": "/srv/bellteam/shared/tools/auth-mediation/run-sockets",
+   "Mode": "",
+   "RW": true,
+   "Propagation": "rprivate"
+  },
+  {
+   "Type": "volume",
+   "Name": "centi-fresh-mt-server-state",
+   "Source": "/var/lib/docker/volumes/centi-fresh-mt-server-state/_data",
+   "Destination": "/srv/bellteam/state/auth-mediation/run-state",
+   "Driver": "local",
+   "Mode": "z",
+   "RW": true,
+   "Propagation": ""
+  },
+  {
+   "Type": "volume",
+   "Name": "centi-fresh-mt-server-state",
+   "Source": "/var/lib/docker/volumes/centi-fresh-mt-server-state/_data",
+   "Destination": "/srv/bellteam/state/auth-mediation/run-host-control",
+   "Driver": "local",
+   "Mode": "z",
+   "RW": true,
+   "Propagation": ""
+  }
+ ],
+ "hostConfigMounts": [
+  {
+   "Type": "bind",
+   "Source": "/srv/bellteam/bots/bot-8bc1fb5d/integrations/fresh-mt-20261208/run/install/runtime/data/shared/tools",
+   "Target": "/srv/bellteam/shared/tools",
+   "ReadOnly": true,
+   "BindOptions": {}
+  },
+  {
+   "Type": "bind",
+   "Source": "/srv/bellteam/bots/bot-8bc1fb5d/integrations/fresh-mt-20261208/run/install/runtime/data/shared/tools/auth-mediation/run-sockets",
+   "Target": "/srv/bellteam/shared/tools/auth-mediation/run-sockets",
+   "BindOptions": {}
+  },
+  {
+   "Type": "volume",
+   "Source": "centi-fresh-mt-server-state",
+   "Target": "/srv/bellteam/state/auth-mediation/run-state",
+   "VolumeOptions": {
+    "NoCopy": true,
+    "Subpath": "state/auth-mediation/run-state"
+   }
+  },
+  {
+   "Type": "volume",
+   "Source": "centi-fresh-mt-server-state",
+   "Target": "/srv/bellteam/state/auth-mediation/run-host-control",
+   "VolumeOptions": {
+    "NoCopy": true,
+    "Subpath": "state/auth-mediation/run-host-control"
+   }
+  }
+ ],
+ "volume": {
+  "CreatedAt": "2026-12-08T08:56:02+09:00",
+  "Driver": "local",
+  "Labels": {
+   "com.docker.compose.project": "centi-fresh-mt"
+  },
+  "Mountpoint": "/var/lib/docker/volumes/centi-fresh-mt-server-state/_data",
+  "Name": "centi-fresh-mt-server-state",
+  "Options": {
+   "device": "/srv/bellteam/bots/bot-8bc1fb5d/integrations/fresh-mt-20261208/run/install/runtime/server-only/state-data",
+   "o": "bind",
+   "type": "none"
+  },
+  "Scope": "local"
+ },
+ "installRoot": "/srv/bellteam/bots/bot-8bc1fb5d/integrations/fresh-mt-20261208/run/install"
+}

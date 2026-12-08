@@ -120,3 +120,33 @@ test('run host siblings writing only run-state and run-host-control do not block
   }
   assert.throws(run([bind(dir('run-host-control')), bind('/runtime/data')]), /WRITERS_RUNNING/)
 })
+
+test('run host subpath mounts of the state volume do not block; any other RW mount of that volume still does', () => {
+  const sPlan = { ...plan, roots: ['/runtime/data', '/runtime/home', '/runtime/server-only'], stateVolume: 'state-vol' }
+  const volumes = [volumeInfo('state-vol', '/docker/state-vol/_data', { optionCount: 3, type: 'none', device: '/runtime/server-only/state-data', options: 'bind' })]
+  const sub = (target, subpath) => ({ Type: 'volume', Name: 'state-vol', Source: '/docker/state-vol/_data', Destination: target, RW: true, subpath })
+  const cfg = (target, Subpath) => ({ Type: 'volume', Source: 'state-vol', Target: target, VolumeOptions: { NoCopy: true, ...(Subpath ? { Subpath } : {}) } })
+  const run = (mounts, configMounts) => { const cs = [container(mounts, { configMounts })]; return () => assertStateWritersStopped(sPlan, cs, aliases(cs, volumes, sPlan), volumes) }
+  const a = '/srv/bellteam/state/auth-mediation/run-state', b = '/srv/bellteam/state/auth-mediation/run-host-control'
+  const ok = [sub(a), sub(b)], okCfg = [cfg(a, 'state/auth-mediation/run-state'), cfg(b, 'state/auth-mediation/run-host-control/inner')]
+  assert.deepEqual(run(ok, okCfg)(), { writers: 0 })
+  assert.throws(run(ok, undefined), /WRITERS_RUNNING/)
+  assert.throws(run(ok, null), /WRITERS_RUNNING/)
+  for (const other of [undefined, 'state', 'state/auth-mediation', 'state/auth-mediation/run-state-other', 'state/rooms', '../x']) {
+    assert.throws(run([...ok, sub('/x')], [...okCfg, cfg('/x', other)]), /WRITERS_RUNNING/)
+  }
+  assert.throws(run([sub(a)], [cfg('/elsewhere', 'state/auth-mediation/run-state')]), /WRITERS_RUNNING/)
+  assert.throws(run(ok, 'bad'), /WRITER_METADATA_INVALID/)
+})
+test('real docker 29 inspect of the run host (compose.run-host.yaml) is not a writer; the body mounting the whole state volume is', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const real = JSON.parse(await readFile(new URL('./fixtures/run-host-inspect-docker-29.json', import.meta.url), 'utf8'))
+  const name = real.volume.Name, runtime = real.installRoot + '/runtime'
+  const rPlan = { roots: [runtime + '/data', runtime + '/home', runtime + '/server-only'], volume: 'cursor-vol', stateVolume: name }
+  const volumes = [volumeInfo(name, real.volume.Mountpoint, { optionCount: 3, type: 'none', device: real.volume.Options.device, options: real.volume.Options.o })]
+  const runHost = container(real.mounts, { configMounts: real.hostConfigMounts })
+  const check = cs => () => assertStateWritersStopped(rPlan, cs, aliases(cs, volumes, rPlan), volumes)
+  assert.deepEqual(check([runHost])(), { writers: 0 })
+  const body = container([{ Type: 'volume', Name: name, Source: real.volume.Mountpoint, Destination: '/srv/bellteam/state', RW: true }], { id: 'body-id' })
+  assert.throws(check([runHost, body]), error => error.message === 'SERVER_STATE_WRITERS_RUNNING' && error.writers.join() === 'body-id')
+})
