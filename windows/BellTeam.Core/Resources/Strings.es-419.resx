@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Entiendo, continuar con la compra</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Si pierdes el dispositivo principal y todos los secundarios registrados, no podrán recuperarse los datos del servidor. Esto se debe a nuestra política de privacidad: los servidores operados no guardan ningún dato que permita identificarte, esté cifrado o no. Los datos de un servidor que tú hayas preparado permanecerán en él. La suscripción no se perderá, ya que la administra Google Play.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Lee esto antes de comprar</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Iniciar o reanudar aquí</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Verificando la tienda…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Unirse desde otro dispositivo</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Si ya la usas en otro dispositivo, selecciona «Unirse desde otro dispositivo».</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Mostrar QR (Google)</value></data>

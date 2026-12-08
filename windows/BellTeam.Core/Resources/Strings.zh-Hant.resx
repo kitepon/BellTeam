@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>我已瞭解，繼續購買</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>若主裝置與所有已登記的子裝置全都遺失，伺服器端資料將無法復原。這是因為我們的隱私權政策規定，營運伺服器絕不保存任何可識別個人身分的資訊，無論是否加密。您自行架設的伺服器資料仍會保留在該伺服器。訂閱由Google Play管理，不會遺失。</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>購買前請先閱讀</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>在此裝置開始・繼續</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>正在確認商店…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>從其他裝置加入</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>若已在其他裝置使用，請選擇「從其他裝置加入」。</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>顯示QR碼（Google）</value></data>

@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>I Understand and Continue to Purchase</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>If you lose the parent device and all registered child devices, server-side data cannot be recovered. This is because our privacy policy is to store no personally identifiable information on our service servers, encrypted or otherwise. Data on servers you provide remains there. Your subscription will not be lost because it is managed by Google Play.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Please Read Before Purchase</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Start or resume on this device</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Checking the store…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Join from Another Device</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>If you already use BellTeam on another device, select “Join from Another Device.”</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Show QR (Google)</value></data>

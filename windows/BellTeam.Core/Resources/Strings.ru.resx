@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Понятно, перейти к покупке</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Если вы потеряете родительское устройство и все зарегистрированные дочерние устройства, данные на сервере восстановить нельзя. Это связано с нашей политикой конфиденциальности: сервер оператора не хранит никаких данных, позволяющих установить личность, независимо от наличия шифрования. Данные на вашем собственном сервере останутся на нём. Сама подписка не потеряется: ею управляет Google Play.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Прочитайте перед покупкой</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Начать/продолжить</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Проверяем магазин…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Присоединиться с другого устройства</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Если вы уже используете BellTeam на другом устройстве, выберите «Присоединиться с другого устройства».</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Показать QR (Google)</value></data>

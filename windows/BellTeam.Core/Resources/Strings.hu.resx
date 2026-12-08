@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Értem, tovább a vásárláshoz</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Ha elveszíti a szülőeszközt és az összes regisztrált gyermekeszközt, a szerveren tárolt adatok nem állíthatók vissza. Adatvédelmi elvünk szerint az üzemeltető szerverén sem titkosítva, sem másként nem tárolunk személyazonosításra alkalmas adatot. A saját szerverén lévő adatok azon a szerveren megmaradnak. Magát az előfizetést a Google Play kezeli, ezért az nem vész el.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Vásárlás előtt olvassa el</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Indítás/folytatás</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Áruház ellenőrzése…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Csatlakozás másik eszközről</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Ha már használja másik eszközön, válassza a „Csatlakozás másik eszközről” lehetőséget.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR megjelenítése (Google)</value></data>

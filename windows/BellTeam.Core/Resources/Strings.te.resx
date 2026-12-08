@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>అర్థమైంది, కొనుగోలుకు కొనసాగు</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>ప్రధాన పరికరంతో పాటు నమోదు చేసిన అన్ని అనుబంధ పరికరాలను కోల్పోతే, సర్వర్‌లోని డేటాను తిరిగి పొందలేరు. గుప్తీకరించినా లేకపోయినా, మిమ్మల్ని గుర్తించగల ఏ సమాచారాన్నీ నిర్వహణ సర్వర్‌లో ఉంచకూడదనే గోప్యతా విధానం ఇందుకు కారణం. మీరు ఏర్పాటు చేసిన సర్వర్‌లోని డేటా ఆ సర్వర్‌లోనే ఉంటుంది. సబ్‌స్క్రిప్షన్‌ను Google Play నిర్వహిస్తుంది కాబట్టి అది కోల్పోదు.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>కొనుగోలుకు ముందు చదవండి</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>ఈ పరికరంలో ప్రారంభించు/కొనసాగించు</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>స్టోర్‌ను తనిఖీ చేస్తున్నాం…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>మరో పరికరం నుంచి చేరండి</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>ఇప్పటికే మరో పరికరంలో ఉపయోగిస్తుంటే, “మరో పరికరం నుంచి చేరండి”ను ఎంచుకోండి.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR చూపు (Google)</value></data>

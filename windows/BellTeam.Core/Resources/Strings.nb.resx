@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Jeg forstår – fortsett til kjøp</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Hvis du mister hovedenheten og alle registrerte tilknyttede enheter, kan dataene på serveren ikke gjenopprettes. Det skyldes personvernpolicyen vår om at driftsserveren aldri lagrer personidentifiserende opplysninger, verken kryptert eller ukryptert. Data på en server du selv har satt opp, blir værende der. Selve abonnementet går ikke tapt, siden det administreres av Google Play.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Les dette før kjøpet</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Start eller fortsett på denne enheten</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Sjekker butikken…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Bli med fra en annen enhet</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Bruker du allerede en annen enhet, velger du «Bli med fra en annen enhet».</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Vis QR (Google)</value></data>

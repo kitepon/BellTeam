@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Razumem, nadaljuj na nakup</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Če izgubite glavno napravo in vse registrirane podrejene naprave, podatkov na strežniku ni mogoče obnoviti. To je posledica naše politike zasebnosti, po kateri na upravljanih strežnikih ne hranimo nobenih osebno določljivih podatkov, ne glede na šifriranje. Podatki na vašem strežniku ostanejo na njem. Naročnino upravlja Google Play, zato se ne izgubi.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Preberite pred nakupom</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Začni ali nadaljuj tukaj</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Preverjanje trgovine …</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Pridruži se iz druge naprave</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Če BellTeam že uporabljate v drugi napravi, izberite »Pridruži se iz druge naprave«.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Prikaži QR (Google)</value></data>

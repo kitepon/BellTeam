@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Ymmärrän, jatka ostoon</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Jos menetät päälaitteen ja kaikki rekisteröidyt lisälaitteet, palvelimella olevia tietoja ei voi palauttaa. Tämä johtuu tietosuojakäytännöstämme: emme säilytä ylläpitopalvelimella mitään henkilön tunnistavaa tietoa riippumatta siitä, onko se salattu. Omalla palvelimellasi olevat tiedot säilyvät siellä. Google Play hallinnoi itse tilausta, joten se ei katoa.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Lue ennen ostamista</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Aloita/jatka tällä laitteella</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Tarkistetaan kauppaa…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Liity toiselta laitteelta</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Jos BellTeam on jo käytössä toisella laitteella, valitse ”Liity toiselta laitteelta”.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Näytä QR (Google)</value></data>

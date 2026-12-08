@@ -68,6 +68,8 @@ public static class LocalFormText
     public static string ValidUntil(DateTimeOffset expiry) => CoreStrings.LocalForm_ValidUntil_1(expiry.ToLocalTime().ToString(CoreStrings.Pattern_Time));
     public static string FirstSignIn  => CoreStrings.LocalForm_FirstSignIn_1;
     // Contract 1.68 11.12 (Android's layer 1 and 2): the join button's label is the contract's; the lead and 戻る are BellTeam's (wording for Rapi's table).
+    public static string StartHere  => CoreStrings.LocalForm_StartHere_1;
+    public static string Checking  => CoreStrings.LocalForm_Checking_1;
     public static string JoinFromOther  => CoreStrings.LocalForm_JoinFromOther_1;
     public static string JoinLead  => CoreStrings.LocalForm_JoinLead_1;
     public static string JoinBack  => CoreStrings.LocalForm_JoinBack_1;

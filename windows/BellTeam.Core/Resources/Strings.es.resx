@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Entiendo y quiero comprar</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Si pierdes el dispositivo principal y todos los secundarios registrados, no podrás recuperar los datos del servidor. Esto se debe a nuestra política de privacidad: nuestros servidores no guardan ningún dato que permita identificarte, esté cifrado o no. Los datos de tu propio servidor permanecerán en él. La suscripción no se perderá porque la gestiona Google Play.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Lee esto antes de comprar</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Iniciar/reanudar aquí</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Comprobando la tienda…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Unirse desde otro dispositivo</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Si ya usas BellTeam en otro dispositivo, selecciona «Unirse desde otro dispositivo».</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Mostrar QR (Google)</value></data>

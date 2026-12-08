@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Đã hiểu, tiếp tục mua</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Nếu mất thiết bị cha và tất cả thiết bị con đã đăng ký, dữ liệu trên máy chủ sẽ không thể khôi phục. Đây là do chính sách bảo vệ quyền riêng tư: máy chủ vận hành không lưu bất kỳ thông tin nhận dạng cá nhân nào, dù có mã hóa hay không. Dữ liệu trên máy chủ do bạn tự chuẩn bị vẫn còn trên máy chủ đó. Gói đăng ký do Google Play quản lý nên sẽ không bị mất.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Vui lòng đọc trước khi mua</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Bắt đầu/tiếp tục trên máy này</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Đang kiểm tra cửa hàng…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Tham gia từ thiết bị khác</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Nếu đã dùng trên thiết bị khác, hãy chọn “Tham gia từ thiết bị khác”.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Hiện QR (Google)</value></data>

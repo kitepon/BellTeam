@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>ਸਮਝਿਆ, ਖਰੀਦੋ</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>ਜੇ ਮੁੱਖ ਡਿਵਾਈਸ ਅਤੇ ਰਜਿਸਟਰ ਕੀਤੇ ਸਾਰੇ ਚਾਈਲਡ ਡਿਵਾਈਸ ਗੁਆ ਬੈਠੋ, ਤਾਂ ਸਰਵਰ ਦਾ ਡਾਟਾ ਮੁੜ ਪ੍ਰਾਪਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।ਕਾਰਨ ਇਹ ਗੋਪਨੀਯਤਾ ਨੀਤੀ ਹੈ ਕਿ ਸੰਚਾਲਿਤ ਸਰਵਰ ’ਤੇ, ਇਨਕ੍ਰਿਪਟ ਹੋਵੇ ਜਾਂ ਨਾ, ਕੋਈ ਵੀ ਨਿੱਜੀ ਪਛਾਣਯੋਗ ਜਾਣਕਾਰੀ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ।ਤੁਹਾਡੇ ਆਪਣੇ ਸਰਵਰ ਦਾ ਡਾਟਾ ਉਸੇ ਸਰਵਰ ’ਤੇ ਰਹੇਗਾ।ਗਾਹਕੀ Google Play ਸੰਭਾਲਦਾ ਹੈ, ਇਸ ਲਈ ਉਹ ਨਹੀਂ ਗੁਆਚੇਗੀ।</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>ਖਰੀਦਣ ਤੋਂ ਪਹਿਲਾਂ ਪੜ੍ਹੋ</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਸ਼ੁਰੂ/ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>ਸਟੋਰ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ਤੋਂ ਜੁੜੋ</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>ਜੇ ਤੁਸੀਂ ਪਹਿਲਾਂ ਹੀ ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ’ਤੇ ਵਰਤ ਰਹੇ ਹੋ, “ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ਤੋਂ ਜੁੜੋ” ਚੁਣੋ।</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR ਦਿਖਾਓ (Google)</value></data>

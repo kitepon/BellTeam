@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Rozumiem, przejdź do zakupu</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Jeśli utracisz urządzenie nadrzędne i wszystkie zarejestrowane urządzenia podrzędne, danych na serwerze operatora nie będzie można odzyskać. Wynika to z polityki prywatności: serwery operatora nie przechowują żadnych danych umożliwiających identyfikację osoby, niezależnie od tego, czy są szyfrowane. Dane na własnym serwerze pozostaną na nim. Sama subskrypcja jest zarządzana przez Google Play, więc nie zostanie utracona.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Przeczytaj przed zakupem</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Zacznij/wznów na tym urządzeniu</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Sprawdzanie sklepu…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Dołącz z innego urządzenia</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Jeśli używasz już BellTeam na innym urządzeniu, wybierz „Dołącz z innego urządzenia”.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Pokaż QR (Google)</value></data>

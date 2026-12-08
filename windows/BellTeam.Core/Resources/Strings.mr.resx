@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>समजले, खरेदीकडे जा</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>मुख्य डिव्हाइस आणि नोंदवलेली सर्व दुय्यम डिव्हाइस हरवल्यास सर्व्हरवरील डेटा पुनर्प्राप्त करता येणार नाही. कारण, एन्क्रिप्शन असो वा नसो, सेवा सर्व्हरवर व्यक्तीची ओळख पटवणारी कोणतीही माहिती न ठेवण्याचे आमचे गोपनीयता धोरण आहे. तुम्ही स्वतः तयार केलेल्या सर्व्हरवरील डेटा त्याच सर्व्हरवर राहील. सदस्यता Google Play व्यवस्थापित करत असल्याने ती गमावली जाणार नाही.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>खरेदीपूर्वी हे वाचा</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>या डिव्हाइसवर सुरू/पुन्हा सुरू करा</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>स्टोअर तपासत आहे…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>दुसऱ्या डिव्हाइसवरून सहभागी व्हा</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>BellTeam आधीच दुसऱ्या डिव्हाइसवर वापरत असल्यास “दुसऱ्या डिव्हाइसवरून सहभागी व्हा” निवडा.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR दाखवा (Google)</value></data>

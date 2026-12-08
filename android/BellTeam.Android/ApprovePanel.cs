@@ -48,6 +48,7 @@ public sealed class ApprovePanel : StackPanel
         Children.Add(paste);
         Children.Add(Button(LocalFormText.PasteUse, UsePastedAsync, false));
         if (returnLink is { } back) RenderReturn(back);
+        if (busy && asking is null) Children.Add(new ProgressBar { IsIndeterminate = true, Width = 72, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0) });   // 1.73: a spinner during sign-in and the answer
         if (result is not null) Children.Add(Text(result, 14, Ink, FontWeight.SemiBold, new Thickness(0, 12, 0, 0)));
         if (failure is not null) Children.Add(Banner(failure));
     }

@@ -59,6 +59,7 @@ public sealed class AccountCard : StackPanel
             if (!owned && product is null) product = (await local.ProductDetailsAsync([LocalFormIds.ProductId], subscription: true)).FirstOrDefault();
         }
         catch (LoginBillingException error) { owned = false; failure = StoreAccountText.Failure(error.Code, error.Reason); }
+        if (owned) try { AccountStore.EnsureParentKey(); } catch (LoginBillingException error) { failure = LocalFormText.Failure(error.Code, null); }   // contract 1.73 (11.2): the parent's key is made with no sign-in
         if (token.IsCancellationRequested) return;
         if (before && !Entitled) notice = LocalFormText.PeriodEnded;
         if (before != Entitled) EntitledChanged?.Invoke();
@@ -109,13 +110,18 @@ public sealed class AccountCard : StackPanel
 
     private bool joining;   // contract 1.68 11.12 layer 2: the child-join screen (Apple and Google), opened without any sign-in
 
-    // Layer 1, the parent button: Google signs in on this phone (the store's own vendor). A listed account (freeAccounts, store "free": Play's reviewer) is paid by its sign-in alone.
-    private Task ParentAsync() => RunAsync(async local =>
+    // Layer 1, the parent button (contract 1.73): no sign-in. Play's purchases are read first; an active one resumes at once (the tail ReloadAsync makes the unbound key and raises EntitledChanged),
+    // otherwise the compact purchase confirmation opens (WarningPanel) and its button goes to the Play sheet.
+    private async Task ParentAsync()
     {
-        attempt = CancellationTokenSource.CreateLinkedTokenSource(token); Render();
-        await local.SignInLocalAsync(MainActivity.Current).WaitAsync(attempt.Token);
-        if (local.PaidUntil() is { } listed) { paid = listed; notice = LocalFormText.PaidOk; }
-    });
+        await RunAsync(async local =>
+        {
+            if ((await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId))) return;
+            product ??= (await local.ProductDetailsAsync([LocalFormIds.ProductId], subscription: true)).FirstOrDefault();
+            warning = product is not null;
+        });
+        if (!Entitled && product is null && failure is null && !token.IsCancellationRequested) { failure = StoreAccountText.NotConfigured; Render(); }
+    }
 
     // Layer 2, one try: makeRequest signs in once itself (never SignInLocalAsync first), then the QR waits for the parent device; every failure ends the try with its sentence and the next step is a new QR.
     private Task RequestAsync(string provider) => RunAsync(async local =>
@@ -146,13 +152,18 @@ public sealed class AccountCard : StackPanel
         var inner = new StackPanel();
         if (notice is not null) inner.Children.Add(Text(notice, 14, Ink, FontWeight.SemiBold, new Thickness(0, 0, 0, 8)));
         foreach (var way in Ways(stretch: true)) inner.Children.Add(way);   // Apple's rule: its button is black and the first, and the only black one
-        if (busy && attempt is { } signing) { inner.Children.Add(Text(SignInText.Waiting, 13, Muted, null, new Thickness(0, 12, 0, 0))); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); inner.Children.Add(stop); }
-        if (failure is not null) inner.Children.Add(Banner(failure));
+        if (busy) inner.Children.Add(Progress(attempt is null ? LocalFormText.Checking : SignInText.Waiting));   // 1.73: a spinner during store and network work, beside the pressed button
+        if (busy && attempt is { } signing) { var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); inner.Children.Add(stop); }
+        if (failure is not null) inner.Children.Add(Banner(failure));   // 1.73: the error stays in the card, under the buttons
         Children.Add(SettingsUi.Card(inner));
-        if (PurchaseButton() is { } buy) Children.Add(buy);
-        // F9: a signed-in phone that is not paid (or whose period ended) can still sign out and delete the account from the first screen.
-        if (Local?.KeptSignIn() is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); paid = null; Render(); return Task.CompletedTask; }, Look.Secondary));
-        RenderDelete();
+    }
+
+    private static Control Progress(string words)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(0, 12, 0, 0) };
+        row.Children.Add(new ProgressBar { IsIndeterminate = true, Width = 72, VerticalAlignment = VerticalAlignment.Center });
+        var text = Text(words, 13, Muted); text.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(text);
+        return row;
     }
 
     // Contract 1.68 11.12 (the Owner 2026-12-03): layer 1 = this store's own vendor (Google) beside 「別の端末から参加する」, no sign-in needed to join; layer 2 = Apple and Google, each one makeRequest.
@@ -162,9 +173,7 @@ public sealed class AccountCard : StackPanel
         {
             if (product?.Offers.FirstOrDefault()?.Phases.FirstOrDefault(phase => phase.PriceMicros == 0) is { } free && StoreAccountText.FreeFirst(free.BillingPeriod) is { } freeLine)
                 yield return Text(free.BillingPeriod == "P1M" ? FreePeriod : freeLine, 15, Ink, FontWeight.Bold, new Thickness(0, 6, 0, 0));   // the Play offer's own free phase, as read from Play
-            else if (product is not null) yield return Text(AndroidStrings.AccountCard_Renewal, 13, Ink, null, new Thickness(0, 6, 0, 0));   // F14: no free phase from Play, the renewal sentence still shows
-            yield return Text(LocalFormText.JoinLead, 13, Secondary, null, new Thickness(0, 6, 0, 8));
-            yield return Way(LocalFormText.Google, ParentAsync, Look.Google, stretch);
+            yield return Way(LocalFormText.StartHere, ParentAsync, Look.Primary, stretch);   // contract 1.73: the two choices only; the renewal and loss notices live in the purchase confirmation (WarningPanel)
             yield return Way(LocalFormText.JoinFromOther, () => { joining = true; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
             yield break;
         }
@@ -226,17 +235,12 @@ public sealed class AccountCard : StackPanel
         else if (paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); paid = null; EntitledChanged?.Invoke(); Render(); return Task.CompletedTask; }, Look.Secondary));
         else
         {
-            if (product is not null)
-            {
-                var price = product.Offers.FirstOrDefault()?.Phases.LastOrDefault(phase => phase.PriceMicros > 0);   // a free-trial phase comes first
-                Children.Add(Button(price is not null ? StoreAccountText.Buy(price.FormattedPrice, price.BillingPeriod) : StoreAccountText.Buy(product.OneTimePrice?.FormattedPrice ?? product.Title),
-                    AskBuy, Look.Primary));
-            }
             Children.Add(Text(LocalFormText.Title, 16, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)));
             Children.Add(Text(LocalFormText.Lead, 13, Muted, null, new Thickness(0, 6, 0, 0)));
             foreach (var way in Ways(stretch: false)) Children.Add(way);
         }
         // Apple's sign-in runs in a browser tab that gives no signal when the person closes it: the library waits for the return, so this is the way out.
+        if (busy && request is null) Children.Add(Progress(attempt is null ? LocalFormText.Checking : SignInText.Waiting));
         if (busy && request is null && attempt is { } signing) { Children.Add(Text(StoreAccountText.SigningInWeb, 13, Muted, null, new Thickness(0, 12, 0, 0))); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); Children.Add(stop); }
         if (!owned && request is null) Children.Add(Button(StoreAccountText.Refresh, async () => { await ReloadAsync(); if (failure is null) { notice = Entitled ? AndroidStrings.AccountCard_RecheckedYes : AndroidStrings.AccountCard_RecheckedNo; Render(); } }, Look.Secondary));
         RenderDelete();

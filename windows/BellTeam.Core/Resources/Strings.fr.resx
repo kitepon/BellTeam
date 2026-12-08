@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Compris, poursuivre l’achat</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Si vous perdez l’appareil parent et tous les appareils enfants enregistrés, les données du serveur ne pourront pas être restaurées. Cela découle de notre politique de confidentialité : le serveur d’exploitation ne conserve aucune information permettant de vous identifier, chiffrée ou non. Les données d’un serveur que vous gérez restent sur celui-ci. L’abonnement est géré par Google Play et ne sera pas perdu.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>À lire avant l’achat</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Démarrer/reprendre ici</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Vérification du store…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Rejoindre depuis un autre appareil</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Si vous utilisez déjà BellTeam sur un autre appareil, sélectionnez « Rejoindre depuis un autre appareil ».</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Afficher le QR (Google)</value></data>

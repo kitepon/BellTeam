@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>સમજીને ખરીદી તરફ આગળ વધો</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>મુખ્ય ઉપકરણ અને નોંધાયેલા તમામ ગૌણ ઉપકરણો ગુમાવશો તો સર્વર પરનો ડેટા પુનઃપ્રાપ્ત કરી શકાશે નહીં. કારણ કે અમારી ગોપનીયતા નીતિ મુજબ સેવા સંચાલકના સર્વર પર વ્યક્તિને ઓળખી શકે એવી કોઈ માહિતી રાખવામાં આવતી નથી, એન્ક્રિપ્ટેડ હોય કે ન હોય. તમારા પોતાના સર્વરનો ડેટા ત્યાં જ રહેશે. સબ્સ્ક્રિપ્શન Google Play સંભાળે છે, તેથી તે ગુમાશે નહીં.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>ખરીદી પહેલાં વાંચો</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>આ ઉપકરણ પર શરૂ/ફરી શરૂ કરો</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>સ્ટોર તપાસી રહ્યાં છીએ…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>બીજા ઉપકરણથી જોડાઓ</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>જો તમે પહેલેથી બીજા ઉપકરણ પર વાપરો છો, તો “બીજા ઉપકરણથી જોડાઓ” પસંદ કરો.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR બતાવો (Google)</value></data>

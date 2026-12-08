@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Begrepen, doorgaan met kopen</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Als je het hoofdapparaat en alle geregistreerde secundaire apparaten verliest, kunnen de servergegevens niet worden hersteld. Dit komt door ons privacybeleid om op de server van de aanbieder geen persoonlijk identificeerbare gegevens op te slaan, versleuteld of niet. Gegevens op je eigen server blijven daar staan. Het abonnement gaat niet verloren, omdat Google Play dit beheert.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Lees dit vóór aankoop</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Hier starten/hervatten</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Store controleren…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Deelnemen vanaf ander apparaat</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Gebruik je BellTeam al op een ander apparaat, kies dan ‘Deelnemen vanaf ander apparaat’.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QR tonen (Google)</value></data>

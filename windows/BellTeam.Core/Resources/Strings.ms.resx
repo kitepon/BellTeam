@@ -394,6 +394,8 @@
   <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Faham dan teruskan pembelian</value></data>
   <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Jika peranti induk dan semua peranti anak berdaftar hilang, data pada pelayan tidak dapat dipulihkan. Ini kerana dasar privasi kami tidak menyimpan sebarang maklumat yang boleh mengenal pasti individu pada pelayan kendalian kami, sama ada disulitkan atau tidak. Data pada pelayan yang anda sediakan sendiri kekal di pelayan itu. Langganan tidak hilang kerana langganan tersebut diurus oleh Google Play.</value></data>
   <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Baca sebelum membeli</value></data>
+  <data name="LocalForm_StartHere_1" xml:space="preserve"><value>Mula/sambung pada peranti ini</value></data>
+  <data name="LocalForm_Checking_1" xml:space="preserve"><value>Sedang menyemak gedung…</value></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Sertai dari peranti lain</value></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Jika anda sudah menggunakannya pada peranti lain, pilih “Sertai dari peranti lain”.</value></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>Papar QR (Google)</value></data>
