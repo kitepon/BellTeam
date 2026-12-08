@@ -50,35 +50,14 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertTrue(role.canEnroll)
     }
 
-    func testRegisteredChildCanReachRecoveryWithoutKeptSignIn() async throws {
+    /// Contract 1.73 (11.2): a parent starts with an unbound key and no sign-in; the first sign-in binds that same key in place, with no leave.
+    func testTheFirstSignInBindsTheUnboundKeyInPlace() async throws {
         let keys = DeviceKeys(store: InMemoryPassStore())
-        _ = try await keys.use(provider: "apple", subject: "registered-child") {}
-        let appId = "dev.kitepon.bellbot"
-        let account = LocalAccount(productId: "p")
-        let form = LocalForm(
-            rules: account.rules,
-            anchor: {
-                XCTFail("An already completed promotion should not reopen sign-in.")
-                return ASPresentationAnchor()
-            },
-            store: InMemoryPassStore(),
-            keyholes: try LocalKeyholes(appId: appId, keys: keys)
-        )
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [DeviceRoleRecoveryProtocol.self]
-        let session = URLSession(configuration: configuration)
-        defer { session.invalidateAndCancel() }
-        let base = try XCTUnwrap(URL(string: "https://bell.test.invalid/api/device-roles"))
-        let client = try KeyholeClient(origin: base, appId: appId, keys: keys, session: session)
-        let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client)
-
-        let keptSignIn = await form.keptSignIn()
-        XCTAssertNil(keptSignIn)
-        let child = try await client.me()
-        XCTAssertEqual(child.role, .child)
-        let parent = try await RegisteredDeviceRecoveryCard.recoverRegisteredChild(recovery, provider: "apple")
-        XCTAssertEqual(parent.entry, child.entry)
-        XCTAssertEqual(parent.role, .parent)
+        let unbound = try keys.ensureUnboundKey()
+        XCTAssertEqual(try keys.ensureUnboundKey(), unbound)
+        let bound = try await keys.use(provider: "apple", subject: "parent", leave: { XCTFail("an unbound key binds with no leave") })
+        XCTAssertEqual(bound, unbound)
+        XCTAssertEqual(try keys.ensureUnboundKey(), unbound)
     }
 
     func testRoleEnrollmentRetainsAnAddForRetry() async throws {
@@ -141,7 +120,7 @@ final class LocalAccountTests: XCTestCase {
         let session = URLSession(configuration: configuration)
         let client = try KeyholeClient(origin: base, appId: appId, keys: keys, session: session)
         let form = LocalForm(rules: LocalAccount(productId: "p").rules, anchor: { ASPresentationAnchor() }, store: InMemoryPassStore())
-        let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client)
+        let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client, keys: keys)
 
         return (recovery, add, session)
     }
@@ -171,18 +150,15 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertEqual(AccountDeletionWords.signOut, "サインアウト")
     }
 
-    /// Contract 1.69 11.13 rule 1: the warning carries the Owner's privacy reason and the four points.
-    func testThePurchaseWarningCarriesTheFourPoints() {
-        XCTAssertTrue(LocalAccount.PurchaseWarning.privacy.contains("運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のため"))
-        XCTAssertTrue(LocalAccount.PurchaseWarning.lost.contains("すべての子の端末を失うと"))
-        XCTAssertTrue(LocalAccount.PurchaseWarning.child.contains("少なくとも1台登録"))
-        XCTAssertTrue(LocalAccount.PurchaseWarning.child.contains("WindowsとLinuxのPCは子として登録できますが、親には昇格できません"))
-        XCTAssertTrue(LocalAccount.PurchaseWarning.replace.contains("QRで親を引き継いでください"))
+    /// Contract 1.74 11.13: two plain lines under the buttons; the lost-devices warning is gone.
+    func testTheFootnoteIsTwoPlainLines() {
+        XCTAssertEqual(LocalAccount.dataNotice, "BellTeamのデータは、ご自身のサーバーに保存されます。")
+        XCTAssertTrue(LocalAccount.subscriptionNotice.contains("App Storeで管理され、自動で更新されます"))
+        XCTAssertFalse((LocalAccount.dataNotice + LocalAccount.subscriptionNotice).contains("失う"))
     }
 
     func testTheGuidanceIsBellTeamsOwnWordForWord() {
         XCTAssertEqual(LocalAccount.signInGuidance, "すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。")
-        XCTAssertEqual(LocalAccount.firstUseGuidance, "すでにほかの端末で使っている方は、サインインせずに「別の端末から参加する」を選んでください。")
         XCTAssertEqual(LocalAccount.freePeriodNotice, "最初の1か月は無料です（App Storeの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。")
         XCTAssertEqual(LocalAccount.qrGuidance, "親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。")
     }

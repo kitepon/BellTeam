@@ -26,21 +26,30 @@ final class RegisteredDeviceRecovery: ObservableObject {
     let base: URL
     let form: LocalForm
     let client: KeyholeClient
+    let keys: DeviceKeys
     @Published private(set) var enrollmentCode: String?
     @Published private(set) var pendingAdd: Add?
     private var enrollment: LocalRequest?
 
-    init(base: URL, form: LocalForm, client: KeyholeClient) {
+    init(base: URL, form: LocalForm, client: KeyholeClient, keys: DeviceKeys) {
         self.base = base
         self.form = form
         self.client = client
+        self.keys = keys
     }
 
     var enrollmentExpiresAt: Date? { enrollment?.expiresAt }
 
-    func startParent(provider: String) async throws -> KeyholeEntry {
-        try await form.signInLocal(provider)
+    /// 1.73 (11.2): a parent needs no Apple or Google sign-in to start. The kept key (or a new unbound one) starts the entry; the first sign-in binds that same key in place.
+    func startParent() async throws -> KeyholeEntry {
+        _ = try keys.ensureUnboundKey()
         return try await client.start()
+    }
+
+    /// Layer 1: the entry this device already has, else a new one (the unbound key exists already).
+    func openEntry() async throws {
+        do { _ = try await client.me() }
+        catch let error as LoginBillingError where error.code == "key_missing" || error.code == "not_signed_in" { _ = try await client.start() }
     }
 
     func requestChildCode(provider: String) async throws {
@@ -121,6 +130,8 @@ final class LocalAccount: ObservableObject {
     private let form: LocalForm
     private var registeredRecovery: RegisteredDeviceRecovery?
     let rules: LocalRules
+    /// The parent key of this device, shared by Layer 1 (made unbound, no sign-in) and the roles form (bound in place at the first sign-in).
+    private let keys = DeviceKeys(store: KeychainPassStore(service: "dev.kitepon.loginbilling.keyholes.bellteam"))
     private var updates: Task<Void, Never>?
     /// The purchase this session just made and verified itself: the Store's entitlement list can lag behind it (Sandbox, 4G), so `start()` keeps it until it ends or the device signs out.
     private var verifiedPurchase: Paid?
@@ -158,21 +169,12 @@ final class LocalAccount: ObservableObject {
     static let signInGuidance = String(localized: "すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。")
     static let qrGuidance = String(localized: "親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。")
 
-    /// Layer 1 (contract 1.68 11.12): beside the child join button, so a person already using another device does not start a second entry.
-    static let firstUseGuidance = String(localized: "すでにほかの端末で使っている方は、サインインせずに「別の端末から参加する」を選んでください。")
-
     /// Layer 1 (contract 1.68/1.69 11.12, Owner addendum 2026-12-03): the App Store introductory offer, announced on the main screen. Matches the store: ASC 6816773787 has one FREE_TRIAL, ONE_MONTH, JPN, no end date.
     static let freePeriodNotice = String(localized: "最初の1か月は無料です（App Storeの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。")
 
-    /// Purchase-time warning (contract 1.69 11.13 rule 1), shown above every 購読する button before the store purchase. Four points: privacy reason, all-devices-lost disclaimer, child registration advice, device replacement.
-    enum PurchaseWarning {
-        static let title = String(localized: "購読する前に、必ずお読みください")
-        static let lost = String(localized: "親の端末と、登録したすべての子の端末を失うと、運営のサーバーにある端末の登録は取り戻せません。その場合、新しい端末では新しく登録し直しになります。購読そのものはApp Storeで管理され、解約や復元はApp Storeからできます。自分のBellTeamサーバーのデータは、自分のサーバーに残ります。")
-        static let privacy = String(localized: "これは、運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のためです。")
-        static let child = String(localized: "親の端末が壊れたり失くなったりしても子の端末から親に昇格できるよう、スマホ・タブレット・Macの子の端末を少なくとも1台登録しておくことを強くお勧めします。WindowsとLinuxのPCは子として登録できますが、親には昇格できません。")
-        static let replace = String(localized: "機種変更では、今の親の端末が動くうちに、新しい端末へQRで親を引き継いでください。")
-        static let renewal = String(localized: "購読は、期間が終わる24時間前までに解約しない限り、自動で更新されます。解約は、iPhoneとiPadでは「設定」→ 自分の名前 →「サブスクリプション」→ BellTeam →「サブスクリプションをキャンセルする」、Macでは App Store →「アカウント」→「サブスクリプション」から行います。")
-    }
+    /// Layer 1 footnote (contract 1.74 11.13): at most two lines under the buttons. Never says what happens when every device is lost.
+    static let dataNotice = String(localized: "BellTeamのデータは、ご自身のサーバーに保存されます。")
+    static let subscriptionNotice = String(localized: "購読はApp Storeで管理され、自動で更新されます。解約と復元もApp Storeからできます。")
 
     var offersGoogle: Bool { rules.googleClientId != nil }
     var hasLiveContract: Bool { paid != nil }
@@ -211,7 +213,6 @@ final class LocalAccount: ObservableObject {
         registeredRecovery?.cancelEnrollment()
         registeredRecovery = nil
         let appId = "dev.kitepon.bellbot"
-        let keys = DeviceKeys(store: KeychainPassStore(service: "dev.kitepon.loginbilling.keyholes.bellteam"))
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = cookieStorage
         let session = URLSession(configuration: configuration, delegate: SecretRedirectDelegate(), delegateQueue: nil)
@@ -223,7 +224,7 @@ final class LocalAccount: ObservableObject {
             store: KeychainPassStore(service: "dev.kitepon.loginbilling.local.roles.bellteam"),
             keyholes: keyholes
         )
-        let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client)
+        let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client, keys: keys)
         registeredRecovery = recovery
         return recovery
     }
@@ -258,30 +259,50 @@ final class LocalAccount: ObservableObject {
         checked = true
     }
 
-    func purchase() async {
-        await run {
-            switch try await self.form.purchaseLocal(self.productId) {
-            case .purchased(let own):
-                UserDefaults.standard.removeObject(forKey: Self.signedOutKey)
-                // Verify the purchase the Store just returned instead of waiting for the entitlement list; a refusal throws its code to the screen.
-                let proof = try verifyAppleTransaction(own.jws, rules: self.rules.apple, now: Date())
-                guard proof.productId == self.productId else { throw LoginBillingError(code: "product_unknown") }
-                self.verifiedPurchase = Paid(productId: proof.productId, until: proof.until, store: "apple")
-                self.message = String(localized: "購読が有効になりました。")
-            case .cancelled: break
-            case .pending: self.message = String(localized: "Appleで購入の承認を待っています。")
-            }
+    func purchase() async { await run { try await self.buy() } }
+
+    private func buy() async throws {
+        switch try await form.purchaseLocal(productId) {
+        case .purchased(let own):
+            UserDefaults.standard.removeObject(forKey: Self.signedOutKey)
+            // Verify the purchase the Store just returned instead of waiting for the entitlement list; a refusal throws its code to the screen.
+            let proof = try verifyAppleTransaction(own.jws, rules: rules.apple, now: Date())
+            guard proof.productId == productId else { throw LoginBillingError(code: "product_unknown") }
+            verifiedPurchase = Paid(productId: proof.productId, until: proof.until, store: "apple")
+            message = String(localized: "購読が有効になりました。")
+        case .cancelled: break
+        case .pending: message = String(localized: "Appleで購入の承認を待っています。")
         }
     }
 
-    /// Layer 1 parent button (contract 1.68 11.12): this device's own store vendor signs in, then the entry starts (start reads the store). No QR; a device that pays opens the app.
-    func startAsParent() async {
+    /// Layer 1 primary button and Settings 購読する (contract 1.74 11.12/11.13): no sign-in, no intermediate sheet. The store's own entitlements decide: active means resume at once for 0 yen; none opens the native purchase sheet in this one tap, its returned proof verified at once (`buy`).
+    /// `entry` is the product's step that starts the entry (it may do nothing while no server is set); it runs once the store says this device is paid.
+    func startHere(entry: @escaping () async throws -> Void) async {
         await run {
-            try await self.form.signInLocal("apple")
             UserDefaults.standard.removeObject(forKey: Self.signedOutKey)
             await self.start()
-            self.message = self.hasLiveContract ? String(localized: "購読を確認しました。") : String(localized: "Appleでサインインしました。購読はまだありません。下の「購読する」で始められます。")
+            if !self.hasLiveContract {
+                try await self.buy()
+                guard self.verifiedPurchase != nil else { return }
+            }
+            try await self.startEntry(entry)
         }
+    }
+
+    /// 1.73: the parent key exists (unbound, no sign-in) before the entry step, which needs a server and does nothing without one.
+    /// 1.74: a start that found no server is remembered (`entryPendingKey`, set by `openEntry(for:)`) and finished by `resumePendingEntry` once the server is entered.
+    private func startEntry(_ entry: () async throws -> Void) async throws {
+        _ = try keys.ensureUnboundKey()
+        try await entry()
+    }
+
+    static let entryPendingKey = "bellbot.localAccount.entryPending"
+
+    /// Runs the entry a paid start left open for lack of a server. A device that was only approved by a parent never set the flag, so it never starts an entry of its own.
+    func resumePendingEntry(for store: AppStore) async {
+        guard UserDefaults.standard.bool(forKey: Self.entryPendingKey), hasLiveContract, store.serverURL != nil else { return }
+        await run { try await self.openEntry(for: store) }
+        if errorText == nil { UserDefaults.standard.removeObject(forKey: Self.entryPendingKey) }
     }
 
     /// 「購入を復元」: App Storeの履歴を同期して、読み直す。
@@ -320,9 +341,7 @@ final class LocalAccount: ObservableObject {
     /// A return link (lbr1) the parent copied, pasted on the waiting screen: the open request takes it, as when the link is opened.
     func takePasted(_ text: String) async {
         guard isLibraryQR(text) else { errorText = ApproveCodeWords.notACode; return }
-        errorText = nil
-        do { _ = try await form.take(text); await start() }
-        catch { errorText = Self.words(error) }
+        await run { _ = try await self.form.take(text) }
     }
 
     /// 払っている端末: 相手のQRを読んで、確認のあと、このStoreの購入の証明を返す。
@@ -343,10 +362,12 @@ final class LocalAccount: ObservableObject {
     func approve(_ qr: String) async {
         outcome = nil
         returnLink = nil
+        // F2: with a server the answer runs on the roles form, so the first sign-in binds the unbound parent key in place and the add is signed with it (§11.2); with none there is no entry to add to.
+        let answering = registeredRecovery?.form ?? form
         await run {
             switch try await Self.answerWithSignIn(ask: { [weak self] in await self?.ask() ?? false },
-                                                   answer: { confirm in try await self.form.answer(qr: qr, confirm: confirm) },
-                                                   signIn: { try await self.form.signInLocal("apple") }) {
+                                                   answer: { confirm in try await answering.answer(qr: qr, confirm: confirm) },
+                                                   signIn: { try await answering.signInLocal("apple") }) {
             case .sent: self.message = String(localized: "確認の返事を送りました。")
             case .noPurchase: self.errorText = String(localized: "この端末には購読がありません。先に購読してください。")
             case .declined: break

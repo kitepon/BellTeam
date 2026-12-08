@@ -10,10 +10,12 @@ enum FirstScreenWords {
 /// The app, or the first approval screen when this device's own store check found nothing paid (a540). It stands before every other screen, the server setup included: the local form needs no server.
 struct ReadyGate<Content: View>: View {
     @ObservedObject var billing: BillingStore
+    @EnvironmentObject private var store: AppStore
     @ViewBuilder let content: Content
 
     var body: some View {
-        if billing.requiresPurchase { FirstApprovalView() } else { content }
+        if billing.requiresPurchase { FirstApprovalView() }
+        else { content.task(id: store.serverURL) { await store.localAccount.resumePendingEntry(for: store) } }
     }
 }
 
@@ -25,7 +27,6 @@ struct FirstApprovalView: View {
     private struct Content: View {
         @ObservedObject var account: LocalAccount
         @EnvironmentObject private var store: AppStore
-        @State private var confirmingChange = false
         @State private var joining = false
         /// Layer 2: the new phone takes the parent role from a working old parent (makeRequest handOver; contract 1.69 11.13 rule 2).
         @State private var handOver = false
@@ -35,13 +36,7 @@ struct FirstApprovalView: View {
                 BellBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
-                        if let request = account.request { waiting(request) } else { signIn }
-                        purchase
-                        AccountExitButtons(account: account)
-                        if store.serverURL != nil {
-                            Button("接続先を変更") { confirmingChange = true }
-                                .buttonStyle(.bordered).accessibilityIdentifier("first-screen-change-server")
-                        }
+                        if let request = account.request { waiting(request) } else { start }
                     }
                     .padding(.horizontal, 24)
                     .frame(maxWidth: 620)
@@ -49,16 +44,10 @@ struct FirstApprovalView: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            .confirmationDialog("接続先を変更しますか？", isPresented: $confirmingChange, titleVisibility: .visible) {
-                Button("接続先を変更") { Task { await store.changeServer() } }
-            } message: {
-                Text("今のサーバーからログアウトして、接続先の入力に戻ります。")
-            }
         }
 
-        /// Layer 1 (contract 1.68 11.12, parent one layer / child two layers): this device's own vendor (Apple) as the parent, beside the child join button.
-        /// No sign-in stands before the join button. Google is not offered here: an iPhone, iPad or Mac cannot pay through Google Play (Owner 2026-12-03); Google lives in Layer 2.
-        @ViewBuilder private var signIn: some View {
+        /// Layer 1 and 2 (contract 1.74 11.12): a pure two-choice screen. No Apple or Google sign-in stands before the start button, and no device or subscription management lives here (Settings).
+        @ViewBuilder private var start: some View {
             VStack(spacing: 8) {
                 Image("BellAppIcon").resizable().scaledToFit().frame(width: 88, height: 88)
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous)).accessibilityHidden(true)
@@ -71,27 +60,34 @@ struct FirstApprovalView: View {
             .frame(maxWidth: .infinity)
             if joining { joinChoice } else {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(LocalAccount.freePeriodNotice).font(.subheadline.weight(.semibold)).foregroundStyle(BellTheme.ink)
+                    Button { Task { await account.startHere { try await account.openEntry(for: store) } } } label: { Text("この端末で始める・再開").frame(maxWidth: .infinity) }
+                        .buttonStyle(.borderedProminent).controlSize(.large)
+                        .disabled(account.busy).accessibilityIdentifier("first-screen-start")
+                    Text(LocalAccount.freePeriodNotice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                         .accessibilityIdentifier("first-screen-free-period")
-                    Text(LocalAccount.firstUseGuidance).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
-                        .accessibilityIdentifier("first-screen-signin-guidance")
-                    Button { Task { await account.startAsParent() } } label: { Text("Appleでサインイン（はじめて使う）").frame(maxWidth: .infinity) }
-                        .buttonStyle(.borderedProminent).tint(.black).controlSize(.large)
-                        .disabled(account.busy).accessibilityIdentifier("first-screen-apple")
-                    Button { joining = true } label: { Text("別の端末から参加する").frame(maxWidth: .infinity) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalAccount.dataNotice)
+                        Text(LocalAccount.subscriptionNotice)
+                    }
+                    .font(.footnote).foregroundStyle(BellTheme.muted).accessibilityIdentifier("first-screen-footnote")
+                    Button { joining = true } label: { Text("他の端末から参加する").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).controlSize(.large)
                         .disabled(account.busy).accessibilityIdentifier("first-screen-join")
+                    status
+                    legalLinks
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(20).bellCard()
             }
         }
+
+        private var status: some View { AccountStatusLines(account: account, prefix: "first-screen") }
+        private var legalLinks: some View { LegalLinks() }
 
         /// Layer 2: the child picks Apple or Google; one tap makes the single request (it signs in once itself) and shows the QR.
         @ViewBuilder private var joinChoice: some View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(LocalAccount.signInGuidance).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                     .accessibilityIdentifier("first-screen-join-guidance")
-                Toggle("機種変更で親を引き継ぐ", isOn: $handOver).disabled(account.busy).accessibilityIdentifier("first-screen-handover")
                 Button { Task { await account.showRequest("apple", handOver: handOver) } } label: { Text("Appleでサインイン").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).tint(.black).controlSize(.large)
                     .disabled(account.busy).accessibilityIdentifier("first-screen-join-apple")
@@ -101,6 +97,11 @@ struct FirstApprovalView: View {
                         .disabled(account.busy).accessibilityIdentifier("first-screen-join-google")
                 }
                 Button("戻る") { joining = false }.buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("first-screen-join-back")
+                status
+                // 1.74 11.12: the device-replacement hand-over is a quiet footer, not a switch above the sign-in buttons.
+                Button { handOver.toggle() } label: { Label("機種変更で親を引き継ぐ", systemImage: handOver ? "checkmark.circle.fill" : "circle") }
+                    .buttonStyle(.plain).font(.footnote).foregroundStyle(BellTheme.muted).disabled(account.busy)
+                    .accessibilityIdentifier("first-screen-handover")
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(20).bellCard()
         }
@@ -123,33 +124,41 @@ struct FirstApprovalView: View {
                 }
                 Text(LocalAccount.qrGuidance).font(.subheadline.weight(.semibold)).accessibilityIdentifier("first-screen-qr-guidance")
                 if let code = request.code { JoinCodeBlock(code: code, hint: JoinCodeWords.ownHint) }
-                ReturnLinkPasteBox(account: account)
+                ReturnLinkPasteBox(account: account, statusPrefix: "first-screen")
                 Button("やめる") { account.cancelRequest() }.buttonStyle(.bordered).accessibilityIdentifier("first-screen-cancel")
             }
             .frame(maxWidth: .infinity)
         }
+    }
+}
 
-        /// A phone or tablet that can buy offers the purchase here too; the legal links and the restore stay one quiet row below.
-        @ViewBuilder private var purchase: some View {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("この端末で購読する").font(.subheadline.weight(.semibold))
-                Text(FirstScreenWords.requirement).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
-                PurchaseWarningView()
-                Button { Task { await account.purchase() } } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
-                    .buttonStyle(.bordered).controlSize(.large).disabled(account.busy)
-                    .accessibilityIdentifier("first-screen-purchase")
-                Button("購入を復元") { Task { await account.restore() } }.buttonStyle(.bordered).disabled(account.busy)
-                // The result of a press stands right under the buttons: above the card it scrolled out of sight (Owner 2026-12-08, build 246).
-                if account.busy { ProgressView().accessibilityIdentifier("first-screen-busy") }
-                if let message = account.message { Text(message).font(BellTheme.secondaryFont).accessibilityIdentifier("first-screen-message") }
-                if let error = account.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(.red).accessibilityIdentifier("first-screen-error") }
-                HStack(spacing: 16) {
-                    Link("利用規約", destination: BillingStore.configuration.termsUrl)
-                    Link("プライバシー方針", destination: BillingStore.configuration.privacyPolicyUrl)
-                    Link("サポート", destination: BillingStore.configuration.supportUrl)
-                }.font(.footnote)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading).padding(20).bellCard()
-        }
+/// The spinner, the result and the error of a press, right under the pressed buttons inside the visible card (Owner 2026-12-08; contract 1.73).
+struct AccountStatusLines: View {
+    @ObservedObject var account: LocalAccount
+    let prefix: String
+
+    var body: some View {
+        if account.busy { ProgressView().frame(maxWidth: .infinity).accessibilityIdentifier("\(prefix)-busy") }
+        if let message = account.message { Text(message).font(BellTheme.secondaryFont).accessibilityIdentifier("\(prefix)-message") }
+        if let error = account.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(.red).accessibilityIdentifier("\(prefix)-error") }
+    }
+}
+
+struct LegalLinks: View {
+    var body: some View {
+        HStack(spacing: 16) {
+            Link("利用規約", destination: BillingStore.configuration.termsUrl)
+            Link("プライバシー方針", destination: BillingStore.configuration.privacyPolicyUrl)
+            Link("サポート", destination: BillingStore.configuration.supportUrl)
+        }.font(.footnote)
+    }
+}
+
+extension LocalAccount {
+    /// The entry the product starts once this device is paid: with a server it asks the server, with none it stops at the key.
+    func openEntry(for store: AppStore) async throws {
+        guard let body = store.serverURL else { UserDefaults.standard.set(true, forKey: Self.entryPendingKey); return }
+        UserDefaults.standard.removeObject(forKey: Self.entryPendingKey)
+        try await makeRegisteredDeviceRecovery(for: body, cookieStorage: store.api.cookieStorage).openEntry()
     }
 }
