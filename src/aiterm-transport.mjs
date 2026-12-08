@@ -121,6 +121,7 @@ async function launchWithCodeMode(args, call, skipped = () => {}) {
 // only the harness of the launch call changes. settings_env's Code Mode stays in the args (kept in the resume recipe for a later TUI wake).
 const MACHINE_HARNESS = 'claude-machine'
 const OPTIONAL_ACP = new Map([['grok-cli', 'grok-machine'], ['cursor-cli', 'cursor-machine']])
+const SEND_TEXT_MAX_BYTES = 60_000 // under Aiterm's 65,536-byte pty_send text limit, leaving room for the attachment lines
 const ACP_HARNESSES = new Set(['antigravity-machine', ...OPTIONAL_ACP.values()])
 const machineFor = harness => OPTIONAL_ACP.get(harness) ?? (harness === 'codex-cli' ? 'codex-machine' : MACHINE_HARNESS)
 const recordUsesMachine = (record, harness) => record?.machine === true && record.harness === harness
@@ -2632,6 +2633,14 @@ export class AitermTransport {
     const imageFiles = await this.imageFiles(images, files)
     try {
       check()
+      // BugHub 3beb1932: Aiterm's pty_send refuses text over 65,536 bytes, so an oversize body was asked again forever. The body goes as a 0600 file the seat reads by path.
+      // shortcut: a terminal-bound seat cannot read the server's file, so it still gets the full text; split or refuse there when Aiterm adds a remote file hand-off.
+      if (!isRemoteBot(bot) && Buffer.byteLength(message) > SEND_TEXT_MAX_BYTES) {
+        const path = join(this.tempRoot, `bellteam-file-${randomUUID()}.txt`), bytes = Buffer.from(message)
+        await this.writeTemporaryImage(path, bytes)
+        imageFiles.push({ path, temporary: true, attachment: { name: 'message.txt', mime: 'text/plain', size: bytes.length } })
+        message = `${message.slice(0, 2000)}\n\n（本文が長いため、全文は下の添付ファイルにあります。先に全文を読んでください。）`
+      }
       let session = this.session(bot)
       let result
       if ((this.claudeAccountBot(bot) || this.homeAccountBot(bot) || fallbackSession(bot.id, session)) && !executionJob?.execution) {
