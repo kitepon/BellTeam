@@ -536,6 +536,7 @@ final class BellAPI {
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let language = AppLanguage.selected() { request.setValue(language, forHTTPHeaderField: "Accept-Language") }
         if let sessionToken { request.setValue("Bearer \(sessionToken)", forHTTPHeaderField: "Authorization") }
         if let cookies = cookieStorage.cookies(for: url), !cookies.isEmpty {
             request.setValue(HTTPCookie.requestHeaderFields(with: cookies)["Cookie"], forHTTPHeaderField: "Cookie")

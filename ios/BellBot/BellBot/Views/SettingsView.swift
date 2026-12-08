@@ -561,10 +561,23 @@ private struct ConnectionSettingsPage: View {
 
 private struct DisplaySettingsPage: View {
     @AppStorage(ConversationOpening.storageKey) private var opening = ConversationOpening.rise
+    @State private var language = AppLanguage.selected()
 
     var body: some View {
         Form {
             Section { SettingsPageHeader(page: .display) }.listRowBackground(Color.clear)
+            Section {
+                Picker("言語", selection: $language) {
+                    Text("端末の言語に合わせる").tag(String?.none)
+                    ForEach(AppLanguage.supported, id: \.self) { Text(AppLanguage.autonym($0)).tag(String?.some($0)) }
+                }
+                .accessibilityIdentifier("settings-language")
+                .onChange(of: language) { _, next in AppLanguage.select(next) }
+            } header: {
+                BellSectionHeader(String(localized: "言語"))
+            } footer: {
+                Text("アプリを開き直すと反映されます。").font(BellTheme.secondaryFont)
+            }
             Section {
                 Picker("会話の開き方", selection: $opening) {
                     Text("下から順に浮き上がる").tag(ConversationOpening.rise)
