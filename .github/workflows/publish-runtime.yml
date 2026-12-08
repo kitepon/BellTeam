@@ -53,7 +53,7 @@
       },
       "steps": [
         {
-          "uses": "actions/checkout@v7",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
           "with": {
             "persist-credentials": false
           }
@@ -80,7 +80,7 @@
           "run": "archive=\"runtime/runtime/$COMPONENT-$SOURCE-linux-$ARCH.tar.gz\"\ncp \"$BUNDLE\" \"$archive.sigstore.json\"\ngh attestation verify \"$archive\" --repo kitepon/BellTeam --signer-workflow kitepon/BellTeam/.github/workflows/publish-runtime.yml --source-ref refs/heads/main --source-digest \"$SOURCE\" --signer-digest \"$SOURCE\" --deny-self-hosted-runners --bundle \"$archive.sigstore.json\" --custom-trusted-root config/web-gateway-trusted-root.jsonl --format json > \"$archive.verified.json\"\njq -e 'length > 0 and all(.[]; .verificationResult.signature.certificate.sourceRepositoryIdentifier == \"1404510084\")' \"$archive.verified.json\"\n"
         },
         {
-          "uses": "actions/upload-artifact@v7",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
           "with": {
             "name": "${{ inputs.component }}-${{ matrix.arch }}-${{ github.run_attempt }}",
             "path": "runtime/runtime/",
@@ -103,7 +103,7 @@
       },
       "steps": [
         {
-          "uses": "actions/download-artifact@v7",
+          "uses": "actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131",
           "with": {
             "pattern": "${{ inputs.component }}-*-${{ github.run_attempt }}",
             "path": "runtime/runtime",
@@ -115,7 +115,7 @@
           "run": "tag=\"updates-$(date -u +%Y%m%dT%H%M%SZ)\"\nfor arch in amd64 arm64; do\n  test -s \"runtime/runtime/$COMPONENT-$SOURCE-linux-$arch.tar.gz\"\n  test -s \"runtime/runtime/$COMPONENT-$SOURCE-linux-$arch.tar.gz.sigstore.json\"\ndone\ngh release create \"$tag\" --latest=false --repo kitepon/BellTeam --target \"$SOURCE\" --title \"BellTeam runtime $COMPONENT $tag\" --notes \"Signed Node26/glibc runtime closures. Activation and runtime catalog adoption are separate.\" runtime/runtime/*.tar.gz runtime/runtime/*.tar.gz.sigstore.json\ngh api \"repos/kitepon/BellTeam/releases/tags/$tag\" > runtime/runtime/release.json\n"
         },
         {
-          "uses": "actions/upload-artifact@v7",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
           "with": {
             "name": "${{ inputs.component }}-release-${{ github.run_attempt }}",
             "path": "runtime/runtime/release.json",

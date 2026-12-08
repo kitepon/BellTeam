@@ -14,7 +14,7 @@
       "timeout-minutes": 25,
       "steps": [
         {
-          "uses": "actions/checkout@v7",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
           "with": {
             "persist-credentials": false
           }
@@ -35,7 +35,7 @@
           "run": "docker run --rm --network none --read-only --entrypoint codex \"ghcr.io/kitepon/bellteam-server:m-$GITHUB_SHA-amd64\" --version\ndocker run --rm --network none --read-only --entrypoint /bin/sh \"ghcr.io/kitepon/bellteam-server:m-$GITHUB_SHA-amd64\" -c 'test -x /usr/local/bin/aiterm-mcp && test -x /usr/local/bin/aiterm-resume-state'"
         },
         {
-          "uses": "docker/login-action@v4",
+          "uses": "docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550",
           "with": {
             "registry": "ghcr.io",
             "username": "${{ github.actor }}",

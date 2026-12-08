@@ -51,7 +51,7 @@
       },
       "steps": [
         {
-          "uses": "actions/checkout@v7",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
           "with": {
             "persist-credentials": false
           }
@@ -71,7 +71,7 @@
           "run": "python3 - <<'PY'\nimport json, os, re, subprocess\nfrom pathlib import Path\noutput = Path(os.environ['RESULT_DIR'])\nallocation = output / 'allocation.json'\nif not allocation.exists():\n    raise SystemExit(0)\na = json.loads(allocation.read_text())\nprefix = a['prefix']\nassert re.fullmatch(r'h1-runtime-[a-f0-9]{12}', prefix)\nassert a['containerLabel'] == 'bellteam.h1-fixture=' + prefix\nassert a['composeProject'] == prefix\nexpected = [prefix + '-' + suffix for suffix in ['old', 'new', 'private']]\nassert a['volumes'] == expected\n\ndef docker(*args):\n    return subprocess.check_output(['docker', *args], text=True, timeout=30).split()\n\ncontainers = set()\nfor label in [a['containerLabel'], 'com.docker.compose.project=' + prefix]:\n    containers.update(docker('ps', '-aq', '--filter', 'label=' + label))\nfor cid in sorted(containers):\n    assert re.fullmatch(r'[a-f0-9]{12,64}', cid)\n    docker('rm', '-f', cid)\nvolumes = docker('volume', 'ls', '-q', '--filter', 'label=' + a['containerLabel'])\nassert set(volumes) <= set(expected)\nfor volume in volumes:\n    docker('volume', 'rm', volume)\nassert not docker('ps', '-aq', '--filter', 'label=' + a['containerLabel'])\nassert not docker('ps', '-aq', '--filter', 'label=com.docker.compose.project=' + prefix)\nassert not docker('volume', 'ls', '-q', '--filter', 'label=' + a['containerLabel'])\n(output / 'workflow-cleanup.json').write_text(json.dumps({'prefix': prefix, 'containersRemoved': sorted(containers), 'volumesRemoved': volumes, 'remaining': []}) + '\\n')\nPY"
         },
         {
-          "uses": "actions/upload-artifact@v7",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
           "if": "always()",
           "with": {
             "name": "h1-runtime-${{ matrix.arch }}-${{ github.run_attempt }}",
