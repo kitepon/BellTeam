@@ -1133,4 +1133,6 @@ Membri participanți
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Limita de memorie a containerului trebuie să fie între {0} și {1} GB. Lăsați gol pentru nelimitat.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Controlul memoriei</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Stabiliți memoria pentru locuri și limita de memorie a containerului.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Toate modelele</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modele de la terți</value></data>
 </root>

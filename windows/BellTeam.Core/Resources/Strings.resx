@@ -1133,4 +1133,6 @@ AIの種類: {7}
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>コンテナのメモリ上限は{0}〜{1}GBで入れてください。空欄なら上限なしです。</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>メモリ制御</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>席に使うメモリと、コンテナのメモリ上限を決めます。</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>全モデル</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>サードパーティ製モデル</value></data>
 </root>

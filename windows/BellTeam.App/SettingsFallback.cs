@@ -27,15 +27,24 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
     private FallbackRecord? saved, latest;
     private readonly List<FallbackPattern> patterns = [];
     private Dictionary<string, HarnessModels> catalog = [];
+    private AccountsResponse? accounts;
     private List<FallbackStep>? steps;
     private int? editIndex;
     private bool reviewing, saving, reading, catalogReading, finished;
-    private string? readError, writeMessage, catalogError;
+    private string? readError, writeMessage, catalogError, accountsError;
     private bool retrying;
     private int failures;
     private CancellationTokenSource? retryPause;
 
-    public Task LoadAsync() => Task.WhenAll(ReadAsync(), ReadCatalogAsync());
+    public Task LoadAsync() => Task.WhenAll(ReadAsync(), ReadCatalogAsync(), ReadAccountsAsync());
+
+    private async Task ReadAccountsAsync()
+    {
+        try { accounts = await new HarnessAccountsApi(workspace.Management.Api).ReadAsync(token); accountsError = null; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+        catch (Exception error) { accountsError = UserError.Text(error); }
+        if (!token.IsCancellationRequested) Render();
+    }
 
     private async Task ReadAsync()
     {
@@ -175,6 +184,11 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
         Children.Add(Text(AppStrings.SettingsFallback_FallbackTitle_1, 24, Ink, FontWeights.SemiBold));
         Children.Add(Text(AppStrings.SettingsFallback_Render_2, 14, Secondary, null, new Thickness(0, 8, 0, 12)));
         if (readError is not null) Children.Add(Banner(readError));
+        if (accountsError is not null)
+        {
+            Children.Add(Banner(accountsError));
+            Children.Add(Command(AppStrings.ApprovalsWindow_Toolbar_15, () => _ = ReadAccountsAsync()));
+        }
         if (writeMessage is not null) Children.Add(Banner(writeMessage));
         if (reading) Children.Add(Text(AppStrings.SettingsFallback_Render_3, 13, Secondary));
         if (saving) Children.Add(Text(AppStrings.SettingsPages_ProfilePageAsync_13, 13, Secondary));
@@ -238,14 +252,30 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
     private StackPanel PatternCard(FallbackPattern pattern)
     {
         var card = new StackPanel();
+        var persisted = (latest ?? saved)?.Patterns.Any(item => item.Steps.SequenceEqual(pattern.Steps)) == true;
+        var active = persisted ? RateLimitFallback.ActiveStep(pattern, accounts) : null;
         for (var i = 0; i < pattern.Steps.Length; i++)
         {
             var step = pattern.Steps[i];
-            card.Children.Add(Text(StepTitle(i), 12, i == 0 ? Violet : Secondary, FontWeights.SemiBold, new Thickness(0, i == 0 ? 0 : 8, 0, 2)));
             var harness = RateLimitFallback.Harnesses.FirstOrDefault(item => item.Id == step.Harness).Label ?? step.Harness;
             var model = catalog.GetValueOrDefault(step.Harness)?.Models.FirstOrDefault(item => item.Id == step.Model)?.Label ?? step.Model;
             var effort = step.ReasoningEffort is { } effortId ? EffortText.Label(effortId) : i == 0 ? AppStrings.SettingsFallback_PatternCard_1 : null;
-            card.Children.Add(Text(string.Join(" · ", new[] { harness, model, effort }.OfType<string>()), 15, Ink, FontWeights.SemiBold));
+            var title = Text(StepTitle(i), 12, i == 0 || i == active ? Violet : Secondary, FontWeights.SemiBold, new Thickness(0, 0, 0, 2));
+            var description = Text(string.Join(" · ", new[] { harness, model, effort }.OfType<string>()), 15,
+                i == active ? Violet : Ink, i == active ? FontWeights.Bold : FontWeights.SemiBold);
+            var row = new StackPanel { Children = { title, description } };
+            var margin = new Thickness(0, i == 0 ? 0 : 8, 0, 0);
+            if (active == i)
+            {
+                var highlight = new Border
+                {
+                    Child = row, Margin = margin, Padding = new Thickness(9, 5, 6, 5), CornerRadius = new CornerRadius(5),
+                    Background = new SolidColorBrush(Color.FromArgb(22, 97, 71, 212)), BorderBrush = Violet, BorderThickness = new Thickness(3, 0, 0, 0)
+                };
+                System.Windows.Automation.AutomationProperties.SetAutomationId(highlight, "fallback-active-step");
+                card.Children.Add(highlight);
+            }
+            else { row.Margin = margin; card.Children.Add(row); }
         }
         if (pattern.Steps.Length == 1)
             card.Children.Add(Text(AppStrings.SettingsFallback_PatternCard_2, 12, Secondary, null, new Thickness(0, 5, 0, 0)));

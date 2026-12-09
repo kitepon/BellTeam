@@ -29,6 +29,40 @@ public static class RateLimitFallback
     public static bool SamePatterns(IReadOnlyList<FallbackPattern> draft, IReadOnlyList<FallbackPattern> stored)
         => draft.Count == stored.Count && draft.Zip(stored).All(pair => pair.First.Steps.SequenceEqual(pair.Second.Steps));
 
+    private static readonly string[] ClaudeModelFamilies = ["fable", "opus", "sonnet", "haiku"];
+
+    public static int? ActiveStep(FallbackPattern pattern, AccountsResponse? accounts)
+    {
+        if (accounts is null) return null;
+        for (var i = 0; i < pattern.Steps.Length; i++)
+        {
+            var limited = IsLimited(pattern.Steps[i], accounts);
+            if (limited is null) return null;
+            if (limited == false) return i == 0 ? null : i;
+        }
+        return null;
+    }
+
+    private static bool? IsLimited(FallbackStep step, AccountsResponse accounts)
+    {
+        if (step.Harness == "claude")
+        {
+            var knownLimited = accounts.Harnesses.FirstOrDefault(item => item.Harness == "claude")?.KnownLimited;
+            var family = ClaudeModelFamilies.FirstOrDefault(family => step.Model.Contains(family, StringComparison.OrdinalIgnoreCase));
+            return knownLimited?.Any(limit => limit.Scope == family || limit.Scope == "all");
+        }
+
+        if (accounts.FindHarness(step.Harness) is not { } harness) return false;
+        var scope = step.Harness switch
+        {
+            "antigravity" => step.Model.Length != 0 && !step.Model.StartsWith("gemini-", StringComparison.Ordinal) ? "third_party" : null,
+            _ => step.Model
+        };
+        bool Limited(AccountSlot slot) => slot.Limits.Any(limit => limit.Scope == "all" || limit.Scope == scope ||
+            step.Harness == "cursor" && step.Model.Length != 0 && limit.Scope == $"other_models:{step.Model}");
+        return harness.Slots.Any(Limited);
+    }
+
     public static (int First, int Second)? OverlappingHomes(IReadOnlyList<FallbackPattern> patterns)
     {
         for (var i = 0; i < patterns.Count; i++)

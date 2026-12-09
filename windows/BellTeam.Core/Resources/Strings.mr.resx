@@ -1133,4 +1133,6 @@ AI प्रकार: {7}
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>कंटेनरची मेमरी मर्यादा {0}〜{1}GB द्या. रिकामे ठेवल्यास मर्यादा नसेल.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>मेमरी नियंत्रण</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>सीटसाठी मेमरी आणि कंटेनरची मेमरी मर्यादा ठरवा.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>सर्व मॉडेल</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>तृतीय-पक्ष मॉडेल</value></data>
 </root>

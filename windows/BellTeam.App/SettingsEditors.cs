@@ -264,16 +264,24 @@ public sealed partial class SettingsWindow : EditorWindow
         {
             var auth = new HarnessAuthenticationApi(workspace.Management.Api);
             var harnesses = (await auth.ListAsync(Token)).Harnesses;
-            AccountHarness? claude = null; var accounts = ClaudeAccountsRead.Listed;
-            try { claude = (await new HarnessAccountsApi(workspace.Management.Api).ReadAsync(Token))?.Claude; if (claude is null) accounts = ClaudeAccountsRead.OldServer; }
+            AccountsResponse? snapshot = null; var accounts = ClaudeAccountsRead.Listed;
+            try { snapshot = await new HarnessAccountsApi(workspace.Management.Api).ReadAsync(Token); if (snapshot?.Claude is null) accounts = ClaudeAccountsRead.OldServer; }
             catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
             catch (Exception error) { accounts = ClaudeAccountsReads.Failure(error); }
-            var now = DateTimeOffset.Now; var reads = new List<Task<AIAuthEntry>>();
+            var reads = new List<Task<AIAuthEntry>>();
             foreach (var harness in harnesses)
             {
-                if (harness.Id == "claude" && claude is not null)
-                    foreach (var slot in claude.Slots) reads.Add(ReadEntryAsync(auth, harness, slot.Slot == "1st" ? null : slot.Slot, harness.Name + " " + AccountText.SlotName(slot.Slot), slot.SignedOutAt is not null, slot.Label, AccountText.LimitLine(claude, slot, now)));
-                else reads.Add(ReadEntryAsync(auth, harness, null, harness.Name, false, null, null));
+                if (snapshot?.FindHarness(harness.Id) is not { } listed)
+                {
+                    reads.Add(ReadEntryAsync(auth, harness, null, harness.Name, false, null, null));
+                    continue;
+                }
+                foreach (var slot in listed.Slots)
+                {
+                    var name = harness.Id == "claude" ? harness.Name + " " + AccountText.SlotName(slot.Slot) : harness.Name;
+                    reads.Add(ReadEntryAsync(auth, harness, slot.Slot == "1st" ? null : slot.Slot, name,
+                        slot.SignedOutAt is not null, slot.Label, JoinLimits(slot.Limits.Select(AccountText.ScopedLimitText))));
+                }
             }
             var entries = (await Task.WhenAll(reads)).ToList();
             if (accounts == ClaudeAccountsRead.Unreadable && harnesses.Any(item => item.Id == "claude")) entries.Add(ClaudeAccountsReads.UnreadableEntry);

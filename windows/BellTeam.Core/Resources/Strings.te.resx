@@ -1133,4 +1133,6 @@ AI రకం: {7}
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>కంటైనర్ మెమరీ పరిమితిని {0}–{1}GB మధ్య నమోదు చేయండి. ఖాళీగా ఉంటే పరిమితి ఉండదు.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>మెమరీ నియంత్రణ</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>సీట్‌ల మెమరీని, కంటైనర్ మెమరీ పరిమితిని సెట్ చేయండి.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>అన్ని మోడళ్లు</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>మూడవ పక్ష మోడళ్లు</value></data>
 </root>

@@ -1133,4 +1133,6 @@ Deelnemende leden
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Voer voor de containergeheugenlimiet {0}–{1} GB in. Leeg betekent onbeperkt.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Geheugenbeheer</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Stel het geheugen voor seats en de geheugenlimiet van de container in.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Alle modellen</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modellen van derden</value></data>
 </root>

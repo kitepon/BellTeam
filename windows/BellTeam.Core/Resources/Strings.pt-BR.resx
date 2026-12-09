@@ -1133,4 +1133,6 @@ Membros participantes
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Informe o limite de memória do contêiner entre {0} e {1} GB. Se vazio, será ilimitado.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Controle de memória</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Define a memória dos postos e o limite de memória do contêiner.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Todos os modelos</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modelos de terceiros</value></data>
 </root>

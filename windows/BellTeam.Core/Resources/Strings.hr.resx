@@ -1133,4 +1133,6 @@ Zajednički posao u ovoj sobi
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Unesite ograničenje memorije kontejnera od {0} do {1} GB. Prazno znači bez ograničenja.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Upravljanje memorijom</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Odredite memoriju za mjesta i ograničenje memorije kontejnera.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Svi modeli</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modeli trećih strana</value></data>
 </root>

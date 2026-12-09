@@ -1133,4 +1133,6 @@ Anggota
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Masukkan batas memori kontainer {0}–{1} GB. Jika kosong, tanpa batas.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Kontrol memori</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Atur memori untuk slot dan batas memori kontainer.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Semua model</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Model pihak ketiga</value></data>
 </root>
