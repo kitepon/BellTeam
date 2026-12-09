@@ -597,6 +597,8 @@ watchは確定投影の変更を既bots/owner/schedules SSEへ渡す口。表示
 
 ## members通常組立てと終了の接続
 
+For remote fork launch context, Execution supplies `forkCwd` from the trusted parent seat binding. The facade forwards it only when supplied. Members compares it against the fresh workspace root when composing the instructions. Calls without a fork cwd use the existing [launch context request](../members/remote-seat.md#launch-context-execution---members).
+
 ```mermaid
 flowchart LR
   Bootstrap[通常bootstrap 初回移行] --> Start[同MembersAdmissionでcontroller.start / read-only restore]
@@ -606,6 +608,8 @@ flowchart LR
   Projection --> SSE[既bots-owner-schedules通知]
   Facade --> Assets[同parent assets / 初回removals待ち]
   Facade --> Effects[固定runtime・Room・model・assets adapter]
+  Execution -->|"launchContext, optional forkCwd"| Facade
+  Facade -->|"profile.launchContext, optional forkCwd"| Members[Members child]
   Dedicated[Owner専用MCP writer無し] --> Proxy[固定内部proxy / grant空unknownは403]
   Auth[Owner HTTP既認証] --> Opaque[親method限定opaque authority]
   Opaque --> Facade
