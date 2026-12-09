@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "Die Aiterm-Verbindung wurde gewechselt, bevor die erneute Authentifizierung begann. Klicke erneut auf „Erneut authentifizieren“.",
   "auth.antigravityInstallUnsupported": "Dieses BellTeam unterstützt die Installation von Antigravity noch nicht.",
   "setup.guideRequired": "Setze die Ersteinrichtung bitte im Gespräch mit dem Guide fort.",
-  "setup.botBusy": "Ein Mitglied arbeitet gerade. Prüfe die Funktion, sobald es fertig ist."
+  "setup.botBusy": "Ein Mitglied arbeitet gerade. Prüfe die Funktion, sobald es fertig ist.",
+  "seat.choice.approveOnce": "Einmal erlauben",
+  "seat.choice.deny": "Nicht erlauben",
+  "seat.reason.claude": "Claude Code erlaubt diese Aktion nicht automatisch (Berechtigungsprüfung).",
+  "seat.reason.claudeDetail": "Claude Code erlaubt diese Aktion nicht automatisch (Berechtigungsprüfung).\nGrund: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code erlaubt diese Aktion nicht automatisch (Berechtigungsprüfung).\nGrund von Claude Code: {detail}",
+  "seat.reason.ask": "{name} bittet um Erlaubnis für diese Aktion.",
+  "seat.reason.askDetail": "{name} bittet um Erlaubnis für diese Aktion.\nGrund: {detail}",
+  "seat.truncated": "(Rest ausgelassen)",
+  "seat.keyHidden": "[privater Schlüssel ausgeblendet]"
 }

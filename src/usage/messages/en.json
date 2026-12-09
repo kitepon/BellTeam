@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "Aiterm's connection switched before re-authentication started. Press “Re-authenticate” again.",
   "auth.antigravityInstallUnsupported": "This BellTeam server does not support installing Antigravity yet.",
   "setup.guideRequired": "Please continue the initial setup in the conversation with the guide.",
-  "setup.botBusy": "A member is working. Please check that it works after they finish."
+  "setup.botBusy": "A member is working. Please check that it works after they finish.",
+  "seat.choice.approveOnce": "Allow once",
+  "seat.choice.deny": "Don't allow",
+  "seat.reason.claude": "Claude Code does not allow this action automatically (permission check).",
+  "seat.reason.claudeDetail": "Claude Code does not allow this action automatically (permission check).\nReason: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code does not allow this action automatically (permission check).\nReason from Claude Code: {detail}",
+  "seat.reason.ask": "{name} is asking for permission for this action.",
+  "seat.reason.askDetail": "{name} is asking for permission for this action.\nReason: {detail}",
+  "seat.truncated": "(rest omitted)",
+  "seat.keyHidden": "[private key hidden]"
 }

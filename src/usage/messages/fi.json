@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "Aitermin yhteys vaihtui ennen todennuksen uusimisen alkua. Paina ”Uusi todennus” uudelleen.",
   "auth.antigravityInstallUnsupported": "Tämä BellTeam ei vielä tue Antigravityn asennusta.",
   "setup.guideRequired": "Jatka alkuasetuksia keskustelussa oppaan kanssa.",
-  "setup.botBusy": "Jäsen työskentelee. Tarkista toiminta, kun hän on valmis."
+  "setup.botBusy": "Jäsen työskentelee. Tarkista toiminta, kun hän on valmis.",
+  "seat.choice.approveOnce": "Salli kerran",
+  "seat.choice.deny": "Älä salli",
+  "seat.reason.claude": "Claude Code ei salli tätä toimintoa automaattisesti (käyttöoikeuden tarkistus).",
+  "seat.reason.claudeDetail": "Claude Code ei salli tätä toimintoa automaattisesti (käyttöoikeuden tarkistus).\nSyy: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code ei salli tätä toimintoa automaattisesti (käyttöoikeuden tarkistus).\nClaude Coden antama syy: {detail}",
+  "seat.reason.ask": "{name} pyytää lupaa tähän toimintoon.",
+  "seat.reason.askDetail": "{name} pyytää lupaa tähän toimintoon.\nSyy: {detail}",
+  "seat.truncated": "(loppu jätetty pois)",
+  "seat.keyHidden": "[yksityinen avain piilotettu]"
 }

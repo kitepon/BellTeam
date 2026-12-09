@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "पुन्हा ऑथेंटिकेशन सुरू करण्यापूर्वी Aiterm चे कनेक्शन बदलले. पुन्हा “पुन्हा ऑथेंटिकेट करा” दाबा.",
   "auth.antigravityInstallUnsupported": "BellTeam ची ही आवृत्ती अजून Antigravity च्या इंस्टॉलेशनला सपोर्ट करत नाही.",
   "setup.guideRequired": "मार्गदर्शकासोबतच्या संभाषणात सुरुवातीचे सेटअप पुढे चालवा.",
-  "setup.botBusy": "सदस्य काम करत आहे. ते पूर्ण झाल्यावर कार्य तपासा."
+  "setup.botBusy": "सदस्य काम करत आहे. ते पूर्ण झाल्यावर कार्य तपासा.",
+  "seat.choice.approveOnce": "एकदा परवानगी द्या",
+  "seat.choice.deny": "परवानगी देऊ नका",
+  "seat.reason.claude": "Claude Code ही कृती आपोआप परवानगी देत नाही (परवानगी तपासणी).",
+  "seat.reason.claudeDetail": "Claude Code ही कृती आपोआप परवानगी देत नाही (परवानगी तपासणी).\nकारण: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code ही कृती आपोआप परवानगी देत नाही (परवानगी तपासणी).\nClaude Code चे कारण: {detail}",
+  "seat.reason.ask": "{name} या कृतीसाठी परवानगी मागत आहे.",
+  "seat.reason.askDetail": "{name} या कृतीसाठी परवानगी मागत आहे.\nकारण: {detail}",
+  "seat.truncated": "(उर्वरित भाग वगळला)",
+  "seat.keyHidden": "[खाजगी की लपवली आहे]"
 }

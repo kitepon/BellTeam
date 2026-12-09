@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "மீண்டும் அங்கீகரிப்பது தொடங்கும் முன் Aiterm இணைப்பு மாறிவிட்டது. “மீண்டும் அங்கீகரி” என்பதை மறுபடியும் அழுத்தவும்.",
   "auth.antigravityInstallUnsupported": "இந்த BellTeam-இன் மையம் Antigravity நிறுவலை இன்னும் ஆதரிக்கவில்லை.",
   "setup.guideRequired": "வழிகாட்டியுடனான உரையாடலில் தொடக்க அமைப்பைத் தொடரவும்.",
-  "setup.botBusy": "உறுப்பினர் பணியில் உள்ளார். முடிந்த பிறகு செயல்பாட்டைச் சரிபார்க்கவும்."
+  "setup.botBusy": "உறுப்பினர் பணியில் உள்ளார். முடிந்த பிறகு செயல்பாட்டைச் சரிபார்க்கவும்.",
+  "seat.choice.approveOnce": "ஒருமுறை அனுமதி",
+  "seat.choice.deny": "அனுமதிக்க வேண்டாம்",
+  "seat.reason.claude": "Claude Code இந்தச் செயலைத் தானாக அனுமதிப்பதில்லை (அனுமதி சரிபார்ப்பு).",
+  "seat.reason.claudeDetail": "Claude Code இந்தச் செயலைத் தானாக அனுமதிப்பதில்லை (அனுமதி சரிபார்ப்பு).\nகாரணம்: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code இந்தச் செயலைத் தானாக அனுமதிப்பதில்லை (அனுமதி சரிபார்ப்பு).\nClaude Code தந்த காரணம்: {detail}",
+  "seat.reason.ask": "{name} இந்தச் செயலுக்கு அனுமதி கேட்கிறது.",
+  "seat.reason.askDetail": "{name} இந்தச் செயலுக்கு அனுமதி கேட்கிறது.\nகாரணம்: {detail}",
+  "seat.truncated": "(மீதமுள்ளவை தவிர்க்கப்பட்டன)",
+  "seat.keyHidden": "[தனிப்பட்ட விசை மறைக்கப்பட்டது]"
 }

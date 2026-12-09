@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "পুনরায় প্রমাণীকরণ শুরুর আগেই Aiterm-এর সংযোগ বদলে গেছে। অনুগ্রহ করে আবার “পুনরায় প্রমাণীকরণ করুন” চাপুন।",
   "auth.antigravityInstallUnsupported": "BellTeam-এর এই মূল অংশ এখনও Antigravity ইনস্টল সমর্থন করে না।",
   "setup.guideRequired": "অনুগ্রহ করে গাইডের সঙ্গে কথোপকথনে প্রাথমিক সেটআপ চালিয়ে যান।",
-  "setup.botBusy": "একজন সদস্য কাজ করছেন। শেষ হওয়ার পর কাজ ঠিকভাবে চলছে কিনা যাচাই করুন।"
+  "setup.botBusy": "একজন সদস্য কাজ করছেন। শেষ হওয়ার পর কাজ ঠিকভাবে চলছে কিনা যাচাই করুন।",
+  "seat.choice.approveOnce": "একবার অনুমতি দিন",
+  "seat.choice.deny": "অনুমতি দেবেন না",
+  "seat.reason.claude": "Claude Code এই কাজটি স্বয়ংক্রিয়ভাবে অনুমোদন করে না (অনুমতি যাচাই)।",
+  "seat.reason.claudeDetail": "Claude Code এই কাজটি স্বয়ংক্রিয়ভাবে অনুমোদন করে না (অনুমতি যাচাই)।\nকারণ: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code এই কাজটি স্বয়ংক্রিয়ভাবে অনুমোদন করে না (অনুমতি যাচাই)।\nClaude Code-এর কারণ: {detail}",
+  "seat.reason.ask": "{name} এই কাজের জন্য অনুমতি চাইছে।",
+  "seat.reason.askDetail": "{name} এই কাজের জন্য অনুমতি চাইছে।\nকারণ: {detail}",
+  "seat.truncated": "(বাকি অংশ বাদ দেওয়া হয়েছে)",
+  "seat.keyHidden": "[ব্যক্তিগত কী লুকানো হয়েছে]"
 }

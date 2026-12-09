@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "വീണ്ടും പ്രാമാണീകരണം തുടങ്ങുന്നതിന് മുമ്പ് Aiterm കണക്ഷൻ മാറി. വീണ്ടും “വീണ്ടും പ്രാമാണീകരിക്കുക” അമർത്തുക.",
   "auth.antigravityInstallUnsupported": "BellTeam-ന്റെ ഈ പതിപ്പ് Antigravity ഇൻസ്റ്റാളേഷൻ ഇതുവരെ പിന്തുണയ്ക്കുന്നില്ല.",
   "setup.guideRequired": "ഗൈഡുമായുള്ള സംഭാഷണത്തിലൂടെ പ്രാരംഭ സജ്ജീകരണം തുടരുക.",
-  "setup.botBusy": "അംഗം ജോലിയിലാണ്. അത് പൂർത്തിയായ ശേഷം പ്രവർത്തനം പരിശോധിക്കുക."
+  "setup.botBusy": "അംഗം ജോലിയിലാണ്. അത് പൂർത്തിയായ ശേഷം പ്രവർത്തനം പരിശോധിക്കുക.",
+  "seat.choice.approveOnce": "ഒരു തവണ അനുവദിക്കുക",
+  "seat.choice.deny": "അനുവദിക്കരുത്",
+  "seat.reason.claude": "Claude Code ഈ പ്രവർത്തനം സ്വയം അനുവദിക്കുന്നില്ല (അനുമതി പരിശോധന).",
+  "seat.reason.claudeDetail": "Claude Code ഈ പ്രവർത്തനം സ്വയം അനുവദിക്കുന്നില്ല (അനുമതി പരിശോധന).\nകാരണം: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code ഈ പ്രവർത്തനം സ്വയം അനുവദിക്കുന്നില്ല (അനുമതി പരിശോധന).\nClaude Code നൽകിയ കാരണം: {detail}",
+  "seat.reason.ask": "{name} ഈ പ്രവർത്തനത്തിന് അനുമതി ചോദിക്കുന്നു.",
+  "seat.reason.askDetail": "{name} ഈ പ്രവർത്തനത്തിന് അനുമതി ചോദിക്കുന്നു.\nകാരണം: {detail}",
+  "seat.truncated": "(ബാക്കി ഒഴിവാക്കി)",
+  "seat.keyHidden": "[സ്വകാര്യ കീ മറച്ചിരിക്കുന്നു]"
 }

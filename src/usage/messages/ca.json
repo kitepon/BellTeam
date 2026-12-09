@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "La connexió d'Aiterm ha canviat abans de començar la nova autenticació. Torneu a prémer «Torna a autenticar».",
   "auth.antigravityInstallUnsupported": "Aquest BellTeam encara no admet la instal·lació d'Antigravity.",
   "setup.guideRequired": "Continueu la configuració inicial a la conversa amb el guia.",
-  "setup.botBusy": "Un membre està treballant. Comproveu el funcionament quan hagi acabat."
+  "setup.botBusy": "Un membre està treballant. Comproveu el funcionament quan hagi acabat.",
+  "seat.choice.approveOnce": "Permet-ho una vegada",
+  "seat.choice.deny": "No ho permetis",
+  "seat.reason.claude": "Claude Code no permet aquesta acció automàticament (comprovació de permisos).",
+  "seat.reason.claudeDetail": "Claude Code no permet aquesta acció automàticament (comprovació de permisos).\nMotiu: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code no permet aquesta acció automàticament (comprovació de permisos).\nMotiu de Claude Code: {detail}",
+  "seat.reason.ask": "{name} demana permís per a aquesta acció.",
+  "seat.reason.askDetail": "{name} demana permís per a aquesta acció.\nMotiu: {detail}",
+  "seat.truncated": "(la resta s'ha omès)",
+  "seat.keyHidden": "[clau privada ocultada]"
 }

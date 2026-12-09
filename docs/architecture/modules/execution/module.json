@@ -159,6 +159,7 @@
     "src/delivery-job.mjs",
     "src/ai-control.mjs",
     "src/bot-goals.mjs",
+    "src/seat-approvals.mjs",
     "src/seat-turns.mjs",
     "src/idle-sessions.mjs",
     "src/seat-oom-bias.mjs",

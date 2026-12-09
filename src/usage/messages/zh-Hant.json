@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "在開始重新驗證之前，Aiterm 的連線已切換。請再次點選「重新驗證」。",
   "auth.antigravityInstallUnsupported": "此 BellTeam 主體尚不支援安裝 Antigravity。",
   "setup.guideRequired": "請在與嚮導的對話中繼續進行初始設定。",
-  "setup.botBusy": "成員正在工作。請在完成後再確認運作情況。"
+  "setup.botBusy": "成員正在工作。請在完成後再確認運作情況。",
+  "seat.choice.approveOnce": "允許一次",
+  "seat.choice.deny": "不允許",
+  "seat.reason.claude": "Claude Code 不會自動允許此操作（權限確認）。",
+  "seat.reason.claudeDetail": "Claude Code 不會自動允許此操作（權限確認）。\n原因: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code 不會自動允許此操作（權限確認）。\nClaude Code 提供的原因: {detail}",
+  "seat.reason.ask": "{name} 要求允許執行此操作。",
+  "seat.reason.askDetail": "{name} 要求允許執行此操作。\n原因: {detail}",
+  "seat.truncated": "（以下省略）",
+  "seat.keyHidden": "[已隱藏私密金鑰]"
 }
