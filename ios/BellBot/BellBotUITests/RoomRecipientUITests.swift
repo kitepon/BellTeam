@@ -1,6 +1,24 @@
 import XCTest
 
 final class RoomRecipientUITests: XCTestCase {
+    func testRoomMessageAvatarOpensTheSendersDirectConversation() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-room-avatar"]
+        app.launch()
+        let room = app.staticTexts["計画室"]
+        XCTAssertTrue(room.waitForExistence(timeout: 10))
+        room.tap()
+
+        let avatar = app.buttons["room-message-avatar-preview-planning"]
+        XCTAssertTrue(avatar.waitForExistence(timeout: 5))
+        XCTAssertEqual(avatar.label, "ユキ")
+        avatar.tap()
+
+        let directMessage = app.descendants(matching: .any)["message-text-p3"].firstMatch
+        XCTAssertTrue(directMessage.waitForExistence(timeout: 5), "Yuki's direct conversation opens")
+        XCTAssertFalse(app.buttons["room-recipient"].exists)
+    }
+
     func testTickingMembersKeepsThePickerOpen() {
         let app = XCUIApplication()
         app.launchArguments = ["-bellbot-preview"]

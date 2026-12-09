@@ -99,10 +99,13 @@ enum PreviewMessages {
         if target == .bot("bot-one") { return items }
         if target == .bot("bot-three") { return questionItems }
         let text = target.isRoom ? "計画室専用の会話ログです。" : "ハル専用の会話ログです。\n\n" + richMarkdown
-        let source: [[String: String]] = [["id": "preview-\(target.id)", "kind": "message",
+        var row: [String: Any] = ["id": "preview-\(target.id)", "kind": "message",
             "direction": "incoming", "at": "2026-09-26T00:13:00Z", "message": text,
-            "delivery": "delivered"]]
-        return try! JSONDecoder().decode([TimelineMessage].self, from: JSONSerialization.data(withJSONObject: source))
+            "delivery": "delivered"]
+        if target == .room("planning"), ProcessInfo.processInfo.arguments.contains("-bellbot-preview-room-avatar") {
+            row["sender"] = ["id": "bot-one", "name": "ユキ"]
+        }
+        return try! JSONDecoder().decode([TimelineMessage].self, from: JSONSerialization.data(withJSONObject: [row]))
     }
 
     static let richMarkdown = """

@@ -20,6 +20,20 @@
 
 入力部品は`Views/ConversationInput.swift`（`ConversationInput:5`、privateな`MessageInput:69`とそのcoordinator、internalの`MessageTextView:135`）に置く。添付値`PendingImage`は`Core/ConversationDraft.swift:51`にあり、二つのinitializerは同`:56,63`。画像は`Views/ConversationImages.swift`の`ConversationGallery:5`、`MessageImages:11`、`MessageImageGallery:59`、privateな`AuthenticatedImage:146`・`conversationImageOrigin:186`・`ConversationImageCache:198`に置く。`ConversationContent`、reader、カード状態、sheet、履歴page、`MessageRow`、`PeerMessageSheet`と送信失敗の観測型は`ConversationView.swift`に残す。
 
+## Room message avatar navigation
+
+```mermaid
+flowchart LR
+  Message["Incoming room message"] --> Author["Author ID from sender or legacy log owner"]
+  Roster["Current AppStore bot roster"] --> Match["Match author to a bot"]
+  Author --> Match
+  Match --> Avatar["Avatar button in the message header"]
+  Avatar --> Route["AppStore.openConversation(.bot(id))"]
+  Route --> Layout["iPhone navigation stack or iPad/Mac workspace"]
+```
+
+The room timeline matches the message author against the current bot roster. It refreshes visible rows when a represented member changes and checks membership again when the avatar is activated. Owner messages and avatars without a known bot ID offer no navigation. The avatar button uses the existing direct-conversation route. The message body keeps its text-selection and context-menu handlers.
+
 ## Machine-seat status in conversation details
 
 The iPhone detail sheet and the Mac profile column share the “AI and controls” section. The section shows the observed seat state and availability in one row, followed by a disclosure for operation support. Both views use the same labels and render the same response. No other conversation entry point is added.
