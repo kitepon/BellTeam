@@ -215,6 +215,62 @@ test('a remote Codex input-budget refusal retries once without the handoff and p
   }
 })
 
+test('delivery wake reconnects only to the proven managed remote seat after SESSION_EXISTS', async t => {
+  for (const outcome of ['managed', 'unmanaged', 'different launch', 'input uncertain']) {
+    await t.test(outcome, async t => {
+      const { root, calls, transport, member, remote } = await transportFixture()
+      t.after(() => rm(root, { recursive: true, force: true }))
+      const target = { ssh: { host: 'mac', user: 'quo' } }
+      const launchId = '7'.repeat(32)
+      const capturedAt = '2026-12-09T16:00:00.000Z'
+      const saved = { generation: 'g0', capturedAt, botId: member.id, harness: 'claude-code',
+        target: `${member.terminalId}\n${member.projectRoot}`, launchId: outcome === 'different launch' ? '8'.repeat(32) : null }
+      await writeFile(join(root, 'launches.json'), JSON.stringify({
+        schema: 'bellteam.runtime-launches.v1', launches: { [member.session]: saved },
+      }))
+      remote.seats.terminals.connection.target = async request => ({
+        terminal, cwd: request.projectRoot, accountOwner: 'owner', remote: target, forward: { id: 'mac-1' },
+      })
+      const base = { call: async (name, args, options) => {
+        calls.push({ name, args })
+        options?.admissionCheck?.()
+        if (name === 'pty_send' && !args.remote)
+          throw Object.assign(code('AGENT_SESSION_REQUIRED'), { effect: 'not_started', aitermResponseReturned: true })
+        if (name === 'pty_observe') return { structuredContent: {
+          schema: 'aiterm.pty-observe-result.v1', session_id: member.session, exists: Boolean(args.remote),
+          launch_id: args.remote && outcome !== 'unmanaged' ? launchId : null,
+          state: args.remote ? 'idle' : 'missing', pane_alive: Boolean(args.remote),
+          harness: outcome === 'unmanaged' ? null : 'claude-machine',
+        } }
+        if (name === 'ensure_forward') return { structuredContent: { port: 4183 } }
+        if (name === 'agent_launch') throw Object.assign(
+          new Error('aiterm: SESSION_EXISTS: session is already present'), { aitermResponseReturned: true })
+        assert.equal(name, 'pty_send')
+        return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: {} } }
+      } }
+      transport.client = remote.seats.route(base)
+      const job = {
+        bot: member, controller: new AbortController(), native: { client: transport.client },
+        inputMayHaveStarted: outcome === 'input uncertain',
+      }
+      const sent = transport.dispatch(member, 'pending message', [], { executionJob: job })
+      if (outcome === 'managed') {
+        assert.equal((await sent).session, member.session)
+        assert.deepEqual((await transport.readRuntimeLaunches())[member.session], {
+          ...saved, route: 'remote', launchId, machine: true,
+        })
+      } else await assert.rejects(sent, /SESSION_EXISTS/u)
+      assert.equal(calls.filter(call => call.name === 'agent_launch').length, 1)
+      assert.deepEqual(calls.filter(call => call.name === 'pty_send').map(call => call.args.remote),
+        outcome === 'managed' ? [undefined, target] : [undefined])
+      assert.deepEqual(calls.filter(call => call.name === 'pty_observe' && call.args.remote).map(call => call.args.remote),
+        outcome === 'input uncertain' ? [] : [target])
+      assert.equal(calls.some(call => call.name === 'pty_close'), false)
+      assert.deepEqual(remote.log.filter(entry => entry.op === 'revoke').map(entry => entry.request.ref), [{ opaque: true }])
+    })
+  }
+})
+
 test('a443: a terminal launch that timed out keeps the seat credential (Aiterm may have started the seat) and rejects as not started', async () => {
   const { root, calls, transport, member, remote } = await transportFixture()
   try {

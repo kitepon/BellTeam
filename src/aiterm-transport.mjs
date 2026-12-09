@@ -836,6 +836,32 @@ export class AitermTransport {
           : launchWithMachine(args, call, name => { codeModeSkipped = name }, name => { machineSkipped = name })
       }
       try { launch = await launchWith(launchArgs) } catch (error) {
+        if (remote && refusalName(error, ['SESSION_EXISTS'])) {
+          issuedLaunch = false
+          if (remote.route && job && !setupTest && !execution && !job.inputMayHaveStarted
+            && launchArgs.session_name === currentSession && activeRecord?.botId === bot.id
+            && activeRecord.target === seatTarget(bot, remote.args.cwd) && baseHarness(activeRecord.harness) === harness) {
+            const check = () => {
+              this.membersAdmission.assertLease(membersLease)
+              this.requireStopVersion(bot.id, version)
+              admissionCheck?.()
+            }
+            const existing = await this.observeForDispatch(bot, check, remote.route.remote)
+            if (existing?.exists && existing.pane_alive === true && existing.harness_alive !== false
+              && ['idle', 'busy'].includes(existing.state) && baseHarness(existing.harness) === harness
+              && (!activeRecord.launchId || activeRecord.launchId === existing.launch_id)) {
+              await remote.revoke()
+              check()
+              this.seatHarnesses.set(bot.id, { session: currentSession, harness })
+              this.remoteSeats.launched(bot, existing, { route: remote.route, cwd: remote.args.cwd })
+              await this.recordRuntimeLaunch(currentSession, activeRecord, harness, {
+                ...activeRecord, route: 'remote', launchId: existing.launch_id, machine: isMachineHarness(existing.harness),
+              })
+              return currentSession
+            }
+          }
+          throw error
+        }
         // delivery-details.md (a67): a launch that met a hibernated record of the same name whose resume Aiterm refused
         // (it answered) closes that record and starts fresh once; reached by every wake, also when the record was not observed.
         if (!execution && !selectedAcp && resumeRefusal(error)) {
@@ -2654,9 +2680,13 @@ export class AitermTransport {
     } catch { /* Diagnostic failure never changes admission. */ }
   }
 
-  async observeForDispatch(bot, check = () => {}) {
+  async observeForDispatch(bot, check = () => {}, remote = null) {
     let observed
-    try { observed = await this.observe(bot) }
+    try {
+      observed = remote
+        ? (await this.client.call('pty_observe', { session_id: this.session(bot), remote })).structuredContent
+        : await this.observe(bot)
+    }
     catch { check(); return null }
     check()
     if (observed?.schema !== 'aiterm.pty-observe-result.v1' || observed.session_id !== this.session(bot)

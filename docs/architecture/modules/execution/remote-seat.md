@@ -39,6 +39,10 @@ flowchart LR
   Launch -->|success clears| Notice
   Notice -->|transport.seatLaunch botId| DTO[Bot DTO seatLaunch -> Web/Apple member row]
   Aiterm -->|same receipts: wait_process, turn result, limit| Capture[existing completion path: history, current-work, accounts]
+  Aiterm -->|SESSION_EXISTS on a prompt-free delivery wake| Reconnect["Observe the existing seat on the prepared remote route"]
+  D5 -->|same Bot and target, saved launch ID when present| Reconnect
+  Reconnect -->|live managed seat with matching harness| Reuse["Discard only the unused launch credential, keep the original launch time, retry delivery on the existing seat"]
+  Reuse --> Capture
   Capture -->|remote session completed| C7[RemoteSeats.forward]
   C7 -->|aiterm-transcript-read as seat user| Aiterm
   C7 -->|throughline remote-ingest| TL[Throughline server store]
@@ -238,6 +242,10 @@ flowchart LR
 | the assembled bytes do not match the first chunk's `sha256` | `IMAGE_REMOTE_READ_UNAVAILABLE` |
 
 Data: nothing is kept. The bytes live in the returned Buffer only (one MCP result stays under 10 MiB, so each call asks for at most 6 MiB). Not a guard: nothing is refused that Aiterm would deliver except past `maxBytes`, which the caller names (25 MiB); the call ends by itself (loop ends at `total_bytes`, every error is thrown). Cross-contract with conversation (N102): the method is absent on an engine without it, and the caller then keeps `IMAGE_REMOTE_READ_UNAVAILABLE`.
+
+## Delivery wake finds an existing remote seat
+
+On a prompt-free delivery wake, Aiterm's `SESSION_EXISTS` means the terminal already has that name. Execution reads the seat with `pty_observe` on the explicit prepared remote route. It resumes delivery when the saved D5 record names the same Bot, session, terminal and directory, the read confirms a live managed seat of the same base harness, and any saved launch ID agrees. Records made by older releases can lack a launch ID. The observation then supplies it. Execution revokes only the fresh credential reference issued for the rejected launch and keeps the observed route and original D5 launch time. The ordinary send path and its admission checks deliver the pending input. A different binding, an unmanaged pane or a send whose input may already have started keeps the original outcome.
 
 ## Target revision (member terminal/folder change)
 
