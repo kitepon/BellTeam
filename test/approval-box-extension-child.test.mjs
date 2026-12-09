@@ -6,6 +6,7 @@ import { createApprovalsApi } from '../src/approval-box-extension/http-api.mjs'
 import { createApprovalsDispatcher } from '../src/approval-box-extension-dispatcher.mjs'
 import { validateApprovalsRequest, validateApprovalsEffect, validateApprovalsEffectResult, validateApprovalsResult, approvalsWireError } from '../src/approval-box-extension-protocol.mjs'
 import { planLink } from '../src/approval-box-extension/link-plan.mjs'
+import { createApprovalBoxExtensionEffects } from '../src/approval-box-parent-effects.mjs'
 
 const ME = { plan: 'active', expires_at: '2099-01-01T00:00:00Z', billing: 'store', store: 'app_store' }
 const raw = (id, extra = {}) => ({ id, title: '請求を同じにするか', context: '', options: [{ id: 'o1', label: '同じにする' }, { id: 'o2', label: '別にする' }], recommendation: 'o1', urgency: 'normal',
@@ -13,7 +14,7 @@ const raw = (id, extra = {}) => ({ id, title: '請求を同じにするか', con
   source: { client: 'claude-code', session_label: 'ブレッディ / billing', requester: 'ブレッディ', requester_bot_id: 'bot-823b56e9', via: 'connector' }, ...extra })
 
 // A fake Approval Box + a fake parent. calls records every effect; `server` answers /v1 paths.
-function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }, cards = [], me = ME, pairing = null, rowsText = null, bookText = null, seatMessage = null, p1 = null, now = () => Date.parse('2026-11-15T03:00:00Z') } = {}) {
+function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }, cards = [], me = ME, pairing = null, rowsText = null, bookText = null, toldText = null, answeredPageSize = Infinity, readChart = null, seatMessage = null, p1 = null, now = () => Date.parse('2026-11-15T03:00:00Z') } = {}) {
   const calls = [], writes = new Map(), files = new Map(), box = { decisions: new Map(decisions.map(d => [d.id, d])), me, hits: [] }
   let stored = session && JSON.stringify(session)
   const client = {
@@ -21,7 +22,14 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
       box.hits.push(`${method} ${path}`)
       if (token !== 'kss_x' && token !== 'kss_new') return { status: 401, json: null }
       if (path === '/v1/me') return { status: 200, json: box.me }
-      if (path.startsWith('/v1/decisions?')) return { status: 200, json: { items: [...box.decisions.values()].filter(d => path.includes(d.status) || path.includes('pending,held') && ['pending', 'held'].includes(d.status)) } }
+      if (path.startsWith('/v1/decisions?')) {
+        const params = new URLSearchParams(path.split('?')[1])
+        const statuses = params.get('status').split(',')
+        const items = [...box.decisions.values()].filter(d => statuses.includes(d.status))
+        if (!statuses.includes('answered')) return { status: 200, json: { items } }
+        const start = Number(params.get('cursor')), end = start + answeredPageSize
+        return { status: 200, json: { items: items.slice(start, end), ...(end < items.length ? { next_cursor: String(end) } : {}) } }
+      }
       const m = /^\/v1\/decisions\/([^/]+)(?:\/(answer|hold|unhold))?$/u.exec(path)
       const d = m && box.decisions.get(m[1])
       if (!d) return { status: 404, json: null }
@@ -35,7 +43,7 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
     pollPairing: async () => pairing ?? { status: 'waiting' },
     async *events() { await new Promise(() => {}) },
   }
-  const chartCards = cards
+  const chartEffect = readChart && createApprovalBoxExtensionEffects({ lattice: { chart: readChart } })
   const effect = async (method, params) => {
     calls.push([method, params])
     if (method === 'session.get') return stored ? { value: stored } : null
@@ -45,12 +53,12 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
     if (method.startsWith('decisions.')) { if (!p1) throw new Error('unexpected effect'); return p1[method.slice('decisions.'.length)](params) }
     if (method === 'members.list') return [{ id: 'bot-823b56e9', name: 'ブレッディ' }, { id: 'bot-7b140b27', name: 'トロニー' }]
     if (method === 'lattice.charts') return [{ projectId: 'bellteam', name: 'BellTeam開発', createdBy: 'bot-7b140b27', coordinator: true }]
-    if (method === 'lattice.chart') return { cards: chartCards, edges: [] }
+    if (method === 'lattice.chart') return chartEffect ? chartEffect(method, params) : { cards, edges: [] }
     if (method === 'lattice.link') return { schema: 'bellteam.lattice-link.v1', ...params, linked: true }
     if (method === 'lattice.ownerTask') { writes.set(params.args.join(' '), params); return { exitCode: 0, result: {}, stdout: null, stderr: '' } }
     throw new Error(`unexpected effect ${method}`)
   }
-  const core = createApprovalBoxExtensionCore({ client, now, files: { read: async path => (path.endsWith('answers.json') ? bookText : rowsText), write: async (path, text) => { files.set(path.split('/').pop(), text) } }, streamBackoffMs: 5 })
+  const core = createApprovalBoxExtensionCore({ client, now, files: { read: async path => (path.endsWith('answers.json') ? bookText : path.endsWith('owner-told.json') ? toldText : rowsText), write: async (path, text) => { files.set(path.split('/').pop(), text) } }, streamBackoffMs: 5 })
   return { core, effect, calls, writes, box, files, stored: () => stored }
 }
 
@@ -411,6 +419,63 @@ test('F9 O2/O3: a card with a link row is not told; a told record is dropped whe
   cards[1].state = 'pending'; c.advance(61_000)
   await h.core.refresh({ since: 0 }, h.effect)
   assert.deepEqual(JSON.parse(h.files.get('owner-told.json')).items, {}, 'the record is dropped')
+})
+
+test('F9: a free-text answer suppresses filing reminders for both an existing link and an answer discovered on catch-up', async () => {
+  const seat = sentLog(), c = clock('2026-12-09T17:00:00Z'), cards = [oc('t1'), oc('t2', { state: 'in-progress' })]
+  const answered = (id, taskId) => raw(id, { status: 'answered', version: 2,
+    source: { client: 'codex', session_label: `Lattice bellteam p1/${taskId}` },
+    answer: { text: 'まだ待ってください', answered_at: '2026-12-09T13:00:00Z' } })
+  const linked = answered('K-AAAA', 't1'), recovered = answered('K-BBBB', 't2')
+  const row = { ...ownedRow, taskId: 't1', sessionLabel: linked.source.session_label }
+  const h = harness({ decisions: [linked, recovered], seatMessage: seat.fn, now: c.now, cards, answeredPageSize: 1,
+    rowsText: JSON.stringify({ version: 1, rows: [row] }),
+    toldText: JSON.stringify({ version: 1, items: { 'bellteam/p1/t2': { toldAt: '2026-12-09T15:00:00Z', count: 4, to: 'bot-823b56e9' } } }) })
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.deepEqual(rowsOf(h).map(({ decisionId, taskId, state, attached }) => [decisionId, taskId, state, attached]),
+    [['K-BBBB', 't2', 'answered', true], ['K-AAAA', 't1', 'answered', true]])
+  assert.deepEqual([...h.writes.values()].map(({ args }) => args.slice(0, 6)), [['todo', 'note', '--plan', 'p1', '--task', 't1']])
+  assert.deepEqual(cards.map(card => card.state), ['ready', 'in-progress'])
+  assert.deepEqual(JSON.parse(h.files.get('owner-told.json')).items, {})
+  c.advance(4 * 60 * 60_000)
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.deepEqual(seat.log, [])
+
+  c.advance(31 * 24 * 60 * 60_000)
+  cards[0].state = 'done'
+  const restarted = harness({ cards, rowsText: h.files.get('links.json'), seatMessage: seat.fn, now: c.now })
+  await restarted.core.refresh({ since: 0 }, restarted.effect)
+  assert.deepEqual(rowsOf(restarted).map(row => row.taskId), ['t2'])
+  assert.deepEqual(seat.log, [])
+})
+
+test('F9: unavailable or degraded chart snapshots preserve old links and retry a newly discovered answer', async () => {
+  const seat = sentLog(), c = clock('2026-12-09T17:00:00Z')
+  const cards = [oc('t1'), oc('t2'), oc('t3')]
+  const row = { ...ownedRow, taskId: 't1', state: 'answered', sessionLabel: 'Lattice bellteam p1/t1' }
+  const answered = raw('K-BBBB', { status: 'answered', version: 2,
+    source: { client: 'codex', session_label: 'Lattice bellteam p1/t2' },
+    answer: { text: 'まだ待ってください', answered_at: '2026-12-09T13:00:00Z' } })
+  let chart = { state: 'unavailable', cards: [], edges: [] }
+  const h = harness({ decisions: [answered], seatMessage: seat.fn, now: c.now, readChart: async () => chart,
+    rowsText: JSON.stringify({ version: 1, rows: [{ ...row, updatedAt: '2026-10-01T00:00:00Z' }] }),
+    toldText: JSON.stringify({ version: 1, items: { 'bellteam/p1/t3': { toldAt: '2026-12-09T16:50:00Z', count: 1, to: 'bot-823b56e9' } } }) })
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.equal(h.files.has('links.json'), false, 'an unavailable chart cannot establish absence')
+  h.calls.length = 0
+  c.advance(121_000) // allow the scan to run while link recovery is still queued
+  chart = { state: 'verified', degraded: ['lattice-read'], cards: [oc('t1', { state: 'done' })], edges: [] }
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.equal(h.calls.filter(([method]) => method === 'lattice.chart').length, 1, 'link recovery and the scan share the failed read')
+  assert.equal(h.files.has('links.json'), false, 'the stale closed card must not expire the old link')
+  assert.equal(h.files.has('owner-told.json'), false, 'the failed read must not reset reminder times')
+
+  c.advance(61_000) // retry before the five-minute catch-up
+  chart = { state: 'verified', degraded: ['members'], cards, edges: [] }
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.deepEqual(rowsOf(h).map(({ taskId, state }) => [taskId, state]), [['t1', 'answered'], ['t2', 'answered']])
+  assert.deepEqual([...h.writes.keys()], [])
+  assert.deepEqual(seat.log, [])
 })
 
 test('F9 O5: a Bot that is gone and a chart without a creator are skipped; an unaccepted send is tried again next scan', async () => {

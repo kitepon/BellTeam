@@ -26,7 +26,11 @@ export function createApprovalBoxExtensionEffects({ lattice, bots, credentials =
         .catch(error => { throw error?.code === 'LATTICE_OWNER_TASK_REFUSED' ? fail('APPROVALS_EFFECT_REFUSED', 409) : error })
       case 'lattice.link': return lattice.link({ projectId: params.projectId, plan: params.plan, taskId: params.taskId })
       // The facade returns the full snapshot and {schema, at, charts}; the child's protocol takes only the narrowed shapes (the validator refuses extra keys).
-      case 'lattice.chart': { const { cards, edges } = await lattice.chart(params.projectId); return { cards, edges } }
+      case 'lattice.chart': {
+        const { state, degraded, cards, edges } = await lattice.chart(params.projectId)
+        if (state !== 'verified' || degraded?.includes('lattice-read')) throw fail('LATTICE_UNAVAILABLE', 503)
+        return { cards, edges }
+      }
       case 'lattice.charts': return (await lattice.charts()).charts.map(chart => ({ projectId: chart.projectId, name: chart.name ?? null, createdBy: chart.createdBy ?? null, coordinator: chart.coordinator === true, ...chart.epoch === undefined ? {} : { epoch: chart.epoch, version: chart.version } }))
       case 'seat.message': {
         if (!messenger) throw unavailable()

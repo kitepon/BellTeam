@@ -5,7 +5,7 @@ import { isOwnerLane } from './owner-lane.mjs'
 
 // An answer that does not end the wait on an attached task: free text, or an option whose id says so (README L2; agreed with Flora's hand-over text). No prose is read.
 export const HOLD_OPTION_IDS = new Set(['hold', 'wait', 'later', 'not-yet'])
-const keepsWaiting = d => (d.answer?.optionId == null && d.answer?.text != null) || HOLD_OPTION_IDS.has(d.answer?.optionId) // option + comment follows the option
+const keepsWaiting = (optionId, text) => (optionId == null && text != null) || HOLD_OPTION_IDS.has(optionId) // option + comment follows the option
 export const DECISION_LANE = 'approval-box' // the extension is the worker of a wait on the Owner; lane `owner` is no longer used (a188)
 // One goal-declared plan per decision (Lattice 0.119.0 retired `todo add`; Snow White 2026-12-05): plan `approval-<id>`, its one task `decide`. Older `approval-box/dec-*` rows still resolve by their stored plan/task.
 export const DECIDE_TASK = 'decide'
@@ -18,6 +18,12 @@ export const owner = (projectId, args, input) => ({ op: 'ownerTask', projectId, 
 export const attachTarget = sessionLabel => { const m = CHART_LABEL.exec(sessionLabel ?? ''); return m ? { projectId: m[1], plan: m[2], taskId: m[3] } : null }
 
 // Rule T: which chart a BellTeam decision's task goes on. charts: [{projectId, createdBy, coordinator}].
+export function answeredAttachTarget(sessionLabel, optionId, text) {
+  if (!keepsWaiting(optionId, text)) return null
+  const named = attachTarget(sessionLabel)
+  return named && sessionLabel === `Lattice ${named.projectId} ${named.plan}/${named.taskId}` ? named : null
+}
+
 export function targetChart(d, charts) {
   const named = attachTarget(d.origin.sessionLabel)
   if (named && charts.some(chart => chart.projectId === named.projectId)) return named.projectId
@@ -30,14 +36,15 @@ export function planLink({ d, row, rows = [], chart }) {
   const live = d.status === 'pending' || d.status === 'held'
   const cardOf = r => chart.cards.find(card => card.id === `${r.plan}/${r.taskId}`)
   if (!row) {
-    if (!live) return { actions: [], row: null }
-    const named = attachTarget(d.origin.sessionLabel)
-    if (!named && d.origin.kind !== 'bellteam') return { actions: [], row: null } // L9: outside BellTeam, no chart action at all
+    const named = live ? attachTarget(d.origin.sessionLabel)
+      : d.status === 'answered' ? answeredAttachTarget(d.origin.sessionLabel, d.answer?.optionId, d.answer?.text) : null
+    if (!named && (!live || d.origin.kind !== 'bellteam')) return { actions: [], row: null } // L9: outside BellTeam, no chart action at all
     const base = { decisionId: d.id, projectId: chart.projectId, sessionLabel: d.origin.sessionLabel, handledVersion: d.version }
     if (named) { // L8/L10: attach to the existing approval-box-lane task
       const card = chart.cards.find(c => c.id === `${named.plan}/${named.taskId}`)
-      if (!card || !isOwnerLane(card.lane)) return { actions: [], row: null }
-      return { actions: [{ op: 'link', projectId: chart.projectId, plan: named.plan, taskId: named.taskId }], row: { ...base, plan: named.plan, taskId: named.taskId, state: 'linked', attached: true } }
+      if (!card || !isOwnerLane(card.lane) || (!live && (named.projectId !== chart.projectId || ended(card)))) return { actions: [], row: null }
+      const state = live ? 'linked' : 'answered'
+      return { actions: [{ op: 'link', projectId: chart.projectId, plan: named.plan, taskId: named.taskId }], row: { ...base, plan: named.plan, taskId: named.taskId, state, attached: true } }
     }
     const taskId = DECIDE_TASK, planKey = planKeyOf(d.id)
     const actions = [{ op: 'link', projectId: chart.projectId, plan: planKey, taskId }] // link BEFORE the plan exists so the hand-over cannot take the card in between
@@ -62,7 +69,7 @@ export function planLink({ d, row, rows = [], chart }) {
     if (row.state === 'answered') return { actions: [], row }
     const chosen = d.options.find(option => option.id === d.answer?.optionId)?.label, label = [chosen, d.answer?.text].filter(Boolean).join(' / ')
     if (!card || ended(card)) return to('answered')
-    if (row.attached && keepsWaiting(d)) return to('answered', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。待ちの答えのため、工程は開いたままです`)])]) // a hold the Owner keeps must not be released (2026-12-05, K-SRM9U2)
+    if (row.attached && keepsWaiting(d.answer?.optionId, d.answer?.text)) return to('answered', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。待ちの答えのため、工程は開いたままです`)])]) // a hold the Owner keeps must not be released (2026-12-05, K-SRM9U2)
     if (card.state === 'pending' || card.state === 'blocked') return to('answered', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。着手できる前に答えられました`)])]) // Lattice refuses start while a predecessor is open
     return to('answered', [...(card.state === 'in-progress' ? [] : [owner(row.projectId, ['todo', 'start', '--plan', row.plan, '--task', row.taskId])]),
       owner(row.projectId, ['todo', 'done', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）`)])])
