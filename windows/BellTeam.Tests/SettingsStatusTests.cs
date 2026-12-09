@@ -39,23 +39,23 @@ public sealed class SettingsStatusTests
     }
 
     [Fact]
-    public void WorstStageWinsAndNamesTheAccountAndLinksItsLoginScreen()
+    public void LoggedOutAccountsNeverWarnAndFailedStillDoes()
     {
-        var status = SettingsSummary.Ai([
+        var calm = SettingsSummary.Ai([
             Entry("claude", "Claude 1つ目のアカウント", AuthenticationProgress.Done),
             Entry("claude", "Claude 2つ目のアカウント", AuthenticationProgress.NeedsLogin, "2nd"),
-            Entry("codex", "Codex", AuthenticationProgress.WaitingCode)]);
-        Assert.Equal("Claude 2つ目のアカウントのログインが必要です（ほか1件）", status.Line);
-        Assert.Equal("ログインが必要", status.Badge);
-        Assert.True(status.NeedsAttention);
-        Assert.Equal(new SettingsRoute(SettingsPage.Ai, "claude", "2nd"), status.AttentionRoute);
+            Entry("grok", "Grok", AuthenticationProgress.NeedsLogin)]);
+        Assert.False(calm.NeedsAttention);
+        Assert.Null(calm.AttentionRoute);
+        Assert.Equal("すべて認証済み", calm.Line);
+        Assert.False(SettingsSummary.Ai([Entry("grok", "Grok", AuthenticationProgress.NeedsLogin)]).NeedsAttention);
+        var failed = SettingsSummary.Ai([Entry("claude", "Claude", AuthenticationProgress.NeedsLogin, "2nd"), Entry("codex", "Codex", AuthenticationProgress.Failed("x"))]);
+        Assert.True(failed.NeedsAttention);
+        Assert.Equal(new SettingsRoute(SettingsPage.Ai, "codex"), failed.AttentionRoute);
     }
-
     [Fact]
-    public void FailedOutranksNeedsLoginAndWaitingStaysOutOfTheBand()
+    public void WaitingStaysOutOfTheBand()
     {
-        var failed = SettingsSummary.Ai([Entry("a", "A", AuthenticationProgress.NeedsLogin), Entry("b", "B", AuthenticationProgress.Failed("x"))]);
-        Assert.Equal(new SettingsRoute(SettingsPage.Ai, "b"), failed.AttentionRoute);
         var waiting = SettingsSummary.Ai([Entry("a", "A", AuthenticationProgress.Done), Entry("codex", "Codex", AuthenticationProgress.WaitingCode)]);
         Assert.Equal("Codexは認証コードの入力待ちです", waiting.Line);
         Assert.False(waiting.NeedsAttention); // the user is operating it right now
