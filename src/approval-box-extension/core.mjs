@@ -230,6 +230,11 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     await link_(effect, id, d, memo)
     if (relayFailure) throw relayFailure
   }
+  // Reuse a failed projection within this tick so the filing scan cannot race ahead of a pending attachment.
+  const readChart = (effect, projectId, memo) => {
+    if (!memo.has(projectId)) memo.set(projectId, effect('lattice.chart', { projectId }))
+    return memo.get(projectId)
+  }
   const link_ = async (effect, id, d, memo) => {
     const list = await loadRows(), row = list.find(item => item.decisionId === id) ?? null
     let projectId = row?.projectId
@@ -244,11 +249,11 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         if (!projectId) return
       }
     }
-    const chart = { projectId, ...(memo[projectId] ??= await effect('lattice.chart', { projectId })) }
+    const chart = { projectId, ...await readChart(effect, projectId, memo) }
     const plan = planLink({ d, row, rows: list, chart })
     if (!plan.actions.length && !plan.row) return
     try { await execute(effect, plan) } catch (error) { if (error?.code === 'APPROVALS_EFFECT_REFUSED') { process.stderr.write(`approval-box-extension link ${id} refused\n`); return } throw error }
-    delete memo[projectId] // the chart changed
+    memo.delete(projectId) // the chart changed
     if (plan.row) {
       const next = { ...plan.row, updatedAt: new Date(now()).toISOString() }
       rows = [...list.filter(item => item.decisionId !== id), next]
@@ -298,7 +303,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const saveTold = () => files.write(toldPath, `${JSON.stringify({ version: 1, items: told })}\n`)
   const warn = (what, id, error) => process.stderr.write(`approval-box-extension owner-lane ${what} ${id} ${error?.code ?? 'FAILED'}\n`)
   const cardCache = new Map() // projectId -> { stamp, cards }: a chart whose epoch+version did not move keeps its cards, so a quiet minute spawns no Lattice CLI (audit F1)
-  const ownerScan = async effect => {
+  const ownerScan = async (effect, memo) => {
     if (now() - lastOwnerScan < OWNER_SCAN_MS) return
     lastOwnerScan = now()
     for (const row of (await loadRows()).filter(item => item.filed).slice(0, 10)) { // O4
@@ -310,17 +315,20 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     let sent = 0
     const charts = await effect('lattice.charts', {})
     const expired = new Set(rows.filter(row => row.state === 'answered' && row.attached && now() - Date.parse(row.updatedAt) >= ROW_KEEP_MS))
+    const unread = new Set()
     for (const id of cardCache.keys()) if (!charts.some(chart => chart.projectId === id)) cardCache.delete(id)
     for (const chart of charts) { // O1
       const stamp = chart.epoch === undefined ? null : `${chart.epoch}:${chart.version}`, kept = stamp && cardCache.get(chart.projectId)
-      let cards = kept?.stamp === stamp ? kept.cards : null
+      let cards = !memo.has(chart.projectId) && kept?.stamp === stamp ? kept.cards : null
       if (!cards) {
-        const read = await effect('lattice.chart', { projectId: chart.projectId }).catch(() => null) // a failed read is not kept: the next scan reads again
-        cards = read?.cards ?? []
-        if (read && stamp) cardCache.set(chart.projectId, { stamp, cards })
+        const read = await readChart(effect, chart.projectId, memo).catch(() => null)
         if (!read) {
-          for (const row of expired) if (row.projectId === chart.projectId) expired.delete(row)
+          unread.add(chart.projectId)
+          cardCache.delete(chart.projectId)
+          continue
         }
+        cards = read.cards
+        if (stamp) cardCache.set(chart.projectId, { stamp, cards })
       }
       for (const row of expired) {
         if (row.projectId === chart.projectId && cards.some(card => card.plan === row.plan && card.taskId === row.taskId && card.state !== 'done' && card.state !== 'retired')) expired.delete(row)
@@ -358,13 +366,18 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       }
     }
     // O2/O3: a told record whose card is no longer an open startable Owner card, or that has a link row, is dropped
-    if (expired.size) {
-      rows = rows.filter(row => !expired.has(row))
+    const keptRows = rows.filter(row => !expired.has(row) || unread.has(row.projectId))
+    if (keptRows.length !== rows.length) {
+      rows = keptRows
       await saveRows()
     }
-    const stays = ([key]) => key.startsWith('withdraw:')
-      ? seenWithdraw.has(key) && rows.some(row => `withdraw:${row.projectId}/${row.plan}/${row.taskId}` === key && row.state === 'linked')
-      : seen.has(key) && !rows.some(row => `${row.projectId}/${row.plan}/${row.taskId}` === key && holds(row))
+    const stays = ([key]) => {
+      const [projectId] = key.replace(/^withdraw:/u, '').split('/')
+      if (unread.has(projectId)) return true
+      return key.startsWith('withdraw:')
+        ? seenWithdraw.has(key) && rows.some(row => `withdraw:${row.projectId}/${row.plan}/${row.taskId}` === key && row.state === 'linked')
+        : seen.has(key) && !rows.some(row => `${row.projectId}/${row.plan}/${row.taskId}` === key && holds(row))
+    }
     const keep = Object.fromEntries(Object.entries(record).filter(stays))
     if (Object.keys(keep).length !== Object.keys(record).length) { told = keep; await saveTold() }
   }
@@ -493,12 +506,12 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       fresh.forEach(event => { recoveryOnly.delete(event.id); dirty.add(event.id) })
       const catching = !caughtUp || now() - lastCatchUp > CATCH_UP_MS
       if (catching) await catchUp(effect)
-      const memo = {}
+      const memo = new Map()
       for (const id of [...dirty].slice(0, PER_TICK)) {
         try { await process_(effect, id, memo); dirty.delete(id); recoveryOnly.delete(id) } catch (error) { if (error?.code === 'APPROVALS_NOT_CONNECTED') return idle; dirty.delete(id); dirty.add(id) } // a failing id goes to the back so five stuck ones cannot starve the rest
       }
       // F9 runs once every decision Approval Box lists has been linked (an AI's own request with the card's label is attached by L8 first: no second request); an id that keeps failing holds it for 2 minutes after a catch-up at most.
-      if (!dirty.size || now() - lastCatchUp > 2 * 60_000) await ownerScan(effect).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; process.stderr.write(`approval-box-extension owner-lane ${error?.code ?? 'FAILED'}\n`) })
+      if (!dirty.size || now() - lastCatchUp > 2 * 60_000) await ownerScan(effect, memo).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; process.stderr.write(`approval-box-extension owner-lane ${error?.code ?? 'FAILED'}\n`) })
       return { seq, events: fresh.map(({ type, id, version }) => ({ type, id, version })), summary: fresh.length || since === 0 ? await summaryOf(effect).catch(() => null) : null }
      } catch (error) { warnRefresh(error); throw error } // the parent's tick swallows every error: this line is the only trace of a wedged engine (2026-12-05, no link for 65 min)
     },

@@ -105,7 +105,7 @@ flowchart TD
   RD -- "D11 list/one (view model: decision + link + task state)" --> AC
   LP -- "D12 task state of the linked task (read)" --> AC
   AC -- "D13 summary (pending, urgent, held) + list + SSE" --> APP["menu badge, 決裁箱 screen, 工程表 詳細"]
-  CARD["Lattice charts: Owner-lane cards that can start (ready / in-progress), addedBy"] -- "D15 plan/task, title, state, addedBy (read; ids and short text)" --> OL["F9 telling"]
+  CARD["Lattice charts: Owner-lane cards that can start (ready / in-progress), addedBy"] -- "D15 verified chart: plan/task, title, state, addedBy; failed read: retry on the next scan" --> OL["F9 telling"]
   OL -- "D16 one message to the adder Bot: file the request yourself, in the Owner's language (seat.message)" --> SEATBOT["the adder Bot's seat"]
   SEATBOT -- "D17 request_decision with session_label 'Lattice <project> <plan>/<task>' (the Bot's own Approval Box)" --> ABS
   OL <-- "D18 told record (owner-told.json: ids, time, count) and link rows, including answered requests and filed:true rows to cancel" --> LR
@@ -171,7 +171,7 @@ Telling is bounded: at most 5 messages per scan, in chart order; the same card a
 
 ## 6. State it owns
 
-`/srv/bellteam/state/approval-box-extension/` (server uid, same family as `lattice-module/`; BellTeam state dir, not a Bot project). One file `links.json`, written atomically (temp + rename) before the effect it records, so a crash replays the effect. Row: `{decisionId, projectId, plan, taskId, state: linked|answered|closed|diverged, attached: bool, filed?: true (written by the first Owner-lane version; withdrawn by O4), sessionLabelRef, handledVersion, updatedAt}`. No titles, no contexts, no answers. Terminal rows expire after 30 days. An attached answered row for an open task is kept across restarts, and expires after 30 days once a chart read confirms the task has ended or disappeared (`shortcut: fixed age, when the Owner wants an audit trail, keep in the chart evidence instead`).
+`/srv/bellteam/state/approval-box-extension/` (server uid, same family as `lattice-module/`; BellTeam state dir, not a Bot project). One file `links.json`, written atomically (temp + rename) before the effect it records, so a crash replays the effect. Row: `{decisionId, projectId, plan, taskId, state: linked|answered|closed|diverged, attached: bool, filed?: true (written by the first Owner-lane version; withdrawn by O4), sessionLabelRef, handledVersion, updatedAt}`. No titles, no contexts, no answers. Terminal rows expire after 30 days. An attached answered row for an open task is kept across restarts, and expires after 30 days once a verified chart read confirms the task has ended or disappeared. If the chart read fails, keep its previously recorded links and reminder times and retry the chart on the next scan (`shortcut: fixed age, when the Owner wants an audit trail, keep in the chart evidence instead`).
 
 A second file `owner-told.json` (same folder, same atomic write) keeps the Owner-lane telling (section 5b O1): `{version: 1, items: {"<project>/<plan>/<task>": {toldAt, count, to}}}`, ids and times only; an O1 item is dropped when its card is gone, ended, can no longer start, or has a link row; an O6 item (`withdraw:` key) when the card is startable again, ended, or its link row is gone.
 
@@ -182,13 +182,14 @@ stateDiagram-v2
   [*] --> New: pending decision seen, no row
   New --> Linked: L1/L8 task created or attached (idempotent)
   New --> Answered: L8 recovers an exact-label answer that keeps the task open
-  New --> New: Lattice port unavailable (retry next tick; the decision still shows on the screen)
+  New --> New: chart read fails or is unverified (retry the link next tick)
   Linked --> Answered: answered → start + done, or note only for an unresolved answer
   Linked --> Closed: cancelled → retire
   Linked --> Diverged: task ended while decision pending (L6)
   Diverged --> Answered: decision answered
   Diverged --> Closed: decision cancelled
-  Answered --> [*]: row expires after 30 days unless attached to a still-open task
+  Answered --> Answered: chart read fails (keep attachment and retry the scan)
+  Answered --> [*]: after 30 days, a verified read confirms the attached task ended or disappeared
   Closed --> [*]: row removed after 30 days
   Answered --> Answered: done failed → retry next tick (decision stays answered)
   Linked --> [*]: filed: true rows are cancelled and dropped (O4)
