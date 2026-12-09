@@ -117,11 +117,11 @@ export class RemoteSeats {
     try {
       // A fork on the same terminal still needs its parent's actual cwd during a workspace migration.
       const parent = kind === 'fork' && args.fork_from?.session_id ? await this.seatOf(args.fork_from.session_id) : null
-      const projectRoot = parent?.botId === bot.id && parent.terminalId === bot.terminalId && parent.projectRoot
-        ? parent.projectRoot : await this.startupProjectRoot(bot)
+      const forkCwd = parent?.botId === bot.id && parent.terminalId === bot.terminalId ? parent.projectRoot : null
+      const { projectRoot, workspaceRevision } = forkCwd ? { projectRoot: forkCwd } : await this.startupTarget(bot)
       const launchTarget = { ...bot, projectRoot }
-      const { terminal, remote, forward, cwd, accountOwner } = await this.target(launchTarget, harness)
-      const compose = memory => this.launchContext(bot.id, { sessionName, shortTermMemory: memory }, context)
+      const { terminal, remote, forward, cwd, accountOwner } = await this.target(launchTarget, harness, workspaceRevision)
+      const compose = memory => this.launchContext(bot.id, { sessionName, shortTermMemory: memory, ...(forkCwd ? { forkCwd } : {}) }, context)
       const codexWithHandoff = ['codex-cli', 'codex-machine'].includes(args.harness) && shortTermMemory?.trim()
       let { text } = await compose(shortTermMemory)
       let base
@@ -173,7 +173,7 @@ export class RemoteSeats {
         // the same target intent. A changed owner, binding, host or folder would mix the prepared login/options with another
         // target, so it is not started; terminals' observer drains it and the next wake prepares afresh.
         reloadKey: async () => {
-          const fresh = await this.target(launchTarget, harness)
+          const fresh = await this.target(launchTarget, harness, workspaceRevision)
           if (fresh.accountOwner !== accountOwner || fresh.cwd !== cwd || fresh.terminal?.ref !== terminal.ref
             || JSON.stringify(fresh.terminal?.target) !== JSON.stringify(terminal.target))
             throw Object.assign(new Error('TERMINAL_TARGET_CHANGED'), { code: 'TERMINAL_TARGET_CHANGED', effect: 'not_started' })
@@ -192,26 +192,32 @@ export class RemoteSeats {
       // terminals' C8 auth check (codex/grok) refuses in Aiterm's shape: notice only, no observer (exit = the member's next drain).
       const refusal = refused(error)
       if (kind !== 'fork' && refusal) this.notice(bot, refusal)
-      else if (kind !== 'fork' && (NOT_STARTED.has(error?.code) || reachability(error?.code))) { this.wait(bot); this.notice(bot, error) }
+      else if (kind !== 'fork' && (NOT_STARTED.has(error?.code) || reachability(error?.code))) {
+        this.wait(bot)
+        this.notice(bot, error)
+        if (error.code === 'TERMINAL_TARGET_CHANGED') this.terminals.connection.observe?.(bot.terminalId)
+      }
       throw notStarted(error)
     }
   }
 
-  async startupProjectRoot(bot) {
+  async startupTarget(bot) {
     const connection = this.terminals.connection
     // An older body still supplies its validated literal cwd through target().
-    if (typeof connection.workspace !== 'function') return bot.projectRoot
-    const result = await connection.workspace({ terminalId: bot.terminalId, botId: bot.id })
-    if (!result?.reason && result?.botDir?.ready === true && typeof result.botDir.path === 'string' && result.botDir.path)
-      return result.botDir.path
-    const code = result?.reason ?? 'TARGET_MISMATCH'
-    if (reachability(code)) connection.observe?.(bot.terminalId)
-    throw Object.assign(new Error(code), { code, action: result?.action, effect: 'not_started' })
+    if (typeof connection.workspace !== 'function') return { projectRoot: bot.projectRoot }
+    const { botDir, workspaceRevision, reason, action } = await connection.workspace({ terminalId: bot.terminalId, botId: bot.id }) ?? {}
+    if (reason === null && botDir?.ready === true && typeof botDir.path === 'string' && botDir.path
+      && typeof workspaceRevision === 'string' && workspaceRevision)
+      return { projectRoot: botDir.path, workspaceRevision }
+    const code = reason ?? 'TARGET_MISMATCH'
+    if (code !== 'TERMINAL_TARGET_CHANGED' && reachability(code)) connection.observe?.(bot.terminalId)
+    throw Object.assign(new Error(code), { code, action, effect: 'not_started' })
   }
 
   // terminals' target; an app-set key (terminal.credential) is loaded into Aiterm before the target is used (R13).
-  async target({ id, terminalId, projectRoot }, harness = 'claude-code') {
-    const target = await this.terminals.connection.target({ terminalId, memberId: id, projectRoot, harness })
+  async target({ id, terminalId, projectRoot }, harness = 'claude-code', workspaceRevision) {
+    const target = await this.terminals.connection.target({ terminalId, memberId: id, projectRoot, harness,
+      ...(workspaceRevision !== undefined ? { workspaceRevision } : {}) })
     if (target?.os) this.oses.set(terminalId, target.os)
     if (target?.terminal?.credential) {
       // terminals' target succeeded, so its observer is not armed; arm it so Mika's availability event drains the wait.
