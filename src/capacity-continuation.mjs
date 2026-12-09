@@ -8,7 +8,7 @@ function machineQuotaSource(receipt, result) {
   if (['codex-machine', 'codex-cli'].includes(receipt.harness) && receipt.vendor === 'codex' && result.outcome === 'rate_limited'
     && evidence?.source === 'codex_rollout' && (result.error_kind === null || result.error_kind === 'usage_limit_exceeded')) return evidence.source
   if (['cursor-cli', 'cursor-machine'].includes(receipt.harness) && receipt.vendor === 'cursor' && result.outcome === 'rate_limited'
-    && evidence?.source === 'cursor_transcript' && (evidence.group === undefined || evidence.group === 'Other Models')) return evidence.source
+    && ['cursor_transcript', 'cursor_acp'].includes(evidence?.source) && (evidence.group === undefined || evidence.group === 'Other Models')) return evidence.source
   if (receipt.harness === 'grok-machine' && receipt.vendor === 'grok' && evidence?.source === 'grok_acp'
     && evidence.reason === 'subscription:free-usage-exhausted') return evidence.source
   if (receipt.harness === 'antigravity-machine' && receipt.vendor === 'antigravity' && result.outcome === 'rate_limited'
@@ -89,7 +89,6 @@ export class CapacityContinuation {
   }
 
   async continue(context, state) {
-    if (state.sent >= 2) return
     const guard = message => {
       if (this.closed) throw superseded()
       this.assertEnabled()
@@ -105,15 +104,17 @@ export class CapacityContinuation {
       this.transport.recoverAccount(context.bot.id)
       return
     }
-    // A saved non-Claude home whose own account is exhausted (bound provider quota) moves to its configured fallback.
-    if (context.failure?.quotaExceeded && this.transport?.startHomeFallback) {
-      if (!await this.transport.startHomeFallback(context.bot, context.failure)) return
-      context.reconfigured?.(); guard(); state.sent++
-      await this.resume(context.bot, { slot: null, deliveryId: state.origin ?? context.deliveryId })
+    if (context.onFallback || context.failure?.quotaExceeded) {
+      const moved = context.onFallback
+        ? await this.transport?.advanceFallback(context.bot, context.failure, guard)
+        : await this.transport?.startHomeFallback(context.bot, context.failure)
+      if (!moved) return
+      context.reconfigured?.()
+      await this.resume(context.bot, { slot: null, deliveryId: state.origin ?? context.deliveryId, admissionCheck: guard })
       return
     }
-    // Another harness only with Aiterm's terminal-failure proof; an account limit alone ends here.
-    if (!context.failure || context.failure.category === 'rate_limited') return
+    // Only the catalogue-based capacity search uses this budget. The configured quota order bounds its own traversal.
+    if (state.sent >= 2 || !context.failure || context.failure.category === 'rate_limited') return
     for (const harness of ['codex', 'claude', 'grok', 'cursor']) {
       if (state.attempted.has(harness)) continue
       state.attempted.add(harness)
@@ -152,9 +153,8 @@ export class CapacityContinuation {
   }
 
   // The account recovery's one message to a member whose limited turn moves to a free slot (harness-accounts.md).
-  async resume(bot, { slot, deliveryId = null, limitEnd = null }) {
-    const check = () => { if (this.closed) throw superseded(); this.assertEnabled() }
-    check()
+  async resume(bot, { slot, deliveryId = null, limitEnd = null, admissionCheck = null }) {
+    const check = () => { if (this.closed) throw superseded(); this.assertEnabled(); admissionCheck?.(keyed) }
     const seat = slot ? `同じAIの${slot}アカウントの席` : '一時的に利用できるAIの席'
     const original = this.states.get(bot.id)?.original
     // The key marker is the engine's claim syntax: none from the original text may reach the message.
@@ -167,6 +167,7 @@ export class CapacityContinuation {
     const keyed = message +
       // harness-accounts.md "one continuation": the engine's input boundary admits one delivery per limit end by this key.
       (limitEnd ? continuationKey(limitEnd) : '')
+    check()
     const result = await this.messenger.sendmessage({ from: 'scheduler', target: bot.id, message: keyed }, { admissionCheck: check })
     // A failure of this message continues the same chain (failed() matches its delivery id).
     const state = this.states.get(bot.id)

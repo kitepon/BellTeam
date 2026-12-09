@@ -700,7 +700,7 @@ export class AitermTransport {
   }
 
   localSeatMcpArgs(bot, harness) {
-    if (harness !== 'antigravity-machine' || isRemoteBot(bot) || !this.localSeatMcp) return {}
+    if (!['antigravity-machine', 'grok-machine'].includes(harness) || isRemoteBot(bot) || !this.localSeatMcp) return {}
     const origin = `http://127.0.0.1:${this.localSeatMcp.internalPort}`
     const entry = path => ({ type: 'http', url: origin + path, headers: SEAT_MCP_LAUNCH_HEADERS, replace: true })
     return { mcp_config: { mcpServers: {
@@ -749,9 +749,13 @@ export class AitermTransport {
     const activeRecord = (await this.readRuntimeLaunches())[boundSession ?? currentSession]
     const keepCodexMachine = harness === 'codex-cli' && !crossedProvider && activeRecord?.harness === harness && activeRecord.machine === true
     const acp = OPTIONAL_ACP.get(harness)
-    const firstWake = allowFreshAcp && !setupTest && !activeRecord && currentSession === bot.id && (!boundSession || boundSession === bot.id)
-    const sharedObservation = (acp || (harness === 'codex-cli' && !legacyResume)) && !activeRecord && !setupTest
-      && allowFreshAcp && (!boundSession || boundSession === currentSession) && !isRemoteBot(bot)
+    const reservedFallback = fallback && fallbackSession(bot.id, currentSession) && activeRecord?.generation === null
+      && !Object.hasOwn(activeRecord, 'launchId')
+    const firstWake = allowFreshAcp && !setupTest && (!boundSession || boundSession === currentSession)
+      && (reservedFallback || !activeRecord && currentSession === bot.id && !isRemoteBot(bot))
+    const sharedObservation = (acp || (harness === 'codex-cli' && !legacyResume))
+      && (!activeRecord || reservedFallback) && !setupTest && allowFreshAcp
+      && (!boundSession || boundSession === currentSession) && (!isRemoteBot(bot) || reservedFallback)
       ? (priorObservation !== undefined ? priorObservation : await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version)))
       : null
     const observed = acp ? sharedObservation : null
@@ -909,7 +913,7 @@ export class AitermTransport {
     this.sessions.set(bot.id, session)
     this.seatHarnesses.set(bot.id, { session, harness })
     await this.recordRuntimeLaunch(session, runtime, harness,
-      { ...(remote ? { target: seatTarget(bot), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}) } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}) })
+      { ...(remote ? { target: seatTarget(bot), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}) } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}) })
     try {
       this.membersAdmission.assertLease(membersLease)
       await this.updateSession(bot.id, session, { membersLease })
@@ -1955,18 +1959,19 @@ export class AitermTransport {
       this.continuation?.succeeded(bot.id, info.groupId ?? job.id)
       if (!fallbackSession(bot.id, delivery?.session)) this.accountTurnDone(bot)
     }, async error => {
-      if (fallbackSession(bot.id, job.nativeSession)) {
-        const claudeLimit = !job.stopped && !job.stopRequested && await this.recordFallbackClaudeLimit(bot, error, job.nativeSession)
-        if (!job.stopped && !job.stopRequested && (error?.recoveryFailure?.quotaExceeded || claudeLimit)
-          && (!job.conversationGeneration || job.conversationGeneration === this.conversationAdmission?.capture().generation))
-          return this.trackCompletion(this.advanceFallback(bot, claudeLimit ? { ...error.recoveryFailure, vendor: 'claude' } : error.recoveryFailure, recoveryVersion))
-        return
-      }
-      const accountLimit = this.recordAccountLimit(bot, error) ?? this.recordAccountSignedOut(bot, error)
-      // An account limit continues on the other account even without Aiterm's terminal-failure proof (harness-accounts.md).
-      if (!(error?.recoveryFailure || accountLimit) || job.stopped || job.stopRequested
+      if (job.stopped || job.stopRequested
         || job.conversationGeneration && job.conversationGeneration !== this.conversationAdmission?.capture().generation) return
-      this.continuation?.failed({ bot, deliveryId: info.groupId ?? job.id, failure: error.recoveryFailure ?? null, accountLimit,
+      const onFallback = fallbackSession(bot.id, job.nativeSession)
+      let failure = error.recoveryFailure ?? null
+      if (onFallback) {
+        const claudeLimit = await this.recordFallbackClaudeLimit(bot, error, job.nativeSession)
+        if (!failure?.quotaExceeded && !claudeLimit) return
+        if (claudeLimit) failure = { ...failure, vendor: 'claude' }
+      }
+      const accountLimit = onFallback ? null : this.recordAccountLimit(bot, error) ?? this.recordAccountSignedOut(bot, error)
+      // An account limit continues on the other account even without Aiterm's terminal-failure proof (harness-accounts.md).
+      if (!failure && !accountLimit) return
+      this.continuation?.failed({ bot, deliveryId: info.groupId ?? job.id, failure, accountLimit, onFallback,
         original: { text: job.info.message, from: job.info.from ?? null, fromName: job.info.fromName ?? null },
         reconfigured: () => { this.requireStopVersion(bot.id, recoveryVersion); recoverySession = this.session(bot) },
         check: allowedMessage => {
@@ -3107,7 +3112,7 @@ export class AitermTransport {
     return fallbackSession(bot.id, moved.session)
   }
 
-  async advanceFallback(bot, failure, version) {
+  async advanceFallback(bot, failure, check) {
     const { session_id: session, launch_id: launch } = failure
     if (this.accountRecoveryAllowed?.() === false || this.session(bot) !== session || !this.isIdle(bot.id)) return
     bot = this.resolveBot?.(bot.id) ?? bot
@@ -3117,11 +3122,10 @@ export class AitermTransport {
     if (failure.quotaSource && this.homeAccountBot(step) && await this.ownerAccountDomain(bot, step.harness))
       await this.recordSharedQuota(step, failure).catch(() => {})
     const index = nextFallback(current.steps, current.index, failure, await this.fallbackSkip(bot, current.steps))
-    if (index === -1) return
-    const check = () => this.requireStopVersion(bot.id, version)
     const observed = await this.observeForDispatch(bot, check)
-    if (!observed || observed.exists && (observed.launch_id !== launch || observed.state === 'busy' || observed.pending_child_deliveries > 0)) return
-    await this.switchAccount(bot, { advance: { current, index, session }, admissionCheck: check })
+    if (!observed || observed.exists && (observed.launch_id !== launch || observed.state === 'busy' || observed.pending_child_deliveries > 0)) return false
+    const moved = await this.switchAccount(bot, { advance: { current, index, session }, admissionCheck: check })
+    return index !== -1 && moved.session !== session
   }
 
   recordSharedQuota(step, { quotaGroup, quotaResetAt, quotaSource }) {
@@ -3240,15 +3244,14 @@ export class AitermTransport {
     const run = () => this.memberOperation(bot, async membersLease => {
       this.requireStopVersion(bot.id, version)
       admissionCheck?.()
-      let fallback = await this.accountFallback(bot, { refreshOrder })
+      let fallback = advance ? null : await this.accountFallback(bot, { refreshOrder })
       const current = this.session(bot)
       const currentPlan = await this.currentFallback(bot, current)
       const wasFallback = fallbackSession(bot.id, current)
       if (advance) {
-        if (current !== advance.session || currentPlan !== advance.current || !fallback || !this.isIdle(bot.id)
+        if (current !== advance.session || currentPlan !== advance.current || !this.isIdle(bot.id)
           || this.accountRecoveryAllowed?.() === false) return { botId: bot.id, session: current, slot: null }
-        // Recording a shared limit can advance the selection before this move acquires the member lease.
-        if (fallback === currentPlan) fallback = { ...currentPlan, index: advance.index }
+        if (advance.index !== -1) fallback = { ...currentPlan, index: advance.index }
       }
       const claude = this.claudeAccountBot(bot)
       const account = fallback || !claude ? null : await this.accounts.selection('claude', bot.model)
