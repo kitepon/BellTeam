@@ -43,6 +43,54 @@ test('t20: a public API request taking 60 s or more (finished slow, or closed by
   assert.equal(httpRouteType('/api/bots/bot-a/secret-value?token=x'), '/api/bots/*') // a fixed family, never an id or query
 })
 
+test('a roster disconnect preserves the timing of each branch at close', async () => {
+  const rows = []
+  const diagnostics = { record: row => rows.push(JSON.parse(row.diagnostic_log)) }
+  let clock = 1_000
+  const now = () => clock
+  const request = { method: 'GET', url: '/api/bots?private=opaque' }
+  const response = fakeResponse()
+  const trace = recordSlowOrAborted(request, response, diagnostics, now)
+  const endAuthorization = trace.begin('authorize')
+  clock += 10
+  endAuthorization()
+  await trace.measure('profiles.read', () => { clock += 15 })
+  const running = Promise.withResolvers()
+  const runningStage = trace.measure('runningBots', () => running.promise)
+  await trace.measure('recentViews', () => { clock += 50 })
+
+  clock = 61_013
+  response.emit('close')
+  running.resolve()
+  await runningStage
+  await new Promise(setImmediate)
+  assert.match(trace.requestId, /^[a-f0-9-]{36}$/u)
+  assert.equal(rows[0].request_id, trace.requestId)
+  assert.equal(rows[0].request_route, '/api/bots')
+  assert.equal(rows[0].response_headers_sent, false)
+  assert.equal(rows[0].ending, 'client_closed_first')
+  assert.deepEqual(rows[0].roster_stages, {
+    authorize: { started_after_ms: 0, elapsed_ms: 10, completed: true },
+    'profiles.read': { started_after_ms: 10, elapsed_ms: 15, completed: true },
+    runningBots: { started_after_ms: 25, elapsed_ms: 59_988, completed: false },
+    recentViews: { started_after_ms: 25, elapsed_ms: 50, completed: true },
+  })
+
+  const sent = Object.assign(fakeResponse(), { writeHead() { this.headersSent = true; clock += 3 } })
+  const completed = recordSlowOrAborted(request, sent, diagnostics, now)
+  await completed.measure('timeline', () => { clock += 60_002 })
+  sent.writeHead(200)
+  sent.emit('finish')
+  sent.emit('close')
+  await new Promise(setImmediate)
+  assert.notEqual(rows[1].request_id, trace.requestId)
+  assert.equal(rows[1].response_headers_sent, true)
+  assert.deepEqual(rows[1].roster_stages, {
+    timeline: { started_after_ms: 0, elapsed_ms: 60_002, completed: true },
+    header_send: { started_after_ms: 60_002, elapsed_ms: 3, completed: true },
+  })
+})
+
 // 8c6f: the real Node server. An event stream opened with writeHead(status, {headers}) is invisible to getHeader(), so the
 // stream a client closes must still not be recorded, while a plain request closed before its answer still is.
 test('t20: an SSE response set by writeHead is not recorded when the client closes it; a hung plain request is', async () => {

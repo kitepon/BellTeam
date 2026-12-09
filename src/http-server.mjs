@@ -101,12 +101,12 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     let stage = 'url'
     logWriteRequest(request, response, writeLog)
     logReadRequest(request, response, writeLog)
-    if (!internal) recordSlowOrAborted(request, response, diagnostics)
+    const rosterTrace = !internal ? recordSlowOrAborted(request, response, diagnostics) : null
     let membersContext, roster
     try {
       const url = new URL(request.url, 'http://bellteam.local')
       if (!internal && request.method === 'GET' && url.pathname === '/api/bots') {
-        roster = { requestId: randomUUID(), runtime: null }
+        roster = { requestId: rosterTrace?.requestId ?? randomUUID(), runtime: null }
         try { roster.runtime = rosterRuntime() } catch { /* Diagnostic metadata must not change the request. */ }
       }
       if (request.method === 'GET' && url.pathname === '/healthz') return json(response, 200, { status: 'ok' })
@@ -118,14 +118,19 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
       if (await workspacePublicRoutes(request, response, url) !== false) return
       stage = 'authorize'
       let authenticated
-      if (homeFront && !internal) {
-        const judged = await homeFront.judge(request.headers)
-        if (judged === 'unavailable') return json(response, 503, { error: 'SESSION_STORE_UNAVAILABLE' })
-        if (judged !== 'legacy') { authenticated = Boolean(judged.sessionId); request.bellteamSession = judged.sessionId }
-      }
-      authenticated ??= await authorize(request)
-      if (!authenticated && !internal && workspace?.isPanelCookieAllowedPath?.(url.pathname)) {
-        authenticated = workspace.verifyPanelRequest(request)
+      const finishAuthorization = rosterTrace?.begin('authorize')
+      try {
+        if (homeFront && !internal) {
+          const judged = await homeFront.judge(request.headers)
+          if (judged === 'unavailable') return json(response, 503, { error: 'SESSION_STORE_UNAVAILABLE' })
+          if (judged !== 'legacy') { authenticated = Boolean(judged.sessionId); request.bellteamSession = judged.sessionId }
+        }
+        authenticated ??= await authorize(request)
+        if (!authenticated && !internal && workspace?.isPanelCookieAllowedPath?.(url.pathname)) {
+          authenticated = workspace.verifyPanelRequest(request)
+        }
+      } finally {
+        finishAuthorization?.()
       }
       if (request.method === 'GET' && url.pathname === '/api/session') return json(response, 200, { authenticated, authMode: authMode(request) })
       if (!authenticated) return json(response, url.pathname === '/api/updates' || url.pathname.startsWith('/api/updates/') ? 403 : 401, { error: 'UNAUTHORIZED' })
@@ -170,7 +175,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
         if (!directRead) await bots.refresh?.()
         stage = 'feature'
         for (const handle of featureApis) {
-          if (await handle(request, response, url, membersContext) !== false) return
+          if (await handle(request, response, url, membersContext, rosterTrace?.measure) !== false) return
         }
         return json(response, 404, { error: 'NOT_FOUND' })
       }
