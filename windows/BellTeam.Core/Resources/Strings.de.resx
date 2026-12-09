@@ -1133,4 +1133,6 @@ Mitglieder
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Das Speicherlimit des Containers muss {0}–{1} GB betragen. Leer: unbegrenzt.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Speichersteuerung</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Legt den Speicher für Plätze und das Speicherlimit des Containers fest.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Alle Modelle</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modelle von Drittanbietern</value></data>
 </root>

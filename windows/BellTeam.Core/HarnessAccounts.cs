@@ -3,8 +3,7 @@ using System.Net;
 
 namespace BellTeam.Core;
 
-// Claude's 「1stアカウント」/「2ndアカウント」 (docs/architecture/modules/execution/harness-accounts.md, "Public interfaces" and "Public HTTP").
-// The server owns slot selection, limit detection, and the conditional reset.
+// The server owns account slots, exact limit scopes, and conditional resets.
 public sealed record AccountLimit(string Scope, string? Since, string? ResetAt, string? ResetSource)
 {
     public string? LimitId { get; init; }
@@ -37,9 +36,9 @@ public sealed record AccountHarness
 public sealed record AccountsResponse
 {
     public AccountHarness[] Harnesses { get; init; } = [];
-    public AccountHarness? Claude => Harnesses.FirstOrDefault(item => item.Harness == "claude" && item.Slots.Length != 0);
-    // Added with the Antigravity account limit; absent on an older body.
-    public AccountHarness? Antigravity => Harnesses.FirstOrDefault(item => item.Harness == "antigravity" && item.Slots.Length != 0);
+    public AccountHarness? FindHarness(string harness) => Harnesses.FirstOrDefault(item => item.Harness == harness && item.Slots.Length != 0);
+    public AccountHarness? Claude => FindHarness("claude");
+    public AccountHarness? Antigravity => FindHarness("antigravity");
 }
 // Bot item 'account' (transport.seatAccount): absent on older bodies and null for a seat without a slot.
 // Limits alone pick the slot (Owner ruling 2026-11-09), so the server's preferredSlot is not read.
@@ -50,7 +49,7 @@ public sealed class HarnessAccountsApi(BellApi api)
     // null means an older body (HTTP 404 of GET /api/accounts): the caller shows the old single Claude card. Any other failure throws.
     public async Task<AccountsResponse?> ReadAsync(CancellationToken token = default)
     {
-        try { return await api.GetAsync<AccountsResponse>("/api/accounts", token); }
+        try { return await api.GetAsync<AccountsResponse>("/api/accounts?limitScopes=exact", token); }
         catch (BellApiException error) when (error.Status == HttpStatusCode.NotFound) { return null; }
     }
 
@@ -59,7 +58,9 @@ public sealed class HarnessAccountsApi(BellApi api)
     {
         try
         {
-            return await api.PostAsync<AccountLimitResetResult>($"/api/accounts/{harness}/{Uri.EscapeDataString(slot)}/limits/reset", new { observedLimits }, token);
+            return await api.PostAsync<AccountLimitResetResult>(
+                $"/api/accounts/{Uri.EscapeDataString(harness)}/{Uri.EscapeDataString(slot)}/limits/reset?limitScopes=exact",
+                new { observedLimits }, token);
         }
         catch (BellApiException error) when (error is { Status: HttpStatusCode.NotFound, Code: "NOT_FOUND" }) { return null; }
     }
@@ -115,6 +116,22 @@ public static class AccountText
     public static string? UsersLine(IEnumerable<SeatAccount?> accounts, string harness, AccountSlot slot)
         => SlotUsers(accounts, harness, slot.Slot) is { } count ? SlotUsersLine(count) : slot.Seats.Length > 0 ? SeatsCount(slot) : null;
     private static string ScopeName(string scope) => scope switch { "fable" => "Fable", "opus" => "Opus", "sonnet" => "Sonnet", "haiku" => "Haiku", _ => scope };
+
+    public static string ScopeLabel(string scope) => scope switch
+    {
+        "all" => CoreStrings.AccountLimit_AllModels,
+        "third_party" => CoreStrings.AccountLimit_ThirdPartyModels,
+        _ when scope.StartsWith("other_models:", StringComparison.Ordinal) => scope["other_models:".Length..],
+        _ => ScopeName(scope)
+    };
+
+    public static string ScopedLimitText(AccountLimit limit)
+    {
+        var reset = DateTimeOffset.TryParse(limit.ResetAt, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at)
+            ? CoreStrings.HarnessAccounts_LimitText_2(at.ToLocalTime().ToString(CoreStrings.Pattern_DateTime, CultureInfo.CurrentUICulture))
+            : CoreStrings.HarnessAccounts_LimitText_3;
+        return $"{ScopeLabel(limit.Scope)} · {reset}";
+    }
     // One limit line apart from the login badge: 「上限中・11/13 17:00に戻ります（いまは2つ目で動いています）」; null without a limit.
     public static string? LimitLine(AccountHarness harness, AccountSlot slot, DateTimeOffset now)
     {

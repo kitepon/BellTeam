@@ -1133,4 +1133,6 @@ Práca zdieľaná v tejto miestnosti
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Zadajte limit pamäte kontajnera {0} – {1} GB. Prázdne pole znamená bez limitu.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Správa pamäte</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Nastavuje pamäť pre miesta a limit pamäte kontajnera.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Všetky modely</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modely tretích strán</value></data>
 </root>

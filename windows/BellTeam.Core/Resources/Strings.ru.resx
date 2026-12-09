@@ -1133,4 +1133,6 @@
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Введите лимит памяти контейнера от {0} до {1} ГБ. Пустое поле — без лимита.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Управление памятью</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Задайте память для мест и лимит памяти контейнера.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Все модели</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Сторонние модели</value></data>
 </root>

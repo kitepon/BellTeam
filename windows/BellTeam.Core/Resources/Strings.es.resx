@@ -1133,4 +1133,6 @@ Miembros
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Introduce un límite de memoria del contenedor de {0} a {1} GB. Déjalo vacío para no limitarlo.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Control de memoria</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Configura la memoria de los puestos y el límite de memoria del contenedor.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Todos los modelos</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modelos de terceros</value></data>
 </root>

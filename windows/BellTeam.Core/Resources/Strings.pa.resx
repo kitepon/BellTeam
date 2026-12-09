@@ -1133,4 +1133,6 @@ AI ਦੀ ਕਿਸਮ: {7}
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>ਕੰਟੇਨਰ ਦੀ ਮੈਮੋਰੀ ਹੱਦ {0}〜{1}GB ਰੱਖੋ। ਖਾਲੀ ਹੋਵੇ ਤਾਂ ਕੋਈ ਹੱਦ ਨਹੀਂ।</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>ਮੈਮੋਰੀ ਕੰਟਰੋਲ</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>ਸੀਟਾਂ ਲਈ ਮੈਮੋਰੀ ਅਤੇ ਕੰਟੇਨਰ ਦੀ ਮੈਮੋਰੀ ਹੱਦ ਤੈਅ ਕਰੋ।</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>ਸਾਰੇ ਮਾਡਲ</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>ਤੀਜੀ ਧਿਰ ਦੇ ਮਾਡਲ</value></data>
 </root>

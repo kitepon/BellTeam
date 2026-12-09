@@ -29,6 +29,32 @@ public static class RateLimitFallback
     public static bool SamePatterns(IReadOnlyList<FallbackPattern> draft, IReadOnlyList<FallbackPattern> stored)
         => draft.Count == stored.Count && draft.Zip(stored).All(pair => pair.First.Steps.SequenceEqual(pair.Second.Steps));
 
+    private static readonly string[] ClaudeModelFamilies = ["fable", "opus", "sonnet", "haiku"];
+
+    public static int? ActiveStep(FallbackPattern pattern, AccountsResponse? accounts)
+    {
+        if (accounts is null) return null;
+        for (var i = 0; i < pattern.Steps.Length; i++)
+            if (!IsLimited(pattern.Steps[i], accounts)) return i == 0 ? null : i;
+        return null;
+    }
+
+    private static bool IsLimited(FallbackStep step, AccountsResponse accounts)
+    {
+        if (accounts.FindHarness(step.Harness) is not { } harness) return false;
+        var scope = step.Harness switch
+        {
+            "claude" => ClaudeModelFamilies.FirstOrDefault(family => step.Model.Contains(family, StringComparison.OrdinalIgnoreCase)),
+            "antigravity" => step.Model.Length != 0 && !step.Model.StartsWith("gemini-", StringComparison.Ordinal) ? "third_party" : null,
+            _ => step.Model
+        };
+        bool Limited(AccountSlot slot) => slot.Limits.Any(limit => limit.Scope == "all" || limit.Scope == scope ||
+            step.Harness == "cursor" && step.Model.Length != 0 && limit.Scope == $"other_models:{step.Model}");
+        if (step.Harness != "claude") return harness.Slots.Any(Limited);
+        var loggedIn = harness.Slots.Where(slot => slot.LoggedIn == true).ToArray();
+        return loggedIn.Length > 0 && loggedIn.All(Limited);
+    }
+
     public static (int First, int Second)? OverlappingHomes(IReadOnlyList<FallbackPattern> patterns)
     {
         for (var i = 0; i < patterns.Count; i++)

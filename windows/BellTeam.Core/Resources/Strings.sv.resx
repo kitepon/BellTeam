@@ -1133,4 +1133,6 @@ Deltagare
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Ange containerns minnesgräns till {0}–{1} GB. Tomt fält betyder obegränsat.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Minneskontroll</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Bestäm minnet för platser och containerns minnesgräns.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Alla modeller</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Tredjepartsmodeller</value></data>
 </root>

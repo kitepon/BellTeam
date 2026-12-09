@@ -1133,4 +1133,6 @@ Osallistujat
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Anna kontin muistirajaksi {0}–{1} GB. Tyhjä tarkoittaa rajatonta.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Muistinhallinta</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Määritä paikkojen muisti ja kontin muistiraja.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Kaikki mallit</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Kolmannen osapuolen mallit</value></data>
 </root>

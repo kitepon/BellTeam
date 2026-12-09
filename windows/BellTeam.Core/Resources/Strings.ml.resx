@@ -1133,4 +1133,6 @@ AI തരം: {7}
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>കണ്ടെയ്‌നർ മെമ്മറി പരിധി {0}–{1}GB ആയി നൽകുക. ശൂന്യമെങ്കിൽ പരിധിയില്ല.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>മെമ്മറി നിയന്ത്രണം</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>സീറ്റുകൾക്കുള്ള മെമ്മറിയും കണ്ടെയ്‌നർ മെമ്മറി പരിധിയും നിശ്ചയിക്കുന്നു.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>എല്ലാ മോഡലുകളും</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>മൂന്നാം കക്ഷി മോഡലുകൾ</value></data>
 </root>

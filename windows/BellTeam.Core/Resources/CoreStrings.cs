@@ -9,6 +9,8 @@ namespace BellTeam.Core;
 
 internal static class CoreStrings
 {
+    public static string AccountLimit_AllModels => Get("AccountLimit_AllModels");
+    public static string AccountLimit_ThirdPartyModels => Get("AccountLimit_ThirdPartyModels");
     private static readonly ResourceManager Manager = new("BellTeam.Core.Resources.Strings", typeof(CoreStrings).Assembly);
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? throw new InvalidOperationException("missing text " + key);
     public static string AccountDeletionText_Button_1 => Get("AccountDeletionText_Button_1");

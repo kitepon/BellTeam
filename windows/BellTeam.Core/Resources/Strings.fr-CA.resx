@@ -1133,4 +1133,6 @@ Membres
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Entrez la limite de mémoire du conteneur entre {0} et {1} Go. Laissez vide pour aucune limite.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Gestion de la mémoire</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Définit la mémoire des sièges et la limite de mémoire du conteneur.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Tous les modèles</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modèles tiers</value></data>
 </root>

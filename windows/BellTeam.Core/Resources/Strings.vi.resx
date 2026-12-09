@@ -1133,4 +1133,6 @@ Thành viên tham gia
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Hãy nhập giới hạn bộ nhớ container từ {0}–{1} GB. Để trống nếu không giới hạn.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Quản lý bộ nhớ</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Đặt bộ nhớ dùng cho các ghế và giới hạn bộ nhớ của container.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Mọi mô hình</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Mô hình của bên thứ ba</value></data>
 </root>

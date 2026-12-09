@@ -1133,4 +1133,6 @@ Deltakere
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Angi containerens minnegrense fra {0} til {1} GB. La feltet stå tomt for ingen grense.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Minnestyring</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Angi minnet for setene og containerens minnegrense.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>Alle modeller</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Tredjepartsmodeller</value></data>
 </root>

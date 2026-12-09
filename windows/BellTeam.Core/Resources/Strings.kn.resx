@@ -1133,4 +1133,6 @@ AI ಪ್ರಕಾರ: {7}
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>ಕಂಟೇನರ್ ಮೆಮೊರಿ ಮಿತಿಯನ್ನು {0}〜{1}GB ಹಾಕಿ. ಖಾಲಿ ಬಿಟ್ಟರೆ ಮಿತಿಯಿಲ್ಲ.</value></data>
   <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>ಮೆಮೊರಿ ನಿಯಂತ್ರಣ</value></data>
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>ಸೀಟ್‌ಗಳು ಬಳಸುವ ಮೆಮೊರಿ ಮತ್ತು ಕಂಟೇನರ್ ಮೆಮೊರಿ ಮಿತಿಯನ್ನು ನಿಗದಿಪಡಿಸಿ.</value></data>
+  <data name="AccountLimit_AllModels" xml:space="preserve"><value>ಎಲ್ಲ ಮಾದರಿಗಳು</value></data>
+  <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>ಮೂರನೇ ಪಕ್ಷದ ಮಾದರಿಗಳು</value></data>
 </root>
