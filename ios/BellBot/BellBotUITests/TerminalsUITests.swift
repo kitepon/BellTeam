@@ -754,6 +754,28 @@ final class TerminalsUITests: XCTestCase {
 
     private func waitPath(_ app: XCUIApplication, _ path: String) -> Bool { waitLabel(app, "folder-picker-path", contains: path) && element(app, "folder-picker-path").label == path }
 
+    func testEditingTerminalUserKeepsTheServerWorkspaceDefault() async throws {
+        let app = launch(["-bellbot-preview-settings", "terminals", "-bellbot-preview-terminal", "edit:owner-macbook"])
+        defer { app.terminate() }
+        let user = app.textFields["terminal-field-ユーザー"]
+        XCTAssertTrue(scrollTo(user, in: app))
+        XCTAssertEqual(user.value as? String, "kite")
+        user.tap()
+        user.typeText("a")
+        let changedUser = try XCTUnwrap(user.value as? String)
+        XCTAssertNotEqual(changedUser, "kite")
+        let save = app.buttons["save-terminal"]
+        XCTAssertTrue(scrollTo(save, in: app))
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+        let proof = try await call("/test/proof")
+        let sent = try XCTUnwrap((proof["puts"] as? [[String: Any]])?.last?["body"] as? [String: Any])
+        XCTAssertEqual(sent["user"] as? String, changedUser)
+        XCTAssertNil(sent["workspaceRoot"])
+        let serverTerminal = try await call("/api/terminals/owner-macbook")
+        XCTAssertEqual(serverTerminal["workspaceRoot"] as? String, "/Users/\(changedUser)/BellTeam")
+    }
+
     func testFolderPickerOpensAtHomeBrowsesCreatesAndChooses() async throws {
         let app = launch(["-bellbot-preview-settings", "terminals", "-bellbot-preview-terminal", "edit:owner-macbook"])
         defer { app.terminate() }

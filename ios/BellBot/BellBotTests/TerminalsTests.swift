@@ -611,20 +611,41 @@ final class TerminalsTests: XCTestCase {
     func testWorkspaceRootDefaultsAndPreservesAnExplicitChoice() throws {
         var draft = TerminalDraft()
         draft.user = "kite"
-        XCTAssertEqual(draft.displayedWorkspaceRoot, "/Users/kite/BellTeam")
+        XCTAssertEqual(draft.workspaceRootInput, "/Users/kite/BellTeam")
         XCTAssertNil(draft.body.workspaceRoot)
         draft.os = "linux"
-        XCTAssertEqual(draft.displayedWorkspaceRoot, "/home/kite/BellTeam")
+        XCTAssertEqual(draft.workspaceRootInput, "/home/kite/BellTeam")
         draft.os = "windows"
-        XCTAssertEqual(draft.displayedWorkspaceRoot, #"C:\Users\kite\BellTeam"#)
-        draft.workspaceRoot = #"D:\BellTeam"#
+        XCTAssertEqual(draft.workspaceRootInput, #"C:\Users\kite\BellTeam"#)
+        draft.workspaceRootInput = #"D:\BellTeam"#
         draft.user = "other"
-        XCTAssertEqual(draft.displayedWorkspaceRoot, #"D:\BellTeam"#)
+        XCTAssertEqual(draft.workspaceRootInput, #"D:\BellTeam"#)
         XCTAssertEqual(draft.body.workspaceRoot, #"D:\BellTeam"#)
-        draft.workspaceRoot = ""
+        draft.workspaceRootInput = ""
         XCTAssertEqual(draft.body.workspaceRoot, "")
         let terminal = try JSONDecoder().decode(Terminal.self, from: Data(#"{"terminalId":"owner-macbook","user":"kite","workspaceRoot":"/Volumes/Workspace/BellTeam"}"#.utf8))
-        XCTAssertEqual(TerminalDraft(terminal).displayedWorkspaceRoot, "/Volumes/Workspace/BellTeam")
+        XCTAssertEqual(TerminalDraft(terminal).workspaceRootInput, "/Volumes/Workspace/BellTeam")
+    }
+
+    func testTerminalEditDoesNotPersistTheProjectedWorkspaceRoot() throws {
+        func payload(_ draft: TerminalDraft) throws -> [String: Any] {
+            try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(draft.body)) as? [String: Any])
+        }
+        for path in ["/Users/kite/BellTeam", "/Volumes/Shared/BellTeam"] {
+            let terminal = try JSONDecoder().decode(Terminal.self, from: Data(#"{"terminalId":"owner-macbook","host":"macbook.local","user":"kite","workspaceRoot":"\#(path)"}"#.utf8))
+            var draft = TerminalDraft(terminal)
+            XCTAssertEqual(draft.workspaceRootInput, path)
+            XCTAssertNil(try payload(draft)["workspaceRoot"])
+            draft.user = "new-user"
+            XCTAssertEqual(try payload(draft)["user"] as? String, "new-user")
+            XCTAssertNil(try payload(draft)["workspaceRoot"], "An SSH user edit is not a workspace override")
+            draft.workspaceRootInput = "/Volumes/Chosen/BellTeam"
+            XCTAssertEqual(try payload(draft)["workspaceRoot"] as? String, "/Volumes/Chosen/BellTeam")
+            draft.workspaceRootInput = path
+            XCTAssertNil(try payload(draft)["workspaceRoot"], "Restoring the original text leaves it untouched")
+            draft.workspaceRootInput = ""
+            XCTAssertEqual(try payload(draft)["workspaceRoot"] as? String, "")
+        }
     }
 
     private func untrusted(_ id: String = "this-mac") throws -> Terminal {

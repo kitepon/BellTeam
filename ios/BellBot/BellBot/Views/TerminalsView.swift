@@ -687,12 +687,12 @@ struct TerminalEditor: View {
             .settingsSubPage()
             .disabled(saving)
             .sheet(isPresented: $showingWorkspacePicker) {
-                TerminalFolderPickerSheet(terminalId: draft.terminalId, store: store) { draft.workspaceRoot = $0 }
+                TerminalFolderPickerSheet(terminalId: draft.terminalId, store: store) { draft.workspaceRootInput = $0 }
             }
             #if targetEnvironment(macCatalyst)
             .fileImporter(isPresented: $choosingLocalFolder, allowedContentTypes: [.folder]) { result in
                 switch result {
-                case .success(let folder): draft.workspaceRoot = folder.path
+                case .success(let folder): draft.workspaceRootInput = folder.path
                 case .failure(let error): errorText = BellAPIError.operationFailureMessage(error)
                 }
             }
@@ -711,7 +711,7 @@ struct TerminalEditor: View {
     private var workspaceSection: some View {
         Section {
             field(String(localized: "フォルダ"), .workspaceRoot, prompt: TerminalWorkspaceRoot.defaultPath(user: draft.user, os: draft.os),
-                  text: Binding(get: { draft.displayedWorkspaceRoot }, set: { draft.workspaceRoot = $0 }), identifier: "workspace-root")
+                  text: $draft.workspaceRootInput, identifier: "workspace-root")
             #if targetEnvironment(macCatalyst)
             if draft.os == TerminalOS.macos.rawValue && draft.user == ThisMac.userName && ThisMac.owns(host: draft.host) {
                 Button("フォルダを選ぶ", systemImage: "folder") { choosingLocalFolder = true }

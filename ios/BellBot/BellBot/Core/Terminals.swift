@@ -285,18 +285,26 @@ struct TerminalDraft: Equatable {
     /// Sent back as read, so an edit never turns a Windows or Linux terminal into macOS.
     var os = TerminalOS.macos.rawValue
     var accountOwner = "owner"
-    var workspaceRoot: String?
+    private var savedWorkspaceRoot: String?
+    private var workspaceRootEdit: String?
 
     init() {}
     init(_ terminal: Terminal) {
         terminalId = terminal.terminalId; host = terminal.host; user = terminal.user
         port = String(terminal.port); os = terminal.os; accountOwner = terminal.accountOwner
-        workspaceRoot = terminal.workspaceRoot
+        savedWorkspaceRoot = terminal.workspaceRoot
     }
 
     enum Field: Hashable { case terminalId, host, user, port, workspaceRoot }
 
-    var displayedWorkspaceRoot: String { workspaceRoot ?? TerminalWorkspaceRoot.defaultPath(user: user, os: os) }
+    private var uneditedWorkspaceRoot: String {
+        savedWorkspaceRoot ?? TerminalWorkspaceRoot.defaultPath(user: user, os: os)
+    }
+
+    var workspaceRootInput: String {
+        get { workspaceRootEdit ?? uneditedWorkspaceRoot }
+        set { workspaceRootEdit = newValue == uneditedWorkspaceRoot ? nil : newValue }
+    }
 
     /// registry.mjs validate(): same patterns, plain Japanese.
     func problems(isNew: Bool) -> [Field: String] {
@@ -311,8 +319,8 @@ struct TerminalDraft: Equatable {
             result[.user] = String(localized: "ユーザーは端末にログインする名前です（例 alice）。")
         }
         if Self.portNumber(port) == nil { result[.port] = String(localized: "ポートは1から65535の数字です（ふつうは22）。") }
-        if let workspaceRoot, !workspaceRoot.isEmpty {
-            result[.workspaceRoot] = TerminalWorkspaceRoot.problem(workspaceRoot, os: os)
+        if let path = workspaceRootEdit, !path.isEmpty {
+            result[.workspaceRoot] = TerminalWorkspaceRoot.problem(path, os: os)
         }
         return result
     }
@@ -329,7 +337,7 @@ struct TerminalDraft: Equatable {
     }
 
     var body: TerminalPutBody {
-        TerminalPutBody(host: host, user: user, port: Self.portNumber(port) ?? 0, os: os, accountOwner: accountOwner, workspaceRoot: workspaceRoot)
+        TerminalPutBody(host: host, user: user, port: Self.portNumber(port) ?? 0, os: os, accountOwner: accountOwner, workspaceRoot: workspaceRootEdit)
     }
 }
 

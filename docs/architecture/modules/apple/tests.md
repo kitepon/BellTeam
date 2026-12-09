@@ -527,6 +527,7 @@ goalの直接4件は、`Core/GoalViewModel.swift:4`のGoalLoadCallContext（`tes
 | testRejectedOutcomeAsksAgainAndAFailedReadIsRetriedNotGivenUp | 読めない間は`readFailed`で待ち続け、次の読みで`PASSWORD_REJECTED`の文＋ボタン、確認は走らせない |
 | testANewerRequestOrACancelledPageEndsTheWaitQuietly | 同じ端末の新しい依頼が観測を置き換えると古い待ちは黙って終わり、キャンセルされた待ちは状態を触らない |
 | `testWorkspaceRootDefaultsAndPreservesAnExplicitChoice` | OS defaults, server projection, explicit selection and default reset. |
+| `testTerminalEditDoesNotPersistTheProjectedWorkspaceRoot` | Untouched effective roots are omitted from the encoded PUT, including after an SSH user edit. Save explicit paths and reset with an empty value. |
 | testFoldersDecodeListedRefusedAndAnUnknownHome | 一覧の応答（`entries`・`truncated`・`parent`）、`reason`ありで`home:null`、`/`では`parent`なし、項目が欠けても読める |
 | testNewFolderNameRulesAndChildPath | 新しいフォルダの名前：空・空白だけ・`/`・`.`・`..`・`/`を含む・NUL・256バイトは止め、255バイトちょうど（日本語85字）は通す、前後の空白は除く。`/`直下の連結、クエリの%エスケープ（`+`・`&`・`#`・日本語） |
 | testReasonsBecomeOneSentenceAndUnreachableNeverReadsAsAnEmptyList | 届かない系はactionによらず「いまこの端末に届きません」、`FOLDER_NOT_PERMITTED`はS5と同じ文、他はサーバーのaction、無ければアプリの文 |
@@ -1067,6 +1068,7 @@ Macの端末表示中の照会と非表示後の停止、小画像保存の結�
 | testCheckReasonsRefusedAndAuthFailedOfferTheirLikelyFix | `closed-mac`（`CONNECTION_REFUSED`）の文はサーバーの案内を一度だけ出し、鍵を入れるボタンも共有設定も出さない。`locked-mac`（`AUTH_FAILED`）は「この鍵がまだMacに入っていないかもしれません」と「このMacにこの鍵を入れる」 |
 | testAuthorizeCardOutcomesAndTheAutomaticCheck | ボタン→カード（題はサーバーのlabel、貼り付け1欄）→送信→`PASSWORD_REJECTED`の文とボタンが残る→`AUTHORIZATION_UNCONFIRMED`の文→`AUTHORIZED`で確認が自動で走り「つながる」。要求の本文は空、パスワードはfixtureに残らない |
 | testAuthorizeDisabledGivesASentenceWithoutAButton | `PASSWORD_AUTH_DISABLED`は文だけでボタンなし |
+| `testEditingTerminalUserKeepsTheServerWorkspaceDefault` | Editing the SSH user sends no workspace override and the fixture resolves the new home default. |
 | `testFolderPickerOpensAtHomeBrowsesCreatesAndChooses` | Browse and create with S6, select the folder and save `workspaceRoot` in Terminal Editor. |
 | testFolderPickerReasonsOfflineAndReadFailureAskAgain | 届かない時は「いまこの端末に届きません」で空の一覧に見せず選べない→もう一度で読み直す→5xxは一文＋もう一度で同じ場所→`Desktop`は保存と同じ`FOLDER_NOT_PERMITTED`の文で「上へ」が残る |
 | testFolderPickerEmptyListStillChoosableAndTruncatedSaysSo | 空の一覧は「フォルダはありません」でも選べて作れる、`truncated`は一行 |
