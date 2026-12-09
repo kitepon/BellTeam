@@ -59,7 +59,7 @@ function reset() {
     terminals: [
       { terminalId: 'owner-macbook', host: '192.168.1.12', user: 'kite', port: 22, os: 'macos', accountOwner: 'owner', sshKeyConfigured: true, sudoKeyConfigured: false, keySource: 'terminal-native', hostTrust: trust('owner-macbook'), revision: 4, maintenance: { terminalId: 'owner-macbook', observedAt: '2026-11-09T07:40:00Z', before: '2.1.30', after: '2.1.32', outcome: 'updated' } },
       { terminalId: 'sleeping-mini', host: '192.168.1.20', user: 'kite', port: 22, os: 'macos', accountOwner: 'owner', sshKeyConfigured: true, sudoKeyConfigured: false, keySource: 'terminal-native', hostTrust: trust('sleeping-mini'), revision: 1, maintenance: null },
-      { terminalId: 'studio-mac', host: '192.168.1.30', user: 'hana', port: 2222, os: 'macos', accountOwner: 'terminal-owner', sshKeyConfigured: true, sudoKeyConfigured: true, keySource: 'secret', sudoKeySource: 'secret', revision: 2, maintenance: null },
+      { terminalId: 'studio-mac', host: '192.168.1.30', user: 'hana', port: 2222, os: 'macos', workspaceRoot: '/Volumes/Work Files/Operations/BellTeam', accountOwner: 'terminal-owner', sshKeyConfigured: true, sudoKeyConfigured: true, keySource: 'secret', sudoKeySource: 'secret', revision: 2, maintenance: null },
       { terminalId: 'office-imac', host: 'office-imac.local', user: 'kite', port: 22, os: 'macos', accountOwner: 'owner', sshKeyConfigured: true, sudoKeyConfigured: false, keySource: 'terminal-native', hostTrust: trust('office-imac'), revision: 3, maintenance: { terminalId: 'office-imac', observedAt: '2026-11-08T22:10:00Z', before: '2.1.29', after: '2.1.29', outcome: 'failed' } },
     ],
     requests: new Map(),

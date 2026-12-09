@@ -10,7 +10,7 @@
 flowchart TD
   SettingsRow["SettingsView: SettingsPage.terminals<br/>設定の「端末」"] --> List["TerminalListPage<br/>一覧・追加・未対応の一行"]
   EditorLink["BotEditor「端末」<br/>「端末を管理」"] --> List
-  List --> Detail["TerminalDetailPage<br/>接続先・確認結果・ホスト鍵・鍵・C8"]
+  List --> Detail["TerminalDetailPage<br/>接続先・BellTeamフォルダ・確認結果・ホスト鍵・鍵・C8"]
   List --> Form["TerminalEditor<br/>ID・ホスト・ユーザー・ポート・OS（macOS / Windows / Linux）・持ち主・workspaceRoot"]
   Detail --> Form
   Detail --> HostKey["HostKeyConfirmSheet<br/>端末で読んだ指紋を入力"]
@@ -31,7 +31,7 @@ flowchart TD
   Section --> Pair["MemberBinding.problem(os:)<br/>組の規則・端末のOSの絶対パス"]
   BotEditor["BotEditor.save"] --> Pair
   BotEditor --> Members["BotSettings.terminalId<br/>対応サーバーだけ送る"]
-  Store --> Errors["TerminalErrorText<br/>符号から平易な文"]
+  Store --> Errors["TerminalErrorText<br/>フォルダ拒否の符号と端末のOSから案内を表示"]
   Form --> ThisMacAdd["Mac専用「このMacを追加」（S1）<br/>ThisMac: IPv4・NSUserName・22番の応答"]
   ThisMacAdd --> Form
   Detail --> Attest["「このMacを確かめる」（S2）<br/>AppStore.attestThisMac"]
@@ -190,8 +190,8 @@ Botの起動できない理由（`SeatLaunch.line`）は、どのOSでも「端�
 
 | ID | 画面 -> HTTP | 送るもの / 戻り |
 | --- | --- | --- |
-| AT01 | 一覧・メンバー編集 -> `GET /api/terminals` | `{terminals:[…]}`。404・405（経路が無い旧本体。Webと同じ）だけ「未対応」として一行だけ出す（赤字なし）。503 `TERMINALS_UNAVAILABLE`（本体で端末の機能が動いていない）を含む他の失敗は理由と再読込で、読めていた一覧とメンバーの端末操作は残す。自動再試行はしない |
-| AT02 | 登録・編集 -> `PUT /api/terminals/:id` | `host`・`user`・`port`・`os`・`accountOwner` と、変更した `workspaceRoot` だけを送る。空文字で既定に戻し、項目を省略した場合はサーバーの設定に従う。応答の公開 projection を一覧へ反映する |
+| AT01 | 一覧・詳細・メンバー編集 -> `GET /api/terminals` | `{terminals:[…]}`。詳細の「接続先」に応答の `workspaceRoot` を直接表示し、項目のない旧本体ではその行を省く。404・405（経路が無い旧本体。Webと同じ）だけ「未対応」として一行だけ出す（赤字なし）。503 `TERMINALS_UNAVAILABLE`（本体で端末の機能が動いていない）を含む他の失敗は理由と再読込で、読めていた一覧とメンバーの端末操作は残す。自動再試行はしない |
+| AT02 | 登録・編集 -> `PUT /api/terminals/:id` | `host`・`user`・`port`・`os`・`accountOwner` と、変更した `workspaceRoot` だけを送る。空文字で既定に戻し、項目を省略した場合はサーバーの設定に従う。応答の公開 projection を一覧へ反映する。`INVALID_TERMINAL` の `workspaceRoot` は端末のOSに合う絶対パスを案内する |
 | AT03 | 確認 -> `POST /api/terminals/:id/check` | `{reachable, reason, action?, observedAt}`を端末ごとに`checks`へ保持（アプリ内だけ）。席は起動しない |
 | AT04 | ホスト鍵 -> `PUT /api/terminals/:id` `{confirmHostKey:'SHA256:…'}` | オーナーが端末で読んだ指紋だけを送る。サーバーは一度scanし、等しい時だけ信用し直す。409 `HOST_KEY_FINGERPRINT_MISMATCH`は「指紋が違う」と表示して入力を残す |
 | AT05 | 削除 -> `DELETE /api/terminals/:id` | 確認ダイアログの後。メンバーの設定と保留中のメッセージは残ると表示 |
@@ -287,7 +287,7 @@ stateDiagram-v2
 
 ## Terminal workspace folder and member placement
 
-`TerminalEditor` shows the terminal’s BellTeam workspace folder. An unset draft follows the OS and SSH user default (`/Users/<user>/BellTeam`, `/home/<user>/BellTeam`, or `C:\Users\<user>\BellTeam`). A chosen or typed value stays in the draft until save. Registered remote terminals use the existing S6 picker; remote registration can use the default or type a path before S6 becomes available. This Mac uses the system folder panel. The effective path read from the server is display state. The terminal PUT omits `workspaceRoot` until the operator changes or clears the folder field. Clearing sends an empty string to restore the server default. An ordinary edit therefore preserves the server’s choice even when the SSH user changes. An older body that lacks S6 can still use the text field.
+`TerminalEditor` shows the terminal’s BellTeam workspace folder. An unset draft follows the OS and SSH user default (`/Users/<user>/BellTeam`, `/home/<user>/BellTeam`, or `C:\Users\<user>\BellTeam`). A chosen or typed value stays in the draft until save. Registered remote terminals use the existing S6 picker; remote registration can use the default or type a path before S6 becomes available. This Mac uses the system folder panel. The effective path read from the server is displayed directly on the terminal detail page. Terminal and member save errors map the five folder refusal codes through shared localized copy. A Git repository refusal asks for a folder outside any repository. The terminal PUT omits `workspaceRoot` until the operator changes or clears the folder field. Clearing sends an empty string to restore the server default. An ordinary edit therefore preserves the server’s choice even when the SSH user changes. An older body that lacks S6 can still use the text field.
 
 The member editor sends `terminalId` only. An empty ID selects the container, and a missing saved terminal remains visible as a missing selection. Members derives `projectRoot` from the terminal. The app accepts that read-only projection and compares the selected terminal when confirming an uncertain save.
 

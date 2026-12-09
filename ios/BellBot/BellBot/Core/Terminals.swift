@@ -485,6 +485,7 @@ enum TerminalFolderText {
         case "FOLDER_MISSING": String(localized: "このフォルダは\(m)にありません。作るか、あるフォルダを選んでください")
         case "FOLDER_NOT_DIRECTORY": String(localized: "これはファイルです。フォルダを選んでください")
         case "FOLDER_NOT_WRITABLE": String(localized: "この\(m)のユーザーが書き込めるフォルダを選んでください")
+        case "FOLDER_INSIDE_GIT_REPO": String(localized: "\(m)のこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください")
         case "FOLDER_NOT_PERMITTED": os == TerminalOS.macos.rawValue
             ? String(localized: "Macがこのフォルダを開かせてくれません。デスクトップ・書類・ダウンロードの外を選ぶか、リモートログインの「リモートユーザにフルディスクアクセスを許可」をオンにしてください")
             : String(localized: "\(m)がこのフォルダを開かせてくれません。この\(m)のユーザーが開けるフォルダを選んでください")
@@ -693,22 +694,29 @@ enum TerminalWorkspaceRoot {
         }
     }
 
+    static func pathError(os: String) -> String {
+        if os == TerminalOS.windows.rawValue {
+            return String(localized: "フォルダはドライブから始まる端末上の絶対パスにします（例 C:\\Users\\alice\\work\\app）。区切りは「\\」だけで、「/」「.」「..」や空の区切り、末尾の「\\」は使えません。")
+        }
+        return String(localized: "フォルダは「/」で始まる端末上の絶対パスにします（例 /Users/alice/work/app）。「.」「..」や空の区切り、末尾の「/」は使えません。")
+    }
+
     static func problem(_ path: String, os: String) -> String? {
         if os == TerminalOS.windows.rawValue {
             // A workspace root is a subdirectory in the terminal’s native path form.
             guard path.wholeMatch(of: /[A-Za-z]:\\[^\/\x00]*/) != nil, path.count > 3, path.count <= 1024 else {
-                return TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID", os: os)
+                return pathError(os: os)
             }
             let segments = path.dropFirst(3).split(separator: "\\", omittingEmptySubsequences: false)
             if segments.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) {
-                return TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID", os: os)
+                return pathError(os: os)
             }
             return nil
         }
-        if !path.hasPrefix("/") || path == "/" || path.contains("\0") || path.utf8.count > 4096 { return TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID") }
+        if !path.hasPrefix("/") || path == "/" || path.contains("\0") || path.utf8.count > 4096 { return pathError(os: os) }
         if path.dropFirst().split(separator: "/", omittingEmptySubsequences: false)
             .contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) {
-            return TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID")
+            return pathError(os: os)
         }
         return nil
     }
@@ -718,11 +726,9 @@ enum TerminalErrorText {
     static func member(_ code: String, os: String = "macos") -> String? {
         switch code {
         case "BOT_TERMINAL_ID_INVALID": String(localized: "端末の指定が正しくありません。一覧から端末を選び直してください。")
-        case "BOT_PROJECT_ROOT_INVALID" where os == TerminalOS.windows.rawValue:
-            String(localized: "フォルダはドライブから始まる端末上の絶対パスにします（例 C:\\Users\\alice\\work\\app）。区切りは「\\」だけで、「/」「.」「..」や空の区切り、末尾の「\\」は使えません。")
-        case "BOT_PROJECT_ROOT_INVALID": String(localized: "フォルダは「/」で始まる端末上の絶対パスにします（例 /Users/alice/work/app）。「.」「..」や空の区切り、末尾の「/」は使えません。")
+        case "BOT_PROJECT_ROOT_INVALID": TerminalWorkspaceRoot.pathError(os: os)
         case "BOT_REMOTE_BINDING_INVALID": String(localized: "端末とフォルダは両方を指定します。BellTeamの中で動かす時は、両方を空にします。")
-        default: nil
+        default: TerminalFolderText.words(code, os: os).map { String(localized: "\($0)。") }
         }
     }
 
@@ -751,7 +757,7 @@ enum TerminalErrorText {
     }
 
     /// Server message for INVALID_TERMINAL starts with the field name (registry.mjs); never echoed to the screen.
-    static func message(for error: Error) -> String {
+    static func message(for error: Error, os: String = "macos") -> String {
         guard case BellAPIError.httpStatus(_, let message, _) = error else { return BellAPIError.operationFailureMessage(error) }
         switch code(error) {
         case "INVALID_TERMINAL":
@@ -760,6 +766,7 @@ enum TerminalErrorText {
             case "user"?: return String(localized: "ユーザーの形が違います。端末にログインする名前を入れてください。")
             case "port"?: return String(localized: "ポートは1から65535の数字にしてください。")
             case "terminalId"?: return String(localized: "端末の名前は英小文字・数字・ハイフンにしてください。")
+            case "workspaceRoot"?: return TerminalWorkspaceRoot.pathError(os: os)
             case "accountOwner"?: return String(localized: "端末の持ち主を選び直してください。")
             default: return String(localized: "入力の形が違います。各欄を確かめてください。")
             }
@@ -773,7 +780,7 @@ enum TerminalErrorText {
         case "CREDENTIAL_UNAVAILABLE": return String(localized: "いまは鍵の入力欄を開けません。少し待ってから、もう一度試してください。")
         case "TERMINAL_UNAVAILABLE": return String(localized: "BellTeamが端末への接続を準備できませんでした。BellTeam本体を更新してから、もう一度試してください。")
         case "TERMINAL_CHANGED": return String(localized: "設定の途中で端末の接続先が変わりました。もう一度「設定する」を押してください。")
-        case let code?: if let text = member(code) { return text }
+        case let code?: if let text = member(code, os: os) { return text }
         default: break
         }
         return BellAPIError.operationFailureMessage(error)

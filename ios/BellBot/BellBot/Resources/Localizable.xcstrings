@@ -1,6 +1,262 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "%@のこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@-এ এই ফোল্ডারটি একটি Git রিপোজিটরির ভেতরে আছে। রিপোজিটরির বাইরের একটি ফোল্ডার বেছে নিন"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquesta carpeta és dins d'un repositori Git al %@. Trieu una carpeta fora de qualsevol repositori"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato složka je na zařízení %@ uvnitř repozitáře Git. Vyberte složku mimo jakýkoli repozitář"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne mappe ligger i et Git-repository på %@. Vælg en mappe uden for ethvert repository"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner liegt auf dem %@ in einem Git-Repository. Wählen Sie einen Ordner außerhalb jedes Repositorys"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο φάκελος βρίσκεται μέσα σε αποθετήριο Git στο %@. Επιλέξτε φάκελο εκτός οποιουδήποτε αποθετηρίου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder is inside a Git repository on the %@. Choose a folder outside any repository"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta está dentro de un repositorio Git en el %@. Elija una carpeta fuera de cualquier repositorio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta está dentro de un repositorio Git en el %@. Elige una carpeta fuera de cualquier repositorio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä kansio on Git-repositoryn sisällä laitteella %@. Valitse kansio, joka on kaikkien repositorioiden ulkopuolella"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier se trouve dans un dépôt Git sur le %@. Choisissez un dossier en dehors de tout dépôt"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier se trouve dans un dépôt Git sur le %@. Choisissez un dossier en dehors de tout dépôt"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ પર આ ફોલ્ડર Git રિપોઝિટરીની અંદર છે. કોઈ પણ રિપોઝિટરીની બહારનો ફોલ્ડર પસંદ કરો"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पर यह फ़ोल्डर किसी Git रिपॉजिटरी के अंदर है। किसी भी रिपॉजिटरी के बाहर का फ़ोल्डर चुनें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ova se mapa na uređaju %@ nalazi unutar Git repozitorija. Odaberite mapu izvan bilo kojeg repozitorija"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a mappa a(z) %@ eszközön egy Git-tárolón belül van. Válasszon tárolón kívüli mappát"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder ini berada di dalam repositori Git pada %@. Pilih folder di luar repositori mana pun"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa cartella si trova in un repository Git sul %@. Scegli una cartella fuori da qualsiasi repository"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ನಲ್ಲಿ ಈ ಫೋಲ್ಡರ್ Git ರೆಪೊಸಿಟರಿಯ ಒಳಗೆ ಇದೆ. ಯಾವುದೇ ರೆಪೊಸಿಟರಿಯ ಹೊರಗಿನ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 이 폴더는 Git 저장소 안에 있습니다. 어떤 저장소에도 속하지 않는 폴더를 선택하세요"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@-ൽ ഈ ഫോൾഡർ ഒരു Git റിപ്പോസിറ്ററിയുടെ ഉള്ളിലാണ്. ഒരു റിപ്പോസിറ്ററിക്കും പുറത്തുള്ള ഫോൾഡർ തിരഞ്ഞെടുക്കുക"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ वर हा फोल्डर Git रिपॉझिटरीच्या आत आहे. कोणत्याही रिपॉझिटरीच्या बाहेरील फोल्डर निवडा"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder ini berada di dalam repositori Git pada %@. Pilih folder di luar mana-mana repositori"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne mappen ligger i et Git-repositorium på %@. Velg en mappe utenfor alle repositorier"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze map staat op de %@ in een Git-repository. Kies een map buiten elke repository"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ਉੱਤੇ ਇਹ ਫੋਲਡਰ ਇੱਕ Git ਰਿਪੌਜ਼ਟਰੀ ਦੇ ਅੰਦਰ ਹੈ। ਕਿਸੇ ਵੀ ਰਿਪੌਜ਼ਟਰੀ ਤੋਂ ਬਾਹਰ ਦਾ ਫੋਲਡਰ ਚੁਣੋ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten folder znajduje się w repozytorium Git na urządzeniu %@. Wybierz folder poza jakimkolwiek repozytorium"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta pasta está dentro de um repositório Git no %@. Escolha uma pasta fora de qualquer repositório"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta pasta está dentro de um repositório Git no %@. Escolha uma pasta fora de qualquer repositório"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest dosar se află într-un depozit Git pe %@. Alegeți un dosar în afara oricărui depozit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта папка на %@ находится внутри репозитория Git. Выберите папку вне любого репозитория"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento priečinok je na zariadení %@ vo vnútri repozitára Git. Vyberte priečinok mimo akéhokoľvek repozitára"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta mapa je na napravi %@ znotraj repozitorija Git. Izberite mapo zunaj vseh repozitorijev"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här mappen ligger i ett Git-repository på %@. Välj en mapp utanför alla repositorier"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ இல் இந்த கோப்புறை ஒரு Git களஞ்சியத்தின் உள்ளே உள்ளது. எந்தக் களஞ்சியத்திற்கும் வெளியே உள்ள கோப்புறையைத் தேர்ந்தெடுக்கவும்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@లో ఈ ఫోల్డర్ Git రిపాజిటరీ లోపల ఉంది. ఏ రిపాజిటరీకీ బయట ఉన్న ఫోల్డర్‌ను ఎంచుకోండి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โฟลเดอร์นี้อยู่ภายในที่เก็บ Git บน %@ โปรดเลือกโฟลเดอร์ที่อยู่นอกที่เก็บทุกแห่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu klasör %@ üzerinde bir Git deposunun içinde. Herhangi bir deponun dışında bir klasör seçin"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця папка на %@ розташована всередині репозиторію Git. Виберіть папку поза будь-яким репозиторієм"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục này nằm trong một kho Git trên %@. Hãy chọn thư mục nằm ngoài mọi kho"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件夹位于 %@ 上的 Git 仓库内。请选择任何仓库之外的文件夹"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此資料夾位於 %@ 上的 Git 儲存庫內。請選擇任何儲存庫之外的資料夾"
+          }
+        }
+      }
+    },
     "サードパーティ製モデル" : {
       "extractionState" : "manual",
       "localizations" : {
