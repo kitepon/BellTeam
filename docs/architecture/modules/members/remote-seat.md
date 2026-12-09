@@ -67,6 +67,8 @@ Limit: a pre-C1 members child writes `bot.json` without the two fields, so a rol
 | Member instructions with `AGENTS.local.md` and the previous-session block | `renderBotInstructions(profile, shortTermMemory)` merged by runtime `project.composeInstructions` (the same `composeProjectInstructions` the local `AGENTS.md` uses) |
 | Claude-only instructions | `config/common-claude.md` for Claude members |
 
+The note maps both “this project's docs/” and the seat's old server path `/srv/bellteam/bots/<bot-id>/docs/` to the same terminal-local directory. If an expected file is missing, such as after changing terminals or working folders, the seat checks `list_member_docs` and `read_member_doc` for a legacy copy before recreating it. Launch composition does not call those tools.
+
 It is read-only: no `previous-session.md`, `AGENTS.md` or `CLAUDE.md` write for this call. Errors are the existing members errors (`BOT_NOT_FOUND`, `MEMBERS_UNAVAILABLE`, `MEMBERS_PROJECT_INVALID`, ...); execution maps them to `effect: 'not_started'` and the message stays queued. A member without a binding returns `BOT_REMOTE_BINDING_MISSING` so a local member is never launched with remote instructions by mistake.
 
 ## C6 member-scoped docs
