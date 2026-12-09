@@ -80,3 +80,38 @@ test('3: a non-owner terminal never routes by, or records into, the container An
   assert.equal(await transport.startHomeFallback(agyHome, { session_id: 'bot-b', launch_id: 'x', quotaResetAt: null }), false)
   assert.deepEqual(records, [])
 })
+
+// Stage 3 (m01): three remaining holes.
+test('a: the running fallback step is limited and no later step is usable: both routers return null (hold), never the limited step', async t => {
+  const steps = [{ harness: 'claude', model: 'fable' }, { harness: 'antigravity', model: 'agy-a' }]
+  const { transport, claudeHome, agyHome } = routing({ current: { home: { harness: 'claude', model: 'fable', reasoningEffort: null }, steps, index: 1 } })
+  t.after(() => transport.close())
+  assert.equal(await transport.accountFallback(claudeHome), null)
+  transport.currentFallback = async () => ({ home: { harness: 'antigravity', model: 'agy-home', reasoningEffort: null },
+    steps: [{ harness: 'antigravity', model: 'agy-home' }, { harness: 'claude', model: 'opus' }], index: 1 })
+  transport.accounts.bothLimited = async model => model === 'opus'
+  transport.rateLimitFallback = async () => ({ patterns: [{ steps: [{ harness: 'antigravity', model: 'agy-home' }, { harness: 'claude', model: 'opus' }] }] })
+  assert.equal(await transport.homeAccountFallback(agyHome), null)
+})
+
+test('b: an Antigravity-home member with its account limited and no fallback holds with zero Aiterm calls', async () => {
+  const resetAt = new Date(Date.now() + 3600_000).toISOString()
+  const { transport, bot, calls, sent } = setup({ limited: null })
+  bot.harness = 'antigravity'; bot.model = 'agy-home'
+  transport.accounts.now = () => Date.now()
+  transport.accounts.limitFor = () => [{ resetAt }]
+  await assert.rejects(() => transport.dispatch(bot, 'hello', []), error =>
+    error.code === 'BOT_RATE_LIMIT_WAIT' && error.effect === 'not_started' && error.resetAt === resetAt)
+  assert.deepEqual([calls, sent], [[], []])
+  await transport.close()
+})
+
+test('c: resetAt is the earliest across the home harness and the limited fallback steps', async t => {
+  const at = ms => new Date(Date.now() + ms).toISOString()
+  const { transport, agyHome } = routing()
+  t.after(() => transport.close())
+  transport.accounts.limitFor = () => [{ resetAt: at(3 * 3600_000) }]
+  transport.accounts.knownLimit = async model => model === 'opus' ? { resetAt: at(3600_000) } : null
+  const hold = await transport.rateLimitHold(agyHome, null)
+  assert.ok(Date.parse(hold.resetAt) < Date.now() + 2 * 3600_000)
+})
