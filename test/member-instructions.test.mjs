@@ -3,7 +3,7 @@ import test from 'node:test'
 import { createHash } from 'node:crypto'
 import { renderBotInstructions, renderGlobalInstructions, renderRemoteAccessNote } from '../src/members/instructions.mjs'
 import { ownerInstructions } from '../src/owner-profile.mjs'
-import { userRulesInstructions } from '../user-rules.mjs'
+import { userRulesInstructions } from '../src/user-rules.mjs'
 
 test('pure Bot rendering preserves baseline 9e83 bytes for defaults and Japanese multiline content', () => {
   // Hashes captured from 9e83 ProjectFiles' original template before extraction.
