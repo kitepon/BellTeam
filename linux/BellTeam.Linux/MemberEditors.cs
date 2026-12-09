@@ -172,13 +172,8 @@ public sealed class MemberEditorView : EditorFormView
     private readonly StackPanel notices = new(), deleteHost = new();
     private readonly List<Control> lockable = [];
     private bool canEditImages;
-    // 端末とフォルダ (16b). The folder picker is a sheet over this editor, in the editor's own window or sheet: the editor window is not the main window.
     private MemberTerminalSection terminal = null!;
-    private readonly Grid pickerLayer = new() { Background = new SolidColorBrush(Color.FromArgb(0x59, 0, 0, 0)), IsVisible = false, ZIndex = 4 };
-    private FolderPickerView? picker;
     private readonly Action manageTerminals;
-    // Members S5: the last save was refused with FOLDER_MISSING; 「このフォルダを作って保存」 repeats it with createFolder. Editing the form drops it.
-    private bool offersCreate;
     public Task ModelLoad { get; private set; } = Task.CompletedTask;
     // The large preview in the 画像 section has been decoded (the render waits for it).
     public Task ImagesReady { get; private set; } = Task.CompletedTask;
@@ -186,12 +181,9 @@ public sealed class MemberEditorView : EditorFormView
     {
         this.workspace = workspace; this.id = id; this.manageTerminals = manageTerminals ?? (() => { });
         workspace.RosterChanged += RosterChanged;
-        Children.Add(pickerLayer);
     }
-    public override void Dispose() { workspace.RosterChanged -= RosterChanged; terminal?.Dispose(); picker?.Detach(); base.Dispose(); }
+    public override void Dispose() { workspace.RosterChanged -= RosterChanged; terminal?.Dispose(); base.Dispose(); }
     internal MemberTerminalSection Terminal => terminal;
-    internal FolderPickerView? Picker => picker;
-    internal bool OffersCreateFolder => offersCreate;
     private bool DeletionPending => id is not null && workspace.BotDeletionPending(id);
     private bool Locked => DeletionPending || deletionUnconfirmed;
     private bool HasSavedResult => outcome is Outcome.Saved or Outcome.Confirmed;
@@ -228,7 +220,7 @@ public sealed class MemberEditorView : EditorFormView
             member.Add(Row(avatar, 0));
         }
         member.Add(Row(nameField.Element)); member.Add(Row(positionField.Element)); member.Add(Labeled(LinuxStrings.MemberEditors_Build_3, color));
-        name.TextChanged += (_, _) => { avatar?.SetIdentity(name.Text ?? "", color.SelectedId() ?? "violet"); terminal?.NameChanged(); Edited(); }; position.TextChanged += (_, _) => Edited();
+        name.TextChanged += (_, _) => { avatar?.SetIdentity(name.Text ?? "", color.SelectedId() ?? "violet"); Edited(); }; position.TextChanged += (_, _) => Edited();
         color.SelectionChanged += (_, _) => { avatar?.SetIdentity(name.Text ?? "", color.SelectedId() ?? "violet"); Edited(); };
         Form.Children.Add(Section(LinuxStrings.MemberEditors_Build_9, member));
         if (avatar is not null) InitialLoads.Add(avatar.LoadAsync());
@@ -237,10 +229,8 @@ public sealed class MemberEditorView : EditorFormView
         // AI
         models = new ModelPicker(original); models.Edited += edited; ModelLoad = models.LoadAsync(api, Token); InitialLoads.Add(ModelLoad); ShowConfiguration();
         Form.Children.Add(Section("AI", models));
-        // 端末とフォルダ: the terminal list is read when the editor opens (Mac .task refreshTerminals); fields are sent only when it answered and the member has them.
-        terminal = new MemberTerminalSection(workspace.Terminals, id is null || original.TerminalId is not null, original.TerminalId ?? "", original.ProjectRoot ?? "", () => name.Text ?? "", edited, OpenPicker, manageTerminals);
-        var terminalSection = Section(LinuxStrings.MemberEditors_Build_11, terminal.Card, "-"); terminal.Footer = (TextBlock)terminalSection.Children[^1]; terminal.Render();
-        Form.Children.Add(terminalSection); InitialLoads.Add(workspace.Terminals.RefreshAsync(Token));
+        terminal = new MemberTerminalSection(workspace.Terminals, id is null || original.TerminalId is not null, original.TerminalId ?? "", edited, manageTerminals);
+        Form.Children.Add(Section(LinuxStrings.SettingsUi_Title_3, terminal.Card)); InitialLoads.Add(workspace.Terminals.RefreshAsync(Token));
         // プロフィール
         var profileCard = new FormGroup();
         var rows = new[] { Paragraph(LinuxStrings.MemberEditors_Build_12, original.ProfileText), Paragraph(LinuxStrings.MemberEditors_Build_13, original.Personality), Paragraph(LinuxStrings.MemberEditors_Build_14, original.SpeechStyle), Paragraph(LinuxStrings.MemberEditors_Build_15, original.Role) };
@@ -255,8 +245,7 @@ public sealed class MemberEditorView : EditorFormView
     // Mac .disabled(deletionPending || deletionResultUnconfirmed) on the メンバー, 画像, AI and プロフィール sections.
     private void Lock() { foreach (var section in lockable) section.IsEnabled = !Locked; Notify(); }
     // Mac onChange(of: settings): editing again drops the old save result and its 保存結果を確認 line.
-    // The 「このフォルダを作って保存」 offer named the folder as it was, so an edited form drops it too.
-    private void Edited() { if (outcome is null && !offersCreate) return; outcome = null; offersCreate = false; submitted = []; RenderNotices(); Notify(); }
+    private void Edited() { if (outcome is null) return; outcome = null; submitted = []; RenderNotices(); Notify(); }
     private void RosterChanged()
     {
         if (id is null || IsClosing) return;
@@ -370,31 +359,23 @@ public sealed class MemberEditorView : EditorFormView
     internal void ShowDeletionUnconfirmedForRender() { deletionUnconfirmed = true; errorText = EditorText.Failure(new BellApiException(LinuxStrings.MemberEditors_ShowDeletionUnconfirmedForRender_1)); RenderDelete(); RenderNotices(); Lock(); }
 
     // ---- 保存 ----
-    public override Task SaveAsync() => SaveAsync(createFolder: false);
-    // 「このフォルダを作って保存」: the same save with createFolder, sent for this one save only.
-    internal Task CreateFolderAndSaveAsync() => SaveAsync(createFolder: true);
-    private async Task SaveAsync(bool createFolder)
+    public override async Task SaveAsync()
     {
         if (!CanSave) return;
         await RunAsync(async () =>
         {
             var api = workspace.Management;
-            errorText = null; outcome = null; outcomeError = null; submitted = []; offersCreate = false; RenderNotices();
+            errorText = null; outcome = null; outcomeError = null; submitted = []; RenderNotices();
             if (string.IsNullOrWhiteSpace(name.Text)) { errorText = EditorText.NameRequired; RenderNotices(); return; }
             BotSettings edited;
             try { edited = models.Apply(original with { Name = name.Text, Position = position.Text ?? "", ProfileText = profile.Text ?? "", Personality = personality.Text ?? "", SpeechStyle = speech.Text ?? "", Role = role.Text ?? "", Color = color.SelectedId() ?? original.Color }); }
             catch (ArgumentException invalid) { errorText = invalid.Message; RenderNotices(); return; }
-            // members C1: the binding travels only when the terminal list was read and this member has the fields; both empty (this BellTeam) or both set.
-            if (terminal.BindingAvailable)
-            {
-                if (MemberBinding.Problem(terminal.TerminalId, terminal.ProjectRoot, terminal.Os) is { } wrong) { errorText = wrong; RenderNotices(); return; }
-                edited = edited with { TerminalId = terminal.TerminalId, ProjectRoot = terminal.ProjectRoot };
-            }
-            if (id is null) { await CreateAsync(api, edited, createFolder); return; }
+            if (terminal.BindingAvailable) edited = edited with { TerminalId = terminal.TerminalId };
+            if (id is null) { await CreateAsync(api, edited); return; }
             submitted = edited.ChangesFrom(original); submittedSettings = edited;
             if (submitted.Count == 0) { Close(); return; }
             BotSettingsResponse saved;
-            try { saved = await api.SaveBotAsync(id, submitted, Token, createFolder); }
+            try { saved = await api.SaveBotAsync(id, submitted, Token); }
             catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
             // No answer, or a server error: it may have saved. Read it back (never send again); the read decides what the owner is told.
             catch (Exception error) when (BellApiException.IsResultUnconfirmed(error)) { await ReadBackAsync(api, edited); RenderNotices(); Notify(); return; }
@@ -405,16 +386,12 @@ public sealed class MemberEditorView : EditorFormView
             Close();
         });
     }
-    // Mac save(): a refused binding is worded per code (the server sends only the code and the status); only FOLDER_MISSING offers 「このフォルダを作って保存」.
-    private string? SaveRefusal(Exception error)
+    private string? SaveRefusal(Exception error) =>
+        TerminalErrorText.Code(error) is { } code ? TerminalErrorText.Member(code, terminal.Os) : null;
+
+    private async Task CreateAsync(ManagementApi api, BotSettings edited)
     {
-        if (TerminalErrorText.Code(error) is not { } code) return null;
-        if (terminal.BindingAvailable && MemberFolder.Refusal(code, terminal.ProjectRoot, terminal.Os) is { } refusal) { offersCreate = refusal.OffersCreate; return refusal.Text; }
-        return TerminalErrorText.Member(code, terminal.Os);
-    }
-    private async Task CreateAsync(ManagementApi api, BotSettings edited, bool createFolder)
-    {
-        try { await api.CreateBotAsync(edited, new[] { small, large }.OfType<BotImageFields>().ToArray(), Token, createFolder); }
+        try { await api.CreateBotAsync(edited, new[] { small, large }.OfType<BotImageFields>().ToArray(), Token); }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
         catch (Exception error) { errorText = SaveRefusal(error) ?? EditorText.Failure(error); RenderNotices(); return; }
         await workspace.RefreshManagementAsync(); Close();
@@ -449,34 +426,12 @@ public sealed class MemberEditorView : EditorFormView
             case Outcome.Unconfirmed: group.Add(Row(Text(EditorText.SaveUnconfirmed(outcomeError ?? new BellApiException("")), 12, Red))); group.Add(Row(LinkButton(LinuxStrings.AvatarActions_Rebuild_4, () => _ = ConfirmSaveAsync()))); break;
         }
         if (errorText is not null) group.Add(Row(Text(errorText, 12, Red)));
-        if (offersCreate) group.Add(Row(IconRow(InspectorIcons.FolderPlus, MemberFolder.CreateTitle, Violet, () => _ = CreateFolderAndSaveAsync())));
         if (group.Count == 0) return;
         var holder = new StackPanel { Margin = new Thickness(0, 14, 0, 0) }; holder.Children.Add(group); notices.Children.Add(holder);
     }
 
-    // ---- 端末とフォルダ: the folder picker sheet, drawn over this editor ----
-    // It always opens at the terminal user's home (terminals "Folder picker"); 「このフォルダにする」 writes the path into the field and closes it.
-    private void OpenPicker()
-    {
-        if (terminal.TerminalId.Length == 0 || picker is not null) return;
-        var terminalId = terminal.TerminalId; var terminals = workspace.Terminals;
-        var model = new TerminalFolderPickerModel(terminal.Os, (path, token) => terminals.FoldersAsync(terminalId, path, token), (path, token) => terminals.CreateFolderAsync(terminalId, path, token), Token);
-        picker = new FolderPickerView(model, path => { terminal.Chosen(path); ClosePicker(); }, ClosePicker);
-        pickerLayer.Children.Add(picker); pickerLayer.IsVisible = true;
-        PickerLoad = model.OpenAsync(null);
-    }
-    private void ClosePicker()
-    {
-        if (picker is null) return;
-        picker.Detach(); pickerLayer.Children.Clear(); pickerLayer.IsVisible = false; picker = null;
-    }
-    internal Task PickerLoad { get; private set; } = Task.CompletedTask;
-    // Render seams: the section scrolled into view, the picker at a given place, and the state after a refused save (nothing is sent).
     internal void ShowTerminalSectionForRender() => ScrollToForRender((Control)terminal.Card.Parent!);
     internal void ChooseTerminalForRender(string nameText, string terminalId) { name.Text = nameText; terminal.Picker.SelectId(terminalId); }
-    internal Task OpenPickerForRender(string? path) { OpenPicker(); return path is null ? PickerLoad : picker!.Model.OpenAsync(path); }
-    internal void ClosePickerForRender() => ClosePicker();
-    internal void ShowFolderRefusalForRender(string code) { errorText = SaveRefusal(new BellApiException("", System.Net.HttpStatusCode.Conflict, code)); RenderNotices(); }
 }
 
 // Mac RoomEditor: ルーム (photo, name, shared work), メンバー, デフォルト送信先, and 削除 for an existing room. Failures open the 操作を完了できませんでした alert.

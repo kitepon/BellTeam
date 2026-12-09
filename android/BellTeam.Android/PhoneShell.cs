@@ -230,7 +230,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         {
             if (retired) return;
             if (galleryLayer.IsVisible) { CloseGallery(); e.Handled = true; }
-            else if (sheetLayer.IsVisible) { CloseSheet(); e.Handled = true; }
+            else if (sheetLayer.IsVisible) { if (sheetSaving?.DismissPopup() != true) CloseSheet(); e.Handled = true; }
             else if (pages.Count != 0) { GoBackPage(); e.Handled = true; }
             else if (startupHost.IsVisible && startupHost.Child is AccountGate gate && gate.GoBack()) e.Handled = true;
             else if (conversationPage.IsVisible || settingsPage.IsVisible) { ShowList(); e.Handled = true; }

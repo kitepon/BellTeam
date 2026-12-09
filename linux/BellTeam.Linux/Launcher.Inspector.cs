@@ -85,27 +85,16 @@ internal static partial class Launcher
             if (scene is "member-delete-pending" or "member-delete-unconfirmed") { memberWindow.UpdateLayout(); memberWindow.View.ScrollToEndForRender(); }
             WriteSettledPng(memberWindow, output); memberWindow.Close(); window.Close(); return;
         }
-        if (scene.StartsWith("folder-", StringComparison.Ordinal))
+        if (scene is "member-terminal" or "member-terminal-windows")
         {
-            // 端末とフォルダ: the picker over an existing member's window, or the new-member sheet with a terminal chosen. Reads are GETs; the terminal choice,
-            // the picker's place and a refused save are set through seams, never sent.
-            var picking = scene.StartsWith("folder-picker", StringComparison.Ordinal);
-            MemberEditorView folderView; Window folderWindow;
-            if (picking) { var memberWindow = window.CreateMemberWindowForRender(id); memberWindow.Show(); await memberWindow.InitializeAsync(); await memberWindow.View.ReadyTask; (folderWindow, folderView) = (memberWindow, memberWindow.View); }
-            else { window.ShowMemberSheet(); await window.EditorReady; (folderWindow, folderView) = (window, (MemberEditorView)window.OpenEditor!); await folderView.ImagesReady; }
-            folderWindow.UpdateLayout();
-            if (!picking)
-            {
-                folderView.ChooseTerminalForRender("ハル", scene == "folder-new-windows" ? "fox" : "owner-macbook");
-                if (scene == "folder-new-typed") { await folderView.OpenPickerForRender(null); folderView.ClosePickerForRender(); }
-                if (scene == "folder-new-missing") folderView.ShowFolderRefusalForRender("FOLDER_MISSING");
-                folderWindow.UpdateLayout();
-                if (scene == "folder-new-missing") folderView.ScrollToEndForRender(); else folderView.ShowTerminalSectionForRender();
-            }
-            else await folderView.OpenPickerForRender(scene switch { "folder-picker-sub" => "/Users/alice/work", "folder-picker-created" => "/Users/alice/work/scratch", _ => null });
-            folderWindow.UpdateLayout();
-            if (folderWindow == window) await window.PrepareRenderAsync();
-            WriteSettledPng(folderWindow, output); folderWindow.Close(); if (folderWindow != window) window.Close(); return;
+            window.ShowMemberSheet(); await window.EditorReady;
+            var editor = (MemberEditorView)window.OpenEditor!;
+            await editor.ReadyTask;
+            editor.ChooseTerminalForRender("ハル", scene == "member-terminal-windows" ? "fox" : "owner-macbook");
+            window.UpdateLayout();
+            editor.ShowTerminalSectionForRender();
+            await window.PrepareRenderAsync();
+            WriteSettledPng(window, output); window.Close(); return;
         }
         if (scene is "new-member") window.ShowMemberSheet();
         else if (scene is "new-room") window.ShowRoomSheet(null);

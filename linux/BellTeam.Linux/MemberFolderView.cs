@@ -9,119 +9,60 @@ using static BellTeam.Linux.FormUi;
 
 namespace BellTeam.Linux;
 
-// Member editor section 「端末とフォルダ」 (Mac MemberTerminalSection). It owns the two fields the save carries (TerminalId, ProjectRoot), draws them, and calls
-// `edited` when the owner changed one. Every row exists once and is shown or hidden by the state, so no control is rebuilt under its own event.
 internal sealed class MemberTerminalSection : IDisposable
 {
     private readonly TerminalsModel terminals;
     // The member answer carries terminalId (false = this BellTeam predates the member fields).
     private readonly bool memberFieldsAvailable;
-    private readonly Func<string> memberName;
     private readonly Action edited;
     private readonly ComboBox picker = Popup(LinuxStrings.MemberFolderView_picker_1, [], "");
-    private readonly TextBlock calmText, failure = Text("", 14, Red), missing = Text("", 12, Orange), problem = Text("", 12, Red), folderValue;
-    private readonly TextBox otherBox, directBox;
-    private readonly Border loadingRow, calmRow, failedRow, retryRow, pickerRow, missingRow, folderRow, chooseRow, otherRow, directRow, problemRow, manageRow;
+    private readonly TextBlock calmText, failure = Text("", 14, Red), missing = Text("", 12, Orange);
+    private readonly Border loadingRow, calmRow, failedRow, retryRow, pickerRow, missingRow, manageRow;
     private string pickerKey = "";
-    private string? prefilled;
     private bool updating;
     public FormGroup Card { get; } = new();
-    // Set by the editor from FormSection's footer (the text follows the choice).
-    public TextBlock Footer { get; set; } = new();
     public string TerminalId { get; private set; }
-    public string ProjectRoot { get; private set; }
-    internal Disclosure OtherWays { get; }
     internal ComboBox Picker => picker;
-    internal TextBox TypedPath => otherBox;
-    internal TextBox DirectPath => directBox;
 
     // manage: Mac 「端末を管理」 pushes the terminal list; this editor is its own window, so the main window opens 設定 > 端末 and comes forward.
-    public MemberTerminalSection(TerminalsModel terminals, bool memberFieldsAvailable, string terminalId, string projectRoot, Func<string> memberName, Action edited, Action choose, Action manage)
+    public MemberTerminalSection(TerminalsModel terminals, bool memberFieldsAvailable, string terminalId, Action edited, Action manage)
     {
-        this.terminals = terminals; this.memberFieldsAvailable = memberFieldsAvailable; this.memberName = memberName; this.edited = edited; TerminalId = terminalId; ProjectRoot = projectRoot;
+        this.terminals = terminals; this.memberFieldsAvailable = memberFieldsAvailable; this.edited = edited; TerminalId = terminalId;
         loadingRow = Row(Text(LinuxStrings.MemberFolderView_MemberTerminalSection_1, 13, Secondary));
         var calm = (Grid)Calm(""); calmText = (TextBlock)calm.Children[1]; calmRow = Row(calm);
         failedRow = Row(failure); retryRow = Row(LinkButton(LinuxStrings.MemberFolderView_MemberTerminalSection_2, () => _ = terminals.RefreshAsync()));
         pickerRow = Labeled(LinuxStrings.MemberFolderView_picker_1, picker);
         picker.SelectionChanged += (_, _) => Picked();
         missingRow = Row(missing);
-        var value = LabeledRow(LinuxStrings.MemberFolderView_MemberTerminalSection_4, ""); folderValue = (TextBlock)value.Children[1]; folderRow = Row(value);
-        AutomationProperties.SetName(folderValue, LinuxStrings.MemberFolderView_MemberTerminalSection_4);
-        chooseRow = Row(IconRow(InspectorIcons.Folder, LinuxStrings.MemberFolderView_MemberTerminalSection_6, Violet, choose));
-        // The typed path: inside 「ほかの方法」 once the picker exists, straight under the terminal on a BellTeam without the folders route.
-        var other = PathRow(LinuxStrings.MemberFolderView_MemberTerminalSection_7); otherBox = other.Box;
-        OtherWays = new Disclosure(LinuxStrings.MemberFolderView_MemberTerminalSection_8, other.Line, false); otherRow = Row(OtherWays);
-        var direct = PathRow(LinuxStrings.MemberFolderView_MemberTerminalSection_4); directBox = direct.Box; directRow = Row(direct.Line);
-        problemRow = Row(problem);
         manageRow = Row(IconRow(Icons.Gear, LinuxStrings.MemberFolderView_MemberTerminalSection_10, Violet, manage));
-        foreach (var row in new[] { loadingRow, calmRow, failedRow, retryRow, pickerRow, missingRow, folderRow, chooseRow, otherRow, directRow, problemRow, manageRow }) Card.Add(row);
-        otherBox.TextChanged += (_, _) => Typed(otherBox, directBox); directBox.TextChanged += (_, _) => Typed(directBox, otherBox);
+        foreach (var row in new[] { loadingRow, calmRow, failedRow, retryRow, pickerRow, missingRow, manageRow }) Card.Add(row);
         terminals.Changed += RenderOnUi; Render();
     }
     public void Dispose() => terminals.Changed -= RenderOnUi;
     private void RenderOnUi() { if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess()) Render(); else Avalonia.Threading.Dispatcher.UIThread.Post(Render); }
 
-    // The terminal list was read (200) and the member answer has the fields: only then do terminalId and projectRoot travel.
+    // Only send the binding when the server exposed the terminal list and member binding.
     public bool BindingAvailable => terminals.State == TerminalListState.Supported && memberFieldsAvailable;
     public string Os => terminals.Find(TerminalId)?.Os ?? TerminalOS.Macos;
     private bool SavedMissing => TerminalId.Length != 0 && terminals.Find(TerminalId) is null;
 
-    private (Control Line, TextBox Box) PathRow(string label)
-    {
-        var (field, box) = Field(label, ""); box.TextAlignment = TextAlignment.Right;
-        var line = new Grid { ColumnDefinitions = new ColumnDefinitions("110,*") };
-        var caption = Text(label, 13); caption.VerticalAlignment = VerticalAlignment.Center; line.Children.Add(caption); Grid.SetColumn(field, 1); line.Children.Add(field);
-        return (line, box);
-    }
-
-    // The owner chose another place to run. This BellTeam clears the folder; a terminal fills it in the terminal's own form.
     private void Picked()
     {
         if (updating || picker.SelectedId() is not { } next || next == TerminalId) return;
-        TerminalId = next;
-        if (next.Length == 0) { SetRoot(""); prefilled = null; }
-        ApplyPrefill(); edited(); Render();
+        TerminalId = next; edited(); Render();
     }
-    private void Typed(TextBox from, TextBox other)
-    {
-        if (updating) return;
-        ProjectRoot = from.Text ?? ""; updating = true; other.Text = from.Text; updating = false;
-        Render(); edited();
-    }
-    // The folder is read-only text; the picker and the typed fields write it.
-    public void SetRoot(string path)
-    {
-        ProjectRoot = path; updating = true; otherBox.Text = path; directBox.Text = path; updating = false;
-        Render();
-    }
-    // The owner picked it in the folder picker: like a typed value, it is never prefilled over.
-    public void Chosen(string path) { SetRoot(path); edited(); }
-    // Mac applyPrefill: on a terminal or name change, an empty field (or one still holding the last prefill) gets the terminal's default folder.
-    private void ApplyPrefill()
-    {
-        if (TerminalId.Length == 0 || terminals.Find(TerminalId) is not { User.Length: > 0 } terminal) return;
-        if (MemberFolder.Prefill(ProjectRoot, prefilled, terminal.User, memberName(), terminal.Os) is not { } next) return;
-        SetRoot(next); prefilled = next;
-    }
-    public void NameChanged() => ApplyPrefill();
 
     private void Show(Border row, bool shown) => Card.SetVisible(row, shown);
     public void Render()
     {
-        var state = terminals.State; var usable = BindingAvailable; var bound = usable && TerminalId.Length != 0; var typedOnly = terminals.FoldersUnsupported;
+        var state = terminals.State; var usable = BindingAvailable;
         Show(loadingRow, state == TerminalListState.NotLoaded);
         calmText.Text = state == TerminalListState.Unsupported ? LinuxStrings.MemberFolderView_Render_1 : LinuxStrings.MemberFolderView_Render_2;
         Show(calmRow, state == TerminalListState.Unsupported || state == TerminalListState.Supported && !memberFieldsAvailable);
         failure.Text = terminals.FailedMessage ?? ""; Show(failedRow, state == TerminalListState.Failed); Show(retryRow, state == TerminalListState.Failed);
         Show(pickerRow, usable); RefreshPicker();
         Show(missingRow, usable && SavedMissing); missing.Text = LinuxStrings.MemberFolderView_Render_3(TerminalId);
-        Show(folderRow, bound && !typedOnly); Show(chooseRow, bound && !typedOnly); Show(otherRow, bound && !typedOnly); Show(directRow, bound && typedOnly);
-        folderValue.Text = ProjectRoot.Length == 0 ? LinuxStrings.MemberFolderView_Render_4 : ProjectRoot; folderValue.Foreground = ProjectRoot.Length == 0 ? Secondary : Ink;
-        var example = Os == TerminalOS.Windows ? @"C:\Users\alice\work\app" : "/Users/alice/work/app"; otherBox.PlaceholderText = example; directBox.PlaceholderText = example;
-        var wrong = bound && ProjectRoot.Length != 0 ? MemberBinding.Problem(TerminalId, ProjectRoot, Os) : null;
-        problem.Text = wrong ?? ""; Show(problemRow, wrong is not null); Show(manageRow, usable);
-        Footer.IsVisible = usable;
-        Footer.Text = TerminalId.Length == 0 ? LinuxStrings.MemberFolderView_Render_5 : LinuxStrings.MemberFolderView_Render_6;
+        Show(manageRow, usable);
     }
 
     // The choices change only when the list does; the combo is never rebuilt under its own SelectionChanged.
@@ -157,8 +98,8 @@ internal sealed class FolderPickerView : Border
         DockPanel.SetDock(header, Dock.Top); dock.Children.Add(header);
         var line = new Border { Height = 1, Background = Hairline }; DockPanel.SetDock(line, Dock.Top); dock.Children.Add(line);
         dock.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
-        Child = dock; Width = 560; MinHeight = 360; MaxHeight = 680; Margin = new Thickness(24); Background = FormCanvas; CornerRadius = new CornerRadius(14); ClipToBounds = true;
-        HorizontalAlignment = HorizontalAlignment.Center; VerticalAlignment = VerticalAlignment.Center;
+        Child = dock; MaxWidth = 560; MaxHeight = 680; Margin = new Thickness(24); Background = FormCanvas; CornerRadius = new CornerRadius(14); ClipToBounds = true;
+        HorizontalAlignment = HorizontalAlignment.Stretch; VerticalAlignment = VerticalAlignment.Stretch;
         AutomationProperties.SetName(this, LinuxStrings.MemberFolderView_MemberTerminalSection_6);
         model.Changed += RenderOnUi; Render();
     }

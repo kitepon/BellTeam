@@ -121,6 +121,22 @@ flowchart LR
 
 The inline activity disclosure adapts the interaction in T3 Code's [MessagesTimeline.tsx](https://github.com/pingdotgg/t3code/blob/c4afcda4a5b8a605e5a3160e9b2051e3f33f6bc2/apps/web/src/components/chat/MessagesTimeline.tsx). The Avalonia implementation uses BellTeam controls.
 
+## Terminal workspace and member assignment
+
+Linux and Android share the Terminal and Member editors. The Terminal add form shows the workspace default for the selected OS and SSH user; the server resolves the default on registration. In the edit form, the existing folder picker reads the registered terminal's directories and can create a folder. Choosing a folder updates the draft; saving writes `workspaceRoot` to the terminal. The Member editor selects the terminal or This BellTeam and sends only `terminalId` for the assignment. The server derives the seat directory under the current workspace root.
+
+```mermaid
+flowchart LR
+  terminal[Shared Terminal editor] -->|Browse or create a folder| picker[Shared S6 folder picker]
+  picker -->|GET folders or POST folder for the registered terminal| terminals[Terminals HTTP API]
+  picker -->|Chosen absolute path| terminal
+  terminal -->|PUT terminal registration with workspaceRoot| terminals
+  member[Shared Member editor] -->|GET list of registered terminals| terminals
+  member -->|POST or PATCH profile with terminalId| members[Members HTTP API]
+  terminals -->|Current terminal workspace root| members
+  members -->|Derived workspaceRoot / bots / botId| cwd[Remote seat directory]
+```
+
 ## Rate-limit fallback settings
 
 Linux and Android open the same Avalonia page from the Settings list. Each pattern has one home and up to four ordered fallback targets. The page edits a draft containing the whole ordered list. The model catalog provides selector options, and existing values absent from the catalog remain visible. An omitted home effort matches every effort, while an omitted target effort leaves the target effort unspecified.
