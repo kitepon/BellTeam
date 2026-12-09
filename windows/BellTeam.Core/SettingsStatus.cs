@@ -195,6 +195,10 @@ public static class SettingsSummary
     public static SettingsStatus Ai(IReadOnlyList<AIAuthEntry>? entries)
     {
         if (entries is null || entries.Count == 0) return Attention(CoreStrings.SettingsStatus_Ai_1, CoreStrings.SettingsModels_RowText_2, SettingsPage.Ai);
+        // Not everyone subscribes to every harness or a 2nd Claude account: a logged-out AI (NeedsLogin) is not a warning and stays out of the home summary. Failed and Unknown still count.
+        var listed = entries.Where(entry => entry.Progress.Stage != AuthenticationStage.NeedsLogin || entry.Install is { NeedsAttention: true }).ToList();
+        if (listed.Count == 0) return new(CoreStrings.SettingsStatus_Ai_8, AuthenticationProgress.Done.Badge, AuthenticationProgress.Done.Tone);
+        entries = listed;
         // a451: an AI that is not installed (or whose install failed) outranks every login stage; installed with a failed update does not count.
         // An AI being installed or checked moves by itself: no login read, nothing to do, so it never counts. Claude counts once for both accounts.
         static bool Absent(AIAuthEntry entry) => entry.Install is { NeedsAttention: true };
