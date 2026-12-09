@@ -242,6 +242,7 @@ internal sealed class TerminalDetailView : Grid, IDisposable
         var fields = new StackPanel();
         foreach (var (label, value) in new[] { (AppStrings.TerminalsView_Render_10, terminal.Host), (AppStrings.TerminalsView_Render_11, terminal.User), (AppStrings.TerminalsView_Render_12, terminal.Port.ToString(CultureInfo.InvariantCulture)), ("OS", terminal.OsLabel), (AppStrings.TerminalsView_Render_13, terminal.OwnerLabel) })
         { var line = LabeledRow(label, value); line.Margin = new Thickness(0, 6, 0, 0); fields.Children.Add(line); }
+        if (terminal.WorkspaceRoot is { Length: > 0 } workspaceRoot) { var rootLine = LabeledRow(AppStrings.MemberFolderView_MemberTerminalSection_4, workspaceRoot); rootLine.Margin = new Thickness(0, 6, 0, 0); body.Children.Add(FormSection(null, new GroupCard(Row(rootLine)))); }
         body.Children.Add(FormSection(AppStrings.TerminalsView_Render_14, new GroupCard(Row(TerminalParts.IconLabel("", terminal.Address, Ink, 13)), Row(TerminalParts.Disclosure(AppStrings.GoalViews_Details_1, fields, addressOpen, open => addressOpen = open)))));
         var check = SettingsUi.MainButton(Checking ? AppStrings.TerminalsView_Render_16 : AppStrings.TerminalsView_Render_17); check.IsEnabled = !Checking && !working; System.Windows.Automation.AutomationProperties.SetName(check, AppStrings.TerminalsView_Render_17);
         check.Click += (_, _) => _ = RunCheckAsync(); body.Children.Add(check);
@@ -398,7 +399,7 @@ internal sealed class TerminalDetailView : Grid, IDisposable
     {
         errorText = null; model.ClearNote(id);
         try { await model.CheckAsync(id, token); }
-        catch (Exception error) when (!Stale) { errorText = TerminalErrorText.Message(error); }
+        catch (Exception error) when (!Stale) { errorText = TerminalErrorText.Message(error, Current?.Os ?? TerminalOS.Macos); }
         catch (Exception) { return; }
         Render();
     }
@@ -413,7 +414,7 @@ internal sealed class TerminalDetailView : Grid, IDisposable
             openSecret(request, _ => { });
             await model.RefreshAsync(token);
         }
-        catch (Exception error) when (!Stale) { if (TerminalErrorText.IsKeysUnsupported(error)) keysRouteMissing = true; else errorText = TerminalErrorText.Message(error); }
+        catch (Exception error) when (!Stale) { if (TerminalErrorText.IsKeysUnsupported(error)) keysRouteMissing = true; else errorText = TerminalErrorText.Message(error, Current?.Os ?? TerminalOS.Macos); }
         catch (Exception) { return; }
         finally { working = false; }
         Render();
@@ -423,7 +424,7 @@ internal sealed class TerminalDetailView : Grid, IDisposable
     {
         working = true; errorText = null; Render();
         try { await model.RemoveKeyAsync(id, kind, token); }
-        catch (Exception error) when (!Stale) { if (TerminalErrorText.IsKeysUnsupported(error)) keysRouteMissing = true; else errorText = TerminalErrorText.Message(error); }
+        catch (Exception error) when (!Stale) { if (TerminalErrorText.IsKeysUnsupported(error)) keysRouteMissing = true; else errorText = TerminalErrorText.Message(error, Current?.Os ?? TerminalOS.Macos); }
         catch (Exception) { return; }
         finally { working = false; }
         Render();
@@ -438,7 +439,7 @@ internal sealed class TerminalDetailView : Grid, IDisposable
             if (await model.RequestKeyAuthorizationAsync(id, token) is { } request)
                 openSecret(request, result => { if (result.Status == "submitted") WaitForOutcome(result.Id); });
         }
-        catch (Exception error) when (!Stale) { errorText = TerminalErrorText.Message(error); }
+        catch (Exception error) when (!Stale) { errorText = TerminalErrorText.Message(error, Current?.Os ?? TerminalOS.Macos); }
         catch (Exception) { return; }
         finally { working = false; }
         Render();
@@ -453,7 +454,7 @@ internal sealed class TerminalDetailView : Grid, IDisposable
     {
         working = true; errorText = null; Render();
         try { await model.RemoveAsync(id, token); }
-        catch (Exception error) when (!Stale) { errorText = TerminalErrorText.Message(error); }
+        catch (Exception error) when (!Stale) { errorText = TerminalErrorText.Message(error, Current?.Os ?? TerminalOS.Macos); }
         catch (Exception) { return; }
         finally { working = false; }
         Render();

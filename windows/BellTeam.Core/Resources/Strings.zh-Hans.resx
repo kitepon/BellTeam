@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>请选择此{0}用户可写入的文件夹</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac不允许打开此文件夹。请选择“桌面”“文稿”“下载”以外的位置，或开启“远程登录”中的“允许远程用户进行完全磁盘访问”</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0}不允许打开此文件夹。请选择此{1}用户可打开的文件夹</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>此文件夹位于 {0} 上的 Git 仓库内。请选择任何仓库之外的文件夹</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>无法在设备上启动：{0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>无法在设备上启动。</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>将在当前工作结束后应用设置。尚未确认已应用。</value></data>

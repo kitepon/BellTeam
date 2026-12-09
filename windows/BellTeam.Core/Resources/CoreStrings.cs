@@ -492,6 +492,7 @@ internal static class CoreStrings
     public static string MemberFolders_Words_3(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MemberFolders_Words_3"), a0);
     public static string MemberFolders_Words_4 => Get("MemberFolders_Words_4");
     public static string MemberFolders_Words_5(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("MemberFolders_Words_5"), a0, a1);
+    public static string MemberFolders_Words_6(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MemberFolders_Words_6"), a0);
     public static string MemberState_Line_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MemberState_Line_1"), a0);
     public static string MemberState_Line_2 => Get("MemberState_Line_2");
     public static string MemberState_Line_3 => Get("MemberState_Line_3");

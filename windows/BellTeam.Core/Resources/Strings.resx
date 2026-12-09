@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>この{0}のユーザーが書き込めるフォルダを選んでください</value><comment>{0} = machine;  | sites: MemberFolders.cs:45 Words: statement | ja chars: 28</comment></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Macがこのフォルダを開かせてくれません。デスクトップ・書類・ダウンロードの外を選ぶか、リモートログインの「リモートユーザにフルディスクアクセスを許可」をオンにしてください</value><comment> | sites: MemberFolders.cs:47 Words: statement | ja chars: 86</comment></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0}がこのフォルダを開かせてくれません。この{1}のユーザーが開けるフォルダを選んでください</value><comment>{0} = machine; {1} = machine;  | sites: MemberFolders.cs:48 Words: statement | ja chars: 47</comment></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0}のこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください</value><comment>{0} = machine;  | sites: MemberFolders.cs Words: statement</comment></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>端末で起動できません：{0}</value><comment>{0} = reason;  | sites: MemberState.cs:24 Line: - | ja chars: 14</comment></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>端末で起動できません。</value><comment> | sites: MemberState.cs:24 Line: - | ja chars: 11</comment></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>現在の作業が終わった後に設定を反映します。適用はまだ確認できていません。</value><comment> | sites: MemberState.cs:39 Line: statement | ja chars: 36</comment></data>

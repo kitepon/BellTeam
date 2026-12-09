@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Alege un folder în care utilizatorul acestui {0} poate scrie</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac nu permite deschiderea acestui folder. Alege un folder din afara Desktop, Documente și Descărcări sau activează „Permite acces complet la disc pentru utilizatorii la distanță” în Autentificare de la distanță</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} nu permite deschiderea acestui folder. Alege un folder accesibil utilizatorului acestui {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Acest dosar se află într-un depozit Git pe {0}. Alegeți un dosar în afara oricărui depozit</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Nu poate porni pe dispozitiv: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Nu poate porni pe dispozitiv.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Setările se vor aplica după terminarea lucrării curente. Aplicarea nu este încă confirmată.</value></data>

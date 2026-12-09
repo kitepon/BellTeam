@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>ਉਹ ਫੋਲਡਰ ਚੁਣੋ ਜਿਸ ਵਿੱਚ ਇਸ {0} ਦਾ ਵਰਤੋਂਕਾਰ ਲਿਖ ਸਕਦਾ ਹੈ</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac ਇਹ ਫੋਲਡਰ ਖੋਲ੍ਹਣ ਨਹੀਂ ਦਿੰਦਾ। Desktop, Documents ਅਤੇ Downloads ਤੋਂ ਬਾਹਰਲਾ ਫੋਲਡਰ ਚੁਣੋ ਜਾਂ Remote Login ਵਿੱਚ “ਰਿਮੋਟ ਵਰਤੋਂਕਾਰਾਂ ਨੂੰ Full Disk Access ਦਿਓ” ਚਾਲੂ ਕਰੋ</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} ਇਹ ਫੋਲਡਰ ਖੋਲ੍ਹਣ ਨਹੀਂ ਦਿੰਦਾ। ਉਹ ਫੋਲਡਰ ਚੁਣੋ ਜੋ ਇਸ {1} ਦਾ ਵਰਤੋਂਕਾਰ ਖੋਲ੍ਹ ਸਕਦਾ ਹੈ</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0} ਉੱਤੇ ਇਹ ਫੋਲਡਰ ਇੱਕ Git ਰਿਪੌਜ਼ਟਰੀ ਦੇ ਅੰਦਰ ਹੈ। ਕਿਸੇ ਵੀ ਰਿਪੌਜ਼ਟਰੀ ਤੋਂ ਬਾਹਰ ਦਾ ਫੋਲਡਰ ਚੁਣੋ।</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>ਡਿਵਾਈਸ ਉੱਤੇ ਚਾਲੂ ਨਹੀਂ ਹੋ ਸਕਦਾ: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>ਡਿਵਾਈਸ ਉੱਤੇ ਚਾਲੂ ਨਹੀਂ ਹੋ ਸਕਦਾ।</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>ਮੌਜੂਦਾ ਕੰਮ ਮੁੱਕਣ ਮਗਰੋਂ ਸੈਟਿੰਗਾਂ ਲਾਗੂ ਹੋਣਗੀਆਂ। ਲਾਗੂ ਹੋਣ ਦੀ ਹਾਲੇ ਪੁਸ਼ਟੀ ਨਹੀਂ।</value></data>

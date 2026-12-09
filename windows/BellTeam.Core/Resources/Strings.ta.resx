@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>இந்த {0}-இன் பயனர் எழுதக்கூடிய கோப்புறையைத் தேர்ந்தெடுக்கவும்</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>இந்தக் கோப்புறையைத் திறக்க Mac அனுமதிக்கவில்லை. டெஸ்க்டாப், ஆவணங்கள், பதிவிறக்கங்கள் ஆகியவற்றுக்கு வெளியே ஒன்றைத் தேர்ந்தெடுக்கவும் அல்லது Remote Login-இல் “தொலைப் பயனர்களுக்கு முழு வட்டு அணுகலை அனுமதி” என்பதை இயக்கவும்</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>இந்தக் கோப்புறையைத் திறக்க {0} அனுமதிக்கவில்லை. இந்த {1}-இன் பயனர் திறக்கக்கூடிய கோப்புறையைத் தேர்ந்தெடுக்கவும்</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0} இல் இந்த கோப்புறை ஒரு Git களஞ்சியத்தின் உள்ளே உள்ளது. எந்தக் களஞ்சியத்திற்கும் வெளியே உள்ள கோப்புறையைத் தேர்ந்தெடுக்கவும்</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>சாதனத்தில் தொடங்க முடியாது: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>சாதனத்தில் தொடங்க முடியாது.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>தற்போதைய பணி முடிந்ததும் அமைப்புகள் பயன்படுத்தப்படும். பயன்படுத்தப்பட்டதா என்பது இன்னும் உறுதியாகவில்லை.</value></data>

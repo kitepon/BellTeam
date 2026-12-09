@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Vælg en mappe, som brugeren på {0} kan skrive til</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac tillader ikke adgang til denne mappe. Vælg en placering uden for Skrivebord, Dokumenter og Overførsler, eller slå »Tillad fuld diskadgang for eksterne brugere« til under »Ekstern login«</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} tillader ikke adgang til denne mappe. Vælg en mappe, som brugeren på {1} kan åbne</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Denne mappe ligger i et Git-repository på {0}. Vælg en mappe uden for ethvert repository</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Kan ikke startes på enheden: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Kan ikke startes på enheden.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Indstillingerne anvendes, når det aktuelle arbejde er færdigt. Anvendelsen er endnu ikke bekræftet.</value></data>

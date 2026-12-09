@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Vyberte priečinok, do ktorého môže zapisovať používateľ zariadenia {0}</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac neumožňuje otvoriť tento priečinok. Vyberte priečinok mimo Plochy, Dokumentov a Stiahnutých alebo vo Vzdialenom prihlásení zapnite „Povoliť vzdialeným používateľom úplný prístup k disku“</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>Zariadenie {0} neumožňuje otvoriť tento priečinok. Vyberte priečinok prístupný používateľovi zariadenia {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Tento priečinok je na zariadení {0} vo vnútri repozitára Git. Vyberte priečinok mimo akéhokoľvek repozitára</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Na zariadení sa nedá spustiť: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Na zariadení sa nedá spustiť.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Nastavenia sa použijú po dokončení aktuálnej práce. Použitie zatiaľ nie je potvrdené.</value></data>

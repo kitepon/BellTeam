@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Pilih folder yang boleh ditulis oleh pengguna {0} ini</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac tidak membenarkan folder ini dibuka. Pilih folder di luar Desktop, Dokumen atau Muat Turun, atau hidupkan “Benarkan pengguna jauh mengakses cakera penuh” dalam Log Masuk Jauh</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} tidak membenarkan folder ini dibuka. Pilih folder yang boleh dibuka oleh pengguna {1} ini</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Folder ini berada di dalam repositori Git pada {0}. Pilih folder di luar mana-mana repositori</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Tidak dapat dimulakan pada peranti: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Tidak dapat dimulakan pada peranti.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Tetapan akan digunakan selepas kerja semasa selesai. Penggunaannya belum dapat disahkan.</value></data>

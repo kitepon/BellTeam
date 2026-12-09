@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Select a folder the user on this {0} can write to</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac will not allow this folder to be opened. Select a folder outside Desktop, Documents, or Downloads, or enable “Allow full disk access for remote users” under Remote Login</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} will not allow this folder to be opened. Select a folder the user on this {1} can open</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>This folder is inside a Git repository on the {0}. Choose a folder outside any repository</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Cannot start on the Machine: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Cannot start on the Machine.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Settings will be applied after the current work finishes. Application has not yet been confirmed.</value></data>

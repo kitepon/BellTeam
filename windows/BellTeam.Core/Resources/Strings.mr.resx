@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>या {0} चा वापरकर्ता लिहू शकेल असा फोल्डर निवडा</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac हा फोल्डर उघडू देत नाही. Desktop, Documents आणि Downloads बाहेरील फोल्डर निवडा किंवा Remote Login मधील “Remote usersना full disk access द्या” चालू करा</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} हा फोल्डर उघडू देत नाही. या {1} चा वापरकर्ता उघडू शकेल असा फोल्डर निवडा</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0} वर हा फोल्डर Git रिपॉझिटरीच्या आत आहे. कोणत्याही रिपॉझिटरीच्या बाहेरील फोल्डर निवडा</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>डिव्हाइसवर सुरू करता येत नाही: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>डिव्हाइसवर सुरू करता येत नाही.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>सध्याचे काम संपल्यावर सेटिंग्ज लागू होतील. लागू झाल्याची अजून खात्री नाही.</value></data>

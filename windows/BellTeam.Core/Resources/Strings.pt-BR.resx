@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Escolha uma pasta gravável pelo usuário deste {0}</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>O Mac não permite abrir esta pasta. Escolha uma pasta fora de Mesa, Documentos e Downloads ou ative “Permitir acesso total ao disco para usuários remotos” em “Acesso Remoto”</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} não permite abrir esta pasta. Escolha uma pasta que o usuário deste {1} possa abrir</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Esta pasta está dentro de um repositório Git no {0}. Escolha uma pasta fora de qualquer repositório</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Não é possível iniciar no dispositivo: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Não é possível iniciar no dispositivo.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>As configurações serão aplicadas após o trabalho atual. A aplicação ainda não foi confirmada.</value></data>

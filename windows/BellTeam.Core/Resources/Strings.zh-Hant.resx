@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>請選擇此 {0} 的使用者可寫入的資料夾</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac 不允許開啟此資料夾。請選擇「桌面」、「文件」及「下載項目」以外的位置，或在「遠端登入」中開啟「允許遠端使用者完整磁碟存取權」。</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} 不允許開啟此資料夾。請選擇此 {1} 的使用者可開啟的資料夾</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>此資料夾位於 {0} 上的 Git 儲存庫內。請選擇任何儲存庫之外的資料夾</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>無法在裝置上啟動：{0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>無法在裝置上啟動。</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>將在目前工作結束後套用設定。尚未確認是否已套用。</value></data>

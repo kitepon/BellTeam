@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Vyberte složku, do které může uživatel zařízení {0} zapisovat</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac nedovoluje tuto složku otevřít. Vyberte složku mimo Plochu, Dokumenty a Stažené soubory nebo ve Vzdáleném přihlášení zapněte „Povolit vzdáleným uživatelům plný přístup k disku“</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>Zařízení {0} nedovoluje tuto složku otevřít. Vyberte složku přístupnou uživateli zařízení {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Tato složka je na zařízení {0} uvnitř repozitáře Git. Vyberte složku mimo jakýkoli repozitář</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Nelze spustit na zařízení: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Nelze spustit na zařízení.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Nastavení se použije po dokončení aktuální práce. Použití zatím nebylo ověřeno.</value></data>

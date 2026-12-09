@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Wählen Sie einen Ordner mit Schreibzugriff für den Benutzer auf {0}</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac lässt diesen Ordner nicht öffnen. Wählen Sie einen Ordner außerhalb von „Schreibtisch“, „Dokumente“ und „Downloads“ oder aktivieren Sie unter „Entfernte Anmeldung“ die Option „Entfernten Benutzern vollen Festplattenzugriff erlauben“</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} lässt diesen Ordner nicht öffnen. Wählen Sie einen Ordner, den der Benutzer auf {1} öffnen darf</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Dieser Ordner liegt auf dem {0} in einem Git-Repository. Wählen Sie einen Ordner außerhalb jedes Repositorys</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Start auf dem Gerät nicht möglich: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Start auf dem Gerät nicht möglich.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Die Einstellungen werden nach Abschluss der aktuellen Arbeit angewendet. Die Anwendung ist noch nicht bestätigt.</value></data>

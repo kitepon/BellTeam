@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Pilih folder yang dapat ditulisi oleh pengguna {0} ini</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac tidak mengizinkan folder ini dibuka. Pilih lokasi di luar Desktop, Dokumen, dan Unduhan, atau aktifkan “Izinkan akses disk penuh untuk pengguna jarak jauh” di Login Jarak Jauh</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} tidak mengizinkan folder ini dibuka. Pilih folder yang dapat dibuka oleh pengguna {1} ini</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Folder ini berada di dalam repositori Git pada {0}. Pilih folder di luar repositori mana pun</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Tidak dapat dijalankan di perangkat: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Tidak dapat dijalankan di perangkat.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Pengaturan akan diterapkan setelah tugas saat ini selesai. Penerapannya belum dapat dipastikan.</value></data>

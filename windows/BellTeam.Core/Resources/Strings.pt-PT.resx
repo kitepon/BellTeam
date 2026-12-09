@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Escolha uma pasta onde o utilizador deste {0} possa escrever</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>O Mac não permite abrir esta pasta. Escolha uma pasta fora do Ambiente de trabalho, Documentos e Descargas, ou ative «Permitir acesso total ao disco para utilizadores remotos» em «Início de sessão remoto»</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} não permite abrir esta pasta. Escolha uma pasta acessível ao utilizador deste {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Esta pasta está dentro de um repositório Git no {0}. Escolha uma pasta fora de qualquer repositório</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Não é possível iniciar na máquina: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Não é possível iniciar na máquina.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>As definições serão aplicadas após terminar o trabalho atual. A aplicação ainda não foi confirmada.</value></data>

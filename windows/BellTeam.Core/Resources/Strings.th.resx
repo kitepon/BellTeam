@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>เลือกโฟลเดอร์ที่ผู้ใช้ของ{0}นี้เขียนได้</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac ไม่อนุญาตให้เปิดโฟลเดอร์นี้ เลือกตำแหน่งนอกเดสก์ท็อป เอกสาร และรายการดาวน์โหลด หรือเปิด “อนุญาตให้ผู้ใช้ระยะไกลเข้าถึงดิสก์ทั้งหมด” ใน “การเข้าสู่ระบบระยะไกล”</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0}ไม่อนุญาตให้เปิดโฟลเดอร์นี้ เลือกโฟลเดอร์ที่ผู้ใช้ของ{1}นี้เปิดได้</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>โฟลเดอร์นี้อยู่ภายในที่เก็บ Git บน {0} โปรดเลือกโฟลเดอร์ที่อยู่นอกที่เก็บทุกแห่ง</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>เริ่มบนอุปกรณ์ไม่ได้: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>เริ่มบนอุปกรณ์ไม่ได้</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>จะใช้การตั้งค่าเมื่องานปัจจุบันเสร็จ ยังยืนยันการนำไปใช้ไม่ได้</value></data>
