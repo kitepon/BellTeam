@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T12:27:06Z",
-  "expiresAt": "2026-12-16T12:27:06Z",
+  "publishedAt": "2026-12-09T14:58:17Z",
+  "expiresAt": "2026-12-16T14:58:17Z",
   "releases": [
     {
       "componentId": "usage",
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "f6b68d271200ee396b1a1480f6f26969fb679038",
-      "versionId": "sha256:4d84014aa41c5cb05c525c69269a82ffc3f661dc44bd1dedc2b3d8fa5a35e6f1",
+      "sourceCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c",
+      "versionId": "sha256:7b32cbc3493d4c26579b75d218b157b5c5b195992db1feb1aba2f58da7e8e36d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d84014aa41c5cb05c525c69269a82ffc3f661dc44bd1dedc2b3d8fa5a35e6f1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b32cbc3493d4c26579b75d218b157b5c5b195992db1feb1aba2f58da7e8e36d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート席の docs/ を端末と同期し、作業フォルダが Git リポジトリの内側なら保存時に断ります。"
+        "Aiterm を 0.70.159 に更新し、Windows の Codex Machine の起動を修正します。席用の Lattice センサーを 0.124.1 に更新します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "f6b68d271200ee396b1a1480f6f26969fb679038",
-      "versionId": "sha256:4d84014aa41c5cb05c525c69269a82ffc3f661dc44bd1dedc2b3d8fa5a35e6f1",
+      "sourceCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c",
+      "versionId": "sha256:7b32cbc3493d4c26579b75d218b157b5c5b195992db1feb1aba2f58da7e8e36d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d84014aa41c5cb05c525c69269a82ffc3f661dc44bd1dedc2b3d8fa5a35e6f1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b32cbc3493d4c26579b75d218b157b5c5b195992db1feb1aba2f58da7e8e36d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,13 +742,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート席の docs/ を端末と同期し、作業フォルダが Git リポジトリの内側なら保存時に断ります。"
+        "Aiterm を 0.70.159 に更新し、Windows の Codex Machine の起動を修正します。席用の Lattice センサーを 0.124.1 に更新します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6",
-      "versionId": "8b8c0efb3786f97205e966cc310f38195288a0db34fe9195a2e2ca903b982980",
+      "sourceCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c",
+      "versionId": "0ffd27e5c71073f8ed9e7c728187039446b55a868ba25abb2cd055b0f1a10486",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -756,16 +756,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T093642Z/lattice-c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6-linux-amd64.tar.gz",
-          "bytes": 15443645,
-          "sha256": "8b8c0efb3786f97205e966cc310f38195288a0db34fe9195a2e2ca903b982980"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T145745Z/lattice-3dc20e6e304c76edea730f3c5ea77f8c1119834c-linux-amd64.tar.gz",
+          "bytes": 15443757,
+          "sha256": "0ffd27e5c71073f8ed9e7c728187039446b55a868ba25abb2cd055b0f1a10486"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T093642Z/lattice-c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11137,
-          "sha256": "4218fa3f7e873f8ea8c3d9b0b6923b6561264232e2b45139416bcf573d30f65d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T145745Z/lattice-3dc20e6e304c76edea730f3c5ea77f8c1119834c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10996,
+          "sha256": "1a1a18148860e213a80da09b0465cd868d95033841c28655652c2595e273c7e0"
         },
-        "signerCommit": "c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6"
+        "signerCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -777,13 +777,13 @@
         }
       },
       "changes": [
-        "同じ条件で同時に届いた工程表の読み取り処理を共有し、一覧の応答待ちを減らします。"
+        "工程表の Lattice を 0.124.1 に更新します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6",
-      "versionId": "99afe5b2c97d2e606e7e3683af9485c947afde565d03c5fa6099b48bd166a722",
+      "sourceCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c",
+      "versionId": "3c4191cad0acbdc52f63a59a50e871978290ccbf027e6a08c0063b59e8bfa2b2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -791,16 +791,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T093642Z/lattice-c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6-linux-arm64.tar.gz",
-          "bytes": 15443651,
-          "sha256": "99afe5b2c97d2e606e7e3683af9485c947afde565d03c5fa6099b48bd166a722"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T145745Z/lattice-3dc20e6e304c76edea730f3c5ea77f8c1119834c-linux-arm64.tar.gz",
+          "bytes": 15443763,
+          "sha256": "3c4191cad0acbdc52f63a59a50e871978290ccbf027e6a08c0063b59e8bfa2b2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T093642Z/lattice-c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "9d59fafd5b8ddb6518278bb98d399d619483bc29fdbde8427ea32212ce60e684"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T145745Z/lattice-3dc20e6e304c76edea730f3c5ea77f8c1119834c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10996,
+          "sha256": "9db053218e2a014140fa38dce67d3c9a6df932d25f427948ff1f5fe2293b34b1"
         },
-        "signerCommit": "c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6"
+        "signerCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -812,7 +812,7 @@
         }
       },
       "changes": [
-        "同じ条件で同時に届いた工程表の読み取り処理を共有し、一覧の応答待ちを減らします。"
+        "工程表の Lattice を 0.124.1 に更新します。"
       ]
     },
     {
