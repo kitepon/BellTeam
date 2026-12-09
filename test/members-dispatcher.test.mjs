@@ -360,3 +360,24 @@ test('concurrent reads share the queued snapshot instead of queueing one full sn
   assert.equal(bot.name, 'Joined')
   assert.equal(f.records.filter(item => item.record.type === 'profile' && item.record.revision === after.revision).at(-1).record.bot.name, 'Joined')
 })
+
+test('callback session and fastMode never issue terminals.workspaceRoot even with a remote-terminal Bot', async t => {
+  const calls = []
+  const f = await fixture(t, async method => {
+    calls.push(method)
+    if (method === 'project.readPreviousSession') return ''
+    if (method === 'terminals.workspaceRoot') return '/remote'
+    if (method === 'terminals.workspace') {
+      const path = '/remote/bots/bot-a'
+      return { terminalId: 'mac', workspaceRoot: '/remote', observedAt: '2026-12-09T00:00:00.000Z', reason: null, botDir: { path, docs: path + '/docs', work: path + '/work',
+        environment: path + '/environment', assets: path + '/assets', characterSheet: path + '/assets/character-sheet', shared: '/remote/shared', ready: true } }
+    }
+  })
+  await f.request('profile.update', { botId: 'bot-a', changes: { terminalId: 'mac' } })
+  calls.length = 0
+  for (const [method, params] of [['profile.session', { botId: 'bot-a', session: 's2' }], ['profile.fastMode', { botId: 'bot-a', fastMode: true }]]) {
+    f.dispatcher.validateCallback(method, params, context)
+    await f.dispatcher.dispatchCallback(method, params, context)
+  }
+  assert.deepEqual(calls.filter(method => method === 'terminals.workspaceRoot'), [])
+})

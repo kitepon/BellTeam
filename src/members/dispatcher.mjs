@@ -23,7 +23,7 @@ const withoutImages = profile => {
 }
 
 export function createMembersDispatcher({ root, effect, projection, diagnostic = async () => {} }) {
-  const contexts = new AsyncLocalStorage()
+  const contexts = new AsyncLocalStorage(), callbackScope = new AsyncLocalStorage(), lastRoots = new Map()
   let generation, initialized = false, initializationStarted = false, accepting = false, quiesced = false, exiting = false, epoch = 0, revision = 0
   const active = new Set()
   let projecting = Promise.resolve(), queuedSnapshot = null
@@ -58,7 +58,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     // The parent owns Lattice: it closes the 接続 of a connected schedule this child removed (a164).
     onScheduleRemoved: (botId, { id, name, command, connect }) => call('schedules.connectionRemoved', { botId, schedule: { id, name, command, connect } }),
     models: { forHarness: harness => call('models.read', { harness }) },
-    terminals: { workspace: request => call('terminals.workspace', request), workspaceRoot: terminalId => call('terminals.workspaceRoot', { terminalId }) },
+    terminals: { workspace: request => call('terminals.workspace', request), workspaceRoot: terminalId => readWorkspaceRoot(terminalId) },
     onChange: registry => call('cli.configure', { botIds: [...registry.keys()] }),
     assetRemoval: {
       prepareBotAssetRemoval: botId => call('assets.prepareBotAssetRemoval', { botId }),
@@ -95,7 +95,13 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     return renderGlobalInstructions(await ownerProfile.restore(), await userRules.restore(), common)
   }
   async function writeGlobal() { await call('global.writeInstructions', { body: await globalBody() }) }
-  const readWorkspaceRoot = terminalId => call('terminals.workspaceRoot', { terminalId })
+  // A callback context must not issue effects (MEMBERS_CALLBACK_RECURSION): it reuses the last root a root context read (none yet: the saved projectRoot stands).
+  const readWorkspaceRoot = async terminalId => {
+    if (callbackScope.getStore()) return lastRoots.get(terminalId) ?? null
+    const root = await call('terminals.workspaceRoot', { terminalId })
+    lastRoots.set(terminalId, root)
+    return root
+  }
   async function withWorkspace(profile, readRoot = readWorkspaceRoot) {
     if (!profile.terminalId) return profile
     const root = await readRoot(profile.terminalId)
@@ -231,7 +237,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     // Already accepted by the channel: a concurrent quiesce must not discard it.
     ;(callback ? validateMembersCallback : validateMembersRequest)(method, params, context)
     assertContext(context)
-    return track(() => contexts.run(context, async () => {
+    return track(() => callbackScope.run(callback, () => contexts.run(context, async () => {
       const changesProjection = !['profiles.cli', 'profiles.read', 'profile.read', 'profile.preview', 'removals.read', 'owner.read', 'rules.read', 'rules.history', 'schedules.list', 'profile.launchContext', 'docs.list', 'docs.read', 'docs.write'].includes(method)
       try {
         const result = await execute(method, params)
@@ -242,7 +248,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
         if (changesProjection) { try { await snapshot(context) } catch { /* Preserve the original partial failure. */ } }
         throw normalizeMembersError(error)
       }
-    }))
+    })))
   }
   const drain = async () => { do { await Promise.allSettled([...active]); await projecting.catch(() => {}) } while (active.size) }
   const control = async (method, params, context) => {
