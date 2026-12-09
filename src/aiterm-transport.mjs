@@ -2520,6 +2520,7 @@ export class AitermTransport {
     // Registered before the launch: the fork's MCP calls in its first turn resolve as this Bot's fork (SK01).
     this.activity.forks.set(sessionName, { botId: bot.id, forkId, row })
     let remote = null, issued = false, receipt
+    let startupStage = 'setup'
     const native = operationLease(this.client)
     const close = async () => {
       if (issued) await native.client.call('pty_close', { session_id: sessionName }).catch(error =>
@@ -2543,20 +2544,25 @@ export class AitermTransport {
         ...(bot.model ? { model: bot.model } : {}), ...(bot.reasoningEffort ? { reasoning_effort: bot.reasoningEffort } : {}), ...claudeLaunch(harness),
         ...(parentMachine ? { harness: 'codex-machine' } : {}) }
       if (isRemoteBot(bot)) {
+        startupStage = 'remote_preparation'
         if (!this.remoteSeats) throw Object.assign(new Error('TERMINALS_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE', effect: 'not_started', status: 503 })
         remote = await this.remoteSeats.prepare(bot, args, { shortTermMemory: '', context: {}, slot, harness, kind: 'fork' })
         args = remote.args
         claudeLogin = remote.claudeLogin
       }
       const launch = await launchWithMachine(args, plain => {
+        startupStage = 'launch_admission'
         check()
         issued = true
+        startupStage = 'agent_launch'
         return native.client.call('agent_launch', plain, { ...launchOptions,
           ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: remote.privateEnv } : {}) })
       })
+      startupStage = 'launch_receipt'
       receipt = launch?.structuredContent
       // Protects the project folder: only a launch Aiterm proved write-banned counts as a fork.
       if (!receipt?.fork_of?.write_ban || !receipt.wait_process) throw forkUnavailable()
+      startupStage = 'acceptance'
       if (remote) await remote.activate?.()
       await onStatus?.('running')
     } catch (error) {
@@ -2564,6 +2570,15 @@ export class AitermTransport {
       const refusal = !error?.code && /^aiterm: (FORK_[A-Z_]+):/u.exec(error?.message ?? '')?.[1]
       // 409, not 503: the target has nothing to fork (fork.md); a 503 would be recorded as a server outage.
       if (refusal) Object.assign(error, { code: refusal, effect: 'not_started', status: refusal === 'FORK_INVALID' ? 400 : 409 })
+      try {
+        const uuid = id => typeof id === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(id) ? id : null
+        const code = aitermCode(error)
+        process.stderr.write(`BellTeam fork startup failure: ${JSON.stringify({
+          fork_id: uuid(forkId), delivery_id: uuid(deliveryId), stage: startupStage,
+          request_phase: mcpRequestContext(error)?.phase ?? null, returned: error?.aitermResponseReturned === true,
+          code: Number.isSafeInteger(code) || typeof code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(code) ? code : null,
+        })}\n`)
+      } catch { /* Observability must not change the refusal or cleanup. */ }
       // A receipt means a seat exists, whatever the error: it is closed.
       if (!receipt && (error?.effect === 'not_started' || error?.effect === 'not_issued')) issued = false
       await close()

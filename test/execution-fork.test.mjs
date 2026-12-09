@@ -138,13 +138,42 @@ test('READONLY_UNENFORCEABLE and a receipt without write_ban are FORK_UNAVAILABL
   }
 })
 
-test('Aiterm text-only fork refusal (closed main seat) keeps its code, not_started, nothing to close', async () => {
+test('Aiterm text-only fork refusal keeps its code, logs typed evidence, and closes no seat', async t => {
+  const written = []
+  t.mock.method(process.stderr, 'write', line => { written.push(String(line)); return true })
+  const forkId = '11111111-1111-4111-8111-111111111111'
+  const deliveryId = '22222222-2222-4222-8222-222222222222'
   const launch = () => { throw Object.assign(new Error('aiterm: FORK_SOURCE_UNAVAILABLE: bot-aaaa1111: no managed seat of this harness'), { aitermResponseReturned: true }) }
   const { root, calls, transport, member } = await fixture({ launch })
   try {
-    await assert.rejects(transport.forkInquiry(member, 'question', { forkId: 'f-5' }), { code: 'FORK_SOURCE_UNAVAILABLE', effect: 'not_started', status: 409 })
+    await assert.rejects(transport.forkInquiry(member, 'question', { forkId, deliveryId }), { code: 'FORK_SOURCE_UNAVAILABLE', effect: 'not_started', status: 409 })
     assert.equal(calls.some(call => call.name === 'pty_close'), false)
     assert.equal(transport.queueItems({}).length, 0)
+    assert.equal(written.length, 1)
+    assert.match(written[0], /^BellTeam fork startup failure: /u)
+    assert.deepEqual(JSON.parse(written[0].slice('BellTeam fork startup failure: '.length)), {
+      fork_id: forkId, delivery_id: deliveryId, stage: 'agent_launch', request_phase: null,
+      returned: true, code: 'FORK_SOURCE_UNAVAILABLE',
+    })
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
+test('a remote preparation failure logs its stage without launching or logging arbitrary values', async t => {
+  const written = []
+  t.mock.method(process.stderr, 'write', line => { written.push(String(line)); return true })
+  const error = Object.assign(new Error('private preparation detail'), { code: 'CREDENTIAL_UNAVAILABLE' })
+  const { root, calls, transport, member } = await fixture({
+    bot: { terminalId: 'fox-windows' },
+    remoteSeats: { prepare: async () => { throw error } },
+  })
+  try {
+    await assert.rejects(transport.forkInquiry(member, 'private prompt', { forkId: 'unstructured fork id', deliveryId: 'unstructured delivery id' }), error)
+    assert.equal(calls.some(call => ['agent_launch', 'pty_close'].includes(call.name)), false)
+    assert.equal(written.length, 1)
+    assert.deepEqual(JSON.parse(written[0].slice('BellTeam fork startup failure: '.length)), {
+      fork_id: null, delivery_id: null, stage: 'remote_preparation', request_phase: null,
+      returned: false, code: 'CREDENTIAL_UNAVAILABLE',
+    })
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
