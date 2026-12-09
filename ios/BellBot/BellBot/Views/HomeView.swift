@@ -5,6 +5,8 @@ struct HomeView: View {
     @State private var search = ""
     @State private var addingBot = false
     @State private var addingRoom = false
+    @AppStorage(HomeSection.rooms.storageKey) private var roomsExpanded = true
+    @AppStorage(HomeSection.members.storageKey) private var membersExpanded = true
 
     private var bots: [Bot] {
         let filtered = store.bots.filter { search.isEmpty || $0.displayName.localizedCaseInsensitiveContains(search) }
@@ -38,6 +40,7 @@ struct HomeView: View {
                         header
                         introduction
                         searchField
+                        ApprovalsEntryRow(model: store.approvals) { store.approvalsScreenOpen = true }
                         if !visibleRooms.isEmpty { roomsSection(visibleRooms) }
                         botsSection(visibleBots)
                         Text("あなたとチームの会話は、ここに集まります。")
@@ -136,8 +139,7 @@ struct HomeView: View {
     }
 
     private func roomsSection(_ rooms: [Room]) -> some View {
-        VStack(alignment: .leading, spacing: 15) {
-            sectionTitle("ルーム", symbol: "person.3.sequence.fill")
+        DisclosureGroup(isExpanded: $roomsExpanded) {
             LazyVStack(spacing: 10) {
                 ForEach(rooms) { room in
                     NavigationLink(value: ChatTarget.room(room.id)) {
@@ -146,13 +148,14 @@ struct HomeView: View {
                     .buttonStyle(.plain)
                 }
             }
+        } label: {
+            sectionTitle("ルーム", symbol: "person.3.sequence.fill", count: rooms.count)
         }
+        .disclosureGroupStyle(HomeDisclosureStyle())
     }
 
     private func botsSection(_ bots: [Bot]) -> some View {
-        VStack(alignment: .leading, spacing: 15) {
-            sectionTitle("メンバー", symbol: "bubble.left.and.text.bubble.right.fill")
-            ApprovalsEntryRow(model: store.approvals) { store.approvalsScreenOpen = true }
+        DisclosureGroup(isExpanded: $membersExpanded) {
             if bots.isEmpty {
                 ContentUnavailableView("メンバーが見つかりません", systemImage: "person.crop.circle.badge.questionmark")
                     .frame(maxWidth: .infinity)
@@ -168,10 +171,14 @@ struct HomeView: View {
                     }
                 }
             }
+        } label: {
+            sectionTitle("メンバー", symbol: "bubble.left.and.text.bubble.right.fill", count: bots.count,
+                         pendingApproval: !membersExpanded && bots.contains { store.seatApprovalBots.contains($0.id) })
         }
+        .disclosureGroupStyle(HomeDisclosureStyle())
     }
 
-    private func sectionTitle(_ title: LocalizedStringKey, symbol: String) -> some View {
+    private func sectionTitle(_ title: LocalizedStringKey, symbol: String, count: Int, pendingApproval: Bool = false) -> some View {
         HStack(spacing: 8) {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .semibold))
@@ -180,6 +187,36 @@ struct HomeView: View {
                 .font(.system(size: 20, weight: .bold, design: .rounded))
                 .foregroundStyle(BellTheme.ink)
             Spacer()
+            if pendingApproval { SeatApprovalBadge() }
+            Text("\(count)").font(.system(size: 15, weight: .semibold)).foregroundStyle(BellTheme.muted)
+        }
+    }
+}
+
+/// Which home lists fold; each is kept per device and open by default.
+enum HomeSection: String {
+    case rooms, members
+    var storageKey: String { "bellteam.home.\(rawValue).expanded" }
+}
+
+/// A folding home list: the header (chevron at its end) stays, the rows show only while open. VoiceOver hears the open state.
+struct HomeDisclosureStyle: DisclosureGroupStyle {
+    var spacing: CGFloat = 15
+
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            Button { configuration.isExpanded.toggle() } label: {
+                HStack(spacing: 8) {
+                    configuration.label
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(BellTheme.muted)
+                        .rotationEffect(.degrees(configuration.isExpanded ? 90 : 0)).accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(configuration.isExpanded ? Text("開いています") : Text("閉じています"))
+            if configuration.isExpanded { configuration.content }
         }
     }
 }

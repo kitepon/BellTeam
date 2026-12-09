@@ -21,6 +21,8 @@ struct DesktopWorkspaceView: View {
     @State private var creatingBot = false
     #endif
     @State private var creatingRoom = false
+    @AppStorage(HomeSection.rooms.storageKey) private var roomsExpanded = true
+    @AppStorage(HomeSection.members.storageKey) private var membersExpanded = true
     @State private var compactColumn: NavigationSplitViewColumn = .sidebar
     @FocusState private var searching: Bool
 
@@ -270,20 +272,28 @@ struct DesktopWorkspaceView: View {
                 .padding(.horizontal, 14).padding(.bottom, 8)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 5) {
-                    sectionTitle("ルーム", count: visibleRooms.count)
-                    ForEach(visibleRooms) { room in
-                        row(target: .room(room.id), name: room.name, subtitle: room.listSubtitle,
-                            avatar: room.displayAvatar(bots: store.bots), color: BellTheme.violet, online: false)
+                    DisclosureGroup(isExpanded: $roomsExpanded) {
+                        ForEach(visibleRooms) { room in
+                            row(target: .room(room.id), name: room.name, subtitle: room.listSubtitle,
+                                avatar: room.displayAvatar(bots: store.bots), color: BellTheme.violet, online: false)
+                        }
+                    } label: { sectionTitle("ルーム", count: visibleRooms.count) }
+                    .disclosureGroupStyle(HomeDisclosureStyle(spacing: 5))
+                    DisclosureGroup(isExpanded: $membersExpanded) {
+                        ForEach(visibleBots) { bot in
+                            row(target: .bot(bot.id), name: bot.displayName, subtitle: CurrentWork.label(bot.currentWork),
+                                avatar: bot.avatar, color: BellTheme.accent(bot.color), online: bot.online,
+                                working: bot.isWorking, fastMode: bot.fastMode,
+                                seatLaunch: bot.seatLaunch?.line, pinned: bot.isPinned,
+                                approvalPending: store.seatApprovalBots.contains(bot.id))
+                            .botPinMenu(bot)
+                        }
+                    } label: {
+                        sectionTitle("メンバー", count: visibleBots.count,
+                                     pendingApproval: !membersExpanded && visibleBots.contains { store.seatApprovalBots.contains($0.id) })
                     }
-                    sectionTitle("メンバー", count: visibleBots.count).padding(.top, 16)
-                    ForEach(visibleBots) { bot in
-                        row(target: .bot(bot.id), name: bot.displayName, subtitle: CurrentWork.label(bot.currentWork),
-                            avatar: bot.avatar, color: BellTheme.accent(bot.color), online: bot.online,
-                            working: bot.isWorking, fastMode: bot.fastMode,
-                            seatLaunch: bot.seatLaunch?.line, pinned: bot.isPinned,
-                            approvalPending: store.seatApprovalBots.contains(bot.id))
-                        .botPinMenu(bot)
-                    }
+                    .disclosureGroupStyle(HomeDisclosureStyle(spacing: 5))
+                    .padding(.top, 16)
                     if visibleBots.isEmpty && visibleRooms.isEmpty { Text("見つかりませんでした").font(.footnote).padding() }
                 }
                 .padding(.horizontal, 10).padding(.bottom, 15)
@@ -337,8 +347,8 @@ struct DesktopWorkspaceView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    private func sectionTitle(_ title: LocalizedStringKey, count: Int) -> some View {
-        HStack { Text(title); Spacer(); Text("\(count)") }
+    private func sectionTitle(_ title: LocalizedStringKey, count: Int, pendingApproval: Bool = false) -> some View {
+        HStack { Text(title); Spacer(); if pendingApproval { SeatApprovalBadge() }; Text("\(count)") }
             .font(BellTheme.secondaryFont.weight(.semibold)).foregroundStyle(BellTheme.muted).padding(.horizontal, 10).padding(.vertical, 8)
     }
 
