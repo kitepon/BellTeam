@@ -385,7 +385,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     const spec = seatCommandSpec(process.execPath, [fileURLToPath(new URL('./run-user-tool.mjs', import.meta.url)), bot.harness, name], { project: bot.project })
     return spawn(spec.command, spec.args, { env: spec.env, stdio: ['pipe', 'pipe', 'pipe'] })
   } })
-  terminals = createTerminalsCore ? createTerminalsCore({ stateRoot: join(root, 'state'), credentials: usageAssembly?.credentials ?? null,
+  terminals = createTerminalsCore ? createTerminalsCore({ stateRoot: join(root, 'state'), botsRoot: join(root, 'bots'), credentials: usageAssembly?.credentials ?? null,
     keyReader, memberTerminal: async botId => { await bots.refresh?.(); const bot = bots.get(botId); return bot?.terminalId ? { terminalId: bot.terminalId, projectRoot: bot.projectRoot } : null },
     report: report => diagnostics.record(report) }) : null
   await members?.watchTerminalWorkspaces(terminals)
