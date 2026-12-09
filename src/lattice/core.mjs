@@ -85,7 +85,15 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     if (key !== memo.key) { memo.key = key; memo.version++ }
   }
 
-  async function sync(id, members, row, byId, live = false) {
+  // Callers reading one chart at once (several clients' lists after a boot, a refresh, the nudge) share one read: each used to spawn its own, and the 3-process gate (a466f) queued them past 60 s.
+  const flights = new Map()
+  function sync(id, ...rest) {
+    if (flights.has(id)) return flights.get(id)
+    const flight = syncOnce(id, ...rest).finally(() => flights.delete(id))
+    flights.set(id, flight)
+    return flight
+  }
+  async function syncOnce(id, members, row, byId, live = false) {
     let memo = memos.get(id)
     if (!memo) memos.set(id, memo = { token: null, version: 0, key: null, content: null, projection: null, read: null, ready: null, meta: null, view: null, dirty: true, logged: null, readAt: null, readMs: 0 })
     const current = await token(id, memo, row ? row.source : undefined, byId)

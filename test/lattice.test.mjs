@@ -1011,3 +1011,26 @@ test('core: a snapshot with waiters and addedBy passes the parent validator (old
     assert.equal((await lstat(join(stateDir, 'connection-news.json'))).mode & 0o777, 0o600)
   } finally { await rm(stateDir, { recursive: true, force: true }) }
 })
+
+test('two lists at once (clients reconnecting after a boot) share one read per chart', async () => {
+  const reads = []
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  const cli = {
+    list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 's1' }],
+    sources: async () => new Map([['alpha', 's1']]),
+    run: async ({ args }) => {
+      reads.push(args.join(' '))
+      await gate
+      return { exitCode: 0, stdout: JSON.stringify({ state: 'verified', verified_at: at(59), store: { members: [] }, next_ready: [] }), stderr: '' }
+    } }
+  const core = createLatticeCore({ cli, log: () => {} })
+  const effect = async () => ({ members: [] })
+  const both = Promise.all([core.charts({}, effect), core.charts({}, effect)])
+  await new Promise(resolve => setImmediate(resolve))
+  release()
+  const [one, two] = await both
+  assert.equal(reads.length, 1)
+  assert.deepEqual(one.charts.map(chart => chart.projectId), ['alpha'])
+  assert.deepEqual(two.charts.map(chart => chart.projectId), ['alpha'])
+})
