@@ -206,6 +206,8 @@ internal sealed class TerminalDetailView : Grid, IDisposable
         body.Children.Clear();
         if (Current is not { } terminal) { body.Children.Add(FormSection(null, new GroupCard(Row(TerminalParts.Calm(LinuxStrings.TerminalsView_Render_9))))); return; }
         body.Children.Add(FormSection(LinuxStrings.MainWindow_MainWindow_9, new GroupCard(Row(LabeledRow(LinuxStrings.TerminalsView_Render_11, terminal.Host)), Row(LabeledRow(LinuxStrings.TerminalsView_Render_12, terminal.User)), Row(LabeledRow(LinuxStrings.TerminalsView_Render_13, terminal.Port.ToString(CultureInfo.InvariantCulture))), Row(LabeledRow("OS", terminal.OsLabel)), Row(LabeledRow(LinuxStrings.TerminalsView_Render_14, terminal.OwnerLabel)))));
+        if (terminal.WorkspaceRoot is { Length: > 0 } workspaceRoot)
+            body.Children.Add(FormSection(null, new GroupCard(Row(LabeledRow(LinuxStrings.MemberFolderView_MemberTerminalSection_4, workspaceRoot)))));
         body.Children.Add(FormSection(LinuxStrings.TerminalsView_Render_15, ReachabilityGroup(terminal), LinuxStrings.TerminalsView_Render_16));
         body.Children.Add(FormSection(LinuxStrings.TerminalsView_Render_17, HostKeyGroup(terminal), LinuxStrings.TerminalsView_Render_18));
         body.Children.Add(FormSection(LinuxStrings.TerminalsView_Render_19, KeyGroup(terminal), terminal.KeysRouteAvailable && !keysRouteMissing ? LinuxStrings.TerminalsView_Render_20 : null));
@@ -553,7 +555,7 @@ internal sealed class TerminalEditorView : EditorFormView
         if (draft.Problems(initial is null).Count != 0) { SetError(LinuxStrings.TerminalsView_SaveAsync_1); return; }
         try { await model.SaveAsync(draft.TerminalId, draft, Token); }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
-        catch (Exception error) { SetError(TerminalErrorText.Message(error)); return; }
+        catch (Exception error) { SetError(TerminalErrorText.Message(error, draft.Os)); return; }
         Close();
     });
 }
