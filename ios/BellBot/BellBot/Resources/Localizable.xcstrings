@@ -108378,258 +108378,258 @@
         }
       }
     },
-    "この端末を使うメンバーの設定と、届いていないメッセージは残ります。メンバーの「端末とフォルダ」は、あとで選び直してください。" : {
+    "この端末を使うメンバーの設定と、届いていないメッセージは残ります。" : {
       "localizations" : {
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "এই ডিভাইস ব্যবহারকারী সদস্যের সেটিংস এবং না পৌঁছানো বার্তা থেকে যাবে। সদস্যের “ডিভাইস ও ফোল্ডার” পরে আবার বেছে নিন।"
+            "value" : "এই ডিভাইস ব্যবহারকারী সদস্যের সেটিংস এবং না পৌঁছানো বার্তা থেকে যাবে।"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es conserven la configuració dels membres que usen aquest dispositiu i els missatges no entregats. Torna a triar «Dispositius i carpetes» del membre més tard."
+            "value" : "Es conserven la configuració dels membres que usen aquest dispositiu i els missatges no entregats."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastavení členů používajících toto zařízení a nedoručené zprávy zůstanou. „Zařízení a složka“ člena si později vyberte znovu."
+            "value" : "Nastavení členů používajících toto zařízení a nedoručené zprávy zůstanou."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indstillinger for medlemmer, der bruger denne enhed, og beskeder, der ikke er leveret, bevares. Vælg medlemmets \"Enhed og mappe\" igen senere."
+            "value" : "Indstillinger for medlemmer, der bruger denne enhed, og beskeder, der ikke er leveret, bevares."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstellungen und nicht zugestellte Nachrichten der Mitglieder auf diesem Gerät bleiben erhalten. Wählen Sie „Geräte und Ordner“ des Mitglieds später neu aus."
+            "value" : "Einstellungen und nicht zugestellte Nachrichten der Mitglieder auf diesem Gerät bleiben erhalten."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Οι ρυθμίσεις των μελών που χρησιμοποιούν αυτή τη συσκευή και τα μηνύματα που δεν έχουν παραδοθεί διατηρούνται. Επιλέξτε ξανά αργότερα «Συσκευή και φάκελος» του μέλους."
+            "value" : "Οι ρυθμίσεις των μελών που χρησιμοποιούν αυτή τη συσκευή και τα μηνύματα που δεν έχουν παραδοθεί διατηρούνται."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Settings for members who use this device and undelivered messages are kept. Choose the member's “Device and folder” again later."
+            "value" : "Settings for members who use this device and undelivered messages are kept."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se conservan los ajustes de los miembros que usan este dispositivo y los mensajes sin entregar. Vuelve a elegir más tarde “Dispositivo y carpeta” de cada miembro."
+            "value" : "Se conservan los ajustes de los miembros que usan este dispositivo y los mensajes sin entregar."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se conservan los ajustes de los miembros que usan este dispositivo y los mensajes no entregados. Vuelve a elegir «Dispositivos y carpetas» del miembro más tarde."
+            "value" : "Se conservan los ajustes de los miembros que usan este dispositivo y los mensajes no entregados."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tätä laitetta käyttävien jäsenten asetukset ja toimittamattomat viestit säilyvät. Valitse jäsenen ”Laitteet ja kansiot” myöhemmin uudelleen."
+            "value" : "Tätä laitetta käyttävien jäsenten asetukset ja toimittamattomat viestit säilyvät."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les réglages des membres qui utilisent cet appareil et les messages non reçus sont conservés. Choisissez de nouveau « Appareil et dossier » du membre plus tard."
+            "value" : "Les réglages des membres qui utilisent cet appareil et les messages non reçus sont conservés."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les réglages des membres qui utilisent cet appareil et les messages non reçus sont conservés. Choisissez de nouveau « Appareil et dossier » des membres plus tard."
+            "value" : "Les réglages des membres qui utilisent cet appareil et les messages non reçus sont conservés."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "આ ડિવાઇસ વાપરતા સભ્યોની સેટિંગ્સ અને ન પહોંચેલા સંદેશ રહેશે. સભ્યોના “ડિવાઇસ અને ફોલ્ડર” પછી ફરી પસંદ કરો."
+            "value" : "આ ડિવાઇસ વાપરતા સભ્યોની સેટિંગ્સ અને ન પહોંચેલા સંદેશ રહેશે."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस डिवाइस का उपयोग करने वाले सदस्य की सेटिंग और न पहुँचे संदेश बने रहेंगे। सदस्य के \"डिवाइस और फ़ोल्डर\" बाद में फिर चुनें।"
+            "value" : "इस डिवाइस का उपयोग करने वाले सदस्य की सेटिंग और न पहुँचे संदेश बने रहेंगे।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postavke članova koji koriste ovaj uređaj i nedostavljene poruke ostaju. Kasnije ponovno odaberite „Uređaj i mapa” člana."
+            "value" : "Postavke članova koji koriste ovaj uređaj i nedostavljene poruke ostaju."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az eszközt használó tagok beállításai és a kézbesítetlen üzenetek megmaradnak. A tagok „Eszköz és mappa” beállítását később válaszd ki újra."
+            "value" : "Az eszközt használó tagok beállításai és a kézbesítetlen üzenetek megmaradnak."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengaturan anggota yang memakai perangkat ini dan pesan yang belum sampai tetap ada. Pilih ulang \"Perangkat dan folder\" anggota nanti."
+            "value" : "Pengaturan anggota yang memakai perangkat ini dan pesan yang belum sampai tetap ada."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le impostazioni dei membri che usano questo dispositivo e i messaggi non consegnati restano. Riscegli più tardi «Dispositivo e cartella» del membro."
+            "value" : "Le impostazioni dei membri che usano questo dispositivo e i messaggi non consegnati restano."
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಈ ಸಾಧನ ಬಳಸುವ ಸದಸ್ಯರ ಸೆಟ್ಟಿಂಗ್ ಮತ್ತು ತಲುಪದ ಸಂದೇಶಗಳು ಉಳಿಯುತ್ತವೆ. ಸದಸ್ಯರ \"ಸಾಧನ ಮತ್ತು ಫೋಲ್ಡರ್\" ಅನ್ನು ನಂತರ ಮತ್ತೆ ಆರಿಸಿ."
+            "value" : "ಈ ಸಾಧನ ಬಳಸುವ ಸದಸ್ಯರ ಸೆಟ್ಟಿಂಗ್ ಮತ್ತು ತಲುಪದ ಸಂದೇಶಗಳು ಉಳಿಯುತ್ತವೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 기기를 사용하는 멤버의 설정과 도착하지 않은 메시지는 남습니다. 멤버의 「기기와 폴더」는 나중에 다시 선택하세요."
+            "value" : "이 기기를 사용하는 멤버의 설정과 도착하지 않은 메시지는 남습니다."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ഈ ഉപകരണം ഉപയോഗിക്കുന്ന അംഗങ്ങളുടെ ക്രമീകരണങ്ങളും എത്താത്ത സന്ദേശങ്ങളും നിലനിൽക്കും. അംഗങ്ങളുടെ “ഉപകരണവും ഫോൾഡറും” പിന്നീട് വീണ്ടും തിരഞ്ഞെടുക്കുക."
+            "value" : "ഈ ഉപകരണം ഉപയോഗിക്കുന്ന അംഗങ്ങളുടെ ക്രമീകരണങ്ങളും എത്താത്ത സന്ദേശങ്ങളും നിലനിൽക്കും."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हे डिव्हाइस वापरणाऱ्या सदस्याची सेटिंग्ज आणि न पोहोचलेले संदेश राहतात. सदस्याचे \"डिव्हाइस आणि फोल्डर\" नंतर पुन्हा निवडा."
+            "value" : "हे डिव्हाइस वापरणाऱ्या सदस्याची सेटिंग्ज आणि न पोहोचलेले संदेश राहतात."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tetapan ahli yang menggunakan peranti ini dan mesej yang belum diterima kekal. Pilih semula “Peranti dan folder” ahli kemudian."
+            "value" : "Tetapan ahli yang menggunakan peranti ini dan mesej yang belum diterima kekal."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Innstillingene til medlemmene som bruker denne enheten, og meldinger som ikke er levert, beholdes. Velg «Enheter og mapper» for medlemmene på nytt senere."
+            "value" : "Innstillingene til medlemmene som bruker denne enheten, og meldinger som ikke er levert, beholdes."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De instellingen van leden die dit apparaat gebruiken en niet-bezorgde berichten blijven bewaard. Kies later opnieuw \"Apparaat en map\" van het lid."
+            "value" : "De instellingen van leden die dit apparaat gebruiken en niet-bezorgde berichten blijven bewaard."
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਇਸ ਡਿਵਾਈਸ ਨੂੰ ਵਰਤਣ ਵਾਲੇ ਮੈਂਬਰਾਂ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਅਤੇ ਨਾ ਪਹੁੰਚੇ ਸੁਨੇਹੇ ਬਣੇ ਰਹਿਣਗੇ। ਮੈਂਬਰ ਦੇ \"ਡਿਵਾਈਸ ਅਤੇ ਫੋਲਡਰ\" ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਚੁਣੋ।"
+            "value" : "ਇਸ ਡਿਵਾਈਸ ਨੂੰ ਵਰਤਣ ਵਾਲੇ ਮੈਂਬਰਾਂ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਅਤੇ ਨਾ ਪਹੁੰਚੇ ਸੁਨੇਹੇ ਬਣੇ ਰਹਿਣਗੇ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustawienia członków korzystających z tego urządzenia i niedostarczone wiadomości zostają. Wybierz ponownie „Urządzenia i foldery” członka później."
+            "value" : "Ustawienia członków korzystających z tego urządzenia i niedostarczone wiadomości zostają."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As configurações dos membros que usam este dispositivo e as mensagens não entregues são mantidas. Escolha de novo \"Dispositivos e pastas\" do membro depois."
+            "value" : "As configurações dos membros que usam este dispositivo e as mensagens não entregues são mantidas."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As definições dos membros que usam este dispositivo e as mensagens por entregar mantêm-se. Escolha de novo «Dispositivo e pasta» do membro mais tarde."
+            "value" : "As definições dos membros que usam este dispositivo e as mensagens por entregar mantêm-se."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setările membrilor care folosesc acest dispozitiv și mesajele nelivrate rămân. Alegeți din nou „Dispozitiv și folder” al membrului mai târziu."
+            "value" : "Setările membrilor care folosesc acest dispozitiv și mesajele nelivrate rămân."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настройки участников, использующих это устройство, и недоставленные сообщения сохранятся. «Устройства и папки» участника выберите заново позже."
+            "value" : "Настройки участников, использующих это устройство, и недоставленные сообщения сохранятся."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastavenia člena, ktorý toto zariadenie používa, a nedoručené správy zostanú. „Zariadenie a priečinok“ člena vyberte neskôr znova."
+            "value" : "Nastavenia člena, ktorý toto zariadenie používa, a nedoručené správy zostanú."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastavitve članov, ki uporabljajo to napravo, in nedostavljena sporočila ostanejo. »Naprave in mape« člana pozneje izberite znova."
+            "value" : "Nastavitve članov, ki uporabljajo to napravo, in nedostavljena sporočila ostanejo."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inställningarna för medlemmar som använder den här enheten och meddelanden som inte levererats finns kvar. Välj medlemmens \"Enhet och mapp\" på nytt senare."
+            "value" : "Inställningarna för medlemmar som använder den här enheten och meddelanden som inte levererats finns kvar."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இந்தச் சாதனத்தைப் பயன்படுத்தும் உறுப்பினரின் அமைப்பும் வராத செய்திகளும் இருக்கும். உறுப்பினரின் \"சாதனமும் கோப்புறையும்\" ஐ பிறகு மீண்டும் தேர்ந்தெடுக்கவும்."
+            "value" : "இந்தச் சாதனத்தைப் பயன்படுத்தும் உறுப்பினரின் அமைப்பும் வராத செய்திகளும் இருக்கும்."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ఈ పరికరం వాడే సభ్యుల సెట్టింగ్‌లు, చేరని సందేశాలు మిగులుతాయి. సభ్యుల \"పరికరం, ఫోల్డర్\"ను తర్వాత మళ్లీ ఎంచుకోండి."
+            "value" : "ఈ పరికరం వాడే సభ్యుల సెట్టింగ్‌లు, చేరని సందేశాలు మిగులుతాయి."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การตั้งค่าของสมาชิกที่ใช้อุปกรณ์เครื่องนี้ และข้อความที่ยังไม่ได้รับจะยังอยู่ โปรดเลือก \"อุปกรณ์และโฟลเดอร์\" ของสมาชิกใหม่ภายหลัง"
+            "value" : "การตั้งค่าของสมาชิกที่ใช้อุปกรณ์เครื่องนี้ และข้อความที่ยังไม่ได้รับจะยังอยู่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu cihazı kullanan üyelerin ayarları ve ulaşmamış mesajlar kalır. Üyelerin \"Cihaz ve klasör\" seçimini daha sonra yeniden yapın."
+            "value" : "Bu cihazı kullanan üyelerin ayarları ve ulaşmamış mesajlar kalır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Налаштування учасників, що використовують цей пристрій, і недоставлені повідомлення збережуться. «Пристрій і папку» учасника виберіть знову пізніше."
+            "value" : "Налаштування учасників, що використовують цей пристрій, і недоставлені повідомлення збережуться."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cài đặt của thành viên dùng thiết bị này và tin nhắn chưa nhận được vẫn được giữ lại. Hãy chọn lại \"Thiết bị và thư mục\" của thành viên sau."
+            "value" : "Cài đặt của thành viên dùng thiết bị này và tin nhắn chưa nhận được vẫn được giữ lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用此设备的成员的设置和未送达的消息会保留。成员的“设备与文件夹”请稍后重新选择。"
+            "value" : "使用此设备的成员的设置和未送达的消息会保留。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用此裝置的成員的設定與尚未送達的訊息會保留。成員的「裝置與資料夾」請之後再重新選擇。"
+            "value" : "使用此裝置的成員的設定與尚未送達的訊息會保留。"
           }
         }
       }

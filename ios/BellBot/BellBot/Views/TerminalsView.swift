@@ -1,4 +1,7 @@
 import SwiftUI
+#if targetEnvironment(macCatalyst)
+import UniformTypeIdentifiers
+#endif
 
 // F-SEAT-HOST P2 screens (docs/architecture/modules/apple/terminals.md). Keys show only their state and source, never a value or op://.
 
@@ -260,7 +263,7 @@ struct TerminalDetailPage: View {
             Button("登録を消す", role: .destructive) { Task { await remove() } }
             Button("キャンセル", role: .cancel) {}
         } message: {
-            Text("この端末を使うメンバーの設定と、届いていないメッセージは残ります。メンバーの「端末とフォルダ」は、あとで選び直してください。")
+            Text("この端末を使うメンバーの設定と、届いていないメッセージは残ります。")
         }
         #if DEBUG
         .task {
@@ -583,6 +586,10 @@ struct TerminalEditor: View {
     @State private var attempted = false
     @State private var saving = false
     @State private var errorText: String?
+    @State private var showingWorkspacePicker = false
+    #if targetEnvironment(macCatalyst)
+    @State private var choosingLocalFolder = false
+    #endif
     /// S1 (Mac only): what the loopback probe of port 22 said, and the line when no address could be read.
     @State private var remoteLogin: ThisMac.RemoteLogin?
     @State private var addressMissing = false
@@ -596,6 +603,13 @@ struct TerminalEditor: View {
     /// 「このMacを追加」 only while a new macOS terminal is being added on the Mac app.
     private var addsThisMac: Bool { initial == nil && ThisMac.isThisMac && draft.os == TerminalOS.macos.rawValue }
     private var machine: String { TerminalOS.machine(draft.os) }
+
+    private var canBrowseRegisteredTerminal: Bool {
+        guard let initial else { return false }
+        return draft.host == initial.host && draft.user == initial.user && draft.os == initial.os
+            && TerminalDraft.portNumber(draft.port) == initial.port
+    }
+
 
     var body: some View {
         NavigationStack {
@@ -641,6 +655,7 @@ struct TerminalEditor: View {
                 } footer: {
                     Text("端末のOSを選びます。フォルダのパスの形と、つなぐための案内がOSで変わります。").font(BellTheme.secondaryFont)
                 }
+                workspaceSection
                 Section {
                     Picker("持ち主", selection: $draft.accountOwner) {
                         Text("自分の端末").tag("owner")
@@ -671,6 +686,17 @@ struct TerminalEditor: View {
             }
             .settingsSubPage()
             .disabled(saving)
+            .sheet(isPresented: $showingWorkspacePicker) {
+                TerminalFolderPickerSheet(terminalId: draft.terminalId, store: store) { draft.workspaceRootInput = $0 }
+            }
+            #if targetEnvironment(macCatalyst)
+            .fileImporter(isPresented: $choosingLocalFolder, allowedContentTypes: [.folder]) { result in
+                switch result {
+                case .success(let folder): draft.workspaceRootInput = folder.path
+                case .failure(let error): errorText = BellAPIError.operationFailureMessage(error)
+                }
+            }
+            #endif
             #if DEBUG
             .task { if addsThisMac, TerminalPreviewRoute.value?.action == "addmac" { await fillThisMac() } }
             #endif
@@ -680,6 +706,30 @@ struct TerminalEditor: View {
                 ToolbarItem(placement: .topBarLeading) { Button("キャンセル") { dismiss() }.disabled(saving) }
             }
         }
+    }
+
+    private var workspaceSection: some View {
+        Section {
+            field(String(localized: "フォルダ"), .workspaceRoot, prompt: TerminalWorkspaceRoot.defaultPath(user: draft.user, os: draft.os),
+                  text: $draft.workspaceRootInput, identifier: "workspace-root")
+            #if targetEnvironment(macCatalyst)
+            if draft.os == TerminalOS.macos.rawValue && draft.user == ThisMac.userName && ThisMac.owns(host: draft.host) {
+                Button("フォルダを選ぶ", systemImage: "folder") { choosingLocalFolder = true }
+                    .accessibilityIdentifier("choose-terminal-workspace")
+            } else if canBrowseRegisteredTerminal && !store.terminals.foldersUnsupported {
+                browseRemoteWorkspace
+            }
+            #else
+            if canBrowseRegisteredTerminal && !store.terminals.foldersUnsupported { browseRemoteWorkspace }
+            #endif
+        } header: {
+            BellSectionHeader("BellTeam")
+        }
+    }
+
+    private var browseRemoteWorkspace: some View {
+        Button("フォルダを選ぶ", systemImage: "folder") { showingWorkspacePicker = true }
+            .accessibilityIdentifier("choose-terminal-workspace")
     }
 
     /// S1: fills this Mac's facts into the form (still editable) and says whether Remote Login answers on loopback.
@@ -828,22 +878,13 @@ private struct HostKeyConfirmSheet: View {
     }
 }
 
-/// Member editor section 「端末とフォルダ」 (members C1).
+/// Members C1: the terminal owns the workspace for every member assigned to it.
 struct MemberTerminalSection: View {
     @Binding var terminalId: String
-    @Binding var projectRoot: String
-    /// 「フォルダを選ぶ」: the editor presents the picker sheet (a sheet inside a Form row dismisses the editor).
-    @Binding var showingPicker: Bool
-    /// The member DTO carries terminalId (nil = this BellTeam predates the member fields).
     let memberFieldsAvailable: Bool
-    /// The member's name, for the folder prefill `/Users/<terminal user>/BellTeam/<slug>`.
-    let memberName: String
     @EnvironmentObject private var store: AppStore
-    /// The last folder this section filled in; the field follows name and terminal changes only while it still holds that value.
-    @State private var prefilled: String?
 
     private var savedMissing: Bool { !terminalId.isEmpty && store.terminals.terminal(terminalId) == nil }
-    private var terminalOS: String { store.terminals.terminal(terminalId)?.os ?? TerminalOS.macos.rawValue }
 
     var body: some View {
         Section {
@@ -859,10 +900,7 @@ struct MemberTerminalSection: View {
                 if !memberFieldsAvailable {
                     TerminalsCalmLine(text: String(localized: "このBellTeamはまだメンバーの端末設定に対応していません"))
                 } else {
-                    Picker("動かす場所", selection: Binding(get: { terminalId }, set: { next in
-                        terminalId = next
-                        if next.isEmpty { projectRoot = ""; prefilled = nil }
-                    })) {
+                    Picker("動かす場所", selection: $terminalId) {
                         Text("このBellTeam").tag("")
                         ForEach(list) { Text("\($0.terminalId)（\($0.host)）").tag($0.terminalId) }
                         if savedMissing { Text("\(terminalId)（登録が見つかりません）").tag(terminalId) }
@@ -872,27 +910,6 @@ struct MemberTerminalSection: View {
                         Text("保存されている端末「\(terminalId)」は登録にありません。別の端末を選ぶか、端末を登録し直してください。")
                             .font(.caption).foregroundStyle(BellTheme.warning)
                     }
-                    if !terminalId.isEmpty {
-                        if store.terminals.foldersUnsupported {
-                            // Older body without the folders route: the typed field, as before the picker.
-                            LabeledContent("フォルダ") { pathField(prompt: String(localized: "フォルダ")) }
-                        } else {
-                            LabeledContent("フォルダ") {
-                                Text(projectRoot.isEmpty ? String(localized: "未選択") : projectRoot)
-                                    .multilineTextAlignment(.trailing)
-                                    .foregroundStyle(projectRoot.isEmpty ? .secondary : .primary)
-                                    .accessibilityIdentifier("member-project-path")
-                            }
-                            Button("フォルダを選ぶ", systemImage: "folder") { showingPicker = true }
-                                .accessibilityIdentifier("choose-member-folder")
-                            DisclosureGroup("ほかの方法") {
-                                LabeledContent("パスを入力") { pathField(prompt: "パスを入力") }
-                            }
-                        }
-                        if let problem = MemberBinding.problem(terminalId: terminalId, projectRoot: projectRoot, os: terminalOS), !projectRoot.isEmpty {
-                            Text(problem).font(.caption).foregroundStyle(.red)
-                        }
-                    }
                     NavigationLink { TerminalListPage(showsHeader: false) } label: {
                         Label("端末を管理", systemImage: "desktopcomputer")
                     }
@@ -900,32 +917,8 @@ struct MemberTerminalSection: View {
                 }
             }
         } header: {
-            BellSectionHeader(String(localized: "端末とフォルダ"))
-        } footer: {
-            if store.terminals.supported && memberFieldsAvailable {
-                Text(terminalId.isEmpty
-                     ? "このBellTeamの中で動きます（これまでどおり）。"
-                     : "選んだ端末の、このフォルダで席が起動します。フォルダは端末の上の絶対パスです。そこにBellTeamのファイルは作りません。")
-                    .font(BellTheme.secondaryFont)
-            }
+            BellSectionHeader(String(localized: "端末"))
         }
-        .onChange(of: memberName) { _, _ in applyPrefill() }
-        .onChange(of: terminalId) { _, _ in applyPrefill() }
-    }
-
-    private func pathField(prompt: String) -> some View {
-        TextField(prompt, text: $projectRoot, prompt: Text(terminalOS == TerminalOS.windows.rawValue ? #"C:\Users\alice\work\app"# : "/Users/alice/work/app"))
-            .multilineTextAlignment(.trailing)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .accessibilityIdentifier("member-project-root")
-    }
-
-    private func applyPrefill() {
-        guard !terminalId.isEmpty, let user = store.terminals.terminal(terminalId)?.user, !user.isEmpty,
-              let next = MemberFolder.prefill(current: projectRoot, lastPrefill: prefilled, user: user, name: memberName, os: terminalOS) else { return }
-        projectRoot = next
-        prefilled = next
     }
 }
 

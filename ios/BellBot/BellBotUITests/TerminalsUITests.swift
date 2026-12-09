@@ -1,7 +1,7 @@
 import XCTest
 import UIKit
 
-/// iPhone: terminal list/add/check/host key and the member editor's 「端末とフォルダ」 against test/helpers/terminals-ui-server.mjs
+/// iPhone: terminal list/add/check/host key and the member placement against test/helpers/terminals-ui-server.mjs
 /// (BELLTEAM_TERMINALS_FIXTURE_URL). Screenshots are kept as attachments.
 @MainActor
 final class TerminalsUITests: XCTestCase {
@@ -607,49 +607,23 @@ final class TerminalsUITests: XCTestCase {
         XCTAssertFalse(cli.label.contains("終了"))
     }
 
-    func testMemberEditorTerminalAndFolder() async throws {
+    func testMemberEditorSavesOnlyTerminalID() async throws {
         let app = launch(["-bellbot-preview-terminals"])
         defer { app.terminate() }
         try openMemberEditor(app)
         let picker = app.buttons["member-terminal-picker"]
         XCTAssertTrue(scrollTo(picker, in: app))
         XCTAssertTrue(picker.label.contains("owner-macbook"))
-        let path = app.staticTexts["member-project-path"]
-        XCTAssertEqual(path.label, "フォルダ、/Users/kite/work/app", "選んだフォルダは読み取り専用の文字で見せる")
-        XCTAssertTrue(app.buttons["choose-member-folder"].exists)
-        XCTAssertFalse(app.textFields["member-project-root"].exists, "文字入力は「ほかの方法」の中だけ")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))) // show the terminal row above the folder
-        shot(app, "20-member-editor-terminal")
-        let otherWays = app.buttons["ほかの方法"]
-        XCTAssertTrue(scrollTo(otherWays, in: app)) // on taller phones the drag above leaves it below the fold
-        otherWays.tap()
-        let folder = app.textFields["member-project-root"]
-        XCTAssertTrue(scrollTo(folder, in: app))
-        XCTAssertEqual(folder.value as? String, "/Users/kite/work/app")
-        shot(app, "20b-member-editor-other-ways-open")
-
-        folder.coordinate(withNormalizedOffset: CGVector(dx: 0.99, dy: 0.5)).tap() // cursor at the end of the right-aligned text
-        folder.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40))
-        folder.typeText("work/app")
-        XCTAssertEqual(folder.value as? String, "work/app")
-        let rule = "フォルダは「/」で始まる端末上の絶対パスにします"
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", rule)).firstMatch.waitForExistence(timeout: 3))
-        app.buttons["save-member"].tap()
-        shot(app, "21-member-editor-folder-invalid")
-        var proof = try await call("/test/proof")
-        XCTAssertEqual((proof["botSaves"] as? [Any])?.count, 0, "画面の検査で止め、送らない")
-        XCTAssertEqual((proof["rejectedBotSaves"] as? [Any])?.count, 0)
-
+        XCTAssertFalse(app.textFields["member-project-root"].exists)
+        XCTAssertFalse(app.buttons["choose-member-folder"].exists)
         picker.tap()
         menuChoice(app, "このBellTeam").tap()
-        XCTAssertFalse(app.textFields["member-project-root"].exists, "このBellTeamではフォルダ欄を出さない")
-        shot(app, "22-member-editor-local")
         app.buttons["save-member"].tap()
-        XCTAssertTrue(app.buttons["メンバーを編集"].waitForExistence(timeout: 10), "保存して閉じる")
-        proof = try await call("/test/proof")
-        let saved = (proof["botSaves"] as? [[String: Any]])?.last?["body"] as? [String: Any] ?? [:]
+        XCTAssertTrue(app.buttons["メンバーを編集"].waitForExistence(timeout: 10))
+        let saved = (try await call("/test/proof")["botSaves"] as? [[String: Any]])?.last?["body"] as? [String: Any] ?? [:]
         XCTAssertEqual(saved["terminalId"] as? String, "")
-        XCTAssertEqual(saved["projectRoot"] as? String, "")
+        XCTAssertNil(saved["projectRoot"])
+        XCTAssertNil(saved["createFolder"])
     }
 
     func testOldServerShowsOneCalmLineAndSendsNoNewFields() async throws {
@@ -763,60 +737,10 @@ final class TerminalsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["authorize-key"].exists)
     }
 
-    func testMemberFolderMissingOffersToCreateAndSavesOnce() async throws {
-        _ = try await call("/test/mode?folder=missing")
-        let app = launch(["-bellbot-preview-terminals"])
-        defer { app.terminate() }
-        try openMemberEditor(app)
-        let picker = app.buttons["member-terminal-picker"]
-        XCTAssertTrue(scrollTo(picker, in: app))
-        picker.tap()
-        menuChoice(app, "sleeping-mini（192.168.1.20）").tap()
-        let folder = app.staticTexts["member-project-path"]
-        XCTAssertTrue(folder.waitForExistence(timeout: 3))
-        XCTAssertEqual(folder.label, "フォルダ、/Users/kite/work/app", "保存済みのフォルダは書き換えない")
-        app.buttons["save-member"].tap()
-        let error = app.descendants(matching: .any)["member-save-error"]
-        XCTAssertTrue(scrollTo(error, in: app))
-        XCTAssertEqual(error.label, "このフォルダはMacにありません。作るか、あるフォルダを選んでください（/Users/kite/work/app）。")
-        let create = app.buttons["create-member-folder"]
-        XCTAssertTrue(create.exists)
-        XCTAssertEqual(create.label, "このフォルダを作って保存")
-        shot(app, "77-member-folder-missing-create")
-        var proof = try await call("/test/proof")
-        XCTAssertEqual((proof["botSaves"] as? [Any])?.count, 0, "断られた保存は残らない")
-        create.tap()
-        XCTAssertTrue(app.buttons["メンバーを編集"].waitForExistence(timeout: 10), "作って保存して閉じる")
-        proof = try await call("/test/proof")
-        let checks = proof["folderChecks"] as? [[String: Any]] ?? []
-        XCTAssertEqual(checks.map { $0["createFolder"] as? Bool }, [false, true])
-        let saved = (proof["botSaves"] as? [[String: Any]])?.last?["body"] as? [String: Any] ?? [:]
-        XCTAssertEqual(saved["createFolder"] as? Bool, true)
-        XCTAssertEqual(saved["terminalId"] as? String, "sleeping-mini")
-    }
-
-    func testMemberFolderOtherRefusalsHaveNoCreateButton() async throws {
-        let words = ["notdir": "これはファイルです。フォルダを選んでください（/Users/kite/work/app）。",
-                     "notwritable": "このMacのユーザーが書き込めるフォルダを選んでください（/Users/kite/work/app）。",
-                     "notpermitted": "Macがこのフォルダを開かせてくれません。"]
-        for (mode, prefix) in words.sorted(by: { $0.key < $1.key }) {
-            _ = try await call("/test/mode?folder=\(mode)")
-            let app = launch(["-bellbot-preview-terminals"])
-            try openMemberEditor(app)
-            XCTAssertTrue(scrollTo(app.buttons["member-terminal-picker"], in: app))
-            app.buttons["save-member"].tap()
-            let error = app.descendants(matching: .any)["member-save-error"]
-            XCTAssertTrue(scrollTo(error, in: app), mode)
-            XCTAssertTrue(error.label.hasPrefix(prefix), error.label)
-            XCTAssertFalse(app.buttons["create-member-folder"].exists, mode)
-            app.terminate()
-        }
-    }
-
     // MARK: S6 folder picker (double of terminals README "Folder picker")
 
     private func openPicker(_ app: XCUIApplication) {
-        let choose = app.buttons["choose-member-folder"]
+        let choose = app.buttons["choose-terminal-workspace"]
         XCTAssertTrue(scrollTo(choose, in: app))
         choose.tap()
     }
@@ -830,10 +754,31 @@ final class TerminalsUITests: XCTestCase {
 
     private func waitPath(_ app: XCUIApplication, _ path: String) -> Bool { waitLabel(app, "folder-picker-path", contains: path) && element(app, "folder-picker-path").label == path }
 
-    func testFolderPickerOpensAtHomeBrowsesCreatesAndChooses() async throws {
-        let app = launch(["-bellbot-preview-terminals"])
+    func testEditingTerminalUserKeepsTheServerWorkspaceDefault() async throws {
+        let app = launch(["-bellbot-preview-settings", "terminals", "-bellbot-preview-terminal", "edit:owner-macbook"])
         defer { app.terminate() }
-        try openMemberEditor(app)
+        let user = app.textFields["terminal-field-ユーザー"]
+        XCTAssertTrue(scrollTo(user, in: app))
+        XCTAssertEqual(user.value as? String, "kite")
+        user.tap()
+        user.typeText("a")
+        let changedUser = try XCTUnwrap(user.value as? String)
+        XCTAssertNotEqual(changedUser, "kite")
+        let save = app.buttons["save-terminal"]
+        XCTAssertTrue(scrollTo(save, in: app))
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+        let proof = try await call("/test/proof")
+        let sent = try XCTUnwrap((proof["puts"] as? [[String: Any]])?.last?["body"] as? [String: Any])
+        XCTAssertEqual(sent["user"] as? String, changedUser)
+        XCTAssertNil(sent["workspaceRoot"])
+        let serverTerminal = try await call("/api/terminals/owner-macbook")
+        XCTAssertEqual(serverTerminal["workspaceRoot"] as? String, "/Users/\(changedUser)/BellTeam")
+    }
+
+    func testFolderPickerOpensAtHomeBrowsesCreatesAndChooses() async throws {
+        let app = launch(["-bellbot-preview-settings", "terminals", "-bellbot-preview-terminal", "edit:owner-macbook"])
+        defer { app.terminate() }
         openPicker(app)
         XCTAssertTrue(waitPath(app, "/Users/kite"), "端末のユーザーのホームで開く")
         for name in ["BellTeam", "Desktop", "Documents", "work"] { XCTAssertTrue(app.buttons["folder-row-\(name)"].exists, name) }
@@ -876,23 +821,23 @@ final class TerminalsUITests: XCTestCase {
         XCTAssertEqual(reads, ["/Users/kite/work", "/Users/kite/work/scratch"], "作った後に親を読み直してから、そのフォルダを開く")
 
         app.buttons["folder-picker-choose"].tap()
-        let path = app.staticTexts["member-project-path"]
-        XCTAssertTrue(path.waitForExistence(timeout: 5))
-        XCTAssertEqual(path.label, "フォルダ、/Users/kite/work/scratch")
-        shot(app, "43-member-editor-folder-chosen")
-        app.buttons["save-member"].tap()
-        XCTAssertTrue(app.buttons["メンバーを編集"].waitForExistence(timeout: 10))
+        let field = app.textFields["terminal-field-workspace-root"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "/Users/kite/work/scratch")
+        shot(app, "43-terminal-workspace-chosen")
+        let save = app.buttons["save-terminal"]
+        XCTAssertTrue(scrollTo(save, in: app))
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 8))
         proof = try await call("/test/proof")
-        let saved = (proof["botSaves"] as? [[String: Any]])?.last?["body"] as? [String: Any] ?? [:]
-        XCTAssertEqual(saved["projectRoot"] as? String, "/Users/kite/work/scratch")
-        XCTAssertEqual(saved["terminalId"] as? String, "owner-macbook")
+        let saved = (proof["puts"] as? [[String: Any]])?.last?["body"] as? [String: Any] ?? [:]
+        XCTAssertEqual(saved["workspaceRoot"] as? String, "/Users/kite/work/scratch")
     }
 
     func testFolderPickerReasonsOfflineAndReadFailureAskAgain() async throws {
         _ = try await call("/test/mode?folders=offline")
-        let app = launch(["-bellbot-preview-terminals"])
+        let app = launch(["-bellbot-preview-settings", "terminals", "-bellbot-preview-terminal", "edit:owner-macbook"])
         defer { app.terminate() }
-        try openMemberEditor(app)
         openPicker(app)
         let reason = element(app, "folder-picker-reason")
         XCTAssertTrue(reason.waitForExistence(timeout: 10))
@@ -927,9 +872,8 @@ final class TerminalsUITests: XCTestCase {
 
     func testFolderPickerEmptyListStillChoosableAndTruncatedSaysSo() async throws {
         _ = try await call("/test/mode?folders=empty")
-        let app = launch(["-bellbot-preview-terminals"])
+        let app = launch(["-bellbot-preview-settings", "terminals", "-bellbot-preview-terminal", "edit:owner-macbook"])
         defer { app.terminate() }
-        try openMemberEditor(app)
         openPicker(app)
         XCTAssertTrue(waitPath(app, "/Users/kite"))
         XCTAssertEqual(element(app, "folder-picker-empty").label, "フォルダはありません")
@@ -946,18 +890,17 @@ final class TerminalsUITests: XCTestCase {
 
     func testOlderBodyWithoutTheFoldersRouteKeepsTheTextField() async throws {
         _ = try await call("/test/mode?folders=old")
-        let app = launch(["-bellbot-preview-terminals"])
+        let app = launch(["-bellbot-preview-settings", "terminals", "-bellbot-preview-terminal", "edit:owner-macbook"])
         defer { app.terminate() }
-        try openMemberEditor(app)
         openPicker(app)
         XCTAssertTrue(element(app, "folder-picker-unsupported").waitForExistence(timeout: 10))
         shot(app, "46-folder-picker-old-body")
         app.buttons["folder-picker-close"].tap()
-        let folder = app.textFields["member-project-root"]
+        let folder = app.textFields["terminal-field-workspace-root"]
         XCTAssertTrue(scrollTo(folder, in: app), "旧本体では文字入力の欄をそのまま出す")
-        XCTAssertEqual(folder.value as? String, "/Users/kite/work/app")
-        XCTAssertFalse(app.buttons["choose-member-folder"].exists)
-        shot(app, "47-member-editor-old-body-text-field")
+        XCTAssertEqual(folder.value as? String, "/Users/kite/BellTeam")
+        XCTAssertFalse(app.buttons["choose-terminal-workspace"].exists)
+        shot(app, "47-terminal-editor-old-body-text-field")
     }
 
     /// a480: long-press a member row → ピン留めする → the pin is sent once (PATCH {pinned:true}) and the member moves to the top.
