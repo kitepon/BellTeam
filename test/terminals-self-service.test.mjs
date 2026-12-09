@@ -106,8 +106,9 @@ test('folder with botId: <base>/<botId>/{docs,work} on Mac and Windows, create o
   assert.throws(() => core.folder({ terminalId: 'owner-macbook', path: base, botId: 'a/b' }), { code: 'INVALID_BOT_ID' })
 
   const ok = await core.folder({ terminalId: 'owner-macbook', path: base, botId: 'bot-1' })
-  assert.deepEqual([ok.reason, ok.botDir], [null, { path: `${base}/bot-1`, docs: `${base}/bot-1/docs`, work: `${base}/bot-1/work`, ready: true }])
-  assert.deepEqual(made(), [`${base}/bot-1`, `${base}/bot-1/docs`, `${base}/bot-1/work`], 'create=false still provisions the bot dir')
+  const b = `${base}/bot-1`
+  assert.deepEqual([ok.reason, ok.botDir], [null, { path: b, docs: `${b}/docs`, work: `${b}/work`, assets: `${b}/assets`, characterSheet: `${b}/assets/character-sheet`, environment: `${b}/environment`, ready: true }])
+  assert.deepEqual(made(), [b, `${b}/docs`, `${b}/work`, `${b}/assets`, `${b}/assets/character-sheet`, `${b}/environment`], 'create=false still provisions the bot dir, parents first')
   assert.equal(native.calls.filter(c => c.command === 'path_status').length, 1)
 
   native.calls.length = 0
@@ -115,7 +116,7 @@ test('folder with botId: <base>/<botId>/{docs,work} on Mac and Windows, create o
   const missing = await core.folder({ terminalId: 'owner-macbook', path: base, botId: 'bot-1' })
   assert.deepEqual([missing.reason, missing.botDir, made()], ['FOLDER_MISSING', undefined, []], 'missing base + create=false creates nothing')
   const both = await core.folder({ terminalId: 'owner-macbook', path: base, botId: 'bot-1', create: true })
-  assert.deepEqual([both.reason, made().length], [null, 4], 'base, bot dir, docs, work')
+  assert.deepEqual([both.reason, made().length], [null, 7], 'base, bot dir and its five directories')
 
   native.pathResult = (op, { path }) => ({ exists: true, directory: true, writable: !path.endsWith('/work') })
   const stuck = await core.folder({ terminalId: 'owner-macbook', path: base, botId: 'bot-1' })
@@ -130,6 +131,7 @@ test('folder with botId: <base>/<botId>/{docs,work} on Mac and Windows, create o
   native.calls.length = 0
   const w = await core.folder({ terminalId: 'owner-pc', path: 'C:\\Users\\kite_\\BellTeam', botId: 'bot-1' })
   assert.deepEqual([w.reason, w.botDir.docs, w.botDir.work], [null, 'C:\\Users\\kite_\\BellTeam\\bot-1\\docs', 'C:\\Users\\kite_\\BellTeam\\bot-1\\work'])
+  assert.equal(w.botDir.characterSheet, 'C:\\Users\\kite_\\BellTeam\\bot-1\\assets\\character-sheet')
 })
 
 test('authorize: no password before trust; one consume to authorize-key; stale or superseded cards are dropped', async t => {

@@ -518,12 +518,15 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!validPath(path) || typeof create !== 'boolean') throw invalidPath()
     if (botId !== undefined && !(typeof botId === 'string' && BOT_ID.test(botId))) throw Object.assign(new Error('botId must be a member ID (letters, digits, - and _)'), { code: 'INVALID_BOT_ID', status: 400 })
     const observation = { terminalId, path, observedAt: now().toISOString(), exists: null, directory: null, writable: null, reason: null }
-    // Remote seats (Owner 2026-12-09 19:04 JST): `path` is the base folder; with botId its <base>/<botId>/{,docs,work} are made after the base is
+    // Remote seats (Owner 2026-12-09 19:04 JST): `path` is the base folder; with botId its <base>/<botId>/{,docs,work,assets/character-sheet,environment} are made after the base is
     // usable, whatever `create` says (create only authorizes the base). A missing base with create=false still creates nothing.
     const botDir = async (session, os) => {
       const root = childPath(os, path, botId)
-      const dirs = [root, ...['docs', 'work'].map(name => childPath(os, root, name))]
-      observation.botDir = { path: root, docs: dirs[1], work: dirs[2], ready: false }
+      const at = (...names) => names.reduce((dir, name) => childPath(os, dir, name), root)
+      // The container project's initialized directories; parents come first (make_dir may not create them).
+      const layout = { docs: at('docs'), work: at('work'), assets: at('assets'), characterSheet: at('assets', 'character-sheet'), environment: at('environment') }
+      const dirs = [root, layout.docs, layout.work, layout.assets, layout.characterSheet, layout.environment]
+      observation.botDir = { path: root, ...layout, ready: false }
       for (const dir of dirs) {
         const made = await session.command('make_dir', { path: dir })
         if (!(made?.exists && made.directory && made.writable)) return 'FOLDER_NOT_WRITABLE'
