@@ -2,6 +2,7 @@
 .control-inputs
 node_modules
 runtime
+**/.bellteam
 **/.bellteam-compose.*
 .env
 docs/*
