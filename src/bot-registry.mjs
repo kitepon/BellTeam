@@ -3,7 +3,7 @@ import { lstatSync } from 'node:fs'
 import { lstat, mkdir, readFile, readdir, rename, rm, writeFile, stat } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 
-import { normalizeSchedule, scheduleDocument, validateScheduleTurn } from './schedule-definition.mjs'
+import { normalizeSchedule, scheduleDeadline, scheduleDocument, validateScheduleTurn } from './schedule-definition.mjs'
 import { validateAvatar } from './avatar-value.mjs'
 import { exists, writeAtomic } from './json-file.mjs'
 export { normalizeSchedule, scheduleDocument } from './schedule-definition.mjs'
@@ -617,18 +617,33 @@ export class BotRegistry extends Map {
       // A connection is changed by removing the schedule: a changed or dropped connect would leave the old 接続 open (a164).
       if (existing?.connect && (!input.command || (Object.hasOwn(input, 'connect') && JSON.stringify(input.connect) !== JSON.stringify(existing.connect))))
         throw registryError('SCHEDULE_CONNECT_CHANGE_REFUSED')
+      const notify = !Object.hasOwn(input, 'notify') && input.command && existing?.notify ? existing.notify : input.notify
+      const connect = !Object.hasOwn(input, 'connect') && existing?.connect ? existing.connect : input.connect
+      const template = !Object.hasOwn(input, 'template') && existing?.template && input.command?.trim() === existing.command ? existing.template : input.template
+      const keepUntil = !Object.hasOwn(input, 'until') && existing?.until && Boolean(input.command)
+        && !['once', 'after_turn'].includes(input.kind) && !template && (notify === 'result' || Boolean(connect))
       const schedule = normalizeSchedule({
         ...input,
-        // Released editors drop unknown fields; an update without notify keeps the stored command result delivery.
-        ...(!Object.hasOwn(input, 'notify') && input.command && existing?.notify ? { notify: existing.notify } : {}),
-        // Same for connect; template survives only while the command is the one it expanded to.
-        ...(!Object.hasOwn(input, 'connect') && existing?.connect ? { connect: existing.connect } : {}),
-        ...(!Object.hasOwn(input, 'template') && existing?.template && input.command?.trim() === existing.command ? { template: existing.template } : {}),
+        // Released editors drop unknown fields; an update without notify/connect/template/until keeps the stored values while valid.
+        ...(notify !== undefined ? { notify } : {}),
+        ...(connect !== undefined ? { connect } : {}),
+        ...(template !== undefined ? { template } : {}),
+        ...(keepUntil ? { until: existing.until } : {}),
         id: input.id ?? this.id(),
         lastRunAt: null,
         revision: nextScheduleRevision(existing),
         ...(input.kind === 'after_turn' ? { afterTurn } : {}),
       }, this.now())
+      if (schedule.connect && schedule.kind !== 'once' && !schedule.template) {
+        const legacyConnect = Boolean(existing?.connect) && !existing.template
+          && existing.kind === schedule.kind && existing.command === schedule.command
+        if (!legacyConnect) throw registryError('SCHEDULE_CONNECT_TEMPLATE_REQUIRED')
+      }
+      if (schedule.notify === 'result' && schedule.kind !== 'once' && !scheduleDeadline(schedule)) {
+        const legacyResult = existing?.notify === 'result' && !scheduleDeadline(existing)
+          && existing.kind === schedule.kind && existing.command === schedule.command
+        if (!legacyResult) throw registryError('SCHEDULE_UNTIL_REQUIRED')
+      }
       return { schedules: existing ? schedules.map(item => item.id === schedule.id ? schedule : item) : [...schedules, schedule], value: schedule }
     }))
   }
