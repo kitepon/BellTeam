@@ -60,7 +60,13 @@ internal static class SettingsRender
         {
             var editor = new TerminalEditorView(model, terminals, terminals.Find(terminalId)!) { Closer = window.CloseSheet };
             window.OpenSheet(LinuxStrings.TerminalsView_TerminalDetailView_4, editor);
-            await editor.OpenPickerAsync(scene switch { "folder-picker-sub" => "/Users/alice/work", "folder-picker-created" => "/Users/alice/work/scratch", _ => null });
+            await editor.OpenPickerAsync();
+            var picker = editor.FolderPicker?.Model;
+            if (scene is "folder-picker-sub" or "folder-picker-created" &&
+                picker?.Listed?.Entries?.FirstOrDefault(entry => entry.Name == "work") is { } work)
+            {
+                await picker.OpenAsync(scene == "folder-picker-created" ? TerminalFolderPicker.ChildPath(work.Path, "scratch", picker.Os) : work.Path);
+            }
         }
         else if (scene != "list")
         {

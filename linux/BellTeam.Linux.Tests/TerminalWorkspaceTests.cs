@@ -4,6 +4,7 @@ using System.Text.Json;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using BellTeam.Core;
 
@@ -21,6 +22,7 @@ public sealed class TerminalWorkspaceTests
 
         using var add = new TerminalEditorView(workspace, workspace.Terminals, null);
         add.Box(TerminalField.User).Text = "alice";
+        Dispatcher.UIThread.RunJobs();
         Assert.Equal("/Users/alice/BellTeam", add.WorkspacePath);
         TerminalParts.Select(add.OsPicker, TerminalOS.Linux);
         Assert.Equal("/home/alice/BellTeam", add.WorkspacePath);
@@ -40,6 +42,8 @@ public sealed class TerminalWorkspaceTests
             Assert.False(edit.CanSave);
             Assert.Equal("/home/alice", picker.Model.Listed?.Path);
             await picker.Model.OpenAsync("/home/alice/workspace");
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
             var use = picker.GetVisualDescendants().OfType<Control>().Single(control => AutomationProperties.GetName(control) == LinuxStrings.MemberFolderView_Listed_4);
             use.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
             Assert.Null(edit.FolderPicker);
@@ -69,6 +73,7 @@ public sealed class TerminalWorkspaceTests
             Assert.DoesNotContain(editor.GetVisualDescendants().OfType<Control>(), control =>
                 AutomationProperties.GetName(control) == LinuxStrings.MemberFolderView_MemberTerminalSection_6);
             editor.ChooseTerminalForRender("Bell", "rabbit");
+            Dispatcher.UIThread.RunJobs();
             await editor.SaveAsync();
             Assert.Equal("rabbit", server.MemberWrite.GetProperty("terminalId").GetString());
             Assert.False(server.MemberWrite.TryGetProperty("projectRoot", out _));

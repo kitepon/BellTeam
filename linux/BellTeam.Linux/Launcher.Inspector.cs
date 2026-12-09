@@ -73,6 +73,7 @@ internal static partial class Launcher
 
     private static async Task RenderEditorsAsync(string scene, string address, string id, string output)
     {
+        if (scene.StartsWith("folder-picker", StringComparison.Ordinal)) { await SettingsRender.TerminalsAsync(scene, address, output); return; }
         var (model, window) = await OpenForRenderAsync(address, null);
         using var _ = model;
         if (model.Entries.FirstOrDefault(entry => entry.Target.Id == id) is { } behind) await model.SelectAsync(behind);
@@ -85,12 +86,12 @@ internal static partial class Launcher
             if (scene is "member-delete-pending" or "member-delete-unconfirmed") { memberWindow.UpdateLayout(); memberWindow.View.ScrollToEndForRender(); }
             WriteSettledPng(memberWindow, output); memberWindow.Close(); window.Close(); return;
         }
-        if (scene is "member-terminal" or "member-terminal-windows")
+        if (scene is "folder-new" or "folder-new-windows")
         {
             window.ShowMemberSheet(); await window.EditorReady;
             var editor = (MemberEditorView)window.OpenEditor!;
             await editor.ReadyTask;
-            editor.ChooseTerminalForRender("ハル", scene == "member-terminal-windows" ? "fox" : "owner-macbook");
+            editor.ChooseTerminalForRender("ハル", scene == "folder-new-windows" ? "fox" : "owner-macbook");
             window.UpdateLayout();
             editor.ShowTerminalSectionForRender();
             await window.PrepareRenderAsync();

@@ -425,7 +425,9 @@ internal sealed class TerminalEditorView : EditorFormView
         Form.Children.Add(FormSection(LinuxStrings.TerminalsView_TerminalEditorView_10, new GroupCard(host.Row, user.Row, port.Row, Labeled("OS", picker)), LinuxStrings.TerminalsView_TerminalEditorView_11));
         workspacePath.TextWrapping = TextWrapping.Wrap;
         AutomationProperties.SetAutomationId(workspacePath, "terminal-workspace-root");
-        var workspaceFolder = new GroupCard(Row(workspacePath));
+        var workspaceProblem = Text("", 12, Red);
+        workspaceProblem.IsVisible = false;
+        var workspaceFolder = new GroupCard(Row(new StackPanel { Spacing = 4, Children = { workspacePath, workspaceProblem } }));
         if (initial is not null)
         {
             chooseFolder = TerminalParts.IconRow(InspectorIcons.Folder, LinuxStrings.MemberFolderView_MemberTerminalSection_6, Violet, () => _ = OpenPickerAsync());
@@ -433,9 +435,9 @@ internal sealed class TerminalEditorView : EditorFormView
         }
         var path = TerminalParts.TextRow(LinuxStrings.MemberFolderView_MemberTerminalSection_7, "", draft.WorkspaceRoot ?? "");
         workspaceInput = path.Box;
-        Track(TerminalField.WorkspaceRoot, path, text => { draft.WorkspaceRoot = text; SyncWorkspace(); });
+        Track(TerminalField.WorkspaceRoot, (path.Row, path.Box, workspaceProblem), text => { draft.WorkspaceRoot = text; SyncWorkspace(); });
         workspaceFolder.Add(Row(TerminalParts.Disclosure(LinuxStrings.MemberFolderView_MemberTerminalSection_8, path.Row, false, _ => { })));
-        Form.Children.Add(FormSection(LinuxStrings.MemberFolderView_MemberTerminalSection_4, workspaceFolder));
+        Form.Children.Add(FormSection($"BellTeam · {LinuxStrings.MemberFolderView_MemberTerminalSection_4}", workspaceFolder));
         Children.Add(pickerLayer);
         DetachedFromVisualTree += (_, _) => ClosePicker();
         var owner = new GroupCard();
@@ -485,19 +487,26 @@ internal sealed class TerminalEditorView : EditorFormView
         if (chooseFolder is not null) chooseFolder.IsEnabled = CanBrowse;
     }
 
-    internal async Task OpenPickerAsync(string? at = null)
+    internal async Task OpenPickerAsync()
     {
         if (!CanBrowse || folderPicker is not null) return;
         var id = initial!.TerminalId;
         pickerLifetime = CancellationTokenSource.CreateLinkedTokenSource(Token);
         var folders = new TerminalFolderPickerModel(initial.Os, (path, token) => model.FoldersAsync(id, path, token), (path, token) => model.CreateFolderAsync(id, path, token), pickerLifetime.Token);
-        folderPicker = new FolderPickerView(folders, path => { workspaceInput.Text = path; ClosePicker(); }, ClosePicker);
+        folderPicker = new FolderPickerView(folders, path =>
+        {
+            draft.WorkspaceRoot = path;
+            workspaceInput.Text = path;
+            SyncWorkspace();
+            ShowProblems();
+            ClosePicker();
+        }, ClosePicker);
         pickerLayer.Children.Add(folderPicker);
         pickerLayer.IsVisible = true;
         Form.IsEnabled = false;
         folderPicker.CloseButton.Focus();
         Notify();
-        await folders.OpenAsync(at);
+        await folders.OpenAsync(null);
     }
 
     private void ClosePicker()
