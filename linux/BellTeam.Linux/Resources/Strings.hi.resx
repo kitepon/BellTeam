@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>चित्र लोड नहीं हुआ।{0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>फ़ोटो लोड नहीं हुई।</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>मूल चित्र सहेजा नहीं जा सका। दूसरा चित्र चुनें।</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>सीमाएँ हटने की पुष्टि के बाद BellTeam में दर्ज सीमाएँ मिटाएँ?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>उपयोग की सीमाएँ लोड नहीं हो सकीं। {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity में हटाई गई सीमा को BellTeam के रिकॉर्ड में भी लागू किया जाएगा। इस खाते पर दर्ज सीमा हटाएँ?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity की सीमा हटाएँ</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>प्रमाणीकरण हटाएँ</value></data>

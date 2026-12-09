@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Tidak dapat memuatkan imej. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Tidak dapat memuatkan foto.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Tidak dapat menyimpan imej asal. Pilih imej lain.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Padam rekod had BellTeam selepas mengesahkan bahawa had telah ditarik balik?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Had penggunaan tidak dapat dimuatkan. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Had yang telah pulih dalam Antigravity akan turut dikemas kini dalam rekod BellTeam. Kosongkan rekod had yang disahkan untuk akaun ini?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Kosongkan had Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Padam pengesahan</value></data>

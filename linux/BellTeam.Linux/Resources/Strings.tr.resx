@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Görsel yüklenemedi. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Fotoğraf yüklenemedi.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Orijinal görsel kaydedilemedi. Başka bir görsel seçin.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Kısıtlamaların kalktığını doğruladıktan sonra BellTeam’deki limit kayıtları temizlensin mi?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Kullanım limitleri yüklenemedi. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity'de kaldırılan limit BellTeam kayıtlarına da yansıtılacak. Bu hesapta kaydedilen limit kaldırılsın mı?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity limitini kaldır</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Kimlik doğrulamayı sil</value></data>

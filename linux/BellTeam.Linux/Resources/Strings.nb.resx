@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Kunne ikke laste bildet. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Kunne ikke laste bildet.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Kunne ikke lagre originalbildet. Velg et annet bilde.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Vil du slette BellTeams registrerte grenser etter å ha bekreftet at de er opphevet?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Kunne ikke laste inn bruksgrensene. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Grensen som ble opphevet i Antigravity, oppdateres også i BellTeams register. Vil du fjerne den registrerte grensen for denne kontoen?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Fjern Antigravity-grensen</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Slett autentisering</value></data>

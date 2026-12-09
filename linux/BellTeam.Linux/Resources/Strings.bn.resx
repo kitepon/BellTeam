@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>ছবি লোড করা যায়নি।{0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>ছবি লোড করা যায়নি।</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>মূল ছবি সংরক্ষণ করা যায়নি। অন্য ছবি বাছুন।</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>সীমাগুলি তুলে নেওয়া হয়েছে নিশ্চিত করার পর BellTeam-এর সীমার রেকর্ডগুলি মুছবেন?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>ব্যবহারের সীমা লোড করা যায়নি। {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity-তে সরানো সীমা BellTeam-এর রেকর্ডেও প্রয়োগ হবে। এই অ্যাকাউন্টে শনাক্ত সীমাটি সরাবেন?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity-এর সীমা সরান</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>প্রমাণীকরণ মুছুন</value></data>

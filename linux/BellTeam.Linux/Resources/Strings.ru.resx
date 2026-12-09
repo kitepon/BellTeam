@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Не удалось загрузить изображение. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Не удалось загрузить фото.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Не удалось сохранить исходное изображение. Выберите другое.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Удалить записи об ограничениях из BellTeam после подтверждения, что ограничения сняты?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Не удалось загрузить ограничения использования. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Ограничение, снятое в Antigravity, будет снято и в записях BellTeam. Снять ограничение, подтверждённое для этого аккаунта?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Снять ограничение Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Удалить данные входа</value></data>

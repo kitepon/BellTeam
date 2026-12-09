@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>છબી લોડ થઈ શકી નહીં. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>ફોટો લોડ થઈ શક્યો નહીં.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>મૂળ છબી સાચવી શકાઈ નહીં. બીજી છબી પસંદ કરો.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>મર્યાદાઓ દૂર થઈ ગઈ છે તેની ખાતરી કર્યા પછી BellTeamમાં નોંધાયેલી મર્યાદાઓ સાફ કરવી છે?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>વપરાશની મર્યાદાઓ લોડ થઈ શકી નથી. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity માં હટાવેલી મર્યાદા BellTeamના રેકોર્ડમાં પણ લાગુ થશે. આ ખાતા માટે નોંધાયેલી મર્યાદા હટાવવી?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravityની મર્યાદા હટાવો</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>પ્રમાણીકરણ કાઢો</value></data>

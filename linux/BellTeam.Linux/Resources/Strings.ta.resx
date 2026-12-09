@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>படத்தை ஏற்ற முடியவில்லை. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>படத்தை ஏற்ற முடியவில்லை.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>மூலப் படத்தைச் சேமிக்க முடியவில்லை. வேறு படத்தைத் தேர்வுசெய்யுங்கள்.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>வரம்புகள் நீக்கப்பட்டதை உறுதிசெய்த பிறகு BellTeam பதிவுகளை அழிக்கவா?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>பயன்பாட்டு வரம்புகளை ஏற்ற முடியவில்லை. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity-இல் நீக்கப்பட்ட வரம்பை BellTeam பதிவிலும் புதுப்பிக்கும். இந்தக் கணக்கில் உறுதிசெய்த வரம்பை நீக்கவா?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity வரம்பை நீக்கு</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>அங்கீகாரத்தை நீக்கு</value></data>

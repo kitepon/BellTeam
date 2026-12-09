@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Imaginea nu a putut fi încărcată. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Fotografia nu a putut fi încărcată.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Imaginea originală nu a putut fi salvată. Alege altă imagine.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Ștergi înregistrările limitelor din BellTeam după ce confirmi că limitele au fost ridicate?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Limitele de utilizare nu au putut fi încărcate. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Limita ridicată în Antigravity va fi eliminată și din evidența BellTeam. Ștergi limita înregistrată pentru acest cont?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Șterge limita Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Șterge autentificarea</value></data>

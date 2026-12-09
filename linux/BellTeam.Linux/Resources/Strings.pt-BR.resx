@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Não foi possível carregar a imagem. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Não foi possível carregar a foto.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Não foi possível salvar a imagem original. Escolha outra imagem.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Limpar os registros de limites do BellTeam após confirmar que os limites foram removidos?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Não foi possível carregar os limites de uso. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>A remoção do limite no Antigravity também será refletida nos registros do BellTeam. Remover o limite confirmado nesta conta?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Remover limite do Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Remover autenticação</value></data>

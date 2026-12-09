@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>చిత్రాన్ని లోడ్ చేయలేకపోయాం. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>ఫోటోను లోడ్ చేయలేకపోయాం.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>అసలు చిత్రాన్ని సేవ్ చేయలేకపోయాం. మరో చిత్రాన్ని ఎంచుకోండి.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>పరిమితులు తొలగినట్లు నిర్ధారించుకున్న తర్వాత BellTeamలోని పరిమితుల నమోదులను తొలగించాలా?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>వినియోగ పరిమితులను లోడ్ చేయలేకపోయాం. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity లో తొలగిన పరిమితిని BellTeam రికార్డులోనూ ప్రతిబింబిస్తాం. ఈ ఖాతాలో గుర్తించిన పరిమితిని తొలగించాలా?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity పరిమితిని తొలగించు</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>ప్రమాణీకరణను తొలగించు</value></data>

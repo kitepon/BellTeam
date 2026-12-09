@@ -9,13 +9,23 @@ internal sealed class ClaudeLimitResetWindow : EditorWindow
 {
     internal bool? Available { get; private set; }
 
-    public ClaudeLimitResetWindow(HarnessAccountsApi api, AccountSlot slot, ObservedAccountLimit[] observed, CancellationToken parent, string harness = "claude")
-        : base(harness == "antigravity" ? LinuxStrings.AntigravityLimitReset_Title : LinuxStrings.ClaudeLimitReset_Title(AccountText.SlotName(slot.Slot)), parent)
+    public ClaudeLimitResetWindow(HarnessAccountsApi api, AccountSlot slot, ObservedAccountLimit[] observed, CancellationToken parent, string harness = "claude", string? harnessName = null)
+        : base(harness switch
+        {
+            "claude" => LinuxStrings.ClaudeLimitReset_Title(AccountText.SlotName(slot.Slot)),
+            "antigravity" => LinuxStrings.AntigravityLimitReset_Title,
+            _ => $"{harnessName ?? harness} · {AccountText.SlotName(slot.Slot)}"
+        }, parent)
     {
         Height = 440;
         MinHeight = 340;
         Heading(Title!);
-        var notice = Text(harness == "antigravity" ? LinuxStrings.AntigravityLimitReset_Confirm : LinuxStrings.ClaudeLimitReset_Confirm, 14, Ink);
+        var notice = Text(harness switch
+        {
+            "claude" => LinuxStrings.ClaudeLimitReset_Confirm,
+            "antigravity" => LinuxStrings.AntigravityLimitReset_Confirm,
+            _ => LinuxStrings.AccountLimits_Confirm
+        }, 14, Ink);
         var limits = Text(Describe(slot.Limits), 13, Muted);
         notice.TextWrapping = limits.TextWrapping = TextWrapping.Wrap;
         Body.Children.Add(notice);
@@ -43,7 +53,6 @@ internal sealed class ClaudeLimitResetWindow : EditorWindow
     private static string Describe(AccountLimit[] limits)
     {
         if (limits.Length == 0) return LinuxStrings.ClaudeLimitReset_None;
-        var now = DateTimeOffset.Now;
-        return string.Join('\n', limits.Select(limit => AccountText.LimitText(limit.Scope, limit.ResetAt, now)));
+        return string.Join('\n', limits.Select(AccountText.ScopedLimitText));
     }
 }

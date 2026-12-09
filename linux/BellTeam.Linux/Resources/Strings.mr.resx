@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>प्रतिमा लोड करता आली नाही. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>फोटो लोड करता आला नाही.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>मूळ प्रतिमा जतन करता आली नाही. दुसरी प्रतिमा निवडा.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>मर्यादा हटवल्याची खात्री झाल्यावर BellTeam मधील मर्यादांच्या नोंदी हटवायच्या का?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>वापराच्या मर्यादा लोड करता आल्या नाहीत. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity मध्ये हटवलेली मर्यादा BellTeam च्या नोंदीतही लागू होईल. या खात्यासाठी नोंदलेली मर्यादा हटवायची?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity ची मर्यादा हटवा</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>प्रमाणीकरण हटवा</value></data>

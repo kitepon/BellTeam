@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της εικόνας. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της φωτογραφίας.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση της αρχικής εικόνας. Επιλέξτε άλλη εικόνα.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Να διαγραφούν οι καταγραφές ορίων του BellTeam αφού επιβεβαιωθεί ότι τα όρια έχουν αρθεί;</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των ορίων χρήσης. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Το όριο που άρθηκε στο Antigravity θα ενημερωθεί και στην καταγραφή του BellTeam. Να αρθεί το όριο αυτού του λογαριασμού;</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Άρση ορίου Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Διαγραφή διαπιστευτηρίων</value></data>

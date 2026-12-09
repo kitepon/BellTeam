@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Bilden kunde inte läsas in. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Fotot kunde inte läsas in.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Originalbilden kunde inte sparas. Välj en annan bild.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Vill du rensa gränsposterna i BellTeam när du har bekräftat att gränserna har upphävts?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Det gick inte att läsa in användningsgränserna. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Gränsen som hävts i Antigravity uppdateras även i BellTeams register. Vill du häva den registrerade gränsen för detta konto?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Häv Antigravity-gräns</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Ta bort autentisering</value></data>

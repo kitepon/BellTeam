@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Nije moguće učitati sliku. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Nije moguće učitati fotografiju.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Nije moguće spremiti izvornu sliku. Odaberite drugu.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Izbrisati zapise o ograničenjima iz BellTeama nakon potvrde da su ograničenja ukinuta?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Ograničenja korištenja nije moguće učitati. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Ograničenje koje je Antigravity uklonio uklonit će se i iz zapisa BellTeam. Ukloniti ograničenje potvrđeno za ovaj račun?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Ukloni ograničenje za Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Ukloni autentifikaciju</value></data>

@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>No s'ha pogut carregar la imatge. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>No s'ha pogut carregar la foto.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>No s'ha pogut desar la imatge original. Tria'n una altra.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Voleu esborrar els registres dels límits de BellTeam després de confirmar que s’han aixecat?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>No s’han pogut carregar els límits d’ús. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>El límit restablert a Antigravity també s'aplicarà als registres de BellTeam. Vols esborrar el límit detectat per a aquest compte?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Esborra el límit d'Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Elimina l'autenticació</value></data>

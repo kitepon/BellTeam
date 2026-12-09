@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>画像を読み込めませんでした。{0}</value><comment>{0} = error.Message;  | sites: AvatarEditor.cs:113 LoadAsync: ShowStatus() ; AvatarTile.cs:43 LoadAsync: SetTip() ; AvatarTile.cs:50 LoadAsync: SetTip() | ja chars: 17</comment></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>写真を読み込めませんでした。</value><comment> | sites: AvatarEditor.cs:156 TryUse: error.Text = ...;  | ja chars: 14</comment></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>元画像を保存できませんでした。別の画像を選んでください。</value><comment> | sites: AvatarEditor.cs:160 TryUse: error.Text = ...;  | ja chars: 28</comment></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>利用上限が解除されたことを確認したら、BellTeamに残っている上限の記録を消去しますか？</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>利用上限を読み込めませんでした。{0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity で解除された上限を、BellTeam の記録にも反映します。このアカウントで確認した上限を解除しますか？</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity の上限を解除</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>認証を削除</value></data>

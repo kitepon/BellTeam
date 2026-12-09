@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>ਚਿੱਤਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ।{0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>ਫੋਟੋ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>ਮੂਲ ਚਿੱਤਰ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਿਆ।ਹੋਰ ਚਿੱਤਰ ਚੁਣੋ।</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>ਸੀਮਾਵਾਂ ਹਟਾਏ ਜਾਣ ਦੀ ਪੁਸ਼ਟੀ ਤੋਂ ਬਾਅਦ BellTeam ਵਿੱਚ ਦਰਜ ਸੀਮਾਵਾਂ ਮਿਟਾਉਣੀਆਂ ਹਨ?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>ਵਰਤੋਂ ਦੀਆਂ ਸੀਮਾਵਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity ਵਿੱਚ ਹਟਾਈ ਸੀਮਾ BellTeam ਦੇ ਰਿਕਾਰਡ ਵਿੱਚ ਵੀ ਲਾਗੂ ਹੋਵੇਗੀ।ਇਸ ਖਾਤੇ ਲਈ ਦਰਜ ਸੀਮਾ ਹਟਾਉਣੀ ਹੈ?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity ਦੀ ਸੀਮਾ ਹਟਾਓ</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>ਪ੍ਰਮਾਣਿਕਤਾ ਮਿਟਾਓ</value></data>
