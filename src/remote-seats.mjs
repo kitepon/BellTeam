@@ -65,6 +65,7 @@ child.stdin.end(parts.join(''))`
 // the exact JSON. Pages stay well under the total argv limit.
 const ARG_PIECE = 96 * 1024, PAGE_BYTES = 1024 * 1024, PAGES_PER_TURN = 64
 const CODEX_LAUNCH_CONTEXT_MAX = 64 * 1024
+const CODEX_CONTEXT_REFUSAL = /^aiterm: AGENT_LAUNCH_NOT_STARTED: append_system_prompt must be non-empty and at most 64 KiB for codex-cli \(it travels in argv\)(?:\r?\n|$)/u
 export function pieces(text) {
   const out = []
   let piece = '', bytes = 0
@@ -116,10 +117,11 @@ export class RemoteSeats {
     try {
       const { terminal, remote, forward, cwd, accountOwner } = await this.target(bot, harness)
       const compose = memory => this.launchContext(bot.id, { sessionName, shortTermMemory: memory }, context)
+      const codexWithHandoff = ['codex-cli', 'codex-machine'].includes(args.harness) && shortTermMemory?.trim()
       let { text } = await compose(shortTermMemory)
-      if (['codex-cli', 'codex-machine'].includes(args.harness)
-        && Buffer.byteLength(text) > CODEX_LAUNCH_CONTEXT_MAX && shortTermMemory?.trim()) {
-        const base = (await compose('')).text
+      let base
+      if (codexWithHandoff && Buffer.byteLength(text) > CODEX_LAUNCH_CONTEXT_MAX) {
+        base = (await compose('')).text
         const budget = CODEX_LAUNCH_CONTEXT_MAX - Buffer.byteLength(base)
         if (budget >= 0) {
           const memory = Buffer.from(shortTermMemory.trim())
@@ -157,6 +159,11 @@ export class RemoteSeats {
           mcp_config: { mcpServers: { ...userServers, bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } } },
         claudeLogin,
         route,
+        ...(codexWithHandoff ? { contextAfterRefusal: async error => {
+          if (error?.aitermResponseReturned !== true || error.launch || !CODEX_CONTEXT_REFUSAL.test(error.message)) return null
+          base ??= (await compose('')).text
+          return base !== text && base.trim() && Buffer.byteLength(base) <= CODEX_LAUNCH_CONTEXT_MAX ? base : null
+        } } : {}),
         // CREDENTIAL_NOT_LOADED / CREDENTIAL_REVISION_STALE on agent_launch: load again and launch once more (R13), only for
         // the same target intent. A changed owner, binding, host or folder would mix the prepared login/options with another
         // target, so it is not started; terminals' observer drains it and the next wake prepares afresh.
