@@ -216,11 +216,17 @@ test('a remote Codex input-budget refusal retries once without the handoff and p
 })
 
 test('delivery wake reconnects only to the proven managed remote seat after SESSION_EXISTS', async t => {
-  for (const outcome of ['managed', 'unmanaged', 'different launch', 'input uncertain']) {
+  for (const outcome of ['managed', 'unmanaged', 'different launch', 'observation unavailable', 'input uncertain']) {
     await t.test(outcome, async t => {
       const { root, calls, transport, member, remote } = await transportFixture()
       t.after(() => rm(root, { recursive: true, force: true }))
       const target = { ssh: { host: 'mac', user: 'quo' } }
+      const priorTarget = { ssh: { host: 'mac-verified', user: 'quo' } }
+      const unrelatedSession = 'bot-bbbb2222'
+      const prior = { remote: priorTarget, forward: { id: 'mac-1' } }
+      remote.seats.routes.add(unrelatedSession, member.terminalId, prior)
+      if (outcome === 'different launch') remote.seats.routes.add(member.session, member.terminalId, prior)
+      const priorSessionTarget = outcome === 'different launch' ? priorTarget : undefined
       const launchId = '7'.repeat(32)
       const capturedAt = '2026-12-09T16:00:00.000Z'
       const saved = { generation: 'g0', capturedAt, botId: member.id, harness: 'claude-code',
@@ -234,17 +240,22 @@ test('delivery wake reconnects only to the proven managed remote seat after SESS
       const base = { call: async (name, args, options) => {
         calls.push({ name, args })
         options?.admissionCheck?.()
-        if (name === 'pty_send' && !args.remote)
+        if (name === 'pty_send' && args.remote !== target)
           throw Object.assign(code('AGENT_SESSION_REQUIRED'), { effect: 'not_started', aitermResponseReturned: true })
+        if (name === 'pty_observe' && args.remote === target && outcome === 'observation unavailable') throw code('UNREACHABLE')
         if (name === 'pty_observe') return { structuredContent: {
-          schema: 'aiterm.pty-observe-result.v1', session_id: member.session, exists: Boolean(args.remote),
-          launch_id: args.remote && outcome !== 'unmanaged' ? launchId : null,
-          state: args.remote ? 'idle' : 'missing', pane_alive: Boolean(args.remote),
+          schema: 'aiterm.pty-observe-result.v1', session_id: args.session_id, exists: args.remote === target,
+          launch_id: args.remote === target && outcome !== 'unmanaged' ? launchId : null,
+          state: args.remote === target ? 'idle' : 'missing', pane_alive: args.remote === target,
           harness: outcome === 'unmanaged' ? null : 'claude-machine',
         } }
         if (name === 'ensure_forward') return { structuredContent: { port: 4183 } }
-        if (name === 'agent_launch') throw Object.assign(
-          new Error('aiterm: SESSION_EXISTS: session is already present'), { aitermResponseReturned: true })
+        if (name === 'agent_launch') {
+          assert.equal(args.remote, target)
+          assert.equal((await remote.seats.routes.withRoute({ session_id: member.session })).remote, priorSessionTarget)
+          assert.equal((await remote.seats.routes.withRoute({ session_id: unrelatedSession })).remote, priorTarget)
+          throw Object.assign(new Error('aiterm: SESSION_EXISTS: session is already present'), { aitermResponseReturned: true })
+        }
         assert.equal(name, 'pty_send')
         return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: {} } }
       } }
@@ -262,11 +273,16 @@ test('delivery wake reconnects only to the proven managed remote seat after SESS
       } else await assert.rejects(sent, /SESSION_EXISTS/u)
       assert.equal(calls.filter(call => call.name === 'agent_launch').length, 1)
       assert.deepEqual(calls.filter(call => call.name === 'pty_send').map(call => call.args.remote),
-        outcome === 'managed' ? [undefined, target] : [undefined])
-      assert.deepEqual(calls.filter(call => call.name === 'pty_observe' && call.args.remote).map(call => call.args.remote),
+        outcome === 'managed' ? [priorSessionTarget, target] : [priorSessionTarget])
+      assert.deepEqual(calls.filter(call => call.name === 'pty_observe' && call.args.remote === target).map(call => call.args.remote),
         outcome === 'input uncertain' ? [] : [target])
       assert.equal(calls.some(call => call.name === 'pty_close'), false)
       assert.deepEqual(remote.log.filter(entry => entry.op === 'revoke').map(entry => entry.request.ref), [{ opaque: true }])
+      if (outcome !== 'managed') {
+        await transport.client.call('pty_observe', { session_id: member.session })
+        await transport.client.call('pty_observe', { session_id: unrelatedSession })
+        assert.deepEqual(calls.slice(-2).map(call => call.args.remote), [priorSessionTarget, priorTarget])
+      }
     })
   }
 })

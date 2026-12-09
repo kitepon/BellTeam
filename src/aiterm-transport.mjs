@@ -805,8 +805,9 @@ export class AitermTransport {
       // One login per slot (harness-accounts.md 2026-11-11): every slot passes its login; legacy 1st adds nothing in the launcher.
       let claudeLogin = account?.slot ?? null
       const baseArgs = launchArgs
+      const remoteOptions = { shortTermMemory, context: { membersLease }, slot: account?.slot ?? null, harness, deferRoute: true }
       if (isRemoteBot(bot)) {
-        remote = await this.remoteSeats.prepare(bot, launchArgs, { shortTermMemory, context: { membersLease }, slot: account?.slot ?? null, harness })
+        remote = await this.remoteSeats.prepare(bot, launchArgs, remoteOptions)
         launchArgs = remote.args
         claudeLogin = remote.claudeLogin
         this.membersAdmission.assertLease(membersLease)
@@ -852,6 +853,7 @@ export class AitermTransport {
               && (!activeRecord.launchId || activeRecord.launchId === existing.launch_id)) {
               await remote.revoke()
               check()
+              remote.registerRoute()
               this.seatHarnesses.set(bot.id, { session: currentSession, harness })
               this.remoteSeats.launched(bot, existing, { route: remote.route, cwd: remote.args.cwd })
               await this.recordRuntimeLaunch(currentSession, activeRecord, harness, {
@@ -870,11 +872,12 @@ export class AitermTransport {
           this.requireStopVersion(bot.id, version)
           admissionCheck?.()
           process.stderr.write(`BellTeam Aiterm: hibernated seat not resumed, starting fresh: ${bot.id}: ${resumeRefusal(error)}\n`)
-          await this.changeSession(bot, 'pty_close', { session_id: launchArgs.session_name })
+          await this.changeSession(bot, 'pty_close', { session_id: launchArgs.session_name,
+            ...(remote?.route ? { remote: remote.route.remote } : {}) })
           // Closing a held remote seat revokes the credential of that name, so the fresh launch gets its own.
           if (remote) {
             issuedLaunch = false
-            remote = await this.remoteSeats.prepare(bot, baseArgs, { shortTermMemory, context: { membersLease }, slot: account?.slot ?? null, harness })
+            remote = await this.remoteSeats.prepare(bot, baseArgs, remoteOptions)
             launchArgs = remote.args
             claudeLogin = remote.claudeLogin
           }
@@ -900,6 +903,7 @@ export class AitermTransport {
       }
       if (selectedAcp && !machineSkipped) requireAcpReceipt(launch?.structuredContent, launchArgs.session_name, selectedAcp)
       if (remote) {
+        remote.registerRoute?.()
         await remote.activate?.()
         this.remoteSeats.launched(bot, launch?.structuredContent, { route: remote.route ?? null, cwd: remote.args.cwd })
       }
@@ -918,6 +922,10 @@ export class AitermTransport {
         void this.accounts.setSeat(bot.id, '1st', null).catch(() => {})
     } catch (error) {
       if (counted) this.launchGate.abandon?.(counted)
+      if (remote && issuedLaunch) {
+        if (refusalName(error, ['SESSION_EXISTS'])) issuedLaunch = false
+        else remote.registerRoute?.()
+      }
       // a451 N5: a local launch Aiterm answered with a failure while usage says installed: the CLI may be gone, so usage looks again once.
       if (!remote && issuedLaunch && !launch) error = await this.recheckedCliRefusal(bot) ?? error
       // A credential issued for a launch that was never issued is revoked; a launch possibly running keeps its own.
