@@ -405,8 +405,11 @@ export class HarnessAccounts {
   }
 
   // Only positively identified limits may change the provider. The normal Claude slot policy also handles ambiguous reports.
-  bothLimited(model) {
-    return ACCOUNT_SLOTS.every(slot => this.limitFor('claude', slot, model).some(entry =>
+  // Judged over the logged-in slots only (resolveSlot's usable set): a signed-out 2nd never blocks the fallback. No usable slot: false.
+  async bothLimited(model) {
+    const stamps = await this.stamps('claude')
+    const usable = ACCOUNT_SLOTS.filter(slot => stamps[slot] !== null && !this.signedOutEntry('claude', slot, stamps[slot]))
+    return usable.length > 0 && usable.every(slot => this.limitFor('claude', slot, model).some(entry =>
       (entry.scopeConfirmed === true || entry.resetSource === 'usage' || parseLimitText(entry.text).scope === entry.scope)
       && (entry.resetAt === null || Date.parse(entry.resetAt) > this.now())))
   }

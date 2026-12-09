@@ -459,3 +459,16 @@ test('F19: slot choice, renewDue and selection read the slot stamps in ONE seat 
     assert.deepEqual(calls, ['stamps'], 'renewDue: one seat process (it was three)')
   } finally { await chmod(parent, 0o711) }
 })
+
+test('bothLimited judges only logged-in slots: a signed-out 2nd does not block the fallback', async t => {
+  const { home, accounts } = await setup(t)
+  const token = async slot => { await mkdir(join(home, `.bellteam-accounts/claude/${slot}`), { recursive: true }); await writeFile(join(home, `.bellteam-accounts/claude/${slot}/oauth-token`), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') }
+  const limit = slot => accounts.recordLimit({ harness: 'claude', slot, model: 'sonnet', text: "You've hit your weekly limit · resets Nov 10, 8am (UTC)" })
+  assert.equal(await accounts.bothLimited('sonnet'), false) // no usable slot
+  await token('1st'); await limit('1st')
+  assert.equal(await accounts.bothLimited('sonnet'), true) // 1st limited, 2nd logged out
+  await token('2nd')
+  assert.equal(await accounts.bothLimited('sonnet'), false) // 2nd logged in and free
+  await limit('2nd')
+  assert.equal(await accounts.bothLimited('sonnet'), true) // both logged in and limited
+})

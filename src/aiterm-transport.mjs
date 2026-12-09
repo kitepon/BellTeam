@@ -2994,9 +2994,9 @@ export class AitermTransport {
       const configured = configuredFallback(bot, record, skip)
       return configured && !sameFallbackSteps(current.steps, configured.steps) ? configured : current
     }
-    if (!this.rateLimitFallback || this.accounts.bothLimited?.(bot.model) !== true || !await this.ownerAccountDomain(bot)) return null
+    if (!this.rateLimitFallback || await this.accounts.bothLimited?.(bot.model) !== true || !await this.ownerAccountDomain(bot)) return null
     const record = await this.rateLimitFallback().catch(() => null)
-    return this.accounts.bothLimited(bot.model) === true ? configuredFallback(bot, record, skip) : null
+    return await this.accounts.bothLimited(bot.model) === true ? configuredFallback(bot, record, skip) : null
   }
 
   // The Antigravity account's individual quota is one registry limit (harness-accounts.md "Provider account limits"), read here only.
