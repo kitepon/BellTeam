@@ -123,7 +123,7 @@ The inline activity disclosure adapts the interaction in T3 Code's [MessagesTime
 
 ## Terminal workspace and member assignment
 
-Linux and Android share the Terminal and Member editors. The Terminal add form shows the workspace default for the selected OS and SSH user; the server resolves the default on registration. In the edit form, the existing folder picker reads the registered terminal's directories and can create a folder. Choosing a folder updates the draft; saving writes `workspaceRoot` to the terminal. The Member editor selects the terminal or This BellTeam and sends only `terminalId` for the assignment. The server derives the seat directory under the current workspace root.
+Linux and Android share Terminal details and the Terminal and Member editors. The detail shows the registered workspace folder when the server supplies it and refreshes from the saved terminal record. Both editors use Core's localized folder errors with the selected terminal OS. The Terminal add form shows the workspace default for the selected OS and SSH user; the server resolves the default on registration. In the edit form, the existing folder picker reads the registered terminal's directories and can create a folder. Choosing a folder updates the draft; saving writes `workspaceRoot` to the terminal. The Member editor selects the terminal or This BellTeam and sends only `terminalId` for the assignment. The server derives the seat directory under the current workspace root.
 
 ```mermaid
 flowchart LR
@@ -131,6 +131,11 @@ flowchart LR
   picker -->|GET folders or POST folder for the registered terminal| terminals[Terminals HTTP API]
   picker -->|Chosen absolute path| terminal
   terminal -->|PUT terminal registration with workspaceRoot| terminals
+  terminals -->|Registered terminal with workspaceRoot| detail[Shared Terminal detail]
+  terminals -->|Folder refusal code| errors[Core localized terminal error text]
+  members -->|Folder refusal code| errors
+  errors -->|Message for the selected OS| terminal
+  errors -->|Message for the selected OS| member
   member[Shared Member editor] -->|GET list of registered terminals| terminals
   member -->|POST or PATCH profile with terminalId| members[Members HTTP API]
   terminals -->|Current terminal workspace root| members
