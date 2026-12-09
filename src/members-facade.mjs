@@ -89,7 +89,11 @@ export function createMembersFacade({ request, callback, admission, projection }
     update: async (botId, changes, context) => withFolderCheck(await invoke('profile.update', { botId, changes }, context)),
     prepareStartupContext: async (botId, shortTermMemory, context) => { await invoke('profile.startup', { botId, shortTermMemory }, context) },
     // Remote seat C1/C6 (modules/members/remote-seat.md); execution calls this instead of prepareStartupContext.
-    launchContext: async (botId, { sessionName, shortTermMemory }, context) => (await invoke('profile.launchContext', { botId, sessionName, shortTermMemory }, context)).launchContext,
+    launchContext: async (botId, { sessionName, shortTermMemory, forkCwd }, context) => (
+      await invoke('profile.launchContext', {
+        botId, sessionName, shortTermMemory, ...(forkCwd === undefined ? {} : { forkCwd }),
+      }, context)
+    ).launchContext,
     docs: {
       list: async (botId, context) => (await invoke('docs.list', { botId }, context)).files,
       read: (botId, path, context) => invoke('docs.read', { botId, path }, context),

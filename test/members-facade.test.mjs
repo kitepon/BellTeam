@@ -43,6 +43,31 @@ test('fresh identity read never uses the display projection and finished callbac
   assert.throws(() => f.admission.assertReadPin(used))
   await assert.rejects(f.bots.updateFastMode(bot.id, false, { membersLease: used }), { status: 503 })
 })
+test('launch context forwards a trusted fork cwd and omits it for other requests', async () => {
+  const admission = new MembersAdmission()
+  const lease = admission.enter()
+  const calls = []
+  const launchContext = { text: 'instructions', revision: '0123456789abcdef' }
+  const { bots } = createMembersFacade({
+    admission, projection: {},
+    async request(method, params, context) {
+      assert.equal(method, 'profile.launchContext')
+      assert.equal(context.membersLease, lease)
+      calls.push(params)
+      return { launchContext }
+    },
+  })
+  const options = { sessionName: 'session', shortTermMemory: 'handoff' }
+  const forkCwd = 'C:\\Users\\member\\Legacy Workspace'
+  assert.deepEqual(await bots.launchContext(bot.id, options, { membersLease: lease }), launchContext)
+  await bots.launchContext(bot.id, { ...options, forkCwd }, { membersLease: lease })
+  assert.deepEqual(calls, [
+    { botId: bot.id, ...options },
+    { botId: bot.id, ...options, forkCwd },
+  ])
+  admission.finish(lease)
+})
+
 test('malformed response is unknown and never retried', async () => {
   const admission = new MembersAdmission(), calls = []
   const f = createMembersFacade({ admission, projection: {}, request: async (...args) => { calls.push(args); return { profiles: 'bad' } } })
