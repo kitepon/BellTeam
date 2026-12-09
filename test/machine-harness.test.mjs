@@ -285,7 +285,7 @@ test('Grok and Cursor use ACP only for a proved fresh seat or a matching saved m
     const calls = []
     let observation, refusal, returnedHarness
     const transport = new AitermTransport({ runtimeLaunchesPath: join(project, `${provider}.json`), handoffContext: async () => '',
-      captureRuntime: async () => ({ generation: 'g' }), client: { async call(tool, args) {
+      localSeatMcp: { internalPort: 4187, callBridgeEnabled: () => true }, captureRuntime: async () => ({ generation: 'g' }), client: { async call(tool, args) {
         calls.push([tool, args])
         if (tool === 'pty_observe') return { structuredContent: observation }
         assert.equal(tool, 'agent_launch')
@@ -318,6 +318,10 @@ test('Grok and Cursor use ACP only for a proved fresh seat or a matching saved m
     calls.length = 0
     await transport.resumePreviouslyActive(bot, { harness: machine, sessionId: bot.session, launchId: launch })
     assert.deepEqual(launchCalls().map(args => [args.harness, args.require_existing_resume]), [[machine, true]])
+    const headers = { 'X-Bellteam-Seat': '${AITERM_SESSION_ID}', 'X-Bellteam-Launch-Id': '${AITERM_AGENT_LAUNCH_ID}' }
+    const entry = path => ({ type: 'http', url: `http://127.0.0.1:4187${path}`, headers, replace: true })
+    assert.deepEqual(launchCalls()[0].mcp_config, provider === 'grok'
+      ? { mcpServers: { bellteam: entry('/mcp'), 'call-bridge': entry('/mcp/call-bridge') } } : undefined)
     assert.equal(transport.runtimeLaunches[bot.session].launchId, resumed)
     calls.length = 0
     await assert.rejects(transport.forkInquiry(bot, 'fork', { forkId: 'one' }), { code: 'FORK_UNAVAILABLE', effect: 'not_started', status: 409 })

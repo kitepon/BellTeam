@@ -89,7 +89,7 @@ flowchart TD
 | Provider evidence | Claude's account registry supplies start and home recovery. Bound `codex_rollout`, `grok_acp` free allowance and `cursor_transcript` exhaustion enter the shared registry on the Owner account domain; a later dispatch skips the matching pool. A bound Antigravity machine `antigravity_acp` result records either `third_party` (`third_party_quota_reached`, Aiterm 0.70.139) or `individual` (`individual_quota_reached`, Aiterm 0.70.146) in the shared account registry. The third-party limit skips non-Gemini steps and the individual account limit applies to all Antigravity steps. Launch, harness, vendor session and single outstanding input must match. Use the local pinned client or the exact explicit remote route. Generic 429, unbound CLI results, and terminal-bound routes without that metadata do not advance. |
 | Temporary seat | Persist the home and selected index under the new session name in Execution's runtime launch records before moving the session pointer. Keep the member's saved harness, model, effort and speed. Wake the reserved target on demand and preserve its model and effort across engine replacement. Native histories stay with their provider. Throughline supplies the handoff. |
 | Screen and fork | Classify the current temporary session from its launch record when its harness differs from the saved home. ACP screen reads use observation. ACP forks return the existing typed 409 before native launch. |
-| Delivery | Preserve the existing keyed Claude limit-end continuation, including armed hold handling. An uncertain or stale completion cannot advance the session or repeat a turn. A terminal limit on a selected fallback can move the pointer for later deliveries. |
+| Delivery | Preserve the existing keyed Claude limit-end continuation, including armed hold handling. An uncertain or stale completion cannot advance the session or repeat a turn. A bound terminal limit on a selected fallback moves the pointer to the next eligible step and enqueues one continuation. When the order is exhausted the pointer returns home and the durable continuation enters the existing rate-limit wait while all matching accounts remain limited. |
 
 ```mermaid
 flowchart LR
@@ -106,7 +106,10 @@ flowchart LR
   Pointer --> Seat[Current session launch record]
   Seat -->|ACP harness| Observe[Screen observes and fork refuses before launch]
   Wake --> Evidence[Bound terminal evidence and matching receiver session metadata]
-  Evidence -->|Antigravity individual quota: record in the account registry| Match
+  Evidence -->|Bound quota: record in the account registry| Match
+  Evidence -->|Fallback turn stopped| Advance[Advance to the next eligible step or return home]
+  Advance --> Continued[Queue the continuation on the normal delivery path]
+  Continued -->|Still limited| Held[Receipt awaits quota release]
   Pointer -->|Non-Claude home until passed| Home
   Evidence -->|Confirmed terminal exhaustion| Eligible[Apply confirmed provider quota scope]
   Eligible --> Ordered

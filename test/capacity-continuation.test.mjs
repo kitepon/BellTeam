@@ -9,6 +9,7 @@ import { BotAdministration } from '../src/bot-administration.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { CapacityContinuation, recoverableTurnFailure, continuationKeyOf } from '../src/capacity-continuation.mjs'
 import { HarnessAccounts } from '../src/harness-accounts.mjs'
+import { DurableMessageReceipts } from '../src/durable-message-receipts.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 
 const tick = () => new Promise(resolve => setImmediate(resolve))
@@ -55,7 +56,7 @@ async function fixture(t, { failures = 1, onAuth = () => {}, changeFailure = x =
     if (name === 'pty_close') return { structuredContent: { session_id: args.session_id } }
     if (name === 'agent_launch') {
       const launchId = randomUUID().replaceAll('-', '')
-      launched.set(args.session_name, { harness: args.harness, launchId })
+      launched.set(args.session_name, { harness: args.harness, launchId, vendorSessionId: home?.launchedVendorSessionId })
       return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name ?? bot.id,
         harness: args.harness, launch_id: launchId, startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
     }
@@ -307,11 +308,13 @@ async function sharedQuotaFallback(t, target, nativeHarness, provider = 'codex')
   assert.equal(skipForAnother(first), true)
   if (provider === 'codex') assert.equal(providerRows[0].resetAt, retryAt)
   if (target === provider) {
+    assert.doesNotMatch(nextSession, /-1st-fallback[0-9a-f]{32}$/u, 'the exhausted pointer returns home')
     assert.deepEqual(launches().map(x => x.args.model), [first.model], 'a second model on the same exhausted account stays uncalled')
     await assert.rejects(() => f.transport.dispatch(f.bots.get(f.bot.id), 'blocked', []), { code: 'BOT_RATE_LIMIT_WAIT' })
     return
   }
   assert.notEqual(nextSession, planSession)
+  assert.equal(f.calls.filter(x => x.accepted).at(-1).args.session_id, nextSession, 'the continuation wakes the next seat immediately')
   await f.start()
   await f.settle()
   assert.equal(f.bots.get(f.bot.id).session, nextSession, 'an ordinary throttle does not change the selection')
@@ -321,7 +324,7 @@ async function sharedQuotaFallback(t, target, nativeHarness, provider = 'codex')
   ])
   const sentInputs = f.calls.filter(x => x.name === 'pty_send' && x.accepted)
   assert.equal(sentInputs.filter(x => /継続キー/.test(x.args.text)).length, 1)
-  assert.equal(sentInputs.length, advanceInput + 1, 'each original or continuation input is accepted once')
+  assert.equal(sentInputs.length, advanceInput + 2, 'each original or continuation input is accepted once')
   recovered = true
   await accounts.rereadLimits()
   await f.settle()
@@ -334,15 +337,15 @@ async function sharedQuotaFallback(t, target, nativeHarness, provider = 'codex')
 }
 
 for (const [target, nativeHarness] of [
-  ['claude', 'claude-machine'], ['codex', 'codex-cli'], ['grok', 'grok-cli'],
-  ['cursor', 'cursor-cli'], ['antigravity', 'antigravity-machine'],
+  ['claude', 'claude-machine'], ['codex', 'codex-machine'], ['grok', 'grok-machine'],
+  ['cursor', 'cursor-machine'], ['antigravity', 'antigravity-machine'],
 ]) {
   test(`shared quota fallback keeps the home, advances to configured ${target}, and returns after recovery`,
     t => sharedQuotaFallback(t, target, nativeHarness))
 }
 
 test('a bound Grok ACP free-allowance error advances the shared fallback', t =>
-  sharedQuotaFallback(t, 'codex', 'codex-cli', 'grok'))
+  sharedQuotaFallback(t, 'codex', 'codex-machine', 'grok'))
 
 test('bound Cursor CLI Other Models quota skips that model for another member and keeps other models eligible', async t => {
   const home = await mkdtemp(join(tmpdir(), 'cursor-shared-quota-'))
@@ -473,7 +476,7 @@ test('updating the saved fallback order moves an active temporary fallback seat 
   assert.match(codexSession, /^bot-synthetic-1st-fallback[0-9a-f]{32}$/u)
   assert.deepEqual(launches().map(x => [x.args.harness, x.args.model]), [
     ['antigravity-machine', 'claude-sonnet-5-5-medium'],
-    ['codex-cli', 'gpt-6.2-sol'],
+    ['codex-machine', 'gpt-6.2-sol'],
   ])
   const saved = f.bots.get(f.bot.id)
   assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort, saved.fastMode], ['claude', model, 'high', false])
@@ -534,19 +537,19 @@ test('bound Antigravity ACP third-party quota advances to next eligible step (sk
     assert.equal(f.bots.get(f.bot.id).session, agySession, `attempt ${i + 3} must not advance`)
   }
   assert.deepEqual(accounts.limitFor('antigravity', '1st', agyThirdParty1.model), [], 'unbound errors do not record quotas')
-  // n=5: matched Antigravity third-party quota advances pointer without replaying accepted input.
+  // n=5: matched Antigravity third-party quota sends one new continuation to the next seat.
   await f.start(); await f.settle()
   const nextSession = f.bots.get(f.bot.id).session
   assert.notEqual(nextSession, agySession, 'matched third-party quota advances to next eligible step')
   const launches = () => f.calls.filter(x => x.name === 'agent_launch')
-  assert.equal(f.calls.filter(call => call.accepted).length, 5, 'quota handling does not replay accepted input')
-  assert.equal(launches().length, 1, 'the next ordinary delivery launches the next seat')
+  assert.equal(f.calls.filter(call => call.accepted).length, 6, 'quota handling sends exactly one continuation')
+  assert.equal(launches().length, 2, 'the continuation launches the next seat')
 
   const rows = accounts.limitFor('antigravity', '1st', agyThirdParty2.model)
   assert.deepEqual(rows.map(row => [row.scope, row.resetAt, row.resetSource]), [['third_party', resetAt, 'provider']])
   assert.deepEqual(accounts.limitFor('antigravity', '1st', agyGemini.model), [])
 
-  // Next ordinary delivery launches agyGemini (skipping agyThirdParty2).
+  // The next ordinary delivery reuses agyGemini (skipping agyThirdParty2).
   await f.start(); await f.settle()
   assert.deepEqual(launches().map(x => [x.args.harness, x.args.model]), [
     ['antigravity-machine', 'claude-sonnet-5-5-medium'],
@@ -621,6 +624,58 @@ test('bound Antigravity individual quota is recorded for the account: the home m
   assert.equal(f.bots.get(f.bot.id).session, 'bot-synthetic')
   assert.equal(sends().at(-1).args.session_id, 'bot-synthetic')
   assert.equal(f.transport.seatFallback(f.bot.id), null)
+})
+
+test('configured quota continuation crosses three fallback seats and holds one durable receipt on exhaustion', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'quota-chain-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const accounts = new HarnessAccounts({ home: root, statePath: join(root, 'accounts.json'), log: () => {} })
+  const steps = [
+    { harness: 'antigravity', model: 'gemini-4-neon-medium' },
+    { harness: 'grok', model: 'grok-model' },
+    { harness: 'codex', model: 'codex-model' },
+    { harness: 'cursor', model: 'cursor-model' },
+  ]
+  const resetAt = new Date(Date.now() + 3_600_000).toISOString()
+  const vendorSessionId = 'bound-vendor-session'
+  const quotas = {
+    antigravity: { source: 'antigravity_acp', group: 'individual', reason: 'individual_quota_reached' },
+    grok: { source: 'grok_acp', reason: 'subscription:free-usage-exhausted' },
+    codex: { source: 'codex_rollout' },
+    cursor: { source: 'cursor_transcript' },
+  }
+  const f = await fixture(t, { accounts, launchOnDemand: true, rateLimitFallback: async () => ({ patterns: [{ steps }] }),
+    home: { bot: steps[0], seat: 'antigravity-machine', vendorSessionId, launchedVendorSessionId: vendorSessionId },
+    waitResult: (n, receipt) => {
+      if (n > steps.length) return { outcome: 'done', turn_id: `turn-${n}` }
+      const result = observation(receipt)
+      return { ...result, vendor_session_id: vendorSessionId, reset_at: resetAt, error_kind: null,
+        outcome: receipt.vendor === 'grok' ? 'error' : 'rate_limited', quota_exhaustion: quotas[receipt.vendor],
+        turn_id: `turn-${n}`, failure: { ...result.failure, boundary: { ...result.failure.boundary, turn_id: `turn-${n}` } } }
+    } })
+  const receipts = new DurableMessageReceipts({ root, bots: f.bots,
+    dispatch: ({ record, queue, callbacks }) => f.transport.notify(f.bots.get(record.target), record.message, {
+      queue, onStatus: callbacks.onStatus,
+    }) })
+  f.recovery.messenger = receipts
+  await f.start()
+  for (let i = 1; i < steps.length; i++) {
+    await f.settle()
+    const queued = await receipts.pending()
+    assert.equal(queued.length, 1, 'one continuation per completed quota failure')
+    assert.equal(queued[0].message.split('ORIGINAL_PRIVATE_BODY').length, 2)
+    assert.equal((await receipts.dispatchSaved(queued[0].delivery_id)).dispatched, true)
+  }
+  await f.settle()
+  assert.equal(f.bots.get(f.bot.id).session, f.bot.id)
+  const [waiting] = await receipts.pending()
+  assert.ok(waiting)
+  const calls = f.calls.length
+  assert.equal((await receipts.dispatchSaved(waiting.delivery_id)).delivery, 'queued')
+  assert.equal(f.calls.length, calls, 'the exhausted continuation waits without calling any seat')
+  assert.deepEqual(receipts.releaseRateLimitWait({ target: f.bot.id }), [waiting.delivery_id])
+  assert.deepEqual(f.calls.filter(x => x.name === 'agent_launch').map(x => x.args.harness), ['grok-machine', 'codex-machine', 'cursor-machine'])
+  assert.equal(f.calls.filter(x => x.accepted).length, steps.length)
 })
 
 test('Antigravity individual quota with another vendor session or no saved fallback keeps the home seat', async t => {
