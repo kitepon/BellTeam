@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T12:04:35Z",
-  "expiresAt": "2026-12-16T12:04:35Z",
+  "publishedAt": "2026-12-09T12:27:06Z",
+  "expiresAt": "2026-12-16T12:27:06Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "fb731640222a14860b6085f1ecee8086f438b695",
-      "versionId": "77055b86327fa91ac11cd6c71c4d7e8a0ec6d3ce1577d2d6120e4049f0f4634e",
+      "sourceCommit": "f6b68d271200ee396b1a1480f6f26969fb679038",
+      "versionId": "828575d81d98574fd63512d324c1978297b595e9bf7d0503634c33629438eff4",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T111655Z/execution-fb731640222a14860b6085f1ecee8086f438b695-linux-amd64.tar.gz",
-          "bytes": 4071567,
-          "sha256": "77055b86327fa91ac11cd6c71c4d7e8a0ec6d3ce1577d2d6120e4049f0f4634e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121228Z/execution-f6b68d271200ee396b1a1480f6f26969fb679038-linux-amd64.tar.gz",
+          "bytes": 4071692,
+          "sha256": "828575d81d98574fd63512d324c1978297b595e9bf7d0503634c33629438eff4"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T111655Z/execution-fb731640222a14860b6085f1ecee8086f438b695-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11020,
-          "sha256": "f2fe6814427a5f3aa5f61290deb9c7fe0ed31f0585d86091e2bf1955fe8760ca"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121228Z/execution-f6b68d271200ee396b1a1480f6f26969fb679038-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10758,
+          "sha256": "8ca63e9bd8353223e4e8cc20e317989d7c9ee1a3547bd3d42638fedcfec7077e"
         },
-        "signerCommit": "fb731640222a14860b6085f1ecee8086f438b695"
+        "signerCommit": "f6b68d271200ee396b1a1480f6f26969fb679038"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "リモート席は、端末ごとに指定した作業フォルダの bots/<Bot ID>/ を使います。"
+        "優先度の高いフォールバックへ戻す判定を直します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "fb731640222a14860b6085f1ecee8086f438b695",
-      "versionId": "d5720b6a594dc006858617f3ff8ddeca0e546dfb52e65909d44a79be7eba6a4e",
+      "sourceCommit": "f6b68d271200ee396b1a1480f6f26969fb679038",
+      "versionId": "3e0d9e645dca2713749e158870b0b0a47d96535e7b2332507faa649ab3fb1484",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T111655Z/execution-fb731640222a14860b6085f1ecee8086f438b695-linux-arm64.tar.gz",
-          "bytes": 4071567,
-          "sha256": "d5720b6a594dc006858617f3ff8ddeca0e546dfb52e65909d44a79be7eba6a4e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121228Z/execution-f6b68d271200ee396b1a1480f6f26969fb679038-linux-arm64.tar.gz",
+          "bytes": 4071692,
+          "sha256": "3e0d9e645dca2713749e158870b0b0a47d96535e7b2332507faa649ab3fb1484"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T111655Z/execution-fb731640222a14860b6085f1ecee8086f438b695-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11114,
-          "sha256": "9face6b867b05d483f55e1022334fdffa6bd4beb946dd8ce81edeec3c3050271"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121228Z/execution-f6b68d271200ee396b1a1480f6f26969fb679038-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10926,
+          "sha256": "391346aae889f7ed7488de2362a64ef648f312353cd579ab9edd4dc624c9b674"
         },
-        "signerCommit": "fb731640222a14860b6085f1ecee8086f438b695"
+        "signerCommit": "f6b68d271200ee396b1a1480f6f26969fb679038"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,13 +548,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "リモート席は、端末ごとに指定した作業フォルダの bots/<Bot ID>/ を使います。"
+        "優先度の高いフォールバックへ戻す判定を直します。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "2dfef229cc87d1d4e7a73ad249ba13135c78b08b",
-      "versionId": "64929240079f190afcc78f8300a446e8149535adf82a1bddc37b99f58f5583b2",
+      "sourceCommit": "f6b68d271200ee396b1a1480f6f26969fb679038",
+      "versionId": "0a6faff85aa05aaca8bafe1e6dc8ef9671b0493a946f69c352a74cf1bc4d8da1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T120315Z/members-2dfef229cc87d1d4e7a73ad249ba13135c78b08b-linux-amd64.tar.gz",
-          "bytes": 5205327,
-          "sha256": "64929240079f190afcc78f8300a446e8149535adf82a1bddc37b99f58f5583b2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121222Z/members-f6b68d271200ee396b1a1480f6f26969fb679038-linux-amd64.tar.gz",
+          "bytes": 5210706,
+          "sha256": "0a6faff85aa05aaca8bafe1e6dc8ef9671b0493a946f69c352a74cf1bc4d8da1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T120315Z/members-2dfef229cc87d1d4e7a73ad249ba13135c78b08b-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10906,
-          "sha256": "936405c47292b2c93e0d727f842e203b3ea526611714ac7c48374558a6d8439b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121222Z/members-f6b68d271200ee396b1a1480f6f26969fb679038-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11047,
+          "sha256": "4d69d5ccbd67708cbcac9eb113b7b700214469125c5f6e2ab0e742ea186ff7a5"
         },
-        "signerCommit": "2dfef229cc87d1d4e7a73ad249ba13135c78b08b"
+        "signerCommit": "f6b68d271200ee396b1a1480f6f26969fb679038"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -588,13 +588,13 @@
         }
       },
       "changes": [
-        "リモート席の保存時に作業フォルダを引けず、設定や起動が失敗する不具合を直します。"
+        "リモート席の docs/ を席の付け替え時に壊さず同期し、保存時の作業フォルダ検査を加えます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "2dfef229cc87d1d4e7a73ad249ba13135c78b08b",
-      "versionId": "2bf5e0f3cf411807e026718445ba9d82f604ad2395547d04a8932a6e566fde2f",
+      "sourceCommit": "f6b68d271200ee396b1a1480f6f26969fb679038",
+      "versionId": "56c4d8859783dc947ad8ef33dbd51b85ce24043cbb08944462d67d2ae19a22e1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -602,16 +602,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T120315Z/members-2dfef229cc87d1d4e7a73ad249ba13135c78b08b-linux-arm64.tar.gz",
-          "bytes": 5205329,
-          "sha256": "2bf5e0f3cf411807e026718445ba9d82f604ad2395547d04a8932a6e566fde2f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121222Z/members-f6b68d271200ee396b1a1480f6f26969fb679038-linux-arm64.tar.gz",
+          "bytes": 5210708,
+          "sha256": "56c4d8859783dc947ad8ef33dbd51b85ce24043cbb08944462d67d2ae19a22e1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T120315Z/members-2dfef229cc87d1d4e7a73ad249ba13135c78b08b-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10996,
-          "sha256": "b677882700dbc40ea7a92b59a36c1f2a0221f3d4e5ac6a09a6155aa2e62c692a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121222Z/members-f6b68d271200ee396b1a1480f6f26969fb679038-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11141,
+          "sha256": "a43a8820b1b16e24ecf60e0ce5b53a74e0a2e266ab268abb98aa9dd9f70f7e31"
         },
-        "signerCommit": "2dfef229cc87d1d4e7a73ad249ba13135c78b08b"
+        "signerCommit": "f6b68d271200ee396b1a1480f6f26969fb679038"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -628,7 +628,7 @@
         }
       },
       "changes": [
-        "リモート席の保存時に作業フォルダを引けず、設定や起動が失敗する不具合を直します。"
+        "リモート席の docs/ を席の付け替え時に壊さず同期し、保存時の作業フォルダ検査を加えます。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "fb731640222a14860b6085f1ecee8086f438b695",
-      "versionId": "sha256:124c5f49af0a1c60960e6c6ded85474d2f0410b872c4314fb10d3ea1f0257b00",
+      "sourceCommit": "f6b68d271200ee396b1a1480f6f26969fb679038",
+      "versionId": "sha256:4d84014aa41c5cb05c525c69269a82ffc3f661dc44bd1dedc2b3d8fa5a35e6f1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:124c5f49af0a1c60960e6c6ded85474d2f0410b872c4314fb10d3ea1f0257b00"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d84014aa41c5cb05c525c69269a82ffc3f661dc44bd1dedc2b3d8fa5a35e6f1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート席は、端末ごとに指定した作業フォルダの bots/<Bot ID>/ を使います。"
+        "リモート席の docs/ を端末と同期し、作業フォルダが Git リポジトリの内側なら保存時に断ります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "fb731640222a14860b6085f1ecee8086f438b695",
-      "versionId": "sha256:124c5f49af0a1c60960e6c6ded85474d2f0410b872c4314fb10d3ea1f0257b00",
+      "sourceCommit": "f6b68d271200ee396b1a1480f6f26969fb679038",
+      "versionId": "sha256:4d84014aa41c5cb05c525c69269a82ffc3f661dc44bd1dedc2b3d8fa5a35e6f1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:124c5f49af0a1c60960e6c6ded85474d2f0410b872c4314fb10d3ea1f0257b00"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d84014aa41c5cb05c525c69269a82ffc3f661dc44bd1dedc2b3d8fa5a35e6f1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート席は、端末ごとに指定した作業フォルダの bots/<Bot ID>/ を使います。"
+        "リモート席の docs/ を端末と同期し、作業フォルダが Git リポジトリの内側なら保存時に断ります。"
       ]
     },
     {
