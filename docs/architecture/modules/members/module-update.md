@@ -70,7 +70,7 @@ callback専用のprofiles.cli `{}`→`{botIds:[id]}`を追加。通常rootから
 
 contextを固定5field `{generation,leaseId,rootId,ownerWrite,continuation}`へ更新。continuationはboolean必須、親channelだけがassertLease後の`lease.epoch !== admission.capture().epoch`から作る。caller params/optionsからは作らない。initializeではfalse必須。子root gateはaccepting又はtrusted continuationの時だけ通す。
 
-旧leaseのfresh profiles.read/profile.startupは外部effectを持ち得るroot継続であり、汎用callbackへ移さない。session/fast/profiles.cliの専用callbackは従来どおりeffect再帰0。新rootは親enterとchild通常gateで拒否、5fieldは逆effect/projectionの相関でも捕捉・照合する。Molly facadeは同opaqueを渡すだけで自己申告flagを増やさない。Epiが実channel側を担当、当席はprotocol/dispatcherと同lease読取→startupの限定反例を担当する。
+旧leaseのfresh profiles.read/profile.startupは外部effectを持ち得るroot継続であり、汎用callbackへ移さない。session/fast/profiles.cliの専用callbackは従来どおりeffect再帰0。例外は読取専用`terminals.workspaceRoot`だけ。session/fast callback後の投影snapshotがリモート席のパスを引くため、callback文脈からも許可する（BugHub b5159a79）。他のeffectは再帰0のまま。新rootは親enterとchild通常gateで拒否、5fieldは逆effect/projectionの相関でも捕捉・照合する。Molly facadeは同opaqueを渡すだけで自己申告flagを増やさない。Epiが実channel側を担当、当席はprotocol/dispatcherと同lease読取→startupの限定反例を担当する。
 
 ### 既初期案内の固定ID（第八差分）
 
