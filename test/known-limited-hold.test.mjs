@@ -38,3 +38,45 @@ test('not limited (a slot or the limit freed): the same dispatch sends', async (
   assert.deepEqual(sent, [['bot-a', 'hello']])
   await transport.close()
 })
+
+// Fallback hardening (stage2 s02): items 1-3 of the plan.
+function routing({ limitedModels = [], agyLimited = true, owner = true, current = null } = {}) {
+  const records = []
+  const future = new Date(Date.now() + 3600_000).toISOString()
+  const accounts = { watch: () => () => {}, close: () => {}, state: { seats: {} }, now: () => Date.now(), freeSlot: async () => null,
+    limitFor: (harness) => harness === 'antigravity' && agyLimited ? [{ resetAt: future }] : [],
+    bothLimited: async model => limitedModels.includes(model), recordLimit: async entry => { records.push(entry) } }
+  const claudeHome = { id: 'bot-a', session: 'bot-a', harness: 'claude', model: 'fable', project: '/tmp' }
+  const agyHome = { id: 'bot-b', session: 'bot-b', harness: 'antigravity', model: 'agy-home', project: '/tmp' }
+  const steps = home => [home, { harness: 'claude', model: 'opus' }, { harness: 'codex', model: 'gpt' }]
+  const record = { patterns: [{ steps: [{ harness: 'claude', model: 'fable' }, { harness: 'antigravity', model: 'agy-a' }, { harness: 'codex', model: 'gpt' }] },
+    { steps: steps({ harness: 'antigravity', model: 'agy-home' }) }] }
+  const transport = new AitermTransport({ client: { call: async () => ({}) }, accounts, rateLimitFallback: async () => record })
+  transport.ownerAccountDomain = async () => owner
+  transport.currentFallback = async () => current
+  return { transport, claudeHome, agyHome, records }
+}
+
+test('1: a running Antigravity fallback step moves on when its account becomes limited, without refreshOrder', async t => {
+  const current = { home: { harness: 'claude', model: 'fable', reasoningEffort: null },
+    steps: [{ harness: 'claude', model: 'fable' }, { harness: 'antigravity', model: 'agy-a' }, { harness: 'codex', model: 'gpt' }], index: 1 }
+  const { transport, claudeHome } = routing({ current })
+  t.after(() => transport.close())
+  assert.equal((await transport.accountFallback(claudeHome)).index, 2)
+})
+
+test('2: an Antigravity-home member never falls into a Claude step whose slots are all limited', async t => {
+  const limited = routing({ limitedModels: ['opus'] }), free = routing()
+  t.after(() => Promise.all([limited.transport.close(), free.transport.close()]))
+  assert.equal((await limited.transport.accountFallback(limited.agyHome)).index, 2)
+  assert.equal((await free.transport.accountFallback(free.agyHome)).index, 1)
+})
+
+test('3: a non-owner terminal never routes by, or records into, the container Antigravity account', async t => {
+  const { transport, agyHome, records } = routing({ owner: false })
+  t.after(() => transport.close())
+  assert.equal(await transport.accountFallback(agyHome), null)
+  transport.isIdle = () => true
+  assert.equal(await transport.startHomeFallback(agyHome, { session_id: 'bot-b', launch_id: 'x', quotaResetAt: null }), false)
+  assert.deepEqual(records, [])
+})

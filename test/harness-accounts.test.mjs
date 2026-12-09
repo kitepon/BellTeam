@@ -464,7 +464,7 @@ test('bothLimited judges only logged-in slots: a signed-out 2nd does not block t
   const { home, accounts } = await setup(t)
   const token = async slot => { await mkdir(join(home, `.bellteam-accounts/claude/${slot}`), { recursive: true }); await writeFile(join(home, `.bellteam-accounts/claude/${slot}/oauth-token`), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') }
   const limit = slot => accounts.recordLimit({ harness: 'claude', slot, model: 'sonnet', text: "You've hit your weekly limit · resets Nov 10, 8am (UTC)" })
-  assert.equal(await accounts.bothLimited('sonnet'), false) // no usable slot
+  assert.equal(await accounts.bothLimited('sonnet'), false) // no logged-in slot, no limit record
   await token('1st'); await limit('1st')
   assert.equal(await accounts.bothLimited('sonnet'), true) // 1st limited, 2nd logged out
   await token('2nd')
