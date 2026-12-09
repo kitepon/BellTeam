@@ -118,7 +118,7 @@ flowchart TD
   List --> Row["各RowがGET /api/harness-auth/:harness<br/>checking / unavailable / known"]
   Accounts --> Claude["ClaudeAccountsCard<br/>1つ目/2つ目のアカウントの行（呼び名はWebと共通）：認証の札（AuthenticationProgress）・メール（この画面だけ、Root裁定）<br/>各制限の範囲と復旧日時・使用中のメンバー<br/>allLimitedの帯（使い分けの切替は無い）"]
   Accounts --> Other["Antigravity・Codex・Grok・Cursor<br/>AIの行の下に各制限の範囲と復旧日時"]
-  Accounts --> Patterns["Fallback Patterns: highlight the first usable step after a limited home"]
+  Accounts -->|Claude knownLimited and other provider scopes| Patterns["Fallback Patterns: highlight the first usable step after a limited home"]
   Claude --> ConfirmReset["AccountLimitResetControl（上限中のアカウントごと）<br/>対象枠のアカウントと制限を確認"]
   Other --> ConfirmReset
   ConfirmReset --> Reset["POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact<br/>Confirmed scope and limitId for the selected account"]

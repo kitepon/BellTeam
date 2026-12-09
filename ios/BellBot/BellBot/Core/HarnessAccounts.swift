@@ -12,6 +12,7 @@ struct HarnessAccounts: Decodable, Equatable {
     let harness: String
     let slots: [AccountSlot]
     let allLimited: [AllLimitedScope]?
+    var knownLimited: [KnownLimitedScope]? = nil
 }
 
 extension HarnessAccounts {
@@ -71,6 +72,11 @@ struct AccountLimitResetResult: Decodable {
     let slot: String
     let clearedScopes: [String]
     let limits: [AccountLimit]
+}
+
+struct KnownLimitedScope: Decodable, Equatable {
+    let scope: String
+    let resetAt: String?
 }
 
 struct AllLimitedScope: Decodable, Equatable {

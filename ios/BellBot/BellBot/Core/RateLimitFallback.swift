@@ -21,21 +21,24 @@ struct RateLimitFallbackStep: Codable, Equatable {
 }
 
 private extension RateLimitFallbackStep {
-    func isLimited(in accounts: [HarnessAccounts]) -> Bool {
-        guard let account = accounts.first(where: { $0.harness == harness.rawValue }) else { return false }
-        let scope: String? = switch harness {
-        case .claude: ["fable", "opus", "sonnet", "haiku"].first { model.lowercased().contains($0) }
-        case .antigravity: !model.isEmpty && !model.hasPrefix("gemini-") ? "third_party" : nil
-        case .codex, .grok, .cursor: model
+    func isLimited(in accounts: [HarnessAccounts]) -> Bool? {
+        let account = accounts.first { $0.harness == harness.rawValue }
+        if harness == .claude {
+            guard let known = account?.knownLimited else { return nil }
+            let lowerModel = model.lowercased()
+            let family = ["fable", "opus", "sonnet", "haiku"].first { lowerModel.contains($0) }
+            let match = known.first { $0.scope == family } ?? known.first { $0.scope == "all" }
+            return match != nil
         }
-        func limited(_ slot: AccountSlot) -> Bool {
+        let scope: String? = switch harness {
+        case .antigravity: !model.isEmpty && !model.hasPrefix("gemini-") ? "third_party" : nil
+        default: model
+        }
+        return account?.slots.contains { slot in
             slot.limits.contains {
                 $0.scope == "all" || $0.scope == scope || (harness == .cursor && $0.scope == "other_models:\(model)")
             }
-        }
-        if harness != .claude { return account.slots.contains(where: limited) }
-        let signedIn = account.slots.filter { $0.loggedIn == true }
-        return !signedIn.isEmpty && signedIn.allSatisfy(limited)
+        } ?? false
     }
 }
 
@@ -45,8 +48,12 @@ struct RateLimitFallbackPattern: Codable, Equatable {
     var steps: [RateLimitFallbackStep] = [.init()]
 
     func activeStep(in accounts: [HarnessAccounts]) -> Int? {
-        guard let home = steps.first, home.isLimited(in: accounts) else { return nil }
-        return steps.indices.dropFirst().first { !steps[$0].isLimited(in: accounts) }
+        guard steps.first?.isLimited(in: accounts) == true else { return nil }
+        for index in steps.indices.dropFirst() {
+            guard let limited = steps[index].isLimited(in: accounts) else { return nil }
+            if !limited { return index }
+        }
+        return nil
     }
 
     func problem(overlapping others: [Self]) -> String? {
