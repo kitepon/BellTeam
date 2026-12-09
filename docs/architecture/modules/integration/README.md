@@ -292,7 +292,7 @@ flowchart LR
 
 型付きエラーの応答messageは、`publicMessage`が無ければ`http-errors`の共通code文表を引く。module IPCは文を運ばず（`Error(code)`とstatusだけ）、親の表が利用者向けの日本語を戻す。IPC payloadは広げない。表の行：`HARNESS_AUTH_ACCOUNTS_UNAVAILABLE`→「アカウントの保存場所を用意できませんでした。少し待ってから、もう一度お試しください。」（usageのaccounts.prepare失敗の正規化、2026-11-08 F-ACCT）。同じcodeは子process経由でも同一process経由でも同じ文になる。
 
-## Member-list HTTP 500 correlation
+## Member-list HTTP diagnostic correlation
 
 ```mermaid
 flowchart LR
@@ -302,9 +302,15 @@ flowchart LR
   Features --> Catch["Existing 500 handler: HTTP stage + typed SDK close when present"]
   Catch --> Record["Existing Diagnostics.record / SERVER_HTTP_500"] --> Admin["Existing admin read / BugHub"]
   Catch --> Reply["Existing 500 status/body and diagnostic headers + request ID"]
+  Entry --> Timings["Per-request timer: authorization and writeHead"]
+  Features -->|Members measure callback: profiles.read, runningBots, recentViews, timeline| Timings
+  Timings -->|Response close: freeze the stage snapshot| Slow["Existing Diagnostics.record / SERVER_HTTP_SLOW_OR_ABORTED"]
+  Slow --> Admin
 ```
 
 The diagnostic captures only immutable Body source and available Members/Execution version and origin at request entry. A running standalone module is named by its verified archive digest, a built-in by its Body source; a missing identity stays unknown. The separately recorded HTTP handler stage is distinct from the MCP phase and does not affect diagnostic grouping. SDK `ConnectionClosed` is reported as the fixed `MCP_CONNECTION_CLOSED` code. The server-generated request ID joins the response, existing Body error line and stored record. No client header, approval or input text is used for the new fields. Actual child-process exit status, signal and the failing connection's Aiterm version are unavailable at this port and are not inferred from current host selection. The existing response and retry behavior are retained.
+
+The public `GET /api/bots` slow or aborted record reuses the same server-generated `request_id`. Integration times authorization and `writeHead` and supplies Members an optional `measure(stage, run)` callback for the roster stages. At close, `roster_stages` contains each entered stage's `started_after_ms`, `elapsed_ms`, and `completed` flag. Active stages use elapsed time at close. `runningBots` and `recentViews` retain their independent timings. A stage absent from the snapshot had not begun at close. The existing 60-second threshold and diagnostic grouping apply. The timer records the fixed stage names and timing values only.
 
 型付き503の`error.code`は、大文字・数字・`_`だけの定数（`/^[A-Z][A-Z0-9_]{2,63}$/`）ならそのまま保存し、それ以外はunknownとする（2026-11-08、BugHub ef83d4ee）。旧allowlistはmembers IPCの符号だけで、control段階（更新・初期設定・認証・利用設定module・Web/通知公開）や他moduleのIPC符号（`USAGE_NOT_ACCEPTED`等）が全てunknown・route `/api/other`に潰れ、担当を特定できなかった。codeは製品内の固定符号で、本文・入力値・IDを含まない。routeの型・message/stack/query非記録・status/JSON応答は不変。
 

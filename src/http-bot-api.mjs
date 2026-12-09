@@ -9,7 +9,7 @@ export function createBotApi(options) {
   const { bots, transport, administration, memory, aiControl, notify, messagePage, messenger, internal = false } = options
   const profiles = createMemberProfileApi(options)
   const conversation = createBotConversationApi({ bots, transport, messagePage, messenger })
-  return async (request, response, url) => {
+  return async (request, response, url, _membersContext, measureRoster) => {
     const capabilitiesMatch = /^\/api\/bots\/([a-z0-9-]+)\/seat-capabilities$/u.exec(url.pathname)
     if (capabilitiesMatch) {
       if (internal) return json(response, 403, { error: 'SEAT_CAPABILITIES_OWNER_REQUIRED' })
@@ -79,7 +79,7 @@ export function createBotApi(options) {
         return json(response, error?.status ?? 400, { error: error?.code ?? error?.message ?? 'SEAT_CONTROL_FAILED' })
       }
     }
-    const handled = await profiles(request, response, url)
+    const handled = await profiles(request, response, url, measureRoster)
     if (handled !== false) return handled
     const operationMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)\/configuration-operations\/([^/]+)$/u)
     if (operationMatch) {
