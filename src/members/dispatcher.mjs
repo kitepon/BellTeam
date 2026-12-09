@@ -109,9 +109,11 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     const profile = await currentBot(botId)
     if (!profile.terminalId) throw Object.assign(new Error('BOT_REMOTE_BINDING_MISSING'), { code: 'BOT_REMOTE_BINDING_MISSING', status: 409 })
     const member = await call('project.composeInstructions', { botId, body: renderBotInstructions(profile, shortTermMemory.trim()) })
+    // A directory listing is optional context and must not prevent launch.
+    const docFiles = await call('project.docs.list', { botId }).catch(() => [])
     // Remote Claude seats get the same Claude-only rule the local CLAUDE.md carries (config/common-claude.md); other harnesses nothing.
     const claude = profile.harness === 'claude' ? `\n\n${await readFile(new URL('../../config/common-claude.md', import.meta.url), 'utf8')}` : ''
-    return { text: `${await globalBody()}\n\n${member}\n${renderRemoteAccessNote(profile)}${claude}`, revision: remoteBindingRevision(profile) }
+    return { text: `${renderRemoteAccessNote(profile, docFiles)}\n${await globalBody()}\n\n${member}${claude}`, revision: remoteBindingRevision(profile) }
   }
   async function currentBot(botId) {
     await bots.refresh()

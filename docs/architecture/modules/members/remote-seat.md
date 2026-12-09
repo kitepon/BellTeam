@@ -16,6 +16,8 @@ flowchart LR
   Launch -->|owner, user rules, common template| Global[renderGlobalInstructions]
   Launch -->|profile + shortTermMemory| Body[renderBotInstructions]
   Launch -->|project.composeInstructions, read-only| Runtime[runtime members-project: merge AGENTS.local.md]
+  Launch -->|project.docs.list, read-only| Runtime
+  Runtime -->|document paths for the opening Remote seat section| Launch
   Launch -->|text, revision| Exec
   Seat[remote seat via LAN MCP, from = resolved botId] -->|list/read/write_member_doc| Docs[members docs requests]
   Docs -->|project.docs.list/read/write| Runtime
@@ -60,9 +62,10 @@ Limit: a pre-C1 members child writes `bot.json` without the two fields, so a rol
 
 | Part of `text`, in order | Source |
 | --- | --- |
+| Remote access note | `# Remote seat` opens every fresh remote launch context, including fallback launches. It explains the terminal folder boundary and the BellTeam MCP tools for member docs, memory, and Lattice. The existing `project.docs.list` effect reads the current member's BellTeam project. The note lists the `docs/<relative>` paths for use with `read_member_doc`, with no file contents or metadata. An empty or unavailable listing leaves the tool instructions available and launch proceeds. |
 | Owner info, user rules, BellTeam common rules | `renderGlobalInstructions(owner, rules, config/common-agents.md)`: the same text the local seat reads from its home `AGENTS.md` |
 | Member instructions with `AGENTS.local.md` and the previous-session block | `renderBotInstructions(profile, shortTermMemory)` merged by runtime `project.composeInstructions` (the same `composeProjectInstructions` the local `AGENTS.md` uses) |
-| Remote access note | Fixed English section: canonical `docs/` and `AGENTS.local.md` stay in BellTeam, reached with `list_member_docs` / `read_member_doc` / `write_member_doc`; memory and knowledge through the existing memory tools; Lattice charts also live on the BellTeam server and use the `bellteam` MCP tool `lattice` (`call_mcp_tool(ServerName="bellteam", ToolName="lattice", ...)` on Antigravity), never the terminal's local `lattice` CLI (`STORE_UNINITIALIZED`); `projectRoot` is the user's folder and receives no BellTeam files |
+| Claude-only instructions | `config/common-claude.md` for Claude members |
 
 It is read-only: no `previous-session.md`, `AGENTS.md` or `CLAUDE.md` write for this call. Errors are the existing members errors (`BOT_NOT_FOUND`, `MEMBERS_UNAVAILABLE`, `MEMBERS_PROJECT_INVALID`, ...); execution maps them to `effect: 'not_started'` and the message stays queued. A member without a binding returns `BOT_REMOTE_BINDING_MISSING` so a local member is never launched with remote instructions by mistake.
 

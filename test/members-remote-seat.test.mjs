@@ -27,7 +27,7 @@ async function fixture(t) {
     effects.push(method)
     if (method === 'project.readPreviousSession') return ''
     if (method === 'project.composeInstructions') return `${params.body}LOCAL-RULES\n`
-    if (method === 'project.docs.list') return []
+    if (method === 'project.docs.list') return operateMembersProject({ root, home: root }, method, params)
   }
   const dispatcher = createMembersDispatcher({ root, effect, projection: async record => { records.push(record) } })
   await dispatcher.control('initialize', { generation: 'test' }, { ...context, leaseId: null })
@@ -51,23 +51,45 @@ test('binding fields save, project and persist; pair rule and path validation re
   assert.deepEqual([local.bot.terminalId, local.bot.projectRoot], ['', ''])
 })
 
-test('launchContext composes global, member, AGENTS.local and remote note in memory, with a binding revision', async t => {
+test('launchContext opens with the remote note and live docs paths, with a binding revision', async t => {
   const f = await fixture(t)
   await assert.rejects(f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: '' }), { code: 'BOT_REMOTE_BINDING_MISSING' })
   await f.request('profile.update', { botId: 'bot-a', changes: binding })
+  const project = join(f.root, 'bots/bot-a')
+  await mkdir(project, { recursive: true })
+  await writeMemberDoc(project, 'docs/apple-seat.md', 'DOC-CONTENT')
+  await writeMemberDoc(project, 'docs/plan/setup.md', 'DOC-CONTENT')
+  await writeMemberDoc(project, 'AGENTS.local.md', 'LOCAL-RULES')
   f.effects.length = 0
   const { launchContext } = await f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a-2nd-k1', shortTermMemory: 'HANDOFF-TEXT' })
   const at = marker => launchContext.text.indexOf(marker)
-  assert.ok(at('# オーナー情報') === 0 && at('# BellTeam Common Rules') > 0)
+  assert.ok(launchContext.text.startsWith('# Remote seat\n'))
+  const heading = 'Your BellTeam docs (read with BellTeam MCP `read_member_doc`): '
+  const listing = `${heading}"docs/apple-seat.md", "docs/plan/setup.md"\n`
+  assert.ok(at(listing) > 0 && at(listing) < at('# オーナー情報'))
+  assert.equal(at('DOC-CONTENT'), -1)
+  assert.ok(at('# オーナー情報') < at('# BellTeam Common Rules'))
   assert.ok(at('# BellTeam Common Rules') < at('# 自分のBot情報') && at('# 自分のBot情報') < at('HANDOFF-TEXT'))
-  assert.ok(at('HANDOFF-TEXT') < at('LOCAL-RULES') && at('LOCAL-RULES') < at('# Remote seat'))
+  assert.ok(at('HANDOFF-TEXT') < at('LOCAL-RULES'))
+  assert.ok(at('LOCAL-RULES') < at('# Role: Orchestrator'))
   assert.ok(launchContext.text.includes(binding.projectRoot))
-  assert.equal(launchContext.text.includes('# Role: Orchestrator'), at('# Role: Orchestrator') > at('# Remote seat'), 'Claude-only rule is appended last when the member is Claude')
   assert.match(launchContext.revision, /^[a-f0-9]{16}$/u)
-  assert.deepEqual(f.effects, ['project.composeInstructions'], 'launchContext writes nothing')
+  assert.deepEqual(f.effects, ['project.composeInstructions', 'project.docs.list'], 'launchContext writes nothing')
+  await writeMemberDoc(project, 'docs/new.md', 'DOC-CONTENT')
+  const refreshed = await f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: '' })
+  assert.ok(refreshed.launchContext.text.includes('"docs/new.md"'))
+  assert.equal(refreshed.launchContext.revision, launchContext.revision)
+
+  await rm(join(project, 'docs'), { recursive: true })
   await f.request('profile.update', { botId: 'bot-a', changes: { projectRoot: '/Users/quo/other' } })
   const next = await f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: '' })
+  assert.ok(next.launchContext.text.startsWith('# Remote seat\n'))
+  assert.ok(!next.launchContext.text.includes(heading))
   assert.notEqual(next.launchContext.revision, launchContext.revision)
+
+  await symlink(project, join(project, 'docs'))
+  const unavailable = await f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: '' })
+  assert.equal(unavailable.launchContext.text, next.launchContext.text)
 })
 
 test('runtime compose is read-only and merges AGENTS.local like the local AGENTS.md', async t => {
