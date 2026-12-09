@@ -74,12 +74,28 @@ internal static partial class Launcher
             Children = { new LinuxAccountCard(token), LinuxAccountStore.CreateRoleCard(origin, token) },
         };
         ISessionTokenStore tokens = new FileSessionTokenStore(SettingsStore.UserDirectory);
-        var workspace = new LinuxWorkspace(origin => new BellApi(origin) { SessionToken = tokens.Load(origin) });
         // Desktop notifications: default off, only while the app runs; a click opens the conversation (or the Update sheet) in the window.
         var notifications = new DesktopNotifications(new FreedesktopNotificationSink(), new SettingsStore(SettingsStore.UserDirectory), (server, target) => Dispatcher.UIThread.Post(() => _ = main!.OpenNotificationAsync(server, target)));
-        main = new MainWindow(workspace, notifications: notifications, tokens: tokens);
-        desktop.MainWindow = main;
-        main.Closed += (_, _) => { workspace.Dispose(); instance.Dispose(); };
+        // Every text is built when its screen is built, so a language chosen in Settings (AppLanguage.Apply) opens a new window and workspace (new API clients, so the server answers in the new language) over the old ones, then comes back to the display page.
+        var swapping = false;
+        MainWindow Open()
+        {
+            var workspace = new LinuxWorkspace(origin => new BellApi(origin) { SessionToken = tokens.Load(origin) });
+            var window = new MainWindow(workspace, notifications: notifications, tokens: tokens);
+            window.Closed += (_, _) => { workspace.Dispose(); if (!swapping) instance!.Dispose(); };
+            main = window; desktop.MainWindow = window;
+            return window;
+        }
+        main = Open();
+        AppLanguage.Changed += () => Dispatcher.UIThread.Post(async () =>
+        {
+            var old = main!; swapping = true; desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            old.Close();   // saves the placement; the new window reads it
+            swapping = false;
+            var next = Open(); next.Show(); desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
+            try { await next.StartAfterAccountAsync(new SettingsStore(SettingsStore.UserDirectory).Load().ServerUrl); next.ShowSettings(SettingsPage.Display); }
+            catch (Exception error) { Console.Error.WriteLine(error.ToString()); }
+        });
         // The window is already gone here, so the bus calls that close the open notifications get a few seconds before the process ends.
         desktop.Exit += (_, _) =>
         {

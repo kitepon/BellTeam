@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Nije moguće otvoriti prilagodbu slike.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Format avatara ne odgovara.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Slike</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Promijeni fotografiju</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Nije moguće učitati sliku. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Nije moguće učitati fotografiju.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Nije moguće spremiti izvornu sliku. Odaberite drugu.</value></data>
@@ -625,7 +626,7 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Učitavanje slike…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtriraj po nazivu ili trezoru</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Način unosa</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Rezultat spremanja nije potvrđen. Zatvorite i provjerite najnovije stanje.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Unos tajnih podataka</value></data>
@@ -769,7 +770,6 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Otvaranje razgovora</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Nije moguće spremiti ovu postavku. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Jezik</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>Odabrani jezik primijenit će se nakon ponovnog otvaranja aplikacije.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Prema jeziku sustava</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Primijenit će se kad ponovno otvorite razgovor.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Dodatne značajke</value></data>

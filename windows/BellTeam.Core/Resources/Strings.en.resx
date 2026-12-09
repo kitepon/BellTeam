@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Purchase on an iPhone, iPad, or Mac, then sign in to this server.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>First month free</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Manage or Cancel</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Will not renew. Available until {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Will not renew. Available until {0}.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>This app requires a subscription. To use it for free, build it yourself from the public source code.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>¥980/month (tax included)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Purchase</value></data>

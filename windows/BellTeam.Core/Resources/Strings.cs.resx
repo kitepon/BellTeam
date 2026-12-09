@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Kupte na iPhonu, iPadu nebo Macu a přihlaste tento server.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>První měsíc zdarma</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Spravovat či zrušit</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Další obnovení nebude. Lze používat do {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Další obnovení nebude. Lze používat do {0}.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Tato aplikace vyžaduje předplatné. Bezplatně můžete použít vlastní sestavení z veřejného zdrojového kódu.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥ měsíčně (vč. daně)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Koupit</value></data>

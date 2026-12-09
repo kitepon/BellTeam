@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone・iPad・Mac-இல் வாங்கி, இந்தச் சர்வரை உள்நுழையச் செய்யவும்.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>முதல் மாதம் இலவசம்</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>சந்தாவை நிர்வகி・ரத்துசெய்</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>அடுத்த புதுப்பிப்பு இல்லை. {0:yyyy年M月d日 H:mm} வரை பயன்படுத்தலாம்.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>அடுத்த புதுப்பிப்பு இல்லை. {0} வரை பயன்படுத்தலாம்.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>இந்தச் செயலிக்கு சந்தா தேவை. இலவசமாகப் பயன்படுத்த, வெளியிடப்பட்ட மூலக் குறியீட்டிலிருந்து நீங்களே உருவாக்கிய பதிப்பைப் பயன்படுத்தவும்.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>மாதம் 980 யென் (வரி உட்பட)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>வாங்கு</value></data>

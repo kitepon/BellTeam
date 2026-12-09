@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone, iPad, അല്ലെങ്കിൽ Mac-ൽ വാങ്ങി ഈ സെർവറിൽ സൈൻ ഇൻ ചെയ്യുക.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>ആദ്യ മാസം സൗജന്യം</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്ഷൻ നിയന്ത്രിക്കുക</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ഇനി പുതുക്കില്ല. {0:yyyy年M月d日 H:mm} വരെ ഉപയോഗിക്കാം.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ഇനി പുതുക്കില്ല. {0} വരെ ഉപയോഗിക്കാം.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>ഈ ആപ്പിന് സബ്‌സ്‌ക്രിപ്ഷൻ വേണം. സൗജന്യമായി ഉപയോഗിക്കാൻ പ്രസിദ്ധീകരിച്ച സോഴ്‌സ് കോഡിൽ നിന്ന് സ്വയം ബിൽഡ് ചെയ്ത പതിപ്പ് ഉപയോഗിക്കുക.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>മാസം 980 യെൻ (നികുതി ഉൾപ്പെടെ)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>വാങ്ങുക</value></data>
@@ -1036,7 +1037,7 @@
   <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>ബന്ധിപ്പിച്ചു · പുതിയത് സ്വീകരിക്കുന്നു</value></data>
   <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>പുതിയവ സ്വീകരിക്കുന്നത് നിർത്തി.</value></data>
   <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>പുതിയവയ്ക്കായി വീണ്ടും ബന്ധിപ്പിക്കുന്നു…</value></data>
-  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>ベル</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>ബെൽ</value></data>
   <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>പ്രിവ്യൂയ്ക്കുള്ള കൃത്രിമ ഡാറ്റ</value></data>
   <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Windows ആപ്പ് പരിശോധിക്കുന്നു</value></data>
   <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>സാങ്കേതിക പങ്കാളി</value></data>

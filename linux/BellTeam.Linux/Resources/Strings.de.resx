@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Bildanpassung kann nicht geöffnet werden.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Avatarformat stimmt nicht überein.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Bilder</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Foto ändern</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Bild konnte nicht geladen werden. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Foto konnte nicht geladen werden.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Originalbild konnte nicht gespeichert werden. Bitte anderes Bild wählen.</value></data>
@@ -625,7 +626,7 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Bild wird geladen…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Nach Name oder Tresor filtern</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Eingabemethode</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Ergebnis konnte nicht bestätigt werden. Schließen und aktuellen Stand prüfen.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Geheime Daten eingeben</value></data>
@@ -769,7 +770,6 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Gespräche öffnen</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Diese Einstellung konnte nicht gespeichert werden. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Sprache</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>Die gewählte Sprache gilt nach dem App-Neustart.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Systemsprache verwenden</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Wird nach erneutem Öffnen des Gesprächs wirksam.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Zusatzfunktionen</value></data>

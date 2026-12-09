@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>प्रतिमा समायोजन स्क्रीन उघडता आली नाही.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>अवतारचा प्रकार जुळत नाही.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>प्रतिमा</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>फोटो बदला</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>प्रतिमा लोड करता आली नाही. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>फोटो लोड करता आला नाही.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>मूळ प्रतिमा जतन करता आली नाही. दुसरी प्रतिमा निवडा.</value></data>
@@ -625,7 +626,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>प्रतिमा लोड करत आहे…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>नाव किंवा व्हॉल्टने गाळा</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>इनपुट पद्धत</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>नोंदणीचा निकाल तपासता आला नाही. बंद करून नवीनतम स्थिती तपासा.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · गुप्त माहिती भरा</value></data>
@@ -769,7 +770,6 @@
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>संभाषण उघडण्याची पद्धत</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>ही सेटिंग जतन करता आली नाही. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>भाषा</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>निवडलेली भाषा अॅप पुन्हा उघडल्यावर लागू होईल.</value></data>
   <data name="Language_System" xml:space="preserve"><value>सिस्टमची भाषा वापरा</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>संभाषण पुन्हा उघडल्यावर लागू होईल.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>अतिरिक्त वैशिष्ट्ये</value></data>

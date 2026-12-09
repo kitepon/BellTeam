@@ -172,8 +172,8 @@ public sealed class SchedulesPage : ListPage
 // Mac ScheduleEditor: 担当, 実行内容 and タイミング as a grouped form in the sheet. The same schedule is written back whole (PUT); a new one is a POST. 保存 sends once and never again by itself.
 public sealed class ScheduleEditorView : SheetFormView
 {
-    internal static readonly FormOption[] Frequencies = [new("once", LinuxStrings.ScheduleEditors_Frequencies_1), new("hourly", LinuxStrings.ScheduleEditors_Frequencies_2), new("daily", LinuxStrings.ScheduleEditors_Frequencies_3), new("weekly", LinuxStrings.ScheduleEditors_Frequencies_4), new("interval_days", LinuxStrings.ScheduleEditors_Frequencies_5), new("interval_hours", LinuxStrings.ScheduleEditors_Frequencies_6), new("cron", LinuxStrings.ScheduleEditors_Frequencies_7)];
-    private static readonly string[] DayNames = [LinuxStrings.ScheduleEditors_DayNames_1, LinuxStrings.ScheduleEditors_DayNames_2, LinuxStrings.ScheduleEditors_DayNames_3, LinuxStrings.ScheduleEditors_DayNames_4, LinuxStrings.ScheduleEditors_DayNames_5, LinuxStrings.ScheduleEditors_DayNames_6, LinuxStrings.ScheduleEditors_DayNames_7];
+    internal static FormOption[] Frequencies => [new("once", LinuxStrings.ScheduleEditors_Frequencies_1), new("hourly", LinuxStrings.ScheduleEditors_Frequencies_2), new("daily", LinuxStrings.ScheduleEditors_Frequencies_3), new("weekly", LinuxStrings.ScheduleEditors_Frequencies_4), new("interval_days", LinuxStrings.ScheduleEditors_Frequencies_5), new("interval_hours", LinuxStrings.ScheduleEditors_Frequencies_6), new("cron", LinuxStrings.ScheduleEditors_Frequencies_7)];
+    private static string[] DayNames => [LinuxStrings.ScheduleEditors_DayNames_1, LinuxStrings.ScheduleEditors_DayNames_2, LinuxStrings.ScheduleEditors_DayNames_3, LinuxStrings.ScheduleEditors_DayNames_4, LinuxStrings.ScheduleEditors_DayNames_5, LinuxStrings.ScheduleEditors_DayNames_6, LinuxStrings.ScheduleEditors_DayNames_7];
     private readonly LinuxWorkspace workspace;
     private readonly ScheduledEntry? initial;
     private Action? dismissed;

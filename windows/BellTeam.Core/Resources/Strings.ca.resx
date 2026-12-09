@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Compreu-la a l'iPhone, l'iPad o el Mac i inicieu la sessió d'aquest servidor.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Primer mes gratuït</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Gestiona o cancel·la</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>No es renovarà. La podeu usar fins al {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>No es renovarà. La podeu usar fins al {0}.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Aquesta aplicació requereix una subscripció. Per usar-la de franc, compileu-la des del codi font públic.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/mes (impostos inclosos)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Compra</value></data>
@@ -1036,7 +1037,7 @@
   <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>Connectat · rebent novetats</value></data>
   <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>S’ha aturat la recepció de novetats.</value></data>
   <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>Reconnectant per rebre novetats…</value></data>
-  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>ベル</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>Bell</value></data>
   <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>Dades artificials de visualització</value></data>
   <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Comprovant l’aplicació de Windows</value></data>
   <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>Sòcia tecnològica</value></data>

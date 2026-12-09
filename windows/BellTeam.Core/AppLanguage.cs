@@ -3,7 +3,7 @@ using System.Globalization;
 namespace BellTeam.Core;
 
 // The in-app language choice (Settings): null = follow the OS. Locale ids are config/i18n-locales.json ids, shown by their own names (autonyms).
-// The choice is applied at start (UI texts are built once), and every BellTeam API call then carries it as Accept-Language.
+// A choice applies at once: Apply sets the culture, then Changed asks each host to rebuild its screens (UI texts are built once, when a screen is built), and every API client made after it carries the choice as Accept-Language.
 public static class AppLanguage
 {
     public sealed record Choice(string Id, string Autonym);
@@ -55,15 +55,29 @@ public static class AppLanguage
         new("sv", "Svenska"),
     ];
 
-    // The id applied at start; null when the OS language is followed.
+    private static readonly CultureInfo Os = CultureInfo.CurrentUICulture;
+
+    // The id in force; null when the OS language is followed.
     public static string? Current { get; private set; }
+
+    // Raised on the calling thread after Apply; a host rebuilds what it drew.
+    public static event Action? Changed;
 
     public static void Start(string? id)
     {
         if (id is not null && Choices.All(choice => choice.Id != id)) throw new ArgumentException("unknown language " + id, nameof(id));
         Current = id;
-        if (id is null) return;
-        var culture = CultureInfo.GetCultureInfo(id);
-        CultureInfo.DefaultThreadCurrentUICulture = culture; CultureInfo.CurrentUICulture = culture;
+        var culture = id is null ? Os : CultureInfo.GetCultureInfo(id);
+        CultureInfo.DefaultThreadCurrentUICulture = id is null ? null : culture; CultureInfo.CurrentUICulture = culture;
     }
+
+    // A choice made while the app runs: no restart.
+    public static void Apply(string? id) { Start(id); Changed?.Invoke(); }
+}
+
+// A text object built once per language: the same object until the language changes (a static field would keep the language of the first read).
+public sealed class PerLanguage<T>(Func<T> build)
+{
+    private T? value; private string? built;
+    public T Value { get { var id = CultureInfo.CurrentUICulture.Name; if (built != id) { value = build(); built = id; } return value!; } }
 }

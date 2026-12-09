@@ -163,7 +163,7 @@ public static class ClaudeAccountsReads
 {
     public static ClaudeAccountsRead Failure(Exception error) => error is BellApiException { Status: HttpStatusCode.NotFound } ? ClaudeAccountsRead.OldServer : ClaudeAccountsRead.Unreadable;
     // The row the home adds when the account list could not be read; it opens the AIの認証 page.
-    public static readonly AIAuthEntry UnreadableEntry = new("claude", CoreStrings.SettingsStatus_UnreadableEntry_1, null, AuthenticationProgress.Unknown);
+    private static readonly PerLanguage<AIAuthEntry> unreadableEntryText = new(() => new("claude", CoreStrings.SettingsStatus_UnreadableEntry_1, null, AuthenticationProgress.Unknown)); public static AIAuthEntry UnreadableEntry => unreadableEntryText.Value;
 }
 
 // One AI login the home reads: every harness, and Claude accounts when the server lists them. AccountLabel (Claude slots) shows only on its own login screen.

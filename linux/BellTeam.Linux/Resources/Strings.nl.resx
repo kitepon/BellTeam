@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Kan het scherm voor afbeeldingsaanpassing niet openen.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>De avatarindeling komt niet overeen.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Afbeeldingen</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Foto wijzigen</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Kan de afbeelding niet laden. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Kan de foto niet laden.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Kan de originele afbeelding niet opslaan. Kies een andere afbeelding.</value></data>
@@ -625,7 +626,7 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Afbeelding laden…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filter op naam of kluis</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Invoermethode</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Registratie niet bevestigd. Sluit dit en controleer de actuele status.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Geheime info invoeren</value></data>
@@ -769,7 +770,6 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Gesprekken openen</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Deze instelling kon niet worden opgeslagen. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Taal</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>De gekozen taal geldt na het heropenen van de app.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Systeemtaal volgen</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Wordt toegepast als je het gesprek opnieuw opent.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Extra functies</value></data>

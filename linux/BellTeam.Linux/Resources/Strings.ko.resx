@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>이미지 조정 화면을 열 수 없습니다.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>아바타 형식이 일치하지 않습니다.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>이미지</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>사진 변경</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>이미지를 불러오지 못했습니다. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>사진을 불러오지 못했습니다.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>원본 이미지를 저장하지 못했습니다. 다른 이미지를 선택하세요.</value></data>
@@ -625,7 +626,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>이미지 불러오는 중…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>이름이나 보관함으로 필터링</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>입력 방식</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>등록 결과를 확인하지 못했습니다. 닫고 최신 상태를 확인하세요.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · 비밀 정보 입력</value></data>
@@ -769,7 +770,6 @@
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>대화 열기 방식</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>이 설정을 저장하지 못했습니다. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>언어</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>선택한 언어는 앱을 다시 열면 적용됩니다.</value></data>
   <data name="Language_System" xml:space="preserve"><value>시스템 언어에 맞추기</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>대화를 다시 열면 적용됩니다.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>추가 기능</value></data>

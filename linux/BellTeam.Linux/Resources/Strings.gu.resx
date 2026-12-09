@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>છબી ગોઠવવાની સ્ક્રીન ખૂલી શકી નહીં.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>અવતારનું ફોર્મેટ મેળ ખાતું નથી.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>છબી</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>ફોટો બદલો</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>છબી લોડ થઈ શકી નહીં. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>ફોટો લોડ થઈ શક્યો નહીં.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>મૂળ છબી સાચવી શકાઈ નહીં. બીજી છબી પસંદ કરો.</value></data>
@@ -625,7 +626,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>છબી લોડ થઈ રહી છે…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>નામ અથવા વૉલ્ટથી ફિલ્ટર કરો</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>ઇનપુટ પદ્ધતિ</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>નોંધણીનું પરિણામ ચકાસી શકાયું નહીં. બંધ કરીને નવીનતમ સ્થિતિ તપાસો.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · ગુપ્ત માહિતી દાખલ કરો</value></data>
@@ -769,7 +770,6 @@
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>વાતચીત ખોલવાની રીત</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>આ સેટિંગ સાચવી શકાઈ નહીં. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>ભાષા</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>પસંદ કરેલી ભાષા એપ ફરી ખોલતાં લાગુ થશે.</value></data>
   <data name="Language_System" xml:space="preserve"><value>સિસ્ટમની ભાષા અનુસરો</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>વાતચીત ફરી ખોલતાં લાગુ થશે.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>વધારાની સુવિધાઓ</value></data>

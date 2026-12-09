@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Osta iPhonella, iPadilla tai Macilla ja kirjaa tämä palvelin sisään.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>1. kuukausi maksutta</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Hallitse tai peru tilaus</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Tilaus ei uusiudu. Käytettävissä {0:yyyy年M月d日 H:mm} asti.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Tilaus ei uusiudu. Käytettävissä {0} asti.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Sovellus vaatii tilauksen. Voit käyttää sitä maksutta rakentamalla sen itse julkaistusta lähdekoodista.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/kk (sis. verot)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Osta</value></data>

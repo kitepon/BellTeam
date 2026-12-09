@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>చిత్ర సర్దుబాటు తెరను తెరవలేకపోయాం.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>అవతార్ ఫార్మాట్ సరిపోలలేదు.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>చిత్రాలు</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>ఫోటో మార్చండి</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>చిత్రాన్ని లోడ్ చేయలేకపోయాం. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>ఫోటోను లోడ్ చేయలేకపోయాం.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>అసలు చిత్రాన్ని సేవ్ చేయలేకపోయాం. మరో చిత్రాన్ని ఎంచుకోండి.</value></data>
@@ -625,7 +626,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>చిత్రం లోడ్ అవుతోంది…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>పేరు లేదా వాల్ట్‌తో ఫిల్టర్ చేయండి</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>నమోదు విధానం</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>నమోదు ఫలితాన్ని నిర్ధారించలేకపోయాం. మూసి తాజా స్థితిని చూడండి.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · రహస్య సమాచారం నమోదు</value></data>
@@ -769,7 +770,6 @@
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>సంభాషణ తెరుచుకునే విధానం</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>ఈ సెట్టింగ్‌ను సేవ్ చేయలేకపోయాం.{0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>భాష</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>ఎంచుకున్న భాష యాప్‌ను మళ్లీ తెరిచినప్పుడు వర్తిస్తుంది.</value></data>
   <data name="Language_System" xml:space="preserve"><value>సిస్టమ్ భాషకు సరిపోల్చు</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>సంభాషణను మళ్లీ తెరిస్తే వర్తిస్తుంది.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>అదనపు ఫీచర్లు</value></data>
