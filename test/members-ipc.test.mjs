@@ -35,6 +35,13 @@ async function start(t, { onEffect: external, authorizeOwner, populate } = {}) {
       if (method.startsWith('project.') || method === 'global.writeInstructions') return operateMembersProject({ root, home }, method, params)
       if (method === 'models.read') return { efforts: [], models: [] }
       if (['memory.ensureScope', 'cli.configure'].includes(method)) return null
+      if (method === 'terminals.workspaceRoot') return '/Users/fixture/BellTeam'
+      if (method === 'terminals.workspace') {
+        const path = `/Users/fixture/BellTeam/bots/${params.botId}`
+        return { terminalId: params.terminalId, workspaceRoot: '/Users/fixture/BellTeam', observedAt: '2026-12-09T00:00:00.000Z', reason: null,
+          botDir: { path, docs: `${path}/docs`, work: `${path}/work`, environment: `${path}/environment`, assets: `${path}/assets`,
+            characterSheet: `${path}/assets/character-sheet`, shared: '/Users/fixture/BellTeam/shared', ready: true } }
+      }
       throw new Error('fixture effect missing')
     } })
   t.after(async () => { child.kill('SIGKILL'); await ended; channel.reaped(); await rm(root, { recursive: true, force: true }) })
@@ -191,6 +198,18 @@ test('trusted old lease fresh read and startup continue through the closed child
   await new Promise(resolve => setImmediate(resolve)); assert.equal(settled, false)
   assert.throws(() => x.admission.enter(), { code: 'MEMBERS_NOT_ACCEPTED' })
   x.admission.finish(lease); await x.admission.drain(ticket)
+  await x.channel.control('quiesce'); await x.channel.control('exit'); await x.ended
+})
+
+test('a persistence callback on a remote seat projects its path through the read-only workspace lookup (BugHub b5159a79)', async t => {
+  const x = await start(t); await x.channel.control('resume')
+  const { bot } = await x.request('profile.create', { input: { name: 'fixture', harness: 'codex', terminalId: 'mac' } })
+  const lease = x.admission.enter()
+  const saved = await x.channel.callback('profile.session', { botId: bot.id, session: 'remote-session' }, { membersLease: lease })
+  assert.equal(saved.bot.session, 'remote-session')
+  assert.equal(x.effects.filter(method => method === 'terminals.workspaceRoot').length > 0, true)
+  assert.equal(x.projections.at(-2).bot.projectRoot, `/Users/fixture/BellTeam/bots/${bot.id}`)
+  x.admission.finish(lease)
   await x.channel.control('quiesce'); await x.channel.control('exit'); await x.ended
 })
 

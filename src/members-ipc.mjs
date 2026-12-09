@@ -83,7 +83,7 @@ export function createMembersParentChannel(child, { generation, admission, valid
         check(!readPin || roomRead || workspaceRead, 'MEMBERS_NOT_ACCEPTED')
         if (message.method === 'terminals.workspace')
           check(lease && (task.method === 'profile.create' || task.method === 'profile.update'), 'MEMBERS_NOT_ACCEPTED')
-        check(channel.pending.get(Number(message.context.rootId))?.kind === 'root', 'MEMBERS_CALLBACK_RECURSION')
+        check(channel.pending.get(Number(message.context.rootId))?.kind === 'root' || message.method === 'terminals.workspaceRoot', 'MEMBERS_CALLBACK_RECURSION')
         check(received.effect < MODULE_CONCURRENCY && callbackCredits() < MODULE_CONCURRENCY, 'MEMBERS_IPC_CAPACITY')
         check(validateEffect(message.method, message.params, message.context) !== false)
         const effect = Object.freeze({ id: message.id, ...(readPin ? { membersReadPin: readPin } : { membersLease: lease }), context: message.context })
@@ -220,8 +220,8 @@ export function createMembersChildChannel({ validateRequest, dispatch, validateC
   const dependent = (kind, method, params, context) => {
     check(contexts.has(context) && context.generation === generation && (kind !== 'effect' || context.leaseId !== null))
     if (kind === 'effect') {
-      // Dedicated persistence callbacks do not recursively issue external effects.
-      check(contextKinds.get(context) === 'root', 'MEMBERS_CALLBACK_RECURSION')
+      // Dedicated persistence callbacks do not recursively issue external effects; the read-only workspace lookup is the one exception (the post-callback snapshot projects remote paths).
+      check(contextKinds.get(context) === 'root' || method === 'terminals.workspaceRoot', 'MEMBERS_CALLBACK_RECURSION')
       check(validateEffect(method, params, context) !== false)
     }
     else check(validateProjection(params, context) !== false)
