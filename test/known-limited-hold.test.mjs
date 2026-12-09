@@ -177,7 +177,10 @@ test('shared third-party quota skips configured and current steps for other bots
   assert.equal((await transport.accountFallback(newBot)).index, 1)
   await accounts.recordLimit({ harness: 'antigravity', slot: '1st', quotaGroup: 'third_party', resetAt })
   transport.observeForDispatch = async () => ({ exists: true, state: 'busy' })
-  await assert.rejects(() => transport.dispatch(currentBot, 'hello', []), { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt })
+  const nextBoundaryCheck = new Date(now + 2000).toISOString()
+  await assert.rejects(() => transport.dispatch(currentBot, 'hello', []),
+    { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt: nextBoundaryCheck })
+  now += 2000
   assert.deepEqual(sent, [], 'a busy limited seat does not receive input')
   transport.observeForDispatch = async () => ({ exists: true, state: 'idle' })
   for (const bot of [newBot, currentBot]) {
@@ -187,6 +190,6 @@ test('shared third-party quota skips configured and current steps for other bots
   }
   await transport.dispatch(gemini, 'hello', [])
   assert.equal(sent.at(-1), gemini.id)
-  now += 60_000
+  now = Date.parse(resetAt)
   assert.equal((await transport.accountFallback({ ...claude, id: 'bot-after-reset' })).index, 1)
 })

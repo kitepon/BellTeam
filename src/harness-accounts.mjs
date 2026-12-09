@@ -7,8 +7,8 @@ import { MODEL_FAMILIES, modelScope, parseLimitText } from './claude-limit-text.
 // harness-accounts.md: 1st/2nd slots per harness, limits per (slot, model scope). No secrets are stored here.
 // Selection is limit-driven only (Owner ruling 2026-11-09): 1st unless the model is limited there; no preference rules.
 export const ACCOUNT_SLOTS = ['1st', '2nd']
-// Accounts per harness: Claude has the two slots, Antigravity has the one Google login whose account and third-party quotas are recorded here.
-export const ACCOUNT_SLOTS_OF = Object.freeze({ claude: ACCOUNT_SLOTS, antigravity: ['1st'] })
+// Accounts per harness: Claude has the two slots, the other providers have one shared login each.
+export const ACCOUNT_SLOTS_OF = Object.freeze({ claude: ACCOUNT_SLOTS, antigravity: ['1st'], codex: ['1st'], grok: ['1st'], cursor: ['1st'] })
 export const ACCOUNT_HARNESSES = Object.keys(ACCOUNT_SLOTS_OF)
 const hasSlot = (harness, slot) => ACCOUNT_SLOTS_OF[harness]?.includes(slot) === true
 const ASSUMED_LIMIT_MS = 3_600_000
@@ -17,8 +17,10 @@ const REREAD_MS = 600_000
 const MAX_TIMER_MS = 2_147_000_000
 const CLEAR_RETRY_MS = 60_000
 const SCOPES = new Set(['all', ...MODEL_FAMILIES])
-const ANTIGRAVITY_SCOPES = new Set(['all', 'third_party'])
-const scopesFor = harness => harness === 'antigravity' ? ANTIGRAVITY_SCOPES : SCOPES
+const CURSOR_MODEL_SCOPE = /^other_models:[a-zA-Z0-9][a-zA-Z0-9._:+-]{0,119}$/u
+const validScope = (harness, scope) => scope === 'all' || (harness === 'claude' && SCOPES.has(scope))
+  || (harness === 'antigravity' && scope === 'third_party')
+  || (harness === 'cursor' && typeof scope === 'string' && CURSOR_MODEL_SCOPE.test(scope))
 export const antigravityThirdPartyModel = model => Boolean(model) && !/^gemini-/u.test(model)
 const fail = code => Object.assign(new Error(code), { code, status: 400 })
 const iso = value => typeof value === 'string' && Number.isFinite(Date.parse(value))
@@ -173,7 +175,7 @@ export class HarnessAccounts {
       const value = JSON.parse(await readFile(this.statePath, 'utf8'))
       if (value?.schema === SCHEMA) this.state = {
         schema: SCHEMA,
-        limits: (value.limits ?? []).filter(entry => hasSlot(entry?.harness, entry.slot) && scopesFor(entry.harness).has(entry.scope)),
+        limits: (value.limits ?? []).filter(entry => hasSlot(entry?.harness, entry.slot) && validScope(entry.harness, entry.scope)),
         seats: Object.fromEntries(Object.entries(value.seats ?? {}).filter(([, slot]) => ACCOUNT_SLOTS.includes(slot))),
         logins: Object.fromEntries(Object.entries(value.logins ?? {}).filter(([, stamp]) => stamp === null || Number.isFinite(stamp))),
         signedOut: (value.signedOut ?? []).filter(entry => entry?.harness === 'claude' && ACCOUNT_SLOTS.includes(entry.slot) && Number.isFinite(entry.stamp)),
@@ -403,8 +405,11 @@ export class HarnessAccounts {
   }
 
   limitFor(harness, slot, model) {
-    const family = harness === 'antigravity' ? (antigravityThirdPartyModel(model) ? 'third_party' : null) : modelScope(model)
-    return this.state.limits.filter(entry => entry.harness === harness && entry.slot === slot && (entry.scope === 'all' || entry.scope === family))
+    let scope = null
+    if (harness === 'claude') scope = modelScope(model)
+    if (harness === 'antigravity' && antigravityThirdPartyModel(model)) scope = 'third_party'
+    if (harness === 'cursor' && model) scope = 'other_models:' + model
+    return this.state.limits.filter(entry => entry.harness === harness && entry.slot === slot && (entry.scope === 'all' || entry.scope === scope))
   }
 
   // Only positively identified limits may change the provider. The normal Claude slot policy also handles ambiguous reports.
@@ -450,13 +455,16 @@ export class HarnessAccounts {
   }
 
   // A seat's own limit signal. The text decides scope and time first; the usage reading only fills what it lacks.
-  // A Claude limit is read from the seat's text and the usage reading. An Antigravity account or pool limit
+  // A Claude limit is read from the seat's text and the usage reading. A shared provider account or pool limit
   // comes from the provider's own result: resetAt as given, else one hour (harness-accounts.md "Provider account limits").
   async recordLimit({ harness, slot, model, text, quotaGroup, resetAt: given = null }) {
     if (harness !== 'claude') {
       if (!hasSlot(harness, slot)) throw fail('ACCOUNT_SLOT_INVALID')
       const known = typeof given === 'string' && this.trusted(given)
-      const scope = quotaGroup === 'third_party' ? 'third_party' : 'all'
+      let scope = 'all'
+      if (harness === 'antigravity' && quotaGroup === 'third_party') scope = 'third_party'
+      if (harness === 'cursor' && quotaGroup === 'Other Models') scope = 'other_models:' + (model ?? '')
+      if (!validScope(harness, scope)) throw fail('ACCOUNT_LIMIT_SCOPE_INVALID')
       const entry = { harness, slot, scope, scopeConfirmed: true, since: new Date(this.now()).toISOString(), limitId: randomUUID(),
         resetAt: new Date(known ? Date.parse(given) : this.now() + ASSUMED_LIMIT_MS).toISOString(), resetSource: known ? 'provider' : 'assumed',
         text: String(text ?? '').slice(0, 300) }
@@ -539,10 +547,10 @@ export class HarnessAccounts {
   async resetLimits(slot, observedLimits, harness = 'claude') {
     if (!ACCOUNT_SLOTS_OF[harness]) throw fail('ACCOUNT_HARNESS_INVALID')
     if (!hasSlot(harness, slot)) throw fail('ACCOUNT_SLOT_INVALID')
-    if (!Array.isArray(observedLimits) || observedLimits.length > scopesFor(harness).size) throw fail('ACCOUNT_LIMIT_RESET_INVALID')
+    if (!Array.isArray(observedLimits) || (harness !== 'cursor' && observedLimits.length > SCOPES.size)) throw fail('ACCOUNT_LIMIT_RESET_INVALID')
     const observed = new Map()
     for (const entry of observedLimits) {
-      if (!scopesFor(harness).has(entry?.scope) || typeof entry.limitId !== 'string'
+      if (!validScope(harness, entry?.scope) || typeof entry.limitId !== 'string'
         || !entry.limitId || entry.limitId.length > 80 || observed.has(entry.scope)) throw fail('ACCOUNT_LIMIT_RESET_INVALID')
       observed.set(entry.scope, entry.limitId)
     }
@@ -616,7 +624,7 @@ export class HarnessAccounts {
       const slots = []
       for (const slot of ACCOUNT_SLOTS_OF[harness]) {
         const limits = this.state.limits.filter(entry => entry.harness === harness && entry.slot === slot).map(publicLimit)
-        // The Antigravity account has no login state of its own here (HarnessAuth owns it): only its recorded limit is listed.
+        // Non-Claude account login belongs to HarnessAuth; this port lists only recorded limits.
         if (harness !== 'claude') { slots.push({ slot, loggedIn: null, signedOutAt: null, label: null, history: 'shared', limits, seats: [] }); continue }
         const loggedIn = await this.loggedIn(harness, slot).catch(() => null)
         const history = slot === '1st' ? 'shared' : await present(join(this.root(harness, slot), 'projects'))
@@ -627,7 +635,7 @@ export class HarnessAccounts {
       }
       const scopes = [...new Set(this.state.limits.filter(entry => entry.harness === harness).map(entry => entry.scope))]
       const allLimited = scopes.flatMap(scope => {
-        const model = scope === 'all' ? '' : scope
+        const model = scope === 'all' ? '' : scope.replace(/^other_models:/u, '')
         const entries = ACCOUNT_SLOTS_OF[harness].map(slot => this.limitFor(harness, slot, model))
         if (entries.some(list => !list.length)) return []
         const known = entries.flat().map(entry => entry.resetAt).filter(Boolean).sort()
