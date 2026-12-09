@@ -37,6 +37,21 @@ echo "HTTP $code" >&2; exit 1`,
   },
 }
 
+const ISO_TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2}))$/u
+export function parseIsoTimestamp(value) {
+  if (typeof value !== 'string') return Number.NaN
+  const match = ISO_TIMESTAMP.exec(value)
+  if (!match) return Number.NaN
+  const [, y, mo, d, h, mi, s, , tz, , oh, om] = match
+  const [year, month, day, hour, minute, second] = [y, mo, d, h, mi, s].map(Number)
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) return Number.NaN
+  if (tz !== 'Z' && (Number(oh) > 23 || Number(om) > 59)) return Number.NaN
+  const probe = new Date(Date.UTC(year, month - 1, day))
+  if (probe.getUTCFullYear() !== year || probe.getUTCMonth() !== month - 1 || probe.getUTCDate() !== day) return Number.NaN
+  const ms = Date.parse(value)
+  return Number.isFinite(ms) ? ms : Number.NaN
+}
+
 export const TEMPLATE_KINDS = Object.freeze(Object.keys(kinds))
 const invalid = () => { throw new Error('SCHEDULE_TEMPLATE_INVALID') }
 
@@ -47,7 +62,7 @@ export function validateTemplate(template) {
   if (!params || typeof params !== 'object' || Array.isArray(params)
     || Object.keys(params).sort().join() !== Object.keys(kind.fields).sort().join()
     || Object.entries(kind.fields).some(([key, check]) => typeof params[key] !== 'string' || !check(params[key]))) invalid()
-  if (typeof until !== 'string' || !Number.isFinite(Date.parse(until))) invalid()
+  if (!Number.isFinite(parseIsoTimestamp(until))) invalid()
   return kind
 }
 

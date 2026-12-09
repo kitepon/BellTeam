@@ -241,9 +241,12 @@ export class BotScheduler {
     if (job.controller.signal.aborted) return result
     if (schedule.connect) return this.settleConnection(bot, schedule, result)
     if (schedule.notify === 'result' && expired) {
-      await this.disableSchedule(bot, schedule).catch(reportError)
-      await this.messenger.sendmessage({ from: 'scheduler', target: bot.id,
-        message: `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」が期限（${new Date(deadlineMs).toISOString()}）を過ぎたため、予定を止めた。` })
+      let status
+      try { status = await this.disableSchedule(bot, schedule) } catch (error) { reportError(error); return { ...result, disableFailed: true } }
+      if (status === 'disabled') {
+        await this.messenger.sendmessage({ from: 'scheduler', target: bot.id,
+          message: `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」が期限（${new Date(deadlineMs).toISOString()}）を過ぎたため、予定を止めた。` })
+      }
       return result
     }
     if (schedule.notify === 'result' && result.code === 75 && schedule.kind !== 'once') return result
@@ -282,9 +285,14 @@ export class BotScheduler {
       const outcome = result.code === null ? `シグナル${result.signal ?? '不明'}` : `終了コード${result.code}`
       problem = `${label}のコマンドが${outcome}で失敗した。\n${(result.stderr.trim() || result.stdout.trim()).split('\n').slice(-5).join('\n')}`
     }
-    // One run settles the schedule either way; a disabled schedule cannot repeat the notice.
-    await this.disableSchedule(bot, schedule).catch(reportError)
-    if (problem) await this.notifyLane(bot.id, schedule.connect, `[BellTeam schedule ${schedule.id}] ${problem}\n接続（${plan}/${task}）は開いたままで、この予定は止めた。`)
+    // One run settles the schedule either way; only announce a stop once disable is verified (once schedules are disabled at claim).
+    let status = schedule.kind === 'once' ? 'disabled' : 'failed'
+    if (schedule.kind !== 'once') {
+      try { status = await this.disableSchedule(bot, schedule) } catch (error) { reportError(error); status = 'failed' }
+    }
+    if (problem && status === 'disabled') {
+      await this.notifyLane(bot.id, schedule.connect, `[BellTeam schedule ${schedule.id}] ${problem}\n接続（${plan}/${task}）は開いたままで、この予定は止めた。`)
+    }
     return result
   }
 
@@ -329,13 +337,16 @@ export class BotScheduler {
   }
 
   async disableSchedule(bot, schedule) {
-    await this.withOperationContext(async options => {
+    return this.withOperationContext(async options => {
       const current = (await this.registry.listSchedules(bot.id, options)).find(item => item.id === schedule.id)
+      if (!current) return 'missing'
       // A newer revision means an editor changed it meanwhile; the editor wins.
-      if (!current?.enabled || scheduleRevision(current) !== scheduleRevision(schedule)) return
+      if (scheduleRevision(current) !== scheduleRevision(schedule)) return 'stale'
+      if (!current.enabled) return 'already_disabled'
       // The members protocol accepts only editable fields; connect/template are kept when omitted.
       const input = Object.fromEntries(SCHEDULE_INPUT.filter(key => Object.hasOwn(current, key)).map(key => [key, current[key]]))
       await this.registry.setSchedule(bot.id, { ...input, enabled: false }, options)
+      return 'disabled'
     })
   }
 
