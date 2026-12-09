@@ -19,6 +19,17 @@ export function normalizeSchedule(value, now) {
   const connect = value.connect
   if (connect !== undefined && (!command || value.kind === 'after_turn' || value.notify === 'result' || !validConnect(connect))) throw new Error('SCHEDULE_CONNECT_INVALID')
   if (value.template !== undefined) { if (!command) throw new Error('SCHEDULE_TEMPLATE_INVALID'); validateTemplate(value.template) }
+  const repeating = !['once', 'after_turn'].includes(value.kind)
+  let until
+  if (value.until !== undefined) {
+    if (!command || !repeating || (connect === undefined && value.notify !== 'result')
+      || typeof value.until !== 'string' || !Number.isFinite(Date.parse(value.until)))
+      throw new Error('SCHEDULE_UNTIL_INVALID')
+    const normalizedUntil = new Date(value.until).toISOString()
+    if (value.template !== undefined && normalizedUntil !== new Date(value.template.until).toISOString())
+      throw new Error('SCHEDULE_UNTIL_INVALID')
+    if (value.template === undefined) until = normalizedUntil
+  }
   const base = {
     id: value.id,
     name: typeof value.name === 'string' ? value.name.slice(0, 100) : '',
@@ -27,6 +38,7 @@ export function normalizeSchedule(value, now) {
     ...(value.notify === 'result' ? { notify: 'result' } : {}),
     ...(connect ? { connect: { project: connect.project, plan: connect.plan, task: connect.task } } : {}),
     ...(value.template ? { template: { kind: value.template.kind, params: { ...value.template.params }, until: value.template.until } } : {}),
+    ...(until ? { until } : {}),
     enabled,
     lastRunAt: value.lastRunAt ?? null,
     ...(Object.hasOwn(value, 'revision') ? { revision: scheduleRevision(value) } : {}),
@@ -82,6 +94,8 @@ export function normalizeSchedule(value, now) {
 const LATTICE_ID = /^[a-z0-9][a-z0-9-]{0,62}$/u
 export const validConnect = value => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).sort().join() === 'plan,project,task'
   && LATTICE_ID.test(value.project) && ['plan', 'task'].every(key => typeof value[key] === 'string' && /^[\w.-]{1,128}$/u.test(value[key]))
+
+export const scheduleDeadline = schedule => schedule?.until ?? schedule?.template?.until ?? null
 
 function intervalDaysNext(schedule, now) {
   const { time, timezone, startDate, intervalDays } = schedule
