@@ -113,7 +113,10 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     const docFiles = await call('project.docs.list', { botId }).catch(() => [])
     // Remote Claude seats get the same Claude-only rule the local CLAUDE.md carries (config/common-claude.md); other harnesses nothing.
     const claude = profile.harness === 'claude' ? `\n\n${await readFile(new URL('../../config/common-claude.md', import.meta.url), 'utf8')}` : ''
-    return { text: `${renderRemoteAccessNote(profile, docFiles)}\n${await globalBody()}\n\n${member}${claude}`, revision: remoteBindingRevision(profile) }
+    const body = `\n${await globalBody()}\n\n${member}${claude}`
+    // Any saved harness can fall back to Codex, whose launch context limit is 64 KiB.
+    const note = renderRemoteAccessNote(profile, docFiles, 65_536 - Buffer.byteLength(body))
+    return { text: note + body, revision: remoteBindingRevision(profile) }
   }
   async function currentBot(botId) {
     await bots.refresh()

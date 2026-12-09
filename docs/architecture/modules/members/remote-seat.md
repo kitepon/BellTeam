@@ -17,8 +17,9 @@ flowchart LR
   Launch -->|profile + shortTermMemory| Body[renderBotInstructions]
   Launch -->|project.composeInstructions, read-only| Runtime[runtime members-project: merge AGENTS.local.md]
   Launch -->|project.docs.list, read-only| Runtime
-  Runtime -->|document paths for the opening Remote seat section| Launch
-  Launch -->|text, revision| Exec
+  Runtime -->|document paths| Budget[Include inline paths only if full launch text fits 65,536 UTF-8 bytes]
+  Launch -->|access note and composed rules and handoff| Budget
+  Budget -->|text, revision; access note always names list_member_docs| Exec
   Seat[remote seat via LAN MCP, from = resolved botId] -->|list/read/write_member_doc| Docs[members docs requests]
   Docs -->|project.docs.list/read/write| Runtime
   Runtime --> Project[(BellTeam project bots/id: docs/, AGENTS.local.md)]
@@ -62,7 +63,7 @@ Limit: a pre-C1 members child writes `bot.json` without the two fields, so a rol
 
 | Part of `text`, in order | Source |
 | --- | --- |
-| Remote access note | `# Remote seat` opens every fresh remote launch context, including fallback launches. It explains the terminal folder boundary and the BellTeam MCP tools for member docs, memory, and Lattice. The existing `project.docs.list` effect reads the current member's BellTeam project. The note lists the `docs/<relative>` paths for use with `read_member_doc`, with no file contents or metadata. An empty or unavailable listing leaves the tool instructions available and launch proceeds. |
+| Remote access note | `# Remote seat` opens every fresh remote launch context, including fallback launches. It explains the terminal folder boundary and the BellTeam MCP tools for member docs, memory, and Lattice. The existing `project.docs.list` effect reads the current member's BellTeam project. The note includes all `docs/<relative>` paths for use with `read_member_doc` only when the complete launch text, including the handoff and any Claude-only rules, fits in 65,536 UTF-8 bytes. The same budget applies to every saved harness because any remote seat can fall back to Codex. The note directs the member to `list_member_docs` for the complete inventory. Empty, unavailable, or oversized lists leave the other launch instructions intact. Execution owns any further Codex handoff budgeting. |
 | Owner info, user rules, BellTeam common rules | `renderGlobalInstructions(owner, rules, config/common-agents.md)`: the same text the local seat reads from its home `AGENTS.md` |
 | Member instructions with `AGENTS.local.md` and the previous-session block | `renderBotInstructions(profile, shortTermMemory)` merged by runtime `project.composeInstructions` (the same `composeProjectInstructions` the local `AGENTS.md` uses) |
 | Claude-only instructions | `config/common-claude.md` for Claude members |

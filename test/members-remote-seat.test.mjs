@@ -10,11 +10,12 @@ import { UserRules } from '../src/user-rules.mjs'
 import { createMembersDispatcher } from '../src/members/dispatcher.mjs'
 import { operateMembersProject } from '../src/members-project-files.mjs'
 import { listMemberDocs, readMemberDoc, writeMemberDoc } from '../src/members/project-docs.mjs'
+import { RemoteSeats } from '../src/remote-seats.mjs'
 
 const context = Object.freeze({ generation: 'test', leaseId: 'lease', rootId: 'root', ownerWrite: false, continuation: false })
 const binding = { terminalId: 'mac-owner', projectRoot: '/Users/quo/work/app' }
 
-async function fixture(t) {
+async function fixture(t, docFiles) {
   const root = await mkdtemp(join(tmpdir(), 'members-remote-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const seedPath = join(root, 'seed.json')
@@ -27,7 +28,7 @@ async function fixture(t) {
     effects.push(method)
     if (method === 'project.readPreviousSession') return ''
     if (method === 'project.composeInstructions') return `${params.body}LOCAL-RULES\n`
-    if (method === 'project.docs.list') return operateMembersProject({ root, home: root }, method, params)
+    if (method === 'project.docs.list') return docFiles ?? operateMembersProject({ root, home: root }, method, params)
   }
   const dispatcher = createMembersDispatcher({ root, effect, projection: async record => { records.push(record) } })
   await dispatcher.control('initialize', { generation: 'test' }, { ...context, leaseId: null })
@@ -90,6 +91,39 @@ test('launchContext opens with the remote note and live docs paths, with a bindi
   await symlink(project, join(project, 'docs'))
   const unavailable = await f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: '' })
   assert.equal(unavailable.launchContext.text, next.launchContext.text)
+})
+
+test('a saved Claude seat with 706 multibyte docs fits the Codex launch consumer', async t => {
+  const docFiles = Array.from({ length: 706 }, (_, index) => ({
+    path: `docs/${'文'.repeat(18)}-${String(index).padStart(3, '0')}-note.md`,
+    size: 0,
+    modifiedAt: '2026-12-09T00:00:00.000Z',
+  }))
+  const f = await fixture(t, docFiles)
+  const { bot } = await f.request('profile.update', { botId: 'bot-a', changes: binding })
+  assert.equal(bot.harness, 'claude')
+  const launchContext = async (botId, params) => (await f.request('profile.launchContext', { botId, ...params })).launchContext
+  const sessionName = 'bot-a-fallback', shortTermMemory = 'HANDOFF ' + '記'.repeat(4600)
+  const { text } = await launchContext(bot.id, { sessionName, shortTermMemory })
+  const inventory = docFiles.map(({ path }) => JSON.stringify(path)).join(', ')
+  assert.ok(text.length + inventory.length < 65_536)
+  assert.ok(Buffer.byteLength(text + inventory) > 65_536)
+  assert.ok(Buffer.byteLength(text) <= 65_536)
+  assert.ok(text.startsWith('# Remote seat\n'))
+  for (const marker of ['complete inventory', '`list_member_docs`', '# オーナー情報', '# BellTeam Common Rules', '# 自分のBot情報', 'LOCAL-RULES', shortTermMemory, '# Role: Orchestrator'])
+    assert.ok(text.includes(marker), marker)
+  assert.ok(!text.includes('Your BellTeam docs ('))
+  assert.ok(docFiles.every(({ path }) => !text.includes(path)))
+  assert.equal((await f.request('docs.list', { botId: bot.id })).files.length, 706)
+
+  const seats = new RemoteSeats({
+    terminals: { connection: { target: async () => ({ cwd: bot.projectRoot, terminal: { ref: 'fixture' } }) } },
+    ingress: { seatCredential: { issue: async () => ({ url: 'http://127.0.0.1:4183/api/seat-mcp', credentialRef: {} }) } },
+    launchContext,
+  })
+  const prepared = await seats.prepare(bot, { harness: 'codex-cli', session_name: sessionName }, { harness: 'codex-cli', shortTermMemory })
+  assert.equal(prepared.args.append_system_prompt, text)
+  t.diagnostic(`Codex append_system_prompt: ${Buffer.byteLength(text)} UTF-8 bytes`)
 })
 
 test('runtime compose is read-only and merges AGENTS.local like the local AGENTS.md', async t => {
