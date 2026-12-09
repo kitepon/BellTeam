@@ -347,31 +347,38 @@ for (const [target, nativeHarness] of [
 test('a bound Grok ACP free-allowance error advances the shared fallback', t =>
   sharedQuotaFallback(t, 'codex', 'codex-machine', 'grok'))
 
-test('bound Cursor CLI Other Models quota skips that model for another member and keeps other models eligible', async t => {
-  const home = await mkdtemp(join(tmpdir(), 'cursor-shared-quota-'))
-  t.after(() => rm(home, { recursive: true, force: true }))
-  const accounts = new HarnessAccounts({ home, statePath: join(home, 'accounts.json'), log: () => {} })
-  const cursor = { harness: 'cursor', model: 'claude-sonnet-4-5' }
-  const codex = { harness: 'codex', model: 'gpt-6.2-sol' }
-  const steps = [cursor, codex]
-  const vendorSessionId = 'cursor-native'
-  const f = await fixture(t, { accounts, launchOnDemand: true, home: { bot: cursor, seat: 'cursor-cli', vendorSessionId },
-    rateLimitFallback: async () => ({ patterns: [{ steps }] }),
-    waitResult: async (n, receipt) => {
-      if (n !== 1) return { outcome: 'done', turn_id: 'next' }
-      const result = observation(receipt)
-      return { ...result, outcome: 'rate_limited', error_kind: null, vendor_session_id: vendorSessionId, turn_id: 'cursor:1',
-        quota_exhaustion: { source: 'cursor_transcript', group: 'Other Models' },
-        failure: { ...result.failure, boundary: { ...result.failure.boundary, turn_id: 'cursor:1' } } }
-    } })
-  await f.start(); await f.settle()
-  assert.equal(accounts.limitFor('cursor', '1st', cursor.model)[0].scope, 'other_models:' + cursor.model)
-  assert.deepEqual(accounts.limitFor('cursor', '1st', 'composer-2'), [])
-  const other = { ...cursor, id: 'bot-another' }
-  const fallback = await f.transport.accountFallback(other)
-  assert.deepEqual(fallback.steps[fallback.index], codex)
-  assert.deepEqual(f.transport.seatFallback(f.bot.id), { ...codex, reasoningEffort: null })
-})
+for (const [seat, source, group] of [
+  ['cursor-cli', 'cursor_transcript', 'Other Models'],
+  ['cursor-machine', 'cursor_acp', 'Other Models'],
+  ['cursor-machine', 'cursor_acp', undefined],
+]) {
+  test(`bound ${source} quota records ${group ?? 'the account'} and selects the fallback`, async t => {
+    const home = await mkdtemp(join(tmpdir(), 'cursor-shared-quota-'))
+    t.after(() => rm(home, { recursive: true, force: true }))
+    const accounts = new HarnessAccounts({ home, statePath: join(home, 'accounts.json'), log: () => {} })
+    const cursor = { harness: 'cursor', model: 'claude-sonnet-4-5' }
+    const codex = { harness: 'codex', model: 'gpt-6.2-sol' }
+    const steps = [cursor, codex]
+    const vendorSessionId = 'cursor-native'
+    const f = await fixture(t, { accounts, launchOnDemand: true, home: { bot: cursor, seat, vendorSessionId },
+      rateLimitFallback: async () => ({ patterns: [{ steps }] }),
+      waitResult: async (n, receipt) => {
+        if (n !== 1) return { outcome: 'done', turn_id: 'next' }
+        const result = observation(receipt)
+        return { ...result, outcome: 'rate_limited', error_kind: null, vendor_session_id: vendorSessionId, turn_id: 'cursor:1',
+          quota_exhaustion: { source, ...(group ? { group } : {}) },
+          failure: { ...result.failure, boundary: { ...result.failure.boundary, turn_id: 'cursor:1' } } }
+      } })
+    await f.start(); await f.settle()
+    const scope = group ? 'other_models:' + cursor.model : 'all'
+    assert.deepEqual(accounts.limitFor('cursor', '1st', cursor.model).map(row => row.scope), [scope])
+    assert.deepEqual(accounts.limitFor('cursor', '1st', 'composer-2').map(row => row.scope), group ? [] : ['all'])
+    const other = { ...cursor, id: 'bot-another' }
+    const fallback = await f.transport.accountFallback(other)
+    assert.deepEqual(fallback.steps[fallback.index], codex)
+    assert.deepEqual(f.transport.seatFallback(f.bot.id), { ...codex, reasoningEffort: null })
+  })
+}
 
 test('reflecting an upstream reset leaves running work on its seat and restores the selected Claude slot for ordinary delivery', async t => {
   const home = await mkdtemp(join(tmpdir(), 'shared-fallback-owner-reset-'))
@@ -626,7 +633,7 @@ test('bound Antigravity individual quota is recorded for the account: the home m
   assert.equal(f.transport.seatFallback(f.bot.id), null)
 })
 
-test('configured quota continuation crosses three fallback seats and holds one durable receipt on exhaustion', async t => {
+test('configured quota continuation crosses three fallback seats and sends nothing on exhaustion', async t => {
   const root = await mkdtemp(join(tmpdir(), 'quota-chain-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const accounts = new HarnessAccounts({ home: root, statePath: join(root, 'accounts.json'), log: () => {} })
@@ -642,7 +649,7 @@ test('configured quota continuation crosses three fallback seats and holds one d
     antigravity: { source: 'antigravity_acp', group: 'individual', reason: 'individual_quota_reached' },
     grok: { source: 'grok_acp', reason: 'subscription:free-usage-exhausted' },
     codex: { source: 'codex_rollout' },
-    cursor: { source: 'cursor_transcript' },
+    cursor: { source: 'cursor_acp' },
   }
   const f = await fixture(t, { accounts, launchOnDemand: true, rateLimitFallback: async () => ({ patterns: [{ steps }] }),
     home: { bot: steps[0], seat: 'antigravity-machine', vendorSessionId, launchedVendorSessionId: vendorSessionId },
@@ -657,6 +664,8 @@ test('configured quota continuation crosses three fallback seats and holds one d
     dispatch: ({ record, queue, callbacks }) => f.transport.notify(f.bots.get(record.target), record.message, {
       queue, onStatus: callbacks.onStatus,
     }) })
+  const send = t.mock.method(receipts, 'sendmessage')
+  const resume = t.mock.method(f.recovery, 'resume')
   f.recovery.messenger = receipts
   await f.start()
   for (let i = 1; i < steps.length; i++) {
@@ -668,12 +677,9 @@ test('configured quota continuation crosses three fallback seats and holds one d
   }
   await f.settle()
   assert.equal(f.bots.get(f.bot.id).session, f.bot.id)
-  const [waiting] = await receipts.pending()
-  assert.ok(waiting)
-  const calls = f.calls.length
-  assert.equal((await receipts.dispatchSaved(waiting.delivery_id)).delivery, 'queued')
-  assert.equal(f.calls.length, calls, 'the exhausted continuation waits without calling any seat')
-  assert.deepEqual(receipts.releaseRateLimitWait({ target: f.bot.id }), [waiting.delivery_id])
+  assert.equal(send.mock.callCount(), steps.length - 1, 'exhaustion sends zero new messages')
+  assert.equal(resume.mock.callCount(), steps.length - 1, 'exhaustion makes zero new resume calls')
+  assert.deepEqual(await receipts.pending(), [])
   assert.deepEqual(f.calls.filter(x => x.name === 'agent_launch').map(x => x.args.harness), ['grok-machine', 'codex-machine', 'cursor-machine'])
   assert.equal(f.calls.filter(x => x.accepted).length, steps.length)
 })

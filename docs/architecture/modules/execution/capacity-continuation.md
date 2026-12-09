@@ -12,8 +12,8 @@ flowchart TD
   Quota -->|Matching launch and single outstanding input| Next[Move the pointer at the idle boundary]
   Next -->|Next eligible configured step| Resume[Enqueue one continuation with the original text]
   Next -->|Exhausted order| Home[Return the pointer to the home seat]
-  Home --> Resume
-  Resume -->|All matching accounts still limited| Queued[Same continuation receipt waits for a quota reset]
+  Home --> EndChain[End this continuation chain]
+  Home -->|Later delivery while all matching accounts are limited| Queued[That delivery waits for a quota reset]
   Quota -->|Unbound or overlapping input| Failed
   End --> Catalog[認証済み別harness / 現catalog high候補]
   Catalog --> Configure[通常Administration.update / 保存・適用終端を待つ]
@@ -29,11 +29,11 @@ flowchart TD
 
 設定保存と実適用の受付を混同しないため親内部waitForApplicationを使い、通常reconfigure Promiseを既configurationChangesへ登録して配送の発行順を保つ。親の同期admissionCheckだけを送信先へ閉包し、child DTO/履歴へ関数や内部設定を出さない。終了時はcoordinatorを閉じ、進行中の受付/設定終端を回収してからSDKを閉じる。既moduleのwriter/guardを再利用し新しい復旧UI/汎用queue/停止権限は作らない。
 
-Claude account limits go to `transport.recoverAccount`, which tries a usable Claude slot before the [configured temporary fallback](harness-accounts.md#shared-rate-limit-fallback). The existing limit-end key limits the continuation to one new input. A matched Antigravity ACP individual quota exhaustion (`group: 'individual'`, `reason: 'individual_quota_reached'`, top-level `reset_at`, Aiterm `0.70.146`) on a saved non-Claude home calls `transport.startHomeFallback` (see [Shared rate-limit fallback](harness-accounts.md#shared-rate-limit-fallback)), then sends the one `resume` message to the new seat. A matched Codex machine, Grok ACP free-allowance, or Antigravity ACP third-party quota exhaustion (`source: 'antigravity_acp'`, `group: 'third_party'`, `reason: 'third_party_quota_reached'`) can advance an active fallback and enqueue one continuation on each confirmed terminal quota failure. The ordered plan bounds traversal independently of the catalogue-based capacity budget. If there is no later eligible step, return the pointer home and let normal durable receipt admission hold the continuation until an account becomes usable. The additive Aiterm wait field is read for either terminal outcome, including Grok's ordinary error outcome; Antigravity third-party quota requires `outcome: 'rate_limited'` with the exact structured `quota_exhaustion` fields (never inferring Gemini or generic 429 limits, and never treating `reset_at` alone as recovery evidence). Only the exact dispatch receiver supplies the native session metadata, and competing input on the same seat invalidates the evidence. Provider evidence controls when the ordered policy can advance. Usage settings determine every target. Only capacity failures reach catalog-based selection.
+Claude account limits go to `transport.recoverAccount`, which tries a usable Claude slot before the [configured temporary fallback](harness-accounts.md#shared-rate-limit-fallback). The existing limit-end key limits the continuation to one new input. A matched Antigravity ACP individual quota exhaustion (`group: 'individual'`, `reason: 'individual_quota_reached'`, top-level `reset_at`, Aiterm `0.70.146`) on a saved non-Claude home calls `transport.startHomeFallback` (see [Shared rate-limit fallback](harness-accounts.md#shared-rate-limit-fallback)), then sends the one `resume` message to the new seat. Matched Codex, Cursor transcript or ACP, Grok ACP free-allowance, and Antigravity ACP quota evidence (`source: 'antigravity_acp'`, `group: 'third_party'`, `reason: 'third_party_quota_reached'`) can advance an active fallback and enqueue one continuation on each confirmed terminal quota failure. The ordered plan bounds traversal independently of the catalogue-based capacity budget. If there is no later eligible step, return the pointer home and end the chain without creating another input. A later delivery waits under the normal durable-receipt quota rule if all matching accounts are still limited. The additive Aiterm wait field is read for either terminal outcome, including Grok's ordinary error outcome; Antigravity third-party quota requires `outcome: 'rate_limited'` with the exact structured `quota_exhaustion` fields (never inferring Gemini or generic 429 limits, and never treating `reset_at` alone as recovery evidence). Only the exact dispatch receiver supplies the native session metadata, and competing input on the same seat invalidates the evidence. Provider evidence controls when the ordered policy can advance. Usage settings determine every target. Only capacity failures reach catalog-based selection.
 
 ## Continuation with the original text
 
-Owner 2026-12-04 (via Trony): when a turn ends on a usage limit and the continuation moves to a fallback seat or another Claude slot, it re-inputs the delivery text that hit the limit, once, instead of the fixed resume message (the Owner's words were lost). A Claude limit end uses its existing key. A machine quota completion uses the matched current session and completed input. Each successful move creates one continuation with the first delivery text in the chain. An uncertain or stale completion cannot repeat a turn.
+Owner 2026-12-04 (via Trony): when a turn ends on a usage limit and the continuation moves to a fallback seat or another Claude slot, it re-inputs the delivery text that hit the limit, once, instead of the fixed resume message (the Owner's words were lost). A Claude limit end uses its existing key. A machine quota completion uses the matched current session and completed input. Each move to a usable alternative creates one continuation with the first delivery text in the chain. An uncertain or stale completion cannot repeat a turn.
 
 ```mermaid
 flowchart TD
@@ -41,7 +41,8 @@ flowchart TD
   State --> Move{moves to}
   Move -->|"another Claude slot / temporary seat: recoverMember"| Resume
   Move -->|"Provider home to its fallback: startHomeFallback"| Resume
-  Move -->|"Active fallback to next step or home: advanceFallback"| Resume
+  Move -->|"Active fallback to a next step: advanceFallback"| Resume
+  Move -->|"Exhausted order returns home"| EndChain[End the chain]
   Resume["resume(bot, ...): one message"] --> Compose["line 1: the previous seat stopped at the usage limit partway<br/>line 2: sender (fromName or from)<br/>then the original text<br/>(+ the continuation key for a Claude limit end)"]
   Compose --> Send[messenger.sendmessage from scheduler: one delivery]
   Resume -->|no original kept: fork, system, missing| Fixed[the fixed resume message as before]

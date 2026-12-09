@@ -3125,7 +3125,7 @@ export class AitermTransport {
     const observed = await this.observeForDispatch(bot, check)
     if (!observed || observed.exists && (observed.launch_id !== launch || observed.state === 'busy' || observed.pending_child_deliveries > 0)) return false
     const moved = await this.switchAccount(bot, { advance: { current, index, session }, admissionCheck: check })
-    return moved.session !== session
+    return index !== -1 && moved.session !== session
   }
 
   recordSharedQuota(step, { quotaGroup, quotaResetAt, quotaSource }) {

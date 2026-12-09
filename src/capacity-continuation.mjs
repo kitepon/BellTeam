@@ -8,7 +8,7 @@ function machineQuotaSource(receipt, result) {
   if (['codex-machine', 'codex-cli'].includes(receipt.harness) && receipt.vendor === 'codex' && result.outcome === 'rate_limited'
     && evidence?.source === 'codex_rollout' && (result.error_kind === null || result.error_kind === 'usage_limit_exceeded')) return evidence.source
   if (['cursor-cli', 'cursor-machine'].includes(receipt.harness) && receipt.vendor === 'cursor' && result.outcome === 'rate_limited'
-    && evidence?.source === 'cursor_transcript' && (evidence.group === undefined || evidence.group === 'Other Models')) return evidence.source
+    && ['cursor_transcript', 'cursor_acp'].includes(evidence?.source) && (evidence.group === undefined || evidence.group === 'Other Models')) return evidence.source
   if (receipt.harness === 'grok-machine' && receipt.vendor === 'grok' && evidence?.source === 'grok_acp'
     && evidence.reason === 'subscription:free-usage-exhausted') return evidence.source
   if (receipt.harness === 'antigravity-machine' && receipt.vendor === 'antigravity' && result.outcome === 'rate_limited'
