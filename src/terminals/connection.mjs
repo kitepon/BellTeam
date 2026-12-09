@@ -607,6 +607,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         const first = op ? read(await session.command(op, args), os) : null
         return first ?? (extra ? extra(session, record, current) : null)
       }, current)
+      // withProcess awaits the session close after the work: a change during it makes the whole answer stale, ready included.
+      if (!current()) { if (observation.botDir) observation.botDir.ready = false; return done('TERMINAL_UNAVAILABLE') }
       return done(reason)
     } catch (error) {
       if (error?.code === 'FOLDER_NOT_PERMITTED') return done('FOLDER_NOT_PERMITTED')

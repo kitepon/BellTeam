@@ -500,3 +500,22 @@ test('workspace receipt pin: a stale pin is refused by workspace and target; a r
   const raced = await connection.workspace({ terminalId: 'owner-macbook', botId: 'bot-1' })
   assert.deepEqual([raced.reason, raced.botDir.ready, seen], ['TERMINAL_UNAVAILABLE', false, 3], 'no ready receipt for the old workspace and no further make_dir')
 })
+
+test('workspace: a registry change while the session closes clears ready on the receipt (r03c review)', async t => {
+  const { connection, native } = setup(t)
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
+  const gate = deferred(), closing = deferred()
+  const open = native.connect
+  native.connect = async request => {
+    const session = await open(request)
+    const close = session.close
+    session.close = async () => { closing.resolve(); await gate.promise; return close() }
+    return session
+  }
+  const run = connection.workspace({ terminalId: 'owner-macbook', botId: 'bot-1' })
+  await closing.promise
+  connection.onRegistryChange({ terminalId: 'owner-macbook', revision: 2 })
+  gate.resolve()
+  const receipt = await run
+  assert.deepEqual([receipt.reason, receipt.botDir.ready], ['TERMINAL_UNAVAILABLE', false])
+})
