@@ -2,7 +2,7 @@ import { Cron } from 'croner'
 import { scheduleRevision } from './schedule-mutations.mjs'
 import { expandTemplate, parseIsoTimestamp, validateTemplate } from './schedule-templates.mjs'
 
-export function normalizeSchedule(value, now, { partialUpdate = false, enforceTemplateCommand = false } = {}) {
+export function normalizeSchedule(value, now, { partialUpdate = false, enforceTemplateCommand = false, strictUntil = true, strictTemplateUntil = strictUntil } = {}) {
   if (typeof value.id !== 'string' || value.id.length === 0) throw new Error('SCHEDULE_ID_INVALID')
   if (!['once', 'cron', 'interval_days', 'interval_hours', 'after_turn'].includes(value.kind)) throw new Error('SCHEDULE_KIND_INVALID')
   const prompt = typeof value.prompt === 'string' ? value.prompt.trim() : ''
@@ -10,8 +10,8 @@ export function normalizeSchedule(value, now, { partialUpdate = false, enforceTe
   let expandedTemplate
   if (value.template !== undefined) {
     if (prompt.length > 0 || value.kind === 'after_turn') throw new Error('SCHEDULE_TEMPLATE_INVALID')
-    validateTemplate(value.template)
-    expandedTemplate = expandTemplate(value.template)
+    validateTemplate(value.template, { strictUntil: strictTemplateUntil })
+    expandedTemplate = expandTemplate(value.template, { strictUntil: strictTemplateUntil })
     if (!command) command = expandedTemplate
     else if (enforceTemplateCommand && command !== expandedTemplate) throw new Error('SCHEDULE_TEMPLATE_INVALID')
   }
@@ -29,13 +29,16 @@ export function normalizeSchedule(value, now, { partialUpdate = false, enforceTe
   const repeating = !['once', 'after_turn'].includes(value.kind)
   let until
   if (value.until !== undefined) {
-    const untilMs = parseIsoTimestamp(value.until)
+    const untilMs = strictUntil ? parseIsoTimestamp(value.until) : (typeof value.until === 'string' ? Date.parse(value.until) : Number.NaN)
     const deferUntilOwnerCheck = partialUpdate && Boolean(value.id) && value.notify === undefined && connect === undefined
     if (!command || !repeating || (!deferUntilOwnerCheck && connect === undefined && value.notify !== 'result')
       || !Number.isFinite(untilMs))
       throw new Error('SCHEDULE_UNTIL_INVALID')
     const normalizedUntil = new Date(untilMs).toISOString()
-    if (value.template !== undefined && normalizedUntil !== new Date(parseIsoTimestamp(value.template.until)).toISOString())
+    const templateUntilMs = value.template !== undefined
+      ? (strictTemplateUntil ? parseIsoTimestamp(value.template.until) : Date.parse(value.template.until))
+      : Number.NaN
+    if (value.template !== undefined && normalizedUntil !== new Date(templateUntilMs).toISOString())
       throw new Error('SCHEDULE_UNTIL_INVALID')
     if (value.template === undefined) until = normalizedUntil
   }

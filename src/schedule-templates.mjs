@@ -55,19 +55,20 @@ export function parseIsoTimestamp(value) {
 export const TEMPLATE_KINDS = Object.freeze(Object.keys(kinds))
 const invalid = () => { throw new Error('SCHEDULE_TEMPLATE_INVALID') }
 
-export function validateTemplate(template) {
+export function validateTemplate(template, { strictUntil = true } = {}) {
   const kind = kinds[template?.kind]
   if (!kind || !Object.hasOwn(kinds, template.kind) || Object.keys(template).some(key => !['kind', 'params', 'until'].includes(key))) invalid()
   const { params, until } = template
   if (!params || typeof params !== 'object' || Array.isArray(params)
     || Object.keys(params).sort().join() !== Object.keys(kind.fields).sort().join()
     || Object.entries(kind.fields).some(([key, check]) => typeof params[key] !== 'string' || !check(params[key]))) invalid()
-  if (!Number.isFinite(parseIsoTimestamp(until))) invalid()
+  const untilMs = strictUntil ? parseIsoTimestamp(until) : (typeof until === 'string' ? Date.parse(until) : Number.NaN)
+  if (!Number.isFinite(untilMs)) invalid()
   return kind
 }
 
-export function expandTemplate(template) {
-  const kind = validateTemplate(template)
+export function expandTemplate(template, options) {
+  const kind = validateTemplate(template, options)
   const deadline = Math.floor(Date.parse(template.until) / 1000)
   const command = `[ "$(date +%s)" -ge ${deadline} ] && { echo "deadline passed: ${new Date(deadline * 1000).toISOString()}" >&2; exit 1; }\n${kind.check(template.params)}`
   if (command.length > 8000) throw new Error('SCHEDULE_COMMAND_INVALID')

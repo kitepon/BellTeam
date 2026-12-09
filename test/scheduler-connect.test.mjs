@@ -182,3 +182,49 @@ test('expired connected schedule does not emit a false stop notice when disable 
   assert.equal(sent[0].target, 'bot-lane')
   assert.match(sent[0].message, /この予定は止めた/u)
 })
+
+test('manual run-now of a connected once schedule disables before announcing stop and does not lie when disable fails', async () => {
+  const onceBase = {
+    id: 's-once', name: 'once-wait', kind: 'once', at: '2099-01-01T00:00:00.000Z',
+    command: 'exit 1', connect: { project: 'bellteam', plan: 'p1', task: 't1' }, enabled: true, revision: 1,
+  }
+  let stored = { ...onceBase }
+  let failDisable = true
+  const sent = []
+  const scheduler = new BotScheduler({
+    registry: {
+      refresh: async () => {},
+      get: id => id === bot.id ? bot : id === 'bot-lane' ? { id } : null,
+      listSchedules: async () => [stored],
+      setSchedule: async (_id, input) => {
+        if (failDisable) throw new Error('TRANSIENT_WRITE_ERROR')
+        stored = { ...stored, ...input, revision: stored.revision + 1 }
+        return stored
+      },
+    },
+    messenger: { sendmessage: async value => { sent.push(value) } },
+    runCommand: async () => ({ code: 1, signal: null, stdout: '', stderr: 'boom' }),
+    lattice: () => ({ run: async () => ({ exitCode: 0, result: { task: { lane: 'bot-lane' }, state: { status: 'open' } } }) }),
+  })
+
+  // Manual run-now with disable failure: schedule stays enabled and no false stop notice is sent.
+  await scheduler.runBotSchedule(bot.id, onceBase.id)
+  await Promise.all([...scheduler.commandJobs].map(job => job.completion))
+  assert.equal(stored.enabled, true)
+  assert.equal(sent.length, 0)
+
+  // Manual run-now with disable success: schedule is disabled and lane is notified.
+  failDisable = false
+  await scheduler.runBotSchedule(bot.id, onceBase.id)
+  await Promise.all([...scheduler.commandJobs].map(job => job.completion))
+  assert.equal(stored.enabled, false)
+  assert.equal(sent.length, 1)
+  assert.match(sent[0].message, /この予定は止めた/u)
+
+  // Manual run-now on an already-disabled once schedule announces accurate stopped state.
+  await scheduler.runBotSchedule(bot.id, onceBase.id)
+  await Promise.all([...scheduler.commandJobs].map(job => job.completion))
+  assert.equal(stored.enabled, false)
+  assert.equal(sent.length, 2)
+  assert.match(sent[1].message, /この予定は停止中のまま/u)
+})

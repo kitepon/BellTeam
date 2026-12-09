@@ -44,7 +44,9 @@ const schedule = (value, { persisted = false } = {}) => {
   object(value, Object.fromEntries(['id', 'name', 'kind', 'at', 'expression', 'timezone', 'prompt', 'command', 'notify', 'connect', 'template', 'until', 'enabled', 'intervalDays', 'startDate', 'time', 'intervalHours', 'startHour', 'endHour', 'minute', 'targets'].map(key => [key, () => {}])), ['kind'])
   if (value.targets !== undefined) ids(value.targets)
   normalizeSchedule({ ...value, id: value.id ?? 'validation' }, new Date(),
-    persisted ? {} : { partialUpdate: Boolean(value.id), enforceTemplateCommand: true })
+    persisted
+      ? { strictUntil: false }
+      : { partialUpdate: Boolean(value.id), enforceTemplateCommand: true, strictUntil: !value.id })
 }
 const docPath = value => string(value, 4096)
 const docContent = value => string(value, 1024 * 1024)

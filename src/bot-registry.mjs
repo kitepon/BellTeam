@@ -132,7 +132,7 @@ export class BotRegistry extends Map {
         throw registryError('SCHEDULE_FILE_INVALID')
       for (const schedule of document.schedules) {
         scheduleRevision(schedule)
-        normalizeSchedule(schedule, this.now())
+        normalizeSchedule(schedule, this.now(), { strictUntil: false })
       }
     }
     await this.refresh()
@@ -623,6 +623,8 @@ export class BotRegistry extends Map {
       const template = !Object.hasOwn(input, 'template') && existing?.template && input.command?.trim() === existing.command ? existing.template : input.template
       const keepUntil = !Object.hasOwn(input, 'until') && existing?.until && hasCommand
         && !['once', 'after_turn'].includes(input.kind) && !template && (notify === 'result' || Boolean(connect))
+      const unchangedLegacyTemplateUntil = Boolean(existing?.template && template && template.until === existing.template.until)
+      const unchangedLegacyUntil = Boolean(existing?.until && (keepUntil || (Object.hasOwn(input, 'until') && input.until === existing.until)))
       const schedule = normalizeSchedule({
         ...input,
         // Released editors drop unknown fields; an update without notify/connect/template/until keeps the stored values while valid.
@@ -634,7 +636,7 @@ export class BotRegistry extends Map {
         lastRunAt: null,
         revision: nextScheduleRevision(existing),
         ...(input.kind === 'after_turn' ? { afterTurn } : {}),
-      }, this.now(), { enforceTemplateCommand: true })
+      }, this.now(), { enforceTemplateCommand: true, strictUntil: !unchangedLegacyUntil, strictTemplateUntil: !unchangedLegacyTemplateUntil })
       if (schedule.connect && schedule.kind !== 'once' && !schedule.template) {
         const legacyConnect = Boolean(existing?.connect) && !existing.template
           && existing.kind === schedule.kind && existing.command === schedule.command
@@ -676,7 +678,7 @@ export class BotRegistry extends Map {
         ...current,
         enabled: ['once', 'after_turn'].includes(current.kind) ? false : current.enabled,
         lastRunAt: skipped ? current.lastRunAt : timestamp,
-      }, new Date(timestamp))
+      }, new Date(timestamp), { strictUntil: false })
       return { schedules: schedules.map(item => item.id === scheduleId ? updated : item), value: updated }
     }))
   }
@@ -699,7 +701,7 @@ export class BotRegistry extends Map {
         const binding = current.afterTurn.state === 'unknown' && observedTurn.state === 'working'
         const updated = normalizeSchedule({ ...current,
           ...(binding ? { afterTurn: observedTurn } : { enabled: false, lastRunAt: ranAt }),
-        }, new Date(ranAt))
+        }, new Date(ranAt), { strictUntil: false })
         return { schedules: schedules.map(item => item.id === scheduleId ? updated : item), value: binding ? null : structuredClone(current) }
       })
     })
@@ -724,7 +726,7 @@ export class BotRegistry extends Map {
         if (!current || !current.enabled || scheduleRevision(current) !== expectedRevision
           || current.nextRunAt !== expectedNextRunAt || Date.parse(expectedNextRunAt) > Date.parse(timestamp)) return { value: null }
         const updated = normalizeSchedule({ ...current, enabled: ['once', 'after_turn'].includes(current.kind) ? false : current.enabled,
-          lastRunAt: skipped ? current.lastRunAt : timestamp }, new Date(timestamp))
+          lastRunAt: skipped ? current.lastRunAt : timestamp }, new Date(timestamp), { strictUntil: false })
         return { schedules: schedules.map(item => item.id === scheduleId ? updated : item), value: structuredClone(current) }
       })
     })

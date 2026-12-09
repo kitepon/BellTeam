@@ -143,3 +143,49 @@ test('common writer and protocol enforce template-to-command invariant, strict I
   const plain = await reg2.setSchedule('bot-a', { ...check, notify: 'failure' })
   await assert.rejects(reg2.setSchedule('bot-a', { ...check, id: plain.id, until: newUntil }), /SCHEDULE_UNTIL_INVALID/u)
 })
+
+test('persisted legacy non-ISO template.until loads through restore/protocol and allows rename/disable, while rejecting changed non-ISO deadlines', async () => {
+  const { registry } = await fixture()
+  const legacyTemplate = { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until: '2026-12-10' }
+  const legacyCommand = expandTemplate(legacyTemplate, { strictUntil: false })
+  const legacySchedule = {
+    id: 's-legacy-until',
+    name: 'legacy-pr',
+    kind: 'interval_hours',
+    intervalHours: 1,
+    startHour: 0,
+    endHour: 23,
+    minute: 0,
+    timezone: 'Asia/Tokyo',
+    command: legacyCommand,
+    connect,
+    template: legacyTemplate,
+    enabled: true,
+    lastRunAt: null,
+    nextRunAt: '2026-11-15T01:00:00.000Z',
+    revision: 1,
+  }
+  await writeFile(join(registry.statePath('bot-a'), 'schedule.json'), JSON.stringify({ schema: 'bellteam.schedule.v1', schedules: [legacySchedule] }))
+
+  // Persisted restore and schedules.list IPC result validation succeed without MEMBERS_RESULT_INVALID.
+  await registry.restore()
+  const listed = await registry.listSchedules('bot-a')
+  validateMembersResult('schedules.list', { schedules: listed }, context)
+
+  // Rename without template and disable with unchanged template both pass IPC and writer.
+  const renameInput = { ...check, id: 's-legacy-until', command: legacyCommand, name: 'legacy-renamed', enabled: true }
+  validateMembersRequest('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: renameInput }, context)
+  const renamed = await registry.setSchedule('bot-a', renameInput)
+  assert.deepEqual([renamed.name, renamed.template.until], ['legacy-renamed', '2026-12-10'])
+
+  const disableInput = { ...renameInput, template: legacyTemplate, enabled: false }
+  validateMembersRequest('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: disableInput }, context)
+  const disabled = await registry.setSchedule('bot-a', disableInput)
+  assert.equal(disabled.enabled, false)
+
+  // Changing template.until to another non-ISO date is still rejected.
+  await assert.rejects(
+    registry.setSchedule('bot-a', { ...check, id: 's-legacy-until', command: undefined, template: { ...legacyTemplate, until: '2026-12-15' }, connect }),
+    /SCHEDULE_TEMPLATE_INVALID/u,
+  )
+})

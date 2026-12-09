@@ -203,7 +203,7 @@ export class BotScheduler {
         if (!live.skipNoticed) { live.skipNoticed = true; process.stderr.write(`BellTeam scheduler: ${bot.id} ${schedule.id} skipped, previous command still running\n`) }
         return
       }
-      this.runCommandSchedule(bot, schedule).catch(reportError)
+      this.runCommandSchedule(bot, schedule, { manual: Boolean(options.manual) }).catch(reportError)
       return
     }
     await this.messenger.sendmessage({
@@ -213,17 +213,17 @@ export class BotScheduler {
     }, options)
   }
 
-  runCommandSchedule(bot, schedule) {
+  runCommandSchedule(bot, schedule, { manual = false } = {}) {
     this.assertWorkAllowed()
     const job = { controller: new AbortController(), key: `${bot.id}\0${schedule.id}` }
     this.commandJobs.add(job)
-    const operation = this.performCommandSchedule(bot, schedule, job)
+    const operation = this.performCommandSchedule(bot, schedule, job, { manual })
     job.completion = operation
     operation.then(() => this.commandJobs.delete(job), () => this.commandJobs.delete(job))
     return operation
   }
 
-  async performCommandSchedule(bot, schedule, job) {
+  async performCommandSchedule(bot, schedule, job, { manual = false } = {}) {
     if (schedule.connect && await this.removeWhenTaskEnded(bot, schedule)) return { code: null, signal: null, stdout: '', stderr: 'task ended', taskEnded: true }
     const deadline = scheduleDeadline(schedule)
     const deadlineMs = typeof deadline === 'string' ? Date.parse(deadline) : Number.NaN
@@ -239,7 +239,7 @@ export class BotScheduler {
       }
     }
     if (job.controller.signal.aborted) return result
-    if (schedule.connect) return this.settleConnection(bot, schedule, result)
+    if (schedule.connect) return this.settleConnection(bot, schedule, result, { manual })
     if (schedule.notify === 'result' && expired) {
       let status
       try { status = await this.disableSchedule(bot, schedule) } catch (error) { reportError(error); return { ...result, disableFailed: true } }
@@ -271,7 +271,7 @@ export class BotScheduler {
   }
 
   // A connected schedule is a one-shot check of a Lattice 他条件に接続: 0 resolves it, 75 waits, anything else tells the task's lane.
-  async settleConnection(bot, schedule, result) {
+  async settleConnection(bot, schedule, result, { manual = false } = {}) {
     // A once schedule is disabled at claim and is never checked again, so its 75 is a failure; any other kind checks again.
     if (result.code === 75 && schedule.kind !== 'once') return result
     const { project, plan, task } = schedule.connect
@@ -285,13 +285,16 @@ export class BotScheduler {
       const outcome = result.code === null ? `シグナル${result.signal ?? '不明'}` : `終了コード${result.code}`
       problem = `${label}のコマンドが${outcome}で失敗した。\n${(result.stderr.trim() || result.stdout.trim()).split('\n').slice(-5).join('\n')}`
     }
-    // One run settles the schedule either way; only announce a stop once disable is verified (once schedules are disabled at claim).
-    let status = schedule.kind === 'once' ? 'disabled' : 'failed'
-    if (schedule.kind !== 'once') {
+    // One run settles the schedule either way; only announce a stop once disable is verified.
+    // A timer-claimed once schedule was already disabled at claim; a manual run-now did not claim it, so disable it here.
+    const claimedOnce = schedule.kind === 'once' && !manual
+    let status = claimedOnce ? 'disabled' : 'failed'
+    if (!claimedOnce) {
       try { status = await this.disableSchedule(bot, schedule) } catch (error) { reportError(error); status = 'failed' }
     }
-    if (problem && status === 'disabled') {
-      await this.notifyLane(bot.id, schedule.connect, `[BellTeam schedule ${schedule.id}] ${problem}\n接続（${plan}/${task}）は開いたままで、この予定は止めた。`)
+    if (problem && (status === 'disabled' || (manual && status === 'already_disabled'))) {
+      const tail = status === 'disabled' ? 'この予定は止めた。' : 'この予定は停止中のまま。'
+      await this.notifyLane(bot.id, schedule.connect, `[BellTeam schedule ${schedule.id}] ${problem}\n接続（${plan}/${task}）は開いたままで、${tail}`)
     }
     return result
   }
