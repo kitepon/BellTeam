@@ -1,3 +1,4 @@
+import { message } from './messages.mjs'
 import { OS_LABEL, childPath, isEntryName, isTerminalPath, parentPath } from './paths.mjs'
 import { parseExport } from './trust-copy.mjs'
 
@@ -21,29 +22,22 @@ const NATIVE_CODES = {
 // Evidence, not diagnosis (Elegg): the action names the likely fix without asserting the cause.
 // Shown to the Owner as is (Japanese, user rule); AIs read the same text through MCP.
 // The text names the terminal's OS and that OS's own step (README "Windows and Linux terminals").
-const label = os => OS_LABEL[os] ?? '端末'
-const REMOTE_LOGIN = {
-  macos: 'Macの「システム設定 > 一般 > 共有」で「リモートログイン」がオンか',
-  windows: 'Windowsの「設定 > システム > オプション機能」でOpenSSHサーバーが入っていて、サービスの「OpenSSH SSH Server」が開始しているか',
-  linux: 'Linuxにopenssh-serverが入っていて、sshサービスが動いているか'
-}
+const label = os => OS_LABEL[os] ?? message('os.unknown')
+const REMOTE_LOGIN = { macos: 'remoteLogin.macos', windows: 'remoteLogin.windows', linux: 'remoteLogin.linux' }
 const ACTIONS = {
-  CONNECTION_REFUSED: os => `${REMOTE_LOGIN[os] ?? '端末のSSHサーバーが動いているか'}確かめてから、もう一度確かめてください`,
-  AUTH_FAILED: os => `この鍵がまだ${label(os)}に入っていないかもしれません。「この${label(os)}にこの鍵を入れる」で、${label(os)}のログインパスワードを使って入れられます`,
-  UNREACHABLE: os => `${label(os)}が起きていて、BellTeamと同じネットワークにつながっているか確かめてから、もう一度お試しください`
+  CONNECTION_REFUSED: os => message('conn.refused', { step: message(REMOTE_LOGIN[os] ?? 'remoteLogin.other') }),
+  AUTH_FAILED: os => message('conn.authFailed', { os: label(os) }),
+  UNREACHABLE: os => message('conn.unreachable', { os: label(os) })
 }
 const FOLDER_ACTIONS = {
-  FOLDER_MISSING: os => `このフォルダは${label(os)}にありません。作るか、あるフォルダを選んでください`,
-  FOLDER_NOT_DIRECTORY: () => 'これはファイルです。フォルダを選んでください',
-  FOLDER_NOT_WRITABLE: os => `この${label(os)}のユーザーが書き込めるフォルダを選んでください`,
-  FOLDER_NOT_PERMITTED: os => os === 'macos'
-    ? 'Macがこのフォルダを開かせてくれません。デスクトップ・書類・ダウンロードの外を選ぶか、リモートログインの「リモートユーザにフルディスクアクセスを許可」をオンにしてください'
-    : `この${label(os)}のユーザーではこのフォルダを開けません。ほかのフォルダを選んでください`
+  FOLDER_MISSING: os => message('folder.missing', { os: label(os) }),
+  FOLDER_NOT_DIRECTORY: () => message('folder.notDirectory'),
+  FOLDER_NOT_WRITABLE: os => message('folder.notWritable', { os: label(os) }),
+  FOLDER_NOT_PERMITTED: os => os === 'macos' ? message('folder.deniedMac') : message('folder.denied', { os: label(os) })
 }
 // The Mac and Windows apps attest (S2) only an untrusted terminal, so a changed key gets the fingerprint step on every OS (Rapi #1019).
 const APP_ATTESTS = new Set(['macos', 'windows'])
-const trustAction = (target, reason) => APP_ATTESTS.has(target.os) && reason === 'HOST_TRUST_MISSING' ? `${target.host} の${label(target.os)}を確かめてください。その${label(target.os)}でBellTeamアプリを開くと、自動で確かめます`
-  : `${target.host} の${label(target.os)}を確かめてください。Webの「端末」でこの端末の指紋を確かめて「この指紋を信用する」を押すと使えます`
+const trustAction = (target, reason) => message(APP_ATTESTS.has(target.os) && reason === 'HOST_TRUST_MISSING' ? 'trust.attest' : 'trust.web', { host: target.host, os: label(target.os) })
 // resolveBinding's own reasons: the Owner sets the key, a registry change.
 const REGISTRY_REASONS = new Set(['SSH_KEY_UNSET', 'BINDING_UNSET'])
 const PROVISION_CODES = new Set(['REMOTE_AITERM_UNAVAILABLE', 'REMOTE_AITERM_TOO_OLD'])
@@ -74,7 +68,7 @@ const NO_LAUNCH_AUTH_CHECK = new Set(['codex-cli', 'grok-cli'])
 const ACP_MACHINE = 'antigravity-machine'
 // Same shape as Aiterm's own launch refusal, so execution queues it like the other three harnesses' preflight (no execution change).
 function loginRequired(harness, os) {
-  const action = `${label(os)}の${CLI_NAMES[harness]}にログインが必要です。ログインした後に送ったメッセージから起動します`
+  const action = message('login.required', { os: label(os), cli: CLI_NAMES[harness] })
   const launchRefusal = { schema: 'aiterm.agent-launch-error.v1', harness, code: 'AGENT_AUTH_REQUIRED', phase: 'input', effect: 'not_started', session_created: false, action }
   return Object.assign(new Error(action), { code: 'AGENT_AUTH_REQUIRED', effect: 'not_started', harness, action, launchRefusal })
 }
@@ -88,7 +82,7 @@ function classify(error, target) {
   const reason = NATIVE_CODES[error?.code] ? error.code : undefined
   const code = CONNECTION_CODES.includes(error?.code) ? error.code : NATIVE_CODES[error?.code] ?? 'TERMINAL_UNAVAILABLE'
   const action = code !== 'TARGET_MISMATCH' ? ACTIONS[reason]?.(target.os)
-    : reason === 'TERMINAL_OS_MISMATCH' ? `${target.host} は登録したOS（${label(target.os)}）と違うOSでした。Webの「端末」でOSを直してください` : trustAction(target, reason)
+    : reason === 'TERMINAL_OS_MISMATCH' ? message('os.mismatch', { host: target.host, os: label(target.os) }) : trustAction(target, reason)
   return failure(code, action, reason)
 }
 
@@ -151,12 +145,12 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   // keySource 'terminal-native' (default): Mika's callback gives Aiterm's binding ref + native key revision (public metadata).
   // keySource 'secret': the key stays a Mika handle; Aiterm's UID1000 server resolves it, terminals never sees the value.
   async function resolveBinding(target, memberId) {
-    if (!target.sshKeyRef) throw failure('CREDENTIAL_UNAVAILABLE', `端末 ${target.terminalId} のSSH鍵を設定してください`, 'SSH_KEY_UNSET')
+    if (!target.sshKeyRef) throw failure('CREDENTIAL_UNAVAILABLE', message('key.sshUnset', { id: target.terminalId }), 'SSH_KEY_UNSET')
     if (!target.hostTrust) throw failure('TARGET_MISMATCH', trustAction(target, 'HOST_TRUST_MISSING'), 'HOST_TRUST_MISSING')
     const context = purpose => ({ terminalId: target.terminalId, memberId, purpose })
     let binding
     if (target.keySource === 'secret') {
-      if (!target.bindingRef) throw failure('CREDENTIAL_UNAVAILABLE', `端末 ${target.terminalId} のSSH鍵をもう一度設定してください`, 'BINDING_UNSET')
+      if (!target.bindingRef) throw failure('CREDENTIAL_UNAVAILABLE', message('key.sshReset', { id: target.terminalId }), 'BINDING_UNSET')
       const credential = await handleOf(target.sshKeyRef, context('terminal.ssh'))
       if (!credential?.available) throw failure('CREDENTIAL_UNAVAILABLE')
       binding = { ref: target.bindingRef, credential: { handle: credential.handle, revision: credential.revision } }
@@ -451,7 +445,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!current()) throw failure('TERMINAL_UNAVAILABLE')
     if (!record) { if (typeof terminalId === 'string') want(terminalId); throw failure('TERMINAL_UNAVAILABLE') }
     if (!isTerminalPath(record.os, projectRoot) || typeof memberId !== 'string') throw failure('TARGET_MISMATCH', record.os === 'windows'
-      ? 'メンバーのフォルダを、Windows上の C:\\ のようなドライブで始まる場所で設定してください' : `メンバーのフォルダを、${label(record.os)}上の / で始まる場所で設定してください`)
+      ? message('path.windows') : message('path.posix', { os: label(record.os) }))
     // TARGET_MISMATCH exits by registry revision (onRegistryChange), so only availability/credential failures are probed.
     try {
       const binding = await resolveBinding(record, memberId)
@@ -571,7 +565,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       if (error?.code === 'FOLDER_NOT_PERMITTED') return done('FOLDER_NOT_PERMITTED')
       // The terminal was reached but its Aiterm failed the folder command (rabbit 2026-11-11: aiterm-remote-terminal missing, exit 127).
       if (!error?.reason && !CONNECTION_CODES.includes(error?.code) && CODE.test(error?.code ?? ''))
-        return { ...observation, reason: error.code, action: `${label(os)}にはつながりましたが、${label(os)}のAitermがフォルダの操作をできませんでした（${error.code}）。${label(os)}のAitermが全部入っているか確かめてください` }
+        return { ...observation, reason: error.code, action: message('folder.aitermFailed', { os: label(os), code: error.code }) }
       const reason = error?.reason ?? (CONNECTION_CODES.includes(error?.code) ? error.code : 'TERMINAL_UNAVAILABLE')
       return { ...observation, reason, ...(error?.action ? { action: error.action } : {}) }
     }
