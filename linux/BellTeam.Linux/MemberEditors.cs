@@ -370,7 +370,7 @@ public sealed class MemberEditorView : EditorFormView
             BotSettings edited;
             try { edited = models.Apply(original with { Name = name.Text, Position = position.Text ?? "", ProfileText = profile.Text ?? "", Personality = personality.Text ?? "", SpeechStyle = speech.Text ?? "", Role = role.Text ?? "", Color = color.SelectedId() ?? original.Color }); }
             catch (ArgumentException invalid) { errorText = invalid.Message; RenderNotices(); return; }
-            if (terminal.BindingAvailable) edited = edited with { TerminalId = terminal.TerminalId };
+            if (terminal.BindingAvailable) edited = edited with { TerminalId = terminal.TerminalId, ProjectRoot = null };
             if (id is null) { await CreateAsync(api, edited); return; }
             submitted = edited.ChangesFrom(original); submittedSettings = edited;
             if (submitted.Count == 0) { Close(); return; }

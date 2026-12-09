@@ -478,7 +478,7 @@ internal sealed class TerminalEditorView : EditorFormView
     private void SyncWorkspace()
     {
         if (workspaceInput is null) return;
-        var suggested = draft.User.Length == 0 ? "" : TerminalOS.DefaultWorkspaceRoot(draft.Os, draft.User);
+        var suggested = draft.DefaultWorkspaceRoot;
         workspaceInput.PlaceholderText = suggested;
         var path = string.IsNullOrEmpty(draft.WorkspaceRoot) ? suggested : draft.WorkspaceRoot;
         workspacePath.Text = path.Length == 0 ? LinuxStrings.MemberFolderView_Render_4 : path;
