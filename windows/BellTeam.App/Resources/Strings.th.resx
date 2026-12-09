@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>อ่านข้อมูลเข้าสู่ระบบ BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>เปิดข้อมูลเข้าสู่ระบบไม่ได้ ตรวจสอบ WebView2 Runtime และปลายทาง แล้วเปิดใหม่</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>กำลังเปิดหน้าเข้าสู่ระบบ…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>เปิด BellTeam ใหม่เพื่อใช้ภาษาใหม่</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>บันทึกภาษาไม่ได้ {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>ภาษา</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>ตามระบบ</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>ที่มา</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} แนะนำ: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>ยกเลิก</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>ลองใหม่</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>จากภายนอก</value></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>โหลดข้อความฉบับเต็มไม่สำเร็จ: {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>ยืนยันผลการดำเนินการไม่ได้ โปรดรีเฟรชเพื่อตรวจสอบสถานะล่าสุด
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>หยุดงานปัจจุบันของ {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>ส่งข้อความถึง {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>มีอัปเดต เปิดหน้าอัปเดต</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>ผลการหยุด</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>ส่งไม่สำเร็จ</value></data>
@@ -596,7 +597,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>กำลังโหลดรูป…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>กรองตามชื่อหรือคลัง</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>วิธีป้อน</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>ตรวจผลการลงทะเบียนไม่ได้ ปิดหน้าต่างแล้วตรวจสถานะล่าสุด</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · ป้อนข้อมูลลับ</value></data>

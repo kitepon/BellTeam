@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Læser BellTeam-login</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Kunne ikke åbne loginoplysningerne. Tjek WebView2 Runtime og adressen, og prøv igen.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Åbner login…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Genåbn BellTeam for at skifte sprog.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Kunne ikke gemme sproget. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Sprog</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Følg system</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Baggrund</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} anbefaler: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Annuller</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Prøv igen</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Ekstern</value></data>
@@ -368,6 +367,8 @@ Kunne heller ikke afslutte notifikationerne korrekt. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Kunne ikke hente hele teksten. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Kunne ikke bekræfte resultatet. Opdater for at tjekke status.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Stop {0}s aktuelle aktivitet</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Send besked til {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Opdatering klar. Åbn opdatering</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Resultat af stop</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Afsendelsesfejl</value></data>
@@ -596,7 +597,7 @@ Kunne heller ikke afslutte notifikationerne korrekt. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Indlæser billede…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrér efter navn eller boks</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Indtastningsmetode</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Registreringen kunne ikke bekræftes. Luk, og tjek den seneste status.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Indtast en hemmelighed</value></data>

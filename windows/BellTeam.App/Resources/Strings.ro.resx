@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Citire date de autentificare BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Datele de autentificare nu s-au deschis. Verifică WebView2 Runtime și adresa, apoi încearcă din nou.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Se deschide ecranul de autentificare…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Redeschide BellTeam pentru a aplica limba aleasă.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Nu s-a putut salva limba.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Limbă</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Limba sistemului</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Context</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Recomandare de la {0}: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Anulează</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Reîncearcă</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Din exterior</value></data>
@@ -368,6 +367,8 @@ Nici oprirea notificărilor nu s-a finalizat.{0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Textul complet nu s-a încărcat. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Rezultatul nu a putut fi confirmat. Reîncarcă starea pentru a-l verifica.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Oprește acțiunea curentă a lui {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Trimite-i un mesaj lui {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Actualizare disponibilă. Deschide actualizarea</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Rezultatul opririi</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Trimitere eșuată</value></data>
@@ -596,7 +597,7 @@ Nici oprirea notificărilor nu s-a finalizat.{0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Se încarcă imaginea…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrează după nume sau seif</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Metodă de introducere</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Înregistrarea nu a putut fi confirmată. Închide fereastra și verifică starea actuală.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Introdu date secrete</value></data>

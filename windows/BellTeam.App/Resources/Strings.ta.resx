@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam உள்நுழைவுத் தகவலைப் படித்தல்</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>உள்நுழைவுத் தகவலைத் திறக்க முடியவில்லை. WebView2 Runtime, இணைப்பு முகவரி இரண்டையும் சரிபார்த்து மீண்டும் திறக்கவும்.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>உள்நுழைவுத் திரை திறக்கிறது…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>BellTeamஐ மீண்டும் திறந்தால் மொழி மாறும்.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>மொழியைச் சேமிக்க முடியவில்லை.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>மொழி</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>அமைப்பின்படி</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>பின்னணி</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} பரிந்துரை: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>ரத்து</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>மீண்டும்</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>வெளியிலிருந்து</value></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>முழு உரையை ஏற்ற முடியவில்லை. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>செயலின் முடிவை உறுதிப்படுத்த முடியவில்லை. நிலையைப் புதுப்பித்துச் சரிபார்க்கவும்.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>{0} செயலை நிறுத்து</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>{0}க்கு செய்தி அனுப்பு</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>புதுப்பிப்பு உள்ளது. புதுப்பிப்பைத் திற</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>நிறுத்தியதன் முடிவு</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>அனுப்ப முடியவில்லை</value></data>
@@ -596,7 +597,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>படம் ஏற்றப்படுகிறது…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>பெயர் அல்லது பெட்டகம் மூலம் வடிகட்டு</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>உள்ளீட்டு முறை</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>பதிவு முடிவை உறுதிசெய்ய முடியவில்லை. இதை மூடிவிட்டு தற்போதைய நிலையைப் பார்க்கவும்.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · ரகசியத் தகவல் உள்ளீடு</value></data>

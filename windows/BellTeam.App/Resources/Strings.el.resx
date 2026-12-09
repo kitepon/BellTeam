@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Ανάγνωση στοιχείων σύνδεσης BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Τα στοιχεία σύνδεσης δεν άνοιξαν. Ελέγξτε το WebView2 Runtime και τη διεύθυνση και δοκιμάστε ξανά.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Άνοιγμα οθόνης σύνδεσης…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Ανοίξτε ξανά το BellTeam για να αλλάξει η γλώσσα.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Αποτυχία αποθήκευσης γλώσσας. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Γλώσσα</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Γλώσσα συστήματος</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Πλαίσιο</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Σύσταση από {0}: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Ακύρωση</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Ξανά</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Εξωτερικά</value></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Το πλήρες κείμενο δεν φορτώθηκε. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Το αποτέλεσμα δεν επιβεβαιώθηκε. Ανανέωσε την κατάσταση για έλεγχο.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Διακοπή τρέχουσας ενέργειας ({0})</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Μήνυμα προς {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Υπάρχει ενημέρωση. Άνοιγμα ενημέρωσης</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Αποτέλεσμα διακοπής</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Αποτυχία αποστολής</value></data>
@@ -596,7 +597,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Φόρτωση εικόνας…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Φίλτρο με όνομα ή θησαυροφυλάκιο</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Τρόπος εισαγωγής</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Η καταχώριση δεν επιβεβαιώθηκε. Κλείστε το παράθυρο και ελέγξτε την τρέχουσα κατάσταση.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Εισαγωγή μυστικού</value></data>

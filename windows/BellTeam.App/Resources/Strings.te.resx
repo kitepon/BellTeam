@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam లాగిన్ వివరాలను చదవడం</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>లాగిన్ వివరాలు తెరుచుకోలేదు. WebView2 Runtime, చిరునామాను తనిఖీ చేసి మళ్లీ తెరవండి.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>లాగిన్ తెర తెరుస్తోంది…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>BellTeam మళ్లీ తెరిస్తే భాష మారుతుంది.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>భాషను సేవ్ చేయలేకపోయాం.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>భాష</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>సిస్టమ్ ప్రకారం</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>నేపథ్యం</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} సిఫార్సు: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>రద్దు</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>మళ్లీ</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>బయట నుంచి</value></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>పూర్తి పాఠ్యం లోడ్ కాలేదు. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>చర్య ఫలితం నిర్ధారించలేకపోయాం. స్థితిని రిఫ్రెష్ చేసి చూడండి.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>{0} ప్రస్తుత పనిని ఆపు</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>{0}కి సందేశం పంపు</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>అప్‌డేట్ ఉంది. అప్‌డేట్ తెరవండి</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>ఆపిన ఫలితం</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>పంపడం విఫలమైంది</value></data>
@@ -596,7 +597,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>చిత్రం లోడవుతోంది…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>పేరు లేదా వాల్ట్‌తో వడపోయండి</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>ఎలా ఇవ్వాలి</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>నమోదు ఫలితాన్ని నిర్ధారించలేకపోయాం. మూసి తాజా స్థితిని చూడండి.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · రహస్య వివరాల నమోదు</value></data>

@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Read BellTeam Sign-In Info</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Can't open sign-in info. Check WebView2 Runtime and the address, then try again.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Opening sign-in…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Reopen BellTeam to apply the language change.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Couldn't save language. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Language</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Use system setting</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Background</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} recommends {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Cancel</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Retry</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>External</value></data>
@@ -368,6 +367,8 @@ Couldn't finish shutting down notifications either. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Couldn't load full text. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Couldn't confirm the result. Refresh to check the current status.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Stop {0}'s current action</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Message {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Update available. Open update</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Stop result</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Send failed</value></data>
@@ -596,7 +597,7 @@ Couldn't finish shutting down notifications either. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Loading image…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filter by name or vault</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Input method</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Couldn't confirm registration. Close this window and check the latest status.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Secret input</value></data>

@@ -379,7 +379,7 @@ public sealed class ApprovalsWindowTests
         Assert.Contains("ABCD-EFGH-JKMN-PQRS", texts); Assert.Contains(Approvals.DeviceApprovalHow, texts); Assert.DoesNotContain(Approvals.DeviceNeedsApproval, texts);
         Assert.Contains(LogicalTree.Find<FrameworkElement>(rig.Window.Content), element => element is QrView);
         Assert.DoesNotContain("PC1VERIFY:x", texts); Assert.NotNull(FindId(rig.Window, "approvals-device-code-copy"));   // one code beside the QR, not the QR text as well
-        Press(Find(rig.Window, "legacy:やめる")); Assert.Equal(1, cancelled);
+        Press(Find(rig.Window, "legacy:cancel")); Assert.Equal(1, cancelled);
         rig.Hub.SetOffer(null, Approvals.DeviceApprovalExpired);
         Assert.Contains(Approvals.DeviceApprovalExpired, Texts(rig.Window)); Press(Find(rig.Window, "legacy:もう一度")); Assert.Equal(2, asked);
         Assert.Equal(5, rig.Page.Pending.Count);

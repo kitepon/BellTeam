@@ -9,6 +9,8 @@ namespace BellTeam.App;
 public partial class App : Application
 {
     private SingleInstance? instance;
+    // Set by OnStartup once the real windows exist: rebuilds them in the language just chosen (null in the render and check seams).
+    internal static Func<Task>? ReplaceMain { get; set; }
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -502,9 +504,17 @@ public partial class App : Application
             var tokens = DpapiSessionTokenStore.Local;
             var workspace = new Workspace(origin => AppLanguage.Api(origin, access.Cookies, tokens.Load(origin)), access.RestoreAsync);
             var notifications = new DesktopNotifications(new WindowsNotificationSink(), new SettingsStore(SettingsStore.UserDirectory), (server, target) => Dispatcher.BeginInvoke(() => _ = main!.OpenNotificationAsync(server, target)));
-            main = new MainWindow(workspace, access: access, notifications: notifications, approvalBox: new ApprovalBoxDevice(SettingsStore.UserDirectory), tokens: tokens);
+            var approvalBox = new ApprovalBoxDevice(SettingsStore.UserDirectory);
+            // The window is made again when the language changes (MainShell); only the last one ends the app.
+            MainWindow Create()
+            {
+                var created = new MainWindow(workspace, access: access, notifications: notifications, approvalBox: approvalBox, tokens: tokens);
+                created.Closed += async (_, _) => { if (created.Reloading) return; workspace.Dispose(); try { await notifications.DisposeAsync(); } catch (Exception error) { MessageBox.Show(AppStrings.App_xaml_OnStartup_57(UserError.Text(error)), "BellTeam", MessageBoxButton.OK, MessageBoxImage.Error); } finally { Shutdown(); } };
+                return created;
+            }
+            main = Create();
             MainWindow = main;
-            main.Closed += async (_, _) => { workspace.Dispose(); try { await notifications.DisposeAsync(); } catch (Exception error) { MessageBox.Show(AppStrings.App_xaml_OnStartup_57(UserError.Text(error)), "BellTeam", MessageBoxButton.OK, MessageBoxImage.Error); } finally { Shutdown(); } };
+            ReplaceMain = async () => { try { main = await MainShell.ReplaceAsync(main!, Create, workspace.Server, SettingsPage.Display); } catch (Exception error) { MessageBox.Show(UserError.Text(error), "BellTeam", MessageBoxButton.OK, MessageBoxImage.Error); } };
             main.Show();
             var settings = new SettingsStore(SettingsStore.UserDirectory).Load();
             if (StartupRoute.Initial(settings.ServerUrl, AccountStore.Paid is not null) == StartupPhase.Account) main.ShowAccount(); else await main.ConnectAsync(settings.ServerUrl!);

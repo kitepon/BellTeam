@@ -717,11 +717,11 @@ public sealed partial class SettingsWindow
             group.Add(Row(line));
         }
         page.Children.Add(FormSection(AppStrings.SettingsPages_DisplayPage_2, group, AppStrings.SettingsPages_DisplayPage_7));
-        page.Children.Add(FormSection(AppStrings.AppLanguage_Section, new GroupCard(Row(LanguageRow(notice))), AppStrings.AppLanguage_Restart)); page.Children.Add(notice);
+        page.Children.Add(FormSection(AppStrings.AppLanguage_Section, new GroupCard(Row(LanguageRow(notice))))); page.Children.Add(notice);
         await AppendFeatureSectionAsync(page, AppStrings.SettingsPages_Heading_ThinkingDisplay, token, "thinkingDisplay");
     }
 
-    // System (OS language) first, then every language by its own name. The UI language applies at the next start.
+    // System (OS language) first, then every language by its own name. A choice changes the UI language at once: the windows are built again (App.ReplaceMain).
     private static Grid LanguageRow(StackPanel notice)
     {
         var options = new[] { new FormOption("", AppStrings.AppLanguage_System) }.Concat(AppLanguage.Choices.Select(choice => new FormOption(choice.Id, choice.Name))).ToArray();
@@ -731,7 +731,7 @@ public sealed partial class SettingsWindow
         {
             if (combo.SelectedValue is not string id || id == AppLanguage.Current) return;
             notice.Children.Clear();
-            try { AppLanguage.Save(id); }
+            try { AppLanguage.Apply(id); Application.Current.Dispatcher.BeginInvoke(() => App.ReplaceMain?.Invoke()); }
             catch (Exception error) { notice.Children.Add(Banner(AppStrings.AppLanguage_SaveFailed(UserError.Text(error)))); combo.SelectedValue = AppLanguage.Current; }
         };
         var row = new Grid(); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

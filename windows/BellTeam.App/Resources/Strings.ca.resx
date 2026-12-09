@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Lectura de credencials de BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>No s’han pogut obrir les credencials. Comproveu WebView2 Runtime i l’adreça i torneu-ho a obrir.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Obrint l’inici de sessió…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Reobre BellTeam per aplicar el canvi.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>No s’ha desat l’idioma.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Idioma</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Del sistema</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Context</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} recomana: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Cancel·la</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Reintenta</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Extern</value></data>
@@ -368,6 +367,8 @@ Tampoc s’ha pogut acabar d’aturar les notificacions.{0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>No s’ha pogut carregar tot el text. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>No s’ha pogut confirmar el resultat. Actualitza l’estat per comprovar-lo.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Atura l’acció actual de {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Envia un missatge a {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Actualització disponible. Obre-la</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Resultat de l’aturada</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Error d’enviament</value></data>
@@ -596,7 +597,7 @@ Tampoc s’ha pogut acabar d’aturar les notificacions.{0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Carregant la imatge…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtra per nom o caixa forta</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Mètode d’entrada</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>No s’ha pogut verificar el registre. Tanca i comprova l’estat actual.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Entrada de secrets</value></data>
@@ -832,7 +833,7 @@ Tampoc s’ha pogut acabar d’aturar les notificacions.{0}</value></data>
   <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>Destinació</value></data>
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>No s’ha pogut connectar per obrir la finestra existent. {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-これセットアップしたい</value></data>
+Vull configurar-ho</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>No s’ha pogut copiar. {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Sempre amb el teu equip.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Inicia la sessió</value></data>

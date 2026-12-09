@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Đọc thông tin đăng nhập BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Không mở được thông tin đăng nhập. Kiểm tra WebView2 Runtime và địa chỉ rồi mở lại.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Đang mở trang đăng nhập…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Mở lại BellTeam để đổi ngôn ngữ.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Lỗi lưu ngôn ngữ. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Ngôn ngữ</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Theo hệ thống</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Bối cảnh</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} đề xuất: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Hủy</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Thử lại</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Từ ngoài</value></data>
@@ -368,6 +367,8 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Không tải được toàn văn.{0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Chưa xác nhận được kết quả thao tác. Hãy làm mới trạng thái để kiểm tra.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Dừng việc {0} đang làm</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Nhắn cho {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Có bản cập nhật. Mở cập nhật</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Kết quả dừng</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Lỗi gửi</value></data>
@@ -596,7 +597,7 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Đang tải ảnh…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Lọc theo tên hoặc kho</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Cách nhập</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Không xác nhận được kết quả đăng ký. Hãy đóng và kiểm tra trạng thái mới nhất.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Nhập thông tin bí mật</value></data>
@@ -832,7 +833,7 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>Nơi nhận</value></data>
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Không kết nối được để mở cửa sổ hiện có. {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-これセットアップしたい</value></data>
+Muốn cài cái này</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>Không sao chép được. {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Luôn bên đội của bạn.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Đăng nhập để bắt đầu</value></data>

@@ -29,6 +29,9 @@ public partial class MainWindow : Window, IInspectorHost
     public Func<bool>? ConfirmServerChange { get; set; }
     private bool inspectorVisible = true;
     private EditorWindow? page;
+    private readonly List<Action> unhook = [];
+    // Set while the language switch replaces this window by a new one on the same workspace: the shared approval-box device must survive the close.
+    public bool Reloading { get; set; }
     private bool loadingOlder;
     private bool unreadNew; // a message arrived while the reader was away from the bottom
     public Task PageReady { get; private set; } = Task.CompletedTask;
@@ -43,17 +46,18 @@ public partial class MainWindow : Window, IInspectorHost
         this.approvalBox = approvalBox;
         approvals = new ApprovalsHub(model, device: approvalBox?.Device) { Show = decisionId => ShowApprovals(decisionId), OpenChart = (project, card) => ShowLattice()?.OpenCard(project, card), OpenChat = botId => { if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); _ = OpenFromLatticeAsync(botId); } };
         ApprovalsHub.Current = approvals; ApprovalsEntry.Attach(approvals); approvalBox?.Attach(approvals);
-        if (notifications is not null) notifications.PropertyChanged += (_, args) => { if (args.PropertyName == nameof(DesktopNotifications.Error) && notifications.Error is { } error) Dispatcher.Invoke(() => model.ReportActionError(error)); };
-        model.MessageArrived += async message =>
+        if (notifications is not null) { System.ComponentModel.PropertyChangedEventHandler onNotifications = (_, args) => { if (args.PropertyName == nameof(DesktopNotifications.Error) && notifications.Error is { } error) Dispatcher.Invoke(() => model.ReportActionError(error)); }; notifications.PropertyChanged += onNotifications; unhook.Add(() => notifications.PropertyChanged -= onNotifications); }
+        Action<MessageNotification> onArrived = async message =>
         {
             if (notifications?.Enabled != true || IsActive && page is null && model.Selected?.Target == message.Target) return;
             await notifications.NotifyAsync(message);
             if (!notifications.Enabled) model.ReportActionError(notifications.Status);
         };
+        model.MessageArrived += onArrived; unhook.Add(() => model.MessageArrived -= onArrived);
         UpdateWelcome(); ProfileLayout();
-        model.Messages.CollectionChanged += (_, _) => UpdateWelcome();
-        shown = new MessageWindow(model.Messages); MessageList.ItemsSource = shown;
-        MessageHost.Rows = MessageList; MarkdownView.OpenPath = path => ShowWorkspace(path); model.BrowserSessionOpened += BrowserSessionOpened;
+        System.Collections.Specialized.NotifyCollectionChangedEventHandler onMessages = (_, _) => UpdateWelcome(); model.Messages.CollectionChanged += onMessages; unhook.Add(() => model.Messages.CollectionChanged -= onMessages);
+        shown = new MessageWindow(model.Messages); MessageList.ItemsSource = shown; unhook.Add(shown.Detach);
+        MessageHost.Rows = MessageList; MarkdownView.OpenPath = path => ShowWorkspace(path); model.BrowserSessionOpened += BrowserSessionOpened; unhook.Add(() => model.BrowserSessionOpened -= BrowserSessionOpened);
         MessageScroll.ScrollChanged += async (_, args) =>
         {
             if (!ReferenceEquals(args.OriginalSource, MessageScroll)) return;
@@ -62,13 +66,15 @@ public partial class MainWindow : Window, IInspectorHost
             await PrefetchOlderAsync();
         };
         ConversationList.PreviewMouseDown += (_, args) => { if (page is not null && args.OriginalSource is DependencyObject target && ItemsControl.ContainerFromElement(ConversationList, target) is ListBoxItem) ShowConversation(); };
-        Closed += (_, _) => { approvals.Dispose(); if (approvalBox is not null) _ = approvalBox.DisposeAsync().AsTask(); CancelStartupRetry(); CloseGallery(); page?.Close(); sheetContent?.Dispose(); (UpdateSheetHost.Content as IDisposable)?.Dispose(); (StartupHost.Child as IDisposable)?.Dispose(); };
-        Closing += (_, args) => { if (page?.CanNavigateAway == false) args.Cancel = true; };
+        Closed += (_, _) => { foreach (var remove in unhook) remove(); approvals.Dispose(); if (approvalBox is not null && !Reloading) _ = approvalBox.DisposeAsync().AsTask(); CancelStartupRetry(); CloseGallery(); page?.Close(); sheetContent?.Dispose(); (UpdateSheetHost.Content as IDisposable)?.Dispose(); (StartupHost.Child as IDisposable)?.Dispose(); };
+        Closing += (_, args) => { if (!Reloading && page?.CanNavigateAway == false) args.Cancel = true; };
         DataObject.AddPastingHandler(Composer, Composer_Pasting);
         // a471-open-newest: the view is anchored to the newest end (BottomAnchoredScroller), so a new row at the end moves nothing to follow. Opening or sending anchors it there again; a reader elsewhere is told.
-        model.ScrollToBottom += force => { if (force) MessageHost.FollowNewest(); else if (!MessageHost.IsNewest) { unreadNew = true; ShowLatestButton(); } };
-        model.ScrollToMessage += (id, quote) => Dispatcher.BeginInvoke(() => ScrollToMessageRow(id, quote), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-        model.PropertyChanged += (_, args) =>
+        Action<bool> onScrollToBottom = force => { if (force) MessageHost.FollowNewest(); else if (!MessageHost.IsNewest) { unreadNew = true; ShowLatestButton(); } };
+        model.ScrollToBottom += onScrollToBottom; unhook.Add(() => model.ScrollToBottom -= onScrollToBottom);
+        Action<string, ReplyReference?> onScrollToMessage = (id, quote) => Dispatcher.BeginInvoke(() => ScrollToMessageRow(id, quote), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        model.ScrollToMessage += onScrollToMessage; unhook.Add(() => model.ScrollToMessage -= onScrollToMessage);
+        System.ComponentModel.PropertyChangedEventHandler onModelChanged = (_, args) =>
         {
             if (args.PropertyName == nameof(Workspace.Quote)) UpdateQuoteBar();
             // Mac requireLogin: whenever the server asks for a login, the login screen takes the window.
@@ -85,13 +91,14 @@ public partial class MainWindow : Window, IInspectorHost
             if (args.PropertyName == nameof(Workspace.StopResult)) ShowStopResult();
             if (args.PropertyName is nameof(Workspace.ConnectionError) or nameof(Workspace.ActionError)) { UpdateStrip(); ReconnectButton.Visibility = model.ConnectionError is null || model.Server.Length == 0 ? Visibility.Collapsed : Visibility.Visible; ConnectionButton.Visibility = model.ConnectionError is null ? Visibility.Collapsed : Visibility.Visible; }
         };
-        model.UpdatesChanged += () => _ = RefreshUpdateNoticeAsync();
+        model.PropertyChanged += onModelChanged; unhook.Add(() => model.PropertyChanged -= onModelChanged);
+        Action onUpdates = () => _ = RefreshUpdateNoticeAsync(); model.UpdatesChanged += onUpdates; unhook.Add(() => model.UpdatesChanged -= onUpdates);
         // a485 7c: a request for this app's hand arrives on the stream; a failed read is tried again when the stream next reads everything.
         PreviewKeyDown += Window_KeyDown;
         // The touch keyboard follows keyboard focus; it is closed after an accepted send only when the last pointer was a finger or pen.
         PreviewTouchDown += (_, _) => touchDriven = true;
         PreviewMouseDown += (_, e) => touchDriven = e.StylusDevice is not null;
-        model.SendAccepted += () => { if (touchDriven && Composer.IsKeyboardFocused) Keyboard.ClearFocus(); };
+        Action onSendAccepted = () => { if (touchDriven && Composer.IsKeyboardFocused) Keyboard.ClearFocus(); }; model.SendAccepted += onSendAccepted; unhook.Add(() => model.SendAccepted -= onSendAccepted);
         // Mac scenePhase .active: coming back to the window reads the goals again.
         Activated += (_, _) => { GoalBar.Reload(); (page as GoalsWindow)?.Reload(); };
         StateChanged += (_, _) => { model.ScreenReading = WindowState != WindowState.Minimized; if (WindowState == WindowState.Minimized) model.ReturnToProfile(); };

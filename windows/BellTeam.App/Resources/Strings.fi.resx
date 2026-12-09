@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam-kirjautumistietojen luku</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Kirjautumistiedot eivät auenneet. Tarkista WebView2 Runtime ja osoite, ja yritä uudelleen.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Avataan kirjautumissivua…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Kielenvaihto näkyy, kun avaat BellTeam uudelleen.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Kielen tallennus epäonnistui.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Kieli</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Järjestelmän kieli</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Tausta</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Suositus ({0}): {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Peruuta</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Yritä uudelleen</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Ulkoinen</value></data>
@@ -368,6 +367,8 @@ Myös ilmoitusten lopetus epäonnistui. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Koko tekstiä ei voitu ladata. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Toiminnon tulosta ei voitu varmistaa. Päivitä tila ja tarkista tulos.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Pysäytä {0}:n toiminta</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Lähetä viesti: {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Päivitys saatavilla. Avaa päivitys</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Pysäytyksen tulos</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Lähetys epäonnistui</value></data>
@@ -596,7 +597,7 @@ Myös ilmoitusten lopetus epäonnistui. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Ladataan kuvaa…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Rajaa nimen tai holvin mukaan</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Syöttötapa</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Rekisteröintiä ei voitu varmistaa. Sulje ikkuna ja tarkista uusin tila.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Salaisen tiedon syöttö</value></data>

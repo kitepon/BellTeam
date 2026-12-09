@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Baca info login BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Info login gagal dibuka. Periksa WebView2 Runtime dan alamat tujuan, lalu buka lagi.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Membuka login…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Buka ulang BellTeam untuk mengganti bahasa.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Gagal menyimpan bahasa.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Bahasa</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Ikuti sistem</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Konteks</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Saran {0}: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Batal</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Coba lagi</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Dari luar</value></data>
@@ -368,6 +367,8 @@ Gagal juga menuntaskan penghentian notifikasi. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Gagal memuat teks lengkap. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Hasil tindakan belum terkonfirmasi. Muat ulang status untuk memeriksanya.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Hentikan aktivitas {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Kirim pesan ke {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Pembaruan tersedia. Buka pembaruan</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Hasil penghentian</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Gagal mengirim</value></data>
@@ -596,7 +597,7 @@ Gagal juga menuntaskan penghentian notifikasi. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Memuat gambar…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Saring menurut nama atau brankas</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Cara mengisi</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Hasil pendaftaran belum bisa dipastikan. Tutup lalu cek status terbaru.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Isi data rahasia</value></data>
@@ -832,7 +833,7 @@ Gagal juga menuntaskan penghentian notifikasi. {0}</value></data>
   <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>Bagikan ke</value></data>
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Gagal membuka jendela yang sudah ada. {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-これセットアップしたい</value></data>
+Mau siapkan ini</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>Gagal menyalin. {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Bersama tim Anda, kapan saja.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Masuk untuk mulai</value></data>

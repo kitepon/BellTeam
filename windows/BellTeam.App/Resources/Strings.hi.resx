@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam लॉगिन जानकारी पढ़ना</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>लॉगिन जानकारी नहीं खुली। WebView2 Runtime और पता जाँचकर फिर खोलें।</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>लॉगिन स्क्रीन खुल रही है…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>भाषा बदलने के लिए BellTeam फिर खोलें।</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>भाषा सहेज नहीं सके।{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>भाषा</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>सिस्टम के अनुसार</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>संदर्भ</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} का सुझाव: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>रद्द करें</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>फिर करें</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>बाहरी</value></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>पूरा पाठ लोड नहीं हुआ। {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>कार्रवाई के नतीजे की पुष्टि नहीं हुई। स्थिति रीफ़्रेश करके देखें।
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>{0} का मौजूदा काम रोकें</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>{0} को संदेश भेजें</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>अपडेट उपलब्ध है। अपडेट खोलें</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>रोकने का नतीजा</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>भेजने में विफल</value></data>
@@ -596,7 +597,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>चित्र लोड हो रहा है…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>नाम या वॉल्ट से छाँटें</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>दर्ज करने का तरीका</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>पंजीकरण की पुष्टि नहीं हो सकी। इसे बंद करें और ताज़ा स्थिति देखें।</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · गुप्त जानकारी दर्ज करें</value></data>
@@ -832,7 +833,7 @@
   <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>किसे भेजें</value></data>
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>मौजूदा विंडो खोलने के लिए कनेक्ट नहीं हो सका। {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-これセットアップしたい</value></data>
+इसे सेट अप करना है</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>कॉपी नहीं हो सका। {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>अपनी टीम के साथ, हर समय।</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>लॉग इन करें</value></data>

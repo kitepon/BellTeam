@@ -308,7 +308,7 @@ public sealed class MessageCard : ContentControl
         foreach (UIElement part in stack!.Children) { if (part.Visibility == Visibility.Collapsed) continue; ((FrameworkElement)part).Margin = new Thickness(part == body ? -5 : 0, first ? 0 : 8, part == body ? -5 : 0, 0); first = false; } // the rich text box insets its text by 5
         var state = Timeline.DeliveryLabel(message);
         delivery.Text = string.Join(" · ", new[] { Timeline.ShortTime(message.At, DateTimeOffset.Now), state }.Where(part => part.Length != 0));
-        delivery.Foreground = state == "配達失敗" ? Failed : Muted;
+        delivery.Foreground = state == CoreStrings.Timeline_StatusText_7 ? Failed : Muted;
         delivery.Visibility = delivery.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         // Only a member's own conversation labels fork rows (a room's rows carry no seat).
         var fork = !isRoom && message.IsFork;

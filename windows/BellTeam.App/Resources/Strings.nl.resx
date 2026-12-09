@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam-inloggegevens lezen</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Inloggegevens openen mislukt. Controleer WebView2 Runtime en het adres en probeer opnieuw.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Inlogscherm openen…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Open BellTeam opnieuw om de taalwijziging toe te passen.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Taal opslaan mislukt. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Taal</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Systeemtaal</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Context</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Advies van {0}: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Annuleren</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Opnieuw</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Van buitenaf</value></data>
@@ -368,6 +367,8 @@ Meldingen afsluiten is ook mislukt. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Hele tekst laden mislukt. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Resultaat niet bevestigd. Vernieuw de status om het te controleren.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Stop de huidige actie van {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Stuur {0} een bericht</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Update beschikbaar. Open de update</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Resultaat van stoppen</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Verzenden mislukt</value></data>
@@ -596,7 +597,7 @@ Meldingen afsluiten is ook mislukt. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Afbeelding laden…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filter op naam of kluis</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Invoermethode</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Registratie kon niet worden bevestigd. Sluit dit venster en controleer de huidige status.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Geheim invoeren</value></data>

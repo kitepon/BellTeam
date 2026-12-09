@@ -65,8 +65,8 @@ public sealed class ConversationParityTests
         Assert.Equal("ユキは今、処理を実行していません。同じ会話で新しい依頼を続けられます。", StopNotice.FromOutcome(BotStopOutcome.Confirmed, "ユキ").Message);
         Assert.False(StopNotice.Sent.IsError);
         Assert.Equal("停止操作の結果を確認できませんでした。状況を確認してから操作してください。", StopNotice.FromFailure(new HttpRequestException("down")).Message);
-        Assert.Same(StopNotice.Unconfirmed, StopNotice.FromFailure(new OperationCanceledException()));
-        Assert.Same(StopNotice.Unconfirmed, StopNotice.FromFailure(new BellApiException("BellTeam: HTTP 500", HttpStatusCode.InternalServerError)));
+        Assert.Equal(StopNotice.Unconfirmed, StopNotice.FromFailure(new OperationCanceledException()));
+        Assert.Equal(StopNotice.Unconfirmed, StopNotice.FromFailure(new BellApiException("BellTeam: HTTP 500", HttpStatusCode.InternalServerError)));
         var refused = StopNotice.FromFailure(new BellApiException("BellTeam: 対象がありません", HttpStatusCode.NotFound));
         Assert.Equal(("BellTeam: 対象がありません", true), (refused.Message, refused.IsError));
         static BotStopResponse Stop(string json) => JsonSerializer.Deserialize<BotStopResponse>(json, BellApi.Json)!;

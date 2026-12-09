@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>读取 BellTeam 登录信息</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>无法打开登录信息。请检查 WebView2 Runtime 和连接地址后重试。</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>正在打开登录页面…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>重新打开BellTeam后，界面语言将更新。</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>无法保存语言设置。{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>语言</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>跟随系统</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>背景</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0}推荐：{1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>取消</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>重试</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>来自外部</value></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>无法加载全文。{0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>无法确认操作结果，请刷新状态后查看。
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>停止{0}的当前操作</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>向{0}发送消息</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>有可用更新，打开更新</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>停止结果</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>发送失败</value></data>
@@ -596,7 +597,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>正在加载图片…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>按名称或保管库筛选</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>输入方式</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>无法确认注册结果。请关闭窗口后查看最新状态。</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · 输入机密信息</value></data>
@@ -832,7 +833,7 @@
   <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>分享对象</value></data>
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>无法连接到现有窗口。{0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-これセットアップしたい</value></data>
+我想配置这个</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>复制失败。{0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>随时与团队保持联系。</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>登录并开始</value></data>

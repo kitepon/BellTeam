@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Lettura dati di accesso a BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Impossibile aprire i dati di accesso. Verifica WebView2 Runtime e l’URL, poi riprova.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Apertura accesso…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Riapri BellTeam per applicare la lingua.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Lingua non salvata. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Lingua</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Come il sistema</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Contesto</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} consiglia: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Annulla</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Riprova</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Dall’esterno</value></data>
@@ -368,6 +367,8 @@ Impossibile anche completare l’arresto delle notifiche. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Impossibile caricare il testo completo. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Esito non verificabile. Aggiorna lo stato per controllare.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Ferma l’attività di {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Scrivi a {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Aggiornamento disponibile. Apri aggiornamento</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Esito dell’arresto</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Invio non riuscito</value></data>
@@ -596,7 +597,7 @@ Impossibile anche completare l’arresto delle notifiche. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Caricamento immagine…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtra per nome o cassaforte</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Metodo di inserimento</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Impossibile verificare la registrazione. Chiudi e controlla lo stato aggiornato.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Inserisci dati riservati</value></data>
