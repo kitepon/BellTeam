@@ -97,6 +97,41 @@ test('folder: inspect, create on request, permission refusal and availability as
   assert.equal((await core.folder({ terminalId: 'nope', path })).reason, 'TERMINAL_NOT_FOUND')
 })
 
+test('folder with botId: <base>/<botId>/{docs,work} on Mac and Windows, create only for the base, no botId = old probe', async t => {
+  const { core, native } = await setup(t)
+  await core.registry.put({ ...mac, sshKeyRef: nativeHandle })
+  const base = '/Users/kite/BellTeam'
+  const made = () => native.calls.filter(c => c.op === 'command' && c.command === 'make_dir').map(c => c.args.path)
+  assert.throws(() => core.folder({ terminalId: 'owner-macbook', path: base, botId: '../x' }), { code: 'INVALID_BOT_ID' })
+  assert.throws(() => core.folder({ terminalId: 'owner-macbook', path: base, botId: 'a/b' }), { code: 'INVALID_BOT_ID' })
+
+  const ok = await core.folder({ terminalId: 'owner-macbook', path: base, botId: 'bot-1' })
+  assert.deepEqual([ok.reason, ok.botDir], [null, { path: `${base}/bot-1`, docs: `${base}/bot-1/docs`, work: `${base}/bot-1/work`, ready: true }])
+  assert.deepEqual(made(), [`${base}/bot-1`, `${base}/bot-1/docs`, `${base}/bot-1/work`], 'create=false still provisions the bot dir')
+  assert.equal(native.calls.filter(c => c.command === 'path_status').length, 1)
+
+  native.calls.length = 0
+  native.pathResult = op => (op === 'make_dir' ? { exists: true, directory: true, writable: true } : { exists: false, directory: false, writable: false })
+  const missing = await core.folder({ terminalId: 'owner-macbook', path: base, botId: 'bot-1' })
+  assert.deepEqual([missing.reason, missing.botDir, made()], ['FOLDER_MISSING', undefined, []], 'missing base + create=false creates nothing')
+  const both = await core.folder({ terminalId: 'owner-macbook', path: base, botId: 'bot-1', create: true })
+  assert.deepEqual([both.reason, made().length], [null, 4], 'base, bot dir, docs, work')
+
+  native.pathResult = (op, { path }) => ({ exists: true, directory: true, writable: !path.endsWith('/work') })
+  const stuck = await core.folder({ terminalId: 'owner-macbook', path: base, botId: 'bot-1' })
+  assert.deepEqual([stuck.reason, stuck.botDir.ready], ['FOLDER_NOT_WRITABLE', false])
+
+  native.calls.length = 0
+  native.pathResult = () => ({ exists: true, directory: true, writable: true })
+  assert.equal((await core.folder({ terminalId: 'owner-macbook', path: base })).botDir, undefined)
+  assert.deepEqual(made(), [], 'no botId: probe only')
+
+  await core.registry.put({ ...mac, terminalId: 'owner-pc', host: '192.168.1.20', user: 'kite_', os: 'windows', sshKeyRef: nativeHandle })
+  native.calls.length = 0
+  const w = await core.folder({ terminalId: 'owner-pc', path: 'C:\\Users\\kite_\\BellTeam', botId: 'bot-1' })
+  assert.deepEqual([w.reason, w.botDir.docs, w.botDir.work], [null, 'C:\\Users\\kite_\\BellTeam\\bot-1\\docs', 'C:\\Users\\kite_\\BellTeam\\bot-1\\work'])
+})
+
 test('authorize: no password before trust; one consume to authorize-key; stale or superseded cards are dropped', async t => {
   const { core, native, credentials } = await setup(t)
   await core.registry.put({ terminalId: 'friend-mac', host: '192.168.1.40', user: 'yui', os: 'macos', accountOwner: 'terminal-owner' })

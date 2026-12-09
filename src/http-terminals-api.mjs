@@ -46,9 +46,9 @@ export function createTerminalsApi({ terminals, internal }) {
     if (sub === '/folder') {
       if (method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
       const body = await readJson(request, {})
-      if (body === null || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some(key => key !== 'path' && key !== 'create'))
-        return json(response, 400, { error: 'INVALID_PATH', message: 'Send {path, create?} with an absolute folder path on that terminal' })
-      return json(response, 200, await core.folder({ terminalId: id, path: body.path, create: body.create ?? false }))
+      if (body === null || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some(key => key !== 'path' && key !== 'create' && key !== 'botId'))
+        return json(response, 400, { error: 'INVALID_PATH', message: 'Send {path, create?, botId?} with an absolute folder path on that terminal' })
+      return json(response, 200, await core.folder({ terminalId: id, path: body.path, create: body.create ?? false, ...(body.botId === undefined ? {} : { botId: body.botId }) }))
     }
     if (sub === '/trust') {
       if (method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })

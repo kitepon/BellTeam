@@ -29,6 +29,7 @@ const ACTIONS = {
   AUTH_FAILED: os => message('conn.authFailed', { os: label(os) }),
   UNREACHABLE: os => message('conn.unreachable', { os: label(os) })
 }
+const BOT_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
 const FOLDER_ACTIONS = {
   FOLDER_MISSING: os => message('folder.missing', { os: label(os) }),
   FOLDER_NOT_DIRECTORY: () => message('folder.notDirectory'),
@@ -513,13 +514,27 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
 
   // S5: members' folder check on save. Availability is a reason, never a throw, so an unchecked folder can still be saved.
   const folder = request => {
-    const { terminalId, path, create = false } = request ?? {}
+    const { terminalId, path, create = false, botId } = request ?? {}
     if (!validPath(path) || typeof create !== 'boolean') throw invalidPath()
+    if (botId !== undefined && !(typeof botId === 'string' && BOT_ID.test(botId))) throw Object.assign(new Error('botId must be a member ID (letters, digits, - and _)'), { code: 'INVALID_BOT_ID', status: 400 })
     const observation = { terminalId, path, observedAt: now().toISOString(), exists: null, directory: null, writable: null, reason: null }
+    // Remote seats (Owner 2026-12-09 19:04 JST): `path` is the base folder; with botId its <base>/<botId>/{,docs,work} are made after the base is
+    // usable, whatever `create` says (create only authorizes the base). A missing base with create=false still creates nothing.
+    const botDir = async (session, os) => {
+      const root = childPath(os, path, botId)
+      const dirs = [root, ...['docs', 'work'].map(name => childPath(os, root, name))]
+      observation.botDir = { path: root, docs: dirs[1], work: dirs[2], ready: false }
+      for (const dir of dirs) {
+        const made = await session.command('make_dir', { path: dir })
+        if (!(made?.exists && made.directory && made.writable)) return 'FOLDER_NOT_WRITABLE'
+      }
+      observation.botDir.ready = true
+      return null
+    }
     return track(() => onFolder(terminalId, observation, create ? 'make_dir' : 'path_status', { path }, (status, os) => {
       Object.assign(observation, { exists: Boolean(status?.exists), directory: Boolean(status?.directory), writable: Boolean(status?.writable) })
       return !observation.exists ? 'FOLDER_MISSING' : !observation.directory ? 'FOLDER_NOT_DIRECTORY' : !observation.writable ? 'FOLDER_NOT_WRITABLE' : null
-    }))
+    }, botId === undefined ? null : botDir))
   }
 
   // S6: the member editor's folder picker. Read only; an unreachable terminal is a reason, never an empty list.
@@ -543,7 +558,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }))
   }
 
-  async function onFolder(terminalId, observation, op, args, read) {
+  async function onFolder(terminalId, observation, op, args, read, extra = null) {
     let os
     const done = reason => ({ ...observation, reason, ...(FOLDER_ACTIONS[reason] ? { action: FOLDER_ACTIONS[reason](os) } : {}) })
     if (disposed) return done('TERMINAL_UNAVAILABLE')
@@ -559,8 +574,10 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       const result = await withProcess(record, binding, session => {
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
         return session.command(op, args)
+          .then(async result => ({ result, reason: read(result, os) }))
+          .then(async step => ({ ...step, reason: step.reason ?? (extra ? await extra(session, os) : null) }))
       }, current)
-      return done(read(result, os))
+      return done(result.reason)
     } catch (error) {
       if (error?.code === 'FOLDER_NOT_PERMITTED') return done('FOLDER_NOT_PERMITTED')
       // The terminal was reached but its Aiterm failed the folder command (rabbit 2026-11-11: aiterm-remote-terminal missing, exit 127).
