@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T06:12:14Z",
-  "expiresAt": "2026-12-16T06:12:14Z",
+  "publishedAt": "2026-12-09T07:23:52Z",
+  "expiresAt": "2026-12-16T07:23:52Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575",
-      "versionId": "7c4014045d0dc756cbdd056caa5d70a47c7eb3ef5999e74bd7f070ca4d910ef7",
+      "sourceCommit": "2c59467c32f23596b0f066ff0535238a7a544263",
+      "versionId": "d1086eacd5b440863c6ad53b2e2f1710a6e96b89e1b9e7cf651d683312679b52",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T061106Z/execution-be2b4472fe50135aa87bf2bc60d9b00459570575-linux-amd64.tar.gz",
-          "bytes": 4069907,
-          "sha256": "7c4014045d0dc756cbdd056caa5d70a47c7eb3ef5999e74bd7f070ca4d910ef7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T072307Z/execution-2c59467c32f23596b0f066ff0535238a7a544263-linux-amd64.tar.gz",
+          "bytes": 4070305,
+          "sha256": "d1086eacd5b440863c6ad53b2e2f1710a6e96b89e1b9e7cf651d683312679b52"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T061106Z/execution-be2b4472fe50135aa87bf2bc60d9b00459570575-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10848,
-          "sha256": "346159e7f00645b49bd09c420162fedd2ba9caad3252712972d4595f3531cd76"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T072307Z/execution-2c59467c32f23596b0f066ff0535238a7a544263-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10989,
+          "sha256": "304ae1f1ec79c4d16e480c7b18f7ac3dbd34122d458bbf7ad57cd42fdc460e07"
         },
-        "signerCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575"
+        "signerCommit": "2c59467c32f23596b0f066ff0535238a7a544263"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,14 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "利用上限の情報を共有し、上限に達した代替先への再送を避けます。",
-        "Grok と Cursor の代替起動を改善し、長い名前の分身も起動できるようにしました。"
+        "遠隔 Codex 席を引き継ぐ際に、起動用の案内を許容サイズに収めます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575",
-      "versionId": "9ff450a793ee5cdacf1cefdd50660b626f82d4b7fb3a67d916cefcfaae71b67e",
+      "sourceCommit": "2c59467c32f23596b0f066ff0535238a7a544263",
+      "versionId": "63842d89d0801ca0969a03e022c55deb4660f82c090d8e040263f9003a4e7677",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -530,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T061106Z/execution-be2b4472fe50135aa87bf2bc60d9b00459570575-linux-arm64.tar.gz",
-          "bytes": 4069907,
-          "sha256": "9ff450a793ee5cdacf1cefdd50660b626f82d4b7fb3a67d916cefcfaae71b67e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T072307Z/execution-2c59467c32f23596b0f066ff0535238a7a544263-linux-arm64.tar.gz",
+          "bytes": 4070305,
+          "sha256": "63842d89d0801ca0969a03e022c55deb4660f82c090d8e040263f9003a4e7677"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T061106Z/execution-be2b4472fe50135aa87bf2bc60d9b00459570575-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10832,
-          "sha256": "bfcd2dcf946daca886cabddb819ec33170a64d54a7bfd8d8095ae583e3b2807a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T072307Z/execution-2c59467c32f23596b0f066ff0535238a7a544263-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11067,
+          "sha256": "883df1c1ef84dd7d320ccfffe02a6ba179e92b0d24865fc1e9f7183c1edd5366"
         },
-        "signerCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575"
+        "signerCommit": "2c59467c32f23596b0f066ff0535238a7a544263"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -549,14 +548,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "利用上限の情報を共有し、上限に達した代替先への再送を避けます。",
-        "Grok と Cursor の代替起動を改善し、長い名前の分身も起動できるようにしました。"
+        "遠隔 Codex 席を引き継ぐ際に、起動用の案内を許容サイズに収めます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "9acd6b7bc5bb2cc58c54660100536d7adf1e1862",
-      "versionId": "8e26483a090c43099524dfed1e2b2ac0f3d795bc6406e3f35138d439feb85991",
+      "sourceCommit": "2c59467c32f23596b0f066ff0535238a7a544263",
+      "versionId": "3592875227cec1daca4f2b35046ec5d8a074795c61cca1588dabe9c1aac30c65",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -564,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T054207Z/members-9acd6b7bc5bb2cc58c54660100536d7adf1e1862-linux-amd64.tar.gz",
-          "bytes": 5197509,
-          "sha256": "8e26483a090c43099524dfed1e2b2ac0f3d795bc6406e3f35138d439feb85991"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T072301Z/members-2c59467c32f23596b0f066ff0535238a7a544263-linux-amd64.tar.gz",
+          "bytes": 5200513,
+          "sha256": "3592875227cec1daca4f2b35046ec5d8a074795c61cca1588dabe9c1aac30c65"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T054207Z/members-9acd6b7bc5bb2cc58c54660100536d7adf1e1862-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "d82d3f6097af923c84d48c4332f180aef60721ee1bdc228cb224f61049a908d8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T072301Z/members-2c59467c32f23596b0f066ff0535238a7a544263-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10949,
+          "sha256": "0a07a5fcd097fa70765d53e846e787dfaefa61ce6e84bfc6d0c8b62a1f0b49a5"
         },
-        "signerCommit": "9acd6b7bc5bb2cc58c54660100536d7adf1e1862"
+        "signerCommit": "2c59467c32f23596b0f066ff0535238a7a544263"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -590,14 +588,13 @@
         }
       },
       "changes": [
-        "遠隔席の起動時に、参照できる BellTeam 文書を冒頭に表示します。",
-        "Bot 一覧の応答が遅いとき、処理ごとの経過時間を記録します。"
+        "完了を待つ工程と予定実行の依存関係や、次回実行前に期限が来る予定の扱いを修正しました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "9acd6b7bc5bb2cc58c54660100536d7adf1e1862",
-      "versionId": "4bed4ad5c3807f42f665e2b99c38d1a353251953cc317d59420aaf47d8258a72",
+      "sourceCommit": "2c59467c32f23596b0f066ff0535238a7a544263",
+      "versionId": "64b76b0a407a91db706657d3a4353d61d0aa248893f5bc2ed2efc74b5e303a06",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -605,16 +602,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T054207Z/members-9acd6b7bc5bb2cc58c54660100536d7adf1e1862-linux-arm64.tar.gz",
-          "bytes": 5197510,
-          "sha256": "4bed4ad5c3807f42f665e2b99c38d1a353251953cc317d59420aaf47d8258a72"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T072301Z/members-2c59467c32f23596b0f066ff0535238a7a544263-linux-arm64.tar.gz",
+          "bytes": 5200512,
+          "sha256": "64b76b0a407a91db706657d3a4353d61d0aa248893f5bc2ed2efc74b5e303a06"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T054207Z/members-9acd6b7bc5bb2cc58c54660100536d7adf1e1862-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11094,
-          "sha256": "0d431d99c1d3278a566fbb03beadee01a69815d971ea4a6aa0a72c32577cbd1f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T072301Z/members-2c59467c32f23596b0f066ff0535238a7a544263-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11090,
+          "sha256": "fc89ba73ab354931fd15be25acd6db856c183fa286176c0c61cdc1a0922c8295"
         },
-        "signerCommit": "9acd6b7bc5bb2cc58c54660100536d7adf1e1862"
+        "signerCommit": "2c59467c32f23596b0f066ff0535238a7a544263"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -631,8 +628,7 @@
         }
       },
       "changes": [
-        "遠隔席の起動時に、参照できる BellTeam 文書を冒頭に表示します。",
-        "Bot 一覧の応答が遅いとき、処理ごとの経過時間を記録します。"
+        "完了を待つ工程と予定実行の依存関係や、次回実行前に期限が来る予定の扱いを修正しました。"
       ]
     },
     {
@@ -707,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575",
-      "versionId": "sha256:a29d15f7d7d33d261ef9f10223563f0731d3eae91c4f8ec79fc9d65971b51ba3",
+      "sourceCommit": "2c59467c32f23596b0f066ff0535238a7a544263",
+      "versionId": "sha256:f2d04109d76dfd77ec644626b3df5d69d350ead636543fa43c05af26baceb740",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a29d15f7d7d33d261ef9f10223563f0731d3eae91c4f8ec79fc9d65971b51ba3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2d04109d76dfd77ec644626b3df5d69d350ead636543fa43c05af26baceb740"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,22 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Codex の再起動時に MCP 設定が重複する問題と、長い遠隔分身名で認証情報を発行できない問題を修正しました。",
-        "Bot 一覧のタイムアウトと分身起動の 503 を、本体の診断から切り分けられるようにしました。",
-        "Aiterm 0.70.158 を組み込み、Grok と Cursor の代替起動を更新しました。"
+        "予定実行が自分の完了を待ち続けないようにし、遠隔 Codex の起動案内を許容サイズに収めます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575",
-      "versionId": "sha256:a29d15f7d7d33d261ef9f10223563f0731d3eae91c4f8ec79fc9d65971b51ba3",
+      "sourceCommit": "2c59467c32f23596b0f066ff0535238a7a544263",
+      "versionId": "sha256:f2d04109d76dfd77ec644626b3df5d69d350ead636543fa43c05af26baceb740",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a29d15f7d7d33d261ef9f10223563f0731d3eae91c4f8ec79fc9d65971b51ba3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2d04109d76dfd77ec644626b3df5d69d350ead636543fa43c05af26baceb740"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,9 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Codex の再起動時に MCP 設定が重複する問題と、長い遠隔分身名で認証情報を発行できない問題を修正しました。",
-        "Bot 一覧のタイムアウトと分身起動の 503 を、本体の診断から切り分けられるようにしました。",
-        "Aiterm 0.70.158 を組み込み、Grok と Cursor の代替起動を更新しました。"
+        "予定実行が自分の完了を待ち続けないようにし、遠隔 Codex の起動案内を許容サイズに収めます。"
       ]
     },
     {
