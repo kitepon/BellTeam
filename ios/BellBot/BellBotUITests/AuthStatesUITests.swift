@@ -115,11 +115,18 @@ final class AuthStatesUITests: XCTestCase {
         let requests = try XCTUnwrap(proof["requests"] as? [[String: Any]])
         let writes = requests.filter { ($0["path"] as? String) == path }
         XCTAssertEqual(writes.count, 1)
+        XCTAssertEqual(writes.first?["exact"] as? Bool, true)
+        XCTAssertTrue(requests.contains { ($0["path"] as? String) == "/api/accounts" && ($0["exact"] as? Bool) == true })
         XCTAssertEqual(writes.first?["body"] as? [String: [[String: String]]],
                        ["observedLimits": [["scope": "sonnet", "limitId": "fixture-second"]]])
 
+        for id in ["codex-limit-1st-all", "grok-limit-1st-all", "cursor-limit-1st-other_models:cursor-smart"] {
+            XCTAssertTrue(scrollTo(app.staticTexts[id], in: app), id)
+        }
         let antigravity = app.buttons["antigravity-limit-reset-1st"]
         XCTAssertTrue(scrollTo(antigravity, in: app))
+        XCTAssertTrue(app.staticTexts["antigravity-limit-1st-all"].exists)
+        XCTAssertTrue(waitLabel(app.staticTexts["antigravity-limit-1st-third_party"], contains: "解除時刻不明"))
         shot(app, "antigravity-limit")
         antigravity.tap()
         let second = app.alerts["Antigravity のリセットを反映しますか？"]
@@ -128,11 +135,20 @@ final class AuthStatesUITests: XCTestCase {
         second.buttons["リセットを反映"].tap()
         XCTAssertTrue(waitLabel(app.staticTexts["antigravity-limit-reset-result-1st"], contains: "利用制限を解除しました"))
         XCTAssertTrue(antigravity.waitForNonExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["antigravity-limit"].exists)
+        XCTAssertFalse(app.staticTexts["antigravity-limit-1st-all"].exists)
+        XCTAssertFalse(app.staticTexts["antigravity-limit-1st-third_party"].exists)
         let after = try await fixtureCall(server: server, path: "/test/proof")
         let sent = try XCTUnwrap(after["requests"] as? [[String: Any]]).filter { ($0["path"] as? String) == "/api/accounts/antigravity/1st/limits/reset" }
         XCTAssertEqual(sent.count, 1)
-        XCTAssertEqual(sent.first?["body"] as? [String: [[String: String]]], ["observedLimits": [["scope": "all", "limitId": "fixture-antigravity"]]])
+        XCTAssertEqual(sent.first?["exact"] as? Bool, true)
+        XCTAssertEqual(sent.first?["body"] as? [String: [[String: String]]], ["observedLimits": [
+            ["scope": "all", "limitId": "fixture-antigravity"],
+            ["scope": "third_party", "limitId": "fixture-third-party"],
+        ]])
+        let active = app.descendants(matching: .any)["fallback-active-step"].firstMatch
+        XCTAssertTrue(scrollTo(active, in: app))
+        XCTAssertTrue(active.label.contains("cursor-available"), active.label)
+        shot(app, "fallback-active-step")
     }
 
     private func waitLabel(_ element: XCUIElement, contains text: String, timeout: TimeInterval = 8) -> Bool {

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RateLimitFallbackView: View {
     @EnvironmentObject private var store: AppStore
+    let accounts: [HarnessAccounts]
     @State private var draft = RateLimitFallbackDraft()
     @State private var catalog: [String: HarnessModels] = [:]
     @State private var editor: Edit?
@@ -83,7 +84,8 @@ struct RateLimitFallbackView: View {
             }
             ForEach(draft.patterns.indices, id: \.self) { index in
                 let pattern = draft.patterns[index]
-                RateLimitFallbackCard(pattern: pattern, catalog: catalog) {
+                let activeStep = draft.saved?.patterns.contains(pattern) == true ? pattern.activeStep(in: accounts) : nil
+                RateLimitFallbackCard(pattern: pattern, catalog: catalog, activeStep: activeStep) {
                     HStack(spacing: 12) {
                         Button("編集") { editor = Edit(index: index, pattern: pattern) }
                             .buttonStyle(.bordered)
@@ -130,12 +132,13 @@ struct RateLimitFallbackView: View {
                 Text("現在サーバーに保存されているパターン").font(.headline)
                 if latest.patterns.isEmpty { Text("パターンがありません。").foregroundStyle(.secondary) }
                 ForEach(latest.patterns.indices, id: \.self) { index in
-                    RateLimitFallbackCard(pattern: latest.patterns[index], catalog: catalog) { EmptyView() }
+                    let pattern = latest.patterns[index]
+                    RateLimitFallbackCard(pattern: pattern, catalog: catalog, activeStep: pattern.activeStep(in: accounts)) { EmptyView() }
                 }
                 DisclosureGroup("編集中のパターンを見る") {
                     if draft.patterns.isEmpty { Text("パターンがありません。") }
                     ForEach(draft.patterns.indices, id: \.self) { index in
-                        RateLimitFallbackCard(pattern: draft.patterns[index], catalog: catalog) { EmptyView() }
+                        RateLimitFallbackCard(pattern: draft.patterns[index], catalog: catalog, activeStep: nil) { EmptyView() }
                     }
                 }
                 Button("サーバーの設定を使う") {
@@ -250,6 +253,7 @@ private func fallbackStepTitle(_ index: Int) -> String {
 private struct RateLimitFallbackCard<Actions: View>: View {
     let pattern: RateLimitFallbackPattern
     let catalog: [String: HarnessModels]
+    let activeStep: Int?
     @ViewBuilder var actions: Actions
 
     var body: some View {
@@ -257,19 +261,24 @@ private struct RateLimitFallbackCard<Actions: View>: View {
             ForEach(pattern.steps.indices, id: \.self) { index in
                 if index > 0 { Divider() }
                 let step = pattern.steps[index]
+                let active = index == activeStep
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: index == 0 ? "sparkles" : "arrow.turn.down.right")
-                        .foregroundStyle(index == 0 ? Color.accentColor : Color.secondary)
+                        .foregroundStyle(index == 0 || active ? Color.accentColor : Color.secondary)
                         .frame(width: 20).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(fallbackStepTitle(index))
                             .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        Text(summary(step, home: index == 0)).font(.subheadline.weight(.medium))
+                        Text(summary(step, home: index == 0)).font(.subheadline.weight(active ? .bold : .medium))
                     }
                     .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier(active ? "fallback-active-step" : "fallback-step")
                     Spacer(minLength: 0)
                     if index == 0 { actions }
                 }
+                .padding(active ? 8 : 0)
+                .background(active ? Color.accentColor.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(active ? Color.accentColor : Color.clear))
             }
             if pattern.steps.count == 1 {
                 Text("切り替え先なし").font(.footnote).foregroundStyle(.secondary).padding(.leading, 32)

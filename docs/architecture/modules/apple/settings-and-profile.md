@@ -45,6 +45,9 @@ flowchart LR
   Page -->|GET /api/models| Catalog[Model catalog]
   Page -->|GET /api/settings/rateLimitFallback| Usage[Usage settings]
   Usage -->|revision and ordered patterns| Draft[Saved snapshot and local draft]
+  Auth[HarnessAuthenticationList] -->|Exact account snapshot| Page
+  Page -->|Ordered steps and exact scopes| Active[First usable fallback after a limited home]
+  Active -->|Tint and emphasize the active row| Page
   Draft -->|edit and validate home overlap| Page
   Page -->|PATCH full draft and expectedRevision| Usage
   Usage -->|success: replace saved snapshot| Draft

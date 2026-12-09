@@ -71,7 +71,7 @@ const server = createServer(async (request, response) => {
     installMs = Number(url.searchParams.get('installMs') ?? 3000)
     blocked = url.searchParams.get('blocked'); unreadable = url.searchParams.get('unreadable'); accounts = url.searchParams.get('accounts')
     secondLimits = accounts === 'reset' ? [{ scope: 'sonnet', limitId: 'fixture-second' }] : []
-    antigravityLimits = accounts === 'reset' ? [{ scope: 'all', resetAt: '2026-12-31T03:00:00.000Z', limitId: 'fixture-antigravity' }] : []
+    antigravityLimits = accounts === 'reset' ? [{ scope: 'all', resetAt: '2026-12-31T03:00:00.000Z', limitId: 'fixture-antigravity' }, { scope: 'third_party', resetAt: null, limitId: 'fixture-third-party' }] : []
     return json({ ok: true })
   }
   // 一覧が全AIを読むので、失敗は対象のAIだけに当てる。
@@ -103,19 +103,27 @@ const server = createServer(async (request, response) => {
   if (path === '/api/harness-auth') return json({ harnesses: harnesses.map(h => installs[h.id] ? { ...h, install: installBody(installs[h.id].state, installs[h.id]) } : h) })
   if (path === '/api/accounts') {
     if (!accounts) { response.statusCode = 404; return json({ error: 'NOT_FOUND' }) }
+    const exact = url.searchParams.get('limitScopes') === 'exact'
+    requests.push({ path, exact, method: request.method })
+    const oneSlot = (harness, limits) => ({ harness, slots: [{ slot: '1st', limits, seats: [] }], allLimited: [] })
     const at = hours => new Date(Date.now() + hours * 3600_000).toISOString()
     const fable = hours => [{ scope: 'fable', since: at(-1), resetAt: at(hours), resetSource: 'message' }]
     return json({ rules: [], harnesses: [{ harness: 'claude', slots: [
       { slot: '1st', loggedIn: true, label: 'owner@example.com', history: 'shared', limits: fable(2), seats: ['bot-one'] },
       { slot: '2nd', loggedIn: accounts !== 'signedout', signedOutAt: accounts === 'signedout' ? at(-1) : null, label: 'second@example.com', history: 'shared', limits: accounts === 'both' ? fable(30) : secondLimits, seats: accounts === 'both' ? [] : ['bot-three'] },
     ], allLimited: accounts === 'both' ? [{ scope: 'fable', earliestResetAt: at(2) }] : [] },
-    { harness: 'antigravity', slots: [{ slot: '1st', loggedIn: null, label: null, history: 'shared', limits: antigravityLimits, seats: [] }], allLimited: [] }] })
+    oneSlot('antigravity', exact ? antigravityLimits : antigravityLimits.filter(limit => limit.scope === 'all')),
+    ...(exact && accounts === 'reset' ? [
+      oneSlot('codex', [{ scope: 'all', limitId: 'fixture-codex' }]),
+      oneSlot('grok', [{ scope: 'all', limitId: 'fixture-grok' }]),
+      oneSlot('cursor', [{ scope: 'other_models:cursor-smart', limitId: 'fixture-cursor' }]),
+    ] : [])] })
   }
   if (request.method === 'POST' && path === '/api/accounts/claude/2nd/limits/reset' && accounts === 'reset') {
     let text = ''
     for await (const chunk of request) text += chunk
     const body = JSON.parse(text)
-    requests.push({ path, method: request.method, body })
+    requests.push({ path, exact: url.searchParams.get('limitScopes') === 'exact', method: request.method, body })
     const clearedScopes = secondLimits.filter(limit => body.observedLimits.some(observed =>
       observed.scope === limit.scope && observed.limitId === limit.limitId)).map(limit => limit.scope)
     secondLimits = secondLimits.filter(limit => !clearedScopes.includes(limit.scope))
@@ -124,9 +132,12 @@ const server = createServer(async (request, response) => {
   if (request.method === 'POST' && path === '/api/accounts/antigravity/1st/limits/reset' && accounts === 'reset') {
     let text = ''
     for await (const chunk of request) text += chunk
-    requests.push({ path, method: request.method, body: JSON.parse(text) })
-    antigravityLimits = []
-    return json({ slot: '1st', clearedScopes: ['all'], limits: [] })
+    const body = JSON.parse(text)
+    requests.push({ path, exact: url.searchParams.get('limitScopes') === 'exact', method: request.method, body })
+    const clearedScopes = antigravityLimits.filter(limit => body.observedLimits.some(observed =>
+      observed.scope === limit.scope && observed.limitId === limit.limitId)).map(limit => limit.scope)
+    antigravityLimits = antigravityLimits.filter(limit => !clearedScopes.includes(limit.scope))
+    return json({ slot: '1st', clearedScopes, limits: antigravityLimits })
   }
   if (path.startsWith('/api/harness-auth/')) {
     let text = ''
@@ -157,6 +168,13 @@ const server = createServer(async (request, response) => {
     if (path.endsWith('/cancel')) { status = 'blocked'; return json({ harness: 'codex', auth: null }) }
     return json({ harness, auth: auth(harness) })
   }
+  if (path === '/api/settings/rateLimitFallback' && accounts === 'reset') {
+    return json({ rateLimitFallback: { revision: 'fixture', patterns: [{ steps: [
+      { harness: 'codex', model: 'codex-home' }, { harness: 'grok', model: 'grok-skipped' },
+      { harness: 'cursor', model: 'cursor-available' },
+    ] }] } })
+  }
+  if (path === '/api/models' && accounts === 'reset') return json({ models: {} })
   if (path === '/api/settings') return json({ settings: [] })
   if (path === '/api/subscription') return json({ subscription: { accessMode: 'developer', entitled: false, canUseAI: true } })
   response.statusCode = 404

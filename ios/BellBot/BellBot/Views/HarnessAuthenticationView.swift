@@ -3,8 +3,8 @@ import SwiftUI
 struct HarnessAuthenticationList: View {
     @EnvironmentObject private var store: AppStore
     @State private var harnesses: [HarnessAuthenticationOption] = []
-    @State private var accounts: HarnessAccounts?
-    @State private var antigravity: HarnessAccounts?
+    @Binding var accounts: [HarnessAccounts]
+    @State private var accountReadSequence = 0
     @State private var accountsError: String?
     @State private var accountsFailures = 0
     @State private var loading = true
@@ -14,24 +14,14 @@ struct HarnessAuthenticationList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
             ForEach(harnesses) { harness in
-                // 1st/2ndアカウントを返す本体ではClaudeを2行で出す。旧本体（/api/accountsが404）は従来の1行。
-                if harness.id == "claude", let accounts {
-                    ClaudeAccountsCard(harness: harness, accounts: accounts, api: store.api, reloadAccounts: loadAccounts)
-                        .id(store.serverURL)
+                let account = accounts.first { $0.harness == harness.id }
+                if harness.id == "claude", let account {
+                    ClaudeAccountsCard(harness: harness, accounts: account, api: store.api, reloadAccounts: loadAccounts)
                 } else {
                     HarnessAuthenticationRow(harness: harness, api: store.api)
-                }
-                // Antigravityの利用上限（旧本体はこの行を返さないので何も足さない）。
-                if harness.id == "antigravity", let antigravity, let slot = antigravity.slots.first(where: { $0.slot == "1st" }) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if let line = antigravity.limitLine(for: slot) {
-                            Text(line).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityIdentifier("antigravity-limit")
-                        }
+                    ForEach(account?.slots ?? []) { slot in
                         AccountLimitResetControl(harness: harness, slot: slot, accountName: harness.name, reloadAccounts: loadAccounts)
                     }
-                    .id(store.serverURL)
                 }
                 if harness.id == "claude", let accountsError {
                     Text(accountsError).font(.footnote).foregroundStyle(BellTheme.warning)
@@ -63,26 +53,31 @@ struct HarnessAuthenticationList: View {
     }
 
     private func loadAccounts() async {
+        accountReadSequence += 1
+        let sequence = accountReadSequence
+        let path = HarnessAccountsResponse.exactPath
         do {
-            let response: HarnessAccountsResponse = try await store.api.get("/api/accounts")
-            accounts = response.harnesses.first { $0.harness == "claude" }
-            antigravity = response.harnesses.first { $0.harness == "antigravity" }
+            let response: HarnessAccountsResponse = try await store.api.get(path)
+            guard sequence == accountReadSequence else { return }
+            accounts = response.harnesses
             accountsError = nil
             accountsFailures = 0
         } catch is CancellationError {
         } catch BellAPIError.httpStatus(404, _, _) {
             // 404は旧本体。2アカウントが無いので従来の1行。
-            accounts = nil
-            antigravity = nil
+            guard sequence == accountReadSequence else { return }
+            accounts = []
             accountsError = nil
             accountsFailures = 0
         } catch let error where BellAPIError.isAuthenticationError(error) {
+            guard sequence == accountReadSequence else { return }
             store.requireLogin(for: error)
         } catch {
+            guard sequence == accountReadSequence else { return }
             // 前に読めた行は残す。まだ無ければ従来の1行（1stのログイン）だけを出す。
             accountsError = String(localized: "1つ目・2つ目のアカウントの状態を読めませんでした（\(BellAPIError.operationFailureMessage(error))）。読み直しています…")
             accountsFailures += 1
-            store.api.diagnostics.report(error, path: "/api/accounts", method: "GET", observation: .read(error, retainedData: false))
+            store.api.diagnostics.report(error, path: path, method: "GET", observation: .read(error, retainedData: !accounts.isEmpty))
         }
     }
 
@@ -489,6 +484,12 @@ private struct AccountLimitResetControl: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
+            ForEach(slot.limits, id: \.scope) { limit in
+                Text(AccountText.scopedLimit(limit))
+                    .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("\(harness.id)-limit-\(slot.slot)-\(limit.scope)")
+            }
             if !unavailable, let request = AccountLimitResetRequest(harness: harness.id, slot: slot) {
                 Button(resetting ? "反映しています…" : "リセットを反映") {
                     confirmation = Confirmation(request: request, limits: slot.limits, server: store.serverURL, sessionID: store.sessionID)
@@ -512,7 +513,7 @@ private struct AccountLimitResetControl: View {
             }
             Button("やめる", role: .cancel) {}
         } message: { selection in
-            let limits = selection.limits.map { AccountText.limit($0) }.joined(separator: "\n")
+            let limits = selection.limits.map { AccountText.scopedLimit($0) }.joined(separator: "\n")
             Text("\(accountName)\n\(limits)\n\(harness.name) でリセット済みの利用制限を BellTeam に反映します。")
         }
     }
@@ -532,7 +533,7 @@ private struct AccountLimitResetControl: View {
             let count = result.clearedScopes.count
             let summary = count == 0 ? String(localized: "解除された制限はありません。")
                 : String(localized: "\(count) 件の利用制限を解除しました。")
-            let remaining = result.limits.map { AccountText.limit($0) }.joined(separator: String(localized: "・"))
+            let remaining = result.limits.map { AccountText.scopedLimit($0) }.joined(separator: String(localized: "・"))
             notice = remaining.isEmpty ? summary : summary + " " + String(localized: "反映後に残った制限：\(remaining)")
             await reloadAccounts()
         } catch is CancellationError {
@@ -610,10 +611,6 @@ private struct ClaudeAccountsCard: View {
                 Text(AccountText.slotName(slot.slot)).fontWeight(.semibold).foregroundStyle(BellTheme.ink)
                 if let label = slot.label {
                     Text(label).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
-                }
-                // ログインの札とは別の1行。1stが上限で2ndが使える時は、いま2ndで動いていると添える。
-                if let line = accounts.limitLine(for: slot) {
-                    Text(line).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning)
                 }
                 // 数はBot項目のaccountから（見出しの人数と1つ目・2つ目の和が一致する）。旧本体は従来のseats。
                 if let users = AccountText.slotUsers(store.bots.map(\.account), harness: harness.id, slot: slot.slot) {

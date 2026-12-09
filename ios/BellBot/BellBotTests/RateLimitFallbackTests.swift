@@ -49,6 +49,30 @@ final class RateLimitFallbackTests: XCTestCase {
         XCTAssertNil(draft.update)
     }
 
+    func testHighlightsFirstUsableFallbackAfterLimitedHome() {
+        func account(_ harness: RateLimitFallbackHarness, _ limits: [(Bool?, [String])]) -> HarnessAccounts {
+            .init(harness: harness.rawValue, slots: limits.enumerated().map { index, entry in
+                .init(slot: index == 0 ? "1st" : "2nd", loggedIn: entry.0, label: nil, history: nil,
+                      limits: entry.1.map { .init(scope: $0, resetAt: nil) }, seats: [])
+            }, allLimited: nil)
+        }
+        let pattern = RateLimitFallbackPattern(steps: [
+            .init(harness: .claude, model: "claude-sonnet-4-6"),
+            .init(harness: .antigravity, model: "claude-opus-4-6"),
+            .init(harness: .cursor, model: "cursor-smart"),
+            .init(harness: .antigravity, model: "gemini-3-pro"),
+        ])
+        let limitedHome = account(.claude, [(true, ["sonnet"]), (true, ["all"])])
+        let thirdParty = account(.antigravity, [(nil, ["third_party"])])
+        let cursor = account(.cursor, [(nil, ["other_models:cursor-smart"])])
+        XCTAssertEqual(pattern.activeStep(in: [limitedHome, thirdParty, cursor]), 3)
+        XCTAssertEqual(pattern.activeStep(in: [limitedHome, thirdParty, account(.cursor, [(nil, ["other_models:another"])])]), 2)
+        XCTAssertNil(pattern.activeStep(in: [limitedHome, account(.antigravity, [(nil, ["all"])]), cursor]))
+        XCTAssertNil(pattern.activeStep(in: [account(.claude, [(true, ["sonnet"]), (true, ["opus"])]), thirdParty, cursor]))
+        XCTAssertEqual(pattern.activeStep(in: [account(.claude, [(true, ["sonnet"]), (false, [])]), thirdParty, cursor]), 3)
+        XCTAssertNil(pattern.activeStep(in: []))
+    }
+
     private func pattern(effort: String?) -> RateLimitFallbackPattern {
         .init(steps: [.init(harness: .claude, model: "sonnet", reasoningEffort: effort)])
     }

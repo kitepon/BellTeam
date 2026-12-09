@@ -20,10 +20,34 @@ struct RateLimitFallbackStep: Codable, Equatable {
     var reasoningEffort: String?
 }
 
+private extension RateLimitFallbackStep {
+    func isLimited(in accounts: [HarnessAccounts]) -> Bool {
+        guard let account = accounts.first(where: { $0.harness == harness.rawValue }) else { return false }
+        let scope: String? = switch harness {
+        case .claude: ["fable", "opus", "sonnet", "haiku"].first { model.lowercased().contains($0) }
+        case .antigravity: !model.isEmpty && !model.hasPrefix("gemini-") ? "third_party" : nil
+        case .codex, .grok, .cursor: model
+        }
+        func limited(_ slot: AccountSlot) -> Bool {
+            slot.limits.contains {
+                $0.scope == "all" || $0.scope == scope || (harness == .cursor && $0.scope == "other_models:\(model)")
+            }
+        }
+        if harness != .claude { return account.slots.contains(where: limited) }
+        let signedIn = account.slots.filter { $0.loggedIn == true }
+        return !signedIn.isEmpty && signedIn.allSatisfy(limited)
+    }
+}
+
 struct RateLimitFallbackPattern: Codable, Equatable {
     static let limit = 10
     static let stepLimit = 5
     var steps: [RateLimitFallbackStep] = [.init()]
+
+    func activeStep(in accounts: [HarnessAccounts]) -> Int? {
+        guard let home = steps.first, home.isLimited(in: accounts) else { return nil }
+        return steps.indices.dropFirst().first { !steps[$0].isLimited(in: accounts) }
+    }
 
     func problem(overlapping others: [Self]) -> String? {
         if let index = steps.firstIndex(where: { $0.model.isEmpty }) {
