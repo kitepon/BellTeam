@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "Η σύνδεση του Aiterm άλλαξε πριν ξεκινήσει η νέα ταυτοποίηση. Πατήστε ξανά «Νέα ταυτοποίηση».",
   "auth.antigravityInstallUnsupported": "Αυτό το BellTeam δεν υποστηρίζει ακόμη την εγκατάσταση του Antigravity.",
   "setup.guideRequired": "Συνεχίστε τη βασική ρύθμιση στη συζήτηση με τον οδηγό.",
-  "setup.botBusy": "Ένα μέλος εργάζεται. Ελέγξτε τη λειτουργία όταν ολοκληρώσει."
+  "setup.botBusy": "Ένα μέλος εργάζεται. Ελέγξτε τη λειτουργία όταν ολοκληρώσει.",
+  "seat.choice.approveOnce": "Να επιτραπεί μία φορά",
+  "seat.choice.deny": "Να μην επιτραπεί",
+  "seat.reason.claude": "Το Claude Code δεν επιτρέπει αυτόματα αυτήν την ενέργεια (έλεγχος δικαιωμάτων).",
+  "seat.reason.claudeDetail": "Το Claude Code δεν επιτρέπει αυτόματα αυτήν την ενέργεια (έλεγχος δικαιωμάτων).\nΛόγος: {detail}",
+  "seat.reason.claudeStreamDetail": "Το Claude Code δεν επιτρέπει αυτόματα αυτήν την ενέργεια (έλεγχος δικαιωμάτων).\nΛόγος από το Claude Code: {detail}",
+  "seat.reason.ask": "Το {name} ζητά άδεια για αυτήν την ενέργεια.",
+  "seat.reason.askDetail": "Το {name} ζητά άδεια για αυτήν την ενέργεια.\nΛόγος: {detail}",
+  "seat.truncated": "(το υπόλοιπο παραλείφθηκε)",
+  "seat.keyHidden": "[το ιδιωτικό κλειδί αποκρύφθηκε]"
 }

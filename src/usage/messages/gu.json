@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "ફરીથી પ્રમાણીકરણ શરૂ થાય તે પહેલાં Aitermનું કનેક્શન બદલાઈ ગયું. કૃપા કરીને “ફરીથી પ્રમાણિત કરો” ફરી દબાવો.",
   "auth.antigravityInstallUnsupported": "BellTeamનો આ મુખ્ય ભાગ હજી Antigravityના ઇન્સ્ટોલને સપોર્ટ કરતો નથી.",
   "setup.guideRequired": "કૃપા કરીને માર્ગદર્શક સાથેની વાતચીતમાં પ્રારંભિક સેટઅપ ચાલુ રાખો.",
-  "setup.botBusy": "કોઈ સભ્ય કામ કરી રહ્યો છે. તે પૂર્ણ થાય પછી કામગીરી તપાસો."
+  "setup.botBusy": "કોઈ સભ્ય કામ કરી રહ્યો છે. તે પૂર્ણ થાય પછી કામગીરી તપાસો.",
+  "seat.choice.approveOnce": "એક વાર મંજૂરી આપો",
+  "seat.choice.deny": "મંજૂરી ન આપો",
+  "seat.reason.claude": "Claude Code આ ક્રિયાને આપમેળે મંજૂર કરતું નથી (પરવાનગી ચકાસણી).",
+  "seat.reason.claudeDetail": "Claude Code આ ક્રિયાને આપમેળે મંજૂર કરતું નથી (પરવાનગી ચકાસણી).\nકારણ: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code આ ક્રિયાને આપમેળે મંજૂર કરતું નથી (પરવાનગી ચકાસણી).\nClaude Code તરફથી કારણ: {detail}",
+  "seat.reason.ask": "{name} આ ક્રિયા માટે પરવાનગી માગે છે.",
+  "seat.reason.askDetail": "{name} આ ક્રિયા માટે પરવાનગી માગે છે.\nકારણ: {detail}",
+  "seat.truncated": "(બાકીનો ભાગ છોડી દીધો છે)",
+  "seat.keyHidden": "[ખાનગી કી છુપાવી છે]"
 }

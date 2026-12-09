@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "Підключення Aiterm змінилося до початку повторної автентифікації. Натисніть «Автентифікувати знову» ще раз.",
   "auth.antigravityInstallUnsupported": "Ця версія BellTeam поки не підтримує встановлення Antigravity.",
   "setup.guideRequired": "Продовжте початкове налаштування в розмові з провідником.",
-  "setup.botBusy": "Учасник зайнятий роботою. Перевірте роботу після її завершення."
+  "setup.botBusy": "Учасник зайнятий роботою. Перевірте роботу після її завершення.",
+  "seat.choice.approveOnce": "Дозволити один раз",
+  "seat.choice.deny": "Не дозволяти",
+  "seat.reason.claude": "Claude Code не дозволяє цю дію автоматично (перевірка дозволів).",
+  "seat.reason.claudeDetail": "Claude Code не дозволяє цю дію автоматично (перевірка дозволів).\nПричина: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code не дозволяє цю дію автоматично (перевірка дозволів).\nПричина від Claude Code: {detail}",
+  "seat.reason.ask": "{name} запитує дозвіл на цю дію.",
+  "seat.reason.askDetail": "{name} запитує дозвіл на цю дію.\nПричина: {detail}",
+  "seat.truncated": "(решту пропущено)",
+  "seat.keyHidden": "[приватний ключ приховано]"
 }

@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "再認証を始める前にAitermの接続が切り替わりました。もう一度「認証し直す」を押してください。",
   "auth.antigravityInstallUnsupported": "このBellTeamの本体は、Antigravityの導入にまだ対応していません。",
   "setup.guideRequired": "案内役との会話で初期設定を進めてください。",
-  "setup.botBusy": "メンバーが作業中です。完了してから動作確認してください。"
+  "setup.botBusy": "メンバーが作業中です。完了してから動作確認してください。",
+  "seat.choice.approveOnce": "1回だけ許可する",
+  "seat.choice.deny": "許可しない",
+  "seat.reason.claude": "Claude Code は、この操作を自動では許可しません（権限の確認）。",
+  "seat.reason.claudeDetail": "Claude Code は、この操作を自動では許可しません（権限の確認）。\n理由: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code は、この操作を自動では許可しません（権限の確認）。\nClaude Code の理由: {detail}",
+  "seat.reason.ask": "{name} が、この操作の許可を求めています。",
+  "seat.reason.askDetail": "{name} が、この操作の許可を求めています。\n理由: {detail}",
+  "seat.truncated": "（以下省略）",
+  "seat.keyHidden": "[秘密鍵を伏せました]"
 }

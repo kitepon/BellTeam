@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "Yeniden kimlik doğrulama başlamadan önce Aiterm bağlantısı değişti. “Yeniden kimlik doğrula” düğmesine yeniden basın.",
   "auth.antigravityInstallUnsupported": "Bu BellTeam ana yazılımı henüz Antigravity kurulumunu desteklemiyor.",
   "setup.guideRequired": "İlk kurulumu rehberle yaptığınız sohbette sürdürün.",
-  "setup.botBusy": "Üye çalışıyor. Çalışma bittikten sonra çalıştığını kontrol edin."
+  "setup.botBusy": "Üye çalışıyor. Çalışma bittikten sonra çalıştığını kontrol edin.",
+  "seat.choice.approveOnce": "Bir kez izin ver",
+  "seat.choice.deny": "İzin verme",
+  "seat.reason.claude": "Claude Code bu işleme otomatik olarak izin vermez (izin denetimi).",
+  "seat.reason.claudeDetail": "Claude Code bu işleme otomatik olarak izin vermez (izin denetimi).\nNeden: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code bu işleme otomatik olarak izin vermez (izin denetimi).\nClaude Code’un nedeni: {detail}",
+  "seat.reason.ask": "{name} bu işlem için izin istiyor.",
+  "seat.reason.askDetail": "{name} bu işlem için izin istiyor.\nNeden: {detail}",
+  "seat.truncated": "(geri kalanı atlandı)",
+  "seat.keyHidden": "[özel anahtar gizlendi]"
 }

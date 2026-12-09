@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "De verbinding van Aiterm is gewisseld voordat de nieuwe authenticatie begon. Druk nogmaals op “Opnieuw authenticeren”.",
   "auth.antigravityInstallUnsupported": "Deze versie van BellTeam ondersteunt het installeren van Antigravity nog niet.",
   "setup.guideRequired": "Doe de eerste instelling in het gesprek met de gids.",
-  "setup.botBusy": "Het lid is aan het werk. Controleer de werking wanneer het klaar is."
+  "setup.botBusy": "Het lid is aan het werk. Controleer de werking wanneer het klaar is.",
+  "seat.choice.approveOnce": "Eenmalig toestaan",
+  "seat.choice.deny": "Niet toestaan",
+  "seat.reason.claude": "Claude Code staat deze actie niet automatisch toe (machtigingscontrole).",
+  "seat.reason.claudeDetail": "Claude Code staat deze actie niet automatisch toe (machtigingscontrole).\nReden: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code staat deze actie niet automatisch toe (machtigingscontrole).\nReden van Claude Code: {detail}",
+  "seat.reason.ask": "{name} vraagt toestemming voor deze actie.",
+  "seat.reason.askDetail": "{name} vraagt toestemming voor deze actie.\nReden: {detail}",
+  "seat.truncated": "(rest weggelaten)",
+  "seat.keyHidden": "[privésleutel verborgen]"
 }

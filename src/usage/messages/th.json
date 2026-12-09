@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "การเชื่อมต่อ Aiterm เปลี่ยนไปก่อนเริ่มยืนยันตัวตนใหม่ โปรดกด “ยืนยันตัวตนใหม่” อีกครั้ง",
   "auth.antigravityInstallUnsupported": "BellTeam ตัวหลักนี้ยังไม่รองรับการติดตั้ง Antigravity",
   "setup.guideRequired": "โปรดตั้งค่าเริ่มต้นต่อในการสนทนากับผู้แนะนำ",
-  "setup.botBusy": "สมาชิกกำลังทำงานอยู่ โปรดตรวจสอบการทำงานหลังจากเสร็จแล้ว"
+  "setup.botBusy": "สมาชิกกำลังทำงานอยู่ โปรดตรวจสอบการทำงานหลังจากเสร็จแล้ว",
+  "seat.choice.approveOnce": "อนุญาตครั้งเดียว",
+  "seat.choice.deny": "ไม่อนุญาต",
+  "seat.reason.claude": "Claude Code ไม่อนุญาตการดำเนินการนี้โดยอัตโนมัติ (การตรวจสอบสิทธิ์)",
+  "seat.reason.claudeDetail": "Claude Code ไม่อนุญาตการดำเนินการนี้โดยอัตโนมัติ (การตรวจสอบสิทธิ์)\nเหตุผล: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code ไม่อนุญาตการดำเนินการนี้โดยอัตโนมัติ (การตรวจสอบสิทธิ์)\nเหตุผลจาก Claude Code: {detail}",
+  "seat.reason.ask": "{name} ขออนุญาตสำหรับการดำเนินการนี้",
+  "seat.reason.askDetail": "{name} ขออนุญาตสำหรับการดำเนินการนี้\nเหตุผล: {detail}",
+  "seat.truncated": "(ละส่วนที่เหลือไว้)",
+  "seat.keyHidden": "[ซ่อนคีย์ส่วนตัวแล้ว]"
 }

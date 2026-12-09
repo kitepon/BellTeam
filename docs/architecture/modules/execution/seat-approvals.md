@@ -76,3 +76,7 @@ flowchart LR
 | any | process cannot run, timeout 15 s, no MCP answer, no seat runner (dev, tests) | `UNAVAILABLE` (ends the caller's tick; the next tick tries again) |
 
 Data: no stored state in this backend. The card id lives in the seat-approvals record (`decisionId`); a restart re-adopts an open card by `session_label`. Protects: no second card for one prompt (adopt by label) and no old answer for a new prompt (digest-bound respond above). Self-exit: every failure is `UNAVAILABLE`/`REFUSED`/`GONE` for one call; nothing waits or holds. Cost: one short process per call, only while a prompt (or a Lattice/exclusions card) is open.
+
+## Language of the list answer
+
+`GET /api/seat-approvals` answers in the caller's language (Accept-Language, the 43 locales of config/i18n-locales.json; ja when absent). seat-approvals.mjs stores the Japanese source text; http-seat-approvals-api.mjs restores it from the `seat.*` keys of src/usage/messages at the edge (the same text-match as /api/setup). The seat's own text (tool, command, the seat's reason) is never translated. The Approval Box card is filed from a background tick with no caller language, so it stays Japanese.

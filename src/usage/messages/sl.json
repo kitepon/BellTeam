@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "Povezava Aiterm se je spremenila, preden se je začela ponovna overitev. Znova pritisnite »Overi znova«.",
   "auth.antigravityInstallUnsupported": "To jedro BellTeam še ne podpira namestitve Antigravity.",
   "setup.guideRequired": "Začetno nastavitev nadaljujte v pogovoru z vodnikom.",
-  "setup.botBusy": "Član dela. Delovanje preverite, ko konča."
+  "setup.botBusy": "Član dela. Delovanje preverite, ko konča.",
+  "seat.choice.approveOnce": "Dovoli enkrat",
+  "seat.choice.deny": "Ne dovoli",
+  "seat.reason.claude": "Claude Code tega dejanja ne dovoli samodejno (preverjanje dovoljenj).",
+  "seat.reason.claudeDetail": "Claude Code tega dejanja ne dovoli samodejno (preverjanje dovoljenj).\nRazlog: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code tega dejanja ne dovoli samodejno (preverjanje dovoljenj).\nRazlog iz Claude Code: {detail}",
+  "seat.reason.ask": "{name} zahteva dovoljenje za to dejanje.",
+  "seat.reason.askDetail": "{name} zahteva dovoljenje za to dejanje.\nRazlog: {detail}",
+  "seat.truncated": "(ostalo izpuščeno)",
+  "seat.keyHidden": "[zasebni ključ skrit]"
 }

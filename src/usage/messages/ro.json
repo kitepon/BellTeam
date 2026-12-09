@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "Conexiunea Aiterm s-a schimbat înainte de începerea reautentificării. Apăsați din nou „Reautentificare”.",
   "auth.antigravityInstallUnsupported": "Nucleul acestui BellTeam nu acceptă încă instalarea Antigravity.",
   "setup.guideRequired": "Continuați configurarea inițială în conversația cu ghidul.",
-  "setup.botBusy": "Membrul lucrează. Verificați funcționarea după ce termină."
+  "setup.botBusy": "Membrul lucrează. Verificați funcționarea după ce termină.",
+  "seat.choice.approveOnce": "Permite o dată",
+  "seat.choice.deny": "Nu permite",
+  "seat.reason.claude": "Claude Code nu permite automat această acțiune (verificarea permisiunilor).",
+  "seat.reason.claudeDetail": "Claude Code nu permite automat această acțiune (verificarea permisiunilor).\nMotiv: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code nu permite automat această acțiune (verificarea permisiunilor).\nMotivul de la Claude Code: {detail}",
+  "seat.reason.ask": "{name} cere permisiunea pentru această acțiune.",
+  "seat.reason.askDetail": "{name} cere permisiunea pentru această acțiune.\nMotiv: {detail}",
+  "seat.truncated": "(restul a fost omis)",
+  "seat.keyHidden": "[cheie privată ascunsă]"
 }

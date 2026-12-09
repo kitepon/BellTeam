@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "Koneksi Aiterm berganti sebelum autentikasi ulang dimulai. Klik \"Autentikasi ulang\" sekali lagi.",
   "auth.antigravityInstallUnsupported": "BellTeam versi ini belum mendukung pemasangan Antigravity.",
   "setup.guideRequired": "Lanjutkan pengaturan awal dalam percakapan dengan pemandu.",
-  "setup.botBusy": "Anggota sedang bekerja. Periksa cara kerjanya setelah selesai."
+  "setup.botBusy": "Anggota sedang bekerja. Periksa cara kerjanya setelah selesai.",
+  "seat.choice.approveOnce": "Izinkan sekali",
+  "seat.choice.deny": "Jangan izinkan",
+  "seat.reason.claude": "Claude Code tidak mengizinkan tindakan ini secara otomatis (pemeriksaan izin).",
+  "seat.reason.claudeDetail": "Claude Code tidak mengizinkan tindakan ini secara otomatis (pemeriksaan izin).\nAlasan: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code tidak mengizinkan tindakan ini secara otomatis (pemeriksaan izin).\nAlasan dari Claude Code: {detail}",
+  "seat.reason.ask": "{name} meminta izin untuk tindakan ini.",
+  "seat.reason.askDetail": "{name} meminta izin untuk tindakan ini.\nAlasan: {detail}",
+  "seat.truncated": "(sisanya dihilangkan)",
+  "seat.keyHidden": "[kunci privat disembunyikan]"
 }

@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "ಮರು ದೃಢೀಕರಣ ಆರಂಭಿಸುವ ಮೊದಲು Aiterm ಸಂಪರ್ಕ ಬದಲಾಯಿತು. ಮತ್ತೊಮ್ಮೆ “ಮತ್ತೆ ದೃಢೀಕರಿಸಿ” ಒತ್ತಿ.",
   "auth.antigravityInstallUnsupported": "ಈ BellTeam ಆವೃತ್ತಿ ಇನ್ನೂ Antigravity ಸ್ಥಾಪನೆಯನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.",
   "setup.guideRequired": "ಮಾರ್ಗದರ್ಶಕರೊಂದಿಗಿನ ಸಂಭಾಷಣೆಯಲ್ಲಿ ಆರಂಭಿಕ ಸೆಟಪ್ ಮುಂದುವರಿಸಿ.",
-  "setup.botBusy": "ಸದಸ್ಯರು ಕೆಲಸದಲ್ಲಿದ್ದಾರೆ. ಅದು ಮುಗಿದ ನಂತರ ಕಾರ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ."
+  "setup.botBusy": "ಸದಸ್ಯರು ಕೆಲಸದಲ್ಲಿದ್ದಾರೆ. ಅದು ಮುಗಿದ ನಂತರ ಕಾರ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "seat.choice.approveOnce": "ಒಮ್ಮೆ ಅನುಮತಿಸಿ",
+  "seat.choice.deny": "ಅನುಮತಿಸಬೇಡಿ",
+  "seat.reason.claude": "Claude Code ಈ ಕ್ರಿಯೆಯನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಅನುಮತಿಸುವುದಿಲ್ಲ (ಅನುಮತಿ ಪರಿಶೀಲನೆ).",
+  "seat.reason.claudeDetail": "Claude Code ಈ ಕ್ರಿಯೆಯನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಅನುಮತಿಸುವುದಿಲ್ಲ (ಅನುಮತಿ ಪರಿಶೀಲನೆ).\nಕಾರಣ: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code ಈ ಕ್ರಿಯೆಯನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಅನುಮತಿಸುವುದಿಲ್ಲ (ಅನುಮತಿ ಪರಿಶೀಲನೆ).\nClaude Code ನೀಡಿದ ಕಾರಣ: {detail}",
+  "seat.reason.ask": "{name} ಈ ಕ್ರಿಯೆಗೆ ಅನುಮತಿ ಕೇಳುತ್ತಿದೆ.",
+  "seat.reason.askDetail": "{name} ಈ ಕ್ರಿಯೆಗೆ ಅನುಮತಿ ಕೇಳುತ್ತಿದೆ.\nಕಾರಣ: {detail}",
+  "seat.truncated": "(ಉಳಿದ ಭಾಗವನ್ನು ಬಿಡಲಾಗಿದೆ)",
+  "seat.keyHidden": "[ಖಾಸಗಿ ಕೀಲಿಯನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ]"
 }

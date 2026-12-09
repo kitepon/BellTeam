@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "在开始重新认证之前，Aiterm 的连接已切换。请再次点击“重新认证”。",
   "auth.antigravityInstallUnsupported": "此 BellTeam 主体尚不支持安装 Antigravity。",
   "setup.guideRequired": "请在与向导的对话中继续进行初始设置。",
-  "setup.botBusy": "成员正在工作。请在完成后再确认运行情况。"
+  "setup.botBusy": "成员正在工作。请在完成后再确认运行情况。",
+  "seat.choice.approveOnce": "允许一次",
+  "seat.choice.deny": "不允许",
+  "seat.reason.claude": "Claude Code 不会自动允许此操作（权限确认）。",
+  "seat.reason.claudeDetail": "Claude Code 不会自动允许此操作（权限确认）。\n原因: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code 不会自动允许此操作（权限确认）。\nClaude Code 给出的原因: {detail}",
+  "seat.reason.ask": "{name} 请求允许执行此操作。",
+  "seat.reason.askDetail": "{name} 请求允许执行此操作。\n原因: {detail}",
+  "seat.truncated": "（以下省略）",
+  "seat.keyHidden": "[已隐藏私钥]"
 }

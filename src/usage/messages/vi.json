@@ -52,5 +52,14 @@
   "auth.reloginConnectionChanged": "Kết nối Aiterm đã thay đổi trước khi bắt đầu xác thực lại. Hãy nhấn “Xác thực lại” lần nữa.",
   "auth.antigravityInstallUnsupported": "Phần lõi BellTeam này chưa hỗ trợ cài Antigravity.",
   "setup.guideRequired": "Hãy tiếp tục thiết lập ban đầu trong cuộc trò chuyện với người hướng dẫn.",
-  "setup.botBusy": "Thành viên đang làm việc. Hãy kiểm tra hoạt động sau khi xong."
+  "setup.botBusy": "Thành viên đang làm việc. Hãy kiểm tra hoạt động sau khi xong.",
+  "seat.choice.approveOnce": "Cho phép một lần",
+  "seat.choice.deny": "Không cho phép",
+  "seat.reason.claude": "Claude Code không tự động cho phép thao tác này (kiểm tra quyền).",
+  "seat.reason.claudeDetail": "Claude Code không tự động cho phép thao tác này (kiểm tra quyền).\nLý do: {detail}",
+  "seat.reason.claudeStreamDetail": "Claude Code không tự động cho phép thao tác này (kiểm tra quyền).\nLý do từ Claude Code: {detail}",
+  "seat.reason.ask": "{name} đang xin phép thực hiện thao tác này.",
+  "seat.reason.askDetail": "{name} đang xin phép thực hiện thao tác này.\nLý do: {detail}",
+  "seat.truncated": "(đã lược bỏ phần còn lại)",
+  "seat.keyHidden": "[khóa riêng tư đã được ẩn]"
 }
