@@ -26,8 +26,8 @@ flowchart LR
   TGT --> PREP
   PREP -->|id = binding ref| ENS
   ENS -->|P| PREP
-  PREP --> LAUNCH
-  PREP -->|route remote| LREC
+  PREP -->|explicit route for launch and collision observation| LAUNCH
+  LAUNCH -->|confirmed launch or verified reuse| LREC
   LREC --> TABLE
   RF -->|after a body restart or a revision change| TABLE
   TABLE --> CALL
@@ -43,7 +43,8 @@ flowchart LR
 
 | Item | Contract |
 | --- | --- |
-| Who is in the table | Only a seat launched on `remote`: its launch record says `route: 'remote'`. A seat launched on `terminal` (before the switch, or by the fallback) is routed by Aiterm's binding map and is never in the table; its calls carry no `remote`. The route of a running seat never changes under it: a switch (or its reversal) takes effect at the seat's next launch |
+| Who is in the table | A seat whose launch record says `route: 'remote'` is addressed through the table. A seat launched on `terminal` normally uses Aiterm's binding map until its next launch. After `SESSION_EXISTS`, the delivery wake may restore explicit addressing to the same terminal and directory when the recorded binding and live managed seat agree. This changes the route BellTeam uses for calls and keeps the seat's original launch time and credentials. See [Delivery wake finds an existing remote seat](remote-seat.md#delivery-wake-finds-an-existing-remote-seat). |
+| Route during wake | The main-seat wake holds the prepared route outside the shared table. Launch, collision observation, and recovery close can address that route explicitly. A confirmed launch or accepted reuse publishes it. A refused or unconfirmed reuse after `SESSION_EXISTS` leaves the old session and terminal routes in place. Other issued launch errors retain the existing recovery path. |
 | Launch | `prepare` takes `target()`. With `remote` present: `ensure_forward({id: forward.id, remote, to: {host: '127.0.0.1', port: D}})` (`remote` on every call, the keeper's once-a-minute call included: an id that is not a terminal binding's ref, as the module agent's `module-<terminalId>`, is known to Aiterm only through it) (D = `remoteSeatPort`), writes the seat URLs `http://127.0.0.1:P/api/seat-mcp...` itself, keeps headers as `${NAME}` templates with values on the private line (`env_vars` names), adds nothing to the names for P (the former `AITERM_SEAT_FORWARD_PORT`, whose only reader was the host door's post_launch, is removed after the door went in Z228; Tronie 2026-11-28), and passes `remote` (no `terminal`). `ensure_forward` failed: this launch uses `terminal` as today (same id, same keeper, same P), so the existing `SEAT_FORWARD_UNAVAILABLE` exit and the launch notice are unchanged |
 | Every later call | `AitermClient.call(name, args)` looks the session up in the table (`args.session_id`, `args.session_ids`, `args.session_name`) and adds the same `remote`. A call that names no session, or one not in the table, is sent unchanged. `agent_stop` with several ids is split by route (ids on `remote` one call per terminal, the rest as today) because Aiterm applies one `remote` to every listed id. The generic reads of the seat view (stage 3) take the per-terminal `pty_list({remote, include})` for switched terminals; the one relayed `pty_list` keeps serving local and `terminal`-bound seats |
 | After a body restart | The table is empty. An entry is rebuilt lazily at the first call for a session whose launch record says `route: 'remote'`: `remoteFor(terminalId)` (Crust; reloads the key into the per-terminal agent first when empty). Until it answers `remote`, the call WAITS, then fails with the terminal's reason if it still cannot: it never falls back to `terminal` (Aiterm holds no binding for that seat). The wait is bounded by the call's own deadline; the next call asks again |

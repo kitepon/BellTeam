@@ -111,7 +111,7 @@ export class RemoteSeats {
 
   // The launch inputs for the same agent_launch: terminals' target unchanged, the member's folder, the launch context and the
   // seat MCP config. Values never pass here; the credential stays a reference until the seat launcher's private env.
-  async prepare(bot, args, { shortTermMemory, context, slot, harness, kind = 'main' }) {
+  async prepare(bot, args, { shortTermMemory, context, slot, harness, kind = 'main', deferRoute = false }) {
     const sessionName = args.session_name
     let issuedRef = null
     try {
@@ -141,7 +141,8 @@ export class RemoteSeats {
       // remote-route.md: a terminal switched to `remote` gets its forward ensured first; the seat URLs then name P. Any failure here
       // launches this seat on `terminal` as before (same id, same keeper, same P).
       const route = await this.ensureRoute(bot, { remote, forward, url })
-      if (route) this.routes.add(sessionName, bot.terminalId, route)
+      const registerRoute = route ? () => this.routes.add(sessionName, bot.terminalId, route) : null
+      if (!deferRoute) registerRoute?.()
       const seatUrl = route?.url ?? url
       const headers = { Authorization: 'Bearer ${BELLTEAM_MCP_TOKEN}', ...SEAT_MCP_LAUNCH_HEADERS }
       // remote-user-tools.md U4: the Bot's user-global MCP servers of this harness, each through the same seat listener.
@@ -164,6 +165,7 @@ export class RemoteSeats {
           mcp_config: { mcpServers: { ...userServers, bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } } },
         claudeLogin,
         route,
+        ...(deferRoute && registerRoute ? { registerRoute } : {}),
         ...(codexWithHandoff ? { contextAfterRefusal: async error => {
           if (error?.aitermResponseReturned !== true || error.launch || !CODEX_CONTEXT_REFUSAL.test(error.message)) return null
           base ??= (await compose('')).text
