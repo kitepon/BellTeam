@@ -58,6 +58,7 @@
   "error.executorUnavailable": "Pada pemasangan ini, kemas kini belum boleh dijalankan daripada aplikasi.",
   "error.messageHeld": "BellTeam teras sedang dikemas kini, jadi mesej ini ditahan. Mesej akan dihantar mengikut urutan selepas kemas kini.",
   "change.example": "Mengemas kini ciri.",
+  "change.generic": "Termasuk kemas kini terkini.",
   "job.queued": "Menunggu giliran kemas kini",
   "job.downloading": "Mengambil versi baharu",
   "job.verifying": "Menyemak versi baharu",

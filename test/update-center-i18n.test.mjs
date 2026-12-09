@@ -7,6 +7,8 @@ import { respondHttpError } from '../src/http-errors.mjs'
 import { componentStatus, createUpdateCenter } from '../src/update-center.mjs'
 import { updateExamples, updateModuleExamples, updateComponents } from '../src/update-center-contract.mjs'
 import { localizeUpdateJson, localizeUpdateText, updateCatalogs } from '../src/update-center-messages.mjs'
+import { createMessageEvents } from '../src/http-events.mjs'
+import { EventEmitter } from 'node:events'
 import locales from '../config/i18n-locales.json' with { type: 'json' }
 
 const ids = locales.locales.map(locale => locale.id)
@@ -212,5 +214,52 @@ test('guard: every Japanese literal in src/update-*.mjs is a ja catalog text, so
   assert.ok(checked > 60, String(checked))
   // The catalog has no key that nothing uses.
   const code = files.map(name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')).join('\n')
-  for (const text of Object.values(ja)) assert.ok(code.includes(text.split(/\{\w+\}/u)[0]) || /\{/u.test(text), `unused: ${text}`)
+  for (const [key, text] of Object.entries(ja)) assert.ok(key === 'change.generic' || code.includes(text.split(/\{\w+\}/u)[0]) || /\{/u.test(text), `unused: ${text}`)
+})
+
+test('release notes (changes) with Japanese catalog text become one generic line for non-ja callers; ja, catalog texts and non-Japanese lines are kept', () => {
+  const row = { id: 'memory', changes: ['検索の速度を改善します。', '表示の不具合を直しました。'] }
+  assert.deepEqual(localizeUpdateJson(row, 'ja'), row)
+  assert.equal(localizeUpdateJson(row, undefined), row)
+  for (const id of ids.filter(id => id !== 'ja')) {
+    const out = localizeUpdateJson(row, id)
+    assert.deepEqual(out.changes, [updateCatalogs.get(id)['change.generic']], id)
+    assert.notEqual(updateCatalogs.get(id)['change.generic'], ja['change.generic'], id)
+    assert.ok(!japaneseIn(id, out.changes[0]), id)
+  }
+  assert.deepEqual(localizeUpdateJson({ changes: [ja['change.example']] }, 'en').changes, [updateCatalogs.get('en')['change.example']])
+  assert.deepEqual(localizeUpdateJson({ changes: ['Faster search.'] }, 'de').changes, ['Faster search.'])
+  assert.deepEqual(localizeUpdateJson({ changes: ['Faster search.', '速くしました。'] }, 'de').changes, [updateCatalogs.get('de')['change.generic']])
+  // the same through the HTTP edge, nested in a plan or inventory
+  const body = JSON.parse(localizeUpdateJson(JSON.stringify({ components: [row] }), 'en'))
+  assert.ok(!JAPANESE.test(JSON.stringify(body)))
+})
+
+test('the updates SSE event is localized per subscriber from the Accept-Language of that SSE request; ja and absent are unchanged', async () => {
+  const center = Object.assign(new EventEmitter(), { jobs: async () => ({ jobs: [{ ...job('failed', 'EXECUTION_BUSY'), reason: { code: 'UPDATE_PARENT_INTERRUPTED', message: ja['error.parentStopped'] } }] }),
+    watch(listener) { this.on('change', listener); return () => this.off('change', listener) } })
+  const events = createMessageEvents({ store: { watch: async () => () => {} }, updateCenter: center, eventKeepalive: 60000, messageEventWindow: 0 })
+  const closers = []
+  const subscribe = language => {
+    const request = Object.assign(new EventEmitter(), { headers: language ? { 'accept-language': language } : {}, destroyed: false })
+    const writes = []
+    events.connect(request, { destroyed: false, writableEnded: false, writeHead() {}, write: text => writes.push(text), end() {} })
+    closers.push(() => request.emit('close'))
+    return writes
+  }
+  const [none, ja2, en, de] = [undefined, 'ja', 'en-US', 'de'].map(subscribe)
+  await events.startMessageWatch()
+  center.emit('change')
+  await new Promise(resolve => setTimeout(resolve, 20))
+  const dataOf = writes => JSON.parse(writes.find(text => text.startsWith('event: messages')).match(/data: (.+)/u)[1])
+  assert.equal(dataOf(none).jobs[0].reason.message, ja['error.parentStopped'])
+  assert.deepEqual(dataOf(ja2), dataOf(none))
+  assert.equal(dataOf(en).jobs[0].reason.message, updateCatalogs.get('en')['error.parentStopped'])
+  assert.equal(dataOf(de).jobs[0].reason.message, updateCatalogs.get('de')['error.parentStopped'])
+  assert.ok(!JAPANESE.test(en.join('')))
+  // an updates read error and a non-update event are written as they are
+  center.jobs = async () => { throw Object.assign(new Error('x'), { code: 'UNREADABLE', reason: 'ENOENT' }) }
+  events.notify({ type: 'ai-control' })
+  assert.ok(en.some(text => text.includes('"type":"ai-control"')))
+  events.stopWatching(); closers.forEach(close => close())
 })

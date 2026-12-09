@@ -58,6 +58,7 @@
   "error.executorUnavailable": "En aquesta instal·lació, encara no es pot executar l'actualització des de l'aplicació.",
   "error.messageHeld": "Aquest missatge s'ha retingut perquè el nucli de BellTeam s'està actualitzant. Arribarà per ordre després de l'actualització.",
   "change.example": "Actualitza la funció.",
+  "change.generic": "Inclou les darreres actualitzacions.",
   "job.queued": "Esperant el torn d'actualització",
   "job.downloading": "S'està important la versió nova",
   "job.verifying": "S'està comprovant la versió nova",

@@ -58,6 +58,7 @@
   "error.executorUnavailable": "Ezen a telepítésen az alkalmazásból még nem futtatható frissítés.",
   "error.messageHeld": "A BellTeam törzsének frissítése folyamatban van, ezért ezt az üzenetet visszatartottuk. A frissítés után sorrendben kézbesítjük.",
   "change.example": "Frissíti a funkciót.",
+  "change.generic": "Tartalmazza a legújabb frissítéseket.",
   "job.queued": "A frissítés sorára vár",
   "job.downloading": "új verziót tölt le",
   "job.verifying": "ellenőrzi az új verziót",

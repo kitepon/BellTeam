@@ -58,6 +58,7 @@
   "error.executorUnavailable": "이 설치 환경에서는 아직 앱에서 업데이트를 실행할 수 없습니다.",
   "error.messageHeld": "BellTeam 본체를 업데이트하는 중이어서 이 메시지를 보류했습니다. 업데이트 후 순서대로 전달합니다.",
   "change.example": "기능을 업데이트합니다.",
+  "change.generic": "최신 업데이트가 포함되어 있습니다.",
   "job.queued": "업데이트 순서를 기다리고 있습니다",
   "job.downloading": "새 버전을 가져오고 있습니다",
   "job.verifying": "새 버전을 확인하고 있습니다",

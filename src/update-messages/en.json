@@ -58,6 +58,7 @@
   "error.executorUnavailable": "This installation cannot run updates from the app yet.",
   "error.messageHeld": "BellTeam is being updated, so this message was held. It will be delivered in order after the update.",
   "change.example": "Updates the features.",
+  "change.generic": "Includes the latest updates.",
   "job.queued": "Waiting for its turn to update",
   "job.downloading": "Fetching the new version",
   "job.verifying": "Verifying the new version",

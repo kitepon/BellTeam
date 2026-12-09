@@ -58,6 +58,7 @@
   "error.executorUnavailable": "Ở bản cài đặt này, chưa thể chạy cập nhật từ ứng dụng.",
   "error.messageHeld": "Lõi BellTeam đang được cập nhật nên tin nhắn này được giữ lại. Sau khi cập nhật sẽ được chuyển đến theo thứ tự.",
   "change.example": "Cập nhật tính năng.",
+  "change.generic": "Bao gồm các bản cập nhật mới nhất.",
   "job.queued": "đang chờ đến lượt cập nhật",
   "job.downloading": "đang tải bản mới",
   "job.verifying": "đang kiểm tra bản mới",

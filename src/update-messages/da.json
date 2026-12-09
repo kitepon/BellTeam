@@ -58,6 +58,7 @@
   "error.executorUnavailable": "På denne installation kan opdateringen endnu ikke køres fra appen.",
   "error.messageHeld": "Denne besked er sat på hold, fordi BellTeam-kernen opdateres. Den leveres i rækkefølge efter opdateringen.",
   "change.example": "Opdaterer funktionen.",
+  "change.generic": "Indeholder de seneste opdateringer.",
   "job.queued": "Venter på tur til opdatering",
   "job.downloading": "Henter den nye version",
   "job.verifying": "Kontrollerer den nye version",

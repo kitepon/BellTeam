@@ -58,6 +58,7 @@
   "error.executorUnavailable": "V tejto inštalácii sa aktualizácia zatiaľ nedá spustiť z aplikácie.",
   "error.messageHeld": "Jadro BellTeam sa aktualizuje, preto bola táto správa pozdržaná. Po aktualizácii sa doručí v poradí.",
   "change.example": "Aktualizuje funkciu.",
+  "change.generic": "Obsahuje najnovšie aktualizácie.",
   "job.queued": "Čaká na rad na aktualizáciu",
   "job.downloading": "preberá sa nová verzia",
   "job.verifying": "overuje sa nová verzia",

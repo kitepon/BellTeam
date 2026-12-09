@@ -58,6 +58,7 @@
   "error.executorUnavailable": "Bu kurulumda güncelleme henüz uygulamadan çalıştırılamıyor.",
   "error.messageHeld": "BellTeam çekirdeği güncellendiği için bu mesaj bekletildi. Güncellemeden sonra sırayla iletilecek.",
   "change.example": "Özellik güncellenir.",
+  "change.generic": "En son güncellemeleri içerir.",
   "job.queued": "güncelleme sırası bekleniyor",
   "job.downloading": "yeni sürüm alınıyor",
   "job.verifying": "yeni sürüm doğrulanıyor",

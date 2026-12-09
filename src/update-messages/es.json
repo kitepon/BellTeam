@@ -58,6 +58,7 @@
   "error.executorUnavailable": "En esta instalación todavía no se puede ejecutar la actualización desde la app.",
   "error.messageHeld": "BellTeam principal se está actualizando, por lo que este mensaje quedó en espera. Se entregará en orden después de la actualización.",
   "change.example": "Actualiza las funciones.",
+  "change.generic": "Incluye las últimas actualizaciones.",
   "job.queued": "Esperando el turno de actualización",
   "job.downloading": "Descargando la versión nueva",
   "job.verifying": "Verificando la versión nueva",

@@ -58,6 +58,7 @@
   "error.executorUnavailable": "Pada instalasi ini, pembaruan belum dapat dijalankan dari aplikasi.",
   "error.messageHeld": "BellTeam inti sedang diperbarui, sehingga pesan ini ditahan. Pesan akan dikirim sesuai urutan setelah pembaruan.",
   "change.example": "Memperbarui fitur.",
+  "change.generic": "Termasuk pembaruan terbaru.",
   "job.queued": "Menunggu giliran pembaruan",
   "job.downloading": "Mengambil versi baru",
   "job.verifying": "Memeriksa versi baru",

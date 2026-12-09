@@ -74,10 +74,19 @@ export function localizingResponse(response, acceptLanguage) {
     end: body => { const text = localizeUpdateJson(body, acceptLanguage); response.writeHead(head[0], { ...head[1], 'content-length': Buffer.byteLength(text) }); response.end(text) } }
 }
 
+// Release notes (components[].changes) are written in the signed catalog, in Japanese, and the signed row format has no per-locale list.
+// A non-ja caller never gets those raw Japanese lines: the list becomes one generic line (shortcut: upgrade to a per-locale list when the catalog row format gains one).
+const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/u
+function localizeChanges(value, acceptLanguage) {
+  if (!Array.isArray(value)) return value
+  const localized = value.map(text => localizeUpdateText(text, acceptLanguage))
+  return localized.some(text => typeof text === 'string' && JAPANESE.test(text)) ? [render('change.generic', {}, resolveLocale(acceptLanguage))] : localized
+}
+
 // body: a JSON text or a parsed value; the result has the same shape.
 export function localizeUpdateJson(body, acceptLanguage) {
   if (resolveLocale(acceptLanguage) === 'ja') return body
   const walk = value => typeof value === 'string' ? localizeUpdateText(value, acceptLanguage)
-    : Array.isArray(value) ? value.map(walk) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([name, item]) => [name, walk(item)])) : value
+    : Array.isArray(value) ? value.map(walk) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([name, item]) => [name, name === 'changes' ? localizeChanges(item, acceptLanguage) : walk(item)])) : value
   return typeof body === 'string' ? JSON.stringify(walk(JSON.parse(body))) : walk(body)
 }

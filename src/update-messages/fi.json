@@ -58,6 +58,7 @@
   "error.executorUnavailable": "Tässä asennuksessa päivitystä ei vielä voi ajaa sovelluksesta.",
   "error.messageHeld": "Viesti pidätettiin, koska BellTeamin ydintä päivitetään. Se toimitetaan päivityksen jälkeen järjestyksessä.",
   "change.example": "Päivittää ominaisuuden.",
+  "change.generic": "Sisältää uusimmat päivitykset.",
   "job.queued": "Odottaa päivityksen vuoroa",
   "job.downloading": "Haetaan uutta versiota",
   "job.verifying": "Tarkistetaan uutta versiota",

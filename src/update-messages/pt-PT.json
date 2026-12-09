@@ -58,6 +58,7 @@
   "error.executorUnavailable": "Nesta instalação, ainda não é possível executar a atualização pelo aplicação.",
   "error.messageHeld": "O núcleo do BellTeam está a ser atualizado, por isso esta mensagem foi retida. Ela será entregue em ordem depois da atualização.",
   "change.example": "Atualiza um funcionalidade.",
+  "change.generic": "Inclui as atualizações mais recentes.",
   "job.queued": "à espera da vez na fila de atualização",
   "job.downloading": "a transferir a nova versão",
   "job.verifying": "a verificar a nova versão",

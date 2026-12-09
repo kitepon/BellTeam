@@ -58,6 +58,7 @@
   "error.executorUnavailable": "Bei dieser Installation kann das Update noch nicht über die App ausgeführt werden.",
   "error.messageHeld": "Der BellTeam-Kern wird gerade aktualisiert, daher wurde diese Nachricht zurückgehalten. Nach dem Update wird sie der Reihe nach zugestellt.",
   "change.example": "Aktualisiert eine Funktion.",
+  "change.generic": "Enthält die neuesten Aktualisierungen.",
   "job.queued": "wartet auf seinen Platz in der Update-Reihenfolge",
   "job.downloading": "übernimmt die neue Version",
   "job.verifying": "prüft die neue Version",

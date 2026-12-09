@@ -58,6 +58,7 @@
   "error.executorUnavailable": "W tej instalacji aktualizacji nie można jeszcze uruchomić z aplikacji.",
   "error.messageHeld": "Rdzeń BellTeam jest aktualizowany, dlatego ta wiadomość została wstrzymana. Zostanie dostarczona po aktualizacji, zachowując kolejność.",
   "change.example": "Funkcja zostanie zaktualizowana.",
+  "change.generic": "Zawiera najnowsze aktualizacje.",
   "job.queued": "czeka na swoją kolej aktualizacji",
   "job.downloading": "pobieranie nowej wersji",
   "job.verifying": "sprawdzanie nowej wersji",

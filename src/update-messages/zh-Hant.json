@@ -58,6 +58,7 @@
   "error.executorUnavailable": "此安裝環境尚無法從應用程式執行更新。",
   "error.messageHeld": "BellTeam 主程式正在更新，因此此訊息已暫緩。更新後將依序送達。",
   "change.example": "更新功能。",
+  "change.generic": "包含最新更新。",
   "job.queued": "正在等待更新的順序",
   "job.downloading": "正在取得新版本",
   "job.verifying": "正在驗證新版本",

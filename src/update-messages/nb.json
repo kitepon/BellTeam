@@ -58,6 +58,7 @@
   "error.executorUnavailable": "På denne installasjonen kan oppdateringer ennå ikke kjøres fra appen.",
   "error.messageHeld": "BellTeam-kjernen oppdateres, så denne meldingen ble holdt tilbake. Den leveres i rekkefølge etter oppdateringen.",
   "change.example": "Oppdaterer funksjonen.",
+  "change.generic": "Inneholder de nyeste oppdateringene.",
   "job.queued": "Venter på tur til oppdatering",
   "job.downloading": "henter ned den nye versjonen",
   "job.verifying": "kontrollerer den nye versjonen",

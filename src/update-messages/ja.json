@@ -58,6 +58,7 @@
   "error.executorUnavailable": "この設置では、まだアプリから更新を実行できません。",
   "error.messageHeld": "BellTeam本体の更新中のため、このメッセージは保留しました。更新後に順番どおり届けます。",
   "change.example": "機能を更新します。",
+  "change.generic": "最新の更新が含まれています。",
   "job.queued": "更新の順番を待っています",
   "job.downloading": "新しい版を取り込んでいます",
   "job.verifying": "新しい版を確かめています",
