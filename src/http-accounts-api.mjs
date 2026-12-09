@@ -29,10 +29,16 @@ const accountWideLimits = limits => limits.filter(limit => limit.scope === 'all'
 function legacyAccounts(list) {
   return {
     ...list,
-    harnesses: list.harnesses.filter(row => legacyHarness(row.harness)).map(row => row.harness === 'claude' ? row : {
-      ...row,
-      slots: row.slots.map(slot => ({ ...slot, limits: accountWideLimits(slot.limits) })),
-      allLimited: accountWideLimits(row.allLimited),
+    harnesses: list.harnesses.filter(row => legacyHarness(row.harness)).map(row => {
+      if (row.harness === 'claude') {
+        const { knownLimited, ...legacy } = row
+        return legacy
+      }
+      return {
+        ...row,
+        slots: row.slots.map(slot => ({ ...slot, limits: accountWideLimits(slot.limits) })),
+        allLimited: accountWideLimits(row.allLimited),
+      }
     }),
   }
 }
