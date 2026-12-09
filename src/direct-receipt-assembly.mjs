@@ -108,7 +108,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       // A confirmed stop (explicit restart/stop, BOT_STOPPED) is recorded by the 'stopped' status, not a tracking failure (BugHub 95f155b7).
       if (error?.code === 'BOT_STOPPED') return
       // update-hold.md H2: refused before any input, so it stays queued; also covers an Owner turn's completion rejection.
-      if (error?.code === 'BOT_UPDATE_HOLD' || error?.code === 'BOT_AWAITING_USER') return
+      if (error?.code === 'BOT_UPDATE_HOLD' || error?.code === 'BOT_AWAITING_USER' || error?.code === 'BOT_RATE_LIMIT_WAIT') return
       // a447n: a refusal by the swap (BOT_UPDATE_HOLD, or Aiterm's stale-generation frame proving not_started) is on the thrown error, not the status-stage object; durable receipts requeue on the same proof.
       if (!accepted && (evidence?.code === 'BOT_UPDATE_HOLD' || swapNotStarted(evidence))) return
       // a463: a designed refusal of the input (an image for a remote seat): the sender reads it in the failed status; not a launch or tracking failure.
@@ -177,6 +177,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
         awaitUser(record.target)
         throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, status: error.status, effect: 'not_started' })
       }
+      // harness-accounts.md "Known-limited hold": refused before any Aiterm call; not_started keeps the same ID queued until resetAt (null = unknown) or the release.
+      if (error?.code === 'BOT_RATE_LIMIT_WAIT') { held = null; throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, effect: 'not_started', resetAt: error.resetAt }) }
       if (held) { const failure = held; held = null; reportOnce(failure, 'status', false, error) }
       // update-hold.md H2: not_started keeps it queued; the hold release drains it (BugHub 95f155b7).
       if (error?.code === 'BOT_UPDATE_HOLD') throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, status: error.status, effect: 'not_started' })
