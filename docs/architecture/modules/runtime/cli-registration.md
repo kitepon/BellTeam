@@ -19,7 +19,7 @@ flowchart TD
   Current --> Child["短命の席processを一つ実行"]
   Child --> Read["現在設定を読取 / 管理節をmerge"]
   Read --> JSON["Claude/Cursor JSON: writeAtomicで完成fileをrename"]
-  Read --> TOML["Codex/Grok: 既存の管理節更新"]
+  Read --> TOML["Codex/Grok: 既存の管理節更新<br/>Codexは裸キーと引用キーを同じMCP名として置換"]
   Read --> AGY["Antigravity global JSON: Aiterm stdio only"]
   AGY -->|Success or redacted diagnostic| Hooks
   JSON --> Hooks["configure時だけ公開install / hook登録"]
@@ -66,7 +66,7 @@ flowchart TD
 | MCP登録 | `writeHarnessConfig` | BellTeam/bridge/Aitermの管理項目。Codex/GrokはTOML、Claude/Cursor/AGYはJSON |
 | CLI差異 | `tomlSeat/jsonSeat/aitermFor`等の局所関数 | Codex env_http_headers、Grok/Claude展開header、Cursor env参照、AGYはstdio中継。形式差を各機能serviceへ広げない |
 | native遅延起動 | `relayedAiterm` | mcp-lazyは起動後idle停止なし。nativeでは旧profile/旧tool cache/wakeを使用しない。独立製品の実装は変えない |
-| 管理節の置換 | `writeCodexConfig/writeGrokConfig/mergeMcpConfig` | BellTeam管理MCPと対象project trustを更新、他MCPを保持。無効MCPの扱いはplatform条件を維持 |
+| 管理節の置換 | `writeCodexConfig/writeGrokConfig/mergeMcpConfig` | BellTeam管理MCPと対象project trustを更新、他MCPを保持。Codexでは `config/batchWrite` が引用符付きで書いたMCP表も同じキーとして扱い、管理対象の表と子表を取り除いてから現在の登録を書き出す。無効MCPの扱いはplatform条件を維持 |
 | Claude初回画面の省略（2026-11-12 a15） | `mergeMcpConfig`（`~/.claude.json`の`hasCompletedOnboarding: true`）、`acceptBypassPrompt`（`~/.claude/settings.json`の`skipDangerousModePermissionPrompt: true`） | Webでログインしただけの新しい環境では、Claude Codeを一度も手で起動していない。最初の席が初回案内（テーマ・Security notes）と「Bypass Permissions」の確認画面で止まり、配送が終わらない（Centi 95a8 lab）。BellTeamは全Claude席を`--dangerously-skip-permissions`で起こし、容器が隔離の境界なので、この2つをBellTeamが答える。他の項目は保持。利用規約の更新への回答は書かない（アカウントの持ち主が選ぶ。Aitermの`vendor_onboarding_required`案内のまま） |
 | hook登録 | `configureHarnesses` | Throughline install --own-files（Throughline自身のファイルだけ。hookは書かない）の後、Cursor instructions、製品のE1（RTK/testgate、native登録のAitermのhookを含む。下のbd14）、旧登録の時だけAitermの公開登録関数を個別登録。後三者の失敗は報告し続行。Throughline installまで成功扱いに広げない。製品E1の位置はRTK writerが走っていた所と同じで、各hookのevent順と配列順が変わらない |
 

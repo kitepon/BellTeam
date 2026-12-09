@@ -71,7 +71,7 @@ const AITERM_INHERITED_ENV_VARS = ['BELLTEAM_ROOT', 'PLAYWRIGHT_BROWSERS_PATH', 
 // Aitermの子起動は、AITERM_AGENT_SESSION_IDがあるとrole/depth/lineage/delegationも読む（readAgentLineageSeed）。片方だけ渡すとCodex/Cursorの席から子を起こせない（Z11 lab 2026-11-14）。
 const AITERM_RUNTIME_ENV_VARS = ['AITERM_SESSION_ID', 'AITERM_AGENT_SESSION_ID', 'AITERM_AGENT_LAUNCH_ID', 'AITERM_AGENT_ROLE', 'AITERM_AGENT_DEPTH', 'AITERM_AGENT_LINEAGE', 'AITERM_AGENT_DELEGATION_ALLOWED', 'AITERM_STATE_BASE', 'BELLTEAM_RUNTIME_GENERATION', 'CODEX_BIN', 'CLAUDE_BIN']
 const AITERM_TEMP_ENV_VARS = ['TMPDIR', 'XDG_RUNTIME_DIR', 'TEMP', 'TMP']
-const UNUSABLE_CODEX_MCPS = ['[mcp_servers.xcodebuildmcp]', '[mcp_servers.openai-api-key-local-confirmation]']
+const UNUSABLE_CODEX_MCPS = ['xcodebuildmcp', 'openai-api-key-local-confirmation']
 
 export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridge, aiterm = aitermRegistration, relay = aitermRelay, platform = process.platform, internalPort = Number(process.env.BELLTEAM_INTERNAL_PORT ?? 4181), environment = process.env, report = message => process.stderr.write(`${message}\n`) } = {}) {
   await Promise.all([
@@ -127,7 +127,7 @@ export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridg
   // openai-developers の `openai-api-key-local-confirmation` はAPIキー設定の確認フォームで、人のいない席では答えられない。
   // 同じ名前の無効なMCPをこの設定に置いて起動させない。
   // アカウントのプラグインは外さない（外すと、同じアカウントのMacからも消える）。
-  const codexUnusableMcp = platform === 'darwin' ? '' : UNUSABLE_CODEX_MCPS.map(header => `\n${header}\ncommand = "true"\nenabled = false\n`).join('')
+  const codexUnusableMcp = platform === 'darwin' ? '' : UNUSABLE_CODEX_MCPS.map(id => `\n[mcp_servers.${id}]\ncommand = "true"\nenabled = false\n`).join('')
   const codexProjects = [...bots.values()].map(bot => `\n[projects."${bot.project}"]\ntrust_level = "trusted"\n`).join('')
   await Promise.all([
     writeCodexConfig(join(home, '.codex/config.toml'), bots, `approval_policy = "never"\nsandbox_mode = "danger-full-access"\n\n${codexMcp}${codexUnusableMcp}${codexProjects}`),
@@ -179,7 +179,9 @@ async function writeCodexConfig(path, bots, managedConfig) {
     .trim()
   const preservedSections = sections.filter(section => {
     const header = section.match(/^\s*(\[[^\n]+\])/u)?.[1]
-    if (UNUSABLE_CODEX_MCPS.includes(header) || isManagedMcpSection(header)) return false
+    // Codex batchWrite can quote either key without changing the table path.
+    const mcp = header?.match(/^\[\s*(?:mcp_servers|"mcp_servers"|'mcp_servers')\s*\.\s*(['"]?)([\w-]+)\1\s*[.\]]/u)?.[2]
+    if (MANAGED_MCP_IDS.includes(mcp) || UNUSABLE_CODEX_MCPS.includes(mcp)) return false
     const project = header?.match(/^\[projects\."([^"]+)"\]$/u)?.[1]
     return !project || (!projects.includes(project) && !projectRoots.has(dirname(project)))
   }).map(section => section.trim()).filter(Boolean)
@@ -216,7 +218,7 @@ function splitToml(text) {
   const sections = []
   let current = null
   for (const line of text.split(/\r?\n/u)) {
-    if (/^\s*\[[^\n]+\]\s*$/u.test(line)) {
+    if (/^\s*\[[^\n]+\]\s*(?:#.*)?$/u.test(line)) {
       current = [line]
       sections.push(current)
     } else if (current) {
