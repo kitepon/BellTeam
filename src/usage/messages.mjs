@@ -66,7 +66,10 @@ function localizeText(text, locale) {
 // The localized text of a typed error, or undefined when its message is a dynamic one (an Aiterm text) that no catalog entry covers.
 export function errorText(error, locale) {
   const key = ERROR_MESSAGE_KEY[error?.code]
-  return key && (error.message === error.code || keyByText.has(error.message)) ? message(key, {}, locale) : undefined
+  if (key && (error.message === error.code || keyByText.has(error.message))) return message(key, {}, locale)
+  // typed settings errors carry their ja catalog text (or a template of it) as the message
+  const text = typeof error?.message === 'string' ? localizeText(error.message, locale) : undefined
+  return text !== error?.message ? text : undefined
 }
 
 // A JSON body whose strings equal a Japanese catalog text answers in the locale; every other string (names, Aiterm text) is untouched.

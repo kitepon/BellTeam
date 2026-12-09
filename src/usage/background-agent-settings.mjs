@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { message } from './messages.mjs'
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { writeAtomic } from '../json-file.mjs'
@@ -10,16 +11,16 @@ const text = value => typeof value === 'string' && value.length > 0 && value.len
 // The summary agent runs only on the four container-bundled harnesses; a stored Antigravity (host agy acp) selection stays readable.
 export const backgroundHarnesses = ['claude', 'codex', 'grok', 'cursor']
 const messages = {
-  BACKGROUND_AGENT_INPUT_INVALID: '設定変更の形式を確認してください。',
-  BACKGROUND_AGENT_HARNESS_INVALID: '使えるハーネスを選んでください。',
-  BACKGROUND_AGENT_MODEL_INVALID: 'このハーネスで使えるモデルを選んでください。',
-  BACKGROUND_AGENT_EFFORT_INVALID: 'このモデルで使えるエフォートを選んでください。',
-  BACKGROUND_AGENT_REVISION_CONFLICT: '設定が変更されています。読み直して確認してください。',
-  BACKGROUND_AGENT_MODELS_UNAVAILABLE: 'モデル一覧を確認できません。保存していません。',
-  BACKGROUND_AGENT_UNAVAILABLE: 'この版では背景agentの設定を取得できません。',
-  BACKGROUND_AGENT_STATE_INVALID: '保存済みの背景agent設定を読み取れません。',
-  BACKGROUND_AGENT_STATE_FAILED: '背景agent設定の読み書きに失敗しました。',
-  BACKGROUND_AGENT_APPLY_FAILED: '設定は保存しましたが、要約の実行側への反映を確認できません。',
+  BACKGROUND_AGENT_INPUT_INVALID: message('backgroundAgent.inputInvalid'),
+  BACKGROUND_AGENT_HARNESS_INVALID: message('backgroundAgent.harnessInvalid'),
+  BACKGROUND_AGENT_MODEL_INVALID: message('backgroundAgent.modelInvalid'),
+  BACKGROUND_AGENT_EFFORT_INVALID: message('backgroundAgent.effortInvalid'),
+  BACKGROUND_AGENT_REVISION_CONFLICT: message('backgroundAgent.revisionConflict'),
+  BACKGROUND_AGENT_MODELS_UNAVAILABLE: message('backgroundAgent.modelsUnavailable'),
+  BACKGROUND_AGENT_UNAVAILABLE: message('backgroundAgent.unavailable'),
+  BACKGROUND_AGENT_STATE_INVALID: message('backgroundAgent.stateInvalid'),
+  BACKGROUND_AGENT_STATE_FAILED: message('backgroundAgent.stateFailed'),
+  BACKGROUND_AGENT_APPLY_FAILED: message('backgroundAgent.applyFailed'),
 }
 export const backgroundAgentError = (code, status = 400) => Object.assign(new Error(messages[code] ?? code), { code, status })
 export function backgroundSelectionValid(value) {
