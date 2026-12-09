@@ -76,12 +76,12 @@ export function createModuleChildRestart(restart, component = null, onModuleRest
     },
     wait: () => state === 'available' || closed ? Promise.resolve() : new Promise(resolve => waiters.add(resolve)),
     // retry runs once after the next running()/close(); refuse() is the old refusal, used when closed or after the bound.
-    hold(retry, refuse) {
-      if (closed) return Promise.reject(refuse())
+    hold(retry, refuse, waitMs = MODULE_HOLD_MS) {
+      if (closed || waitMs <= 0) return Promise.reject(refuse())
       return new Promise((resolve, reject) => {
         // A timed-out waiter leaves the set: its caller already has the refusal, so a later running() must not run it.
         const waiter = () => { clearTimeout(timer); Promise.resolve().then(retry).then(resolve, reject) }
-        const timer = setTimeout(() => { waiters.delete(waiter); reject(refuse()) }, MODULE_HOLD_MS); timer.unref?.()
+        const timer = setTimeout(() => { waiters.delete(waiter); reject(refuse()) }, waitMs); timer.unref?.()
         waiters.add(waiter)
       })
     },
