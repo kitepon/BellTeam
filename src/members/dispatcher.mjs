@@ -3,7 +3,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
-import { BotRegistry, remoteBindingRevision } from '../bot-registry.mjs'
+import { BotRegistry, remoteBindingRevision, remoteProjectRoot } from '../bot-registry.mjs'
 import { OwnerProfile } from '../owner-profile.mjs'
 import { UserRules } from '../user-rules.mjs'
 import { renderBotInstructions, renderGlobalInstructions, renderRemoteAccessNote } from './instructions.mjs'
@@ -34,15 +34,6 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     validateMembersEffectResult(method, value)
     return value
   }
-  // S5 effects are newer than some bodies (remote-seat.md): after our own params check passes, a parent that rejects the
-  // method (MEMBERS_INPUT_INVALID) or has no handler (MEMBERS_EFFECT_UNSUPPORTED) offers no terminals, so answer `absent`.
-  const offered = async (method, params, absent) => {
-    validateMembersEffect(method, params, contexts.getStore())
-    try { return await call(method, params) } catch (error) {
-      if (['MEMBERS_INPUT_INVALID', 'MEMBERS_EFFECT_UNSUPPORTED'].includes(error?.code)) return absent
-      throw error
-    }
-  }
   const projectFiles = {
     ensureRoot: () => call('project.ensureRoot', {}),
     claim: project => call('project.claim', { botId: projectId(project) }),
@@ -67,7 +58,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     // The parent owns Lattice: it closes the 接続 of a connected schedule this child removed (a164).
     onScheduleRemoved: (botId, { id, name, command, connect }) => call('schedules.connectionRemoved', { botId, schedule: { id, name, command, connect } }),
     models: { forHarness: harness => call('models.read', { harness }) },
-    terminals: { read: terminalId => offered('terminals.read', { terminalId }, undefined), folder: request => offered('terminals.folder', request, null) },
+    terminals: { workspace: request => call('terminals.workspace', request), workspaceRoot: terminalId => call('terminals.workspaceRoot', { terminalId }) },
     onChange: registry => call('cli.configure', { botIds: [...registry.keys()] }),
     assetRemoval: {
       prepareBotAssetRemoval: botId => call('assets.prepareBotAssetRemoval', { botId }),
@@ -104,19 +95,22 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     return renderGlobalInstructions(await ownerProfile.restore(), await userRules.restore(), common)
   }
   async function writeGlobal() { await call('global.writeInstructions', { body: await globalBody() }) }
+  const readWorkspaceRoot = terminalId => call('terminals.workspaceRoot', { terminalId })
+  async function withWorkspace(profile, readRoot = readWorkspaceRoot) {
+    if (!profile.terminalId) return profile
+    const root = await readRoot(profile.terminalId)
+    return { ...profile, projectRoot: root ? remoteProjectRoot(root, profile.id) : '' }
+  }
   // Remote seat C1/C6: the in-memory equivalent of home AGENTS.md + project AGENTS.md; writes nothing.
-  async function launchContext({ botId, shortTermMemory }) {
-    const profile = await currentBot(botId)
+  async function launchContext({ botId, shortTermMemory, forkCwd }) {
+    const profile = await withWorkspace(await currentBot(botId))
     if (!profile.terminalId) throw Object.assign(new Error('BOT_REMOTE_BINDING_MISSING'), { code: 'BOT_REMOTE_BINDING_MISSING', status: 409 })
+    if (!profile.projectRoot && forkCwd === undefined) throw new Error('TERMINAL_NOT_FOUND')
     const member = await call('project.composeInstructions', { botId, body: renderBotInstructions(profile, shortTermMemory.trim()) })
-    // A directory listing is optional context and must not prevent launch.
-    const docFiles = await call('project.docs.list', { botId }).catch(() => [])
     // Remote Claude seats get the same Claude-only rule the local CLAUDE.md carries (config/common-claude.md); other harnesses nothing.
     const claude = profile.harness === 'claude' ? `\n\n${await readFile(new URL('../../config/common-claude.md', import.meta.url), 'utf8')}` : ''
-    const body = `\n${await globalBody()}\n\n${member}${claude}`
-    // Any saved harness can fall back to Codex, whose launch context limit is 64 KiB.
-    const note = renderRemoteAccessNote(profile, docFiles, 65_536 - Buffer.byteLength(body))
-    return { text: note + body, revision: remoteBindingRevision(profile) }
+    const serverDocs = forkCwd !== undefined && forkCwd !== profile.projectRoot
+    return { text: `${renderRemoteAccessNote(profile, { serverDocs })}\n${await globalBody()}\n\n${member}${claude}`, revision: remoteBindingRevision(profile) }
   }
   async function currentBot(botId) {
     await bots.refresh()
@@ -139,7 +133,16 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       const current = ++revision
       const send = async record => { validateMembersProjection(record, context); await projection(record, context) }
       await send({ type: 'snapshot-start', revision: current })
-      for (const profile of await bots.listForClient()) await send({ type: 'profile', revision: current, bot: withoutImages(profile) })
+      const roots = new Map()
+      const readRoot = terminalId => {
+        if (!roots.has(terminalId)) roots.set(terminalId, readWorkspaceRoot(terminalId))
+        return roots.get(terminalId)
+      }
+      for (const profile of await bots.listForClient()) {
+        // The initial snapshot precedes the parent's Terminals Core and has no effect lease.
+        const view = context.leaseId === null ? { ...profile, projectRoot: '' } : await withWorkspace(profile, readRoot)
+        await send({ type: 'profile', revision: current, bot: withoutImages(view) })
+      }
       await send({ type: 'snapshot-end', revision: current })
       return current
     })
@@ -168,23 +171,24 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
         await bots.refresh()
         const bot = bots.get(params.botId) ?? (params.includeDeleting ? (await bots.listForClient()).find(bot => bot.id === params.botId) : undefined)
         if (!bot) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
-        return { bot: params.summary ? withoutImageBodies(bot) : bot }
+        const profile = await withWorkspace(bot)
+        return { bot: params.summary ? withoutImageBodies(profile) : profile }
       }
-      case 'profile.preview': return { bot: await bots.previewUpdate(params.botId, params.changes) }
+      case 'profile.preview': return { bot: await withWorkspace(await bots.previewUpdate(params.botId, params.changes)) }
       case 'profile.remove': return bots.remove(params.botId)
-      case 'profile.update': { const saved = {}; const bot = await bots.update(params.botId, params.changes, saved); return { bot, ...saved } }
+      case 'profile.update': { const saved = {}; const bot = await bots.update(params.botId, params.changes, saved); return { bot: await withWorkspace(bot), ...saved } }
       case 'profile.create': {
         const saved = {}
         const bot = await bots.create(params.input, params.id === undefined ? { saved } : { id: params.id, saved })
-        return { bot, ...saved }
+        return { bot: await withWorkspace(bot), ...saved }
       }
       case 'profile.launchContext': return { launchContext: await launchContext(params) }
       case 'docs.list': await currentBot(params.botId); return { files: await call('project.docs.list', { botId: params.botId }) }
       case 'docs.read': await currentBot(params.botId); return call('project.docs.read', params)
       case 'docs.write': await currentBot(params.botId); return call('project.docs.write', params)
       case 'profile.startup': await bots.prepareStartupContext(params.botId, params.shortTermMemory); return { prepared: true }
-      case 'profile.session': return { bot: await bots.updateSession(params.botId, params.session) }
-      case 'profile.fastMode': return { bot: await bots.updateFastMode(params.botId, params.fastMode) }
+      case 'profile.session': return { bot: await withWorkspace(await bots.updateSession(params.botId, params.session)) }
+      case 'profile.fastMode': return { bot: await withWorkspace(await bots.updateFastMode(params.botId, params.fastMode)) }
       case 'removals.read': return bots.readRemovalStates()
       case 'owner.read': await renderForGeneration(); return { owner: await ownerProfile.restore() }
       case 'owner.update': {

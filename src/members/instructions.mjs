@@ -9,10 +9,10 @@ export function renderGlobalInstructions(owner, rules, commonRules) {
   return `${ownerInstructions(owner)}\n\n${userRulesInstructions(rules)}\n\n${commonRules}`
 }
 
-// Remote seat C6 (modules/members/remote-seat.md): where the canonical files live when cwd is the user's folder.
-export function renderRemoteAccessNote(profile, docFiles = [], maxBytes = Infinity) {
-  const paths = docFiles.filter(({ path }) => path.startsWith('docs/')).map(({ path }) => JSON.stringify(path))
-  const docs = paths.length ? `\nYour BellTeam docs (read with BellTeam MCP \`read_member_doc\`): ${paths.join(', ')}\n` : ''
-  const note = `# Remote seat\n\nThis seat runs on a registered terminal with cwd = \`${profile.projectRoot}\`. That folder and the terminal's home belong to the user; never create BellTeam AGENTS/CLAUDE/memory files there. Your canonical \`docs/\` and \`AGENTS.local.md\` stay in BellTeam. Use the BellTeam MCP tool \`list_member_docs\` for the complete inventory, and use \`read_member_doc\` or \`write_member_doc\` for individual files (paths \`AGENTS.local.md\` or \`docs/<relative>\`). Memory and knowledge use the existing BellTeam memory tools. Lattice charts also live on the BellTeam server, never in this terminal folder: run every chart/plan/todo operation through the \`bellteam\` MCP tool \`lattice\` (on Antigravity: \`call_mcp_tool(ServerName="bellteam", ToolName="lattice", ...)\`), never the terminal's local \`lattice\` CLI (\`STORE_UNINITIALIZED\`). Wherever these instructions mention "this project's docs/", read it as those tools.\n`
-  return Buffer.byteLength(note) + Buffer.byteLength(docs) <= maxBytes ? note + docs : note
+// C6: workspace docs live on the terminal; BellTeam still owns schedules and personal instructions.
+export function renderRemoteAccessNote(profile, { serverDocs = false } = {}) {
+  const docs = serverDocs
+    ? 'This fork keeps its remote parent session working folder. For your BellTeam docs, use BellTeam MCP `list_member_docs`, `read_member_doc`, and `write_member_doc`.'
+    : `This seat runs on a registered terminal with cwd = \`${profile.projectRoot}\`. Read and write your own docs directly in \`./docs/\` and keep product repositories under \`./work/\`. Treat "this project's docs/" and \`/srv/bellteam/bots/${profile.id}/docs/\` as references to the terminal's \`./docs/\`. If an expected file is missing after a seat move, check BellTeam MCP \`list_member_docs\` and \`read_member_doc\` for the server copy before recreating it.`
+  return `# Remote seat\n\n${docs} BellTeam composes the server's \`AGENTS.local.md\` below; edit it with \`write_member_doc\`. BellTeam \`command\` schedules run on main-server in the server Bot project with its \`environment/env.sh\`. Memory and knowledge use the existing BellTeam memory tools. Lattice charts also live on main-server: use the \`bellteam\` MCP tool \`lattice\` (on Antigravity: \`call_mcp_tool(ServerName="bellteam", ToolName="lattice", ...)\`). The terminal's local \`lattice\` CLI cannot access these charts (\`STORE_UNINITIALIZED\`).\n`
 }

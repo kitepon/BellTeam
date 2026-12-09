@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { lstatSync } from 'node:fs'
 import { lstat, mkdir, readFile, readdir, rename, rm, writeFile, stat } from 'node:fs/promises'
-import { isAbsolute, join, relative, resolve } from 'node:path'
+import { isAbsolute, join, posix, relative, resolve, win32 } from 'node:path'
 
 import { normalizeSchedule, scheduleDeadline, scheduleDocument, validateScheduleTurn } from './schedule-definition.mjs'
 import { validateAvatar } from './avatar-value.mjs'
@@ -23,7 +23,6 @@ const INTERACTION_MODES = new Set(['default', 'plan'])
 const RUNTIME_MODES = new Set(['turbo', 'supervised'])
 const PROFILE_FIELDS = new Set(['name', 'harness', 'model', 'reasoningEffort', 'fastMode', 'interactionMode', 'runtimeMode', 'configurationLocked', 'pinned', 'profileText', 'personality', 'speechStyle', 'position', 'role', 'avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource', 'avatarCrop', 'avatarLargeCrop', 'color', 'terminalId', 'projectRoot'])
 const TERMINAL_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u
-const WINDOWS_ROOT = /^[A-Za-z]:\\/u
 
 export class BotRegistry extends Map {
   #profileMutations = new Map()
@@ -58,8 +57,8 @@ export class BotRegistry extends Map {
     this.projectFiles = projectFiles
     this.currentTurn = options.currentTurn ?? (() => ({ state: 'idle', turnId: null }))
     this.assetRemoval = options.assetRemoval ?? null
-    // S5 (remote-seat.md): members effects; null answers mean no terminals core, so no default and no check.
-    this.terminals = options.terminals ?? { read: async () => null, folder: async () => null }
+    // The parent forwards terminal workspace provisioning through the public Terminals port.
+    this.terminals = options.terminals ?? { workspace: async () => null, workspaceRoot: async () => null }
     this.watchers = new Set()
     this.deletionIntents = new Set()
   }
@@ -189,8 +188,6 @@ export class BotRegistry extends Map {
     await this.refresh()
     validateId(id)
     if (this.has(id)) throw new Error(`BOT_DUPLICATE: ${id}`)
-    const createFolder = input.createFolder === true
-    input = await this.#bindTerminal(input)
     const project = this.projectPath(id)
     const profile = normalizeProfile({
       id,
@@ -214,7 +211,6 @@ export class BotRegistry extends Map {
       avatarCrop: input.avatarCrop ?? null,
       avatarLargeCrop: input.avatarLargeCrop ?? null,
       terminalId: input.terminalId ?? '',
-      projectRoot: input.projectRoot ?? '',
       session: id,
       project,
     })
@@ -223,8 +219,8 @@ export class BotRegistry extends Map {
     if (this.separateState && (await pathExists(join(this.stateRoot, '.deleting', id))
       || await pathExists(join(this.stateRoot, '.deleting', `${id}.json`))))
       throw registryError('BOT_DELETE_PENDING')
-    // After every input check, before any write: the only remote mutation (make_dir) needs a valid save.
-    if (profile.terminalId) await this.#checkFolder(profile, createFolder, saved)
+    // Only a validated save can provision a terminal workspace.
+    if (profile.terminalId) await this.#prepareWorkspace(profile, saved)
     if (this.separateState) {
       // Claim a fresh project atomically; never adopt an orphan, file or symlink.
       await this.projectFiles.claim(project)
@@ -241,9 +237,8 @@ export class BotRegistry extends Map {
 
   async update(id, changes, saved = {}) {
     const candidate = await this.previewUpdate(id, changes)
-    const before = this.#previewBases.get(candidate), createFolder = changes.createFolder === true
-    if (candidate.terminalId && (createFolder || candidate.terminalId !== before.terminalId || candidate.projectRoot !== before.projectRoot))
-      await this.#checkFolder(candidate, createFolder, saved)
+    const before = this.#previewBases.get(candidate)
+    if (candidate.terminalId && candidate.terminalId !== before.terminalId) await this.#prepareWorkspace(candidate, saved)
     await this.#mutateProfile(id, async () => {
       await this.refresh()
       const current = this.get(id), base = this.#previewBases.get(candidate)
@@ -316,7 +311,7 @@ export class BotRegistry extends Map {
     for (const key of Object.keys(changes)) {
       if (!PROFILE_FIELDS.has(key) && key !== 'createFolder') throw new Error(`BOT_UPDATE_FIELD_INVALID: ${key}`)
     }
-    const { createFolder, pinned, ...images } = changes
+    const { createFolder, projectRoot, pinned, ...images } = changes
     // a480: the pin is an Owner switch; its order is the time it was pinned. Pinning a pinned Bot keeps its place.
     if (pinned !== undefined) {
       if (typeof pinned !== 'boolean') throw registryError('BOT_PINNED_INVALID')
@@ -330,7 +325,8 @@ export class BotRegistry extends Map {
         images[source] = ''; images[crop] = null
       }
     }
-    let profile = normalizeProfile(await this.#bindTerminal({ ...current, ...images }, current))
+    let profile = normalizeProfile({ ...current, ...images,
+      projectRoot: images.terminalId !== undefined && images.terminalId !== current.terminalId ? '' : current.projectRoot })
     if (profile.harness === 'grok' && profile.interactionMode === 'plan') {
       if (Object.hasOwn(changes, 'interactionMode')) throw Object.assign(registryError('BOT_INTERACTION_MODE_UNSUPPORTED'), { status: 400 })
       profile = { ...profile, interactionMode: 'default' }
@@ -348,27 +344,13 @@ export class BotRegistry extends Map {
     return candidate
   }
 
-  // S5 + OS rule (remote-seat.md): the bound terminal's os picks the folder form and the default folder.
-  async #bindTerminal(value, current) {
-    if (typeof value.terminalId !== 'string' || !TERMINAL_ID.test(value.terminalId)) return value
-    if (value.projectRoot && current && value.terminalId === current.terminalId && value.projectRoot === current.projectRoot) return value
-    const terminal = await this.terminals.read(value.terminalId)
-    if (terminal === null) throw Object.assign(registryError('TERMINAL_NOT_FOUND'), { status: 404 })
-    // undefined = the body offers no terminals: no default (the pair rule refuses an empty folder) and POSIX only, as before.
-    const os = terminal?.os ?? 'macos'
-    if (!value.projectRoot) return terminal ? { ...value, projectRoot: defaultProjectRoot(os, terminal.user, memberFolderSlug(value.name)) } : value
-    if (typeof value.projectRoot === 'string' && WINDOWS_ROOT.test(value.projectRoot) !== (os === 'windows')) throw registryError('BOT_PROJECT_ROOT_INVALID')
-    return value
-  }
-
-  // S5: FOLDER_* and TERMINAL_NOT_FOUND refuse the save; any other reason saves the folder as unchecked.
-  async #checkFolder(profile, create, saved) {
-    const result = await this.terminals.folder({ terminalId: profile.terminalId, path: profile.projectRoot, create })
+  async #prepareWorkspace(profile, saved) {
+    const result = await this.terminals.workspace({ terminalId: profile.terminalId, botId: profile.id })
     if (!result) return
     const { reason, action, observedAt } = result
-    if (reason === 'TERMINAL_NOT_FOUND' || reason?.startsWith('FOLDER_'))
-      throw Object.assign(registryError(reason), { status: reason === 'TERMINAL_NOT_FOUND' ? 404 : 409, outcome: 'not_accepted' })
-    saved.folderCheck = { checked: reason === null, reason, observedAt, ...(action ? { action } : {}) }
+    if (reason === 'TERMINAL_NOT_FOUND' || reason === 'INVALID_TERMINAL' || reason?.startsWith('FOLDER_'))
+      throw registryError(reason)
+    saved.folderCheck = { checked: reason === null && result.botDir?.ready === true, reason, observedAt, ...(action ? { action } : {}) }
   }
 
   async validateEffort(profile) {
@@ -739,6 +721,12 @@ export class BotRegistry extends Map {
   }
 
   async writeProfile(profile) {
+    let projectRoot = ''
+    if (profile.terminalId) {
+      const workspaceRoot = await this.terminals.workspaceRoot?.(profile.terminalId)
+      projectRoot = workspaceRoot ? remoteProjectRoot(workspaceRoot, profile.id) : profile.projectRoot
+      if (!validRemoteProjectRoot(projectRoot)) throw registryError('TERMINAL_NOT_FOUND')
+    }
     const value = {
       schema: 'bellteam.bot.v8', id: profile.id, session: profile.session,
       name: profile.name, position: profile.position, role: profile.role,
@@ -748,7 +736,7 @@ export class BotRegistry extends Map {
       harness: profile.harness, model: profile.model, reasoningEffort: profile.reasoningEffort, fastMode: profile.fastMode,
       interactionMode: profile.interactionMode, runtimeMode: profile.runtimeMode,
       configurationLocked: profile.configurationLocked, pinnedAt: profile.pinnedAt,
-      terminalId: profile.terminalId, projectRoot: profile.projectRoot,
+      terminalId: profile.terminalId, projectRoot,
     }
     await mkdir(this.statePath(profile.id), { recursive: true, mode: 0o700 })
     await writeAtomic(join(this.statePath(profile.id), 'bot.json'), value)
@@ -794,11 +782,6 @@ export class BotRegistry extends Map {
   }
 }
 
-export function memberFolderSlug(name) {
-  const slug = String(name ?? '').trim().replace(/[/\\:\0]/gu, '-')
-  return slug && slug !== '.' && slug !== '..' ? slug : 'member'
-}
-
 function registryError(code) {
   return Object.assign(new Error(code), { code })
 }
@@ -842,7 +825,8 @@ function normalizeProfile(value) {
       throw new Error(`BOT_${field.toUpperCase()}_INVALID`)
   }
   for (const field of ['avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource']) validateAvatar(value[field] ?? '')
-  const { terminalId, projectRoot } = normalizeRemoteBinding(value)
+  const terminalId = value.terminalId ?? ''
+  if (typeof terminalId !== 'string' || terminalId && !TERMINAL_ID.test(terminalId)) throw registryError('BOT_TERMINAL_ID_INVALID')
   const avatarCrop = normalizeAvatarCrop(value.avatarCrop, value.avatarSource, value.avatar)
   const avatarLargeCrop = normalizeAvatarCrop(value.avatarLargeCrop, value.avatarLargeSource, value.avatarLarge)
   return {
@@ -870,30 +854,23 @@ function normalizeProfile(value) {
     avatarCrop,
     avatarLargeCrop,
     terminalId,
-    projectRoot,
+    projectRoot: terminalId && validRemoteProjectRoot(value.projectRoot) ? value.projectRoot : '',
     session,
     project: value.project,
   }
 }
 
-// C1 (remote-seat.md): a member is local ('', '') or bound to one terminal folder, POSIX or Windows `X:\` form.
-function normalizeRemoteBinding(value) {
-  const terminalId = value.terminalId ?? '', projectRoot = value.projectRoot ?? ''
-  if (typeof terminalId !== 'string' || terminalId && !TERMINAL_ID.test(terminalId)) throw registryError('BOT_TERMINAL_ID_INVALID')
-  if (typeof projectRoot !== 'string' || projectRoot && !validProjectRoot(projectRoot)) throw registryError('BOT_PROJECT_ROOT_INVALID')
-  if (Boolean(terminalId) !== Boolean(projectRoot)) throw registryError('BOT_REMOTE_BINDING_INVALID')
-  return { terminalId, projectRoot }
+export function remoteProjectRoot(workspaceRoot, botId) {
+  const path = /^[A-Za-z]:\\/u.test(workspaceRoot) ? win32 : posix
+  return path.join(workspaceRoot, 'bots', botId)
 }
 
-function validProjectRoot(path) {
-  const windows = WINDOWS_ROOT.test(path), root = windows ? path.slice(0, 3) : '/', rest = path.slice(root.length)
-  if (!windows && !path.startsWith('/') || path.includes('\0') || windows && /[/:]/u.test(path.slice(2)) || Buffer.byteLength(path) > 4096) return false
+export function validRemoteProjectRoot(path) {
+  if (typeof path !== 'string' || path.includes('\0') || Buffer.byteLength(path) > 4096) return false
+  const windows = /^[A-Za-z]:\\/u.test(path)
+  if (windows ? /[/:]/u.test(path.slice(2)) : !path.startsWith('/')) return false
+  const rest = path.slice(windows ? 3 : 1)
   return !rest || rest.split(windows ? '\\' : '/').every(part => part && part !== '.' && part !== '..')
-}
-
-function defaultProjectRoot(os, user, slug) {
-  if (os === 'windows') return `C:\\Users\\${user}\\BellTeam\\${slug}`
-  return `${os === 'linux' ? '/home' : '/Users'}/${user}/BellTeam/${slug}`
 }
 
 export function remoteBindingRevision(profile) {

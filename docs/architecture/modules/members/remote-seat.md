@@ -8,18 +8,18 @@ Members owns the member binding fields, the launch-time instruction text and the
 
 ```mermaid
 flowchart LR
-  Admin[HTTP PATCH/POST / MCP create_bot, update_bot] -->|terminalId, projectRoot, createFolder?| Registry[members registry: validate, S5 folder check, save bot.json]
-  Registry -->|effects terminals.read terminalId; terminals.folder terminalId, path, create| Terminals[parent: terminals core]
-  Registry --> State[(state/bots/id/bot.json v8, additive fields)]
-  Registry -->|projection snapshot, watch bots topic| Views[list / get_bot / get_self / execution]
+  Admin[HTTP PATCH/POST / MCP create_bot, update_bot] -->|terminalId| Registry[members registry: validate, provision, save terminalId]
+  Registry -->|terminals.workspace: terminalId and botId| Terminals[parent: terminals core]
+  Registry --> State[(bot.json v8: terminalId and rollback-compatible projectRoot)]
+  State --> Resolve[Resolve absolute projectRoot from current terminal configuration]
+  Terminals -->|read-only terminals.workspaceRoot lookup| Resolve
+  Resolve -->|projection snapshot and profile reads| Views[list / get_bot / get_self / execution]
+  Resolve -->|projectRoot and binding revision| Launch
   Exec[execution wakeNow, member.terminalId set] -->|profile.launchContext botId, sessionName, shortTermMemory| Launch[members launchContext]
   Launch -->|owner, user rules, common template| Global[renderGlobalInstructions]
   Launch -->|profile + shortTermMemory| Body[renderBotInstructions]
   Launch -->|project.composeInstructions, read-only| Runtime[runtime members-project: merge AGENTS.local.md]
-  Launch -->|project.docs.list, read-only| Runtime
-  Runtime -->|document paths| Budget[Include inline paths only if full launch text fits 65,536 UTF-8 bytes]
-  Launch -->|access note and composed rules and handoff| Budget
-  Budget -->|text, revision; access note always names list_member_docs| Exec
+  Launch -->|local docs directions, text and revision| Exec
   Seat[remote seat via LAN MCP, from = resolved botId] -->|list/read/write_member_doc| Docs[members docs requests]
   Docs -->|project.docs.list/read/write| Runtime
   Runtime --> Project[(BellTeam project bots/id: docs/, AGENTS.local.md)]
@@ -32,13 +32,15 @@ flowchart LR
 | Field | Value and validation | Owner and use |
 | --- | --- | --- |
 | `terminalId` | `''` (local container seat) or terminals registry key: `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` | Saved by members; selecting a terminal binds the Bot to `<terminal.workspaceRoot>/bots/<botId>` on that terminal (`TERMINAL_NOT_FOUND` 404 when unknown; no silent substitute) |
-| `projectRoot` (derived projection, legacy input absorbed) | `''` when `terminalId === ''`; otherwise dynamically derived in the bound terminal's native path form from the terminal's current `workspaceRoot` as `<terminal.workspaceRoot>/bots/<botId>` (never returning a stale stored `bot.json.projectRoot`) | Projected on member DTOs (`GET /api/bots*`, `get_bot`, `list_bots`) so released clients, `seatTarget`, `bot-image-path`, conversation path links, and `runOnTerminalStdin` immediately reflect terminal `workspaceRoot` updates. Any legacy `projectRoot` or `createFolder` sent by already-released clients on `POST /api/bots`, `PATCH /api/bots/:id`, `create_bot`, or `update_bot` is ignored/normalized to the derived path instead of failing; updated member editors omit per-Bot folder fields |
+| `projectRoot` (derived projection, legacy input absorbed) | `''` when `terminalId === ''`; otherwise dynamically derived in the bound terminal's native path form from the terminal's current `workspaceRoot` as `<terminal.workspaceRoot>/bots/<botId>` | The v8 writer keeps a valid `projectRoot` paired with `terminalId` for rollback readers. Current profile/roster reads and launch always resolve from live terminal metadata. A previously saved compatible path is kept if metadata is missing on an edit to the same binding; a new binding needs its own resolved path before it can be saved. Legacy `projectRoot` and `createFolder` inputs remain accepted and ignored. |
 | `bindingRevision` (derived, not stored) | first 16 hex of sha256 of `JSON.stringify([terminalId, projectRoot])` (where `projectRoot` reflects the terminal's current `workspaceRoot`) | Returned by `launchContext` as `revision`; execution relaunches fresh at the next idle boundary when `terminalId` or the terminal's `workspaceRoot` changes |
 
 ### Bot directory provisioning & migration (replacing per-member S5 `FOLDER_MISSING` loop)
 
 - **Idempotent container-mirrored initialization:** Before or at remote seat launch (and best-effort on terminal assignment when reachable), `terminals.connection` uses existing generic Aiterm primitives (`path_status` walking `parentPath(os, dir)` for `.git` -> `FOLDER_INSIDE_GIT_REPO` refusal, and `make_dir`) to idempotently provision `<workspaceRoot>/bots/<botId>/` with `docs/`, `work/`, `environment/`, `assets/`, `assets/character-sheet/` and `<workspaceRoot>/shared/` (no empty `git init` needed; `aiterm-mcp` stays unchanged per `a532`).
-- **Non-destructive `docs/` seeding and 6-step existing-seat migration:** Assigning a container seat to a terminal (or migrating the 21 existing remote seats from legacy `projectRoot` bindings to `<workspaceRoot>/bots/<botId>/`) follows the 6-step safe migration contract: (1) inventory & classify legacy `projectRoot` into (A) Owner/shared product repos (strictly NEVER `mv` or delete) vs (B) bot-specific legacy dirs and inspect default `<workspaceRoot>`; (2) pre-create all `<workspaceRoot>/bots/<botId>/` rooms without stopping live seats; (3) non-destructively copy server `/srv/bellteam/bots/<botId>/docs/` (file count + SHA-256 verified, keeping server copy for rollback & `command` schedules), copy skills/env for (B), and rescue only bot-specific uncommitted work/skills for (A) with fresh clones/worktrees under `bots/<botId>/work/`; (4) swap server & normalize `bot.json` so seats re-target cleanly at idle boundaries; (5) verify `cwd`, `./docs/`, seat skills, and Throughline handoff on all 3 terminals; (6) preserve (A) untouched and retain (B) until post-migration verification passes. Moving a seat between terminals or back to container syncs `docs/` when the source terminal is reachable and retains the source copy when offline.
+- **Members port:** Create and terminal reassignment call `terminals.workspace {terminalId, botId}` after input validation. An unknown terminal or invalid workspace is reported before saving. Availability failures preserve the binding as unchecked so startup can provision it. Fresh profile reads, roster projections, and launchContext resolve the cwd from `terminals.workspaceRoot {terminalId}`, a read-only registry lookup. A roster snapshot shares a lookup between Bots on the same terminal. A missing terminal has no resolved path; its terminalId still marks the seat as remote.
+- **Existing-seat cutover:** The terminal migration steps r09/r10/r11 prepare the dedicated workspaces and non-destructively copy the 21 existing seats' server docs before cutover, with file counts and SHA-256 verification. Owner and shared repositories stay in place. Bot-specific work and skills are copied separately; source copies remain available for rollback and server-side schedules.
+- **New seats and later reassignments:** A new terminal workspace starts with an empty `docs/`. A later rebind prepares the destination directory and leaves source docs in place. An existing container seat's server docs stay available through `list_member_docs` and `read_member_doc` on demand. The binding operation does not transfer docs between hosts.
 
 The fields are additive optional keys in `bellteam.bot.v8`, so a v8 reader that predates them still restores the file. Create/update/preview use the existing per-Bot serialized `#mutateProfile` path and the existing projection snapshot plus `watch` change notice (`topics: ['bots']`, the Bot ID). No new event channel. Local members (`terminalId: ''`) keep the existing launch path and file writes unchanged. Binding/workspace errors (`TERMINAL_NOT_FOUND` 404, `INVALID_TERMINAL` 400, `FOLDER_INSIDE_GIT_REPO` 400) map through `src/members/errors.mjs` / `src/terminals/` as structured rejections (only code, outcome and status cross the module wire).
 
@@ -46,7 +48,7 @@ Limit: a pre-C1 members child writes `bot.json` without the two fields, so a rol
 
 ## Launch context (execution -> members)
 
-`bots.launchContext(botId, {sessionName, shortTermMemory}, context)` in the facade -> request `profile.launchContext` -> `{launchContext: {text, revision}}`.
+`bots.launchContext(botId, {sessionName, shortTermMemory, forkCwd?}, context)` in the facade -> request `profile.launchContext` -> `{launchContext: {text, revision}}`. Execution supplies `forkCwd` only for a same-terminal fork, using the actual parent cwd recorded in D5. Members compares it with the same fresh workspace path used in the note. A matching path uses local workspace docs. A different path or missing current workspace uses server MCP docs guidance and never names today's workspace as the fork cwd. No server inventory is inlined in either case.
 
 | Part of `text`, in order | Source |
 | --- | --- |
