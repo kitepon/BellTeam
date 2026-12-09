@@ -29,7 +29,12 @@ export function createApprovalsApi({ facade, internal, heartbeatMs = 15000 }) {
     const [, first, second, third] = match
     const method = request.method
     const wrongMethod = () => json(response, 405, { error: { code: 'method_not_allowed', message: 'この操作はできません。' } })
-    const run = async action => { try { return json(response, 200, await action()) } catch (caught) { return failed(response, caught) } }
+    const run = async (action, { notFoundOnEmpty = false } = {}) => {
+      try {
+        const result = await action()
+        return notFoundOnEmpty && result == null ? error(response, 404, 'not_found') : json(response, 200, result)
+      } catch (caught) { return failed(response, caught) }
+    }
     const jsonBody = async max => {
       if (!/^application\/json\s*(;|$)/iu.test(request.headers['content-type'] ?? '')) return json(response, 415, { error: { code: 'json_required', message: 'JSONで送ってください。' } }) && null
       const body = await readJson(request, max).catch(() => null)
@@ -57,15 +62,13 @@ export function createApprovalsApi({ facade, internal, heartbeatMs = 15000 }) {
       if (method !== 'GET') return wrongMethod()
       const project = url.searchParams.get('project'), plan = url.searchParams.get('plan'), task = url.searchParams.get('task')
       if (!project || !plan || !task) return error(response, 400, 'validation_failed')
-      const found = await facade.byTask({ project, plan, task }).catch(() => null)
-      return found ? json(response, 200, found) : error(response, 404, 'not_found')
+      return run(() => facade.byTask({ project, plan, task }), { notFoundOnEmpty: true })
     }
     if (first === 'by-decision' && !second) { // ids and state only (peer-channel-feed.md section 5)
       if (method !== 'GET') return wrongMethod()
       const id = url.searchParams.get('id')
       if (!id || !APPROVALS_DECISION_ID.test(id)) return error(response, 400, 'validation_failed')
-      const found = await facade.byDecision({ id }).catch(() => null)
-      return found ? json(response, 200, found) : error(response, 404, 'not_found')
+      return run(() => facade.byDecision({ id }), { notFoundOnEmpty: true })
     }
     if (first === 'events' && !second) {
       if (method !== 'GET') return wrongMethod()

@@ -7,6 +7,7 @@ import { createApprovalsDispatcher } from '../src/approval-box-extension-dispatc
 import { validateApprovalsRequest, validateApprovalsEffect, validateApprovalsEffectResult, validateApprovalsResult, approvalsWireError } from '../src/approval-box-extension-protocol.mjs'
 import { planLink } from '../src/approval-box-extension/link-plan.mjs'
 import { createApprovalBoxExtensionEffects } from '../src/approval-box-parent-effects.mjs'
+import { createApprovalsFacade } from '../src/approval-box-parent-facade.mjs'
 
 const ME = { plan: 'active', expires_at: '2099-01-01T00:00:00Z', billing: 'store', store: 'app_store' }
 const raw = (id, extra = {}) => ({ id, title: '請求を同じにするか', context: '', options: [{ id: 'o1', label: '同じにする' }, { id: 'o2', label: '別にする' }], recommendation: 'o1', urgency: 'normal',
@@ -227,6 +228,32 @@ test('http: owner only, JSON and Idempotency-Key required for answers, errors be
   const conflict = await call(api, 'POST', '/api/approvals/K-AAAA/answer', { headers: { ...json, 'idempotency-key': 'abcdefgh-1' }, body: { optionId: 'o1', version: 1 } })
   assert.deepEqual([conflict.status, conflict.body.error.code, conflict.body.error.decision.id], [409, 'conflict', 'K-AAAA'])
   assert.equal((await call(api, 'POST', '/api/approvals/K-AAAA/answer', { headers: { 'idempotency-key': 'abcdefgh-1' }, body: {} })).status, 415)
+})
+
+test('http: link lookup distinguishes transient rejection from a successful empty result', async () => {
+  const links = {
+    byDecision: { project: 'bellteam', plan: 'p1', task: 't1', state: 'linked', attached: true },
+    byTask: { decisionId: 'K-AAAA', status: 'pending', title: '決裁' },
+  }
+  let unavailable = true
+  const facade = createApprovalsFacade({ controller: { async request(method, params) {
+    if (unavailable) throw Object.assign(new Error('module exchange'), { code: 'APPROVAL_BOX_EXTENSION_NOT_ACCEPTING', status: 503, outcome: 'not_accepted' })
+    return params.id === 'K-ZZZZ' || params.task === 'missing' ? null : links[method]
+  } } })
+  const api = createApprovalsApi({ facade, internal: false })
+  for (const [method, found, missing] of [
+    ['byDecision', '/api/approvals/by-decision?id=K-AAAA', '/api/approvals/by-decision?id=K-ZZZZ'],
+    ['byTask', '/api/approvals/by-task?project=bellteam&plan=p1&task=t1', '/api/approvals/by-task?project=bellteam&plan=p1&task=missing'],
+  ]) {
+    unavailable = true
+    const rejected = await call(api, 'GET', found)
+    assert.deepEqual([rejected.status, rejected.body.error.code], [503, 'unavailable'], method)
+    unavailable = false
+    const empty = await call(api, 'GET', missing)
+    assert.deepEqual([empty.status, empty.body.error.code], [404, 'not_found'], method)
+    const present = await call(api, 'GET', found)
+    assert.deepEqual([present.status, present.body], [200, links[method]])
+  }
 })
 
 test('http: an attachment is sandboxed and only images are inline (the sender may not be ours)', async () => {
