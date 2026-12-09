@@ -68,6 +68,7 @@ struct Terminal: Decodable, Identifiable, Equatable {
     var port = 22
     var os = "macos"
     var accountOwner = "owner"
+    var workspaceRoot: String?
     var sshKeyConfigured = false
     var sudoKeyConfigured = false
     var hostTrusted = false
@@ -89,7 +90,7 @@ struct Terminal: Decodable, Identifiable, Equatable {
     var ownerLabel: String { accountOwner == "terminal-owner" ? String(localized: "その端末の持ち主") : String(localized: "自分の端末") }
 
     private enum CodingKeys: String, CodingKey {
-        case terminalId, host, user, port, os, accountOwner, sshKeyConfigured, sudoKeyConfigured, hostTrust, maintenance,
+        case terminalId, host, user, port, os, accountOwner, workspaceRoot, sshKeyConfigured, sudoKeyConfigured, hostTrust, maintenance,
              keySource, sudoKeySource, sshKeyPending, sudoKeyPending, keyAuthorizationPending, keyAuthorization
     }
     private struct HostTrust: Decodable {}
@@ -106,6 +107,7 @@ struct Terminal: Decodable, Identifiable, Equatable {
         accountOwner = try c.decodeIfPresent(String.self, forKey: .accountOwner) ?? "owner"
         sshKeyConfigured = try c.decodeIfPresent(Bool.self, forKey: .sshKeyConfigured) ?? false
         sudoKeyConfigured = try c.decodeIfPresent(Bool.self, forKey: .sudoKeyConfigured) ?? false
+        workspaceRoot = try c.decodeIfPresent(String.self, forKey: .workspaceRoot)
         hostTrusted = (try? c.decodeIfPresent(HostTrust.self, forKey: .hostTrust)) != nil
         maintenance = try? c.decodeIfPresent(TerminalMaintenance.self, forKey: .maintenance)
         keySource = try c.decodeIfPresent(String.self, forKey: .keySource)
@@ -283,14 +285,18 @@ struct TerminalDraft: Equatable {
     /// Sent back as read, so an edit never turns a Windows or Linux terminal into macOS.
     var os = TerminalOS.macos.rawValue
     var accountOwner = "owner"
+    var workspaceRoot: String?
 
     init() {}
     init(_ terminal: Terminal) {
         terminalId = terminal.terminalId; host = terminal.host; user = terminal.user
         port = String(terminal.port); os = terminal.os; accountOwner = terminal.accountOwner
+        workspaceRoot = terminal.workspaceRoot
     }
 
-    enum Field: Hashable { case terminalId, host, user, port }
+    enum Field: Hashable { case terminalId, host, user, port, workspaceRoot }
+
+    var displayedWorkspaceRoot: String { workspaceRoot ?? TerminalWorkspaceRoot.defaultPath(user: user, os: os) }
 
     /// registry.mjs validate(): same patterns, plain Japanese.
     func problems(isNew: Bool) -> [Field: String] {
@@ -305,6 +311,9 @@ struct TerminalDraft: Equatable {
             result[.user] = String(localized: "ユーザーは端末にログインする名前です（例 alice）。")
         }
         if Self.portNumber(port) == nil { result[.port] = String(localized: "ポートは1から65535の数字です（ふつうは22）。") }
+        if let workspaceRoot, !workspaceRoot.isEmpty {
+            result[.workspaceRoot] = TerminalWorkspaceRoot.problem(workspaceRoot, os: os)
+        }
         return result
     }
 
@@ -320,7 +329,7 @@ struct TerminalDraft: Equatable {
     }
 
     var body: TerminalPutBody {
-        TerminalPutBody(host: host, user: user, port: Self.portNumber(port) ?? 0, os: os, accountOwner: accountOwner)
+        TerminalPutBody(host: host, user: user, port: Self.portNumber(port) ?? 0, os: os, accountOwner: accountOwner, workspaceRoot: workspaceRoot)
     }
 }
 
@@ -330,6 +339,7 @@ struct TerminalPutBody: Encodable {
     let port: Int
     let os: String
     let accountOwner: String
+    let workspaceRoot: String?
 }
 
 struct HostKeyConfirmBody: Encodable { let confirmHostKey: String }
@@ -459,36 +469,7 @@ enum TerminalAuthorize {
 
 /// members S5 (Belorta #859): a refused member save carries only `{error: code}` and the status, so the app words each code
 /// (same words as terminals' action text and the Web editor) and names the form's folder.
-enum MemberFolder {
-    static var createTitle: String { String(localized: "このフォルダを作って保存") }
-    static var uncheckedText: String { String(localized: "Macにつながらなかったので、フォルダはまだ確かめていません。席を起こす時にもう一度確かめます。") }
-
-    /// `<home>/BellTeam/<slug>` in the terminal's form: `/Users/<user>` (macOS), `/home/<user>` (Linux), `C:\Users\<user>` (Windows).
-    /// slug = trimmed name with `/`, `\`, `:`, NUL -> `-`, `member` when empty, `.` or `..`.
-    static func defaultPath(user: String, name: String, os: String = "macos") -> String {
-        var slug = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        for character in ["/", "\\", ":", "\0"] { slug = slug.replacingOccurrences(of: character, with: "-") }
-        if slug.isEmpty || slug == "." || slug == ".." { slug = "member" }
-        switch TerminalOS(rawValue: os) {
-        case .windows?: return "C:\\Users\\\(user)\\BellTeam\\\(slug)"
-        case .linux?: return "/home/\(user)/BellTeam/\(slug)"
-        default: return "/Users/\(user)/BellTeam/\(slug)"
-        }
-    }
-
-    /// The prefill follows name and terminal changes only while the field still holds the last prefill (or is empty); typed text stays.
-    static func prefill(current: String, lastPrefill: String?, user: String, name: String, os: String = "macos") -> String? {
-        guard current.isEmpty || current == lastPrefill else { return nil }
-        let next = defaultPath(user: user, name: name, os: os)
-        return next == current ? nil : next
-    }
-
-    struct Refusal: Equatable {
-        var text: String
-        /// FOLDER_MISSING only: repeats the same save with `createFolder: true`.
-        var offersCreate = false
-    }
-
+enum TerminalFolderText {
     /// The Full Disk Access step is macOS only (terminals "Windows and Linux terminals").
     static func words(_ code: String, os: String = "macos") -> String? {
         let m = TerminalOS.machine(os)
@@ -503,13 +484,6 @@ enum MemberFolder {
         }
     }
 
-    /// nil = not a folder refusal. An unknown FOLDER_* code gets one plain line (a later server may add codes).
-    static func refusal(code: String?, folder: String, os: String = "macos") -> Refusal? {
-        guard let code else { return nil }
-        if code == "TERMINAL_NOT_FOUND" { return Refusal(text: String(localized: "この端末は登録されていません。")) }
-        guard code.hasPrefix("FOLDER_") else { return nil }
-        return Refusal(text: String(localized: "\(words(code, os: os) ?? String(localized: "このフォルダは使えません"))（\(folder)）。"), offersCreate: code == "FOLDER_MISSING")
-    }
 }
 
 // S6 folder picker (terminals README "Folder picker"): the folders of a registered terminal are listed and chosen on screen.
@@ -603,10 +577,10 @@ enum TerminalFolderPicker {
         let check = TerminalCheck(terminalId: "", reachable: false, reason: reason, action: action)
         if check.problem == .unreachable { return unreachableText(os: os) }
         if let action = action?.trimmingCharacters(in: .whitespacesAndNewlines), !action.isEmpty { return action }
-        return MemberFolder.words(reason) != nil ? folderWords(reason, os: os) : check.explanation(os: os) ?? folderWords(reason, os: os)
+        return TerminalFolderText.words(reason) != nil ? folderWords(reason, os: os) : check.explanation(os: os) ?? folderWords(reason, os: os)
     }
 
-    private static func folderWords(_ reason: String, os: String) -> String { String(localized: "\(MemberFolder.words(reason, os: os) ?? String(localized: "このフォルダは使えません"))。") }
+    private static func folderWords(_ reason: String, os: String) -> String { String(localized: "\(TerminalFolderText.words(reason, os: os) ?? String(localized: "このフォルダは使えません"))。") }
 
     /// The query value: everything but unreserved characters and `/` is escaped (a folder may contain `+`, `&`, `#`).
     static func query(_ path: String) -> String {
@@ -691,35 +665,40 @@ final class TerminalFolderPickerModel: ObservableObject {
 
 struct TerminalKeyRequestResponse: Decodable { let secretRequest: SecretRequest }
 
-/// members C1: both empty (this BellTeam) or both set; projectRoot an absolute path in the terminal's native form
-/// (terminals "Windows and Linux terminals": POSIX `/...`, Windows drive-absolute `X:\...`).
 enum MemberBinding {
-    static func problem(terminalId: String, projectRoot: String, os: String = "macos") -> String? {
+    static func problem(terminalId: String) -> String? {
         if !terminalId.isEmpty && terminalId.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9._-]{0,127}/) == nil {
             return TerminalErrorText.member("BOT_TERMINAL_ID_INVALID")
         }
-        if !projectRoot.isEmpty, let folder = folderProblem(projectRoot, os: os) { return folder }
-        if terminalId.isEmpty != projectRoot.isEmpty {
-            return terminalId.isEmpty ? TerminalErrorText.member("BOT_REMOTE_BINDING_INVALID")
-                : String(localized: "フォルダを入れてください。端末で席が起動する場所です。")
-        }
         return nil
     }
+}
 
-    static func folderProblem(_ path: String, os: String = "macos") -> String? {
+enum TerminalWorkspaceRoot {
+    static func defaultPath(user: String, os: String) -> String {
+        guard !user.isEmpty else { return "" }
+        switch TerminalOS(rawValue: os) {
+        case .windows?: return "C:\\Users\\\(user)\\BellTeam"
+        case .linux?: return "/home/\(user)/BellTeam"
+        case .macos?: return "/Users/\(user)/BellTeam"
+        case nil: return ""
+        }
+    }
+
+    static func problem(_ path: String, os: String) -> String? {
         if os == TerminalOS.windows.rawValue {
-            // `X:\` is the root; `/` is refused so one form travels; at most 1024 characters.
-            guard path.wholeMatch(of: /[A-Za-z]:\\[^\/\x00]*/) != nil, path.count <= 1024 else {
+            // A workspace root is a subdirectory in the terminal’s native path form.
+            guard path.wholeMatch(of: /[A-Za-z]:\\[^\/\x00]*/) != nil, path.count > 3, path.count <= 1024 else {
                 return TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID", os: os)
             }
             let segments = path.dropFirst(3).split(separator: "\\", omittingEmptySubsequences: false)
-            if path.count > 3 && segments.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) {
+            if segments.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) {
                 return TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID", os: os)
             }
             return nil
         }
-        if !path.hasPrefix("/") || path.contains("\0") || path.utf8.count > 4096 { return TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID") }
-        if path != "/" && path.dropFirst().split(separator: "/", omittingEmptySubsequences: false)
+        if !path.hasPrefix("/") || path == "/" || path.contains("\0") || path.utf8.count > 4096 { return TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID") }
+        if path.dropFirst().split(separator: "/", omittingEmptySubsequences: false)
             .contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) {
             return TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID")
         }

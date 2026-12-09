@@ -22,7 +22,7 @@ struct BotSettings: Codable, Equatable {
     var avatarCrop: AvatarCropRect? = nil
     var avatarLargeSource: String? = nil
     var avatarLargeCrop: AvatarCropRect? = nil
-    /// members C1. nil = not sent (older BellTeam or section unavailable); both "" = this BellTeam.
+    /// Members C1. An empty terminal ID selects this BellTeam. projectRoot is a read-only server projection.
     var terminalId: String? = nil
     var projectRoot: String? = nil
 
@@ -44,8 +44,7 @@ struct BotSettings: Codable, Equatable {
     func withBinding(from current: Self) -> Self {
         var value = self
         if value.configurationLocked == nil { value.configurationLocked = current.configurationLocked }
-        guard terminalId == nil else { return value }
-        value.terminalId = current.terminalId
+        if terminalId == nil { value.terminalId = current.terminalId }
         value.projectRoot = current.projectRoot
         return value
     }
@@ -122,14 +121,12 @@ struct BotSettingsRequest: Encodable {
     var smallAvatarChanged = false
     var largeAvatarChanged = false
     var imageOnlyVariant: AvatarCropVariant? = nil
-    /// members S5: sent only as `true`, on the Owner's press of 「このフォルダを作って保存」. Never part of the saved settings.
-    var createFolder = false
 
     private enum CodingKeys: String, CodingKey {
-        case createFolder, name, profileText, personality, speechStyle, position, role, avatar, color
+        case name, profileText, personality, speechStyle, position, role, avatar, color
         case harness, model, reasoningEffort, fastMode, configurationLocked
         case avatarLarge, avatarSource, avatarCrop, avatarLargeSource, avatarLargeCrop
-        case terminalId, projectRoot
+        case terminalId
     }
 
     func encode(to encoder: Encoder) throws {
@@ -163,8 +160,6 @@ struct BotSettingsRequest: Encodable {
             try body.encode(locked, forKey: .configurationLocked)
         }
         try body.encodeIfPresent(value.terminalId, forKey: .terminalId)
-        try body.encodeIfPresent(value.projectRoot, forKey: .projectRoot)
-        if createFolder { try body.encode(true, forKey: .createFolder) }
     }
 }
 

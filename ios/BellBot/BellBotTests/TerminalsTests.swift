@@ -127,7 +127,8 @@ final class TerminalsTests: XCTestCase {
         settings.projectRoot = ""
         let local = try JSONSerialization.jsonObject(with: JSONEncoder().encode(BotSettingsRequest(settings: settings, originalFastMode: false))) as? [String: Any]
         XCTAssertEqual(local?["terminalId"] as? String, "")
-        XCTAssertEqual(local?["projectRoot"] as? String, "")
+        XCTAssertNil(local?["projectRoot"])
+        XCTAssertNil(local?["createFolder"])
 
         var current = settings
         current.terminalId = "owner-macbook"
@@ -139,15 +140,13 @@ final class TerminalsTests: XCTestCase {
         XCTAssertEqual(settings.withBinding(from: current).terminalId, "", "送った項目は送った値で照合する")
     }
 
-    func testPairRuleAndFolderFormMatchTheServer() {
-        XCTAssertNil(MemberBinding.problem(terminalId: "", projectRoot: ""), "このBellTeam")
-        XCTAssertNil(MemberBinding.problem(terminalId: "owner-macbook", projectRoot: "/Users/kite/work/app"))
-        XCTAssertNil(MemberBinding.problem(terminalId: "owner-macbook", projectRoot: "/"))
-        XCTAssertEqual(MemberBinding.problem(terminalId: "", projectRoot: "/Users/kite"), TerminalErrorText.member("BOT_REMOTE_BINDING_INVALID"))
-        XCTAssertEqual(MemberBinding.problem(terminalId: "owner-macbook", projectRoot: ""), "フォルダを入れてください。端末で席が起動する場所です。")
-        XCTAssertEqual(MemberBinding.problem(terminalId: "-bad", projectRoot: "/x"), TerminalErrorText.member("BOT_TERMINAL_ID_INVALID"))
-        for bad in ["Users/kite", "/Users/kite/", "/Users//kite", "/Users/./kite", "/Users/../etc", "/a\0b", "/" + String(repeating: "a", count: 4096)] {
-            XCTAssertEqual(MemberBinding.problem(terminalId: "t", projectRoot: bad), TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID"), bad)
+    func testTerminalIdAndWorkspacePathMatchTheirContracts() {
+        XCTAssertNil(MemberBinding.problem(terminalId: ""))
+        XCTAssertNil(MemberBinding.problem(terminalId: "owner-macbook"))
+        XCTAssertEqual(MemberBinding.problem(terminalId: "-bad"), TerminalErrorText.member("BOT_TERMINAL_ID_INVALID"))
+        XCTAssertNil(TerminalWorkspaceRoot.problem("/Users/kite/BellTeam", os: "macos"))
+        for bad in ["/", "Users/kite", "/Users/kite/", "/Users//kite", "/Users/./kite", "/Users/../etc", "/a\0b", "/" + String(repeating: "a", count: 4096)] {
+            XCTAssertEqual(TerminalWorkspaceRoot.problem(bad, os: "macos"), TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID"), bad)
         }
     }
 
@@ -163,16 +162,16 @@ final class TerminalsTests: XCTestCase {
         XCTAssertFalse(TerminalOS.usesSudoKey("windows"))
         XCTAssertTrue(TerminalOS.usesSudoKey("linux"))
 
-        for ok in [#"C:\"#, #"C:\Users\kite_\work"#, #"d:\a b\c"#] {
-            XCTAssertNil(MemberBinding.problem(terminalId: "fox", projectRoot: ok, os: "windows"), ok)
+        for ok in [#"C:\Users\kite_\work"#, #"d:\a b\c"#] {
+            XCTAssertNil(TerminalWorkspaceRoot.problem(ok, os: "windows"), ok)
         }
-        for bad in ["/Users/kite", #"C:"#, #"C:\Users\"#, #"C:\Users\\x"#, #"C:\Users/kite"#, #"C:\a\..\b"#, #"\\server\share"#,
+        for bad in [#"C:\"#, "/Users/kite", #"C:"#, #"C:\Users\"#, #"C:\Users\\x"#, #"C:\Users/kite"#, #"C:\a\..\b"#, #"\\server\share"#,
                     "C:\\" + String(repeating: "a", count: 1022)] {
-            XCTAssertEqual(MemberBinding.problem(terminalId: "fox", projectRoot: bad, os: "windows"),
+            XCTAssertEqual(TerminalWorkspaceRoot.problem(bad, os: "windows"),
                            TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID", os: "windows"), bad)
         }
-        XCTAssertNotNil(MemberBinding.problem(terminalId: "fox", projectRoot: #"C:\work"#), "macOS keeps the POSIX rule")
-        XCTAssertNil(MemberBinding.problem(terminalId: "rabbit", projectRoot: "/home/kite/work", os: "linux"))
+        XCTAssertNotNil(TerminalWorkspaceRoot.problem(#"C:\work"#, os: "macos"), "macOS keeps the POSIX rule")
+        XCTAssertNil(TerminalWorkspaceRoot.problem("/home/kite/work", os: "linux"))
 
         XCTAssertEqual(TerminalFolderPicker.childPath(of: #"C:\"#, name: "work", os: "windows"), #"C:\work"#)
         XCTAssertEqual(TerminalFolderPicker.childPath(of: #"C:\Users"#, name: "work", os: "windows"), #"C:\Users\work"#)
@@ -182,14 +181,11 @@ final class TerminalsTests: XCTestCase {
         XCTAssertNil(TerminalFolderPicker.name("a:b").problem)
         XCTAssertNotNil(TerminalFolderPicker.name(#"a\b"#).problem, "no OS allows a backslash in a name")
 
-        XCTAssertEqual(MemberFolder.defaultPath(user: "kite_", name: "Rapi", os: "windows"), #"C:\Users\kite_\BellTeam\Rapi"#)
-        XCTAssertEqual(MemberFolder.defaultPath(user: "kite", name: #"a\b"#, os: "linux"), "/home/kite/BellTeam/a-b")
-        XCTAssertEqual(MemberFolder.defaultPath(user: "kite", name: "Rapi"), "/Users/kite/BellTeam/Rapi")
 
         let refused = TerminalCheck(terminalId: "fox", reachable: false, reason: "CONNECTION_REFUSED")
         XCTAssertEqual(refused.explanation(os: "windows"), "Windows PCが接続を断りました。" + TerminalOS.sshStep("windows"))
         XCTAssertTrue(refused.explanation(os: "linux")?.contains("openssh-server") == true)
-        XCTAssertFalse(MemberFolder.words("FOLDER_NOT_PERMITTED", os: "linux")!.contains("フルディスクアクセス"), "Full Disk Access is macOS only")
+        XCTAssertFalse(TerminalFolderText.words("FOLDER_NOT_PERMITTED", os: "linux")!.contains("フルディスクアクセス"), "Full Disk Access is macOS only")
         XCTAssertEqual(TerminalAuthorize.waitingText(os: "windows"), "Windows PCに鍵を入れています…")
     }
 
@@ -612,39 +608,24 @@ final class TerminalsTests: XCTestCase {
         XCTAssertEqual(store.terminals.authorizations["this-mac"], .waiting(requestId: "r5", readFailed: false), "ページを閉じた側が片付ける")
     }
 
-    func testMemberFolderDefaultAndPrefillFollowTheEditorRules() {
-        XCTAssertEqual(MemberFolder.defaultPath(user: "kite", name: "ハル"), "/Users/kite/BellTeam/ハル")
-        XCTAssertEqual(MemberFolder.defaultPath(user: "kite", name: " a/b:c\0d "), "/Users/kite/BellTeam/a-b-c-d")
-        for name in ["", " ", ".", ".."] { XCTAssertEqual(MemberFolder.defaultPath(user: "kite", name: name), "/Users/kite/BellTeam/member", name) }
-        // Empty field: filled. Field still holding the last prefill: follows. Typed text: kept.
-        XCTAssertEqual(MemberFolder.prefill(current: "", lastPrefill: nil, user: "kite", name: "ハル"), "/Users/kite/BellTeam/ハル")
-        XCTAssertEqual(MemberFolder.prefill(current: "/Users/kite/BellTeam/ハル", lastPrefill: "/Users/kite/BellTeam/ハル", user: "kite", name: "ナギ"), "/Users/kite/BellTeam/ナギ")
-        XCTAssertEqual(MemberFolder.prefill(current: "/Users/kite/BellTeam/ハル", lastPrefill: "/Users/kite/BellTeam/ハル", user: "hana", name: "ハル"), "/Users/hana/BellTeam/ハル", "端末を替えたらユーザーも替わる")
-        XCTAssertNil(MemberFolder.prefill(current: "/Users/kite/work/app", lastPrefill: "/Users/kite/BellTeam/ハル", user: "kite", name: "ナギ"))
-        XCTAssertNil(MemberFolder.prefill(current: "/Users/kite/work/app", lastPrefill: nil, user: "kite", name: "ナギ"), "保存済みのフォルダは書き換えない")
-        XCTAssertNil(MemberFolder.prefill(current: "/Users/kite/BellTeam/ハル", lastPrefill: "/Users/kite/BellTeam/ハル", user: "kite", name: "ハル"), "変わらない時は何もしない")
+    func testWorkspaceRootDefaultsAndPreservesAnExplicitChoice() throws {
+        var draft = TerminalDraft()
+        draft.user = "kite"
+        XCTAssertEqual(draft.displayedWorkspaceRoot, "/Users/kite/BellTeam")
+        XCTAssertNil(draft.body.workspaceRoot)
+        draft.os = "linux"
+        XCTAssertEqual(draft.displayedWorkspaceRoot, "/home/kite/BellTeam")
+        draft.os = "windows"
+        XCTAssertEqual(draft.displayedWorkspaceRoot, #"C:\Users\kite\BellTeam"#)
+        draft.workspaceRoot = #"D:\BellTeam"#
+        draft.user = "other"
+        XCTAssertEqual(draft.displayedWorkspaceRoot, #"D:\BellTeam"#)
+        XCTAssertEqual(draft.body.workspaceRoot, #"D:\BellTeam"#)
+        draft.workspaceRoot = ""
+        XCTAssertEqual(draft.body.workspaceRoot, "")
+        let terminal = try JSONDecoder().decode(Terminal.self, from: Data(#"{"terminalId":"owner-macbook","user":"kite","workspaceRoot":"/Volumes/Workspace/BellTeam"}"#.utf8))
+        XCTAssertEqual(TerminalDraft(terminal).displayedWorkspaceRoot, "/Volumes/Workspace/BellTeam")
     }
-
-    func testMemberFolderRefusalsAreWordedPerCodeWithTheFormsFolder() {
-        let folder = "/Users/kite/BellTeam/ハル"
-        let missing = MemberFolder.refusal(code: "FOLDER_MISSING", folder: folder)
-        XCTAssertEqual(missing, .init(text: "このフォルダはMacにありません。作るか、あるフォルダを選んでください（\(folder)）。", offersCreate: true))
-        XCTAssertEqual(MemberFolder.createTitle, "このフォルダを作って保存")
-        XCTAssertEqual(MemberFolder.refusal(code: "FOLDER_NOT_DIRECTORY", folder: folder),
-                       .init(text: "これはファイルです。フォルダを選んでください（\(folder)）。"))
-        XCTAssertEqual(MemberFolder.refusal(code: "FOLDER_NOT_WRITABLE", folder: folder),
-                       .init(text: "このMacのユーザーが書き込めるフォルダを選んでください（\(folder)）。"))
-        let permitted = MemberFolder.refusal(code: "FOLDER_NOT_PERMITTED", folder: folder)
-        XCTAssertEqual(permitted?.text, "Macがこのフォルダを開かせてくれません。デスクトップ・書類・ダウンロードの外を選ぶか、リモートログインの「リモートユーザにフルディスクアクセスを許可」をオンにしてください（\(folder)）。")
-        XCTAssertEqual(permitted?.offersCreate, false, "作っても開けないので作らせない")
-        XCTAssertEqual(MemberFolder.refusal(code: "FOLDER_NEW", folder: folder), .init(text: "このフォルダは使えません（\(folder)）。"), "知らない FOLDER_ は一行で")
-        XCTAssertEqual(MemberFolder.refusal(code: "TERMINAL_NOT_FOUND", folder: folder)?.text, "この端末は登録されていません。")
-        XCTAssertNil(MemberFolder.refusal(code: "BOT_PROJECT_ROOT_INVALID", folder: folder))
-        XCTAssertNil(MemberFolder.refusal(code: nil, folder: folder))
-        // #859 answers `{error: code}` only: the code alone (as message or as the trace's code) is enough.
-        XCTAssertEqual(TerminalErrorText.code(BellAPIError.httpStatus(409, "FOLDER_MISSING")), "FOLDER_MISSING")
-    }
-
 
     private func untrusted(_ id: String = "this-mac") throws -> Terminal {
         try JSONDecoder().decode(Terminal.self, from: Data(#"{"terminalId":"\#(id)","host":"192.168.1.101","user":"kite","port":22}"#.utf8))
@@ -813,9 +794,9 @@ final class TerminalsTests: XCTestCase {
         for reason in ["UNREACHABLE", "TERMINAL_UNAVAILABLE", "CONNECTION_LOST", "REMOTE_AITERM_UNAVAILABLE"] {
             XCTAssertEqual(TerminalFolderPicker.sentence(reason: reason, action: "届きませんでした"), unreachable, reason)
         }
-        XCTAssertEqual(TerminalFolderPicker.sentence(reason: "FOLDER_NOT_PERMITTED", action: "x"), MemberFolder.words("FOLDER_NOT_PERMITTED")! + "。", "S5と同じ文")
+        XCTAssertEqual(TerminalFolderPicker.sentence(reason: "FOLDER_NOT_PERMITTED", action: "x"), TerminalFolderText.words("FOLDER_NOT_PERMITTED")! + "。", "S5と同じ文")
         XCTAssertEqual(TerminalFolderPicker.sentence(reason: "CONNECTION_REFUSED", action: " リモートログインを確かめてください "), "リモートログインを確かめてください", "サーバーのactionをそのまま")
-        XCTAssertEqual(TerminalFolderPicker.sentence(reason: "FOLDER_MISSING", action: nil), MemberFolder.words("FOLDER_MISSING")! + "。")
+        XCTAssertEqual(TerminalFolderPicker.sentence(reason: "FOLDER_MISSING", action: nil), TerminalFolderText.words("FOLDER_MISSING")! + "。")
         XCTAssertEqual(TerminalFolderPicker.sentence(reason: "TERMINAL_NOT_FOUND", action: nil), "この端末は登録されていません。")
         XCTAssertFalse(TerminalFolderPicker.sentence(reason: "SOMETHING_NEW", action: nil).isEmpty)
     }
@@ -1023,7 +1004,7 @@ final class TerminalsTests: XCTestCase {
         model.newName = "x"
         await model.createFolder()
         XCTAssertEqual(created, ["/Users/kite/x"])
-        XCTAssertEqual(model.createNote, MemberFolder.words("FOLDER_NOT_PERMITTED")! + "。")
+        XCTAssertEqual(model.createNote, TerminalFolderText.words("FOLDER_NOT_PERMITTED")! + "。")
         XCTAssertEqual(model.newName, "x", "作れなかった名前は残す")
         guard case .listed(let stay) = model.content else { return XCTFail("拒否されても今の場所に留まる") }
         XCTAssertEqual(stay.path, "/Users/kite")

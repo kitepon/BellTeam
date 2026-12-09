@@ -9,8 +9,6 @@
 // Self-service step 4/5 (terminals #858, members #859): thismac=1 or selfservice=1 adds `locked-mac` (key not on the Mac yet: check answers AUTH_FAILED until authorized)
 //   and `closed-mac` (CONNECTION_REFUSED). POST /api/terminals/:id/keys/ssh/authorize -> a terminal.login card; its submit records the outcome after one more
 //   GET of the terminal (pending first), chosen by /test/mode?authorize=authorized|already|rejected|disabled|unconfirmed|unavailable.
-//   /test/mode?folder=ok|missing|notdir|notwritable|notpermitted|unchecked answers member saves (POST /api/bots, PATCH) with `{error: code}` only (#859);
-//   createFolder:true turns `missing` into a saved member. /test/proof.authorizes keeps each authorize call, folderChecks each member folder check.
 // Folder picker (terminals README S6, a double of the contract; the server route is not built yet): GET /api/terminals/:id/folders[?path=] and
 //   POST /api/terminals/:id/folder {path, create:true}. /test/mode?folders=ok|empty|truncated|offline|error|old: offline answers reason UNREACHABLE, error is a 503,
 //   old is an older body's 404. /Users/<user>/Desktop is FOLDER_NOT_PERMITTED, an unknown path FOLDER_MISSING; created folders stay until /test/reset.
@@ -56,7 +54,7 @@ const MANY = Array.from({ length: 12 }, (_, index) => `folder-${String(index + 1
 let state
 function reset() {
   state = {
-    mode: { terminals: 'ok', members: 'new', keys: 'ok', onepassword: '1', setting: 'off', picker: 'ok', folders: 'ok', trust: 'ok', thismac: '0', selfservice: '0', authorize: 'authorized', folder: 'ok', patchdelay: '0', updates: 'none' },
+    mode: { terminals: 'ok', members: 'new', keys: 'ok', onepassword: '1', setting: 'off', picker: 'ok', folders: 'ok', trust: 'ok', thismac: '0', selfservice: '0', authorize: 'authorized', patchdelay: '0', updates: 'none' },
     bots: structuredClone(fixture.bots).map((bot, index) => ({ ...bot, terminalId: index === 0 ? 'owner-macbook' : '', projectRoot: index === 0 ? '/Users/kite/work/app' : '' })),
     terminals: [
       { terminalId: 'owner-macbook', host: '192.168.1.12', user: 'kite', port: 22, os: 'macos', accountOwner: 'owner', sshKeyConfigured: true, sudoKeyConfigured: false, keySource: 'terminal-native', hostTrust: trust('owner-macbook'), revision: 4, maintenance: { terminalId: 'owner-macbook', observedAt: '2026-11-09T07:40:00Z', before: '2.1.30', after: '2.1.32', outcome: 'updated' } },
@@ -66,7 +64,7 @@ function reset() {
     ],
     requests: new Map(),
     createdFolders: new Set(),
-    proof: { pins: [], terminalReads: 0, puts: [], deletes: [], checks: [], botSaves: [], rejectedBotSaves: [], keyRequests: [], keyDeletes: [], secretSubmits: [], settingPatches: [], itemReads: 0, trusts: [], authorizes: [], folderChecks: [], folderReads: [], folderCreates: [] },
+    proof: { pins: [], terminalReads: 0, puts: [], deletes: [], checks: [], botSaves: [], rejectedBotSaves: [], keyRequests: [], keyDeletes: [], secretSubmits: [], settingPatches: [], itemReads: 0, trusts: [], authorizes: [], folderReads: [], folderCreates: [] },
     folderTree: new Map(Object.entries(FOLDERS).map(([key, names]) => [key, [...names]])),
   }
 }
@@ -112,6 +110,12 @@ const PASSWORDS = [
 const KINDS = { ssh: { purpose: 'terminal.ssh', configured: 'sshKeyConfigured', source: 'keySource', pending: 'sshKeyPending', label: 'SSH key' },
   sudo: { purpose: 'terminal.sudo', configured: 'sudoKeyConfigured', source: 'sudoKeySource', pending: 'sudoKeyPending', label: 'sudo password' } }
 
+function workspaceRoot(record) {
+  if (record.workspaceRoot) return record.workspaceRoot
+  if (record.os === 'windows') return `C:\\Users\\${record.user}\\BellTeam`
+  return `${record.os === 'linux' ? '/home' : '/Users'}/${record.user}/BellTeam`
+}
+
 // Same public shape as registry.mjs publicView; keys=old drops the #811 fields (an older body).
 const projection = record => {
   const { hostTrust, keySource, sudoKeySource, sshKeyRequest, sudoKeyRequest, loginRequest, authorized, pollsLeft, keyAuthorization, ...rest } = record
@@ -119,7 +123,7 @@ const projection = record => {
     keySource: record.sshKeyConfigured ? keySource ?? 'terminal-native' : null, sudoKeySource: record.sudoKeyConfigured ? sudoKeySource ?? 'secret' : null,
     sshKeyPending: Boolean(sshKeyRequest), sudoKeyPending: Boolean(sudoKeyRequest),
     ...(state.mode.keys === 'old' ? {} : { keyAuthorizationPending: Boolean(loginRequest), keyAuthorization: keyAuthorization ?? null }) }
-  return { ...rest, ...keys, ...(hostTrust ? { hostTrust } : {}) }
+  return { ...rest, workspaceRoot: workspaceRoot(record), ...keys, ...(hostTrust ? { hostTrust } : {}) }
 }
 
 function check(record) {
@@ -152,19 +156,6 @@ function settleAuthorization(record) {
   delete record.pollsLeft
 }
 
-// members S5 (#859): a refused save carries only {error: code}. createFolder turns FOLDER_MISSING into a created folder.
-const FOLDER_CODES = { missing: 'FOLDER_MISSING', notdir: 'FOLDER_NOT_DIRECTORY', notwritable: 'FOLDER_NOT_WRITABLE', notpermitted: 'FOLDER_NOT_PERMITTED' }
-function folderRefusal(bot, input) {
-  const terminalId = input.terminalId ?? bot.terminalId, projectRoot = input.projectRoot ?? bot.projectRoot
-  const create = input.createFolder === true
-  if (!terminalId || !projectRoot) return null
-  state.proof.folderChecks.push({ terminalId, projectRoot, createFolder: create })
-  const code = FOLDER_CODES[state.mode.folder]
-  if (!code || state.createdFolders.has(projectRoot)) return null
-  if (create && code === 'FOLDER_MISSING') { state.createdFolders.add(projectRoot); return null }
-  return code
-}
-
 async function body(request) {
   let text = ''
   for await (const chunk of request) text += chunk
@@ -193,22 +184,21 @@ const server = createServer(async (request, response) => {
   // a480: pinned members first by pinnedAt (the members contract), the rest in stored order.
   const pinFirst = list => [...list.filter(bot => bot.pinnedAt).sort((a, b) => a.pinnedAt.localeCompare(b.pinnedAt) || a.id.localeCompare(b.id)), ...list.filter(bot => !bot.pinnedAt)]
   const bots = () => pinFirst(state.bots).map(bot => {
-    if (state.mode.members === 'new') return bot
+    if (state.mode.members === 'new') {
+      const terminal = state.terminals.find(record => record.terminalId === bot.terminalId)
+      return { ...bot, projectRoot: terminal ? `${workspaceRoot(terminal)}/bots/${bot.id}` : '' }
+    }
     const { terminalId, projectRoot, ...old } = bot
     return old
   })
   if (path === '/api/bots' && request.method === 'GET') return send(200, { bots: bots() })
   if (path === '/api/bots' && request.method === 'POST') {
     const input = await body(request)
-    const { createFolder, ...fields } = input
+    const { createFolder, projectRoot, ...fields } = input
     const bot = { ...structuredClone(state.bots[1]), id: `bot-new-${state.bots.length}`, terminalId: '', projectRoot: '', ...fields }
     let code = null
     if (bot.terminalId && !MEMBER_TERMINAL_ID.test(bot.terminalId)) code = 'BOT_TERMINAL_ID_INVALID'
-    else if (bot.projectRoot && !validRoot(bot.projectRoot)) code = 'BOT_PROJECT_ROOT_INVALID'
-    else if (Boolean(bot.terminalId) !== Boolean(bot.projectRoot)) code = 'BOT_REMOTE_BINDING_INVALID'
     if (code) { state.proof.rejectedBotSaves.push({ body: input, code }); return send(400, { error: code }) }
-    const refusal = folderRefusal({ terminalId: '', projectRoot: '' }, input)
-    if (refusal) { state.proof.rejectedBotSaves.push({ body: input, code: refusal }); return send(409, { error: refusal }) }
     state.proof.botSaves.push({ body: input })
     state.bots.push(bot)
     return send(200, { ok: true })
@@ -228,16 +218,12 @@ const server = createServer(async (request, response) => {
       return send(200, { ok: true, bot })
     }
     // Same rules as bot-registry normalizeRemoteBinding; a body without the fields keeps the stored binding.
-    const terminalId = input.terminalId ?? bot.terminalId, projectRoot = input.projectRoot ?? bot.projectRoot
+    const terminalId = input.terminalId ?? bot.terminalId
     let code = null
     if (terminalId && !MEMBER_TERMINAL_ID.test(terminalId)) code = 'BOT_TERMINAL_ID_INVALID'
-    else if (projectRoot && !validRoot(projectRoot)) code = 'BOT_PROJECT_ROOT_INVALID'
-    else if (Boolean(terminalId) !== Boolean(projectRoot)) code = 'BOT_REMOTE_BINDING_INVALID'
     if (code) { state.proof.rejectedBotSaves.push({ body: input, code }); return fail(400, code) }
-    const refusal = folderRefusal(bot, input)
-    if (refusal) { state.proof.rejectedBotSaves.push({ body: input, code: refusal }); return send(409, { error: refusal }) }
     state.proof.botSaves.push({ body: input })
-    const { createFolder, ...fields } = input
+    const { createFolder, projectRoot, ...fields } = input
     Object.assign(bot, fields)
     return send(200, { ok: true })
   }
@@ -433,7 +419,7 @@ const server = createServer(async (request, response) => {
       const input = await body(request)
       state.proof.puts.push({ terminalId: id, body: input })
       const { confirmHostKey, ...fields } = input
-      const unknown = Object.keys(fields).filter(key => !['host', 'user', 'port', 'os', 'accountOwner', 'sshKeyRef', 'sudoKeyRef'].includes(key))
+      const unknown = Object.keys(fields).filter(key => !['host', 'user', 'port', 'os', 'accountOwner', 'workspaceRoot', 'sshKeyRef', 'sudoKeyRef'].includes(key))
       if (unknown.length) return fail(400, 'INVALID_TERMINAL', `Unknown terminal fields: ${unknown.join(', ')}`)
       if (confirmHostKey !== undefined) {
         if (index < 0) return fail(404, 'TERMINAL_NOT_FOUND', 'Terminal not found; list_terminals shows the registered terminalIds')

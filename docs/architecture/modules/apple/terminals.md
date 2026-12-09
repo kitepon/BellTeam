@@ -9,9 +9,9 @@
 ```mermaid
 flowchart TD
   SettingsRow["SettingsView: SettingsPage.terminals<br/>設定の「端末」"] --> List["TerminalListPage<br/>一覧・追加・未対応の一行"]
-  EditorLink["BotEditor「端末とフォルダ」<br/>「端末を管理」"] --> List
+  EditorLink["BotEditor「端末」<br/>「端末を管理」"] --> List
   List --> Detail["TerminalDetailPage<br/>接続先・確認結果・ホスト鍵・鍵・C8"]
-  List --> Form["TerminalEditor<br/>ID・ホスト・ユーザー・ポート・OS（macOS / Windows / Linux）・持ち主"]
+  List --> Form["TerminalEditor<br/>ID・ホスト・ユーザー・ポート・OS（macOS / Windows / Linux）・持ち主・workspaceRoot"]
   Detail --> Form
   Detail --> HostKey["HostKeyConfirmSheet<br/>端末で読んだ指紋を入力"]
   Detail --> Keys["TerminalKeyRow（SSH鍵・sudo鍵）<br/>設定済み/未設定/設定待ち + 鍵の出どころ<br/>「設定する」「設定し直す」「外す」"]
@@ -27,10 +27,10 @@ flowchart TD
   Form --> Store
   HostKey --> Store
   Keys --> Store
-  Section["MemberTerminalSection<br/>このBellTeam / 登録した端末 + フォルダ"] --> Store
+  Section["MemberTerminalSection<br/>このBellTeam / 登録した端末"] --> Store
   Section --> Pair["MemberBinding.problem(os:)<br/>組の規則・端末のOSの絶対パス"]
   BotEditor["BotEditor.save"] --> Pair
-  BotEditor --> Members["BotSettings.terminalId / projectRoot<br/>対応サーバーだけ送る"]
+  BotEditor --> Members["BotSettings.terminalId<br/>対応サーバーだけ送る"]
   Store --> Errors["TerminalErrorText<br/>符号から平易な文"]
   Form --> ThisMacAdd["Mac専用「このMacを追加」（S1）<br/>ThisMac: IPv4・NSUserName・22番の応答"]
   ThisMacAdd --> Form
@@ -45,9 +45,9 @@ flowchart TD
   Reasons -->|"AUTH_FAILED"| Authorize["「このMacにこの鍵を入れる」（step 4）<br/>AppStore.requestKeyAuthorization / awaitKeyAuthorization"]
   Authorize --> AuthAPI["POST /api/terminals/:id/keys/ssh/authorize（本文なし）<br/>→ terminal.login カード → GET /api/terminals/:id を待つ"]
   AuthAPI -->|"AUTHORIZED / ALREADY_AUTHORIZED"| Recheck["つながるか確かめるを自動で1回"]
-  Section --> Prefill["MemberFolder.prefill(os:)<br/>ホーム/BellTeam/名前のslug（OSの形）"]
-  Section -->|"読み取り専用のパス＋「フォルダを選ぶ」"| Picker["TerminalFolderPickerSheet（S6）<br/>いまの場所・上へ・サブフォルダ・このフォルダにする・新しいフォルダ"]
-  Section -->|"畳んだ「ほかの方法 > パスを入力」"| TypedPath["projectRootの文字入力<br/>旧本体（foldersUnsupported）は最初から出す"]
+  Form -->|"Registered terminal: browse workspaceRoot"| Picker["TerminalFolderPickerSheet（S6）<br/>いまの場所・上へ・サブフォルダ・このフォルダにする・新しいフォルダ"]
+  Form -->|This Mac| Native[macOS folder panel]
+  Native --> Chosen
   Picker --> PickerModel["TerminalFolderPickerModel<br/>content: loading / listed / failed / unsupported"]
   PickerModel --> NameRule["TerminalFolderPicker.name(os:)<br/>空・.・..・/や\\を含む（Windowsは:も）・255バイト超は送らない"]
   PickerModel --> FolderReason["TerminalFolderPicker.sentence<br/>reasonとactionを一文に"]
@@ -56,9 +56,7 @@ flowchart TD
   FoldersAPI --> FolderPost["POST /api/terminals/:id/folder {path:現在+端末の区切り+名前, create:true}<br/>送るのは1回、自動で再送しない"]
   FolderPost -->|"reason null"| Relist["現在の場所を読み直し、新しいフォルダを開く（＝選択）"]
   FoldersGet -->|"404（TERMINAL_NOT_FOUND以外）・405"| Unsup["foldersUnsupported = true<br/>文字入力を残す"]
-  Picker -->|"このフォルダにする"| Chosen["projectRootに表示中のパスを入れて閉じる"]
-  BotEditor -->|"409 {error: FOLDER_*}"| FolderWords["MemberFolder.refusal<br/>符号ごとの文＋フォームのフォルダ"]
-  FolderWords -->|"FOLDER_MISSING"| Create["「このフォルダを作って保存」<br/>同じ保存＋createFolder:true"]
+  Picker -->|"このフォルダにする"| Chosen["Use chosen path as workspaceRoot"]
 ```
 
 ### このMacの自己登録（S1・S2、Mac Catalystだけ）
@@ -94,13 +92,13 @@ flowchart TD
 
 | 部品 | 責任 |
 | --- | --- |
-| `Core/Terminals.swift` | `Terminal`・`TerminalCheck`・`TerminalMaintenance`（新しい項目はすべて省略可で読む）、`TerminalKeyKind`・`TerminalKeyState`（鍵の行）、`TerminalDraft`（登録の検査とbody）、`MemberBinding`（組の規則とフォルダの検査）、`HostKeyFingerprint`、`TerminalReachabilityText`（確認結果の文）、`TerminalErrorText`（HTTPの符号から文）、S2の`TerminalTrust`（結果の分類と一行）・`TerminalTrustBody`・`TerminalTrustNote`、step 4の`KeyAuthorization`・`TerminalAuthorize`（outcomeと拒否の文、待ちの状態）、step 5の`MemberFolder`（既定のフォルダ・prefillの規則・`FOLDER_*`の文）。`Terminal`は`keyAuthorizationPending`・`keyAuthorization`を省略可で読む。`TerminalCheck.problem`に`refused`・`authFailed`を足し、`explanation`はサーバーの`action`を文に使う |
+| `Core/Terminals.swift` | `Terminal`・`TerminalCheck`・`TerminalMaintenance`（新しい項目はすべて省略可で読む）、`TerminalKeyKind`・`TerminalKeyState`（鍵の行）、`TerminalDraft`（登録の検査とbody）、`MemberBinding`（端末 ID の検査）、`TerminalWorkspaceRoot`（端末の既定フォルダとパスの検査）、`HostKeyFingerprint`、`TerminalReachabilityText`（確認結果の文）、`TerminalErrorText`（HTTPの符号から文）、S2の`TerminalTrust`（結果の分類と一行）・`TerminalTrustBody`・`TerminalTrustNote`、step 4の`KeyAuthorization`・`TerminalAuthorize`（outcomeと拒否の文、待ちの状態）、`TerminalFolderText`（S6 folder status copy）。`Terminal`は`keyAuthorizationPending`・`keyAuthorization`を省略可で読む。`TerminalCheck.problem`に`refused`・`authFailed`を足し、`explanation`はサーバーの`action`を文に使う |
 | `Core/AppStore+Terminals.swift` | `TerminalDirectory`（`state`・`checks`・`checking`・`attesting`・`trustNotes`・`attested`）を`AppStore.terminals`に保持。`refreshTerminals`・`saveTerminal`・`confirmHostKey`・`removeTerminal`・`checkTerminal`（成功後も`hostTrust`が無い端末は一覧を読み直す）・`requestTerminalKey`・`removeTerminalKey`、S2の`attestThisMacOnce`・`attestThisMac`（結果は`trustNotes`の一行。投げない）、step 4の`authorizations`・`requestKeyAuthorization`・`awaitKeyAuthorization`（待ちと結果の文は`authorizations`。確認結果を消さずに端末だけ更新する）。サインアウトと接続先変更で空に戻す |
 | `Core/ThisMac.swift` | Mac専用の事実：`isThisMac`、`interfaces`・`primaryIPv4`・`userName`・`hostName`・`owns(host:)`、22番の`remoteLogin`、`hostKeyFingerprint`（ブロッキングの`LoopbackSocket`、全体の期限つき）。秘密は扱わない |
 | `Core/SSHHostKey.swift` | SSHの配線（`SSHWire`：string・mpint・packet・Reader）と交換ハッシュ・署名検証・指紋（`SSHHostKey.fingerprint`）。署名が有効なときだけ値を返し、他は`SSHHostKeyError` |
-| `Views/TerminalsView.swift` | 一覧・詳細・登録/編集・ホスト鍵の画面、鍵の行（`TerminalKeyRow`）と外す確認、メンバー編集の「端末とフォルダ」節。Macだけ：追加画面の「このMacを追加」、詳細の「このMacを確かめる」、ホスト鍵の節の「ほかの方法」、`CONNECTION_REFUSED`の「共有設定を開く」。Mac以外の追加画面：リモートログインの前提の一行。詳細：三つの理由の文、「このMacにこの鍵を入れる」と待ち・結果の文、メンバー編集のフォルダ（prefill・拒否の文・「このフォルダを作って保存」） |
+| `Views/TerminalsView.swift` | 一覧・詳細・登録/編集・ホスト鍵の画面、鍵の行（`TerminalKeyRow`）と外す確認、メンバー編集の「端末」節。Macだけ：追加画面の「このMacを追加」、詳細の「このMacを確かめる」、ホスト鍵の節の「ほかの方法」、`CONNECTION_REFUSED`の「共有設定を開く」。Mac以外の追加画面：リモートログインの前提の一行。詳細：三つの理由の文、「このMacにこの鍵を入れる」と待ち・結果の文、メンバー編集のフォルダ（prefill・拒否の文・「このフォルダを作って保存」） |
 | `Views/SecretRequestView.swift` | `SecretInputSheet`。`purpose:'terminal.login'`は1つのパスワード欄に貼るだけ（1Passwordの選択肢・参照欄なし）で、文は「このMacのログインパスワード（1回だけ使い、保存しません）」。端末の鍵でも会話の秘密要求と同じ入力欄を使う。SSH鍵とsudoは1Passwordの一覧（`OnePasswordKeyList`、sudoは`/password`の参照だけ）から検索して選べる（[質問・秘密要求](requests-and-auth.md)）。Macでは他の編集sheetと同じ大きさで開く |
-| `Views/ManagementView.swift` | BotEditorに節を置き、保存前に組の規則を検査し、対応サーバーの時だけ2項目を送る。保存の拒否が`FOLDER_*`ならフォームのフォルダ入りの文を出し、`FOLDER_MISSING`だけ「このフォルダを作って保存」（同じ保存＋`createFolder:true`）を出す。フォームを編集するとボタンは消える |
+| `Views/ManagementView.swift` | Member editor sends `terminalId` and displays save errors. The server derives the workspace path. |
 | `Views/SettingsView.swift` | 設定の項目「端末」 |
 
 ### 鍵をMacに入れる（step 4、端末の詳細）
@@ -171,8 +169,8 @@ flowchart LR
 | 項目 | macOS | Linux | Windows |
 | --- | --- | --- | --- |
 | 追加画面の前提の一行 | 「システム設定 > 一般 > 共有」の「リモートログイン」（Macアプリの「このMacを追加」はmacOSを選んだ時だけ） | openssh-serverを入れてsshdを開始 | 「設定 > システム > オプション機能」でOpenSSH サーバーを追加しsshdを開始 |
-| フォルダの形 | `/`で始まる絶対パス | 同左 | `X:\`で始まり区切りは`\`だけ。`/`・空の区切り・`.`・`..`・末尾の`\`（根の`X:\`以外）は拒否、1024文字まで |
-| 既定のフォルダ | `/Users/<user>/BellTeam/<slug>` | `/home/<user>/BellTeam/<slug>` | `C:\Users\<user>\BellTeam\<slug>` |
+| フォルダの形 | `/`で始まる絶対パス | 同左 | `X:\`で始まり区切りは`\`だけ。`/`・空の区切り・`.`・`..`・末尾の`\`は拒否、1024文字まで |
+| 既定のフォルダ | `/Users/<user>/BellTeam` | `/home/<user>/BellTeam` | `C:\Users\<user>\BellTeam` |
 | 新しいフォルダの名前 | `/`・`\`・NULは使えない | 同左 | 同左と`:` |
 | sudo鍵 | あり | あり | 行を出さない |
 | `FOLDER_NOT_PERMITTED` | フルディスクアクセスの案内 | 開けるフォルダを選ぶ一文 | 同左 |
@@ -192,8 +190,8 @@ Botの起動できない理由（`SeatLaunch.line`）は、どのOSでも「端�
 
 | ID | 画面 -> HTTP | 送るもの / 戻り |
 | --- | --- | --- |
-| AT01 | 一覧・メンバー編集 -> `GET /api/terminals` | `{terminals:[…]}`。404・405（経路が無い旧本体。Webと同じ）だけ「未対応」として一行だけ出す（赤字なし）。503 `TERMINALS_UNAVAILABLE`（本体で端末の機能が動いていない）を含む他の失敗は理由と再読込で、読めていた一覧とメンバーの端末・フォルダ操作は残す。自動再試行はしない |
-| AT02 | 登録・編集 -> `PUT /api/terminals/:id` | `host`・`user`・`port`・`os`（選んだ値。編集では読んだ値）・`accountOwner`だけ。鍵の項目は送らない。応答の公開projectionを一覧へ反映。IDは登録時だけ入力し、編集では変えない |
+| AT01 | 一覧・メンバー編集 -> `GET /api/terminals` | `{terminals:[…]}`。404・405（経路が無い旧本体。Webと同じ）だけ「未対応」として一行だけ出す（赤字なし）。503 `TERMINALS_UNAVAILABLE`（本体で端末の機能が動いていない）を含む他の失敗は理由と再読込で、読めていた一覧とメンバーの端末操作は残す。自動再試行はしない |
+| AT02 | 登録・編集 -> `PUT /api/terminals/:id` | `host`・`user`・`port`・`os`・`accountOwner` と、選択または入力した `workspaceRoot` を送る。未指定ならサーバーが既定値を決める。応答の公開 projection を一覧へ反映する |
 | AT03 | 確認 -> `POST /api/terminals/:id/check` | `{reachable, reason, action?, observedAt}`を端末ごとに`checks`へ保持（アプリ内だけ）。席は起動しない |
 | AT04 | ホスト鍵 -> `PUT /api/terminals/:id` `{confirmHostKey:'SHA256:…'}` | オーナーが端末で読んだ指紋だけを送る。サーバーは一度scanし、等しい時だけ信用し直す。409 `HOST_KEY_FINGERPRINT_MISMATCH`は「指紋が違う」と表示して入力を残す |
 | AT05 | 削除 -> `DELETE /api/terminals/:id` | 確認ダイアログの後。メンバーの設定と保留中のメッセージは残ると表示 |
@@ -205,7 +203,7 @@ Botの起動できない理由（`SeatLaunch.line`）は、どのOSでも「端�
 | AT13 | 「フォルダを選ぶ」・サブフォルダ・「上へ」・「もう一度」 -> `GET /api/terminals/:id/folders[?path=<絶対パス>]` | pathなしは端末のユーザーのホーム（最初は必ずホームで開く）。`path`のクエリ値を`/`以外の記号まで%エスケープして送る（`+`・`&`・`#`を含むフォルダ名のため）。200 `{terminalId, observedAt, home, path, parent, entries:[{name,path}], truncated, reason, action}`。`reason`が空なら`entries`を1行ずつ（タップで開く）、`parent`があれば「上へ」、`truncated`なら「フォルダが多いため、すべては表示していません。」の一行。`reason`があれば`entries`は空なので一覧を出さず、`UNREACHABLE`・`TERMINAL_UNAVAILABLE`・`CONNECTION_LOST`・`REMOTE_AITERM_*`は「いまこの端末に届きません…」、`FOLDER_NOT_PERMITTED`はメンバー保存と同じ文、その他はサーバーの`action`を一文＋「もう一度」（同じ場所を読み直す）。`reason`が空で`entries`も空なら「フォルダはありません」（「このフォルダにする」「新しいフォルダ」は使える）。404 `TERMINAL_NOT_FOUND`は「この端末は登録されていません。」、通信失敗・5xxは「フォルダの一覧を読み込めませんでした…」＋「もう一度」。404（`TERMINAL_NOT_FOUND`以外）・405は旧本体：`foldersUnsupported`を立て、メンバー編集は文字入力の欄を出す。次に読めたら外す。読むだけで何も書かない |
 | AT14 | 「新しいフォルダ」の「作る」 -> `POST /api/terminals/:id/folder {path:"<現在>/<名前>", create:true}` | 名前は前後の空白を除き、空・`/`・`.`・`..`・`/`を含む・NULを含む・255 UTF-8バイト超は送らずに文で止める。200で`reason`が空なら、現在の場所を読み直し（AT13）、続けて作ったフォルダを開く（＝選択。「このフォルダにする」はその中を指す）。`reason`があれば現在の場所に留まり、`action`/S5の文を欄の下に出して名前を残す。通信失敗は作れたか不明なので再送せず、「作れたか確かめられませんでした」と現在の場所の読み直しを出す |
 | AT08 | 鍵の行「外す」 -> `DELETE /api/terminals/:id/keys/{ssh|sudo}` | 確認ダイアログの後。サーバーが鍵を外し（設定待ちの依頼も取り消し）、一覧を読み直す |
-| AT06 | メンバー保存 -> `PATCH /api/bots/:id` / `POST /api/bots` | 対応サーバーの時だけ`terminalId`・`projectRoot`（このBellTeamは両方空）。400 `BOT_TERMINAL_ID_INVALID`・`BOT_PROJECT_ROOT_INVALID`・`BOT_REMOTE_BINDING_INVALID`は画面の検査と同じ文。409 `FOLDER_*`と404 `TERMINAL_NOT_FOUND`は`{error: code}`と状態だけ（#859）なので、アプリが符号ごとに文を持つ（下の表）。`createFolder:true`は「このフォルダを作って保存」を押した時だけ同じ本文に足す（`BotSettingsRequest.createFolder`。保存済みの設定には入れず、保存結果の照合にも使わない） |
+| AT06 | Member save → `PATCH /api/bots/:id` or `POST /api/bots` | Sends `terminalId` only. An empty ID selects the container. |
 
 ```mermaid
 sequenceDiagram
@@ -221,7 +219,7 @@ sequenceDiagram
   Store-->>Row: secretRequest
   Row->>Card: 開く（1Password参照が先）
   Card->>S: GET /api/secret-requests/:id/onepassword-items（SSH鍵・接続済み）
-  S-->>Card: {items:[{title,vault,reference}]}｜404（旧本体）
+  S-->>Card: {items:[{title,vault,reference}]}|404（旧本体）
   Card->>S: POST /api/secret-requests/:id/submit {source:'onepassword',reference} | {value}
   S-->>Card: {request}
   Card-->>Row: 完了 / 閉じる
@@ -281,66 +279,27 @@ stateDiagram-v2
   Listed --> Loading: サブフォルダ・上へ・もう一度（reasonあり）
   Listed --> Listed: 作るの拒否（reasonあり・名前の誤り）は欄の下に文
   Listed --> Loading: 作る成功（現在を読み直し、続けて新しいフォルダを開く）
-  Listed --> [*]: このフォルダにする（reasonなしのときだけ）→ projectRoot
+  Listed --> [*]: このフォルダにする（reasonなしのときだけ）→ workspaceRoot
   Unsupported --> [*]: 閉じる（文字入力の欄が残る）
 ```
 
 最新の要求だけが画面を更新する（連打した古い読みは捨てる）。ロックや二重実行の防止は置かず、読みは何度でも繰り返せる。
 
-## メンバー編集「端末とフォルダ」
+## Terminal workspace folder and member placement
 
-| 状態 | 表示 |
-| --- | --- |
-| 一覧未対応（AT01） | 「このBellTeamはまだ端末の登録に対応していません」の一行。項目を送らない |
-| メンバーの応答に`terminalId`が無い（旧本体） | 「このBellTeamはまだメンバーの端末設定に対応していません」の一行。項目を送らない |
-| 対応 | 「動かす場所」Picker（このBellTeam / 登録した端末）。端末を選ぶとフォルダ欄。このBellTeamに戻すと両方空 |
-| 保存済みの端末が一覧に無い | 「（登録が見つかりません）」付きで選択肢に残し、別の端末へ自動で替えない |
+`TerminalEditor` shows the terminal’s BellTeam workspace folder. An unset draft follows the OS and SSH user default (`/Users/<user>/BellTeam`, `/home/<user>/BellTeam`, or `C:\Users\<user>\BellTeam`). A chosen or typed value stays in the draft until save. Registered remote terminals use the existing S6 picker; remote registration can use the default or type a path before S6 becomes available. This Mac uses the system folder panel. The saved value is `workspaceRoot` on the terminal PUT. An empty value restores the server default. An older body that lacks S6 can still use the text field.
 
-### フォルダ選び（S6、Crust #887）
-
-端末を選ぶと、「フォルダ」は選んだパスを読み取り専用の文字で出し（空なら「未選択」）、下に「フォルダを選ぶ」を置く。パスの文字入力は畳んだ「ほかの方法」の中の「パスを入力」だけにある。次のprefill（`/Users/<user>/BellTeam/<slug>`）と保存の`FOLDER_*`の文・「このフォルダを作って保存」は変えない。選んだパスはprefillの対象外（打ち込んだ値と同じ扱い）。
-
-「フォルダを選ぶ」はシートを開き（シートは`BotEditor`が出す。Formの行から出すと編集画面ごと閉じるため）、必ず端末のユーザーのホームから始める（選択中のフォルダの親から始めるのは、親がまだ無い場合の扱いが要るので見送った）。上から：いまの場所（パス）・「上へ」（`parent`がある時）、「このフォルダにする」、サブフォルダの行、「新しいフォルダ」（名前欄＋「作る」）。「このフォルダにする」は表示中のパスを`projectRoot`に入れて閉じ、`reason`がある場所（読めない場所）には出さない。作ったフォルダは開く（選択＝以後の「このフォルダにする」はそのフォルダ）。ネイティブのフォルダ選択パネル（このMac用）は付けない（任意）。
-
-| 場所 | 画面 |
-| --- | --- |
-| 一覧できた | パス・上へ・行。空なら「フォルダはありません」。多すぎれば「フォルダが多いため、すべては表示していません。」 |
-| `reason`あり | 一文＋「もう一度」。届かない系は「いまこの端末に届きません。Macが起きていて同じネットワークにあるか確かめて、もう一度お試しください。」で空の一覧に見せない。「上へ」は残る |
-| 読み込み失敗 | 「フォルダの一覧を読み込めませんでした。つながりを確かめて、もう一度お試しください。」＋「もう一度」 |
-| 旧本体 | シートは「このBellTeamはまだ、フォルダを選ぶ画面に対応していません。」を出して閉じられ、メンバー編集は文字入力の欄を最初から出す |
-
-### フォルダ（step 5、Belorta #859）
-
-端末を選ぶと、空のフォルダ欄に`/Users/<その端末のユーザー>/BellTeam/<メンバー名のslug>`を入れる。slugは名前の前後の空白を除き、`/`・`:`・NULを`-`にし、空・`.`・`..`なら`member`（Webの`memberFolder`・サーバーの`memberFolderSlug`と同じ）。入れた値のままの間は、名前や端末の変更に合わせて作り直す。打ち込んだ値と保存済みの値は書き換えない（`MemberFolder.prefill`）。
-
-保存の拒否は`{error: code}`と状態だけなので、アプリが符号ごとに文を持ち、フォームのフォルダを末尾に添える（Webの`folderRefusal`と同じ文）。
-
-| 符号 | 文 | ボタン |
-| --- | --- | --- |
-| `FOLDER_MISSING` | このフォルダはMacにありません。作るか、あるフォルダを選んでください | 「このフォルダを作って保存」（同じ保存＋`createFolder:true`） |
-| `FOLDER_NOT_DIRECTORY` | これはファイルです。フォルダを選んでください | なし |
-| `FOLDER_NOT_WRITABLE` | このMacのユーザーが書き込めるフォルダを選んでください | なし |
-| `FOLDER_NOT_PERMITTED` | Macがこのフォルダを開かせてくれません。デスクトップ・書類・ダウンロードの外を選ぶか、リモートログインの「リモートユーザにフルディスクアクセスを許可」をオンにしてください | なし |
-| 他の`FOLDER_*` | このフォルダは使えません | なし |
-| 404 `TERMINAL_NOT_FOUND` | この端末は登録されていません。 | なし |
-
-検査はサーバーと同じ：`terminalId`は`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`、`projectRoot`は`/`で始まり、NUL・`.`・`..`・空の区切り・末尾の`/`（`/`だけは可）を含まず4096バイト以下。片方だけは保存しない。
-
-## 旧本体との互換
-
-すべての新しい項目は省略可で読む。旧本体では端末の一覧が404になり、メンバーに2項目が無いので、両方の節は一行の案内だけになる。端末の一覧はあるが鍵の入口が無い本体（projectionに`sshKeyPending`が無い）では、鍵の行だけが一行の案内になり、他の操作はそのまま使える。`BotSettings`の2項目は`nil`の時にencodeせず、保存結果の照合でも`nil`ならサーバーの現在値を採用する。`keyAuthorizationPending`・`keyAuthorization`が無い応答は「待ちなし・結果なし」と読む。`createFolder`は`true`の時だけ送る（ボタンはサーバーが`FOLDER_MISSING`を返した後にしか出ないので、旧本体へは送られない）。フォルダの一覧の経路が無い本体（404が`TERMINAL_NOT_FOUND`以外、または405）はシートで一文だけ出し、メンバー編集はこれまでどおりの文字入力の欄を出す（保存の送信は変わらない）。`authorize`の経路が無い本体（`TERMINAL_NOT_FOUND`以外の404）は一文で伝える。サーバーの`action`が無い確認結果は、アプリの同じ意味の文で出す。
+The member editor sends `terminalId` only. An empty ID selects the container, and a missing saved terminal remains visible as a missing selection. Members derives `projectRoot` from the terminal. The app accepts that read-only projection and compares the selected terminal when confirming an uncertain save.
 
 ## 試験と確認用の起動引数
 
-単体は`TerminalsTests`、iPhoneの画面は`TerminalsUITests`と[terminals-ui-server.mjs](../../../../test/helpers/terminals-ui-server.mjs)（[試験の対応表](tests.md#terminalsuitestsswift)）。DEBUGの`-bellbot-preview-terminals`はpreview名簿に2項目を付ける（無ければ旧本体の名簿）。`-bellbot-preview-terminal add | addmac | detail:<id> | check:<id> | hostkey:<id> | edit:<id> | setkey:<id> | login:<id> | authorize:<id> | authorized:<id> | attest:<id>`（`authorize`は確認の後にMacのログインのカードを開く、`authorized`はそのカードを使い捨ての値で送って待ちと自動の確認まで進める。`-bellbot-preview-member-folder <terminalId>`は新規メンバーの編集で端末を選び、フォルダのprefillを見せて1回保存する。`setkey`はSSH鍵の入力欄を開く、`login`は`terminal.login`のカード、`addmac`は「このMacを追加」を押す、`attest`は「このMacを確かめる」を押す。`-bellbot-preview-remote-login off`で22番の確認をオフにする）は`-bellbot-preview-settings terminals`と組み合わせてその状態を開く。fixtureは`/test/mode?selfservice=1`（`locked-mac`=鍵がまだMacに無い、`closed-mac`=`CONNECTION_REFUSED`）と`authorize=authorized|already|rejected|disabled|unconfirmed|unavailable`（送信の一回後に結果が記録される）と`folder=ok|missing|notdir|notwritable|notpermitted|unchecked`（メンバー保存の`{error: code}`。`createFolder:true`で`missing`が通る）、`/test/mode?folders=ok|empty|truncated|offline|error|old`（`GET /api/terminals/:id/folders`と`POST …/folder`の二重。ホームは`/Users/<user>`、`Desktop`は`FOLDER_NOT_PERMITTED`、`offline`は`UNREACHABLE`、`error`は503、`old`は旧本体の404。作ったフォルダは`/test/reset`まで残り、`/test/proof.folderReads`・`folderCreates`に記録）と、`/test/mode?trust=ok|mismatch|unavailable|changed|old&thismac=1`（`POST /api/terminals/:id/trust`の結果と、ホスト127.0.0.1の端末`this-mac`）と`/test/mode?onepassword=1|0&picker=ok|empty|error|missing&setting=absent|off|connected|zero|rejected|cli`で1Passwordの状態（鍵の一覧、設定のバッジ）を切り替える。`-bellbot-preview-settings features -bellbot-preview-feature onePassword`は1Password連携のeditorを開く（[設定](settings-and-profile.md#1password連携onepasswordusage-838)）。
+単体は`TerminalsTests`、iPhoneの画面は`TerminalsUITests`と[terminals-ui-server.mjs](../../../../test/helpers/terminals-ui-server.mjs)（[試験の対応表](tests.md#terminalsuitestsswift)）。DEBUGの`-bellbot-preview-terminals`はpreview名簿に2項目を付ける（無ければ旧本体の名簿）。`-bellbot-preview-terminal add | addmac | detail:<id> | check:<id> | hostkey:<id> | edit:<id> | setkey:<id> | login:<id> | authorize:<id> | authorized:<id> | attest:<id>`（`authorize`は確認の後にMacのログインのカードを開く、`authorized`はそのカードを使い捨ての値で送って待ちと自動の確認まで進める。`setkey`はSSH鍵の入力欄を開く、`login`は`terminal.login`のカード、`addmac`は「このMacを追加」を押す、`attest`は「このMacを確かめる」を押す。`-bellbot-preview-remote-login off`で22番の確認をオフにする）は`-bellbot-preview-settings terminals`と組み合わせてその状態を開く。fixtureは`/test/mode?selfservice=1`（`locked-mac`=鍵がまだMacに無い、`closed-mac`=`CONNECTION_REFUSED`）と`authorize=authorized|already|rejected|disabled|unconfirmed|unavailable`（送信の一回後に結果が記録される）、`/test/mode?folders=ok|empty|truncated|offline|error|old`（`GET /api/terminals/:id/folders`と`POST …/folder`の二重。ホームは`/Users/<user>`、`Desktop`は`FOLDER_NOT_PERMITTED`、`offline`は`UNREACHABLE`、`error`は503、`old`は旧本体の404。作ったフォルダは`/test/reset`まで残り、`/test/proof.folderReads`・`folderCreates`に記録）と、`/test/mode?trust=ok|mismatch|unavailable|changed|old&thismac=1`（`POST /api/terminals/:id/trust`の結果と、ホスト127.0.0.1の端末`this-mac`）と`/test/mode?onepassword=1|0&picker=ok|empty|error|missing&setting=absent|off|connected|zero|rejected|cli`で1Passwordの状態（鍵の一覧、設定のバッジ）を切り替える。`-bellbot-preview-settings features -bellbot-preview-feature onePassword`は1Password連携のeditorを開く（[設定](settings-and-profile.md#1password連携onepasswordusage-838)）。
 
 ## 未調査
 
 - step 4・5は試験用サーバーだけで確認した。実際のCrust #858・Belorta #859・Mika #855・Aitermとの結合（実パスワードでの`authorize-key`、実端末でのフォルダ作成）は未確認。
 - フォルダ選びは試験用サーバーの二重（契約どおりの形）だけで確認した。サーバーの経路（Crust）とAitermの`list_dirs`（Elegg）との結合、実Macの`FOLDER_NOT_PERMITTED`は未確認。
-- Mac Catalystのネイティブなフォルダ選択パネルは付けていない（契約では任意）。
 - `keyAuthorizationPending`が戻らないまま（サーバー再起動で依頼が消えた等）の待ちは、詳細ページを離れるか「もう一度」を押すまで続ける（打ち切らない）。
-- メンバー保存の成功応答の`bot.folderCheck.checked === false`（端末につながらず未確認）は、アプリでは出していない。
 
 - 実際のAiterm・Crustの`trust`との結合は、本番で未確認（Crust #856がmainに入った後）。試験用サーバーは同じ形で答える。Macのサンドボックス内でのKEXは、Mac上の実機で確認した（指紋は`ssh-keygen -lf`と一致）。
 - 一覧を読むのは端末の画面とメンバー編集を開いた時だけなので、自動の確認は起動直後ではなくその時に走る。

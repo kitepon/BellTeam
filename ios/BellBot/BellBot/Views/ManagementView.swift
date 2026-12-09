@@ -84,10 +84,7 @@ struct BotEditor: View {
     @State private var saveResult: BotSaveResult?
     @State private var submittedSettings: BotSettings?
     @State private var terminalId = ""
-    @State private var projectRoot = ""
-    /// members S5: the save was refused with FOLDER_MISSING; the button repeats it with `createFolder: true`.
-    @State private var offersCreateFolder = false
-    @State private var showingFolderPicker = false
+
     /// 「記憶と知識」「キャラクターシート」 pushed on this editor's own stack (existing members only).
     @State private var toolPath: [MemberToolScreen] = []
 
@@ -110,7 +107,6 @@ struct BotEditor: View {
         _avatar = State(initialValue: initial?.avatar ?? "")
         _appearanceLoaded = State(initialValue: initial == nil)
         _terminalId = State(initialValue: initial?.terminalId ?? "")
-        _projectRoot = State(initialValue: initial?.projectRoot ?? "")
         #if DEBUG
         if initial != nil, let screen = MemberToolScreen.preview { _toolPath = State(initialValue: [screen]) }
         #endif
@@ -319,8 +315,7 @@ struct BotEditor: View {
                     }
                 }
                 .disabled(deletionPending || deletionResultUnconfirmed)
-                MemberTerminalSection(terminalId: $terminalId, projectRoot: $projectRoot, showingPicker: $showingFolderPicker,
-                                      memberFieldsAvailable: memberFieldsAvailable, memberName: name)
+                MemberTerminalSection(terminalId: $terminalId, memberFieldsAvailable: memberFieldsAvailable)
                     .disabled(deletionPending || deletionResultUnconfirmed)
                 Section(header: BellSectionHeader(String(localized: "プロフィール"))) {
                     profileField(String(localized: "背景・見た目・関係性"), text: $profileText)
@@ -369,10 +364,6 @@ struct BotEditor: View {
                     }
                 }
                 if let errorText { Text(errorText).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("member-save-error") }
-                if offersCreateFolder {
-                    Button(MemberFolder.createTitle, systemImage: "folder.badge.plus") { Task { await save(createFolder: true) } }
-                        .accessibilityIdentifier("create-member-folder")
-                }
             }
             .disabled(saving)
             .scrollContentBackground(.hidden)
@@ -394,27 +385,10 @@ struct BotEditor: View {
             }
             .task { await load() }
             .task { await store.refreshTerminals() }
-            #if DEBUG
-            // `-bellbot-preview-member-folder <terminalId>`: picks that terminal, lets the folder prefill, and saves once.
-            .task {
-                let arguments = ProcessInfo.processInfo.arguments
-                guard let index = arguments.firstIndex(of: "-bellbot-preview-member-folder"), arguments.indices.contains(index + 1) else { return }
-                while !store.terminals.supported { try? await Task.sleep(for: .milliseconds(100)) }
-                if name.isEmpty { name = "ハル" }
-                terminalId = arguments[index + 1]
-                try? await Task.sleep(for: .milliseconds(400))
-                await save()
-            }
-            #endif
             .onChange(of: settings) { _, _ in
                 persistDraft()
                 saveResult = nil
                 submittedSettings = nil
-                offersCreateFolder = false // the refusal named the folder as it was; an edited form needs a new save first
-            }
-            .sheet(isPresented: $showingFolderPicker) {
-                TerminalFolderPickerSheet(terminalId: terminalId, store: store) { projectRoot = $0 }
-                    .environmentObject(store)
             }
             .sheet(item: $cropSource) { source in
                 AvatarCropEditor(image: source.image, variant: source.variant, initialCrop: source.initialCrop) { selected in
@@ -465,7 +439,7 @@ struct BotEditor: View {
                 avatarLarge = saved.avatarLarge; avatarSource = saved.avatarSource
                 avatarCrop = saved.avatarCrop; avatarLargeSource = saved.avatarLargeSource
                 avatarLargeCrop = saved.avatarLargeCrop
-                if let id = saved.terminalId { terminalId = id; projectRoot = saved.projectRoot ?? "" }
+                if let id = saved.terminalId { terminalId = id }
                 smallAvatarChanged = draft.smallAvatarChanged
                 largeAvatarChanged = draft.largeAvatarChanged
                 appearanceLoaded = draft.appearanceLoaded
@@ -521,20 +495,19 @@ struct BotEditor: View {
             appearanceLoaded: appearanceLoaded)
     }
 
-    private func save(createFolder: Bool = false) async {
+    private func save() async {
         guard !deletionPending && !deletionResultUnconfirmed else { return }
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             errorText = String(localized: "名前を入力してください。"); return
         }
         let terminalOS = store.terminals.terminal(terminalId)?.os ?? TerminalOS.macos.rawValue
-        if bindingAvailable, let problem = MemberBinding.problem(terminalId: terminalId, projectRoot: projectRoot, os: terminalOS) {
+        if bindingAvailable, let problem = MemberBinding.problem(terminalId: terminalId) {
             errorText = problem; return
         }
         saving = true
         defer { saving = false }
         errorText = nil
         saveResult = nil
-        offersCreateFolder = false
         let request = settings
         submittedSettings = request
         do {
@@ -543,13 +516,12 @@ struct BotEditor: View {
                                                                  originalFastMode: initial.fastMode,
                                                                  originalConfigurationLocked: initial.configurationLocked,
                                                                  smallAvatarChanged: smallAvatarChanged,
-                                                                 largeAvatarChanged: largeAvatarChanged,
-                                                                 createFolder: createFolder)
+                                                                 largeAvatarChanged: largeAvatarChanged)
                 guard case .saved? = saveResult else { return }
             } else {
                 let body = BotSettingsRequest(settings: request, originalFastMode: false,
                                               smallAvatarChanged: smallAvatarChanged,
-                                              largeAvatarChanged: largeAvatarChanged, createFolder: createFolder)
+                                              largeAvatarChanged: largeAvatarChanged)
                 let _: APIAcknowledgement = try await store.api.post("/api/bots", body: body)
                 saveResult = .saved
             }
@@ -557,11 +529,7 @@ struct BotEditor: View {
             close()
         } catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch {
-            if bindingAvailable, let refusal = MemberFolder.refusal(code: TerminalErrorText.code(error), folder: projectRoot, os: terminalOS) {
-                errorText = refusal.text
-                offersCreateFolder = refusal.offersCreate
-            }
-            else if let code = TerminalErrorText.code(error), let text = TerminalErrorText.member(code, os: terminalOS) { errorText = text }
+            if let code = TerminalErrorText.code(error), let text = TerminalErrorText.member(code, os: terminalOS) { errorText = text }
             else if case BellAPIError.httpStatus(_, let message?, _) = error { errorText = message }
             else { errorText = BellAPIError.operationFailureMessage(error) }
             store.api.diagnostics.report(error, path: "/api/bots", method: nil, observation: .write)
@@ -611,8 +579,7 @@ struct BotEditor: View {
                     avatarLarge: avatarLarge, avatarSource: avatarSource,
                     avatarCrop: avatarCrop, avatarLargeSource: avatarLargeSource,
                     avatarLargeCrop: avatarLargeCrop,
-                    terminalId: bindingAvailable ? terminalId : nil,
-                    projectRoot: bindingAvailable ? projectRoot : nil)
+                    terminalId: bindingAvailable ? terminalId : nil)
     }
 
     private var hasSavedResult: Bool {
