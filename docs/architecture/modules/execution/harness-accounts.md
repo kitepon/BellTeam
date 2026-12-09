@@ -147,6 +147,8 @@ flowchart LR
     Fallback --> Pointer[switchAccount: move the session pointer at an idle boundary, then seatFallback and a bots change event]
     Home --> Pointer
     Registry -->|list| List["accounts.list()"]
+    Route --> Eligibility["knownLimit: confirmed live limits for effective Claude slots"]
+    Eligibility --> List
     Reset["accounts.resetLimits(slot, observedLimits, harness)"] -->|compare-and-remove| Registry
   end
   subgraph Integration
@@ -413,7 +415,7 @@ The serialized update removes only matching observations for the selected Claude
 
 | Path | Contract | Owner of the route |
 | --- | --- | --- |
-| `GET /api/accounts` | `accounts.list()` verbatim. A 404 means an older body: clients show the old single Claude card. | Molly |
+| `GET /api/accounts` and `?limitScopes=exact` | See [Integration’s account limit contract](../integration/README.md#account-limit-reset). The Execution list adds `knownLimited: [{scope, resetAt}]` to the Claude row for the exact response. `scope: all` considers only account-wide limits; `fable`, `opus`, `sonnet`, and `haiku` also consider the relevant family limit. An applicable family row takes precedence over `all` for that family. Only confirmed, live limits on effective logged-in slots (legacy 1st if none) count. `resetAt` is an ISO timestamp or null, with the same earliest usable slot calculation as `knownLimit`. Empty array means no applicable limit; an absent field means this engine does not supply the projection. | Molly (HTTP); Kiro (Execution list) |
 | `POST /api/accounts/:harness/:slot/limits/reset` (`:harness` is `claude` or `antigravity`) | Owner-only [observed-limit reset](../integration/README.md#account-limit-reset) through `accounts.resetLimits(slot, observedLimits, harness)`. The `claude` path is unchanged. `antigravity` takes slot `1st` and scope `all`. | Molly (route file `src/http-accounts-api.mjs`); Kiro (`accounts` port) |
 | `DELETE /api/accounts/:harness/:slot/login` (`:harness` is `claude` or `antigravity`) | Owner-only login deletion through `accounts.removeLogin(harness, slot)`; the body answers `{harness, slot, loggedIn:false}`. 403 `ACCOUNT_OWNER_REQUIRED` for internal callers, 400 `ACCOUNT_SLOT_INVALID` / `ACCOUNT_HARNESS_INVALID` (the engine takes Claude only), 404 on an engine without the method. | Molly (route file `src/http-accounts-api.mjs`); Kiro (`accounts` port) |
 | `POST /api/accounts/rules` | Removed (Owner ruling 2026-11-09). An engine without `setRule` answers `EXECUTION_REQUEST_INVALID`, which the current route already maps to 404; Molly deletes the route with the next body. | Molly |

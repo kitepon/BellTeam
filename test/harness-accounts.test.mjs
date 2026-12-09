@@ -506,3 +506,30 @@ test('knownLimit: earliest freeing usable slot, null when any usable slot is fre
   await advance(21 * 3600_000) // past the 2nd's reset: the hold self-exits
   assert.equal(await accounts.knownLimit('sonnet'), null)
 })
+
+test('Claude knownLimited projects the same confirmed live decision for legacy and explicit slots', async t => {
+  const { home, accounts, advance } = await setup(t)
+  const projected = async () => (await accounts.list()).harnesses.find(row => row.harness === 'claude').knownLimited
+  const limit = (slot, text) => accounts.recordLimit({ harness: 'claude', slot, model: 'sonnet', text })
+  await limit('1st', 'Unclassified throttle')
+  assert.deepEqual(await projected(), [], 'an unconfirmed limit does not make a model ineligible')
+  const accountReset = (await limit('1st', "You've hit your weekly limit · resets Nov 9, 8am (UTC)")).resetAt
+  const familyReset = (await limit('1st', "You've hit your Sonnet limit · resets Nov 10, 8am (UTC)")).resetAt
+  assert.deepEqual(await projected(), [
+    { scope: 'all', resetAt: accountReset },
+    { scope: 'fable', resetAt: accountReset },
+    { scope: 'opus', resetAt: accountReset },
+    { scope: 'sonnet', resetAt: familyReset },
+    { scope: 'haiku', resetAt: accountReset },
+  ], 'without explicit logins, the first slot counts and a family can clear later')
+  const second = join(home, '.bellteam-accounts/claude/2nd')
+  await mkdir(second, { recursive: true })
+  await writeFile(join(second, 'oauth-token'), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+  assert.deepEqual(await projected(), [], 'a free, explicitly logged in slot supersedes the legacy first slot')
+  await limit('2nd', "You've hit your Sonnet limit")
+  assert.deepEqual(await projected(), [{ scope: 'sonnet', resetAt: null }])
+  await limit('2nd', "You've hit your Sonnet limit · resets Nov 9, 8am (UTC)")
+  assert.deepEqual(await projected(), [{ scope: 'sonnet', resetAt: accountReset }])
+  await advance(21 * 3600_000)
+  assert.deepEqual(await projected(), [])
+})
