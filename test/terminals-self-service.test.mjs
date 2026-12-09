@@ -166,6 +166,31 @@ test('workspace: Git ancestor refused, else bots/<botId> layout and shared made 
   assert.equal((await core.workspace({ terminalId: 'nope', botId: 'bot-1' })).reason, 'TERMINAL_NOT_FOUND')
 })
 
+test('save-time workspaceRoot check: inside a Git work tree or a file in the way is refused with nothing saved; unreachable or unchanged saves unchecked (h01)', async t => {
+  const { core, native } = await setup(t)
+  await core.registry.put({ ...mac, sshKeyRef: nativeHandle })
+  const saved = async () => (await core.registry.get('owner-macbook')).workspaceRoot
+  const statuses = () => native.calls.filter(c => c.command === 'path_status').length
+  native.pathResult = (op, { path }) => ({ exists: path === '/Users/kite/Projects/.git', directory: true, writable: true })
+  const inside = await core.registry.put({ terminalId: 'owner-macbook', workspaceRoot: '/Users/kite/Projects/app/BellTeam' }).catch(error => error)
+  assert.deepEqual([inside.code, inside.status, typeof inside.action], ['FOLDER_INSIDE_GIT_REPO', 409, 'string'])
+  assert.equal(await saved(), '/Users/kite/BellTeam', 'nothing was saved')
+
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: false, writable: true })
+  assert.equal((await core.registry.put({ terminalId: 'owner-macbook', workspaceRoot: '/Users/kite/file' }).catch(error => error)).code, 'FOLDER_NOT_DIRECTORY')
+
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
+  assert.equal((await core.registry.put({ terminalId: 'owner-macbook', workspaceRoot: '/Volumes/Work/BellTeam' })).workspaceRoot, '/Volumes/Work/BellTeam')
+
+  const before = statuses()
+  await core.registry.put({ terminalId: 'owner-macbook', workspaceRoot: '/Volumes/Work/BellTeam' })
+  assert.equal(statuses(), before, 'an unchanged root is not probed again')
+
+  native.connectError = Object.assign(new Error('x'), { code: 'UNREACHABLE' })
+  native.pathResult = () => ({ exists: true, directory: true, writable: true })
+  assert.equal((await core.registry.put({ terminalId: 'owner-macbook', workspaceRoot: '/Volumes/Other/BellTeam' })).workspaceRoot, '/Volumes/Other/BellTeam', 'asleep: saved unchecked')
+})
+
 test('authorize: no password before trust; one consume to authorize-key; stale or superseded cards are dropped', async t => {
   const { core, native, credentials } = await setup(t)
   await core.registry.put({ terminalId: 'friend-mac', host: '192.168.1.40', user: 'yui', os: 'macos', accountOwner: 'terminal-owner' })

@@ -1,6 +1,6 @@
 import { dirname } from 'node:path'
 import { createTerminalRegistry, INTERNAL_FIELDS } from './registry.mjs'
-import { OS_LABEL } from './paths.mjs'
+import { OS_LABEL, isTerminalPath, workspaceRootOf } from './paths.mjs'
 import { message } from './messages.mjs'
 import { createTerminalConnection } from './connection.mjs'
 import { createRemoteTerminalProcesses } from './remote-process.mjs'
@@ -111,6 +111,13 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
   // Internal writes (key setting) may carry the internal fields. Callers hold the terminal's serial slot.
   async function save(input, confirmHostKey) {
     const existing = input.terminalId ? await registry.target(input.terminalId) : null
+    // h01: a changed workspaceRoot on a registered, unchanged-target terminal is checked on the host now; unreachable = saved unchecked.
+    if (existing && typeof input.workspaceRoot === 'string' && input.workspaceRoot && input.workspaceRoot !== workspaceRootOf(existing)
+      && !['host', 'user', 'port', 'os'].some(field => field in input && input[field] !== existing[field]) && isTerminalPath(existing.os, input.workspaceRoot)) {
+      const checked = await connection.checkWorkspaceRoot({ terminalId: input.terminalId, workspaceRoot: input.workspaceRoot })
+      if (checked.reason === 'FOLDER_INSIDE_GIT_REPO' || checked.reason === 'FOLDER_NOT_DIRECTORY')
+        throw Object.assign(new Error(checked.reason), { code: checked.reason, status: 409, ...(checked.action ? { action: checked.action } : {}) })
+    }
     // A native key bound by bind_terminal_key replaces a secret key's source.
     if (existing && input.sshKeyRef && !('keySource' in input)) Object.assign(input, { keySource: null, sshKeyRequest: null })
     // A new host/user/port is a new target: its Aiterm binding, trust and pending key requests belong to the old one.
@@ -302,6 +309,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     keys: { request: requestKey, remove: removeKey, authorize: authorizeKey },
     folder: request => connection.folder(request),
     workspace: request => connection.workspace(request),
+    docs: { sync: request => connection.docsSync(request) },
     folders: request => connection.folders(request),
     trust: { attest },
     connection,

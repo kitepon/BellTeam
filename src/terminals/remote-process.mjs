@@ -145,15 +145,18 @@ export function createRemoteTerminalProcesses({ project, connectClient = () => s
 
     // Option A (2026-12-03): one command in the Bot's project folder over the pinned ssh. The value is this process's stdin only; the
     // command line holds the folder, the command and its args (no secret). The error keeps a fixed code, never ssh's text.
-    async runRemote({ remote, cwd, command, args = [], input, timeoutMs, maxBuffer = 1024 * 1024 }) {
+    async runRemote({ remote, os, cwd, command, args = [], input, timeoutMs, maxBuffer = 1024 * 1024 }) {
       const quote = word => `'${String(word).replaceAll("'", "'\\''")}'`
+      // A Windows terminal's ssh shell is cmd: every word goes inside double quotes, so a word cmd would interpret is refused, never escaped.
+      const winQuote = word => { if (/["%^&|<>!\r\n\0]/.test(word)) throw Object.assign(new Error('COMMAND_INVALID'), { code: 'COMMAND_INVALID' }); return `"${word}"` }
+      const line = os === 'windows' ? `cd /d ${winQuote(cwd)} && ${[command, ...args].map(winQuote).join(' ')}` : `cd ${quote(cwd)} && exec ${[command, ...args].map(quote).join(' ')}`
       const { host, user, port, ssh } = remote
       const options = ['-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', `UserKnownHostsFile=${ssh.known_hosts_file}`,
         ...(ssh.host_key_alias ? ['-o', `HostKeyAlias=${ssh.host_key_alias}`] : []), '-o', `IdentityAgent=${ssh.identity_agent}`,
         '-o', 'ForwardAgent=no', '-o', 'ClearAllForwardings=yes', '-p', String(port)]
       let result
       try {
-        result = await run('/usr/bin/env', ['ssh', ...options, `${user}@${host}`, '--', `cd ${quote(cwd)} && exec ${[command, ...args].map(quote).join(' ')}`],
+        result = await run('/usr/bin/env', ['ssh', ...options, `${user}@${host}`, '--', line],
           { input, acceptNonzero: true, maxBuffer, signal: AbortSignal.timeout(timeoutMs) })
       } catch (error) {
         const code = error?.code === 'ABORT_ERR' ? 'TERMINAL_TIMEOUT' : error?.code === 'SEAT_BUFFER_EXCEEDED' ? 'OUTPUT_TOO_LARGE' : 'TERMINAL_UNAVAILABLE'

@@ -1,7 +1,10 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
+import fs from 'node:fs'
+import nodePath from 'node:path'
 import { message } from './messages.mjs'
 import { OS_LABEL, childPath, isEntryName, isTerminalPath, parentPath, workspaceRootOf } from './paths.mjs'
 import { parseExport } from './trust-copy.mjs'
+import { LIMITS, exportLocal, importLocal, remoteCommand } from './docs-sync.mjs'
 
 export const CONNECTION_CODES = ['TERMINAL_UNAVAILABLE', 'CREDENTIAL_UNAVAILABLE', 'TARGET_MISMATCH', 'TERMINAL_TARGET_CHANGED']
 const MESSAGES = {
@@ -96,7 +99,7 @@ function classify(error, target) {
 // Trony ruling (2026-11-09 16:1x JST): ONE launch path. Execution passes the returned `terminal` + `cwd` to Aiterm's own
 // agent_launch; send/wait/transcript go through Aiterm like a local seat. terminals opens a remote process only for
 // reachability (open -> close) and C8 upkeep (version/update/install, login for codex/grok), never for a seat.
-export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 } } = {}) {
+export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, botsRoot = '/srv/bellteam/bots', now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 } } = {}) {
   if (!registry?.target || typeof secrets?.withResolved !== 'function' || typeof native?.connect !== 'function') throw new TypeError('Invalid terminal connection configuration')
   const wanted = new Map() // terminalId -> probe state
   const maintenance = new Map()
@@ -531,6 +534,25 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }))
   }
 
+  // One command, re-checking the registry generation before and after it.
+  const stepper = (session, current) => async (op, args) => { if (!current()) throw failure('TERMINAL_UNAVAILABLE'); const answer = await session.command(op, args); if (!current()) throw failure('TERMINAL_UNAVAILABLE'); return answer }
+  const insideGit = async (run, os, root) => {
+    for (let dir = root; dir; dir = parentPath(os, dir)) if ((await run('path_status', { path: childPath(os, dir, '.git') }))?.exists) return true
+    return false
+  }
+  // Save-time check of a candidate workspaceRoot on the terminal as registered (h01): inside a Git work tree, or a file in the way, is refused;
+  // anything else (asleep, no key, unreachable) is only a reason and the caller saves unchecked. Creates nothing.
+  const checkWorkspaceRoot = ({ terminalId, workspaceRoot } = {}) => track(() => {
+    const observation = { terminalId, observedAt: now().toISOString(), workspaceRoot: workspaceRoot ?? null, reason: null }
+    return onFolder(terminalId, observation, null, {}, null, async (session, record, current) => {
+      if (!isTerminalPath(record.os, workspaceRoot)) throw invalidPath()
+      const run = stepper(session, current)
+      if (await insideGit(run, record.os, workspaceRoot)) return 'FOLDER_INSIDE_GIT_REPO'
+      const status = await run('path_status', { path: workspaceRoot })
+      return status?.exists && !status.directory ? 'FOLDER_NOT_DIRECTORY' : null
+    })
+  })
+
   // Terminal workspace root (Owner ruling 2026-12-09 19:14 JST): with the existing path_status/make_dir only (no Aiterm op), refuse a root that is or lies
   // inside a Git work tree (a `.git` at or above it), then make <root>/bots/<botId>/{docs,work,environment,assets,assets/character-sheet} and <root>/shared.
   // Idempotent, so launch and startup repeat it. Availability is a reason, never a throw.
@@ -548,9 +570,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       const os = record.os
       const root = observation.workspaceRoot
       // A registry change in flight (or a sleeping host that answers late) never yields a ready receipt for the old workspace.
-      const run = async (op, args) => { if (!current()) throw failure('TERMINAL_UNAVAILABLE'); const answer = await session.command(op, args); if (!current()) throw failure('TERMINAL_UNAVAILABLE'); return answer }
-      for (let dir = root; dir; dir = parentPath(os, dir))
-        if ((await run('path_status', { path: childPath(os, dir, '.git') }))?.exists) return 'FOLDER_INSIDE_GIT_REPO'
+      const run = stepper(session, current)
+      if (await insideGit(run, os, root)) return 'FOLDER_INSIDE_GIT_REPO'
       if (botId === undefined) return null
       const bot = childPath(os, childPath(os, root, 'bots'), botId)
       const at = (...names) => names.reduce((dir, name) => childPath(os, dir, name), bot)
@@ -565,6 +586,58 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       return null
     }, guard))
   }
+
+  // docs/ transfer (h01): container <-> terminal and terminal A -> terminal B, by Bot id only. The terminal's docs folder is
+  // <workspaceRoot>/bots/<botId>/docs (made first by `workspace`, which also refuses a root inside a Git work tree); the container's is
+  // <botsRoot>/<botId>/docs. Export reads, import adds files that are missing and reports (never overwrites) the ones that differ, nothing is
+  // deleted, so a failure leaves the source whole. Bounded by LIMITS; a Windows terminal runs the same script through cmd. Reasons, never throws.
+  const DOCS_MAX_MS = 5 * 60 * 1000
+  const docsPlace = async (side, botId) => {
+    if (side === 'container') return { dir: nodePath.join(botsRoot, botId, 'docs') }
+    const ready = await workspace({ terminalId: side, botId })
+    if (ready.reason || !ready.botDir?.ready) return { reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', action: ready.action }
+    // The checked workspace and everything run afterwards are one registry state: the pin of the receipt is re-verified against a fresh read here and again
+    // right before the ssh (docsRun), so a target resolved separately can never belong to another revision, host or root.
+    const place = { dir: ready.botDir.docs, cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
+    const record = await docsPinned(side, place)
+    return record ? { ...place, record } : { reason: 'TERMINAL_TARGET_CHANGED' }
+  }
+  const docsPinned = async (terminalId, place) => {
+    const record = await registry.target(terminalId).catch(() => null)
+    return record && !disposed && workspacePin(record, generations.get(terminalId) ?? 0) === place.pin ? record : null
+  }
+  const docsRun = async (place, mode, bundle) => {
+    if (!place.record) return mode === 'export' ? { ok: await exportLocal(fs, nodePath, { createHash, randomBytes }, place.dir) } : { ok: await importLocal(fs, nodePath, { createHash, randomBytes }, place.dir, bundle) }
+    const built = await remoteForNow(place.record.terminalId)
+    if (!built.remote) return { reason: built.reason }
+    if (!await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' }
+    const answer = await native.runRemote({ remote: built.remote, os: place.record.os, cwd: place.cwd, ...remoteCommand(mode, place.dir),
+      input: mode === 'import' ? JSON.stringify(bundle) : '', timeoutMs: DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
+    if (answer.exitCode !== 0) return { reason: 'DOCS_NODE_UNAVAILABLE' }
+    let parsed = null
+    try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
+    if (mode === 'export' && !await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' } // a stale source is never imported
+    return parsed?.ok ? { ok: parsed.ok } : { reason: typeof parsed?.error === 'string' && /^DOCS_[A-Z_]+$/.test(parsed.error) ? parsed.error : 'DOCS_IO_FAILED' }
+  }
+  const docsSync = request => track(async () => {
+    const { botId, from, to } = request ?? {}
+    const bad = side => side !== 'container' && !(typeof side === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/.test(side))
+    if (typeof botId !== 'string' || !BOT_ID.test(botId) || bad(from) || bad(to) || from === to) throw Object.assign(new Error('docs sync needs a botId and two different sides: "container" or a terminal id'), { code: 'INVALID_DOCS_SYNC', status: 400 })
+    const result = { botId, from, to, observedAt: now().toISOString(), reason: null }
+    try {
+      const source = await docsPlace(from, botId)
+      if (source.reason) return { ...result, reason: source.reason, ...(source.action ? { action: source.action } : {}) }
+      const exported = await docsRun(source, 'export')
+      if (exported.reason) return { ...result, reason: exported.reason }
+      const target = await docsPlace(to, botId)
+      if (target.reason) return { ...result, reason: target.reason, ...(target.action ? { action: target.action } : {}) }
+      const imported = await docsRun(target, 'import', { files: exported.ok.files })
+      if (imported.reason) return { ...result, reason: imported.reason }
+      return { ...result, sourceExists: exported.ok.exists, sourceFiles: exported.ok.files.length, skipped: exported.ok.skipped, ...imported.ok }
+    } catch (error) {
+      return { ...result, reason: ['TERMINAL_TIMEOUT', 'OUTPUT_TOO_LARGE', 'COMMAND_INVALID'].includes(error?.code) ? error.code : 'TERMINAL_UNAVAILABLE' }
+    }
+  })
 
   // S6: the member editor's folder picker. Read only; an unreachable terminal is a reason, never an empty list.
   const folders = request => {
@@ -670,6 +743,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     check,
     folder,
     workspace,
+    checkWorkspaceRoot,
+    docsSync,
     folders,
     authorize,
     generation: terminalId => generations.get(terminalId) ?? 0,

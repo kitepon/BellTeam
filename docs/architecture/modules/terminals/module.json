@@ -10,6 +10,8 @@
     "connection",
     "trust",
     "folder",
+    "workspace",
+    "docs-transfer",
     "privilege",
     "maintenance"
   ],
@@ -32,6 +34,7 @@
     "src/terminals/registry.mjs",
     "src/terminals/connection.mjs",
     "src/terminals/remote-process.mjs",
+    "src/terminals/docs-sync.mjs",
     "src/terminals/paths.mjs",
     "src/terminals/trust-copy.mjs",
     "src/terminals/credential-agent.mjs",
