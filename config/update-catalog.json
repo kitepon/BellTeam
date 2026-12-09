@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T02:47:17Z",
-  "expiresAt": "2026-12-16T02:47:17Z",
+  "publishedAt": "2026-12-09T03:06:36Z",
+  "expiresAt": "2026-12-16T03:06:36Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66",
-      "versionId": "fd50d2bad429f7ee10eb707adcd49a328a505477c8d1896340f8b5162afaa6f2",
+      "sourceCommit": "4f4661bb96c30372cef724a8c56b66ea1bab3754",
+      "versionId": "4ae7109a4e447f1dcb5455eed18a912b5b730ef260dc5d4c130fafa5b606dacd",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T024215Z/execution-00ab68251f5029c4e466205cc257bd72f36c2d66-linux-amd64.tar.gz",
-          "bytes": 4066481,
-          "sha256": "fd50d2bad429f7ee10eb707adcd49a328a505477c8d1896340f8b5162afaa6f2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T030342Z/execution-4f4661bb96c30372cef724a8c56b66ea1bab3754-linux-amd64.tar.gz",
+          "bytes": 4067911,
+          "sha256": "4ae7109a4e447f1dcb5455eed18a912b5b730ef260dc5d4c130fafa5b606dacd"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T024215Z/execution-00ab68251f5029c4e466205cc257bd72f36c2d66-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "159582b2e0021b0ef2fad6848f41b38e960798e31afd6aee65e6e9f63a8afa16"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T030342Z/execution-4f4661bb96c30372cef724a8c56b66ea1bab3754-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11040,
+          "sha256": "131c2c2f7ece1451b475339f57910e7de63b7c09f2ac608b1fc10cfa1a12f1c6"
         },
-        "signerCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66"
+        "signerCommit": "4f4661bb96c30372cef724a8c56b66ea1bab3754"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Claude の1つ目の枠だけログインしている時でも、利用上限に達したら設定済みの代替へ切り替わるようにします。"
+        "利用上限に達した時の代替切り替えを見直しました。切り替え先も上限なら飛ばし、代替が無い間は呼び出さずに待ち、上限が明けたら自動で再開します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66",
-      "versionId": "822bd1fec4f5fb704fce6fdc8874bebca1b4af3ca7c0e0749d939e4cc8bea6c7",
+      "sourceCommit": "4f4661bb96c30372cef724a8c56b66ea1bab3754",
+      "versionId": "70dd756e40994a413756d186fe72c8a850bd988a5070e409dccc7849a180ff0b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T024215Z/execution-00ab68251f5029c4e466205cc257bd72f36c2d66-linux-arm64.tar.gz",
-          "bytes": 4066481,
-          "sha256": "822bd1fec4f5fb704fce6fdc8874bebca1b4af3ca7c0e0749d939e4cc8bea6c7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T030342Z/execution-4f4661bb96c30372cef724a8c56b66ea1bab3754-linux-arm64.tar.gz",
+          "bytes": 4067911,
+          "sha256": "70dd756e40994a413756d186fe72c8a850bd988a5070e409dccc7849a180ff0b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T024215Z/execution-00ab68251f5029c4e466205cc257bd72f36c2d66-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10895,
-          "sha256": "11de4e9d97bdff2c80e6c91c8262036449182848157f9aa9bf6a84b322c40d8b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T030342Z/execution-4f4661bb96c30372cef724a8c56b66ea1bab3754-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10989,
+          "sha256": "3f4269721ed6bedf661af2e68b603a0dcb8bb8c37c73f6a646f70cc6ed0cd712"
         },
-        "signerCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66"
+        "signerCommit": "4f4661bb96c30372cef724a8c56b66ea1bab3754"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Claude の1つ目の枠だけログインしている時でも、利用上限に達したら設定済みの代替へ切り替わるようにします。"
+        "利用上限に達した時の代替切り替えを見直しました。切り替え先も上限なら飛ばし、代替が無い間は呼び出さずに待ち、上限が明けたら自動で再開します。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66",
-      "versionId": "sha256:55e20dd1d62353ad583228adb999d998ed467b8217d180600ac893e8023d6dae",
+      "sourceCommit": "4f4661bb96c30372cef724a8c56b66ea1bab3754",
+      "versionId": "sha256:64cff76eb470009e6f241d7647f74dba57d65f13dee80ee4ca488c40269f1383",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:55e20dd1d62353ad583228adb999d998ed467b8217d180600ac893e8023d6dae"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:64cff76eb470009e6f241d7647f74dba57d65f13dee80ee4ca488c40269f1383"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Claude の1つ目の枠だけログインしている時でも、利用上限に達したら設定済みの代替へ切り替わるようにします。"
+        "利用上限に達した時の代替切り替えを見直しました。切り替え先も上限なら飛ばし、代替が無い間は呼び出さずに待ち、上限が明けたら自動で再開します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66",
-      "versionId": "sha256:55e20dd1d62353ad583228adb999d998ed467b8217d180600ac893e8023d6dae",
+      "sourceCommit": "4f4661bb96c30372cef724a8c56b66ea1bab3754",
+      "versionId": "sha256:64cff76eb470009e6f241d7647f74dba57d65f13dee80ee4ca488c40269f1383",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:55e20dd1d62353ad583228adb999d998ed467b8217d180600ac893e8023d6dae"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:64cff76eb470009e6f241d7647f74dba57d65f13dee80ee4ca488c40269f1383"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Claude の1つ目の枠だけログインしている時でも、利用上限に達したら設定済みの代替へ切り替わるようにします。"
+        "利用上限に達した時の代替切り替えを見直しました。切り替え先も上限なら飛ばし、代替が無い間は呼び出さずに待ち、上限が明けたら自動で再開します。"
       ]
     },
     {
