@@ -2568,17 +2568,20 @@ export class AitermTransport {
     } catch (error) {
       // Aiterm returns its fork_from refusals only as text "aiterm: FORK_*: ..." (no _meta code); they come before any seat.
       const refusal = !error?.code && /^aiterm: (FORK_[A-Z_]+):/u.exec(error?.message ?? '')?.[1]
-      // 409, not 503: the target has nothing to fork (fork.md); a 503 would be recorded as a server outage.
-      if (refusal) Object.assign(error, { code: refusal, effect: 'not_started', status: refusal === 'FORK_INVALID' ? 400 : 409 })
       try {
         const uuid = id => typeof id === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(id) ? id : null
-        const code = aitermCode(error)
+        const returned = error?.aitermResponseReturned === true
+        const knownRefusal = startupStage === 'agent_launch' && returned
+          && ['FORK_SOURCE_UNAVAILABLE', 'FORK_INVALID', 'FORK_UNSUPPORTED'].includes(refusal) ? refusal : null
+        const code = error?.aitermErrorCode ?? error?.code ?? knownRefusal
         process.stderr.write(`BellTeam fork startup failure: ${JSON.stringify({
           fork_id: uuid(forkId), delivery_id: uuid(deliveryId), stage: startupStage,
-          request_phase: mcpRequestContext(error)?.phase ?? null, returned: error?.aitermResponseReturned === true,
+          request_phase: mcpRequestContext(error)?.phase ?? null, returned,
           code: Number.isSafeInteger(code) || typeof code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(code) ? code : null,
         })}\n`)
       } catch { /* Observability must not change the refusal or cleanup. */ }
+      // 409, not 503: the target has nothing to fork (fork.md); a 503 would be recorded as a server outage.
+      if (refusal) Object.assign(error, { code: refusal, effect: 'not_started', status: refusal === 'FORK_INVALID' ? 400 : 409 })
       // A receipt means a seat exists, whatever the error: it is closed.
       if (!receipt && (error?.effect === 'not_started' || error?.effect === 'not_issued')) issued = false
       await close()

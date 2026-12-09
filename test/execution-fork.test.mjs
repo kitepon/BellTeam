@@ -177,6 +177,29 @@ test('a remote preparation failure logs its stage without launching or logging a
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
+test('fork startup does not record codes derived from untyped error text', async t => {
+  const written = []
+  t.mock.method(process.stderr, 'write', line => { written.push(String(line)); return true })
+  const localError = new Error('PRIVATE_PREFIX: local error detail')
+  const nativeError = Object.assign(new Error('aiterm: FORK_PRIVATE_PREFIX: native error detail'), { aitermResponseReturned: true })
+  const cases = [
+    { error: localError, stage: 'remote_preparation', options: {
+      bot: { terminalId: 'fox-windows' }, remoteSeats: { prepare: async () => { throw localError } },
+    } },
+    { error: nativeError, stage: 'agent_launch', options: { launch: () => { throw nativeError } } },
+  ]
+  for (const { error, stage, options } of cases) {
+    const { root, transport, member } = await fixture(options)
+    try {
+      await assert.rejects(transport.forkInquiry(member, 'question', { forkId: 'f-1' }), failure => failure === error)
+      assert.deepEqual(JSON.parse(written.pop().slice('BellTeam fork startup failure: '.length)), {
+        fork_id: null, delivery_id: null, stage, request_phase: null,
+        returned: error === nativeError, code: null,
+      })
+    } finally { await rm(root, { recursive: true, force: true }) }
+  }
+})
+
 test('remote fork: credential kind fork, same MCP config shape, no launch notice, credential revoked at close', async () => {
   const log = []
   const remoteSeats = new RemoteSeats({
