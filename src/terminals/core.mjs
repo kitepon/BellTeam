@@ -1,6 +1,7 @@
 import { dirname } from 'node:path'
 import { createTerminalRegistry, INTERNAL_FIELDS } from './registry.mjs'
 import { OS_LABEL } from './paths.mjs'
+import { message } from './messages.mjs'
 import { createTerminalConnection } from './connection.mjs'
 import { createRemoteTerminalProcesses } from './remote-process.mjs'
 
@@ -156,8 +157,8 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
 
   // Key setting (Trony ruling): Mika's Owner secret card; the value never passes through terminals.
   // label = the secret card heading the Owner reads (Japanese).
-  const KINDS = { ssh: { purpose: 'terminal.ssh', ref: 'sshKeyRef', source: 'keySource', request: 'sshKeyRequest', label: 'SSH鍵' },
-    sudo: { purpose: 'terminal.sudo', ref: 'sudoKeyRef', source: 'sudoKeySource', request: 'sudoKeyRequest', label: 'sudoパスワード' } }
+  const KINDS = { ssh: { purpose: 'terminal.ssh', ref: 'sshKeyRef', source: 'keySource', request: 'sshKeyRequest', label: 'kind.ssh' },
+    sudo: { purpose: 'terminal.sudo', ref: 'sudoKeyRef', source: 'sudoKeySource', request: 'sudoKeyRequest', label: 'kind.sudo' } }
   const PURPOSES = Object.fromEntries(Object.values(KINDS).map(kind => [kind.purpose, kind]))
   const keyError = (code, status, message) => Object.assign(new Error(message), { code, status })
 
@@ -170,8 +171,8 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     return { kind, record }
   }
 
-  const requestKey = (terminalId, kindName) => serial(terminalId, () => requestKeyNow(terminalId, kindName))
-  async function requestKeyNow(terminalId, kindName) {
+  const requestKey = (terminalId, kindName, locale) => serial(terminalId, () => requestKeyNow(terminalId, kindName, locale))
+  async function requestKeyNow(terminalId, kindName, locale) {
     const { kind, record } = await keyTarget(terminalId, kindName)
     const patch = { terminalId }
     // Aiterm needs a binding for target + trust: reuse the native one, else create a keyless binding.
@@ -181,7 +182,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
         : await native().register({ host: record.host, user: record.user, port: record.port })
           .catch(() => { throw keyError('TERMINAL_UNAVAILABLE', 503, 'Aiterm could not create the terminal binding; update Aiterm on BellTeam and try again') })
     }
-    const { secretRequest } = await credentials.requestTerminalKey({ terminalId, purpose: kind.purpose, label: `端末 ${terminalId} の${kind.label}` })
+    const { secretRequest } = await credentials.requestTerminalKey({ terminalId, purpose: kind.purpose, label: message('secret.label', { id: terminalId, kind: message(kind.label, {}, locale) }, locale) })
     // Conditional on the snapshot's target: a target change by another writer (trust rebind) would make this binding wrong.
     const saved = await registry.update(terminalId, { ...Object.fromEntries(Object.entries(patch).filter(([key]) => key !== 'terminalId')), [kind.request]: secretRequest.id },
       stored => stored.host === record.host && stored.user === record.user && stored.port === record.port)
@@ -203,15 +204,15 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
   // after a restart Mika's login handles are revoked, so the app simply asks again.
   const logins = new Map() // terminalId -> {requestId, generation}
   const authorizations = new Map() // terminalId -> {requestId, outcome, observedAt}
-  const authorizeKey = terminalId => serial(terminalId, async () => {
+  const authorizeKey = (terminalId, locale) => serial(terminalId, async () => {
     if (typeof credentials?.requestTerminalKey !== 'function') throw keyError('CREDENTIAL_UNAVAILABLE', 503, 'The secret input is not available now; try again later')
     const record = await registry.target(terminalId)
     if (!record) throw keyError('TERMINAL_NOT_FOUND', 404, 'Terminal not found; list_terminals shows the registered terminalIds')
     // No password is asked before the host is trusted (secret exposure to the wrong target); exit: 「このMacを確かめる」 / 「このPCを確かめる」.
-    if (!record.hostTrust) throw Object.assign(keyError('HOST_TRUST_MISSING', 409, 'Confirm this terminal first, then authorize the key'), { action: `先にこの${OS_LABEL[record.os] ?? '端末'}を確かめてください` })
-    if (!record.sshKeyRef) throw Object.assign(keyError('SSH_KEY_UNSET', 409, 'Set the SSH key first, then authorize it'), { action: '先にSSH鍵を設定してください' })
+    if (!record.hostTrust) throw Object.assign(keyError('HOST_TRUST_MISSING', 409, 'Confirm this terminal first, then authorize the key'), { action: message('core.confirmFirst', { os: OS_LABEL[record.os] ?? message('os.unknown') }) })
+    if (!record.sshKeyRef) throw Object.assign(keyError('SSH_KEY_UNSET', 409, 'Set the SSH key first, then authorize it'), { action: message('core.sshFirst') })
     const generation = connection.generation(terminalId)
-    const { secretRequest } = await credentials.requestTerminalKey({ terminalId, purpose: 'terminal.login', label: `端末 ${terminalId} の${OS_LABEL[record.os] ?? '端末'}のログインパスワード`, os: record.os })
+    const { secretRequest } = await credentials.requestTerminalKey({ terminalId, purpose: 'terminal.login', label: message('secret.loginLabel', { id: terminalId, os: OS_LABEL[record.os] ?? message('os.unknown') }, locale), os: record.os })
     logins.set(terminalId, { requestId: secretRequest.id, generation })
     return { secretRequest }
   })

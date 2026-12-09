@@ -2,9 +2,11 @@
 export const EVENT_KEEPALIVE_MS = 25000
 // 一つの変更で複数の監視が続けて鳴る。この間の知らせは1件にまとめる。
 export const MESSAGE_EVENT_WINDOW_MS = 50
+// Update Center texts follow each subscriber's Accept-Language (update-center-messages.mjs); other topics carry no localized text.
+import { localizeUpdateJson } from './update-center-messages.mjs'
 
 export function createMessageEvents({ store, secretRequests, ownerQuestions, machineStream = null, seatApprovals = null, rooms, bots, transport, aiControl, updateCenter, eventKeepalive, messageEventWindow }) {
-  const subscribers = new Set()
+  const subscribers = new Set(), languages = new WeakMap()
   let closeWatch = null
   let pendingNotify = null
   let updateRead = null, updatePending = false
@@ -17,6 +19,7 @@ export function createMessageEvents({ store, secretRequests, ownerQuestions, mac
     })
     response.write('event: ready\ndata: {}\n\n')
     subscribers.add(response)
+    languages.set(response, request.headers?.['accept-language'])
     // 知らせの無い間も流れを止めない。アプリ（URLSessionの既定60秒）や途中の中継が、黙った接続を時間切れにするため。
     const keepalive = setInterval(() => response.write(': keepalive\n\n'), eventKeepalive)
     request.on('close', () => {
@@ -25,7 +28,12 @@ export function createMessageEvents({ store, secretRequests, ownerQuestions, mac
     })
   }
   const writeEvent = data => {
-    for (const subscriber of subscribers) if (!subscriber.writableEnded) subscriber.write(`event: messages\ndata: ${JSON.stringify(data)}\n\n`)
+    const texts = new Map()
+    for (const subscriber of subscribers) if (!subscriber.writableEnded) {
+      const language = data.type === 'updates' ? languages.get(subscriber) : undefined
+      if (!texts.has(language)) texts.set(language, JSON.stringify(language === undefined ? data : localizeUpdateJson(data, language)))
+      subscriber.write(`event: messages\ndata: ${texts.get(language)}\n\n`)
+    }
   }
   const notifyNow = data => writeEvent({ at: new Date().toISOString(), topics: data.type ? [data.type] : [], botIds: [], roomIds: [], ...data, all: true })
   const startMessageWatch = async () => {
