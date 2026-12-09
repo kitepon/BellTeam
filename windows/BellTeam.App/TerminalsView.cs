@@ -675,7 +675,7 @@ internal sealed class TerminalEditorView : EditorFormView
         Terminal saved;
         try { saved = await model.SaveAsync(draft.TerminalId, draft, Token); }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
-        catch (Exception error) { SetError(TerminalErrorText.Message(error)); return; }
+        catch (Exception error) { SetError(TerminalErrorText.Message(error, draft.Os)); return; }
         // S2 once right after a new terminal was saved; the model attests only an untrusted terminal whose host is this PC.
         if (initial is null) _ = model.AttestOnce(saved);
         Close();
@@ -737,7 +737,7 @@ internal sealed class HostKeyView : EditorFormView
         answer.Text = "";
         try { await model.ConfirmHostKeyAsync(terminal.TerminalId, entered, Token); }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
-        catch (Exception error) { answer.Text = TerminalErrorText.Message(error); return; }
+        catch (Exception error) { answer.Text = TerminalErrorText.Message(error, terminal.Os); return; }
         Close();
     });
 }

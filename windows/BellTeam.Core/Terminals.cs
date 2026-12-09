@@ -391,7 +391,7 @@ public static class TerminalErrorText
                         "port" => CoreStrings.Terminals_Message_3,
                         "terminalId" => CoreStrings.Terminals_Message_4,
                         "accountOwner" => CoreStrings.Terminals_Message_5,
-                        "workspaceRoot" => CoreStrings.MemberFolders_Refusal_2,
+                        "workspaceRoot" => Member("BOT_PROJECT_ROOT_INVALID", os)!,
                         _ => CoreStrings.Terminals_Message_6
                     };
                 case "TERMINAL_NOT_FOUND": return CoreStrings.Terminals_Explanation_8;

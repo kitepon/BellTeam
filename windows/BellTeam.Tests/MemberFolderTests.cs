@@ -225,6 +225,10 @@ public sealed class MemberFolderTests
         Assert.Contains("Windows PC", TerminalErrorText.Member("FOLDER_INSIDE_GIT_REPO", "windows"));
         Assert.Contains("Mac", TerminalErrorText.Message(new BellApiException("x", System.Net.HttpStatusCode.BadRequest, "FOLDER_INSIDE_GIT_REPO")));
         Assert.Null(TerminalErrorText.Member("FOLDER_SOMETHING_NEW", "windows"));
+        var invalid = new BellApiException("BellTeam: workspaceRoot must be absolute", System.Net.HttpStatusCode.BadRequest, "INVALID_TERMINAL");
+        Assert.Equal(TerminalErrorText.Member("BOT_PROJECT_ROOT_INVALID", "windows"), TerminalErrorText.Message(invalid, "windows"));
+        Assert.Equal(TerminalErrorText.Member("BOT_PROJECT_ROOT_INVALID", "linux"), TerminalErrorText.Message(invalid, "linux"));
+        Assert.NotEqual(TerminalErrorText.Message(invalid, "windows"), TerminalErrorText.Message(invalid, "linux"));
     }
 
     [Fact]
