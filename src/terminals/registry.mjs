@@ -119,7 +119,7 @@ export function createTerminalRegistry({ stateRoot, onChange } = {}) {
         if (records.some(item => item.terminalId === terminalId)) throw invalid('Terminal already registered; to change it call register_terminal again with only the fields to change', 'TERMINAL_EXISTS')
         const record = { ...candidate, terminalId, revision: 1 }
         records.push(record)
-        return { changed: true, value: projection(record), event: { terminalId: record.terminalId, revision: record.revision, removed: false } }
+        return { changed: true, value: projection(record), event: { terminalId: record.terminalId, revision: record.revision, removed: false, workspaceRootChanged: true } }
       })
     },
     // `expect(stored)` makes the write conditional inside the writer: false -> no change, result null.
@@ -135,8 +135,9 @@ export function createTerminalRegistry({ stateRoot, onChange } = {}) {
         for (const field of ['sshKeyRef', 'sudoKeyRef', 'hostTrust', 'workspaceRoot', ...INTERNAL_FIELDS]) if (record[field] === null) delete record[field]
         if (record.workspaceRoot === '') delete record.workspaceRoot
         validate(record, true)
+        const workspaceRootChanged = workspaceRootOf(record) !== workspaceRootOf(records[index])
         records[index] = record
-        return { changed: true, value: projection(record), event: { terminalId, revision: record.revision, removed: false } }
+        return { changed: true, value: projection(record), event: { terminalId, revision: record.revision, removed: false, workspaceRootChanged } }
       })
     },
     // The copy is derived data, not identity: no revision bump and no change event (a change event would re-target every launch in flight).

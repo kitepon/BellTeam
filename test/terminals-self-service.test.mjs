@@ -113,6 +113,16 @@ test('workspaceRoot: OS default, stored override, native-form validation and a r
   assert.deepEqual([moved.workspaceRoot, moved.revision > before], ['/Volumes/Work/BellTeam', true])
   assert.equal((await core.registry.put({ terminalId: 'owner-macbook', workspaceRoot: '' })).workspaceRoot, '/Users/kite/BellTeam', 'empty returns to the default')
   assert.equal((await core.registry.put({ ...mac, terminalId: 'mac-2', workspaceRoot: '' })).workspaceRoot, '/Users/kite/BellTeam')
+  const seen = []
+  const stop = core.watchWorkspaceRoot(event => seen.push(event.terminalId))
+  await core.registry.put({ terminalId: 'mac-2', workspaceRoot: '/Volumes/Work/BellTeam' })
+  await core.registry.put({ terminalId: 'mac-2', accountOwner: 'terminal-owner' })
+  await core.registry.put({ terminalId: 'mac-2', workspaceRoot: '/Volumes/Work/BellTeam' })
+  await core.registry.put({ terminalId: 'mac-2', user: 'kite2', workspaceRoot: '' })
+  await core.registry.remove('mac-2')
+  stop()
+  await core.registry.remove('lab')
+  assert.deepEqual(seen, ['mac-2', 'mac-2', 'mac-2'], 'root change, default change by user, removal; not an unrelated edit or the same root; none after unsubscribe')
 })
 
 test('workspace: Git ancestor refused, else bots/<botId> layout and shared made parents first on Mac and Windows', async t => {
