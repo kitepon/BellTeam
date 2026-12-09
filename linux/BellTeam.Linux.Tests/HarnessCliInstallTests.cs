@@ -64,8 +64,9 @@ public sealed class HarnessCliInstallTests
     {
         var done = AuthenticationProgress.Done;
         var absent = new HarnessCliInstall { State = "not_installed" };
-        var status = SettingsSummary.Ai([new("claude", "Claude", null, done), new("codex", "Codex", null, AuthenticationProgress.Unknown, Install: absent), new("grok", "Grok", null, AuthenticationProgress.NeedsLogin)]);
+        var status = SettingsSummary.Ai([new("claude", "Claude", null, done), new("codex", "Codex", null, AuthenticationProgress.Unknown, Install: absent), new("grok", "Grok", null, AuthenticationProgress.Failed("x"))]);
         Assert.Equal("Codexがまだ入っていません（ほか1件）", status.Line); Assert.Equal("未導入", status.Badge); Assert.True(status.NeedsAttention);
+        Assert.Equal("Codexがまだ入っていません", SettingsSummary.Ai([new("claude", "Claude", null, done), new("codex", "Codex", null, AuthenticationProgress.Unknown, Install: absent), new("grok", "Grok", null, AuthenticationProgress.NeedsLogin)]).Line);
         Assert.Equal(new SettingsRoute(BellTeam.Core.SettingsPage.Ai, "codex", null), status.AttentionRoute);
         var installing = SettingsSummary.Ai([new("codex", "Codex", null, AuthenticationProgress.Unknown, Install: absent with { State = "installing", Busy = true })]);
         Assert.False(installing.NeedsAttention); Assert.Equal("認証の状態を確認しています", installing.Line);
