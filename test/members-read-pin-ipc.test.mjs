@@ -121,6 +121,41 @@ test('readonly effects reject mutation and a different room before calling the p
   f.result(message, { schedules: [] }); await request; f.gate.finishReadPin(pin)
 })
 
+test('workspace lookup is permitted on profile pins, but provisioning requires a create or update lease', async t => {
+  const calls = []
+  const f = fixture(t, {
+    validateEffect: () => true,
+    onEffect(method, params) { calls.push([method, params]); return null },
+  })
+  for (const [index, method] of ['profile.read', 'owner.read'].entries()) {
+    const pin = f.gate.enterReadPin(method)
+    const request = f.channel.request(method, method === 'profile.read' ? { botId: 'bot-test' } : {}, { membersReadPin: pin })
+    const message = f.sent.at(-1); f.accepted(message)
+    for (const [offset, effect] of ['terminals.workspaceRoot', 'terminals.workspace'].entries()) {
+      f.endpoint.emit('message', { type: 'call', kind: 'effect', id: 30 + index * 2 + offset, method: effect,
+        params: { terminalId: 'mac' }, context: message.context })
+    }
+    await tick()
+    f.result(message, method === 'profile.read'
+      ? { bot: { id: 'bot-test', name: 'test', harness: 'codex', session: '' } }
+      : { owner: { schema: 'bellteam.owner-profile.v1', name: 'Owner' } })
+    await request
+    f.gate.finishReadPin(pin)
+  }
+  assert.deepEqual(calls, [['terminals.workspaceRoot', { terminalId: 'mac' }]])
+  assert.equal(f.sent.filter(m => m.type === 'result' && m.error?.code === 'MEMBERS_NOT_ACCEPTED').length, 3)
+  const lease = f.gate.enter()
+  const request = f.channel.request('profile.update', { botId: 'bot-test', changes: { terminalId: 'mac' } }, { membersLease: lease })
+  const message = f.sent.at(-1); f.accepted(message)
+  const workspace = { terminalId: 'mac', botId: 'bot-test' }
+  f.endpoint.emit('message', { type: 'call', kind: 'effect', id: 34, method: 'terminals.workspace', params: workspace, context: message.context })
+  await tick()
+  f.result(message, { bot: { id: 'bot-test', name: 'test', harness: 'codex', session: '' } })
+  await request
+  f.gate.finish(lease)
+  assert.deepEqual(calls.at(-1), ['terminals.workspace', workspace])
+})
+
 test('only profiles.read pins may send a projection on their pending operation', async t => {
   let calls = 0
   const f = fixture(t, { onProjection: () => { calls++ } })

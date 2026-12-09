@@ -77,8 +77,12 @@ export function createMembersParentChannel(child, { generation, admission, valid
         check(validateProjection(message.params, message.context) !== false)
       } else if (message.kind === 'effect') {
         const { lease, readPin, task } = live(message.context)
-        check(!readPin || task.method === 'schedules.list' && task.readParams.ownerKind === 'room'
-          && message.method === 'room.schedules.list' && message.params.roomId === task.readParams.ownerId, 'MEMBERS_NOT_ACCEPTED')
+        const roomRead = task.method === 'schedules.list' && task.readParams?.ownerKind === 'room'
+          && message.method === 'room.schedules.list' && message.params.roomId === task.readParams.ownerId
+        const workspaceRead = (task.method === 'profiles.read' || task.method === 'profile.read') && message.method === 'terminals.workspaceRoot'
+        check(!readPin || roomRead || workspaceRead, 'MEMBERS_NOT_ACCEPTED')
+        if (message.method === 'terminals.workspace')
+          check(lease && (task.method === 'profile.create' || task.method === 'profile.update'), 'MEMBERS_NOT_ACCEPTED')
         check(channel.pending.get(Number(message.context.rootId))?.kind === 'root', 'MEMBERS_CALLBACK_RECURSION')
         check(received.effect < MODULE_CONCURRENCY && callbackCredits() < MODULE_CONCURRENCY, 'MEMBERS_IPC_CAPACITY')
         check(validateEffect(message.method, message.params, message.context) !== false)

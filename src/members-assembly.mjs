@@ -5,24 +5,21 @@ import { createMembersFacade } from './members-facade.mjs'
 import { createMembersProjection } from './members-projection.mjs'
 import { createMembersRuntimeEffects, MEMBERS_RUNTIME_EFFECT_METHODS } from './members-runtime-effects.mjs'
 import { validateMembersEffect, validateMembersEffectResult } from './members/protocol.mjs'
+import { TERMINALS_UNAVAILABLE } from './http-terminals-api.mjs'
 
 export function createMembersAssembly({ root, seatRuntime, aiterm, settings, models, membersAdmission,
   membersAuthorization, diagnostics, dependencies, exchangeMutex, onModuleChildExit, onModuleRestartLimit, onState = () => {}, createProcess = createMembersProcess }) {
   const listeners = new Set()
   const notify = () => { for (const listener of listeners) listener({ all: true, topics: ['bots', 'owner', 'schedules'], botIds: [], roomIds: [] }) }
   const projection = createMembersProjection({ onChange: notify })
-  let facade
+  let facade, unwatchWorkspaceRoot, workspaceRefreshAfterReady = false
   const onEffect = async (method, params, context) => {
     if (context.membersReadPin) {
-      membersAdmission.assertReadPin(context.membersReadPin, { method: 'schedules.list', generation: context.generation })
-      if (method !== 'room.schedules.list') throw Object.assign(new Error('MEMBERS_EFFECT_UNSUPPORTED'), { code: 'MEMBERS_EFFECT_UNSUPPORTED', status: 503 })
-      const { generation, leaseId, rootId, ownerWrite, continuation } = context
-      validateMembersEffect(method, params, { generation, leaseId, rootId, ownerWrite, continuation })
-      const value = await dependencies().rooms.listSchedules(params.roomId, context.operationContext)
-      validateMembersEffectResult(method, value)
-      return value
-    }
-    membersAdmission.assertLease(context.membersLease, { generation: context.generation })
+      const pin = membersAdmission.assertReadPin(context.membersReadPin, { generation: context.generation })
+      const roomRead = pin.method === 'schedules.list' && method === 'room.schedules.list'
+      const workspaceRead = (pin.method === 'profiles.read' || pin.method === 'profile.read') && method === 'terminals.workspaceRoot'
+      if (!roomRead && !workspaceRead) throw Object.assign(new Error('MEMBERS_EFFECT_UNSUPPORTED'), { code: 'MEMBERS_EFFECT_UNSUPPORTED', status: 503 })
+    } else membersAdmission.assertLease(context.membersLease, { generation: context.generation })
     const { generation, leaseId, rootId, ownerWrite, continuation } = context
     validateMembersEffect(method, params, { generation, leaseId, rootId, ownerWrite, continuation })
     let value
@@ -38,6 +35,17 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
         // S5 (remote-seat.md): no terminals core, or a core without folder, answers null = not checked.
         // os only when not macos: an older members child still reads macOS terminals; Windows/Linux need the members OS rule LIVE first.
         case 'terminals.read': { const terminal = await dependencies().terminals?.registry.get(params.terminalId); value = terminal ? { user: terminal.user, ...(terminal.os && terminal.os !== 'macos' ? { os: terminal.os } : {}) } : null; break }
+        case 'terminals.workspaceRoot': {
+          const terminal = await dependencies().terminals?.registry.get(params.terminalId)
+          value = terminal?.workspaceRoot ?? null
+          break
+        }
+        case 'terminals.workspace': {
+          const terminals = dependencies().terminals
+          if (typeof terminals?.workspace !== 'function') throw TERMINALS_UNAVAILABLE()
+          value = await terminals.workspace(params)
+          break
+        }
         case 'terminals.folder': {
           const core = dependencies().terminals
           if (typeof core?.folder !== 'function') { value = null; break }
@@ -70,11 +78,19 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
         ? await conversation.memberEffect(context, operationContext => onEffect(method, params, { ...context, operationContext })) : await onEffect(...args)
     } catch (error) { throw normalizeMembersError(error) }
   },
-    onGeneration: generation => projection.begin(generation), onProjection: (record, context) => projection.accept(record, context),
+    onGeneration: generation => { projection.begin(generation); workspaceRefreshAfterReady = true },
+    onProjection: (record, context) => projection.accept(record, context),
     onDiagnostic: report => diagnostics.record(report),
     // a153: a planned quiesce keeps the old child's roster and any snapshot it is still sending (quiesce lets in-flight work finish);
     // clearing `pending` there made that read fail 503 MEMBERS_PROJECTION_INVALID. `begin()` resets the view for the next child.
-    onState: state => { if (!state.available && state.phase !== 'quiescing') { projection.unavailable(); notify() }; onState(state) },
+    onState: state => {
+      if (!state.available && state.phase !== 'quiescing') { projection.unavailable(); notify() }
+      if (state.available && unwatchWorkspaceRoot && workspaceRefreshAfterReady) {
+        workspaceRefreshAfterReady = false
+        void refreshTerminalWorkspace()
+      }
+      onState(state)
+    },
     authorizeOwner: (method, authorization) => membersAuthorization.authorizeOwner(method, authorization),
   })
   facade = createMembersFacade({ request: (method, params, options) => dependencies().conversationAssembly?.memberRequest(method, params, options, (...args) => controller.request(...args)) ?? controller.request(method, params, options), callback: (...args) => controller.callback(...args), admission: membersAdmission, projection })
@@ -104,5 +120,23 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
     throw connectFailed(added.reason)
   }
   facade.bots.watch = listener => { listeners.add(listener); return () => listeners.delete(listener) }
-  return { ...facade, controller, projection }
+  function refreshTerminalWorkspace(terminalId) {
+    const affected = [...projection.values()].some(bot => bot.terminalId && (terminalId === undefined || terminalId === bot.terminalId))
+    if (!affected) return
+    projection.invalidate()
+    return facade.bots.refresh().catch(() => {})
+  }
+  function watchTerminalWorkspaces(terminals) {
+    unwatchWorkspaceRoot?.()
+    unwatchWorkspaceRoot = terminals?.watchWorkspaceRoot?.(({ terminalId }) => refreshTerminalWorkspace(terminalId))
+    if (!unwatchWorkspaceRoot) return
+    workspaceRefreshAfterReady = false
+    return refreshTerminalWorkspace()
+  }
+  function close() {
+    unwatchWorkspaceRoot?.()
+    unwatchWorkspaceRoot = undefined
+    return controller.close()
+  }
+  return { ...facade, controller, projection, watchTerminalWorkspaces, close }
 }
