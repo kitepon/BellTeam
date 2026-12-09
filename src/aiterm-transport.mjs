@@ -58,6 +58,9 @@ const sameFallbackStep = (a, b) => a?.harness === b?.harness && a?.model === b?.
   && (a?.reasoningEffort ?? null) === (b?.reasoningEffort ?? null)
 const sameFallbackSteps = (a, b) => Array.isArray(a) && Array.isArray(b)
   && a.length === b.length && a.every((step, index) => sameFallbackStep(step, b[index]))
+const earlierFallback = (current, selected) => selected?.index < current?.index && sameFallbackSteps(current.steps, selected.steps)
+const fallbackIdle = observed => observed && (observed.exists === false || ['idle', 'hibernated'].includes(observed.state))
+  && !(observed.pending_child_deliveries > 0)
 const antigravityThirdPartyStep = step => step?.harness === 'antigravity' && antigravityThirdPartyModel(step.model)
 function nextFallback(steps, after, exhausted, skipped) {
   return steps.findIndex((step, index) => index > after
@@ -2685,9 +2688,8 @@ export class AitermTransport {
         if (fallback !== current || !fallback && fallbackSession(bot.id, session) || renew) {
           const observed = await this.observeForDispatch(bot, check)
           // A limit-ended seat (Claude keeps the cut turn on hold) can read busy or unobservable; Aiterm's limit_end proves its boundary.
-          const held = await this.limitHeldBoundary(bot)
-          const atBoundary = observed && (observed.exists === false || ['idle', 'hibernated'].includes(observed.state))
-            && !(observed.pending_child_deliveries > 0) || held
+          const held = !earlierFallback(current, fallback) && await this.limitHeldBoundary(bot)
+          const atBoundary = fallbackIdle(observed) || held
           if (atBoundary && !this.activity.of(bot.id).some(turn => turn !== executionJob)) {
             const moved = await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder })
             check()
@@ -3033,21 +3035,26 @@ export class AitermTransport {
     const current = await this.currentFallback(bot)
     if (current) {
       if (await this.accounts.freeSlot('claude', bot.model)) return null
-      // The running step became limited: move on from it on the next delivery, even without refreshOrder; with no usable step left it is null (hold).
-      const skip = await this.fallbackSkip(bot, current.steps)
-      const ok = !skip(current.steps[current.index])
-      if (!ok) {
-        const index = nextFallback(current.steps, current.index, null, skip)
-        if (index !== -1) return { ...current, index }
-      }
-      if (!refreshOrder || !this.rateLimitFallback) return ok ? current : null
-      const record = await this.rateLimitFallback().catch(() => null)
-      const configured = configuredFallback(bot, record, await this.fallbackSkip(bot, patternSteps(record)))
-      return configured && !(ok && sameFallbackSteps(current.steps, configured.steps)) ? configured : ok ? current : null
+      return this.selectActiveFallback(bot, current, refreshOrder)
     }
     if (!this.rateLimitFallback || await this.accounts.bothLimited?.(bot.model) !== true || !await this.ownerAccountDomain(bot)) return null
     const record = await this.rateLimitFallback().catch(() => null)
     return await this.accounts.bothLimited(bot.model) === true ? configuredFallback(bot, record, await this.fallbackSkip(bot, patternSteps(record))) : null
+  }
+
+  async selectActiveFallback(bot, current, refreshOrder) {
+    const skip = await this.fallbackSkip(bot, current.steps)
+    const usable = !skip(current.steps[current.index])
+    const index = nextFallback(current.steps, usable ? 0 : current.index, null, skip)
+    // A limited active step still advances forward, even without a settings refresh.
+    if (!usable && index !== -1) return { ...current, index }
+    if (this.rateLimitFallback && (refreshOrder || !usable && this.homeAccountBot(bot))) {
+      const record = await this.rateLimitFallback().catch(() => null)
+      const configured = configuredFallback(bot, record, await this.fallbackSkip(bot, patternSteps(record)))
+      if (configured && (!usable || !sameFallbackSteps(current.steps, configured.steps))) return configured
+    }
+    if (!usable) return null
+    return index !== -1 && index < current.index ? { ...current, index } : current
   }
 
   // Registry limits belong to the shared account. Keep independently authenticated remote seats out of that decision.
@@ -3097,16 +3104,10 @@ export class AitermTransport {
   async homeAccountFallback(bot, { refreshOrder = false } = {}) {
     if (!this.homeAccountBot(bot) || !this.providerLimit(bot) || !await this.ownerAccountDomain(bot, bot.harness)) return null
     const current = await this.currentFallback(bot)
-    const skip = current && await this.fallbackSkip(bot, current.steps), ok = current && !skip(current.steps[current.index])
-    if (ok && !(refreshOrder && this.rateLimitFallback)) return current
-    if (current && !ok) {
-      const index = nextFallback(current.steps, current.index, null, skip)
-      if (index !== -1) return { ...current, index }
-    }
+    if (current) return this.selectActiveFallback(bot, current, refreshOrder)
     if (!this.rateLimitFallback) return null
     const record = await this.rateLimitFallback().catch(() => null)
-    const configured = configuredFallback(bot, record, await this.fallbackSkip(bot, patternSteps(record)))
-    return configured && !(ok && sameFallbackSteps(current.steps, configured.steps)) ? configured : ok ? current : null
+    return configuredFallback(bot, record, await this.fallbackSkip(bot, patternSteps(record)))
   }
 
   // Aiterm reported a provider quota exhausted on this home seat (bound evidence): record the pool,
@@ -3314,9 +3315,15 @@ export class AitermTransport {
     for (const botId of only ?? new Set([...Object.keys(this.accounts.state.seats), ...ends.keys()])) {
       const bot = this.resolveBot?.(botId)
       // Every recorded seat, also one launched by an earlier engine (the session map starts empty after an exchange).
-      if (!this.claudeAccountBot(bot) || this.accountMoves.has(botId)) continue
-      const seats = ends.get(botId) ?? []
+      const claude = this.claudeAccountBot(bot)
+      if (this.accountMoves.has(botId) || !claude && !(this.homeAccountBot(bot) && fallbackSession(botId, this.session(bot)))) continue
       const fallback = await this.accountFallback(bot), current = await this.currentFallback(bot)
+      if (!claude) {
+        if (earlierFallback(current, fallback)) this.moveAtBoundary(botId)
+        else this.moveFailures.delete(botId)
+        continue
+      }
+      const seats = ends.get(botId) ?? []
       const needsSlotMove = async () => {
         const slot = await effectiveSlot(bot.model)
         if ((this.accounts.seatSlot(botId) ?? '1st') !== slot) return true
@@ -3386,10 +3393,13 @@ export class AitermTransport {
         const bot = this.resolveBot?.(botId)
         // A handed-over engine (quiescing) stops here: its registry copy is stale, and the successor reviews the member itself
         // (production 2026-11-12 01:14 JST: the retiring dc4b63be engine launched a second seat for Elegg next to the successor's).
-        if (!this.claudeAccountBot(bot) || this.accountRecoveryAllowed?.() === false) return
+        const claude = this.claudeAccountBot(bot)
+        if ((!claude && !this.homeAccountBot(bot)) || this.accountRecoveryAllowed?.() === false) return
         const fallback = await this.accountFallback(bot)
         const wasFallback = fallbackSession(botId, this.session(bot))
         const current = await this.currentFallback(bot)
+        const promotion = earlierFallback(current, fallback)
+        if (!claude && !promotion) return
         const providerChanged = fallback !== current || !fallback && wasFallback
         const slot = fallback ? null : await this.accounts.freeSlot('claude', bot.model)
         const recover = (slot || fallback) && this.recoveryDue(botId, seats)
@@ -3399,8 +3409,8 @@ export class AitermTransport {
         if (this.isIdle(botId) && !this.activity.configurationChanges.has(botId) && !this.activity.waking.has(botId)) {
           if (providerChanged) {
             const observed = await this.observe(bot).catch(() => null)
-            if (observed?.state === 'busy' || observed?.pending_child_deliveries > 0)
-              throw Object.assign(new Error('Seat has a running turn'), { code: 'AGENT_BUSY' })
+            if (observed?.state === 'busy' || observed?.pending_child_deliveries > 0 || promotion && !fallbackIdle(observed))
+              throw Object.assign(new Error('Seat is not confirmed idle'), { code: 'AGENT_BUSY' })
             if (!this.isIdle(botId) || this.activity.configurationChanges.has(botId) || this.activity.waking.has(botId)) continue
           }
           return recover ? await this.recoverMember(bot, slot, seats) : await this.switchAccount(bot)
