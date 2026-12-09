@@ -12,11 +12,26 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { createBellTeamServer } from '../src/http-server.mjs'
 import { bellTeamTools } from '../src/mcp-tools.mjs'
 import { createSeatCredentials } from '../src/seat-credentials.mjs'
-import { SEAT_HEADER, createRemoteSeatIngress, createSeatMcp, internalApi, seatCandidates } from '../src/seat-mcp.mjs'
+import { SEAT_HEADER, createRemoteSeatIngress, createSeatMcp, internalApi, seatCandidates, seatCredentialMatches } from '../src/seat-mcp.mjs'
 import { openSendGate } from '../src/conversation/send-gate.mjs'
 
 const FORK = 'bot-a-fork-0123456789ab'
 const registry = () => Object.assign(new Map([['bot-a', { id: 'bot-a', name: 'A' }]]), { async refresh() {} })
+
+test('compact remote fork names require the exact registered Bot while ordinary seats keep their prefix check', async () => {
+  const prefix = 'bot-' + 'a'.repeat(42)
+  const botId = prefix + 'b'.repeat(18)
+  const sessionName = `${prefix}-fork-0123456789ab`
+  const forkSeat = async name => name === sessionName ? { botId, forkId: 'fork-a' } : null
+  assert.equal(sessionName.length, 64)
+  assert.equal(await seatCredentialMatches({ botId, sessionName, kind: 'fork' }, forkSeat), true)
+  assert.equal(await seatCredentialMatches({ botId: prefix, sessionName, kind: 'fork' }, forkSeat), false)
+  assert.equal(await seatCredentialMatches({ botId, sessionName, kind: 'fork' }, () => null), false)
+  assert.equal(await seatCredentialMatches({ botId, sessionName, kind: 'main' }, forkSeat), false)
+  assert.equal(await seatCredentialMatches({ botId: prefix, sessionName: `${prefix}-fork-fedcba987654`, kind: 'fork' }, forkSeat), true)
+  assert.equal(await seatCredentialMatches({ botId: 'bot-a', sessionName: FORK, kind: 'fork' }, forkSeat), true)
+  assert.equal(await seatCredentialMatches({ botId: 'bot-a', sessionName: 'bot-a-2nd-abc', kind: 'main' }, forkSeat), true)
+})
 
 async function serve(t, seatMcp) {
   const server = createBellTeamServer({ bots: registry(), authorize: async () => true, messenger: {}, transport: {}, store: {}, internal: true, seatMcp })
