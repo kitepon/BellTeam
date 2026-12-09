@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T17:39:10Z",
-  "expiresAt": "2026-12-16T17:39:10Z",
+  "publishedAt": "2026-12-09T18:29:24Z",
+  "expiresAt": "2026-12-16T18:29:24Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "794d061835eefe58298dadf679bb47971f78239c",
-      "versionId": "7bd0ad18f1d0f2baba2f336051e215081c653d442517b9256b9601fbc012516a",
+      "sourceCommit": "679835967e6511703be972954df5531c324125ff",
+      "versionId": "d2df8f17df3850cbc8b8651ce478bc4fbede73201ce9492adecb16ce05bdf413",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155618Z/execution-794d061835eefe58298dadf679bb47971f78239c-linux-amd64.tar.gz",
-          "bytes": 4072015,
-          "sha256": "7bd0ad18f1d0f2baba2f336051e215081c653d442517b9256b9601fbc012516a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T182248Z/execution-679835967e6511703be972954df5531c324125ff-linux-amd64.tar.gz",
+          "bytes": 4072462,
+          "sha256": "d2df8f17df3850cbc8b8651ce478bc4fbede73201ce9492adecb16ce05bdf413"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155618Z/execution-794d061835eefe58298dadf679bb47971f78239c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11130,
-          "sha256": "56fbd468f943d3aa06ddafc44221f4a2f2edc654556b634f099ae866b4da9859"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T182248Z/execution-679835967e6511703be972954df5531c324125ff-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11067,
+          "sha256": "5c6c744a2c68d781efd1475b803ddfb7fa71a18c37c9fd3fb44e270754e14805"
         },
-        "signerCommit": "794d061835eefe58298dadf679bb47971f78239c"
+        "signerCommit": "679835967e6511703be972954df5531c324125ff"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "フォークの起動に失敗したとき、起動段階と判明したエラーコードを診断ログに記録します。"
+        "本体再起動後、起動の重複が起きたときに確認済みのリモート席へ配送を再接続します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "794d061835eefe58298dadf679bb47971f78239c",
-      "versionId": "ae74c4ba0139651b49406a6e7cd2a3a873ad1b7d58b0bcf23a2120639e09f727",
+      "sourceCommit": "679835967e6511703be972954df5531c324125ff",
+      "versionId": "9f7a516af60e850f1d9d6c35c58ec80e9286f8fab546a0f32acebab9a2da1462",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155618Z/execution-794d061835eefe58298dadf679bb47971f78239c-linux-arm64.tar.gz",
-          "bytes": 4072015,
-          "sha256": "ae74c4ba0139651b49406a6e7cd2a3a873ad1b7d58b0bcf23a2120639e09f727"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T182248Z/execution-679835967e6511703be972954df5531c324125ff-linux-arm64.tar.gz",
+          "bytes": 4072462,
+          "sha256": "9f7a516af60e850f1d9d6c35c58ec80e9286f8fab546a0f32acebab9a2da1462"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155618Z/execution-794d061835eefe58298dadf679bb47971f78239c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11118,
-          "sha256": "cca2825062c894418c633b3b62884b67848d0986fcf448a1445332e9c0b45853"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T182248Z/execution-679835967e6511703be972954df5531c324125ff-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11224,
+          "sha256": "998e24ab059cde2eeb41198eb636a4a1e5cb93f59499d27b91484ac0ada79a6c"
         },
-        "signerCommit": "794d061835eefe58298dadf679bb47971f78239c"
+        "signerCommit": "679835967e6511703be972954df5531c324125ff"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "フォークの起動に失敗したとき、起動段階と判明したエラーコードを診断ログに記録します。"
+        "本体再起動後、起動の重複が起きたときに確認済みのリモート席へ配送を再接続します。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "c619f7b7afef49d5408f0d861dcc59de58ef7c61",
-      "versionId": "sha256:f6064f68b7594e80b6cc333dc0f01891cc12c0c7730f89019aef30ba4630d990",
+      "sourceCommit": "679835967e6511703be972954df5531c324125ff",
+      "versionId": "sha256:102f75c74bbcfb1a0d01cef6f929e8ac8e46198c82ac5751a7157e1324f20ee3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f6064f68b7594e80b6cc333dc0f01891cc12c0c7730f89019aef30ba4630d990"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:102f75c74bbcfb1a0d01cef6f929e8ac8e46198c82ac5751a7157e1324f20ee3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "工程表を確認できないとき、決裁箱拡張へ再試行できるエラーを返します。"
+        "部品の交換中、まだ受け付けていない要求を最大5秒で再試行可能として返します。",
+        "決裁の紐づきを一時的に読めないとき、再試行できる応答を返します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "c619f7b7afef49d5408f0d861dcc59de58ef7c61",
-      "versionId": "sha256:f6064f68b7594e80b6cc333dc0f01891cc12c0c7730f89019aef30ba4630d990",
+      "sourceCommit": "679835967e6511703be972954df5531c324125ff",
+      "versionId": "sha256:102f75c74bbcfb1a0d01cef6f929e8ac8e46198c82ac5751a7157e1324f20ee3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f6064f68b7594e80b6cc333dc0f01891cc12c0c7730f89019aef30ba4630d990"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:102f75c74bbcfb1a0d01cef6f929e8ac8e46198c82ac5751a7157e1324f20ee3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +743,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "工程表を確認できないとき、決裁箱拡張へ再試行できるエラーを返します。"
+        "部品の交換中、まだ受け付けていない要求を最大5秒で再試行可能として返します。",
+        "決裁の紐づきを一時的に読めないとき、再試行できる応答を返します。"
       ]
     },
     {
