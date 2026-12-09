@@ -43,8 +43,8 @@ test('nudge: in-progress and startable cards, ONE prompt per lane Bot that is no
   assert.ok(text.includes('common rules SECTION waiting') && !text.includes('lattice todo predecessor add'), 'the head points to the common rules instead of repeating the CLI how-to (Tronie 2026-11-28)')
   assert.ok(text.split('\nChart ')[0].trimEnd().split('\n').length === 2, 'the head is two lines')
   assert.ok(!text.includes('such as apple') && !text.includes('done yourself'))
-  assert.ok(text.endsWith('\nChart alpha (lattice tool, project alpha):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`\n- p1/t2 「T2」: in progress'
-    + '\nChart beta (lattice tool, project beta):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`'))
+  assert.ok(text.endsWith('\nChart alpha (bellteam MCP tool lattice, project alpha; never shell lattice):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`\n- p1/t2 「T2」: in progress'
+    + '\nChart beta (bellteam MCP tool lattice, project beta; never shell lattice):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`'))
   assert.ok(!text.includes('t5') && !text.includes('t6') && !text.includes('t7') && !text.includes('t8'), 'stopped, waiting on prerequisites and finished cards are not prompted')
   assert.deepEqual(out, { charts: 3, prompted: 2, skipped: 1, failed: 0 })
 })
@@ -152,11 +152,11 @@ test('nudge a145: a card whose lane is no Bot and not the Owner goes to the char
   const creator = x.sent[0].message
   assert.ok(creator.startsWith('Lattice: on charts you created') && !creator.includes('you are not running'), 'a creator with only reassignments gets no start head')
   assert.ok(creator.includes('lattice plan revise --plan <P>') && creator.includes('lattice plan backchain --template --plan <P>') && creator.includes('`todo add` is retired'))
-  assert.ok(creator.endsWith('\nChart alpha (lattice tool, project alpha):\n- p1/t1 「T1」: lane "stranger" is not a Bot\n- p1/t2 「T2」: lane "bot-del" is not a Bot\n- p1/t3 「T3」: lane is empty'),
+  assert.ok(creator.endsWith('\nChart alpha (bellteam MCP tool lattice, project alpha; never shell lattice):\n- p1/t1 「T1」: lane "stranger" is not a Bot\n- p1/t2 「T2」: lane "bot-del" is not a Bot\n- p1/t3 「T3」: lane is empty'),
     'a deleting Bot and an empty lane are no Bot; pending and Owner cards are not listed')
   const both = x.sent[1].message
   assert.ok(both.startsWith('Lattice: you are not running') && both.indexOf('Lattice: on charts you created') > both.indexOf('p1/t4'), 'own tasks first, then reassignments, one message')
-  assert.ok(both.endsWith('\nChart gamma (lattice tool, project gamma):\n- p1/t1 「T1」: lane "ghost" is not a Bot'))
+  assert.ok(both.endsWith('\nChart gamma (bellteam MCP tool lattice, project gamma; never shell lattice):\n- p1/t1 「T1」: lane "ghost" is not a Bot'))
   assert.deepEqual(x.logs, ['lattice-nudge-lane beta no-creator'])
   assert.deepEqual(out, { charts: 3, prompted: 2, skipped: 0, failed: 0 })
 })

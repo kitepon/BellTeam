@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createHash } from 'node:crypto'
-import { renderBotInstructions, renderGlobalInstructions } from '../src/members/instructions.mjs'
+import { renderBotInstructions, renderGlobalInstructions, renderRemoteAccessNote } from '../src/members/instructions.mjs'
 import { ownerInstructions } from '../src/owner-profile.mjs'
-import { userRulesInstructions } from '../src/user-rules.mjs'
+import { userRulesInstructions } from '../user-rules.mjs'
 
 test('pure Bot rendering preserves baseline 9e83 bytes for defaults and Japanese multiline content', () => {
   // Hashes captured from 9e83 ProjectFiles' original template before extraction.
@@ -23,4 +23,11 @@ test('pure global rendering preserves Owner, user rules, common rules order', ()
 
 test('a 統括 seat renders no coordinator-only section (the common rule roles.coordinator links the index)', () => {
   assert.ok(!renderBotInstructions({ id: 'bot-a', name: 'N', position: '統括', role: '役割' }).includes('assign-owner'))
+})
+
+test('remote access note routes Lattice chart operations through bellteam MCP lattice instead of local shell lattice', () => {
+  const note = renderRemoteAccessNote({ projectRoot: 'C:\\Users\\quo\\BellTeam\\anis' })
+  assert.ok(note.includes('`bellteam` MCP tool `lattice`'))
+  assert.ok(note.includes('call_mcp_tool(ServerName="bellteam", ToolName="lattice", ...)'))
+  assert.ok(note.includes('STORE_UNINITIALIZED'))
 })

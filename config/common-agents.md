@@ -34,8 +34,11 @@ SECTION roles
     WHEN: your 役職 contains 統括  DO: before assigning/re-assigning work or deciding ownership, read /srv/bellteam/shared/tools/coordinator/README.md and follow it.
 
 SECTION lattice
+  RULE lattice.mcp-only
+    DO: run every chart/plan/todo command (`session-context`, `status`, `plan`, `todo`, `structure`, including `lattice ...` strings in nudges or `next_action`) through the `bellteam` MCP tool `lattice` (`{project, args, input?}`; on Antigravity where MCP tools are mediated: `call_mcp_tool(ServerName="bellteam", ToolName="lattice", ...)`).
+    NEVER: invoke the `lattice` CLI in a shell for charts, plans or todos (charts live on the BellTeam server; a local/remote shell `lattice` hits `STORE_UNINITIALIZED` or the wrong store). Only `lattice-sensor-init` (`lattice.code-graph`) runs in a shell on your code clone.
   RULE lattice.turn-start
-    WHEN: a turn starts  DO: run `session-context` on the bellteam MCP `lattice`.
+    WHEN: a turn starts  DO: run `session-context` on the `bellteam` MCP `lattice`.
   RULE lattice.task
     WHEN: taking on work beyond a simple reply
     DO: put it on a chart before starting (coordinator's chart if it belongs there—ask the coordinator to add it—otherwise your own chart), including found bugs and causal work you intend to do.
