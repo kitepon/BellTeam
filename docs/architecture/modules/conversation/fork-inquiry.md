@@ -87,6 +87,10 @@ sequenceDiagram
   X->>N: close fork seat
 ```
 
+When the internal HTTP handler's `askReadonly` call fails with a typed 503, it generates a request UUID and records a `bellteam.fork-http-unavailable.v1` line in the body stderr. Its fields are the UUID, the validated target Bot ID (or null), the fixed observation stage `fork.ask`, and the available cause code. The cause code is a bounded uppercase token from the immediate cause or the typed refusal. If IPC has reduced the failure to `CONVERSATION_OPERATION_FAILED` and supplied no cause, the underlying code is null. The request payload and headers, exception text, and stack are excluded.
+
+The handler also exposes the same UUID, stage and cause code plus the target classification (`bot` or `unknown`) through `readForkUnavailableDiagnostic(request)` for Integration's `SERVER_HTTP_503` recorder. The UUID joins the shared diagnostic to the stderr line with the exact target. The shared diagnostic carries no Bot or delivery ID. The fork RPC and HTTP response do not carry diagnostic fields.
+
 | Edge | Data | Owner / state |
 | --- | --- | --- |
 | Asker → seat MCP | `{target, message}` | Molly: authenticates the seat; main and fork seats list every tool |
