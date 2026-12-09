@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Úpravu obrázku nelze otevřít.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Formát avatara neodpovídá.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Obrázky</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Změnit fotku</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Obrázek se nepodařilo načíst. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Fotografii se nepodařilo načíst.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Původní obrázek se nepodařilo uložit. Vyberte jiný.</value></data>
@@ -625,7 +626,7 @@ Nepodařilo se ani dokončit ukončení oznámení. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Načítání obrázku…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrovat podle názvu či trezoru</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Způsob zadání</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Výsledek registrace se nepodařilo ověřit. Zavřete okno a zkontrolujte aktuální stav.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Zadání tajného údaje</value></data>
@@ -769,7 +770,6 @@ Nepodařilo se ani dokončit ukončení oznámení. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Otevírání konverzací</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Nastavení se nepodařilo uložit. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Jazyk</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>Vybraný jazyk se použije po restartu aplikace.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Podle jazyka systému</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Projeví se po novém otevření konverzace.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Další funkce</value></data>

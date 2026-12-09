@@ -39,8 +39,8 @@ public sealed record BotStopResponse
 }
 public sealed record StopNotice(string Message, bool IsError)
 {
-    public static StopNotice Sent => new(CoreStrings.QueueState_Sent_1, false);
-    public static StopNotice Unconfirmed => new(CoreStrings.QueueState_Unconfirmed_1, true);
+    private static readonly PerLanguage<StopNotice> sentText = new(() => new(CoreStrings.QueueState_Sent_1, false)); public static StopNotice Sent => sentText.Value;
+    private static readonly PerLanguage<StopNotice> unconfirmedText = new(() => new(CoreStrings.QueueState_Unconfirmed_1, true)); public static StopNotice Unconfirmed => unconfirmedText.Value;
     public static StopNotice Confirmed(string name) => new(CoreStrings.QueueState_Confirmed_1(name), false);
     public static StopNotice FromOutcome(BotStopOutcome outcome, string name) => outcome == BotStopOutcome.Sent ? Sent : Confirmed(name);
     public static StopNotice FromFailure(Exception error) => error is OperationCanceledException || BellApiException.IsResultUnconfirmed(error) ? Unconfirmed : new(error.Message, true);

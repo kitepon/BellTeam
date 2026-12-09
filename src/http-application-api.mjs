@@ -2,6 +2,7 @@ import { createConversationAssetsApi } from './http-conversation-api.mjs'
 import { json, readJson } from './http-response.mjs'
 import { createOwnerApi } from './members/owner-http.mjs'
 import { createUsageApi } from './usage/http-api.mjs'
+import { localizingResponse } from './update-center-messages.mjs'
 import { containerMemoryError } from './container-memory-control.mjs'
 
 function reserveRelease(updateCenter, controller, versionId) {
@@ -49,6 +50,8 @@ export function createControlApi(options) {
       return json(response, 200, { operation: await containerMemoryControl.operation(containerMemoryOpMatch[1]) })
     }
     if (url.pathname === '/api/updates' || url.pathname.startsWith('/api/updates/')) {
+      // Every JSON answer below speaks the caller's Accept-Language (update-center-messages.mjs); ja and absent stay as written.
+      response = localizingResponse(response, request.headers?.['accept-language'])
       // Only a reader that opts in sees runtime rows/jobs; released apps reject unknown job kinds.
       const runtime = url.searchParams.get('runtime') === '1'
       if (internal) return json(response, 403, { error: 'UPDATE_OWNER_REQUIRED' })

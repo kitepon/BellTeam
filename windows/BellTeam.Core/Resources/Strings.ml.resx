@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone, iPad, അല്ലെങ്കിൽ Mac-ൽ വാങ്ങി ഈ സെർവറിൽ സൈൻ ഇൻ ചെയ്യുക.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>ആദ്യ മാസം സൗജന്യം</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്ഷൻ നിയന്ത്രിക്കുക</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ഇനി പുതുക്കില്ല. {0:g} വരെ ഉപയോഗിക്കാം.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ഇനി പുതുക്കില്ല. {0} വരെ ഉപയോഗിക്കാം.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>ഈ ആപ്പിന് സബ്‌സ്‌ക്രിപ്ഷൻ വേണം. സൗജന്യമായി ഉപയോഗിക്കാൻ പ്രസിദ്ധീകരിച്ച സോഴ്‌സ് കോഡിൽ നിന്ന് സ്വയം ബിൽഡ് ചെയ്ത പതിപ്പ് ഉപയോഗിക്കുക.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>മാസം 980 യെൻ (നികുതി ഉൾപ്പെടെ)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>വാങ്ങുക</value></data>

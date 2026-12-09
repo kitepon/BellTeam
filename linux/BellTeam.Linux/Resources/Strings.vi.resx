@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Không thể mở màn hình chỉnh ảnh.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Định dạng ảnh đại diện không khớp.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Ảnh</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Đổi ảnh</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Không thể tải ảnh. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Không thể tải ảnh.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Không thể lưu ảnh gốc. Hãy chọn ảnh khác.</value></data>
@@ -625,7 +626,7 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Đang tải ảnh…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Lọc theo tên hoặc kho</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Cách nhập</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Không thể xác nhận kết quả đăng ký. Hãy đóng và kiểm tra trạng thái mới nhất.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Nhập thông tin bí mật</value></data>
@@ -769,7 +770,6 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Cách mở cuộc trò chuyện</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Không thể lưu cài đặt này. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Ngôn ngữ</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>Ngôn ngữ đã chọn sẽ áp dụng khi mở lại ứng dụng.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Theo ngôn ngữ hệ thống</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Có hiệu lực khi mở lại cuộc trò chuyện.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Tính năng bổ sung</value></data>

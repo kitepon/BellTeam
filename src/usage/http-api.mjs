@@ -293,7 +293,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
   // The app's language (Accept-Language) reaches the setup and auth answers here: success texts and typed-error texts that match the catalog are restored in that locale.
   return async (request, response, url) => {
     const locale = resolveLocale(request.headers?.['accept-language'])
-    if (locale === 'ja' || !/^\/api\/(setup|harness-auth)(\/|$)/u.test(url.pathname)) return handle(request, response, url)
+    if (locale === 'ja' || !/^\/api\/(setup|harness-auth|settings|notifications)(\/|$)/u.test(url.pathname)) return handle(request, response, url)
     const localized = { writeHead: (status, headers) => { localized.head = [status, headers] },
       end: body => { const text = localizeJsonText(body, locale); const [status, headers] = localized.head; response.writeHead(status, { ...headers, 'content-length': Buffer.byteLength(text) }); response.end(text) } }
     try { return await handle(request, localized, url) }

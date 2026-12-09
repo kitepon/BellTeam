@@ -15,7 +15,7 @@ public sealed record SettingsSection(string? Heading, SettingsPage[] Pages);
 // Category list content of the canonical 6-section Settings layout across all clients.
 public static class SettingsPageInfo
 {
-    public static readonly SettingsSection[] Sections =
+    public static SettingsSection[] Sections =>
     [
         new(LinuxStrings.Settings_Section_1, [SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules]),
         new(LinuxStrings.Settings_Section_2, [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals]),

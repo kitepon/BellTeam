@@ -40,7 +40,7 @@ public static class SeatApprovalText
     public static string Closed  => CoreStrings.SeatApprovals_Closed_1;
     public static string Failed  => CoreStrings.SeatApprovals_Failed_1;
     public static string Sending  => CoreStrings.SeatApprovals_Sending_1;
-    public static SeatApprovalChoice[] DefaultChoices => [new() { Decision = "approve_once", Label = CoreStrings.SeatApprovals_DefaultChoices_1 }, new() { Decision = "deny", Label = CoreStrings.SeatApprovals_DefaultChoices_2 }];
+    private static readonly PerLanguage<SeatApprovalChoice[]> defaultChoicesText = new(() => [new() { Decision = "approve_once", Label = CoreStrings.SeatApprovals_DefaultChoices_1 }, new() { Decision = "deny", Label = CoreStrings.SeatApprovals_DefaultChoices_2 }]); public static SeatApprovalChoice[] DefaultChoices => defaultChoicesText.Value;
     /// <summary>The one line over the command: the tool and which harness stopped, e.g. 「Bash · Claude Code」; just the harness when the seat gave no tool.</summary>
     public static string Source(SeatApproval approval)
     {

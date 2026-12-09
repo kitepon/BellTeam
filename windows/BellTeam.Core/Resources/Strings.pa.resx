@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone・iPad・Mac ਉੱਤੇ ਖਰੀਦੋ ਅਤੇ ਇਸ ਸਰਵਰ ਨੂੰ ਸਾਈਨ ਇਨ ਕਰੋ।</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>ਪਹਿਲਾ ਮਹੀਨਾ ਮੁਫ਼ਤ</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>ਗਾਹਕੀ ਸੰਭਾਲੋ ਜਾਂ ਰੱਦ ਕਰੋ</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ਅਗਲਾ ਨਵੀਨੀਕਰਨ ਨਹੀਂ ਹੋਵੇਗਾ। {0:g} ਤੱਕ ਵਰਤ ਸਕਦੇ ਹੋ।</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ਅਗਲਾ ਨਵੀਨੀਕਰਨ ਨਹੀਂ ਹੋਵੇਗਾ। {0} ਤੱਕ ਵਰਤ ਸਕਦੇ ਹੋ।</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>ਇਸ ਐਪ ਲਈ ਗਾਹਕੀ ਲਾਜ਼ਮੀ ਹੈ। ਮੁਫ਼ਤ ਵਰਤਣ ਲਈ ਜਨਤਕ ਸਰੋਤ ਕੋਡ ਤੋਂ ਖੁਦ ਬਣਾਇਆ ਸੰਸਕਰਣ ਵਰਤੋ।</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>ਮਹੀਨਾ 980 ਯੇਨ (ਟੈਕਸ ਸਮੇਤ)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>ਖਰੀਦੋ</value></data>

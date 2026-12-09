@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone, iPad లేదా Macలో కొనుగోలు చేసి, ఈ సర్వర్‌తో లాగిన్ చేయండి.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>మొదటి నెల ఉచితం</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>సబ్‌స్క్రిప్షన్ నిర్వహణ/రద్దు</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>తదుపరి పునరుద్ధరణ లేదు. {0:g} వరకు వాడవచ్చు.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>తదుపరి పునరుద్ధరణ లేదు. {0} వరకు వాడవచ్చు.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>ఈ యాప్‌కు సబ్‌స్క్రిప్షన్ అవసరం. ఉచితంగా వాడాలంటే, ప్రచురించిన సోర్స్ కోడ్ నుంచి మీరే బిల్డ్ చేసినదాన్ని వాడండి.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>నెలకు 980 యెన్ (పన్నుతో)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>కొనుగోలు</value></data>

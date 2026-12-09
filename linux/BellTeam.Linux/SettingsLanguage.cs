@@ -7,7 +7,7 @@ using static BellTeam.Linux.SettingsUi;
 namespace BellTeam.Linux;
 
 // The in-app language picker (shared by the Linux 表示 page and the Android settings page): the OS language, or one of the supported locales by its own name.
-// The choice is saved here and applied at the next start (AppLanguage.Start); the footer says so.
+// The choice is saved here and applied at once (AppLanguage.Apply): the host rebuilds its screens and comes back to the display page.
 public static class SettingsLanguage
 {
     public static Control Section(SettingsStore store)
@@ -26,14 +26,14 @@ public static class SettingsLanguage
             void Choose()
             {
                 notice.Children.Clear();
-                try { store.Save(store.Load() with { Language = id.Length == 0 ? null : id }); foreach (var (key, mark) in checks) mark.Opacity = key == id ? 1 : 0; }
+                try { store.Save(store.Load() with { Language = id.Length == 0 ? null : id }); foreach (var (key, mark) in checks) mark.Opacity = key == id ? 1 : 0; Avalonia.Threading.Dispatcher.UIThread.Post(() => AppLanguage.Apply(id.Length == 0 ? null : id)); }
                 catch (Exception error) { notice.Children.Add(Banner(LinuxStrings.SettingsPages_DisplayPage_5(UserError.Text(error)))); }
             }
             line.PointerReleased += (_, args) => { if (args.InitialPressMouseButton == MouseButton.Left) Choose(); };
             KeyActivate(line, Choose);
             group.Add(Row(line));
         }
-        var section = FormSection(LinuxStrings.Language_Heading, group, LinuxStrings.Language_Restart);
+        var section = FormSection(LinuxStrings.Language_Heading, group);
         section.Children.Add(notice);
         return section;
     }

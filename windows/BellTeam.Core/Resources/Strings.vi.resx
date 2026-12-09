@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Hãy mua trên iPhone, iPad hoặc Mac rồi đăng nhập máy chủ này.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Miễn phí tháng đầu</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Quản lý/hủy đăng ký</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Sẽ không gia hạn. Dùng được đến {0:g}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Sẽ không gia hạn. Dùng được đến {0}.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Ứng dụng này cần đăng ký. Để dùng miễn phí, hãy tự dựng từ mã nguồn công khai.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 yên/tháng (đã gồm thuế)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Mua</value></data>
@@ -1049,12 +1050,12 @@
   <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Đang làm việc</value></data>
   <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>Trực tuyến · đang chờ</value></data>
   <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Ngoại tuyến</value></data>
-  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Tôi muốn đọc hội thoại dễ hơn cả trên Windows.</value></data>
-  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Kiểm tra hiển thị ảnh và thẻ.**</value></data>
-  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Nhập thử</value></data>
-  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Bắt đầu từ đâu?</value></data>
-  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>Xem ảnh</value></data>
-  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Xuất hội thoại</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>I want conversations to be easy to read on Windows too.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Previewing images and cards.**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Preview input</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Where should we start?</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>View image</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Export conversation</value></data>
   <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
 {1}
 

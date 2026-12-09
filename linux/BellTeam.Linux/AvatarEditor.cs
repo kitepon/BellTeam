@@ -18,7 +18,7 @@ public sealed record AvatarCropOutcome(string DataUrl, AvatarSelection? Selectio
 
 internal static class AvatarHost
 {
-    public static readonly FilePickerFileType Images = new(LinuxStrings.AvatarEditor_Images_1) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif"] };
+    public static FilePickerFileType Images => new(LinuxStrings.AvatarEditor_Images_1) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif"] };
     // The window that shows sheets (the crop sheet among them), found through the tree so an editor not yet shown still resolves it.
     public static IInspectorHost? Of(Visual element)
     {
@@ -57,9 +57,9 @@ public sealed class AvatarPicker : StackPanel
     // Set only when the picker keeps the source and crop (a new member's 小画像): what the create sends beside the rendered image.
     public AvatarSelection? Selection { get; private set; }
     public event Action<AvatarCropOutcome>? Chosen;
-    public AvatarPicker(string value, Func<byte[], Task<Bitmap>>? decode = null, string name = "B", string color = "violet", bool isRoom = false, bool quiet = false, string changeLabel = "写真を変更", bool keepSelection = false, AvatarVariant variant = AvatarVariant.Small)
+    public AvatarPicker(string value, Func<byte[], Task<Bitmap>>? decode = null, string name = "B", string color = "violet", bool isRoom = false, bool quiet = false, string? changeLabel = null, bool keepSelection = false, AvatarVariant variant = AvatarVariant.Small)
     {
-        var size = quiet ? 74 : 80;
+        var size = quiet ? 74 : 80; changeLabel ??= LinuxStrings.AvatarEditor_ChangePhoto;
         this.decode = decode ?? AvaloniaImageCodec.Instance.DecodeAsync; this.variant = variant; this.keepSelection = keepSelection;
         Value = value;
         placeholder = isRoom ? new Avalonia.Controls.Shapes.Path { Data = AvatarTile.RoomSymbol, Fill = Brushes.White, Stretch = Stretch.Uniform, Width = 50, Height = 50, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }

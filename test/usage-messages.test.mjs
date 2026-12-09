@@ -18,10 +18,10 @@ test('message returns the Japanese source text, fills named values and refuses a
 })
 
 test('every catalog key is used by the onboarding or harness-auth source, and no user text stays in code', () => {
-  const code = ['onboarding.mjs', 'harness-auth.mjs', 'usage/http-api.mjs', 'harness-cli.mjs', 'usage/harness-cli-notice.mjs'].map(name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')).join('\n')
-  for (const key of Object.keys(catalog))
+  const code = ['onboarding.mjs', 'harness-auth.mjs', 'usage/http-api.mjs', 'harness-cli.mjs', 'usage/harness-cli-notice.mjs', 'feature-settings.mjs', 'fcm-notifications.mjs', 'usage/background-agent-settings.mjs', 'usage/memory-budget-settings.mjs'].map(name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')).join('\n')
+  for (const key of Object.keys(catalog).filter(key => !key.startsWith('seat.'))) // seat.* are checked against seat-approvals.mjs in seat-approvals-i18n.test.mjs
     assert.ok(code.includes(`'${key}'`) || key.startsWith('auth.loginUnsupported.') && code.includes('auth.loginUnsupported.'), `unused catalog key ${key}`)
-  const literals = ['onboarding.mjs', 'harness-auth.mjs', 'harness-cli.mjs', 'usage/harness-cli-notice.mjs'].map(name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')).join('\n').split('\n').filter(line => !/^\s*\/\//u.test(line)).join('\n').match(/'[^'\n]*[\u3040-\u30ff\u4e00-\u9fff][^'\n]*'/gu)
+  const literals = ['onboarding.mjs', 'harness-auth.mjs', 'harness-cli.mjs', 'usage/harness-cli-notice.mjs', 'feature-settings.mjs', 'usage/background-agent-settings.mjs', 'usage/memory-budget-settings.mjs'].map(name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')).join('\n').split('\n').filter(line => !/^\s*\/\//u.test(line)).join('\n').match(/'[^'\n]*[\u3040-\u30ff\u4e00-\u9fff][^'\n]*'/gu)
   assert.equal(literals, null)
 })
 

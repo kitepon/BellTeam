@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone, iPad veya Mac’te satın alıp bu sunucuda oturum açın.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>İlk ay ücretsiz</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Aboneliği yönet veya iptal et</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Yenilenmeyecek. {0:g} tarihine kadar kullanılabilir.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Yenilenmeyecek. {0} tarihine kadar kullanılabilir.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Bu uygulama abonelik gerektirir. Ücretsiz kullanmak için yayımlanan kaynak koddan kendiniz derleyin.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>Aylık 980 yen (vergi dâhil)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Satın al</value></data>
@@ -1049,12 +1050,12 @@
   <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Çalışıyor</value></data>
   <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>Çevrimiçi · beklemede</value></data>
   <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Çevrimdışı</value></data>
-  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Windows'ta da sohbeti okumak kolay olsun.</value></data>
-  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Görsel ve kart gösterim testi.**</value></data>
-  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Test girişi</value></data>
-  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Hangisinden başlayalım?</value></data>
-  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>Görseli incele</value></data>
-  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Sohbeti dışa aktar</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>I want conversations to be easy to read on Windows too.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Previewing images and cards.**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Preview input</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Where should we start?</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>View image</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Export conversation</value></data>
   <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
 {1}
 

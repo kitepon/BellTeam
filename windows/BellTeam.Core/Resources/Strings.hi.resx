@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone, iPad या Mac पर खरीदें और इस सर्वर को साइन इन कराएँ।</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>पहला महीना मुफ़्त</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>सदस्यता प्रबंधित/रद्द करें</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>अगला नवीनीकरण नहीं होगा। {0:g} तक उपयोग कर सकते हैं।</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>अगला नवीनीकरण नहीं होगा। {0} तक उपयोग कर सकते हैं।</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>इस ऐप के लिए सदस्यता चाहिए। मुफ़्त उपयोग हेतु सार्वजनिक सोर्स कोड से इसे खुद बिल्ड करें।</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>माह के 980 येन (कर सहित)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>खरीदें</value></data>
@@ -1036,7 +1037,7 @@
   <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>कनेक्टेड・नए संदेश मिल रहे हैं</value></data>
   <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>नए संदेश मिलना रुक गया।</value></data>
   <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>नए संदेशों से फिर कनेक्ट हो रहा है…</value></data>
-  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>Bell</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>बेल</value></data>
   <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>प्रदर्शन जाँच का कृत्रिम डेटा</value></data>
   <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Windows ऐप की जाँच हो रही है</value></data>
   <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>तकनीकी भागीदार</value></data>

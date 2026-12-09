@@ -77,17 +77,25 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private string attachmentKey = "";
     private StartupPhase phase = StartupPhase.Ready;
     private int generation, attempt;
+    // A language chosen in Settings builds a new shell (every text is built once); the new one comes back to the settings page, and the old one lets go of the app-wide hooks and its connection.
+    private bool retired, reopenSettings;
+    public void Retire()
+    {
+        retired = true; generation++; retry?.Cancel(); EndSettings();
+        (startupHost.Child as IDisposable)?.Dispose(); approvals.Dispose(); _ = approvalBox?.DisposeAsync(); model.Dispose();
+    }
     private CancellationTokenSource? retry;
     private bool syncingComposer, listQueued;
 
-    public PhoneShell()
+    public PhoneShell(bool reopenSettings = false)
     {
+        this.reopenSettings = reopenSettings;
         model = new LinuxWorkspace(origin => new BellApi(origin, cookies: access.Cookies) { SessionToken = tokens.Load(origin) }, access.PrepareAsync);
         replyTarget = new ReplyTargetButton(model);
         // The Approval Box client of this phone (client-v0.5.md): /v1 now, the device session when the server says peer_channel; the server decides, no switch file.
         approvalBox = AndroidApprovalBoxDevice.Create(() => [.. model.Bots.Select(bot => (bot.Id, bot.DisplayName))]);
         approvals = new ApprovalsHub(model, approvalBox?.Source); approvalBox?.Attach(approvals); approvals.Changed += UpdateApprovalsEntry;
-        PushRegistration.Workspace = () => model; AccountDeletion.Run = DeleteAccountAsync; PushRouter.Changed += () => Dispatcher.UIThread.Post(RoutePush); JoinLink.Changed += () => Dispatcher.UIThread.Post(RouteJoin); ShareIntake.Changed += () => Dispatcher.UIThread.Post(RouteShare);
+        PushRegistration.Workspace = () => model; AccountDeletion.Run = DeleteAccountAsync; PushRouter.Changed += () => Dispatcher.UIThread.Post(() => { if (!retired) RoutePush(); }); JoinLink.Changed += () => Dispatcher.UIThread.Post(() => { if (!retired) RouteJoin(); }); ShareIntake.Changed += () => Dispatcher.UIThread.Post(() => { if (!retired) RouteShare(); });
         Window.Pusher = PushPage; Window.Popper = PopPage;
         MarkdownView.LinkFailed = message => model.ReportActionError(message);
         MarkdownView.OpenPath = path => _ = WorkspacePanel.OpenAsync(model, path);
@@ -214,11 +222,13 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         // The soft keyboard covers the bottom of the page: lift the page by the height it occupies so the focused field stays visible.
         if (top.InputPane is { } pane) pane.StateChanged += (_, e) =>
         {
+            if (retired) return;
             root.Margin = new Thickness(0, 0, 0, e.NewState == Avalonia.Controls.Platform.InputPaneState.Open ? e.EndRect.Height : 0);
             DispatcherTimer.RunOnce(() => Reveal(top.FocusManager?.GetFocusedElement() as Control), TimeSpan.FromMilliseconds(150));
         };
         top.BackRequested += (_, e) =>
         {
+            if (retired) return;
             if (galleryLayer.IsVisible) { CloseGallery(); e.Handled = true; }
             else if (sheetLayer.IsVisible) { CloseSheet(); e.Handled = true; }
             else if (pages.Count != 0) { GoBackPage(); e.Handled = true; }
@@ -706,7 +716,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         if (route != StartupPhase.Failure) attempt = 0;
         switch (route)
         {
-            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); ShowList(); _ = SyncRoleAsync(); break;
+            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); ShowList(); _ = SyncRoleAsync(); if (reopenSettings) { reopenSettings = false; ShowSettings(); } break;
             case StartupPhase.Onboarding: ShowStartup(StartupPhase.Onboarding, setup: setup); break;
             case StartupPhase.SignIn: ShowStartup(StartupPhase.SignIn); break;
             case StartupPhase.Paywall: ShowStartup(StartupPhase.Paywall); break;

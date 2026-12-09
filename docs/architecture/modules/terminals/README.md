@@ -657,6 +657,17 @@ flowchart LR
 | Binding path | Aiterm's own binding holds no key for an owned terminal, so a launch or open that falls back to the `terminal` input fails `CREDENTIAL_UNAVAILABLE` (fail closed); the owned terminals are switched to `remote` for launch and maintenance |
 | Protections | Named: the SSH key (never in this parent). No guard is added; a dead holder makes `available` false and the next launch or check asks again, which ends the state when execution's supervisor restarts the holder |
 
+## User-facing text in the caller's language (Owner ruling 2026-12-09 JST: no untranslated Japanese in server answers)
+
+The `action` texts (reachability, folder, trust, login-required, key steps) and the secret-request labels were Japanese only. Japanese stays the source text (`src/terminals/messages/ja.json`, what AIs read through MCP and what answers without an `Accept-Language`); the other 42 locales of `config/i18n-locales.json` sit beside it as `messages/<id>.json` with the same keys and placeholders. Code asks for a key (`message(key, values)`); nothing user-facing is hardcoded in `connection.mjs` / `core.mjs`.
+
+| Piece | Contract |
+| --- | --- |
+| Owner HTTP `/api/terminals/*` | `Accept-Language` selects the locale (usage's `resolveLocale`, the one locale resolver). Every string of a response body that equals a Japanese catalog text (exactly, or as a template whose values are filled) is answered in that locale; names, hosts and Aiterm text are untouched. A thrown error's `action` is restored the same way before it leaves |
+| Secret-request labels | `keys.request(id, kind, locale)` and `keys.authorize(id, locale)` build the label the Owner sees in Mika's secret card in the caller's locale at request time (a stored label is not rewritten later) |
+| Not covered | The MCP tool descriptions of `terminals-mcp.mjs` are instructions for AIs, not an app answer |
+| Check | `test/terminals-i18n.test.mjs`: all 43 locales have the same keys/placeholders and no Japanese (zh-* checked for kana), no Japanese is hardcoded in the code, and `Accept-Language: en` answers and thrown actions contain none |
+
 ## Resolve the pinned remote for harness auth (Owner approved 2026-12-07 JST; Tronie remote-terminal-harness-auth)
 
 usage's `/api/harness-auth` takes an optional `terminalId`; its parent effect asks terminals for a validated target and gives it to Aiterm's `agent_auth(remote=...)` (official CLI login for all five harnesses). usage never holds hosts or credentials. C8 is unchanged (install/update and the launch preflight); the Settings auth status comes only from `agent_auth(remote, action='status')`.

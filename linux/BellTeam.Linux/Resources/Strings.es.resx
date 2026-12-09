@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>No se puede abrir el ajuste de imagen.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>El formato del avatar no coincide.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Imagen</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Cambiar foto</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>No se pudo cargar la imagen. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>No se pudo cargar la foto.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>No se pudo guardar la imagen original. Elige otra imagen.</value></data>
@@ -625,7 +626,7 @@ Tampoco se pudo finalizar el proceso de notificación. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Cargando imagen…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrar por nombre o bóveda</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Método de entrada</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>No se pudo confirmar el registro. Cierra y comprueba el estado actual.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Introducir secreto</value></data>
@@ -769,7 +770,6 @@ Tampoco se pudo finalizar el proceso de notificación. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Apertura de conversaciones</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>No se pudo guardar esta configuración. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Idioma</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>El idioma elegido se aplicará al volver a abrir la app.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Usar idioma del sistema</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Se aplicará al volver a abrir la conversación.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Funciones adicionales</value></data>

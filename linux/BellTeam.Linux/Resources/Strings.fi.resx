@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Kuvan muokkausta ei voi avata.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Avatarin muoto ei täsmää.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Kuvat</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Vaihda kuva</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Kuvaa ei voitu ladata. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Kuvaa ei voitu ladata.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Alkuperäistä kuvaa ei voitu tallentaa. Valitse toinen kuva.</value></data>
@@ -625,7 +626,7 @@ Myöskään ilmoitusten lopetusta ei voitu viimeistellä. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Kuvia ladataan…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Suodata nimellä tai holvilla</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Syöttötapa</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Tallennusta ei voitu vahvistaa. Sulje ja tarkista nykytila.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Salaisen tiedon syöttö</value></data>
@@ -769,7 +770,6 @@ Myöskään ilmoitusten lopetusta ei voitu viimeistellä. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Keskustelun avaus</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Tätä asetusta ei voitu tallentaa. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Kieli</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>Valittu kieli tulee käyttöön, kun avaat sovelluksen uudelleen.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Käytä järjestelmän kieltä</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Tulee voimaan, kun avaat keskustelun uudelleen.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Lisäominaisuudet</value></data>

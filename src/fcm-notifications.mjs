@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { importPKCS8, SignJWT } from 'jose'
 import { authSign, NotificationRelayProvider } from './push-notifications.mjs'
+import { message } from './usage/messages.mjs'
 import { FCM_CHANNEL, fcmError, validateFcmDevice, validateFcmToken } from './usage/fcm-schema.mjs'
 
 // Fixed endpoints: nothing in the service account file chooses where the key or the token is sent.
@@ -10,14 +11,14 @@ const SEND_URL = project => `https://fcm.googleapis.com/v1/projects/${project}/m
 const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging'
 const STATE_SCHEMA = 'bellteam.fcm-devices.v1'
 const MESSAGES = {
-  FCM_CONFIG_INVALID: 'Android通知の設定（shared/tools/fcm/config.json）の形が正しくありません。',
-  FCM_KEY_UNAVAILABLE: 'Android通知の鍵（Firebaseのサービスアカウント）のファイルを読めませんでした。',
-  FCM_KEY_INVALID: 'Android通知の鍵（Firebaseのサービスアカウント）の中身が正しくありません。Firebaseから取得したJSONをそのまま保存し直してください。',
-  FCM_SIGN_REFUSED: 'Android通知の署名を認証仲介が断りました。署名の項目と許可を確認してください。',
-  FCM_SIGN_FAILED: 'Android通知の署名を認証仲介から受け取れませんでした。',
-  FCM_STATE_INVALID: 'Android端末の登録ファイルを読めませんでした。',
+  FCM_CONFIG_INVALID: message('fcm.configInvalid'),
+  FCM_KEY_UNAVAILABLE: message('fcm.keyUnavailable'),
+  FCM_KEY_INVALID: message('fcm.keyInvalid'),
+  FCM_SIGN_REFUSED: message('fcm.signRefused'),
+  FCM_SIGN_FAILED: message('fcm.signFailed'),
+  FCM_STATE_INVALID: message('fcm.stateInvalid'),
 }
-const DEFAULT_MESSAGE = 'Android通知の設定・送信を確認できませんでした。設定と診断情報を確認してください。'
+const DEFAULT_MESSAGE = message('fcm.default')
 const safe = code => /^[A-Z_0-9]{1,100}$/u.test(code ?? '') ? code : 'PUSH_SEND_FAILED'
 
 // Same title/body/ids as the APNs payload (event comes from the one notificationEvent mapping); FCM data values are strings.

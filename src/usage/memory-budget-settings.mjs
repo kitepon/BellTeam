@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { message } from './messages.mjs'
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { writeAtomic } from '../json-file.mjs'
@@ -16,14 +17,14 @@ export const MEMORY_BUDGET_DEFAULTS = Object.freeze({
 })
 
 const messages = {
-  MEMORY_BUDGET_INPUT_INVALID: 'メモリ設定の入力形式を確認してください。',
-  MEMORY_BUDGET_THRESHOLD_ORDER_INVALID: '早期休止の割合は、催促保留の割合より小さくしてください。',
-  MEMORY_BUDGET_REVISION_CONFLICT: 'メモリ設定が変更されています。読み直して確認してください。',
-  MEMORY_BUDGET_OWNER_REQUIRED: 'オーナーの設定画面から操作してください。',
-  MEMORY_BUDGET_UNAVAILABLE: 'この版ではメモリ設定を取得できません。',
-  MEMORY_BUDGET_STATE_INVALID: '保存済みのメモリ設定を読み取れません。',
-  MEMORY_BUDGET_STATE_FAILED: 'メモリ設定の読み書きに失敗しました。',
-  MEMORY_BUDGET_APPLY_FAILED: '設定は保存しましたが、実行側への反映を確認できません。',
+  MEMORY_BUDGET_INPUT_INVALID: message('memoryBudget.inputInvalid'),
+  MEMORY_BUDGET_THRESHOLD_ORDER_INVALID: message('memoryBudget.thresholdOrder'),
+  MEMORY_BUDGET_REVISION_CONFLICT: message('memoryBudget.revisionConflict'),
+  MEMORY_BUDGET_OWNER_REQUIRED: message('settings.ownerRequired'),
+  MEMORY_BUDGET_UNAVAILABLE: message('memoryBudget.unavailable'),
+  MEMORY_BUDGET_STATE_INVALID: message('memoryBudget.stateInvalid'),
+  MEMORY_BUDGET_STATE_FAILED: message('memoryBudget.stateFailed'),
+  MEMORY_BUDGET_APPLY_FAILED: message('memoryBudget.applyFailed'),
 }
 
 export const memoryBudgetError = (code, status = 400) => Object.assign(new Error(messages[code] ?? code), { code, status })

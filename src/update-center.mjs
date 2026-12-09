@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { runtimeComponentIds, runtimeUpdateComponents, updateComponents, validateUpdates, validateUpdateRequest } from './update-center-contract.mjs'
 const unavailable = () => Object.assign(new Error('UPDATE_EXECUTOR_UNAVAILABLE'), { code: 'UPDATE_EXECUTOR_UNAVAILABLE', status: 503,
-  publicMessage: 'この設置では、まだアプリから更新を実行できません。' })
+  publicMessage: 'この設置では、まだアプリから更新を実行できません。' }) // literals here are keys of src/update-messages/ja.json (update-center-messages.mjs)
 const sourceValid = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value)
 const versionValid = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 export function updateNotificationCandidates(inventory, now = Date.now()) {
@@ -17,7 +17,7 @@ const failureCause = { UPDATE_PARENT_INTERRUPTED: '本体が止まったため�
   MODULE_EXCHANGE_BUSY: '使用中だったため、見送りました', BOT_UPDATE_HOLD: '使用中だったため、見送りました',
   HOST_UPDATE_INSTALL_FAILED: '入れ替えの途中で失敗しました', DIAGNOSTIC_INVALID: '記録の処理で止まり、できませんでした',
   HOST_UPDATE_AITERM_STATE_FAILED: '新しい版に切り替わりましたが、席の状態を整える手順で失敗しました' }
-const updateText = { update_available: v => `新しい版${v ? `（${v}）` : ''}があります。`, up_to_date: () => '最新です。',
+const updateText = { update_available: v => v ? `新しい版（${v}）があります。` : '新しい版があります。', up_to_date: () => '最新です。',
   incompatible: () => '新しい版はありますが、今の本体では使えません。' }
 // The short name people use for a release: first 7 hex of its source commit (or of a hex version).
 const versionName = version => [version?.sourceCommit, version?.version].find(value => /^[a-f0-9]{7,}$/u.test(value ?? ''))?.slice(0, 7) ?? null
@@ -29,10 +29,11 @@ export function componentStatus(component, jobs = []) {
     .reduce((latest, item) => !latest || BigInt(item.updatedAtNs) > BigInt(latest.updatedAtNs) ? item : latest, null)
   const outcome = !job ? null : job.state === 'ready' ? 'succeeded' : job.state === 'failed' ? 'failed' : 'running'
   const at = job && new Date(Number(BigInt(job.updatedAtNs) / 1000000n)).toISOString()
-  const name = versionName(component.current), named = name ? `（${name}）` : ''
+  const name = versionName(component.current)
   const installed = !component.current ? '使っている版を確認できません。'
-    : component.id === 'container' ? `本体は${name ? `版 ${name} で` : ''}動いています。`
-      : component.current.origin === 'release' ? `更新で入れた版${named}を使っています。` : `最初から入っている版${named}を使っています。`
+    : component.id === 'container' ? (name ? `本体は版 ${name} で動いています。` : '本体は動いています。')
+      : component.current.origin === 'release' ? (name ? `更新で入れた版（${name}）を使っています。` : '更新で入れた版を使っています。')
+        : name ? `最初から入っている版（${name}）を使っています。` : '最初から入っている版を使っています。'
   // The body answering this request proves the container is serving.
   const running = component.id === 'container' || component.availability.available === true
   const stopped = component.id !== 'container' && component.availability.available === false

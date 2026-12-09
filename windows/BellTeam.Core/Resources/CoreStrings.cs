@@ -826,6 +826,7 @@ internal static class CoreStrings
     public static string Subscription_FreeMonth_1 => Get("Subscription_FreeMonth_1");
     public static string Subscription_Manage_1 => Get("Subscription_Manage_1");
     public static string Subscription_NotRenewingRow_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Subscription_NotRenewingRow_1"), a0);
+    public static string Subscription_DateFormat => Get("Subscription_DateFormat");
     public static string Subscription_Paywall_1 => Get("Subscription_Paywall_1");
     public static string Subscription_Price_1 => Get("Subscription_Price_1");
     public static string Subscription_Start_1 => Get("Subscription_Start_1");

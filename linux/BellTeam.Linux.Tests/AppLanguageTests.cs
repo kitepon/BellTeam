@@ -59,8 +59,16 @@ public sealed class AppLanguageTests
                 var row = section.GetLogicalDescendants().OfType<Grid>().Single(grid => Avalonia.Automation.AutomationProperties.GetName(grid) == name);
                 row.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
             }
-            Press("Deutsch"); Assert.Equal("de", store.Load().Language);
-            Press(LinuxStrings.Language_System); Assert.Null(store.Load().Language);
+            var system = LinuxStrings.Language_System; var applied = new List<string?>(); void Note() => applied.Add(AppLanguage.Current);
+            AppLanguage.Changed += Note;
+            try
+            {
+                Press("Deutsch"); Assert.Equal("de", store.Load().Language);
+                Press(system); Assert.Null(store.Load().Language);
+                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => { }, Avalonia.Threading.DispatcherPriority.Background);
+                Assert.Equal(new string?[] { "de", null }, applied);   // each press applies at once, no restart
+            }
+            finally { AppLanguage.Changed -= Note; AppLanguage.Start(null); }
         }
         finally { Directory.Delete(directory, true); }
         await Task.CompletedTask;

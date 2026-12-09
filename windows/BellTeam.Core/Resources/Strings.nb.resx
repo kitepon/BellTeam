@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Kjøp på iPhone, iPad eller Mac, og logg denne serveren på.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Første måned gratis</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Administrer eller si opp</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Fornyes ikke. Kan brukes til {0:g}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Fornyes ikke. Kan brukes til {0}.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Denne appen krever abonnement. For gratis bruk må du bygge den selv fra den offentlige kildekoden.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 yen/mnd. (inkl. mva.)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Kjøp</value></data>

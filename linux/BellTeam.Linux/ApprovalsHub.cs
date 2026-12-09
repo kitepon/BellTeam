@@ -75,7 +75,7 @@ internal static class DeviceSummary
 {
     internal static ApprovalSummary Of(IEnumerable<ViewDecision> device, DateTimeOffset now)
     {
-        var list = device.ToList(); bool Today(string? at) => Approvals.DayHeading(at, now) == "今日";
+        var list = device.ToList(); bool Today(string? at) => Approvals.DayHeading(at, now) == CoreStrings.Approvals_DayHeading_1;
         return new ApprovalSummary
         {
             Schema = Approvals.SummarySchema,

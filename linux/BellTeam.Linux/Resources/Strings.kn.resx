@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>ಚಿತ್ರ ಹೊಂದಿಸುವ ಪರದೆ ತೆರೆಯಲಾಗಲಿಲ್ಲ.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>ಅವತಾರದ ಸ್ವರೂಪ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>ಚಿತ್ರ</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>ಫೋಟೋ ಬದಲಿಸಿ</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>ಚಿತ್ರ ಲೋಡ್ ಆಗಲಿಲ್ಲ. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>ಫೋಟೋ ಲೋಡ್ ಆಗಲಿಲ್ಲ.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>ಮೂಲ ಚಿತ್ರ ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಬೇರೆ ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ.</value></data>
@@ -625,7 +626,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>ಚಿತ್ರ ಲೋಡ್ ಆಗುತ್ತಿದೆ…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>ಹೆಸರು ಅಥವಾ ವಾಲ್ಟ್‌ನಿಂದ ಶೋಧಿಸಿ</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>ನಮೂದು ವಿಧಾನ</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>ನೋಂದಣಿ ಫಲಿತಾಂಶವನ್ನು ಖಚಿತಪಡಿಸಲಾಗಲಿಲ್ಲ. ಮುಚ್ಚಿ, ಇತ್ತೀಚಿನ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · ರಹಸ್ಯ ಮಾಹಿತಿ ನಮೂದು</value></data>
@@ -769,7 +770,6 @@
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>ಸಂಭಾಷಣೆ ತೆರೆಯುವ ವಿಧಾನ</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>ಈ ಸೆಟ್ಟಿಂಗ್ ಉಳಿಸಲಾಗಲಿಲ್ಲ.{0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>ಭಾಷೆ</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>ಆಯ್ದ ಭಾಷೆ ಆ್ಯಪ್ ಮರುತೆರೆದಾಗ ಅನ್ವಯಿಸುತ್ತದೆ.</value></data>
   <data name="Language_System" xml:space="preserve"><value>ಸಿಸ್ಟಂ ಭಾಷೆಗೆ ಹೊಂದಿಸಿ</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>ಸಂಭಾಷಣೆಯನ್ನು ಮತ್ತೆ ತೆರೆದಾಗ ಅನ್ವಯಿಸುತ್ತದೆ.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>ಹೆಚ್ಚುವರಿ ವೈಶಿಷ್ಟ್ಯಗಳು</value></data>
