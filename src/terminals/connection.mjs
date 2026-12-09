@@ -31,7 +31,9 @@ const ACTIONS = {
   UNREACHABLE: os => message('conn.unreachable', { os: label(os) })
 }
 // Opaque: the registry revision and effective root this answer was made for.
-const workspacePin = record => createHash('sha256').update(JSON.stringify([record.terminalId, record.revision, workspaceRootOf(record)])).digest('hex').slice(0, 16)
+// The connection generation counts every registry change including removal, and the target fields tell hosts apart: a terminal removed and registered again under the same ID
+// (revision restarts at 1) never accepts the old pin.
+const workspacePin = (record, generation) => createHash('sha256').update(JSON.stringify([record.terminalId, record.revision, workspaceRootOf(record), generation, record.host, record.user, record.port, record.os])).digest('hex').slice(0, 16)
 const BOT_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
 const FOLDER_ACTIONS = {
   FOLDER_MISSING: os => message('folder.missing', { os: label(os) }),
@@ -450,7 +452,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!current()) throw failure('TERMINAL_UNAVAILABLE')
     if (!record) { if (typeof terminalId === 'string') want(terminalId); throw failure('TERMINAL_UNAVAILABLE') }
     // Optional pin from a workspace receipt (Execution launch): a registry state that no longer applies is refused before any new target is returned.
-    if (workspaceRevision !== undefined && workspaceRevision !== workspacePin(record)) throw failure('TERMINAL_TARGET_CHANGED')
+    if (workspaceRevision !== undefined && workspaceRevision !== workspacePin(record, generation)) throw failure('TERMINAL_TARGET_CHANGED')
     if (!isTerminalPath(record.os, projectRoot) || typeof memberId !== 'string') throw failure('TARGET_MISMATCH', record.os === 'windows'
       ? message('path.windows') : message('path.posix', { os: label(record.os) }))
     // TARGET_MISMATCH exits by registry revision (onRegistryChange), so only availability/credential failures are probed.
@@ -537,9 +539,9 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (botId !== undefined && !(typeof botId === 'string' && BOT_ID.test(botId))) throw Object.assign(new Error('botId must be a member ID (letters, digits, - and _)'), { code: 'INVALID_BOT_ID', status: 400 })
     const observation = { terminalId, observedAt: now().toISOString(), workspaceRoot: null, workspaceRevision: null, reason: null }
     // The receipt's pin is bound to the registry state this run read; a caller's pin that no longer applies is refused before the terminal is opened.
-    const guard = record => {
+    const guard = (record, generation) => {
       observation.workspaceRoot = workspaceRootOf(record)
-      observation.workspaceRevision = workspacePin(record)
+      observation.workspaceRevision = workspacePin(record, generation)
       return workspaceRevision !== undefined && workspaceRevision !== observation.workspaceRevision ? 'TERMINAL_TARGET_CHANGED' : null
     }
     return track(() => onFolder(terminalId, observation, null, {}, null, async (session, record, current) => {
@@ -596,7 +598,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!record) return done('TERMINAL_NOT_FOUND')
     os = record.os
     if (args.path !== undefined && !isTerminalPath(os, args.path)) throw invalidPath()
-    const refused = guard?.(record)
+    const refused = guard?.(record, generation)
     if (refused) return done(refused)
     try {
       const binding = await resolveBinding(record, null)

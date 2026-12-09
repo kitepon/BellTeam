@@ -479,6 +479,15 @@ test('workspace receipt pin: a stale pin is refused by workspace and target; a r
   await assert.rejects(connection.target({ ...request, workspaceRevision: first.workspaceRevision }), { code: 'TERMINAL_TARGET_CHANGED' })
   assert.ok(await connection.target({ ...request, workspaceRevision: stale.workspaceRevision }))
 
+  // Removed and registered again under the same ID: revision restarts at 1, same root, other host.
+  const replaced = await connection.workspace({ terminalId: 'owner-macbook', workspaceRevision: stale.workspaceRevision })
+  assert.equal(replaced.reason, null)
+  connection.onRegistryChange({ terminalId: 'owner-macbook', removed: true })
+  Object.assign(live, { revision: 2, host: '192.168.1.99' })
+  assert.equal((await connection.workspace({ terminalId: 'owner-macbook', workspaceRevision: stale.workspaceRevision })).reason, 'TERMINAL_TARGET_CHANGED')
+  await assert.rejects(connection.target({ ...request, workspaceRevision: stale.workspaceRevision }), { code: 'TERMINAL_TARGET_CHANGED' })
+  Object.assign(live, { host: base.host })
+  assert.equal((await connection.workspace({ terminalId: 'owner-macbook', workspaceRevision: stale.workspaceRevision })).reason, 'TERMINAL_TARGET_CHANGED', 'same host and root again: the generation still differs')
   live.workspaceRoot = '/Volumes/Work/BellTeam'
   assert.equal((await connection.workspace({ terminalId: 'owner-macbook', workspaceRevision: stale.workspaceRevision })).reason, 'TERMINAL_TARGET_CHANGED', 'the root is part of the pin')
 
