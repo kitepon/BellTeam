@@ -811,14 +811,23 @@ export class AitermTransport {
         admissionCheck?.()
       }
       issuedLaunch = true
-      let codeModeSkipped = null, machineSkipped = null
+      let codeModeSkipped = null, machineSkipped = null, baseCallerContext = null
       const launchWith = args => {
-        const call = plain => {
+        const invoke = plain => {
           this.membersAdmission.assertLease(membersLease)
           this.requireStopVersion(bot.id, version)
           admissionCheck?.()
           return this.changeSession(bot, 'agent_launch', plain, { ...launchOptions,
             ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: remote.privateEnv } : {}), ...(execution ? { execution } : {}) })
+        }
+        const call = async plain => {
+          if (baseCallerContext !== null) return invoke({ ...plain, append_system_prompt: baseCallerContext })
+          try { return await invoke(plain) }
+          catch (error) {
+            baseCallerContext = await remote?.contextAfterRefusal?.(error) ?? null
+            if (baseCallerContext === null) throw error
+            return invoke({ ...plain, append_system_prompt: baseCallerContext })
+          }
         }
         return foxCodexFixture || strictAcp ? call(args)
           : launchWithMachine(args, call, name => { codeModeSkipped = name }, name => { machineSkipped = name })

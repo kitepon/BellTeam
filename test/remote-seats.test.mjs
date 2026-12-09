@@ -181,6 +181,40 @@ async function transportFixture(options = {}) {
   return { root, calls, transport, member, remote }
 }
 
+test('a remote Codex input-budget refusal retries once without the handoff and preserves the launch binding', async t => {
+  const message = 'aiterm: AGENT_LAUNCH_NOT_STARTED: append_system_prompt must be non-empty and at most 64 KiB for codex-cli (it travels in argv)'
+  for (const result of ['accepted', 'refused twice', 'unreturned']) {
+    const { root, calls, transport, member, remote } = await transportFixture()
+    t.after(() => rm(root, { recursive: true, force: true }))
+    transport.remoteSeats.handoffContext = async () => 'optional handoff'
+    remote.seats.launchContext = async (_botId, { shortTermMemory }) => ({ text: ['RULES', shortTermMemory].filter(Boolean).join('\n') })
+    const frames = []
+    transport.sessionState.writeLog = line => frames.push(JSON.parse(line.slice('BellTeam session result: '.length)))
+    transport.client.call = async (name, args, options) => {
+      calls.push({ name, args, options })
+      const attempts = calls.filter(call => call.name === 'agent_launch')
+      if (attempts.length === 1 || result === 'refused twice') throw Object.assign(Error(message), {
+        aitermResponseReturned: result !== 'unreturned',
+      })
+      return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name, startup: { status: 'ready' } } }
+    }
+    const wake = transport.wakeNow({ ...member, harness: 'codex' }, { membersLease: 'L' })
+    if (result === 'accepted') assert.equal(await wake, member.id)
+    else await assert.rejects(wake, /AGENT_LAUNCH_NOT_STARTED/u)
+    const launches = calls.filter(call => call.name === 'agent_launch')
+    assert.equal(launches.length, result === 'unreturned' ? 1 : 2)
+    assert.equal(launches[0].args.append_system_prompt, 'RULES\noptional handoff')
+    if (launches.length === 2) {
+      assert.deepEqual(launches[1].args, { ...launches[0].args, append_system_prompt: 'RULES' })
+      assert.equal(launches[1].options.privateEnv, launches[0].options.privateEnv)
+    }
+    assert.equal(remote.log.filter(entry => entry.op === 'issue').length, 1)
+    assert.deepEqual(frames.map(frame => [frame.harness, frame.callerContextBytes]),
+      launches.map(({ args }) => [args.harness, Buffer.byteLength(args.append_system_prompt)]))
+    assert.doesNotMatch(JSON.stringify(frames), /optional handoff|RULES/u)
+  }
+})
+
 test('a443: a terminal launch that timed out keeps the seat credential (Aiterm may have started the seat) and rejects as not started', async () => {
   const { root, calls, transport, member, remote } = await transportFixture()
   try {
