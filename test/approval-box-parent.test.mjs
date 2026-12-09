@@ -31,10 +31,25 @@ test('effects: refusal is told apart, session uses the fixed scope, put/erase ab
 
 test('effects: the real facade shapes of lattice.chart / lattice.charts are narrowed to what the child protocol accepts', async () => {
   const card = { id: 'p/t', plan: 'p', taskId: 't', state: 'pending', lane: 'approval-box', title: 'x', producer: 'owner', designMemo: '', startedAt: null }
-  const lattice = { chart: async () => ({ schema: 'bellteam.lattice-chart.v1', epoch: 1, projectId: 'bellteam', name: 'n', cards: [card], edges: [{ from: 'p/a', to: 'p/t', waiting: true }], members: [], waits: [], phases: [], externals: [] }),
+  const snapshot = { schema: 'bellteam.lattice-chart.v1', epoch: 1, projectId: 'bellteam', name: 'n', state: 'verified', cards: [card], edges: [{ from: 'p/a', to: 'p/t', waiting: true }], members: [], waits: [], phases: [], externals: [] }
+  let chart = snapshot
+  const lattice = { chart: async () => chart,
     charts: async () => ({ schema: 'bellteam.lattice-charts.v1', at: 'now', charts: [{ projectId: 'bellteam', name: 'n', coordinator: true, createdBy: undefined, counts: {}, activeMembers: [], updatedAt: 'now', state: 'active' }] }) }
   const effects = createApprovalBoxExtensionEffects({ lattice, bots: {}, credentials: { current: async () => null } })
-  validateApprovalsEffectResult('lattice.chart', await effects('lattice.chart', { projectId: 'bellteam' }))
+  const readChart = () => effects('lattice.chart', { projectId: 'bellteam' })
+  const result = await readChart()
+  validateApprovalsEffectResult('lattice.chart', result)
+  assert.deepEqual(result, { cards: snapshot.cards, edges: snapshot.edges })
+
+  chart = { ...snapshot, state: 'unavailable', cards: [], edges: [] }
+  await assert.rejects(readChart, { code: 'LATTICE_UNAVAILABLE', status: 503 })
+  chart = { ...snapshot, degraded: ['lattice-read', 'members'] }
+  await assert.rejects(readChart, { code: 'LATTICE_UNAVAILABLE', status: 503 })
+  chart = { ...snapshot, degraded: ['members'] }
+  assert.deepEqual(await readChart(), result)
+  chart = { ...snapshot, cards: [], edges: [] }
+  assert.deepEqual(await readChart(), { cards: [], edges: [] })
+
   const charts = await effects('lattice.charts', {})
   validateApprovalsEffectResult('lattice.charts', charts)
   assert.deepEqual(charts, [{ projectId: 'bellteam', name: 'n', createdBy: null, coordinator: true }])
