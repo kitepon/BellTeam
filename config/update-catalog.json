@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T11:25:27Z",
-  "expiresAt": "2026-12-16T11:25:27Z",
+  "publishedAt": "2026-12-09T12:04:35Z",
+  "expiresAt": "2026-12-16T12:04:35Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "fb731640222a14860b6085f1ecee8086f438b695",
-      "versionId": "9dc62966c6b742a7c15b6c2ee0d267aea3877c137aab30a8f2a425dbbf0e1006",
+      "sourceCommit": "2dfef229cc87d1d4e7a73ad249ba13135c78b08b",
+      "versionId": "64929240079f190afcc78f8300a446e8149535adf82a1bddc37b99f58f5583b2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T111639Z/members-fb731640222a14860b6085f1ecee8086f438b695-linux-amd64.tar.gz",
-          "bytes": 5205134,
-          "sha256": "9dc62966c6b742a7c15b6c2ee0d267aea3877c137aab30a8f2a425dbbf0e1006"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T120315Z/members-2dfef229cc87d1d4e7a73ad249ba13135c78b08b-linux-amd64.tar.gz",
+          "bytes": 5205327,
+          "sha256": "64929240079f190afcc78f8300a446e8149535adf82a1bddc37b99f58f5583b2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T111639Z/members-fb731640222a14860b6085f1ecee8086f438b695-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11137,
-          "sha256": "ed278b979847d781ae47483de6458dcf9d63e7980a3fb395902b025897cd5928"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T120315Z/members-2dfef229cc87d1d4e7a73ad249ba13135c78b08b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10906,
+          "sha256": "936405c47292b2c93e0d727f842e203b3ea526611714ac7c48374558a6d8439b"
         },
-        "signerCommit": "fb731640222a14860b6085f1ecee8086f438b695"
+        "signerCommit": "2dfef229cc87d1d4e7a73ad249ba13135c78b08b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -588,13 +588,13 @@
         }
       },
       "changes": [
-        "リモート席は、端末ごとに指定した作業フォルダの bots/<Bot ID>/ を使います。"
+        "リモート席の保存時に作業フォルダを引けず、設定や起動が失敗する不具合を直します。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "fb731640222a14860b6085f1ecee8086f438b695",
-      "versionId": "f7a0935e7ed65db43327ffc4b5396558db575a30c614e690b913ccef0637293b",
+      "sourceCommit": "2dfef229cc87d1d4e7a73ad249ba13135c78b08b",
+      "versionId": "2bf5e0f3cf411807e026718445ba9d82f604ad2395547d04a8932a6e566fde2f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -602,16 +602,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T111639Z/members-fb731640222a14860b6085f1ecee8086f438b695-linux-arm64.tar.gz",
-          "bytes": 5205136,
-          "sha256": "f7a0935e7ed65db43327ffc4b5396558db575a30c614e690b913ccef0637293b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T120315Z/members-2dfef229cc87d1d4e7a73ad249ba13135c78b08b-linux-arm64.tar.gz",
+          "bytes": 5205329,
+          "sha256": "2bf5e0f3cf411807e026718445ba9d82f604ad2395547d04a8932a6e566fde2f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T111639Z/members-fb731640222a14860b6085f1ecee8086f438b695-linux-arm64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T120315Z/members-2dfef229cc87d1d4e7a73ad249ba13135c78b08b-linux-arm64.tar.gz.sigstore.json",
           "bytes": 10996,
-          "sha256": "1e20df9e6d5ee08054f4ce286ce90a1e6157ffbcd11d7b09d74845f097fb9806"
+          "sha256": "b677882700dbc40ea7a92b59a36c1f2a0221f3d4e5ac6a09a6155aa2e62c692a"
         },
-        "signerCommit": "fb731640222a14860b6085f1ecee8086f438b695"
+        "signerCommit": "2dfef229cc87d1d4e7a73ad249ba13135c78b08b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -628,7 +628,7 @@
         }
       },
       "changes": [
-        "リモート席は、端末ごとに指定した作業フォルダの bots/<Bot ID>/ を使います。"
+        "リモート席の保存時に作業フォルダを引けず、設定や起動が失敗する不具合を直します。"
       ]
     },
     {
