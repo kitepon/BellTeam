@@ -46,6 +46,7 @@ export function createLatticeDispatcher({ core }) {
       accepting = false
       const current = ++epoch
       await drain()
+      if (current === epoch && !accepting) await core.stopListRefresh?.()
       quiesced = current === epoch && !accepting && !exiting
       return { quiesced }
     }
@@ -58,6 +59,7 @@ export function createLatticeDispatcher({ core }) {
     exiting = true
     epoch++
     await drain()
+    await core.stopListRefresh?.()
   }
   return { validateRequest, dispatch, control, disconnect }
 }

@@ -64,13 +64,26 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   // Spawn gate (a466f): one child on bellteam is 451-540 MB, and 8 at once pushed the box over its memory bound. A slot is held only while the child runs; waiters go in arrival order.
   let running = 0
   const waiting = []
-  const acquire = () => running < maxChildren ? (running++, Promise.resolve()) : new Promise(resolve => waiting.push(resolve))
-  const release = () => { const next = waiting.shift(); if (next) next(); else running-- }
-  const spawnRun = async (args, cwd, env, limitMs = timeoutMs) => {
-    await acquire()
-    try { return await spawnOne(args, cwd, env, limitMs) } finally { release() }
+  const acquire = signal => {
+    signal?.throwIfAborted()
+    if (running < maxChildren) { running++; return Promise.resolve() }
+    return new Promise((resolve, reject) => {
+      const enter = () => { signal?.removeEventListener('abort', cancel); resolve() }
+      const cancel = () => {
+        waiting.splice(waiting.indexOf(enter), 1)
+        reject(signal.reason)
+      }
+      waiting.push(enter)
+      signal?.addEventListener('abort', cancel, { once: true })
+    })
   }
-  const spawnOne = (args, cwd, env, limitMs) => new Promise((resolve, reject) => {
+  const release = () => { const next = waiting.shift(); if (next) next(); else running-- }
+  const spawnRun = async (args, cwd, env, limitMs, signal) => {
+    await acquire(signal)
+    try { return await spawnOne(args, cwd, env, limitMs, signal) } finally { release() }
+  }
+  const spawnOne = (args, cwd, env, limitMs = timeoutMs, signal) => new Promise((resolve, reject) => {
+    signal?.throwIfAborted()
     const out = [], err = []
     let outBytes = 0, errBytes = 0, done = false
     let child
@@ -78,9 +91,12 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     const finish = (exitCode, stderr) => {
       if (done) return
       done = true; clearTimeout(timer)
+      signal?.removeEventListener('abort', abort)
       resolve({ exitCode, stdout: Buffer.concat(out).toString('utf8'), stderr: stderr ?? Buffer.concat(err).subarray(-STDERR_LIMIT).toString('utf8') })
     }
     const timer = setTimeout(() => { child.kill('SIGKILL'); finish(null, 'LATTICE_CLI_TIMEOUT') }, limitMs)
+    const abort = () => child.kill('SIGKILL')
+    signal?.addEventListener('abort', abort, { once: true })
     child.stdout.on('data', chunk => { if (outBytes < STDOUT_LIMIT) out.push(chunk.subarray(0, STDOUT_LIMIT - outBytes)); outBytes += chunk.length })
     child.stderr.on('data', chunk => {
       err.push(chunk); errBytes += chunk.length
@@ -93,9 +109,9 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   // Every call addresses the chart by id (K8): Lattice resolves it under LATTICE_CHARTS_ROOT; BellTeam never builds the chart path.
   const envOf = (id, env) => ({ PATH: process.env.PATH, HOME: home, LATTICE_DASHBOARD_AUTOSTART: '0', LATTICE_CHARTS_ROOT: chartsRoot, GIT_CONFIG_NOSYSTEM: '1',
     ...(id ? { LATTICE_PROJECT_ID: id } : {}), ...env })
-  async function host(id, args, env = {}, limitMs) {
+  async function host(id, args, env = {}, limitMs, spawnHost = spawnRun) {
     await mkdir(home, { recursive: true, mode: 0o700 })
-    const result = await spawnRun(args, home, envOf(id, env), limitMs)
+    const result = await spawnHost(args, home, envOf(id, env), limitMs)
     let value
     try { value = JSON.parse(result.stdout) } catch {}
     if (result.exitCode !== 0 || value === undefined) throw Object.assign(latticeError('LATTICE_UNAVAILABLE', 503), { detail: result.exitCode === null ? result.stderr.trim().slice(0, 64) : `EXIT_${result.exitCode}` })
@@ -109,12 +125,20 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     return new Map(wanted.map(id => [id, value.charts?.[id] ?? null]))
   }
 
+  const readCatalogue = async spawnHost => {
+    const value = await host(null, ['charts', 'list', '--json'], {}, undefined, spawnHost)
+    return (value.charts ?? []).filter(chart => LATTICE_PROJECT_ID.test(chart?.project_id ?? '')).map(chart => ({
+      id: chart.project_id, name: validLatticeName(chart.name) ? chart.name : null,
+      createdBy: typeof chart.created_by === 'string' ? chart.created_by : null, source: chart.source ?? null
+    }))
+  }
+  let catalogue
   return {
     // K1: every chart under the root in one process: [{id, name, createdBy, source}] (README K1).
-    async list() {
-      const value = await host(null, ['charts', 'list', '--json'])
-      return (value.charts ?? []).filter(chart => LATTICE_PROJECT_ID.test(chart?.project_id ?? '')).map(chart => ({ id: chart.project_id,
-        name: validLatticeName(chart.name) ? chart.name : null, createdBy: typeof chart.created_by === 'string' ? chart.created_by : null, source: chart.source ?? null }))
+    list({ forSummary = false } = {}) {
+      if (!forSummary) return readCatalogue()
+      // Share only summary requests. After a write, a detail read needs its own observation.
+      return catalogue ??= readCatalogue(spawnOne).finally(() => { catalogue = undefined })
     },
     sources,
     exists: async id => LATTICE_PROJECT_ID.test(id) && (await sources([id])).get(id) !== null,
@@ -157,11 +181,11 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
       }
       return moved
     },
-    async run({ id, args, env = {}, input = null }) {
+    async run({ id, args, env = {}, input = null, signal }) {
       checkSeatArgs(args, input)
       if (!LATTICE_PROJECT_ID.test(id)) throw latticeError('LATTICE_PROJECT_INVALID')
       await mkdir(home, { recursive: true, mode: 0o700 })
-      if (input === null) return spawnRun(args, home, envOf(id, env))
+      if (input === null) return spawnRun(args, home, envOf(id, env), undefined, signal)
       const temp = await mkdtemp(join(tmpdir(), 'lattice-input-'))
       try {
         const file = join(temp, 'input.json')

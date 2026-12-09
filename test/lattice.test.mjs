@@ -522,28 +522,37 @@ test('core: a live round and a list keep a chart read inside its gap, max(10 s, 
   assert.equal(reads(), 4, 'the nudge sweep is not held')
 })
 
-test('core: list syncs up to 16 charts at once as a pool, not batches (production 2026-11-14)', async () => {
+test('core: cold lists return while a projection is blocked and share one serial refresh', async () => {
   const x = rig()
   x.cli.charts = Array.from({ length: 40 }, (_, i) => `c${i}`)
-  for (const id of x.cli.charts) { x.cli.reads[id] = chartRead(); x.cli.tokens[id] = 1 }
-  const run = x.cli.run, gates = new Map()
-  let active = 0, peak = 0
+  for (const id of x.cli.charts) { x.cli.reads[id] = chartRead({ agent: 'bot-a' }); x.cli.tokens[id] = 1 }
+  x.cli.metas.c7 = { name: 'Coordinator chart', createdBy: 'bot-7b140b27' }
+
+  const run = x.cli.run, started = []
+  let release
+  const blocked = new Promise(resolve => { release = resolve })
   x.cli.run = async call => {
-    const reading = call.args[1] === 'display' // each chart also reads `todo status` (K9) beside it: count charts, not processes
-    if (reading) { active++; peak = Math.max(peak, active) }
-    // c0 is slow: with batches the other 15 of its batch and every later batch wait for it.
-    if (call.id === 'c0' && reading) await new Promise(resolve => gates.set('c0', resolve))
-    else await new Promise(resolve => setImmediate(resolve))
-    if (reading) active--
+    if (call.args.join(' ') === READ) {
+      started.push(call.id)
+      await blocked
+    }
     return run(call)
   }
-  const listing = x.core.charts({}, x.effect)
-  const reads = () => x.cli.calls.filter(call => call.startsWith(READ)).length
-  for (let i = 0; i < 1000 && reads() < 39; i++) await new Promise(resolve => setImmediate(resolve))
-  assert.deepEqual([reads(), peak], [39, 16], 'every other chart read while c0 is still in flight')
-  gates.get('c0')()
-  const { charts } = await listing
-  assert.deepEqual([charts.length, new Set(charts.map(chart => chart.projectId)).size], [40, 40])
+
+  const [first, second] = await Promise.all([x.core.charts({}, x.effect), x.core.charts({}, x.effect)])
+  assert.equal(first.charts.length, 40)
+  assert.deepEqual(first.charts, second.charts)
+  assert.deepEqual([first.charts[0].projectId, first.charts[0].name, first.charts[0].state, first.charts[0].epoch],
+    ['c7', 'Coordinator chart', 'unavailable', undefined])
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(started, ['c7'], 'coordinator first and no second background scan')
+  release()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(started.length, 40)
+  assert.equal(new Set(started).size, 40)
+  const warmed = await x.core.charts({}, x.effect)
+  assert.deepEqual([warmed.charts[0].projectId, warmed.charts[0].state, warmed.charts[0].counts.total], ['c7', 'verified', 2])
+  assert.equal(warmed.charts[0].epoch, x.core.epoch)
 })
 
 test('core: version moves only when the projected content changes; refresh returns each change once', async () => {
@@ -677,6 +686,8 @@ test('core: charts lists every chart, coordinator first then newest update', asy
   x.cli.charts = ['gamma', 'beta', 'alpha', 'empty']
   Object.assign(x.cli.reads, { alpha: chartRead({ minute: 1 }), beta: chartRead({ agent: 'bot-b', minute: 20 }), gamma: chartRead({ agent: 'bot-b', minute: 10 }), empty: readOf([]) })
   Object.assign(x.cli.tokens, { beta: 1, gamma: 1, empty: 1 })
+  await Promise.all(x.cli.charts.map(id => x.chart(id)))
+  x.world.effects = 0
   const list = await x.core.charts({}, x.effect)
   assert.deepEqual([list.schema, list.charts.map(chart => chart.projectId)], ['bellteam.lattice-charts.v1', ['alpha', 'beta', 'gamma', 'empty']])
   assert.deepEqual(list.charts[0], { projectId: 'alpha', name: null, coordinator: true, createdBy: 'bot-7b140b27', epoch: x.core.epoch, version: 1, counts: { total: 2, done: 0, working: 1, waiting: 1, blocked: 0, connections: 0 },
@@ -873,6 +884,52 @@ test('cli: at most maxChildren CLI children run at once, the rest wait, and a sl
   assert.deepEqual((await Promise.all([1, 2, 3].map(() => one.run({ id: 'alpha', args: ['status'] })))).map(result => result.stderr), Array(3).fill('LATTICE_CLI_SPAWN_FAILED'))
 })
 
+test('cli: concurrent catalogue calls bypass saturated ordinary slots in one process', async t => {
+  const { home, chartsRoot } = await scratch(t)
+  let started
+  const running = new Promise(resolve => { started = resolve })
+  const spawn = fakeSpawn(child => {
+    if (child === spawn.calls[0].child) { started(child); return }
+    child.stdout.emit('data', Buffer.from('{"charts":[]}'))
+    child.emit('close', 0)
+  })
+  const cli = createLatticeCli({ bin: '/x', home, chartsRoot, spawnImpl: spawn.impl, maxChildren: 1, timeoutMs: 1000 })
+  const occupied = cli.run({ id: 'alpha', args: ['status'] })
+  const active = await running
+  try {
+    const summary = () => cli.list({ forSummary: true })
+    assert.deepEqual(await Promise.all([summary(), summary()]), [[], []])
+    assert.deepEqual(spawn.calls.map(call => call.args.slice(1)), [['status'], ['charts', 'list', '--json']])
+    assert.deepEqual(active.killed, [])
+  } finally {
+    active.emit('close', 0)
+    await occupied
+  }
+})
+
+test('cli: aborting list hydration kills its active CLI and releases the ordinary slot', async t => {
+  const { home, chartsRoot } = await scratch(t)
+  let started
+  const running = new Promise(resolve => { started = resolve })
+  const spawn = fakeSpawn(child => {
+    if (child === spawn.calls[0].child) {
+      child.kill = signal => { child.killed.push(signal); child.emit('close', null) }
+      started(child)
+    } else {
+      child.emit('close', 0)
+    }
+  })
+  const cli = createLatticeCli({ bin: '/x', home, chartsRoot, spawnImpl: spawn.impl, maxChildren: 1 })
+  const controller = new AbortController()
+  const background = cli.run({ id: 'alpha', args: ['status'], signal: controller.signal })
+  const active = await running
+  const next = cli.run({ id: 'alpha', args: ['status'] })
+  controller.abort()
+  assert.equal((await background).exitCode, null)
+  assert.deepEqual(active.killed, ['SIGKILL'])
+  assert.equal((await next).exitCode, 0)
+})
+
 test('cli: stdout keeps the first 64 MiB (a453: a 17.5 MB display read must pass), stderr the last 64 KiB, spawn errors are a result', async t => {
   const chartsRoot = await chartsWithAlpha(t)
   const big = fakeSpawn(child => {
@@ -1012,51 +1069,49 @@ test('core: a snapshot with waiters and addedBy passes the parent validator (old
   } finally { await rm(stateDir, { recursive: true, force: true }) }
 })
 
-test('two lists at once (clients reconnecting after a boot) share one read per chart', async () => {
-  const reads = []
+test('a stale summary omits its stamp and a fresh detail never joins its background read', async () => {
+  const x = rig()
+  await x.chart()
+  x.cli.tokens.alpha = 2
+  x.cli.reads.alpha = chartRead({ status: 'done' })
+  x.clock.now += 60_000
+  const run = x.cli.run
   let release
   const gate = new Promise(resolve => { release = resolve })
-  const cli = {
-    list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 's1' }],
-    sources: async () => new Map([['alpha', 's1']]),
-    run: async ({ args }) => {
-      reads.push(args.join(' '))
+  x.cli.run = async call => {
+    if (call.signal && call.args.join(' ') === READ) {
+      const response = await run(call)
       await gate
-      return { exitCode: 0, stdout: JSON.stringify({ state: 'verified', verified_at: at(59), store: { members: [] }, next_ready: [] }), stderr: '' }
-    } }
-  const core = createLatticeCore({ cli, log: () => {} })
-  const effect = async () => ({ members: [] })
-  const both = Promise.all([core.charts({}, effect), core.charts({}, effect)])
+      return response
+    }
+    return run(call)
+  }
+  const [stale] = (await x.core.charts({}, x.effect)).charts
+  assert.deepEqual([stale.counts.working, stale.epoch, stale.version], [1, undefined, undefined])
   await new Promise(resolve => setImmediate(resolve))
+
+  x.cli.tokens.alpha = 3
+  x.cli.reads.alpha = chartRead({ status: 'in-progress', minute: 20 })
+  const latest = await x.chart()
   release()
-  const [one, two] = await both
-  assert.equal(reads.length, 1)
-  assert.deepEqual(one.charts.map(chart => chart.projectId), ['alpha'])
-  assert.deepEqual(two.charts.map(chart => chart.projectId), ['alpha'])
+  await new Promise(resolve => setImmediate(resolve))
+  const [current] = (await x.core.charts({}, x.effect)).charts
+  assert.deepEqual([current.counts.working, current.updatedAt, current.epoch, current.version],
+    [1, at(21), latest.epoch, latest.version], 'an older background result cannot overwrite the fresh detail')
 })
 
-test('a direct chart() or a list on a newer source does not join a list already reading', async () => {
+test('stopping list refresh cancels its active read and drops pending charts', async () => {
+  const x = rig()
+  x.cli.charts.push('beta')
   const reads = []
-  let release, source = 's1'
-  const gate = new Promise(resolve => { release = resolve })
-  const cli = {
-    list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source }],
-    sources: async () => new Map([['alpha', source]]),
-    exists: async () => true,
-    run: async ({ args }) => {
-      reads.push(args.join(' '))
-      await gate
-      return { exitCode: 0, stdout: JSON.stringify({ state: 'verified', verified_at: at(59), store: { members: [] }, next_ready: [] }), stderr: '' }
-    } }
-  const core = createLatticeCore({ cli, log: () => {} })
-  const effect = async () => ({ members: [] })
-  const first = core.charts({}, effect)
+  x.cli.run = ({ id, signal }) => {
+    reads.push(id)
+    return new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))
+  }
+  await x.core.charts({}, x.effect)
+  await x.core.charts({}, x.effect)
   await new Promise(resolve => setImmediate(resolve))
-  const direct = core.chart({ projectId: 'alpha' }, effect)
-  source = 's2'
-  const newer = core.charts({}, effect)
-  await new Promise(resolve => setImmediate(resolve))
-  release()
-  await Promise.all([first, direct, newer])
-  assert.equal(reads.filter(read => read.startsWith('todo display read')).length, 3, 'live list, direct chart and newer-source list each read')
+  await x.core.stopListRefresh()
+  assert.deepEqual(reads, ['alpha'])
+  assert.deepEqual(x.logs, [], 'cancellation does not degrade the chart or emit a failure')
 })
