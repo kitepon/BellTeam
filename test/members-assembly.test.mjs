@@ -59,6 +59,67 @@ test('a153: a planned quiesce keeps the snapshot the old child is still sending;
   assert.equal(assembly.projection.snapshot().available, false)
 })
 
+test('the terminal workspace watch refreshes bound profiles, hydrates a new generation, and unsubscribes on close', async () => {
+  const gate = new MembersAdmission()
+  let hooks, listener, generation, revision = 0, reads = 0
+  let projectRoot = '/Users/member/BellTeam/bots/bot-test'
+  const publish = (context, root) => {
+    const current = ++revision
+    hooks.onProjection({ type: 'snapshot-start', revision: current }, context)
+    hooks.onProjection({ type: 'profile', revision: current, bot: {
+      id: 'bot-test', name: 'test', harness: 'codex', session: '', terminalId: 'mac', projectRoot: root,
+    } }, context)
+    hooks.onProjection({ type: 'snapshot-end', revision: current }, context)
+    return current
+  }
+  const initialize = name => {
+    generation = name
+    const ticket = gate.close()
+    gate.adopt(ticket, generation)
+    hooks.onGeneration(generation)
+    publish({ generation, leaseId: null, rootId: 'initialize', ownerWrite: false, continuation: false }, '')
+    gate.resume(ticket)
+    hooks.onState({ available: true, generation })
+  }
+  const assembly = createMembersAssembly({
+    root: '/synthetic', membersAdmission: gate, membersAuthorization: createMembersOwnerAuthorization(),
+    dependencies: () => ({}), diagnostics: { record() {} },
+    createProcess(options) {
+      hooks = options
+      return {
+        async request(method, params, { membersReadPin }) {
+          reads++
+          assert.equal(method, 'profiles.read')
+          assert.equal(assembly.projection.snapshot().stale, true)
+          gate.assertReadPin(membersReadPin, { method, generation })
+          return { revision: publish({
+            generation, leaseId: membersReadPin.leaseId, rootId: 'refresh', ownerWrite: false, continuation: false,
+          }, projectRoot) }
+        },
+        close() {},
+      }
+    },
+  })
+  initialize('first')
+  await assembly.watchTerminalWorkspaces({ watchWorkspaceRoot(callback) {
+    listener = callback
+    return () => { listener = undefined }
+  } })
+  assert.equal(assembly.bots.get('bot-test').projectRoot, projectRoot)
+  await listener({ terminalId: 'other' })
+  assert.equal(reads, 1)
+  projectRoot = '/Users/member/New/bots/bot-test'
+  await listener({ terminalId: 'mac' })
+  assert.equal(assembly.bots.get('bot-test').projectRoot, projectRoot)
+  assert.equal(reads, 2)
+  initialize('second')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(assembly.bots.get('bot-test').projectRoot, projectRoot)
+  assert.equal(reads, 3)
+  await assembly.close()
+  assert.equal(listener, undefined)
+})
+
 // a164 (lattice README L21): the parent adds the Lattice 接続 right after a save that carries `connect`; members never calls Lattice.
 test('a164: set_schedule with connect adds the 接続 for a new schedule or a changed connect only; a failed add removes a created schedule', async () => {
   const calls = []

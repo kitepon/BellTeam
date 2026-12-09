@@ -39,6 +39,7 @@ export function createMembersProjection({ onChange = () => {} } = {}) {
       if (changed) onChange()
     },
     unavailable() { pending = null; available = false },
+    invalidate() { available = false },
     snapshot() { return { generation, revision, available, stale: !available, profiles: [...profiles.values()].map(value => structuredClone(value)) } },
     get(id) { const value = profiles.get(id); return value ? structuredClone(value) : undefined },
     has(id) { return profiles.has(id) },

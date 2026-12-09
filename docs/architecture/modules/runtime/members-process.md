@@ -58,14 +58,16 @@ flowchart LR
   Pin --> Channel
   Channel --> Snapshot[profiles.readだけprojection許可]
   Channel --> Room[schedules.list roomだけroom.schedules.list effect]
+  Channel --> Workspace["profiles.read / profile.read: terminals.workspaceRoot only"]
   Channel --> Complete[送信前にactual completionを追跡]
   Room --> Complete
+  Workspace --> Complete
   Complete --> Drain[shared close/drain/adopt / timeout解放0]
 ```
 
 Root採用の`MEMBERS_READ_PIN_METHODS`6methodだけを`options.membersReadPin`で渡す。channelはgate公開`assertReadPin({method,generation})`で本人性を検査し、AIleaseやcallback/別read/mutationへ転用しない。pendingにはAIleaseと別にpinを保持、wireは既generation/leaseId/rootId/ownerWrite/continuationのまま、ownerWriteは常にfalse。controllerはpinをwithLeaseへ入れ直さない。AI logical64と既IPC root64/effect64/callback64の上限は不変。
 
-pinの親projectionは同pendingのprofiles.readだけ、親effectは同schedules.listのownerKind=roomかつ同ownerIdに対するroom.schedules.listだけ受ける。captureした要求paramsへ相関し、他effectを親adapterへ渡さない。親contextはmembersReadPinを持ち、一般membersLease branchへ入れない。Mollyの専用readonly effect adapterが同pinを再確認する。
+pinの親projectionは同pendingのprofiles.readだけ受ける。親effectは同schedules.listのownerKind=roomかつ同ownerIdに対するroom.schedules.list、または同profiles.read/profile.readに対するterminals.workspaceRootを受ける。親contextはmembersReadPinを持ち、一般membersLease branchへ入れない。Mollyの専用readonly effect adapterが同pinを再確認する。terminals.workspaceはlive leaseを持つprofile.create/profile.updateだけが使う。
 
 送信前にroot actual completion、親readonly effect開始前にeffect実終端を`trackReadCompletion`へ登録する。caller期限/断線だけで解放せず、finish要請と両completion終端後にのみ解放。既pinはclose後も同generationの元methodだけ継続、新pinは閉鎖中拒否。drain/adoptはKiroのAIleaseとreadpinの双方を待つ。固定readのfresh結果を採用し、投影を認可の代用にしない。
 
