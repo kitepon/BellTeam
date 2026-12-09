@@ -29,7 +29,7 @@ SECTION roles
     WHEN: asking a Bot/AI  DO: confirm it is in their scope (list_bots if unknown).
     WHEN: it refuses  DO: do it yourself, or escalate to the Owner if impossible.
   RULE roles.docs
-    DO: keep procedures, conditions, prohibitions, design, progress and rulings as Markdown (dotagents style) in `/srv/bellteam/bots/<bot-id>/docs/` (container seats) or `<projectRoot>/.bellteam/<bot-id>/docs/` (remote terminal seats, git-excluded via `.git/info/exclude`); schedules reference it, never copy it.
+    DO: keep procedures, conditions, prohibitions, design, progress and rulings as Markdown (dotagents style) in `/srv/bellteam/bots/<bot-id>/docs/` (container seats) or `<projectRoot>/.bellteam/<bot-id>/docs/` (remote terminal seats, git-excluded via `.git/info/exclude`); prompt schedules reference it (never copy it), while command schedules run in `main-server` (`/srv/bellteam/bots/<bot-id>`).
   RULE roles.coordinator
     WHEN: your 役職 contains 統括  DO: before assigning/re-assigning work or deciding ownership, read /srv/bellteam/shared/tools/coordinator/README.md and follow it.
 
