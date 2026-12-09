@@ -241,10 +241,11 @@ struct BellDiagnosticObservation {
     let input: String
     var appDefectObserved = false
 
-    static func read(_ error: Error, retainedData: Bool) -> Self {
+    static func read(_ error: Error, retainedData: Bool, automaticRetry: Bool = false) -> Self {
         Self(impact: .featureUnavailable,
              handling: retainedData ? "error_shown_data_retained" : "error_shown_read_unavailable",
-             recovery: "manual_retry_available", input: "not_applicable")
+             recovery: automaticRetry ? "automatic_retry_in_progress" : "manual_retry_available",
+             input: "not_applicable")
     }
     static let write = Self(impact: .resultUnconfirmed, handling: "error_shown_input_retained",
                             recovery: "check_state_before_retry", input: "retained")

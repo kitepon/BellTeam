@@ -621,7 +621,8 @@ final class AppStore: ObservableObject {
             } catch is CancellationError {
                 return
             } catch {
-                api.diagnostics.report(error, path: "/api/rooms", method: "GET", observation: .read(error, retainedData: !bots.isEmpty))
+                api.diagnostics.report(error, path: "/api/rooms", method: "GET",
+                                       observation: .read(error, retainedData: !bots.isEmpty, automaticRetry: true))
                 try? await Task.sleep(for: .seconds(wait))
                 wait = min(wait * 2, 60)
             }
@@ -817,15 +818,18 @@ final class AppStore: ObservableObject {
         catch {
             refreshFailure.fullRefreshFailed(error.localizedDescription)
             updateConnectionError()
-            api.diagnostics.report(error, path: "/api/bots", method: "GET", observation: .read(error, retainedData: !bots.isEmpty || !rooms.isEmpty))
-            retryRefreshWhileFailed()
+            let automaticRetry = retryRefreshWhileFailed()
+            api.diagnostics.report(error, path: "/api/bots", method: "GET",
+                                   observation: .read(error, retainedData: !bots.isEmpty || !rooms.isEmpty,
+                                                      automaticRetry: automaticRetry))
         }
     }
 
     /// A failed list read is re-read after 1, 2, 4 … 30 s until it works (no attempt limit), so the red line never waits for the next event.
     /// Success clears `refreshFailure`; leaving the ready state ends the loop. A running loop is never doubled.
-    private func retryRefreshWhileFailed() {
-        guard refreshRetryTask == nil else { return }
+    private func retryRefreshWhileFailed() -> Bool {
+        guard case .ready = phase else { return false }
+        if refreshRetryTask != nil { return true }
         refreshRetryTask = Task { [weak self] in
             var wait = 1.0
             while let self, !Task.isCancelled, refreshFailure.message != nil, case .ready = phase {
@@ -836,6 +840,7 @@ final class AppStore: ObservableObject {
             }
             self?.refreshRetryTask = nil
         }
+        return true
     }
 
     /// Runs `read` until it reports done: after each failure it waits 1, 2, 4 … 30 s, with no attempt limit. Cancellation ends it.
@@ -884,9 +889,10 @@ final class AppStore: ObservableObject {
         catch {
             refreshFailure.eventRefreshFailed(error.localizedDescription, resources: resources)
             updateConnectionError()
+            let automaticRetry = retryRefreshWhileFailed()
             api.diagnostics.report(error, path: "/api/bots", method: "GET",
-                                   observation: .read(error, retainedData: !bots.isEmpty || !rooms.isEmpty))
-            retryRefreshWhileFailed()
+                                   observation: .read(error, retainedData: !bots.isEmpty || !rooms.isEmpty,
+                                                      automaticRetry: automaticRetry))
         }
     }
 

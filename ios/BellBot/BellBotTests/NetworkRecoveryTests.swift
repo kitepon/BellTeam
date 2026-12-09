@@ -481,6 +481,27 @@ final class NetworkRecoveryTests: XCTestCase {
         XCTAssertFalse(log.contains("private-token"))
     }
 
+    func testRoomListTimeoutReportsAutomaticRetryAndRecovers() async throws {
+        let scenario = NetworkScenario(failures: 1, failureCode: .timedOut,
+                                       failurePath: "/api/rooms", skipAvatarVersion: true)
+        let store = AppStore(api: makeAPI(scenario))
+        store.phase = .ready
+        await store.refreshFromView(refreshSubscription: false)
+        XCTAssertNotNil(store.connectionError)
+        let log = try XCTUnwrap(scenario.reports.first?.log)
+        XCTAssertTrue(log.contains("request_route=/api/rooms\n"))
+        XCTAssertTrue(log.contains("recovery=automatic_retry_in_progress\n"))
+        XCTAssertEqual(scenario.count("/api/rooms"), 1)
+
+        let recovered = expectation(description: "Room list recovers without a manual refresh")
+        let observation = store.$connectionError.dropFirst().sink { error in
+            if error == nil { recovered.fulfill() }
+        }
+        await fulfillment(of: [recovered], timeout: 4)
+        XCTAssertEqual(scenario.count("/api/rooms"), 2)
+        withExtendedLifetime(observation) {}
+    }
+
     func testSuccessfulManualGETClearsOnlyItsErrorAndKeepsDraft() async {
         let scenario = NetworkScenario(failures: 1, failureCode: .timedOut, skipAvatarVersion: true)
         let store = AppStore(api: makeAPI(scenario))
