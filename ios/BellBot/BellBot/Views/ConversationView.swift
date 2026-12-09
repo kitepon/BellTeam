@@ -144,7 +144,10 @@ private struct ConversationContent: View {
             : [:]
         let messagesByID = Dictionary(messages.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let selectedBot = bot
-        let rowContext = (target.isRoom ? (room?.memberIds ?? []).compactMap { botsByID[$0] } : [selectedBot].compactMap { $0 })
+        let roomBotIDs = target.isRoom
+            ? Set(room?.memberIds ?? []).union(messages.compactMap { $0.author?.id })
+            : []
+        let rowContext = (target.isRoom ? store.bots.filter { roomBotIDs.contains($0.id) } : [selectedBot].compactMap { $0 })
             .map(ConversationRowContext.init)
         return ZStack {
             if loading && messages.isEmpty {
@@ -373,6 +376,11 @@ private struct ConversationContent: View {
             } else {
                 MessageRow(message: bubbleText ?? thinkingText ?? message, isRoom: target.isRoom, bot: selectedBot,
                            senderBot: senderBot, api: store.api, thinking: thinkingText != nil,
+                           onOpenSender: { id in
+                               if store.bots.contains(where: { $0.id == id }) {
+                                   store.openConversation(.bot(id))
+                               }
+                           },
                            onReply: message.isQuotable ? { startReply(to: source, senderBot: senderBot) } : nil,
                            onForward: message.isForwardable ? { forwarding = source } : nil,
                            onQuote: message.isQuotable ? { startReply(to: source, senderBot: senderBot, selection: $0) } : nil,
@@ -1352,6 +1360,7 @@ private struct MessageRow: View, Equatable {
     let api: BellAPI
     /// 思考の吹き出し。本文は薄い斜体で、操作はコピーだけ。
     let thinking: Bool
+    let onOpenSender: (String) -> Void
     let onReply: (() -> Void)?
     let onForward: (() -> Void)?
     let onQuote: ((String) -> Void)?
@@ -1379,8 +1388,16 @@ private struct MessageRow: View, Equatable {
     @ViewBuilder private func senderHeader(_ name: String, color: Color, lead: RoomLead? = nil) -> some View {
         if isRoomMemberCard {
             HStack(alignment: .top, spacing: 8) {
-                AvatarView(name: name, avatar: senderBot?.avatar ?? "",
-                           color: BellTheme.accent(senderBot?.color ?? "violet"), size: 44)
+                let avatar = AvatarView(name: name, avatar: senderBot?.avatar ?? "",
+                                        color: BellTheme.accent(senderBot?.color ?? "violet"), size: 44)
+                if let senderBot {
+                    Button { onOpenSender(senderBot.id) } label: { avatar }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: name))
+                        .accessibilityIdentifier("room-message-avatar-\(message.id)")
+                } else {
+                    avatar
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name).font(.system(size: 16.5, weight: .bold)).foregroundStyle(color)
                     if let lead, !lead.first.isEmpty {
