@@ -2490,7 +2490,11 @@ export class AitermTransport {
     if (fallback) bot = fallbackBot(bot, fallback)
     else if (codexAccountSession(bot.id, main)) bot = { ...bot, harness: 'codex', model: null, reasoningEffort: null }
     const harness = HARNESS.get(bot.harness)
-    const sessionName = `${main}-fork-${createHash('sha256').update(forkId).digest('hex').slice(0, 12)}`
+    const forkPrefixMax = 64 - '-fork-'.length - 12
+    const compact = main.length > forkPrefixMax
+    const prefix = compact ? bot.id.slice(0, forkPrefixMax) : main
+    const forkKey = compact ? JSON.stringify([main, bot.id, forkId]) : forkId
+    const sessionName = `${prefix}-fork-${createHash('sha256').update(forkKey).digest('hex').slice(0, 12)}`
     const startedAt = this.now()
     const row = { id: sessionName, botId: bot.id, botName: bot.displayName ?? bot.name ?? bot.id, status: 'running', startedAt,
       context: 'direct', contextId: bot.id, groupId: deliveryId, target: bot.id, ...queue, steered: false, seat: { kind: 'fork', forkId } }
