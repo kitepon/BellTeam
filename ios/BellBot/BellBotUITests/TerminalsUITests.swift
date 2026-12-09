@@ -754,6 +754,19 @@ final class TerminalsUITests: XCTestCase {
 
     private func waitPath(_ app: XCUIApplication, _ path: String) -> Bool { waitLabel(app, "folder-picker-path", contains: path) && element(app, "folder-picker-path").label == path }
 
+    func testTerminalDetailShowsTheConfiguredWorkspaceBeforeExpandingDetails() async throws {
+        let app = launch(["-bellbot-preview-settings", "terminals"])
+        defer { app.terminate() }
+        let row = app.buttons["terminal-row-studio-mac"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.tap()
+        let workspace = app.staticTexts["terminal-workspace-root"]
+        XCTAssertTrue(workspace.waitForExistence(timeout: 5))
+        XCTAssertEqual(workspace.label, "/Volumes/Work Files/Operations/BellTeam")
+        XCTAssertTrue(workspace.isHittable)
+        shot(app, "terminal-detail-workspace")
+    }
+
     func testEditingTerminalUserKeepsTheServerWorkspaceDefault() async throws {
         let app = launch(["-bellbot-preview-settings", "terminals", "-bellbot-preview-terminal", "edit:owner-macbook"])
         defer { app.terminate() }

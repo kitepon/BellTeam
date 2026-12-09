@@ -304,6 +304,16 @@ struct TerminalDetailPage: View {
         .listRowBackground(Color.clear)
         Section(header: BellSectionHeader(String(localized: "接続先"))) {
             Label(terminal.address, systemImage: "network").textSelection(.enabled)
+            if let workspaceRoot = terminal.workspaceRoot {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("フォルダ")
+                    Text(verbatim: workspaceRoot)
+                        .font(BellTheme.detailFont)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                        .accessibilityIdentifier("terminal-workspace-root")
+                }
+            }
             DisclosureGroup("詳細") {
                 LabeledContent("ホスト", value: terminal.host)
                 LabeledContent("ユーザー", value: terminal.user)
@@ -792,7 +802,7 @@ struct TerminalEditor: View {
             if initial == nil { store.attestThisMacOnce(saved) }
             dismiss()
         } catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
-        catch { errorText = TerminalErrorText.message(for: error) }
+        catch { errorText = TerminalErrorText.message(for: error, os: draft.os) }
     }
 }
 

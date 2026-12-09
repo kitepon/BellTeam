@@ -250,6 +250,25 @@ final class TerminalsTests: XCTestCase {
         XCTAssertEqual(TerminalErrorText.message(for: failure(400, "BOT_PROJECT_ROOT_INVALID", "BOT_PROJECT_ROOT_INVALID")),
                        TerminalErrorText.member("BOT_PROJECT_ROOT_INVALID"))
 
+        let folderMessages = [
+            "FOLDER_MISSING": "このフォルダはWindows PCにありません",
+            "FOLDER_NOT_DIRECTORY": "これはファイルです",
+            "FOLDER_NOT_WRITABLE": "このWindows PCのユーザーが書き込めるフォルダ",
+            "FOLDER_NOT_PERMITTED": "Windows PCがこのフォルダを開かせてくれません",
+            "FOLDER_INSIDE_GIT_REPO": "リポジトリの外のフォルダを選んでください",
+        ]
+        for (code, expected) in folderMessages {
+            let terminal = TerminalErrorText.message(for: failure(400, code, "server diagnostic"), os: "windows")
+            let member = TerminalErrorText.member(code, os: "windows")
+            XCTAssertTrue(terminal.contains(expected), code)
+            XCTAssertEqual(terminal, member, code)
+            XCTAssertEqual(terminal, TerminalFolderPicker.sentence(reason: code, action: nil, os: "windows"), code)
+        }
+
+        let workspaceRoot = failure(400, "INVALID_TERMINAL", "workspaceRoot must be an absolute folder path")
+        XCTAssertTrue(TerminalErrorText.message(for: workspaceRoot, os: "windows").contains("ドライブ"))
+        XCTAssertTrue(TerminalErrorText.message(for: workspaceRoot, os: "linux").contains("「/」で始まる"))
+
         XCTAssertTrue(TerminalErrorText.isUnsupported(failure(404, "NOT_FOUND", nil)))
         XCTAssertTrue(TerminalErrorText.isUnsupported(failure(405, "METHOD_NOT_ALLOWED", nil)))
         XCTAssertFalse(TerminalErrorText.isUnsupported(failure(503, "TERMINALS_UNAVAILABLE", "TERMINALS_UNAVAILABLE")), "本体で端末の機能が動いていないだけ")
