@@ -51,7 +51,7 @@ async function fixture(t, reason = () => null, existing = {}) {
   return { request, workspaces, projections, roots, root, lookups }
 }
 
-test('new remote seats provision the selected terminal workspace and save only the terminal binding', async t => {
+test('new remote seats provision the selected terminal workspace and save a v8-compatible path pair', async t => {
   const f = await fixture(t)
   for (const terminalId of ['mac', 'rabbit', 'fox']) {
     const legacyInput = { name: 'New seat', harness: 'claude', terminalId, projectRoot: '/ignored/legacy', createFolder: true }
@@ -63,7 +63,8 @@ test('new remote seats provision the selected terminal workspace and save only t
     assert.deepEqual(f.workspaces.at(-1), { terminalId, botId: id })
     const saved = JSON.parse(await readFile(join(f.root, 'state/bots', id, 'bot.json'), 'utf8'))
     assert.equal(saved.terminalId, terminalId)
-    assert.equal(Object.hasOwn(saved, 'projectRoot'), false)
+    assert.equal(saved.schema, 'bellteam.bot.v8')
+    assert.equal(saved.projectRoot, bot.projectRoot)
   }
 })
 
@@ -78,8 +79,16 @@ test('a workspaceRoot edit changes fresh profile and roster paths without writin
   assert.equal(f.projections.at(-2).bot.projectRoot, fresh.projectRoot)
   await f.request('profile.update', { botId: 'bot-a', changes: { role: 'Updated', projectRoot: '/ignored/echo', createFolder: true } })
   assert.equal(f.workspaces.length, 1, 'legacy fields do not re-provision an unchanged binding')
+  const path = join(f.root, 'state/bots/bot-a/bot.json')
+  assert.equal(JSON.parse(await readFile(path, 'utf8')).projectRoot, fresh.projectRoot)
+  f.roots.delete('mac')
+  const { bot: disconnected } = await f.request('profile.update', { botId: 'bot-a', changes: { role: 'Still remote' } })
+  assert.equal(disconnected.projectRoot, '', 'reads do not expose the rollback path')
+  assert.equal(JSON.parse(await readFile(path, 'utf8')).projectRoot, fresh.projectRoot)
   const { bot: local } = await f.request('profile.update', { botId: 'bot-a', changes: { terminalId: '' } })
   assert.deepEqual([local.terminalId, local.projectRoot], ['', ''])
+  const saved = JSON.parse(await readFile(path, 'utf8'))
+  assert.deepEqual([saved.terminalId, saved.projectRoot], ['', ''])
 })
 
 test('the initial snapshot has no terminal effect and a fresh snapshot resolves stored legacy bindings', async t => {

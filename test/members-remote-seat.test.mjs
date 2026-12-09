@@ -42,7 +42,7 @@ async function fixture(t) {
 
 test('launch context follows current terminal workspace without fetching the server docs inventory', async t => {
   const f = await fixture(t)
-  const launch = () => f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: 'HANDOFF-TEXT' })
+  const launch = (options = {}) => f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: 'HANDOFF-TEXT', ...options })
   await assert.rejects(launch(), { code: 'BOT_REMOTE_BINDING_MISSING' })
   await f.request('profile.update', { botId: 'bot-a', changes: binding })
   const project = join(f.root, 'bots/bot-a')
@@ -61,9 +61,22 @@ test('launch context follows current terminal workspace without fetching the ser
   const { launchContext: moved } = await launch()
   assert.ok(moved.text.includes('/Users/fixture/NewRoot/bots/bot-a'))
   assert.notEqual(moved.revision, first.revision)
+  const { launchContext: currentFork } = await launch({ forkCwd: '/Users/fixture/NewRoot/bots/bot-a' })
+  assert.deepEqual(currentFork, moved)
+  f.effects.length = 0
+  const { launchContext: legacyFork } = await launch({ forkCwd: '/Users/fixture/BellTeam/bots/bot-a' })
+  assert.ok(legacyFork.text.includes('This fork keeps its remote parent session working folder.'))
+  assert.ok(legacyFork.text.includes('`list_member_docs`'))
+  assert.ok(!legacyFork.text.includes('`./docs/`'))
+  assert.ok(!legacyFork.text.includes('/Users/fixture/NewRoot/bots/bot-a'))
+  assert.equal(legacyFork.revision, moved.revision)
+  assert.deepEqual(f.effects, ['terminals.workspaceRoot', 'project.composeInstructions'])
+  await assert.rejects(async () => launch({ forkCwd: 'relative/checkout' }), { code: 'MEMBERS_INPUT_INVALID' })
 
   f.terminal.root = null
   await assert.rejects(launch(), { code: 'TERMINAL_NOT_FOUND', status: 404 })
+  const { launchContext: orphanedFork } = await launch({ forkCwd: '/Users/fixture/BellTeam/bots/bot-a' })
+  assert.ok(orphanedFork.text.includes('This fork keeps its remote parent session working folder.'))
 })
 
 test('runtime compose is read-only and merges AGENTS.local like the local AGENTS.md', async t => {

@@ -1,4 +1,5 @@
 import { validateAvatar } from '../avatar-value.mjs'
+import { validRemoteProjectRoot } from '../bot-registry.mjs'
 import { normalizeSchedule, validateScheduleTurn, validConnect } from '../schedule-definition.mjs'
 import { normalizeMembersError } from './errors.mjs'
 
@@ -68,7 +69,10 @@ const requests = {
   'profile.preview': value => object(value, { botId: id, changes }),
   'profile.update': value => object(value, { botId: id, changes }),
   'profile.startup': value => object(value, { botId: id, shortTermMemory: body }),
-  'profile.launchContext': value => object(value, { botId: id, sessionName: value => { string(value, 200); if (!value) fail() }, shortTermMemory: body }),
+  'profile.launchContext': value => object(value, {
+    botId: id, sessionName: value => { string(value, 200); if (!value) fail() }, shortTermMemory: body,
+    forkCwd: value => { if (!validRemoteProjectRoot(value)) fail() },
+  }, ['botId', 'sessionName', 'shortTermMemory']),
   'docs.list': value => object(value, { botId: id }),
   'docs.read': value => object(value, { botId: id, path: docPath }),
   'docs.write': value => object(value, { botId: id, path: docPath, content: docContent }),

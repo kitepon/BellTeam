@@ -1,9 +1,9 @@
 import { avatarVersion } from '../avatar-value.mjs'
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { join, dirname, posix, win32 } from 'node:path'
+import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
-import { BotRegistry, remoteBindingRevision } from '../bot-registry.mjs'
+import { BotRegistry, remoteBindingRevision, remoteProjectRoot } from '../bot-registry.mjs'
 import { OwnerProfile } from '../owner-profile.mjs'
 import { UserRules } from '../user-rules.mjs'
 import { renderBotInstructions, renderGlobalInstructions, renderRemoteAccessNote } from './instructions.mjs'
@@ -58,7 +58,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     // The parent owns Lattice: it closes the 接続 of a connected schedule this child removed (a164).
     onScheduleRemoved: (botId, { id, name, command, connect }) => call('schedules.connectionRemoved', { botId, schedule: { id, name, command, connect } }),
     models: { forHarness: harness => call('models.read', { harness }) },
-    terminals: { workspace: request => call('terminals.workspace', request) },
+    terminals: { workspace: request => call('terminals.workspace', request), workspaceRoot: terminalId => call('terminals.workspaceRoot', { terminalId }) },
     onChange: registry => call('cli.configure', { botIds: [...registry.keys()] }),
     assetRemoval: {
       prepareBotAssetRemoval: botId => call('assets.prepareBotAssetRemoval', { botId }),
@@ -99,19 +99,18 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
   async function withWorkspace(profile, readRoot = readWorkspaceRoot) {
     if (!profile.terminalId) return profile
     const root = await readRoot(profile.terminalId)
-    if (root === null) return profile
-    const path = /^[A-Za-z]:\\/u.test(root) ? win32 : posix
-    return { ...profile, projectRoot: path.join(root, 'bots', profile.id) }
+    return { ...profile, projectRoot: root ? remoteProjectRoot(root, profile.id) : '' }
   }
   // Remote seat C1/C6: the in-memory equivalent of home AGENTS.md + project AGENTS.md; writes nothing.
-  async function launchContext({ botId, shortTermMemory }) {
+  async function launchContext({ botId, shortTermMemory, forkCwd }) {
     const profile = await withWorkspace(await currentBot(botId))
     if (!profile.terminalId) throw Object.assign(new Error('BOT_REMOTE_BINDING_MISSING'), { code: 'BOT_REMOTE_BINDING_MISSING', status: 409 })
-    if (!profile.projectRoot) throw new Error('TERMINAL_NOT_FOUND')
+    if (!profile.projectRoot && forkCwd === undefined) throw new Error('TERMINAL_NOT_FOUND')
     const member = await call('project.composeInstructions', { botId, body: renderBotInstructions(profile, shortTermMemory.trim()) })
     // Remote Claude seats get the same Claude-only rule the local CLAUDE.md carries (config/common-claude.md); other harnesses nothing.
     const claude = profile.harness === 'claude' ? `\n\n${await readFile(new URL('../../config/common-claude.md', import.meta.url), 'utf8')}` : ''
-    return { text: `${renderRemoteAccessNote(profile)}\n${await globalBody()}\n\n${member}${claude}`, revision: remoteBindingRevision(profile) }
+    const serverDocs = forkCwd !== undefined && forkCwd !== profile.projectRoot
+    return { text: `${renderRemoteAccessNote(profile, { serverDocs })}\n${await globalBody()}\n\n${member}${claude}`, revision: remoteBindingRevision(profile) }
   }
   async function currentBot(botId) {
     await bots.refresh()
@@ -141,7 +140,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       }
       for (const profile of await bots.listForClient()) {
         // The initial snapshot precedes the parent's Terminals Core and has no effect lease.
-        const view = context.leaseId === null ? profile : await withWorkspace(profile, readRoot)
+        const view = context.leaseId === null ? { ...profile, projectRoot: '' } : await withWorkspace(profile, readRoot)
         await send({ type: 'profile', revision: current, bot: withoutImages(view) })
       }
       await send({ type: 'snapshot-end', revision: current })

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { lstatSync } from 'node:fs'
 import { lstat, mkdir, readFile, readdir, rename, rm, writeFile, stat } from 'node:fs/promises'
-import { isAbsolute, join, relative, resolve } from 'node:path'
+import { isAbsolute, join, posix, relative, resolve, win32 } from 'node:path'
 
 import { normalizeSchedule, scheduleDeadline, scheduleDocument, validateScheduleTurn } from './schedule-definition.mjs'
 import { validateAvatar } from './avatar-value.mjs'
@@ -58,7 +58,7 @@ export class BotRegistry extends Map {
     this.currentTurn = options.currentTurn ?? (() => ({ state: 'idle', turnId: null }))
     this.assetRemoval = options.assetRemoval ?? null
     // The parent forwards terminal workspace provisioning through the public Terminals port.
-    this.terminals = options.terminals ?? { workspace: async () => null }
+    this.terminals = options.terminals ?? { workspace: async () => null, workspaceRoot: async () => null }
     this.watchers = new Set()
     this.deletionIntents = new Set()
   }
@@ -325,7 +325,8 @@ export class BotRegistry extends Map {
         images[source] = ''; images[crop] = null
       }
     }
-    let profile = normalizeProfile({ ...current, ...images })
+    let profile = normalizeProfile({ ...current, ...images,
+      projectRoot: images.terminalId !== undefined && images.terminalId !== current.terminalId ? '' : current.projectRoot })
     if (profile.harness === 'grok' && profile.interactionMode === 'plan') {
       if (Object.hasOwn(changes, 'interactionMode')) throw Object.assign(registryError('BOT_INTERACTION_MODE_UNSUPPORTED'), { status: 400 })
       profile = { ...profile, interactionMode: 'default' }
@@ -720,6 +721,12 @@ export class BotRegistry extends Map {
   }
 
   async writeProfile(profile) {
+    let projectRoot = ''
+    if (profile.terminalId) {
+      const workspaceRoot = await this.terminals.workspaceRoot?.(profile.terminalId)
+      projectRoot = workspaceRoot ? remoteProjectRoot(workspaceRoot, profile.id) : profile.projectRoot
+      if (!validRemoteProjectRoot(projectRoot)) throw registryError('TERMINAL_NOT_FOUND')
+    }
     const value = {
       schema: 'bellteam.bot.v8', id: profile.id, session: profile.session,
       name: profile.name, position: profile.position, role: profile.role,
@@ -729,7 +736,7 @@ export class BotRegistry extends Map {
       harness: profile.harness, model: profile.model, reasoningEffort: profile.reasoningEffort, fastMode: profile.fastMode,
       interactionMode: profile.interactionMode, runtimeMode: profile.runtimeMode,
       configurationLocked: profile.configurationLocked, pinnedAt: profile.pinnedAt,
-      terminalId: profile.terminalId,
+      terminalId: profile.terminalId, projectRoot,
     }
     await mkdir(this.statePath(profile.id), { recursive: true, mode: 0o700 })
     await writeAtomic(join(this.statePath(profile.id), 'bot.json'), value)
@@ -847,10 +854,23 @@ function normalizeProfile(value) {
     avatarCrop,
     avatarLargeCrop,
     terminalId,
-    projectRoot: '',
+    projectRoot: terminalId && validRemoteProjectRoot(value.projectRoot) ? value.projectRoot : '',
     session,
     project: value.project,
   }
+}
+
+export function remoteProjectRoot(workspaceRoot, botId) {
+  const path = /^[A-Za-z]:\\/u.test(workspaceRoot) ? win32 : posix
+  return path.join(workspaceRoot, 'bots', botId)
+}
+
+export function validRemoteProjectRoot(path) {
+  if (typeof path !== 'string' || path.includes('\0') || Buffer.byteLength(path) > 4096) return false
+  const windows = /^[A-Za-z]:\\/u.test(path)
+  if (windows ? /[/:]/u.test(path.slice(2)) : !path.startsWith('/')) return false
+  const rest = path.slice(windows ? 3 : 1)
+  return !rest || rest.split(windows ? '\\' : '/').every(part => part && part !== '.' && part !== '..')
 }
 
 export function remoteBindingRevision(profile) {
