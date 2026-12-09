@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createMembersAssembly } from '../src/members-assembly.mjs'
+import { createMembersAssembly, syncMembersDocs } from '../src/members-assembly.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
 import { createMembersOwnerAuthorization } from '../src/members-owner-authorization.mjs'
 
@@ -57,6 +57,36 @@ test('a153: a planned quiesce keeps the snapshot the old child is still sending;
   assert.equal(assembly.projection.snapshot().available, true)
   hooks.onState({ available: false, phase: 'unavailable' })
   assert.equal(assembly.projection.snapshot().available, false)
+})
+
+test('docs sync forwards the selected endpoints and only the contracted Members receipt', async () => {
+  const input = { botId: 'bot-test', from: 'container', to: 'fixture-terminal' }
+  const observedAt = '2026-12-09T10:00:00.000Z'
+  const success = { ...input, observedAt, reason: null, sourceExists: true, sourceFiles: 2, skipped: 0,
+    written: ['new.md'], same: [], conflicts: [{ path: 'kept.md', reason: 'NOT_A_FILE' }] }
+  const unavailable = { ...input, observedAt, reason: 'TERMINAL_UNAVAILABLE', action: 'Connect the terminal' }
+  let receipt = success
+  const terminals = { docs: { async sync(request) {
+    assert.deepEqual(request, input)
+    return { ...receipt, providerMetadata: 'outside-members-contract' }
+  } } }
+  assert.deepEqual(await syncMembersDocs(terminals, input), success)
+  receipt = unavailable
+  assert.deepEqual(await syncMembersDocs(terminals, input), unavailable)
+  await assert.rejects(syncMembersDocs({}, input), { code: 'TERMINALS_UNAVAILABLE', status: 503 })
+})
+
+test('docs sync is never dispatched from a profile read pin', async () => {
+  const gate = new MembersAdmission()
+  const pin = gate.enterReadPin('profile.read')
+  let hooks
+  createMembersAssembly({ root: '/synthetic', membersAdmission: gate,
+    dependencies: () => ({ terminals: { docs: { sync: () => assert.fail('read pin attempted a write') } } }),
+    createProcess(options) { hooks = options; return {} },
+  })
+  await assert.rejects(hooks.onEffect('terminals.docs.sync', { botId: 'bot-test', from: 'container', to: 'fixture-terminal' },
+    { generation: pin.generation, membersReadPin: pin }), { code: 'MEMBERS_EFFECT_UNSUPPORTED' })
+  gate.finishReadPin(pin)
 })
 
 test('the terminal workspace watch refreshes bound profiles, hydrates a new generation, and unsubscribes on close', async () => {

@@ -7,6 +7,18 @@ import { createMembersRuntimeEffects, MEMBERS_RUNTIME_EFFECT_METHODS } from './m
 import { validateMembersEffect, validateMembersEffectResult } from './members/protocol.mjs'
 import { TERMINALS_UNAVAILABLE } from './http-terminals-api.mjs'
 
+export async function syncMembersDocs(terminals, { botId, from, to }) {
+  if (typeof terminals?.docs?.sync !== 'function') throw TERMINALS_UNAVAILABLE()
+  const receipt = await terminals.docs.sync({ botId, from, to })
+  const result = {
+    botId: receipt.botId, from: receipt.from, to: receipt.to,
+    observedAt: receipt.observedAt, reason: receipt.reason,
+  }
+  for (const field of ['action', 'sourceExists', 'sourceFiles', 'skipped', 'written', 'same', 'conflicts'])
+    if (Object.hasOwn(receipt, field)) result[field] = receipt[field]
+  return result
+}
+
 export function createMembersAssembly({ root, seatRuntime, aiterm, settings, models, membersAdmission,
   membersAuthorization, diagnostics, dependencies, exchangeMutex, onModuleChildExit, onModuleRestartLimit, onState = () => {}, createProcess = createMembersProcess }) {
   const listeners = new Set()
@@ -48,6 +60,7 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
             ...(action === undefined ? {} : { action }), ...(botDir === undefined ? {} : { botDir }) }
           break
         }
+        case 'terminals.docs.sync': value = await syncMembersDocs(dependencies().terminals, params); break
         case 'terminals.folder': {
           const core = dependencies().terminals
           if (typeof core?.folder !== 'function') { value = null; break }

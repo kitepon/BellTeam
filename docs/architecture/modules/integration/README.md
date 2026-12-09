@@ -592,6 +592,16 @@ flowchart LR
 
 The parent subscribes after creating the Terminals core and refreshes any existing remote profiles. It also refreshes after a new Members generation becomes ready because its initialize snapshot has no live effects. On a root change it refreshes profiles bound to that terminal through the existing snapshot request. Until a complete replacement snapshot arrives, synchronous display reads use the last confirmed projection; fresh reads continue through the Members port. A failed background refresh leaves the existing read path able to refresh the stale cache. Shutdown removes the subscription.
 
+For seat reassignment, Members can call `terminals.docs.sync({botId, from, to})` on a live lease. The parent forwards the two endpoint IDs and the Bot ID to Terminals `core.docs.sync`. A read pin cannot invoke the effect. Terminals receives the application's existing Bot root for the `container` endpoint and owns the non-destructive transfer. The parent forwards the contracted receipt fields, including reasons and conflicts, without transporting file contents on Members IPC. If the provider is unavailable, the effect returns the existing `TERMINALS_UNAVAILABLE` error.
+
+```mermaid
+flowchart LR
+  Members -->|"live lease: Bot ID and endpoint IDs"| Adapter["Members parent effect: terminals.docs.sync"]
+  Adapter -->|"same Bot ID and endpoints"| Core["Terminals core.docs.sync"]
+  Core -->|"status, counts, paths and conflicts"| Adapter
+  Adapter -->|"closed Members receipt"| Members
+```
+
 watchは確定投影の変更を既bots/owner/schedules SSEへ渡す口。表示名簿のsizeとprojectPathは親固定rootから解決する。application-servicesは初回bootstrap後に本組へ切り替えて旧writer参照を廃止する。初回read-only restoreの後だけ他servicesを作り、同parent assets/Room/transport/jobは交換で再生成しない。初期案内bot-guideだけは作者専用literal optionをfacadeのprofile.create top-levelへ保持する。
 
 
