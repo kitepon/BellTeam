@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T09:05:41Z",
-  "expiresAt": "2026-12-16T09:05:41Z",
+  "publishedAt": "2026-12-09T09:37:14Z",
+  "expiresAt": "2026-12-16T09:37:14Z",
   "releases": [
     {
       "componentId": "usage",
@@ -747,8 +747,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "156f3b6b2be8b55ba379f44f0b8313082c6d2067",
-      "versionId": "b971436a190bdb13b112b937787eae6ba40f50d853bfe8ed8fffcf64a06e386c",
+      "sourceCommit": "c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6",
+      "versionId": "8b8c0efb3786f97205e966cc310f38195288a0db34fe9195a2e2ca903b982980",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -756,16 +756,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T035308Z/lattice-156f3b6b2be8b55ba379f44f0b8313082c6d2067-linux-amd64.tar.gz",
-          "bytes": 15443395,
-          "sha256": "b971436a190bdb13b112b937787eae6ba40f50d853bfe8ed8fffcf64a06e386c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T093642Z/lattice-c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6-linux-amd64.tar.gz",
+          "bytes": 15443645,
+          "sha256": "8b8c0efb3786f97205e966cc310f38195288a0db34fe9195a2e2ca903b982980"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T035308Z/lattice-156f3b6b2be8b55ba379f44f0b8313082c6d2067-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10855,
-          "sha256": "e5ae50bbc8a216321fcec7860ffc5a55b642a36ecbc6b4e755451ab2e7c0d415"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T093642Z/lattice-c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11137,
+          "sha256": "4218fa3f7e873f8ea8c3d9b0b6923b6561264232e2b45139416bcf573d30f65d"
         },
-        "signerCommit": "156f3b6b2be8b55ba379f44f0b8313082c6d2067"
+        "signerCommit": "c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -777,13 +777,13 @@
         }
       },
       "changes": [
-        "Antigravity とリモートの席で、シェルの lattice が初期化前エラーで使えなくなる問題を直しました。"
+        "同じ条件で同時に届いた工程表の読み取り処理を共有し、一覧の応答待ちを減らします。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "156f3b6b2be8b55ba379f44f0b8313082c6d2067",
-      "versionId": "aa634604bbc849ba8ee5cb4c9ca2e626a205b7c4a5fa94201017cb8e75dd32b4",
+      "sourceCommit": "c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6",
+      "versionId": "99afe5b2c97d2e606e7e3683af9485c947afde565d03c5fa6099b48bd166a722",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -791,16 +791,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T035308Z/lattice-156f3b6b2be8b55ba379f44f0b8313082c6d2067-linux-arm64.tar.gz",
-          "bytes": 15443389,
-          "sha256": "aa634604bbc849ba8ee5cb4c9ca2e626a205b7c4a5fa94201017cb8e75dd32b4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T093642Z/lattice-c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6-linux-arm64.tar.gz",
+          "bytes": 15443651,
+          "sha256": "99afe5b2c97d2e606e7e3683af9485c947afde565d03c5fa6099b48bd166a722"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T035308Z/lattice-156f3b6b2be8b55ba379f44f0b8313082c6d2067-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10765,
-          "sha256": "2a131ad559eb1ff2dc98d139b2a4a3e647a4b3d306228a03119968d54cec086b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T093642Z/lattice-c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11090,
+          "sha256": "9d59fafd5b8ddb6518278bb98d399d619483bc29fdbde8427ea32212ce60e684"
         },
-        "signerCommit": "156f3b6b2be8b55ba379f44f0b8313082c6d2067"
+        "signerCommit": "c1a54b2c5683c9e6bb5b8551f457af0e371dd6b6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -812,7 +812,7 @@
         }
       },
       "changes": [
-        "Antigravity とリモートの席で、シェルの lattice が初期化前エラーで使えなくなる問題を直しました。"
+        "同じ条件で同時に届いた工程表の読み取り処理を共有し、一覧の応答待ちを減らします。"
       ]
     },
     {
