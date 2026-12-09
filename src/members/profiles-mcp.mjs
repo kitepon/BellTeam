@@ -85,9 +85,9 @@ export const memberWriteTools = [
       harness: { type: 'string', enum: ['claude', 'codex', 'grok', 'cursor', 'antigravity'], description: 'CLI種別。Antigravityは機械モードで動く。' },
       model: { type: 'string', maxLength: 200, description: 'モデルID。空文字でそのCLIの既定へ戻す。' },
       reasoningEffort: { type: 'string', description: 'エフォート。空文字でそのCLIの既定へ戻す。最新の候補はlist_modelsで取得する。保存時もCLIの現在の一覧で確認する。' },
-      terminalId: { type: 'string', maxLength: 128, description: 'リモート席を動かす端末のID。list_terminalsに出ている登録済みのIDをそのまま書く（例 owner-macbook）。空文字でBellTeam内の通常の席へ戻す。projectRootを省くと端末のOSに合わせて、Macは /Users/<ユーザー>/BellTeam/<名前>、Linuxは /home/<ユーザー>/BellTeam/<名前>、Windowsは C:\\Users\\<ユーザー>\\BellTeam\\<名前> を使う。通常の席へ戻す時はprojectRootも空文字にする。形が違うとBOT_TERMINAL_ID_INVALID。' },
-      projectRoot: { type: 'string', maxLength: 4096, description: 'その端末の上での、席が起動するフォルダの絶対パス。BellTeamのコンテナ側のパスではない。MacとLinuxは/で始める（例 /Users/alice/work/app）。Windowsはドライブから\\で区切って書き、/は使わない（例 C:\\Users\\alice\\work\\app）。.や..や空の区切りを含めない。端末のOSと形が違うとBOT_PROJECT_ROOT_INVALID。保存の時に端末でフォルダを確かめ、無ければFOLDER_MISSINGで断る（createFolder:trueで作って保存）。端末につながらない時は保存し、結果のfolderCheck.checkedがfalseになる。空文字で通常の席へ戻す時はterminalIdも空文字にする。' },
-      createFolder: { type: 'boolean', description: 'trueでその端末にprojectRootのフォルダを作ってから保存する。フォルダが無くてFOLDER_MISSINGで断られた時に使う。' },
+      terminalId: { type: 'string', maxLength: 128, description: 'リモート席を動かす登録済み端末のID。list_terminalsのIDを使う。保存時に端末のworkspaceRootからbots/<bot-id>を準備する。空文字でBellTeam内の席へ戻す。' },
+      projectRoot: { type: 'string', maxLength: 4096, description: '旧クライアントの互換入力。起動先は端末のworkspaceRootから決まるため、この入力値は使わない。' },
+      createFolder: { type: 'boolean', description: '旧クライアントの互換入力。端末ワークスペースは自動で準備する。' },
     }, ['botId']),
   },
   {
@@ -112,9 +112,9 @@ export const memberWriteTools = [
       role: { type: 'string', maxLength: 8000 },
       avatar: { type: 'string', maxLength: 3000000 },
       color: { type: 'string', enum: ['rose', 'indigo', 'violet'] },
-      terminalId: { type: 'string', maxLength: 128, description: 'リモート席を動かす端末のID。list_terminalsに出ている登録済みのIDをそのまま書く（例 owner-macbook）。空文字でBellTeam内の通常の席へ戻す。projectRootを省くと端末のOSに合わせて、Macは /Users/<ユーザー>/BellTeam/<名前>、Linuxは /home/<ユーザー>/BellTeam/<名前>、Windowsは C:\\Users\\<ユーザー>\\BellTeam\\<名前> を使う。通常の席へ戻す時はprojectRootも空文字にする。形が違うとBOT_TERMINAL_ID_INVALID。' },
-      projectRoot: { type: 'string', maxLength: 4096, description: 'その端末の上での、席が起動するフォルダの絶対パス。BellTeamのコンテナ側のパスではない。MacとLinuxは/で始める（例 /Users/alice/work/app）。Windowsはドライブから\\で区切って書き、/は使わない（例 C:\\Users\\alice\\work\\app）。.や..や空の区切りを含めない。端末のOSと形が違うとBOT_PROJECT_ROOT_INVALID。保存の時に端末でフォルダを確かめ、無ければFOLDER_MISSINGで断る（createFolder:trueで作って保存）。端末につながらない時は保存し、結果のfolderCheck.checkedがfalseになる。空文字で通常の席へ戻す時はterminalIdも空文字にする。' },
-      createFolder: { type: 'boolean', description: 'trueでその端末にprojectRootのフォルダを作ってから保存する。フォルダが無くてFOLDER_MISSINGで断られた時に使う。' },
+      terminalId: { type: 'string', maxLength: 128, description: 'リモート席を動かす登録済み端末のID。list_terminalsのIDを使う。保存時に端末のworkspaceRootからbots/<bot-id>を準備する。空文字でBellTeam内の席へ戻す。' },
+      projectRoot: { type: 'string', maxLength: 4096, description: '旧クライアントの互換入力。起動先は端末のworkspaceRootから決まるため、この入力値は使わない。' },
+      createFolder: { type: 'boolean', description: '旧クライアントの互換入力。端末ワークスペースは自動で準備する。' },
     }, ['name', 'harness']),
   },
   {
@@ -139,6 +139,7 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
     await registry.refresh?.()
     return { bots: [...registry.values()].map(bot => ({
       id: bot.id, name: bot.name, position: bot.position ?? '', cli: bot.harness, fastMode: bot.fastMode === true, profileText: bot.profileText ?? '', personality: bot.personality, speechStyle: bot.speechStyle ?? '', role: bot.role,
+      ...(bot.terminalId ? { terminalId: bot.terminalId, projectRoot: bot.projectRoot } : {}),
     })) }
   }
   // The summary read carries hasAvatar, not up to four image bodies that botView would drop anyway (F32).

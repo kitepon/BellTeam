@@ -124,6 +124,8 @@ const effects = {
   'schedules.currentTurn': value => object(value, { botId: id }),
   'models.read': value => object(value, { harness }),
   'terminals.read': value => object(value, { terminalId: value => string(value, 128) }),
+  'terminals.workspaceRoot': value => object(value, { terminalId: value => string(value, 128) }),
+  'terminals.workspace': value => object(value, { terminalId: value => string(value, 128), botId: id }),
   'terminals.folder': value => object(value, { terminalId: value => string(value, 128), path: value => string(value, 4096), create: bool }),
   'assets.prepareBotAssetRemoval': value => object(value, projectId),
   'assets.cancelBotAssetRemoval': value => object(value, { ...projectId, lease: text, state: value => object(value, {
@@ -210,6 +212,13 @@ function checkMembersEffectResult(method, value) {
     return
   }
   if (method === 'terminals.read') { if (value != null) object(value, { user: value => string(value, 256), os: value => string(value, 16) }, ['user']); return }
+  if (method === 'terminals.workspaceRoot') { nullable(value => string(value, 4096))(value); return }
+  if (method === 'terminals.workspace') {
+    const botDir = value => object(value, { path: text, docs: text, work: text, environment: text, assets: text, characterSheet: text, shared: text, ready: bool })
+    object(value, { terminalId: text, observedAt: time, workspaceRoot: nullable(text), reason: nullable(code), action: text, botDir },
+      ['terminalId', 'observedAt', 'workspaceRoot', 'reason'])
+    return
+  }
   if (method === 'terminals.folder') {
     if (value != null) object(value, { terminalId: text, path: text, observedAt: time, exists: nullable(bool), directory: nullable(bool), writable: nullable(bool), reason: nullable(code), action: value => string(value, 1000) }, ['observedAt', 'reason'])
     return

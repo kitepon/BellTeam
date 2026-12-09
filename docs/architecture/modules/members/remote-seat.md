@@ -8,18 +8,18 @@ Members owns the member binding fields, the launch-time instruction text and the
 
 ```mermaid
 flowchart LR
-  Admin[HTTP PATCH/POST / MCP create_bot, update_bot] -->|terminalId, projectRoot, createFolder?| Registry[members registry: validate, S5 folder check, save bot.json]
-  Registry -->|effects terminals.read terminalId; terminals.folder terminalId, path, create| Terminals[parent: terminals core]
+  Admin[HTTP PATCH/POST / MCP create_bot, update_bot] -->|terminalId| Registry[members registry: validate, provision, save terminalId]
+  Registry -->|terminals.workspace: terminalId and botId| Terminals[parent: terminals core]
   Registry --> State[(state/bots/id/bot.json v8, additive fields)]
-  Registry -->|projection snapshot, watch bots topic| Views[list / get_bot / get_self / execution]
+  State --> Resolve[Resolve absolute projectRoot from current terminal configuration]
+  Terminals -->|read-only terminals.workspaceRoot lookup| Resolve
+  Resolve -->|projection snapshot and profile reads| Views[list / get_bot / get_self / execution]
+  Resolve -->|projectRoot and binding revision| Launch
   Exec[execution wakeNow, member.terminalId set] -->|profile.launchContext botId, sessionName, shortTermMemory| Launch[members launchContext]
   Launch -->|owner, user rules, common template| Global[renderGlobalInstructions]
   Launch -->|profile + shortTermMemory| Body[renderBotInstructions]
   Launch -->|project.composeInstructions, read-only| Runtime[runtime members-project: merge AGENTS.local.md]
-  Launch -->|project.docs.list, read-only| Runtime
-  Runtime -->|document paths| Budget[Include inline paths only if full launch text fits 65,536 UTF-8 bytes]
-  Launch -->|access note and composed rules and handoff| Budget
-  Budget -->|text, revision; access note always names list_member_docs| Exec
+  Launch -->|local docs directions, text and revision| Exec
   Seat[remote seat via LAN MCP, from = resolved botId] -->|list/read/write_member_doc| Docs[members docs requests]
   Docs -->|project.docs.list/read/write| Runtime
   Runtime --> Project[(BellTeam project bots/id: docs/, AGENTS.local.md)]
@@ -38,6 +38,7 @@ flowchart LR
 ### Bot directory provisioning & migration (replacing per-member S5 `FOLDER_MISSING` loop)
 
 - **Idempotent container-mirrored initialization:** Before or at remote seat launch (and best-effort on terminal assignment when reachable), `terminals.connection` uses existing generic Aiterm primitives (`path_status` walking `parentPath(os, dir)` for `.git` -> `FOLDER_INSIDE_GIT_REPO` refusal, and `make_dir`) to idempotently provision `<workspaceRoot>/bots/<botId>/` with `docs/`, `work/`, `environment/`, `assets/`, `assets/character-sheet/` and `<workspaceRoot>/shared/` (no empty `git init` needed; `aiterm-mcp` stays unchanged per `a532`).
+- **Members port:** Create and terminal reassignment call `terminals.workspace {terminalId, botId}` after input validation. An unknown terminal or invalid workspace is reported before saving. Availability failures preserve the binding as unchecked so startup can provision it. Fresh profile reads, roster projections, and launchContext resolve the cwd from `terminals.workspaceRoot {terminalId}`, a read-only registry lookup. A roster snapshot shares a lookup between Bots on the same terminal. A missing terminal has no resolved path; its terminalId still marks the seat as remote.
 - **Non-destructive `docs/` seeding and 6-step existing-seat migration:** Assigning a container seat to a terminal (or migrating the 21 existing remote seats from legacy `projectRoot` bindings to `<workspaceRoot>/bots/<botId>/`) follows the 6-step safe migration contract: (1) inventory & classify legacy `projectRoot` into (A) Owner/shared product repos (strictly NEVER `mv` or delete) vs (B) bot-specific legacy dirs and inspect default `<workspaceRoot>`; (2) pre-create all `<workspaceRoot>/bots/<botId>/` rooms without stopping live seats; (3) non-destructively copy server `/srv/bellteam/bots/<botId>/docs/` (file count + SHA-256 verified, keeping server copy for rollback & `command` schedules), copy skills/env for (B), and rescue only bot-specific uncommitted work/skills for (A) with fresh clones/worktrees under `bots/<botId>/work/`; (4) swap server & normalize `bot.json` so seats re-target cleanly at idle boundaries; (5) verify `cwd`, `./docs/`, seat skills, and Throughline handoff on all 3 terminals; (6) preserve (A) untouched and retain (B) until post-migration verification passes. Moving a seat between terminals or back to container syncs `docs/` when the source terminal is reachable and retains the source copy when offline.
 
 The fields are additive optional keys in `bellteam.bot.v8`, so a v8 reader that predates them still restores the file. Create/update/preview use the existing per-Bot serialized `#mutateProfile` path and the existing projection snapshot plus `watch` change notice (`topics: ['bots']`, the Bot ID). No new event channel. Local members (`terminalId: ''`) keep the existing launch path and file writes unchanged. Binding/workspace errors (`TERMINAL_NOT_FOUND` 404, `INVALID_TERMINAL` 400, `FOLDER_INSIDE_GIT_REPO` 400) map through `src/members/errors.mjs` / `src/terminals/` as structured rejections (only code, outcome and status cross the module wire).
