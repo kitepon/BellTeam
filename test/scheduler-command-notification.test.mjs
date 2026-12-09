@@ -143,3 +143,44 @@ test('notify and until are validated and preserved across protocol boundaries', 
   validateMembersRequest('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: { ...cron, notify: 'result', until: '2026-11-12T03:00:00Z' } }, context)
   validateMembersResult('schedules.set', { schedule: { ...normalizeSchedule({ ...cron, notify: 'result', until: '2026-11-12T03:00:00Z' }, now), revision: 1 } })
 })
+
+test('expired notify=result does not emit a false stop notice when disable fails or revision is stale, and retries cleanly on next tick', async () => {
+  const sent = []
+  let spawned = 0
+  let saved = {
+    id: 'sched-retry', name: 'retry-wait', kind: 'cron', expression: '*/5 * * * *', timezone: 'UTC',
+    command: 'exit 75', notify: 'result', until: '2026-11-12T00:00:00.000Z', enabled: true, revision: 1,
+  }
+  let failDisable = true
+  const registry = {
+    async listSchedules() { return [saved] },
+    async setSchedule(_id, input) {
+      if (failDisable) throw new Error('TRANSIENT_WRITE_ERROR')
+      saved = { ...saved, ...input, revision: saved.revision + 1 }
+      return saved
+    },
+  }
+  const scheduler = new BotScheduler({
+    registry,
+    messenger: { async sendmessage(input) { sent.push(input) } },
+    runCommand: async () => { spawned += 1; return { code: 75, signal: null, stdout: '', stderr: '' } },
+    now: () => new Date('2026-11-12T01:00:00.000Z'),
+  })
+  await scheduler.runCommandSchedule(bot, saved)
+  assert.equal(spawned, 0)
+  assert.equal(saved.enabled, true)
+  assert.equal(sent.length, 0)
+
+  // Stale revision (editor updated meanwhile) also emits no false stop notice.
+  failDisable = false
+  await scheduler.runCommandSchedule(bot, { ...saved, revision: 0 })
+  assert.equal(saved.enabled, true)
+  assert.equal(sent.length, 0)
+
+  // Next tick with matching revision disables and sends the notice exactly once.
+  await scheduler.runCommandSchedule(bot, saved)
+  assert.equal(spawned, 0)
+  assert.equal(saved.enabled, false)
+  assert.equal(sent.length, 1)
+  assert.match(sent[0].message, /期限.*過ぎたため、予定を止めた/u)
+})

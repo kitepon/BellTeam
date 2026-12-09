@@ -149,3 +149,36 @@ test('an expired template/until deadline on a connected schedule skips command e
   assert.deepEqual(sent.map(({ from, target }) => ({ from, target })), [{ from: 'scheduler', target: 'bot-lane' }])
   assert.ok(sent[0].message.includes('deadline passed: 2026-11-15T01:00:00.000Z'))
 })
+
+test('expired connected schedule does not emit a false stop notice when disable fails, and retries cleanly on next tick', async () => {
+  let stored = { ...schedule, revision: 1, template: { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until: '2026-11-15T01:00:00.000Z' } }
+  let spawned = 0, failDisable = true
+  const sent = []
+  const scheduler = new BotScheduler({
+    registry: {
+      get: id => id === 'bot-lane' ? { id } : null,
+      listSchedules: async () => [stored],
+      setSchedule: async (_id, input) => {
+        if (failDisable) throw new Error('TRANSIENT_WRITE_ERROR')
+        stored = { ...stored, ...input, revision: stored.revision + 1 }
+        return stored
+      },
+    },
+    messenger: { sendmessage: async value => { sent.push(value) } },
+    runCommand: async () => { spawned += 1; return { code: 75, signal: null, stdout: '', stderr: '' } },
+    lattice: () => ({ run: async () => ({ exitCode: 0, result: { task: { lane: 'bot-lane' }, state: { status: 'open' } } }) }),
+    now: () => new Date('2026-11-15T02:00:00.000Z'),
+  })
+  await scheduler.runCommandSchedule(bot, stored)
+  assert.equal(spawned, 0)
+  assert.equal(stored.enabled, true)
+  assert.equal(sent.length, 0)
+
+  failDisable = false
+  await scheduler.runCommandSchedule(bot, stored)
+  assert.equal(spawned, 0)
+  assert.equal(stored.enabled, false)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].target, 'bot-lane')
+  assert.match(sent[0].message, /この予定は止めた/u)
+})

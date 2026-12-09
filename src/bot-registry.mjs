@@ -614,13 +614,14 @@ export class BotRegistry extends Map {
       const existing = input.id ? schedules.find(item => item.id === input.id) : null
       if (input.id && !existing) throw new Error(`SCHEDULE_NOT_FOUND: ${input.id}`)
       if (existing?.kind === 'after_turn' && input.kind !== 'after_turn') throw registryError('SCHEDULE_AFTER_TURN_REPLACE_REQUIRED')
+      const hasCommand = Boolean(input.command || input.template)
       // A connection is changed by removing the schedule: a changed or dropped connect would leave the old 接続 open (a164).
-      if (existing?.connect && (!input.command || (Object.hasOwn(input, 'connect') && JSON.stringify(input.connect) !== JSON.stringify(existing.connect))))
+      if (existing?.connect && (!hasCommand || (Object.hasOwn(input, 'connect') && JSON.stringify(input.connect) !== JSON.stringify(existing.connect))))
         throw registryError('SCHEDULE_CONNECT_CHANGE_REFUSED')
-      const notify = !Object.hasOwn(input, 'notify') && input.command && existing?.notify ? existing.notify : input.notify
+      const notify = !Object.hasOwn(input, 'notify') && hasCommand && existing?.notify ? existing.notify : input.notify
       const connect = !Object.hasOwn(input, 'connect') && existing?.connect ? existing.connect : input.connect
       const template = !Object.hasOwn(input, 'template') && existing?.template && input.command?.trim() === existing.command ? existing.template : input.template
-      const keepUntil = !Object.hasOwn(input, 'until') && existing?.until && Boolean(input.command)
+      const keepUntil = !Object.hasOwn(input, 'until') && existing?.until && hasCommand
         && !['once', 'after_turn'].includes(input.kind) && !template && (notify === 'result' || Boolean(connect))
       const schedule = normalizeSchedule({
         ...input,
@@ -633,7 +634,7 @@ export class BotRegistry extends Map {
         lastRunAt: null,
         revision: nextScheduleRevision(existing),
         ...(input.kind === 'after_turn' ? { afterTurn } : {}),
-      }, this.now())
+      }, this.now(), { enforceTemplateCommand: true })
       if (schedule.connect && schedule.kind !== 'once' && !schedule.template) {
         const legacyConnect = Boolean(existing?.connect) && !existing.template
           && existing.kind === schedule.kind && existing.command === schedule.command

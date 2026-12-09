@@ -107,3 +107,39 @@ test('the protocol carries connect/template and the connectionRemoved effect', (
   assert.throws(() => validateMembersEffect('schedules.connectionRemoved', { botId: 'bot-a', schedule: { id: 's-1', connect: { project: 'x' } } }, context))
   assert.throws(() => validateMembersRequest('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: { ...check, connect, notify: 'result' } }, context))
 })
+
+test('common writer and protocol enforce template-to-command invariant, strict ISO until, and until-only edits', async () => {
+  const { registry } = await fixture()
+  const template = { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until }
+  const ctx = { generation: 'g1', leaseId: 'l1', rootId: 'r1', ownerWrite: false, continuation: false }
+
+  // HTTP/common-writer bypass attempt: arbitrary command with template metadata is rejected at both protocol and registry.
+  assert.throws(() => validateMembersRequest('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: { ...check, command: 'echo bypass', template, connect } }, ctx), /SCHEDULE_TEMPLATE_INVALID/u)
+  await assert.rejects(registry.setSchedule('bot-a', { ...check, command: 'echo bypass', template, connect }), /SCHEDULE_TEMPLATE_INVALID/u)
+
+  // HTTP/common-writer template-only creation expands to the exact template command.
+  const templateOnly = { ...check, template, connect }; delete templateOnly.command
+  validateMembersRequest('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: templateOnly }, ctx)
+  const saved = await registry.setSchedule('bot-a', templateOnly)
+  assert.equal(saved.command, expandTemplate(template))
+
+  // Strict ISO validation rejects non-ISO strings and impossible calendar dates on both until and template.until.
+  for (const bad of ['2026/12/31', 'Dec 31 2026', '2026-02-30T00:00:00Z', '2026-12-31T12:00:00']) {
+    await assert.rejects(registry.setSchedule('bot-a', { ...check, notify: 'result', until: bad }), /SCHEDULE_UNTIL_INVALID/u)
+    await assert.rejects(registry.setSchedule('bot-a', { ...check, command: undefined, template: { ...template, until: bad }, connect }), /SCHEDULE_TEMPLATE_INVALID/u)
+  }
+
+  // until-only edit on an existing notify=result schedule passes IPC validation and merges saved notify in the writer.
+  const { registry: regWait } = await fixture()
+  const waited = await regWait.setSchedule('bot-a', { ...check, notify: 'result', until: '2026-11-16T00:00:00Z' })
+  const newUntil = '2026-11-17T00:00:00.000Z'
+  const untilOnly = { ...check, id: waited.id, until: newUntil }
+  validateMembersRequest('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: untilOnly }, ctx)
+  const updated = await regWait.setSchedule('bot-a', untilOnly)
+  assert.deepEqual([updated.notify, updated.until], ['result', newUntil])
+
+  // until-only edit on a non-waiting schedule is still rejected by the writer after merge.
+  const { registry: reg2 } = await fixture()
+  const plain = await reg2.setSchedule('bot-a', { ...check, notify: 'failure' })
+  await assert.rejects(reg2.setSchedule('bot-a', { ...check, id: plain.id, until: newUntil }), /SCHEDULE_UNTIL_INVALID/u)
+})
