@@ -13,6 +13,7 @@ async function fixture(t) {
   const client = { async call(name, args, options) {
     if (name !== 'pty_list') throw Error(`unexpected ${name}`)
     calls.push(options?.meta ? 'turns' : 'list')
+    if (options?.meta && state.pending) await state.pending
     const turns = { schema: 'aiterm.seat-turns.v1', unread: state.unread,
       seats: state.seats.map(session_id => ({ session_id, launch_id: 'a'.repeat(32), harness: 'claude-code', turn: { state: 'idle' } })) }
     return { content: [{ type: 'text', text: state.local.map(id => `${id}\tclaude`).join('\n') }],
@@ -24,23 +25,29 @@ async function fixture(t) {
   return { transport, bots, state, calls }
 }
 
-test('remote seats: running from the seat-turns read (row or unread); local seats from pty_list as before', async t => {
+test('the roster reads the current remote snapshot while a seat-turns poll is stalled', async t => {
   const { transport, bots, state, calls } = await fixture(t)
+  const pending = Promise.withResolvers()
+  state.pending = pending.promise
+  const poll = transport.seatTurns(bots)
+  try {
+    assert.deepEqual([...await transport.runningBots(bots)], ['bot-l'])
+    assert.deepEqual(calls.filter(type => type === 'list'), ['list'])
+  } finally { pending.resolve(); await poll }
+  assert.equal(calls.filter(type => type === 'turns').length, 1, 'only the observer reads remote seats')
   assert.deepEqual([...await transport.runningBots(bots)].sort(), ['bot-a', 'bot-b', 'bot-l'])
-  assert.deepEqual(calls.sort(), ['list', 'turns'], 'first call: one seat-turns read for the not-yet-read remote seats')
-  calls.length = 0
-  assert.equal(await transport.isRunning(bots[2]), true)
-  assert.deepEqual(calls, [], 'remote isRunning is answered from the latest read, no Aiterm call')
-  // The poll's next read no longer has bot-a (closed on its terminal).
   state.seats = []; state.unread = []
   await transport.seatTurns(bots)
   assert.deepEqual([...await transport.runningBots(bots)], ['bot-l'])
 })
 
-test('remote seats: a read without seat_turns leaves them not running for this call, and the next answered read settles them', async t => {
-  const { transport, bots, state } = await fixture(t)
+test('an operational running check can read an unobserved remote seat and reuse a valid result', async t => {
+  const { transport, bots, state, calls } = await fixture(t)
   state.meta = false
-  assert.deepEqual([...await transport.runningBots(bots)], ['bot-l'])
+  assert.equal(await transport.isRunning(bots[2]), false)
   state.meta = true
-  assert.deepEqual([...await transport.runningBots(bots)].sort(), ['bot-a', 'bot-b', 'bot-l'])
+  assert.equal(await transport.isRunning(bots[2]), true)
+  assert.deepEqual(calls, ['turns', 'turns'])
+  assert.equal(await transport.isRunning(bots[2]), true)
+  assert.deepEqual(calls, ['turns', 'turns'], 'the latest valid read covers this session')
 })

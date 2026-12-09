@@ -328,20 +328,21 @@ A remote seat has no row in this Aiterm's `pty_list` (its rows live on the termi
 
 ```mermaid
 flowchart LR
-  RB["transport.runningBots(bots)<br/>(isRunning = runningBots([bot]))"] -->|local members| List["one pty_list (text): session row present"]
+  RB["runningBots: roster reads remote snapshot; isRunning and liveOnly may refresh"] -->|local members| List["one plain pty_list: session row present"]
   RB -->|"remote members (isRemoteBot)"| Listed["CurrentWork.listed(botId, session)"]
   Poll["SeatTurns poll (every Bot, 5 s + read): pty_list + seat_turns _meta,<br/>terminal rows relayed by Aiterm"] --> EndRead[CurrentWork.endRead]
   EndRead -->|"valid read: row for the session, or session in data.unread"| T[listed = true]
   EndRead -->|"valid read: neither"| F[listed = false]
-  Listed -->|"null: this session not yet read (fresh engine, new session)"| Fresh["one seat_turns read for those members only (transport.seatTurns)"] --> EndRead
+  Listed -->|"null on roster: no observation for the current session"| Snapshot["Leave online false until a poll observes it"] --> RB
+  Listed -->|"null on operational read"| Fresh["Read seatTurns for the unobserved targets"] --> EndRead
   T & F --> RB
 ```
 
 | Contact | Contract |
 | --- | --- |
 | Meaning | Running = Aiterm holds the seat under its session name. Local: a row in the local `pty_list` (dormant rows such as `vanished`/`hibernated` included by default for `/api/bots` `online`; operational callers expecting a live CLI process — `BotAdministration`, nightly `restartLongSession`, `callBridge` reconfigure, `relockSeats` — pass `{ liveOnly: true }` to exclude `dormantSeats`). Remote: the terminal answered with a row for the session (its own list, dormant rows included), or Aiterm listed it in `unread` (`unread` names only sessions bound to a terminal, so the seat exists there; its terminal did not answer in time). |
-| Freshness | Remote answers come from the latest seat-turns read (5 s poll + read time); no SSH per request, so `/api/bots` latency is unchanged. A stale answer of one tick is accepted (local answers are a snapshot too). |
-| Unread first read | `listed` stays `null` until a valid read covers this session; `runningBots` then runs one `seatTurns` read for exactly those members and uses its result. A failed or invalid read leaves `null` = not running for this call; the next poll settles it (self-exit, no guard). |
+| Freshness | For the roster, remote answers come only from the latest completed seat-turns read (5 s poll after the preceding read). Neither the initial enriched `pty_list` nor any terminal-route listing is awaited by the roster. Operational callers `isRunning` and `liveOnly` can still refresh a missing observation. Local answers use the existing independent plain `pty_list`. |
+| Unread first read | `listed` stays `null` until a valid read covers this session. The roster can display the last result for the current session immediately and leaves a never-observed seat offline until a poll observes it. Fresh operational checks may read exactly the unobserved members. A failed poll leaves the previous presence result intact. |
 | Unchanged | `pty_list` text parsing for local members; the members `/api/bots` field `online = running.has(id)`; released clients read it unchanged. |
 
 Implementation: `AitermTransport.runningBots` (src/aiterm-transport.mjs), `CurrentWork.listed` / `endRead` (src/current-work.mjs). Test: `test/remote-seat-running.test.mjs`.

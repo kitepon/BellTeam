@@ -449,17 +449,15 @@ export class AitermTransport {
   set executionStopping(value) { this.sessionState.stopping = value }
 
   async isRunning(bot, options) {
-    return (await this.runningBots([bot], options)).has(bot.id)
+    return (await this.runningBots([bot], { ...options, refreshRemote: true })).has(bot.id)
   }
 
-  // 渡したBotのうち、席が動いているもののid。Aitermのpty_listは呼ぶたびにtmuxを1回起動するので、
-  // 一覧のように何人も続けて調べる時は、Botごとに呼ばずこれを1回呼ぶ。
-  // A terminal seat has no row in this Aiterm's pty_list: it is answered from the latest seat-turns read (remote-seat.md "Seat liveness").
-  // liveOnly: excludes dormant rows (hibernated/stopping/vanished) for operational callers that expect a live CLI process.
-  async runningBots(bots, { liveOnly = false } = {}) {
+  // The roster uses the last remote observation. A fresh read can wait for a terminal through the MCP timeout.
+  // A plain, shared pty_list still answers local members. Operational checks can read unobserved remote seats.
+  async runningBots(bots, { liveOnly = false, refreshRemote = liveOnly } = {}) {
     const remote = bots.filter(isRemoteBot), local = bots.filter(bot => !isRemoteBot(bot))
     const listed = bot => this.workState.listed(bot.id, this.session(bot))
-    const unread = remote.filter(bot => listed(bot) === null)
+    const unread = refreshRemote ? remote.filter(bot => listed(bot) === null) : []
     const [sessions] = await Promise.all([local.length ? this.localSessions({ liveOnly }) : new Set(),
       unread.length ? this.seatTurns(unread).catch(() => null) : null])
     return new Set([...local.filter(bot => sessions.has(this.session(bot))), ...remote.filter(bot => listed(bot) === true)].map(bot => bot.id))
