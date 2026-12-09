@@ -27,6 +27,8 @@ The shared role card reads user-facing text and accessibility labels from the Li
 flowchart LR
   user[利用者] --> ui[Linux画面・操作<br/>linux/BellTeam.Linux<br/>Avalonia]
   ui --> ws[会話の状態・一覧・送信・SSE・再接続・下書き<br/>Workspace&lt;TImage&gt; in BellTeam.Core]
+  ui -->|Room message avatar| memberDm[MessageCard → MainWindow.Select]
+  memberDm -->|Sender's directory entry → DM history| ws
   ui --> core[通信・モデル・工程表・相関図・更新・端末設定<br/>windows/BellTeam.Core]
   ui --> chart[Chart window and shared toolbar<br/>LatticeWindow / LatticeChartPage]
   chart -->|Settings gear in tree, lanes and history| reminders[Chart reminder sheet<br/>LatticeReminderSettings]

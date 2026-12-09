@@ -10,11 +10,15 @@
 
 Android links the [shared settings card and role flow](linux-architecture.md#bellteam-device-roles). Its adapter uses the selected body's HTTPS origin and the Android `Keyholes` and `LocalForm` bindings in the pinned package. The Android Keystore holds the BellTeam role key under a separate storage name. The ordinary Play purchase form keeps its existing storage and lifecycle. The role card requires HTTPS.
 
+To test room avatar navigation, install the debug APK on a disposable emulator that can reach the conversation list, then run `python3 android/test-room-avatar-navigation.py emulator-PORT`. The script configures the emulator app to use a local fixture server.
+
 ```mermaid
 flowchart LR
   user[利用者] --> shell[PhoneShell<br/>1画面ずつ：会話一覧 → 会話<br/>android/BellTeam.Android]
   shell --> views[画面部品<br/>ConversationRow・MessageCard・MarkdownView・起動の各画面ほか<br/>linux/BellTeam.Linux の .cs をリンク]
   views --> ws[会話の状態・一覧・送信・SSE・再接続・下書き<br/>Workspace&lt;TImage&gt; in BellTeam.Core]
+  views -->|Tap an incoming room message avatar with a valid sender| shell
+  shell -->|PhoneShell.Select opens that sender's DM| ws
   shell --> core[通信・モデル・設定<br/>windows/BellTeam.Core]
   ws --> core
   core -->|HTTP API・SSE| integration[BellTeam共通入口<br/>モリー]

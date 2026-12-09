@@ -272,7 +272,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         seatApprovalBar.Attach(model); seatLaunchBar.Attach(model, () => this);
         var topNotices = new StackPanel { Margin = new Thickness(0, 52, 0, 0), VerticalAlignment = VerticalAlignment.Top, Children = { seatLaunchBar, seatApprovalBar } }; Grid.SetRowSpan(topNotices, 2);
 
-        var messages = new ItemsControl { ItemsSource = model.Messages, ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model)) };
+        var messages = new ItemsControl { ItemsSource = model.Messages, ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model, Select)) };
         // Mac queueStrip: one line per running or queued delivery; in a room each member's line has its own stop button.
         queueStrip.Child = queueRows; AutomationProperties.SetName(queueStrip, LinuxStrings.MainWindow_BuildConversation_1);
         var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(18, 20, 18, 18), Children = { messages, queueStrip } };

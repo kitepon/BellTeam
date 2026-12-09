@@ -23,6 +23,8 @@ public sealed class MessageCard : ContentControl
     private ScrollViewer? anchors;
     private Grid? layout;
     private AvatarTile? avatar;
+    private Button? avatarButton;
+    private readonly Action<ConversationEntry>? openMember;
     private StackPanel? headRow;
     private Grid? avatarHead;
     private MarkdownView? lead;
@@ -81,9 +83,10 @@ public sealed class MessageCard : ContentControl
         };
     }
 
-    public MessageCard(MessageItem item, LinuxWorkspace workspace)
+    public MessageCard(MessageItem item, LinuxWorkspace workspace, Action<ConversationEntry>? openMember = null)
     {
         this.item = item; this.workspace = workspace;
+        this.openMember = openMember;
         Padding = default; Margin = new Thickness(0, 0, 0, 17);
         timeLine.Children.Add(forkBadge); timeLine.Children.Add(delivery);
         actions.Children.Add(replyButton); actions.Children.Add(forwardButton); actions.Children.Add(copyButton);
@@ -107,9 +110,17 @@ public sealed class MessageCard : ContentControl
         base.OnAttachedToVisualTree(e);
         // a471-scroll-jump: the scroll view keeps the row being looked at in place when a row above it changes height (an image that loaded, a fold that opened).
         anchors = this.FindAncestorOfType<ScrollViewer>(); anchors?.RegisterAnchorCandidate(this);
-        item.PropertyChanged += ItemChanged; workspace.PropertyChanged += WorkspaceChanged; Render(); UpdateAccent();
+        item.PropertyChanged += ItemChanged; workspace.PropertyChanged += WorkspaceChanged;
+        if (openMember is not null) workspace.RosterChanged += UpdateAvatar;
+        Render(); UpdateAccent();
     }
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { anchors?.UnregisterAnchorCandidate(this); anchors = null; item.PropertyChanged -= ItemChanged; workspace.PropertyChanged -= WorkspaceChanged; base.OnDetachedFromVisualTree(e); }
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        anchors?.UnregisterAnchorCandidate(this); anchors = null;
+        item.PropertyChanged -= ItemChanged; workspace.PropertyChanged -= WorkspaceChanged;
+        workspace.RosterChanged -= UpdateAvatar;
+        base.OnDetachedFromVisualTree(e);
+    }
     private void ItemChanged(object? sender, PropertyChangedEventArgs args) => Render();
     private void WorkspaceChanged(object? sender, PropertyChangedEventArgs args) { if (args.PropertyName == nameof(LinuxWorkspace.Selected)) UpdateAccent(); }
     private void UpdateAccent()
@@ -219,16 +230,23 @@ public sealed class MessageCard : ContentControl
         // The time stays at the sender's side; the icons sit at the right end, under the bubble's bottom right.
         actionRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { timeLine, actions } }; Grid.SetColumn(actions, 1);
         // A room's incoming row carries its sender avatar at the top left of the bubble (below); the free opposite side is kept short.
-        avatar = workspace.IsRoom && !outgoing ? new AvatarTile { Width = 44, Height = 44, CornerFactor = .25, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top, Workspace = workspace } : null;
+        avatar = workspace.IsRoom && !outgoing ? new AvatarTile { Width = 44, Height = 44, CornerFactor = .25, Workspace = workspace } : null;
         headRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
         if (avatar is null) headRow.Children.Add(stackName);
         else
         {
+            avatarButton = new Button { Classes = { "plain" }, Content = avatar, Padding = default, Background = Brushes.Transparent, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top };
+            AutomationProperties.SetAutomationId(avatarButton, "room-member-avatar");
+            avatarButton.Click += (_, _) =>
+            {
+                if (workspace.IsRoom && !Message.IsOutgoing && Message.HeaderMember is { } sender && workspace.MemberEntry(sender.Id) is { } entry)
+                    openMember?.Invoke(entry);
+            };
             // Room member card (Owner GO, option A'): the avatar at the top left of the bubble, the name at the top of a 44-high column and the first paragraph flush to its bottom edge; the rest runs under it at full width.
             stackName.FontSize = 16.5; stackName.VerticalAlignment = VerticalAlignment.Top;
             lead = new MarkdownView { FontSize = 18, VerticalAlignment = VerticalAlignment.Bottom, Menu = ReplyMenu };
             var words = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), MinHeight = 44, Children = { stackName, lead } }; Grid.SetRow(lead, 1);
-            avatarHead = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { avatar, words } }; Grid.SetColumn(words, 1);
+            avatarHead = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { avatarButton, words } }; Grid.SetColumn(words, 1);
             stack.Children.Insert(0, avatarHead);
         }
         var column = new StackPanel { Children = { headRow, stackImages, bubble, actionRow } };
@@ -262,6 +280,18 @@ public sealed class MessageCard : ContentControl
         _ = Task.Delay(TimeSpan.FromSeconds(3), token).ContinueWith(task => { if (!task.IsCanceled) Dispatcher.UIThread.Post(() => { body.ClearHighlight(); lead?.ClearHighlight(); }); });
     }
 
+    private void UpdateAvatar()
+    {
+        if (layout is null || avatar is null || avatarButton is null) return;
+        var sender = Message.HeaderMember;
+        var member = sender is null ? null : workspace.MemberEntry(sender.Id);
+        var entry = member ?? (sender is null ? null : new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null));
+        if (avatar.Entry?.Target != entry?.Target || avatar.Entry?.AvatarUrl != entry?.AvatarUrl || avatar.Entry?.Name != entry?.Name || avatar.Entry?.Bot?.Avatar != entry?.Bot?.Avatar)
+            avatar.Entry = entry;
+        avatarButton.IsEnabled = openMember is not null && member is not null && workspace.IsRoom && !Message.IsOutgoing;
+        AutomationProperties.SetName(avatarButton, entry?.Name ?? "");
+    }
+
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = workspace.IsRoom;
@@ -272,11 +302,7 @@ public sealed class MessageCard : ContentControl
         var (text, content) = origin is null ? (message.MachineEvent is { Text.Length: > 0 } machine ? machine.Text : message.Message ?? "", "") : Timeline.OriginParts(message);
         var quote = message.ReplyTo;
         var hasBubble = !hasStack || text.Length != 0 || content.Length != 0 || quote is not null || origin is not null;
-        if (avatar is not null && message.HeaderMember is { } sender)
-        {
-            var entry = workspace.MemberEntry(sender.Id) ?? new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null);
-            if (avatar.Entry?.AvatarUrl != entry.AvatarUrl || avatar.Entry?.Name != entry.Name || avatar.Entry?.Bot?.Avatar != entry.Bot?.Avatar) avatar.Entry = entry;
-        }
+        UpdateAvatar();
         var inlineName = avatar is not null; // the avatar row shows the name for every incoming room row
         stackName!.Text = senderName ?? ""; stackName.IsVisible = (hasStack || inlineName) && !string.IsNullOrEmpty(senderName); headRow!.IsVisible = avatar is null && stackName.IsVisible;
         stackImages!.Update(hasStack ? urls : [], outgoing); stackImages.IsVisible = hasStack;
