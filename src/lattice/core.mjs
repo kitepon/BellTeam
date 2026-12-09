@@ -40,8 +40,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   const notices = createNoticeDelivery({ run: (id, args) => lattice(id, args), log })
 
   // Codes go to the diagnostic log only; the snapshot says just 'lattice-read'.
-  async function lattice(id, args) {
-    const result = await cli.run({ id, args, env: {} })
+  async function lattice(id, args, signal) {
+    const result = await cli.run({ id, args, env: {}, signal })
     if (result.exitCode !== 0) throw Object.assign(new Error('read'), { code: result.exitCode === null ? result.stderr.trim().slice(0, 64) || 'LATTICE_CLI_FAILED' : `LATTICE_CLI_EXIT_${result.exitCode}` })
     const value = parse(result.stdout)
     if (value === undefined) throw Object.assign(new Error('read'), { code: 'LATTICE_CLI_BAD_JSON' })
@@ -50,6 +50,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   // K2 tokens; a failed probe or no chart is null (the caller reads again).
   const sourcesOf = ids => cli.sources(ids).catch(() => new Map())
   const othersOf = memo => [...new Set((memo.projection?.externals ?? []).map(item => item.projectId))].sort()
+  const viewOf = (memo, rosterBad) => JSON.stringify([rosterBad, roster, othersOf(memo).map(other => memos.get(other)?.version ?? null)])
   // Own source (from K1 when the caller has it) + each external predecessor chart's source (README L4): no time ceiling.
   // byId = tokens the caller already holds (one K1 list or K2 call for the round); only an external chart missing from it costs a process.
   // A complete byId (a K1 list) knows every chart: an id missing from it is gone. Own and missing tokens come in one K2 process.
@@ -86,33 +87,35 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   }
 
   // Callers reading one chart at once (several clients' lists after a boot, a refresh) share one read: each used to spawn its own, and the 3-process gate (a466f) queued them past 60 s.
-  // Only the same freshness policy (live) on the same source token joins a flight; a caller without a known token (chart(), nudge's fresh()) always reads for itself.
+  // A foreground read must never join a cancellable list refresh. Other callers match the live policy and source token.
   const flights = new Map()
-  function sync(id, members, row, byId, live = false) {
-    if (row?.source === undefined || row.source === null) return syncOnce(id, members, row, byId, live)
+  function sync(id, members, row, byId, live = false, signal) {
+    if (signal || row?.source === undefined || row.source === null) return syncOnce(id, members, row, byId, live, signal)
     const key = JSON.stringify([id, live, row.source, othersOf(memos.get(id) ?? {}).map(other => byId?.get(other) ?? null)])
     if (flights.has(key)) return flights.get(key)
     const flight = syncOnce(id, members, row, byId, live).finally(() => flights.delete(key))
     flights.set(key, flight)
     return flight
   }
-  async function syncOnce(id, members, row, byId, live = false) {
+  async function syncOnce(id, members, row, byId, live = false, signal) {
     let memo = memos.get(id)
     if (!memo) memos.set(id, memo = { token: null, version: 0, key: null, content: null, projection: null, read: null, ready: null, meta: null, view: null, dirty: true, logged: null, readAt: null, readMs: 0 })
     const current = await token(id, memo, row ? row.source : undefined, byId)
-    const rosterBad = await members(), viewKey = JSON.stringify([rosterBad, roster, othersOf(memo).map(other => memos.get(other)?.version ?? null)])
+    const rosterBad = await members(), viewKey = viewOf(memo, rosterBad)
     const same = memo.content && !memo.dirty && current !== null && current === memo.token
     if (same && viewKey === memo.view) return memo
     // A roster change or another chart's new memo version only re-projects the kept read; no CLI.
     if (same) return project(id, memo, memo.read, memo.meta, rosterBad, viewKey)
     if (live && memo.content && now() - memo.readAt < Math.max(READ_GAP_MS, READ_GAP_FACTOR * memo.readMs)) return memo
     let read, meta, ready
-    const began = now()
+    const began = now(), previousRead = memo.read
     try {
-      ;[read, meta] = await Promise.all([lattice(id, ['todo', 'display', 'read', '--json', '--open']), metaOf(id, row)])
+      ;[read, meta] = await Promise.all([lattice(id, ['todo', 'display', 'read', '--json', '--open'], signal), metaOf(id, row)])
+      if (signal?.aborted) return memo
       // Open read v2 (Lattice 0.114.0) carries next_ready; a verified read without it is an older Lattice: ask `todo status` as before.
-      ready = readyOf(read, read?.state === 'verified' && !Array.isArray(read.next_ready) ? await lattice(id, ['todo', 'status', '--json']).catch(error => error) : read)
+      ready = readyOf(read, read?.state === 'verified' && !Array.isArray(read.next_ready) ? await lattice(id, ['todo', 'status', '--json'], signal).catch(error => error) : read)
     } catch (error) {
+      if (signal?.aborted || signal && previousRead !== memo.read) return memo
       memo.dirty = true
       Object.assign(memo, { readAt: now(), readMs: now() - began })
       if (memo.logged !== error.code) { memo.logged = error.code; log(`lattice-read ${id} ${error.code ?? 'LATTICE_CLI_FAILED'}`) }
@@ -120,6 +123,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       commit(id, memo, { ...base, degraded: [...new Set([...base.degraded ?? [], 'lattice-read'])].sort() })
       return memo
     }
+    if (signal?.aborted || signal && previousRead !== memo.read) return memo
     Object.assign(memo, { token: current, dirty: false, logged: null, read, meta, ready, readAt: now(), readMs: now() - began })
     return project(id, memo, read, meta, rosterBad, viewKey)
   }
@@ -150,21 +154,65 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     const members = rosterReader(effect)
     return pool(ids, id => sync(id, members, rows.get(id), byId, live))
   }
-  const listed = async () => { const rows = await cli.list(); return { ids: rows.map(row => row.id), rows: new Map(rows.map(row => [row.id, row])) } }
+  const listed = async options => { const rows = await cli.list(options); return { ids: rows.map(row => row.id), rows: new Map(rows.map(row => [row.id, row])) } }
   const mustExist = async id => { if (!await cli.exists(id)) throw latticeError('LATTICE_CHART_NOT_FOUND', 404) }
+  let listRefresh, pendingList, listPaused = false
+  function refreshList(charts, rows, byId, rosterBad) {
+    if (listPaused) return
+    pendingList = { charts, rows, byId, rosterBad }
+    if (listRefresh || !charts.length) return
+    const controller = new AbortController()
+    const refresh = async () => {
+      while (pendingList && !controller.signal.aborted) {
+        const next = pendingList
+        pendingList = undefined
+        for (const { projectId } of next.charts) {
+          if (controller.signal.aborted) return
+          // A newer catalogue can remove a chart or move its source before this read starts.
+          const current = pendingList ?? next
+          const row = current.rows.get(projectId)
+          if (row) await sync(projectId, () => current.rosterBad, row, current.byId, true, controller.signal)
+        }
+      }
+    }
+    // Let the root response go out before refreshing even a purely in-memory projection.
+    const completion = new Promise(resolve => setImmediate(resolve)).then(refresh)
+      .catch(() => log('lattice-list-refresh failed')).finally(() => { listRefresh = undefined })
+    listRefresh = { controller, completion }
+  }
 
   return {
     epoch,
+    resumeListRefresh() { listPaused = false },
+    async stopListRefresh() {
+      listPaused = true
+      pendingList = undefined
+      listRefresh?.controller.abort()
+      await listRefresh?.completion
+    },
     async charts(params, effect) {
-      const { ids, rows } = await listed()
-      for (const id of memos.keys()) if (!ids.includes(id)) memos.delete(id)
-      const charts = (await syncAll(ids, effect, rows, tokensOf(rows), true)).map((memo, i) => ({ projectId: ids[i], name: memo.content.name, coordinator: memo.content.coordinator,
-        createdBy: memo.content.createdBy, epoch, version: memo.version, // a caller that keeps a chart's cards re-reads only when this pair moved
-        counts: memo.projection?.counts ?? { total: 0, done: 0, working: 0, waiting: 0, blocked: 0, connections: 0 },
-        activeMembers: [...new Set(memo.content.cards.filter(card => card.state === 'in-progress' && card.producer).map(card => card.producer))].sort(),
-        updatedAt: memo.projection?.updatedAt ?? null, state: memo.content.state }))
+      const [{ rows }, rosterBad] = await Promise.all([listed({ forSummary: true }), rosterReader(effect)()])
+      for (const id of memos.keys()) if (!rows.has(id)) memos.delete(id)
+      const byId = tokensOf(rows)
+      let unread = false
+      const charts = await Promise.all([...rows.values()].map(async row => {
+        const memo = memos.get(row.id)
+        const current = memo?.content ? await token(row.id, memo, row.source ?? null, byId) : null
+        const createdBy = row.createdBy ?? memo?.projection?.createdBy ?? null
+        // Callers that cache cards must ask for a fresh detail when this summary is stale.
+        const version = current !== null && current === memo.token && !memo.dirty && memo.view === viewOf(memo, rosterBad)
+          ? { epoch, version: memo.version } : {}
+        if (!memo?.content) unread = true
+        return { projectId: row.id, name: row.name, coordinator: createdBy === coordinatorId, createdBy, ...version,
+          counts: memo?.projection?.counts ?? { total: 0, done: 0, working: 0, waiting: 0, blocked: 0, connections: 0 },
+          activeMembers: [...new Set((memo?.content?.cards ?? []).filter(card => card.state === 'in-progress' && card.producer).map(card => card.producer))].sort(),
+          updatedAt: memo?.projection?.updatedAt ?? null, state: memo?.content?.state ?? 'unavailable' }
+      }))
       charts.sort((a, b) => b.coordinator - a.coordinator || (b.updatedAt ? Date.parse(b.updatedAt) : -Infinity) - (a.updatedAt ? Date.parse(a.updatedAt) : -Infinity)
         || a.projectId.localeCompare(b.projectId))
+      refreshList(charts, rows, byId, rosterBad)
+      // Released desktop clients consume auto-open on the first successful list.
+      if (unread && charts.filter(chart => chart.counts.total > 0).length < 2) throw latticeError('LATTICE_UNAVAILABLE', 503)
       return { schema: 'bellteam.lattice-charts.v1', at: iso(now()), charts }
     },
     async chart({ projectId }, effect) {

@@ -104,7 +104,7 @@ export function createLatticeChildChannel({ dispatcher, event = process, version
         if (message.method === 'quiesce') accepting = false
         return async () => {
           if (message.method === 'quiesce') {
-            await drain()
+            await Promise.all([dispatcher.stopListRefresh?.(), drain()])
             if (current !== epoch) return { quiesced: false }
           }
           if (message.method === 'exit') check(quiesced && active.size === 0)

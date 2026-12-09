@@ -10,6 +10,7 @@ export function createLatticeDispatcher({ core }) {
     return task
   }
   const drain = async () => { while (active.size) await Promise.allSettled([...active]) }
+  const stopListRefresh = () => core.stopListRefresh?.()
   const validate = (method, params, context) => {
     validateLatticeRequest(method, params, context)
     if (!generation || context.generation !== generation || exiting) throw latticeError('LATTICE_UNAVAILABLE', 503)
@@ -38,6 +39,7 @@ export function createLatticeDispatcher({ core }) {
     if (!generation || !latticeObject(params, [])) throw latticeError('LATTICE_CONTROL_INVALID')
     if (method === 'resume') {
       epoch++
+      core.resumeListRefresh?.()
       accepting = true
       quiesced = false
       return { resumed: true }
@@ -45,7 +47,7 @@ export function createLatticeDispatcher({ core }) {
     if (method === 'quiesce') {
       accepting = false
       const current = ++epoch
-      await drain()
+      await Promise.all([stopListRefresh(), drain()])
       quiesced = current === epoch && !accepting && !exiting
       return { quiesced }
     }
@@ -57,7 +59,7 @@ export function createLatticeDispatcher({ core }) {
     accepting = false
     exiting = true
     epoch++
-    await drain()
+    await Promise.all([stopListRefresh(), drain()])
   }
-  return { validateRequest, dispatch, control, disconnect }
+  return { validateRequest, dispatch, control, disconnect, stopListRefresh }
 }
