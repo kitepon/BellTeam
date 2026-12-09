@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Επιλέξτε φάκελο όπου μπορεί να γράψει ο χρήστης αυτού του {0}</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Το Mac δεν επιτρέπει το άνοιγμα αυτού του φακέλου. Επιλέξτε φάκελο εκτός από Επιφάνεια εργασίας, Έγγραφα και Λήψεις ή ενεργοποιήστε το «Να επιτρέπεται πλήρης πρόσβαση δίσκου για απομακρυσμένους χρήστες» στην Απομακρυσμένη σύνδεση</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>Το {0} δεν επιτρέπει το άνοιγμα αυτού του φακέλου. Επιλέξτε φάκελο που μπορεί να ανοίξει ο χρήστης αυτού του {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Αυτός ο φάκελος βρίσκεται μέσα σε αποθετήριο Git στο {0}. Επιλέξτε φάκελο εκτός οποιουδήποτε αποθετηρίου</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Δεν είναι δυνατή η εκκίνηση στη συσκευή: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Δεν είναι δυνατή η εκκίνηση στη συσκευή.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Οι ρυθμίσεις θα εφαρμοστούν μετά την τρέχουσα εργασία. Η εφαρμογή δεν έχει επιβεβαιωθεί ακόμη.</value></data>

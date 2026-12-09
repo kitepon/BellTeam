@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Válasszon a(z) {0} felhasználója által írható mappát</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>A Mac nem engedi megnyitni ezt a mappát. Válasszon az Íróasztal, Dokumentumok és Letöltések mappán kívüli helyet, vagy a Távoli bejelentkezésnél kapcsolja be a „Teljes lemezhozzáférés engedélyezése a távoli felhasználóknak” beállítást</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} nem engedi megnyitni ezt a mappát. Válasszon olyan mappát, amelyet a(z) {1} felhasználója megnyithat</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Ez a mappa a(z) {0} eszközön egy Git-tárolón belül van. Válasszon tárolón kívüli mappát</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Nem indítható az eszközön: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Nem indítható az eszközön.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>A beállítások az aktuális munka után lépnek életbe. Az alkalmazásuk még nincs ellenőrizve.</value></data>

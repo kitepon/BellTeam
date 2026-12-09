@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>এই {0}-এর ব্যবহারকারী লিখতে পারেন এমন ফোল্ডার বাছুন</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac এই ফোল্ডার খুলতে দিচ্ছে না। Desktop, Documents ও Downloads-এর বাইরের ফোল্ডার বাছুন, অথবা Remote Login-এর “Allow full disk access for remote users” চালু করুন</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} এই ফোল্ডার খুলতে দিচ্ছে না। এই {1}-এর ব্যবহারকারী খুলতে পারেন এমন ফোল্ডার বাছুন</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0}-এ এই ফোল্ডারটি একটি Git রিপোজিটরির ভেতরে আছে। রিপোজিটরির বাইরের একটি ফোল্ডার বেছে নিন।</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Machine-এ চালু করা যায়নি: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Machine-এ চালু করা যায়নি।</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>বর্তমান কাজ শেষে সেটিংস প্রয়োগ হবে। প্রয়োগ এখনও যাচাই হয়নি।</value></data>

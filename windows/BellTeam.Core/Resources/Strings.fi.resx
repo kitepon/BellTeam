@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Valitse kansio, johon tämän laitteen käyttäjä voi kirjoittaa ({0})</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac ei salli tämän kansion avaamista. Valitse kansio työpöydän, dokumenttien ja latausten ulkopuolelta tai ota Etäkirjautumisessa käyttöön ”Salli etäkäyttäjille täysi levyn käyttö”.</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} ei salli tämän kansion avaamista. Valitse kansio, jonka tämän laitteen käyttäjä voi avata ({1})</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Tämä kansio on Git-repositoryn sisällä laitteella {0}. Valitse kansio, joka on kaikkien repositorioiden ulkopuolella</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Ei voi käynnistyä laitteella: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Ei voi käynnistyä laitteella.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Asetukset otetaan käyttöön nykyisen työn valmistuttua. Käyttöönottoa ei ole vielä vahvistettu.</value></data>

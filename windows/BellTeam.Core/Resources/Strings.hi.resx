@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>ऐसा फ़ोल्डर चुनें जिसमें इस {0} का उपयोगकर्ता लिख सके</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac इस फ़ोल्डर को खोलने नहीं दे रहा। डेस्कटॉप, दस्तावेज़ और डाउनलोड से बाहर का फ़ोल्डर चुनें, या रिमोट लॉगिन में “रिमोट उपयोगकर्ताओं को पूर्ण डिस्क एक्सेस दें” चालू करें</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} इस फ़ोल्डर को खोलने नहीं दे रहा। ऐसा फ़ोल्डर चुनें जिसे इस {1} का उपयोगकर्ता खोल सके</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0} पर यह फ़ोल्डर किसी Git रिपॉजिटरी के अंदर है। किसी भी रिपॉजिटरी के बाहर का फ़ोल्डर चुनें।</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>डिवाइस पर शुरू नहीं हो सकता: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>डिवाइस पर शुरू नहीं हो सकता।</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>मौजूदा काम पूरा होने पर सेटिंग लागू होगी। लागू होने की पुष्टि अभी नहीं हुई।</value></data>

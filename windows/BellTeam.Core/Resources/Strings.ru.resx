@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Выберите папку, доступную для записи пользователю на {0}</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac не разрешает открыть эту папку. Выберите папку вне «Рабочего стола», «Документов» и «Загрузок» либо включите «Разрешить удалённым пользователям полный доступ к диску» в настройках удалённого входа</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} не разрешает открыть эту папку. Выберите папку, доступную пользователю на {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Эта папка на {0} находится внутри репозитория Git. Выберите папку вне любого репозитория</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Нельзя запустить на устройстве: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Нельзя запустить на устройстве.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Настройки применятся после завершения текущей работы. Применение ещё не подтверждено.</value></data>

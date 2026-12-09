@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Wybierz folder, w którym użytkownik na {0} może zapisywać</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac nie zezwala na otwarcie tego folderu. Wybierz folder poza Biurkiem, Dokumentami i Pobranymi albo włącz „Zezwalaj użytkownikom zdalnym na pełny dostęp do dysku” w ustawieniach Zdalnego logowania</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} nie zezwala na otwarcie tego folderu. Wybierz folder dostępny dla użytkownika na {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Ten folder znajduje się w repozytorium Git na urządzeniu {0}. Wybierz folder poza jakimkolwiek repozytorium</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Nie można uruchomić na urządzeniu: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Nie można uruchomić na urządzeniu.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Ustawienia zostaną zastosowane po zakończeniu bieżącej pracy. Zastosowanie nie zostało jeszcze potwierdzone.</value></data>

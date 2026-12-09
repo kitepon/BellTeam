@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>ഈ {0}-യിലെ ഉപയോക്താവിന് എഴുതാനാകുന്ന ഫോൾഡർ തിരഞ്ഞെടുക്കുക</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac ഈ ഫോൾഡർ തുറക്കാൻ അനുവദിക്കുന്നില്ല. ഡെസ്ക്ടോപ്പ്, ഡോക്യുമെന്റ്സ്, ഡൗൺലോഡ്സ് എന്നിവയ്ക്ക് പുറത്തുള്ളത് തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ റിമോട്ട് ലോഗിനിലെ “റിമോട്ട് ഉപയോക്താക്കൾക്ക് ഫുൾ ഡിസ്ക് ആക്‌സസ് അനുവദിക്കുക” ഓണാക്കുക</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} ഈ ഫോൾഡർ തുറക്കാൻ അനുവദിക്കുന്നില്ല. ഈ {1}-യിലെ ഉപയോക്താവിന് തുറക്കാനാകുന്ന ഫോൾഡർ തിരഞ്ഞെടുക്കുക</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0}-ൽ ഈ ഫോൾഡർ ഒരു Git റിപ്പോസിറ്ററിയുടെ ഉള്ളിലാണ്. ഒരു റിപ്പോസിറ്ററിക്കും പുറത്തുള്ള ഫോൾഡർ തിരഞ്ഞെടുക്കുക</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>ഉപകരണത്തിൽ ആരംഭിക്കാനാവില്ല: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>ഉപകരണത്തിൽ ആരംഭിക്കാനാവില്ല.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>നിലവിലെ ജോലി കഴിഞ്ഞശേഷം ക്രമീകരണം പ്രയോഗിക്കും. പ്രയോഗിച്ചതായി ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല.</value></data>

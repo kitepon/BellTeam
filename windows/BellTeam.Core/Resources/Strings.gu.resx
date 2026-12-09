@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>આ {0}નો વપરાશકર્તા લખી શકે એવું ફોલ્ડર પસંદ કરો</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac આ ફોલ્ડર ખોલવા દેતું નથી. Desktop, Documents અને Downloadsની બહારનું ફોલ્ડર પસંદ કરો અથવા Remote Loginમાં “Allow full disk access for remote users” ચાલુ કરો</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} આ ફોલ્ડર ખોલવા દેતું નથી. આ {1}નો વપરાશકર્તા ખોલી શકે એવું ફોલ્ડર પસંદ કરો</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0} પર આ ફોલ્ડર Git રિપોઝિટરીની અંદર છે. કોઈ પણ રિપોઝિટરીની બહારનો ફોલ્ડર પસંદ કરો</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>ડિવાઇસ પર શરૂ થઈ શકતું નથી: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>ડિવાઇસ પર શરૂ થઈ શકતું નથી.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>હાલનું કાર્ય પૂરું થયા પછી સેટિંગ્સ લાગુ થશે. લાગુ થયાની હજી ખાતરી નથી.</value></data>

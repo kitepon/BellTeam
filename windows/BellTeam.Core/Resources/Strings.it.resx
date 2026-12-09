@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Scegli una cartella scrivibile dall’utente di questo {0}</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac non consente di aprire questa cartella. Scegline una fuori da Scrivania, Documenti e Download oppure attiva «Consenti agli utenti remoti l’accesso completo al disco» in «Login remoto»</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} non consente di aprire questa cartella. Scegline una accessibile dall’utente di questo {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Questa cartella si trova in un repository Git sul {0}. Scegli una cartella fuori da qualsiasi repository</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Impossibile avviare sul dispositivo: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Impossibile avviare sul dispositivo.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Le impostazioni verranno applicate al termine dell’attività corrente. L’applicazione non è ancora confermata.</value></data>

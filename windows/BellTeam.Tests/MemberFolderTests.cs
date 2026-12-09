@@ -219,6 +219,19 @@ public sealed class MemberFolderTests
     }
 
     [Fact]
+    public void InsideGitRepoIsWordedForTheMemberSaveAndTheTerminalScreen()
+    {
+        Assert.Equal("Windows PCのこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください（/f）。", MemberFolder.Refusal("FOLDER_INSIDE_GIT_REPO", "/f", "windows")!.Text);
+        Assert.Contains("Windows PC", TerminalErrorText.Member("FOLDER_INSIDE_GIT_REPO", "windows"));
+        Assert.Contains("Mac", TerminalErrorText.Message(new BellApiException("x", System.Net.HttpStatusCode.BadRequest, "FOLDER_INSIDE_GIT_REPO")));
+        Assert.Null(TerminalErrorText.Member("FOLDER_SOMETHING_NEW", "windows"));
+        var invalid = new BellApiException("BellTeam: workspaceRoot must be absolute", System.Net.HttpStatusCode.BadRequest, "INVALID_TERMINAL");
+        Assert.Equal(TerminalErrorText.Member("BOT_PROJECT_ROOT_INVALID", "windows"), TerminalErrorText.Message(invalid, "windows"));
+        Assert.Equal(TerminalErrorText.Member("BOT_PROJECT_ROOT_INVALID", "linux"), TerminalErrorText.Message(invalid, "linux"));
+        Assert.NotEqual(TerminalErrorText.Message(invalid, "windows"), TerminalErrorText.Message(invalid, "linux"));
+    }
+
+    [Fact]
     public void EveryOtherRefusalHasItsSentenceAndOffersNothing()
     {
         Assert.Equal(("これはファイルです。フォルダを選んでください（/f）。", false), Pair2(MemberFolder.Refusal("FOLDER_NOT_DIRECTORY", "/f")!));

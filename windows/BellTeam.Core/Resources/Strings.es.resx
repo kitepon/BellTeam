@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Elija una carpeta donde pueda escribir el usuario de este {0}</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac no permite abrir esta carpeta. Elija una fuera de Escritorio, Documentos y Descargas o active «Permitir acceso total al disco a los usuarios remotos» en «Inicio de sesión remoto»</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} no permite abrir esta carpeta. Elija una que pueda abrir el usuario de este {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Esta carpeta está dentro de un repositorio Git en el {0}. Elija una carpeta fuera de cualquier repositorio</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>No se puede iniciar en el equipo: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>No se puede iniciar en el equipo.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>La configuración se aplicará al terminar el trabajo actual. Aún no se ha confirmado.</value></data>

@@ -409,8 +409,8 @@ public sealed class MemberEditorView : EditorFormView
             Close();
         });
     }
-    private static string? SaveRefusal(Exception error)
-        => TerminalErrorText.Code(error) is { } code ? TerminalErrorText.Member(code) : null;
+    private string? SaveRefusal(Exception error)
+        => TerminalErrorText.Code(error) is { } code ? TerminalErrorText.Member(code, workspace.Terminals.Find(terminal.TerminalId)?.Os ?? TerminalOS.Macos) : null;
 
     private async Task CreateAsync(ManagementApi api, BotSettings edited)
     {

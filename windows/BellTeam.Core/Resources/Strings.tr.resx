@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Bu {0} üzerindeki kullanıcının yazabildiği bir klasör seçin</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac bu klasörü açmaya izin vermiyor. Masaüstü, Belgeler ve İndirilenler dışında bir klasör seçin veya Uzaktan Oturum Açma'da “Uzak kullanıcılara tam disk erişimi izni ver” seçeneğini açın</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} bu klasörü açmaya izin vermiyor. Bu {1} üzerindeki kullanıcının açabildiği bir klasör seçin</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Bu klasör {0} üzerinde bir Git deposunun içinde. Herhangi bir deponun dışında bir klasör seçin</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Aygıtta başlatılamıyor: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Aygıtta başlatılamıyor.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Ayarlar mevcut iş bittikten sonra uygulanacak. Uygulama henüz doğrulanmadı.</value></data>

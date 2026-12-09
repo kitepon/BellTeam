@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Choisissez un dossier accessible en écriture à l’utilisateur de ce {0}</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac refuse d’ouvrir ce dossier. Choisissez un emplacement hors de Bureau, Documents et Téléchargements, ou activez « Autoriser l’accès complet au disque pour les utilisateurs distants » dans Connexion à distance</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} refuse d’ouvrir ce dossier. Choisissez un dossier accessible à l’utilisateur de ce {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Ce dossier se trouve dans un dépôt Git sur le {0}. Choisissez un dossier en dehors de tout dépôt</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Démarrage impossible sur la machine : {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Démarrage impossible sur la machine.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Les réglages seront appliqués après la tâche en cours. Application non confirmée.</value></data>

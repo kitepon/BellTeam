@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>ఈ {0} వినియోగదారు రాయగల ఫోల్డర్‌ను ఎంచుకోండి</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac ఈ ఫోల్డర్‌ను తెరవనివ్వడం లేదు. డెస్క్‌టాప్, డాక్యుమెంట్స్, డౌన్‌లోడ్స్ వెలుపలదాన్ని ఎంచుకోండి లేదా రిమోట్ లాగిన్‌లో “రిమోట్ యూజర్లకు పూర్తి డిస్క్ యాక్సెస్‌ను అనుమతించు”ను ఆన్ చేయండి</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} ఈ ఫోల్డర్‌ను తెరవనివ్వడం లేదు. ఈ {1} వినియోగదారు తెరవగల ఫోల్డర్‌ను ఎంచుకోండి</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0}లో ఈ ఫోల్డర్ Git రిపాజిటరీ లోపల ఉంది. ఏ రిపాజిటరీకీ బయట ఉన్న ఫోల్డర్‌ను ఎంచుకోండి</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>పరికరంలో ప్రారంభించలేరు: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>పరికరంలో ప్రారంభించలేరు.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>ప్రస్తుత పని ముగిశాక సెట్టింగ్‌లు వర్తిస్తాయి. వర్తింపును ఇంకా నిర్ధారించలేదు.</value></data>

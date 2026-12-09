@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Izberite mapo, v katero lahko piše uporabnik tega {0}</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac ne dovoli odpiranja te mape. Izberite mapo zunaj namizja, dokumentov in prenosov ali v nastavitvah »Oddaljena prijava« vklopite »Oddaljenim uporabnikom dovoli polni dostop do diska«</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} ne dovoli odpiranja te mape. Izberite mapo, ki jo lahko odpre uporabnik tega {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Ta mapa je na napravi {0} znotraj repozitorija Git. Izberite mapo zunaj vseh repozitorijev</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Zagon v napravi ni mogoč: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Zagon v napravi ni mogoč.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Nastavitve bodo uveljavljene po koncu trenutnega dela. Uveljavitev še ni potrjena.</value></data>

@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Hãy chọn thư mục mà người dùng trên {0} này có thể ghi vào</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac không cho phép mở thư mục này. Hãy chọn thư mục ngoài Màn hình nền, Tài liệu và Tải về, hoặc bật “Cho phép người dùng từ xa truy cập toàn bộ ổ đĩa” trong Đăng nhập từ xa</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} không cho phép mở thư mục này. Hãy chọn thư mục mà người dùng trên {1} này có thể mở</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Thư mục này nằm trong một kho Git trên {0}. Hãy chọn thư mục nằm ngoài mọi kho</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Không thể khởi chạy trên thiết bị: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Không thể khởi chạy trên thiết bị.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Cài đặt sẽ được áp dụng sau khi công việc hiện tại hoàn tất. Chưa thể xác nhận đã áp dụng.</value></data>

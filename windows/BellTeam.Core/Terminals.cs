@@ -373,11 +373,11 @@ public static class TerminalErrorText
         "BOT_PROJECT_ROOT_INVALID" when os == TerminalOS.Windows => CoreStrings.Terminals_Member_2,
         "BOT_PROJECT_ROOT_INVALID" => CoreStrings.Terminals_Member_3,
         "BOT_REMOTE_BINDING_INVALID" => CoreStrings.Terminals_Member_4,
-        _ => null
+        _ => code.StartsWith("FOLDER_", StringComparison.Ordinal) ? MemberFolder.Words(code, os) : null
     };
 
     // The server's message for INVALID_TERMINAL starts with the field name (registry.mjs); it is never echoed to the screen.
-    public static string Message(Exception error)
+    public static string Message(Exception error, string os = TerminalOS.Macos)
     {
         if (error is BellApiException api)
         {
@@ -391,7 +391,7 @@ public static class TerminalErrorText
                         "port" => CoreStrings.Terminals_Message_3,
                         "terminalId" => CoreStrings.Terminals_Message_4,
                         "accountOwner" => CoreStrings.Terminals_Message_5,
-                        "workspaceRoot" => CoreStrings.MemberFolders_Refusal_2,
+                        "workspaceRoot" => Member("BOT_PROJECT_ROOT_INVALID", os)!,
                         _ => CoreStrings.Terminals_Message_6
                     };
                 case "TERMINAL_NOT_FOUND": return CoreStrings.Terminals_Explanation_8;
@@ -406,6 +406,7 @@ public static class TerminalErrorText
                 case "TERMINAL_CHANGED": return CoreStrings.Terminals_Message_16;
             }
         }
+        if (error is BellApiException { Code: { } folder } && Member(folder, os) is { } folderText) return folderText;
         return BellApiException.IsResultUnconfirmed(error) ? CoreStrings.ManagementModels_Failure_1(error.Message) : error.Message;
     }
 }

@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Tria una carpeta on pugui escriure l’usuari d’aquest {0}</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>El Mac no permet obrir aquesta carpeta. Tria’n una fora d’Escriptori, Documents i Descàrregues, o activa «Permetre l’accés complet al disc als usuaris remots» a «Inici de sessió remot»</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} no permet obrir aquesta carpeta. Tria una carpeta accessible per a l’usuari d’aquest {1}</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Aquesta carpeta és dins d'un repositori Git al {0}. Trieu una carpeta fora de qualsevol repositori</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>No es pot iniciar al dispositiu: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>No es pot iniciar al dispositiu.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>La configuració s’aplicarà quan acabi la tasca actual. Encara no se n’ha confirmat l’aplicació.</value></data>

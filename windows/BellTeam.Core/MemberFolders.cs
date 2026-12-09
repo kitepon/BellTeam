@@ -46,6 +46,7 @@ public static class MemberFolder
             "FOLDER_NOT_PERMITTED" => os == TerminalOS.Macos
                 ? CoreStrings.MemberFolders_Words_4
                 : CoreStrings.MemberFolders_Words_5(machine, machine),
+            "FOLDER_INSIDE_GIT_REPO" => CoreStrings.MemberFolders_Words_6(machine),
             _ => null
         };
     }

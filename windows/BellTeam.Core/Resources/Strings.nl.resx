@@ -491,6 +491,7 @@
   <data name="MemberFolders_Words_3" xml:space="preserve"><value>Kies een map waarin de gebruiker op deze {0} kan schrijven</value></data>
   <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac staat niet toe dat deze map wordt geopend. Kies een locatie buiten Bureaublad, Documenten en Downloads, of schakel bij ‘Extern inloggen’ de optie ‘Geef externe gebruikers volledige schijftoegang’ in</value></data>
   <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} staat niet toe dat deze map wordt geopend. Kies een map die de gebruiker op deze {1} kan openen</value></data>
+  <data name="MemberFolders_Words_6" xml:space="preserve"><value>Deze map staat op de {0} in een Git-repository. Kies een map buiten elke repository</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Kan niet op het apparaat worden gestart: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Kan niet op het apparaat worden gestart.</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>De instellingen worden na de huidige taak toegepast. Toepassing is nog niet bevestigd.</value></data>
