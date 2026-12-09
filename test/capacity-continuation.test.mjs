@@ -726,3 +726,53 @@ test('the re-input names its sender, quotes the text once, and never carries a c
   await recovery.resume({ id: botId }, { slot: '2nd', deliveryId: 'd1' })
   assert.match(sent[1].message, /^利用上限かログイン切れで止まっていた前の処理を、同じAIの2ndアカウントの席で続けてください。/u)
 })
+
+for (const homeHarness of ['claude', 'cursor']) {
+  test(`${homeHarness} home: a recovered earlier fallback waits for the active turn, then moves at idle`, async t => {
+    const root = await mkdtemp(join(tmpdir(), 'recover-earlier-fallback-'))
+    t.after(() => rm(root, { recursive: true, force: true }))
+    const accounts = new HarnessAccounts({ home: root, statePath: join(root, 'accounts.json'), readUsage: async () => [], log: () => {} })
+    const home = { harness: homeHarness, model: homeHarness === 'claude' ? 'fable' : 'claude-sonnet-4-5' }
+    const higher = { harness: 'antigravity', model: 'claude-sonnet-5-5-medium' }
+    const lower = { harness: 'codex', model: 'gpt-6.2-sol' }
+    const steps = [home, higher, lower]
+    if (homeHarness === 'claude') {
+      const login = join(root, '.bellteam-accounts', 'claude', '1st')
+      await mkdir(login, { recursive: true })
+      await writeFile(join(login, 'oauth-token'), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+    }
+    await accounts.recordLimit({ ...home, slot: '1st', text: "You've hit your weekly limit" })
+    await accounts.recordLimit({ ...higher, slot: '1st', quotaGroup: 'individual' })
+    const started = Promise.withResolvers(), finished = Promise.withResolvers()
+    const f = await fixture(t, { accounts, home: { bot: home, seat: `${homeHarness}-machine` }, launchOnDemand: true,
+      failures: 0, rateLimitFallback: async () => ({ patterns: [{ steps }] }),
+      waitResult: async n => {
+        if (n === 1) { started.resolve(); await finished.promise }
+        return { outcome: 'done', turn_id: `turn-${n}` }
+      } })
+    t.after(() => finished.resolve())
+    await f.start()
+    await started.promise
+    const lowerSession = f.bots.get(f.bot.id).session
+    const launches = () => f.calls.filter(call => call.name === 'agent_launch').map(call => call.args.model)
+    assert.deepEqual(launches(), [lower.model])
+    try {
+      const [{ scope, limitId }] = (await accounts.list()).harnesses.find(row => row.harness === higher.harness).slots[0].limits
+      assert.deepEqual((await accounts.resetLimits('1st', [{ scope, limitId }], higher.harness)).clearedScopes, ['all'])
+      await f.transport.accountReview
+      assert.equal(f.bots.get(f.bot.id).session, lowerSession)
+      assert.deepEqual(launches(), [lower.model])
+      assert.equal(f.calls.some(call => ['agent_stop', 'pty_close'].includes(call.name)), false)
+    } finally { finished.resolve() }
+
+    await f.settle()
+    assert.deepEqual(f.transport.seatFallback(f.bot.id), { ...higher, reasoningEffort: null })
+    assert.notEqual(f.bots.get(f.bot.id).session, lowerSession)
+    assert.deepEqual(launches(), [lower.model], 'the idle move reserves the next seat')
+    await f.start()
+    await f.settle()
+    assert.deepEqual(launches(), [lower.model, higher.model])
+    assert.equal(f.calls.filter(call => call.accepted).length, 2)
+    assert.equal(f.calls.some(call => ['agent_stop', 'pty_close'].includes(call.name)), false)
+  })
+}
