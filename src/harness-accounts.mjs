@@ -325,7 +325,10 @@ export class HarnessAccounts {
   // Logged in = the slot's token, unless it failed authentication at this very mtime. No token = not logged in, the 1st too:
   // the root's .credentials.json can be present and expired (2026-11-11), so it never shows the 1st as logged in.
   async loggedIn(harness, slot) {
-    const stamp = await this.stamp(harness, slot)
+    return this.loggedInAt(harness, slot, await this.stamp(harness, slot))
+  }
+
+  loggedInAt(harness, slot, stamp) {
     return stamp !== null && !this.signedOutEntry(harness, slot, stamp)
   }
 
@@ -413,21 +416,24 @@ export class HarnessAccounts {
   }
 
   // Only positively identified limits may change the provider. The normal Claude slot policy also handles ambiguous reports.
-  // Judged over the logged-in slots only (resolveSlot's usable set): a signed-out 2nd never blocks the fallback. No usable slot: false.
+  // Signed-out slots are excluded. The legacy first slot applies if no slot has an explicit login.
   async bothLimited(model) { return await this.knownLimit(model) !== null }
 
   // null, or { resetAt } (ISO, null = unknown) when every usable slot has a live confirmed limit for this model: the earliest slot
   // that frees, a slot freeing when its last live limit ends. Used by dispatch to hold a delivery instead of calling the limited harness.
   async knownLimit(model) {
     const stamps = await this.stamps('claude')
-    // No logged-in slot: the 1st is the effective one (resolveSlot's legacy fallback), so its own live limit still counts.
-    const loggedIn = ACCOUNT_SLOTS.filter(slot => stamps[slot] !== null && !this.signedOutEntry('claude', slot, stamps[slot]))
+    const loggedIn = ACCOUNT_SLOTS.filter(slot => this.loggedInAt('claude', slot, stamps[slot]))
+    return this.knownLimitForModel(model, loggedIn, this.now())
+  }
+
+  knownLimitForModel(model, loggedIn, now) {
     const usable = loggedIn.length ? loggedIn : ['1st']
     const resets = []
     for (const slot of usable) {
       const live = this.limitFor('claude', slot, model).filter(entry =>
         (entry.scopeConfirmed === true || entry.resetSource === 'usage' || parseLimitText(entry.text).scope === entry.scope)
-        && (entry.resetAt === null || Date.parse(entry.resetAt) > this.now()))
+        && (entry.resetAt === null || Date.parse(entry.resetAt) > now))
       if (!live.length) return null
       resets.push(Math.max(...live.map(entry => entry.resetAt === null ? Infinity : Date.parse(entry.resetAt))))
     }
@@ -620,13 +626,14 @@ export class HarnessAccounts {
     await this.refreshTokenStamps()
     const seats = Object.entries(this.state.seats).map(([botId, slot]) => ({ botId, harness: 'claude', slot }))
     const harnesses = []
+    const claudeStamps = await this.stamps('claude')
     for (const harness of ACCOUNT_HARNESSES) {
       const slots = []
       for (const slot of ACCOUNT_SLOTS_OF[harness]) {
         const limits = this.state.limits.filter(entry => entry.harness === harness && entry.slot === slot).map(publicLimit)
         // Non-Claude account login belongs to HarnessAuth; this port lists only recorded limits.
         if (harness !== 'claude') { slots.push({ slot, loggedIn: null, signedOutAt: null, label: null, history: 'shared', limits, seats: [] }); continue }
-        const loggedIn = await this.loggedIn(harness, slot).catch(() => null)
+        const loggedIn = this.loggedInAt(harness, slot, claudeStamps[slot])
         const history = slot === '1st' ? 'shared' : await present(join(this.root(harness, slot), 'projects'))
           .then(entry => !entry || entry.isSymbolicLink() ? 'shared' : 'separate', () => 'shared')
         const signedOutAt = this.state.signedOut.find(entry => entry.harness === harness && entry.slot === slot)?.since ?? null
@@ -641,7 +648,16 @@ export class HarnessAccounts {
         const known = entries.flat().map(entry => entry.resetAt).filter(Boolean).sort()
         return [{ scope, earliestResetAt: known[0] ?? null }]
       })
-      harnesses.push({ harness, slots, allLimited })
+      const row = { harness, slots, allLimited }
+      if (harness === 'claude') {
+        const loggedIn = slots.filter(slot => slot.loggedIn).map(slot => slot.slot)
+        const now = this.now()
+        row.knownLimited = [...SCOPES].flatMap(scope => {
+          const limit = this.knownLimitForModel(scope, loggedIn, now)
+          return limit ? [{ scope, resetAt: limit.resetAt }] : []
+        })
+      }
+      harnesses.push(row)
     }
     // shortcut: `rules: []` stays for clients that still read it; drop it once Web, Apple and Windows remove the switch.
     return { harnesses, rules: [] }
