@@ -559,8 +559,8 @@ owns validation, the hash and persistence.
 flowchart LR
   AI[Settings / AI] --> Editor[Fallback settings]
   Editor -->|GET /api/models| Catalog[Existing model catalog]
-  Editor -->|GET /api/accounts?limitScopes=exact| Accounts[Exact harness limits]
-  Accounts --> Resolver[Shared Core ordered step resolver]
+  Editor -->|GET /api/accounts?limitScopes=exact| Accounts[Exact harness limits and Claude knownLimited]
+  Accounts -->|Claude eligibility and other harness limits| Resolver[Shared Core ordered step resolver]
   Editor -->|Saved pattern steps| Resolver
   Resolver -->|First usable fallback after a limited home| Highlight[Highlighted model row]
   Editor -->|GET| Api[Shared Core fallback HTTP client]
@@ -578,7 +578,12 @@ The editor keeps up to ten patterns and five steps per pattern. Title, selection
 labels and edit/apply flow follow the Mac reference. The draft belongs to the
 open settings page. On entry, the editor reads the exact account snapshot.
 The first usable fallback step is highlighted only when the home step is limited,
-and only for patterns already saved on the server. An ambiguous write is checked by reading; no write is
+and only for patterns already saved on the server. Claude steps use Execution's
+`knownLimited`: the matching family or `all` means the step is limited. An empty
+array means there is no confirmed limit. An older response without the field
+leaves the highlight unset if the resolver reaches a Claude step. Slot limit rows
+still supply the quota display and reset observations.
+An ambiguous write is checked by reading; no write is
 automatically repeated. The [Usage contract](architecture/modules/usage/rate-limit-fallback.md)
 owns validation, revisions and persistence.
 

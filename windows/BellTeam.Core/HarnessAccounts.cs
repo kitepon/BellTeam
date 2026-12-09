@@ -27,11 +27,13 @@ public sealed record AccountSlot
             .Select(limit => new ObservedAccountLimit(limit.Scope, limit.LimitId!)).ToArray();
 }
 public sealed record AccountAllLimited(string Scope, string? EarliestResetAt);
+public sealed record AccountKnownLimit(string Scope, string? ResetAt);
 public sealed record AccountHarness
 {
     public string Harness { get; init; } = "";
     public AccountSlot[] Slots { get; init; } = [];
     public AccountAllLimited[] AllLimited { get; init; } = [];
+    public AccountKnownLimit[]? KnownLimited { get; init; }
 }
 public sealed record AccountsResponse
 {

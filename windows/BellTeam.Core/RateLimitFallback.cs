@@ -35,24 +35,32 @@ public static class RateLimitFallback
     {
         if (accounts is null) return null;
         for (var i = 0; i < pattern.Steps.Length; i++)
-            if (!IsLimited(pattern.Steps[i], accounts)) return i == 0 ? null : i;
+        {
+            var limited = IsLimited(pattern.Steps[i], accounts);
+            if (limited is null) return null;
+            if (limited == false) return i == 0 ? null : i;
+        }
         return null;
     }
 
-    private static bool IsLimited(FallbackStep step, AccountsResponse accounts)
+    private static bool? IsLimited(FallbackStep step, AccountsResponse accounts)
     {
+        if (step.Harness == "claude")
+        {
+            var knownLimited = accounts.Harnesses.FirstOrDefault(item => item.Harness == "claude")?.KnownLimited;
+            var family = ClaudeModelFamilies.FirstOrDefault(family => step.Model.Contains(family, StringComparison.OrdinalIgnoreCase));
+            return knownLimited?.Any(limit => limit.Scope == family || limit.Scope == "all");
+        }
+
         if (accounts.FindHarness(step.Harness) is not { } harness) return false;
         var scope = step.Harness switch
         {
-            "claude" => ClaudeModelFamilies.FirstOrDefault(family => step.Model.Contains(family, StringComparison.OrdinalIgnoreCase)),
             "antigravity" => step.Model.Length != 0 && !step.Model.StartsWith("gemini-", StringComparison.Ordinal) ? "third_party" : null,
             _ => step.Model
         };
         bool Limited(AccountSlot slot) => slot.Limits.Any(limit => limit.Scope == "all" || limit.Scope == scope ||
             step.Harness == "cursor" && step.Model.Length != 0 && limit.Scope == $"other_models:{step.Model}");
-        if (step.Harness != "claude") return harness.Slots.Any(Limited);
-        var loggedIn = harness.Slots.Where(slot => slot.LoggedIn == true).ToArray();
-        return loggedIn.Length > 0 && loggedIn.All(Limited);
+        return harness.Slots.Any(Limited);
     }
 
     public static (int First, int Second)? OverlappingHomes(IReadOnlyList<FallbackPattern> patterns)

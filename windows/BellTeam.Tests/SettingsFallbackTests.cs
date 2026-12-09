@@ -27,7 +27,8 @@ public sealed class SettingsFallbackTests
     {
         AccountSlot Slot(string scope, bool? loggedIn = null) => new() { LoggedIn = loggedIn, Limits = [new(scope, null, null, null)] };
         AccountHarness Harness(string name, params AccountSlot[] slots) => new() { Harness = name, Slots = slots };
-        var claude = Harness("claude", Slot("sonnet", true), Slot("all", true), new AccountSlot { LoggedIn = false });
+        var claude = Harness("claude", Slot("sonnet", true), Slot("all", true), new AccountSlot { LoggedIn = false })
+            with { KnownLimited = [new("sonnet", null)] };
         var accounts = new AccountsResponse
         {
             Harnesses = [claude, Harness("antigravity", Slot("third_party")), Harness("cursor", Slot("other_models:composer-2")),
@@ -48,6 +49,30 @@ public sealed class SettingsFallbackTests
         Assert.Null(RateLimitFallback.ActiveStep(new([home, gemini]), new() { Harnesses = [Harness("claude", Slot("all", false))] }));
     }
 
+    [Theory]
+    [InlineData("", null, null)]
+    [InlineData(",\"knownLimited\":[]", null, 1)]
+    [InlineData(",\"knownLimited\":[{\"scope\":\"opus\",\"resetAt\":null}]", 1, 2)]
+    [InlineData(",\"knownLimited\":[{\"scope\":\"sonnet\",\"resetAt\":null}]", null, 1)]
+    [InlineData(",\"knownLimited\":[{\"scope\":\"all\",\"resetAt\":\"2026-12-09T10:00:00Z\"}]", 1, 2)]
+    public void ClaudeHighlightUsesExecutionEligibility(string projection, int? claudeHome, int? claudeFallback)
+    {
+        var accounts = JsonSerializer.Deserialize<AccountsResponse>($$"""
+            {"harnesses":[
+              {"harness":"claude","allLimited":[{"scope":"all"}],"slots":[
+                {"slot":"1st","loggedIn":false,"limits":[{"scope":"all","limitId":"legacy-1st"}]}
+              ]{{projection}}},
+              {"harness":"codex","slots":[{"slot":"1st","limits":[{"scope":"all"}]}]}
+            ]}
+            """, BellApi.Json);
+        var claude = new FallbackStep("claude", "Claude-Opus");
+        var codex = new FallbackStep("codex", "sol");
+        var grok = new FallbackStep("grok", "fast");
+
+        Assert.Equal(claudeHome, RateLimitFallback.ActiveStep(new([claude, grok]), accounts));
+        Assert.Equal(claudeFallback, RateLimitFallback.ActiveStep(new([codex, claude, grok]), accounts));
+    }
+
     [Fact]
     public void PatternCardHighlightsOnlyTheUsableFallbackModelRow()
     {
@@ -56,7 +81,7 @@ public sealed class SettingsFallbackTests
             var server = new Fixture
             {
                 Record = new(Original, [new([new("claude", "opus"), new("codex", "sol"), new("grok", "fast")])]),
-                Accounts = """{"harnesses":[{"harness":"claude","slots":[{"slot":"1st","loggedIn":true,"limits":[{"scope":"opus"}]}]},{"harness":"codex","slots":[{"slot":"1st","limits":[{"scope":"all"}]}]}]}"""
+                Accounts = """{"harnesses":[{"harness":"claude","knownLimited":[{"scope":"opus","resetAt":null}],"slots":[{"slot":"1st","loggedIn":true,"limits":[{"scope":"opus"}]}]},{"harness":"codex","slots":[{"slot":"1st","limits":[{"scope":"all"}]}]}]}"""
             };
             using var workspace = server.Workspace();
             var settings = OpenSettings(workspace);
