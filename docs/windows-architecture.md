@@ -156,6 +156,7 @@ flowchart LR
   PC[("このPC<br/>ネットワークの設定・127.0.0.1の22番・<br/>ProgramData\ssh\ssh_host_ed25519_key.pub")]
   A1 --> C1
   A2 --> C1
+  A2 -->|"Room message avatar: HeaderMember ID → Workspace.MemberEntry → SelectAsync → member DM"| C1
   A2 --> C2
   A3 --> C3
   A4 --> C4

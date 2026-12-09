@@ -21,6 +21,7 @@ public sealed class MessageCard : ContentControl
     private string? messageId;
     private Grid? layout;
     private AvatarTile? avatar; private FrameworkElement? headRow; private MarkdownView? leadBody;
+    private Button? avatarChat;
     private TextBlock? stackName;
     private RemoteImages? stackImages;
     private StackPanel? stack;
@@ -100,7 +101,12 @@ public sealed class MessageCard : ContentControl
         }
         card.Render();
     }
-    private void WorkspaceUpdated(object? sender, PropertyChangedEventArgs args) { if (args.PropertyName == nameof(BellTeam.App.Workspace.Selected)) UpdateAccent(); }
+    private void WorkspaceUpdated(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName != nameof(BellTeam.App.Workspace.Selected)) return;
+        UpdateAccent();
+        if (layout is not null) UpdateAvatar();
+    }
     private void UpdateAccent()
     {
         if (bubble is null || Message is not { } message || Workspace is null) return;
@@ -206,14 +212,25 @@ public sealed class MessageCard : ContentControl
         {
             // Owner 2026-12-07 (card A'): a 44 avatar at the left; beside it the name on top and the first paragraph on the avatar's bottom edge; the rest of the text runs the full card width under this row.
             avatar = new AvatarTile { Width = 44, Height = 44, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top, Workspace = Workspace };
+            avatarChat = new Button
+            {
+                Width = avatar.Width, Height = avatar.Height, Padding = new Thickness(0), Margin = new Thickness(0),
+                HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+                Cursor = System.Windows.Input.Cursors.Hand
+            };
+            avatarChat.SetResourceReference(StyleProperty, "QuietButton");
+            avatarChat.Click += async (_, _) =>
+            {
+                if (AvatarConversation() is { } entry) await Workspace.SelectAsync(entry);
+            };
             heading.FontSize = 16.5;
             leadBody = new MarkdownView { FontSize = 18, Margin = new Thickness(-5, 0, -5, 0), VerticalAlignment = VerticalAlignment.Bottom, ContextMenu = new ContextMenu { Items = { new MenuItem { Header = AppStrings.MessageCard_copyButton_1, Command = System.Windows.Input.ApplicationCommands.Copy } } } };
             var side = new Grid { MinHeight = 44 }; side.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); side.RowDefinitions.Add(new RowDefinition());
             Grid.SetRow(leadBody, 1); side.Children.Add(heading); side.Children.Add(leadBody);
             var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); grid.ColumnDefinitions.Add(new ColumnDefinition());
-            Grid.SetColumn(side, 1); grid.Children.Add(avatar); grid.Children.Add(side); headRow = grid;
+            Grid.SetColumn(side, 1); grid.Children.Add(avatar); grid.Children.Add(avatarChat); grid.Children.Add(side); headRow = grid;
         }
-        else { avatar = null; leadBody = null; headRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { heading } }; }
+        else { avatar = null; avatarChat = null; leadBody = null; headRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { heading } }; }
         stack = new StackPanel { Children = { quoteButton, originMark, headRow, images, imagePlaceholder, body, contentBorder } };
         bubble = new Border { Child = stack, Padding = new Thickness(14, 12, 14, 12), CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1) };
         accentName = null;
@@ -255,6 +272,24 @@ public sealed class MessageCard : ContentControl
         return null;
     }
 
+    private ConversationEntry? AvatarConversation() =>
+        Workspace.IsRoom && Message is { IsOutgoing: false, HeaderMember.Id: { Length: > 0 } id }
+            ? Workspace.MemberEntry(id)
+            : null;
+
+    private void UpdateAvatar()
+    {
+        if (avatar is null || avatarChat is null) return;
+        var conversation = AvatarConversation();
+        var entry = conversation ?? (Message?.HeaderMember is { } sender
+            ? new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null)
+            : null);
+        if (avatar.Entry?.Target != entry?.Target || avatar.Entry?.AvatarUrl != entry?.AvatarUrl ||
+            avatar.Entry?.Name != entry?.Name || avatar.Entry?.Bot?.Avatar != entry?.Bot?.Avatar) avatar.Entry = entry;
+        avatarChat.Visibility = conversation is null ? Visibility.Collapsed : Visibility.Visible;
+        System.Windows.Automation.AutomationProperties.SetName(avatarChat, conversation?.Name ?? "");
+    }
+
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = Workspace.IsRoom;
@@ -263,11 +298,7 @@ public sealed class MessageCard : ContentControl
         var text = message.Message ?? "";
         var quote = message.ReplyTo;
         var hasBubble = !hasStack || text.Length != 0 || quote is not null;
-        if (avatar is not null && message.HeaderMember is { } sender)
-        {
-            var entry = Workspace.MemberEntry(sender.Id) ?? new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null);
-            if (avatar.Entry?.AvatarUrl != entry.AvatarUrl || avatar.Entry?.Name != entry.Name || avatar.Entry?.Bot?.Avatar != entry.Bot?.Avatar) avatar.Entry = entry;
-        }
+        UpdateAvatar();
         stackName!.Text = senderName ?? ""; stackName.Visibility = hasStack && !string.IsNullOrEmpty(senderName) ? Visibility.Visible : Visibility.Collapsed;
         stackImages!.Update(hasStack ? urls : [], outgoing); stackImages.Visibility = hasStack ? Visibility.Visible : Visibility.Collapsed;
         bubble!.Visibility = hasBubble ? Visibility.Visible : Visibility.Collapsed;
