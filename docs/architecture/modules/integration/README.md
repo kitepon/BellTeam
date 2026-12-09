@@ -49,7 +49,7 @@ flowchart TD
   WorkGraph --> WGFacade["work-graph-facade / 子moduleへのrefresh・snapshot"]
   HTTP --> Lattice["lattice.createLatticeApi / Owner GET charts・chart・SSE / GET・PUT chart reminders"]
   Lattice --> LFacade["lattice-facade / 子moduleへのcharts・chart・refresh・run（書き込みはプロジェクトごとのlane＋共有lane、各laneは直列）"]
-  HTTP --> Accounts["http-accounts-api / account list, Owner-only limit reset (claude, antigravity) and login deletion"]
+  HTTP --> Accounts["http-accounts-api / legacy or exact scope projection, Owner-only reset and login deletion"]
   Accounts --> ExecAccounts["execution.accounts list / resetLimits(slot, observedLimits, harness) / removeLogin(harness, slot)"]
   HTTP --> BotItems["members profiles-http / Bot items"]
   BotItems --> SeatProjection["transport.seatAccount / seatLaunch / seatFallback (sync)"]
@@ -75,7 +75,14 @@ flowchart TD
 
 ## Account limit reset
 
-`POST /api/accounts/:harness/:slot/limits/reset` accepts `{"observedLimits":[{"scope":"sonnet","limitId":"<opaque value from GET /api/accounts>"}]}`. `:harness` is `claude` (slots `1st`, `2nd`) or `antigravity` (slot `1st`, scope `all`; the one Google account whose individual quota is recorded, Owner 2026-12-04: the vendor sometimes lifts a limit early). `GET /api/accounts` carries an `antigravity` harness row with the same `limits` shape, `limitId` included (`loggedIn` and `label` are `null`, `seats` is `[]`). Clients send the observations they displayed at the time of confirmation. The route file `src/http-accounts-api.mjs` is Integration's (Molly); the clear itself is execution's `accounts.resetLimits(slot, observedLimits, harness)`. The route reads `:harness` from the path (`claude|antigravity`; other values are not this route and fall to 404). `ACCOUNT_HARNESS_INVALID`, `ACCOUNT_SLOT_INVALID` and `ACCOUNT_LIMIT_RESET_INVALID` answer 400. For `antigravity` the route first checks that `accounts.list()` has an `antigravity` row and answers 404 `NOT_FOUND` otherwise, so an older execution that ignores the third argument never clears a Claude slot by a stale id; the `claude` path never rereads the list.
+| HTTP request | Public contract |
+| --- | --- |
+| `GET /api/accounts` | The legacy response contains Claude and Antigravity. Claude's slot limits and `allLimited` are unchanged. Antigravity's slot limits and `allLimited` contain only the account-wide `all` scope. An Antigravity row still uses null for `loggedIn` and `label` and an empty `seats` array. |
+| `GET /api/accounts?limitScopes=exact` | Return `execution.accounts.list()` with its exact scopes and opaque `limitId` values. This includes Antigravity `third_party` and Codex, Grok and Cursor when the engine lists them. Scope-aware clients use literal observations, including Cursor `other_models:<model>`, and label each scope according to its meaning. |
+| `POST /api/accounts/:harness/:slot/limits/reset` | Legacy reset accepts Claude (`1st`, `2nd`) and Antigravity (`1st`, `all` only). The returned Antigravity limits contain only `all`. |
+| `POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact` | Scope-aware reset additionally accepts Codex, Grok and Cursor (`1st`), and the exact scopes supported by the engine, including Antigravity `third_party`. The result includes exact cleared scopes and remaining limits. |
+
+Both reset requests are Owner-only and receive `{"observedLimits":[{"scope":"sonnet","limitId":"<opaque value from GET /api/accounts>"}]}`. The client sends the exact observations it showed at confirmation. Integration forwards them unchanged to `execution.accounts.resetLimits(slot, observedLimits, harness)`; Execution validates scopes and compares each pair with the current observation before clearing it. For a non-Claude reset Integration first checks for the matching harness in `accounts.list()` (404 `NOT_FOUND` when absent), protecting the Claude slot when an older engine ignores the harness argument. The Claude path never rereads the list. `ACCOUNT_HARNESS_INVALID`, `ACCOUNT_SLOT_INVALID` and `ACCOUNT_LIMIT_RESET_INVALID` answer 400. The HTTP projection does not change the registry, routing or SSE event contract.
 
 `DELETE /api/accounts/:harness/:slot/login` (Owner 2026-12-06) deletes the login of an authenticated slot through execution's `accounts.removeLogin(harness, slot)` and answers `{harness, slot, loggedIn:false}`. It is Owner-only (403 `ACCOUNT_OWNER_REQUIRED` for internal callers); `ACCOUNT_SLOT_INVALID` and `ACCOUNT_HARNESS_INVALID` answer 400 (the engine accepts Claude only; other harnesses' credentials are removed through Aiterm by HarnessAuth); an engine without `removeLogin` answers 404. Seats already running keep their token until they restart.
 
@@ -197,7 +204,7 @@ shortcut: SM07の6時間は、席の数（数十）での記憶の上限が要�
 
 ## Claudeの1st/2ndアカウント
 
-[harness-accounts](../execution/harness-accounts.md)の公開HTTPを親が持つ。`GET /api/accounts`は`execution.accounts.list()`をそのまま200で返す。アカウントの選択は上限だけで決まり、好みのルールは無い（オーナー裁定 2026-11-09）。`POST /api/accounts/rules`は削除済みで、他の未知の経路と同じ404になる。accountsが無い本体と、`EXECUTION_REQUEST_INVALID`を返す古いengineは404で、端末は旧カードを出す。Bot項目（GET `/api/bots`、`/api/bots/:id`）の`account`は`transport.seatAccount(botId)`の値（席に無ければnull）で、対応の無い本体では項目ごと出さない。同じ規則で`seatLaunch`は`transport.seatLaunch(botId)`の値（端末の席の起動が始まらずに終わった時の`{code, action, terminalId, at}`、無ければnull。起動の成功で消える。契約は[remote-seat](../execution/remote-seat.md)「Launch notice for the Owner」）。どちらも`readSeatProjection`：methodが無い・`EXECUTION_REQUEST_INVALID`は項目なし、その他の失敗はnull、値はstructuredClone。一覧で削除中の項目はnull。変更は既change stream `{topics:['bots']}`で端末が`/api/bots`を読み直す。`accounts`は同じ実体をusageServicesと予備HarnessAuthへも渡す（usageのprivate effect `auth.prepareAccount`）。台帳の変更は次節のSSE `settings`で知らせる。
+[harness-accounts](../execution/harness-accounts.md)の公開HTTPを親が持つ。`GET /api/accounts` reads `execution.accounts.list()` and applies the [public accounts projection](#account-limit-reset). アカウントの選択は上限だけで決まり、好みのルールは無い（オーナー裁定 2026-11-09）。`POST /api/accounts/rules`は削除済みで、他の未知の経路と同じ404になる。accountsが無い本体と、`EXECUTION_REQUEST_INVALID`を返す古いengineは404で、端末は旧カードを出す。Bot項目（GET `/api/bots`、`/api/bots/:id`）の`account`は`transport.seatAccount(botId)`の値（席に無ければnull）で、対応の無い本体では項目ごと出さない。同じ規則で`seatLaunch`は`transport.seatLaunch(botId)`の値（端末の席の起動が始まらずに終わった時の`{code, action, terminalId, at}`、無ければnull。起動の成功で消える。契約は[remote-seat](../execution/remote-seat.md)「Launch notice for the Owner」）。どちらも`readSeatProjection`：methodが無い・`EXECUTION_REQUEST_INVALID`は項目なし、その他の失敗はnull、値はstructuredClone。一覧で削除中の項目はnull。変更は既change stream `{topics:['bots']}`で端末が`/api/bots`を読み直す。`accounts`は同じ実体をusageServicesと予備HarnessAuthへも渡す（usageのprivate effect `auth.prepareAccount`）。台帳の変更は次節のSSE `settings`で知らせる。
 
 ## SSE topicの対応
 

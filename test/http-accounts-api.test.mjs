@@ -21,6 +21,33 @@ test('accounts route returns the engine list and maps unsupported engines to 404
   await assert.rejects(call(createAccountsApi({ accounts: { list: async () => { throw Object.assign(new Error('x'), { code: 'EXECUTION_REQUEST_FAILED', status: 500 }) } } }), 'GET', '/api/accounts'), { code: 'EXECUTION_REQUEST_FAILED' })
 })
 
+test('legacy accounts show only account-wide Antigravity limits and hide new harnesses', async () => {
+  const accountWide = { scope: 'all', limitId: 'account-wide' }
+  const thirdParty = { scope: 'third_party', limitId: 'third-party' }
+  const claude = { harness: 'claude', slots: [{ slot: '2nd', limits: [{ scope: 'sonnet' }] }], allLimited: [{ scope: 'sonnet' }] }
+  const antigravity = {
+    harness: 'antigravity',
+    slots: [{ slot: '1st', limits: [thirdParty, accountWide] }],
+    allLimited: [{ scope: 'third_party' }, { scope: 'all' }],
+  }
+  const engineList = {
+    harnesses: [claude, antigravity, ...['codex', 'grok', 'cursor'].map(harness => ({ harness, slots: [], allLimited: [] }))],
+    rules: [],
+  }
+  const owner = createAccountsApi({ accounts: { list: () => engineList } })
+  const legacy = await call(owner, 'GET', '/api/accounts')
+  assert.deepEqual(legacy.body, {
+    harnesses: [claude, { harness: 'antigravity', slots: [{ slot: '1st', limits: [accountWide] }], allLimited: [{ scope: 'all' }] }],
+    rules: [],
+  })
+  assert.deepEqual((await call(owner, 'GET', '/api/accounts?limitScopes=exact')).body, engineList)
+
+  antigravity.slots[0].limits = [thirdParty]
+  antigravity.allLimited = [{ scope: 'third_party' }]
+  const partial = await call(owner, 'GET', '/api/accounts')
+  assert.deepEqual(partial.body.harnesses[1], { harness: 'antigravity', slots: [{ slot: '1st', limits: [] }], allLimited: [] })
+})
+
 test('Claude reset forwards only the observed limits and preserves a stale replay', async () => {
   const calls = []
   const observedLimits = [{ scope: 'sonnet', limitId: 'previous-observation' }]
@@ -76,6 +103,53 @@ test('Antigravity reset passes the harness, and an engine without an antigravity
   assert.deepEqual(refused.body, { error: 'NOT_FOUND' })
   assert.equal(await call(modern, 'POST', '/api/accounts/codex/1st/limits/reset', body), false)
   assert.equal((await call(createAccountsApi({ accounts: { list: async () => ({ harnesses: [] }), resetLimits }, internal: true }), 'POST', path, body)).status, 403)
+})
+
+test('scope-aware reset preserves exact observations and leaves stale limits in place', async () => {
+  const observations = [
+    ['antigravity', 'third_party'],
+    ['codex', 'all'],
+    ['grok', 'all'],
+    ['cursor', 'other_models:composer-2'],
+  ]
+  for (const [harness, scope] of observations) {
+    const remaining = [{ scope, limitId: 'new-observation' }]
+    const observedLimits = [{ scope, limitId: 'previous-observation' }]
+    const calls = []
+    const accounts = {
+      list: () => ({ harnesses: [{ harness }] }),
+      resetLimits(slot, limits, target) {
+        calls.push([slot, limits, target])
+        return { slot, clearedScopes: [], limits: remaining }
+      },
+    }
+    const owner = createAccountsApi({ accounts })
+    const path = `/api/accounts/${harness}/1st/limits/reset`
+    const body = JSON.stringify({ observedLimits })
+    const legacy = await call(owner, 'POST', path, body)
+    if (harness === 'antigravity') assert.equal(legacy.status, 400)
+    else assert.equal(legacy, false)
+    const exact = await call(owner, 'POST', `${path}?limitScopes=exact`, body)
+    assert.equal(exact.status, 200)
+    assert.deepEqual(exact.body, { slot: '1st', clearedScopes: [], limits: remaining })
+    assert.deepEqual(calls, [['1st', observedLimits, harness]])
+
+    const internal = createAccountsApi({ accounts, internal: true })
+    assert.equal((await call(internal, 'POST', `${path}?limitScopes=exact`, body)).status, 403)
+    const older = createAccountsApi({ accounts: { list: () => ({ harnesses: [{ harness: 'claude' }] }), resetLimits: assert.fail } })
+    assert.equal((await call(older, 'POST', `${path}?limitScopes=exact`, body)).status, 404)
+  }
+})
+
+test('legacy Antigravity reset keeps partial limits out of its response', async () => {
+  const owner = createAccountsApi({ accounts: {
+    list: () => ({ harnesses: [{ harness: 'antigravity' }] }),
+    resetLimits: slot => ({ slot, clearedScopes: ['all'], limits: [{ scope: 'third_party', limitId: 'remaining' }] }),
+  } })
+  const body = JSON.stringify({ observedLimits: [{ scope: 'all', limitId: 'confirmed' }] })
+  const response = await call(owner, 'POST', '/api/accounts/antigravity/1st/limits/reset', body)
+  assert.equal(response.status, 200)
+  assert.deepEqual(response.body, { slot: '1st', clearedScopes: ['all'], limits: [] })
 })
 
 test('seat account is the slot, null without one, undefined when unsupported', () => {
