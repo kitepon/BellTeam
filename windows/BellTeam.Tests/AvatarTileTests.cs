@@ -1,4 +1,8 @@
+using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -10,6 +14,60 @@ namespace BellTeam.Tests;
 // The member list icons blinked: a refreshed roster gave the tile a new entry and it cleared the loaded image before it read it again.
 public sealed class AvatarTileTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ClickingARoomAvatarOpensTheDisplayedMembersDirectChat(bool hasSender)
+    {
+        RunSta(() =>
+        {
+            var requests = new List<string>();
+            using var workspace = new Workspace(origin => new BellApi(origin, new StubHandler((request, _) =>
+            {
+                var path = request.RequestUri!.AbsolutePath;
+                requests.Add(path);
+                return Task.FromResult(StubHandler.Json(path switch
+                {
+                    "/api/session" => """{"authenticated":true,"authMode":"local"}""",
+                    "/api/bots" => """{"bots":[{"id":"log-member","name":"Same name","displayName":"Same name"},{"id":"author","name":"Same name","displayName":"Same name"}]}""",
+                    "/api/rooms" => """{"rooms":[{"id":"room","name":"Room","memberIds":["log-member","author"]}]}""",
+                    "/api/owner" => ApiTests.Owner,
+                    "/api/queue" => ApiTests.EmptyQueue,
+                    _ => ApiTests.Page
+                }));
+            })));
+            Await(workspace.ConnectAsync("http://localhost", listen: false));
+            Assert.True(workspace.Connected, workspace.ConnectionError);
+            var room = workspace.Entries.Single(entry => entry.Target.IsRoom);
+            Await(workspace.SelectAsync(room));
+
+            var message = new TimelineMessage
+            {
+                Id = "message", At = DateTimeOffset.Now, Direction = "incoming", Message = "Selectable text",
+                Bot = new Member { Id = "log-member" },
+                Sender = hasSender ? new Member { Id = "author" } : null
+            };
+            MessageCard Card(TimelineMessage row) => new() { Workspace = workspace, Message = row };
+            Button? ChatButton(MessageCard card) =>
+                LogicalTree.Find<Button>(card.Content).SingleOrDefault(button => button.Width == 44);
+
+            Assert.Equal(Visibility.Collapsed, ChatButton(Card(message with { Sender = new Member { Id = "room" } }))!.Visibility);
+            Assert.Null(ChatButton(Card(message with { Sender = new Member { Id = "user" } })));
+
+            var card = Card(message);
+            var avatar = Assert.IsType<Button>(ChatButton(card));
+            Assert.Equal(Visibility.Visible, avatar.Visibility);
+            Assert.Same(Cursors.Hand, avatar.Cursor);
+            Assert.Equal("Same name", AutomationProperties.GetName(avatar));
+            avatar.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
+            var target = new ChatTarget(hasSender ? "author" : "log-member", false);
+            Assert.Equal(target, workspace.Selected?.Target);
+            Assert.Contains(target.Path + "/messages", requests);
+            Assert.Null(ChatButton(Card(message)));
+        });
+    }
+
     [Fact]
     public void ALoadedAvatarStaysOnScreenWhenTheRosterHandsTheTileTheSameMemberAgain()
     {
