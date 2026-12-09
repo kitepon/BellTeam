@@ -83,28 +83,26 @@ public partial class App : Application
                     if (editorScene is "member-delete-pending" or "member-delete-unconfirmed") { var memberRoot = (FrameworkElement)memberWindow.Content; memberRoot.Measure(new Size(1120, 900)); memberRoot.Arrange(new Rect(0, 0, 1120, 900)); memberRoot.UpdateLayout(); memberWindow.View.ScrollToEndForRender(); }
                     WritePng(memberWindow, 1120, 900, sceneOutput); memberWindow.Close(); model.Dispose(); Shutdown(0); return;
                 }
-                if (editorScene.StartsWith("folder-", StringComparison.Ordinal))
+                if (editorScene.StartsWith("folder-picker", StringComparison.Ordinal))
                 {
-                    // 16b 端末とフォルダ: the picker over an existing member's window, or the new-member sheet with a terminal chosen. Reads are GETs; the terminal choice,
-                    // the picker's place and a refused save are set through seams, never sent.
-                    var picking = editorScene.StartsWith("folder-picker", StringComparison.Ordinal);
-                    MemberEditorView folderView; Window folderWindow;
-                    if (picking) { var memberWindow = window.CreateMemberWindowForRender(sceneId); await memberWindow.InitializeAsync(); await memberWindow.View.ReadyTask; (folderWindow, folderView) = (memberWindow, memberWindow.View); }
-                    else { window.ShowMemberSheet(); await window.PageReady; (folderWindow, folderView) = (window, (MemberEditorView)window.OpenEditor!); await folderView.ImagesReady; }
-                    var (width, height) = picking ? (1120, 900) : (1280, 820);
-                    var folderRoot = (FrameworkElement)folderWindow.Content; folderRoot.Measure(new Size(width, height)); folderRoot.Arrange(new Rect(0, 0, width, height)); folderRoot.UpdateLayout();
-                    if (!picking)
-                    {
-                        folderView.ChooseTerminalForRender(AppStrings.App_xaml_OnStartup_6, editorScene == "folder-new-windows" ? "fox" : "owner-macbook");
-                        if (editorScene == "folder-new-typed") { await folderView.OpenPickerForRender(null); folderView.ClosePickerForRender(); }
-                        if (editorScene == "folder-new-missing") folderView.ShowFolderRefusalForRender("FOLDER_MISSING");
-                        folderRoot.UpdateLayout();
-                        if (editorScene == "folder-new-missing") folderView.ScrollToEndForRender(); else folderView.ShowTerminalSectionForRender();
-                    }
-                    else await folderView.OpenPickerForRender(editorScene switch { "folder-picker-sub" => "/Users/alice/work", "folder-picker-created" => "/Users/alice/work/scratch", _ => null });
-                    folderRoot.UpdateLayout();
-                    if (folderWindow == window) await window.PrepareRenderAsync();
-                    WritePng(folderWindow, width, height, sceneOutput); folderWindow.Close(); model.Dispose(); Shutdown(0); return;
+                    await model.Terminals.RefreshAsync();
+                    var terminal = model.Terminals.Find(editorScene == "folder-picker-windows" ? "fox" : "owner-macbook")!;
+                    using var editor = new TerminalEditorView(model, model.Terminals, terminal) { Closer = window.CloseUpdateSheet };
+                    window.OpenSheet(AppStrings.TerminalsView_TerminalDetailView_3, editor);
+                    await editor.OpenWorkspacePickerAsync(editorScene switch { "folder-picker-sub" => "/Users/alice/work", "folder-picker-created" => "/Users/alice/work/scratch", _ => null });
+                    await window.PrepareRenderAsync();
+                    WritePng(window, 1280, 820, sceneOutput); window.Close(); model.Dispose(); Shutdown(0); return;
+                }
+                if (editorScene is "folder-new" or "folder-new-windows" or "folder-new-missing" or "folder-new-typed")
+                {
+                    window.ShowMemberSheet(); await window.PageReady;
+                    var editor = (MemberEditorView)window.OpenEditor!; await editor.ImagesReady;
+                    editor.ChooseTerminalForRender(AppStrings.App_xaml_OnStartup_6, editorScene == "folder-new-windows" ? "fox" : "owner-macbook");
+                    var root = (FrameworkElement)window.Content;
+                    root.Measure(new Size(1280, 820)); root.Arrange(new Rect(0, 0, 1280, 820)); root.UpdateLayout();
+                    editor.ShowTerminalSectionForRender();
+                    await window.PrepareRenderAsync();
+                    WritePng(window, 1280, 820, sceneOutput); window.Close(); model.Dispose(); Shutdown(0); return;
                 }
                 if (editorScene is "new-member") window.ShowMemberSheet();
                 else if (editorScene is "new-room") window.ShowRoomSheet(null);

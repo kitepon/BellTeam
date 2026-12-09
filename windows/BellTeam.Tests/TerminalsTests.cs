@@ -172,6 +172,39 @@ public sealed class TerminalsTests
         Assert.Equal(["macos", "windows", "linux"], TerminalOS.All); Assert.Equal(["macOS", "Windows", "Linux"], TerminalOS.All.Select(TerminalOS.Label));
     }
 
+    [Theory]
+    [InlineData("macos", "/Users/kite/BellTeam", "/Volumes/Work/BellTeam")]
+    [InlineData("linux", "/home/kite/BellTeam", "/srv/BellTeam")]
+    [InlineData("windows", @"C:\Users\kite\BellTeam", @"D:\Work\BellTeam")]
+    public void WorkspaceRootReadsTheServerDefaultAndWritesOverridesAndReset(string os, string defaultRoot, string customRoot)
+    {
+        var draft = new TerminalDraft(new Terminal { TerminalId = "fox", Os = os, User = "kite" });
+        Assert.Equal(defaultRoot, draft.DefaultWorkspaceRoot);
+        Assert.False(JsonSerializer.SerializeToElement(draft.Body, BellApi.Json).TryGetProperty("workspaceRoot", out _));
+
+        var json = JsonSerializer.Serialize(new { terminalId = "fox", os, user = "kite", workspaceRoot = customRoot }, BellApi.Json);
+        var terminal = Read(json);
+        Assert.Equal(customRoot, terminal.WorkspaceRoot);
+        draft = new TerminalDraft(terminal);
+        Assert.Equal(customRoot, draft.WorkspaceRoot);
+        Assert.False(JsonSerializer.SerializeToElement(draft.Body, BellApi.Json).TryGetProperty("workspaceRoot", out _));
+        draft = new TerminalDraft { Os = os, User = "kite", WorkspaceRoot = customRoot };
+        Assert.Equal(customRoot, JsonSerializer.SerializeToElement(draft.Body, BellApi.Json).GetProperty("workspaceRoot").GetString());
+        var useDefault = new TerminalDraft(terminal with { WorkspaceRoot = defaultRoot });
+        Assert.Equal(defaultRoot, useDefault.WorkspaceRoot);
+        useDefault.Host = "other-machine";
+        useDefault.User = "alice";
+        var identityEdit = JsonSerializer.SerializeToElement(useDefault.Body, BellApi.Json);
+        Assert.Equal("alice", identityEdit.GetProperty("user").GetString());
+        Assert.False(identityEdit.TryGetProperty("workspaceRoot", out _));
+        draft = new TerminalDraft(terminal);
+        draft.WorkspaceRoot = "relative";
+        Assert.Contains(TerminalField.WorkspaceRoot, draft.Problems(false).Keys);
+        draft.WorkspaceRoot = "";
+        Assert.Equal("", JsonSerializer.SerializeToElement(draft.Body, BellApi.Json).GetProperty("workspaceRoot").GetString());
+        Assert.DoesNotContain(TerminalField.WorkspaceRoot, draft.Problems(false).Keys);
+    }
+
     // ---- HTTP: a stub registry that records what was sent ----
     private sealed class Wire
     {

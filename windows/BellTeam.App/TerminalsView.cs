@@ -481,6 +481,12 @@ internal sealed class TerminalEditorView : EditorFormView
     // The owner footer follows the OS and the owner choice.
     private readonly TextBlock ownerFooter;
     private readonly StackPanel errorHost = new();
+    private readonly Grid pickerLayer = new() { Background = new SolidColorBrush(Color.FromArgb(0x59, 0, 0, 0)), Visibility = Visibility.Collapsed };
+    private readonly Border? workspacePickerRow;
+    private bool updatingWorkspaceDefault;
+    internal FolderPickerView? WorkspacePicker { get; private set; }
+    internal Task WorkspacePickerLoad { get; private set; } = Task.CompletedTask;
+    protected override bool SaveBlocked => WorkspacePicker is not null;
     private bool attempted;
     // 16c S1 「このPCを追加」: what the fill and the loopback answer said, and the owner choices it sets.
     private readonly StackPanel thisPcLines = new();
@@ -520,6 +526,15 @@ internal sealed class TerminalEditorView : EditorFormView
         var picker = OsPicker = Popup("OS", options, draft.Os);
         picker.SelectionChanged += (_, _) => { if (picker.SelectedValue is string os) { draft.Os = os; Sync(); } };
         Form.Children.Add(FormSection(AppStrings.TerminalsView_TerminalEditorView_12, new GroupCard(host.Row, user.Row, port.Row, Labeled("OS", picker)), AppStrings.TerminalsView_TerminalEditorView_13));
+        var root = TerminalParts.TextRow(AppStrings.MemberFolderView_MemberTerminalSection_4, "", draft.WorkspaceRoot ?? draft.DefaultWorkspaceRoot);
+        Track(TerminalField.WorkspaceRoot, root, text => { if (!updatingWorkspaceDefault) draft.WorkspaceRoot = text; });
+        var workspaceRoot = new GroupCard(root.Row);
+        if (initial is not null)
+        {
+            workspacePickerRow = Row(TerminalParts.IconRow("\uE8B7", AppStrings.MemberFolderView_MemberTerminalSection_6, Violet, () => _ = OpenWorkspacePickerAsync()));
+            workspaceRoot.Add(workspacePickerRow);
+        }
+        Form.Children.Add(FormSection("BellTeam", workspaceRoot));
         var owner = new GroupCard();
         foreach (var (value, label) in new[] { ("owner", AppStrings.TerminalsView_TerminalEditorView_14), ("terminal-owner", AppStrings.TerminalsView_TerminalEditorView_15) })
         {
@@ -531,13 +546,19 @@ internal sealed class TerminalEditorView : EditorFormView
         Form.Children.Add(ownerSection);
         Form.Children.Add(FormSection(null, new GroupCard(Row(keysNote))));
         Form.Children.Add(errorHost);
+        Children.Add(pickerLayer); Panel.SetZIndex(pickerLayer, 4);
         Sync(); Ready = true; Notify();
     }
 
     private void Track(TerminalField field, (Border Row, TextBox Box, TextBlock Problem) row, Action<string> set)
     {
         fields[field] = (row.Box, row.Problem);
-        row.Box.TextChanged += (_, _) => { set(row.Box.Text); ShowProblems(); };
+        row.Box.TextChanged += (_, _) =>
+        {
+            set(row.Box.Text);
+            if (field != TerminalField.WorkspaceRoot) RefreshWorkspaceField();
+            ShowProblems();
+        };
     }
     internal TextBox Box(TerminalField field) => fields[field].Box;
     internal ComboBox OsPicker { get; }
@@ -551,6 +572,55 @@ internal sealed class TerminalEditorView : EditorFormView
         if (preconditionSection is not null) preconditionSection.Visibility = pcAdded && draft.Os == TerminalOS.Windows ? Visibility.Collapsed : Visibility.Visible;
         ownerFooter.Text = draft.AccountOwner == "owner" ? AppStrings.TerminalsView_Sync_2(machine) : AppStrings.TerminalsView_Sync_3(machine);
         keysNote.Text = TerminalOS.UsesSudoKey(draft.Os) ? AppStrings.TerminalsView_Sync_4 : AppStrings.TerminalsView_Sync_5;
+        RefreshWorkspaceField();
+        ShowProblems();
+    }
+
+    private bool SavedConnectionMatches => initial is { } terminal && draft.Os == terminal.Os
+        && draft.Host == terminal.Host && draft.User == terminal.User && TerminalDraft.PortNumber(draft.Port) == terminal.Port;
+
+    private void RefreshWorkspaceField()
+    {
+        if (draft.WorkspaceRoot is null)
+        {
+            updatingWorkspaceDefault = true;
+            Box(TerminalField.WorkspaceRoot).Text = draft.DefaultWorkspaceRoot;
+            updatingWorkspaceDefault = false;
+        }
+        if (workspacePickerRow is not null) workspacePickerRow.Visibility = SavedConnectionMatches ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    internal Task OpenWorkspacePickerAsync(string? path = null)
+    {
+        if (!SavedConnectionMatches || WorkspacePicker is not null) return Task.CompletedTask;
+        var id = initial!.TerminalId;
+        var picker = new TerminalFolderPickerModel(initial.Os, (folder, token) => model.FoldersAsync(id, folder, token),
+            (folder, token) => model.CreateFolderAsync(id, folder, token), Token);
+        WorkspacePicker = new FolderPickerView(picker, chosen =>
+        {
+            Box(TerminalField.WorkspaceRoot).Text = chosen;
+            CloseWorkspacePicker();
+        }, CloseWorkspacePicker);
+        pickerLayer.Children.Add(WorkspacePicker);
+        pickerLayer.Visibility = Visibility.Visible;
+        Notify();
+        return WorkspacePickerLoad = picker.OpenAsync(path);
+    }
+
+    private void CloseWorkspacePicker()
+    {
+        if (WorkspacePicker is null) return;
+        WorkspacePicker.Detach();
+        pickerLayer.Children.Clear();
+        pickerLayer.Visibility = Visibility.Collapsed;
+        WorkspacePicker = null;
+        Notify();
+    }
+
+    public override void Dispose()
+    {
+        CloseWorkspacePicker();
+        base.Dispose();
     }
 
     private void ShowProblems()
