@@ -15,7 +15,11 @@ flowchart TD
   Normalize --> Mutate["Registry別・owner別に<br/>予定文書を更新"]
   Mutate --> File["各ownerのschedule.json"]
   File --> Due["runDue<br/>enabled・期限・停止を確認"]
-  Due --> Claim["claimDue: 同tupleを検証して消化保存"]
+  Due -->|"polling deadline reached, even before nextRunAt"| Expire["Dispatch expiration without claiming a command run"]
+  Expire -->|"no process spawn"| Disable["Disable the matching schedule revision"]
+  Disable -->|"saved disabled"| ExpiryNotice["One notice to connected task lane or owning Bot"]
+  Disable -->|"write failed"| Due
+  Due -->|"command or prompt is due"| Claim["claimDue: 同tupleを検証して消化保存"]
   Claim -->|"成功の最新snapshotだけ"| Prompt["Botへpromptを発行"]
   Claim --> Command["Bot projectでcommandを開始"]
   Claim --> NoGrant["null/応答不明は発行0・再送0"]
@@ -190,7 +194,7 @@ Released-client edit compatibility: existing Apple/Web editors map an unknown ki
 
 Owner ruling, 2026-11-12 14:45 JST (via Snow White, Trony a26). A Bot waiting on a script, background job or CI check must be told when it ends, without an in-session watcher and without a fake failure shown to the Owner.
 
-Bot command schedules accept an optional `notify`: `failure` (default, existing behavior) or `result`. `result` requires `command`; prompt and after_turn schedules reject it (`SCHEDULE_NOTIFY_INVALID`). Repeating `notify=result` schedules (`cron`, `interval_days`, `interval_hours`) require a hard deadline `until` (ISO timestamp, or `template.until`; `SCHEDULE_UNTIL_REQUIRED` 400 when omitted on new/command-edited schedules, `SCHEDULE_UNTIL_INVALID` 400 when malformed or passed on non-repeating / non-waiting schedules). Once `now >= until`, `BotScheduler.performCommandSchedule` skips spawning the command, disables the schedule, and sends one deadline-expired notice to the owning Bot (`once` schedules with `notify=result` also treat exit 75 as a failure rather than staying silent). The default `notify` is stored as absent, and legacy stored `notify=result` schedules without `until` still load and accept non-command updates (`name`, `enabled`).
+Bot command schedules accept an optional `notify`: `failure` (default, existing behavior) or `result`. `result` requires `command`; prompt and after_turn schedules reject it (`SCHEDULE_NOTIFY_INVALID`). Repeating `notify=result` schedules (`cron`, `interval_days`, `interval_hours`) require a hard deadline `until` (ISO timestamp, or `template.until`; `SCHEDULE_UNTIL_REQUIRED` 400 when omitted on new/command-edited schedules, `SCHEDULE_UNTIL_INVALID` 400 when malformed or passed on non-repeating / non-waiting schedules). Each scheduler tick checks the deadline of enabled repeating `notify=result` and connected command schedules before checking `nextRunAt`. Expiry uses the existing command job path without claiming a regular run or spawning a command. An in-flight command retains the existing job exclusion. After a successful disable, the owning Bot receives one notice, or the connected task's lane Bot receives it if the schedule is connected. A failed disable is retried on a later tick. A `once` schedule with `notify=result` treats exit 75 as a failure. The default `notify` is stored as absent, and legacy stored `notify=result` schedules without `until` still load and accept non-command updates (`name`, `enabled`).
 
 | Exit of the command | Default (`failure`) | `notify=result` |
 | --- | --- | --- |
@@ -219,7 +223,9 @@ flowchart LR
   Expand --> Store[members writer stores connect, template]
   Store --> Add[parent facade: condition add, Molly]
   Run[body scheduler: each run first reads the task, todo show] -->|task done, retired or gone| Gone
-  Run -->|task still open| Cmd[runs command] --> Settle[0 resolve+disable / 75 wait / else lane notice+disable]
+  Run -->|task still open| Deadline[check deadline]
+  Deadline -->|expired| Settle[0 resolve+disable / 75 wait / else lane notice+disable]
+  Deadline -->|not expired| Cmd[runs command] --> Settle
   Remove[remove_schedule / HTTP DELETE / Bot deletion in the child] --> Gone[members writer: schedule durably gone]
   Gone -->|SC10 effect| Release[parent scheduler.releaseConnection: condition remove]
 ```

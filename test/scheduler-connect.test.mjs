@@ -28,6 +28,40 @@ function harness({ outcome, answer = { exitCode: 0, result: { unchanged: false }
 }
 const done = { code: 0, signal: null, stdout: 'a\nb\nc\nd\ne\nf', stderr: '' }
 
+test('a scheduler tick expires connected and result polling before their next run', async () => {
+  const deadline = '2026-11-15T01:00:00.000Z'
+  const { connect: _, ...unconnected } = schedule
+  for (const [waiting, target] of [
+    [{ ...schedule, template: { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until: deadline } }, 'bot-lane'],
+    [{ ...unconnected, notify: 'result', until: deadline }, bot.id],
+  ]) {
+    let stored = { ...waiting, nextRunAt: '2026-11-15T09:00:00.000Z' }
+    const { scheduler, sent, calls } = harness({ stored })
+    const operations = []
+    Object.assign(scheduler.registry, {
+      refresh: async () => {},
+      values: () => [bot],
+      listSchedules: async () => [stored],
+      claimDue: async () => { operations.push('claim') },
+      setSchedule: async (_id, update) => {
+        operations.push('disable')
+        stored = { ...stored, ...update, revision: stored.revision + 1 }
+      },
+    })
+    scheduler.runCommand = async () => { operations.push('spawn'); return done }
+    scheduler.now = () => new Date('2026-11-15T00:59:59.999Z')
+    await scheduler.runDue(scheduler.now())
+    assert.deepEqual([operations, sent], [[], []])
+    await scheduler.runDue(new Date(deadline))
+    await Promise.all([...scheduler.commandJobs].map(job => job.completion))
+    await scheduler.runDue(new Date(deadline))
+    assert.deepEqual(operations, ['disable'])
+    assert.equal(stored.enabled, false)
+    assert.deepEqual(calls, [])
+    assert.deepEqual(sent.map(message => message.target), [target])
+  }
+})
+
 test('exit 0 resolves the connection, disables the schedule and sends no message', async () => {
   const { scheduler, sent, calls, saved } = harness({ outcome: done })
   await scheduler.runCommandSchedule(bot, schedule)

@@ -129,11 +129,18 @@ export class BotScheduler {
               const tuple = JSON.stringify([scheduleRevision(schedule), schedule.nextRunAt])
               observed.add(key)
               if (this.unconfirmedClaims.has(key) && this.unconfirmedClaims.get(key) !== tuple) this.unconfirmedClaims.delete(key)
-              if (!schedule.enabled || !schedule.nextRunAt || new Date(schedule.nextRunAt) > now || this.unconfirmedClaims.has(key)) continue
+              if (!schedule.enabled) continue
+              const expiredDeadline = schedule.command && schedule.kind !== 'once' && (schedule.connect || schedule.notify === 'result')
+                ? expiredScheduleDeadline(schedule, now) : null
+              if (expiredDeadline === null && (!schedule.nextRunAt || new Date(schedule.nextRunAt) > now || this.unconfirmedClaims.has(key))) continue
               let claimed
               try {
                 const check = this.admitWork()
                 check()
+                if (expiredDeadline !== null) {
+                  await this.dispatchBotSchedule(owner, schedule, { ...options, expiredDeadline })
+                  continue
+                }
                 try {
                   claimed = await registry.claimDue({ botId: owner.id,
                     scheduleId: schedule.id, expectedRevision: scheduleRevision(schedule), expectedNextRunAt: schedule.nextRunAt,
@@ -203,7 +210,7 @@ export class BotScheduler {
         if (!live.skipNoticed) { live.skipNoticed = true; process.stderr.write(`BellTeam scheduler: ${bot.id} ${schedule.id} skipped, previous command still running\n`) }
         return
       }
-      this.runCommandSchedule(bot, schedule, { manual: Boolean(options.manual) }).catch(reportError)
+      this.runCommandSchedule(bot, schedule, { manual: Boolean(options.manual), expiredDeadline: options.expiredDeadline }).catch(reportError)
       return
     }
     await this.messenger.sendmessage({
@@ -213,21 +220,20 @@ export class BotScheduler {
     }, options)
   }
 
-  runCommandSchedule(bot, schedule, { manual = false } = {}) {
+  runCommandSchedule(bot, schedule, options = {}) {
     this.assertWorkAllowed()
     const job = { controller: new AbortController(), key: `${bot.id}\0${schedule.id}` }
     this.commandJobs.add(job)
-    const operation = this.performCommandSchedule(bot, schedule, job, { manual })
+    const operation = this.performCommandSchedule(bot, schedule, job, options)
     job.completion = operation
     operation.then(() => this.commandJobs.delete(job), () => this.commandJobs.delete(job))
     return operation
   }
 
-  async performCommandSchedule(bot, schedule, job, { manual = false } = {}) {
+  async performCommandSchedule(bot, schedule, job, { manual = false, expiredDeadline } = {}) {
     if (schedule.connect && await this.removeWhenTaskEnded(bot, schedule)) return { code: null, signal: null, stdout: '', stderr: 'task ended', taskEnded: true }
-    const deadline = scheduleDeadline(schedule)
-    const deadlineMs = typeof deadline === 'string' ? Date.parse(deadline) : Number.NaN
-    const expired = Number.isFinite(deadlineMs) && this.now().getTime() >= deadlineMs
+    const deadlineMs = expiredDeadline ?? expiredScheduleDeadline(schedule, this.now())
+    const expired = deadlineMs !== null
     let result
     if (expired) {
       result = { code: 1, signal: null, stdout: '', stderr: `deadline passed: ${new Date(deadlineMs).toISOString()}`, expired: true }
@@ -391,6 +397,11 @@ export class BotScheduler {
     if (await this.completedTurns(bot.project) < NIGHTLY_RESTART_TURNS) return
     await this.transport.restartIfIdle(bot)
   }
+}
+
+function expiredScheduleDeadline(schedule, now) {
+  const deadline = Date.parse(scheduleDeadline(schedule))
+  return Number.isFinite(deadline) && deadline <= now.getTime() ? deadline : null
 }
 
 export function tokyoMaintenanceDate(now) {
