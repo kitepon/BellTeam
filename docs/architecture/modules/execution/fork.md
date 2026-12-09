@@ -34,6 +34,9 @@ flowchart LR
   U --> Z
   E --> Z
   FC --> Z
+  P -.->|startup failure| LOG["Restricted Body stderr: fork ID, delivery ID, stage, typed error"]
+  A -.->|startup failure| LOG
+  U -.->|invalid receipt| LOG
   Q[transport.queueItems] -->|"running forks as rows + seat {kind: fork, forkId}"| R
   S["transport.forkSeat(name)"] -->|"{botId, forkId} or null"| R
 ```
@@ -54,6 +57,7 @@ flowchart LR
 | observe | `followInterim` -> `onInterim`; `waitUntilDone(receipt)`; `readTurnAnswer({session, receipt})` -> `onAnswer(text)` when non-empty; `onStatus('delivered')`; `onTurnEnd({startedAt, endedAt})` |
 | failure after accept | `onStatus('failed', {code:'FORK_FAILED', delivery_error:{code:'FORK_FAILED'}, reason})`. `reason` is always a token conversation accepts (`^[A-Za-z][A-Za-z0-9_]{0,99}$`): the error's `code` when it is one, else the turn's failure category from Aiterm (`rate_limited`, `authentication`, `capacity`, `transient`, `other`), else the wait outcome (`error`, `closed`, ...), else `unknown` (a533: a free-text message was dropped by conversation, so the caller saw `FORK_FAILED: FORK_FAILED`). Conversation relays its one `FORK_FAILED: <reason>` message |
 | failure before accept | Reject. `FORK_UNAVAILABLE{reason:'readonly_unenforceable'}` (`effect: not_started`) for Aiterm's `READONLY_UNENFORCEABLE`, an Aiterm whose `agent_launch` has no `fork_from`, or a receipt without `write_ban`. An uncoded Aiterm refusal whose text is `aiterm: FORK_*: ...` (`FORK_SOURCE_UNAVAILABLE`, `FORK_INVALID`, `FORK_UNSUPPORTED`; Aiterm sends no `_meta` code for them) gets that `code`, `effect: not_started` (nothing to close) and `status` 400 for `FORK_INVALID`, else 409 (the target's state refuses a fork; not a server outage, so no `SERVER_HTTP_503` diagnostic). Other errors as they are |
+| startup failure evidence | Execution writes one structured line to restricted Body stderr on failure inside the registered fork's startup, before cleanup. It carries the UUID-shaped fork and delivery IDs, the execution stage, the validated MCP request phase when available, whether Aiterm returned an error, and its typed code. For a text-only response from Aiterm's `agent_launch`, only the known normalized refusal codes `FORK_SOURCE_UNAVAILABLE`, `FORK_INVALID`, and `FORK_UNSUPPORTED` are recorded. Other error text, launch arguments, and credentials are excluded. The returned error and cleanup follow the existing contract. Operations can join the line to the conversation row by delivery ID. |
 | remote transcript | Once after the turn (answer or failure), before close: `RemoteSeats.forward` with the fork labels ([remote-seat C7](remote-seat.md#capture-c7)). Throughline 0.17.0 refuses the `--fork` argv and stores nothing. Local forks are labelled by Aiterm's seat env (`THROUGHLINE_SESSION_KIND` etc.) |
 | close | Always `pty_close(name)` after the turn end or any failure once a launch was issued; remote credential revoked; registry entry removed. No resume, no follow-up turn, no requeue |
 | read | `queueItems()` adds one row per running fork: `{id: name, botId, botName, status:'running', startedAt, ...queue, steered:false, seat:{kind:'fork', forkId}}`. `forkSeat(name)` -> `{botId, forkId}` while the entry exists, else `null` |
