@@ -60,7 +60,7 @@ export function nudgeMessage(entries) {
     for (const entry of part) {
       const { projectId, card, reassign } = entry
       // shortcut: a single task line over LIMIT is left out and counted; titles are short. Upgrade if titles ever grow past a few hundred chars.
-      const piece = `${projectId === chart ? '' : `\nChart ${projectId} (lattice tool, project ${projectId}):`}\n${lineOf(card, reassign, entry)}`
+      const piece = `${projectId === chart ? '' : `\nChart ${projectId} (bellteam MCP tool lattice, project ${projectId}; never shell lattice):`}\n${lineOf(card, reassign, entry)}`
       if (left || text.length + piece.length > room) { left++; continue }
       text += piece
       chart = projectId
