@@ -75,7 +75,7 @@ flowchart LR
   F7 --> F6
   F6 -.->|"gate"| F1 & F2 & F3 & F5
   F5 -->|"JSON + SSE"| SB & SCR
-  F5 -->|"by-task lookup"| LATSCR
+  F5 -->|"link lookup: link, 404 for no link, 503 if temporarily unavailable"| LATSCR
   F1 --> F8
   F8 -->|"effect seat.message (parent, from scheduler)"| SEND --> SEAT
   F8 -.->|"delivery word → view: 'delivered'"| F5
