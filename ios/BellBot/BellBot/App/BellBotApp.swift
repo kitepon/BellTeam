@@ -8,10 +8,13 @@ struct BellBotApp: App {
     /// when one of several Mac windows closes, and the windows left open never report active again.
     @Environment(\.scenePhase) private var scenePhase
 
+    init() { AppLanguage.applyLive() }
+
     var body: some Scene {
         #if targetEnvironment(macCatalyst)
         WindowGroup(id: MainWindow.id) {
             mainContent
+                .liveLanguage()
                 .frame(minWidth: 860, idealWidth: 1280, minHeight: 640, idealHeight: 820)
                 .background(SceneReader { MainWindow.sessionIDs[MainWindow.id] = $0.session.persistentIdentifier })
         }
@@ -20,6 +23,7 @@ struct BellBotApp: App {
 
         WindowGroup("相関図", id: "work-graph") {
             WorkGraphView()
+                .liveLanguage()
                 .environmentObject(store)
                 .tint(BellTheme.violet)
                 .frame(minWidth: 480, minHeight: 360)
@@ -29,6 +33,7 @@ struct BellBotApp: App {
 
         WindowGroup("工程表", id: "lattice") {
             LatticeHomeView()
+                .liveLanguage()
                 .environmentObject(store)
                 .tint(BellTheme.violet)
                 .frame(minWidth: 720, maxWidth: .infinity, minHeight: 520, maxHeight: .infinity)
@@ -43,6 +48,7 @@ struct BellBotApp: App {
 
         WindowGroup("決裁箱", id: "approvals") {
             NavigationStack { ApprovalsHomeView() }
+                .liveLanguage()
                 .environmentObject(store)
                 .tint(BellTheme.violet)
                 .frame(minWidth: 720, minHeight: 520)
@@ -52,16 +58,19 @@ struct BellBotApp: App {
         .windowResizability(.contentMinSize)
 
         WindowGroup("メンバーを編集", id: "member-editor", for: String.self) { $botID in
-            if let botID, let bot = store.bots.first(where: { $0.id == botID }) {
-                MemberEditorWindow(bot: bot)
-                    .environmentObject(store)
-            } else {
-                ContentUnavailableView("メンバーが見つかりません", systemImage: "person.crop.circle.badge.questionmark")
+            Group {
+                if let botID, let bot = store.bots.first(where: { $0.id == botID }) {
+                    MemberEditorWindow(bot: bot)
+                        .environmentObject(store)
+                } else {
+                    ContentUnavailableView("メンバーが見つかりません", systemImage: "person.crop.circle.badge.questionmark")
+                }
             }
+            .liveLanguage()
         }
         .windowResizability(.contentMinSize)
         #else
-        WindowGroup { mainContent }
+        WindowGroup { mainContent.liveLanguage() }
             .onChange(of: scenePhase) { _, next in sceneChanged(to: next) }
         #endif
     }

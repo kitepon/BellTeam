@@ -129,8 +129,8 @@ enum MemberToolError {
         return status == 405 || (status == 404 && TerminalErrorText.code(error) != "BOT_NOT_FOUND")
     }
 
-    static let memoryUnsupportedLine = String(localized: "このBellTeamはまだ記憶と知識に対応していません")
-    static let sheetsUnsupportedLine = String(localized: "このBellTeamはまだキャラクターシートに対応していません")
+    static var memoryUnsupportedLine: String { String(localized: "このBellTeamはまだ記憶と知識に対応していません") }
+    static var sheetsUnsupportedLine: String { String(localized: "このBellTeamはまだキャラクターシートに対応していません") }
 }
 
 /// One open memory screen of one member. A new model per screen: closing the screen, or opening another member, drops every result.
@@ -140,9 +140,9 @@ final class MemoryScreenModel: ObservableObject {
     /// A search outcome: nothing asked yet, no hit (「見つかりませんでした。」), or the hits.
     enum Results<Item: Equatable>: Equatable { case none, empty, items([Item]) }
 
-    static let rememberedNote = String(localized: "記憶しました。")
-    static let knowledgeSavedNote = String(localized: "知識を保存しました。")
-    static let notFoundNote = String(localized: "見つかりませんでした。")
+    static var rememberedNote: String { String(localized: "記憶しました。") }
+    static var knowledgeSavedNote: String { String(localized: "知識を保存しました。") }
+    static var notFoundNote: String { String(localized: "見つかりませんでした。") }
 
     let botID: String
     private let api: BellAPI

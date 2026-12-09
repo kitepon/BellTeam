@@ -69,7 +69,7 @@ struct LatticeDecision: Decodable, Equatable {
         title = (try? c.decodeIfPresent(String.self, forKey: .title)) ?? ""
     }
 
-    static let stateWords = ["pending": String(localized: "待ち"), "held": String(localized: "保留"), "answered": String(localized: "回答済み"), "cancelled": String(localized: "取り下げ")]
+    static var stateWords: [String: String] { ["pending": String(localized: "待ち"), "held": String(localized: "保留"), "answered": String(localized: "回答済み"), "cancelled": String(localized: "取り下げ")] }
     var stateText: String? { Self.stateWords[status] }
     /// Any other shape is no decision (no block, no message).
     var valid: Bool { !decisionId.isEmpty && stateText != nil }
@@ -268,7 +268,7 @@ struct LatticeChartSummary: Decodable, Equatable, Identifiable {
 /// 工程表の表示名（lattice README「Display name rule」）：`name`、無ければ「<作った人の名簿の名前>の工程表」、
 /// それも分からなければ「名前のない工程表」。projectIdはAPIの宛先だけで、画面にも読み上げにも出さない。
 enum LatticeChartName {
-    static let unnamed = String(localized: "名前のない工程表")
+    static var unnamed: String { String(localized: "名前のない工程表") }
 
     static func of(name: String?, createdBy: String?, roster: (String) -> String?) -> String {
         if let name { return name }
@@ -325,8 +325,8 @@ enum LatticeTaskState: String, CaseIterable {
 
 /// 担当の表示。名簿にいない担当は「名簿にないメンバー」と「?」で描く。
 struct LatticePerson: Equatable, Hashable {
-    static let unknownName = String(localized: "名簿にないメンバー")
-    static let unassigned = String(localized: "担当なし")
+    static var unknownName: String { String(localized: "名簿にないメンバー") }
+    static var unassigned: String { String(localized: "担当なし") }
 
     static let lanePrefix = "lane:"
 
@@ -385,13 +385,13 @@ enum LatticeTime {
         return formatter
     }()
     private static let plain = ISO8601DateFormatter()
-    private static let jst: DateFormatter = {
+    private static var jst: DateFormatter {
         let formatter = DateFormatter()
-        formatter.locale = Locale.current
+        formatter.locale = AppLanguage.locale
         formatter.timeZone = TimeZone(identifier: "Asia/Tokyo")
         formatter.setLocalizedDateFormatFromTemplate("MMMdHmm")
         return formatter
-    }()
+    }
     private static let clock: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "ja_JP")
@@ -407,13 +407,13 @@ enum LatticeTime {
         formatter.dateFormat = "HH:mm"
         return formatter
     }()
-    private static let dayTitle: DateFormatter = {
+    private static var dayTitle: DateFormatter {
         let formatter = DateFormatter()
-        formatter.locale = Locale.current
+        formatter.locale = AppLanguage.locale
         formatter.timeZone = TimeZone(identifier: "Asia/Tokyo")
         formatter.setLocalizedDateFormatFromTemplate("MMMd")
         return formatter
-    }()
+    }
     static let tokyo: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Asia/Tokyo")!
@@ -477,25 +477,25 @@ enum LatticeTime {
 // MARK: Texts
 
 enum LatticeText {
-    static let reconnect = String(localized: "工程表に再接続しています…")
-    static let listEmpty = String(localized: "工程表はまだありません。メンバーがLatticeで工程をつくると、ここに並びます。")
-    static let newChart = String(localized: "工程表はメンバーがLatticeでつくります。権限も参加登録もなく、誰でも開けます。")
-    static let oldServer = String(localized: "このサーバーではまだ工程表を使えません。")
-    static let oldServerNext = String(localized: "サーバーが新しくなると使えるようになります。")
-    static let notFound = String(localized: "この工程表は見つかりません。")
-    static let unavailable = String(localized: "この工程表はまだ読めません")
-    static let unavailableNext = String(localized: "記録が整うと自動で表示します。")
-    static let noCards = String(localized: "この工程表にはまだ工程がありません。")
-    static let unverified = String(localized: "工程表の記録に食い違いがあります。読める分だけ表示しています。直り次第、自動で最新に戻ります。")
-    static let login = String(localized: "ログインが必要です。")
-    static let stops = String(localized: "ブロック一覧")
-    static let stopsLoading = String(localized: "ブロックを読んでいます…")
-    static let stopsEmpty = String(localized: "ブロックされている工程はありません。")
-    static let stopsRetry = String(localized: "ブロック一覧を読み直しています…")
-    static let stopsOld = String(localized: "このサーバーではまだブロック一覧を使えません。")
-    static let stopsUnread = String(localized: "一部の工程表を読めませんでした。読めた分だけ表示しています。")
-    static let stopsAsk = String(localized: "このブロックを外しますか？")
-    static let stopsLater = String(localized: "いまは外せませんでした。少し待ってからもう一度お試しください。")
+    static var reconnect: String { String(localized: "工程表に再接続しています…") }
+    static var listEmpty: String { String(localized: "工程表はまだありません。メンバーがLatticeで工程をつくると、ここに並びます。") }
+    static var newChart: String { String(localized: "工程表はメンバーがLatticeでつくります。権限も参加登録もなく、誰でも開けます。") }
+    static var oldServer: String { String(localized: "このサーバーではまだ工程表を使えません。") }
+    static var oldServerNext: String { String(localized: "サーバーが新しくなると使えるようになります。") }
+    static var notFound: String { String(localized: "この工程表は見つかりません。") }
+    static var unavailable: String { String(localized: "この工程表はまだ読めません") }
+    static var unavailableNext: String { String(localized: "記録が整うと自動で表示します。") }
+    static var noCards: String { String(localized: "この工程表にはまだ工程がありません。") }
+    static var unverified: String { String(localized: "工程表の記録に食い違いがあります。読める分だけ表示しています。直り次第、自動で最新に戻ります。") }
+    static var login: String { String(localized: "ログインが必要です。") }
+    static var stops: String { String(localized: "ブロック一覧") }
+    static var stopsLoading: String { String(localized: "ブロックを読んでいます…") }
+    static var stopsEmpty: String { String(localized: "ブロックされている工程はありません。") }
+    static var stopsRetry: String { String(localized: "ブロック一覧を読み直しています…") }
+    static var stopsOld: String { String(localized: "このサーバーではまだブロック一覧を使えません。") }
+    static var stopsUnread: String { String(localized: "一部の工程表を読めませんでした。読めた分だけ表示しています。") }
+    static var stopsAsk: String { String(localized: "このブロックを外しますか？") }
+    static var stopsLater: String { String(localized: "いまは外せませんでした。少し待ってからもう一度お試しください。") }
     static func stopsRefused(_ reason: String) -> String { reason.isEmpty ? String(localized: "外せませんでした") : String(localized: "外せませんでした: \(reason)") }
 
     static func degraded(_ key: String) -> String? {
@@ -537,15 +537,15 @@ enum LatticeText {
         return count > 0 ? String(localized: "接続 \(count)") : nil
     }
 
-    static let connectionsTitle = String(localized: "接続")
-    static let connectionsEmpty = String(localized: "接続している工程はありません。")
-    static let connectionsLead = String(localized: "工程表の外の条件に接続している工程")
-    static let connectionTask = String(localized: "この工程の完了が条件になっています")
-    static let connectionSchedule = String(localized: "予定の結果が条件になっています")
+    static var connectionsTitle: String { String(localized: "接続") }
+    static var connectionsEmpty: String { String(localized: "接続している工程はありません。") }
+    static var connectionsLead: String { String(localized: "工程表の外の条件に接続している工程") }
+    static var connectionTask: String { String(localized: "この工程の完了が条件になっています") }
+    static var connectionSchedule: String { String(localized: "予定の結果が条件になっています") }
     static func connectionPriority(_ agent: String) -> String { String(localized: "\(agent)が、着手できるようになったらすぐ動きたいと伝えています") }
-    static let notRead = String(localized: "読めていません")
-    static let otherTask = String(localized: "ほかの工程表の工程")
-    static let otherChart = String(localized: "ほかの工程表")
+    static var notRead: String { String(localized: "読めていません") }
+    static var otherTask: String { String(localized: "ほかの工程表の工程") }
+    static var otherChart: String { String(localized: "ほかの工程表") }
 
     /// The awaited task of another chart in one phrase (README `externals[]`): in-progress has no minutes (no start time), no state = 読めていません.
     static func externalState(_ state: String?, producer: LatticePerson?) -> String {
@@ -1072,10 +1072,10 @@ struct LatticeHistory: Equatable {
         var cards: [LatticeCard]
     }
 
-    static let unknownDay = String(localized: "日時の分からない工程")
-    static let empty = String(localized: "まだ終わった工程はありません。")
-    static let readFailed = String(localized: "続きを読めませんでした。")
-    static let retry = String(localized: "読み直す")
+    static var unknownDay: String { String(localized: "日時の分からない工程") }
+    static var empty: String { String(localized: "まだ終わった工程はありません。") }
+    static var readFailed: String { String(localized: "続きを読めませんでした。") }
+    static var retry: String { String(localized: "読み直す") }
 
     let days: [Day]
     var count: Int { days.reduce(0) { $0 + $1.cards.count } }

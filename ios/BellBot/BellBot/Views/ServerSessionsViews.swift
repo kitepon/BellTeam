@@ -24,19 +24,19 @@ enum ServerLoginWords {
         }
     }
 
-    static let consoleTitle = String(localized: "サーバーのコンソールのコード")
-    static let sectionTitle = String(localized: "このサーバーに入っている端末")
+    static var consoleTitle: String { String(localized: "サーバーのコンソールのコード") }
+    static var sectionTitle: String { String(localized: "このサーバーに入っている端末") }
 
     /// 一覧の上の一行。台数は自分の行も数える。
     static func summary(_ count: Int) -> String { count == 1 ? String(localized: "この端末だけが入っています") : String(localized: "\(count)台が入っています") }
 
-    static let addAppNote = String(localized: "この画面のコードは1回だけ使えて、10分で切れます。このコードで入ったものは、このアプリが終わると一緒に終わります。")
+    static var addAppNote: String { String(localized: "この画面のコードは1回だけ使えて、10分で切れます。このコードで入ったものは、このアプリが終わると一緒に終わります。") }
 
     static func date(_ text: String?) -> String? {
         guard let text else { return nil }
         let fractional = ISO8601DateFormatter(), plain = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return (fractional.date(from: text) ?? plain.date(from: text)).map { $0.formatted(date: .abbreviated, time: .shortened) }
+        return (fractional.date(from: text) ?? plain.date(from: text)).map { $0.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(AppLanguage.locale)) }
     }
 }
 

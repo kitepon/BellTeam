@@ -278,7 +278,7 @@ struct OnePasswordSettingEditor: View {
                             .accessibilityIdentifier("onepassword-result")
                             .listRowBackground(Color.clear)
                     }
-                    SettingsMainButton(title: "保存して連携を確かめる", busyTitle: "連携を確かめています…", busy: saving, identifier: "onepassword-save") { Task { await save() } }
+                    SettingsMainButton(title: String(localized: "保存して連携を確かめる"), busyTitle: String(localized: "連携を確かめています…"), busy: saving, identifier: "onepassword-save") { Task { await save() } }
                         .disabled(loading)
                         .settingsButtonRow()
                     if let errorText {
@@ -435,7 +435,7 @@ struct FeatureSettingEditor: View {
             }
             // The one prominent button; its failure line sits right under it.
             Section {
-                SettingsMainButton(title: "保存", busyTitle: "保存しています…", busy: saving, identifier: "feature-save") { Task { await save() } }
+                SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"), busy: saving, identifier: "feature-save") { Task { await save() } }
                     .disabled(loading || !loaded)
                     .settingsButtonRow()
                 if let errorText {

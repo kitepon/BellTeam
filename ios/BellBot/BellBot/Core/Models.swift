@@ -1146,10 +1146,10 @@ struct SecretRequest: Decodable, Identifiable, Equatable {
 
     /// Mika #855: the Mac's login password for one authorize-key run, `terminal.login`. Pasted into one hidden field and never stored.
     var isLoginPassword: Bool { purpose == "terminal.login" }
-    static let loginPasswordText = String(localized: "このMacのログインパスワード（1回だけ使い、保存しません）")
+    static var loginPasswordText: String { String(localized: "このMacのログインパスワード（1回だけ使い、保存しません）") }
     /// A login password or a one-time value is typed only: no 1Password choice and no reference field, whatever `inputOptions` says.
     var isOneTime: Bool { oneTime == true }
-    static let oneTimeText = String(localized: "1回だけ使い、使い終わったら消します。保存せず、会話にも送られません。")
+    static var oneTimeText: String { String(localized: "1回だけ使い、使い終わったら消します。保存せず、会話にも送られません。") }
     var onePasswordOffered: Bool { !isLoginPassword && !isOneTime && inputOptions?.onePasswordAvailable == true }
     var opensWithOnePassword: Bool { onePasswordOffered && inputOptions?.opensWithOnePassword == true }
 

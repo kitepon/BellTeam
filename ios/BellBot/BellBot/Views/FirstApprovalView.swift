@@ -2,9 +2,9 @@ import SwiftUI
 
 /// What the first screen says while this device is not yet approved or paid (Owner 2026-11-24, row first-screen-parent-approval; 決裁箱 is the model). Same entry and layout on every client.
 enum FirstScreenWords {
-    static let purpose = String(localized: "AIのチームに、スマホやPCから指示できます。")
-    static let requirement = String(localized: "BellTeamは、ご自身のサーバー（Docker）で動かし、ご自身のAI（Claude CodeやCodexなど）のアカウントをつないで使うアプリです。購読料はこのアプリの利用料で、サーバーとAIの費用は別にかかります。")
-    static let waitingTitle = String(localized: "使っている端末の承認を待っています")
+    static var purpose: String { String(localized: "AIのチームに、スマホやPCから指示できます。") }
+    static var requirement: String { String(localized: "BellTeamは、ご自身のサーバー（Docker）で動かし、ご自身のAI（Claude CodeやCodexなど）のアカウントをつないで使うアプリです。購読料はこのアプリの利用料で、サーバーとAIの費用は別にかかります。") }
+    static var waitingTitle: String { String(localized: "使っている端末の承認を待っています") }
 }
 
 /// The app, or the first approval screen when this device's own store check found nothing paid (a540). It stands before every other screen, the server setup included: the local form needs no server.
@@ -114,7 +114,7 @@ struct FirstApprovalView: View {
                 }
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("\(request.expiresAt.formatted(Date.FormatStyle(locale: Locale(identifier: "ja_JP")).hour(.defaultDigits(amPM: .omitted)).minute(.twoDigits))) まで有効")
+                    Text("\(request.expiresAt.formatted(Date.FormatStyle(locale: AppLanguage.locale).hour(.defaultDigits(amPM: .omitted)).minute(.twoDigits))) まで有効")
                         .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                 }
                 ChildBoundCodeView(initialCode: request.code, boundCode: account.boundCode, hint: JoinCodeWords.ownHint).id(request.qr)

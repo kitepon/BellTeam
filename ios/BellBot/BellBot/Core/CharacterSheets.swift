@@ -13,8 +13,8 @@ struct CharacterSheetListResponse: Decodable {
 }
 
 enum CharacterSheetCaption {
-    static let emptyNote = String(localized: "まだ置かれていない。")
-    static let note = String(localized: "メンバーが自分を描く時に見る、オーナーが決めた絵です。アイコンとは別に置きます。")
+    static var emptyNote: String { String(localized: "まだ置かれていない。") }
+    static var note: String { String(localized: "メンバーが自分を描く時に見る、オーナーが決めた絵です。アイコンとは別に置きます。") }
 
     /// 「file（2026/11/10 9:05:03）」: Web's `toLocaleString('ja-JP')`. A date that cannot be read leaves the file name alone.
     @MainActor

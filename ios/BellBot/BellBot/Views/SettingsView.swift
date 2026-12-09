@@ -14,7 +14,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
 
     /// Canonical 6 sections in list order; 全体停止 stays alone at the bottom.
-    static let sections: [SettingsSection] = [
+    static var sections: [SettingsSection] { [
         SettingsSection(id: "you-and-team", title: String(localized: "あなたとチーム"), pages: [.profile, .rules, .ratchet]),
         SettingsSection(id: "ai-and-members", title: String(localized: "AIとメンバー"), pages: [.ai, .summary, .terminals]),
         SettingsSection(id: "notifications-and-display", title: String(localized: "通知と表示"), pages: [.notifications, .display]),
@@ -22,7 +22,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         SettingsSection(id: "server-management", title: String(localized: "サーバー管理"), pages: [.update, .advanced]),
         SettingsSection(id: "account-and-handover", title: String(localized: "アカウントと端末引き継ぎ"), pages: [.billing, .about]),
         SettingsSection(id: "emergency-stop", title: nil, pages: [.stop]),
-    ]
+    ] }
 
     static var groups: [[SettingsPage]] { sections.map(\.pages) }
 
@@ -561,6 +561,7 @@ private struct ConnectionSettingsPage: View {
 
 private struct DisplaySettingsPage: View {
     @AppStorage(ConversationOpening.storageKey) private var opening = ConversationOpening.rise
+    @EnvironmentObject private var store: AppStore
     @State private var language = AppLanguage.selected()
 
     var body: some View {
@@ -572,11 +573,13 @@ private struct DisplaySettingsPage: View {
                     ForEach(AppLanguage.supported, id: \.self) { Text(AppLanguage.autonym($0)).tag(String?.some($0)) }
                 }
                 .accessibilityIdentifier("settings-language")
-                .onChange(of: language) { _, next in AppLanguage.select(next) }
+                .onChange(of: language) { _, next in
+                    AppLanguage.select(next)
+                    // Server texts (setup, errors, lists) come back in the new Accept-Language at once.
+                    Task { try? await store.refresh(); try? await store.refreshSettings() }
+                }
             } header: {
                 BellSectionHeader(String(localized: "言語"))
-            } footer: {
-                Text("アプリを開き直すと反映されます。").font(BellTheme.secondaryFont)
             }
             Section {
                 Picker("会話の開き方", selection: $opening) {
@@ -611,15 +614,15 @@ private struct NotificationSettingsPage: View {
             case .serverOff:
                 // The server feature editor opens directly; without that feature (an older server) there is nothing to press.
                 if let setting = store.featureSettings.first(where: { $0.id == "notifications" }) {
-                    SettingsMainButton(title: "サーバーで通知を使う", identifier: "notifications-server") { editingServerFeature = setting }
+                    SettingsMainButton(title: String(localized: "サーバーで通知を使う"), identifier: "notifications-server") { editingServerFeature = setting }
                 }
             case .osOff:
-                SettingsMainButton(title: "端末の通知設定を開く", identifier: "notifications-os-settings") {
+                SettingsMainButton(title: String(localized: "端末の通知設定を開く"), identifier: "notifications-os-settings") {
                     if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
                 }
             case .unregistered:
                 VStack(alignment: .leading, spacing: 8) {
-                    SettingsMainButton(title: notifications.registering ? "登録しています…" : "この端末で受け取る", identifier: "notifications-activate") {
+                    SettingsMainButton(title: notifications.registering ? String(localized: "登録しています…") : String(localized: "この端末で受け取る"), identifier: "notifications-activate") {
                         Task { await store.activateNotifications() }
                     }
                     .disabled(notifications.registering)
@@ -656,7 +659,7 @@ private struct AdvancedSettingsPage: View {
     var body: some View {
         SettingsCardPage(page: .advanced) {
             if home.exclusions == .unreadable {
-                SettingsMainButton(title: "読み直す", identifier: "exclusions-reload") { Task { await home.loadExclusions() } }
+                SettingsMainButton(title: String(localized: "読み直す"), identifier: "exclusions-reload") { Task { await home.loadExclusions() } }
             }
         } content: {
             RunningExclusionsPage()
@@ -796,7 +799,7 @@ private struct ProfileEditor: View {
             }
             // The result of 保存 appears right under it.
             Section {
-                SettingsMainButton(title: "保存", busyTitle: "保存しています…", busy: saving, identifier: "profile-save") { Task { await save() } }
+                SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"), busy: saving, identifier: "profile-save") { Task { await save() } }
                     .settingsButtonRow()
                 if let errorText { SettingsBanner(message: errorText) }
                 if saved { Label("プロフィールを保存しました", systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.success) }

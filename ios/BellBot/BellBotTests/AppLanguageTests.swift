@@ -1,7 +1,7 @@
 import XCTest
 @testable import BellBot
 
-final class AppLanguageTests: XCTestCase {
+@MainActor final class AppLanguageTests: XCTestCase {
     private var suite = ""
 
     private func defaults() -> UserDefaults {
@@ -35,6 +35,20 @@ final class AppLanguageTests: XCTestCase {
         AppLanguage.select(nil, store)
         XCTAssertNil(AppLanguage.selected(store))
         XCTAssertNil(store.persistentDomain(forName: suite)?["AppleLanguages"])
+    }
+
+    func testPickingALanguageChangesRunningStringsAtOnceAndSystemRestoresThem() {
+        addTeardownBlock { @MainActor in AppLanguage.select(nil) }
+        let before = LiveLanguage.shared.revision
+        AppLanguage.select("en")
+        XCTAssertEqual(String(localized: "言語"), "Language")
+        XCTAssertEqual(AppLanguage.locale.identifier, "en")
+        XCTAssertEqual(LiveLanguage.shared.revision, before + 1)
+        AppLanguage.select("de")
+        XCTAssertEqual(String(localized: "言語"), "Sprache")
+        AppLanguage.select("ja")
+        XCTAssertEqual(String(localized: "言語"), "言語")
+        XCTAssertTrue(AppLanguage.isJapanese)
     }
 
     func testAnUnsupportedValueIsIgnored() {

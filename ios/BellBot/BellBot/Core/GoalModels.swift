@@ -111,7 +111,7 @@ enum GrokCurrentStatus: Decodable {
     }
     var usageText: String {
         switch self {
-        case .status(let current): String(localized: "使用トークン \(current.tokensUsed.formatted()) · 経過 \(current.elapsedDisplay)")
+        case .status(let current): String(localized: "使用トークン \(current.tokensUsed.formatted(.number.locale(AppLanguage.locale))) · 経過 \(current.elapsedDisplay)")
         case .detail(let current):
             [current.phaseDisplay, current.budgetDisplay, current.elapsedDisplay]
                 .compactMap { $0 }.joined(separator: " · ")
@@ -204,13 +204,13 @@ enum NativeGoal: Decodable {
     var usageText: String {
         switch self {
         case .codex(let goal):
-            return String(localized: "使用量 \(goal.tokensUsed.formatted()) / 予算 \(goal.tokenBudget.map { $0.formatted() } ?? String(localized: "指定なし")) · 作業時間 \(goal.timeUsedSeconds.formatted())秒")
+            return String(localized: "使用量 \(goal.tokensUsed.formatted(.number.locale(AppLanguage.locale))) / 予算 \(goal.tokenBudget.map { $0.formatted(.number.locale(AppLanguage.locale)) } ?? String(localized: "指定なし")) · 作業時間 \(goal.timeUsedSeconds.formatted(.number.locale(AppLanguage.locale)))秒")
         case .claude(_, let native, let reportedTurns):
             var parts: [String] = []
-            if let tokens = native.tokens { parts.append(String(localized: "使用トークン \(tokens.formatted())")) }
-            if let durationMs = native.durationMs { parts.append(String(localized: "実行時間 \(durationMs.formatted())ミリ秒")) }
-            if let iterations = native.iterations { parts.append(String(localized: "反復数 \(iterations.formatted())")) }
-            if let reportedTurns { parts.append(String(localized: "CLI表示ターン数 \(reportedTurns.formatted())")) }
+            if let tokens = native.tokens { parts.append(String(localized: "使用トークン \(tokens.formatted(.number.locale(AppLanguage.locale)))")) }
+            if let durationMs = native.durationMs { parts.append(String(localized: "実行時間 \(durationMs.formatted(.number.locale(AppLanguage.locale)))ミリ秒")) }
+            if let iterations = native.iterations { parts.append(String(localized: "反復数 \(iterations.formatted(.number.locale(AppLanguage.locale)))")) }
+            if let reportedTurns { parts.append(String(localized: "CLI表示ターン数 \(reportedTurns.formatted(.number.locale(AppLanguage.locale)))")) }
             return parts.isEmpty ? String(localized: "使用量・作業時間はまだ取得していません。") : parts.joined(separator: " · ")
         case .grok(_, let current):
             return current.usageText
@@ -218,8 +218,8 @@ enum NativeGoal: Decodable {
     }
     var elapsedText: String? {
         switch self {
-        case .codex(let goal): String(localized: "\(goal.timeUsedSeconds.formatted())秒")
-        case .claude(_, let native, _): native.durationMs.map { String(localized: "\($0.formatted())ミリ秒") }
+        case .codex(let goal): String(localized: "\(goal.timeUsedSeconds.formatted(.number.locale(AppLanguage.locale)))秒")
+        case .claude(_, let native, _): native.durationMs.map { String(localized: "\($0.formatted(.number.locale(AppLanguage.locale)))ミリ秒") }
         case .grok(_, let current): current.elapsedDisplay
         }
     }

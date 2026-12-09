@@ -227,18 +227,18 @@ final class LocalAccount: ObservableObject {
     }
 
     /// BellTeam's own guidance (Owner, contract 1.50 11.12; the same words on every client): before the Apple / Google buttons, and beside the QR.
-    static let qrLead = String(localized: "この端末にQRを出します。2台は同じネットワーク（同じLAN）につないでください。")
-    static let signInGuidance = String(localized: "すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。")
-    static let qrGuidance = String(localized: "親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。")
+    static var qrLead: String { String(localized: "この端末にQRを出します。2台は同じネットワーク（同じLAN）につないでください。") }
+    static var signInGuidance: String { String(localized: "すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。") }
+    static var qrGuidance: String { String(localized: "親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。") }
     /// 1.75 hand-over: the reader is the parent this device replaces, not a new parent.
-    static let handOverQRGuidance = String(localized: "今の親端末（機種変更前の端末）のカメラでQRコードを読んでください。")
+    static var handOverQRGuidance: String { String(localized: "今の親端末（機種変更前の端末）のカメラでQRコードを読んでください。") }
 
     /// Layer 1 (contract 1.68/1.69 11.12, Owner addendum 2026-12-03): the App Store introductory offer, announced on the main screen. Matches the store: ASC 6816773787 has one FREE_TRIAL, ONE_MONTH, JPN, no end date.
-    static let freePeriodNotice = String(localized: "最初の1か月は無料です（App Storeの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。")
+    static var freePeriodNotice: String { String(localized: "最初の1か月は無料です（App Storeの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。") }
 
     /// Layer 1 footnote (contract 1.74 11.13): at most two lines under the buttons. Never says what happens when every device is lost.
-    static let dataNotice = String(localized: "BellTeamのデータは、ご自身のサーバーに保存されます。")
-    static let subscriptionNotice = String(localized: "購読はApp Storeで管理され、自動で更新されます。解約と復元もApp Storeからできます。")
+    static var dataNotice: String { String(localized: "BellTeamのデータは、ご自身のサーバーに保存されます。") }
+    static var subscriptionNotice: String { String(localized: "購読はApp Storeで管理され、自動で更新されます。解約と復元もApp Storeからできます。") }
 
     var offersGoogle: Bool { rules.googleClientId != nil }
     var hasLiveContract: Bool { paid != nil }

@@ -796,7 +796,7 @@ private struct ApprovalDetailView: View {
         }
     }
 
-    static let fieldWords = ["title": String(localized: "件名"), "context": String(localized: "背景"), "options": String(localized: "選択肢"), "deadline": String(localized: "期限"), "urgency": String(localized: "急ぎ度"), "recommendation": String(localized: "推奨")]
+    static var fieldWords: [String: String] { ["title": String(localized: "件名"), "context": String(localized: "背景"), "options": String(localized: "選択肢"), "deadline": String(localized: "期限"), "urgency": String(localized: "急ぎ度"), "recommendation": String(localized: "推奨")] }
 
     static func historyText(_ entry: ApprovalHistoryEntry) -> String? {
         switch entry.kind {
