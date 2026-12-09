@@ -1869,6 +1869,12 @@ export class AitermTransport {
           void reportExecutionFailure(this.reportError, bot.id, 'delivery_completion', cause, { jobId: job.id, groupId: info.groupId, step: job.step })
         const error = await job.failure(cause)
         originalFailure = error
+        // The receipt owns the retry for this pre-input wait. A failed status would be saved before it can hold the receipt.
+        if (!acknowledged && !job.receipt && !job.stopped && !job.inputMayHaveStarted
+          && error.code === 'BOT_RATE_LIMIT_WAIT' && error.effect === 'not_started') {
+          rejectAcceptance(error)
+          throw error
+        }
         // Ended by a module swap before any words could reach the CLI: the usual failed status is kept for every
         // caller (each has its exit: explicit resume), and the error carries the typed not-started marker so a
         // requeuing record owner (durable receipts) can deliver the same ID after the swap.
