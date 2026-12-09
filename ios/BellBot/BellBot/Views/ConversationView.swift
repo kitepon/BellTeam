@@ -285,6 +285,7 @@ private struct ConversationContent: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showingDetail = true } label: { Image(systemName: "ellipsis.circle") }
                     .accessibilityLabel("詳細")
+                    .accessibilityIdentifier("conversation-detail")
             }
             #endif
         }

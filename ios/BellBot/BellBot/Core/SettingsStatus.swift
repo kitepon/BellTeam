@@ -16,7 +16,7 @@ struct SettingsStatus: Equatable {
     /// nil: this item has no state to name (an old server that does not return its data, or a plain choice).
     var badge: String?
     var tone: SettingsTone = .gray
-    /// 失敗 / ログインし直す / 確認できません / 更新あり / 停止中: listed in the 要対応 band.
+    /// 失敗 / 確認できません / 更新あり / 停止中: listed in the 要対応 band.
     var needsAttention = false
     var attentionRoute: SettingsRoute?
 }
@@ -89,11 +89,15 @@ enum SettingsSummary {
         }
     }
 
-    static func ai(_ entries: [AIAuthEntry]?) -> SettingsStatus {
-        guard let entries, !entries.isEmpty else {
+    static func ai(_ listed: [AIAuthEntry]?) -> SettingsStatus {
+        guard let all = listed, !all.isEmpty else {
             return SettingsStatus(line: String(localized: "AIの認証の状態を確認できません"), badge: String(localized: "確認できません"), tone: .orange,
                                   needsAttention: true, attentionRoute: .page(.ai))
         }
+        // Not every user subscribes to every AI (or Claude's 2nd account): a login that was never done is no warning here.
+        // It stays on the AI page and its login screen; genuine failures and unreadable states below still warn.
+        let entries = all.filter { $0.progress != .needsLogin }
+        guard !entries.isEmpty else { return SettingsStatus(line: SettingsPage.ai.detail) }
         let worst = entries.max { severity($0.progress) < severity($1.progress) }!
         let others = entries.filter { $0.progress != .done }.count - (worst.progress == .done ? 0 : 1)
         let more = others > 0 ? String(localized: "（ほか\(others)件）") : ""
@@ -105,7 +109,7 @@ enum SettingsSummary {
         case .waitingSite: line = String(localized: "\(worst.name)は公式サイトでの認証の途中です\(more)")
         case .waitingCode: line = String(localized: "\(worst.name)は認証コードの入力待ちです\(more)")
         case .unknown: line = String(localized: "\(worst.name)の状態を確認できません\(more)")
-        case .needsLogin: line = String(localized: "\(worst.name)のログインが必要です\(more)")
+        case .needsLogin: line = ""  // filtered out above
         case .failed: line = String(localized: "\(worst.name)の認証に失敗しました\(more)")
         case .notInstalled(let install):
             switch install.state {
@@ -116,7 +120,7 @@ enum SettingsSummary {
         }
         let attention: Bool
         switch worst.progress {
-        case .unknown, .needsLogin, .failed: attention = true
+        case .unknown, .failed: attention = true
         case .notInstalled(let install): attention = install.state != .installing
         default: attention = false
         }

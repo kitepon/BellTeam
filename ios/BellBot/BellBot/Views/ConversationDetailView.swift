@@ -66,7 +66,7 @@ struct ConversationDetailView: View {
             }
             .navigationTitle("詳細")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("閉じる") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("閉じる") { dismiss() }.accessibilityIdentifier("conversation-detail-close") } }
             .sheet(isPresented: $editingProfile) {
                 Group {
                     if let room { RoomEditor(initial: room).environmentObject(store) }
