@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T07:47:38Z",
-  "expiresAt": "2026-12-16T07:47:38Z",
+  "publishedAt": "2026-12-09T08:25:24Z",
+  "expiresAt": "2026-12-16T08:25:24Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "ab303cbd2e9eb92b80af9e7c574d0fd25587eedd",
-      "versionId": "588880240f77ac088a03c7ea5d656ca33b281d795bba4775f5db0d1f89bc929d",
+      "sourceCommit": "8506150683b366b67a7a83f22a56ca434fc4d028",
+      "versionId": "83619f5f404443683a34d43f161827ec011230ebc6b37ec8fd53b827fa73fd65",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T074632Z/execution-ab303cbd2e9eb92b80af9e7c574d0fd25587eedd-linux-amd64.tar.gz",
-          "bytes": 4070176,
-          "sha256": "588880240f77ac088a03c7ea5d656ca33b281d795bba4775f5db0d1f89bc929d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T082444Z/execution-8506150683b366b67a7a83f22a56ca434fc4d028-linux-amd64.tar.gz",
+          "bytes": 4070672,
+          "sha256": "83619f5f404443683a34d43f161827ec011230ebc6b37ec8fd53b827fa73fd65"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T074632Z/execution-ab303cbd2e9eb92b80af9e7c574d0fd25587eedd-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11118,
-          "sha256": "fa987fdba45859a20a525a8c4a79f0591e0a61338f5fd5d759c790ad74c185f9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T082444Z/execution-8506150683b366b67a7a83f22a56ca434fc4d028-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11130,
+          "sha256": "faf4437efaf30cc4bb5e541447fad5598c9675fde9fe18bba7ac3c09069d4c0f"
         },
-        "signerCommit": "ab303cbd2e9eb92b80af9e7c574d0fd25587eedd"
+        "signerCommit": "8506150683b366b67a7a83f22a56ca434fc4d028"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Bot 一覧の表示が遠隔席の稼働確認を待たないようにしました。"
+        "遠隔 Codex が起動前に案内のサイズ上限で拒否された場合に限り、任意の引き継ぎ情報を省いて一度再試行します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "ab303cbd2e9eb92b80af9e7c574d0fd25587eedd",
-      "versionId": "7e435c17a359cd691d187d95d7950b626dddb81d669654cc7eb1d5453e9e5ee5",
+      "sourceCommit": "8506150683b366b67a7a83f22a56ca434fc4d028",
+      "versionId": "e7a3dc1e22a7153e315118f09d4e9433a0bd687537e6e666bb910e132d07f12e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T074632Z/execution-ab303cbd2e9eb92b80af9e7c574d0fd25587eedd-linux-arm64.tar.gz",
-          "bytes": 4070176,
-          "sha256": "7e435c17a359cd691d187d95d7950b626dddb81d669654cc7eb1d5453e9e5ee5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T082444Z/execution-8506150683b366b67a7a83f22a56ca434fc4d028-linux-arm64.tar.gz",
+          "bytes": 4070672,
+          "sha256": "e7a3dc1e22a7153e315118f09d4e9433a0bd687537e6e666bb910e132d07f12e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T074632Z/execution-ab303cbd2e9eb92b80af9e7c574d0fd25587eedd-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11036,
-          "sha256": "3f569af23ce0b23279592473f9b58305b8ab8821227c0adb9de1f9d0446fed2f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T082444Z/execution-8506150683b366b67a7a83f22a56ca434fc4d028-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11181,
+          "sha256": "60c663a1bcf44f8b35a2c5e108687f9d75b0159886790c2000d1fbb2aa884574"
         },
-        "signerCommit": "ab303cbd2e9eb92b80af9e7c574d0fd25587eedd"
+        "signerCommit": "8506150683b366b67a7a83f22a56ca434fc4d028"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Bot 一覧の表示が遠隔席の稼働確認を待たないようにしました。"
+        "遠隔 Codex が起動前に案内のサイズ上限で拒否された場合に限り、任意の引き継ぎ情報を省いて一度再試行します。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "ab303cbd2e9eb92b80af9e7c574d0fd25587eedd",
-      "versionId": "sha256:a9be3997f09e47ed81889fb196294a5c50484281503191a85b7fda88ac53b569",
+      "sourceCommit": "8506150683b366b67a7a83f22a56ca434fc4d028",
+      "versionId": "sha256:70f17e7ba351b7efcfeca331fd09bd793c18544880e624c12dbccf1d894375ca",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a9be3997f09e47ed81889fb196294a5c50484281503191a85b7fda88ac53b569"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:70f17e7ba351b7efcfeca331fd09bd793c18544880e624c12dbccf1d894375ca"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Bot 一覧の表示が遠隔席の稼働確認を待たないようにしました。"
+        "遠隔 Codex が起動前に案内のサイズ上限で拒否された場合に限り、任意の引き継ぎ情報を省いて一度再試行します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "ab303cbd2e9eb92b80af9e7c574d0fd25587eedd",
-      "versionId": "sha256:a9be3997f09e47ed81889fb196294a5c50484281503191a85b7fda88ac53b569",
+      "sourceCommit": "8506150683b366b67a7a83f22a56ca434fc4d028",
+      "versionId": "sha256:70f17e7ba351b7efcfeca331fd09bd793c18544880e624c12dbccf1d894375ca",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a9be3997f09e47ed81889fb196294a5c50484281503191a85b7fda88ac53b569"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:70f17e7ba351b7efcfeca331fd09bd793c18544880e624c12dbccf1d894375ca"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Bot 一覧の表示が遠隔席の稼働確認を待たないようにしました。"
+        "遠隔 Codex が起動前に案内のサイズ上限で拒否された場合に限り、任意の引き継ぎ情報を省いて一度再試行します。"
       ]
     },
     {
