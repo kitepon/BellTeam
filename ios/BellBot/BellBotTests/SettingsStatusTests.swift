@@ -46,7 +46,7 @@ final class SettingsStatusTests: XCTestCase {
         XCTAssertEqual(running.line, "Codexを入れています")
         XCTAssertFalse(running.needsAttention)
         let worst = SettingsSummary.ai([entry("codex", "Codex", .needsLogin), entry("cursor", "Cursor", .notInstalled(try install("not_installed")))])
-        XCTAssertEqual(worst.line, "Cursorがまだ入っていません（ほか1件）", "a missing CLI outranks a login that cannot run yet")
+        XCTAssertEqual(worst.line, "Cursorがまだ入っていません", "an unlogged AI is not counted")
     }
 
     func testAllDoneSaysAllAuthenticatedWithoutAttention() {
@@ -59,13 +59,26 @@ final class SettingsStatusTests: XCTestCase {
     func testWorstStageWinsAndNamesTheAccountAndLinksItsLoginScreen() {
         let status = SettingsSummary.ai([
             entry("claude", "Claude 1つ目のアカウント", .done),
-            entry("claude", "Claude 2つ目のアカウント", .needsLogin, slot: "2nd"),
+            entry("claude", "Claude 2つ目のアカウント", .failed("x"), slot: "2nd"),
             entry("codex", "Codex", .waitingCode),
         ])
-        XCTAssertEqual(status.line, "Claude 2つ目のアカウントのログインが必要です（ほか1件）")
-        XCTAssertEqual(status.badge, "ログインが必要")
+        XCTAssertEqual(status.line, "Claude 2つ目のアカウントの認証に失敗しました（ほか1件）")
         XCTAssertTrue(status.needsAttention)
         XCTAssertEqual(status.attentionRoute, .authentication(harness: "claude", slot: "2nd"))
+    }
+
+    func testUnloggedInAccountsNeverWarn() {
+        let second = SettingsSummary.ai([
+            entry("claude", "Claude 1つ目のアカウント", .done),
+            entry("claude", "Claude 2つ目のアカウント", .needsLogin, slot: "2nd"),
+        ])
+        XCTAssertEqual(second.line, "すべて認証済み")
+        XCTAssertFalse(second.needsAttention)
+        XCTAssertNil(second.attentionRoute)
+        let only = SettingsSummary.ai([entry("codex", "Codex", .needsLogin)])
+        XCTAssertFalse(only.needsAttention)
+        XCTAssertNotEqual(only.tone, .orange)
+        XCTAssertNil(only.badge)
     }
 
     func testFailedOutranksNeedsLoginAndWaitingStaysOutOfTheBand() {
