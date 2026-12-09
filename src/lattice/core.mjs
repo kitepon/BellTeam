@@ -85,12 +85,15 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     if (key !== memo.key) { memo.key = key; memo.version++ }
   }
 
-  // Callers reading one chart at once (several clients' lists after a boot, a refresh, the nudge) share one read: each used to spawn its own, and the 3-process gate (a466f) queued them past 60 s.
+  // Callers reading one chart at once (several clients' lists after a boot, a refresh) share one read: each used to spawn its own, and the 3-process gate (a466f) queued them past 60 s.
+  // Only the same freshness policy (live) on the same source token joins a flight; a caller without a known token (chart(), nudge's fresh()) always reads for itself.
   const flights = new Map()
-  function sync(id, ...rest) {
-    if (flights.has(id)) return flights.get(id)
-    const flight = syncOnce(id, ...rest).finally(() => flights.delete(id))
-    flights.set(id, flight)
+  function sync(id, members, row, byId, live = false) {
+    if (row?.source === undefined || row.source === null) return syncOnce(id, members, row, byId, live)
+    const key = JSON.stringify([id, live, row.source, othersOf(memos.get(id) ?? {}).map(other => byId?.get(other) ?? null)])
+    if (flights.has(key)) return flights.get(key)
+    const flight = syncOnce(id, members, row, byId, live).finally(() => flights.delete(key))
+    flights.set(key, flight)
     return flight
   }
   async function syncOnce(id, members, row, byId, live = false) {

@@ -1034,3 +1034,29 @@ test('two lists at once (clients reconnecting after a boot) share one read per c
   assert.deepEqual(one.charts.map(chart => chart.projectId), ['alpha'])
   assert.deepEqual(two.charts.map(chart => chart.projectId), ['alpha'])
 })
+
+test('a direct chart() or a list on a newer source does not join a list already reading', async () => {
+  const reads = []
+  let release, source = 's1'
+  const gate = new Promise(resolve => { release = resolve })
+  const cli = {
+    list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source }],
+    sources: async () => new Map([['alpha', source]]),
+    exists: async () => true,
+    run: async ({ args }) => {
+      reads.push(args.join(' '))
+      await gate
+      return { exitCode: 0, stdout: JSON.stringify({ state: 'verified', verified_at: at(59), store: { members: [] }, next_ready: [] }), stderr: '' }
+    } }
+  const core = createLatticeCore({ cli, log: () => {} })
+  const effect = async () => ({ members: [] })
+  const first = core.charts({}, effect)
+  await new Promise(resolve => setImmediate(resolve))
+  const direct = core.chart({ projectId: 'alpha' }, effect)
+  source = 's2'
+  const newer = core.charts({}, effect)
+  await new Promise(resolve => setImmediate(resolve))
+  release()
+  await Promise.all([first, direct, newer])
+  assert.equal(reads.filter(read => read.startsWith('todo display read')).length, 3, 'live list, direct chart and newer-source list each read')
+})
