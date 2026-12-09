@@ -28,23 +28,23 @@ protocol ChildJoinSource: ObservableObject {
 
 /// Every sentence of the child-join screen (the contract's table; BellTeam owns the words).
 enum ChildJoinWords {
-    static let notJoinedTitle = String(localized: "決裁箱につなぎます")
-    static let notJoinedLine = String(localized: "この端末を、あなたの決裁箱に子の端末として追加します。")
-    static let waitingTitle = String(localized: "決裁箱の承認を待っています")
-    static let qrLabel = String(localized: "決裁箱につなぐQRコード")
-    static let removed = String(localized: "決裁箱で、この端末のつなぎが外されました。")
-    static let otherAccount = String(localized: "この端末と親の端末で、サインインしているアカウントが違います。親の端末と同じアカウント（AppleかGoogle）でこの端末にサインインして、もう一度QRコードを出してください。")
-    static let failed = String(localized: "つなげませんでした。もう一度つないでください。")
-    static let again = String(localized: "もう一度つなぐ")
-    static let joining = String(localized: "つないでいます…")
-    static let liveLine = String(localized: "決裁箱につながっています")
-    static let leave = String(localized: "つなぎを外す")
-    static let leaveConfirm = String(localized: "外す")
-    static let cancel = String(localized: "やめる")
-    static let signingIn = String(localized: "サインインしています…")
-    static let pasteReturn = String(localized: "親の端末でコピーしたリンクを、ここに貼り付けてください")
-    static let useReturn = String(localized: "このリンクでつなぐ")
-    static let returnRefused = String(localized: "このリンクではつなげませんでした。決裁箱でリンクをコピーし直して、貼り付けてください。")
+    static var notJoinedTitle: String { String(localized: "決裁箱につなぎます") }
+    static var notJoinedLine: String { String(localized: "この端末を、あなたの決裁箱に子の端末として追加します。") }
+    static var waitingTitle: String { String(localized: "決裁箱の承認を待っています") }
+    static var qrLabel: String { String(localized: "決裁箱につなぐQRコード") }
+    static var removed: String { String(localized: "決裁箱で、この端末のつなぎが外されました。") }
+    static var otherAccount: String { String(localized: "この端末と親の端末で、サインインしているアカウントが違います。親の端末と同じアカウント（AppleかGoogle）でこの端末にサインインして、もう一度QRコードを出してください。") }
+    static var failed: String { String(localized: "つなげませんでした。もう一度つないでください。") }
+    static var again: String { String(localized: "もう一度つなぐ") }
+    static var joining: String { String(localized: "つないでいます…") }
+    static var liveLine: String { String(localized: "決裁箱につながっています") }
+    static var leave: String { String(localized: "つなぎを外す") }
+    static var leaveConfirm: String { String(localized: "外す") }
+    static var cancel: String { String(localized: "やめる") }
+    static var signingIn: String { String(localized: "サインインしています…") }
+    static var pasteReturn: String { String(localized: "親の端末でコピーしたリンクを、ここに貼り付けてください") }
+    static var useReturn: String { String(localized: "このリンクでつなぐ") }
+    static var returnRefused: String { String(localized: "このリンクではつなげませんでした。決裁箱でリンクをコピーし直して、貼り付けてください。") }
 
     static func until(_ date: Date) -> String {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "Asia/Tokyo"); f.dateFormat = "H:mm"
@@ -56,15 +56,15 @@ enum ChildJoinWords {
 
 /// The join code beside a QR (login-billing 1.60), the same words as Windows, Linux and Android.
 enum JoinCodeWords {
-    static let label = String(localized: "参加コード")
-    static let copy = String(localized: "コードをコピー")
-    static let copied = String(localized: "コピーしました")
-    static let open = String(localized: "決裁箱で開く")
+    static var label: String { String(localized: "参加コード") }
+    static var copy: String { String(localized: "コードをコピー") }
+    static var copied: String { String(localized: "コピーしました") }
+    static var open: String { String(localized: "決裁箱で開く") }
     /// A child join on a PC / on a phone (the parent is usually this same phone).
-    static let childHint = String(localized: "決裁箱のあるスマートフォンでQRコードを読むか、このコードをコピーして、決裁箱の「ほかの端末を追加する」に貼り付けてください。")
-    static let childHintPhone = String(localized: "このスマートフォンに決裁箱がある時は、「決裁箱で開く」を押してください。ほかの端末で承認する時は、その端末でQRコードを読むか、このコードをコピーして決裁箱の「ほかの端末を追加する」に貼り付けてください。")
+    static var childHint: String { String(localized: "決裁箱のあるスマートフォンでQRコードを読むか、このコードをコピーして、決裁箱の「ほかの端末を追加する」に貼り付けてください。") }
+    static var childHintPhone: String { String(localized: "このスマートフォンに決裁箱がある時は、「決裁箱で開く」を押してください。ほかの端末で承認する時は、その端末でQRコードを読むか、このコードをコピーして決裁箱の「ほかの端末を追加する」に貼り付けてください。") }
     /// BellTeam's own subscription QR.
-    static let ownHint = String(localized: "QRを読めない時は、このコードをコピーして、親となる端末の「コードを貼り付ける」に貼り付けてください。")
+    static var ownHint: String { String(localized: "QRを読めない時は、このコードをコピーして、親となる端末の「コードを貼り付ける」に貼り付けてください。") }
 
     /// An iPhone or iPad can hold the parent app too; a Mac cannot.
     static var onPhone: Bool {

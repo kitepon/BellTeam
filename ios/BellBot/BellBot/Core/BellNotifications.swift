@@ -45,7 +45,7 @@ struct BellUpdateRoute: Equatable {
 @MainActor
 final class BellNotifications: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
     static let shared = BellNotifications()
-    static let registeringText = String(localized: "通知を登録しています")
+    static var registeringText: String { String(localized: "通知を登録しています") }
     @Published var statusText = String(localized: "未設定")
     @Published var errorText: String?
     /// What the OS says about this app's notifications; nil until first read (`refreshAuthorization`).

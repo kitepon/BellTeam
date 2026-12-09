@@ -102,7 +102,7 @@ struct BackgroundAgentEditor: View {
                 }
                 // The one prominent button; what happened to it is written right under it.
                 Section {
-                    SettingsMainButton(title: "保存", busyTitle: "保存しています…", busy: saving, identifier: "background-agent-save") { Task { await save() } }
+                    SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"), busy: saving, identifier: "background-agent-save") { Task { await save() } }
                         .disabled(choices.problem(for: draft) != nil)
                         .settingsButtonRow()
                     if let problem = choices.problem(for: draft) {

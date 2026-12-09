@@ -2,7 +2,7 @@ import SwiftUI
 
 // F-SEAT-HOST P2 screens (docs/architecture/modules/apple/terminals.md). Keys show only their state and source, never a value or op://.
 
-private let unsupportedLine = String(localized: "このBellTeamはまだ端末の登録に対応していません")
+private var unsupportedLine: String { String(localized: "このBellTeamはまだ端末の登録に対応していません") }
 
 #if DEBUG
 /// `-bellbot-preview-terminal add | addmac | detail:<id> | check:<id> | hostkey:<id> | edit:<id> | setkey:<id> | login:<id> | authorize:<id> | attest:<id> | otherways:<id>` opens that state for screenshots
@@ -335,7 +335,7 @@ struct TerminalDetailPage: View {
             }
         }
         Section {
-            SettingsMainButton(title: "つながるか確かめる", busyTitle: "確かめています…", busy: checking, identifier: "check-terminal") {
+            SettingsMainButton(title: String(localized: "つながるか確かめる"), busyTitle: String(localized: "確かめています…"), busy: checking, identifier: "check-terminal") {
                 Task { await runCheck() }
             }
             .disabled(working)
@@ -664,7 +664,7 @@ struct TerminalEditor: View {
                 }
                 // The one primary button; a failure is written right under it.
                 Section {
-                    SettingsMainButton(title: "保存", busyTitle: "保存しています…", busy: saving, identifier: "save-terminal") { Task { await save() } }
+                    SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"), busy: saving, identifier: "save-terminal") { Task { await save() } }
                         .settingsButtonRow()
                     if let errorText { SettingsBanner(message: errorText) }
                 }

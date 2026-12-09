@@ -10,9 +10,9 @@ struct UserRulesPage: View {
     var body: some View {
         SettingsCardPage(page: .rules) {
             if home.rulesText != nil {
-                SettingsMainButton(title: "編集する", identifier: "rules-edit") { editing = true }
+                SettingsMainButton(title: String(localized: "編集する"), identifier: "rules-edit") { editing = true }
             } else if home.rulesUnreadable {
-                SettingsMainButton(title: "読み直す", identifier: "rules-reload") { Task { await home.loadRules() } }
+                SettingsMainButton(title: String(localized: "読み直す"), identifier: "rules-reload") { Task { await home.loadRules() } }
             }
         } content: {
             if let text = home.rulesText { UserRulesDocumentView(document: UserRulesDocument.parse(text)) }
@@ -93,7 +93,7 @@ private struct UserRulesEditor: View {
                     Text("チーム全員が、あなたについて守る指示です。").font(BellTheme.secondaryFont)
                 }
                 Section {
-                    SettingsMainButton(title: "保存", busyTitle: "保存しています…", busy: saving, identifier: "rules-save") { Task { await save() } }
+                    SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"), busy: saving, identifier: "rules-save") { Task { await save() } }
                         .settingsButtonRow()
                     if let errorText { SettingsBanner(message: errorText) }
                 }

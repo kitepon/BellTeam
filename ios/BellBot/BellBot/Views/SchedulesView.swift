@@ -580,7 +580,7 @@ private struct ScheduleEditor: View {
 extension BellDate {
     static func long(_ value: String) -> String {
         guard let date = parse(value) else { return String(localized: "未定") }
-        return date.formatted(.dateTime.month().day().weekday(.abbreviated).hour().minute())
+        return date.formatted(.dateTime.locale(AppLanguage.locale).month().day().weekday(.abbreviated).hour().minute())
     }
 }
 

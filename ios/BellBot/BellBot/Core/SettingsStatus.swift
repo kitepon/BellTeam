@@ -33,7 +33,7 @@ enum ClaudeAccountsRead: Equatable {
     }
 
     /// The row the home adds when the account list could not be read; it opens the AIの認証 page.
-    static let unreadableEntry = AIAuthEntry(harnessID: "claude", name: String(localized: "Claudeのアカウント"), slot: nil, progress: .unknown)
+    static var unreadableEntry: AIAuthEntry { AIAuthEntry(harnessID: "claude", name: String(localized: "Claudeのアカウント"), slot: nil, progress: .unknown) }
 }
 
 struct AIAuthEntry: Equatable {

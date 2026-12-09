@@ -426,7 +426,7 @@ enum TerminalAuthorize {
     }
 
     static func waitingText(os: String = "macos") -> String { String(localized: "\(TerminalOS.machine(os))に鍵を入れています…") }
-    static let readFailedText = String(localized: "状態を読み込めませんでした。つながり直したら続けます…")
+    static var readFailedText: String { String(localized: "状態を読み込めませんでした。つながり直したら続けます…") }
 
     /// nil = the key is on the Mac (AUTHORIZED / ALREADY_AUTHORIZED): the check runs by itself.
     static func note(outcome: String?, os: String = "macos") -> Note? {
@@ -460,8 +460,8 @@ enum TerminalAuthorize {
 /// members S5 (Belorta #859): a refused member save carries only `{error: code}` and the status, so the app words each code
 /// (same words as terminals' action text and the Web editor) and names the form's folder.
 enum MemberFolder {
-    static let createTitle = String(localized: "このフォルダを作って保存")
-    static let uncheckedText = String(localized: "Macにつながらなかったので、フォルダはまだ確かめていません。席を起こす時にもう一度確かめます。")
+    static var createTitle: String { String(localized: "このフォルダを作って保存") }
+    static var uncheckedText: String { String(localized: "Macにつながらなかったので、フォルダはまだ確かめていません。席を起こす時にもう一度確かめます。") }
 
     /// `<home>/BellTeam/<slug>` in the terminal's form: `/Users/<user>` (macOS), `/home/<user>` (Linux), `C:\Users\<user>` (Windows).
     /// slug = trimmed name with `/`, `\`, `:`, NUL -> `-`, `member` when empty, `.` or `..`.
@@ -565,14 +565,14 @@ struct TerminalFolderCreateBody: Encodable {
 }
 
 enum TerminalFolderPicker {
-    static let emptyText = String(localized: "フォルダはありません")
-    static let truncatedText = String(localized: "フォルダが多いため、すべては表示していません。")
-    static let readFailedText = String(localized: "フォルダの一覧を読み込めませんでした。つながりを確かめて、もう一度お試しください。")
-    static let unsupportedText = String(localized: "このBellTeamはまだ、フォルダを選ぶ画面に対応していません。「ほかの方法」でパスを入力してください。")
+    static var emptyText: String { String(localized: "フォルダはありません") }
+    static var truncatedText: String { String(localized: "フォルダが多いため、すべては表示していません。") }
+    static var readFailedText: String { String(localized: "フォルダの一覧を読み込めませんでした。つながりを確かめて、もう一度お試しください。") }
+    static var unsupportedText: String { String(localized: "このBellTeamはまだ、フォルダを選ぶ画面に対応していません。「ほかの方法」でパスを入力してください。") }
     static func unreachableText(os: String = "macos") -> String {
         String(localized: "いまこの端末に届きません。\(TerminalOS.machine(os))が起きていて同じネットワークにあるか確かめて、もう一度お試しください。")
     }
-    static let createFailedText = String(localized: "フォルダを作れたか確かめられませんでした。一覧で確かめてください。")
+    static var createFailedText: String { String(localized: "フォルダを作れたか確かめられませんでした。一覧で確かめてください。") }
 
     /// The name is trimmed; the result is what is sent. nil problem = usable. The server only ever sees `childPath`.
     /// terminals: an entry name never holds `/`, `\` (Windows also `:`) or NUL.

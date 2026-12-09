@@ -12,9 +12,9 @@ struct RatchetRulesPage: View {
     var body: some View {
         SettingsCardPage(page: .ratchet) {
             if snapshot != nil {
-                SettingsMainButton(title: "編集する", identifier: "ratchet-edit") { editing = true }
+                SettingsMainButton(title: String(localized: "編集する"), identifier: "ratchet-edit") { editing = true }
             } else if loadError != nil {
-                SettingsMainButton(title: "読み直す", identifier: "ratchet-reload") { Task { await load() } }
+                SettingsMainButton(title: String(localized: "読み直す"), identifier: "ratchet-reload") { Task { await load() } }
             }
         } content: {
             if let loadError { SettingsBanner(message: String(localized: "禁止ルールを読み込めませんでした。"), detail: loadError) }
@@ -126,7 +126,7 @@ private struct RatchetRulesEditor: View {
                     Button { Task { await check() } } label: { Text(busy ? "確認しています…" : "検査する").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).disabled(busy).accessibilityIdentifier("ratchet-check")
                         .settingsButtonRow()
-                    SettingsMainButton(title: "保存", busyTitle: "保存しています…", busy: busy, identifier: "ratchet-save") { Task { await save() } }
+                    SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"), busy: busy, identifier: "ratchet-save") { Task { await save() } }
                         .settingsButtonRow()
                     if let checked {
                         Label("問題ありません（\(checked)件のルール）", systemImage: "checkmark.circle.fill").font(BellTheme.detailFont).foregroundStyle(BellTheme.success)

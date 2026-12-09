@@ -375,7 +375,7 @@ private struct GoalCard: View {
                         .font(.footnote).foregroundStyle(BellTheme.muted)
                 }
                 if let observedAt = snapshot.observedAt {
-                    Text("取得 \(BellDate.parse(observedAt)?.formatted(date: .abbreviated, time: .shortened) ?? observedAt)")
+                    Text("取得 \(BellDate.parse(observedAt)?.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(AppLanguage.locale)) ?? observedAt)")
                         .font(.footnote).foregroundStyle(BellTheme.muted)
                 }
                 actions

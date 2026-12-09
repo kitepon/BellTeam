@@ -165,14 +165,14 @@ struct ApprovalsList: Decodable { let items: [ApprovalDecision]; let nextCursor:
 // MARK: Words (every sentence the Owner reads; screen-spec 「Answer outcomes」)
 
 enum ApprovalText {
-    static let reconnect = String(localized: "決裁箱に再接続しています…")
-    static let empty = String(localized: "決裁はありません。AIが判断を求めると、ここに並びます。")
-    static let noDone = String(localized: "まだ済んだ決裁はありません。")
-    static let sendFailed = String(localized: "いまは送れませんでした。答えは残っています。少し待って、もう一度押してください。")
-    static let conflict = String(localized: "内容が直されました。もう一度確かめてください。")
-    static let closedElsewhere = String(localized: "別の端末ですでに答えられています。")
-    static let held = String(localized: "保留中です。戻すまで工程は待ちます")
-    static let heldExternal = String(localized: "保留中です")
+    static var reconnect: String { String(localized: "決裁箱に再接続しています…") }
+    static var empty: String { String(localized: "決裁はありません。AIが判断を求めると、ここに並びます。") }
+    static var noDone: String { String(localized: "まだ済んだ決裁はありません。") }
+    static var sendFailed: String { String(localized: "いまは送れませんでした。答えは残っています。少し待って、もう一度押してください。") }
+    static var conflict: String { String(localized: "内容が直されました。もう一度確かめてください。") }
+    static var closedElsewhere: String { String(localized: "別の端末ですでに答えられています。") }
+    static var held: String { String(localized: "保留中です。戻すまで工程は待ちます") }
+    static var heldExternal: String { String(localized: "保留中です") }
 
     /// From the decision as it is now (screen-spec 'Answer outcomes'): grey while the server has not reported a delivery, the paste request only for a reported `unknown`.
     static func answerBanner(_ d: ApprovalDecision) -> (text: String, tone: SettingsTone) {

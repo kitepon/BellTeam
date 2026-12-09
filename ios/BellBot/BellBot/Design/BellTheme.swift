@@ -133,8 +133,8 @@ enum AvatarPortraitCache {
 enum ListJoiner { case comma, dot }
 extension Array where Element == String {
     func listJoined(_ joiner: ListJoiner = .comma) -> String {
-        if Locale.current.language.languageCode?.identifier == "ja" { return joined(separator: joiner == .dot ? "・" : "、") }
-        return ListFormatter.localizedString(byJoining: self)
+        if AppLanguage.isJapanese { return joined(separator: joiner == .dot ? "・" : "、") }
+        return { let f = ListFormatter(); f.locale = AppLanguage.locale; return f.string(from: self) ?? joined(separator: ", ") }()
     }
 }
 
@@ -157,9 +157,9 @@ enum BellDate {
 
     static func short(_ value: String?) -> String {
         guard let value, let date = parse(value) else { return "" }
-        if Calendar.current.isDateInToday(date) { return date.formatted(date: .omitted, time: .shortened) }
+        if Calendar.current.isDateInToday(date) { return date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.locale)) }
         if Calendar.current.isDateInYesterday(date) { return String(localized: "昨日") }
-        return date.formatted(.dateTime.month(.abbreviated).day())
+        return date.formatted(.dateTime.locale(AppLanguage.locale).month(.abbreviated).day())
     }
 }
 

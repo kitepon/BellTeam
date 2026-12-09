@@ -73,7 +73,7 @@ struct RunningExclusionsPage: View {
     private func name(_ id: String) -> String? { store.bots.first { $0.id == id }?.name }
 
     private func dateTime(_ value: String) -> String {
-        BellDate.parse(value)?.formatted(.dateTime.month().day().hour().minute()) ?? value
+        BellDate.parse(value)?.formatted(.dateTime.locale(AppLanguage.locale).month().day().hour().minute()) ?? value
     }
 
     private func plain(_ text: LocalizedStringKey) -> some View {

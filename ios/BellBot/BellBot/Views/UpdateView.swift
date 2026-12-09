@@ -354,7 +354,7 @@ struct UpdateContent: View {
         return component.comparison.state == .upToDate ? String(localized: "公開中の最新版") : String(localized: "今の版")
     }
 
-    private static func short(_ date: Date) -> String { date.formatted(.dateTime.month().day().hour().minute()) }
+    private static func short(_ date: Date) -> String { date.formatted(.dateTime.locale(AppLanguage.locale).month().day().hour().minute()) }
 
     /// 今の版が公開中の最新版と一致する時だけの、その版の公開時刻。
     private static func publishedDate(_ component: UpdateComponent) -> Date? {
@@ -539,7 +539,7 @@ struct UpdateContent: View {
                 if let previous = updates.inventory?.previousOperation { operationDetail(previous, title: String(localized: "前回の更新")) }
                 if let plan = updates.plan {
                     Text("計画ID: \(plan.planId)")
-                    Text("有効期限: \(BellDate.parse(plan.expiresAt)?.formatted(date: .abbreviated, time: .shortened) ?? plan.expiresAt)")
+                    Text("有効期限: \(BellDate.parse(plan.expiresAt)?.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(AppLanguage.locale)) ?? plan.expiresAt)")
                 }
                 if !updates.history.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
@@ -590,13 +590,13 @@ struct UpdateContent: View {
 
     private static func reason(_ code: String?) -> String { code.map { String(localized: "（\($0)）") } ?? "" }
 
-    private static let comparison: [UpdateComponent.Comparison.State: String] = [
+    private static var comparison: [UpdateComponent.Comparison.State: String] { [
         .upToDate: String(localized: "公開版と一致"), .updateAvailable: String(localized: "更新あり"), .unavailable: String(localized: "取得できません"), .incompatible: String(localized: "互換性を確認できません"), .unknown: String(localized: "確認不能"),
-    ]
-    private static let phase: [UpdateOperation.Phase: String] = [
+    ] }
+    private static var phase: [UpdateOperation.Phase: String] { [
         .preparing: String(localized: "準備しています"), .applying: String(localized: "新しい版に切り替えています"), .reconnecting: String(localized: "再接続しています"), .verifying: String(localized: "動作を確かめています"),
         .completed: String(localized: "更新完了"), .failed: String(localized: "失敗"), .unknown: String(localized: "結果確認中"),
-    ]
-    private static let admission: [UpdateOperation.Admission: String] = [.pending: String(localized: "受付中"), .accepted: String(localized: "受付済み"), .rejected: String(localized: "未受付"), .unknown: String(localized: "確認不能")]
-    private static let outcome: [UpdateOperation.Outcome: String] = [.pending: String(localized: "未確認"), .succeeded: String(localized: "成功"), .failed: String(localized: "失敗"), .unknown: String(localized: "確認不能")]
+    ] }
+    private static var admission: [UpdateOperation.Admission: String] { [.pending: String(localized: "受付中"), .accepted: String(localized: "受付済み"), .rejected: String(localized: "未受付"), .unknown: String(localized: "確認不能")] }
+    private static var outcome: [UpdateOperation.Outcome: String] { [.pending: String(localized: "未確認"), .succeeded: String(localized: "成功"), .failed: String(localized: "失敗"), .unknown: String(localized: "確認不能")] }
 }
