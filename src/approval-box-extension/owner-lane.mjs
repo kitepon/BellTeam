@@ -8,7 +8,7 @@ export const TELL_MS = 60 * 60_000, TELL_PER_SCAN = 5 // shortcut: fixed 60 min 
 const STARTABLE = new Set(['ready', 'in-progress']) // Lattice's own word for a task that can start (a pending task behind an open predecessor is not told)
 export const keyOf = (projectId, card) => `${projectId}/${card.plan}/${card.taskId}`
 export const labelOf = (projectId, card) => `Lattice ${projectId} ${card.plan}/${card.taskId}`
-const holds = row => row.state === 'linked' || row.state === 'deferred' || row.state === 'diverged'
+export const holds = row => row.state === 'linked' || row.state === 'deferred' || row.state === 'diverged' || (row.state === 'answered' && row.attached)
 
 // cards of one chart that must be told now: Owner lane, can start, no link row, not told within TELL_MS. told: {key: {toldAt}}.
 export const cardsToTell = ({ projectId, cards, rows, told, now }) => cards.filter(card => isOwnerLane(card.lane) && STARTABLE.has(card.state)
@@ -25,7 +25,7 @@ export function tellMessage({ projectId, chartName, card, count }) {
     `Lattice: you added the task ${ref} 「${card.title}」 on the chart ${chartName ?? projectId} (lattice tool, project ${projectId}), and it is an Owner-lane (approval-box) task that can start now. No Approval Box request is linked to it yet.`,
     `File ONE Approval Box request for it yourself with request_decision (if you already did, check list_my_decisions and make sure its session_label is exactly \`${labelOf(projectId, card)}\`; file nothing twice).`,
     `Write it for the Owner, in the language the user rules give for everything the Owner reads (today Japanese), so that it reads like a request you wrote by hand: the title says in one sentence what he is to do; the background says where (which screen or device), why, and what waits on it; every option says what happens after he picks it. No chart text in another language and no task ids on the card; put on the card what he must see to decide.`,
-    `The Approval Box extension closes the task when he answers. The module never writes this card for you. ${count > 0 ? `This is reminder ${count + 1}: it repeats every 60 minutes until a request with that label exists.` : 'If no request exists, it tells you again every 60 minutes.'}`,
+    `The Approval Box extension closes the task when he selects a resolving option. Free-text and hold answers keep the task open. The module never writes this card for you. ${count > 0 ? `This is reminder ${count + 1}: it repeats every 60 minutes until a request with that label exists.` : 'If no request exists, it tells you again every 60 minutes.'}`,
   ].join('\n')
 }
 

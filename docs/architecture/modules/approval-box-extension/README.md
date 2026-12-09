@@ -45,7 +45,7 @@ flowchart LR
     F6["F6 Entitlement gate (contract R4, Bready)<br/>in-process: Approval Box /me through F7 → {entitled,state,validUntil,…}<br/>gate reads only entitled; plan active without expires_at (billing-exempt account) = paid; unknown = keep last known, never lock; cache 5 min"]
     F7["F7 Connection holder<br/>device-authorization connect (no redirect to the user's server): request code → hosted consent page → child polls → scoped session, 90 days<br/>(kept as usage secret, R7: usage `secrets.put/erase` not shipped yet, task a199; until then it lives in this process only, and a refused put is retried on every later root; never in logs)"]
     F8["F8 Answer relay (2026-11-27)<br/>answered decision of a BellTeam seat → one message to that seat, once<br/>(ledger answers.json: ids + delivery word, no answer text)"]
-    F9["F9 Owner-lane telling (2026-11-28)<br/>an Owner-lane task that can start and has no linked request: the Bot that added it is told to file it itself (Owner's language), every 60 min until a request is linked;<br/>the module writes no card; a request its first version filed is cancelled (作り直します). Section 5b"]
+    F9["F9 Owner-lane telling (2026-11-28)<br/>an Owner-lane task that can start and has no linked request: the Bot that added it is told to file it itself (Owner's language), every 60 min until a request is linked (including answered requests whose tasks are still open);<br/>the module writes no card; a request its first version filed is cancelled (作り直します). Section 5b"]
   end
   subgraph LAT["Lattice module (Flora) — unchanged contract + R3"]
     LPORT["public port<br/>owner-task: add / start / done / retire / note / find"]
@@ -108,7 +108,7 @@ flowchart TD
   CARD["Lattice charts: Owner-lane cards that can start (ready / in-progress), addedBy"] -- "D15 plan/task, title, state, addedBy (read; ids and short text)" --> OL["F9 telling"]
   OL -- "D16 one message to the adder Bot: file the request yourself, in the Owner's language (seat.message)" --> SEATBOT["the adder Bot's seat"]
   SEATBOT -- "D17 request_decision with session_label 'Lattice <project> <plan>/<task>' (the Bot's own Approval Box)" --> ABS
-  OL <-- "D18 told record (owner-told.json: ids, time, count) and filed:true rows to cancel" --> LR
+  OL <-- "D18 told record (owner-told.json: ids, time, count) and link rows, including answered requests and filed:true rows to cancel" --> LR
   ABAPI2["Approval Box /me (via F7)"] -- "D14 plan state → entitled yes/no (F6, R4)" --> AC
 ```
 
@@ -124,7 +124,7 @@ What is stored where (the answer to "does the extension copy decisions": no):
 
 ## 5. Link rules (the chart side of the Owner's requirement)
 
-Trigger source: F1's event stream (`decision.created | updated | deleted`) plus one catch-up read at start and every reconnect (a list of pending, held and recently answered decisions), so a missed event heals itself. Every rule is idempotent: the plan key is derived from the decision id (`approval-<lowercased decision id>`, one task `decide`; Lattice 0.119.0, Snow White 2026-12-05; older `approval-box/dec-*` tasks keep working by their stored plan and task), so a replay finds the same plan (`final_on_existing_plan` reads as already made).
+Trigger source: F1's event stream (`decision.created | updated | deleted`) plus one catch-up read at start and every reconnect (a list of pending, held and answered decisions), so a missed event heals itself. Every rule is idempotent: the plan key is derived from the decision id (`approval-<lowercased decision id>`, one task `decide`; Lattice 0.119.0, Snow White 2026-12-05; older `approval-box/dec-*` tasks keep working by their stored plan and task), so a replay finds the same plan (`final_on_existing_plan` reads as already made).
 
 | # | When (Approval Box says) | Chart action (through the Lattice port, actor = the Owner seat, lane `approval-box`; lane `owner` is no longer used for new tasks) | Link record |
 | --- | --- | --- | --- |
@@ -135,7 +135,7 @@ Trigger source: F1's event stream (`decision.created | updated | deleted`) plus 
 | L5 | `held` / unheld | no chart change. The task stays; the screen shows 保留 from Approval Box. (A held decision is not a stop: it waits on the Owner's choice to return it) | `linked` |
 | L6 | a task is `done` or `retired` on the chart while the decision is still pending (someone closed it by hand) | do NOT cancel the decision (the AI owns it); show the mismatch on the card: 「工程はすでに済みです」, and offer nothing destructive | `diverged` (shown, self-heals when the decision ends) |
 | L7 | a new decision from the **same session** (same `session_label`) arrives while the chain's previous decision task is `done` and its successors are not finished | insert instead of append: add the new task **after** the previous decision task and **before** the successors (the successors now wait for it). This is Lattice's ordinary revision, nothing special | `linked` |
-| L8 | a decision whose `session_label` already names a task (`Lattice <project> <plan>/<task>`, the convention the Lattice module hand-over uses today) | do not create a task; attach the decision to that existing `approval-box`-lane task (a card in any other lane, `owner` included, is not attached) and drive it with L2/L3 | `linked (attached)` |
+| L8 | a decision whose `session_label` already names a task (`Lattice <project> <plan>/<task>`, the convention the Lattice module hand-over uses today) | do not create a task; attach the decision to that existing `approval-box`-lane task (a card in any other lane, `owner` included, is not attached) and drive it with L2/L3. If an answer that keeps the wait open (L2) is found before a link exists, require the exact task label and an open Owner-lane task. Register the attachment without writing a task note or replaying the answer to the seat | `linked (attached)` or `answered (attached)` on recovery |
 
 | L9 | a decision from **outside BellTeam** (requester not a BellTeam Bot, or unknown) | **no chart action at all** (no task, no note, no link row). It is still read, listed, counted, answered and held exactly like any other. Shown with the 外部から badge and 「工程表とはつながっていません」 (neutral, not an error) | none |
 | L10 | an external decision whose `session_label` names a BellTeam chart task (L8's form) | treated as L8: attach, drive with L2/L3; shown as a normal linked decision (still with 外部から if its requester is not a BellTeam Bot) | `linked (attached)` |
@@ -158,9 +158,9 @@ Owner 2026-11-28: 「Lattice工程表に、俺のタスクを載せられるの�
 
 | # | When | Action | Record |
 | --- | --- | --- | --- |
-| O1 | each scan (60 s) of F9, with a connected and entitled Approval Box: a card of any chart (`facade.charts` then `facade.chart`) whose lane is the Owner lane (`approval-box` or `決裁箱`, matched case-insensitively as Lattice resolves it; the retired `owner` / `指揮官` are not told, as L8 never attached them), whose state is `ready` or `in-progress` (it can start: a task behind an open predecessor is not told), with **no link row** for its `plan/task` and no told record younger than 60 min | **tell the adder**: one message through the parent effect `seat.message` (the public send path, from `scheduler`) to `card.addedBy`; `addedBy` null or no longer a roster Bot: the chart's creator (`createdBy`); neither: nobody is told. At the first telling the card is registered with `facade.link`, so Lattice's own hand-over (L18) does not also ask the creator. The message (English, between Bots) says: you added this Owner-lane task and it can start; file ONE Approval Box request yourself with `session_label` `Lattice <project> <plan>/<task>`; write it for the Owner in the language the user rules give for what the Owner reads (today Japanese): the title says in one sentence what he is to do; the background says where (which screen or device), why, and what waits on it; each option says what happens after it; no chart text in another language and no task ids on the card; the module closes the task when he answers | `owner-told.json`: `{<project>/<plan>/<task>: {toldAt, count, to}}` |
+| O1 | each scan (60 s) of F9, with a connected and entitled Approval Box: a card of any chart (`facade.charts` then `facade.chart`) whose lane is the Owner lane (`approval-box` or `決裁箱`, matched case-insensitively as Lattice resolves it; the retired `owner` / `指揮官` are not told, as L8 never attached them), whose state is `ready` or `in-progress` (it can start: a task behind an open predecessor is not told), with no linked, deferred, diverged or attached answered row for its `plan/task` and no told record younger than 60 min | **tell the adder**: one message through the parent effect `seat.message` (the public send path, from `scheduler`) to `card.addedBy`; `addedBy` null or no longer a roster Bot: the chart's creator (`createdBy`); neither: nobody is told. At the first telling the card is registered with `facade.link`, so Lattice's own hand-over (L18) does not also ask the creator. The message (English, between Bots) says: you added this Owner-lane task and it can start; file ONE Approval Box request yourself with `session_label` `Lattice <project> <plan>/<task>`; write it for the Owner in the language the user rules give for what the Owner reads (today Japanese): the title says in one sentence what he is to do; the background says where (which screen or device), why, and what waits on it; each option says what happens after it; no chart text in another language and no task ids on the card; the module closes the task when he answers | `owner-told.json`: `{<project>/<plan>/<task>: {toldAt, count, to}}` |
 | O6 | an attached request (a Bot filed it, link row `linked`, not `filed: true`) that is **still open** (Approval Box says `pending` or `held`; an answered or cancelled request is never withdrawn) and whose Owner-lane card stops being startable (a 前工程 reopened or a 接続 opened: the card is no longer `ready` / `in-progress`, and is not done or retired) | **tell the filer to withdraw it**: one message to the same adder (`addedBy`, else the chart's creator) to `cancel_decision` that request (the decision id is named) and to file again when the task can start; at most once per 60 min per card (record key `withdraw:<project>/<plan>/<task>`). The module cancels no request of an AI itself. When the request is cancelled, L3 closes the link row and does **not** retire an attached task (only a `dec-*` task made by L1 is retired by a cancel); the task stays on the chart and O1 tells again when it can start | told record `withdraw:…`, then row `closed` |
-| O2 | an AI files a request with that label | L8/L10 attach it to the Owner-lane task and drive it (his answer starts and finishes the task); the told record is dropped. The scan stops telling | link row `linked (attached)` |
+| O2 | an AI files a request with that label | L8/L10 attach it to the Owner-lane task and process answers under L2. A free-text or hold answer leaves the task open, and the attachment continues to suppress filing reminders. The told record is dropped | link row `linked (attached)` or `answered (attached)` |
 | O3 | the card is gone, done, retired, or no longer can start (a predecessor reopened) | the told record is dropped; nothing is told | record removed |
 | O4 | a link row with `filed: true` (a request the first version of this module wrote on 2026-11-28 10:59-11:01 JST) | `decisions.cancel` through P1 with the reason 作り直します, then the row is dropped (P1 unavailable: it stays for the next scan; refused or gone: dropped) | row removed |
 | O5 | the Owner has no connected, entitled Approval Box, or the extension is off or absent | nothing is told, nothing is written; the card stays on the chart and L18 behaves as today | none |
@@ -171,7 +171,7 @@ Telling is bounded: at most 5 messages per scan, in chart order; the same card a
 
 ## 6. State it owns
 
-`/srv/bellteam/state/approval-box-extension/` (server uid, same family as `lattice-module/`; BellTeam state dir, not a Bot project). One file `links.json`, written atomically (temp + rename) before the effect it records, so a crash replays the effect. Row: `{decisionId, projectId, plan, taskId, state: linked|answered|closed|diverged, attached: bool, filed?: true (written by the first Owner-lane version; withdrawn by O4), sessionLabelRef, handledVersion, updatedAt}`. No titles, no contexts, no answers. A decision gone from Approval Box (deleted) and a closed task: row removed after 30 days (`shortcut: fixed age, when the Owner wants an audit trail, keep in the chart evidence instead`).
+`/srv/bellteam/state/approval-box-extension/` (server uid, same family as `lattice-module/`; BellTeam state dir, not a Bot project). One file `links.json`, written atomically (temp + rename) before the effect it records, so a crash replays the effect. Row: `{decisionId, projectId, plan, taskId, state: linked|answered|closed|diverged, attached: bool, filed?: true (written by the first Owner-lane version; withdrawn by O4), sessionLabelRef, handledVersion, updatedAt}`. No titles, no contexts, no answers. Terminal rows expire after 30 days. An attached answered row for an open task is kept across restarts, and expires after 30 days once a chart read confirms the task has ended or disappeared (`shortcut: fixed age, when the Owner wants an audit trail, keep in the chart evidence instead`).
 
 A second file `owner-told.json` (same folder, same atomic write) keeps the Owner-lane telling (section 5b O1): `{version: 1, items: {"<project>/<plan>/<task>": {toldAt, count, to}}}`, ids and times only; an O1 item is dropped when its card is gone, ended, can no longer start, or has a link row; an O6 item (`withdraw:` key) when the card is startable again, ended, or its link row is gone.
 
@@ -181,13 +181,14 @@ Link record state machine (self-exits are the retries):
 stateDiagram-v2
   [*] --> New: pending decision seen, no row
   New --> Linked: L1/L8 task created or attached (idempotent)
+  New --> Answered: L8 recovers an exact-label answer that keeps the task open
   New --> New: Lattice port unavailable (retry next tick; the decision still shows on the screen)
-  Linked --> Answered: answered → start + done
+  Linked --> Answered: answered → start + done, or note only for an unresolved answer
   Linked --> Closed: cancelled → retire
   Linked --> Diverged: task ended while decision pending (L6)
   Diverged --> Answered: decision answered
   Diverged --> Closed: decision cancelled
-  Answered --> [*]: row removed after 30 days
+  Answered --> [*]: row expires after 30 days unless attached to a still-open task
   Closed --> [*]: row removed after 30 days
   Answered --> Answered: done failed → retry next tick (decision stays answered)
   Linked --> [*]: filed: true rows are cancelled and dropped (O4)

@@ -13,7 +13,7 @@ const raw = (id, extra = {}) => ({ id, title: '請求を同じにするか', con
   source: { client: 'claude-code', session_label: 'ブレッディ / billing', requester: 'ブレッディ', requester_bot_id: 'bot-823b56e9', via: 'connector' }, ...extra })
 
 // A fake Approval Box + a fake parent. calls records every effect; `server` answers /v1 paths.
-function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }, cards = [], me = ME, pairing = null, rowsText = null, bookText = null, seatMessage = null, p1 = null, now = () => Date.parse('2026-11-15T03:00:00Z') } = {}) {
+function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }, cards = [], me = ME, pairing = null, rowsText = null, bookText = null, toldText = null, answeredPageSize = Infinity, seatMessage = null, p1 = null, now = () => Date.parse('2026-11-15T03:00:00Z') } = {}) {
   const calls = [], writes = new Map(), files = new Map(), box = { decisions: new Map(decisions.map(d => [d.id, d])), me, hits: [] }
   let stored = session && JSON.stringify(session)
   const client = {
@@ -21,7 +21,14 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
       box.hits.push(`${method} ${path}`)
       if (token !== 'kss_x' && token !== 'kss_new') return { status: 401, json: null }
       if (path === '/v1/me') return { status: 200, json: box.me }
-      if (path.startsWith('/v1/decisions?')) return { status: 200, json: { items: [...box.decisions.values()].filter(d => path.includes(d.status) || path.includes('pending,held') && ['pending', 'held'].includes(d.status)) } }
+      if (path.startsWith('/v1/decisions?')) {
+        const params = new URLSearchParams(path.split('?')[1])
+        const statuses = params.get('status').split(',')
+        const items = [...box.decisions.values()].filter(d => statuses.includes(d.status))
+        if (!statuses.includes('answered')) return { status: 200, json: { items } }
+        const start = Number(params.get('cursor')), end = start + answeredPageSize
+        return { status: 200, json: { items: items.slice(start, end), ...(end < items.length ? { next_cursor: String(end) } : {}) } }
+      }
       const m = /^\/v1\/decisions\/([^/]+)(?:\/(answer|hold|unhold))?$/u.exec(path)
       const d = m && box.decisions.get(m[1])
       if (!d) return { status: 404, json: null }
@@ -50,7 +57,7 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
     if (method === 'lattice.ownerTask') { writes.set(params.args.join(' '), params); return { exitCode: 0, result: {}, stdout: null, stderr: '' } }
     throw new Error(`unexpected effect ${method}`)
   }
-  const core = createApprovalBoxExtensionCore({ client, now, files: { read: async path => (path.endsWith('answers.json') ? bookText : rowsText), write: async (path, text) => { files.set(path.split('/').pop(), text) } }, streamBackoffMs: 5 })
+  const core = createApprovalBoxExtensionCore({ client, now, files: { read: async path => (path.endsWith('answers.json') ? bookText : path.endsWith('owner-told.json') ? toldText : rowsText), write: async (path, text) => { files.set(path.split('/').pop(), text) } }, streamBackoffMs: 5 })
   return { core, effect, calls, writes, box, files, stored: () => stored }
 }
 
@@ -411,6 +418,34 @@ test('F9 O2/O3: a card with a link row is not told; a told record is dropped whe
   cards[1].state = 'pending'; c.advance(61_000)
   await h.core.refresh({ since: 0 }, h.effect)
   assert.deepEqual(JSON.parse(h.files.get('owner-told.json')).items, {}, 'the record is dropped')
+})
+
+test('F9: a free-text answer suppresses filing reminders for both an existing link and an answer discovered on catch-up', async () => {
+  const seat = sentLog(), c = clock('2026-12-09T17:00:00Z'), cards = [oc('t1'), oc('t2', { state: 'in-progress' })]
+  const answered = (id, taskId) => raw(id, { status: 'answered', version: 2,
+    source: { client: 'codex', session_label: `Lattice bellteam p1/${taskId}` },
+    answer: { text: 'まだ待ってください', answered_at: '2026-12-09T13:00:00Z' } })
+  const linked = answered('K-AAAA', 't1'), recovered = answered('K-BBBB', 't2')
+  const row = { ...ownedRow, taskId: 't1', sessionLabel: linked.source.session_label }
+  const h = harness({ decisions: [linked, recovered], seatMessage: seat.fn, now: c.now, cards, answeredPageSize: 1,
+    rowsText: JSON.stringify({ version: 1, rows: [row] }),
+    toldText: JSON.stringify({ version: 1, items: { 'bellteam/p1/t2': { toldAt: '2026-12-09T15:00:00Z', count: 4, to: 'bot-823b56e9' } } }) })
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.deepEqual(rowsOf(h).map(({ decisionId, taskId, state, attached }) => [decisionId, taskId, state, attached]),
+    [['K-BBBB', 't2', 'answered', true], ['K-AAAA', 't1', 'answered', true]])
+  assert.deepEqual([...h.writes.values()].map(({ args }) => args.slice(0, 6)), [['todo', 'note', '--plan', 'p1', '--task', 't1']])
+  assert.deepEqual(cards.map(card => card.state), ['ready', 'in-progress'])
+  assert.deepEqual(JSON.parse(h.files.get('owner-told.json')).items, {})
+  c.advance(4 * 60 * 60_000)
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.deepEqual(seat.log, [])
+
+  c.advance(31 * 24 * 60 * 60_000)
+  cards[0].state = 'done'
+  const restarted = harness({ cards, rowsText: h.files.get('links.json'), seatMessage: seat.fn, now: c.now })
+  await restarted.core.refresh({ since: 0 }, restarted.effect)
+  assert.deepEqual(rowsOf(restarted).map(row => row.taskId), ['t2'])
+  assert.deepEqual(seat.log, [])
 })
 
 test('F9 O5: a Bot that is gone and a chart without a creator are skipped; an unaccepted send is tried again next scan', async () => {

@@ -138,6 +138,20 @@ test('L8/L10: a decision naming a chart task attaches to it (never creates), kin
   assert.deepEqual(attachTarget('Lattice bellteam a1/t07'), { projectId: 'bellteam', plan: 'a1', taskId: 't07' })
 })
 
+test('L8: recovery requires an exact label, an unresolved answer and the named open task', () => {
+  const chart = { projectId: 'bellteam', cards: [{ id: 'p1/t1', plan: 'p1', taskId: 't1', state: 'ready', lane: 'approval-box' }], edges: [] }
+  const label = 'Lattice bellteam p1/t1'
+  const answered = (session_label, answer) => view({ status: 'answered', answer }, { client: 'codex', session_label })
+  const wait = answered(label, { option_id: 'wait' })
+  assert.equal(planLink({ d: wait, row: null, chart }).row.state, 'answered')
+  for (const d of [answered(label, { option_id: 'o1', text: 'note' }), answered(`prefix ${label}`, { text: 'wait' }),
+    answered('Lattice other p1/t1', { text: 'wait' })]) {
+    assert.deepEqual(planLink({ d, row: null, chart }), { actions: [], row: null })
+  }
+  chart.cards[0].state = 'retired'
+  assert.deepEqual(planLink({ d: wait, row: null, chart }), { actions: [], row: null })
+})
+
 test('rule T: the named chart, else the requester Bot chart, else the coordinator chart', () => {
   const charts = [{ projectId: 'bellteam', createdBy: 'bot-7b140b27', coordinator: true }, { projectId: 'billing', createdBy: 'bot-823b56e9', coordinator: false }]
   assert.equal(targetChart(view(), charts), 'billing')
