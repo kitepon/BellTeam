@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone・iPad・Macで購入し、このサーバーをログインさせてください。</value><comment> | sites: Subscription.cs:77 BuyOnApple: - | ja chars: 39</comment></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>最初の1か月無料</value><comment> | sites: Subscription.cs:62 FreeMonth: - | ja chars: 8</comment></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>購読を管理・解約</value><comment> | sites: Subscription.cs:69 Manage: - | ja chars: 8</comment></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>次回の更新はありません。{0:yyyy年M月d日 H:mm}まで使えます。</value><comment>{0} = until.ToLocalTime();  | sites: Subscription.cs:73 NotRenewingRow: - | ja chars: 37</comment></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>次回の更新はありません。{0}まで使えます。</value><comment>{0} = until.ToLocalTime();  | sites: Subscription.cs:73 NotRenewingRow: - | ja chars: 37</comment></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>yyyy年M月d日 H:mm</value><comment> | the date format of the until-line; a satellite keeps g (the language's own short date and time)</comment></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>このアプリは購読が必要です。無料で使うには、公開されているソースコードから自分でビルドしたものを使ってください。</value><comment> | sites: Subscription.cs:59 Paywall: - | ja chars: 56</comment></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>月980円（税込）</value><comment> | sites: Subscription.cs:61 Price: - | ja chars: 9</comment></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>購入</value><comment> | sites: Subscription.cs:60 Start: - | ja chars: 2</comment></data>

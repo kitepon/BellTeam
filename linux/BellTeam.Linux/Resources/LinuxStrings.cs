@@ -127,6 +127,7 @@ internal static class LinuxStrings
     public static string AvatarEditor_ChooseAsync_2 => Get("AvatarEditor_ChooseAsync_2");
     public static string AvatarEditor_DecodeAsync_1 => Get("AvatarEditor_DecodeAsync_1");
     public static string AvatarEditor_Images_1 => Get("AvatarEditor_Images_1");
+    public static string AvatarEditor_ChangePhoto => Get("AvatarEditor_ChangePhoto");
     public static string AvatarEditor_LoadAsync_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("AvatarEditor_LoadAsync_2"), a0);
     public static string AvatarEditor_TryUse_1 => Get("AvatarEditor_TryUse_1");
     public static string AvatarEditor_TryUse_2 => Get("AvatarEditor_TryUse_2");
@@ -771,7 +772,6 @@ internal static class LinuxStrings
     public static string SettingsPages_DisplayPage_2 => Get("SettingsPages_DisplayPage_2");
     public static string SettingsPages_DisplayPage_5(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SettingsPages_DisplayPage_5"), a0);
     public static string Language_Heading => Get("Language_Heading");
-    public static string Language_Restart => Get("Language_Restart");
     public static string Language_System => Get("Language_System");
     public static string SettingsPages_DisplayPage_7 => Get("SettingsPages_DisplayPage_7");
     public static string SettingsPages_FeaturesPageAsync_1 => Get("SettingsPages_FeaturesPageAsync_1");

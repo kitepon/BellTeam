@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>No es pot obrir l'ajust d'imatge.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>El format de l'avatar no coincideix.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Imatges</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Canvia la foto</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>No s'ha pogut carregar la imatge. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>No s'ha pogut carregar la foto.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>No s'ha pogut desar la imatge original. Tria'n una altra.</value></data>
@@ -625,7 +626,7 @@ Tampoc no s'ha pogut completar el tancament de les notificacions. {0}</value></d
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Carregant imatge…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtra per nom o caixa forta</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Mètode d'entrada</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>No s'ha pogut confirmar el registre. Tanca i comprova l'estat actual.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Entrada de secrets</value></data>
@@ -769,7 +770,6 @@ Tampoc no s'ha pogut completar el tancament de les notificacions. {0}</value></d
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Com s'obren les converses</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>No s'ha pogut desar aquesta configuració. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Idioma</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>L’idioma triat s’aplicarà en reobrir l’app.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Idioma del sistema</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>S'aplicarà en tornar a obrir la conversa.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Funcions addicionals</value></data>

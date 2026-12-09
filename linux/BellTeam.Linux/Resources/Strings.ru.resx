@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Не удалось открыть настройку изображения.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Формат аватара не совпадает.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Изображение</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Изменить фото</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Не удалось загрузить изображение. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Не удалось загрузить фото.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Не удалось сохранить исходное изображение. Выберите другое.</value></data>
@@ -625,7 +626,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Загрузка изображения…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Фильтр по имени или хранилищу</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Способ ввода</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Не удалось проверить результат. Закройте окно и проверьте актуальное состояние.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Ввод секрета</value></data>
@@ -769,7 +770,6 @@
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Открытие бесед</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Не удалось сохранить эту настройку. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Язык</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>Выбранный язык применится после перезапуска.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Как в системе</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Применится при повторном открытии беседы.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Дополнительные функции</value></data>

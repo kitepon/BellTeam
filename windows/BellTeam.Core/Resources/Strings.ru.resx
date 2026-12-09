@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Купите на iPhone, iPad или Mac и выполните вход для этого сервера.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Первый месяц бесплатно</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Управление и отмена</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Продления не будет. Доступно до {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Продления не будет. Доступно до {0}.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Для этого приложения нужна подписка. Чтобы пользоваться бесплатно, самостоятельно соберите его из открытого исходного кода.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 иен в месяц, с налогом</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Купить</value></data>

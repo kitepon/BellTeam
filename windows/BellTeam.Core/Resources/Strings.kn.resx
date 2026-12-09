@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone, iPad ಅಥವಾ Macನಲ್ಲಿ ಖರೀದಿಸಿ, ಈ ಸರ್ವರ್‌ಗೆ ಲಾಗಿನ್ ಮಾಡಿ.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>ಮೊದಲ ತಿಂಗಳು ಉಚಿತ</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>ಚಂದಾ ನಿರ್ವಹಣೆ/ರದ್ದು</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ಮುಂದಿನ ನವೀಕರಣವಿಲ್ಲ. {0:yyyy年M月d日 H:mm}ವರೆಗೆ ಬಳಸಬಹುದು.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ಮುಂದಿನ ನವೀಕರಣವಿಲ್ಲ. {0}ವರೆಗೆ ಬಳಸಬಹುದು.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>ಈ ಆ್ಯಪ್‌ಗೆ ಚಂದಾದಾರಿಕೆ ಅಗತ್ಯ. ಉಚಿತವಾಗಿ ಬಳಸಲು, ಪ್ರಕಟಿತ ಮೂಲ ಕೋಡ್‌ನಿಂದ ನೀವೇ ಬಿಲ್ಡ್ ಮಾಡಿದ ಆವೃತ್ತಿಯನ್ನು ಬಳಸಿ.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>ತಿಂಗಳಿಗೆ 980 ಯೆನ್ (ತೆರಿಗೆ ಸಹಿತ)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>ಖರೀದಿ</value></data>

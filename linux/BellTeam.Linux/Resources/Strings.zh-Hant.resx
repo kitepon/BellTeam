@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>無法開啟圖片調整畫面。</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>大頭貼格式不符。</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>圖片</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>更換照片</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>無法載入圖片。{0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>無法載入照片。</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>無法儲存原始圖片。請選擇其他圖片。</value></data>
@@ -625,7 +626,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>正在載入圖片…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>依名稱或保管庫篩選</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>輸入方式</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>無法確認登錄結果。請關閉後查看最新狀態。</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · 輸入機密資訊</value></data>
@@ -769,7 +770,6 @@
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>開啟對話方式</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>無法儲存此設定。{0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>語言</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>所選語言會在重新開啟應用程式後套用。</value></data>
   <data name="Language_System" xml:space="preserve"><value>跟隨系統語言</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>重新開啟對話後生效。</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>附加功能</value></data>
@@ -865,7 +865,7 @@
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>連線以開啟現有視窗失敗。{0}</value></data>
   <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>無法建立每位使用者單一視窗的連線：{0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-これセットアップしたい</value></data>
+我想設定這個</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>無法複製。{0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>隨時與你的團隊同行。</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>登入並開始</value></data>

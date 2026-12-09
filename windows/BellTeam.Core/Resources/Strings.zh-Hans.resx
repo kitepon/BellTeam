@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>请在iPhone、iPad或Mac上购买，并让此服务器登录。</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>首月免费</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>管理或取消订阅</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>不会续订。可使用至{0:yyyy年M月d日 H:mm}。</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>不会续订。可使用至{0}。</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>yyyy年M月d日 H:mm</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>此应用需要订阅。若要免费使用，请自行使用公开的源代码构建。</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>每月980日元（含税）</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>购买</value></data>

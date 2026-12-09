@@ -286,7 +286,7 @@ public static class Approvals
     /// <summary>The counts the entry row and the toolbar show, from the device's decisions alone (the server keeps no list since the /v1 close).</summary>
     public static ApprovalSummary SummaryOf(IEnumerable<ViewDecision> device, DateTimeOffset now)
     {
-        var list = device.ToList(); bool Today(string? at) => DayHeading(at, now) == "今日";
+        var list = device.ToList(); bool Today(string? at) => DayHeading(at, now) == CoreStrings.Approvals_DayHeading_1;
         return new ApprovalSummary
         {
             Schema = SummarySchema,

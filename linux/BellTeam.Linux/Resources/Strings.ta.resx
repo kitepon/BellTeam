@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>படச் சரிசெய்தல் திரையைத் திறக்க முடியவில்லை.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>அவதார் வடிவம் பொருந்தவில்லை.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>படம்</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>புகைப்படத்தை மாற்று</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>படத்தை ஏற்ற முடியவில்லை. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>படத்தை ஏற்ற முடியவில்லை.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>மூலப் படத்தைச் சேமிக்க முடியவில்லை. வேறு படத்தைத் தேர்வுசெய்யுங்கள்.</value></data>
@@ -625,7 +626,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>படம் ஏற்றப்படுகிறது…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>பெயர் அல்லது பெட்டகத்தால் வடிகட்டு</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>உள்ளீட்டு முறை</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>பதிவு முடிவை உறுதிசெய்ய முடியவில்லை. மூடி, தற்போதைய நிலையைப் பார்க்கவும்.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · ரகசியத் தகவல் உள்ளீடு</value></data>
@@ -769,7 +770,6 @@
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>உரையாடல் திறப்பு முறை</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>இந்த அமைப்பைச் சேமிக்க முடியவில்லை.{0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>மொழி</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>தேர்ந்த மொழி, செயலியை மீண்டும் திறந்ததும் அமலாகும்.</value></data>
   <data name="Language_System" xml:space="preserve"><value>கணினி மொழியைப் பின்பற்று</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>உரையாடலை மீண்டும் திறக்கும்போது செயல்படும்.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>கூடுதல் அம்சங்கள்</value></data>

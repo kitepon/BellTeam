@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Billedjustering kan ikke åbnes.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Avatarformatet stemmer ikke.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Billeder</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Skift foto</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Billedet kunne ikke indlæses. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Fotoet kunne ikke indlæses.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Originalbilledet kunne ikke gemmes. Vælg et andet billede.</value></data>
@@ -625,7 +626,7 @@ Afslutning af notifikationer kunne heller ikke fuldføres. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Indlæser billede…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrer efter navn eller boks</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Indtastningsmetode</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Resultatet kunne ikke bekræftes. Luk, og tjek den nyeste status.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Indtast hemmelighed</value></data>
@@ -769,7 +770,6 @@ Afslutning af notifikationer kunne heller ikke fuldføres. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Sådan åbnes samtaler</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Indstillingen kunne ikke gemmes. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Sprog</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>Det valgte sprog bruges, når appen genåbnes.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Følg systemsproget</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Træder i kraft, når samtalen åbnes igen.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Ekstrafunktioner</value></data>

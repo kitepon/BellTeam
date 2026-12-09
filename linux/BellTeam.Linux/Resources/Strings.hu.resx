@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>A képszerkesztő nem nyitható meg.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Az avatar formátuma nem egyezik.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Kép</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Fénykép módosítása</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>A kép nem tölthető be. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>A fotó nem tölthető be.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Az eredeti kép nem menthető. Válassz másikat.</value></data>
@@ -625,7 +626,7 @@ Az értesítések leállítása sem fejeződött be. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Kép betöltése…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Szűrés név vagy tároló szerint</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Beviteli mód</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Nem sikerült ellenőrizni a mentést. Zárd be, majd ellenőrizd a legfrissebb állapotot.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Titkos adat bevitele</value></data>
@@ -769,7 +770,6 @@ Az értesítések leállítása sem fejeződött be. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Beszélgetés megnyitása</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Nem sikerült menteni ezt a beállítást. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Nyelv</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>A választott nyelv az app újranyitásakor lép életbe.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Rendszernyelv követése</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>A beszélgetés újbóli megnyitásakor lép életbe.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>További funkciók</value></data>

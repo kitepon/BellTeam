@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>โปรดซื้อบน iPhone, iPad หรือ Mac แล้วลงชื่อเข้าใช้เซิร์ฟเวอร์นี้</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>เดือนแรกฟรี</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>จัดการหรือยกเลิก</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>จะไม่ต่ออายุ ใช้ได้ถึง {0:yyyy年M月d日 H:mm}</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>จะไม่ต่ออายุ ใช้ได้ถึง {0}</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>แอปนี้ต้องสมัครสมาชิก หากต้องการใช้ฟรี โปรดใช้เวอร์ชันที่คุณบิลด์เองจากซอร์สโค้ดสาธารณะ</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 เยน/เดือน (รวมภาษี)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>ซื้อ</value></data>

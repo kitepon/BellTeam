@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Nakup opravite v napravi iPhone, iPad ali Mac, nato prijavite ta strežnik.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Prvi mesec brezplačno</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Upravljaj ali odpovej</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Naročnina se ne bo podaljšala. Uporabljate jo lahko do {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Naročnina se ne bo podaljšala. Uporabljate jo lahko do {0}.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Ta aplikacija zahteva naročnino. Za brezplačno uporabo jo sami zgradite iz javno dostopne izvorne kode.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/mesec (z davkom)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Kupi</value></data>

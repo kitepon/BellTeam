@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>ചിത്ര ക്രമീകരണ സ്ക്രീൻ തുറക്കാനായില്ല.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>അവതാർ ഫോർമാറ്റ് പൊരുത്തപ്പെടുന്നില്ല.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>ചിത്രം</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>ഫോട്ടോ മാറ്റുക</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>ചിത്രം ലോഡ് ചെയ്യാനായില്ല.{0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>ഫോട്ടോ ലോഡ് ചെയ്യാനായില്ല.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>യഥാർത്ഥ ചിത്രം സേവ് ചെയ്യാനായില്ല. മറ്റൊരു ചിത്രം തിരഞ്ഞെടുക്കുക.</value></data>
@@ -501,7 +502,7 @@
   <data name="MemberEditors_Build_6" xml:space="preserve"><value>ഇൻഡിഗോ</value></data>
   <data name="MemberEditors_Build_7" xml:space="preserve"><value>ചെറുചിത്രം മാറ്റുക</value></data>
   <data name="MemberEditors_Build_9" xml:space="preserve"><value>അംഗം</value></data>
-  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>മോഡൽ候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候候補ം ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>മോഡൽ ഓപ്ഷനുകൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല.</value></data>
   <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>അംഗത്തെ തിരുത്തുക</value></data>
   <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (നിലവിലെ ക്രമീകരണം)</value></data>
   <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>മോഡൽ</value></data>
@@ -625,7 +626,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>ചിത്രം ലോഡ് ചെയ്യുന്നു…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>പേരോ വോൾട്ടോ ഉപയോഗിച്ച് ഫിൽട്ടർ ചെയ്യുക</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>ഇൻപുട്ട് രീതി</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>രജിസ്ട്രേഷൻ ഫലം പരിശോധിക്കാനായില്ല. അടച്ച് പുതിയ നില പരിശോധിക്കുക.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · രഹസ്യവിവര ഇൻപുട്ട്</value></data>
@@ -769,7 +770,6 @@
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>സംഭാഷണം തുറക്കുന്ന വിധം</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>ഈ ക്രമീകരണം സംരക്ഷിക്കാനായില്ല. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>ഭാഷ</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>തിരഞ്ഞെടുത്ത ഭാഷ ആപ്പ് വീണ്ടും തുറക്കുമ്പോൾ പ്രയോഗിക്കും.</value></data>
   <data name="Language_System" xml:space="preserve"><value>സിസ്റ്റം ഭാഷ ഉപയോഗിക്കുക</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>സംഭാഷണം വീണ്ടും തുറക്കുമ്പോൾ പ്രയോഗിക്കും.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>അധിക ഫീച്ചറുകൾ</value></data>

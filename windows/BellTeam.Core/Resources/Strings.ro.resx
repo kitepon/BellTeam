@@ -826,7 +826,8 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Cumpărați pe iPhone, iPad sau Mac, apoi autentificați acest server.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Prima lună gratuită</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Gestionează/anulează</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Nu se va reînnoi. Îl puteți folosi până la {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Nu se va reînnoi. Îl puteți folosi până la {0}.</value></data>
+  <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Această aplicație necesită abonament. Pentru utilizare gratuită, folosiți o versiune compilată de dvs. din codul sursă public.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/lună (taxe incluse)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Cumpără</value></data>
@@ -1049,12 +1050,12 @@
   <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Lucrează</value></data>
   <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>Online · în așteptare</value></data>
   <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Offline</value></data>
-  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Windows版でも、会話を読みやすくしたい。</value></data>
-  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**画像・カードの表示確認です。**</value></data>
-  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>確認用の入力</value></data>
-  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>どちらから始めましょうか。</value></data>
-  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>画像を確認</value></data>
-  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>会話を書き出す</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>I want conversations to be easy to read on Windows too.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Previewing images and cards.**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Preview input</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Where should we start?</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>View image</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Export conversation</value></data>
   <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
 {1}
 

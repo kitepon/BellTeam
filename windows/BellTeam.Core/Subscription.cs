@@ -70,7 +70,7 @@ public static class SubscriptionText
     // a389: Apple and Google Play have no server call; the manage button opens the store's own subscription page (Stripe's page comes from POST /api/subscription/stripe/manage).
     public static string? ManageUrl(string store) => store switch { "App Store" => "https://apps.apple.com/account/subscriptions", "Google Play" => "https://play.google.com/store/account/subscriptions", _ => null };
     // Shown on the active row while the subscription is cancelled but paid up to validUntil; it is undone through the manage button, never by a second purchase.
-    public static string NotRenewingRow(DateTimeOffset until) => CoreStrings.Subscription_NotRenewingRow_1(until.ToLocalTime());
+    public static string NotRenewingRow(DateTimeOffset until) => CoreStrings.Subscription_NotRenewingRow_1(until.ToLocalTime().ToString(CoreStrings.Subscription_DateFormat, System.Globalization.CultureInfo.CurrentUICulture));
     public static string Verify  => CoreStrings.Subscription_Verify_1;
     public static string Recheck  => CoreStrings.StoreAccount_Refresh_1;
     // a485 (Bready's final wording): where the server has no live contract or is not logged in, no app buys anything here.

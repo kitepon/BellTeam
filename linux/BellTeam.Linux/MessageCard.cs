@@ -315,7 +315,7 @@ public sealed class MessageCard : ContentControl
         foreach (var part in stack!.Children) { if (!part.IsVisible) continue; part.Margin = new Thickness(0, first ? 0 : 8, 0, 0); first = false; }
         var state = Timeline.DeliveryLabel(message);
         delivery.Text = string.Join(" · ", new[] { Timeline.ShortTime(message.At, DateTimeOffset.Now), state }.Where(part => part.Length != 0));
-        delivery.Foreground = state == "配達失敗" ? BellTheme.Red : BellTheme.Muted;
+        delivery.Foreground = state == Timeline.StatusText("failed") ? BellTheme.Red : BellTheme.Muted;
         delivery.IsVisible = delivery.Text.Length != 0;
         // Only a member's own conversation labels fork rows (a room's rows carry no seat).
         var fork = !isRoom && message.IsFork;

@@ -122,6 +122,7 @@
   <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Impossible d’ouvrir le réglage de l’image.</value></data>
   <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Le format de l’avatar ne correspond pas.</value></data>
   <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Images</value></data>
+  <data name="AvatarEditor_ChangePhoto" xml:space="preserve"><value>Changer la photo</value></data>
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Impossible de charger l’image. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Impossible de charger la photo.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Impossible d’enregistrer l’image originale. Choisissez-en une autre.</value></data>
@@ -625,7 +626,7 @@ La fermeture des notifications a aussi échoué. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Chargement de l’image…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrer par nom ou coffre</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Mode de saisie</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Impossible de vérifier l’enregistrement. Fermez et consultez l’état actuel.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Saisie sécurisée</value></data>
@@ -769,7 +770,6 @@ La fermeture des notifications a aussi échoué. {0}</value></data>
   <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Ouverture des conversations</value></data>
   <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Impossible d’enregistrer ce réglage. {0}</value></data>
   <data name="Language_Heading" xml:space="preserve"><value>Langue</value></data>
-  <data name="Language_Restart" xml:space="preserve"><value>La langue choisie s’appliquera au redémarrage de l’app.</value></data>
   <data name="Language_System" xml:space="preserve"><value>Utiliser la langue du système</value></data>
   <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>S’applique à la prochaine ouverture de la conversation.</value></data>
   <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Fonctions supplémentaires</value></data>
