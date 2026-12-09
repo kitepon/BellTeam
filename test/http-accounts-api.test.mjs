@@ -48,6 +48,29 @@ test('legacy accounts show only account-wide Antigravity limits and hide new har
   assert.deepEqual(partial.body.harnesses[1], { harness: 'antigravity', slots: [{ slot: '1st', limits: [] }], allLimited: [] })
 })
 
+test('only exact accounts GET returns the authoritative Claude limit projection', async () => {
+  const claude = {
+    harness: 'claude',
+    slots: [{ slot: '1st', limits: [{ scope: 'opus', limitId: 'current-observation' }] }],
+    allLimited: [{ scope: 'opus' }],
+  }
+  let engineRow = claude
+  const owner = createAccountsApi({ accounts: { list: () => ({ harnesses: [engineRow] }) } })
+  const exact = '/api/accounts?limitScopes=exact'
+  assert.deepEqual((await call(owner, 'GET', exact)).body.harnesses, [claude])
+
+  engineRow = { ...claude, knownLimited: [] }
+  assert.deepEqual((await call(owner, 'GET', exact)).body.harnesses, [engineRow])
+
+  engineRow = { ...claude, knownLimited: [
+    { scope: 'all', resetAt: '2026-12-09T10:00:00.000Z' },
+    { scope: 'sonnet', resetAt: null },
+  ] }
+  assert.deepEqual((await call(owner, 'GET', '/api/accounts')).body.harnesses, [claude])
+  assert.deepEqual((await call(owner, 'GET', exact)).body.harnesses, [engineRow])
+  assert.equal(engineRow.knownLimited.length, 2)
+})
+
 test('Claude reset forwards only the observed limits and preserves a stale replay', async () => {
   const calls = []
   const observedLimits = [{ scope: 'sonnet', limitId: 'previous-observation' }]

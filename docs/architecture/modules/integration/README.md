@@ -77,12 +77,14 @@ flowchart TD
 
 | HTTP request | Public contract |
 | --- | --- |
-| `GET /api/accounts` | The legacy response contains Claude and Antigravity. Claude's slot limits and `allLimited` are unchanged. Antigravity's slot limits and `allLimited` contain only the account-wide `all` scope. An Antigravity row still uses null for `loggedIn` and `label` and an empty `seats` array. |
-| `GET /api/accounts?limitScopes=exact` | Return `execution.accounts.list()` with its exact scopes and opaque `limitId` values. This includes Antigravity `third_party` and Codex, Grok and Cursor when the engine lists them. Scope-aware clients use literal observations, including Cursor `other_models:<model>`, and label each scope according to its meaning. |
+| `GET /api/accounts` | The legacy response contains Claude and Antigravity. Claude's slot limits and `allLimited` are unchanged, and the exact-only `knownLimited` field is omitted. Antigravity's slot limits and `allLimited` contain only the account-wide `all` scope. An Antigravity row still uses null for `loggedIn` and `label` and an empty `seats` array. |
+| `GET /api/accounts?limitScopes=exact` | Return `execution.accounts.list()` with its exact scopes and opaque `limitId` values. This includes Antigravity `third_party` and Codex, Grok and Cursor when the engine lists them. Scope-aware clients use literal observations, including Cursor `other_models:<model>`, and label each scope according to its meaning. The Claude harness row carries Execution's `knownLimited` when supplied. |
 | `POST /api/accounts/:harness/:slot/limits/reset` | Legacy reset accepts Claude (`1st`, `2nd`) and Antigravity (`1st`, `all` only). The returned Antigravity limits contain only `all`. |
 | `POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact` | Scope-aware reset additionally accepts Codex, Grok and Cursor (`1st`), and the exact scopes supported by the engine, including Antigravity `third_party`. The result includes exact cleared scopes and remaining limits. |
 
 Both reset requests are Owner-only and receive `{"observedLimits":[{"scope":"sonnet","limitId":"<opaque value from GET /api/accounts>"}]}`. The client sends the exact observations it showed at confirmation. Integration forwards them unchanged to `execution.accounts.resetLimits(slot, observedLimits, harness)`; Execution validates scopes and compares each pair with the current observation before clearing it. For a non-Claude reset Integration first checks for the matching harness in `accounts.list()` (404 `NOT_FOUND` when absent), protecting the Claude slot when an older engine ignores the harness argument. The Claude path never rereads the list. `ACCOUNT_HARNESS_INVALID`, `ACCOUNT_SLOT_INVALID` and `ACCOUNT_LIMIT_RESET_INVALID` answer 400. The HTTP projection does not change the registry, routing or SSE event contract.
+
+`knownLimited` is an array of `{scope, resetAt}` rows, each representing a confirmed Claude hold. An omitted field means the engine lacks this projection, and an empty array means the engine found no confirmed hold. The `all` row considers account-wide limits alone. A family row considers both account-wide and family limits. For a Claude model, use the matching family row when present, otherwise the `all` row. `resetAt` is the ISO timestamp when the first usable slot clears its last applicable limit, or null when that time is unknown. The handler forwards Execution's decision without deriving it from slot limits or `allLimited`. Reset still uses the slot observations and their original `limitId` values.
 
 `DELETE /api/accounts/:harness/:slot/login` (Owner 2026-12-06) deletes the login of an authenticated slot through execution's `accounts.removeLogin(harness, slot)` and answers `{harness, slot, loggedIn:false}`. It is Owner-only (403 `ACCOUNT_OWNER_REQUIRED` for internal callers); `ACCOUNT_SLOT_INVALID` and `ACCOUNT_HARNESS_INVALID` answer 400 (the engine accepts Claude only; other harnesses' credentials are removed through Aiterm by HarnessAuth); an engine without `removeLogin` answers 404. Seats already running keep their token until they restart.
 
@@ -91,6 +93,10 @@ sequenceDiagram
   participant App
   participant HTTP as Owner HTTP
   participant Exec as Execution account registry
+  App->>HTTP: GET accounts with optional limitScopes=exact
+  HTTP->>Exec: accounts.list()
+  Exec-->>HTTP: Harness rows and optional Claude knownLimited
+  HTTP-->>App: Exact list or legacy projection without knownLimited
   App->>HTTP: POST harness, slot and observedLimits
   HTTP->>Exec: resetLimits(slot, observedLimits, harness)
   Exec->>Exec: Compare observations and save matching removals
