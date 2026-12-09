@@ -21,6 +21,7 @@ public sealed class HarnessInstallScreenTests
     {
         public readonly List<string> Calls = [];
         public string Codex = Absent;
+        public string CodexAuth = """{"harness":"codex","auth":{"status":"blocked"}}""";
         public readonly Dictionary<string, string> Extra = [];
         private readonly HttpMessageInvoker inner = new(new FakeServer());
         private static HttpResponseMessage Json(string body, HttpStatusCode status = HttpStatusCode.OK) => new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
@@ -33,7 +34,7 @@ public sealed class HarnessInstallScreenTests
                 case "/api/harness-auth/codex/install":
                     if (request.Method == HttpMethod.Post) Codex = Installing; else if (Codex == Installing) Codex = Present;
                     return Json("{\"harness\":\"codex\",\"install\":" + Codex + "}");
-                case "/api/harness-auth/codex": return Codex == Present ? Json("""{"harness":"codex","auth":{"status":"blocked"}}""") : Json("""{"error":"HARNESS_NOT_INSTALLED","message":"まだ入っていません"}""", HttpStatusCode.Conflict);
+                case "/api/harness-auth/codex": return Codex == Present ? Json(CodexAuth) : Json("""{"error":"HARNESS_NOT_INSTALLED","message":"まだ入っていません"}""", HttpStatusCode.Conflict);
                 case "/api/harness-auth/grok": return Json("""{"harness":"grok","auth":{"status":"authenticated"}}""");
                 case "/api/setup/install": Calls.Add("setup-install"); return Json("""{"phase":"authenticate","harness":"codex","harnesses":[{"id":"codex","name":"Codex"}],"complete":false,"auth":{"status":"blocked","message":"x"},"install":""" + Installing + "}");
                 case "/api/setup": return Json("""{"phase":"authenticate","harness":"codex","harnesses":[{"id":"codex","name":"Codex"}],"complete":false,"auth":{"status":"blocked","message":"x"},"install":""" + Codex + "}");
@@ -90,7 +91,7 @@ public sealed class HarnessInstallScreenTests
     [Fact]
     public Task TheListRowsShowLiveLinesAndTheBandCountsEveryItem() => Ui.Run(async () =>
     {
-        var server = new Server { Codex = Present };
+        var server = new Server { Codex = Present, CodexAuth = """{"harness":"codex","auth":{"status":"failed","message":"x"}}""" };
         server.Extra["/api/ai-control"] = """{"control":{"paused":true,"state":"stopped","unconfirmedBotIds":[]}}""";
         server.Extra["/api/settings"] = """{"backgroundAgent":{"revision":"r1","selection":{"harness":"antigravity","model":"m","reasoningEffort":""}},"backgroundAgentNotice":"このAIは使えなくなりました。"}""";
         server.Extra["/api/user-rules"] = """{"text":""}""";
@@ -100,7 +101,7 @@ public sealed class HarnessInstallScreenTests
         await Until(() => Lines(window).Contains("このAIは使えなくなりました。"));
         // Rows: the stop row says 停止中 in its badge, the connection row says the host, the AI row has its own state.
         Assert.Contains(Lines(window), line => line == "停止中"); Assert.Contains(Lines(window), line => line == "localhost");
-        Assert.Contains(Lines(window), line => line == "Codexのログインが必要です");
+        Assert.Contains(Lines(window), line => line == "Codexの認証に失敗しました");
         // Band: AI (login), the summary AI (notice) and the stop, each once; 設定済み items are not in it.
         var band = ((SettingsWindow)window).AttentionBand.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text).ToList();
         Assert.Contains("要対応", band); Assert.Contains("チーム補助AI", band); Assert.Contains("全体停止", band); Assert.Contains("AIの認証と切替", band);
