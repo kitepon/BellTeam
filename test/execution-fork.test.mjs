@@ -54,6 +54,30 @@ test('local fork: fork_from launch, registry while running, answer then delivere
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
+test('fork names fit Aiterm while preserving the complete account or fallback parent', async t => {
+  const memberId = 'bot-aaaa1111'
+  const longMemberId = 'a'.repeat(64)
+  const cases = [
+    [memberId, `${memberId}-2nd-mx3x1zqi`, `${memberId}-2nd-mx3x1zqi`],
+    [memberId, `${memberId}-1st-fallback${'2'.repeat(32)}`, memberId],
+    [longMemberId, longMemberId, longMemberId.slice(0, 46)],
+  ]
+  const names = new Set()
+  for (const [id, session, prefix] of cases) {
+    const { root, calls, tracked, transport, member } = await fixture({ bot: { id, session } })
+    t.after(() => rm(root, { recursive: true, force: true }))
+    await transport.forkInquiry(member, 'question', { forkId: 'same-fork-id' })
+    const launch = calls.find(call => call.name === 'agent_launch').args
+    assert.match(launch.session_name, /^[a-z0-9-]{1,64}$/u)
+    assert.equal(launch.session_name.slice(0, -18), prefix)
+    assert.deepEqual(launch.fork_from, { session_id: session, fork_id: 'same-fork-id' })
+    assert.equal(names.has(launch.session_name), false)
+    names.add(launch.session_name)
+    await Promise.all(tracked)
+    assert.deepEqual(calls.at(-1).args, { session_id: launch.session_name })
+  }
+})
+
 test('a fork is launched with the main\'s saved model and effort (opusplan Bot: Opus in plan mode); a Bot without them passes neither', async () => {
   const withModel = await fixture({ bot: { model: 'opusplan', reasoningEffort: 'high' } })
   try {
