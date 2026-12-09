@@ -34,12 +34,24 @@ const INSTRUCTIONS = 'BellTeamのBot、プロフィール、アバター、予�
 
 // Bot ids the seat name can speak for: the name itself, then for an account seat
 // (`<botId>-<1st|2nd>-<base36>`, execution harness-accounts ACCOUNT_SLOTS) the Bot id before that suffix.
-// A fork session name (`<mainSession>-fork-<12hex>`) never speaks by name; only execution's forkSeat registry
+// A fork session name never speaks by name; only execution's forkSeat registry
 // or a fork credential makes it a seat (remote-seat-ingress.md SK02).
 export function seatCandidates(value) {
   if (typeof value !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(value) || value.includes('-fork-')) return []
   const account = /^(.+)-(?:1st|2nd)-[a-z0-9]+$/u.exec(value)?.[1]
   return account ? [value, account] : [value]
+}
+
+export async function seatCredentialMatches({ botId, sessionName, kind }, forkSeat) {
+  if (typeof botId !== 'string' || typeof sessionName !== 'string') return false
+  if (kind !== 'fork') return seatCandidates(sessionName).includes(botId)
+  const prefix = /^(.+)-fork-[0-9a-f]{12}$/u.exec(sessionName)?.[1]
+  const candidates = seatCandidates(prefix)
+  const matches = candidates.includes(botId)
+  if (!candidates.length || sessionName.length !== 64) return matches
+  // A full-length fork can have a truncated member prefix that is also another Bot's full ID.
+  const binding = await forkSeat(sessionName)
+  return binding ? binding.botId === botId && (matches || botId.startsWith(prefix)) : matches
 }
 
 export function seatBotId(request, bots) {

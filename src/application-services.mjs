@@ -55,7 +55,7 @@ import { createRunningExclusions } from './running-exclusions.mjs'
 import { createSeatCredentials } from './seat-credentials.mjs'
 import { createTerminalKeyHolder, TERMINAL_KEY_OPERATOR, TERMINAL_KEYS } from './terminal-key-holder.mjs'
 import { createCredentialRefresh } from './secret-credential-refresh.mjs'
-import { REMOTE_SEAT_MCP_PATH, seatCandidates } from './seat-mcp.mjs'
+import { REMOTE_SEAT_MCP_PATH, seatCredentialMatches } from './seat-mcp.mjs'
 import { TERMINALS_UNAVAILABLE } from './http-terminals-api.mjs'
 import { createTerminalKeys } from './terminals-mcp.mjs'
 import { createMessageViews } from './http-messages.mjs'
@@ -409,9 +409,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const bindSeatMcpSeen = read => { seatMcpSeen = read }
   const seatCredential = Object.freeze({
     async issue({ botId, sessionName, terminalId, kind = 'main' }) {
-      // SK03: a fork's name is <mainSession>-fork-<12hex>; its main part must speak for botId.
-      const named = kind === 'fork' ? /^(.+)-fork-[0-9a-f]{12}$/u.exec(sessionName)?.[1] : sessionName
-      if (!seatCandidates(named).includes(botId)) throw Object.assign(new Error('SEAT_CREDENTIAL_INVALID'), { code: 'SEAT_CREDENTIAL_INVALID', status: 400 })
+      if (!await seatCredentialMatches({ botId, sessionName, kind }, name => transport.forkSeat?.(name)))
+        throw Object.assign(new Error('SEAT_CREDENTIAL_INVALID'), { code: 'SEAT_CREDENTIAL_INVALID', status: 400 })
       if (!terminals) throw TERMINALS_UNAVAILABLE()
       const terminal = await terminals.registry.get(terminalId)
       if (!terminal) throw Object.assign(new Error('TERMINAL_NOT_FOUND'), { code: 'TERMINAL_NOT_FOUND', status: 404 })
