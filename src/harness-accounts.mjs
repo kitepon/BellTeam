@@ -412,7 +412,9 @@ export class HarnessAccounts {
   // that frees, a slot freeing when its last live limit ends. Used by dispatch to hold a delivery instead of calling the limited harness.
   async knownLimit(model) {
     const stamps = await this.stamps('claude')
-    const usable = ACCOUNT_SLOTS.filter(slot => stamps[slot] !== null && !this.signedOutEntry('claude', slot, stamps[slot]))
+    // No logged-in slot: the 1st is the effective one (resolveSlot's legacy fallback), so its own live limit still counts.
+    const loggedIn = ACCOUNT_SLOTS.filter(slot => stamps[slot] !== null && !this.signedOutEntry('claude', slot, stamps[slot]))
+    const usable = loggedIn.length ? loggedIn : ['1st']
     const resets = []
     for (const slot of usable) {
       const live = this.limitFor('claude', slot, model).filter(entry =>
@@ -421,7 +423,6 @@ export class HarnessAccounts {
       if (!live.length) return null
       resets.push(Math.max(...live.map(entry => entry.resetAt === null ? Infinity : Date.parse(entry.resetAt))))
     }
-    if (!resets.length) return null
     const at = Math.min(...resets)
     return { resetAt: Number.isFinite(at) ? new Date(at).toISOString() : null }
   }

@@ -1,4 +1,5 @@
 import { CurrentWork, watchCurrentTurn, interimStartCursor } from './current-work.mjs'
+import { parseLimitText } from './claude-limit-text.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import { MembersAdmission } from './members-admission.mjs'
 import { configurationError } from './configuration-request.mjs'
@@ -59,14 +60,17 @@ const sameFallbackSteps = (a, b) => Array.isArray(a) && Array.isArray(b)
   && a.length === b.length && a.every((step, index) => sameFallbackStep(step, b[index]))
 const antigravityThirdPartyStep = step => step?.harness === 'antigravity' && !/^gemini-/u.test(step.model ?? '')
 // skipAntigravity: the Antigravity account holds an unexpired individual-quota limit in the registry (one quota for every model).
+// skipAntigravity may also be a predicate (step => boolean): see fallbackSkip.
 function nextFallback(steps, after, exhausted = null, skipAntigravity = false) {
+  const skipped = typeof skipAntigravity === 'function' ? skipAntigravity : step => skipAntigravity && step.harness === 'antigravity'
   return steps.findIndex((step, index) => index > after
-    && !(skipAntigravity && step.harness === 'antigravity')
+    && !skipped(step)
     && !(exhausted?.vendor === 'antigravity' && exhausted.quotaGroup === 'third_party' && antigravityThirdPartyStep(step))
     && !steps.slice(0, index).some(previous =>
       previous.harness === step.harness && previous.model === step.model
       && (previous.reasoningEffort === undefined || step.reasoningEffort === undefined || previous.reasoningEffort === step.reasoningEffort)))
 }
+const patternSteps = record => record?.patterns?.flatMap(pattern => pattern.steps) ?? []
 function configuredFallback(bot, record, skipAntigravity = false) {
   const home = { harness: bot.harness, model: bot.model, reasoningEffort: bot.reasoningEffort ?? null }
   const steps = record?.patterns.find(({ steps: [first] }) => first.harness === home.harness && first.model === home.model
@@ -1946,11 +1950,12 @@ export class AitermTransport {
     job.completion.then(() => {
       this.continuation?.succeeded(bot.id, info.groupId ?? job.id)
       if (!fallbackSession(bot.id, delivery?.session)) this.accountTurnDone(bot)
-    }, error => {
+    }, async error => {
       if (fallbackSession(bot.id, job.nativeSession)) {
-        if (!job.stopped && !job.stopRequested && error?.recoveryFailure?.quotaExceeded
+        const claudeLimit = !job.stopped && !job.stopRequested && await this.recordFallbackClaudeLimit(bot, error, job.nativeSession)
+        if (!job.stopped && !job.stopRequested && (error?.recoveryFailure?.quotaExceeded || claudeLimit)
           && (!job.conversationGeneration || job.conversationGeneration === this.conversationAdmission?.capture().generation))
-          return this.trackCompletion(this.advanceFallback(bot, error.recoveryFailure, recoveryVersion))
+          return this.trackCompletion(this.advanceFallback(bot, claudeLimit ? { ...error.recoveryFailure, vendor: 'claude' } : error.recoveryFailure, recoveryVersion))
         return
       }
       const accountLimit = this.recordAccountLimit(bot, error) ?? this.recordAccountSignedOut(bot, error)
@@ -2992,18 +2997,31 @@ export class AitermTransport {
 
   async accountFallback(bot, { refreshOrder = false } = {}) {
     if (!this.claudeAccountBot(bot)) return this.homeAccountFallback(bot, { refreshOrder })
-    const skip = this.antigravityLimited()
     const current = await this.currentFallback(bot)
     if (current) {
       if (await this.accounts.freeSlot('claude', bot.model)) return null
+      // The running step is Antigravity and its account just became limited: move on from this step on the next delivery, even without refreshOrder.
+      if (current.steps[current.index].harness === 'antigravity' && this.antigravityLimited()) {
+        const index = nextFallback(current.steps, current.index, null, await this.fallbackSkip(bot, current.steps))
+        if (index !== -1) return { ...current, index }
+      }
       if (!refreshOrder || !this.rateLimitFallback) return current
       const record = await this.rateLimitFallback().catch(() => null)
-      const configured = configuredFallback(bot, record, skip)
+      const configured = configuredFallback(bot, record, await this.fallbackSkip(bot, patternSteps(record)))
       return configured && !sameFallbackSteps(current.steps, configured.steps) ? configured : current
     }
     if (!this.rateLimitFallback || await this.accounts.bothLimited?.(bot.model) !== true || !await this.ownerAccountDomain(bot)) return null
     const record = await this.rateLimitFallback().catch(() => null)
-    return await this.accounts.bothLimited(bot.model) === true ? configuredFallback(bot, record, skip) : null
+    return await this.accounts.bothLimited(bot.model) === true ? configuredFallback(bot, record, await this.fallbackSkip(bot, patternSteps(record))) : null
+  }
+
+  // Steps never chosen as a fallback: Antigravity while its account is limited, and a Claude step whose model has no usable slot left
+  // (an Antigravity-home member never jumps into a known-limited Claude slot). Claude limits count only on the Owner's account domain.
+  async fallbackSkip(bot, steps = []) {
+    const antigravity = this.antigravityLimited(), limited = new Set()
+    if (this.accounts?.bothLimited && steps.some(step => step.harness === 'claude') && await this.ownerAccountDomain(bot))
+      for (const step of steps) if (step.harness === 'claude' && !limited.has(step.model) && await this.accounts.bothLimited(step.model)) limited.add(step.model)
+    return step => antigravity && step.harness === 'antigravity' || step.harness === 'claude' && limited.has(step.model)
   }
 
   // The Antigravity account's individual quota is one registry limit (harness-accounts.md "Provider account limits"), read here only.
@@ -3018,11 +3036,12 @@ export class AitermTransport {
   // limit is gone (expired or reset by the Owner). The one routing decision for that account; no per-session copy of the limit.
   // refreshOrder (a delivery): a saved setting that differs from the running plan replaces it, as for Claude-home Bots.
   async homeAccountFallback(bot, { refreshOrder = false } = {}) {
-    if (!this.homeAccountBot(bot) || !this.antigravityLimited()) return null
+    if (!this.homeAccountBot(bot) || !this.antigravityLimited() || !await this.ownerAccountDomain(bot)) return null
     const current = await this.currentFallback(bot)
     if (current && !(refreshOrder && this.rateLimitFallback)) return current
     if (!this.rateLimitFallback) return null
-    const configured = configuredFallback(bot, await this.rateLimitFallback().catch(() => null), true)
+    const record = await this.rateLimitFallback().catch(() => null)
+    const configured = configuredFallback(bot, record, await this.fallbackSkip(bot, patternSteps(record)))
     return configured && !(current && sameFallbackSteps(current.steps, configured.steps)) ? configured : current
   }
 
@@ -3032,7 +3051,7 @@ export class AitermTransport {
     const { session_id: session, launch_id: launch } = failure
     bot = this.resolveBot?.(bot.id) ?? bot
     if (this.accountRecoveryAllowed?.() === false || !this.homeAccountBot(bot) || this.session(bot) !== session
-      || fallbackSession(bot.id, session) || !this.isIdle(bot.id)) return false
+      || fallbackSession(bot.id, session) || !this.isIdle(bot.id) || !await this.ownerAccountDomain(bot)) return false
     const observed = await this.observeForDispatch(bot)
     if (!observed || observed.exists && (observed.launch_id !== launch || observed.state === 'busy' || observed.pending_child_deliveries > 0)) return false
     await this.accounts.recordLimit({ harness: 'antigravity', slot: '1st', resetAt: failure.quotaResetAt, text: 'individual_quota_reached' })
@@ -3046,14 +3065,26 @@ export class AitermTransport {
     bot = this.resolveBot?.(bot.id) ?? bot
     const current = await this.currentFallback(bot, session)
     if (!current || current.steps[current.index].harness !== failure.vendor) return
-    if (failure.vendor === 'antigravity' && failure.quotaGroup === 'individual')
+    if (failure.vendor === 'antigravity' && failure.quotaGroup === 'individual' && await this.ownerAccountDomain(bot))
       await this.accounts?.recordLimit({ harness: 'antigravity', slot: '1st', resetAt: failure.quotaResetAt, text: 'individual_quota_reached' }).catch(() => {})
-    const index = nextFallback(current.steps, current.index, failure, this.antigravityLimited())
+    const index = nextFallback(current.steps, current.index, failure, await this.fallbackSkip(bot, current.steps))
     if (index === -1) return
     const check = () => this.requireStopVersion(bot.id, version)
     const observed = await this.observeForDispatch(bot, check)
     if (!observed || observed.exists && (observed.launch_id !== launch || observed.state === 'busy' || observed.pending_child_deliveries > 0)) return
     await this.switchAccount(bot, { advance: { current, index, session }, admissionCheck: check })
+  }
+
+  // A Claude step of a fallback plan (an Antigravity-home member, or a later step) hit a rate limit: record the slot's limit like a Claude-home
+  // seat does, so the plan advances instead of sticking. True only with Aiterm's recoveryFailure (the launch it must match), a Claude limit text that names its reset time (an ordinary throttle has none) and the Owner's account domain.
+  recordFallbackClaudeLimit(bot, error, session) {
+    if (!this.accounts || !error?.recoveryFailure || !parseLimitText(error.limitText ?? '').resetAt || !(error.waitOutcome === 'rate_limited' || error.failureCategory === 'rate_limited' || error.recoveryFailure.category === 'rate_limited')) return false
+    return this.currentFallback(bot, session).then(async plan => {
+      const step = plan?.steps[plan.index]
+      if (step?.harness !== 'claude' || !await this.ownerAccountDomain(bot)) return false
+      await this.accounts.recordLimit({ harness: 'claude', slot: this.accounts.seatSlot(bot.id) ?? '1st', model: step.model, text: error.limitText ?? error.message })
+      return true
+    }).catch(() => false)
   }
 
   // A seat's own limit signal -> registry entry for the slot it runs on. Returns {slot, recorded} or null.
