@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T04:42:47Z",
-  "expiresAt": "2026-12-16T04:42:47Z",
+  "publishedAt": "2026-12-09T06:12:14Z",
+  "expiresAt": "2026-12-16T06:12:14Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "36b15c153e1e5f9f349affca7a8e34456a6fad07",
-      "versionId": "c07c5317e723c538bf63c0b741c4e08157a78f690be40bbaf20b2ddf4147d9a1",
+      "sourceCommit": "80a0608c2f7abf8d7f291487edb54e77e8fbf833",
+      "versionId": "0034779fd9e34dcd322794f87a96dcf08c5bf7d738583a358158352158a0b3e4",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T012819Z/web-gateway-36b15c153e1e5f9f349affca7a8e34456a6fad07-linux-amd64.tar.gz",
-          "bytes": 5178377,
-          "sha256": "c07c5317e723c538bf63c0b741c4e08157a78f690be40bbaf20b2ddf4147d9a1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T051940Z/web-gateway-80a0608c2f7abf8d7f291487edb54e77e8fbf833-linux-amd64.tar.gz",
+          "bytes": 5181715,
+          "sha256": "0034779fd9e34dcd322794f87a96dcf08c5bf7d738583a358158352158a0b3e4"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T012819Z/web-gateway-36b15c153e1e5f9f349affca7a8e34456a6fad07-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11158,
-          "sha256": "cc1241b2335c6f45e9ae8b1db435ce21e4ea8232772c390f4f7bdddd29ff0372"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T051940Z/web-gateway-80a0608c2f7abf8d7f291487edb54e77e8fbf833-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10923,
+          "sha256": "96cbc682c6c1a9c067d2cd6c7eb95c37ead50e9d1875679ed9356482827b1067"
         },
-        "signerCommit": "36b15c153e1e5f9f349affca7a8e34456a6fad07"
+        "signerCommit": "80a0608c2f7abf8d7f291487edb54e77e8fbf833"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "画面の言語を切り替えると、更新・設定・席の承認・端末の文面もその言語で返します。"
+        "アカウントの利用上限表示と解除の互換性を保ちます。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "36b15c153e1e5f9f349affca7a8e34456a6fad07",
-      "versionId": "c481ab5aea0b1c53376df410fd89a9b605cbd73ffe2a6be035543aee152e390c",
+      "sourceCommit": "80a0608c2f7abf8d7f291487edb54e77e8fbf833",
+      "versionId": "659264eb6b66a243c62b5888f4b9af6085a2272310011347e0187703b146329e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T012819Z/web-gateway-36b15c153e1e5f9f349affca7a8e34456a6fad07-linux-arm64.tar.gz",
-          "bytes": 5178372,
-          "sha256": "c481ab5aea0b1c53376df410fd89a9b605cbd73ffe2a6be035543aee152e390c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T051940Z/web-gateway-80a0608c2f7abf8d7f291487edb54e77e8fbf833-linux-arm64.tar.gz",
+          "bytes": 5181711,
+          "sha256": "659264eb6b66a243c62b5888f4b9af6085a2272310011347e0187703b146329e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T012819Z/web-gateway-36b15c153e1e5f9f349affca7a8e34456a6fad07-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11017,
-          "sha256": "503968f25535891f5b24923b0e21f17da2c383c54c43d13cce5d55df6c06de58"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T051940Z/web-gateway-80a0608c2f7abf8d7f291487edb54e77e8fbf833-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10927,
+          "sha256": "8a06a3108b2e9cd7cdcb3053028db29c58f1e5d145ddd30ebe5ae7f70c024bd6"
         },
-        "signerCommit": "36b15c153e1e5f9f349affca7a8e34456a6fad07"
+        "signerCommit": "80a0608c2f7abf8d7f291487edb54e77e8fbf833"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,13 +482,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "画面の言語を切り替えると、更新・設定・席の承認・端末の文面もその言語で返します。"
+        "アカウントの利用上限表示と解除の互換性を保ちます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "86843400c2eb5c36c771fa7f2d8839f15768f9c2",
-      "versionId": "d483c16283c8686e41f38948adb3523f2d669b765f0573a5d4191c205c08bd79",
+      "sourceCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575",
+      "versionId": "7c4014045d0dc756cbdd056caa5d70a47c7eb3ef5999e74bd7f070ca4d910ef7",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T043653Z/execution-86843400c2eb5c36c771fa7f2d8839f15768f9c2-linux-amd64.tar.gz",
-          "bytes": 4068884,
-          "sha256": "d483c16283c8686e41f38948adb3523f2d669b765f0573a5d4191c205c08bd79"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T061106Z/execution-be2b4472fe50135aa87bf2bc60d9b00459570575-linux-amd64.tar.gz",
+          "bytes": 4069907,
+          "sha256": "7c4014045d0dc756cbdd056caa5d70a47c7eb3ef5999e74bd7f070ca4d910ef7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T043653Z/execution-86843400c2eb5c36c771fa7f2d8839f15768f9c2-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11036,
-          "sha256": "ca103a7d8ccdb93e286252f35db5a6fc2d32b588de0732b37015bc23c7739dbe"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T061106Z/execution-be2b4472fe50135aa87bf2bc60d9b00459570575-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10848,
+          "sha256": "346159e7f00645b49bd09c420162fedd2ba9caad3252712972d4595f3531cd76"
         },
-        "signerCommit": "86843400c2eb5c36c771fa7f2d8839f15768f9c2"
+        "signerCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,14 +515,14 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "利用上限に達した時の代替切り替えを見直しました。上限中の手順しか残っていない時や、Antigravity を本拠にしているメンバーも、呼び出さずに待ち、再開時刻は代替も含めて最も早い時刻になります。",
-        "入力前に利用上限で待機に入った依頼が、配信失敗として記録される問題を直しました。"
+        "利用上限の情報を共有し、上限に達した代替先への再送を避けます。",
+        "Grok と Cursor の代替起動を改善し、長い名前の分身も起動できるようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "86843400c2eb5c36c771fa7f2d8839f15768f9c2",
-      "versionId": "65a73619f2e7f516ee43a2d35c0aa50433efeb4453ac8c1dfdca4b9a8dd3a62e",
+      "sourceCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575",
+      "versionId": "9ff450a793ee5cdacf1cefdd50660b626f82d4b7fb3a67d916cefcfaae71b67e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -530,16 +530,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T043653Z/execution-86843400c2eb5c36c771fa7f2d8839f15768f9c2-linux-arm64.tar.gz",
-          "bytes": 4068884,
-          "sha256": "65a73619f2e7f516ee43a2d35c0aa50433efeb4453ac8c1dfdca4b9a8dd3a62e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T061106Z/execution-be2b4472fe50135aa87bf2bc60d9b00459570575-linux-arm64.tar.gz",
+          "bytes": 4069907,
+          "sha256": "9ff450a793ee5cdacf1cefdd50660b626f82d4b7fb3a67d916cefcfaae71b67e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T043653Z/execution-86843400c2eb5c36c771fa7f2d8839f15768f9c2-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10895,
-          "sha256": "68d0b850fcec4c83e479609354f6dd8a99558d2df60e5dff8d488fe93b861983"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T061106Z/execution-be2b4472fe50135aa87bf2bc60d9b00459570575-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10832,
+          "sha256": "bfcd2dcf946daca886cabddb819ec33170a64d54a7bfd8d8095ae583e3b2807a"
         },
-        "signerCommit": "86843400c2eb5c36c771fa7f2d8839f15768f9c2"
+        "signerCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -549,14 +549,14 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "利用上限に達した時の代替切り替えを見直しました。上限中の手順しか残っていない時や、Antigravity を本拠にしているメンバーも、呼び出さずに待ち、再開時刻は代替も含めて最も早い時刻になります。",
-        "入力前に利用上限で待機に入った依頼が、配信失敗として記録される問題を直しました。"
+        "利用上限の情報を共有し、上限に達した代替先への再送を避けます。",
+        "Grok と Cursor の代替起動を改善し、長い名前の分身も起動できるようにしました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "156f3b6b2be8b55ba379f44f0b8313082c6d2067",
-      "versionId": "88a9ae5224691fdb79e50798a10e3fcad320453a1242fd8632d390ae518f910f",
+      "sourceCommit": "9acd6b7bc5bb2cc58c54660100536d7adf1e1862",
+      "versionId": "8e26483a090c43099524dfed1e2b2ac0f3d795bc6406e3f35138d439feb85991",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -564,16 +564,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T035318Z/members-156f3b6b2be8b55ba379f44f0b8313082c6d2067-linux-amd64.tar.gz",
-          "bytes": 5195455,
-          "sha256": "88a9ae5224691fdb79e50798a10e3fcad320453a1242fd8632d390ae518f910f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T054207Z/members-9acd6b7bc5bb2cc58c54660100536d7adf1e1862-linux-amd64.tar.gz",
+          "bytes": 5197509,
+          "sha256": "8e26483a090c43099524dfed1e2b2ac0f3d795bc6406e3f35138d439feb85991"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T035318Z/members-156f3b6b2be8b55ba379f44f0b8313082c6d2067-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10812,
-          "sha256": "6d78772c0e3180291dca62ef64effd9b2cbd226e0574e7f8b7f733b4fcf3610a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T054207Z/members-9acd6b7bc5bb2cc58c54660100536d7adf1e1862-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11090,
+          "sha256": "d82d3f6097af923c84d48c4332f180aef60721ee1bdc228cb224f61049a908d8"
         },
-        "signerCommit": "156f3b6b2be8b55ba379f44f0b8313082c6d2067"
+        "signerCommit": "9acd6b7bc5bb2cc58c54660100536d7adf1e1862"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -590,13 +590,14 @@
         }
       },
       "changes": [
-        "Antigravity とリモートの席で、シェルの lattice が初期化前エラーで使えなくなる問題を直しました。"
+        "遠隔席の起動時に、参照できる BellTeam 文書を冒頭に表示します。",
+        "Bot 一覧の応答が遅いとき、処理ごとの経過時間を記録します。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "156f3b6b2be8b55ba379f44f0b8313082c6d2067",
-      "versionId": "54839f52871e0632ad09a5db4c363df4ad6b58800e5fded18571584106271106",
+      "sourceCommit": "9acd6b7bc5bb2cc58c54660100536d7adf1e1862",
+      "versionId": "4bed4ad5c3807f42f665e2b99c38d1a353251953cc317d59420aaf47d8258a72",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -604,16 +605,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T035318Z/members-156f3b6b2be8b55ba379f44f0b8313082c6d2067-linux-arm64.tar.gz",
-          "bytes": 5195454,
-          "sha256": "54839f52871e0632ad09a5db4c363df4ad6b58800e5fded18571584106271106"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T054207Z/members-9acd6b7bc5bb2cc58c54660100536d7adf1e1862-linux-arm64.tar.gz",
+          "bytes": 5197510,
+          "sha256": "4bed4ad5c3807f42f665e2b99c38d1a353251953cc317d59420aaf47d8258a72"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T035318Z/members-156f3b6b2be8b55ba379f44f0b8313082c6d2067-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10902,
-          "sha256": "224cdbf91393f3a5ceb7daf3771e323393f7dca2704440c2b79ae0d9ff2901fd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T054207Z/members-9acd6b7bc5bb2cc58c54660100536d7adf1e1862-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11094,
+          "sha256": "0d431d99c1d3278a566fbb03beadee01a69815d971ea4a6aa0a72c32577cbd1f"
         },
-        "signerCommit": "156f3b6b2be8b55ba379f44f0b8313082c6d2067"
+        "signerCommit": "9acd6b7bc5bb2cc58c54660100536d7adf1e1862"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +631,8 @@
         }
       },
       "changes": [
-        "Antigravity とリモートの席で、シェルの lattice が初期化前エラーで使えなくなる問題を直しました。"
+        "遠隔席の起動時に、参照できる BellTeam 文書を冒頭に表示します。",
+        "Bot 一覧の応答が遅いとき、処理ごとの経過時間を記録します。"
       ]
     },
     {
@@ -705,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "86843400c2eb5c36c771fa7f2d8839f15768f9c2",
-      "versionId": "sha256:3d1787f06c77b14d3d3dc395a7b3c35bcc4d6bef03c440914d931b9f0d165592",
+      "sourceCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575",
+      "versionId": "sha256:a29d15f7d7d33d261ef9f10223563f0731d3eae91c4f8ec79fc9d65971b51ba3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3d1787f06c77b14d3d3dc395a7b3c35bcc4d6bef03c440914d931b9f0d165592"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a29d15f7d7d33d261ef9f10223563f0731d3eae91c4f8ec79fc9d65971b51ba3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,22 +724,22 @@
         "containerUpdate": 1
       },
       "changes": [
-        "利用上限に達した時の代替切り替えを見直しました。上限中の手順しか残っていない時や、Antigravity を本拠にしているメンバーも、呼び出さずに待ち、再開時刻は代替も含めて最も早い時刻になります。",
-        "Antigravity とリモートの席で、シェルの lattice が初期化前エラーで使えなくなる問題を直しました。",
-        "入力前に利用上限で待機に入った依頼が、配信失敗として記録される問題を直しました。"
+        "Codex の再起動時に MCP 設定が重複する問題と、長い遠隔分身名で認証情報を発行できない問題を修正しました。",
+        "Bot 一覧のタイムアウトと分身起動の 503 を、本体の診断から切り分けられるようにしました。",
+        "Aiterm 0.70.158 を組み込み、Grok と Cursor の代替起動を更新しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "86843400c2eb5c36c771fa7f2d8839f15768f9c2",
-      "versionId": "sha256:3d1787f06c77b14d3d3dc395a7b3c35bcc4d6bef03c440914d931b9f0d165592",
+      "sourceCommit": "be2b4472fe50135aa87bf2bc60d9b00459570575",
+      "versionId": "sha256:a29d15f7d7d33d261ef9f10223563f0731d3eae91c4f8ec79fc9d65971b51ba3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3d1787f06c77b14d3d3dc395a7b3c35bcc4d6bef03c440914d931b9f0d165592"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a29d15f7d7d33d261ef9f10223563f0731d3eae91c4f8ec79fc9d65971b51ba3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,9 +748,9 @@
         "containerUpdate": 1
       },
       "changes": [
-        "利用上限に達した時の代替切り替えを見直しました。上限中の手順しか残っていない時や、Antigravity を本拠にしているメンバーも、呼び出さずに待ち、再開時刻は代替も含めて最も早い時刻になります。",
-        "Antigravity とリモートの席で、シェルの lattice が初期化前エラーで使えなくなる問題を直しました。",
-        "入力前に利用上限で待機に入った依頼が、配信失敗として記録される問題を直しました。"
+        "Codex の再起動時に MCP 設定が重複する問題と、長い遠隔分身名で認証情報を発行できない問題を修正しました。",
+        "Bot 一覧のタイムアウトと分身起動の 503 を、本体の診断から切り分けられるようにしました。",
+        "Aiterm 0.70.158 を組み込み、Grok と Cursor の代替起動を更新しました。"
       ]
     },
     {
