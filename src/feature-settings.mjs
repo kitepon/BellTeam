@@ -5,19 +5,20 @@ import { dirname, join } from 'node:path'
 import { isSupportedServerURL } from './server-address.mjs'
 import { writeAtomic } from './json-file.mjs'
 import { CLI_IDS } from './usage/harness-cli-notice.mjs'
+import { message } from './usage/messages.mjs'
 
 const features = [
-  { id: 'routing', title: 'AIによるルーム応答の振り分け', fields: [{ key: 'apiKey', label: 'TypeSafe APIキー', secret: true }] },
+  { id: 'routing', title: message('feature.routing.title'), fields: [{ key: 'apiKey', label: message('feature.routing.apiKey'), secret: true }] },
   // 2026-11-28: the bridge's bearer lives in the auth module (item http call-bridge-mcp-bellteam); BellTeam keeps the URL only.
-  { id: 'callBridge', title: '通話ブリッジ', fields: [{ key: 'url', label: 'MCP接続先URL', url: true }] },
+  { id: 'callBridge', title: message('feature.callBridge.title'), fields: [{ key: 'url', label: message('feature.callBridge.url'), url: true }] },
   { id: 'cloudflare', title: 'Cloudflare Access', fields: [
-    { key: 'teamDomain', label: 'チームドメイン', domain: true }, { key: 'audience', label: 'Audience' },
-    { key: 'publicUrl', label: '公開URL', url: true, optional: true },
+    { key: 'teamDomain', label: message('feature.cloudflare.teamDomain'), domain: true }, { key: 'audience', label: 'Audience' },
+    { key: 'publicUrl', label: message('feature.cloudflare.publicUrl'), url: true, optional: true },
   ] },
-  { id: 'diagnostics', title: '診断情報の連携', fields: [{ key: 'key', label: 'BugHubの合鍵', secret: true }] },
-  { id: 'notifications', title: 'プッシュ通知', fields: [{ key: 'relayUrl', label: '通知中継URL', url: true }] },
+  { id: 'diagnostics', title: message('feature.diagnostics.title'), fields: [{ key: 'key', label: message('feature.diagnostics.key'), secret: true }] },
+  { id: 'notifications', title: message('feature.notifications.title'), fields: [{ key: 'relayUrl', label: message('feature.notifications.relayUrl'), url: true }] },
   // a479: a plain switch, no fields; hidden until the Owner turns it on.
-  { id: 'thinkingDisplay', title: 'AIの考えの表示', fields: [] },
+  { id: 'thinkingDisplay', title: message('feature.thinkingDisplay.title'), fields: [] },
 ]
 // Features added after the first release; a stored file without them gains their disabled default.
 const lateFeatures = ['thinkingDisplay']
@@ -32,7 +33,7 @@ export class FeatureSettingsError extends Error {
 
 function definition(id) {
   const feature = features.find(item => item.id === id)
-  if (!feature) throw new FeatureSettingsError('FEATURE_NOT_FOUND', 404, '設定項目が見つかりません。')
+  if (!feature) throw new FeatureSettingsError('FEATURE_NOT_FOUND', 404, message('feature.notFound'))
   return feature
 }
 
@@ -46,22 +47,22 @@ function configured(feature, values) {
 
 function validateValues(feature, values) {
   if (!object(values) || Object.keys(values).some(key => !feature.fields.some(field => field.key === key))) {
-    throw new FeatureSettingsError('FEATURE_INPUT_INVALID', 400, '設定の項目が一致しません。')
+    throw new FeatureSettingsError('FEATURE_INPUT_INVALID', 400, message('feature.inputMismatch'))
   }
   for (const [key, value] of Object.entries(values)) {
     const field = feature.fields.find(item => item.key === key)
     if (typeof value !== 'string' || value.includes('\0')) {
-      throw new FeatureSettingsError('FEATURE_VALUE_INVALID', 400, '設定値は文字列で入力してください。')
+      throw new FeatureSettingsError('FEATURE_VALUE_INVALID', 400, message('feature.valueNotString'))
     }
     if (!value.trim()) continue
     if (field.url || field.domain) {
       let url
       try { url = new URL(field.domain ? `https://${value}` : value) }
-      catch { throw new FeatureSettingsError('FEATURE_VALUE_INVALID', 400, `${field.label}の形式が正しくありません。`) }
+      catch { throw new FeatureSettingsError('FEATURE_VALUE_INVALID', 400, message('feature.valueFormat', { label: field.label })) }
       if (!['http:', 'https:'].includes(url.protocol) || !url.hostname
         || (feature.id === 'notifications' && !isSupportedServerURL(url))
         || (field.domain && url.hostname !== value.toLowerCase())) {
-        throw new FeatureSettingsError('FEATURE_VALUE_INVALID', 400, `${field.label}の形式が正しくありません。`)
+        throw new FeatureSettingsError('FEATURE_VALUE_INVALID', 400, message('feature.valueFormat', { label: field.label }))
       }
     }
   }
@@ -88,7 +89,7 @@ export class FeatureSettings {
     if (text !== undefined) {
       try {
         const settings = JSON.parse(text)
-        if (!object(settings)) throw new Error('設定項目が一致しません。')
+        if (!object(settings)) throw new Error('FEATURE_SETTINGS_SHAPE')
         // a487n: Web push is gone (the browser version is abolished); an entry written by an older version is dropped.
         const droppedWebPush = Object.hasOwn(settings, 'webPush')
         delete settings.webPush
@@ -100,18 +101,18 @@ export class FeatureSettings {
         const droppedBridgeToken = object(settings.callBridge) && Object.hasOwn(settings.callBridge, 'token')
         if (droppedBridgeToken) delete settings.callBridge.token
         const missing = features.filter(feature => !Object.hasOwn(settings, feature.id))
-        if (missing.some(feature => !lateFeatures.includes(feature.id))) throw new Error('設定項目が一致しません。')
+        if (missing.some(feature => !lateFeatures.includes(feature.id))) throw new Error('FEATURE_SETTINGS_SHAPE')
         const expected = features.filter(feature => Object.hasOwn(settings, feature.id))
-        if (Object.keys(settings).length !== expected.length) throw new Error('設定項目が一致しません。')
+        if (Object.keys(settings).length !== expected.length) throw new Error('FEATURE_SETTINGS_SHAPE')
         for (const feature of expected) {
           const entry = settings[feature.id]
-          if (!object(entry) || typeof entry.enabled !== 'boolean') throw new Error('設定の形式が一致しません。')
+          if (!object(entry) || typeof entry.enabled !== 'boolean') throw new Error('FEATURE_SETTINGS_SHAPE')
           const { enabled, ...values } = entry
-          if (Object.keys(values).length !== feature.fields.length) throw new Error('設定項目が一致しません。')
+          if (Object.keys(values).length !== feature.fields.length) throw new Error('FEATURE_SETTINGS_SHAPE')
           validateValues(feature, values)
           if (enabled && !configured(feature, values)) {
             // 2026-11-27: "on with no relay URL" was the old direct-send state (an apns/config.json beside it); there is no direct send now, so it becomes off instead of a broken settings file.
-            if (feature.id !== 'notifications') throw new Error('有効な設定に必要な値がありません。')
+            if (feature.id !== 'notifications') throw new Error('FEATURE_SETTINGS_UNCONFIGURED')
             entry.enabled = false
             switchedOffNotifications = true
           }
@@ -120,11 +121,11 @@ export class FeatureSettings {
           enabled: false, ...Object.fromEntries(feature.fields.map(field => [field.key, ''])) }])) }
         if ((missing.length || droppedWebPush || droppedOnePassword || droppedBridgeToken || switchedOffNotifications) && !readOnly) await this.save(this.settings)
       } catch (cause) {
-        throw new FeatureSettingsError('FEATURE_SETTINGS_INVALID', 500, '保存済みの設定を読み取れません。', cause)
+        throw new FeatureSettingsError('FEATURE_SETTINGS_INVALID', 500, message('feature.settingsUnreadable'), cause)
       }
       return this.list()
     }
-    if (readOnly) throw new FeatureSettingsError('FEATURE_SETTINGS_MISSING', 503, '保存済みの設定がありません。')
+    if (readOnly) throw new FeatureSettingsError('FEATURE_SETTINGS_MISSING', 503, message('feature.settingsMissing'))
     const assignments = [
       ['routing', 'apiKey', 'TYPESAFE_API_KEY'], ['callBridge', 'url', 'BELLTEAM_CALL_BRIDGE_MCP_URL'],
       ['cloudflare', 'teamDomain', 'BELLTEAM_CF_TEAM_DOMAIN'], ['cloudflare', 'audience', 'BELLTEAM_CF_AUD'],
@@ -170,7 +171,7 @@ export class FeatureSettings {
     // recovered: the apply that failed worked on a retry; drop only that same error, a newer or different one stays.
     if (error?.recovered) { if (this.errors.get(id)?.code === error.code) this.errors.delete(id) }
     else if (!error) this.errors.delete(id)
-    else this.errors.set(id, { code: /^[A-Z_0-9]+$/u.test(error.code ?? '') ? error.code : 'FEATURE_APPLY_FAILED', message: '設定を保存しましたが、反映できませんでした。設定を確認して再度保存してください。' })
+    else this.errors.set(id, { code: /^[A-Z_0-9]+$/u.test(error.code ?? '') ? error.code : 'FEATURE_APPLY_FAILED', message: message('feature.applyFailed') })
   }
 
   update(id, input, { secretRequests, botId, allowSecretValues = false } = {}) {
@@ -178,34 +179,34 @@ export class FeatureSettings {
       const feature = definition(id)
       if (!object(input) || Object.keys(input).some(key => !['enabled', 'values', 'secretRequestId'].includes(key))
         || (input.enabled !== undefined && typeof input.enabled !== 'boolean')) {
-        throw new FeatureSettingsError('FEATURE_INPUT_INVALID', 400, '設定変更の形式が正しくありません。')
+        throw new FeatureSettingsError('FEATURE_INPUT_INVALID', 400, message('feature.changeFormat'))
       }
       const values = input.values === undefined ? {} : { ...input.values }
-      if (input.values !== undefined && !object(input.values)) throw new FeatureSettingsError('FEATURE_INPUT_INVALID', 400, '設定値の形式が正しくありません。')
+      if (input.values !== undefined && !object(input.values)) throw new FeatureSettingsError('FEATURE_INPUT_INVALID', 400, message('feature.valuesFormat'))
       validateValues(feature, values)
       const secret = feature.fields.find(field => field.secret)
       if (!allowSecretValues && feature.fields.some(field => field.secret && Object.hasOwn(values, field.key))) {
-        throw new FeatureSettingsError('FEATURE_SECRET_VALUE_FORBIDDEN', 400, '秘密情報は専用の入力画面から登録してください。')
+        throw new FeatureSettingsError('FEATURE_SECRET_VALUE_FORBIDDEN', 400, message('feature.secretForbidden'))
       }
       if (input.secretRequestId !== undefined) {
         if (!secret || Object.hasOwn(values, secret.key) || typeof input.secretRequestId !== 'string'
           || !input.secretRequestId || typeof botId !== 'string' || !botId || !secretRequests?.get) {
-          throw new FeatureSettingsError('FEATURE_SECRET_REQUEST_INVALID', 400, '提出済みの秘密入力依頼が必要です。')
+          throw new FeatureSettingsError('FEATURE_SECRET_REQUEST_INVALID', 400, message('feature.secretRequestRequired'))
         }
         try {
           const request = secretRequests.get(input.secretRequestId)
           if (request.toolId !== 'bellteam-settings' || request.botId !== botId || request.status !== 'submitted'
-            || !secretRequests.resolveValue && (typeof request.path !== 'string' || !request.path)) throw new Error('提出済みの対象依頼ではありません。')
+            || !secretRequests.resolveValue && (typeof request.path !== 'string' || !request.path)) throw new Error('FEATURE_SECRET_REQUEST_NOT_SUBMITTED')
           values[secret.key] = secretRequests.resolveValue ? await secretRequests.resolveValue(request.id) : await readFile(request.path, 'utf8')
-          if (!values[secret.key].trim()) throw new Error('提出値が空です。')
+          if (!values[secret.key].trim()) throw new Error('FEATURE_SECRET_VALUE_EMPTY')
           validateValues(feature, values)
         } catch (cause) {
-          throw new FeatureSettingsError('FEATURE_SECRET_REQUEST_INVALID', 400, '提出済みの秘密入力依頼を読み取れません。', cause)
+          throw new FeatureSettingsError('FEATURE_SECRET_REQUEST_INVALID', 400, message('feature.secretRequestUnreadable'), cause)
         }
       }
       const next = { ...this.settings[id], ...values, enabled: input.enabled ?? this.settings[id].enabled }
       if (next.enabled && !configured(feature, next)) {
-        throw new FeatureSettingsError('FEATURE_UNCONFIGURED', 400, '有効にするには必要な項目を登録してください。')
+        throw new FeatureSettingsError('FEATURE_UNCONFIGURED', 400, message('feature.unconfigured'))
       }
       const settings = { ...this.settings, [id]: next }
       await this.save(settings)
@@ -215,7 +216,7 @@ export class FeatureSettings {
       try { await this.onChange(id, this.configuration(id)) }
       catch (cause) {
         this.setError(id, cause)
-        throw new FeatureSettingsError('FEATURE_APPLY_FAILED', 500, '設定を保存しましたが、反映できませんでした。', cause)
+        throw new FeatureSettingsError('FEATURE_APPLY_FAILED', 500, message('feature.applyFailedShort'), cause)
       }
       return this.list().find(item => item.id === id)
     }
@@ -235,13 +236,13 @@ export class FeatureSettings {
 
 const fallbackSchema = 'bellteam.rate-limit-fallback.v1'
 const fallbackMessages = {
-  RATE_LIMIT_FALLBACK_INPUT_INVALID: 'フォールバック設定の入力形式を確認してください。',
-  RATE_LIMIT_FALLBACK_DUPLICATE_HOME: '同じハーネスとモデルに一致する通常設定が重複しています。',
-  RATE_LIMIT_FALLBACK_REVISION_CONFLICT: 'フォールバック設定が変更されました。読み直してから保存してください。',
-  RATE_LIMIT_FALLBACK_UNAVAILABLE: 'この版ではフォールバック設定を利用できません。',
-  RATE_LIMIT_FALLBACK_OWNER_REQUIRED: 'オーナーの設定画面から操作してください。',
-  RATE_LIMIT_FALLBACK_STATE_INVALID: '保存済みのフォールバック設定を読み取れません。',
-  RATE_LIMIT_FALLBACK_STATE_FAILED: 'フォールバック設定の読み書きに失敗しました。',
+  RATE_LIMIT_FALLBACK_INPUT_INVALID: message('fallback.inputInvalid'),
+  RATE_LIMIT_FALLBACK_DUPLICATE_HOME: message('fallback.duplicateHome'),
+  RATE_LIMIT_FALLBACK_REVISION_CONFLICT: message('fallback.revisionConflict'),
+  RATE_LIMIT_FALLBACK_UNAVAILABLE: message('fallback.unavailable'),
+  RATE_LIMIT_FALLBACK_OWNER_REQUIRED: message('settings.ownerRequired'),
+  RATE_LIMIT_FALLBACK_STATE_INVALID: message('fallback.stateInvalid'),
+  RATE_LIMIT_FALLBACK_STATE_FAILED: message('fallback.stateFailed'),
 }
 export const rateLimitFallbackError = (code, status = 400) => new FeatureSettingsError(code, status, fallbackMessages[code] ?? code)
 
