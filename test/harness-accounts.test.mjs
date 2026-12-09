@@ -472,3 +472,18 @@ test('bothLimited judges only logged-in slots: a signed-out 2nd does not block t
   await limit('2nd')
   assert.equal(await accounts.bothLimited('sonnet'), true) // both logged in and limited
 })
+
+test('knownLimit: earliest freeing usable slot, null when any usable slot is free or none is usable', async t => {
+  const { home, accounts, advance } = await setup(t)
+  const token = async slot => { await mkdir(join(home, `.bellteam-accounts/claude/${slot}`), { recursive: true }); await writeFile(join(home, `.bellteam-accounts/claude/${slot}/oauth-token`), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') }
+  const limit = (slot, text) => accounts.recordLimit({ harness: 'claude', slot, model: 'sonnet', text })
+  assert.equal(await accounts.knownLimit('sonnet'), null)
+  await token('1st'); await token('2nd')
+  const first = await limit('1st', "You've hit your weekly limit · resets Nov 10, 8am (UTC)")
+  assert.equal(await accounts.knownLimit('sonnet'), null) // 2nd free
+  await limit('2nd', "You've hit your weekly limit · resets Nov 9, 8am (UTC)")
+  assert.equal((await accounts.knownLimit('sonnet')).resetAt, '2026-11-09T08:00:00.000Z') // the 2nd frees first
+  assert.equal(first.resetAt, '2026-11-10T08:00:00.000Z')
+  await advance(21 * 3600_000) // past the 2nd's reset: the hold self-exits
+  assert.equal(await accounts.knownLimit('sonnet'), null)
+})

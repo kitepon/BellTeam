@@ -406,12 +406,24 @@ export class HarnessAccounts {
 
   // Only positively identified limits may change the provider. The normal Claude slot policy also handles ambiguous reports.
   // Judged over the logged-in slots only (resolveSlot's usable set): a signed-out 2nd never blocks the fallback. No usable slot: false.
-  async bothLimited(model) {
+  async bothLimited(model) { return await this.knownLimit(model) !== null }
+
+  // null, or { resetAt } (ISO, null = unknown) when every usable slot has a live confirmed limit for this model: the earliest slot
+  // that frees, a slot freeing when its last live limit ends. Used by dispatch to hold a delivery instead of calling the limited harness.
+  async knownLimit(model) {
     const stamps = await this.stamps('claude')
     const usable = ACCOUNT_SLOTS.filter(slot => stamps[slot] !== null && !this.signedOutEntry('claude', slot, stamps[slot]))
-    return usable.length > 0 && usable.every(slot => this.limitFor('claude', slot, model).some(entry =>
-      (entry.scopeConfirmed === true || entry.resetSource === 'usage' || parseLimitText(entry.text).scope === entry.scope)
-      && (entry.resetAt === null || Date.parse(entry.resetAt) > this.now())))
+    const resets = []
+    for (const slot of usable) {
+      const live = this.limitFor('claude', slot, model).filter(entry =>
+        (entry.scopeConfirmed === true || entry.resetSource === 'usage' || parseLimitText(entry.text).scope === entry.scope)
+        && (entry.resetAt === null || Date.parse(entry.resetAt) > this.now()))
+      if (!live.length) return null
+      resets.push(Math.max(...live.map(entry => entry.resetAt === null ? Infinity : Date.parse(entry.resetAt))))
+    }
+    if (!resets.length) return null
+    const at = Math.min(...resets)
+    return { resetAt: Number.isFinite(at) ? new Date(at).toISOString() : null }
   }
 
   // Never refuses: with every slot limited for this scope, the earliest known reset wins.

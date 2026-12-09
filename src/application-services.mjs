@@ -562,6 +562,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   if (!usageAssembly) await onboarding.initialize()
   // Claude 1st/2nd accounts (harness-accounts.md); an engine without them leaves this null.
   const accounts = execution?.accounts ?? null
+  // durable-receipt.md "Rate-limit wait": a limit ending early (slot freed, Owner reset, login) re-asks the held deliveries once; a still-limited one answers the wait again.
+  accounts?.watch?.(() => directMessages.receipts.releaseRateLimitWait())
   const harnessAuth = usage?.harnessAuth ?? new HarnessAuth({ bots, client: transport.client, accounts })
   let pollTimer = null, pollWork = null
   const pollConversation = () => {

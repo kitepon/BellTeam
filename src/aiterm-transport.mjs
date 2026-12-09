@@ -2648,6 +2648,13 @@ export class AitermTransport {
         const refreshOrder = !setupTest && !accountContinuation
         const fallback = await this.accountFallback(bot, { refreshOrder })
         const current = await this.currentFallback(bot, session)
+        // Owner 2026-12-09: a harness BellTeam already knows is limited, with no fallback step, is not called. Nothing is sent to Aiterm;
+        // the receipt keeps the same ID queued until resetAt or releaseRateLimitWait (durable-receipt.md "Rate-limit wait").
+        if (!fallback && !setupTest && this.claudeAccountBot(bot) && await this.ownerAccountDomain(bot)) {
+          const limited = await this.accounts.knownLimit?.(bot.model)
+          if (limited) throw Object.assign(new Error('BOT_RATE_LIMIT_WAIT: every usable Claude slot is limited and no fallback step exists'),
+            { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt: limited.resetAt })
+        }
         const renew = !fallback && this.claudeAccountBot(bot) && await this.accounts.renewDue(bot.id, 'claude', bot.model)
         if (fallback !== current || !fallback && fallbackSession(bot.id, session) || renew) {
           const observed = await this.observeForDispatch(bot, check)
