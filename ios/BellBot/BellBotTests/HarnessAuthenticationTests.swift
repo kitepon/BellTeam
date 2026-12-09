@@ -122,7 +122,7 @@ final class HarnessAuthenticationTests: XCTestCase {
         }, slot: "2nd")
         try await second.remove()
         XCTAssertEqual(second.auth?.status, .blocked)
-        XCTAssertEqual(claudeLog.paths, ["DELETE /api/accounts/claude/2nd/login", "GET /api/harness-auth/claude"])
+        XCTAssertEqual(claudeLog.paths, ["DELETE /api/accounts/claude/2nd/login", "GET /api/harness-auth/claude?slot=2nd"])
     }
 
     func testFailedStartIsNotRetriedOrReportedAsStarted() async throws {
@@ -309,14 +309,14 @@ final class HarnessAuthenticationTests: XCTestCase {
             }
             return (200, #"{"slot":"2nd","clearedScopes":[],"limits":[{"scope":"sonnet","limitId":"newer"}]}"#)
         }
-        let list: HarnessAccountsResponse = try await api.get("/api/accounts")
+        let list: HarnessAccountsResponse = try await api.get(HarnessAccountsResponse.exactPath)
         let selected = try XCTUnwrap(list.harnesses.first?.slots.last)
         let request = try XCTUnwrap(AccountLimitResetRequest(slot: selected))
         let result = try await api.resetAccountLimits(request)
         XCTAssertEqual(result.slot, "2nd")
         XCTAssertTrue(result.clearedScopes.isEmpty)
         XCTAssertEqual(result.limits.map(\.limitId), ["newer"])
-        XCTAssertEqual(log.paths, ["GET /api/accounts", "POST /api/accounts/claude/2nd/limits/reset"])
+        XCTAssertEqual(log.paths, ["GET /api/accounts?limitScopes=exact", "POST /api/accounts/claude/2nd/limits/reset?limitScopes=exact"])
         let body = try JSONDecoder().decode([String: [[String: String]]].self, from: Data(XCTUnwrap(log.bodies.last).utf8))
         XCTAssertEqual(body, ["observedLimits": [["scope": "sonnet", "limitId": "observed"]]])
     }
@@ -335,7 +335,7 @@ final class HarnessAuthenticationTests: XCTestCase {
                 XCTAssertEqual(received, status)
                 XCTAssertEqual(message, code)
             }
-            XCTAssertEqual(log.paths, ["POST /api/accounts/claude/1st/limits/reset"])
+            XCTAssertEqual(log.paths, ["POST /api/accounts/claude/1st/limits/reset?limitScopes=exact"])
         }
     }
 
@@ -387,7 +387,9 @@ private final class RequestLog {
     var paths: [String] { lock.withLock { records.map(\.0) } }
     var bodies: [String] { lock.withLock { records.map(\.1) } }
     func append(_ request: URLRequest, body: String) {
-        lock.withLock { records.append(("\(request.httpMethod!) \(request.url!.path)", body)) }
+        let url = request.url!
+        let query = url.query.map { "?" + $0 } ?? ""
+        lock.withLock { records.append(("\(request.httpMethod!) \(url.path)\(query)", body)) }
     }
 }
 

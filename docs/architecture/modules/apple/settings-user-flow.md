@@ -61,7 +61,7 @@ flowchart TD
 | プロフィール | 名前・紹介・写真・リンクを直す | `store.owner`、SSE `owner` | `PATCH /api/owner` | サーバー（Owner） |
 | チームの決まり | 決まりを項目ごとに読み、全文を編集する | `GET /api/user-rules`（ホームとページが同じ値を共有） | `PUT /api/user-rules` | サーバー（規範） |
 | 禁止ルール | AIが実行・書き込みの前に守らされる禁止ルール | `GET /api/ratchet-rules` | `PUT/DELETE /api/ratchet-rules` | サーバー |
-| AIの認証と切替 | AIごとの公式認証と、利用制限時のフォールバック | `GET /api/harness-auth`、`GET /api/harness-auth/:h[?slot=2nd]`、`GET /api/accounts`、`GET /api/settings/rateLimitFallback`、`GET /api/models`、SSE `settings` | `POST /api/harness-auth/:h/{start,input,cancel}[?slot=2nd]`、`PATCH /api/settings/rateLimitFallback` | サーバー（Aiterm・公式CLI・Usage） |
+| AIの認証と切替 | AIごとの公式認証と、利用制限時のフォールバック | `GET /api/harness-auth`、`GET /api/harness-auth/:h[?slot=2nd]`、`GET /api/accounts?limitScopes=exact`、`GET /api/settings/rateLimitFallback`、`GET /api/models`、SSE `settings` | `POST /api/harness-auth/:h/{start,input,cancel}[?slot=2nd]`、`PATCH /api/settings/rateLimitFallback`、`POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact` | サーバー（Aiterm・公式CLI・Usage） |
 | チーム補助AI | 要約用のAI・モデル・エフォートと応答振り分け（`routing`） | `GET /api/settings`の`backgroundAgent`・`routing`、`GET /api/models` | `PATCH /api/settings/backgroundAgent`、`PATCH /api/settings/routing` | サーバー |
 | 端末 | 外のMac/PCの登録・つながるか・鍵 | `GET /api/terminals`、`GET /api/terminals/:id/folders` | `PUT/DELETE /api/terminals/:id`、`POST …/check`、`…/trust`、`…/keys`、`…/authorize` | サーバー（つながるかは確認した時だけ） |
 | 通知 | この端末を通知先にし、サーバーの通知送信（`notifications`）を設定する | `GET /api/settings`（通知の送信）、端末の通知許可（OS）、`BellNotifications`の登録結果 | `POST /api/notifications/register`、`PATCH /api/settings/notifications` | サーバーの機能設定＋この端末 |
@@ -76,7 +76,7 @@ flowchart TD
 
 ### Fallback page
 
-The Mac settings pane is the reference. iPhone opens the same page from the settings list. The list shows the home selection and the ordered fallback targets for each pattern. The pattern editor offers CLI, model, and effort pickers. The first step is the home selection. Following steps are tried in order. Each pattern can contain up to five steps and the shared list can contain up to ten patterns. Moves and removals are available from the corresponding item menu. The editor applies changes to the page draft. The page Save action applies the entire draft to the server.
+The Mac settings pane is the reference. iPhone opens the same page from the settings list. The list shows the home selection and the ordered fallback targets for each pattern. When the home step is limited, the first usable fallback row is highlighted. The pattern editor offers CLI, model, and effort pickers. The first step is the home selection. Following steps are tried in order. Each pattern can contain up to five steps and the shared list can contain up to ten patterns. Moves and removals are available from the corresponding item menu. The editor applies changes to the page draft. The page Save action applies the entire draft to the server.
 
 An invalid draft explains what to fix. A home with no effort filter overlaps every effort for that CLI and model. A concurrent change keeps the draft and shows the latest saved list for review. The user can take the saved list or explicitly overwrite it with the draft. Further concurrent changes return to the same review state.
 

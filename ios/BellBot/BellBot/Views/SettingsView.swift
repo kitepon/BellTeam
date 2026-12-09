@@ -470,12 +470,7 @@ struct SettingsPageView: View {
             case .profile: ProfileEditor()
             case .rules: UserRulesPage()
             case .ratchet: RatchetRulesPage()
-            case .ai:
-                SettingsCardPage(page: page) {
-                    HarnessAuthenticationList()
-                    RateLimitFallbackView().id(store.serverURL)
-                    MemoryBudgetView().id(store.serverURL)
-                }
+            case .ai: AISettingsPage().id(store.serverURL)
             case .summary: BackgroundAgentEditor()
             case .terminals: TerminalListPage()
             case .notifications: NotificationSettingsPage()
@@ -495,6 +490,18 @@ struct SettingsPageView: View {
         }
         .navigationTitle(page.title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct AISettingsPage: View {
+    @State private var accounts: [HarnessAccounts] = []
+
+    var body: some View {
+        SettingsCardPage(page: .ai) {
+            HarnessAuthenticationList(accounts: $accounts)
+            RateLimitFallbackView(accounts: accounts)
+            MemoryBudgetView()
+        }
     }
 }
 

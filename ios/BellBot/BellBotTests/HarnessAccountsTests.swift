@@ -5,11 +5,12 @@ import XCTest
 final class HarnessAccountsTests: XCTestCase {
     private let now = ISO8601DateFormatter().date(from: "2026-11-08T12:00:00Z")! // 21:00 JST
 
-    func testLimitTextsFollowTheContract() {
-        XCTAssertEqual(AccountText.limit(AccountLimit(scope: "all", resetAt: "2026-11-08T13:30:00.000Z"), now: now), "上限中 (22:30に解除)")
-        XCTAssertEqual(AccountText.limit(AccountLimit(scope: "fable", resetAt: "2026-11-08T14:00:00.000Z"), now: now), "Fableのみ上限中 (23:00に解除)")
-        XCTAssertEqual(AccountText.limit(AccountLimit(scope: "opus", resetAt: "2026-11-09T23:00:00.000Z"), now: now), "Opusのみ上限中 (11/10 08:00に解除)", "今日でなければ日付も")
-        XCTAssertEqual(AccountText.limit(AccountLimit(scope: "all", resetAt: nil), now: now), "上限中 (解除時刻不明)")
+    func testExactScopesShowTheirOwnRecoveryDates() {
+        XCTAssertEqual(AccountText.scopedLimit(.init(scope: "all", resetAt: nil)), "全モデル · 解除時刻不明")
+        XCTAssertEqual(AccountText.scopedLimit(.init(scope: "third_party", resetAt: nil)), "サードパーティ製モデル · 解除時刻不明")
+        XCTAssertEqual(AccountText.scopedLimit(.init(scope: "other_models:cursor-smart", resetAt: nil)), "cursor-smart · 解除時刻不明")
+        let formatted = now.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(AppLanguage.locale))
+        XCTAssertEqual(AccountText.scopedLimit(.init(scope: "sonnet", resetAt: "2026-11-08T12:00:00Z")), "Sonnet · \(formatted)に解除")
     }
 
     func testSeatAndBannerTexts() {
@@ -27,7 +28,7 @@ final class HarnessAccountsTests: XCTestCase {
         XCTAssertEqual(AccountText.limitLine([fable, all], runningOnOther: "2つ目", now: now), "上限中・22:30に戻ります（いまは2つ目で動いています）", "上限は1行、全モデルの時刻")
         XCTAssertEqual(AccountText.limitLine([fable], now: now), "Fableが上限中・23:00に戻ります")
         XCTAssertEqual(AccountText.limitLine([AccountLimit(scope: "all", resetAt: nil)], now: now), "上限中・戻る時刻は分かりません")
-        XCTAssertEqual(AccountText.bothLimited(AllLimitedScope(scope: "fable", earliestResetAt: nil), now: now),
+        XCTAssertEqual(AccountText.bothLimited(AllLimitedScope(scope: "fable", earliestResetAt: nil)),
                        "1つ目と2つ目のアカウントがどちらもFableが上限中です（解除時刻不明）")
     }
 

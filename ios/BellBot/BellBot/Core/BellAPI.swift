@@ -228,7 +228,7 @@ final class BellAPI {
 
     func resetAccountLimits(_ reset: AccountLimitResetRequest) async throws -> AccountLimitResetResult {
         let result: AccountLimitResetResult = try await protectedJSON(
-            path: "/api/accounts/\(reset.harness)/\(reset.slot)/limits/reset", method: "POST", body: reset
+            path: "/api/accounts/\(reset.harness)/\(reset.slot)/limits/reset?limitScopes=exact", method: "POST", body: reset
         )
         guard result.slot == reset.slot else { throw BellAPIError.invalidResponse }
         return result

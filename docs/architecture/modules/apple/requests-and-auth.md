@@ -114,13 +114,14 @@ flowchart TD
 ```mermaid
 flowchart TD
   Settings["設定のHarnessAuthenticationList"] --> List["GET /api/harness-auth"]
-  Settings --> Accounts["GET /api/accounts<br/>404は旧本体で従来の1行<br/>失敗は理由を出し2〜60秒で読み直す"]
+  Settings --> Accounts["GET /api/accounts?limitScopes=exact<br/>404は旧本体で従来の1行<br/>失敗は理由を出し2〜60秒で読み直す"]
   List --> Row["各RowがGET /api/harness-auth/:harness<br/>checking / unavailable / known"]
-  Accounts --> Claude["ClaudeAccountsCard<br/>1つ目/2つ目のアカウントの行（呼び名はWebと共通）：認証の札（AuthenticationProgress）・メール（この画面だけ、Root裁定）<br/>モデルごとの上限と解除時刻（日本時間）・使用中のメンバー<br/>allLimitedの帯（使い分けの切替は無い）"]
-  Accounts --> Antigravity["antigravityの行（旧本体には無い）<br/>AIの行の下に「Antigravityは利用上限です。解除予定: …」<br/>ホームと認証画面の上限の一行にも出す"]
+  Accounts --> Claude["ClaudeAccountsCard<br/>1つ目/2つ目のアカウントの行（呼び名はWebと共通）：認証の札（AuthenticationProgress）・メール（この画面だけ、Root裁定）<br/>各制限の範囲と復旧日時・使用中のメンバー<br/>allLimitedの帯（使い分けの切替は無い）"]
+  Accounts --> Other["Antigravity・Codex・Grok・Cursor<br/>AIの行の下に各制限の範囲と復旧日時"]
+  Accounts -->|Claude knownLimited and other provider scopes| Patterns["Fallback Patterns: highlight the first usable step after a limited home"]
   Claude --> ConfirmReset["AccountLimitResetControl（上限中のアカウントごと）<br/>対象枠のアカウントと制限を確認"]
-  Antigravity --> ConfirmReset
-  ConfirmReset --> Reset["POST /api/accounts/:harness/:slot/limits/reset<br/>harnessは claude か antigravity。確認画面で固定した scope / limitId"]
+  Other --> ConfirmReset
+  ConfirmReset --> Reset["POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact<br/>Confirmed scope and limitId for the selected account"]
   Reset --> ResetResult["解除件数・残った制限を対象枠に表示"]
   ResetResult --> Accounts
   Claude --> SlotView["HarnessAuthenticationView(slot)<br/>2ndは .../claude?slot=2nd"]
@@ -136,7 +137,7 @@ flowchart TD
   Cancel --> Auth
 ```
 
-[HarnessAuthenticationFlow](../../../../ios/BellBot/BellBot/Core/HarnessAuthenticationFlow.swift#L6)がauth/started/busy/needsRefresh/requestSequenceを所有する。Owner の「認証を削除」は`flow.remove()`で、Claudeは`DELETE /api/accounts/claude/{slot ?? 1st}/login`のあと状態をGETし直し、他のAIは`POST /api/harness-auth/:harness/remove`が返す未認証の状態を適用する（確認の文言に、Claudeでは動いているメンバーは再起動まで今の認証で動くと書く。旧本体の404などは操作の失敗として画面に理由を出す）。Claudeの2ndアカウントはflowの`slot`で、GET・start・input・cancelのすべてに`?slot=2nd`を付ける（1stは付けず従来どおり）。アカウントの形・文言は[harness-accounts](../execution/harness-accounts.md)が正本で、表示は`Core/HarnessAccounts.swift`の`AccountText`（上限中 (HH:MMに解除)／Fableのみ上限中 (23:00に解除)／解除時刻不明、日本時間・今日以外は日付付き）。使い分けの規則・切替は無い（Owner裁定 2026-11-09）：1stが上限のモデルだけ2ndで動き、解除か上限でないモデルで1stへ戻るのは本体が決め、アプリは表示だけ。`rules`と`preferredSlot`は読まない。SSEの変化（eventRevision）でアカウントを読み直す。404は旧本体で従来の1行、それ以外の失敗は前に読めた行を残して理由を出し、2・4・8…秒（上限60秒）で読み直し続ける（「一覧を更新」は待たずに読む）。行の下に使用中のメンバーを名簿の名前で出す。メンバーのプロフィールのAI欄は、Bot項目に`account`がある時だけ「アカウント」行（いま動いているアカウント）を出す。Rowの失敗はunavailable（未認証とは表示しない）、認証失敗はrequireLogin。開始可否と警告はHarnessAuthenticationOptionのreloginSupported/startWarningと現在statusから決める。
+[HarnessAuthenticationFlow](../../../../ios/BellBot/BellBot/Core/HarnessAuthenticationFlow.swift#L6)がauth/started/busy/needsRefresh/requestSequenceを所有する。Owner の「認証を削除」は`flow.remove()`で、Claudeは`DELETE /api/accounts/claude/{slot ?? 1st}/login`のあと状態をGETし直し、他のAIは`POST /api/harness-auth/:harness/remove`が返す未認証の状態を適用する（確認の文言に、Claudeでは動いているメンバーは再起動まで今の認証で動くと書く。旧本体の404などは操作の失敗として画面に理由を出す）。Claudeの2ndアカウントはflowの`slot`で、GET・start・input・cancelのすべてに`?slot=2nd`を付ける（1stは付けず従来どおり）。アカウントの形・文言は[harness-accounts](../execution/harness-accounts.md)が正本で、表示は`Core/HarnessAccounts.swift`の`AccountText`（各制限に範囲と端末時刻の復旧日時。日時が不明なら「解除時刻不明」）。使い分けの規則・切替は無い（Owner裁定 2026-11-09）：1stが上限のモデルだけ2ndで動き、解除か上限でないモデルで1stへ戻るのは本体が決め、アプリは表示だけ。`rules`と`preferredSlot`は読まない。SSEの変化（eventRevision）でアカウントを読み直す。404は旧本体で従来の1行、それ以外の失敗は前に読めた行を残して理由を出し、2・4・8…秒（上限60秒）で読み直し続ける（「一覧を更新」は待たずに読む）。行に使用中のメンバーの人数を表示する。メンバーのプロフィールのAI欄は、Bot項目に`account`がある時だけ「アカウント」行（いま動いているアカウント）を出す。Rowの失敗はunavailable（未認証とは表示しない）、認証失敗はrequireLogin。開始可否と警告はHarnessAuthenticationOptionのreloginSupported/startWarningと現在statusから決める。
 
 - refreshはbusyならthrow。sequenceを進め、成功でneedsRefreshを消す。pollはbusy/needsRefresh中はreturnし、GET後に取消とsequenceを確認。古い成功/失敗は採用しない。
 - start/respond/cancelはperformがbusyを立て、mutationでsequenceを進める。start応答でstartedを決定。respondは失敗でneedsRefreshを立て、明示更新まで操作を止める。
@@ -144,7 +145,7 @@ flowchart TD
 - viewのpollingはactive・進行中の段階（`AuthenticationProgress.inProgress`：waitingSite/waitingCode/confirming。status=waitingでもstage=failedは失敗で読み直さない）・error無し・非busyだけ。view task/scene変更でpoll taskが取消され、inputはscene非active/auth変更/終了/run開始で消える。画面を閉じるだけではcancel POSTを呼ばない。
 - 変更の結果不明はoperationFailureMessage。自動POST再送はない。公式のauthenticatedは取得応答の状態であり、AppleがCLIの認証を自ら判定した値ではない。
 
-### Claude の利用制限リセットを反映する
+### Reflect a provider’s account limit reset
 
 ```mermaid
 stateDiagram-v2
@@ -158,7 +159,7 @@ stateDiagram-v2
   Result --> AccountList: 一覧を読み直す
 ```
 
-ボタン・確認・結果の状態は`AccountLimitResetControl`（`Views/HarnessAuthenticationView.swift`）がアカウントごとに持ち、送信は`BellAPI.resetAccountLimits`一つ。Antigravityの行の解除予定は`AccountText.antigravityLimitLine`（いちばん早い時刻、日本時間）。「AIの認証」の Claude の行と Antigravity のアカウントの行（個人の利用上限を `GET /api/accounts` の `antigravity` の行の `limits` で受ける。実行モジュールの [アカウント台帳](../execution/harness-accounts.md#provider-account-limits-antigravity-2026-12-04) が唯一の記録）で、公式側のリセットを BellTeam に反映する。確認に表示した枠と制限を保持し、同じ接続先とセッションで確認した時だけ、それぞれの `scope` と不透明な `limitId` を [Owner HTTP](../integration/README.md#account-limit-reset) へ一度送る。観測 ID のない枠では操作できない。応答の解除件数と残った制限を対象枠に表示する。解除件数が 0 の応答も結果として扱う。成功後や結果が分からない失敗の後は一覧を読み直し、普段は設定 SSE で更新を受け取る。新しい観測を使うには改めて利用者の確認が必要。旧本体・Execution が 404 を返す時は、この画面で操作を利用できないことを伝える。
+`HarnessAuthenticationList` reads the exact account snapshot on entry, settings events, and after reset. The AI settings page shares that snapshot with the fallback patterns. Each account displays each recorded limit separately, including its scope and the recovery date and time in the device’s time zone and app language. An absent date is displayed as unknown. `AccountLimitResetControl` owns confirmation and result state per account. `BellAPI.resetAccountLimits` submits the exact `{scope, limitId}` pairs captured at confirmation to the [account reset HTTP contract](../integration/README.md#account-limit-reset). The request is made once for the confirmed server and session. A successful or unconfirmed result triggers a fresh read. An older body can return fewer harnesses or a 404. Limits without observation IDs are display-only.
 
 ### 表示する認証の段階（状態機械）
 
@@ -204,7 +205,7 @@ stateDiagram-v2
 | failed | 失敗 | 認証し直す | 認証できませんでした。理由：サーバーの`message`（無ければ「理由は返されませんでした。」） |
 | needsLogin | ログインが必要 | 認証する | ログインし直してください。「認証する」から公式サイトで認証します。 |
 
-- 行の主ボタン（紫の丸）は利用者の操作が要る段階（needsLogin・failed・waitingSite・waitingCode）だけ（Root review 2026-11-11 A）。Claudeの行はログインの札と別に、上限を1行（`AccountText.limitLine`：「上限中・11/13 17:00に戻ります（いまは2ndで動いています）」）、使用中は人数だけ。数はBot項目の`account`（本体の`transport.seatAccount`）で、そのslotで今動いているメンバーを数える（`AccountText.slotUsers`：「いま51人がこのアカウントで動いています」）。見出しの「N人が使用」（そのAIのメンバー）と1つ目・2つ目の和が一致する（Root 2026-11-12）。`/api/accounts`の`seats`は最後に起動した記録で、今は別のAIのメンバーも含むため数に使わない（どのBotにも`account`が無い旧本体だけ従来の「N人が使用」）。
+- 行の主ボタン（紫の丸）は利用者の操作が要る段階（needsLogin・failed・waitingSite・waitingCode）だけ（Root review 2026-11-11 A）。Claudeの行はログインの札と別に制限範囲・復旧日時を1件ずつと、使用中の人数を出す。数はBot項目の`account`（本体の`transport.seatAccount`）で、そのslotで今動いているメンバーを数える（`AccountText.slotUsers`：「いま51人がこのアカウントで動いています」）。見出しの「N人が使用」（そのAIのメンバー）と1つ目・2つ目の和が一致する（Root 2026-11-12）。`/api/accounts`の`seats`は最後に起動した記録で、今は別のAIのメンバーも含むため数に使わない（どのBotにも`account`が無い旧本体だけ従来の「N人が使用」）。
 - 札の色：done=緑、waitingSite/waitingCode/confirming=紫（進行中）、needsLogin/failed/unknown=橙、checking=灰。完了の見た目（緑・「認証済み」）は`done`だけ。
 - 進行中の行（waitingSite/waitingCode/confirming）は、行も認証画面も同じ`inProgress`で、画面がactiveの間3秒ごとに読み直す。SSEの`eventRevision`でも読み直す。
 - 認証画面：サーバーの`session_id`がある時は「やめる」を出し（ローカルの`started`と論理和。旧本体は`started`のみ）、開始ボタンの文を「最初からやり直す」にする。`session_id`が無く`stage=unavailable`の時（状態を見ただけ）はAitermの案内（`auth_ui`のtitle/message）を出さず、サーバーの`message`だけを出す。

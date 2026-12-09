@@ -4,6 +4,7 @@ import Foundation
 
 /// `rules`は常に空で、使い分けの規則は無い（Owner裁定 2026-11-09）。読まない。
 struct HarnessAccountsResponse: Decodable {
+    static let exactPath = "/api/accounts?limitScopes=exact"
     let harnesses: [HarnessAccounts]
 }
 
@@ -11,6 +12,7 @@ struct HarnessAccounts: Decodable, Equatable {
     let harness: String
     let slots: [AccountSlot]
     let allLimited: [AllLimitedScope]?
+    var knownLimited: [KnownLimitedScope]? = nil
 }
 
 extension HarnessAccounts {
@@ -53,12 +55,14 @@ struct AccountLimitResetRequest: Encodable {
     private enum CodingKeys: String, CodingKey { case observedLimits }
 
     init?(harness: String = "claude", slot: AccountSlot) {
-        guard (harness == "antigravity" ? ["1st"] : ["1st", "2nd"]).contains(slot.slot), !slot.limits.isEmpty else { return nil }
+        guard let harness = RateLimitFallbackHarness(rawValue: harness),
+              slot.slot == "1st" || (harness == .claude && slot.slot == "2nd"),
+              !slot.limits.isEmpty else { return nil }
         let observations = slot.limits.compactMap { limit in
             limit.limitId.map { Observation(scope: limit.scope, limitId: $0) }
         }
         guard observations.count == slot.limits.count else { return nil }
-        self.harness = harness
+        self.harness = harness.rawValue
         self.slot = slot.slot
         observedLimits = observations
     }
@@ -68,6 +72,11 @@ struct AccountLimitResetResult: Decodable {
     let slot: String
     let clearedScopes: [String]
     let limits: [AccountLimit]
+}
+
+struct KnownLimitedScope: Decodable, Equatable {
+    let scope: String
+    let resetAt: String?
 }
 
 struct AllLimitedScope: Decodable, Equatable {
@@ -90,11 +99,6 @@ enum AccountText {
         ["fable": "Fable", "opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku"][scope] ?? scope
     }
 
-    /// 解除時刻は日本時間。今日なら時刻だけ、別の日なら日付も付ける。不明なら「解除時刻不明」。
-    static func reset(_ iso: String?, now: Date = Date()) -> String {
-        time(iso, now: now).map { String(localized: "\($0)に解除") } ?? String(localized: "解除時刻不明")
-    }
-
     /// 日本時間の「HH:mm」（今日以外は「M/d HH:mm」）。読めなければnil。
     static func time(_ iso: String?, now: Date = Date()) -> String? {
         guard let iso, let date = BellDate.parse(iso) else { return nil }
@@ -108,15 +112,25 @@ enum AccountText {
         return formatter.string(from: date)
     }
 
-    /// 「上限中 (HH:MMに解除)」または「Fableのみ上限中 (23:00に解除)」。
-    static func limit(_ limit: AccountLimit, now: Date = Date()) -> String {
-        let when = reset(limit.resetAt, now: now)
-        return limit.scope == "all" ? String(localized: "上限中 (\(when))") : String(localized: "\(scopeName(limit.scope))のみ上限中 (\(when))")
+    static func scopedLimit(_ limit: AccountLimit) -> String {
+        let scope = switch limit.scope {
+        case "all": String(localized: "全モデル")
+        case "third_party": String(localized: "サードパーティ製モデル")
+        case let scope where scope.hasPrefix("other_models:"): String(scope.dropFirst("other_models:".count))
+        default: scopeName(limit.scope)
+        }
+        return "\(scope) · \(recovery(limit.resetAt))"
     }
 
-    static func bothLimited(_ scope: AllLimitedScope, now: Date = Date()) -> String {
+    private static func recovery(_ resetAt: String?) -> String {
+        guard let date = resetAt.flatMap(BellDate.parse) else { return String(localized: "解除時刻不明") }
+        let formatted = date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(AppLanguage.locale))
+        return String(localized: "\(formatted)に解除")
+    }
+
+    static func bothLimited(_ scope: AllLimitedScope) -> String {
         let what = scope.scope == "all" ? String(localized: "上限中") : String(localized: "\(scopeName(scope.scope))が上限中")
-        return String(localized: "1つ目と2つ目のアカウントがどちらも\(what)です（\(reset(scope.earliestResetAt, now: now))）")
+        return String(localized: "1つ目と2つ目のアカウントがどちらも\(what)です（\(recovery(scope.earliestResetAt))）")
     }
 
     /// 行の下の一行：そのアカウントで動いているメンバーの数だけ（名前は並べない。Root review 2026-11-11）。

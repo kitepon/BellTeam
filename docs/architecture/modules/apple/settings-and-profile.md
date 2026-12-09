@@ -45,6 +45,9 @@ flowchart LR
   Page -->|GET /api/models| Catalog[Model catalog]
   Page -->|GET /api/settings/rateLimitFallback| Usage[Usage settings]
   Usage -->|revision and ordered patterns| Draft[Saved snapshot and local draft]
+  Auth[HarnessAuthenticationList] -->|Exact account snapshot| Page
+  Page -->|Ordered steps, Claude knownLimited and other provider scopes| Active[First usable fallback after a limited home]
+  Active -->|Tint and emphasize the active row| Page
   Draft -->|edit and validate home overlap| Page
   Page -->|PATCH full draft and expectedRevision| Usage
   Usage -->|success: replace saved snapshot| Draft
@@ -52,7 +55,7 @@ flowchart LR
   Review -->|Use saved list or explicitly save draft using latest revision| Page
 ```
 
-A missing route or older Usage component gets an unavailable message. Read failures show the reason and retry. The page does not retry writes automatically. An empty list is a valid draft and clears the shared setting when saved. The [Usage HTTP contract](../usage/rate-limit-fallback.md) defines revision and matching behavior.
+A missing route or older Usage component gets an unavailable message. Read failures show the reason and retry. The page does not retry writes automatically. An empty list is a valid draft and clears the shared setting when saved. The [Usage HTTP contract](../usage/rate-limit-fallback.md) defines revision and matching behavior. For Claude steps, Apple reads the [Execution-owned `knownLimited` projection](../integration/README.md#account-limit-reset). An exact model-family row takes precedence over `all`. Execution projects live confirmed rows and a null recovery time is still limited. An empty array means clear. When the older server omits the projection, Apple leaves the pattern unhighlighted if deciding its active row would require that missing Claude result.
 
 ## メモリ制御（memory-budget PR 3）
 

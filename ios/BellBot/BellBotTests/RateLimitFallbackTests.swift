@@ -49,6 +49,54 @@ final class RateLimitFallbackTests: XCTestCase {
         XCTAssertNil(draft.update)
     }
 
+    func testHighlightsFirstUsableFallbackAfterLimitedHome() {
+        let pattern = RateLimitFallbackPattern(steps: [
+            .init(harness: .claude, model: "claude-sonnet-4-6"),
+            .init(harness: .antigravity, model: "claude-opus-4-6"),
+            .init(harness: .cursor, model: "cursor-smart"),
+            .init(harness: .antigravity, model: "gemini-3-pro"),
+        ])
+        let legacyFirst = account(.claude, known: [.init(scope: "sonnet", resetAt: nil)])
+        let thirdParty = account(.antigravity, limits: ["third_party"])
+        let cursor = account(.cursor, limits: ["other_models:cursor-smart"])
+        XCTAssertEqual(pattern.activeStep(in: [legacyFirst, thirdParty, cursor]), 3)
+        XCTAssertEqual(pattern.activeStep(in: [legacyFirst, thirdParty, account(.cursor, limits: ["other_models:another"])]), 2)
+        XCTAssertNil(pattern.activeStep(in: [legacyFirst, account(.antigravity, limits: ["all"]), cursor]))
+        XCTAssertNil(pattern.activeStep(in: [account(.claude, known: [.init(scope: "opus", resetAt: nil)]), thirdParty, cursor]))
+    }
+
+    func testClaudeRequiresTheAuthoritativeProjectionAtEveryVisitedStep() throws {
+        let base = #"{"harness":"claude","slots":[{"slot":"1st","loggedIn":false,"limits":[{"scope":"sonnet","resetAt":"2026-12-09T10:00:00Z","limitId":"observed"}],"seats":[]}],"allLimited":[{"scope":"sonnet"}]"#
+        let decoder = JSONDecoder()
+        let older = try decoder.decode(HarnessAccounts.self, from: Data((base + "}").utf8))
+        let clear = try decoder.decode(HarnessAccounts.self, from: Data((base + #", "knownLimited":[]}"#).utf8))
+        let held = try decoder.decode(HarnessAccounts.self, from: Data((base + #", "knownLimited":[{"scope":"all","resetAt":null}]}"#).utf8))
+        XCTAssertNil(older.knownLimited)
+        XCTAssertEqual(clear.knownLimited, [])
+        XCTAssertEqual(held.slots.first?.limits.first?.limitId, "observed")
+
+        let claude = RateLimitFallbackStep(harness: .claude, model: "claude-sonnet-4-6")
+        let codex = RateLimitFallbackStep(harness: .codex, model: "codex-home")
+        let cursor = RateLimitFallbackStep(harness: .cursor, model: "cursor-available")
+        let claudeHome = RateLimitFallbackPattern(steps: [claude, cursor])
+        XCTAssertNil(claudeHome.activeStep(in: [older]))
+        XCTAssertNil(claudeHome.activeStep(in: [clear]), "Display-only slot limits cannot trigger the highlight")
+        XCTAssertEqual(claudeHome.activeStep(in: [held]), 1, "The authoritative hold includes legacy first-slot use")
+
+        let codexHome = RateLimitFallbackPattern(steps: [codex, claude, cursor])
+        let limitedCodex = account(.codex, limits: ["all"])
+        XCTAssertNil(codexHome.activeStep(in: [limitedCodex, older]), "An unknown earlier step makes the active row indeterminate")
+        XCTAssertEqual(codexHome.activeStep(in: [limitedCodex, clear]), 1)
+        XCTAssertEqual(codexHome.activeStep(in: [limitedCodex, held]), 2)
+    }
+
+    private func account(_ harness: RateLimitFallbackHarness, limits: [String] = [], known: [KnownLimitedScope]? = nil) -> HarnessAccounts {
+        .init(harness: harness.rawValue,
+              slots: [.init(slot: "1st", loggedIn: nil, label: nil, history: nil,
+                            limits: limits.map { .init(scope: $0, resetAt: nil) }, seats: [])],
+              allLimited: nil, knownLimited: known)
+    }
+
     private func pattern(effort: String?) -> RateLimitFallbackPattern {
         .init(steps: [.init(harness: .claude, model: "sonnet", reasoningEffort: effort)])
     }
