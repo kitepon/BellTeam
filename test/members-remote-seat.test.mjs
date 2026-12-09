@@ -29,6 +29,7 @@ async function fixture(t) {
     if (method === 'project.readPreviousSession') return ''
     if (method === 'project.composeInstructions') return `${params.body}LOCAL-RULES\n`
     if (method === 'terminals.workspaceRoot') return terminal.root
+    if (method === 'terminals.docs.sync') return { ...params, observedAt: '2026-12-09T00:00:00.000Z', reason: null }
     if (method === 'terminals.workspace') return { terminalId: params.terminalId, workspaceRoot: terminal.root,
       observedAt: '2026-12-09T00:00:00.000Z', reason: 'UNREACHABLE' }
     if (method === 'project.docs.list') return operateMembersProject({ root, home: root }, method, params)
@@ -55,7 +56,7 @@ test('launch context follows current terminal workspace without fetching the ser
     assert.ok(first.text.includes(marker), marker)
   assert.ok(!first.text.includes('docs/legacy-file.md'))
   assert.ok(!first.text.includes('DOC-CONTENT'))
-  assert.deepEqual(f.effects, ['terminals.workspaceRoot', 'project.composeInstructions'])
+  assert.deepEqual(f.effects, ['terminals.workspaceRoot', 'terminals.docs.sync', 'terminals.workspaceRoot', 'project.composeInstructions'])
 
   f.terminal.root = '/Users/fixture/NewRoot'
   const { launchContext: moved } = await launch()

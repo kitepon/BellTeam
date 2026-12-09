@@ -22,6 +22,7 @@ const HARNESSES = new Set(['claude', 'codex', 'grok', 'cursor', 'antigravity'])
 const INTERACTION_MODES = new Set(['default', 'plan'])
 const RUNTIME_MODES = new Set(['turbo', 'supervised'])
 const PROFILE_FIELDS = new Set(['name', 'harness', 'model', 'reasoningEffort', 'fastMode', 'interactionMode', 'runtimeMode', 'configurationLocked', 'pinned', 'profileText', 'personality', 'speechStyle', 'position', 'role', 'avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource', 'avatarCrop', 'avatarLargeCrop', 'color', 'terminalId', 'projectRoot'])
+const pendingDocsSources = Symbol('pendingDocsSources')
 const TERMINAL_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u
 
 export class BotRegistry extends Map {
@@ -245,8 +246,16 @@ export class BotRegistry extends Map {
       if (!current) throw new Error(`BOT_NOT_FOUND: ${id}`)
       if (Object.keys(base).some(key => key !== 'session' && JSON.stringify(base[key]) !== JSON.stringify(current[key])))
         throw Object.assign(registryError('BOT_UPDATE_CONFLICT'), { status: 409 })
-      const profile = normalizeProfile({ ...candidate, session: current.session })
+      const profile = normalizeProfile({ ...candidate, session: current.session,
+        [pendingDocsSources]: current[pendingDocsSources] })
+      const rebound = current.terminalId !== profile.terminalId
+      if (rebound) {
+        const sources = new Set([current.terminalId, ...(current[pendingDocsSources] ?? [])])
+        sources.delete(profile.terminalId)
+        profile[pendingDocsSources] = [...sources]
+      }
       await this.writeProfile(profile)
+      if (rebound && (!profile.terminalId || saved.folderCheck?.checked)) await this.#syncPendingDocs(profile)
       await this.refresh()
     })
     const previous = this.#instructionWrites.get(id) ?? Promise.resolve()
@@ -351,6 +360,36 @@ export class BotRegistry extends Map {
     if (reason === 'TERMINAL_NOT_FOUND' || reason === 'INVALID_TERMINAL' || reason?.startsWith('FOLDER_'))
       throw registryError(reason)
     saved.folderCheck = { checked: reason === null && result.botDir?.ready === true, reason, observedAt, ...(action ? { action } : {}) }
+  }
+
+  async retryPendingDocs(id, terminalId) {
+    if (!this.get(id)?.[pendingDocsSources]?.length) return
+    await this.#mutateProfile(id, async () => {
+      await this.refresh()
+      const profile = this.get(id)
+      if (profile?.terminalId === terminalId) await this.#syncPendingDocs(profile)
+    })
+  }
+
+  async #syncPendingDocs(profile) {
+    const sources = profile[pendingDocsSources]
+    if (!sources?.length || !this.terminals.syncDocs || profile.terminalId === 'container') return
+    const botId = profile.id, to = profile.terminalId || 'container'
+    const remaining = []
+    for (const terminalId of sources) {
+      // The provider reserves this endpoint for the local container.
+      if (terminalId === 'container') { remaining.push(terminalId); continue }
+      const from = terminalId || 'container'
+      try {
+        const receipt = await this.terminals.syncDocs({ botId, from, to })
+        if (receipt?.botId === botId && receipt.from === from && receipt.to === to && receipt.reason === null) continue
+      } catch { /* Keep the source queued if the provider is unavailable or the transfer was interrupted. */ }
+      remaining.push(terminalId)
+    }
+    if (remaining.length < sources.length) {
+      await this.writeProfile({ ...profile, [pendingDocsSources]: remaining })
+      await this.refresh()
+    }
   }
 
   async validateEffort(profile) {
@@ -737,6 +776,7 @@ export class BotRegistry extends Map {
       interactionMode: profile.interactionMode, runtimeMode: profile.runtimeMode,
       configurationLocked: profile.configurationLocked, pinnedAt: profile.pinnedAt,
       terminalId: profile.terminalId, projectRoot,
+      ...(profile[pendingDocsSources]?.length ? { pendingDocsSources: profile[pendingDocsSources] } : {}),
     }
     await mkdir(this.statePath(profile.id), { recursive: true, mode: 0o700 })
     await writeAtomic(join(this.statePath(profile.id), 'bot.json'), value)
@@ -750,6 +790,7 @@ export class BotRegistry extends Map {
     await this.refresh()
     const profile = this.get(id)
     if (!profile) throw new Error(`BOT_NOT_FOUND: ${id}`)
+    if (!profile.terminalId) await this.retryPendingDocs(id, '')
     await this.projectFiles.prepareStartupContext(profile, shortTermMemory)
   }
 
@@ -827,6 +868,7 @@ function normalizeProfile(value) {
   for (const field of ['avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource']) validateAvatar(value[field] ?? '')
   const terminalId = value.terminalId ?? ''
   if (typeof terminalId !== 'string' || terminalId && !TERMINAL_ID.test(terminalId)) throw registryError('BOT_TERMINAL_ID_INVALID')
+  const docsSources = value[pendingDocsSources] ?? value.pendingDocsSources
   const avatarCrop = normalizeAvatarCrop(value.avatarCrop, value.avatarSource, value.avatar)
   const avatarLargeCrop = normalizeAvatarCrop(value.avatarLargeCrop, value.avatarLargeSource, value.avatarLarge)
   return {
@@ -855,6 +897,7 @@ function normalizeProfile(value) {
     avatarLargeCrop,
     terminalId,
     projectRoot: terminalId && validRemoteProjectRoot(value.projectRoot) ? value.projectRoot : '',
+    ...(Array.isArray(docsSources) && docsSources.length ? { [pendingDocsSources]: docsSources } : {}),
     session,
     project: value.project,
   }

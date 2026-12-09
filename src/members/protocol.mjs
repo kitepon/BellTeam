@@ -110,6 +110,10 @@ export const validateMembersCallback = (method, params, context) => {
 
 const projectId = { botId: id }
 const roomId = { roomId: id }
+const docsEndpoint = value => { if (typeof value !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/u.test(value)) fail() }
+const docsSyncRequest = { ...projectId, from: docsEndpoint, to: docsEndpoint }
+const docsPaths = value => { if (!Array.isArray(value)) fail(); value.forEach(docPath) }
+const sha256 = value => { if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) fail() }
 const roomClaim = { ...roomId, scheduleId: text, expectedRevision: revision, expectedNextRunAt: time, ranAt: time }
 const effects = {
   'project.ensureRoot': empty,
@@ -129,6 +133,10 @@ const effects = {
   'models.read': value => object(value, { harness }),
   'terminals.read': value => object(value, { terminalId: value => string(value, 128) }),
   'terminals.workspaceRoot': value => object(value, { terminalId: value => string(value, 128) }),
+  'terminals.docs.sync': value => {
+    object(value, docsSyncRequest)
+    if (value.from === value.to) fail()
+  },
   'terminals.workspace': value => object(value, { terminalId: value => string(value, 128), botId: id }),
   'terminals.folder': value => object(value, { terminalId: value => string(value, 128), path: value => string(value, 4096), create: bool }),
   'assets.prepareBotAssetRemoval': value => object(value, projectId),
@@ -217,6 +225,17 @@ function checkMembersEffectResult(method, value) {
   }
   if (method === 'terminals.read') { if (value != null) object(value, { user: value => string(value, 256), os: value => string(value, 16) }, ['user']); return }
   if (method === 'terminals.workspaceRoot') { nullable(value => string(value, 4096))(value); return }
+  if (method === 'terminals.docs.sync') {
+    const conflict = item => object(item, { path: docPath, reason: reason => {
+      if (reason !== 'NOT_A_FILE' && reason !== 'DIFFERS') fail()
+    }, sourceSha256: sha256, destinationSha256: sha256 }, ['path', 'reason'])
+    object(value, { ...docsSyncRequest, observedAt: time, reason: nullable(code), action: text, sourceExists: bool,
+      sourceFiles: revision, skipped: revision, written: docsPaths, same: docsPaths, conflicts: items => {
+        if (!Array.isArray(items)) fail()
+        items.forEach(conflict)
+      } }, ['botId', 'from', 'to', 'observedAt', 'reason'])
+    return
+  }
   if (method === 'terminals.workspace') {
     const botDir = value => object(value, { path: text, docs: text, work: text, environment: text, assets: text, characterSheet: text, shared: text, ready: bool })
     object(value, { terminalId: text, observedAt: time, workspaceRoot: nullable(text), reason: nullable(code), action: text, botDir },

@@ -8,6 +8,7 @@ import { BotRegistry } from '../src/bot-registry.mjs'
 import { OwnerProfile } from '../src/owner-profile.mjs'
 import { UserRules } from '../src/user-rules.mjs'
 import { createMembersDispatcher } from '../src/members/dispatcher.mjs'
+import { validateMembersEffect, validateMembersEffectResult } from '../src/members/protocol.mjs'
 
 const context = Object.freeze({ generation: 'test', leaseId: 'lease', rootId: 'root', ownerWrite: false, continuation: false })
 
@@ -23,9 +24,14 @@ async function fixture(t, reason = () => null, existing = {}) {
   await writeFile(profilePath, JSON.stringify({ ...saved, ...existing }))
   await new OwnerProfile({ root }).initialize(); await new UserRules({ root }).initialize()
   const roots = new Map([['mac', '/Users/fixture/BellTeam'], ['rabbit', '/home/fixture/Seats'], ['fox', 'C:\\Users\\fixture\\BellTeam']])
-  const workspaces = [], projections = [], lookups = []
+  const workspaces = [], projections = [], lookups = [], syncs = []
+  let syncReceipt = () => ({ reason: null })
   const effect = async (method, params) => {
-    if (method === 'project.readPreviousSession') return ''
+    if (['project.readPreviousSession', 'project.composeInstructions'].includes(method)) return ''
+    if (method === 'terminals.docs.sync') {
+      syncs.push(params)
+      return { ...params, observedAt: '2026-12-09T00:00:00.000Z', ...syncReceipt(params) }
+    }
     if (method === 'terminals.workspaceRoot') {
       lookups.push(params.terminalId)
       return roots.get(params.terminalId) ?? null
@@ -44,11 +50,14 @@ async function fixture(t, reason = () => null, existing = {}) {
         shared: workspaceRoot + separator + 'shared', ready: true } }
     }
   }
-  const dispatcher = createMembersDispatcher({ root, effect, projection: async record => { projections.push(record) } })
-  await dispatcher.control('initialize', { generation: 'test' }, { ...context, leaseId: null })
-  await dispatcher.control('resume', {})
-  const request = (method, params) => { dispatcher.validateRequest(method, params, context); return dispatcher.dispatch(method, params, context) }
-  return { request, workspaces, projections, roots, root, lookups }
+  const restart = async () => {
+    const dispatcher = createMembersDispatcher({ root, effect, projection: async record => { projections.push(record) } })
+    await dispatcher.control('initialize', { generation: 'test' }, { ...context, leaseId: null })
+    await dispatcher.control('resume', {})
+    return (method, params) => dispatcher.dispatch(method, params, context)
+  }
+  return { request: await restart(), restart, workspaces, projections, roots, root, lookups, syncs,
+    syncWith: result => { syncReceipt = result } }
 }
 
 test('new remote seats provision the selected terminal workspace and save a v8-compatible path pair', async t => {
@@ -114,4 +123,88 @@ test('unreachable terminals save unchecked and invalid workspace bindings fail b
   await assert.rejects(f.request('profile.update', { botId: 'bot-a', changes: { terminalId: 'fox', avatarSource: '' } }), { code: 'BOT_AVATAR_CROP_INVALID' })
   assert.equal(f.workspaces.length, calls)
   assert.equal((await f.request('profile.read', { botId: 'bot-a' })).bot.terminalId, 'mac')
+})
+
+test('only an existing seat rebind copies missing docs in each host direction; conflict receipts settle the intent', async t => {
+  const f = await fixture(t)
+  await f.request('profile.create', { input: { name: 'New seat', terminalId: 'mac' } })
+  assert.deepEqual(f.syncs, [])
+  f.syncWith(() => ({ reason: null, sourceExists: true, sourceFiles: 2, skipped: 0,
+    written: ['notes.md'], same: [], conflicts: [{ path: 'keep.md', reason: 'DIFFERS', sourceSha256: 'a'.repeat(64) }] }))
+  for (const terminalId of ['mac', 'fox', '']) {
+    const { bot } = await f.request('profile.update', { botId: 'bot-a', changes: { terminalId } })
+    assert.equal(bot.terminalId, terminalId)
+    assert.deepEqual(Object.getOwnPropertySymbols(bot), [])
+  }
+  await f.request('profile.startup', { botId: 'bot-a', shortTermMemory: '' })
+  assert.deepEqual(f.syncs, [
+    { botId: 'bot-a', from: 'container', to: 'mac' },
+    { botId: 'bot-a', from: 'mac', to: 'fox' },
+    { botId: 'bot-a', from: 'fox', to: 'container' },
+  ])
+})
+
+test('offline rebind survives restart and retries once a current workspace launches', async t => {
+  let offline = true
+  const f = await fixture(t, () => offline ? 'UNREACHABLE' : null)
+  const { folderCheck } = await f.request('profile.update', { botId: 'bot-a', changes: { terminalId: 'mac' } })
+  assert.equal(folderCheck.checked, false)
+  const profilePath = join(f.root, 'state/bots/bot-a/bot.json')
+  const stored = async () => JSON.parse(await readFile(profilePath, 'utf8'))
+  assert.deepEqual((await stored()).pendingDocsSources, [''])
+
+  const request = await f.restart()
+  await request('profile.read', { botId: 'bot-a' })
+  await request('profile.update', { botId: 'bot-a', changes: { role: 'Offline rename' } })
+  const launch = { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: '' }
+  await request('profile.launchContext', { ...launch, forkCwd: '/old/checkout' })
+  assert.deepEqual(f.syncs, [])
+  f.syncWith(() => ({ reason: 'TERMINAL_UNAVAILABLE' }))
+  await request('profile.launchContext', launch)
+  assert.deepEqual((await stored()).pendingDocsSources, [''])
+  offline = false
+  f.syncWith(() => ({ reason: null }))
+  await request('profile.launchContext', launch)
+  assert.equal((await stored()).pendingDocsSources, undefined)
+  await request('profile.launchContext', launch)
+  assert.deepEqual(f.syncs, Array(2).fill({ botId: 'bot-a', from: 'container', to: 'mac' }))
+})
+
+test('a second move retains unresolved sources and container startup retries an unavailable terminal', async t => {
+  const f = await fixture(t)
+  f.syncWith(({ from }) => ({ reason: from === 'container' ? 'TERMINAL_UNAVAILABLE' : null }))
+  const update = terminalId => f.request('profile.update', { botId: 'bot-a', changes: { terminalId } })
+  await update('mac')
+  await update('fox')
+  f.syncWith(() => ({ reason: 'TERMINAL_UNAVAILABLE' }))
+  await update('')
+  f.syncWith(() => ({ reason: null }))
+  await f.request('profile.startup', { botId: 'bot-a', shortTermMemory: '' })
+  assert.deepEqual(f.syncs.map(({ from, to }) => [from, to]), [
+    ['container', 'mac'], ['mac', 'fox'], ['container', 'fox'], ['fox', 'container'], ['fox', 'container'],
+  ])
+})
+
+test('docs sync accepts only the closed request and receipt formats', () => {
+  const method = 'terminals.docs.sync'
+  const request = { botId: 'bot-a', from: 'container', to: 'mac' }
+  const receipt = { ...request, observedAt: '2026-12-09T00:00:00.000Z', reason: 'TERMINAL_UNAVAILABLE' }
+  validateMembersEffect(method, request, context)
+  validateMembersEffectResult(method, receipt)
+  for (const bad of [{ ...request, path: '/unexpected' }, { ...request, to: '../mac' }, { ...request, to: request.from }])
+    assert.throws(() => validateMembersEffect(method, bad, context), { code: 'MEMBERS_INPUT_INVALID' })
+  for (const bad of [{ ...receipt, extra: true }, { ...receipt, reason: undefined }, { ...receipt, skipped: -1 },
+    { ...receipt, same: [42] }, { ...receipt, conflicts: [{ path: 'keep.md', reason: 'DIFFERS', content: 'extra' }] }])
+    assert.throws(() => validateMembersEffectResult(method, bad), { code: 'MEMBERS_RESULT_INVALID' })
+})
+
+test('an existing terminal named container is never mistaken for the server endpoint', async t => {
+  const f = await fixture(t)
+  f.roots.set('container', '/home/fixture/BellTeam')
+  const update = terminalId => f.request('profile.update', { botId: 'bot-a', changes: { terminalId } })
+  await update('container')
+  await update('fox')
+  assert.deepEqual(f.syncs, [{ botId: 'bot-a', from: 'container', to: 'fox' }])
+  const saved = JSON.parse(await readFile(join(f.root, 'state/bots/bot-a/bot.json'), 'utf8'))
+  assert.deepEqual(saved.pendingDocsSources, ['container'])
 })
