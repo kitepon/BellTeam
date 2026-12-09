@@ -29,15 +29,33 @@ function fixture({ legacy = false } = {}) {
     } })
   return { ...f, calls, full, metadata, current, view, admission }
 }
-async function listing(f, query = '', sources = async () => []) {
+async function listing(f, query = '', sources = async () => [], measure) {
   const api = createMemberProfileApi({ bots: f.bots, administration: {}, sources,
     transport: { runningBots: async () => new Set(['bot-a', 'bot-pending']) },
     store: { recentViews: async () => new Map() } })
   const response = { writeHead(status) { this.status = status }, end(body) { this.body = JSON.parse(body) } }
-  await api({ method: 'GET' }, response, new URL(`http://fixture/api/bots${query}`))
+  await api({ method: 'GET', headers: {} }, response, new URL(`http://fixture/api/bots${query}`), measure)
   assert.equal(response.status, 200)
   return response.body.bots
 }
+
+test('roster measures each operation and starts recent views before the running branch settles', async () => {
+  const stages = [], active = new Set()
+  const measure = async (stage, run) => {
+    stages.push(stage)
+    if (stage === 'recentViews') assert.ok(active.has('runningBots'))
+    active.add(stage)
+    const result = await run()
+    active.delete(stage)
+    return result
+  }
+  const bots = await listing(fixture(), '', async () => {
+    assert.deepEqual([...active], ['timeline'])
+    return []
+  }, measure)
+  assert.deepEqual(stages, ['profiles.read', 'runningBots', 'recentViews', 'timeline'])
+  assert.deepEqual(bots.map(bot => [bot.id, bot.online]), [['bot-a', true], ['bot-pending', false]])
+})
 
 test('HTTP roster keeps required avatar keys empty and uses one snapshot with all versions and pending', async () => {
   for (const query of ['', '?avatar=omit', '?avatar=inline']) {

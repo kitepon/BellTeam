@@ -25,17 +25,17 @@ export function sendList(request, response, value) {
 
 export function createMemberProfileApi({ bots, transport, administration, memory, characterSheets, sources, store }) {
   const readMember = id => bots.readMember ? bots.readMember(id) : bots.get(id)
-  return async (request, response, url) => {
+  return async (request, response, url, measure = (_stage, run) => run()) => {
     if (request.method === 'GET' && url.pathname === '/api/bots') {
-      const all = bots.listForClient ? await bots.listForClient() : [...bots.values()]
+      const all = await measure('profiles.read', () => bots.listForClient ? bots.listForClient() : [...bots.values()])
       const listingState = id => bots.clientListingState?.(id)
         ?? (bots.isDeleting?.(id) ? 'pending' : bots.has(id) ? 'active' : 'absent')
       const deleting = bot => bot.deleting || listingState(bot.id) === 'pending'
       const [running, views] = await Promise.all([
-        transport.runningBots(all.filter(bot => !deleting(bot) && listingState(bot.id) === 'active')),
-        store.recentViews ? store.recentViews(all.map(bot => bot.id)) : store.timelineViews?.(all.map(bot => bot.id)),
+        measure('runningBots', () => transport.runningBots(all.filter(bot => !deleting(bot) && listingState(bot.id) === 'active'))),
+        measure('recentViews', () => store.recentViews ? store.recentViews(all.map(bot => bot.id)) : store.timelineViews?.(all.map(bot => bot.id))),
       ])
-      const list = await Promise.all(all.map(async bot => {
+      const list = await measure('timeline', () => Promise.all(all.map(async bot => {
         const last = recentTimeline(await sources('bots', bot.id, views?.get(bot.id), true))
         const view = administration.view?.(bot)
         const application = view?.configurationApplication
@@ -75,7 +75,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
           ...(application ? { configurationApplication: application } : {}),
           ...(view?.automaticConfigurationApplication ? { automaticConfigurationApplication: view.automaticConfigurationApplication } : {}),
         }
-      }))
+      })))
       // Serialize only the current listing state after all asynchronous timeline reads.
       const current = []
       for (const item of list) {
