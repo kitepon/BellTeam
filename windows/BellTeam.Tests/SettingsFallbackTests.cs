@@ -23,6 +23,64 @@ public sealed class SettingsFallbackTests
         """;
 
     [Fact]
+    public void ActiveStepSkipsOnlyMatchingLimitsAndRequiresAUsableFallback()
+    {
+        AccountSlot Slot(string scope, bool? loggedIn = null) => new() { LoggedIn = loggedIn, Limits = [new(scope, null, null, null)] };
+        AccountHarness Harness(string name, params AccountSlot[] slots) => new() { Harness = name, Slots = slots };
+        var claude = Harness("claude", Slot("sonnet", true), Slot("all", true), new AccountSlot { LoggedIn = false });
+        var accounts = new AccountsResponse
+        {
+            Harnesses = [claude, Harness("antigravity", Slot("third_party")), Harness("cursor", Slot("other_models:composer-2")),
+                Harness("codex", Slot("all")), Harness("grok", Slot("fast"))]
+        };
+        var home = new FallbackStep("claude", "claude-sonnet-4-6");
+        var thirdParty = new FallbackStep("antigravity", "claude-opus");
+        var gemini = new FallbackStep("antigravity", "gemini-3-pro");
+        var cursor = new FallbackStep("cursor", "composer-2");
+        var codex = new FallbackStep("codex", "gpt-6.2-sol");
+        var grok = new FallbackStep("grok", "fast");
+        Assert.Equal(5, RateLimitFallback.ActiveStep(new([home, thirdParty, cursor, codex, grok, gemini]), accounts));
+        Assert.Equal(1, RateLimitFallback.ActiveStep(new([home, cursor with { Model = "auto" }]), accounts));
+        Assert.Null(RateLimitFallback.ActiveStep(new([home, thirdParty, cursor, codex, grok]), accounts));
+        Assert.Null(RateLimitFallback.ActiveStep(new([gemini, home]), accounts));
+        Assert.Null(RateLimitFallback.ActiveStep(new([home with { Model = "claude-opus" }, gemini]), accounts));
+        Assert.Null(RateLimitFallback.ActiveStep(new([home, gemini]), null));
+        Assert.Null(RateLimitFallback.ActiveStep(new([home, gemini]), new() { Harnesses = [Harness("claude", Slot("all", false))] }));
+    }
+
+    [Fact]
+    public void PatternCardHighlightsOnlyTheUsableFallbackModelRow()
+    {
+        RunSta(() =>
+        {
+            var server = new Fixture
+            {
+                Record = new(Original, [new([new("claude", "opus"), new("codex", "sol"), new("grok", "fast")])]),
+                Accounts = """{"harnesses":[{"harness":"claude","slots":[{"slot":"1st","loggedIn":true,"limits":[{"scope":"opus"}]}]},{"harness":"codex","slots":[{"slot":"1st","limits":[{"scope":"all"}]}]}]}"""
+            };
+            using var workspace = server.Workspace();
+            var settings = OpenSettings(workspace);
+            try
+            {
+                Click(settings, Title);
+                IEnumerable<Border> Highlights() => Controls<Border>(settings)
+                    .Where(row => System.Windows.Automation.AutomationProperties.GetAutomationId(row) == "fallback-active-step");
+                var highlight = Assert.Single(Highlights());
+                Assert.Contains("Grok · Grok Fast", Texts(highlight));
+                Assert.NotNull(highlight.Background);
+                Assert.True(highlight.BorderThickness.Left > 0);
+                Assert.Contains(Controls<TextBlock>(highlight), text => text.FontWeight == FontWeights.Bold);
+
+                Click(settings, "‹ AIの認証と切替");
+                server.Accounts = """{"harnesses":[]}""";
+                Click(settings, Title);
+                Assert.Empty(Highlights());
+            }
+            finally { settings.Close(); }
+        });
+    }
+
+    [Fact]
     public void SettingsAiSavesTheOrderedDraftAgainstItsRevisionAndReopensIt()
     {
         RunSta(() =>
@@ -185,6 +243,7 @@ public sealed class SettingsFallbackTests
         public HttpStatusCode Status = HttpStatusCode.OK;
         public HttpStatusCode ReadStatus = HttpStatusCode.OK;
         public bool LoseWriteReply;
+        public string Accounts = """{"harnesses":[]}""";
         public List<JsonElement> Writes { get; } = [];
         public int Reads { get; private set; }
 
@@ -222,6 +281,7 @@ public sealed class SettingsFallbackTests
                 "/api/rooms" => ApiTests.Rooms,
                 "/api/owner" => ApiTests.Owner,
                 "/api/harness-auth" => """{"harnesses":[]}""",
+                "/api/accounts" when request.RequestUri.Query == "?limitScopes=exact" => Accounts,
                 "/api/models" => Models,
                 _ => ApiTests.Page
             });

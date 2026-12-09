@@ -30,12 +30,27 @@ public sealed class HarnessAccountsTests
     [Fact]
     public async Task ReadsPerScopeLimitsAndAllLimitedArrays()
     {
-        using var api = new BellApi(new("http://localhost/"), new StubHandler((request, _) => { Assert.Equal("/api/accounts", request.RequestUri!.AbsolutePath); Assert.Equal(HttpMethod.Get, request.Method); return Task.FromResult(StubHandler.Json(AllLimited)); }));
+        using var api = new BellApi(new("http://localhost/"), new StubHandler((request, _) => { Assert.Equal("/api/accounts?limitScopes=exact", request.RequestUri!.PathAndQuery); Assert.Equal(HttpMethod.Get, request.Method); return Task.FromResult(StubHandler.Json(AllLimited)); }));
         var list = (await new HarnessAccountsApi(api).ReadAsync())!;
         var claude = list.Claude!; Assert.Equal(["1st", "2nd"], claude.Slots.Select(slot => slot.Slot));
         Assert.Equal(new AccountLimit("all", "2026-11-08T04:00:00Z", "2026-11-09T23:00:00Z", "usage"), claude.Slots[0].Limits.Single());
         Assert.Null(claude.Slots[1].Limits.Single().ResetAt);
         Assert.Equal(new AccountAllLimited("all", "2026-11-08T08:00:00Z"), claude.AllLimited.Single());
+    }
+
+    [Fact]
+    public void ScopeRecoveryUsesTheDeviceTimeZoneAndCurrentLanguage()
+    {
+        var previous = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = new("en");
+            var local = new DateTimeOffset(2026, 12, 10, 7, 0, 0, TimeSpan.Zero).ToLocalTime();
+            Assert.Equal($"All Models · Resets at {local.ToString("M/d/yyyy h:mm tt", System.Globalization.CultureInfo.GetCultureInfo("en"))}",
+                AccountText.ScopedLimitText(new("all", null, "2026-12-10T07:00:00Z", null)));
+            Assert.Equal("Third-party models · Reset time unknown", AccountText.ScopedLimitText(new("third_party", null, null, null)));
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = previous; }
     }
 
     [Theory]
@@ -49,7 +64,7 @@ public sealed class HarnessAccountsTests
         {
             calls++;
             Assert.Equal(HttpMethod.Post, request.Method);
-            Assert.Equal("/api/accounts/claude/2nd/limits/reset", request.RequestUri!.AbsolutePath);
+            Assert.Equal("/api/accounts/claude/2nd/limits/reset?limitScopes=exact", request.RequestUri!.PathAndQuery);
             Assert.Equal("""{"observedLimits":[{"scope":"sonnet","limitId":"opaque"}]}""", await request.Content!.ReadAsStringAsync(token));
             return StubHandler.Json(response, status);
         }));
@@ -199,7 +214,7 @@ public sealed class HarnessAccountsTests
     }
 
     // ---- the AIの認証 card ----
-    private static Workspace Server(Func<HttpRequestMessage, string, Task<HttpResponseMessage>> accounts, List<string> posts, bool antigravity = false)
+    private static Workspace Server(Func<HttpRequestMessage, string, Task<HttpResponseMessage>> accounts, List<string> posts, bool antigravity = false, bool allHarnesses = false)
         => new(origin => new BellApi(origin, new StubHandler(async (request, token) =>
         {
             var path = request.RequestUri!.AbsolutePath;
@@ -208,7 +223,9 @@ public sealed class HarnessAccountsTests
             return StubHandler.Json(path switch
             {
                 "/api/session" => """{"authenticated":true,"authMode":"local"}""", "/api/bots" => ApiTests.Bots, "/api/queue" => ApiTests.EmptyQueue, "/api/rooms" => ApiTests.Rooms, "/api/owner" => ApiTests.Owner,
-                "/api/harness-auth" => """{"harnesses":[{"id":"codex","name":"Codex","members":2,"startWarning":null},{"id":"claude","name":"Claude","members":1,"startWarning":null}""" + (antigravity ? """,{"id":"antigravity","name":"Antigravity","members":3,"startWarning":null}""" : "") + "]}",
+                "/api/harness-auth" => """{"harnesses":[{"id":"codex","name":"Codex","members":2,"startWarning":null},{"id":"claude","name":"Claude","members":1,"startWarning":null}"""
+                    + (antigravity ? """,{"id":"antigravity","name":"Antigravity","members":3,"startWarning":null}""" : "")
+                    + (allHarnesses ? """,{"id":"grok","name":"Grok"},{"id":"cursor","name":"Cursor"}""" : "") + "]}",
                 "/api/harness-auth/claude" => """{"harness":"claude","slot":"1st","auth":{"status":"authenticated","input_required":false}}""",
                 "/api/harness-auth/antigravity" => """{"harness":"antigravity","auth":{"status":"authenticated","input_required":false}}""",
                 "/api/harness-auth/codex" => """{"harness":"codex","auth":{"status":"authenticated","input_required":false}}""",
@@ -227,10 +244,11 @@ public sealed class HarnessAccountsTests
             using var workspace = Server((request, _) => Task.FromResult(request.Method == HttpMethod.Get ? StubHandler.Json(AllLimited) : StubHandler.Json("""{"rules":[]}""")), posts);
             var window = OpenCard(workspace); var texts = Texts(window);
             Assert.Contains("1つ目のアカウント", texts); Assert.Contains("2つ目のアカウント", texts); Assert.DoesNotContain("Fableを2ndアカウントで使う", texts);   // Owner ruling 2026-11-09: limits alone pick the slot
-            // settings-user-flow B19/B20: one limit line per slot, a count instead of names; the e-mail only on the login screen.
+            // settings-user-flow B19/B20: a count instead of names; the e-mail only on the login screen.
             Assert.DoesNotContain("a@example.com", texts); Assert.DoesNotContain(texts, text => text.StartsWith("使用中: ")); Assert.Contains("1人が使用", texts); Assert.DoesNotContain(texts, text => text.StartsWith("状態"));
             Assert.Contains(texts, text => text.StartsWith("\u26A0 1つ目と2つ目のアカウントがどちらも上限中です（"));
-            Assert.Contains("上限中・11/10 08:00に戻ります", texts); Assert.Contains("上限中・戻る時刻は分かりません", texts);
+            var claude = JsonSerializer.Deserialize<AccountsResponse>(AllLimited, BellApi.Json)!.Claude!;
+            foreach (var limit in claude.Slots.SelectMany(slot => slot.Limits)) Assert.Contains(AccountText.ScopedLimitText(limit), texts);
             // B18: a row that works has its badge and chevron only, no filled button.
             Assert.Equal(5, Descendants<TextBlock>(window).Count(text => text.Text == "認証済み")); // the three rows, the page head and the AIの認証 list row
             Assert.DoesNotContain(Descendants<Button>(window), button => button.Content as string is "認証し直す" or "認証する" && button.Visibility == Visibility.Visible);
@@ -271,13 +289,63 @@ public sealed class HarnessAccountsTests
             try
             {
                 new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
-                Assert.Contains(Texts(window), text => text.StartsWith("Antigravityは利用上限です。解除予定: "));
+                var limit = AccountText.ScopedLimitText(new("all", null, "2026-12-04T12:00:00Z", "assumed"));
+                Assert.Contains(limit, Texts(window));
                 var reset = Assert.Single(Descendants<Button>(window), button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) == "antigravity-limit-reset");
                 Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => window.OwnedWindows.OfType<ConfirmationWindow>().Single().DialogResult = true));
                 reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Pump();
-                Assert.Equal(["/api/accounts/antigravity/1st/limits/reset {\"observedLimits\":[{\"scope\":\"all\",\"limitId\":\"L1\"}]}"], posts);
-                Assert.DoesNotContain(Texts(window), text => text.StartsWith("Antigravityは利用上限です"));
+                Assert.Equal(["/api/accounts/antigravity/1st/limits/reset?limitScopes=exact {\"observedLimits\":[{\"scope\":\"all\",\"limitId\":\"L1\"}]}"], posts);
+                Assert.DoesNotContain(limit, Texts(window));
                 Assert.DoesNotContain(Descendants<Button>(window), button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) == "antigravity-limit-reset");
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Fact]
+    public void EachHarnessShowsEveryScopeAndCursorResetKeepsExactScopeIds()
+    {
+        RunSta(() =>
+        {
+            var posts = new List<string>();
+            var cleared = false;
+            const string exact = """
+                {"harnesses":[
+                  {"harness":"claude","slots":[{"slot":"1st","limits":[{"scope":"opus","limitId":"c1"},{"scope":"sonnet","limitId":"c2"}]},{"slot":"2nd","limits":[{"scope":"haiku","limitId":"c3"}]}]},
+                  {"harness":"antigravity","slots":[{"slot":"1st","limits":[{"scope":"third_party","limitId":"a1"}]}]},
+                  {"harness":"codex","slots":[{"slot":"1st","limits":[{"scope":"all","limitId":"x1"}]}]},
+                  {"harness":"grok","slots":[{"slot":"1st","limits":[{"scope":"fast","limitId":"g1"}]}]},
+                  {"harness":"cursor","slots":[{"slot":"1st","limits":[{"scope":"other_models:cursor-sonnet","limitId":"m1"},{"scope":"other_models:cursor-opus","limitId":"m2","resetAt":"2026-12-10T07:00:00Z"}]}]}
+                ]}
+                """;
+            using var workspace = Server((request, _) =>
+            {
+                Assert.Equal("?limitScopes=exact", request.RequestUri!.Query);
+                if (request.Method == HttpMethod.Post)
+                {
+                    cleared = true;
+                    return Task.FromResult(StubHandler.Json("""{"slot":"1st","clearedScopes":["other_models:cursor-sonnet","other_models:cursor-opus"],"limits":[]}"""));
+                }
+                return Task.FromResult(StubHandler.Json(cleared
+                    ? """{"harnesses":[{"harness":"claude","slots":[{"slot":"1st"},{"slot":"2nd"}]}]}"""
+                    : exact));
+            }, posts, antigravity: true, allHarnesses: true);
+            var window = OpenCard(workspace);
+            try
+            {
+                var list = JsonSerializer.Deserialize<AccountsResponse>(exact, BellApi.Json)!;
+                var texts = Texts(window);
+                foreach (var limit in list.Harnesses.SelectMany(harness => harness.Slots).SelectMany(slot => slot.Limits))
+                    Assert.Contains(AccountText.ScopedLimitText(limit), texts);
+                var buttons = Descendants<Button>(window).Where(button => Equals(button.Content, AppStrings.ClaudeReset_Action)).ToArray();
+                Assert.Equal(6, buttons.Length);
+                var cursorReset = Assert.Single(buttons, button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) == "cursor-limit-reset-1st");
+                new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
+                Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => window.OwnedWindows.OfType<ConfirmationWindow>().Single().DialogResult = true));
+                cursorReset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Pump();
+                Assert.Equal(["/api/accounts/cursor/1st/limits/reset?limitScopes=exact {\"observedLimits\":[{\"scope\":\"other_models:cursor-sonnet\",\"limitId\":\"m1\"},{\"scope\":\"other_models:cursor-opus\",\"limitId\":\"m2\"}]}"], posts);
+                Assert.DoesNotContain(Descendants<Button>(window), button => Equals(button.Content, AppStrings.ClaudeReset_Action));
             }
             finally { window.Close(); }
         });
@@ -339,7 +407,7 @@ public sealed class HarnessAccountsTests
             row.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent }); Pump(); Pump();
             var texts = Texts(window);
             Assert.Contains("Claude 1つ目のアカウント", texts); Assert.Contains("a@example.com", texts); Assert.Contains("認証済みです。", texts);
-            Assert.Contains(texts, text => text.StartsWith("⚠ 上限中・"));
+            Assert.Contains(texts, text => text.StartsWith("⚠ " + AccountText.ScopeLabel("all") + " · "));
             Assert.Equal(SettingsPage.Ai, window.Selected); Assert.Contains("AIの認証と切替", texts);   // the list is still there
             var back = Descendants<Button>(window).Single(button => button.Content as string == "‹ AIの認証と切替");
             back.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Pump(); Pump();
