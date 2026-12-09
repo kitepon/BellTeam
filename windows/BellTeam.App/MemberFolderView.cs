@@ -7,121 +7,56 @@ using static BellTeam.App.EditorFormView;
 
 namespace BellTeam.App;
 
-// Member editor section 「端末とフォルダ」 (Mac MemberTerminalSection). It owns the two fields the save carries (TerminalId, ProjectRoot), draws them, and calls
-// `edited` when the owner changed one. Every row exists once and is shown or hidden by the state, so no control is rebuilt under its own event.
+// The member binding only selects a terminal. The terminal record owns the workspace folder.
 internal sealed class MemberTerminalSection : IDisposable
 {
-    private const string Folder = "\uE8B7";
     private readonly TerminalsModel terminals;
-    // The member answer carries terminalId (false = this BellTeam predates the member fields).
     private readonly bool memberFieldsAvailable;
-    private readonly Func<string> memberName;
     private readonly Action edited;
     private readonly ComboBox picker = Popup(AppStrings.MemberFolderView_picker_1, [], "");
-    private readonly TextBlock calmText, failure = Text("", 14, Red), missing = Text("", 12, Orange), problem = Text("", 12, Red), folderValue;
-    private readonly TextBox otherBox, directBox;
-    private readonly TextBlock otherHint, directHint;
-    private readonly Border loadingRow, calmRow, failedRow, retryRow, pickerRow, missingRow, folderRow, chooseRow, otherRow, directRow, problemRow, manageRow;
+    private readonly TextBlock calmText, failure = Text("", 14, Red), missing = Text("", 12, Orange);
+    private readonly Border loadingRow, calmRow, failedRow, retryRow, pickerRow, missingRow, manageRow;
     private string pickerKey = "";
-    private string? prefilled;
     private bool updating;
     public GroupCard Card { get; } = new();
-    // Set by the editor from FormSection's footer (the text follows the choice).
-    public TextBlock Footer { get; set; } = new();
     public string TerminalId { get; private set; }
-    public string ProjectRoot { get; private set; }
-    internal Expander OtherWays { get; }
     internal ComboBox Picker => picker;
-    internal TextBox TypedPath => otherBox;
-    internal TextBox DirectPath => directBox;
 
-    public MemberTerminalSection(TerminalsModel terminals, bool memberFieldsAvailable, string terminalId, string projectRoot, Func<string> memberName, Action edited, Action choose)
+    public MemberTerminalSection(TerminalsModel terminals, bool memberFieldsAvailable, string terminalId, Action edited)
     {
-        this.terminals = terminals; this.memberFieldsAvailable = memberFieldsAvailable; this.memberName = memberName; this.edited = edited; TerminalId = terminalId; ProjectRoot = projectRoot;
+        this.terminals = terminals; this.memberFieldsAvailable = memberFieldsAvailable; this.edited = edited; TerminalId = terminalId;
         loadingRow = Row(Text(AppStrings.MemberFolderView_MemberTerminalSection_1, 13, Secondary));
         var calm = (Grid)TerminalParts.Calm(""); calmText = (TextBlock)calm.Children[1]; calmRow = Row(calm);
         failedRow = Row(failure); retryRow = Row(LinkButton(AppStrings.MemberFolderView_MemberTerminalSection_2, () => _ = terminals.RefreshAsync()));
         pickerRow = Labeled(AppStrings.MemberFolderView_picker_1, picker);
         picker.SelectionChanged += (_, _) => Picked();
         missingRow = Row(missing);
-        var value = LabeledRow(AppStrings.MemberFolderView_MemberTerminalSection_4, ""); folderValue = (TextBlock)value.Children[1]; folderRow = Row(value);
-        System.Windows.Automation.AutomationProperties.SetName(folderValue, AppStrings.MemberFolderView_MemberTerminalSection_4);
-        chooseRow = Row(TerminalParts.IconRow(Folder, AppStrings.MemberFolderView_MemberTerminalSection_6, Violet, choose));
-        // The typed path: inside 「ほかの方法」 once the picker exists, straight under the terminal on a BellTeam without the folders route.
-        var other = PathRow(AppStrings.MemberFolderView_MemberTerminalSection_7); (otherBox, otherHint) = (other.Box, other.Hint);
-        OtherWays = TerminalParts.Disclosure(AppStrings.MemberFolderView_MemberTerminalSection_8, other.Line, false, _ => { }); otherRow = Row(OtherWays);
-        var direct = PathRow(AppStrings.MemberFolderView_MemberTerminalSection_4); (directBox, directHint) = (direct.Box, direct.Hint); directRow = Row(direct.Line);
-        problemRow = Row(problem);
-        // Mac 「端末を管理」 pushes the terminal list; this editor is its own window, so the main window opens 設定 > 端末 and comes forward.
         manageRow = Row(TerminalParts.IconRow("", AppStrings.MemberFolderView_MemberTerminalSection_10, Violet, () => { if (Application.Current.MainWindow is MainWindow main) { main.ShowSettings(SettingsPage.Terminals); if (main.WindowState == WindowState.Minimized) main.WindowState = WindowState.Normal; main.Activate(); } }));
-        foreach (var row in new[] { loadingRow, calmRow, failedRow, retryRow, pickerRow, missingRow, folderRow, chooseRow, otherRow, directRow, problemRow, manageRow }) Card.Add(row);
-        otherBox.TextChanged += (_, _) => Typed(otherBox, directBox); directBox.TextChanged += (_, _) => Typed(directBox, otherBox);
+        foreach (var row in new[] { loadingRow, calmRow, failedRow, retryRow, pickerRow, missingRow, manageRow }) Card.Add(row);
         terminals.Changed += Render; Render();
     }
     public void Dispose() => terminals.Changed -= Render;
 
-    // The terminal list was read (200) and the member answer has the fields: only then do terminalId and projectRoot travel.
     public bool BindingAvailable => terminals.State == TerminalListState.Supported && memberFieldsAvailable;
-    public string Os => terminals.Find(TerminalId)?.Os ?? TerminalOS.Macos;
     private bool SavedMissing => TerminalId.Length != 0 && terminals.Find(TerminalId) is null;
 
-    private (UIElement Line, TextBox Box, TextBlock Hint) PathRow(string label)
-    {
-        var (field, box) = Field(label, ""); box.TextAlignment = TextAlignment.Right;
-        var hint = (TextBlock)field.Children[1]; hint.HorizontalAlignment = HorizontalAlignment.Right;
-        var line = new Grid(); line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) }); line.ColumnDefinitions.Add(new ColumnDefinition());
-        var caption = Text(label, 13); caption.VerticalAlignment = VerticalAlignment.Center; line.Children.Add(caption); Grid.SetColumn(field, 1); line.Children.Add(field);
-        return (line, box, hint);
-    }
-
-    // The owner chose another place to run. This BellTeam clears the folder; a terminal fills it in the terminal's own form.
     private void Picked()
     {
         if (updating || picker.SelectedValue is not string next || next == TerminalId) return;
-        TerminalId = next;
-        if (next.Length == 0) { SetRoot(""); prefilled = null; }
-        ApplyPrefill(); edited(); Render();
+        TerminalId = next; edited(); Render();
     }
-    private void Typed(TextBox from, TextBox other)
-    {
-        if (updating) return;
-        ProjectRoot = from.Text; updating = true; other.Text = from.Text; updating = false;
-        Render(); edited();
-    }
-    // The folder is read-only text; the picker and the typed fields write it.
-    public void SetRoot(string path)
-    {
-        ProjectRoot = path; updating = true; otherBox.Text = path; directBox.Text = path; updating = false;
-        Render();
-    }
-    // The owner picked it in the folder picker: like a typed value, it is never prefilled over.
-    public void Chosen(string path) { SetRoot(path); edited(); }
-    // Mac applyPrefill: on a terminal or name change, an empty field (or one still holding the last prefill) gets the terminal's default folder.
-    private void ApplyPrefill()
-    {
-        if (TerminalId.Length == 0 || terminals.Find(TerminalId) is not { User.Length: > 0 } terminal) return;
-        if (MemberFolder.Prefill(ProjectRoot, prefilled, terminal.User, memberName(), terminal.Os) is not { } next) return;
-        SetRoot(next); prefilled = next;
-    }
-    public void NameChanged() => ApplyPrefill();
 
     private void Show(Border row, bool shown) => Card.SetVisible(row, shown);
     public void Render()
     {
-        var state = terminals.State; var usable = BindingAvailable; var bound = usable && TerminalId.Length != 0; var typedOnly = terminals.FoldersUnsupported;
+        var state = terminals.State; var usable = BindingAvailable;
         Show(loadingRow, state == TerminalListState.NotLoaded);
         calmText.Text = state == TerminalListState.Unsupported ? AppStrings.MemberFolderView_Render_1 : AppStrings.MemberFolderView_Render_2;
         Show(calmRow, state == TerminalListState.Unsupported || state == TerminalListState.Supported && !memberFieldsAvailable);
         failure.Text = terminals.FailedMessage ?? ""; Show(failedRow, state == TerminalListState.Failed); Show(retryRow, state == TerminalListState.Failed);
         Show(pickerRow, usable); RefreshPicker();
         Show(missingRow, usable && SavedMissing); missing.Text = AppStrings.MemberFolderView_Render_3(TerminalId);
-        Show(folderRow, bound && !typedOnly); Show(chooseRow, bound && !typedOnly); Show(otherRow, bound && !typedOnly); Show(directRow, bound && typedOnly);
-        folderValue.Text = ProjectRoot.Length == 0 ? AppStrings.MemberFolderView_Render_4 : ProjectRoot; folderValue.Foreground = ProjectRoot.Length == 0 ? Secondary : Ink;
-        var example = Os == TerminalOS.Windows ? @"C:\Users\alice\work\app" : "/Users/alice/work/app"; otherHint.Text = example; directHint.Text = example;
-        var wrong = bound && ProjectRoot.Length != 0 ? MemberBinding.Problem(TerminalId, ProjectRoot, Os) : null;
-        problem.Text = wrong ?? ""; Show(problemRow, wrong is not null); Show(manageRow, usable);
-        Footer.Visibility = usable ? Visibility.Visible : Visibility.Collapsed;
-        Footer.Text = TerminalId.Length == 0 ? AppStrings.MemberFolderView_Render_5 : AppStrings.MemberFolderView_Render_6;
+        Show(manageRow, usable);
     }
 
     // The choices change only when the list does; the combo is never rebuilt under its own SelectionChanged.

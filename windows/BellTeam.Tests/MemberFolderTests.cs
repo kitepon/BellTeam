@@ -277,7 +277,7 @@ public sealed class MemberFolderTests
     private static MemberEditorView Open(Workspace workspace, string? id) { Await(workspace.ConnectAsync("http://localhost", listen: false)); var editor = new MemberEditorView(workspace, id); Await(editor.InitializeAsync()); Await(editor.ReadyTask); return editor; }
 
     [Fact]
-    public void ANewMemberSendsBothEmptyOnAServerThatListsTerminalsAndNeitherOtherwise()
+    public void ANewMemberSendsOnlyTerminalIdOnASupportingServer()
     {
         RunSta(() =>
         {
@@ -286,7 +286,7 @@ public sealed class MemberFolderTests
                 var server = new Server(BellOld, supported ? TerminalList : null); using var workspace = server.Open(); var editor = Open(workspace, null);
                 Named<TextBox>(editor, "名前").Text = "新人"; Await(editor.SaveAsync());
                 var (method, path, body) = Assert.Single(server.Writes); Assert.Equal(("POST", "/api/bots"), (method, path));
-                Assert.Equal(supported, body.TryGetProperty("terminalId", out var terminalId)); Assert.Equal(supported, body.TryGetProperty("projectRoot", out _)); Assert.False(body.TryGetProperty("createFolder", out _));
+                Assert.Equal(supported, body.TryGetProperty("terminalId", out var terminalId)); Assert.False(body.TryGetProperty("projectRoot", out _)); Assert.False(body.TryGetProperty("createFolder", out _));
                 if (supported) Assert.Equal("", terminalId.GetString());
                 editor.Dispose();
             }
@@ -305,82 +305,82 @@ public sealed class MemberFolderTests
 
             var server = new Server(Bell); using var workspace = server.Open(); var editor = Open(workspace, "bot-bell");
             Named<TextBox>(editor, "役職").Text = "相談役"; Await(editor.SaveAsync()); Assert.Equal(["position"], Assert.Single(server.Writes).Body.EnumerateObject().Select(property => property.Name).ToArray());
-            // A moved binding travels with both fields; the old folder is a typed value, so the new terminal does not prefill over it.
-            editor.Terminal.Picker.SelectedValue = "fox"; Assert.Equal("/Users/kite/work/app", editor.Terminal.ProjectRoot);
-            editor.Terminal.TypedPath.Text = @"C:\work\app"; Await(editor.SaveAsync());
-            var body = server.Writes[^1].Body; Assert.Equal(["terminalId", "projectRoot"], body.EnumerateObject().Select(property => property.Name).ToArray());
-            Assert.Equal(("fox", @"C:\work\app"), (body.GetProperty("terminalId").GetString(), body.GetProperty("projectRoot").GetString()));
+            editor.Terminal.Picker.SelectedValue = "fox"; Await(editor.SaveAsync());
+            var body = server.Writes[^1].Body; Assert.Equal(["terminalId"], body.EnumerateObject().Select(property => property.Name).ToArray());
+            Assert.Equal("fox", body.GetProperty("terminalId").GetString());
             editor.Dispose();
         });
     }
 
     [Fact]
-    public void ANewTerminalPrefillsTheFolderInItsOwnFormAndAnOlderBodyIsNeverToldAboutFolders()
+    public void AFolderRefusalDoesNotOfferAFollowupWriteFromTheMemberEditor()
     {
         RunSta(() =>
         {
-            var server = new Server(BellOld); using var workspace = server.Open(); var editor = Open(workspace, null);
-            Named<TextBox>(editor, "名前").Text = "ハル"; editor.Terminal.Picker.SelectedValue = "fox";
-            Assert.Equal(@"C:\Users\kite_\BellTeam\ハル", editor.Terminal.ProjectRoot);
-            editor.Terminal.Picker.SelectedValue = "owner-mac"; Assert.Equal("/Users/kite/BellTeam/ハル", editor.Terminal.ProjectRoot);
-            Named<TextBox>(editor, "名前").Text = "ナギ"; Assert.Equal("/Users/kite/BellTeam/ナギ", editor.Terminal.ProjectRoot);
-            editor.Terminal.TypedPath.Text = "/typed"; Named<TextBox>(editor, "名前").Text = "ミカ"; Assert.Equal("/typed", editor.Terminal.ProjectRoot);
-            editor.Terminal.Picker.SelectedValue = ""; Assert.Equal(("", ""), (editor.Terminal.TerminalId, editor.Terminal.ProjectRoot));
-            editor.Dispose();
+            var server = new Server(Bell); using var workspace = server.Open(); using var editor = Open(workspace, "bot-bell");
+            editor.Terminal.Picker.SelectedValue = "fox";
+            server.Answers.Enqueue((HttpStatusCode.Conflict, """{"error":"FOLDER_MISSING"}"""));
+            Await(editor.SaveAsync());
+            var (_, _, body) = Assert.Single(server.Writes);
+            Assert.Equal(["terminalId"], body.EnumerateObject().Select(property => property.Name).ToArray());
+            Assert.NotNull(editor.ErrorText);
+            Assert.DoesNotContain(Texts(editor), text => text.Text == "このフォルダを作って保存");
         });
     }
 
     [Fact]
-    public void ARefusedBindingIsWordedPerCodeAndOnlyFolderMissingOffersTheCreateThatIsSentOnThatSaveAlone()
+    public void NewTerminalShowsTheNativeDefaultAndKeepsAnExplicitOverride()
     {
         RunSta(() =>
         {
-            var server = new Server(Bell); using var workspace = server.Open(); var editor = Open(workspace, "bot-bell");
-            editor.Terminal.TypedPath.Text = "/Users/kite/new/place";
-            server.Answers.Enqueue((HttpStatusCode.Conflict, """{"error":"FOLDER_NOT_WRITABLE"}""")); Await(editor.SaveAsync());
-            Assert.Equal("このMacのユーザーが書き込めるフォルダを選んでください（/Users/kite/new/place）。", editor.ErrorText); Assert.False(editor.OffersCreateFolder);
-            server.Answers.Enqueue((HttpStatusCode.Conflict, """{"error":"FOLDER_MISSING"}""")); Await(editor.SaveAsync());
-            Assert.Equal("このフォルダはMacにありません。作るか、あるフォルダを選んでください（/Users/kite/new/place）。", editor.ErrorText); Assert.True(editor.OffersCreateFolder);
-            Assert.Contains(Texts(editor), text => text.Text == "このフォルダを作って保存");
-            Assert.All(server.Writes, write => Assert.False(write.Body.TryGetProperty("createFolder", out _)));
-            // Editing the form drops the offer; the folder it named is no longer the form's.
-            editor.Terminal.TypedPath.Text = "/Users/kite/new/place2"; Assert.False(editor.OffersCreateFolder); Assert.DoesNotContain(Texts(editor), text => text.Text == "このフォルダを作って保存");
-            Await(editor.SaveAsync()); Assert.False(server.Writes[^1].Body.TryGetProperty("createFolder", out _));
-            editor.Terminal.TypedPath.Text = "/Users/kite/new/place3"; server.Answers.Enqueue((HttpStatusCode.Conflict, """{"error":"FOLDER_MISSING"}""")); Await(editor.SaveAsync()); Assert.True(editor.OffersCreateFolder);
-            Await(editor.CreateFolderAndSaveAsync());
-            var create = server.Writes[^1].Body; Assert.True(create.GetProperty("createFolder").GetBoolean()); Assert.Equal("/Users/kite/new/place3", create.GetProperty("projectRoot").GetString()); Assert.Equal(["projectRoot", "createFolder"], create.EnumerateObject().Select(property => property.Name).ToArray());
-            Assert.False(editor.OffersCreateFolder); editor.Dispose();
+            var server = new Server(Bell); using var workspace = server.Open();
+            Await(workspace.ConnectAsync("http://localhost", listen: false));
+            using var editor = new TerminalEditorView(workspace, workspace.Terminals, null);
+            var root = editor.Box(TerminalField.WorkspaceRoot);
+            editor.Box(TerminalField.User).Text = "kite";
+            Assert.Equal("/Users/kite/BellTeam", root.Text);
+            editor.OsPicker.SelectedValue = TerminalOS.Windows;
+            Assert.Equal(@"C:\Users\kite\BellTeam", root.Text);
+            root.Text = @"D:\BellTeam";
+            editor.Box(TerminalField.User).Text = "fox-user";
+            Assert.Equal(@"D:\BellTeam", root.Text);
+            Await(editor.OpenWorkspacePickerAsync());
+            Assert.Empty(server.FolderReads);
         });
     }
 
     [Fact]
-    public void ABindingThatBreaksTheRulesIsNeverSentAndSaysWhy()
+    public void TheTerminalPickerReadsTheSavedHostAndSavesOnlyWhenRequested()
     {
         RunSta(() =>
         {
-            var server = new Server(Bell); using var workspace = server.Open(); var editor = Open(workspace, "bot-bell");
-            editor.Terminal.TypedPath.Text = "relative/path"; Await(editor.SaveAsync()); Assert.Empty(server.Writes); Assert.Equal(Wrong(Root), editor.ErrorText);
-            Assert.Contains(Texts(editor), text => text.Text == Wrong(Root));
-            editor.Terminal.Picker.SelectedValue = "fox"; editor.Terminal.TypedPath.Text = "/Users/kite"; Await(editor.SaveAsync()); Assert.Empty(server.Writes); Assert.Equal(Wrong(Root, "windows"), editor.ErrorText);
-            editor.Dispose();
-        });
-    }
+            var server = new Server(Bell); using var workspace = server.Open();
+            Await(workspace.ConnectAsync("http://localhost", listen: false));
+            Await(workspace.Terminals.RefreshAsync());
+            using var editor = new TerminalEditorView(workspace, workspace.Terminals, workspace.Terminals.Find("owner-mac"));
+            Assert.Equal("/Users/kite/BellTeam", editor.Box(TerminalField.WorkspaceRoot).Text);
 
-    [Fact]
-    public void ThePickerOpensAtTheHomeOpensSubfoldersAndChoosingWritesTheReadOnlyFieldWithoutSendingAnything()
-    {
-        RunSta(() =>
-        {
-            var server = new Server(Bell); using var workspace = server.Open(); var editor = Open(workspace, "bot-bell");
-            Assert.Equal("/Users/kite/work/app", editor.Terminal.ProjectRoot); Assert.Contains(Texts(editor), text => text.Text == "/Users/kite/work/app");
-            Click(editor, "フォルダを選ぶ"); Await(editor.PickerLoad);
-            Assert.Equal(["/api/terminals/owner-mac/folders"], server.FolderReads); Assert.NotNull(editor.Picker);
-            Assert.Contains(Texts(editor.Picker!), text => text.Text == "/Users/kite"); Assert.Contains(Texts(editor.Picker!), text => text.Text == "新しいフォルダ");
-            Click(editor.Picker!, "work"); Await(editor.Picker!.Model.ReloadAsync());
-            Assert.Equal(["/api/terminals/owner-mac/folders", "/api/terminals/owner-mac/folders?path=/Users/kite/work"], server.FolderReads.Take(2).ToArray());
-            Click(editor.Picker!, "このフォルダにする");
-            Assert.Null(editor.Picker); Assert.Equal("/Users/kite", editor.Terminal.ProjectRoot); Assert.Empty(server.Writes);
-            editor.Dispose();
+            editor.Box(TerminalField.Host).Text = "other-machine";
+            Await(editor.OpenWorkspacePickerAsync());
+            Assert.Empty(server.FolderReads);
+            editor.Box(TerminalField.Host).Text = "192.168.1.12";
+
+            Click(editor, "フォルダを選ぶ"); Await(editor.WorkspacePickerLoad);
+            Assert.Equal(["/api/terminals/owner-mac/folders"], server.FolderReads);
+            Assert.NotNull(editor.WorkspacePicker);
+            Assert.Contains(Texts(editor.WorkspacePicker!), text => text.Text == "新しいフォルダ");
+            Click(editor.WorkspacePicker!, "work"); Await(editor.WorkspacePicker!.Model.ReloadAsync());
+            Assert.Equal("/api/terminals/owner-mac/folders?path=/Users/kite/work", server.FolderReads[1]);
+            Click(editor.WorkspacePicker!, "このフォルダにする");
+            Assert.Null(editor.WorkspacePicker);
+            Assert.Equal("/Users/kite", editor.Box(TerminalField.WorkspaceRoot).Text);
+            Assert.Empty(server.Writes);
+
+            server.Answers.Enqueue((HttpStatusCode.OK, """{"terminalId":"owner-mac","host":"192.168.1.12","user":"kite","workspaceRoot":"/Users/kite"}"""));
+            Await(editor.SaveAsync());
+            var (method, path, body) = Assert.Single(server.Writes);
+            Assert.Equal(("PUT", "/api/terminals/owner-mac"), (method, path));
+            Assert.Equal("/Users/kite", body.GetProperty("workspaceRoot").GetString());
         });
     }
 

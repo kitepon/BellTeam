@@ -253,6 +253,7 @@ public enum TerminalField { TerminalId, Host, User, Port, WorkspaceRoot }
 // The fields the registry accepts from a person. Keys are never part of it.
 public sealed class TerminalDraft
 {
+    private readonly Terminal? original;
     public string TerminalId = "", Host = "", User = "", Port = "22";
     // Sent back as read, so an edit never turns a Windows or Linux terminal into macOS.
     public string Os = TerminalOS.Macos;
@@ -263,6 +264,7 @@ public sealed class TerminalDraft
     public TerminalDraft() { }
     public TerminalDraft(Terminal terminal)
     {
+        original = terminal;
         TerminalId = terminal.TerminalId; Host = terminal.Host; User = terminal.User; Port = terminal.Port.ToString(CultureInfo.InvariantCulture); Os = terminal.Os; AccountOwner = terminal.AccountOwner;
         if (terminal.WorkspaceRoot != DefaultWorkspaceRoot) WorkspaceRoot = terminal.WorkspaceRoot;
     }
@@ -293,7 +295,10 @@ public sealed class TerminalDraft
         get
         {
             var fields = new Dictionary<string, object?> { ["host"] = Host, ["user"] = User, ["port"] = PortNumber(Port) ?? 0, ["os"] = Os, ["accountOwner"] = AccountOwner };
-            if (WorkspaceRoot is not null) fields["workspaceRoot"] = WorkspaceRoot;
+            if (WorkspaceRoot is not null && WorkspaceRoot != original?.WorkspaceRoot) fields["workspaceRoot"] = WorkspaceRoot;
+            else if (WorkspaceRoot is null && original?.WorkspaceRoot is { } previous &&
+                     previous == TerminalOS.DefaultWorkspaceRoot(original.Os, original.User) && previous != DefaultWorkspaceRoot)
+                fields["workspaceRoot"] = "";
             return fields;
         }
     }
