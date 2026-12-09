@@ -18,6 +18,12 @@ public static class TerminalOS
     public const string Linux = "linux";
     public static readonly string[] All = [Macos, Windows, Linux];
     public static string Label(string os) => os switch { Macos => "macOS", Windows => "Windows", Linux => "Linux", _ => os };
+    public static string DefaultWorkspaceRoot(string os, string user) => user.Length == 0 ? "" : os switch
+    {
+        Windows => $@"C:\Users\{user}\BellTeam",
+        Linux => $"/home/{user}/BellTeam",
+        _ => $"/Users/{user}/BellTeam"
+    };
     // The terminal as the noun of a sentence.
     public static string Machine(string os) => os switch { Macos => "Mac", Windows => "Windows PC", Linux => CoreStrings.Terminals_Machine_1, _ => CoreStrings.SettingsStatus_Title_4 };
     // The one step that lets BellTeam reach the terminal over SSH (terminals CONNECTION_REFUSED action, per OS).
@@ -81,6 +87,7 @@ public sealed record Terminal
     public string User { get; init; } = "";
     public int Port { get; init; } = 22;
     public string Os { get; init; } = TerminalOS.Macos;
+    public string? WorkspaceRoot { get; init; }
     public string AccountOwner { get; init; } = "owner";
     public bool SshKeyConfigured { get; init; }
     public bool SudoKeyConfigured { get; init; }
@@ -126,6 +133,7 @@ public sealed class TerminalReader : JsonConverter<Terminal>
         {
             TerminalId = Text(e, "terminalId") ?? throw new JsonException(CoreStrings.Terminals_Read_2),
             Host = Text(e, "host") ?? "", User = Text(e, "user") ?? "", Port = Port(e), Os = Text(e, "os") ?? TerminalOS.Macos, AccountOwner = Text(e, "accountOwner") ?? "owner",
+            WorkspaceRoot = Text(e, "workspaceRoot"),
             SshKeyConfigured = Flag(e, "sshKeyConfigured") ?? false, SudoKeyConfigured = Flag(e, "sudoKeyConfigured") ?? false,
             HostTrusted = e.TryGetProperty("hostTrust", out var trust) && trust.ValueKind == JsonValueKind.Object,
             Maintenance = Lenient(e, "maintenance", ["observedAt", "before", "after", "outcome"], v => new TerminalMaintenance(v[0], v[1], v[2], v[3])),
@@ -240,7 +248,7 @@ public static class HostKeyFingerprint
     }
 }
 
-public enum TerminalField { TerminalId, Host, User, Port }
+public enum TerminalField { TerminalId, Host, User, Port, WorkspaceRoot }
 
 // The fields the registry accepts from a person. Keys are never part of it.
 public sealed class TerminalDraft
@@ -249,8 +257,15 @@ public sealed class TerminalDraft
     // Sent back as read, so an edit never turns a Windows or Linux terminal into macOS.
     public string Os = TerminalOS.Macos;
     public string AccountOwner = "owner";
+    // Null omits the field. An explicit empty string restores the server default.
+    public string? WorkspaceRoot { get; set; }
+    public string DefaultWorkspaceRoot => TerminalOS.DefaultWorkspaceRoot(Os, User);
     public TerminalDraft() { }
-    public TerminalDraft(Terminal terminal) { TerminalId = terminal.TerminalId; Host = terminal.Host; User = terminal.User; Port = terminal.Port.ToString(CultureInfo.InvariantCulture); Os = terminal.Os; AccountOwner = terminal.AccountOwner; }
+    public TerminalDraft(Terminal terminal)
+    {
+        TerminalId = terminal.TerminalId; Host = terminal.Host; User = terminal.User; Port = terminal.Port.ToString(CultureInfo.InvariantCulture); Os = terminal.Os; AccountOwner = terminal.AccountOwner;
+        if (terminal.WorkspaceRoot != DefaultWorkspaceRoot) WorkspaceRoot = terminal.WorkspaceRoot;
+    }
 
     // registry.mjs validate(): same patterns, plain Japanese.
     public Dictionary<TerminalField, string> Problems(bool isNew)
@@ -260,6 +275,9 @@ public sealed class TerminalDraft
         if (!ValidHost(Host)) result[TerminalField.Host] = CoreStrings.Terminals_Problems_2;
         if (!TerminalPattern.Whole(User, "[a-z_][a-z0-9_.-]*[$]?", RegexOptions.IgnoreCase)) result[TerminalField.User] = CoreStrings.Terminals_Problems_3;
         if (PortNumber(Port) is null) result[TerminalField.Port] = CoreStrings.Terminals_Problems_4;
+        if (WorkspaceRoot is { Length: > 0 } root &&
+            (root.Length is < 4 or > 1024 || Os == TerminalOS.Windows && root[3..].Contains(':') || MemberBinding.FolderProblem(root, Os) is not null))
+            result[TerminalField.WorkspaceRoot] = TerminalErrorText.Member("BOT_PROJECT_ROOT_INVALID", Os)!;
         return result;
     }
 
@@ -270,7 +288,15 @@ public sealed class TerminalDraft
         => host.Contains(':') ? TerminalPattern.Whole(host, "[0-9A-Fa-f:.]+") : host.Length <= 253 && TerminalPattern.Whole(host, "[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?", RegexOptions.IgnoreCase);
 
     // The body of PUT /api/terminals/:id.
-    public object Body => new { host = Host, user = User, port = PortNumber(Port) ?? 0, os = Os, accountOwner = AccountOwner };
+    public object Body
+    {
+        get
+        {
+            var fields = new Dictionary<string, object?> { ["host"] = Host, ["user"] = User, ["port"] = PortNumber(Port) ?? 0, ["os"] = Os, ["accountOwner"] = AccountOwner };
+            if (WorkspaceRoot is not null) fields["workspaceRoot"] = WorkspaceRoot;
+            return fields;
+        }
+    }
 }
 
 // Step 4 (terminals README S4): 「この<OS>にこの鍵を入れる」. The login password goes only into the terminal.login card; this only words what the server reports.
@@ -362,6 +388,7 @@ public static class TerminalErrorText
                         "port" => CoreStrings.Terminals_Message_3,
                         "terminalId" => CoreStrings.Terminals_Message_4,
                         "accountOwner" => CoreStrings.Terminals_Message_5,
+                        "workspaceRoot" => CoreStrings.MemberFolders_Refusal_2,
                         _ => CoreStrings.Terminals_Message_6
                     };
                 case "TERMINAL_NOT_FOUND": return CoreStrings.Terminals_Explanation_8;
