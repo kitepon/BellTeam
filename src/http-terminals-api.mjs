@@ -1,5 +1,6 @@
 // Owner HTTP for the terminals registry (remote-seat-ingress.md RS09). Results are the core's nonsecret projections as-is.
-import { json } from './http-response.mjs'
+import { json as sendJson } from './http-response.mjs'
+import { localizeText, localizeValue } from './terminals/messages.mjs'
 
 export const TERMINALS_UNAVAILABLE = () => Object.assign(new Error('TERMINALS_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE', status: 503 })
 
@@ -18,6 +19,16 @@ async function readJson(request, empty) {
 
 export function createTerminalsApi({ terminals, internal }) {
   return async (request, response, url) => {
+    // The app's language (Accept-Language) reaches every answer here: the Japanese source texts (actions, labels) are restored in that locale.
+    const locale = request.headers?.['accept-language']
+    const json = (target, status, value) => sendJson(target, status, localizeValue(value, locale))
+    try { return await handle(request, response, url, locale, json) } catch (error) {
+      if (typeof error?.action === 'string') error.action = localizeText(error.action, locale)
+      throw error
+    }
+  }
+
+  async function handle(request, response, url, locale, json) {
     const match = /^\/api\/terminals(?:\/([a-z0-9][a-z0-9-]{0,63})(\/check|\/trust|\/folders|\/folder|\/keys\/([a-z]+)(\/authorize)?)?)?$/u.exec(url.pathname)
     if (!match) return false
     if (internal) return json(response, 403, { error: 'TERMINALS_OWNER_REQUIRED' })
@@ -53,7 +64,7 @@ export function createTerminalsApi({ terminals, internal }) {
         const body = await readJson(request, {})
         if (body === null || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length)
           return json(response, 400, { error: 'KEY_IN_REQUEST_REFUSED', message: 'Send no key, password or reference here; open the returned secret request and enter it there' })
-        return json(response, 200, await (authorize ? core.keys.authorize(id) : core.keys.request(id, keyKind)))
+        return json(response, 200, await (authorize ? core.keys.authorize(id, locale) : core.keys.request(id, keyKind, locale)))
       }
       if (method === 'DELETE') return json(response, 200, { terminal: await core.keys.remove(id, keyKind) })
       return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
