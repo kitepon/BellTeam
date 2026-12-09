@@ -471,6 +471,7 @@ test('core: one source process per round also answers for the external predecess
   x.cli.calls.length = 0
   await x.core.refresh({ projectIds: ['alpha'] }, x.effect)
   assert.deepEqual(x.cli.calls.filter(call => call.startsWith(SOURCE)), [SOURCE + ' alpha,other'], 'one process for the chart and its external')
+  await x.chart('other')
   x.cli.calls.length = 0
   await x.core.charts({}, x.effect)
   assert.deepEqual(x.cli.calls.filter(call => call.startsWith(SOURCE)), [], 'the list already holds every token (K1)')
@@ -539,18 +540,16 @@ test('core: cold lists return while a projection is blocked and share one serial
     return run(call)
   }
 
-  const [first, second] = await Promise.all([x.core.charts({}, x.effect), x.core.charts({}, x.effect)])
-  assert.equal(first.charts.length, 40)
-  assert.deepEqual(first.charts, second.charts)
-  assert.deepEqual([first.charts[0].projectId, first.charts[0].name, first.charts[0].state, first.charts[0].epoch],
-    ['c7', 'Coordinator chart', 'unavailable', undefined])
+  const list = () => x.core.charts({}, x.effect)
+  await Promise.all([assert.rejects(list(), { status: 503 }), assert.rejects(list(), { status: 503 })])
   await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(started, ['c7'], 'coordinator first and no second background scan')
   release()
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(started.length, 40)
   assert.equal(new Set(started).size, 40)
-  const warmed = await x.core.charts({}, x.effect)
+  const warmed = await list()
+  assert.equal(warmed.charts.length, 40)
   assert.deepEqual([warmed.charts[0].projectId, warmed.charts[0].state, warmed.charts[0].counts.total], ['c7', 'verified', 2])
   assert.equal(warmed.charts[0].epoch, x.core.epoch)
 })
@@ -991,6 +990,51 @@ test('http-api: routes, auth and errors', async () => {
   await assert.rejects(call(createLatticeApi({ facade: fakeFacade({ chart: async () => { throw new Error('boom') } }) }), '/api/lattice/charts/alpha/events'), /boom/u)
 })
 
+test('http-api: a cold retry preserves desktop auto-open until the real counts arrive', async () => {
+  for (const includeEmpty of [false, true]) {
+    const x = rig()
+    if (includeEmpty) {
+      x.cli.charts.push('empty')
+      x.cli.reads.empty = readOf([])
+      x.cli.tokens.empty = 1
+    }
+    let release
+    const gate = new Promise(resolve => { release = resolve })
+    const run = x.cli.run
+    x.cli.run = async args => { await gate; return run(args) }
+
+    const api = createLatticeApi({ facade: { charts: () => x.core.charts({}, x.effect) } })
+    const list = () => call(api, '/api/lattice/charts')
+    const cold = await list()
+    assert.deepEqual([cold.response.head[0], JSON.parse(cold.chunks[0])], [503, { error: 'LATTICE_UNAVAILABLE' }])
+    release()
+    await new Promise(resolve => setImmediate(() => setImmediate(resolve)))
+    const ready = await list()
+    const charts = JSON.parse(ready.chunks[0]).charts
+    assert.equal(ready.response.head[0], 200)
+    // The shipped Windows client uses Shown; the shipped Linux client uses the full catalogue.
+    assert.deepEqual(charts.filter(chart => chart.counts.total > 0).map(chart => chart.projectId), ['alpha'])
+    if (includeEmpty) assert.equal(charts.find(chart => chart.projectId === 'empty').counts.total, 0)
+    else assert.deepEqual(charts.map(chart => chart.projectId), ['alpha'])
+  }
+})
+
+test('http-api: two known nonempty charts allow an immediate list while another is unread', async () => {
+  const x = rig()
+  x.cli.charts.push('beta', 'unread')
+  x.cli.reads.beta = chartRead()
+  x.cli.tokens.beta = 1
+  await x.chart('alpha')
+  await x.chart('beta')
+
+  const api = createLatticeApi({ facade: { charts: () => x.core.charts({}, x.effect) } })
+  const response = await call(api, '/api/lattice/charts')
+  assert.equal(response.response.head[0], 200)
+  const { charts } = JSON.parse(response.chunks[0])
+  assert.deepEqual(charts.filter(chart => chart.counts.total > 0).map(chart => chart.projectId), ['alpha', 'beta'])
+  assert.equal(charts.find(chart => chart.projectId === 'unread').state, 'unavailable')
+})
+
 test('http-api: the history route is Owner-only, bounds its page, and passes the cursor as given (a457)', async () => {
   const seen = []
   const facade = fakeFacade({ history: async params => { seen.push(params); if (params.projectId === 'missing') throw failure('LATTICE_CHART_NOT_FOUND'); if (params.before === 'bad') throw failure('LATTICE_INVALID'); if (params.projectId === 'down') throw failure('LATTICE_UNAVAILABLE'); return { schema: 'bellteam.lattice-history.v1', cards: [], next: null } } })
@@ -1108,8 +1152,8 @@ test('stopping list refresh cancels its active read and drops pending charts', a
     reads.push(id)
     return new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))
   }
-  await x.core.charts({}, x.effect)
-  await x.core.charts({}, x.effect)
+  await assert.rejects(x.core.charts({}, x.effect), { status: 503 })
+  await assert.rejects(x.core.charts({}, x.effect), { status: 503 })
   await new Promise(resolve => setImmediate(resolve))
   await x.core.stopListRefresh()
   assert.deepEqual(reads, ['alpha'])

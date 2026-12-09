@@ -87,13 +87,13 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   }
 
   // Callers reading one chart at once (several clients' lists after a boot, a refresh) share one read: each used to spawn its own, and the 3-process gate (a466f) queued them past 60 s.
-  // Only the same freshness policy (live) on the same source token joins a flight; a caller without a known token (chart(), nudge's fresh()) always reads for itself.
+  // A foreground read must never join a cancellable list refresh. Other callers match the live policy and source token.
   const flights = new Map()
   function sync(id, members, row, byId, live = false, signal) {
-    if (row?.source === undefined || row.source === null) return syncOnce(id, members, row, byId, live, signal)
+    if (signal || row?.source === undefined || row.source === null) return syncOnce(id, members, row, byId, live, signal)
     const key = JSON.stringify([id, live, row.source, othersOf(memos.get(id) ?? {}).map(other => byId?.get(other) ?? null)])
     if (flights.has(key)) return flights.get(key)
-    const flight = syncOnce(id, members, row, byId, live, signal).finally(() => flights.delete(key))
+    const flight = syncOnce(id, members, row, byId, live).finally(() => flights.delete(key))
     flights.set(key, flight)
     return flight
   }
@@ -156,8 +156,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   }
   const listed = async options => { const rows = await cli.list(options); return { ids: rows.map(row => row.id), rows: new Map(rows.map(row => [row.id, row])) } }
   const mustExist = async id => { if (!await cli.exists(id)) throw latticeError('LATTICE_CHART_NOT_FOUND', 404) }
-  let listRefresh, pendingList
+  let listRefresh, pendingList, listPaused = false
   function refreshList(charts, rows, byId, rosterBad) {
+    if (listPaused) return
     pendingList = { charts, rows, byId, rosterBad }
     if (listRefresh || !charts.length) return
     const controller = new AbortController()
@@ -182,7 +183,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
 
   return {
     epoch,
+    resumeListRefresh() { listPaused = false },
     async stopListRefresh() {
+      listPaused = true
       pendingList = undefined
       listRefresh?.controller.abort()
       await listRefresh?.completion
@@ -191,6 +194,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       const [{ rows }, rosterBad] = await Promise.all([listed({ forSummary: true }), rosterReader(effect)()])
       for (const id of memos.keys()) if (!rows.has(id)) memos.delete(id)
       const byId = tokensOf(rows)
+      let unread = false
       const charts = await Promise.all([...rows.values()].map(async row => {
         const memo = memos.get(row.id)
         const current = memo?.content ? await token(row.id, memo, row.source ?? null, byId) : null
@@ -198,6 +202,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
         // Callers that cache cards must ask for a fresh detail when this summary is stale.
         const version = current !== null && current === memo.token && !memo.dirty && memo.view === viewOf(memo, rosterBad)
           ? { epoch, version: memo.version } : {}
+        if (!memo?.content) unread = true
         return { projectId: row.id, name: row.name, coordinator: createdBy === coordinatorId, createdBy, ...version,
           counts: memo?.projection?.counts ?? { total: 0, done: 0, working: 0, waiting: 0, blocked: 0, connections: 0 },
           activeMembers: [...new Set((memo?.content?.cards ?? []).filter(card => card.state === 'in-progress' && card.producer).map(card => card.producer))].sort(),
@@ -206,6 +211,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       charts.sort((a, b) => b.coordinator - a.coordinator || (b.updatedAt ? Date.parse(b.updatedAt) : -Infinity) - (a.updatedAt ? Date.parse(a.updatedAt) : -Infinity)
         || a.projectId.localeCompare(b.projectId))
       refreshList(charts, rows, byId, rosterBad)
+      // Released desktop clients consume auto-open on the first successful list.
+      if (unread && charts.filter(chart => chart.counts.total > 0).length < 2) throw latticeError('LATTICE_UNAVAILABLE', 503)
       return { schema: 'bellteam.lattice-charts.v1', at: iso(now()), charts }
     },
     async chart({ projectId }, effect) {

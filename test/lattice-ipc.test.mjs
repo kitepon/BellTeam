@@ -211,7 +211,7 @@ test('parent: root calls validate first, run gets a longer timeout, effects map 
   await assert.rejects(root, { code: 'LATTICE_IPC_DISCONNECTED' })
 })
 
-const CHILD = base => `import { createLatticeCore } from '${base}/src/lattice/core.mjs'
+const CHILD = (base, setup = '') => `import { createLatticeCore } from '${base}/src/lattice/core.mjs'
 import { createLatticeDispatcher } from '${base}/src/lattice-dispatcher.mjs'
 import { createLatticeChildChannel } from '${base}/src/lattice-ipc.mjs'
 const read = { state: 'verified', verified_at: '2026-11-11T10:00:00.000Z', store: { members: [{ plan: { plan_key: 'p1', tasks: [{ task_id: 't1', title: 'A' }] },
@@ -222,6 +222,7 @@ const cli = { list: async () => [{ id: 'alpha', name: 'Lattice組込', createdBy
   run: async ({ args, env }) => args.join(' ') === 'todo display read --json --open' ? ok({ ...read, closed: { trees: 1, tasks: 4 } })
     : args[2] === 'history' ? ok({ schema: 'lattice.todo_display_history_result.v1', state: 'verified', closed: { trees: 1, tasks: 4 }, next_cursor: null, tasks: [{ tree_id: 'p1/h', plan_key: 'p1', task_id: 'h', title: 'Old', lane: null, phase_id: 'ph', parent_task_id: null, design_memo: 'm', done_condition: null, status: 'done', done_at: '2026-11-11T09:00:00.000Z', finished_at: '2026-11-11T09:00:00.000Z', activity: { changed_at: '2026-11-11T09:00:00.000Z', started: { at: '2026-11-11T08:00:00.000Z', agent: 'a' } } }] }) : args.join(' ') === 'todo status --json' ? ok({ next_ready: [] })
     : args[0] === 'todo' && args[1] === 'slow' ? new Promise(resolve => setTimeout(() => resolve(ok({ slow: true })), 800)) : ok({ args, seat: env.LATTICE_SEAT_ID }) }
+${setup}
 createLatticeChildChannel({ dispatcher: createLatticeDispatcher({ core: createLatticeCore({ cli }) }), versionId: null })
 `
 
@@ -243,8 +244,7 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   assert.deepEqual(await channel.ready, { versionId: null, protocolVersion: 1, stateCompatibility: LATTICE_STATE_COMPATIBILITY })
   await assert.rejects(channel.request('charts', {}), { outcome: 'not_accepted' })
   assert.deepEqual(await channel.control('resume'), { resumed: true })
-  const list = await channel.request('charts', {})
-  assert.deepEqual(list.charts.map(chart => [chart.projectId, chart.state, chart.activeMembers]), [['alpha', 'unavailable', []]])
+  await assert.rejects(channel.request('charts', {}), { code: 'LATTICE_UNAVAILABLE', status: 503 })
   const first = await channel.request('chart', { projectId: 'alpha' })
   assert.deepEqual([first.version, first.members.map(member => member.name), first.cards.map(card => card.producer)], [1, ['A'], ['a']])
   const warmed = await channel.request('charts', {})
@@ -286,4 +286,58 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   await channel.control('exit')
   assert.deepEqual(await ended, { code: 0, signal: null })
   assert.equal(stderr, '')
+})
+
+test('actual IPC: quiesce cancels list hydration before draining an independent SSE refresh', { timeout: 5000 }, async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'lattice-quiesce-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const script = join(dir, 'child.mjs')
+  await writeFile(script, CHILD(new URL('..', import.meta.url).pathname.replace(/\/$/u, ''), `
+const run = cli.run
+let backgroundAborted
+const cancellation = new Promise(resolve => { backgroundAborted = resolve })
+cli.run = async call => {
+  if (call.args.join(' ') !== 'todo display read --json --open') return run(call)
+  if (call.signal) {
+    return new Promise((resolve, reject) => {
+      call.signal.addEventListener('abort', () => {
+        backgroundAborted()
+        reject(call.signal.reason)
+      }, { once: true })
+      console.error('background started')
+    })
+  }
+  console.error('foreground started')
+  await cancellation
+  return run(call)
+}
+`))
+  const child = fork(script, [], { env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced' })
+  const ended = waitNotificationsChildClose(child)
+  const channel = createLatticeParentChannel(child, { generation, onEffect: async () => ({ members: [] }) })
+  t.after(async () => { child.kill('SIGKILL'); await ended; channel.reaped() })
+
+  let stderr = ''
+  child.stderr.on('data', chunk => { stderr += chunk })
+  const waitFor = marker => new Promise(resolve => {
+    const check = () => {
+      if (!stderr.includes(marker)) return
+      child.stderr.off('data', check)
+      resolve()
+    }
+    child.stderr.on('data', check)
+    check()
+  })
+  await channel.control('initialize', { generation, mode: 'restore' })
+  await channel.ready
+  await channel.control('resume')
+  await assert.rejects(channel.request('charts', {}), { code: 'LATTICE_UNAVAILABLE', status: 503 })
+  await waitFor('background started')
+  const refresh = channel.request('refresh', { projectIds: ['alpha'] })
+  await waitFor('foreground started')
+  const [quiesced, result] = await Promise.all([channel.control('quiesce', {}, 1000), refresh])
+  assert.deepEqual(quiesced, { quiesced: true })
+  assert.deepEqual(result.snapshots.map(snapshot => snapshot.projectId), ['alpha'])
+  await channel.control('resume')
+  assert.equal((await channel.request('charts', {})).charts[0].counts.total, 1)
 })
