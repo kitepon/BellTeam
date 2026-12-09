@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Nie udało się wczytać obrazu. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Nie udało się wczytać zdjęcia.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Nie udało się zapisać oryginalnego obrazu. Wybierz inny.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Usunąć zapisane w BellTeam limity po potwierdzeniu, że zostały zniesione?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Nie udało się wczytać limitów użycia. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Limit zniesiony w Antigravity zostanie też usunięty z zapisów BellTeam. Wyczyścić zapis limitu dla tego konta?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Wyczyść limit Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Usuń uwierzytelnienie</value></data>

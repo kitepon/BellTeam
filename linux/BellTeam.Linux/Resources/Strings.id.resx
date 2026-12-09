@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Gambar tidak dapat dimuat. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Foto tidak dapat dimuat.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Gambar asli tidak dapat disimpan. Pilih gambar lain.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Hapus catatan batas BellTeam setelah memastikan batas penggunaan telah dicabut?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Tidak dapat memuat batas penggunaan. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Batas yang dilepas di Antigravity akan diterapkan ke catatan BellTeam. Hapus catatan batas akun ini?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Lepas batas Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Hapus autentikasi</value></data>

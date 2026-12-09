@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>ചിത്രം ലോഡ് ചെയ്യാനായില്ല.{0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>ഫോട്ടോ ലോഡ് ചെയ്യാനായില്ല.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>യഥാർത്ഥ ചിത്രം സേവ് ചെയ്യാനായില്ല. മറ്റൊരു ചിത്രം തിരഞ്ഞെടുക്കുക.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>പരിധികൾ നീക്കിയെന്ന് ഉറപ്പാക്കിയ ശേഷം BellTeam-ലെ പരിധി രേഖകൾ മായ്ക്കണോ?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>ഉപയോഗ പരിധികൾ ലോഡ് ചെയ്യാനായില്ല. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity-ൽ ഒഴിവായ പരിധി BellTeam രേഖയിലും പുതുക്കും. ഈ അക്കൗണ്ടിൽ രേഖപ്പെടുത്തിയ പരിധി നീക്കണോ?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity പരിധി നീക്കുക</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>പ്രാമാണീകരണം നീക്കുക</value></data>

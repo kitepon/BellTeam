@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Slike ni bilo mogoče naložiti. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Fotografije ni bilo mogoče naložiti.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Izvirne slike ni bilo mogoče shraniti. Izberite drugo sliko.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Izbrisati zapise o omejitvah iz BellTeama, ko je potrjeno, da so bile omejitve odpravljene?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Omejitev uporabe ni bilo mogoče naložiti. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Omejitve, odpravljene v Antigravity, bodo posodobljene tudi v evidenci BellTeam. Želite počistiti omejitve, zabeležene za ta račun?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Počisti omejitve Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Odstrani poverilnice</value></data>

@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>โหลดรูปภาพไม่ได้ {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>โหลดรูปไม่ได้</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>บันทึกรูปต้นฉบับไม่ได้ โปรดเลือกรูปอื่น</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>ล้างบันทึกขีดจำกัดของ BellTeam หลังจากยืนยันว่าขีดจำกัดถูกยกเลิกแล้วหรือไม่</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>โหลดขีดจำกัดการใช้งานไม่ได้ {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>จะปรับบันทึกของ BellTeam ให้ตรงกับขีดจำกัดที่ปลดใน Antigravity ต้องการล้างขีดจำกัดที่ตรวจพบในบัญชีนี้หรือไม่?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>ล้างขีดจำกัดของ Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>ลบการยืนยันตัวตน</value></data>

@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Kan de afbeelding niet laden. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Kan de foto niet laden.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Kan de originele afbeelding niet opslaan. Kies een andere afbeelding.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>De opgeslagen limieten in BellTeam wissen nadat is bevestigd dat ze zijn opgeheven?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Kan de gebruikslimieten niet laden. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Neem de in Antigravity gewiste limiet ook over in de gegevens van BellTeam. De vastgelegde limiet voor dit account wissen?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity-limiet wissen</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Authenticatie verwijderen</value></data>

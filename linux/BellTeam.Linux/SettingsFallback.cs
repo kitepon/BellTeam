@@ -1,5 +1,6 @@
 using System.Net;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -30,6 +31,40 @@ public sealed partial class SettingsWindow
         string? failure = null;
         string? notice = null;
         CancellationTokenSource? retry = null;
+        AccountsResponse? accounts = null;
+        string? accountFailure = null;
+        CancellationTokenSource? accountRetry = null;
+
+        async Task ReadLimitsAsync(int attempt = 0)
+        {
+            using var request = CancellationTokenSource.CreateLinkedTokenSource(pageToken, connectionToken);
+            try
+            {
+                accounts = await new HarnessAccountsApi(api).ReadAsync(request.Token);
+                request.Token.ThrowIfCancellationRequested();
+                accountFailure = null;
+            }
+            catch (OperationCanceledException) when (request.IsCancellationRequested) { return; }
+            catch (Exception error)
+            {
+                accounts = null;
+                accountFailure = UserError.Text(error);
+                if (error is not BellApiException { Status: HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized })
+                    _ = RetryLimitsAsync(attempt + 1);
+            }
+            Render();
+        }
+
+        async Task RetryLimitsAsync(int attempt)
+        {
+            using var delay = CancellationTokenSource.CreateLinkedTokenSource(pageToken, connectionToken);
+            accountRetry = delay;
+            try { await workspace.RetryDelayAsync(attempt, delay.Token); }
+            catch (OperationCanceledException) when (delay.IsCancellationRequested) { }
+            accountRetry = null;
+            if (!pageToken.IsCancellationRequested && !connectionToken.IsCancellationRequested)
+                await ReadLimitsAsync(attempt);
+        }
 
         async Task LoadAsync(int attempt = 0)
         {
@@ -212,6 +247,11 @@ public sealed partial class SettingsWindow
             if (failure is not null) body.Children.Add(Banner(failure));
             if (retry is not null) body.Children.Add(Text(LinuxStrings.Fallback_Retrying, 13, Secondary));
             if (notice is not null) body.Children.Add(Text(notice, 13, Secondary));
+            if (accountFailure is not null)
+            {
+                body.Children.Add(Banner(LinuxStrings.AccountLimits_LoadFailed(accountFailure)));
+                if (accountRetry is not null) body.Children.Add(ActionButton(LinuxStrings.Fallback_Retry, () => accountRetry?.Cancel()));
+            }
             if (!busy && (current is null || recovery != FallbackSaveRecovery.None && latest is null))
                 body.Children.Add(ActionButton(LinuxStrings.Fallback_Retry, Reload));
         }
@@ -244,8 +284,25 @@ public sealed partial class SettingsWindow
             var content = new StackPanel { Spacing = 8 };
             content.Children.Add(Text(LinuxStrings.Fallback_Pattern(index + 1), 16, Ink, FontWeight.SemiBold));
             if (showSteps)
+            {
+                var saved = (latest ?? current)?.Patterns.Any(pattern => pattern.Steps.SequenceEqual(steps)) == true;
+                var active = saved ? RateLimitFallback.ActiveStep(new(steps), accounts) : null;
                 for (var i = 0; i < steps.Length; i++)
-                    content.Children.Add(Text(StepTitle(i) + "  " + Describe(steps[i], i), 13, Secondary));
+                {
+                    var label = StepTitle(i) + "  " + Describe(steps[i], i);
+                    if (i != active) { content.Children.Add(Text(label, 13, Secondary)); continue; }
+                    var activeLabel = Text(label, 13, Ink, FontWeight.SemiBold);
+                    AutomationProperties.SetAutomationId(activeLabel, $"fallback-active-step-{index}-{i}");
+                    var row = new Border
+                    {
+                        Background = new SolidColorBrush(Color.FromArgb(20, 97, 71, 212)),
+                        BorderBrush = Violet, BorderThickness = new Thickness(3, 0, 0, 0),
+                        CornerRadius = new CornerRadius(5), Padding = new Thickness(8, 5),
+                        Child = activeLabel
+                    };
+                    content.Children.Add(row);
+                }
+            }
             return content;
         }
 
@@ -329,7 +386,7 @@ public sealed partial class SettingsWindow
             Change();
         }
 
-        await LoadAsync();
+        await Task.WhenAll(LoadAsync(), ReadLimitsAsync());
     }
 
     private static string StepTitle(int index) => index == 0 ? LinuxStrings.Fallback_Home : LinuxStrings.Fallback_Target(index);

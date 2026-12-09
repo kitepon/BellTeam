@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>ಚಿತ್ರ ಲೋಡ್ ಆಗಲಿಲ್ಲ. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>ಫೋಟೋ ಲೋಡ್ ಆಗಲಿಲ್ಲ.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>ಮೂಲ ಚಿತ್ರ ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಬೇರೆ ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>ಮಿತಿಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಂಡ ನಂತರ BellTeamನ ಮಿತಿ ದಾಖಲೆಗಳನ್ನು ಅಳಿಸಬೇಕೇ?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>ಬಳಕೆಯ ಮಿತಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity ನಲ್ಲಿ ತೆರವಾದ ಮಿತಿಯನ್ನು BellTeam ದಾಖಲೆಯಲ್ಲೂ ಅನ್ವಯಿಸಲಾಗುತ್ತದೆ. ಈ ಖಾತೆಯಲ್ಲಿ ದೃಢಪಡಿಸಿದ ಮಿತಿಯನ್ನು ತೆರವುಗೊಳಿಸಬೇಕೆ?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity ಮಿತಿ ತೆರವು</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>ದೃಢೀಕರಣ ಅಳಿಸಿ</value></data>

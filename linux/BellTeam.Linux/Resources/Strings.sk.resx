@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Obrázok sa nepodarilo načítať. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Fotku sa nepodarilo načítať.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Pôvodný obrázok sa nepodarilo uložiť. Vyberte iný.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Vymazať záznamy o limitoch z BellTeam po potvrdení, že boli limity zrušené?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Limity používania sa nepodarilo načítať. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Limit uvoľnený v Antigravity sa premietne aj do záznamov BellTeam. Uvoľniť limit potvrdený pre tento účet?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Uvoľniť limit Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Odstrániť prihlásenie</value></data>

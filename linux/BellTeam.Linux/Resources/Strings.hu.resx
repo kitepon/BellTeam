@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>A kép nem tölthető be. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>A fotó nem tölthető be.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Az eredeti kép nem menthető. Válassz másikat.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Törli a korlátok bejegyzéseit a BellTeamből, miután megerősítette, hogy a korlátozás megszűnt?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Nem sikerült betölteni a használati korlátokat. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Az Antigravity által feloldott korlátot a BellTeam nyilvántartásában is átvezetjük. Törlöd az e fióknál rögzített korlátot?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity korlátjának feloldása</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Hitelesítés törlése</value></data>

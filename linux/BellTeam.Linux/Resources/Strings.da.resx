@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Billedet kunne ikke indlæses. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Fotoet kunne ikke indlæses.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Originalbilledet kunne ikke gemmes. Vælg et andet billede.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Vil du slette BellTeams registreringer af grænser, når du har bekræftet, at de er ophævet?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Forbrugsgrænserne kunne ikke indlæses. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>En grænse er fjernet i Antigravity. Opdatér også registreringen i BellTeam. Fjern den bekræftede grænse for denne konto?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Fjern grænse i Antigravity</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Fjern godkendelse</value></data>

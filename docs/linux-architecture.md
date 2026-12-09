@@ -125,11 +125,15 @@ The inline activity disclosure adapts the interaction in T3 Code's [MessagesTime
 
 Linux and Android open the same Avalonia page from the Settings list. Each pattern has one home and up to four ordered fallback targets. The page edits a draft containing the whole ordered list. The model catalog provides selector options, and existing values absent from the catalog remain visible. An omitted home effort matches every effort, while an omitted target effort leaves the target effort unspecified.
 
+The pattern cards read the account limits snapshot with `GET /api/accounts?limitScopes=exact`. Shared Core evaluates the saved order against that snapshot. When the home is limited, the first usable fallback row has a tinted surface, an accent edge and emphasized text. Accounts are read independently of the settings draft and save recovery.
+
 ```mermaid
 flowchart LR
   settings[SettingsWindow] --> editor[Fallback list and pattern editor]
   editor -->|Read settings and choices| api[BellApi: authenticated owner connection]
   api -->|GET rateLimitFallback and GET models| server[Public HTTP API]
+  editor -->|GET accounts with limitScopes=exact| api
+  api -->|Exact limits → Core ordered evaluation| active[Active model row in saved pattern]
   editor -->|Validate homes, then PATCH expectedRevision and patterns| api
   api -->|Confirmed write| editor
   api -->|409 or write outcome unknown| recover[Keep draft and read latest record]
@@ -142,6 +146,18 @@ flowchart LR
 The request and response follow the [Usage settings contract](architecture/modules/usage/rate-limit-fallback.md). The page saves only on an explicit action. A 409 or an unconfirmed PATCH keeps the draft and reads the latest server record before offering another write. When the latest ordered patterns and steps match the unconfirmed write, the page confirms the save. Otherwise the page shows the retained draft and the latest server settings. The Owner can use the server settings or explicitly replace them with the draft using the latest revision. Another 409 or unconfirmed write repeats the reconciliation. Failed reads retry with the shared connection backoff, and a manual retry advances the pending attempt. Selecting another settings page, closing Settings, or leaving the connection cancels pending requests. On Android, returning to the category list and reopening Fallback preserves the current draft.
 
 Screenshots with fixture data: [Linux list](assets/screenshots/linux/linux-rate-limit-fallback.png), [Android list](assets/screenshots/android/android-rate-limit-fallback.png), and [Android editor](assets/screenshots/android/android-rate-limit-fallback-edit.png).
+
+## AI Authentication & Switch limits
+
+```mermaid
+flowchart LR
+  settings[Shared AI Authentication & Switch] --> exact[Core HarnessAccountsApi]
+  exact -->|GET accounts with limitScopes=exact| server[Public owner HTTP API]
+  server -->|Harness, slot and individual scope records| rows[Per-scope local recovery time or unknown]
+  rows -->|Reflect Reset confirmation captures scope and limit ID| exact
+  exact -->|POST conditional reset for that harness and slot| server
+  server -->|Reset receipt| rows
+```
 
 ## Memory control settings
 

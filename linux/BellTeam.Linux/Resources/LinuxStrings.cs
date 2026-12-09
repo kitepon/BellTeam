@@ -131,6 +131,8 @@ internal static class LinuxStrings
     public static string AvatarEditor_LoadAsync_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("AvatarEditor_LoadAsync_2"), a0);
     public static string AvatarEditor_TryUse_1 => Get("AvatarEditor_TryUse_1");
     public static string AvatarEditor_TryUse_2 => Get("AvatarEditor_TryUse_2");
+    public static string AccountLimits_Confirm => Get("AccountLimits_Confirm");
+    public static string AccountLimits_LoadFailed(object? reason) => string.Format(CultureInfo.CurrentCulture, Get("AccountLimits_LoadFailed"), reason);
     public static string AntigravityLimitReset_Confirm => Get("AntigravityLimitReset_Confirm");
     public static string AntigravityLimitReset_Title => Get("AntigravityLimitReset_Title");
     public static string ClaudeLogin_Remove => Get("ClaudeLogin_Remove");

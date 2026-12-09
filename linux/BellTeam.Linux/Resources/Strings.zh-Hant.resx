@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>無法載入圖片。{0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>無法載入照片。</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>無法儲存原始圖片。請選擇其他圖片。</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>確認用量限制已解除後，要清除 BellTeam 的限制記錄嗎？</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>無法載入用量限制。{0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>將 Antigravity 已解除的上限同步至 BellTeam 的記錄。要解除此帳號已確認的上限嗎？</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>解除 Antigravity 上限</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>刪除驗證</value></data>

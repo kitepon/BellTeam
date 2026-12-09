@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Kuvaa ei voitu ladata. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Kuvaa ei voitu ladata.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Alkuperäistä kuvaa ei voitu tallentaa. Valitse toinen kuva.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Poistetaanko BellTeamin rajamerkinnät, kun rajojen poistuminen on vahvistettu?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Käyttörajoja ei voitu ladata. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravityssa poistettu rajoitus päivitetään myös BellTeamin tietoihin. Poistetaanko tällä tilillä todettu rajoitus?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Poista Antigravityn rajoitus</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Poista todennus</value></data>

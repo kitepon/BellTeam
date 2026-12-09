@@ -170,15 +170,52 @@ public sealed partial class SettingsWindow
         try
         {
             var api = new HarnessAuthenticationApi(workspace.Management.Api);
-            var harnesses = (await api.ListAsync(token)).Harnesses; token.ThrowIfCancellationRequested(); list.Children.Clear();
+            var harnesses = (await api.ListAsync(token)).Harnesses;
+            var accounts = new HarnessAccountsApi(workspace.Management.Api);
+            Task Reload() => LoadHarnessesAsync(list, token);
+            AccountsResponse? snapshot = null;
+            string? accountFailure = null;
+            try { snapshot = await accounts.ReadAsync(token); }
+            catch (Exception error) when (error is not OperationCanceledException) { accountFailure = UserError.Text(error); }
+            token.ThrowIfCancellationRequested();
+            list.Children.Clear();
+            if (accountFailure is not null)
+            {
+                list.Children.Add(Text(LinuxStrings.AccountLimits_LoadFailed(accountFailure), 13, Red, null, new Thickness(0, 10, 0, 0)));
+                list.Children.Add(QuietButton(LinuxStrings.SettingsPages_LoadHarnessesAsync_3, () => _ = Reload(), new Thickness(0, 10, 0, 0)));
+            }
             var states = new List<Task>();
             foreach (var harness in harnesses)
             {
-                var panel = harness.Install is { } install ? InstallPanel(harness, install, api, () => LoadHarnessesAsync(list, token), token) : null;
-                if (harness.Id == "claude") { var host = new StackPanel(); list.Children.Add(host); states.Add(LoadClaudeAsync(host, harness, api, token, panel)); continue; }
-                if (harness.Id == "antigravity") { var host = new StackPanel(); list.Children.Add(host); states.Add(LoadAntigravityAsync(host, harness, api, token, panel)); continue; }
-                var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; names.Children.Add(Text(harness.Name, 14, Ink)); names.Children.Add(Text(harness.UsageText, 12, Muted, null, new Thickness(0, 2, 0, 0)));
-                var (row, ready) = AuthRow(HarnessBadge.Row(harness.Id, names), harness, api, null, null, token, panel); list.Children.Add(row); states.Add(ready);
+                var panel = harness.Install is { } install ? InstallPanel(harness, install, api, Reload, token) : null;
+                if (harness.Id == "claude")
+                {
+                    var host = new StackPanel();
+                    list.Children.Add(host);
+                    if (accountFailure is null) states.Add(ShowClaudeAsync(host, harness, api, accounts, snapshot, Reload, token, panel));
+                    continue;
+                }
+                var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                names.Children.Add(Text(harness.Name, 14, Ink));
+                names.Children.Add(Text(harness.UsageText, 12, Muted, null, new Thickness(0, 2, 0, 0)));
+                var (row, ready) = AuthRow(HarnessBadge.Row(harness.Id, names), harness, api, null, null, token, panel);
+                foreach (var slot in snapshot?.FindHarness(harness.Id)?.Slots ?? [])
+                    AddAccountLimits(row, accounts, harness.Id, harness.Name, slot, Reload, token);
+                list.Children.Add(row);
+                states.Add(ready);
+            }
+            foreach (var (id, name) in RateLimitFallback.Harnesses.Where(item => !harnesses.Any(harness => harness.Id == item.Id)))
+            {
+                var slots = snapshot?.FindHarness(id)?.Slots.Where(slot => slot.Limits.Length != 0).ToArray() ?? [];
+                if (slots.Length == 0) continue;
+                var row = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
+                row.Children.Add(HarnessBadge.Row(id, Text(name, 14, Ink)));
+                foreach (var slot in slots)
+                {
+                    if (slots.Length > 1) row.Children.Add(Text(AccountText.SlotName(slot.Slot), 12, Ink, FontWeight.SemiBold));
+                    AddAccountLimits(row, accounts, id, name, slot, Reload, token);
+                }
+                list.Children.Add(row);
             }
             await Task.WhenAll(states);
         }
@@ -229,51 +266,40 @@ public sealed partial class SettingsWindow
         return (holder, ReadStateAsync());
     }
 
-    // Antigravity: the plain row, plus a limit line and a reset button while the account has a recorded individual-quota limit (GET /api/accounts 'antigravity' row).
-    // An older body (404), a body without the row, or a failed read leaves the plain row.
-    private async Task LoadAntigravityAsync(StackPanel host, HarnessAuthenticationOption harness, HarnessAuthenticationApi auth, CancellationToken token, HarnessInstallPanel? panel = null)
+    private void AddAccountLimits(StackPanel row, HarnessAccountsApi accounts, string harnessId, string harnessName, AccountSlot slot, Func<Task> reload, CancellationToken token)
     {
-        host.Children.Clear();
-        var accounts = new HarnessAccountsApi(workspace.Management.Api);
-        AccountSlot? slot = null;
-        try { slot = (await accounts.ReadAsync(token))?.Antigravity?.Slots.FirstOrDefault(item => item.Slot == "1st"); token.ThrowIfCancellationRequested(); }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (Exception) { /* the plain row stays; the limit is only shown when it can be read */ }
-        var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; names.Children.Add(Text(harness.Name, 14, Ink)); names.Children.Add(Text(harness.UsageText, 12, Muted, null, new Thickness(0, 2, 0, 0)));
-        if (slot is not null && AccountText.AntigravityLimitLine(slot, DateTimeOffset.Now) is { } limit) names.Children.Add(Text(limit, 12, Orange, null, new Thickness(0, 2, 0, 0)));
-        var (row, ready) = AuthRow(HarnessBadge.Row(harness.Id, names), harness, auth, null, null, token, panel);
-        var observed = slot?.ObserveLimits() ?? [];
-        if (slot is not null && observed.Length != 0)
+        foreach (var limit in slot.Limits)
         {
-            Button? reset = null;
-            reset = QuietButton(LinuxStrings.ClaudeLimitReset_Action, () =>
-            {
-                reset!.IsEnabled = false;
-                var dialog = new ClaudeLimitResetWindow(accounts, slot, observed, token, "antigravity");
-                dialog.Closed += async (_, _) =>
-                {
-                    if (token.IsCancellationRequested) return;
-                    if (dialog.Available == false) { row.Children.Remove(reset); return; }
-                    reset.IsEnabled = true;
-                    if (dialog.Available == true) { await LoadAntigravityAsync(host, harness, auth, token, panel); _ = ReloadHomeAsync(); }
-                };
-                if (DialogOwner is { } owner) dialog.Show(owner); else dialog.Show();
-            }, new Thickness(0, 6, 0, 0));
-            AutomationProperties.SetName(reset, LinuxStrings.AntigravityLimitReset_Title);
-            row.Children.Add(reset);
+            var line = Text(AccountText.ScopedLimitText(limit), 12, Orange, null, new Thickness(0, 2, 0, 0));
+            AutomationProperties.SetAutomationId(line, $"account-limit-{harnessId}-{slot.Slot}-{limit.Scope}");
+            row.Children.Add(line);
         }
-        host.Children.Add(row);
-        await ready;
+        var observed = slot.ObserveLimits();
+        if (observed.Length == 0 || observed.Length != slot.Limits.Length) return;
+
+        Button? reset = null;
+        reset = QuietButton(LinuxStrings.ClaudeLimitReset_Action, () =>
+        {
+            reset!.IsEnabled = false;
+            var dialog = new ClaudeLimitResetWindow(accounts, slot, observed, token, harnessId, harnessName);
+            dialog.Closed += async (_, _) =>
+            {
+                if (token.IsCancellationRequested) return;
+                if (dialog.Available == false) { row.Children.Remove(reset); return; }
+                reset.IsEnabled = true;
+                if (dialog.Available == true) { await reload(); _ = ReloadHomeAsync(); }
+            };
+            if (DialogOwner is { } owner) dialog.Show(owner); else dialog.Show();
+        }, new Thickness(0, 6, 0, 0));
+        AutomationProperties.SetAutomationId(reset, $"account-limit-reset-{harnessId}-{slot.Slot}");
+        AutomationProperties.SetName(reset, $"{LinuxStrings.ClaudeLimitReset_Action} {harnessName} {AccountText.SlotName(slot.Slot)}");
+        row.Children.Add(reset);
     }
 
-    // Claude: the two account slots when the server lists accounts, the old single row when GET /api/accounts answers 404 (older server),
-    // and for any other read failure the reason with 一覧を更新 (never the old row, which would hide that the slots exist).
-    private string? loginNotice;   // the result of the last 認証を削除, shown once under the heading of the re-read list
-    private async Task LoadClaudeAsync(StackPanel host, HarnessAuthenticationOption harness, HarnessAuthenticationApi auth, CancellationToken token, HarnessInstallPanel? panel = null)
+    private string? loginNotice;
+    private async Task ShowClaudeAsync(StackPanel host, HarnessAuthenticationOption harness, HarnessAuthenticationApi auth, HarnessAccountsApi accounts,
+        AccountsResponse? list, Func<Task> reload, CancellationToken token, HarnessInstallPanel? panel)
     {
-        host.Children.Clear();
-        var accounts = new HarnessAccountsApi(workspace.Management.Api);
-        Task Reload() => LoadClaudeAsync(host, harness, auth, token, panel);
         async Task RemoveLoginAsync(string slot)
         {
             var dialog = new AuthenticationConfirmationWindow(LinuxStrings.ClaudeLogin_RemoveConfirm(AccountText.SlotName(slot)), LinuxStrings.ClaudeLogin_Remove, LinuxStrings.ClaudeLogin_Keep, LinuxStrings.ClaudeLogin_Remove);
@@ -284,30 +310,25 @@ public sealed partial class SettingsWindow
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
             catch (Exception error) { loginNotice = LinuxStrings.ClaudeLogin_RemoveFailed(UserError.Text(error)); }
             finally { host.IsEnabled = true; }
-            if (!token.IsCancellationRequested) { await Reload(); _ = ReloadHomeAsync(); }
+            if (!token.IsCancellationRequested) { await reload(); _ = ReloadHomeAsync(); }
         }
-        void Failed(string message) { host.Children.Clear(); host.Children.Add(Text(LinuxStrings.SettingsPages_LoadClaudeAsync_1(message), 13, Red, null, new Thickness(0, 10, 0, 0))); host.Children.Add(QuietButton(LinuxStrings.SettingsPages_LoadHarnessesAsync_3, () => _ = Reload(), new Thickness(0, 10, 0, 0))); }
-        AccountsResponse? list;
-        try { list = await accounts.ReadAsync(token); token.ThrowIfCancellationRequested(); }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (Exception error) { Failed(UserError.Text(error)); return; }
         if (list is null)
         {
             var oldNames = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; oldNames.Children.Add(Text(harness.Name, 14, Ink)); oldNames.Children.Add(Text(harness.UsageText, 12, Muted, null, new Thickness(0, 2, 0, 0)));
             var (single, oldReady) = AuthRow(HarnessBadge.Row(harness.Id, oldNames), harness, auth, null, null, token, panel); host.Children.Add(single); await oldReady; return;
         }
-        if (list.Claude is not { } claude) { Failed(LinuxStrings.SettingsPages_LoadClaudeAsync_3); return; }
-        var now = DateTimeOffset.Now;
+        if (list.Claude is not { } claude)
+        {
+            host.Children.Add(Text(LinuxStrings.SettingsPages_LoadClaudeAsync_1(LinuxStrings.SettingsPages_LoadClaudeAsync_3), 13, Red));
+            host.Children.Add(QuietButton(LinuxStrings.SettingsPages_LoadHarnessesAsync_3, () => _ = reload(), new Thickness(0, 10, 0, 0)));
+            return;
+        }
         // Mac ClaudeAccountsCard: the harness name with its usage on the right, the both-limited lines, then the slots as plain rows like the other AI rows.
         var heading = new Grid { Margin = new Thickness(0, 10, 0, 0), ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         var usage = Text(harness.UsageText, 12, Muted); usage.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(usage, 1);
         heading.Children.Add(Text(harness.Name, 14, Ink)); heading.Children.Add(usage); host.Children.Add(heading);
         if (panel is not null) { panel.Margin = new Thickness(0, 4, 0, 0); panel.MoveTo(host); }
         if (loginNotice is { } notice) { host.Children.Add(Text(notice, 12, Muted, null, new Thickness(0, 6, 0, 0))); loginNotice = null; }
-        foreach (var text in AccountText.CardBannerTexts(list, now))
-        {
-            var bar = Text("⚠ " + text, 12, Orange, null, new Thickness(0, 6, 0, 0)); AutomationProperties.SetName(bar, text); host.Children.Add(bar);
-        }
         var seats = workspace.Bots.Select(bot => bot.Account).ToList();
         var ready = new List<Task>();
         foreach (var slot in claude.Slots)
@@ -317,32 +338,13 @@ public sealed partial class SettingsWindow
             var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; names.Children.Add(Text(slotTitle, 14, Ink, FontWeight.SemiBold));
             var lines = new List<(string Text, IBrush Color)>();
             if (AccountText.Login(slot) is { } account) lines.Add((account, Muted));
-            if (AccountText.LimitLine(claude, slot, now) is { } limit) lines.Add((limit, Orange));
             if (AccountText.UsersLine(seats, "claude", slot) is { } users) lines.Add((users, Muted));
             // The contract asks that the Owner sees a slot whose history could not be shared (harness-accounts `history: separate`); the Mac has no line for it yet.
             if (slot.History == "separate") lines.Add((LinuxStrings.SettingsPages_LoadClaudeAsync_4, Muted));
             foreach (var (value, color) in lines) names.Children.Add(Text(value, 12, color, null, new Thickness(0, 2, 0, 0)));
-            var (row, state) = AuthRow(HarnessBadge.Row(harness.Id, names), harness, auth, slot.Slot, Reload, token); row.Margin = new Thickness(0, 8, 0, 0);
-            var observed = slot.ObserveLimits();
-            if (observed.Length != 0 && observed.Length == slot.Limits.Length)
-            {
-                Button? reset = null;
-                reset = QuietButton(LinuxStrings.ClaudeLimitReset_Action, () =>
-                {
-                    reset!.IsEnabled = false;
-                    var dialog = new ClaudeLimitResetWindow(accounts, slot, observed, token);
-                    dialog.Closed += async (_, _) =>
-                    {
-                        if (token.IsCancellationRequested) return;
-                        if (dialog.Available == false) { row.Children.Remove(reset); return; }
-                        reset.IsEnabled = true;
-                        if (dialog.Available == true) { await Reload(); _ = ReloadHomeAsync(); }
-                    };
-                    if (DialogOwner is { } owner) dialog.Show(owner); else dialog.Show();
-                }, new Thickness(0, 6, 0, 0));
-                AutomationProperties.SetName(reset, LinuxStrings.ClaudeLimitReset_Title(slotTitle));
-                row.Children.Add(reset);
-            }
+            var (row, state) = AuthRow(HarnessBadge.Row(harness.Id, names), harness, auth, slot.Slot, reload, token);
+            row.Margin = new Thickness(0, 8, 0, 0);
+            AddAccountLimits(row, accounts, harness.Id, harness.Name, slot, reload, token);
             if (slot.LoggedIn == true)
             {
                 var slotName = slot.Slot; var remove = QuietButton(LinuxStrings.ClaudeLogin_Remove, () => _ = RemoveLoginAsync(slotName), new Thickness(0, 6, 0, 0));

@@ -126,6 +126,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Bild konnte nicht geladen werden. {0}</value></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Foto konnte nicht geladen werden.</value></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Originalbild konnte nicht gespeichert werden. Bitte anderes Bild wählen.</value></data>
+  <data name="AccountLimits_Confirm" xml:space="preserve"><value>Die in BellTeam gespeicherten Limits löschen, nachdem ihre Aufhebung bestätigt wurde?</value></data>
+  <data name="AccountLimits_LoadFailed" xml:space="preserve"><value>Die Nutzungslimits konnten nicht geladen werden. {0}</value></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Das in Antigravity aufgehobene Limit wird auch in BellTeam übernommen. Das für dieses Konto erfasste Limit aufheben?</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity-Limit aufheben</value></data>
   <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Authentifizierung löschen</value></data>
