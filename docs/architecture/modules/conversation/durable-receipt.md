@@ -109,3 +109,13 @@ Guard kept: "unknown is never replayed" protects against duplicate input. The pr
 ### Not-started launch refusal waits with a growing delay (BugHub 3beb1932)
 
 A launch refused with `effect=not_started` that has no release event of its own (for example `BOT_LAUNCH_FAILED`) is saved `queued` again. Its next ask now waits: `DurableMessageReceipts.backoff` (memory only) holds `{failures, notBefore}` per delivery ID; the wait is 1 s, doubling to 60 s. `drainTarget` skips an ID until `notBefore`, and one timer per refusal calls `onPending(deliveryId)` when the wait ends. Self-exit: an accepted launch, any terminal status, or a later refusal of another kind clears the entry; a restart tries once. Hold (`BOT_UPDATE_HOLD`), awaiting-user, typed stale swap and remote-seat proofs are excluded: they keep their own release events and are asked at once. The per-dispatch diagnostic filing stays in `direct-receipt-assembly` (Molly). Test: `test/durable-message-receipts-backoff.test.mjs`.
+
+### Rate-limit wait (stage2 s01; contract with Kilo/execution s02)
+
+| Function | Input → output / state | Failure boundary |
+| --- | --- | --- |
+| Execution error `BOT_RATE_LIMIT_WAIT` (Kilo) | Thrown by dispatch when the target harness is known rate-limited and no fallback step is available: `{code:'BOT_RATE_LIMIT_WAIT', effect:'not_started', resetAt: ISO string}` with zero Aiterm call. | Only a not-started proof; anything after acceptance keeps the old policy. |
+| `runSaved` + `waitUntilReset(id,target,resetAt)` | Same ID stays `queued` (no `failed`, no error report). Memory-only `backoff` entry `{rateLimit:true,target,notBefore,timer}`; one timer calls `onPending(id)` at `resetAt` (min 1 s, max 6 h; missing resetAt = 6 h). `drainTarget` skips the ID until `notBefore`, so no execution call. | Restart: memory is lost, one ask is made and execution answers the wait again. |
+| `releaseRateLimitWait({target?})` → ids | Public port for execution/accounts when a limit ends early (slot or fallback freed, Owner reset): clears the waiting entries (of `target` or all) and calls `onPending` once per ID. | Does nothing for IDs not waiting; never touches non-rate-limit backoff. |
+
+Self-exit: resetAt elapses (timer), `releaseRateLimitWait`, acceptance, or any terminal status. Wiring of `releaseRateLimitWait` to the accounts clear / slot-free events is the parent assembly (Molly) and execution (Kilo). Test: `test/durable-message-receipts-rate-limit-wait.test.mjs`.
