@@ -96,6 +96,11 @@ test('runRemote: one pinned ssh, the value only on stdin, every word quoted; fai
   assert.equal(JSON.stringify(runs[0].args).includes('SECRET'), false)
   assert.equal(runs[0].args.at(-1), "cd '/p/it'\\''s' && exec 'adb' 'x y'")
   assert.ok(runs[0].args.includes('StrictHostKeyChecking=yes') && runs[0].args.includes('IdentityAgent=/a.sock') && runs[0].args.includes('ForwardAgent=no'))
+  // Windows (cmd): every word inside double quotes; a word cmd would interpret is refused, never escaped.
+  await make({ stdout: '', stderr: '', code: 0 }).runRemote({ remote, os: 'windows', cwd: 'C:\\Users\\k b\\BellTeam', command: 'node', args: ['-e', "eval(Buffer.from('QQ==','base64').toString())", 'export', 'C:\\Users\\k b\\BellTeam\\bots\\b\\docs'], input: '', timeoutMs: 500 })
+  assert.equal(runs.at(-1).args.at(-1), 'cd /d "C:\\Users\\k b\\BellTeam" && "node" "-e" "eval(Buffer.from(\'QQ==\',\'base64\').toString())" "export" "C:\\Users\\k b\\BellTeam\\bots\\b\\docs"')
+  for (const word of ['a"b', '100%', 'a&b', 'a|b', 'a^b'])
+    await assert.rejects(make({ stdout: '', stderr: '', code: 0 }).runRemote({ remote, os: 'windows', cwd: 'C:\\x', command: 'node', args: [word], input: '', timeoutMs: 5 }), { code: 'COMMAND_INVALID' })
   for (const [thrown, code] of [['ABORT_ERR', 'TERMINAL_TIMEOUT'], ['SEAT_BUFFER_EXCEEDED', 'OUTPUT_TOO_LARGE'], ['SEAT_PROCESS_START_FAILED', 'TERMINAL_UNAVAILABLE']])
     await assert.rejects(make(Object.assign(new Error('raw SECRET text'), { code: thrown })).runRemote({ remote, cwd: '/p', command: 'c', input: 's', timeoutMs: 5 }), error => error.code === code && !error.message.includes('SECRET'))
   await assert.rejects(make({ stdout: '', stderr: 'ssh: SECRET', code: 255 }).runRemote({ remote, cwd: '/p', command: 'c', input: 's', timeoutMs: 5 }), { code: 'TERMINAL_UNAVAILABLE' })

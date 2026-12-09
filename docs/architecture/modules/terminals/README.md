@@ -758,3 +758,36 @@ flowchart LR
 | `core.onChange` / `watchWorkspaceRoot` | registry event | notifies listeners after the write; reachability `watch` untouched | a throwing listener is isolated |
 
 Callers: Members (projection refresh, provisioning at assign/startup), Execution (`workspace` then `target` with the pin), HTTP `POST /api/terminals/:id/workspace`. State owner: terminals (`terminals.json`); no new store.
+
+## Save-time workspaceRoot check and docs/ transfer (remote-seat-workspace-hardening h01)
+
+```mermaid
+flowchart LR
+  Put["register_terminal / PUT /api/terminals/:id (workspaceRoot changed)"] --> Chk["core.save -> connection.checkWorkspaceRoot"]
+  Chk -->|"path_status .git up the chain + root"| Host["terminal filesystem"]
+  Chk -->|"409 FOLDER_INSIDE_GIT_REPO / FOLDER_NOT_DIRECTORY, nothing saved"| Put
+  Sync["docs.sync({botId, from, to}) (h02/h03/h07)"] --> WS["connection.workspace (layout + git guard)"]
+  Sync -->|"export: read-only"| Src["source docs/ (container botsRoot or terminal)"]
+  Sync -->|"import: add missing only"| Dst["destination docs/"]
+  Src -.->|"bundle JSON, bounded"| Dst
+  Sync -->|"pinned ssh: node -e script (base64), stdin/stdout"| Host
+```
+
+| Item | Contract |
+| --- | --- |
+| Save-time check | In `core.save`, when `workspaceRoot` is given, differs from the stored effective root and the target (host/user/port/os) is unchanged, `connection.checkWorkspaceRoot({terminalId, workspaceRoot})` walks the root and every ancestor with `path_status(<dir>/.git)` and probes the root itself. `.git` found -> throws `FOLDER_INSIDE_GIT_REPO` (status 409, localized `action`); the root exists as a file -> `FOLDER_NOT_DIRECTORY` (409). Nothing is saved on refusal. Any other outcome (asleep, no key, unreachable, new registration whose key is not bound yet) is a reason only: the save goes through unchecked, and `workspace` repeats the `.git` guard at provisioning. It creates nothing |
+| `core.docs.sync({botId, from, to})` | `from` / `to` are `"container"` or a terminal id, different, `botId` `[A-Za-z0-9_-]{1,64}` (else 400 `INVALID_DOCS_SYNC`). Container docs = `<botsRoot>/<botId>/docs` (`botsRoot` option, default `/srv/bellteam/bots`); terminal docs = `<workspaceRoot>/bots/<botId>/docs`, made first by `workspace` (so a root inside a Git work tree gets no files). Answer `{botId, from, to, observedAt, reason, sourceExists, sourceFiles, skipped, written[], same[], conflicts[]}`; failures are reasons, never throws: `FOLDER_INSIDE_GIT_REPO`, `TERMINAL_NOT_FOUND`, `NOT_SWITCHED` / agent reasons of `remoteFor`, `DOCS_TOO_LARGE`, `DOCS_BUNDLE_INVALID`, `DOCS_NOT_DIRECTORY`, `DOCS_IO_FAILED`, `DOCS_NODE_UNAVAILABLE` (non-zero exit: no `node` on the terminal's PATH, or a shell that is not cmd/sh), `TERMINAL_TIMEOUT` (5 min), `OUTPUT_TOO_LARGE` |
+| Non-destructive | Export only reads. Import writes a file only when it is missing (temp file + hard link, so a file that appeared meanwhile is not replaced); same content is `same[]`; different content stays as it is and is listed in `conflicts[]` with both SHA-256; nothing is ever deleted or overwritten; the whole bundle is validated (relative `/`-separated names, no `..`, no `\ : * ? \" < > |`, SHA-256 match, limits) before the first write. Symlinks, devices and non-portable names are skipped and counted in `skipped` |
+| Bounds | At most 2000 files, 16 MiB in total, 4 MiB per file; larger = `DOCS_TOO_LARGE` with nothing transferred |
+| Transport | The container reads/writes its own folder. A terminal runs `node -e <script> export|import <docsDir>` over the pinned `ssh` of `native.runRemote` (known_hosts file + module agent socket, as `runOnTerminalStdin`); the script is the same source text as the container's code (`src/terminals/docs-sync.mjs`), travels base64 so neither sh nor cmd interprets it, and talks JSON on stdin/stdout. Windows terminals run the line in cmd (`cd /d "<root>" && "node" ...`; a word with `" % ^ & | < > !` is refused). No Aiterm change; the terminal needs `node` on PATH (Aiterm itself needs it). A terminal to terminal sync is export on A, import on B through this process |
+
+### Impact (function map / DFD)
+
+| Function | Reads | Writes / answers | Failure impact |
+| --- | --- | --- | --- |
+| `core.save` (changed) | stored record, candidate root | 409 refusal before the registry write | unreachable terminals save unchecked as before |
+| `connection.checkWorkspaceRoot` (new) | host `path_status` | reason only | none beyond the refusal |
+| `connection.docsSync` (new) | both docs folders | adds missing files to the destination | partial import is possible only per file and is idempotent on rerun; the source is never changed |
+| `remote-process.runRemote` (changed) | optional `os` | Windows cmd line, `COMMAND_INVALID` for unsafe words | POSIX callers (`runOnTerminalStdin`) unchanged byte for byte |
+
+Callers: members/Execution seat moves (h02/h03/h07) call `core.docs.sync`; the terminal settings save path calls the check. State owner: terminals; no new store.

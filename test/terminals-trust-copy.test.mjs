@@ -209,15 +209,16 @@ function switched(extra = {}) {
   return native
 }
 // A secret-handle key: the key bytes reach the agent, so the generic input can carry it.
-async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = true, keyReader = null, memberTerminal = null } = {}) {
+async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = true, keyReader = null, memberTerminal = null, botsRoot, workspaceRoot } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'trust-copy-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const registry = createTerminalRegistry({ stateRoot: root })
   await registry.register({ ...base, keySource: 'secret', bindingRef: sshKeyRef })
   if (launchInput) await registry.update('owner-macbook', { launchInput })
+  if (workspaceRoot) await registry.update('owner-macbook', { workspaceRoot })
   if (trustCopy) await registry.setTrustCopy('owner-macbook', parseExport(exported({ ref: sshKeyRef }), sshKeyRef, 'now'), (await registry.target('owner-macbook')).revision)
   const secrets = { async withResolved(handle, context, consume) { return consume('KEY') }, credential: async handle => ({ handle, revision: 2, available: true }) }
-  const connection = createTerminalConnection({ registry, secrets, native, keyReader, memberTerminal, probeDelays: { first: 5, max: 10 } })
+  const connection = createTerminalConnection({ registry, secrets, native, keyReader, memberTerminal, ...(botsRoot ? { botsRoot } : {}), probeDelays: { first: 5, max: 10 } })
   t.after(() => connection.dispose())
   return { registry, connection }
 }
@@ -422,4 +423,41 @@ test('runOnTerminalStdin: the value is the ssh stdin only, on the Bot\'s own ter
   assert.equal(runs.length, 1, 'refusals never reach ssh')
   const { connection: off } = await switchedSetup(t, { native, launchInput: null, memberTerminal: async () => own })
   await assert.rejects(off.runOnTerminalStdin({ botId: 'bot-1', terminalId: 'owner-macbook', cwd: own.projectRoot, command: 'x', stdin: 's' }), { code: 'TERMINAL_UNAVAILABLE' })
+})
+
+test('docsSync: container <-> terminal over the pinned ssh with the one script; conflicts kept; bad sides refused; the terminal is checked first (h01)', async t => {
+  const { spawnSync } = await import('node:child_process')
+  const { mkdtemp: mk, mkdir, readFile, writeFile } = await import('node:fs/promises')
+  const bots = await mk(join(tmpdir(), 'docs-bots-')), terminalRoot = await mk(join(tmpdir(), 'docs-terminal-'))
+  t.after(() => Promise.all([rm(bots, { recursive: true, force: true }), rm(terminalRoot, { recursive: true, force: true })]))
+  const runs = []
+  const native = switched({ async runRemote(request) {
+    runs.push(request)
+    const ran = spawnSync(request.command, request.args, { input: request.input, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    return { exitCode: ran.status, stdout: ran.stdout, stderr: ran.stderr }
+  } })
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
+  const { connection } = await switchedSetup(t, { native, botsRoot: bots, workspaceRoot: terminalRoot })
+  await mkdir(join(bots, 'bot-1/docs'), { recursive: true })
+  await writeFile(join(bots, 'bot-1/docs/a.md'), 'container a'); await writeFile(join(bots, 'bot-1/docs/c.md'), 'container c')
+  const terminalDocs = join(terminalRoot, 'bots/bot-1/docs')
+
+  const up = await connection.docsSync({ botId: 'bot-1', from: 'container', to: 'owner-macbook' })
+  assert.deepEqual([up.reason, up.written.sort(), up.conflicts], [null, ['a.md', 'c.md'], []])
+  assert.equal(await readFile(join(terminalDocs, 'a.md'), 'utf8'), 'container a')
+  assert.deepEqual([runs[0].command, runs[0].args[0], runs[0].args[2], runs[0].args[3], runs[0].os, runs[0].cwd], ['node', '-e', 'import', terminalDocs, 'macos', terminalRoot])
+
+  await writeFile(join(terminalDocs, 'a.md'), 'terminal a'); await writeFile(join(terminalDocs, 'b.md'), 'terminal b')
+  const down = await connection.docsSync({ botId: 'bot-1', from: 'owner-macbook', to: 'container' })
+  assert.deepEqual([down.reason, down.written, down.same.sort(), down.conflicts.map(c => c.path)], [null, ['b.md'], ['c.md'], ['a.md']])
+  assert.equal(await readFile(join(bots, 'bot-1/docs/a.md'), 'utf8'), 'container a', 'a differing file is never overwritten')
+  assert.equal(await readFile(join(terminalDocs, 'a.md'), 'utf8'), 'terminal a', 'the source is untouched')
+
+  for (const bad of [{ botId: '../x', from: 'container', to: 'owner-macbook' }, { botId: 'bot-1', from: 'container', to: 'container' }, { botId: 'bot-1', from: 'a/b', to: 'container' }, {}])
+    await assert.rejects(connection.docsSync(bad), { code: 'INVALID_DOCS_SYNC' })
+  assert.equal((await connection.docsSync({ botId: 'bot-1', from: 'container', to: 'nope' })).reason, 'TERMINAL_NOT_FOUND')
+  native.pathResult = (op, { path }) => ({ exists: path === '/.git' || !path.endsWith('.git'), directory: true, writable: true })
+  const before = runs.length
+  const inside = await connection.docsSync({ botId: 'bot-1', from: 'container', to: 'owner-macbook' })
+  assert.deepEqual([inside.reason, runs.length], ['FOLDER_INSIDE_GIT_REPO', before], 'a root inside a Git work tree gets no files')
 })
