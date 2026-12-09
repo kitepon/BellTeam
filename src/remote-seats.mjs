@@ -1,5 +1,5 @@
 // Remote seats (docs/architecture/modules/execution/remote-seat.md, Owner ruling 2026-11-09: ONE launch path). A Bot whose
-// member record names a terminal launches through the same Aiterm agent_launch with terminals' target and its projectRoot;
+// member record names a terminal launches through the same Aiterm agent_launch with the resolved, terminal-native projectRoot;
 // every later call is the same session call as a local seat. This module only adds the launch inputs, the asleep-terminal
 // queue edge, the seat credential and C7 (Throughline) for the transcript that stays on the terminal.
 import { authenticationPreflightCodes, authenticationPreflightFailure, launchRefusal } from './agent-launch-error.mjs'
@@ -115,7 +115,11 @@ export class RemoteSeats {
     const sessionName = args.session_name
     let issuedRef = null
     try {
-      const { terminal, remote, forward, cwd, accountOwner } = await this.target(bot, harness)
+      // A fork must use its parent's cwd, including while a profile has migrated but its seat has not moved yet.
+      const parent = kind === 'fork' && args.fork_from?.session_id ? await this.seatOf(args.fork_from.session_id) : null
+      const launchTarget = parent?.botId === bot.id && parent.terminalId === bot.terminalId && parent.projectRoot
+        ? { ...bot, projectRoot: parent.projectRoot } : bot
+      const { terminal, remote, forward, cwd, accountOwner } = await this.target(launchTarget, harness)
       const compose = memory => this.launchContext(bot.id, { sessionName, shortTermMemory: memory }, context)
       const codexWithHandoff = ['codex-cli', 'codex-machine'].includes(args.harness) && shortTermMemory?.trim()
       let { text } = await compose(shortTermMemory)
@@ -168,7 +172,7 @@ export class RemoteSeats {
         // the same target intent. A changed owner, binding, host or folder would mix the prepared login/options with another
         // target, so it is not started; terminals' observer drains it and the next wake prepares afresh.
         reloadKey: async () => {
-          const fresh = await this.target(bot, harness)
+          const fresh = await this.target(launchTarget, harness)
           if (fresh.accountOwner !== accountOwner || fresh.cwd !== cwd || fresh.terminal?.ref !== terminal.ref
             || JSON.stringify(fresh.terminal?.target) !== JSON.stringify(terminal.target))
             throw Object.assign(new Error('TERMINAL_TARGET_CHANGED'), { code: 'TERMINAL_TARGET_CHANGED', effect: 'not_started' })

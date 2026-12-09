@@ -250,6 +250,37 @@ test('one launch path: the same agent_launch with terminal + cwd; the checkpoint
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
+test('a saved workspace launches and records its native cwd without appending the Bot ID again', async t => {
+  for (const [os, projectBase, projectRoot] of [
+    ['macos', '/Users/quo/BellTeam', '/Users/quo/BellTeam/bot-aaaa1111'],
+    ['linux', '/home/quo/BellTeam workspace', '/home/quo/BellTeam workspace/bot-aaaa1111'],
+    ['windows', String.raw`C:\Users\quo\BellTeam`, String.raw`C:\Users\quo\BellTeam\bot-aaaa1111`],
+  ]) {
+    const { root, calls, transport, member, remote } = await transportFixture({ os })
+    t.after(() => rm(root, { recursive: true, force: true }))
+    const session = await transport.wakeNow({ ...member, projectBase, projectRoot }, { membersLease: 'L' })
+    assert.equal(remote.log.find(entry => entry.op === 'target').request.projectRoot, projectRoot)
+    assert.equal(calls.find(call => call.name === 'agent_launch').args.cwd, projectRoot)
+    assert.equal((await transport.readRuntimeLaunches())[session].target, member.terminalId + '\n' + projectRoot)
+  }
+})
+
+test('a fork uses the recorded parent cwd during a same-terminal workspace migration', async () => {
+  const { seats, records, log } = fixture()
+  const projectRoot = '/Users/quo/BellTeam/bot-aaaa1111'
+  const migrated = { ...bot, projectRoot }
+  const parent = bot.id
+  records[parent] = { target: bot.terminalId + '\n' + bot.projectRoot, botId: bot.id }
+  const args = { ...launchArgs, fork_from: { session_id: parent, fork_id: 'migration' } }
+  const prepared = await seats.prepare(migrated, args, { kind: 'fork' })
+  assert.equal(prepared.args.cwd, bot.projectRoot)
+  await prepared.reloadKey()
+  assert.deepEqual(log.filter(entry => entry.op === 'target').map(entry => entry.request.projectRoot),
+    [bot.projectRoot, bot.projectRoot])
+  const rebound = await seats.prepare({ ...migrated, terminalId: 'other-terminal' }, args, { kind: 'fork' })
+  assert.equal(rebound.args.cwd, projectRoot)
+})
+
 test('target revision at the delivery: an idle seat on another target is closed and woken there; a running turn keeps it', async () => {
   const { root, calls, transport, member } = await transportFixture()
   try {
