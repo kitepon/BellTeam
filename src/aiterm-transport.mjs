@@ -2655,9 +2655,9 @@ export class AitermTransport {
         const current = await this.currentFallback(bot, session)
         // Owner 2026-12-09: a harness BellTeam already knows is limited, with no fallback step, is not called. Nothing is sent to Aiterm;
         // the receipt keeps the same ID queued until resetAt or releaseRateLimitWait (durable-receipt.md "Rate-limit wait").
-        if (!fallback && !setupTest && this.claudeAccountBot(bot) && await this.ownerAccountDomain(bot)) {
-          const limited = await this.accounts.knownLimit?.(bot.model)
-          if (limited) throw Object.assign(new Error('BOT_RATE_LIMIT_WAIT: every usable Claude slot is limited and no fallback step exists'),
+        if (!fallback && !setupTest && (this.claudeAccountBot(bot) || this.homeAccountBot(bot)) && await this.ownerAccountDomain(bot)) {
+          const limited = await this.rateLimitHold(bot, current)
+          if (limited) throw Object.assign(new Error('BOT_RATE_LIMIT_WAIT: the home harness is limited and no fallback step is usable'),
             { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt: limited.resetAt })
         }
         const renew = !fallback && this.claudeAccountBot(bot) && await this.accounts.renewDue(bot.id, 'claude', bot.model)
@@ -3000,15 +3000,16 @@ export class AitermTransport {
     const current = await this.currentFallback(bot)
     if (current) {
       if (await this.accounts.freeSlot('claude', bot.model)) return null
-      // The running step is Antigravity and its account just became limited: move on from this step on the next delivery, even without refreshOrder.
-      if (current.steps[current.index].harness === 'antigravity' && this.antigravityLimited()) {
+      // The running step became limited: move on from it on the next delivery, even without refreshOrder; with no usable step left it is null (hold).
+      const ok = !(await this.fallbackSkip(bot, current.steps))(current.steps[current.index])
+      if (!ok) {
         const index = nextFallback(current.steps, current.index, null, await this.fallbackSkip(bot, current.steps))
         if (index !== -1) return { ...current, index }
       }
-      if (!refreshOrder || !this.rateLimitFallback) return current
+      if (!refreshOrder || !this.rateLimitFallback) return ok ? current : null
       const record = await this.rateLimitFallback().catch(() => null)
       const configured = configuredFallback(bot, record, await this.fallbackSkip(bot, patternSteps(record)))
-      return configured && !sameFallbackSteps(current.steps, configured.steps) ? configured : current
+      return configured && !(ok && sameFallbackSteps(current.steps, configured.steps)) ? configured : ok ? current : null
     }
     if (!this.rateLimitFallback || await this.accounts.bothLimited?.(bot.model) !== true || !await this.ownerAccountDomain(bot)) return null
     const record = await this.rateLimitFallback().catch(() => null)
@@ -3025,9 +3026,30 @@ export class AitermTransport {
   }
 
   // The Antigravity account's individual quota is one registry limit (harness-accounts.md "Provider account limits"), read here only.
-  antigravityLimited() {
+  antigravityLimited() { return this.antigravityLimit() !== null }
+
+  // null, or { resetAt } (ISO, null = unknown): the account frees when its last live limit ends.
+  antigravityLimit() {
     const now = this.accounts?.now?.() ?? Date.now()
-    return this.accounts?.limitFor?.('antigravity', '1st', null).some(entry => !entry.resetAt || Date.parse(entry.resetAt) > now) === true
+    const live = this.accounts?.limitFor?.('antigravity', '1st', null).filter(entry => !entry.resetAt || Date.parse(entry.resetAt) > now) ?? []
+    if (!live.length) return null
+    const at = Math.max(...live.map(entry => entry.resetAt ? Date.parse(entry.resetAt) : Infinity))
+    return { resetAt: Number.isFinite(at) ? new Date(at).toISOString() : null }
+  }
+
+  // Known-limited hold (harness-accounts.md): the home harness is limited and no fallback step is usable -> { resetAt }, else null.
+  // resetAt = the earliest known reset across the home harness and every limited fallback step (the provider that unblocks first).
+  async rateLimitHold(bot, current) {
+    const home = this.claudeAccountBot(bot) ? await this.accounts.knownLimit?.(bot.model) ?? null : this.antigravityLimit()
+    if (!home) return null
+    const record = current ? null : await this.rateLimitFallback?.().catch(() => null)
+    const times = [home]
+    for (const step of current?.steps ?? patternSteps(record)) {
+      if (step.harness === 'antigravity') times.push(this.antigravityLimit())
+      else if (step.harness === 'claude') times.push(await this.accounts.knownLimit?.(step.model) ?? null)
+    }
+    const at = Math.min(...times.filter(Boolean).map(({ resetAt }) => resetAt ? Date.parse(resetAt) : Infinity))
+    return { resetAt: Number.isFinite(at) ? new Date(at).toISOString() : null }
   }
 
   homeAccountBot(bot) { return Boolean(this.accounts) && bot?.harness === 'antigravity' }
@@ -3038,11 +3060,16 @@ export class AitermTransport {
   async homeAccountFallback(bot, { refreshOrder = false } = {}) {
     if (!this.homeAccountBot(bot) || !this.antigravityLimited() || !await this.ownerAccountDomain(bot)) return null
     const current = await this.currentFallback(bot)
-    if (current && !(refreshOrder && this.rateLimitFallback)) return current
+    const skip = current && await this.fallbackSkip(bot, current.steps), ok = current && !skip(current.steps[current.index])
+    if (ok && !(refreshOrder && this.rateLimitFallback)) return current
+    if (current && !ok) {
+      const index = nextFallback(current.steps, current.index, null, skip)
+      if (index !== -1) return { ...current, index }
+    }
     if (!this.rateLimitFallback) return null
     const record = await this.rateLimitFallback().catch(() => null)
     const configured = configuredFallback(bot, record, await this.fallbackSkip(bot, patternSteps(record)))
-    return configured && !(current && sameFallbackSteps(current.steps, configured.steps)) ? configured : current
+    return configured && !(ok && sameFallbackSteps(current.steps, configured.steps)) ? configured : ok ? current : null
   }
 
   // Aiterm reported the Antigravity account's individual quota exhausted on this home seat (bound evidence): record it for the account,
