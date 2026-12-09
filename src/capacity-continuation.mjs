@@ -93,8 +93,8 @@ export class CapacityContinuation {
       this.transport.recoverAccount(context.bot.id)
       return
     }
-    // A saved non-Claude home whose own account is exhausted (bound Antigravity individual quota) moves to its configured fallback.
-    if (context.failure?.quotaExceeded && context.failure.quotaGroup === 'individual' && this.transport?.startHomeFallback) {
+    // A saved non-Claude home whose own account is exhausted (bound Antigravity account or third-party quota) moves to its configured fallback.
+    if (context.failure?.quotaExceeded && context.failure.vendor === 'antigravity' && this.transport?.startHomeFallback) {
       if (!await this.transport.startHomeFallback(context.bot, context.failure)) return
       context.reconfigured?.(); guard(); state.sent++
       await this.resume(context.bot, { slot: null, deliveryId: state.origin ?? context.deliveryId })

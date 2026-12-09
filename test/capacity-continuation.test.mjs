@@ -457,11 +457,12 @@ test('bound Antigravity ACP third-party quota advances to next eligible step (sk
     { harness: 'claude', model }, agyThirdParty1, agyThirdParty2, agyGemini,
   ] }] }
   const vendorSessionId = '3a503823-168b-4f96-8616-00715cc4a220'
+  const resetAt = new Date(Date.now() + 3_600_000).toISOString()
   const agyQuota = (receipt, vendorId, overrides = {}) => {
     const bound = observation(receipt), turn = `turn-${receipt.event_cursor}`
     return {
       ...bound, outcome: 'rate_limited', rate_limit: 'Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 159h43m9s.',
-      reset_at: '2026-12-07T13:07:06.253Z', error: null, error_kind: null, vendor_session_id: vendorId, turn_id: turn,
+      reset_at: resetAt, error: null, error_kind: null, vendor_session_id: vendorId, turn_id: turn,
       quota_exhaustion: { source: 'antigravity_acp', group: 'third_party', reason: 'third_party_quota_reached' },
       failure: { ...bound.failure, boundary: { ...bound.failure.boundary, turn_id: turn } },
       ...overrides,
@@ -492,6 +493,7 @@ test('bound Antigravity ACP third-party quota advances to next eligible step (sk
     await f.start(); await f.settle()
     assert.equal(f.bots.get(f.bot.id).session, agySession, `attempt ${i + 3} must not advance`)
   }
+  assert.deepEqual(accounts.limitFor('antigravity', '1st', agyThirdParty1.model), [], 'unbound errors do not record quotas')
   // n=5: matched Antigravity third-party quota advances pointer without replaying accepted input.
   await f.start(); await f.settle()
   const nextSession = f.bots.get(f.bot.id).session
@@ -499,6 +501,10 @@ test('bound Antigravity ACP third-party quota advances to next eligible step (sk
   const launches = () => f.calls.filter(x => x.name === 'agent_launch')
   assert.equal(f.calls.filter(call => call.accepted).length, 5, 'quota handling does not replay accepted input')
   assert.equal(launches().length, 1, 'the next ordinary delivery launches the next seat')
+
+  const rows = accounts.limitFor('antigravity', '1st', agyThirdParty2.model)
+  assert.deepEqual(rows.map(row => [row.scope, row.resetAt, row.resetSource]), [['third_party', resetAt, 'provider']])
+  assert.deepEqual(accounts.limitFor('antigravity', '1st', agyGemini.model), [])
 
   // Next ordinary delivery launches agyGemini (skipping agyThirdParty2).
   await f.start(); await f.settle()

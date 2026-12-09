@@ -396,6 +396,25 @@ test('Antigravity account limit: provider reset time or one hour, expiry by the 
   void home
 })
 
+test('Antigravity third-party and account limits expire and reset independently', async t => {
+  const { accounts, advance } = await setup(t)
+  const record = (quotaGroup, delay) => accounts.recordLimit({
+    harness: 'antigravity', slot: '1st', quotaGroup, resetAt: new Date(NOW + delay).toISOString(),
+  })
+  const third = await record('third_party', 60_000)
+  const individual = await record('individual', 120_000)
+  await accounts.load()
+  const read = model => accounts.limitFor('antigravity', '1st', model).map(limit => limit.limitId)
+  assert.deepEqual(read('claude-sonnet-5-5-medium'), [third.limitId, individual.limitId])
+  assert.deepEqual(read('gemini-4-neon-medium'), [individual.limitId])
+  await advance(60_001)
+  assert.deepEqual(read('claude-sonnet-5-5-medium'), [individual.limitId])
+  const renewed = await record('third_party', 100_000)
+  const reset = await accounts.resetLimits('1st', [{ scope: 'third_party', limitId: renewed.limitId }], 'antigravity')
+  assert.deepEqual(reset.clearedScopes, ['third_party'])
+  assert.deepEqual(read('claude-sonnet-5-5-medium'), [individual.limitId])
+})
+
 test('re-login without signedOut: renewDue flags seats on an older token stamp and list() notifies watchers once', async t => {
   const { home, accounts } = await setup(t)
   const token = join(home, '.bellteam-accounts/claude/1st/oauth-token')
