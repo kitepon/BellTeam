@@ -25,9 +25,10 @@ export const botScheduleTools = [
       timezone: { type: 'string', description: 'IANA timezone。既定はAsia/Tokyo' },
       prompt: { type: 'string', minLength: 1, maxLength: 8000, description: 'AIへの指示。commandと同時には指定しない。' },
       command: { type: 'string', minLength: 1, maxLength: 8000, description: 'Botのプロジェクトフォルダでsh -cとして実行するコマンド。既定では正常時はAIを起こさず、失敗した時だけ予定所有Botとユーザーへ知らせる。' },
-      notify: { type: 'string', enum: ['failure', 'result'], description: 'command用。resultにすると、終了コード0で終わった時に結果（末尾5行）を予定所有Botだけへ届け、ユーザーには失敗として出さない。終了コード75は「まだ終わっていない」で何も届けず、反復予定は次回また確かめる。それ以外の非0は既定どおり失敗として予定所有Botとユーザーへ届く。待っている物の失敗（CIの失敗など）は0で終えて本文に書く。結果を受けた反復予定はremove_scheduleで消す。更新で省略すると今の値を保つ。既定はfailure。' },
-      connect: { type: 'object', description: 'command用。この予定を工程表の「他条件に接続」の条件にする。予定は一回きりの確認になる：終了コード0で接続を完了して予定を止め、75は何もせず次回また確かめ、それ以外の非0（またはonceでの75）は担当レーンのBotへ失敗を一回知らせて予定を止める（Ownerへは知らせない）。notify=resultとは同時に使えない。接続は更新で変えられない（削除して作り直す）。', properties: { project: { type: 'string' }, plan: { type: 'string' }, task: { type: 'string' } }, required: ['project', 'plan', 'task'], additionalProperties: false },
-      template: { type: 'object', description: `commandの代わりに、待つ物の確認コマンドを作る。保存時に一度だけcommandへ展開する。kind: ${TEMPLATE_KINDS.join(' / ')}（ci: repo,run。pr-merged: repo,number。npm: package,version。url: url）。untilは期限（ISO日時）で、過ぎると確認は失敗になる。commandとは同時に使えない。`, properties: { kind: { type: 'string', enum: TEMPLATE_KINDS }, params: { type: 'object' }, until: { type: 'string' } }, required: ['kind', 'params', 'until'], additionalProperties: false },
+      notify: { type: 'string', enum: ['failure', 'result'], description: 'command用。resultにすると、終了コード0で終わった時に結果（末尾5行）を予定所有Botだけへ届け、ユーザーには失敗として出さない。終了コード75は「まだ終わっていない」で何も届けず、反復予定は次回また確かめる（onceでの75は失敗扱い）。反復予定でnotify=resultを使う時はuntil（またはtemplate.until）の期限が必須で、期限を過ぎると予定を止めて予定所有Botへ一度だけ知らせる。それ以外の非0は既定どおり失敗として予定所有Botとユーザーへ届く。待っている物の失敗（CIの失敗など）は0で終えて本文に書く。結果を受けた反復予定はremove_scheduleで消す。更新で省略すると今の値を保つ。既定はfailure。' },
+      connect: { type: 'object', description: 'この予定を工程表の「他条件に接続」の条件にする。反復予定でconnectを使う時はtemplate（until必須）の指定が必須で、自由記述のcommandによる反復connectは拒否される（SCHEDULE_CONNECT_TEMPLATE_REQUIRED）。特定時刻まで待つ時だけkind=onceとatとcommand（例: true）で使える。終了コード0で接続を完了して予定を止め、75は何もせず次回また確かめ、それ以外の非0・期限切れ・onceでの75は担当レーンのBotへ失敗を一回知らせて予定を止める（Ownerへは知らせない）。他のBotや席の作業待ちに予定は使えない（前工程かtask接続を使う）。notify=resultとは同時に使えない。接続は更新で変えられない（削除して作り直す）。', properties: { project: { type: 'string' }, plan: { type: 'string' }, task: { type: 'string' } }, required: ['project', 'plan', 'task'], additionalProperties: false },
+      template: { type: 'object', description: `commandの代わりに、放っておいても外部で自律進行する処理の確認コマンドを作る。保存時に一度だけcommandへ展開する。kind: ${TEMPLATE_KINDS.join(' / ')}（ci: repo,run。pr-merged: repo,number。npm: package,version。url: url）。untilは期限（ISO日時）で、過ぎると予定は止まり失敗として知らせる。commandとは同時に使えない。`, properties: { kind: { type: 'string', enum: TEMPLATE_KINDS }, params: { type: 'object' }, until: { type: 'string' } }, required: ['kind', 'params', 'until'], additionalProperties: false },
+      until: { type: 'string', description: 'notify=resultの反復見張り予定の期限（ISO日時、必須）。期限を過ぎるとコマンドを実行せず予定を自動で止め、予定所有Botへ一度だけ知らせる。template指定時はtemplate.untilが使われる。' },
       enabled: { type: 'boolean' },
       botId: { type: 'string', minLength: 1, description: '対象Bot ID。省略時は自分。' },
     }, ['kind']),
@@ -62,6 +63,8 @@ export const scheduleToolHandlers = {
     const { botId = from, ...schedule } = args
     if (schedule.template) {
       if (schedule.command !== undefined) throw new Error('SCHEDULE_ACTION_INVALID')
+      if (schedule.until !== undefined && schedule.until !== schedule.template.until) throw new Error('SCHEDULE_UNTIL_INVALID')
+      delete schedule.until
       schedule.command = expandTemplate(schedule.template)
     }
     return { schedule: await registry.setSchedule(botId, schedule) }

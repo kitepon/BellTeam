@@ -40,10 +40,13 @@ const ownerChanges = value => object(value, {
   xUrl: value => string(value, 2048), githubUrl: value => string(value, 2048),
   links: value => { if (!Array.isArray(value) || value.length > 20) fail(); value.forEach(item => object(item, { label: value => string(value, 100), url: value => string(value, 2048) })) },
 }, [])
-const schedule = value => {
-  object(value, Object.fromEntries(['id', 'name', 'kind', 'at', 'expression', 'timezone', 'prompt', 'command', 'notify', 'connect', 'template', 'enabled', 'intervalDays', 'startDate', 'time', 'intervalHours', 'startHour', 'endHour', 'minute', 'targets'].map(key => [key, () => {}])), ['kind'])
+const schedule = (value, { persisted = false } = {}) => {
+  object(value, Object.fromEntries(['id', 'name', 'kind', 'at', 'expression', 'timezone', 'prompt', 'command', 'notify', 'connect', 'template', 'until', 'enabled', 'intervalDays', 'startDate', 'time', 'intervalHours', 'startHour', 'endHour', 'minute', 'targets'].map(key => [key, () => {}])), ['kind'])
   if (value.targets !== undefined) ids(value.targets)
-  normalizeSchedule({ ...value, id: value.id ?? 'validation' }, new Date())
+  normalizeSchedule({ ...value, id: value.id ?? 'validation' }, new Date(),
+    persisted
+      ? { strictUntil: false }
+      : { partialUpdate: Boolean(value.id), enforceTemplateCommand: true, strictUntil: !value.id })
 }
 const docPath = value => string(value, 4096)
 const docContent = value => string(value, 1024 * 1024)
@@ -153,7 +156,7 @@ const persistedSchedule = value => {
     validateScheduleTurn(afterTurn)
     if (!['waiting-for-turn-end', 'completed', 'disabled'].includes(state)) fail()
   } else if (afterTurn !== undefined || state !== undefined) fail()
-  schedule(input)
+  schedule(input, { persisted: true })
   if (lastRunAt !== null) time(lastRunAt)
   if (nextRunAt !== null) time(nextRunAt)
   if (generation !== undefined) revision(generation)

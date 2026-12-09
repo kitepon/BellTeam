@@ -95,10 +95,16 @@ test('a skipped old generation cannot consume a newly updated overdue request', 
   assert.deepEqual((await f.registry.listSchedules(f.owner))[0], latest)
 })
 
-test('bot command update without notify keeps result delivery; explicit failure turns it off', async t => {
+test('repeating notify=result requires until; updates without notify/until keep both and explicit failure clears both', async t => {
   const f = await fixture(t)
   const check = { id: 'once-id', kind: 'cron', expression: '*/5 * * * *', command: 'tools/check.sh' }
-  assert.equal((await f.registry.setSchedule(f.owner, { ...check, notify: 'result' })).notify, 'result')
-  assert.equal((await f.registry.setSchedule(f.owner, { ...check, name: 'edited' })).notify, 'result')
-  assert.equal(Object.hasOwn(await f.registry.setSchedule(f.owner, { ...check, notify: 'failure' }), 'notify'), false)
+  const until = '2026-10-26T00:00:00.000Z'
+  await assert.rejects(f.registry.setSchedule(f.owner, { ...check, notify: 'result' }), /SCHEDULE_UNTIL_REQUIRED/)
+  const saved = await f.registry.setSchedule(f.owner, { ...check, notify: 'result', until })
+  assert.deepEqual([saved.notify, saved.until], ['result', until])
+  const edited = await f.registry.setSchedule(f.owner, { ...check, name: 'edited' })
+  assert.deepEqual([edited.notify, edited.until], ['result', until])
+  const cleared = await f.registry.setSchedule(f.owner, { ...check, notify: 'failure' })
+  assert.equal(Object.hasOwn(cleared, 'notify'), false)
+  assert.equal(Object.hasOwn(cleared, 'until'), false)
 })

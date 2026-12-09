@@ -28,6 +28,40 @@ function harness({ outcome, answer = { exitCode: 0, result: { unchanged: false }
 }
 const done = { code: 0, signal: null, stdout: 'a\nb\nc\nd\ne\nf', stderr: '' }
 
+test('a scheduler tick expires connected and result polling before their next run', async () => {
+  const deadline = '2026-11-15T01:00:00.000Z'
+  const { connect: _, ...unconnected } = schedule
+  for (const [waiting, target] of [
+    [{ ...schedule, template: { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until: deadline } }, 'bot-lane'],
+    [{ ...unconnected, notify: 'result', until: deadline }, bot.id],
+  ]) {
+    let stored = { ...waiting, nextRunAt: '2026-11-15T09:00:00.000Z' }
+    const { scheduler, sent, calls } = harness({ stored })
+    const operations = []
+    Object.assign(scheduler.registry, {
+      refresh: async () => {},
+      values: () => [bot],
+      listSchedules: async () => [stored],
+      claimDue: async () => { operations.push('claim') },
+      setSchedule: async (_id, update) => {
+        operations.push('disable')
+        stored = { ...stored, ...update, revision: stored.revision + 1 }
+      },
+    })
+    scheduler.runCommand = async () => { operations.push('spawn'); return done }
+    scheduler.now = () => new Date('2026-11-15T00:59:59.999Z')
+    await scheduler.runDue(scheduler.now())
+    assert.deepEqual([operations, sent], [[], []])
+    await scheduler.runDue(new Date(deadline))
+    await Promise.all([...scheduler.commandJobs].map(job => job.completion))
+    await scheduler.runDue(new Date(deadline))
+    assert.deepEqual(operations, ['disable'])
+    assert.equal(stored.enabled, false)
+    assert.deepEqual(calls, [])
+    assert.deepEqual(sent.map(message => message.target), [target])
+  }
+})
+
 test('exit 0 resolves the connection, disables the schedule and sends no message', async () => {
   const { scheduler, sent, calls, saved } = harness({ outcome: done })
   await scheduler.runCommandSchedule(bot, schedule)
@@ -133,4 +167,98 @@ test('an open task or an unreadable one runs the command; an edited schedule is 
   const edited = harness({ outcome: done, status: 'done', stored: { ...schedule, revision: 4 } })
   await edited.scheduler.runCommandSchedule(bot, schedule)
   assert.deepEqual(edited.removed, [])
+})
+
+test('an expired template/until deadline on a connected schedule skips command execution, disables once, and notifies the lane Bot', async () => {
+  const expiring = { ...schedule, template: { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until: '2026-11-15T01:00:00.000Z' } }
+  let ran = 0
+  const { scheduler, sent, calls, saved } = harness({ outcome: { code: 75, signal: null, stdout: '', stderr: '' }, stored: expiring })
+  scheduler.now = () => new Date('2026-11-15T01:00:00.000Z')
+  scheduler.runCommand = async () => { ran++; return { code: 75, signal: null, stdout: '', stderr: '' } }
+  await scheduler.runCommandSchedule(bot, expiring)
+  assert.equal(ran, 0)
+  assert.deepEqual(calls, [])
+  assert.equal(saved.length, 1)
+  assert.equal(saved[0][1].enabled, false)
+  assert.deepEqual(sent.map(({ from, target }) => ({ from, target })), [{ from: 'scheduler', target: 'bot-lane' }])
+  assert.ok(sent[0].message.includes('deadline passed: 2026-11-15T01:00:00.000Z'))
+})
+
+test('expired connected schedule does not emit a false stop notice when disable fails, and retries cleanly on next tick', async () => {
+  let stored = { ...schedule, revision: 1, template: { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until: '2026-11-15T01:00:00.000Z' } }
+  let spawned = 0, failDisable = true
+  const sent = []
+  const scheduler = new BotScheduler({
+    registry: {
+      get: id => id === 'bot-lane' ? { id } : null,
+      listSchedules: async () => [stored],
+      setSchedule: async (_id, input) => {
+        if (failDisable) throw new Error('TRANSIENT_WRITE_ERROR')
+        stored = { ...stored, ...input, revision: stored.revision + 1 }
+        return stored
+      },
+    },
+    messenger: { sendmessage: async value => { sent.push(value) } },
+    runCommand: async () => { spawned += 1; return { code: 75, signal: null, stdout: '', stderr: '' } },
+    lattice: () => ({ run: async () => ({ exitCode: 0, result: { task: { lane: 'bot-lane' }, state: { status: 'open' } } }) }),
+    now: () => new Date('2026-11-15T02:00:00.000Z'),
+  })
+  await scheduler.runCommandSchedule(bot, stored)
+  assert.equal(spawned, 0)
+  assert.equal(stored.enabled, true)
+  assert.equal(sent.length, 0)
+
+  failDisable = false
+  await scheduler.runCommandSchedule(bot, stored)
+  assert.equal(spawned, 0)
+  assert.equal(stored.enabled, false)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].target, 'bot-lane')
+  assert.match(sent[0].message, /この予定は止めた/u)
+})
+
+test('manual run-now of a connected once schedule disables before announcing stop and does not lie when disable fails', async () => {
+  const onceBase = {
+    id: 's-once', name: 'once-wait', kind: 'once', at: '2099-01-01T00:00:00.000Z',
+    command: 'exit 1', connect: { project: 'bellteam', plan: 'p1', task: 't1' }, enabled: true, revision: 1,
+  }
+  let stored = { ...onceBase }
+  let failDisable = true
+  const sent = []
+  const scheduler = new BotScheduler({
+    registry: {
+      refresh: async () => {},
+      get: id => id === bot.id ? bot : id === 'bot-lane' ? { id } : null,
+      listSchedules: async () => [stored],
+      setSchedule: async (_id, input) => {
+        if (failDisable) throw new Error('TRANSIENT_WRITE_ERROR')
+        stored = { ...stored, ...input, revision: stored.revision + 1 }
+        return stored
+      },
+    },
+    messenger: { sendmessage: async value => { sent.push(value) } },
+    runCommand: async () => ({ code: 1, signal: null, stdout: '', stderr: 'boom' }),
+    lattice: () => ({ run: async () => ({ exitCode: 0, result: { task: { lane: 'bot-lane' }, state: { status: 'open' } } }) }),
+  })
+
+  // Manual run-now with disable failure: schedule stays enabled and no false stop notice is sent.
+  await scheduler.runBotSchedule(bot.id, onceBase.id)
+  await Promise.all([...scheduler.commandJobs].map(job => job.completion))
+  assert.equal(stored.enabled, true)
+  assert.equal(sent.length, 0)
+
+  // Manual run-now with disable success: schedule is disabled and lane is notified.
+  failDisable = false
+  await scheduler.runBotSchedule(bot.id, onceBase.id)
+  await Promise.all([...scheduler.commandJobs].map(job => job.completion))
+  assert.equal(stored.enabled, false)
+  assert.equal(sent.length, 1)
+  assert.match(sent[0].message, /この予定は止めた/u)
+
+  // Manual run-now on an already-disabled once schedule announces accurate stopped state.
+  await scheduler.runBotSchedule(bot.id, onceBase.id)
+  await Promise.all([...scheduler.commandJobs].map(job => job.completion))
+  assert.equal(stored.enabled, false)
+  assert.equal(sent.length, 2)
+  assert.match(sent[1].message, /この予定は停止中のまま/u)
 })

@@ -15,7 +15,11 @@ flowchart TD
   Normalize --> Mutate["Registry別・owner別に<br/>予定文書を更新"]
   Mutate --> File["各ownerのschedule.json"]
   File --> Due["runDue<br/>enabled・期限・停止を確認"]
-  Due --> Claim["claimDue: 同tupleを検証して消化保存"]
+  Due -->|"polling deadline reached, even before nextRunAt"| Expire["Dispatch expiration without claiming a command run"]
+  Expire -->|"no process spawn"| Disable["Disable the matching schedule revision"]
+  Disable -->|"saved disabled"| ExpiryNotice["One notice to connected task lane or owning Bot"]
+  Disable -->|"write failed"| Due
+  Due -->|"command or prompt is due"| Claim["claimDue: 同tupleを検証して消化保存"]
   Claim -->|"成功の最新snapshotだけ"| Prompt["Botへpromptを発行"]
   Claim --> Command["Bot projectでcommandを開始"]
   Claim --> NoGrant["null/応答不明は発行0・再送0"]
@@ -190,7 +194,7 @@ Released-client edit compatibility: existing Apple/Web editors map an unknown ki
 
 Owner ruling, 2026-11-12 14:45 JST (via Snow White, Trony a26). A Bot waiting on a script, background job or CI check must be told when it ends, without an in-session watcher and without a fake failure shown to the Owner.
 
-Bot command schedules accept an optional `notify`: `failure` (default, existing behavior) or `result`. `result` requires `command`; prompt and after_turn schedules reject it (`SCHEDULE_NOTIFY_INVALID`). The default is stored as absent, so existing documents are unchanged.
+Bot command schedules accept an optional `notify`: `failure` (default, existing behavior) or `result`. `result` requires `command`; prompt and after_turn schedules reject it (`SCHEDULE_NOTIFY_INVALID`). Repeating `notify=result` schedules (`cron`, `interval_days`, `interval_hours`) require a hard deadline `until` (ISO timestamp, or `template.until`; `SCHEDULE_UNTIL_REQUIRED` 400 when omitted on new/command-edited schedules, `SCHEDULE_UNTIL_INVALID` 400 when malformed or passed on non-repeating / non-waiting schedules). Each scheduler tick checks the deadline of enabled repeating `notify=result` and connected command schedules before checking `nextRunAt`. Expiry uses the existing command job path without claiming a regular run or spawning a command. An in-flight command retains the existing job exclusion. After a successful disable, the owning Bot receives one notice, or the connected task's lane Bot receives it if the schedule is connected. A failed disable is retried on a later tick. A `once` schedule with `notify=result` treats exit 75 as a failure. The default `notify` is stored as absent, and legacy stored `notify=result` schedules without `until` still load and accept non-command updates (`name`, `enabled`).
 
 | Exit of the command | Default (`failure`) | `notify=result` |
 | --- | --- | --- |
@@ -219,7 +223,9 @@ flowchart LR
   Expand --> Store[members writer stores connect, template]
   Store --> Add[parent facade: condition add, Molly]
   Run[body scheduler: each run first reads the task, todo show] -->|task done, retired or gone| Gone
-  Run -->|task still open| Cmd[runs command] --> Settle[0 resolve+disable / 75 wait / else lane notice+disable]
+  Run -->|task still open| Deadline[check deadline]
+  Deadline -->|expired| Settle[0 resolve+disable / 75 wait / else lane notice+disable]
+  Deadline -->|not expired| Cmd[runs command] --> Settle
   Remove[remove_schedule / HTTP DELETE / Bot deletion in the child] --> Gone[members writer: schedule durably gone]
   Gone -->|SC10 effect| Release[parent scheduler.releaseConnection: condition remove]
 ```
@@ -228,7 +234,7 @@ Members owns only the definition, storage and the removal report. Lattice calls 
 
 | Rule | Detail |
 | --- | --- |
-| Fields | `connect` and `template` are optional on Bot command schedules; the hand-written `command` and a `template` cannot be given together. `normalizeSchedule` validates both (ids are `[a-z0-9-]` for the project, `[\w.-]` for plan/task) and is shared with the body validator, so the body ships first. |
+| Fields | `connect` and `template` are optional on Bot command schedules; the hand-written `command` and a `template` cannot be given together. Repeating `connect` schedules (`kind !== 'once'`) require `template` (`SCHEDULE_CONNECT_TEMPLATE_REQUIRED` 400 on new schedules or command/kind edits without `template`, preventing unscheduled producerless shell-polling deadlocks; `kind=once` timed waits and non-command updates/disables on pre-existing legacy connected records remain allowed). `normalizeSchedule` validates `connect`, `template` and `until` (ids are `[a-z0-9-]` for the project, `[\w.-]` for plan/task) and is shared with the body validator, so the body ships first or together with `members`. |
 | Templates (`src/schedule-templates.mjs`) | kinds `ci` (repo, run), `pr-merged` (repo, number), `npm` (package, version), `url` (url). Params are exact keys, regex-validated, then shell-quoted. Expanded ONCE at save into the stored `command` (cap 8000). Exit 0 done, 75 not yet, 1 failed. `until` (ISO) is a hard deadline: after it the command exits 1 before any check. No `time` template: `kind=once` with the command `true` does it. shortcut: `url` has no body filter, 2xx = done, 404 = not yet; add a jq check when a caller needs it. |
 | Task ends (2026-11-28, task conn-sched-ends-with-task, Tronie/Owner) | Before each run of a connected command schedule (timer or run-now) the body scheduler reads its task with `todo show` as the owner Bot. Status `done` or `retired`, or `NOTE_TASK_NOT_FOUND`: the command is NOT run, no notice is sent (the task's end is the normal end), and the schedule is removed through the same `removeSchedule` as a Bot's `remove_schedule`, so SC10 and `condition remove` follow (Lattice accepts `remove` on a done or retired task, idempotent; checked on a scratch chart). Any other read result (open task, unreadable, no facade) runs the command as before: an unknown state never stops a check. A schedule whose revision changed since the run was claimed (an editor edit) is not removed; the next run reads the task again. State: enabled -> (exit 0 / failure) disabled; enabled -> (task ended at a run) removed. shortcut: a connected schedule already disabled (settled or failed) is never run again, so it is not removed by this rule; remove it with `remove_schedule`. Upgrade only if such rows pile up. |
 | Removal | One report per removed connected schedule (SC10), after the write. If the report fails the 接続 stays open without a schedule; accepted shortcut (parent down while the child runs is a stop anyway), upgrade only if it recurs. |

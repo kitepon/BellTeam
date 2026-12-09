@@ -1,12 +1,20 @@
 import { Cron } from 'croner'
 import { scheduleRevision } from './schedule-mutations.mjs'
-import { validateTemplate } from './schedule-templates.mjs'
+import { expandTemplate, parseIsoTimestamp, validateTemplate } from './schedule-templates.mjs'
 
-export function normalizeSchedule(value, now) {
+export function normalizeSchedule(value, now, { partialUpdate = false, enforceTemplateCommand = false, strictUntil = true, strictTemplateUntil = strictUntil } = {}) {
   if (typeof value.id !== 'string' || value.id.length === 0) throw new Error('SCHEDULE_ID_INVALID')
   if (!['once', 'cron', 'interval_days', 'interval_hours', 'after_turn'].includes(value.kind)) throw new Error('SCHEDULE_KIND_INVALID')
   const prompt = typeof value.prompt === 'string' ? value.prompt.trim() : ''
-  const command = typeof value.command === 'string' ? value.command.trim() : ''
+  let command = typeof value.command === 'string' ? value.command.trim() : ''
+  let expandedTemplate
+  if (value.template !== undefined) {
+    if (prompt.length > 0 || value.kind === 'after_turn') throw new Error('SCHEDULE_TEMPLATE_INVALID')
+    validateTemplate(value.template, { strictUntil: strictTemplateUntil })
+    expandedTemplate = expandTemplate(value.template, { strictUntil: strictTemplateUntil })
+    if (!command) command = expandedTemplate
+    else if (enforceTemplateCommand && command !== expandedTemplate) throw new Error('SCHEDULE_TEMPLATE_INVALID')
+  }
   // AIへの指示（prompt）か、AIを起こさないコマンド（command）のどちらか一方だけを持つ。
   if ((prompt.length === 0) === (command.length === 0)) throw new Error('SCHEDULE_ACTION_INVALID')
   if (prompt.length > 8_000) throw new Error('SCHEDULE_PROMPT_INVALID')
@@ -18,7 +26,22 @@ export function normalizeSchedule(value, now) {
   // connect: this command schedule is a one-shot check of a Lattice 他条件に接続 (a164); the body settles it, never the module.
   const connect = value.connect
   if (connect !== undefined && (!command || value.kind === 'after_turn' || value.notify === 'result' || !validConnect(connect))) throw new Error('SCHEDULE_CONNECT_INVALID')
-  if (value.template !== undefined) { if (!command) throw new Error('SCHEDULE_TEMPLATE_INVALID'); validateTemplate(value.template) }
+  const repeating = !['once', 'after_turn'].includes(value.kind)
+  let until
+  if (value.until !== undefined) {
+    const untilMs = strictUntil ? parseIsoTimestamp(value.until) : (typeof value.until === 'string' ? Date.parse(value.until) : Number.NaN)
+    const deferUntilOwnerCheck = partialUpdate && Boolean(value.id) && value.notify === undefined && connect === undefined
+    if (!command || !repeating || (!deferUntilOwnerCheck && connect === undefined && value.notify !== 'result')
+      || !Number.isFinite(untilMs))
+      throw new Error('SCHEDULE_UNTIL_INVALID')
+    const normalizedUntil = new Date(untilMs).toISOString()
+    const templateUntilMs = value.template !== undefined
+      ? (strictTemplateUntil ? parseIsoTimestamp(value.template.until) : Date.parse(value.template.until))
+      : Number.NaN
+    if (value.template !== undefined && normalizedUntil !== new Date(templateUntilMs).toISOString())
+      throw new Error('SCHEDULE_UNTIL_INVALID')
+    if (value.template === undefined) until = normalizedUntil
+  }
   const base = {
     id: value.id,
     name: typeof value.name === 'string' ? value.name.slice(0, 100) : '',
@@ -27,6 +50,7 @@ export function normalizeSchedule(value, now) {
     ...(value.notify === 'result' ? { notify: 'result' } : {}),
     ...(connect ? { connect: { project: connect.project, plan: connect.plan, task: connect.task } } : {}),
     ...(value.template ? { template: { kind: value.template.kind, params: { ...value.template.params }, until: value.template.until } } : {}),
+    ...(until ? { until } : {}),
     enabled,
     lastRunAt: value.lastRunAt ?? null,
     ...(Object.hasOwn(value, 'revision') ? { revision: scheduleRevision(value) } : {}),
@@ -82,6 +106,8 @@ export function normalizeSchedule(value, now) {
 const LATTICE_ID = /^[a-z0-9][a-z0-9-]{0,62}$/u
 export const validConnect = value => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).sort().join() === 'plan,project,task'
   && LATTICE_ID.test(value.project) && ['plan', 'task'].every(key => typeof value[key] === 'string' && /^[\w.-]{1,128}$/u.test(value[key]))
+
+export const scheduleDeadline = schedule => schedule?.until ?? schedule?.template?.until ?? null
 
 function intervalDaysNext(schedule, now) {
   const { time, timezone, startDate, intervalDays } = schedule
