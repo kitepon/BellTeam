@@ -58,7 +58,11 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     // The parent owns Lattice: it closes the 接続 of a connected schedule this child removed (a164).
     onScheduleRemoved: (botId, { id, name, command, connect }) => call('schedules.connectionRemoved', { botId, schedule: { id, name, command, connect } }),
     models: { forHarness: harness => call('models.read', { harness }) },
-    terminals: { workspace: request => call('terminals.workspace', request), workspaceRoot: terminalId => call('terminals.workspaceRoot', { terminalId }) },
+    terminals: {
+      workspace: request => call('terminals.workspace', request),
+      workspaceRoot: terminalId => call('terminals.workspaceRoot', { terminalId }),
+      syncDocs: request => call('terminals.docs.sync', request),
+    },
     onChange: registry => call('cli.configure', { botIds: [...registry.keys()] }),
     assetRemoval: {
       prepareBotAssetRemoval: botId => call('assets.prepareBotAssetRemoval', { botId }),
@@ -101,15 +105,16 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     const root = await readRoot(profile.terminalId)
     return { ...profile, projectRoot: root ? remoteProjectRoot(root, profile.id) : '' }
   }
-  // Remote seat C1/C6: the in-memory equivalent of home AGENTS.md + project AGENTS.md; writes nothing.
+  // Remote seat C1/C6: compose home and project instructions, after any pending docs copy for this cwd.
   async function launchContext({ botId, shortTermMemory, forkCwd }) {
     const profile = await withWorkspace(await currentBot(botId))
     if (!profile.terminalId) throw Object.assign(new Error('BOT_REMOTE_BINDING_MISSING'), { code: 'BOT_REMOTE_BINDING_MISSING', status: 409 })
     if (!profile.projectRoot && forkCwd === undefined) throw new Error('TERMINAL_NOT_FOUND')
+    const serverDocs = forkCwd !== undefined && forkCwd !== profile.projectRoot
+    if (!serverDocs) await bots.retryPendingDocs(botId, profile.terminalId)
     const member = await call('project.composeInstructions', { botId, body: renderBotInstructions(profile, shortTermMemory.trim()) })
     // Remote Claude seats get the same Claude-only rule the local CLAUDE.md carries (config/common-claude.md); other harnesses nothing.
     const claude = profile.harness === 'claude' ? `\n\n${await readFile(new URL('../../config/common-claude.md', import.meta.url), 'utf8')}` : ''
-    const serverDocs = forkCwd !== undefined && forkCwd !== profile.projectRoot
     return { text: `${renderRemoteAccessNote(profile, { serverDocs })}\n${await globalBody()}\n\n${member}${claude}`, revision: remoteBindingRevision(profile) }
   }
   async function currentBot(botId) {
