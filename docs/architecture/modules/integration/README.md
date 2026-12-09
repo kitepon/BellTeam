@@ -280,6 +280,7 @@ flowchart LR
   Hold -- "いいえ" --> Cut{"応答先の接続が既に無い？（本体の停止で切られた要求）"}
   Cut -- "はい: 誰にも届かない503なので記録しない" --> Response
   Cut -- "いいえ" --> Safe["大文字定数code（全module・control段階含む）/ HTTP段階 / 型route（/api/schedules含む）/ 時刻"]
+  Fork["Conversation: readForkUnavailableDiagnostic(request)"] -->|"fork.ask 503 の安全な相関項目"| Safe
   Safe --> Writer["既Diagnostics.record / SERVER_HTTP_503"]
   Writer --> Saved["既private診断保存 / 管理GET / BugHub通常取込"]
   Error --> Response["既status・JSON応答"]
@@ -287,6 +288,8 @@ flowchart LR
 ```
 
 早期returnしていた型付き503だけを既writerへ記録する。ただし`BOT_UPDATE_HOLD`（本体入れ替え中の設計どおりの保留。update-hold.md H2、`effect: not_started`、解除が自己脱出）は障害ではないので記録しない（応答の503とJSONは変えない。BugHub ef83d4ee、Tronny ruling a444m）。他の型付き503は従来どおり記録する。本体の停止（closeAllConnections）で接続を切られた要求が、停止中に閉じた会話子などへ当たって503を選んだ場合は、応答先の接続（`response.destroyed`又は`request.socket.destroyed`）が既に無く、誰にも届かないので記録しない（BugHub ef83d4ee、停止の窓。生きた接続への同じcodeは従来どおり記録する）。任意のerror.message/stack/header/body/queryや対象IDは記録せず、未知codeはunknown、routeは固定型又は`/api/other`。HTTP段階はhandlerの進行位置で、members内部の失敗phaseではない。親拒否分類・live数・失敗phaseを同一判定へ結び付ける既公開口が無いためunknown/nullを保持し、catch直後のcapture/snapshotから補完しない。既集約はSERVER_HTTP_503/serverの1行でcountと最新診断を保持し、旧500/Apple診断の集約・状態を変えない。診断保存失敗は固定文だけをstderrへ残し元HTTP応答を返す。認可・既入場上限・既処理・status/JSON・再送方針は不変。自然再発や実席probeは検証条件にしない。更新用ソケット（`/run/bellteam-updater/update.sock`、`/run/bellteam-container-updater/update.sock`）の`UNREADABLE`のうち理由`ENOENT`は、本体入れ替え直後にmodule-installerがソケットを作り直すまでの設計どおりの窓なので、503は返すがSERVER_HTTP_503として記録せず、1行をstderrへ出す（ef83d4ee）。クライアントが本文を送る途中で切った`ECONNRESET aborted`は応答先がもう無いので、500にも記録にもしない（401cb849）。
+
+For a recorded fork 503, Integration reads the [Conversation marker](../conversation/fork-inquiry.md) from the same HTTP request and copies `request_id`, `fork_target_kind`, `fork_failure_stage`, and `fork_cause_code` into the existing structured diagnostic. The server-generated UUID joins it to the Conversation stderr record. The shared diagnostic contains the target classification and excludes the raw Bot ID, delivery ID, and request values. The marker is independent of response generation and diagnostic eligibility.
 
 遅い要求と途中で切られた要求（t20、BugHub 44906d23/4783ee40/c882af7b）：公開入口の`/api/`要求のうち、60秒以上かかったもの（応答を返し終えた遅い要求も、60秒以上待った相手が応答前に切ったものも）を`SERVER_HTTP_SLOW_OR_ABORTED`（schema `bellteam.http-slow.v1`）として既Diagnosticsへ記録する（`recordSlowOrAborted`、src/http-request-log.mjs）。項目はmethod・route型（`httpRouteType`、503と共通。IDやqueryは残さない）・開始時刻・所要時間・応答headerを送ったか・応答を返し終えたか・status。`/api/events`とtext/event-streamの応答は閉じて終わるので記録しない（content-typeは`setHeader`でも`writeHead(status, {headers})`でも読む。8c6fded6：`writeHead`で開く他のSSEが`/api/other`として1942回記録されていた）。内部入口（席）は対象外。60秒に満たないうちに相手が切った要求は記録しない（a419、8c6fded6：読む担当がおらず、BugHubの案件を「遅い」だけでなく短い切断でも再開させていた）。その切断は既存の本体ログ行（BellTeam read/write の `aborted Nms`、pathつき）に残り、それはそのまま。route型は本体の固定のroute系列（`/api/updates/*`、`/api/message-files/*`など。IDやqueryは含まない。表にない経路は従来どおり`/api/other`）まで細かくし、応答のcontent-type（型名だけ。`writeHead`のheaderも読む）も1項目`response_content_type`として残す（8c6fded6：全部`/api/other`だったため、60秒の要求がどの経路か読めなかった）。fingerprintは符号とmoduleだけなので案件の分かれ方は変わらない。
 

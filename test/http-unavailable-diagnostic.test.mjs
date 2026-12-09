@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Readable } from 'node:stream'
 import test from 'node:test'
 import { Diagnostics } from '../src/diagnostics.mjs'
+import { createDeliveryApi } from '../src/http-delivery-api.mjs'
+import { respondHttpError } from '../src/http-errors.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
 
 async function serve(t, options) {
@@ -49,6 +52,7 @@ test('型付き503は共通refresh段階と固定code/型routeだけを保存し
     assert.equal(log.members_denial_reason, 'unknown')
     assert.equal(log.members_live_roots, null)
     assert.equal(log.members_failure_phase, 'unknown')
+    assert.equal(Object.hasOwn(log, 'request_id'), false)
   }
   error = Object.assign(new Error('private-error-message'), { code: 'private-unknown-code', status: 503 })
   const response = await fetch(`${base}/api/private-path?private-query`)
@@ -101,6 +105,39 @@ test('診断保存の失敗と非503は元のHTTP応答と認可を変えない'
   assert.equal(writes, 1)
 })
 
+test('fork 503 joins the stderr record without copying the target into shared diagnostics', async () => {
+  const rows = [], lines = [], sent = {}
+  const url = new URL('http://bellteam.local/api/deliveries/fork?private-query')
+  const request = Object.assign(Readable.from([Buffer.from(JSON.stringify({
+    target: 'bot-1234abcd', message: 'private-prompt',
+  }))]), { method: 'POST', url: url.pathname + url.search, headers: { 'x-bellteam-request-id': 'client-id' } })
+  const error = Object.assign(new Error('Fork unavailable'), {
+    code: 'CONVERSATION_OPERATION_FAILED', status: 503, cause: { code: 'READONLY_UNENFORCEABLE' },
+  })
+  const handle = createDeliveryApi({
+    internal: true, messenger: { askReadonly() { throw error } }, writeDiagnostic: line => lines.push(JSON.parse(line)),
+  })
+  const response = { writeHead(status) { sent.status = status }, end(body) { sent.body = JSON.parse(body) } }
+  const diagnostics = { record: row => rows.push(row) }
+  await assert.rejects(handle(request, response, url), err => err === error)
+  await respondHttpError(request, response, error, diagnostics, { stage: 'feature' })
+  assert.deepEqual(sent, { status: 503, body: { error: error.code, message: 'Fork unavailable' } })
+  const [row] = rows
+  assert.equal(row.code, 'SERVER_HTTP_503')
+  assert.equal(row.module, 'server')
+  const log = JSON.parse(row.diagnostic_log)
+  assert.equal(log.request_route, '/api/deliveries/*')
+  assert.equal(log.request_id, lines[0].request_id)
+  assert.match(log.request_id, /^[a-f0-9-]{36}$/u)
+  assert.equal(log.fork_target_kind, 'bot')
+  assert.equal(log.fork_failure_stage, 'fork.ask')
+  assert.equal(log.fork_cause_code, 'READONLY_UNENFORCEABLE')
+  assert.doesNotMatch(row.diagnostic_log, /bot-1234abcd|private-|client-id|fork_target_bot_id/u)
+  response.destroyed = true
+  await respondHttpError(request, response, error, diagnostics, { stage: 'feature' })
+  assert.equal(rows.length, 1)
+})
+
 test('内部MCPの503はMCP段階を記録しURL内容を保持しない', async t => {
   const records = []
   const error = Object.assign(new Error('public'), { code: 'MEMBERS_IPC_DISCONNECTED', status: 503 })
@@ -132,7 +169,6 @@ test('control段階の型付き503は他moduleの定数codeも保存しroute型�
 })
 
 test('UNREADABLE 503 keeps its body and also records which state path could not be read and why (t20 f6c057c6)', async () => {
-  const { respondHttpError } = await import('../src/http-errors.mjs')
   const rows = [], sent = {}
   const response = { writeHead(status, headers) { sent.status = status }, end(body) { sent.body = JSON.parse(body) } }
   const error = Object.assign(new Error('UNREADABLE'), { code: 'UNREADABLE', status: 503, path: '/run/bellteam-updater/update.sock', reason: 'ECONNREFUSED' })

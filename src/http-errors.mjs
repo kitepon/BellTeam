@@ -2,6 +2,7 @@ import { SubscriptionAccessError } from './subscriptions.mjs'
 import { ModelCatalogError } from './model-catalog.mjs'
 import { diagnosticRequestContext } from './diagnostic-request-context.mjs'
 import { returnedExecutionError } from './execution-error.mjs'
+import { readForkUnavailableDiagnostic } from './http-delivery-api.mjs'
 import { json } from './http-response.mjs'
 import { localizeUpdateText } from './update-center-messages.mjs'
 
@@ -40,6 +41,7 @@ export async function respondHttpError(request, response, error, diagnostics, co
     if (swapWindow) process.stderr.write(`BellTeam: 更新用ソケットがまだありません（本体の入れ替え直後）: ${error.path}\n`)
     if (error.status === 503 && error.code !== 'BOT_UPDATE_HOLD' && diagnostics && !undelivered && !swapWindow) {
       try {
+        const fork = readForkUnavailableDiagnostic(request)
         await diagnostics.record({ code: 'SERVER_HTTP_503', module: 'server', diagnostic_log: JSON.stringify({
           schema: 'bellteam.http-unavailable.v1',
           error_code: safeCode.test(error.code) ? error.code : 'unknown',
@@ -49,6 +51,12 @@ export async function respondHttpError(request, response, error, diagnostics, co
           response_selected_at: new Date().toISOString(),
           http_stage: httpStages.has(context.stage) ? context.stage : 'unknown',
           members_denial_reason: 'unknown', members_live_roots: null, members_failure_phase: 'unknown',
+          ...(fork && {
+            request_id: fork.request_id,
+            fork_target_kind: fork.fork_target_kind,
+            fork_failure_stage: fork.fork_failure_stage,
+            fork_cause_code: fork.fork_cause_code,
+          }),
           // Which state file (or updater socket) could not be read and why; fixed server paths and error codes only (t20 f6c057c6).
           ...(unreadable ? { unreadable_path: /^\/[A-Za-z0-9/._-]{1,256}$/u.test(error.path ?? '') ? error.path : 'unknown',
             unreadable_reason: /^[A-Za-z0-9_]{1,64}$/u.test(error.reason ?? '') ? error.reason : 'unknown' } : {}),
