@@ -64,6 +64,7 @@ child.stdin.end(parts.join(''))`
 // One argv string is at most 128 KiB (bytes) on Linux; pieces are cut by UTF-8 bytes between code points, so joined they are
 // the exact JSON. Pages stay well under the total argv limit.
 const ARG_PIECE = 96 * 1024, PAGE_BYTES = 1024 * 1024, PAGES_PER_TURN = 64
+const CODEX_LAUNCH_CONTEXT_MAX = 64 * 1024
 export function pieces(text) {
   const out = []
   let piece = '', bytes = 0
@@ -114,7 +115,20 @@ export class RemoteSeats {
     let issuedRef = null
     try {
       const { terminal, remote, forward, cwd, accountOwner } = await this.target(bot, harness)
-      const { text } = await this.launchContext(bot.id, { sessionName, shortTermMemory }, context)
+      const compose = memory => this.launchContext(bot.id, { sessionName, shortTermMemory: memory }, context)
+      let { text } = await compose(shortTermMemory)
+      if (['codex-cli', 'codex-machine'].includes(args.harness)
+        && Buffer.byteLength(text) > CODEX_LAUNCH_CONTEXT_MAX && shortTermMemory?.trim()) {
+        const base = (await compose('')).text
+        const budget = CODEX_LAUNCH_CONTEXT_MAX - Buffer.byteLength(base)
+        if (budget >= 0) {
+          const memory = Buffer.from(shortTermMemory.trim())
+          let end = Math.min(memory.length, budget)
+          while ((memory[end] & 0xc0) === 0x80) end--
+          const bounded = end > 0 ? (await compose(memory.subarray(0, end).toString())).text : base
+          text = Buffer.byteLength(bounded) <= CODEX_LAUNCH_CONTEXT_MAX ? bounded : base
+        }
+      }
       const { url, credentialRef } = await this.ingress.seatCredential.issue({ botId: bot.id, sessionName, terminalId: bot.terminalId, ...(kind === 'fork' ? { kind } : {}) })
       issuedRef = credentialRef
       // remote-route.md: a terminal switched to `remote` gets its forward ensured first; the seat URLs then name P. Any failure here

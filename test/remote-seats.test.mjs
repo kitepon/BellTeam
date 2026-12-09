@@ -62,6 +62,32 @@ test('prepare: the same agent_launch args plus terminal target, folder, context 
   assert.deepEqual(theirs.privateEnv.names, ['BELLTEAM_MCP_TOKEN', ...GIT_NAMES])
 })
 
+test('remote Codex launch recomposes oversize context within the byte budget without changing the rules', async () => {
+  const heading = '# Remote seat\n# Rules\n'
+  const suffix = '\n# Member rules'
+  const prefix = heading + 'r'.repeat(64 * 1024 - heading.length - suffix.length - 10)
+  const memory = '過去の作業'.repeat(20)
+  for (const harness of ['codex-cli', 'codex-machine']) {
+    const { seats, log } = fixture()
+    const memories = []
+    seats.launchContext = async (botId, { shortTermMemory }) => {
+      assert.equal(botId, bot.id)
+      memories.push(shortTermMemory)
+      return { text: prefix + shortTermMemory + suffix }
+    }
+    const prepared = await seats.prepare(bot, { ...launchArgs, harness }, { shortTermMemory: memory, harness })
+    const text = prepared.args.append_system_prompt
+    assert.equal(text, prefix + memories.at(-1) + suffix)
+    assert.ok(text.startsWith('# Remote seat\n# Rules\n'))
+    assert.ok(text.endsWith(suffix))
+    assert.ok(Buffer.byteLength(text) <= 64 * 1024)
+    assert.ok(memories.at(-1).length > 0 && memory.startsWith(memories.at(-1)))
+    assert.deepEqual(memories.slice(0, 2), [memory, ''])
+    assert.equal(memories.length, 3)
+    assert.equal(log.filter(entry => entry.op === 'issue').length, 1)
+  }
+})
+
 test('asleep terminal: not started without a credential, then the availability event drains the same Bot', async () => {
   const { seats, log, queued, emit } = fixture({ targetErrors: ['TERMINAL_UNAVAILABLE'] })
   await assert.rejects(seats.prepare(bot, launchArgs, { slot: '1st' }), error => error.effect === 'not_started')
