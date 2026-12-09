@@ -48,6 +48,7 @@ Proposed durable store: `<stateRoot>/terminals.json`, one terminals-owned writer
 | --- | --- |
 | `terminalId` | Stable registry key, assigned by terminals; no separate remote-seat ID scheme |
 | `host`, `user`, `port`, `os` | Explicit SSH target; port 1..65535, OS initially `macos`. Host/user are structured fields, never shell fragments |
+| `workspaceRoot` | Per-terminal BellTeam remote folder owned by terminals (Owner ruling 2026-12-09 19:14 JST; user-configurable in Terminal settings across all apps). Defaults when omitted/empty: macOS `/Users/<user>/BellTeam`, Linux `/home/<user>/BellTeam`, Windows `C:\Users\<user>\BellTeam`. Mirrors `/srv/bellteam/` (`bots/<bot-id>/` and `shared/`) |
 | `accountOwner` | Target account domain: product Owner or that terminal's owner; set with registration, never inferred from a host name. Other people's machines cannot receive the product Owner's Claude credentials |
 | `sshKeyRef`, optional `sudoKeyRef` | Opaque handles issued by Mika's secret input. Mika retains the underlying `op://<vault id>/<item id>/<field>` or stored-value reference. Terminals never stores the resolved value or parses/resolves `op://` itself |
 | Trusted SSH host identity and target revision | Nonsecret known-host identity for the registered host; target/key-reference changes invalidate cached connections. Registration/bootstrap of that identity is part of C3 below; a scan alone is not trusted identity |
@@ -687,6 +688,27 @@ flowchart LR
 | Conditions | `remoteFor`'s (terminal switched to `remote`, trust copy, key in the module agent) plus a reachable probe and a version >= 0.70.113 (`REMOTE_ROUTE_MINIMUM`) |
 | Reasons (fixed, no native text) | `TERMINAL_NOT_FOUND`, `NOT_SWITCHED`, `TRUST_COPY_MISSING`, `TRUST_FILE_FAILED`, `KEY_NOT_IN_AGENT`, `AGENT_EMPTY`, `CREDENTIAL_UNAVAILABLE`, `TERMINAL_UNAVAILABLE` (also a failed probe, dispose or a registry change meanwhile), `AITERM_TOO_OLD` |
 | Protections kept | Host, user, port, known_hosts file and agent socket come from the registry and the host trust; the caller supplies only the terminal id. Key bytes are never in the answer. Nothing existing changes: no registry field, no change to launch, check, C8, folder, `remoteFor` or `runOnTerminalStdin`. `antigravity` (`antigravity-machine`) keeps C8 skipped; whether its login needs `agy` installed on the terminal is Aiterm's (Elegg), not decided here |
+
+## Terminal workspace root and container-mirrored Bot layout (Owner ruling 2026-12-09 19:14 JST)
+
+Supersedes per-member folder selection: the Owner configures **one BellTeam remote folder (`workspaceRoot`) per registered terminal** in the Terminal settings UI, and members select only `terminalId` (`''` = container seat, `<terminalId>` = remote seat on that terminal). Under `workspaceRoot`, the remote terminal mirrors the container `/srv/bellteam/` hierarchy identically.
+
+```mermaid
+flowchart LR
+  App["Terminal settings UI (Web / Apple / Windows / Linux / Android)"] -->|"PUT/POST /api/terminals (workspaceRoot?, default <home>/BellTeam) + S6 folder picker"| Term["terminals.registry + connection"]
+  Mem["Member settings UI / MCP"] -->|"terminalId only (legacy projectRoot absorbed)"| P4["members: derive projectRoot = <workspaceRoot>/bots/<botId>"]
+  P4 -->|"terminals.read -> {os, user, workspaceRoot}"| Term
+  Exec["execution wakeNow"] -->|"connection.target + idempotent bot-dir init"| Term
+  Term -->|"existing path_status(.git ancestor walk) + make_dir(<workspaceRoot>/bots/<botId>/{docs,work,environment,assets/character-sheet})"| Host["Terminal filesystem: <workspaceRoot>/bots/<botId>/ and <workspaceRoot>/shared/"]
+```
+
+| Item | Contract |
+| --- | --- |
+| `workspaceRoot` on `terminals.json` | Optional on register/update; stored and projected on `list()` / `get()` (HTTP `/api/terminals*` and MCP `list_terminals` / `register_terminal`). When omitted or empty, resolved from `os` and `user`: macOS `/Users/<user>/BellTeam`, Linux `/home/<user>/BellTeam`, Windows `C:\Users\<user>\BellTeam`. Validated with `isTerminalPath(os, workspaceRoot)` (400 `INVALID_TERMINAL` on mismatch). Changing `workspaceRoot` increments terminal `revision` and triggers re-targeting of bound seats at the next idle boundary |
+| Terminal UI (all clients) | Web, Apple, Windows, Linux, and Android expose the BellTeam remote folder (`workspaceRoot`) field on the Terminal add/edit screen, prefilled with the OS default above and selectable via the existing S6 folder picker (`GET /api/terminals/:id/folders` + `POST /api/terminals/:id/folder`, or native Mac panel when editing local Mac). Member editors remove per-Bot folder selection and 409 `FOLDER_MISSING` retry loops |
+| Container-mirrored layout | Under `<workspaceRoot>`, BellTeam provisions `<workspaceRoot>/bots/<botId>/` (`cwd` of the remote seat) with `docs/`, `work/`, `environment/`, `assets/`, `assets/character-sheet/`, plus `<workspaceRoot>/shared/` when multi-Bot shared tools (`shared/tools/<tool-id>/`) are used on that terminal. Product repositories are cloned or referenced under `work/` (never enclosing `<workspaceRoot>` or `bots/<botId>/`) |
+| Git-worktree collision guard & boundary | `workspaceRoot` (and its ancestor chain) must NOT lie inside an existing Git working tree: `BellTeam/src/terminals/` walks `parentPath(os, dir)` from `workspaceRoot` up to root and calls existing generic Aiterm `path_status({ path: childPath(os, dir, '.git') })`, refusing with `FOLDER_INSIDE_GIT_REPO` (localized action instructing the user to choose a non-repository folder) if any `.git` exists. Because no ancestor Git tree exists, no empty `git init` is needed inside `bots/<botId>/`; `terminals.connection` idempotently creates `<workspaceRoot>/bots/<botId>/{docs,work,environment,assets,assets/character-sheet}` and `<workspaceRoot>/shared/` via existing generic `make_dir` (`aiterm-mcp` stays unchanged per `a532`) |
+| Derived `projectRoot` & compatibility | Members and all read/launch paths (`GET /api/bots*`, `launchContext`, `seatTarget`, `bot-image-path`, workspace file links, and `runOnTerminalStdin`) dynamically derive `projectRoot = childPath(os, childPath(os, currentTerminal.workspaceRoot, 'bots'), botId)` from the terminal's current `workspaceRoot` rather than trusting any stale stored `bot.json.projectRoot`, so editing `terminal.workspaceRoot` immediately propagates to projections and flips `bindingRevision` at the next idle boundary without breaking live clients |
 
 ## Run on the Bot's own terminal, secret on stdin (Owner approved Option A 2026-12-03 JST; Tronie remote-use-secret)
 
