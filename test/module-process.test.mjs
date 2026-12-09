@@ -126,16 +126,32 @@ test('exchange retains actual request completion and OS/pipe close before the ne
   Object.defineProperty(result, 'completion', { value: done.promise })
   f.behavior.request = () => result
   assert.equal(await f.process.request('record', { report: 'fixture' }), 'accepted')
+  const diagnostics = t.mock.method(console, 'error', () => {})
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   f.behavior.holdExit = true
   const exchanging = f.process.replace(sha)
   await turn()
   assert.equal(f.children.length, 1)
-  await assert.rejects(f.process.request('record', {}), /NOT_ACCEPTING/)
+  const expired = assert.rejects(f.process.request('record', { report: 'expired' }),
+    { code: 'DIAGNOSTICS_NOT_ACCEPTING', outcome: 'not_accepted', status: 503 })
+  t.mock.timers.tick(5000)
+  await expired
+  assert.equal(f.requests.length, 1, 'the unadmitted call did not reach the draining generation')
+  const waiting = f.process.request('record', { report: 'waiting' })
   done.resolve(); await turn()
   assert.ok(f.controls.some(c => c.method === 'exit'))
   assert.equal(f.children.length, 1)
   f.reap(f.children[0])
   const state = await exchanging
+  assert.equal(await waiting, 'accepted')
+  assert.deepEqual(f.requests.map(call => [call.params.report, call.generation]), [
+    ['fixture', f.requests[0].generation], ['waiting', state.generation],
+  ])
+  assert.notEqual(f.requests[0].generation, state.generation)
+  const timing = diagnostics.mock.calls.map(call => JSON.parse(call.arguments[0])).find(row => row.code === 'MODULE_EXCHANGE_TIMING')
+  assert.equal(timing.component, 'diagnostics')
+  assert.deepEqual(timing.stages.map(([stage]) => stage).filter(stage => ['parent_drain', 'retire', 'resume'].includes(stage)),
+    ['parent_drain', 'retire', 'resume'])
   assert.equal(f.children.length, 2); assert.equal(f.children[0].reaped, true)
   assert.equal(state.currentVersionId, sha)
   const record = JSON.parse(await readFile(join(f.root, 'state/diagnostics-release.json')))

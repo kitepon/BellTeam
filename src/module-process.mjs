@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto'
 import { writeAtomic } from './json-file.mjs'
 import { waitNotificationsChildClose } from './notifications-ipc.mjs'
 
+const REQUEST_ADMISSION_WAIT_MS = 5000
 const versionValid = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value)
 const failure = (code, status = 503) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 const within = async (value, milliseconds, code) => {
@@ -306,12 +307,17 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     if (closed || phase !== 'unavailable') throw error
     return recovery.wait().then(() => { if (closed) throw error; return snapshot() })
   })
-  const invoke = (kind, method, params, options) => {
+  const invoke = (kind, method, params, options, admissionDeadline) => {
     try {
+      if (admissionDeadline !== undefined && performance.now() >= admissionDeadline) throw fail('NOT_ACCEPTING')
       const target = instance
       if (component !== 'conversation' && proofHeld) throw fail('PROOF_UNAVAILABLE')
       if (!target || target.ended || component !== 'conversation' && kind === 'request' && !available && !canContinue(method, options, target.generation)) {
-        if (kind === 'request' && !closed) return recovery.hold(() => invoke(kind, method, params, options), () => fail('NOT_ACCEPTING'))
+        if (kind === 'request' && !closed) {
+          const now = performance.now()
+          const deadline = admissionDeadline ?? now + REQUEST_ADMISSION_WAIT_MS
+          return recovery.hold(() => invoke(kind, method, params, options, deadline), () => fail('NOT_ACCEPTING'), deadline - now)
+        }
         throw fail('NOT_ACCEPTING')
       }
       return track(target.channel[kind](method, params, options))
@@ -324,7 +330,16 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     if (reservation && !startingReservation) return Promise.reject(fail('UPDATE_IN_PROGRESS', 409))
     const versionId = requested === 'builtin' ? null : requested
     const expected = expectedRelease ? structuredClone(expectedRelease) : undefined
+    const started = performance.now()
+    const stages = [['queued', 0]]
+    let stage = 'queued'
+    const markStage = next => {
+      if (next === stage) return
+      stage = next
+      stages.push([next, Math.round(performance.now() - started)])
+    }
     const perform = async () => {
+      markStage('prepare')
       await prepare(versionId, expected)
       if (versionId === currentVersionId) return snapshot()
       if (closed) throw fail('CLOSED')
@@ -333,7 +348,8 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       exchanging = true; state('quiescing')
       let handoff
       try {
-        await drain(old, ticket)
+        await drain(old, ticket, markStage)
+        markStage('export_handoff')
         const exporting = track(exportHandoff(old.channel))
         handoff = (await within(Promise.all([exporting, exporting.completion]), 60000, `${prefix}_DRAIN_TIMEOUT`))[0]
       } catch {
@@ -341,23 +357,24 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
         // the candidate restores from durable state, exactly as after an unexpected exit.
         handoff = undefined
       }
+      markStage('recheck_release')
       try { await prepare(versionId, expected) } catch (error) {
         exchanging = false
         if (!closed) { try { await resume(old, ticket) } catch { state('unavailable') } }
         throw error
       }
       if (closed) throw fail('CLOSED')
+      markStage('retire')
       if (old && !old.ended) await finishExit(old)
       if (closed) throw fail('CLOSED')
       state('starting')
-      let stage = 'spawn'
-      const markStage = value => { stage = value }
+      markStage('spawn')
       try {
         const next = await launch(versionId, ticket, 'restore', handoff, markStage)
-        stage = 'adoption'
+        markStage('adoption')
         await writeAtomic(adoptionPath, record(versionId, oldVersion))
         currentVersionId = versionId; previousVersionId = oldVersion
-        stage = 'resume'
+        markStage('resume')
         await resume(next, ticket)
         initialized = true
         return snapshot()
@@ -369,17 +386,17 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
         const errors = [error], failedStage = stage
         let rollbackStage = null, rollbackError
         try {
-          stage = 'candidate_cleanup'
+          markStage('candidate_cleanup')
           await stopUnadmitted(instance)
           if (closed) throw fail('CLOSED')
-          stage = 'prepare'
+          markStage('prepare')
           await prepare(oldVersion)
-          stage = 'spawn'
+          markStage('spawn')
           const restored = await launch(oldVersion, ticket, 'restore', handoff, markStage)
-          stage = 'adoption'
+          markStage('adoption')
           await writeAtomic(adoptionPath, record(oldVersion, oldPrevious))
           currentVersionId = oldVersion; previousVersionId = oldPrevious
-          stage = 'resume'
+          markStage('resume')
           await resume(restored, ticket)
           initialized = true
         } catch (rollback) { rollbackStage = stage; rollbackError = rollback; errors.push(rollback); state(closed ? 'closed' : 'unavailable') }
@@ -388,7 +405,9 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
         throw result
       } finally { exchanging = false; if (phase !== 'running') state(closed ? 'closed' : 'unavailable') }
     }
-    return exclusive(() => exchangeMutex ? exchangeMutex.runExclusive(perform) : perform())
+    return exclusive(() => exchangeMutex ? exchangeMutex.runExclusive(perform) : perform()).finally(() => {
+      try { console.error(JSON.stringify({ code: 'MODULE_EXCHANGE_TIMING', component, stages, elapsedMs: Math.round(performance.now() - started) })) } catch {}
+    })
   }
   const reserve = (versionId, options) => {
     if (versionId !== 'builtin' && !versionValid(versionId)) throw fail('VERSION_INVALID', 400)
