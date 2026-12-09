@@ -5,14 +5,25 @@ const superseded = () => Object.assign(new Error('CONTINUATION_SUPERSEDED'), { c
 function machineQuotaSource(receipt, result) {
   const evidence = result?.quota_exhaustion
   if (result?.failure?.category !== 'rate_limited' || typeof result.vendor_session_id !== 'string' || !result.vendor_session_id) return null
-  if (receipt.harness === 'codex-machine' && receipt.vendor === 'codex'
-    && evidence?.source === 'codex_rollout' && result.error_kind === 'usage_limit_exceeded') return evidence.source
+  if (['codex-machine', 'codex-cli'].includes(receipt.harness) && receipt.vendor === 'codex' && result.outcome === 'rate_limited'
+    && evidence?.source === 'codex_rollout' && (result.error_kind === null || result.error_kind === 'usage_limit_exceeded')) return evidence.source
+  if (['cursor-cli', 'cursor-machine'].includes(receipt.harness) && receipt.vendor === 'cursor' && result.outcome === 'rate_limited'
+    && evidence?.source === 'cursor_transcript' && (evidence.group === undefined || evidence.group === 'Other Models')) return evidence.source
   if (receipt.harness === 'grok-machine' && receipt.vendor === 'grok' && evidence?.source === 'grok_acp'
     && evidence.reason === 'subscription:free-usage-exhausted') return evidence.source
   if (receipt.harness === 'antigravity-machine' && receipt.vendor === 'antigravity' && result.outcome === 'rate_limited'
     && evidence?.source === 'antigravity_acp' && (evidence.group === 'third_party' && evidence.reason === 'third_party_quota_reached'
       || evidence.group === 'individual' && evidence.reason === 'individual_quota_reached')) return evidence.source
   return null
+}
+
+// Preserve only unambiguous wall times; unzoned Codex text may have come from a different terminal time zone.
+function quotaResetAt(source, result) {
+  if (typeof result.reset_at === 'string' && Number.isFinite(Date.parse(result.reset_at))) return result.reset_at
+  if (source !== 'codex_rollout') return null
+  const wanted = /\btry again at ((?:[A-Z][a-z]{2,8}) \d{1,2}(?:st|nd|rd|th)?, \d{4} \d{1,2}:\d{2} [AP]M (?:UTC|GMT|[+-]\d{2}:?\d{2}))/iu.exec(result.rate_limit ?? '')?.[1]
+  const at = Date.parse(wanted?.replace(/(\d)(?:st|nd|rd|th),/iu, '$1,'))
+  return Number.isFinite(at) ? new Date(at).toISOString() : null
 }
 
 // A bound terminal is permission to consider a new continuation, never to replay input.
@@ -28,6 +39,7 @@ export function recoverableTurnFailure(receipt, result) {
     || !Number.isSafeInteger(receipt.event_cursor) || boundary.event_cursor !== receipt.event_cursor
     || boundary.operation_id !== result.operation_id || boundary.turn_id !== result.turn_id) return null
   const quotaSource = machineQuotaSource(receipt, result)
+  const resetAt = quotaSource && quotaResetAt(quotaSource, result)
   if (receipt.vendor === 'claude') {
     if (!/^[a-f0-9]{32}$/u.test(receipt.input_id ?? '') || result.input_id !== receipt.input_id || boundary.input_id !== receipt.input_id
       || Object.keys(boundary).sort().join(',') !== 'event_cursor,input_id,operation_id,turn_id') return null
@@ -37,7 +49,7 @@ export function recoverableTurnFailure(receipt, result) {
   return structuredClone({ category: failure.category, execution: failure.execution, terminal: true,
     future_effects: 'unknown', boundary, session_id: result.session_id, launch_id: result.launch_id,
     ...(quotaSource ? { quotaSource, vendor: receipt.vendor, ...(result.quota_exhaustion?.group ? { quotaGroup: result.quota_exhaustion.group } : {}),
-      ...(typeof result.reset_at === 'string' && Number.isFinite(Date.parse(result.reset_at)) ? { quotaResetAt: result.reset_at } : {}) } : {}) })
+      ...(resetAt ? { quotaResetAt: resetAt } : {}) } : {}) })
 }
 
 export class CapacityContinuation {
@@ -93,8 +105,8 @@ export class CapacityContinuation {
       this.transport.recoverAccount(context.bot.id)
       return
     }
-    // A saved non-Claude home whose own account is exhausted (bound Antigravity individual quota) moves to its configured fallback.
-    if (context.failure?.quotaExceeded && context.failure.quotaGroup === 'individual' && this.transport?.startHomeFallback) {
+    // A saved non-Claude home whose own account is exhausted (bound provider quota) moves to its configured fallback.
+    if (context.failure?.quotaExceeded && this.transport?.startHomeFallback) {
       if (!await this.transport.startHomeFallback(context.bot, context.failure)) return
       context.reconfigured?.(); guard(); state.sent++
       await this.resume(context.bot, { slot: null, deliveryId: state.origin ?? context.deliveryId })

@@ -242,12 +242,15 @@ async function sharedQuotaFallback(t, target, nativeHarness, provider = 'codex')
   // An omitted home effort is a wildcard.
   const record = { revision: randomUUID(), patterns: [{ steps: [{ harness: 'claude', model }, first, first, second, second] }] }
   const vendorSessionId = 'native-first'
+  const retryDate = new Date(Date.now() + 3_600_000)
+  const retryAt = retryDate.toISOString().replace(/:\d\d\.\d{3}Z$/, ':00.000Z')
+  const retryText = retryDate.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })
   const evidence = (receipt, vendorId) => {
     const bound = observation(receipt), turn = `turn-${receipt.event_cursor}`
     return { ...bound, vendor_session_id: vendorId, turn_id: turn,
       failure: { ...bound.failure, boundary: { ...bound.failure.boundary, turn_id: turn } },
       ...(provider === 'codex'
-        ? { outcome: 'rate_limited', rate_limit: 'Usage limit reached', error_kind: 'usage_limit_exceeded',
+        ? { outcome: 'rate_limited', rate_limit: 'Usage limit reached. Please try again at ' + retryText.replace(/, (\d{1,2}:)/, ' $1') + ' UTC.', error_kind: null,
             quota_exhaustion: { source: 'codex_rollout' } }
         : { outcome: 'error', error_kind: 'acp_error',
             quota_exhaustion: { source: 'grok_acp', reason: 'subscription:free-usage-exhausted' } }) }
@@ -282,7 +285,8 @@ async function sharedQuotaFallback(t, target, nativeHarness, provider = 'codex')
   assert.equal(raw.launches[planSession].fallback.index, 1)
   // An edit to shared settings cannot restart the already active incident.
   record.patterns = []
-  f.bindMachine(planSession, `${provider}-machine`, vendorSessionId)
+  const boundHarness = provider === 'codex' && target === 'cursor' ? 'codex-cli' : `${provider}-machine`
+  f.bindMachine(planSession, boundHarness, vendorSessionId)
   await f.start()
   await f.settle()
   assert.equal(f.bots.get(f.bot.id).session, planSession, 'a different native session cannot move the pointer')
@@ -297,6 +301,16 @@ async function sharedQuotaFallback(t, target, nativeHarness, provider = 'codex')
   await f.start()
   await f.settle()
   const nextSession = f.bots.get(f.bot.id).session
+  const providerRows = accounts.limitFor(provider, '1st', first.model)
+  assert.equal(providerRows.length, 1)
+  const skipForAnother = await f.transport.fallbackSkip({ ...f.bot, id: 'bot-another' }, [first, second])
+  assert.equal(skipForAnother(first), true)
+  if (provider === 'codex') assert.equal(providerRows[0].resetAt, retryAt)
+  if (target === provider) {
+    assert.deepEqual(launches().map(x => x.args.model), [first.model], 'a second model on the same exhausted account stays uncalled')
+    await assert.rejects(() => f.transport.dispatch(f.bots.get(f.bot.id), 'blocked', []), { code: 'BOT_RATE_LIMIT_WAIT' })
+    return
+  }
   assert.notEqual(nextSession, planSession)
   await f.start()
   await f.settle()
@@ -329,6 +343,32 @@ for (const [target, nativeHarness] of [
 
 test('a bound Grok ACP free-allowance error advances the shared fallback', t =>
   sharedQuotaFallback(t, 'codex', 'codex-cli', 'grok'))
+
+test('bound Cursor CLI Other Models quota skips that model for another member and keeps other models eligible', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'cursor-shared-quota-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  const accounts = new HarnessAccounts({ home, statePath: join(home, 'accounts.json'), log: () => {} })
+  const cursor = { harness: 'cursor', model: 'claude-sonnet-4-5' }
+  const codex = { harness: 'codex', model: 'gpt-6.2-sol' }
+  const steps = [cursor, codex]
+  const vendorSessionId = 'cursor-native'
+  const f = await fixture(t, { accounts, launchOnDemand: true, home: { bot: cursor, seat: 'cursor-cli', vendorSessionId },
+    rateLimitFallback: async () => ({ patterns: [{ steps }] }),
+    waitResult: async (n, receipt) => {
+      if (n !== 1) return { outcome: 'done', turn_id: 'next' }
+      const result = observation(receipt)
+      return { ...result, outcome: 'rate_limited', error_kind: null, vendor_session_id: vendorSessionId, turn_id: 'cursor:1',
+        quota_exhaustion: { source: 'cursor_transcript', group: 'Other Models' },
+        failure: { ...result.failure, boundary: { ...result.failure.boundary, turn_id: 'cursor:1' } } }
+    } })
+  await f.start(); await f.settle()
+  assert.equal(accounts.limitFor('cursor', '1st', cursor.model)[0].scope, 'other_models:' + cursor.model)
+  assert.deepEqual(accounts.limitFor('cursor', '1st', 'composer-2'), [])
+  const other = { ...cursor, id: 'bot-another' }
+  const fallback = await f.transport.accountFallback(other)
+  assert.deepEqual(fallback.steps[fallback.index], codex)
+  assert.deepEqual(f.transport.seatFallback(f.bot.id), { ...codex, reasoningEffort: null })
+})
 
 test('reflecting an upstream reset leaves running work on its seat and restores the selected Claude slot for ordinary delivery', async t => {
   const home = await mkdtemp(join(tmpdir(), 'shared-fallback-owner-reset-'))
@@ -457,11 +497,12 @@ test('bound Antigravity ACP third-party quota advances to next eligible step (sk
     { harness: 'claude', model }, agyThirdParty1, agyThirdParty2, agyGemini,
   ] }] }
   const vendorSessionId = '3a503823-168b-4f96-8616-00715cc4a220'
+  const resetAt = new Date(Date.now() + 3_600_000).toISOString()
   const agyQuota = (receipt, vendorId, overrides = {}) => {
     const bound = observation(receipt), turn = `turn-${receipt.event_cursor}`
     return {
       ...bound, outcome: 'rate_limited', rate_limit: 'Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 159h43m9s.',
-      reset_at: '2026-12-07T13:07:06.253Z', error: null, error_kind: null, vendor_session_id: vendorId, turn_id: turn,
+      reset_at: resetAt, error: null, error_kind: null, vendor_session_id: vendorId, turn_id: turn,
       quota_exhaustion: { source: 'antigravity_acp', group: 'third_party', reason: 'third_party_quota_reached' },
       failure: { ...bound.failure, boundary: { ...bound.failure.boundary, turn_id: turn } },
       ...overrides,
@@ -492,6 +533,7 @@ test('bound Antigravity ACP third-party quota advances to next eligible step (sk
     await f.start(); await f.settle()
     assert.equal(f.bots.get(f.bot.id).session, agySession, `attempt ${i + 3} must not advance`)
   }
+  assert.deepEqual(accounts.limitFor('antigravity', '1st', agyThirdParty1.model), [], 'unbound errors do not record quotas')
   // n=5: matched Antigravity third-party quota advances pointer without replaying accepted input.
   await f.start(); await f.settle()
   const nextSession = f.bots.get(f.bot.id).session
@@ -499,6 +541,10 @@ test('bound Antigravity ACP third-party quota advances to next eligible step (sk
   const launches = () => f.calls.filter(x => x.name === 'agent_launch')
   assert.equal(f.calls.filter(call => call.accepted).length, 5, 'quota handling does not replay accepted input')
   assert.equal(launches().length, 1, 'the next ordinary delivery launches the next seat')
+
+  const rows = accounts.limitFor('antigravity', '1st', agyThirdParty2.model)
+  assert.deepEqual(rows.map(row => [row.scope, row.resetAt, row.resetSource]), [['third_party', resetAt, 'provider']])
+  assert.deepEqual(accounts.limitFor('antigravity', '1st', agyGemini.model), [])
 
   // Next ordinary delivery launches agyGemini (skipping agyThirdParty2).
   await f.start(); await f.settle()

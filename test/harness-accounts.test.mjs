@@ -371,7 +371,7 @@ test('Antigravity account limit: provider reset time or one hour, expiry by the 
   await assert.rejects(accounts.recordLimit({ harness: 'antigravity', slot: '2nd' }), { code: 'ACCOUNT_SLOT_INVALID' })
   // The list carries an antigravity row next to Claude's, with the limit and its id; allLimited names the account.
   const listed = await accounts.list()
-  assert.deepEqual(listed.harnesses.map(item => item.harness), ['claude', 'antigravity'])
+  assert.deepEqual(listed.harnesses.map(item => item.harness), ['claude', 'antigravity', 'codex', 'grok', 'cursor'])
   const row = listed.harnesses[1]
   assert.deepEqual(row.slots.map(slot => [slot.slot, slot.loggedIn, slot.limits.map(limit => limit.limitId)]), [['1st', null, [assumed.limitId]]])
   assert.deepEqual(row.allLimited, [{ scope: 'all', earliestResetAt: assumed.resetAt }])
@@ -385,7 +385,7 @@ test('Antigravity account limit: provider reset time or one hour, expiry by the 
   assert.equal(accounts.limitFor('antigravity', '1st', null).length, 1)
   await assert.rejects(accounts.resetLimits('1st', [{ scope: 'sonnet', limitId: again.limitId }], 'antigravity'), { code: 'ACCOUNT_LIMIT_RESET_INVALID' })
   await assert.rejects(accounts.resetLimits('2nd', [], 'antigravity'), { code: 'ACCOUNT_SLOT_INVALID' })
-  await assert.rejects(accounts.resetLimits('1st', [], 'codex'), { code: 'ACCOUNT_HARNESS_INVALID' })
+  await assert.rejects(accounts.resetLimits('1st', [], 'unknown'), { code: 'ACCOUNT_HARNESS_INVALID' })
   assert.deepEqual((await accounts.resetLimits('1st', [{ scope: 'all', limitId: again.limitId }], 'antigravity')).clearedScopes, ['all'])
   assert.deepEqual(accounts.limitFor('antigravity', '1st', null), [])
   // A Claude limit with the same observation id shape is not touched by an antigravity reset.
@@ -394,6 +394,25 @@ test('Antigravity account limit: provider reset time or one hour, expiry by the 
   assert.equal(accounts.limitFor('claude', '1st', 'fable').length, 1)
   assert.deepEqual((await accounts.resetLimits('1st', [{ scope: 'all', limitId: claude.limitId }])).clearedScopes, ['all'])
   void home
+})
+
+test('Antigravity third-party and account limits expire and reset independently', async t => {
+  const { accounts, advance } = await setup(t)
+  const record = (quotaGroup, delay) => accounts.recordLimit({
+    harness: 'antigravity', slot: '1st', quotaGroup, resetAt: new Date(NOW + delay).toISOString(),
+  })
+  const third = await record('third_party', 60_000)
+  const individual = await record('individual', 120_000)
+  await accounts.load()
+  const read = model => accounts.limitFor('antigravity', '1st', model).map(limit => limit.limitId)
+  assert.deepEqual(read('claude-sonnet-5-5-medium'), [third.limitId, individual.limitId])
+  assert.deepEqual(read('gemini-4-neon-medium'), [individual.limitId])
+  await advance(60_001)
+  assert.deepEqual(read('claude-sonnet-5-5-medium'), [individual.limitId])
+  const renewed = await record('third_party', 100_000)
+  const reset = await accounts.resetLimits('1st', [{ scope: 'third_party', limitId: renewed.limitId }], 'antigravity')
+  assert.deepEqual(reset.clearedScopes, ['third_party'])
+  assert.deepEqual(read('claude-sonnet-5-5-medium'), [individual.limitId])
 })
 
 test('re-login without signedOut: renewDue flags seats on an older token stamp and list() notifies watchers once', async t => {

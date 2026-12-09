@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
+import { HarnessAccounts } from '../src/harness-accounts.mjs'
 
 // harness-accounts.md "Known-limited hold": every usable Claude slot limited and no fallback step -> BOT_RATE_LIMIT_WAIT before any Aiterm call.
 function setup({ limited }) {
@@ -128,4 +131,65 @@ test('c: resetAt is the earliest across the home harness and the limited fallbac
   transport.accounts.knownLimit = async model => model === 'opus' ? { resetAt: at(3600_000) } : null
   const hold = await transport.rateLimitHold(agyHome, null)
   assert.ok(Date.parse(hold.resetAt) < Date.now() + 2 * 3600_000)
+})
+
+
+test('shared third-party quota skips configured and current steps for other bots; Gemini and expiry still route', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'known-limited-third-party-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  let now = Date.now()
+  const resetAt = new Date(now + 60_000).toISOString()
+  const accounts = new HarnessAccounts({ home, statePath: join(home, 'accounts.json'), now: () => now, log: () => {} })
+  accounts.bothLimited = async () => true
+  accounts.freeSlot = async () => null
+  const claude = { harness: 'claude', model: 'fable' }
+  const thirdParty = { harness: 'antigravity', model: 'claude-sonnet-5-5-medium' }
+  const codex = { harness: 'codex', model: 'gpt-6.2-sol' }
+  const gemini = { id: 'bot-gemini', harness: 'antigravity', model: 'gemini-4-neon-medium' }
+  const steps = [claude, thirdParty, codex]
+  const newBot = { ...claude, id: 'bot-new' }
+  const currentBot = { ...claude, id: 'bot-current' }
+  const oldSession = currentBot.id + '-1st-fallback' + 'a'.repeat(32)
+  const activeSteps = new Map([[oldSession, { home: { ...claude, reasoningEffort: null }, steps, index: 1 }]])
+  const sent = []
+  const transport = new AitermTransport({ accounts, client: { call: async name => assert.fail(name) },
+    rateLimitFallback: async () => ({ patterns: [{ steps }] }) })
+  t.after(() => transport.close())
+  transport.sessions.set(currentBot.id, oldSession)
+  transport.currentFallback = async (bot, session = transport.session(bot)) => activeSteps.get(session) ?? null
+  transport.imageFiles = async () => []
+  transport.ownerAccountDomain = async () => true
+  transport.seatTargetChanged = async () => false
+  transport.hibernatedOtherHarness = async () => false
+  transport.limitHeldBoundary = async () => false
+  transport.sendToSession = async session => {
+    sent.push(session)
+    return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: {} } }
+  }
+  transport.switchAccount = async bot => {
+    const plan = await transport.accountFallback(bot)
+    const session = bot.id + '-1st-fallback' + 'b'.repeat(32)
+    activeSteps.set(session, plan)
+    transport.sessions.set(bot.id, session)
+    return { session }
+  }
+
+  assert.equal((await transport.accountFallback(newBot)).index, 1)
+  await accounts.recordLimit({ harness: 'antigravity', slot: '1st', quotaGroup: 'third_party', resetAt })
+  transport.observeForDispatch = async () => ({ exists: true, state: 'busy' })
+  const nextBoundaryCheck = new Date(now + 2000).toISOString()
+  await assert.rejects(() => transport.dispatch(currentBot, 'hello', []),
+    { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt: nextBoundaryCheck })
+  now += 2000
+  assert.deepEqual(sent, [], 'a busy limited seat does not receive input')
+  transport.observeForDispatch = async () => ({ exists: true, state: 'idle' })
+  for (const bot of [newBot, currentBot]) {
+    await transport.dispatch(bot, 'hello', [])
+    const selected = activeSteps.get(sent.at(-1))
+    assert.deepEqual(selected.steps[selected.index], codex)
+  }
+  await transport.dispatch(gemini, 'hello', [])
+  assert.equal(sent.at(-1), gemini.id)
+  now = Date.parse(resetAt)
+  assert.equal((await transport.accountFallback({ ...claude, id: 'bot-after-reset' })).index, 1)
 })

@@ -20,7 +20,7 @@ import { SeatActivity, SeatTurnWatch } from './seat-activity.mjs'
 import { executionFailureReport, reportExecutionFailure } from './execution-failure-report.mjs'
 import { continuationKeyOf, recoverableTurnFailure } from './capacity-continuation.mjs'
 import { isLimitText } from './claude-limit-text.mjs'
-import { ACCOUNT_SLOTS } from './harness-accounts.mjs'
+import { ACCOUNT_SLOTS, ACCOUNT_HARNESSES, antigravityThirdPartyModel } from './harness-accounts.mjs'
 import { quietSession } from './idle-sessions.mjs'
 import { LaunchGate } from './launch-gate.mjs'
 import { memoryPressure } from './memory-pressure.mjs'
@@ -58,11 +58,8 @@ const sameFallbackStep = (a, b) => a?.harness === b?.harness && a?.model === b?.
   && (a?.reasoningEffort ?? null) === (b?.reasoningEffort ?? null)
 const sameFallbackSteps = (a, b) => Array.isArray(a) && Array.isArray(b)
   && a.length === b.length && a.every((step, index) => sameFallbackStep(step, b[index]))
-const antigravityThirdPartyStep = step => step?.harness === 'antigravity' && !/^gemini-/u.test(step.model ?? '')
-// skipAntigravity: the Antigravity account holds an unexpired individual-quota limit in the registry (one quota for every model).
-// skipAntigravity may also be a predicate (step => boolean): see fallbackSkip.
-function nextFallback(steps, after, exhausted = null, skipAntigravity = false) {
-  const skipped = typeof skipAntigravity === 'function' ? skipAntigravity : step => skipAntigravity && step.harness === 'antigravity'
+const antigravityThirdPartyStep = step => step?.harness === 'antigravity' && antigravityThirdPartyModel(step.model)
+function nextFallback(steps, after, exhausted, skipped) {
   return steps.findIndex((step, index) => index > after
     && !skipped(step)
     && !(exhausted?.vendor === 'antigravity' && exhausted.quotaGroup === 'third_party' && antigravityThirdPartyStep(step))
@@ -71,16 +68,17 @@ function nextFallback(steps, after, exhausted = null, skipAntigravity = false) {
       && (previous.reasoningEffort === undefined || step.reasoningEffort === undefined || previous.reasoningEffort === step.reasoningEffort)))
 }
 const patternSteps = record => record?.patterns?.flatMap(pattern => pattern.steps) ?? []
-function configuredFallback(bot, record, skipAntigravity = false) {
+function configuredFallback(bot, record, skipped) {
   const home = { harness: bot.harness, model: bot.model, reasoningEffort: bot.reasoningEffort ?? null }
   const steps = record?.patterns.find(({ steps: [first] }) => first.harness === home.harness && first.model === home.model
     && (first.reasoningEffort === undefined || first.reasoningEffort === home.reasoningEffort))?.steps
   if (!steps) return null
-  const index = nextFallback(steps, 0, null, skipAntigravity)
+  const index = nextFallback(steps, 0, null, skipped)
   return index === -1 ? null : { home, steps: structuredClone(steps), index }
 }
 // 合間の言葉を取りに行く間隔。Aitermのpty_observeは画面本文を読まない軽い呼び出し。
 const INTERIM_INTERVAL_MS = 3000
+const BUSY_FALLBACK_RETRY_MS = 2000
 // A delivery's wait ends when the seat's own stream has said "idle, nothing pending" this long while Aiterm still reports the turn running.
 const STREAM_IDLE_SETTLE_MS = 120_000
 // remote-seat.md "Resume after the route came back": a failed resume is tried again after this, never given up.
@@ -2656,12 +2654,13 @@ export class AitermTransport {
       let session = this.session(bot)
       let result
       if ((this.claudeAccountBot(bot) || this.homeAccountBot(bot) || fallbackSession(bot.id, session)) && !executionJob?.execution) {
+        const originalSession = session
         const refreshOrder = !setupTest && !accountContinuation
         const fallback = await this.accountFallback(bot, { refreshOrder })
         const current = await this.currentFallback(bot, session)
         // Owner 2026-12-09: a harness BellTeam already knows is limited, with no fallback step, is not called. Nothing is sent to Aiterm;
         // the receipt keeps the same ID queued until resetAt or releaseRateLimitWait (durable-receipt.md "Rate-limit wait").
-        if (!fallback && !setupTest && (this.claudeAccountBot(bot) || this.homeAccountBot(bot)) && await this.ownerAccountDomain(bot)) {
+        if (!fallback && !setupTest && (this.claudeAccountBot(bot) || this.homeAccountBot(bot)) && await this.ownerAccountDomain(bot, bot.harness)) {
           const limited = await this.rateLimitHold(bot, current)
           if (limited) throw Object.assign(new Error('BOT_RATE_LIMIT_WAIT: the home harness is limited and no fallback step is usable'),
             { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt: limited.resetAt })
@@ -2677,6 +2676,18 @@ export class AitermTransport {
             const moved = await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder })
             check()
             session = moved.session
+          }
+        }
+        const activeStep = current?.steps[current.index] ?? bot
+        if (session === originalSession && !setupTest && this.homeAccountBot(activeStep)
+          && await this.ownerAccountDomain(bot, activeStep.harness)) {
+          const limited = this.providerLimit(activeStep)
+          if (limited) {
+            const alternate = fallback !== current
+            const resetAt = alternate ? new Date(Math.min(Date.parse(limited.resetAt ?? '') || Infinity,
+              this.accounts.now() + BUSY_FALLBACK_RETRY_MS)).toISOString() : limited.resetAt
+            throw Object.assign(new Error('BOT_RATE_LIMIT_WAIT: the current provider pool is limited'),
+              { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt })
           }
         }
       }
@@ -2986,10 +2997,10 @@ export class AitermTransport {
 
   claudeAccountBot(bot) { return Boolean(this.accounts && bot && HARNESS.get(bot.harness) === 'claude-code') }
 
-  async ownerAccountDomain(bot) {
+  async ownerAccountDomain(bot, harness = 'claude') {
     if (!isRemoteBot(bot)) return true
     const target = await this.remoteSeats?.terminals?.connection?.target?.({
-      terminalId: bot.terminalId, memberId: bot.id, projectRoot: bot.projectRoot, harness: 'claude-code',
+      terminalId: bot.terminalId, memberId: bot.id, projectRoot: bot.projectRoot, harness: HARNESS.get(harness),
     }).catch(() => null)
     return target?.accountOwner === 'owner'
   }
@@ -3007,9 +3018,10 @@ export class AitermTransport {
     if (current) {
       if (await this.accounts.freeSlot('claude', bot.model)) return null
       // The running step became limited: move on from it on the next delivery, even without refreshOrder; with no usable step left it is null (hold).
-      const ok = !(await this.fallbackSkip(bot, current.steps))(current.steps[current.index])
+      const skip = await this.fallbackSkip(bot, current.steps)
+      const ok = !skip(current.steps[current.index])
       if (!ok) {
-        const index = nextFallback(current.steps, current.index, null, await this.fallbackSkip(bot, current.steps))
+        const index = nextFallback(current.steps, current.index, null, skip)
         if (index !== -1) return { ...current, index }
       }
       if (!refreshOrder || !this.rateLimitFallback) return ok ? current : null
@@ -3022,22 +3034,25 @@ export class AitermTransport {
     return await this.accounts.bothLimited(bot.model) === true ? configuredFallback(bot, record, await this.fallbackSkip(bot, patternSteps(record))) : null
   }
 
-  // Steps never chosen as a fallback: Antigravity while its account is limited, and a Claude step whose model has no usable slot left
-  // (an Antigravity-home member never jumps into a known-limited Claude slot). Claude limits count only on the Owner's account domain.
+  // Registry limits belong to the shared account. Keep independently authenticated remote seats out of that decision.
   async fallbackSkip(bot, steps = []) {
-    const antigravity = this.antigravityLimited(), limited = new Set()
-    if (this.accounts?.bothLimited && steps.some(step => step.harness === 'claude') && await this.ownerAccountDomain(bot))
-      for (const step of steps) if (step.harness === 'claude' && !limited.has(step.model) && await this.accounts.bothLimited(step.model)) limited.add(step.model)
-    return step => antigravity && step.harness === 'antigravity' || step.harness === 'claude' && limited.has(step.model)
+    if (!this.accounts) return () => false
+    const domains = new Map()
+    const limited = new Set()
+    for (const step of steps) {
+      if (!ACCOUNT_HARNESSES.includes(step.harness)) continue
+      if (!domains.has(step.harness)) domains.set(step.harness, await this.ownerAccountDomain(bot, step.harness))
+      if (!domains.get(step.harness)) continue
+      if (step.harness === 'claude' && await this.accounts.bothLimited?.(step.model)) limited.add(step.model)
+    }
+    return step => domains.get(step.harness) === true && (step.harness === 'claude'
+      ? limited.has(step.model) : this.providerLimit(step) !== null)
   }
 
-  // The Antigravity account's individual quota is one registry limit (harness-accounts.md "Provider account limits"), read here only.
-  antigravityLimited() { return this.antigravityLimit() !== null }
-
-  // null, or { resetAt } (ISO, null = unknown): the account frees when its last live limit ends.
-  antigravityLimit() {
+  // null, or { resetAt } (ISO, null = unknown): the model frees when its last applicable live limit ends.
+  providerLimit({ harness, model }) {
     const now = this.accounts?.now?.() ?? Date.now()
-    const live = this.accounts?.limitFor?.('antigravity', '1st', null).filter(entry => !entry.resetAt || Date.parse(entry.resetAt) > now) ?? []
+    const live = this.accounts?.limitFor?.(harness, '1st', model).filter(entry => !entry.resetAt || Date.parse(entry.resetAt) > now) ?? []
     if (!live.length) return null
     const at = Math.max(...live.map(entry => entry.resetAt ? Date.parse(entry.resetAt) : Infinity))
     return { resetAt: Number.isFinite(at) ? new Date(at).toISOString() : null }
@@ -3046,25 +3061,25 @@ export class AitermTransport {
   // Known-limited hold (harness-accounts.md): the home harness is limited and no fallback step is usable -> { resetAt }, else null.
   // resetAt = the earliest known reset across the home harness and every limited fallback step (the provider that unblocks first).
   async rateLimitHold(bot, current) {
-    const home = this.claudeAccountBot(bot) ? await this.accounts.knownLimit?.(bot.model) ?? null : this.antigravityLimit()
+    const home = this.claudeAccountBot(bot) ? await this.accounts.knownLimit?.(bot.model) ?? null : this.providerLimit(bot)
     if (!home) return null
     const record = current ? null : await this.rateLimitFallback?.().catch(() => null)
     const times = [home]
     for (const step of current?.steps ?? patternSteps(record)) {
-      if (step.harness === 'antigravity') times.push(this.antigravityLimit())
-      else if (step.harness === 'claude') times.push(await this.accounts.knownLimit?.(step.model) ?? null)
+      if (step.harness === 'claude') times.push(await this.accounts.knownLimit?.(step.model) ?? null)
+      else if (this.homeAccountBot(step)) times.push(this.providerLimit(step))
     }
     const at = Math.min(...times.filter(Boolean).map(({ resetAt }) => resetAt ? Date.parse(resetAt) : Infinity))
     return { resetAt: Number.isFinite(at) ? new Date(at).toISOString() : null }
   }
 
-  homeAccountBot(bot) { return Boolean(this.accounts) && bot?.harness === 'antigravity' }
+  homeAccountBot(bot) { return Boolean(this.accounts) && bot?.harness !== 'claude' && ACCOUNT_HARNESSES.includes(bot?.harness) }
 
-  // A Bot whose saved home is Antigravity goes straight to its configured fallback while the account is limited, and back home once the
+  // A Bot on a shared provider goes straight to its configured fallback while its quota is limited, and back home once the
   // limit is gone (expired or reset by the Owner). The one routing decision for that account; no per-session copy of the limit.
   // refreshOrder (a delivery): a saved setting that differs from the running plan replaces it, as for Claude-home Bots.
   async homeAccountFallback(bot, { refreshOrder = false } = {}) {
-    if (!this.homeAccountBot(bot) || !this.antigravityLimited() || !await this.ownerAccountDomain(bot)) return null
+    if (!this.homeAccountBot(bot) || !this.providerLimit(bot) || !await this.ownerAccountDomain(bot, bot.harness)) return null
     const current = await this.currentFallback(bot)
     const skip = current && await this.fallbackSkip(bot, current.steps), ok = current && !skip(current.steps[current.index])
     if (ok && !(refreshOrder && this.rateLimitFallback)) return current
@@ -3078,16 +3093,16 @@ export class AitermTransport {
     return configured && !(ok && sameFallbackSteps(current.steps, configured.steps)) ? configured : ok ? current : null
   }
 
-  // Aiterm reported the Antigravity account's individual quota exhausted on this home seat (bound evidence): record it for the account,
+  // Aiterm reported a provider quota exhausted on this home seat (bound evidence): record the pool,
   // then move the idle seat's pointer to the configured fallback (every other Bot of that account follows by its next delivery).
   async startHomeFallback(bot, failure) {
     const { session_id: session, launch_id: launch } = failure
     bot = this.resolveBot?.(bot.id) ?? bot
-    if (this.accountRecoveryAllowed?.() === false || !this.homeAccountBot(bot) || this.session(bot) !== session
-      || fallbackSession(bot.id, session) || !this.isIdle(bot.id) || !await this.ownerAccountDomain(bot)) return false
+    if (this.accountRecoveryAllowed?.() === false || !this.homeAccountBot(bot) || failure.vendor !== bot.harness || this.session(bot) !== session
+      || fallbackSession(bot.id, session) || !this.isIdle(bot.id) || !await this.ownerAccountDomain(bot, bot.harness)) return false
     const observed = await this.observeForDispatch(bot)
     if (!observed || observed.exists && (observed.launch_id !== launch || observed.state === 'busy' || observed.pending_child_deliveries > 0)) return false
-    await this.accounts.recordLimit({ harness: 'antigravity', slot: '1st', resetAt: failure.quotaResetAt, text: 'individual_quota_reached' })
+    await this.recordSharedQuota(bot, failure)
     const moved = await this.switchAccount(bot)
     return fallbackSession(bot.id, moved.session)
   }
@@ -3098,14 +3113,20 @@ export class AitermTransport {
     bot = this.resolveBot?.(bot.id) ?? bot
     const current = await this.currentFallback(bot, session)
     if (!current || current.steps[current.index].harness !== failure.vendor) return
-    if (failure.vendor === 'antigravity' && failure.quotaGroup === 'individual' && await this.ownerAccountDomain(bot))
-      await this.accounts?.recordLimit({ harness: 'antigravity', slot: '1st', resetAt: failure.quotaResetAt, text: 'individual_quota_reached' }).catch(() => {})
+    const step = current.steps[current.index]
+    if (failure.quotaSource && this.homeAccountBot(step) && await this.ownerAccountDomain(bot, step.harness))
+      await this.recordSharedQuota(step, failure).catch(() => {})
     const index = nextFallback(current.steps, current.index, failure, await this.fallbackSkip(bot, current.steps))
     if (index === -1) return
     const check = () => this.requireStopVersion(bot.id, version)
     const observed = await this.observeForDispatch(bot, check)
     if (!observed || observed.exists && (observed.launch_id !== launch || observed.state === 'busy' || observed.pending_child_deliveries > 0)) return
     await this.switchAccount(bot, { advance: { current, index, session }, admissionCheck: check })
+  }
+
+  recordSharedQuota(step, { quotaGroup, quotaResetAt, quotaSource }) {
+    const text = step.harness === 'antigravity' ? quotaGroup + '_quota_reached' : quotaSource
+    return this.accounts.recordLimit({ harness: step.harness, slot: '1st', model: step.model, quotaGroup, resetAt: quotaResetAt, text })
   }
 
   // A Claude step of a fallback plan (an Antigravity-home member, or a later step) hit a rate limit: record the slot's limit like a Claude-home
@@ -3224,9 +3245,10 @@ export class AitermTransport {
       const currentPlan = await this.currentFallback(bot, current)
       const wasFallback = fallbackSession(bot.id, current)
       if (advance) {
-        if (current !== advance.session || fallback !== advance.current || !this.isIdle(bot.id)
+        if (current !== advance.session || currentPlan !== advance.current || !fallback || !this.isIdle(bot.id)
           || this.accountRecoveryAllowed?.() === false) return { botId: bot.id, session: current, slot: null }
-        fallback = { ...fallback, index: advance.index }
+        // Recording a shared limit can advance the selection before this move acquires the member lease.
+        if (fallback === currentPlan) fallback = { ...currentPlan, index: advance.index }
       }
       const claude = this.claudeAccountBot(bot)
       const account = fallback || !claude ? null : await this.accounts.selection('claude', bot.model)
