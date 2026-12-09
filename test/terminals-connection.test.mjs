@@ -459,3 +459,35 @@ test('antigravity-machine on a switched terminal returns the pinned remote input
   assert.equal(target.remote?.ssh?.strict_host_key, true)
   assert.ok(target.forward?.id)
 })
+
+test('workspace receipt pin: a stale pin is refused by workspace and target; a registry change mid-run never yields ready (r03c)', async t => {
+  const live = structuredClone(base)
+  const { connection, native } = setup(t, { target: live })
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
+  const commands = () => native.calls.filter(call => call.op === 'command').length
+  const first = await connection.workspace({ terminalId: 'owner-macbook', botId: 'bot-1' })
+  assert.deepEqual([first.reason, first.botDir.ready, typeof first.workspaceRevision], [null, true, 'string'])
+  assert.equal((await connection.workspace({ terminalId: 'owner-macbook', botId: 'bot-1', workspaceRevision: first.workspaceRevision })).botDir.ready, true)
+  assert.equal((await connection.target({ ...request, workspaceRevision: first.workspaceRevision })).cwd, request.projectRoot)
+  assert.ok(await connection.target(request), 'no pin = legacy callers unchanged')
+
+  live.revision = 2
+  const before = commands()
+  const stale = await connection.workspace({ terminalId: 'owner-macbook', botId: 'bot-1', workspaceRevision: first.workspaceRevision })
+  assert.deepEqual([stale.reason, stale.botDir, commands()], ['TERMINAL_TARGET_CHANGED', undefined, before], 'refused before any terminal command')
+  assert.notEqual(stale.workspaceRevision, first.workspaceRevision)
+  await assert.rejects(connection.target({ ...request, workspaceRevision: first.workspaceRevision }), { code: 'TERMINAL_TARGET_CHANGED' })
+  assert.ok(await connection.target({ ...request, workspaceRevision: stale.workspaceRevision }))
+
+  live.workspaceRoot = '/Volumes/Work/BellTeam'
+  assert.equal((await connection.workspace({ terminalId: 'owner-macbook', workspaceRevision: stale.workspaceRevision })).reason, 'TERMINAL_TARGET_CHANGED', 'the root is part of the pin')
+
+  live.workspaceRoot = undefined
+  let seen = 0
+  native.pathResult = (op, { path }) => {
+    if (op === 'make_dir' && ++seen === 3) connection.onRegistryChange({ terminalId: 'owner-macbook', revision: 3 })
+    return { exists: !path.endsWith('/.git'), directory: true, writable: true }
+  }
+  const raced = await connection.workspace({ terminalId: 'owner-macbook', botId: 'bot-1' })
+  assert.deepEqual([raced.reason, raced.botDir.ready, seen], ['TERMINAL_UNAVAILABLE', false, 3], 'no ready receipt for the old workspace and no further make_dir')
+})

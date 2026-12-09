@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createTerminalsCore } from '../src/terminals/core.mjs'
@@ -45,7 +45,7 @@ async function setup(t, native = fakeNative()) {
   const credentials = fakeCredentials()
   const core = createTerminalsCore({ stateRoot, credentials, adapter: native })
   t.after(() => core.close())
-  return { core, native, credentials }
+  return { core, native, credentials, stateRoot }
 }
 const settle = () => new Promise(resolve => setTimeout(resolve, 10))
 
@@ -316,4 +316,18 @@ test('authorize: success only from a valid receipt for this binding', async t =>
     await settle()
     assert.equal((await core.registry.get('owner-macbook')).keyAuthorization.outcome, 'AUTHORIZATION_UNCONFIRMED', JSON.stringify(receipt))
   }
+})
+
+test('rollback: stripping workspaceRoot (the documented step) leaves a store the previous version reads, and the new one reads it back with defaults', async t => {
+  const { core, stateRoot } = await setup(t)
+  await core.registry.put({ ...mac, workspaceRoot: '/Volumes/Work/BellTeam', sshKeyRef: nativeHandle })
+  const path = join(stateRoot, 'terminals.json')
+  const saved = JSON.parse(await readFile(path, 'utf8'))
+  assert.equal(saved.terminals[0].workspaceRoot, '/Volumes/Work/BellTeam', 'a version without the field would refuse this store (unknown field)')
+  // The runbook step, verbatim: node -e "..." over <stateRoot>/terminals.json before swapping the previous version in.
+  for (const record of saved.terminals) delete record.workspaceRoot
+  await writeFile(path, JSON.stringify(saved))
+  assert.equal(saved.terminals.some(record => 'workspaceRoot' in record), false)
+  const again = await core.registry.get('owner-macbook')
+  assert.deepEqual([again.workspaceRoot, again.host, again.revision], ['/Users/kite/BellTeam', mac.host, saved.terminals[0].revision], 'default root, nothing else lost')
 })
