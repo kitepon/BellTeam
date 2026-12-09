@@ -69,6 +69,15 @@ public static class UiChecks {
     var pinRow = Descendants<Grid>(list).First(row => row.ContextMenu is not null); var pinItem = pinRow.ContextMenu!.Items.OfType<MenuItem>().Single();
     pinRow.ContextMenu.DataContext = pinRow.DataContext; await Layout();
     Check(pinItem.Header as string == "ピン留め" && Descendants<TextBlock>(pinRow).All(text => !text.Text.Contains("📌")),"メンバーの行にピン留めのメニューがありません。");
+    // The group header folds its list: open by default, closed rows leave the layout, the count stays on the header, the state is kept.
+    SidebarFold.Directory = Path.Combine(Path.GetTempPath(), "bell-fold-check-" + Guid.NewGuid().ToString("N"));
+    var fold = Descendants<System.Windows.Controls.Primitives.ToggleButton>(list).First(button => button.Name == "Fold"); await Layout();
+    var folded = Descendants<ItemsPresenter>(list).First(presenter => presenter.Parent is StackPanel);
+    Check(fold.IsChecked != true && folded.Visibility == Visibility.Visible,"一覧の見出しが最初から閉じています。");
+    fold.IsChecked = true; fold.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); await Layout();
+    Check(folded.Visibility == Visibility.Collapsed && !SidebarFold.IsExpanded(workspace.Entries.Single().Target.IsRoom) && Descendants<TextBlock>(fold).Any(text => text.Text == "1"),"見出しを押しても一覧が畳まれない、または件数が消えました。");
+    fold.IsChecked = false; fold.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); await Layout();
+    Check(folded.Visibility == Visibility.Visible,"もう一度押しても一覧が開きません。");
     var corner = (StackPanel)window.FindName("CornerButtons");
     // Mac toolbar: no avatar+name row over the conversation; the inspector toggle then the export are the two violet circles at the top right.
     Check(corner.Visibility==Visibility.Visible && corner.Children.OfType<Button>().Select(button=>System.Windows.Automation.AutomationProperties.GetName(button)).SequenceEqual(["詳細パネル","会話を書き出す"]),"会話の右上に詳細パネルと書き出しのボタンが並びません。");
