@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T01:58:46Z",
-  "expiresAt": "2026-12-16T01:58:46Z",
+  "publishedAt": "2026-12-09T02:47:17Z",
+  "expiresAt": "2026-12-16T02:47:17Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "2eedd85fec87597fb8aef6dd117f9cacdf86bc44",
-      "versionId": "a68844ebea08ad81dbc00e8ef56c35850672ef81b1ae820aa093968178136b09",
+      "sourceCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66",
+      "versionId": "fd50d2bad429f7ee10eb707adcd49a328a505477c8d1896340f8b5162afaa6f2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T015745Z/execution-2eedd85fec87597fb8aef6dd117f9cacdf86bc44-linux-amd64.tar.gz",
-          "bytes": 4066388,
-          "sha256": "a68844ebea08ad81dbc00e8ef56c35850672ef81b1ae820aa093968178136b09"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T024215Z/execution-00ab68251f5029c4e466205cc257bd72f36c2d66-linux-amd64.tar.gz",
+          "bytes": 4066481,
+          "sha256": "fd50d2bad429f7ee10eb707adcd49a328a505477c8d1896340f8b5162afaa6f2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T015745Z/execution-2eedd85fec87597fb8aef6dd117f9cacdf86bc44-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11083,
-          "sha256": "f8c569fcb395b29ad3fc96e56a08487108e5149279a6ab979c787874e432d8c7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T024215Z/execution-00ab68251f5029c4e466205cc257bd72f36c2d66-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10899,
+          "sha256": "159582b2e0021b0ef2fad6848f41b38e960798e31afd6aee65e6e9f63a8afa16"
         },
-        "signerCommit": "2eedd85fec87597fb8aef6dd117f9cacdf86bc44"
+        "signerCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "リモート席の再開で、端末に届かない時は診断を記録しないようにします。"
+        "Claude の1つ目の枠だけログインしている時でも、利用上限に達したら設定済みの代替へ切り替わるようにします。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "2eedd85fec87597fb8aef6dd117f9cacdf86bc44",
-      "versionId": "a3bad7212f4a5910039ee0bc874f05ea88a1f8b9745292eeb60f3c31a3124d88",
+      "sourceCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66",
+      "versionId": "822bd1fec4f5fb704fce6fdc8874bebca1b4af3ca7c0e0749d939e4cc8bea6c7",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T015745Z/execution-2eedd85fec87597fb8aef6dd117f9cacdf86bc44-linux-arm64.tar.gz",
-          "bytes": 4066388,
-          "sha256": "a3bad7212f4a5910039ee0bc874f05ea88a1f8b9745292eeb60f3c31a3124d88"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T024215Z/execution-00ab68251f5029c4e466205cc257bd72f36c2d66-linux-arm64.tar.gz",
+          "bytes": 4066481,
+          "sha256": "822bd1fec4f5fb704fce6fdc8874bebca1b4af3ca7c0e0749d939e4cc8bea6c7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T015745Z/execution-2eedd85fec87597fb8aef6dd117f9cacdf86bc44-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11083,
-          "sha256": "a99225a057885fed02198843c3f04b84e6455a3d66375c1daec6a6b8fb3a82f6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T024215Z/execution-00ab68251f5029c4e466205cc257bd72f36c2d66-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10895,
+          "sha256": "11de4e9d97bdff2c80e6c91c8262036449182848157f9aa9bf6a84b322c40d8b"
         },
-        "signerCommit": "2eedd85fec87597fb8aef6dd117f9cacdf86bc44"
+        "signerCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "リモート席の再開で、端末に届かない時は診断を記録しないようにします。"
+        "Claude の1つ目の枠だけログインしている時でも、利用上限に達したら設定済みの代替へ切り替わるようにします。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2eedd85fec87597fb8aef6dd117f9cacdf86bc44",
-      "versionId": "sha256:ab844b35b54bbe846656420299bd919897827e0b50ea180ecdfb96219e659c9d",
+      "sourceCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66",
+      "versionId": "sha256:55e20dd1d62353ad583228adb999d998ed467b8217d180600ac893e8023d6dae",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ab844b35b54bbe846656420299bd919897827e0b50ea180ecdfb96219e659c9d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:55e20dd1d62353ad583228adb999d998ed467b8217d180600ac893e8023d6dae"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート席の再開で、端末に届かない時は診断を記録しないようにします。"
+        "Claude の1つ目の枠だけログインしている時でも、利用上限に達したら設定済みの代替へ切り替わるようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2eedd85fec87597fb8aef6dd117f9cacdf86bc44",
-      "versionId": "sha256:ab844b35b54bbe846656420299bd919897827e0b50ea180ecdfb96219e659c9d",
+      "sourceCommit": "00ab68251f5029c4e466205cc257bd72f36c2d66",
+      "versionId": "sha256:55e20dd1d62353ad583228adb999d998ed467b8217d180600ac893e8023d6dae",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ab844b35b54bbe846656420299bd919897827e0b50ea180ecdfb96219e659c9d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:55e20dd1d62353ad583228adb999d998ed467b8217d180600ac893e8023d6dae"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート席の再開で、端末に届かない時は診断を記録しないようにします。"
+        "Claude の1つ目の枠だけログインしている時でも、利用上限に達したら設定済みの代替へ切り替わるようにします。"
       ]
     },
     {
