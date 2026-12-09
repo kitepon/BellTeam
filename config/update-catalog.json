@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T14:58:17Z",
-  "expiresAt": "2026-12-16T14:58:17Z",
+  "publishedAt": "2026-12-09T15:59:11Z",
+  "expiresAt": "2026-12-16T15:59:11Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "f6b68d271200ee396b1a1480f6f26969fb679038",
-      "versionId": "828575d81d98574fd63512d324c1978297b595e9bf7d0503634c33629438eff4",
+      "sourceCommit": "794d061835eefe58298dadf679bb47971f78239c",
+      "versionId": "7bd0ad18f1d0f2baba2f336051e215081c653d442517b9256b9601fbc012516a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121228Z/execution-f6b68d271200ee396b1a1480f6f26969fb679038-linux-amd64.tar.gz",
-          "bytes": 4071692,
-          "sha256": "828575d81d98574fd63512d324c1978297b595e9bf7d0503634c33629438eff4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155618Z/execution-794d061835eefe58298dadf679bb47971f78239c-linux-amd64.tar.gz",
+          "bytes": 4072015,
+          "sha256": "7bd0ad18f1d0f2baba2f336051e215081c653d442517b9256b9601fbc012516a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121228Z/execution-f6b68d271200ee396b1a1480f6f26969fb679038-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10758,
-          "sha256": "8ca63e9bd8353223e4e8cc20e317989d7c9ee1a3547bd3d42638fedcfec7077e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155618Z/execution-794d061835eefe58298dadf679bb47971f78239c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11130,
+          "sha256": "56fbd468f943d3aa06ddafc44221f4a2f2edc654556b634f099ae866b4da9859"
         },
-        "signerCommit": "f6b68d271200ee396b1a1480f6f26969fb679038"
+        "signerCommit": "794d061835eefe58298dadf679bb47971f78239c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "優先度の高いフォールバックへ戻す判定を直します。"
+        "フォークの起動に失敗したとき、起動段階と判明したエラーコードを診断ログに記録します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "f6b68d271200ee396b1a1480f6f26969fb679038",
-      "versionId": "3e0d9e645dca2713749e158870b0b0a47d96535e7b2332507faa649ab3fb1484",
+      "sourceCommit": "794d061835eefe58298dadf679bb47971f78239c",
+      "versionId": "ae74c4ba0139651b49406a6e7cd2a3a873ad1b7d58b0bcf23a2120639e09f727",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121228Z/execution-f6b68d271200ee396b1a1480f6f26969fb679038-linux-arm64.tar.gz",
-          "bytes": 4071692,
-          "sha256": "3e0d9e645dca2713749e158870b0b0a47d96535e7b2332507faa649ab3fb1484"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155618Z/execution-794d061835eefe58298dadf679bb47971f78239c-linux-arm64.tar.gz",
+          "bytes": 4072015,
+          "sha256": "ae74c4ba0139651b49406a6e7cd2a3a873ad1b7d58b0bcf23a2120639e09f727"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T121228Z/execution-f6b68d271200ee396b1a1480f6f26969fb679038-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10926,
-          "sha256": "391346aae889f7ed7488de2362a64ef648f312353cd579ab9edd4dc624c9b674"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155618Z/execution-794d061835eefe58298dadf679bb47971f78239c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11118,
+          "sha256": "cca2825062c894418c633b3b62884b67848d0986fcf448a1445332e9c0b45853"
         },
-        "signerCommit": "f6b68d271200ee396b1a1480f6f26969fb679038"
+        "signerCommit": "794d061835eefe58298dadf679bb47971f78239c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "優先度の高いフォールバックへ戻す判定を直します。"
+        "フォークの起動に失敗したとき、起動段階と判明したエラーコードを診断ログに記録します。"
       ]
     },
     {
@@ -747,8 +747,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c",
-      "versionId": "0ffd27e5c71073f8ed9e7c728187039446b55a868ba25abb2cd055b0f1a10486",
+      "sourceCommit": "d9639c3b4c119db00b863be4aae05e14cb29dd95",
+      "versionId": "bce9f3af5febe0b9d6b578a0db9b9b1088efaa4bd46c8b2897cdfd21d16a5568",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -756,16 +756,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T145745Z/lattice-3dc20e6e304c76edea730f3c5ea77f8c1119834c-linux-amd64.tar.gz",
-          "bytes": 15443757,
-          "sha256": "0ffd27e5c71073f8ed9e7c728187039446b55a868ba25abb2cd055b0f1a10486"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155836Z/lattice-d9639c3b4c119db00b863be4aae05e14cb29dd95-linux-amd64.tar.gz",
+          "bytes": 15444810,
+          "sha256": "bce9f3af5febe0b9d6b578a0db9b9b1088efaa4bd46c8b2897cdfd21d16a5568"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T145745Z/lattice-3dc20e6e304c76edea730f3c5ea77f8c1119834c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10996,
-          "sha256": "1a1a18148860e213a80da09b0465cd868d95033841c28655652c2595e273c7e0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155836Z/lattice-d9639c3b4c119db00b863be4aae05e14cb29dd95-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11074,
+          "sha256": "0fd3b3d68997e711fcba668a899697faa384852a08d4c0433f10dbcb99098aea"
         },
-        "signerCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c"
+        "signerCommit": "d9639c3b4c119db00b863be4aae05e14cb29dd95"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -777,13 +777,13 @@
         }
       },
       "changes": [
-        "工程表の Lattice を 0.124.1 に更新します。"
+        "工程表一覧の初回表示で、全工程表の詳細読み取りが終わるまで待ち続ける問題を修正します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c",
-      "versionId": "3c4191cad0acbdc52f63a59a50e871978290ccbf027e6a08c0063b59e8bfa2b2",
+      "sourceCommit": "d9639c3b4c119db00b863be4aae05e14cb29dd95",
+      "versionId": "2c1bd9316d71d96249afcf5a1a8592459f5b0d193d938a5f7c68382e3524c09e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -791,16 +791,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T145745Z/lattice-3dc20e6e304c76edea730f3c5ea77f8c1119834c-linux-arm64.tar.gz",
-          "bytes": 15443763,
-          "sha256": "3c4191cad0acbdc52f63a59a50e871978290ccbf027e6a08c0063b59e8bfa2b2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155836Z/lattice-d9639c3b4c119db00b863be4aae05e14cb29dd95-linux-arm64.tar.gz",
+          "bytes": 15444804,
+          "sha256": "2c1bd9316d71d96249afcf5a1a8592459f5b0d193d938a5f7c68382e3524c09e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T145745Z/lattice-3dc20e6e304c76edea730f3c5ea77f8c1119834c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10996,
-          "sha256": "9db053218e2a014140fa38dce67d3c9a6df932d25f427948ff1f5fe2293b34b1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T155836Z/lattice-d9639c3b4c119db00b863be4aae05e14cb29dd95-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11043,
+          "sha256": "663e7144d96ed6619b4e2e40f1f1de825295c7ebe30206776bd8f58565d588ae"
         },
-        "signerCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c"
+        "signerCommit": "d9639c3b4c119db00b863be4aae05e14cb29dd95"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -812,7 +812,7 @@
         }
       },
       "changes": [
-        "工程表の Lattice を 0.124.1 に更新します。"
+        "工程表一覧の初回表示で、全工程表の詳細読み取りが終わるまで待ち続ける問題を修正します。"
       ]
     },
     {
