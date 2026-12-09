@@ -316,6 +316,39 @@ KEEP = "1"
   assert.equal(grok.match(/X-Bellteam-Seat/gu)?.length, 2)
 })
 
+test('Codex registration replaces both spellings of managed MCP tables after batchWrite', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'bellteam-codex-quoted-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  await mkdir(join(home, '.codex'), { recursive: true })
+  const configPath = join(home, '.codex/config.toml')
+  const ids = ['bellteam', 'aiterm', 'call-bridge', 'xcodebuildmcp', 'openai-api-key-local-confirmation']
+  const unmanaged = `["mcp_servers"."aiterm.user"]
+command = "user-tool"
+
+["mcp_servers".bellteam-extra]
+command = "another-user-tool"
+
+[hooks.state."Stop:0:0"]
+trusted_hash = "sha256:keep"`
+  await writeFile(configPath, [
+    ...ids.map(id => `[mcp_servers.${id}]\ncommand = "stale"`),
+    ...ids.map(id => `["mcp_servers".${id}]\ncommand = "stale-quoted"`),
+    `['mcp_servers' . "aiterm".env] # stale subtable\nOLD = "value"`,
+    unmanaged,
+  ].join('\n\n') + '\n')
+
+  const writeConfig = () => writeHarnessConfig(new Map(), home, {
+    platform: 'linux', callBridge: { enabled: true }, aiterm: async () => null,
+  })
+  await writeConfig()
+  const config = await readFile(configPath, 'utf8')
+  assert.doesNotMatch(config, /stale/u)
+  for (const id of ids) assert.equal(config.split(`[mcp_servers.${id}]`).length - 1, 1)
+  assert.ok(config.includes(unmanaged))
+  await writeConfig()
+  assert.equal(await readFile(configPath, 'utf8'), config)
+})
+
 test('中継の無い環境では、Aitermの登録はaiterm-setupが書くものと同じ形にし、timeoutを付ける', async () => {
   const home = await mkdtemp(join(tmpdir(), 'bellteam-aiterm-registration-'))
   const registration = { command: '/usr/local/bin/node', args: ['/aiterm/dist/index.js'] }
