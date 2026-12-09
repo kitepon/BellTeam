@@ -117,7 +117,7 @@ flowchart LR
   Home --> Pointer
 ```
 
-The additive waiter field requires a matching Aiterm runtime. Claude records by credential slot and model scope. Antigravity records bound individual and third-party results. Codex rollout and Grok ACP free-allowance exhaustion record the shared one-slot account; Cursor transcript and ACP evidence record generic account exhaustion or the reported Other Models pool for the failing model. The Cursor waiter does not identify which other models share that pool, so the model-scoped row applies to all members using the observed model. Generic throttles and observations without bound terminal quota evidence do not enter the registry.
+The additive waiter field requires a matching Aiterm runtime. Claude records by credential slot and model scope. Antigravity records bound individual and third-party results. Codex rollout and Grok ACP free-allowance exhaustion record the shared one-slot account; Cursor transcript and ACP evidence (ACP source supported from Aiterm 0.70.158) record generic account exhaustion or the reported Other Models pool for the failing model. The Cursor waiter does not identify which other models share that pool, so the model-scoped row applies to all members using the observed model. Generic throttles and observations without bound terminal quota evidence do not enter the registry.
 
 Existing temporary Codex session names remain recognizable for active-seat history and strict recovery. A new fallback is always selected from shared settings. Membership changes do not inherit a pattern pinned to a different home.
 
