@@ -125,7 +125,7 @@ The inline activity disclosure adapts the interaction in T3 Code's [MessagesTime
 
 Linux and Android open the same Avalonia page from the Settings list. Each pattern has one home and up to four ordered fallback targets. The page edits a draft containing the whole ordered list. The model catalog provides selector options, and existing values absent from the catalog remain visible. An omitted home effort matches every effort, while an omitted target effort leaves the target effort unspecified.
 
-The pattern cards read the account limits snapshot with `GET /api/accounts?limitScopes=exact`. Shared Core evaluates the saved order against that snapshot. When the home is limited, the first usable fallback row has a tinted surface, an accent edge and emphasized text. Accounts are read independently of the settings draft and save recovery.
+The pattern cards read the account limits snapshot with `GET /api/accounts?limitScopes=exact`. Shared Core evaluates the saved order using the snapshot's `knownLimited` for Claude and per-slot limits for the other harnesses. When the Claude field is missing, evaluation stops at a Claude step because its eligibility is unknown. When the home is limited, the first usable fallback row has a tinted surface, an accent edge and emphasized text. Accounts are read independently of the settings draft and save recovery.
 
 ```mermaid
 flowchart LR
@@ -133,7 +133,8 @@ flowchart LR
   editor -->|Read settings and choices| api[BellApi: authenticated owner connection]
   api -->|GET rateLimitFallback and GET models| server[Public HTTP API]
   editor -->|GET accounts with limitScopes=exact| api
-  api -->|Exact limits → Core ordered evaluation| active[Active model row in saved pattern]
+  api -->|Claude knownLimited and other harness slot limits| evaluate[Shared Core evaluates the saved order]
+  evaluate -->|First usable fallback, when determined| active[Active model row in saved pattern]
   editor -->|Validate homes, then PATCH expectedRevision and patterns| api
   api -->|Confirmed write| editor
   api -->|409 or write outcome unknown| recover[Keep draft and read latest record]

@@ -79,7 +79,7 @@ public sealed class ScopedAccountLimitsTests
             {
                 "/api/accounts?limitScopes=exact" => $$"""
                     {"harnesses":[
-                      {"harness":"claude","slots":[{"slot":"1st","loggedIn":true,"limits":[{"scope":"sonnet","resetAt":"{{Recovery}}","limitId":"sonnet-1"},{"scope":"opus","limitId":"opus-1"}]},{"slot":"2nd","loggedIn":true,"limits":[{"scope":"all","limitId":"claude-2"}]}]},
+                      {"harness":"claude","knownLimited":[{"scope":"sonnet","resetAt":"{{Recovery}}"}],"slots":[{"slot":"1st","loggedIn":true,"limits":[{"scope":"sonnet","resetAt":"{{Recovery}}","limitId":"sonnet-1"},{"scope":"opus","limitId":"opus-1"}]},{"slot":"2nd","loggedIn":true,"limits":[{"scope":"all","limitId":"claude-2"}]}]},
                       {"harness":"antigravity","slots":[{"slot":"1st","limits":[{"scope":"third_party","resetAt":"{{Recovery}}","limitId":"antigravity-1"}]}]},
                       {"harness":"codex","slots":[{"slot":"1st","limits":[{"scope":"gpt-5","limitId":"codex-1"}]}]},
                       {"harness":"grok","slots":[{"slot":"1st","limits":[{"scope":"grok-heavy","limitId":"grok-1"}]}]},
