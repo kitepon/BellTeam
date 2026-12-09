@@ -365,14 +365,22 @@ public sealed class MemberFolderTests
             Assert.Empty(server.FolderReads);
             editor.Box(TerminalField.Host).Text = "192.168.1.12";
 
+            var saveStates = new List<bool>();
+            editor.CanSaveChanged += () => saveStates.Add(editor.CanSave);
+            Assert.True(editor.CanSave);
             Click(editor, "フォルダを選ぶ"); Await(editor.WorkspacePickerLoad);
             Assert.Equal(["/api/terminals/owner-mac/folders"], server.FolderReads);
             Assert.NotNull(editor.WorkspacePicker);
+            Assert.False(editor.CanSave);
+            Await(editor.SaveAsync());
+            Assert.Empty(server.Writes);
             Assert.Contains(Texts(editor.WorkspacePicker!), text => text.Text == "新しいフォルダ");
             Click(editor.WorkspacePicker!, "work"); Await(editor.WorkspacePicker!.Model.ReloadAsync());
             Assert.Equal("/api/terminals/owner-mac/folders?path=/Users/kite/work", server.FolderReads[1]);
             Click(editor.WorkspacePicker!, "このフォルダにする");
             Assert.Null(editor.WorkspacePicker);
+            Assert.Equal([false, true], saveStates);
+            Assert.True(editor.CanSave);
             Assert.Equal("/Users/kite", editor.Box(TerminalField.WorkspaceRoot).Text);
             Assert.Empty(server.Writes);
 

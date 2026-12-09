@@ -266,7 +266,8 @@ public sealed class TerminalDraft
     {
         original = terminal;
         TerminalId = terminal.TerminalId; Host = terminal.Host; User = terminal.User; Port = terminal.Port.ToString(CultureInfo.InvariantCulture); Os = terminal.Os; AccountOwner = terminal.AccountOwner;
-        if (terminal.WorkspaceRoot != DefaultWorkspaceRoot) WorkspaceRoot = terminal.WorkspaceRoot;
+        // The effective value can be a stored override even when it equals the OS default.
+        WorkspaceRoot = terminal.WorkspaceRoot;
     }
 
     // registry.mjs validate(): same patterns, plain Japanese.
@@ -296,9 +297,6 @@ public sealed class TerminalDraft
         {
             var fields = new Dictionary<string, object?> { ["host"] = Host, ["user"] = User, ["port"] = PortNumber(Port) ?? 0, ["os"] = Os, ["accountOwner"] = AccountOwner };
             if (WorkspaceRoot is not null && WorkspaceRoot != original?.WorkspaceRoot) fields["workspaceRoot"] = WorkspaceRoot;
-            else if (WorkspaceRoot is null && original?.WorkspaceRoot is { } previous &&
-                     previous == TerminalOS.DefaultWorkspaceRoot(original.Os, original.User) && previous != DefaultWorkspaceRoot)
-                fields["workspaceRoot"] = "";
             return fields;
         }
     }

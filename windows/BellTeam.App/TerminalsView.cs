@@ -486,6 +486,7 @@ internal sealed class TerminalEditorView : EditorFormView
     private bool updatingWorkspaceDefault;
     internal FolderPickerView? WorkspacePicker { get; private set; }
     internal Task WorkspacePickerLoad { get; private set; } = Task.CompletedTask;
+    protected override bool SaveBlocked => WorkspacePicker is not null;
     private bool attempted;
     // 16c S1 「このPCを追加」: what the fill and the loopback answer said, and the owner choices it sets.
     private readonly StackPanel thisPcLines = new();
@@ -602,15 +603,18 @@ internal sealed class TerminalEditorView : EditorFormView
         }, CloseWorkspacePicker);
         pickerLayer.Children.Add(WorkspacePicker);
         pickerLayer.Visibility = Visibility.Visible;
+        Notify();
         return WorkspacePickerLoad = picker.OpenAsync(path);
     }
 
     private void CloseWorkspacePicker()
     {
-        WorkspacePicker?.Detach();
+        if (WorkspacePicker is null) return;
+        WorkspacePicker.Detach();
         pickerLayer.Children.Clear();
         pickerLayer.Visibility = Visibility.Collapsed;
         WorkspacePicker = null;
+        Notify();
     }
 
     public override void Dispose()

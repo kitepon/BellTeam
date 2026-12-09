@@ -191,9 +191,13 @@ public sealed class TerminalsTests
         draft = new TerminalDraft { Os = os, User = "kite", WorkspaceRoot = customRoot };
         Assert.Equal(customRoot, JsonSerializer.SerializeToElement(draft.Body, BellApi.Json).GetProperty("workspaceRoot").GetString());
         var useDefault = new TerminalDraft(terminal with { WorkspaceRoot = defaultRoot });
-        Assert.Null(useDefault.WorkspaceRoot);
+        Assert.Equal(defaultRoot, useDefault.WorkspaceRoot);
+        useDefault.Host = "other-machine";
         useDefault.User = "alice";
-        Assert.Equal("", JsonSerializer.SerializeToElement(useDefault.Body, BellApi.Json).GetProperty("workspaceRoot").GetString());
+        var identityEdit = JsonSerializer.SerializeToElement(useDefault.Body, BellApi.Json);
+        Assert.Equal("alice", identityEdit.GetProperty("user").GetString());
+        Assert.False(identityEdit.TryGetProperty("workspaceRoot", out _));
+        draft = new TerminalDraft(terminal);
         draft.WorkspaceRoot = "relative";
         Assert.Contains(TerminalField.WorkspaceRoot, draft.Problems(false).Keys);
         draft.WorkspaceRoot = "";
