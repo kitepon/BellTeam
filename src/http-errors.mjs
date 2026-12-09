@@ -3,6 +3,7 @@ import { ModelCatalogError } from './model-catalog.mjs'
 import { diagnosticRequestContext } from './diagnostic-request-context.mjs'
 import { returnedExecutionError } from './execution-error.mjs'
 import { json } from './http-response.mjs'
+import { localizeUpdateText } from './update-center-messages.mjs'
 
 // ファストモードを保存しなかった理由。切り替えたBot（MCPの set_fast_mode）と設定画面が、符号だけでなく訳を読めるようにする。
 const FAST_MODE_MESSAGES = {
@@ -55,7 +56,7 @@ export async function respondHttpError(request, response, error, diagnostics, co
       } catch { process.stderr.write('BellTeam: HTTP503の診断を保存できませんでした\n') }
     }
     if (unreadable) return json(response, 503, { error: error.code, message: error.reason, path: error.path, reason: error.reason })
-    return json(response, error.status, { error: error.code, message: error.publicMessage ?? (Object.hasOwn(PUBLIC_MESSAGES, error.code) ? PUBLIC_MESSAGES[error.code] : error.message), ...(['AUTH_RESPONSE_NOT_ISSUED', 'AUTH_RESPONSE_UNCONFIRMED', 'HARNESS_AUTH_RESPONSE_UNCONFIRMED', 'SETUP_AUTH_RESPONSE_UNCONFIRMED'].includes(error.code) ? { effect: error.effect ?? 'unknown' } : {}) })
+    return json(response, error.status, { error: error.code, message: localizeUpdateText(error.publicMessage ?? (Object.hasOwn(PUBLIC_MESSAGES, error.code) ? PUBLIC_MESSAGES[error.code] : error.message), request.headers?.['accept-language']), ...(['AUTH_RESPONSE_NOT_ISSUED', 'AUTH_RESPONSE_UNCONFIRMED', 'HARNESS_AUTH_RESPONSE_UNCONFIRMED', 'SETUP_AUTH_RESPONSE_UNCONFIRMED'].includes(error.code) ? { effect: error.effect ?? 'unknown' } : {}) })
   }
   // 401cb849: the client closed the connection while its body was still being read; nobody is left to answer and nothing failed here.
   if (error.code === 'ECONNRESET' && error.message === 'aborted') { if (!response.destroyed) response.destroy(); return }

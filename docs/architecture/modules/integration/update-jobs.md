@@ -178,3 +178,27 @@ flowchart LR
   Center --> H[host adapter → container socket store]
   M --> Resp["200 {publication} (module result)"]
 ```
+
+## Update Center HTTP text follows Accept-Language (2026-12-09, task i02)
+
+Owner ruling 2026-12-09: every user-facing string of /api/updates* answers in the caller's locale (all 43 of config/i18n-locales.json); `Accept-Language: en` carries no Japanese. ja (and an absent header) is byte-identical to before.
+
+| Function | Input | Output and owner |
+| --- | --- | --- |
+| `localizeUpdateJson(body, acceptLanguage)` in `update-center-messages.mjs` (new, Molly) | JSON text or parsed value; header | Same shape, every string that equals a ja catalog text, or matches a `{name}` template, replaced in the locale (a template value that is itself a catalog text is localized; the JST `{when}` date is re-formatted with Intl in the locale). A text of several sentences with no whole key is localized sentence by sentence and joined (no space for zh). Unknown strings (names, codes, catalog `changes`) pass through |
+| `localizeUpdateText(text, acceptLanguage)` | one string | same rule; used by `respondHttpError` for the `message` of typed errors (UPDATE_EXECUTOR_UNAVAILABLE, BOT_UPDATE_HOLD) |
+| `localizingResponse(response, acceptLanguage)` | the response of a request | a writeHead/end wrapper; `createControlApi` applies it to every /api/updates* branch (GET/POST, jobs, operations, reconciliation, catalog-check, plans), so handlers keep calling `json()` |
+| `src/update-messages/<localeId>.json` | key -> text | ja is the source catalog (every Japanese literal of `update-center.mjs`, `update-center-contract.mjs`, `update-host-adapter.mjs`, `update-module-executor.mjs`, `update-hold.mjs`); the other 42 files have the same keys and placeholders. Code keeps Japanese literals, so internal matching and the ja output do not change; the guard test pins every literal to a key |
+
+```mermaid
+flowchart LR
+  Req["GET/POST /api/updates*  Accept-Language"] --> Edge["createControlApi: localizingResponse"]
+  Edge --> Handler["updateCenter.snapshot / plan / start / operation / jobs / checkCatalog"]
+  Handler --> Json["json(response, status, ja body)"]
+  Json --> Edge
+  Edge --> Loc["localizeUpdateJson (resolveLocale from usage/messages + update-messages/<id>.json)"]
+  Loc --> Out["localized body, content-length recomputed"]
+  Err["typed error publicMessage"] --> HE["respondHttpError"] --> Text["localizeUpdateText"] --> Out
+```
+
+State ownership: no state; the catalogs are read once at load. Failure: an unknown locale resolves to ja; a key missing from a locale file falls back to ja text, never empty. Not covered: release `changes` lines that come from the signed catalog (their language is the release's), and the `updates` SSE event payload.
