@@ -56,6 +56,18 @@ internal static class SettingsRender
             TerminalParts.Select(editor.OsPicker, scene["editor-".Length..]);
             window.OpenSheet("端末を追加", editor);
         }
+        else if (scene.StartsWith("folder-picker", StringComparison.Ordinal))
+        {
+            var editor = new TerminalEditorView(model, terminals, terminals.Find(terminalId)!) { Closer = window.CloseSheet };
+            window.OpenSheet(LinuxStrings.TerminalsView_TerminalDetailView_4, editor);
+            await editor.OpenPickerAsync();
+            var picker = editor.FolderPicker?.Model;
+            if (scene is "folder-picker-sub" or "folder-picker-created" &&
+                picker?.Listed?.Entries?.FirstOrDefault(entry => entry.Name == "work") is { } work)
+            {
+                await picker.OpenAsync(scene == "folder-picker-created" ? TerminalFolderPicker.ChildPath(work.Path, "scratch", picker.Os) : work.Path);
+            }
+        }
         else if (scene != "list")
         {
             settings.OpenTerminal(terminalId);
