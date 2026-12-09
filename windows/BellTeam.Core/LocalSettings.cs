@@ -8,6 +8,7 @@ public sealed record LocalSettings
     public string? ServerUrl { get; init; }
     public WindowPlacement? Window { get; init; }
     public bool NotificationsEnabled { get; init; }
+    public string[] CollapsedGroups { get; init; } = [];   // sidebar list groups the person folded ("rooms", "members"); empty = all open
     public string? Language { get; init; }   // AppLanguage id; null follows the OS
     public ConversationOpening ConversationOpening { get; init; } = ConversationOpening.Rise;
     public UpdateRequest[] UpdateRequests { get; init; } = [];

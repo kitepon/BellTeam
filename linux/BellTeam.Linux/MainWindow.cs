@@ -392,14 +392,12 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         var kept = new HashSet<ChatTarget>(); list.Children.Clear();
         foreach (var group in model.Entries.GroupBy(entry => entry.Group))
         {
-            var header = new DockPanel { Margin = new Thickness(20, 16, 20, 8) };
-            var count = new TextBlock { Text = group.Count().ToString(), FontSize = 14, Foreground = BellTheme.Muted }; DockPanel.SetDock(count, Dock.Right);
-            header.Children.Add(count); header.Children.Add(new TextBlock { Text = group.Key, FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Muted });
-            list.Children.Add(header);
+            var key = SidebarGroups.Key(group.First().Target.IsRoom);
+            list.Children.Add(SidebarGroups.Header(key, group.Key, group.Count(), group.Count(entry => entry.SeatApproval is not null), QueueListRebuild, new Thickness(20, 12, 20, 4)));
             foreach (var entry in group)
             {
                 if (rows.TryGetValue(entry.Target, out var row)) row.Update(entry); else rows[entry.Target] = row = new ConversationRow(model, entry, Select);
-                kept.Add(entry.Target); list.Children.Add(row);
+                kept.Add(entry.Target); if (!SidebarGroups.IsFolded(key)) list.Children.Add(row);
             }
         }
         foreach (var target in rows.Keys.Where(target => !kept.Contains(target)).ToArray()) rows.Remove(target);

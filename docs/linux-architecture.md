@@ -239,6 +239,7 @@ flowchart TD
   second[2つ目の起動] -->|Unixソケット| first[起動中の窓を前へ]
 ```
 
+- 一覧の畳み（sidebar-collapsible-approval-top-20261209。オーナー2026-12-09「ルーム一覧と、メンバー一覧は畳めるようにしろ。決裁箱はルーム一覧の上に設置しろ」）：サイドバー（Android は一覧の頁）の「ルーム」「メンバー」の見出しは`SidebarGroups.Header`で、押すと畳み・開く（山形の印）。畳んだ印は`LocalSettings.CollapsedGroups`（`rooms`・`members`。空＝どちらも開く）に保存して次の起動も保つ。畳んでも見出しと件数は残り、承認待ちの行（`SeatApproval`）があれば橙の件数を見出しに出す（既読の数はクライアントに無いので出さない）。決裁箱の入口は、どちらも一覧の外（Linuxは検索の下の固定部、Androidは検索の下の入口の並びの先頭）に置き、一覧が畳まれても、スクロールしても常に見える。
 - アプリ内の言語選び（in-app-language-picker-20261209。オーナー2026-12-09「アプリの中にも作って」）：「表示」の頁の「言語」に、既定の「システムの言語に合わせる」と対応43言語（`config/i18n-locales.json`のid順）を各言語の自称で並べる（共通部品`SettingsLanguage`、自称表はCore`AppLanguage`）。選びは`LocalSettings.Language`（nullならOSの言語）に保存し、次の起動の最初に`AppLanguage.Start`が`CurrentUICulture`へ適用する（画面の文言は一度だけ組むため、頁の脚注で「開き直すと反映」と伝える）。選んだ言語は`BellApi`が全API呼び出しの`Accept-Language`として送る（OS任せの時は送らない）。設定ファイルが壊れていれば起動はOSの言語のまま、頁が理由を出す。
 - 接続先・窓の大きさ・通知の設定・ログイン情報はCoreの`LocalSettings`（`SpecialFolder.LocalApplicationData`＝`$XDG_DATA_HOME`、既定`~/.local/share`）の`BellTeam/`に置く。アプリ本体とは別の場所で、削除しても残す。
 - ルームに自分のアバターが無い時は、一覧の行で既定の宛先Bot（`defaultBotId`）のアバターを表示だけする（Core`ConversationEntry.FallbackBot`、`AvatarUrl`が選ぶ。無い時は従来の部屋アイコン）。ルームの設定は自前のアバターを未設定のまま扱い、「写真を取り外す」の保存で`avatar: ""`を送って既定Botのアバターへ戻す。メンバーの小画像・大画像のシート（`AvatarActionsView`。Androidも同じ部品）には「小画像を削除」「大画像を削除」が付き、`AvatarImageSession.ClearAsync`が`PATCH /api/bots/{id}`へ該当画像の3項目を空・crop nullで送る（冪等で読み戻しなし）。
