@@ -334,7 +334,8 @@ flowchart LR
   D10[(D10 proposed terminal metadata / nonsecret sudo receipts)]
   Native[Aiterm remote PTY adapter / Elegg]
   Seat[Remote Mac Claude seat, initial cwd = member projectRoot]
-  Stores[Existing members docs / P6 memory / Throughline context]
+  Stores[Server member files / P6 memory / Throughline context]
+  RemoteDocs["Terminal-local projectRoot/.bellteam/bot-id/docs/"]
   P2[P2 existing history writer / P3 current-work projection]
   App -->|RT01 target and opaque credential handles| P1
   P1 -->|RT02 authorized registry mutation / saved result| P10
@@ -348,7 +349,8 @@ flowchart LR
   P3 -->|RT10 agent_launch with terminal target + cwd, then session_id calls like a local seat| Native
   Native <-->|RT11 PTY, process and completion events| Seat
   Seat -->|RT12 seat MCP over the SSH reverse forward, terminal 127.0.0.1:P stable per terminal| P1
-  P1 <-->|RT13 member-scoped docs and memory/context| Stores
+  P1 <-->|RT13 server member files and memory/context| Stores
+  Seat <-->|RT13 remote docs through the local filesystem| RemoteDocs
   Native -->|RT14 bound transcript / turn / limit observations| P3
   P3 -->|RT15 existing callbacks and work projection| P2
   P10 -->|RT16 target availability / reconnect-ready event| P3
@@ -369,7 +371,7 @@ flowchart LR
 | --- | --- |
 | RT01-RT04 registry and secrets | P10 alone writes D10: `<stateRoot>/terminals.json` with host/user/port/OS, target account domain, trusted host identity/revision and opaque SSH/sudo handles. P5 owns the actual stored-value source and resolver (no 1Password source since 2026-11-27; an old reference record stays unavailable until the secret is entered again). Values never enter D10, registry JSON, argv, transcripts or logs. Registry save failure preserves prior state and reports the real failure |
 | RT05-RT11 launch | P4 owns member terminalId/projectRoot and launch instruction content. P3 selects the account slot or temporary provider within the terminal owner's account domain. [The execution account policy](modules/execution/harness-accounts.md#temporary-codex-seat) maps confirmed dual Claude limits to a temporary Codex session and restores the configured Claude launch when the limits clear. P10 hands P3 the terminal target; Aiterm (Elegg) alone opens the SSH connection at launch (ONE launch path, Trony 2026-11-09). P10 opens a transient process only to probe reachability and run C8. Initial process cwd is projectRoot so the folder's rules load; BellTeam instructions/MCP options arrive at launch without writing the user's repository or home. Invalid cwd/target has no substitute target or directory. Later RT10 calls bind by session inside Aiterm; there is no second launch path |
-| RT12-RT13 direct MCP and documents | Remote seat talks directly to P1 through Elegg's SSH reverse forward to Molly's container-loopback ingress (no LAN listener), with Molly's trusted binding of existing seat identity to member/terminal/folder. Existing seat authority remains distinct from Owner authority. Canonical Bot docs/AGENTS.local remain in BellTeam's member project, accessed through a proposed member-scoped docs MCP interface; memory/knowledge stay in P6, handoff in its existing context provider. No relay AI, full home/repository sync or second remote memory store |
+| RT12-RT13 direct MCP and documents | Remote seat talks directly to P1 through Elegg's SSH reverse forward to Molly's container-loopback ingress (no LAN listener), with Molly's trusted binding of existing seat identity to member/terminal/folder. Existing seat authority remains distinct from Owner authority. The remote seat reads and writes its own docs at `<projectRoot>/.bellteam/<bot-id>/docs/` using its terminal filesystem. See the [Members C1/C6 contract](modules/members/remote-seat.md). `AGENTS.local.md` stays in BellTeam's member project; memory/knowledge stay in P6 and handoff in its existing context provider. No relay AI, full home/repository sync or second remote memory store |
 | RT14-RT16 messages, history and recovery | Existing saved delivery IDs remain pending while the terminal sleeps. Non-AI availability observation resumes the existing P3/P2 drain when the terminal returns. Native capture/cursor/completion/limit events feed existing conversation history/current-work through P3, preserving existing writer ownership. Catch-up must not duplicate history or resend already delivered input. P10 owns no message queue or transcript store. A network/read failure is an observation, never proof of a vanished seat or an unknown-outcome lock |
 | RT17 sudo and account domain | P10 resolves the optional sudo handle only for a bound requested use; no approval wait; every use gets a nonsecret receipt in `<stateRoot>/terminal-sudo.jsonl` (D10). Ordinary work does not require sudo. P3/P5 must keep product Owner Claude credentials off non-Owner terminals and support the terminal owner's own 1st/2nd accounts; limit switch creates a fresh seat on the same terminal/folder |
 | Target protections and exits | The [P10 state diagram](modules/terminals/README.md#state-and-required-protections) names secret exposure, privilege escalation and wrong-target protection. Credential/channel revision or secret-source availability (such as 1Password becoming reachable again) re-evaluates credential-bearing work; a target mismatch is shown to the Owner in plain words with a concrete corrective action that creates an authoritative target/member/trust revision (such as confirming the new host key), which rebinds a desired launch; ordinary work continues without sudo; actual availability events reconnect. No sticky manual unlock or new approval gate |

@@ -2,7 +2,7 @@
 
 [Members owner document](README.md). Request: Trony, 2026-11-09 (F-SEAT-HOST). Cross contracts: [terminals C1/C6](../terminals/README.md#cross-contracts-adopted-by-trony), [execution remote seat](../execution/remote-seat.md) (Kiro, PR #765). P1 scope: Owner's Mac + Claude Code, configured by API/MCP; Windows and Linux terminals add only the folder form and default (OS rule below).
 
-Members owns the member binding fields, the launch-time instruction text and the member-scoped canonical docs interface. Execution decides when to launch and how to carry the text; terminals owns the target; Molly's ingress resolves the calling seat to `from`. Members never writes into a member's `projectRoot` or the terminal's home.
+Members owns the member binding fields, launch-time instruction text, and server-side member document tools. Execution decides when to launch and how to carry the text; terminals owns the target; Molly's ingress resolves the calling seat to `from`. Remote seats read and write their own docs on their terminal. The Members launch request only describes that location and does not write to the terminal.
 
 ## Function diagram
 
@@ -16,11 +16,10 @@ flowchart LR
   Launch -->|owner, user rules, common template| Global[renderGlobalInstructions]
   Launch -->|profile + shortTermMemory| Body[renderBotInstructions]
   Launch -->|project.composeInstructions, read-only| Runtime[runtime members-project: merge AGENTS.local.md]
-  Launch -->|project.docs.list, read-only| Runtime
-  Runtime -->|document paths| Budget[Include inline paths only if full launch text fits 65,536 UTF-8 bytes]
-  Launch -->|access note and composed rules and handoff| Budget
-  Budget -->|text, revision; access note always names list_member_docs| Exec
-  Seat[remote seat via LAN MCP, from = resolved botId] -->|list/read/write_member_doc| Docs[members docs requests]
+  Launch -->|text, revision; terminal-local docs path and composed rules| Exec
+  Exec -->|launch instructions, cwd = projectRoot| Seat[remote seat]
+  Seat <-->|normal terminal filesystem reads and writes| RemoteDocs["projectRoot/.bellteam/bot-id/docs/"]
+  Mcp[member-scoped MCP, from = resolved botId] -->|list/read/write_member_doc| Docs[members docs requests]
   Docs -->|project.docs.list/read/write| Runtime
   Runtime --> Project[(BellTeam project bots/id: docs/, AGENTS.local.md)]
 ```
@@ -63,7 +62,7 @@ Limit: a pre-C1 members child writes `bot.json` without the two fields, so a rol
 
 | Part of `text`, in order | Source |
 | --- | --- |
-| Remote access note | `# Remote seat` opens every fresh remote launch context, including fallback launches. It explains the terminal folder boundary and the BellTeam MCP tools for member docs, memory, and Lattice. The existing `project.docs.list` effect reads the current member's BellTeam project. The note includes all `docs/<relative>` paths for use with `read_member_doc` only when the complete launch text, including the handoff and any Claude-only rules, fits in 65,536 UTF-8 bytes. The same budget applies to every saved harness because any remote seat can fall back to Codex. The note directs the member to `list_member_docs` for the complete inventory. Empty, unavailable, or oversized lists leave the other launch instructions intact. Execution owns any further Codex handoff budgeting. |
+| Remote access note | `# Remote seat` opens every fresh remote launch context, including fallback launches. References to the member's own `docs/` resolve to `<projectRoot>/.bellteam/<bot-id>/docs/`, read and written directly with terminal filesystem tools. The terminal migration excludes the seat's `.bellteam/<bot-id>/` directory through the repository's `.git/info/exclude`. Launch composition does not list or read either docs directory. The note explains that `AGENTS.local.md`, memory, and Lattice still use BellTeam. Execution owns Codex handoff budgeting. |
 | Owner info, user rules, BellTeam common rules | `renderGlobalInstructions(owner, rules, config/common-agents.md)`: the same text the local seat reads from its home `AGENTS.md` |
 | Member instructions with `AGENTS.local.md` and the previous-session block | `renderBotInstructions(profile, shortTermMemory)` merged by runtime `project.composeInstructions` (the same `composeProjectInstructions` the local `AGENTS.md` uses) |
 | Claude-only instructions | `config/common-claude.md` for Claude members |
@@ -71,6 +70,8 @@ Limit: a pre-C1 members child writes `bot.json` without the two fields, so a rol
 It is read-only: no `previous-session.md`, `AGENTS.md` or `CLAUDE.md` write for this call. Errors are the existing members errors (`BOT_NOT_FOUND`, `MEMBERS_UNAVAILABLE`, `MEMBERS_PROJECT_INVALID`, ...); execution maps them to `effect: 'not_started'` and the message stays queued. A member without a binding returns `BOT_REMOTE_BINDING_MISSING` so a local member is never launched with remote instructions by mistake.
 
 ## C6 member-scoped docs
+
+The existing MCP tools address the caller's BellTeam server project. They continue to serve local seats and the server-backed `AGENTS.local.md`. Previously stored remote docs remain reachable through the server interface during migration. Remote seats use terminal filesystem tools for their current docs.
 
 | MCP tool (members) | Request -> runtime effect | Result |
 | --- | --- | --- |

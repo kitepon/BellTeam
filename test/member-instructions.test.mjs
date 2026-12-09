@@ -25,8 +25,11 @@ test('a 統括 seat renders no coordinator-only section (the common rule roles.c
   assert.ok(!renderBotInstructions({ id: 'bot-a', name: 'N', position: '統括', role: '役割' }).includes('assign-owner'))
 })
 
-test('remote access note routes Lattice chart operations through bellteam MCP lattice instead of local shell lattice', () => {
-  const note = renderRemoteAccessNote({ projectRoot: 'C:\\Users\\quo\\BellTeam\\anis' })
+test('remote access note points Windows seats to their local docs and routes chart operations through BellTeam MCP', () => {
+  const projectRoot = 'C:\\Users\\fixture\\BellTeam\\anis'
+  const note = renderRemoteAccessNote({ id: 'bot-anis', projectRoot })
+  assert.ok(note.includes(projectRoot))
+  assert.ok(note.includes('`.bellteam/bot-anis/docs/` relative to that folder'))
   assert.ok(note.includes('`bellteam` MCP tool `lattice`'))
   assert.ok(note.includes('call_mcp_tool(ServerName="bellteam", ToolName="lattice", ...)'))
   assert.ok(note.includes('STORE_UNINITIALIZED'))
