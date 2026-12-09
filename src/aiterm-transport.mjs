@@ -33,7 +33,7 @@ import { MachineStreamReaders } from './machine-stream-reader.mjs'
 import { writeAtomic } from './json-file.mjs'
 import { readRunningExclusions, exclusionsMeta } from './running-exclusions.mjs'
 import { genericSeatData, SeatViewShadow } from './seat-view-shadow.mjs'
-import { isRemoteBot, seatTarget, KEY_RELOAD, remoteSeatNotStarted, SEAT_MCP_LAUNCH_HEADERS } from './remote-seats.mjs'
+import { isRemoteBot, seatTarget, KEY_RELOAD, remoteSeatNotStarted, SEAT_MCP_LAUNCH_HEADERS, reachability } from './remote-seats.mjs'
 
 export { AitermClient } from './aiterm-client.mjs'
 export { runWaitProcess } from './aiterm-wait-process.mjs'
@@ -2221,7 +2221,8 @@ export class AitermTransport {
   routeRetryAt(bot, key, error) {
     const code = aitermCode(error)
     // a401b: a close that timed out and whose seat could not be read proves no failure; asked again at the retry.
-    if (!this.routeReported.has(key) && error?.closeUnconfirmed !== true) {
+    // An unreachable terminal (asleep, offline) is the designed wait: the reachability notice tells the Owner and the retry below resumes by itself (829de1dc).
+    if (!this.routeReported.has(key) && error?.closeUnconfirmed !== true && !reachability(code)) {
       this.routeReported.add(key)
       // diagnostics accepts the detail only as diagnostic_log text (src/diagnostics.mjs).
       const message = String(error?.message ?? '').replace(/\s+/gu, ' ').slice(0, 300)

@@ -74,7 +74,7 @@ test('a working seat waits for its turn end; seat refusals hold until the seat r
 
 test('close succeeded, wake failed: the wake alone is retried without the row; a later launch from elsewhere ends it', async () => {
   let fail = true
-  const self = fake({ resume: async () => { if (fail) throw Object.assign(new Error('w'), { code: 'UNREACHABLE', routeClosedAt: Date.parse('2026-11-13T02:10:00.000Z') }); return true } })
+  const self = fake({ resume: async () => { if (fail) throw Object.assign(new Error('w'), { code: 'AGENT_WAKE_FAILED', routeClosedAt: Date.parse('2026-11-13T02:10:00.000Z') }); return true } })
   run(self, { route_since: later }); await setImmediate(); await setImmediate()
   assert.deepEqual(self.calls, ['b1'])
   AitermTransport.prototype.resumeLostRoutes.call(self, [bot], []); await setImmediate()
@@ -85,7 +85,7 @@ test('close succeeded, wake failed: the wake alone is retried without the row; a
   self.routeWakes.get('s1').retryAt = Date.now() - 1; fail = false
   AitermTransport.prototype.resumeLostRoutes.call(self, [bot], []); await setImmediate(); await setImmediate()
   assert.deepEqual(self.calls, ['b1', 'b1:wake', 'b1:wake']); assert.equal(self.routeWakes.has('s1'), false, 'recovered')
-  assert.deepEqual(self.errors.map(error => error.diagnostic_log), ['bot=b1 stage=wake reason=UNREACHABLE message=w'], 'one diagnostic per stage')
+  assert.deepEqual(self.errors.map(error => error.diagnostic_log), ['bot=b1 stage=wake reason=AGENT_WAKE_FAILED message=w'], 'one diagnostic per stage')
   // An ordinary wake or restart that launched after the close ends the record without our call.
   self.routeWakes.set('s1', { closedAt: Date.parse('2026-11-13T02:10:00.000Z'), running: false, retryAt: 0 })
   self.runtimeLaunches.s1.capturedAt = '2026-11-13T02:11:00.000Z'
@@ -163,4 +163,17 @@ test('a refusal that carries its code only in the message is the same designed h
   run(held, { route_since: later }); await setImmediate(); await setImmediate()
   assert.equal(held.routeResumes.get(`s1@${later}`), 'turn')
   assert.deepEqual(held.errors, [])
+})
+
+// BugHub 829de1dc (new receipt 2026-12-09): a terminal that is not reachable (TERMINAL_UNAVAILABLE and the other reachability codes) is the designed wait, not a refusal.
+test('an unreachable terminal at the close or the wake files no diagnostic and is retried after the delay', async () => {
+  for (const code of ['TERMINAL_UNAVAILABLE', 'UNREACHABLE', 'CREDENTIAL_UNAVAILABLE']) {
+    const self = fake({ resume: async () => { throw Object.assign(new Error('Terminal is not reachable now'), { code }) } })
+    run(self, { route_since: later }); await setImmediate(); await setImmediate()
+    assert.deepEqual(self.errors, [], code)
+    assert.ok(self.routeResumes.get(`s1@${later}`) > Date.now() + 50_000, `${code}: retried after the delay`)
+  }
+  const wake = fake({ resume: async () => { throw Object.assign(new Error('Terminal is not reachable now'), { code: 'TERMINAL_UNAVAILABLE', routeClosedAt: Date.parse('2026-11-13T02:10:00.000Z') }) } })
+  run(wake, { route_since: later }); await setImmediate(); await setImmediate()
+  assert.deepEqual(wake.errors, []); assert.ok(wake.routeWakes.get('s1').retryAt > Date.now() + 50_000)
 })

@@ -21,7 +21,7 @@ const REACHABILITY = new Set(['TERMINAL_UNAVAILABLE', 'CREDENTIAL_UNAVAILABLE', 
   'TERMINAL_TARGET_CHANGED', 'TERMINAL_UNRESPONSIVE'])
 const NOT_STARTED = new Set([...REACHABILITY, 'TARGET_MISMATCH', 'HOST_KEY_MISMATCH', 'TERMINAL_NOT_FOUND',
   'BOT_REMOTE_BINDING_MISSING', 'MEMBERS_EFFECT_UNSUPPORTED', 'SEAT_CREDENTIAL_INVALID', 'TERMINALS_UNAVAILABLE'])
-const reachability = code => REACHABILITY.has(code) || typeof code === 'string' && code.startsWith('CREDENTIAL_')
+export const reachability = code => REACHABILITY.has(code) || typeof code === 'string' && code.startsWith('CREDENTIAL_')
 // Trony 2026-11-10: Aiterm's Claude auth preflight on the terminal refused before any session (session_created false).
 // No observer sees the login; the exit is the next drain of the member's queue (its next delivery or launch).
 const authNotReady = error => {
