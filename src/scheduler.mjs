@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { createSeatProcessRunner } from './seat-process.mjs'
+import { scheduleDeadline } from './schedule-definition.mjs'
 import { scheduleRevision } from './schedule-mutations.mjs'
 
 import { completedThroughlineTurns, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
@@ -10,10 +11,10 @@ const MAINTENANCE_HOUR = 3
 const NIGHTLY_RESTART_CONCURRENCY = 8
 const COMMAND_OUTPUT_LIMIT = 1024 * 1024
 const TOKYO_TIME_ZONE = 'Asia/Tokyo'
-const SCHEDULE_INPUT = ['id', 'name', 'kind', 'at', 'expression', 'timezone', 'command', 'notify', 'intervalDays', 'startDate', 'time', 'intervalHours', 'startHour', 'endHour', 'minute']
+const SCHEDULE_INPUT = ['id', 'name', 'kind', 'at', 'expression', 'timezone', 'command', 'notify', 'until', 'intervalDays', 'startDate', 'time', 'intervalHours', 'startHour', 'endHour', 'minute']
 
 export class BotScheduler {
-  constructor({ registry, messenger, transport = null, intervalMs = 15_000, completedTurns = completedThroughlineTurns, runCommand = runShellCommand, paused = () => false, assertWorkAllowed = () => {}, admitWork = null, membersAdmission = transport?.membersAdmission ?? null, moduleOperations = null, lattice = null }) {
+  constructor({ registry, messenger, transport = null, intervalMs = 15_000, completedTurns = completedThroughlineTurns, runCommand = runShellCommand, paused = () => false, assertWorkAllowed = () => {}, admitWork = null, membersAdmission = transport?.membersAdmission ?? null, moduleOperations = null, lattice = null, now = () => new Date() }) {
     this.registry = registry
     this.messenger = messenger
     this.runCommand = runCommand
@@ -28,6 +29,7 @@ export class BotScheduler {
     this.moduleOperations = moduleOperations
     // Lazy: the scheduler is built before the lattice facade (application-services).
     this.lattice = lattice
+    this.now = now
     this.membersAdmission = membersAdmission
     this.admitWork = admitWork ?? (() => () => this.assertWorkAllowed())
     this.unconfirmedClaims = new Map()
@@ -223,15 +225,28 @@ export class BotScheduler {
 
   async performCommandSchedule(bot, schedule, job) {
     if (schedule.connect && await this.removeWhenTaskEnded(bot, schedule)) return { code: null, signal: null, stdout: '', stderr: 'task ended', taskEnded: true }
+    const deadline = scheduleDeadline(schedule)
+    const deadlineMs = typeof deadline === 'string' ? Date.parse(deadline) : Number.NaN
+    const expired = Number.isFinite(deadlineMs) && this.now().getTime() >= deadlineMs
     let result
-    try {
-      result = await this.runCommand({ command: schedule.command, cwd: bot.project, signal: job.controller.signal })
-    } catch (error) {
-      result = { code: null, signal: null, stdout: '', stderr: error.message }
+    if (expired) {
+      result = { code: 1, signal: null, stdout: '', stderr: `deadline passed: ${new Date(deadlineMs).toISOString()}`, expired: true }
+    } else {
+      try {
+        result = await this.runCommand({ command: schedule.command, cwd: bot.project, signal: job.controller.signal })
+      } catch (error) {
+        result = { code: null, signal: null, stdout: '', stderr: error.message }
+      }
     }
     if (job.controller.signal.aborted) return result
     if (schedule.connect) return this.settleConnection(bot, schedule, result)
-    if (schedule.notify === 'result' && result.code === 75) return result
+    if (schedule.notify === 'result' && expired) {
+      await this.disableSchedule(bot, schedule).catch(reportError)
+      await this.messenger.sendmessage({ from: 'scheduler', target: bot.id,
+        message: `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」が期限（${new Date(deadlineMs).toISOString()}）を過ぎたため、予定を止めた。` })
+      return result
+    }
+    if (schedule.notify === 'result' && result.code === 75 && schedule.kind !== 'once') return result
     if (result.code === 0) {
       if (schedule.notify !== 'result') return result
       const tail = (result.stdout.trim() || result.stderr.trim()).split('\n').slice(-5).join('\n')

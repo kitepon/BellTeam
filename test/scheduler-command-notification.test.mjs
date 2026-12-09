@@ -74,15 +74,15 @@ test('healthy and interrupted commands produce no owner or user notification', a
   assert.deepEqual(sent, [])
 })
 
-test('notify=result delivers exit 0 to the owner Bot only, stays quiet on 75 and keeps the failure contract', async () => {
-  const resultSchedule = { ...schedule, notify: 'result' }
+test('notify=result delivers exit 0 to the owner Bot only, stays quiet on 75 for repeating checks, fails 75 on once, and disables+notifies on deadline expiry', async () => {
+  const resultSchedule = { ...schedule, kind: 'cron', expression: '*/5 * * * *', notify: 'result', until: '2026-11-12T02:00:00.000Z', enabled: true, revision: 2 }
   for (const [outcome, targets] of [
     [{ code: 0, signal: null, stdout: 'a\nb\nc\nd\ne\nnpm has 0.89.0', stderr: 'noise' }, [bot.id]],
     [{ code: 75, signal: null, stdout: 'pending', stderr: '' }, []],
     [{ code: 1, signal: null, stdout: '', stderr: 'gh failed' }, [bot.id, 'user']],
   ]) {
     const sent = []
-    const scheduler = new BotScheduler({ registry: {}, messenger: { sendmessage(input) { sent.push(input) } }, runCommand: async () => outcome })
+    const scheduler = new BotScheduler({ registry: {}, messenger: { sendmessage(input) { sent.push(input) } }, runCommand: async () => outcome, now: () => new Date('2026-11-12T01:00:00.000Z') })
     assert.equal(await scheduler.runCommandSchedule(bot, resultSchedule), outcome)
     assert.deepEqual(sent.map(input => input.target), targets)
     if (outcome.code === 0) {
@@ -91,16 +91,55 @@ test('notify=result delivers exit 0 to the owner Bot only, stays quiet on 75 and
       assert.ok(sent[0].message.endsWith('b\nc\nd\ne\nnpm has 0.89.0'))
     }
   }
+
+  // once + notify=result + exit 75 is never checked again, so it must fail loudly rather than staying silent.
+  const onceSent = []
+  const onceScheduler = new BotScheduler({ registry: {}, messenger: { sendmessage(input) { onceSent.push(input) } },
+    runCommand: async () => ({ code: 75, signal: null, stdout: 'not yet', stderr: '' }) })
+  await onceScheduler.runCommandSchedule(bot, { ...schedule, kind: 'once', notify: 'result' })
+  assert.deepEqual(onceSent.map(input => input.target), [bot.id, 'user'])
+
+  // Once `now >= until`, performCommandSchedule skips spawning sh -c, disables the repeating schedule once, and wakes the owning Bot only.
+  const expiredSent = [], saved = []
+  let runs = 0
+  const registry = {
+    listSchedules: async () => [resultSchedule],
+    setSchedule: async (id, input) => { saved.push([id, input]) },
+  }
+  const expiredScheduler = new BotScheduler({
+    registry,
+    messenger: { sendmessage(input) { expiredSent.push(input) } },
+    runCommand: async () => { runs++; return { code: 75, signal: null, stdout: '', stderr: '' } },
+    now: () => new Date('2026-11-12T02:00:00.000Z'),
+  })
+  const expiredResult = await expiredScheduler.runCommandSchedule(bot, resultSchedule)
+  assert.equal(runs, 0)
+  assert.equal(expiredResult.expired, true)
+  assert.equal(saved.length, 1)
+  assert.equal(saved[0][1].enabled, false)
+  assert.equal(saved[0][1].until, resultSchedule.until)
+  assert.deepEqual(expiredSent.map(({ from, target }) => ({ from, target })), [{ from: 'scheduler', target: bot.id }])
+  assert.ok(expiredSent[0].message.includes('期限（2026-11-12T02:00:00.000Z）を過ぎたため、予定を止めた'))
 })
 
-test('notify is command-only, stored only as result, and kept by updates that omit it', async () => {
+test('notify and until are validated and preserved across protocol boundaries', async () => {
   const { normalizeSchedule } = await import('../src/schedule-definition.mjs')
   const now = new Date('2026-11-12T00:00:00Z')
   const once = { id: 's', kind: 'once', at: '2026-11-12T01:00:00Z', command: 'true' }
+  const cron = { id: 's', kind: 'cron', expression: '*/5 * * * *', command: 'true' }
   assert.equal(normalizeSchedule({ ...once, notify: 'result' }, now).notify, 'result')
+  assert.equal(normalizeSchedule({ ...cron, notify: 'result', until: '2026-11-12T03:00:00Z' }, now).until, '2026-11-12T03:00:00.000Z')
   assert.equal(Object.hasOwn(normalizeSchedule({ ...once, notify: 'failure' }, now), 'notify'), false)
   for (const bad of [{ ...once, notify: 'always' }, { id: 's', kind: 'once', at: once.at, prompt: 'p', notify: 'result' }])
     assert.throws(() => normalizeSchedule(bad, now), /SCHEDULE_NOTIFY_INVALID/)
-  const { validateMembersResult } = await import('../src/members/protocol.mjs')
-  validateMembersResult('schedules.set', { schedule: { ...normalizeSchedule({ ...once, notify: 'result' }, now), revision: 1 } })
+  for (const badUntil of [
+    { ...once, notify: 'result', until: '2026-11-12T03:00:00Z' },
+    { ...cron, until: '2026-11-12T03:00:00Z' },
+    { ...cron, notify: 'result', until: 'not-a-date' },
+    { id: 's', kind: 'cron', expression: '*/5 * * * *', prompt: 'p', until: '2026-11-12T03:00:00Z' },
+  ]) assert.throws(() => normalizeSchedule(badUntil, now), /SCHEDULE_UNTIL_INVALID/)
+  const { validateMembersRequest, validateMembersResult } = await import('../src/members/protocol.mjs')
+  const context = { generation: 'g', leaseId: 'l', rootId: 'r', ownerWrite: false, continuation: false }
+  validateMembersRequest('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: { ...cron, notify: 'result', until: '2026-11-12T03:00:00Z' } }, context)
+  validateMembersResult('schedules.set', { schedule: { ...normalizeSchedule({ ...cron, notify: 'result', until: '2026-11-12T03:00:00Z' }, now), revision: 1 } })
 })

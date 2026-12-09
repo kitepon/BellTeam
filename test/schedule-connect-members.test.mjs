@@ -7,7 +7,8 @@ import test from 'node:test'
 import { BotRegistry } from '../src/bot-registry.mjs'
 import { normalizeSchedule } from '../src/schedule-definition.mjs'
 import { scheduleToolHandlers } from '../src/members/schedules-mcp.mjs'
-import { validateMembersEffect, validateMembersRequest } from '../src/members/protocol.mjs'
+import { normalizeMembersError } from '../src/members/errors.mjs'
+import { validateMembersEffect, validateMembersRequest, validateMembersResult } from '../src/members/protocol.mjs'
 import { expandTemplate } from '../src/schedule-templates.mjs'
 
 const connect = { project: 'bellteam', plan: 'p1', task: 't1' }
@@ -31,17 +32,34 @@ test('connect needs a command, not after_turn, not notify=result, and a valid ta
     assert.throws(() => normalizeSchedule({ ...check, id: 'x', connect, ...bad }, now), /SCHEDULE_(CONNECT|NOTIFY|AFTER_TURN)_INVALID/u)
 })
 
-test('update keeps connect; a changed, dropped or non-command update is refused; template survives only with its command', async () => {
+test('repeating connect requires template; once timed connect and legacy disable/rename stay allowed, while raw command edits are refused', async () => {
   const { registry } = await fixture()
+  await assert.rejects(registry.setSchedule('bot-a', { ...check, connect }), /SCHEDULE_CONNECT_TEMPLATE_REQUIRED/u)
+  await assert.rejects(scheduleToolHandlers.set_schedule({ registry, from: 'bot-a', args: { ...check, connect } }), /SCHEDULE_CONNECT_TEMPLATE_REQUIRED/u)
+  const timed = await registry.setSchedule('bot-a', { kind: 'once', at: '2026-11-15T01:00:00.000Z', command: 'true', name: 'timed', connect })
+  assert.deepEqual([timed.kind, timed.connect], ['once', connect])
+
   const template = { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until }
-  const first = await registry.setSchedule('bot-a', { ...check, command: expandTemplate(template), template, connect })
-  assert.deepEqual(first.connect, connect)
-  const renamed = await registry.setSchedule('bot-a', { ...check, id: first.id, command: first.command, name: 'edited' })
+  registry.id = () => 's-2'
+  const created = await registry.setSchedule('bot-a', { ...check, command: expandTemplate(template), template, connect })
+  assert.deepEqual(created.connect, connect)
+  const renamed = await registry.setSchedule('bot-a', { ...check, id: created.id, command: created.command, name: 'edited' })
   assert.deepEqual([renamed.connect, renamed.template], [connect, template])
-  const edited = await registry.setSchedule('bot-a', { ...check, id: first.id, command: 'by-hand' })
-  assert.deepEqual([edited.connect, edited.template], [connect, undefined])
-  await assert.rejects(registry.setSchedule('bot-a', { ...check, id: first.id, connect: { ...connect, task: 't2' } }), /SCHEDULE_CONNECT_CHANGE_REFUSED/u)
-  await assert.rejects(registry.setSchedule('bot-a', { id: first.id, kind: 'after_turn', prompt: 'p' }), /SCHEDULE_CONNECT_CHANGE_REFUSED/u)
+  await assert.rejects(registry.setSchedule('bot-a', { ...check, id: created.id, command: 'by-hand' }), /SCHEDULE_CONNECT_TEMPLATE_REQUIRED/u)
+  await assert.rejects(registry.setSchedule('bot-a', { ...check, id: created.id, connect: { ...connect, task: 't2' } }), /SCHEDULE_CONNECT_CHANGE_REFUSED/u)
+  await assert.rejects(registry.setSchedule('bot-a', { id: created.id, kind: 'after_turn', prompt: 'p' }), /SCHEDULE_CONNECT_CHANGE_REFUSED/u)
+
+  // Pre-existing legacy connected schedule without template can still be listed, disabled, or renamed, but cannot change its command/kind without template.
+  const legacy = normalizeSchedule({ ...check, id: 's-legacy', connect, revision: 1 }, new Date('2026-11-15T00:00:00.000Z'))
+  await registry.writeScheduleDocument('bot-a', [...await registry.listSchedules('bot-a'), legacy])
+  validateMembersResult('schedules.list', { schedules: await registry.listSchedules('bot-a') })
+  const disabledLegacy = await registry.setSchedule('bot-a', { ...check, id: 's-legacy', enabled: false })
+  assert.equal(disabledLegacy.enabled, false)
+  await assert.rejects(registry.setSchedule('bot-a', { ...check, id: 's-legacy', command: 'other-raw' }), /SCHEDULE_CONNECT_TEMPLATE_REQUIRED/u)
+  assert.equal(normalizeMembersError(new Error('SCHEDULE_CONNECT_TEMPLATE_REQUIRED')).status, 400)
+  assert.equal(normalizeMembersError(new Error('SCHEDULE_UNTIL_REQUIRED')).status, 400)
+  assert.equal(normalizeMembersError(new Error('SCHEDULE_UNTIL_INVALID')).status, 400)
+  assert.equal(normalizeMembersError(new Error('SCHEDULE_CONNECT_CHANGE_REFUSED')).status, 409)
 })
 
 test('set_schedule expands a template once and refuses template plus command', async () => {

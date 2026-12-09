@@ -134,3 +134,18 @@ test('an open task or an unreadable one runs the command; an edited schedule is 
   await edited.scheduler.runCommandSchedule(bot, schedule)
   assert.deepEqual(edited.removed, [])
 })
+
+test('an expired template/until deadline on a connected schedule skips command execution, disables once, and notifies the lane Bot', async () => {
+  const expiring = { ...schedule, template: { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until: '2026-11-15T01:00:00.000Z' } }
+  let ran = 0
+  const { scheduler, sent, calls, saved } = harness({ outcome: { code: 75, signal: null, stdout: '', stderr: '' }, stored: expiring })
+  scheduler.now = () => new Date('2026-11-15T01:00:00.000Z')
+  scheduler.runCommand = async () => { ran++; return { code: 75, signal: null, stdout: '', stderr: '' } }
+  await scheduler.runCommandSchedule(bot, expiring)
+  assert.equal(ran, 0)
+  assert.deepEqual(calls, [])
+  assert.equal(saved.length, 1)
+  assert.equal(saved[0][1].enabled, false)
+  assert.deepEqual(sent.map(({ from, target }) => ({ from, target })), [{ from: 'scheduler', target: 'bot-lane' }])
+  assert.ok(sent[0].message.includes('deadline passed: 2026-11-15T01:00:00.000Z'))
+})
