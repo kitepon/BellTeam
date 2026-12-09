@@ -43,7 +43,9 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
         case 'terminals.workspace': {
           const terminals = dependencies().terminals
           if (typeof terminals?.workspace !== 'function') throw TERMINALS_UNAVAILABLE()
-          value = await terminals.workspace(params)
+          const { terminalId, observedAt, workspaceRoot, reason, action, botDir } = await terminals.workspace(params)
+          value = { terminalId, observedAt, workspaceRoot, reason,
+            ...(action === undefined ? {} : { action }), ...(botDir === undefined ? {} : { botDir }) }
           break
         }
         case 'terminals.folder': {

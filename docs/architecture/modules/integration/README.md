@@ -576,14 +576,16 @@ members contextは作者4d7211a4の固定5field（generation/leaseId/rootId/owne
 
 `createMembersAssembly`は同MembersAdmission/同controller/同facade/同projectionを一組作る。onGeneration→begin、onProjection→accept、unavailable→stale、同親Owner authorityをchannelへ注入する。固定onEffectはlive lease/generationを確認し、wire5項目だけで作者DTO検証、元opaqueのmembersLease/membersEffectはruntimeへ保持。モデル・Room予定・画像gateは各所有者の公開methodへ、任意method/path/commandは拒否する。memory.ensureScopeは既HTTP/MCP callerだけが作成後に行い、childから追加しない。CLIqueue実開始時は専用callbackで最新IDsを読み、callBridgeはeffect実行時の保存済み設定を親だけが使う。
 
-Members workspace routing follows the [remote-seat contract](../members/remote-seat.md). The read-only effect `terminals.workspaceRoot({terminalId})` uses the public Terminals registry's effective workspace root, or null when absent. The write-leased `terminals.workspace({terminalId, botId})` sends the exact request to the Terminals provisioning port. The older `terminals.read` result retains its closed shape.
+Members workspace routing follows the [remote-seat contract](../members/remote-seat.md). The read-only effect `terminals.workspaceRoot({terminalId})` uses the public Terminals registry's effective workspace root, or null when absent. The write-leased `terminals.workspace({terminalId, botId})` calls the Terminals provisioning port and projects the reply onto the closed Members result. The direct Terminals-to-Execution port carries `workspaceRevision` for launch binding. The older `terminals.read` result retains its closed shape.
 
 ```mermaid
 flowchart LR
   Read["Members profiles.read / profile.read"] -->|"read pin: terminals.workspaceRoot"| Adapter["Parent Members assembly"]
   Write["Members profile.create / profile.update"] -->|"live lease: terminals.workspace"| Adapter
   Adapter -->|"effective root or null"| Registry["Terminals registry.get"]
-  Adapter -->|"provision observation"| Workspace["Terminals core.workspace"]
+  Adapter -->|"provision request"| Workspace["Terminals core.workspace"]
+  Workspace -->|"reply projected to Members result"| Adapter
+  Workspace -->|"direct provisioning with workspaceRevision"| Execution
   Registry -->|"persisted change: watchWorkspaceRoot"| Refresh["Mark cached projection stale and request profiles.read"]
   Refresh -->|"completed ACK snapshot"| Projection["Synchronous Members display projection"]
 ```
