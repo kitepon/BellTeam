@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createTerminalsCore } from '../src/terminals/core.mjs'
@@ -45,7 +45,7 @@ async function setup(t, native = fakeNative()) {
   const credentials = fakeCredentials()
   const core = createTerminalsCore({ stateRoot, credentials, adapter: native })
   t.after(() => core.close())
-  return { core, native, credentials }
+  return { core, native, credentials, stateRoot }
 }
 const settle = () => new Promise(resolve => setTimeout(resolve, 10))
 
@@ -95,6 +95,75 @@ test('folder: inspect, create on request, permission refusal and availability as
   native.connectError = Object.assign(new Error('x'), { code: 'UNREACHABLE' })
   assert.equal((await core.folder({ terminalId: 'owner-macbook', path })).reason, 'UNREACHABLE', 'same evidence reason as check')
   assert.equal((await core.folder({ terminalId: 'nope', path })).reason, 'TERMINAL_NOT_FOUND')
+})
+
+test('workspaceRoot: OS default, stored override, native-form validation and a revision bump', async t => {
+  const { core } = await setup(t)
+  const pc = { ...mac, terminalId: 'owner-pc', user: 'kite_', os: 'windows' }
+  const linux = { ...mac, terminalId: 'lab', user: 'lab', os: 'linux' }
+  assert.equal((await core.registry.put(mac)).workspaceRoot, '/Users/kite/BellTeam')
+  assert.equal((await core.registry.put(pc)).workspaceRoot, 'C:\\Users\\kite_\\BellTeam')
+  assert.equal((await core.registry.put(linux)).workspaceRoot, '/home/lab/BellTeam')
+  await assert.rejects(core.registry.put({ ...mac, terminalId: 'bad-1', workspaceRoot: 'C:\\BellTeam' }), { code: 'INVALID_TERMINAL' })
+  await assert.rejects(core.registry.put({ ...pc, terminalId: 'bad-2', workspaceRoot: '/Users/kite/BellTeam' }), { code: 'INVALID_TERMINAL' })
+  await assert.rejects(core.registry.put({ ...mac, terminalId: 'bad-3', workspaceRoot: '/Users/kite/../x' }), { code: 'INVALID_TERMINAL' })
+  await assert.rejects(core.registry.put({ ...mac, terminalId: 'bad-4', workspaceRoot: '/' }), { code: 'INVALID_TERMINAL' })
+  const before = (await core.registry.get('owner-macbook')).revision
+  const moved = await core.registry.put({ terminalId: 'owner-macbook', workspaceRoot: '/Volumes/Work/BellTeam' })
+  assert.deepEqual([moved.workspaceRoot, moved.revision > before], ['/Volumes/Work/BellTeam', true])
+  assert.equal((await core.registry.put({ terminalId: 'owner-macbook', workspaceRoot: '' })).workspaceRoot, '/Users/kite/BellTeam', 'empty returns to the default')
+  assert.equal((await core.registry.put({ ...mac, terminalId: 'mac-2', workspaceRoot: '' })).workspaceRoot, '/Users/kite/BellTeam')
+  const seen = []
+  const stop = core.watchWorkspaceRoot(event => seen.push(event.terminalId))
+  await core.registry.put({ terminalId: 'mac-2', workspaceRoot: '/Volumes/Work/BellTeam' })
+  await core.registry.put({ terminalId: 'mac-2', accountOwner: 'terminal-owner' })
+  await core.registry.put({ terminalId: 'mac-2', workspaceRoot: '/Volumes/Work/BellTeam' })
+  await core.registry.put({ terminalId: 'mac-2', user: 'kite2', workspaceRoot: '' })
+  await core.registry.remove('mac-2')
+  stop()
+  await core.registry.remove('lab')
+  assert.deepEqual(seen, ['mac-2', 'mac-2', 'mac-2'], 'root change, default change by user, removal; not an unrelated edit or the same root; none after unsubscribe')
+})
+
+test('workspace: Git ancestor refused, else bots/<botId> layout and shared made parents first on Mac and Windows', async t => {
+  const { core, native } = await setup(t)
+  await core.registry.put({ ...mac, sshKeyRef: nativeHandle })
+  native.pathResult = (op, { path }) => ({ exists: !/[/\\]\.git$/.test(path), directory: true, writable: true })
+  const root = '/Users/kite/BellTeam'
+  const made = () => native.calls.filter(c => c.op === 'command' && c.command === 'make_dir').map(c => c.args.path)
+  assert.throws(() => core.workspace({ terminalId: 'owner-macbook', botId: 'a/b' }), { code: 'INVALID_BOT_ID' })
+
+  const ok = await core.workspace({ terminalId: 'owner-macbook', botId: 'bot-1' })
+  const bot = `${root}/bots/bot-1`
+  assert.deepEqual([ok.reason, ok.workspaceRoot, ok.botDir], [null, root, { path: bot, docs: `${bot}/docs`, work: `${bot}/work`, environment: `${bot}/environment`, assets: `${bot}/assets`, characterSheet: `${bot}/assets/character-sheet`, shared: `${root}/shared`, ready: true }])
+  assert.deepEqual(made(), [root, `${root}/bots`, `${root}/shared`, bot, `${bot}/docs`, `${bot}/work`, `${bot}/environment`, `${bot}/assets`, `${bot}/assets/character-sheet`])
+  const probed = native.calls.filter(c => c.command === 'path_status').map(c => c.args.path)
+  assert.deepEqual(probed, [`${root}/.git`, '/Users/kite/.git', '/Users/.git', '/.git'], 'the whole ancestor chain')
+
+  native.calls.length = 0
+  native.pathResult = (op, { path }) => ({ exists: path === '/Users/.git', directory: true, writable: true })
+  const inside = await core.workspace({ terminalId: 'owner-macbook', botId: 'bot-1' })
+  assert.deepEqual([inside.reason, made(), inside.botDir], ['FOLDER_INSIDE_GIT_REPO', [], undefined])
+  assert.ok(inside.action)
+
+  native.calls.length = 0
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: !path.endsWith('/work') })
+  const stuck = await core.workspace({ terminalId: 'owner-macbook', botId: 'bot-1' })
+  assert.deepEqual([stuck.reason, stuck.botDir.ready], ['FOLDER_NOT_WRITABLE', false])
+
+  native.calls.length = 0
+  native.pathResult = (op, { path }) => ({ exists: false, directory: false, writable: false })
+  assert.equal((await core.workspace({ terminalId: 'owner-macbook' })).reason, null, 'no botId: only the Git guard')
+  assert.deepEqual(made(), [])
+
+  await core.registry.put({ ...mac, terminalId: 'owner-pc', host: '192.168.1.20', user: 'kite_', os: 'windows', sshKeyRef: nativeHandle })
+  native.calls.length = 0
+  native.pathResult = (op, { path }) => ({ exists: !/[/\\]\.git$/.test(path), directory: true, writable: true })
+  const w = await core.workspace({ terminalId: 'owner-pc', botId: 'bot-1' })
+  const wroot = 'C:\\Users\\kite_\\BellTeam'
+  assert.deepEqual([w.reason, w.botDir.path, w.botDir.characterSheet, w.botDir.shared], [null, `${wroot}\\bots\\bot-1`, `${wroot}\\bots\\bot-1\\assets\\character-sheet`, `${wroot}\\shared`])
+  assert.deepEqual(native.calls.filter(c => c.command === 'path_status').map(c => c.args.path), [`${wroot}\\.git`, 'C:\\Users\\kite_\\.git', 'C:\\Users\\.git', 'C:\\.git'])
+  assert.equal((await core.workspace({ terminalId: 'nope', botId: 'bot-1' })).reason, 'TERMINAL_NOT_FOUND')
 })
 
 test('authorize: no password before trust; one consume to authorize-key; stale or superseded cards are dropped', async t => {
@@ -247,4 +316,18 @@ test('authorize: success only from a valid receipt for this binding', async t =>
     await settle()
     assert.equal((await core.registry.get('owner-macbook')).keyAuthorization.outcome, 'AUTHORIZATION_UNCONFIRMED', JSON.stringify(receipt))
   }
+})
+
+test('rollback: stripping workspaceRoot (the documented step) leaves a store the previous version reads, and the new one reads it back with defaults', async t => {
+  const { core, stateRoot } = await setup(t)
+  await core.registry.put({ ...mac, workspaceRoot: '/Volumes/Work/BellTeam', sshKeyRef: nativeHandle })
+  const path = join(stateRoot, 'terminals.json')
+  const saved = JSON.parse(await readFile(path, 'utf8'))
+  assert.equal(saved.terminals[0].workspaceRoot, '/Volumes/Work/BellTeam', 'a version without the field would refuse this store (unknown field)')
+  // The runbook step, verbatim: node -e "..." over <stateRoot>/terminals.json before swapping the previous version in.
+  for (const record of saved.terminals) delete record.workspaceRoot
+  await writeFile(path, JSON.stringify(saved))
+  assert.equal(saved.terminals.some(record => 'workspaceRoot' in record), false)
+  const again = await core.registry.get('owner-macbook')
+  assert.deepEqual([again.workspaceRoot, again.host, again.revision], ['/Users/kite/BellTeam', mac.host, saved.terminals[0].revision], 'default root, nothing else lost')
 })

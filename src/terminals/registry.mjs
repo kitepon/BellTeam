@@ -3,10 +3,10 @@ import { readFile } from 'node:fs/promises'
 import { isIP } from 'node:net'
 import { join } from 'node:path'
 import { writeAtomic } from '../json-file.mjs'
-import { TERMINAL_OS } from './paths.mjs'
+import { TERMINAL_OS, isTerminalPath, workspaceRootOf } from './paths.mjs'
 import { validTrustCopy } from './trust-copy.mjs'
 
-const fields = ['host', 'user', 'port', 'os', 'accountOwner', 'sshKeyRef', 'sudoKeyRef', 'hostTrust', 'keySource', 'sudoKeySource', 'bindingRef', 'sshKeyRequest', 'sudoKeyRequest', 'launchInput', 'maintainInput']
+const fields = ['host', 'user', 'port', 'os', 'accountOwner', 'workspaceRoot', 'sshKeyRef', 'sudoKeyRef', 'hostTrust', 'keySource', 'sudoKeySource', 'bindingRef', 'sshKeyRequest', 'sudoKeyRequest', 'launchInput', 'maintainInput']
 // Set only by terminals itself (key setting, Aiterm binding); never taken from a caller's register/update input.
 export const INTERNAL_FIELDS = ['hostTrust', 'keySource', 'sudoKeySource', 'bindingRef', 'sshKeyRequest', 'sudoKeyRequest', 'launchInput', 'maintainInput']
 const SOURCES = ['terminal-native', 'secret']
@@ -42,6 +42,8 @@ function validate(record, stored = false) {
   // Windows has no sudo: privilege is the registered account's own rights (register an Administrators member).
   if (record.os === 'windows' && (record.sudoKeyRef !== undefined || record.sudoKeyRequest !== undefined)) throw invalid('A Windows terminal takes no sudo key: register a user in the Administrators group instead, and remove sudoKeyRef')
   if (!['owner', 'terminal-owner'].includes(record.accountOwner)) throw invalid('accountOwner must be "owner" (the Owner\'s own machine: seats may use the Owner\'s Claude accounts) or "terminal-owner" (someone else\'s machine: seats use that machine\'s own Claude login)')
+  // Optional; omitted = the OS default under the user's home. A different OS form of the path is refused, never converted.
+  if (record.workspaceRoot !== undefined && (!isTerminalPath(record.os, record.workspaceRoot) || record.workspaceRoot.length < 4)) throw invalid('workspaceRoot must be an absolute folder path in the terminal\'s own form (/... on Mac/Linux, C:\\... on Windows), without a trailing separator, . or ..; omit it for the default <home>/BellTeam')
   // Optional: a terminal is registered first and its key bound later (bind_terminal_key); until then targets are CREDENTIAL_UNAVAILABLE.
   if (record.sshKeyRef !== undefined) checkRef('sshKeyRef', record.sshKeyRef, 'SSH key')
   if (record.sudoKeyRef !== undefined) checkRef('sudoKeyRef', record.sudoKeyRef, 'sudo password')
@@ -59,7 +61,7 @@ function validate(record, stored = false) {
 
 function projection(record) {
   const { sshKeyRef, sudoKeyRef, keySource, sudoKeySource, bindingRef: _binding, sshKeyRequest, sudoKeyRequest, trustCopy: _trustCopy, ...publicRecord } = record
-  return structuredClone({ ...publicRecord, sshKeyConfigured: Boolean(sshKeyRef), sudoKeyConfigured: Boolean(sudoKeyRef),
+  return structuredClone({ ...publicRecord, workspaceRoot: workspaceRootOf(record), sshKeyConfigured: Boolean(sshKeyRef), sudoKeyConfigured: Boolean(sudoKeyRef),
     keySource: sshKeyRef ? keySource ?? 'terminal-native' : null, sudoKeySource: sudoKeyRef ? sudoKeySource ?? 'secret' : null,
     sshKeyPending: Boolean(sshKeyRequest), sudoKeyPending: Boolean(sudoKeyRequest) })
 }
@@ -111,12 +113,13 @@ export function createTerminalRegistry({ stateRoot, onChange } = {}) {
     register(input) {
       return mutate(records => {
         const { terminalId = randomUUID(), ...candidate } = { port: 22, ...structuredClone(input) }
+        if (candidate.workspaceRoot === '' || candidate.workspaceRoot === null) delete candidate.workspaceRoot
         validate(candidate)
         if (typeof terminalId !== 'string' || !slug.test(terminalId)) throw invalid('terminalId must be a lowercase slug of letters, digits and -, for example owner-macbook')
         if (records.some(item => item.terminalId === terminalId)) throw invalid('Terminal already registered; to change it call register_terminal again with only the fields to change', 'TERMINAL_EXISTS')
         const record = { ...candidate, terminalId, revision: 1 }
         records.push(record)
-        return { changed: true, value: projection(record), event: { terminalId: record.terminalId, revision: record.revision, removed: false } }
+        return { changed: true, value: projection(record), event: { terminalId: record.terminalId, revision: record.revision, removed: false, workspaceRootChanged: true } }
       })
     },
     // `expect(stored)` makes the write conditional inside the writer: false -> no change, result null.
@@ -129,10 +132,12 @@ export function createTerminalRegistry({ stateRoot, onChange } = {}) {
         const record = { ...records[index], ...structuredClone(patch), revision: records[index].revision + 1 }
         // A different machine is a different host identity: the copy of the old one never survives a target change.
         if (['host', 'user', 'port'].some(field => record[field] !== records[index][field])) delete record.trustCopy
-        for (const field of ['sshKeyRef', 'sudoKeyRef', 'hostTrust', ...INTERNAL_FIELDS]) if (record[field] === null) delete record[field]
+        for (const field of ['sshKeyRef', 'sudoKeyRef', 'hostTrust', 'workspaceRoot', ...INTERNAL_FIELDS]) if (record[field] === null) delete record[field]
+        if (record.workspaceRoot === '') delete record.workspaceRoot
         validate(record, true)
+        const workspaceRootChanged = workspaceRootOf(record) !== workspaceRootOf(records[index])
         records[index] = record
-        return { changed: true, value: projection(record), event: { terminalId, revision: record.revision, removed: false } }
+        return { changed: true, value: projection(record), event: { terminalId, revision: record.revision, removed: false, workspaceRootChanged } }
       })
     },
     // The copy is derived data, not identity: no revision bump and no change event (a change event would re-target every launch in flight).

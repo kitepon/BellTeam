@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto'
 import { message } from './messages.mjs'
-import { OS_LABEL, childPath, isEntryName, isTerminalPath, parentPath } from './paths.mjs'
+import { OS_LABEL, childPath, isEntryName, isTerminalPath, parentPath, workspaceRootOf } from './paths.mjs'
 import { parseExport } from './trust-copy.mjs'
 
-export const CONNECTION_CODES = ['TERMINAL_UNAVAILABLE', 'CREDENTIAL_UNAVAILABLE', 'TARGET_MISMATCH']
+export const CONNECTION_CODES = ['TERMINAL_UNAVAILABLE', 'CREDENTIAL_UNAVAILABLE', 'TARGET_MISMATCH', 'TERMINAL_TARGET_CHANGED']
 const MESSAGES = {
   TERMINAL_UNAVAILABLE: 'Terminal is not reachable now',
   CREDENTIAL_UNAVAILABLE: 'Terminal credential is not available now',
@@ -29,10 +30,16 @@ const ACTIONS = {
   AUTH_FAILED: os => message('conn.authFailed', { os: label(os) }),
   UNREACHABLE: os => message('conn.unreachable', { os: label(os) })
 }
+// Opaque: the registry revision and effective root this answer was made for.
+// The connection generation counts every registry change including removal, and the target fields tell hosts apart: a terminal removed and registered again under the same ID
+// (revision restarts at 1) never accepts the old pin.
+const workspacePin = (record, generation) => createHash('sha256').update(JSON.stringify([record.terminalId, record.revision, workspaceRootOf(record), generation, record.host, record.user, record.port, record.os])).digest('hex').slice(0, 16)
+const BOT_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
 const FOLDER_ACTIONS = {
   FOLDER_MISSING: os => message('folder.missing', { os: label(os) }),
   FOLDER_NOT_DIRECTORY: () => message('folder.notDirectory'),
   FOLDER_NOT_WRITABLE: os => message('folder.notWritable', { os: label(os) }),
+  FOLDER_INSIDE_GIT_REPO: os => message('folder.insideGit', { os: label(os) }),
   FOLDER_NOT_PERMITTED: os => os === 'macos' ? message('folder.deniedMac') : message('folder.denied', { os: label(os) })
 }
 // The Mac and Windows apps attest (S2) only an untrusted terminal, so a changed key gets the fingerprint step on every OS (Rapi #1019).
@@ -436,7 +443,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!run) { run = track(() => remoteForNow(terminalId)).finally(() => remoteForRuns.delete(terminalId)); remoteForRuns.set(terminalId, run) }
     return run
   }
-  async function targetNow({ terminalId, memberId, projectRoot, harness }) {
+  async function targetNow({ terminalId, memberId, projectRoot, harness, workspaceRevision }) {
     if (disposed) throw failure('TERMINAL_UNAVAILABLE')
     // Generation is captured before the read, so a snapshot read across a registry change is never handed out.
     const generation = generations.get(terminalId) ?? 0
@@ -444,6 +451,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     const record = await registry.target(terminalId).catch(() => null)
     if (!current()) throw failure('TERMINAL_UNAVAILABLE')
     if (!record) { if (typeof terminalId === 'string') want(terminalId); throw failure('TERMINAL_UNAVAILABLE') }
+    // Optional pin from a workspace receipt (Execution launch): a registry state that no longer applies is refused before any new target is returned.
+    if (workspaceRevision !== undefined && workspaceRevision !== workspacePin(record, generation)) throw failure('TERMINAL_TARGET_CHANGED')
     if (!isTerminalPath(record.os, projectRoot) || typeof memberId !== 'string') throw failure('TARGET_MISMATCH', record.os === 'windows'
       ? message('path.windows') : message('path.posix', { os: label(record.os) }))
     // TARGET_MISMATCH exits by registry revision (onRegistryChange), so only availability/credential failures are probed.
@@ -522,6 +531,41 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }))
   }
 
+  // Terminal workspace root (Owner ruling 2026-12-09 19:14 JST): with the existing path_status/make_dir only (no Aiterm op), refuse a root that is or lies
+  // inside a Git work tree (a `.git` at or above it), then make <root>/bots/<botId>/{docs,work,environment,assets,assets/character-sheet} and <root>/shared.
+  // Idempotent, so launch and startup repeat it. Availability is a reason, never a throw.
+  const workspace = request => {
+    const { terminalId, botId, workspaceRevision } = request ?? {}
+    if (botId !== undefined && !(typeof botId === 'string' && BOT_ID.test(botId))) throw Object.assign(new Error('botId must be a member ID (letters, digits, - and _)'), { code: 'INVALID_BOT_ID', status: 400 })
+    const observation = { terminalId, observedAt: now().toISOString(), workspaceRoot: null, workspaceRevision: null, reason: null }
+    // The receipt's pin is bound to the registry state this run read; a caller's pin that no longer applies is refused before the terminal is opened.
+    const guard = (record, generation) => {
+      observation.workspaceRoot = workspaceRootOf(record)
+      observation.workspaceRevision = workspacePin(record, generation)
+      return workspaceRevision !== undefined && workspaceRevision !== observation.workspaceRevision ? 'TERMINAL_TARGET_CHANGED' : null
+    }
+    return track(() => onFolder(terminalId, observation, null, {}, null, async (session, record, current) => {
+      const os = record.os
+      const root = observation.workspaceRoot
+      // A registry change in flight (or a sleeping host that answers late) never yields a ready receipt for the old workspace.
+      const run = async (op, args) => { if (!current()) throw failure('TERMINAL_UNAVAILABLE'); const answer = await session.command(op, args); if (!current()) throw failure('TERMINAL_UNAVAILABLE'); return answer }
+      for (let dir = root; dir; dir = parentPath(os, dir))
+        if ((await run('path_status', { path: childPath(os, dir, '.git') }))?.exists) return 'FOLDER_INSIDE_GIT_REPO'
+      if (botId === undefined) return null
+      const bot = childPath(os, childPath(os, root, 'bots'), botId)
+      const at = (...names) => names.reduce((dir, name) => childPath(os, dir, name), bot)
+      const layout = { docs: at('docs'), work: at('work'), environment: at('environment'), assets: at('assets'), characterSheet: at('assets', 'character-sheet') }
+      observation.botDir = { path: bot, ...layout, shared: childPath(os, root, 'shared'), ready: false }
+      // Parents first: make_dir is not assumed to create them.
+      for (const dir of [root, childPath(os, root, 'bots'), observation.botDir.shared, bot, layout.docs, layout.work, layout.environment, layout.assets, layout.characterSheet]) {
+        const made = await run('make_dir', { path: dir })
+        if (!(made?.exists && made.directory && made.writable)) return !made?.exists ? 'FOLDER_MISSING' : !made.directory ? 'FOLDER_NOT_DIRECTORY' : 'FOLDER_NOT_WRITABLE'
+      }
+      observation.botDir.ready = true
+      return null
+    }, guard))
+  }
+
   // S6: the member editor's folder picker. Read only; an unreachable terminal is a reason, never an empty list.
   const folders = request => {
     const { terminalId, path = null } = request ?? {}
@@ -543,7 +587,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }))
   }
 
-  async function onFolder(terminalId, observation, op, args, read) {
+  async function onFolder(terminalId, observation, op, args, read, extra = null, guard = null) {
     let os
     const done = reason => ({ ...observation, reason, ...(FOLDER_ACTIONS[reason] ? { action: FOLDER_ACTIONS[reason](os) } : {}) })
     if (disposed) return done('TERMINAL_UNAVAILABLE')
@@ -554,13 +598,18 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!record) return done('TERMINAL_NOT_FOUND')
     os = record.os
     if (args.path !== undefined && !isTerminalPath(os, args.path)) throw invalidPath()
+    const refused = guard?.(record, generation)
+    if (refused) return done(refused)
     try {
       const binding = await resolveBinding(record, null)
-      const result = await withProcess(record, binding, session => {
+      const reason = await withProcess(record, binding, async session => {
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
-        return session.command(op, args)
+        const first = op ? read(await session.command(op, args), os) : null
+        return first ?? (extra ? extra(session, record, current) : null)
       }, current)
-      return done(read(result, os))
+      // withProcess awaits the session close after the work: a change during it makes the whole answer stale, ready included.
+      if (!current()) { if (observation.botDir) observation.botDir.ready = false; return done('TERMINAL_UNAVAILABLE') }
+      return done(reason)
     } catch (error) {
       if (error?.code === 'FOLDER_NOT_PERMITTED') return done('FOLDER_NOT_PERMITTED')
       // The terminal was reached but its Aiterm failed the folder command (rabbit 2026-11-11: aiterm-remote-terminal missing, exit 127).
@@ -620,6 +669,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     runOnTerminalStdin,
     check,
     folder,
+    workspace,
     folders,
     authorize,
     generation: terminalId => generations.get(terminalId) ?? 0,

@@ -26,5 +26,6 @@
   "kind.ssh": "kunci SSH",
   "kind.sudo": "kata laluan sudo",
   "secret.label": "{kind} terminal {id}",
-  "secret.loginLabel": "Kata laluan log masuk {os} bagi terminal {id}"
+  "secret.loginLabel": "Kata laluan log masuk {os} bagi terminal {id}",
+  "folder.insideGit": "Folder ini berada di dalam repositori Git pada {os}. Pilih folder di luar mana-mana repositori."
 }

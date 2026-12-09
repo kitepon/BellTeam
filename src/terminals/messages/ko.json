@@ -26,5 +26,6 @@
   "kind.ssh": "SSH 키",
   "kind.sudo": "sudo 암호",
   "secret.label": "터미널 {id}의 {kind}",
-  "secret.loginLabel": "터미널 {id}의 {os} 로그인 암호"
+  "secret.loginLabel": "터미널 {id}의 {os} 로그인 암호",
+  "folder.insideGit": "{os}에서 이 폴더는 Git 저장소 안에 있습니다. 어떤 저장소에도 속하지 않는 폴더를 선택하세요."
 }

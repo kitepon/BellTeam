@@ -26,5 +26,6 @@
   "kind.ssh": "Chave SSH",
   "kind.sudo": "Senha do sudo",
   "secret.label": "{kind} do terminal {id}",
-  "secret.loginLabel": "Senha de login do {os} do terminal {id}"
+  "secret.loginLabel": "Senha de login do {os} do terminal {id}",
+  "folder.insideGit": "Esta pasta está dentro de um repositório Git no {os}. Escolha uma pasta fora de qualquer repositório."
 }

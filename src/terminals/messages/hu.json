@@ -26,5 +26,6 @@
   "kind.ssh": "SSH-kulcs",
   "kind.sudo": "sudo-jelszó",
   "secret.label": "{id} terminál – {kind}",
-  "secret.loginLabel": "{id} terminál – {os} bejelentkezési jelszava"
+  "secret.loginLabel": "{id} terminál – {os} bejelentkezési jelszava",
+  "folder.insideGit": "Ez a mappa a(z) {os} eszközön egy Git-tárolón belül van. Válasszon tárolón kívüli mappát."
 }

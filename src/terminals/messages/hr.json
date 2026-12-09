@@ -26,5 +26,6 @@
   "kind.ssh": "SSH ključ",
   "kind.sudo": "sudo lozinka",
   "secret.label": "{kind} terminala {id}",
-  "secret.loginLabel": "Lozinka za prijavu uređaja {os} terminala {id}"
+  "secret.loginLabel": "Lozinka za prijavu uređaja {os} terminala {id}",
+  "folder.insideGit": "Ova se mapa na uređaju {os} nalazi unutar Git repozitorija. Odaberite mapu izvan bilo kojeg repozitorija."
 }

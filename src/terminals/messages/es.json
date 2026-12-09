@@ -26,5 +26,6 @@
   "kind.ssh": "Clave SSH",
   "kind.sudo": "contraseña de sudo",
   "secret.label": "{kind} del terminal {id}",
-  "secret.loginLabel": "Contraseña de inicio de sesión de {os} del terminal {id}"
+  "secret.loginLabel": "Contraseña de inicio de sesión de {os} del terminal {id}",
+  "folder.insideGit": "Esta carpeta está dentro de un repositorio Git en el {os}. Elija una carpeta fuera de cualquier repositorio."
 }

@@ -26,5 +26,6 @@
   "kind.ssh": "SSH-Schlüssel",
   "kind.sudo": "sudo-Passwort",
   "secret.label": "{kind} von Terminal {id}",
-  "secret.loginLabel": "Anmeldepasswort des {os} von Terminal {id}"
+  "secret.loginLabel": "Anmeldepasswort des {os} von Terminal {id}",
+  "folder.insideGit": "Dieser Ordner liegt auf dem {os} in einem Git-Repository. Wählen Sie einen Ordner außerhalb jedes Repositorys."
 }

@@ -26,5 +26,6 @@
   "kind.ssh": "SSH 密钥",
   "kind.sudo": "sudo 密码",
   "secret.label": "终端 {id} 的{kind}",
-  "secret.loginLabel": "终端 {id} 的 {os} 登录密码"
+  "secret.loginLabel": "终端 {id} 的 {os} 登录密码",
+  "folder.insideGit": "此文件夹位于 {os} 上的 Git 仓库内。请选择任何仓库之外的文件夹。"
 }

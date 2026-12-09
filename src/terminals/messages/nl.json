@@ -26,5 +26,6 @@
   "kind.ssh": "SSH-sleutel",
   "kind.sudo": "sudo-wachtwoord",
   "secret.label": "{kind} van terminal {id}",
-  "secret.loginLabel": "Inlogwachtwoord van de {os} van terminal {id}"
+  "secret.loginLabel": "Inlogwachtwoord van de {os} van terminal {id}",
+  "folder.insideGit": "Deze map staat op de {os} in een Git-repository. Kies een map buiten elke repository."
 }

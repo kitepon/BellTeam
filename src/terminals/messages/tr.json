@@ -26,5 +26,6 @@
   "kind.ssh": "SSH anahtarı",
   "kind.sudo": "sudo parolası",
   "secret.label": "{id} terminalinin {kind} bilgisi",
-  "secret.loginLabel": "{id} terminalindeki {os} cihazının oturum açma parolası"
+  "secret.loginLabel": "{id} terminalindeki {os} cihazının oturum açma parolası",
+  "folder.insideGit": "Bu klasör {os} üzerinde bir Git deposunun içinde. Herhangi bir deponun dışında bir klasör seçin."
 }

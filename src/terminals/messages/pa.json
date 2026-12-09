@@ -26,5 +26,6 @@
   "kind.ssh": "SSH ਕੁੰਜੀ",
   "kind.sudo": "sudo ਪਾਸਵਰਡ",
   "secret.label": "ਟਰਮੀਨਲ {id} ਦੀ {kind}",
-  "secret.loginLabel": "ਟਰਮੀਨਲ {id} ਦੇ {os} ਦਾ ਲਾਗਇਨ ਪਾਸਵਰਡ"
+  "secret.loginLabel": "ਟਰਮੀਨਲ {id} ਦੇ {os} ਦਾ ਲਾਗਇਨ ਪਾਸਵਰਡ",
+  "folder.insideGit": "{os} ਉੱਤੇ ਇਹ ਫੋਲਡਰ ਇੱਕ Git ਰਿਪੌਜ਼ਟਰੀ ਦੇ ਅੰਦਰ ਹੈ। ਕਿਸੇ ਵੀ ਰਿਪੌਜ਼ਟਰੀ ਤੋਂ ਬਾਹਰ ਦਾ ਫੋਲਡਰ ਚੁਣੋ।"
 }

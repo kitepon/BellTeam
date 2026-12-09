@@ -26,5 +26,6 @@
   "kind.ssh": "Klíč SSH",
   "kind.sudo": "Heslo sudo",
   "secret.label": "{kind} terminálu {id}",
-  "secret.loginLabel": "Přihlašovací heslo zařízení ({os}) terminálu {id}"
+  "secret.loginLabel": "Přihlašovací heslo zařízení ({os}) terminálu {id}",
+  "folder.insideGit": "Tato složka je na zařízení {os} uvnitř repozitáře Git. Vyberte složku mimo jakýkoli repozitář."
 }

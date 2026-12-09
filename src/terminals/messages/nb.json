@@ -26,5 +26,6 @@
   "kind.ssh": "SSH-nøkkel",
   "kind.sudo": "sudo-passord",
   "secret.label": "{kind} for terminal {id}",
-  "secret.loginLabel": "Påloggingspassord for {os} på terminal {id}"
+  "secret.loginLabel": "Påloggingspassord for {os} på terminal {id}",
+  "folder.insideGit": "Denne mappen ligger i et Git-repositorium på {os}. Velg en mappe utenfor alle repositorier."
 }

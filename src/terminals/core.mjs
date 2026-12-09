@@ -11,12 +11,13 @@ const fingerprintPattern = /^SHA256:[A-Za-z0-9+/]{43}$/
 // native: Elegg's UID1000 remote-terminal processes (credential and trust are Aiterm-held); `adapter` replaces it in tests.
 export function createTerminalsCore({ stateRoot, credentials = null, report = null, seatProject = stateRoot && dirname(stateRoot), adapter = null, native: _sharedClient, ...options } = {}) {
   const watchers = new Set()
+  const rootWatchers = new Set()
   const publish = event => { for (const listener of watchers) { try { listener(event) } catch {} } }
   const record = dto => Promise.resolve().then(() => report?.({ module: 'terminals', ...dto })).catch(() => {})
   let remote = adapter
   const native = () => (remote ??= createRemoteTerminalProcesses({ project: seatProject }))
 
-  const registry = createTerminalRegistry({ stateRoot, onChange: event => { connection.onRegistryChange(event); if (!event.removed) recheck(event.terminalId) } })
+  const registry = createTerminalRegistry({ stateRoot, onChange: event => { if (event.removed || event.workspaceRootChanged) for (const listener of rootWatchers) { try { listener({ terminalId: event.terminalId }) } catch {} } connection.onRegistryChange(event); if (!event.removed) recheck(event.terminalId) } })
   const secrets = {
     withResolved(handle, context, consume) {
       if (typeof credentials?.withResolved !== 'function') throw Object.assign(new Error('Credential input unavailable'), { code: 'CREDENTIAL_UNAVAILABLE' })
@@ -300,10 +301,13 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     launchInput: { set: (terminalId, input, scope = 'launch') => serial(terminalId, () => registry.update(terminalId, { [scope === 'maintenance' ? 'maintainInput' : 'launchInput']: input === 'remote' ? 'remote' : null })) },
     keys: { request: requestKey, remove: removeKey, authorize: authorizeKey },
     folder: request => connection.folder(request),
+    workspace: request => connection.workspace(request),
     folders: request => connection.folders(request),
     trust: { attest },
     connection,
     maintenance: connection.maintenance,
+    // After persistence: a terminal's effective workspaceRoot (stored or the OS/user default) changed, or the terminal was registered or removed. Reachability watch is unchanged.
+    watchWorkspaceRoot(listener) { rootWatchers.add(listener); return () => rootWatchers.delete(listener) },
     watch(listener) { watchers.add(listener); return () => watchers.delete(listener) },
     ready,
     // Joins startup reconciliation and in-flight key work before the caller closes the credential provider.

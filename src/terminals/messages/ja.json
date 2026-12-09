@@ -26,5 +26,6 @@
   "kind.ssh": "SSH鍵",
   "kind.sudo": "sudoパスワード",
   "secret.label": "端末 {id} の{kind}",
-  "secret.loginLabel": "端末 {id} の{os}のログインパスワード"
+  "secret.loginLabel": "端末 {id} の{os}のログインパスワード",
+  "folder.insideGit": "{os}のこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください。"
 }
