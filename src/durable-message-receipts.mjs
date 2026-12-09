@@ -22,6 +22,8 @@ export function remoteSeatNotStarted(error, deliveryId, botId) {
     && value.deliveryId === deliveryId && value.botId === botId ? value : null
 }
 
+export const RATE_LIMIT_WAIT = 'BOT_RATE_LIMIT_WAIT' // execution error code, effect=not_started, resetAt ISO string
+const MAX_WAIT_MS = 6 * 60 * 60 * 1000 // unknown/too-far resetAt re-asks once per 6 h; execution answers the wait again if still limited
 export class DurableMessageReceipts extends BellTeamMessenger {
   constructor({ root, dispatch, onPending = () => {}, onError = error => console.error(error), onLogCorruption = null, machineRow = null, deferred = () => false, ...options }) {
     const logPath = options.logPath ?? join(root, 'logs/direct-messages.jsonl')
@@ -199,7 +201,9 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       if (delivery !== 'queued') this.executionSources.delete(deliveryId)
       // BugHub 3beb1932: a plain not-started launch refusal has no release event, so its next ask waits longer each time;
       // hold, awaiting-user, stale-swap and remote proofs keep their own release events and are asked at once.
-      if (delivery === 'queued' && !observed && !staleTerminal && !remoteWaiting && !['BOT_UPDATE_HOLD', 'BOT_AWAITING_USER'].includes(error?.code)) this.delayAsk(deliveryId)
+      // rate-limit-wait: a known-limited harness with no fallback holds the receipt queued until resetAt (or releaseRateLimitWait).
+      if (delivery === 'queued' && !observed && error?.code === RATE_LIMIT_WAIT) this.waitUntilReset(deliveryId, record.target, error.resetAt)
+      else if (delivery === 'queued' && !observed && !staleTerminal && !remoteWaiting && !['BOT_UPDATE_HOLD', 'BOT_AWAITING_USER'].includes(error?.code)) this.delayAsk(deliveryId)
       else this.backoff.delete(deliveryId)
       return { delivery_id: deliveryId, delivery, dispatched: false }
     }
@@ -217,6 +221,24 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const wait = Math.min(1000 * 2 ** (failures - 1), 60_000)
     this.backoff.set(deliveryId, { failures, notBefore: Date.now() + wait })
     setTimeout(() => this.report(() => this.onPending(deliveryId)), wait).unref?.()
+  }
+
+  // Holds one ID without calling execution until resetAt; memory only (a restart tries once, and execution answers the wait again).
+  // Self-exit: resetAt elapsing (timer), releaseRateLimitWait (slot/fallback freed or Owner reset), acceptance or any terminal status.
+  waitUntilReset(deliveryId, target, resetAt) {
+    const at = Date.parse(resetAt)
+    const wait = Number.isFinite(at) ? Math.min(Math.max(at - Date.now(), 1000), MAX_WAIT_MS) : MAX_WAIT_MS
+    clearTimeout(this.backoff.get(deliveryId)?.timer)
+    const timer = setTimeout(() => this.report(() => this.onPending(deliveryId)), wait)
+    timer.unref?.()
+    this.backoff.set(deliveryId, { failures: 0, notBefore: Date.now() + wait, rateLimit: true, target, timer })
+  }
+
+  // Public port for execution/accounts: a limit ended early (slot or fallback free, Owner cleared it). Re-asks each waiting ID once.
+  releaseRateLimitWait({ target } = {}) {
+    const ids = [...this.backoff].filter(([, entry]) => entry.rateLimit && (!target || entry.target === target)).map(([id]) => id)
+    for (const id of ids) { clearTimeout(this.backoff.get(id).timer); this.backoff.delete(id); this.report(() => this.onPending(id)) }
+    return ids
   }
 
   // One lane per target: a seat's slow or failing acceptance never delays another target's saved input.
