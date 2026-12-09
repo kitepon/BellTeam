@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-09T15:59:11Z",
-  "expiresAt": "2026-12-16T15:59:11Z",
+  "publishedAt": "2026-12-09T17:39:10Z",
+  "expiresAt": "2026-12-16T17:39:10Z",
   "releases": [
     {
       "componentId": "usage",
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c",
-      "versionId": "sha256:7b32cbc3493d4c26579b75d218b157b5c5b195992db1feb1aba2f58da7e8e36d",
+      "sourceCommit": "c619f7b7afef49d5408f0d861dcc59de58ef7c61",
+      "versionId": "sha256:f6064f68b7594e80b6cc333dc0f01891cc12c0c7730f89019aef30ba4630d990",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b32cbc3493d4c26579b75d218b157b5c5b195992db1feb1aba2f58da7e8e36d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f6064f68b7594e80b6cc333dc0f01891cc12c0c7730f89019aef30ba4630d990"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm を 0.70.159 に更新し、Windows の Codex Machine の起動を修正します。席用の Lattice センサーを 0.124.1 に更新します。"
+        "工程表を確認できないとき、決裁箱拡張へ再試行できるエラーを返します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "3dc20e6e304c76edea730f3c5ea77f8c1119834c",
-      "versionId": "sha256:7b32cbc3493d4c26579b75d218b157b5c5b195992db1feb1aba2f58da7e8e36d",
+      "sourceCommit": "c619f7b7afef49d5408f0d861dcc59de58ef7c61",
+      "versionId": "sha256:f6064f68b7594e80b6cc333dc0f01891cc12c0c7730f89019aef30ba4630d990",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b32cbc3493d4c26579b75d218b157b5c5b195992db1feb1aba2f58da7e8e36d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f6064f68b7594e80b6cc333dc0f01891cc12c0c7730f89019aef30ba4630d990"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm を 0.70.159 に更新し、Windows の Codex Machine の起動を修正します。席用の Lattice センサーを 0.124.1 に更新します。"
+        "工程表を確認できないとき、決裁箱拡張へ再試行できるエラーを返します。"
       ]
     },
     {
@@ -817,8 +817,8 @@
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "691af09c0a1a22183e1315c8a13667b0a099f3a2",
-      "versionId": "0c40bedeeed2ee66f71c1bf5942344b76e2c020243d285bd6616a5a93f084690",
+      "sourceCommit": "c619f7b7afef49d5408f0d861dcc59de58ef7c61",
+      "versionId": "b299132a5e0c9d8df57811eb35b050bfa062edbdc81c3ea0a889736049737997",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -826,16 +826,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T131823Z/approval-box-extension-691af09c0a1a22183e1315c8a13667b0a099f3a2-linux-amd64.tar.gz",
-          "bytes": 3721306,
-          "sha256": "0c40bedeeed2ee66f71c1bf5942344b76e2c020243d285bd6616a5a93f084690"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T173842Z/approval-box-extension-c619f7b7afef49d5408f0d861dcc59de58ef7c61-linux-amd64.tar.gz",
+          "bytes": 3723791,
+          "sha256": "b299132a5e0c9d8df57811eb35b050bfa062edbdc81c3ea0a889736049737997"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T131823Z/approval-box-extension-691af09c0a1a22183e1315c8a13667b0a099f3a2-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11280,
-          "sha256": "9373aec7b9dc5e1631d8e206e77e6b2568f7ce679c7f83889a79892ba226a7cf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T173842Z/approval-box-extension-c619f7b7afef49d5408f0d861dcc59de58ef7c61-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11190,
+          "sha256": "4e90db351bb760044499e67ab4fb201cde4d2a09dace33bc8baba4f19bfd1acc"
         },
-        "signerCommit": "691af09c0a1a22183e1315c8a13667b0a099f3a2"
+        "signerCommit": "c619f7b7afef49d5408f0d861dcc59de58ef7c61"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -847,13 +847,13 @@
         }
       },
       "changes": [
-        "Lattice工程表の行に付く epoch と version を受け取れるようにします。"
+        "回答済みの決裁との紐づきを保持し、誤った再申請の催促を防ぎます。"
       ]
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "691af09c0a1a22183e1315c8a13667b0a099f3a2",
-      "versionId": "5860d879631105c066a8f28092ee634ced89ff54caff1fc6149424bd4d695d85",
+      "sourceCommit": "c619f7b7afef49d5408f0d861dcc59de58ef7c61",
+      "versionId": "017ca4ad3175cf64b72ac27543e3248accfea75f2388d24d1b3735b880c69ae1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -861,16 +861,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T131823Z/approval-box-extension-691af09c0a1a22183e1315c8a13667b0a099f3a2-linux-arm64.tar.gz",
-          "bytes": 3721306,
-          "sha256": "5860d879631105c066a8f28092ee634ced89ff54caff1fc6149424bd4d695d85"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T173842Z/approval-box-extension-c619f7b7afef49d5408f0d861dcc59de58ef7c61-linux-arm64.tar.gz",
+          "bytes": 3723791,
+          "sha256": "017ca4ad3175cf64b72ac27543e3248accfea75f2388d24d1b3735b880c69ae1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T131823Z/approval-box-extension-691af09c0a1a22183e1315c8a13667b0a099f3a2-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11186,
-          "sha256": "3972a6703f80013c6e69982683f786c163105d2ed7bc81264327d654a1fd6343"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261209T173842Z/approval-box-extension-c619f7b7afef49d5408f0d861dcc59de58ef7c61-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11660,
+          "sha256": "5992c51758def6a64d752b323862ae97f3a1d9f3516957e5938526b132d0bb74"
         },
-        "signerCommit": "691af09c0a1a22183e1315c8a13667b0a099f3a2"
+        "signerCommit": "c619f7b7afef49d5408f0d861dcc59de58ef7c61"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -882,7 +882,7 @@
         }
       },
       "changes": [
-        "Lattice工程表の行に付く epoch と version を受け取れるようにします。"
+        "回答済みの決裁との紐づきを保持し、誤った再申請の催促を防ぎます。"
       ]
     },
     {
