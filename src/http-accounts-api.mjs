@@ -1,9 +1,9 @@
 import { json, readJson } from './http-response.mjs'
 
-// Routes for the Claude 1st/2nd accounts (docs/architecture/modules/execution/harness-accounts.md, "Public HTTP").
+// Accounts HTTP contract: docs/architecture/modules/integration/README.md#account-limit-reset.
 // An engine without the 'accounts' owner answers EXECUTION_REQUEST_INVALID; that body does not support accounts.
 const unsupported = error => error?.code === 'EXECUTION_REQUEST_INVALID'
-const resetRoute = /^\/api\/accounts\/(claude|antigravity)\/([^/]+)\/limits\/reset$/u
+const resetRoute = /^\/api\/accounts\/(claude|antigravity|codex|grok|cursor)\/([^/]+)\/limits\/reset$/u
 // Owner-only login deletion: DELETE /api/accounts/:harness/:slot/login -> accounts.removeLogin(harness, slot) (the engine refuses non-Claude with ACCOUNT_HARNESS_INVALID).
 const loginRoute = /^\/api\/accounts\/(claude|antigravity)\/([^/]+)\/login$/u
 
@@ -23,9 +23,25 @@ export const readSeatAccount = (transport, botId) => readSeatProjection(transpor
 export const readSeatLaunch = (transport, botId) => readSeatProjection(transport, 'seatLaunch', botId)
 export const readSeatFallback = (transport, botId) => readSeatProjection(transport, 'seatFallback', botId)
 
+const legacyHarness = harness => harness === 'claude' || harness === 'antigravity'
+const accountWideLimits = limits => limits.filter(limit => limit.scope === 'all')
+
+function legacyAccounts(list) {
+  return {
+    ...list,
+    harnesses: list.harnesses.filter(row => legacyHarness(row.harness)).map(row => row.harness === 'claude' ? row : {
+      ...row,
+      slots: row.slots.map(slot => ({ ...slot, limits: accountWideLimits(slot.limits) })),
+      allLimited: accountWideLimits(row.allLimited),
+    }),
+  }
+}
+
 export function createAccountsApi({ accounts, internal }) {
   return async (request, response, url) => {
-    const reset = resetRoute.exec(url.pathname)
+    const exactScopes = url.searchParams.get('limitScopes') === 'exact'
+    const match = resetRoute.exec(url.pathname)
+    const reset = match && (exactScopes || legacyHarness(match[1])) ? match : null
     const login = loginRoute.exec(url.pathname)
     if (url.pathname !== '/api/accounts' && !reset && !login) return false
     if ((reset || login) && internal) return json(response, 403, { error: 'ACCOUNT_OWNER_REQUIRED' })
@@ -33,14 +49,22 @@ export function createAccountsApi({ accounts, internal }) {
     if (request.method !== (reset ? 'POST' : login ? 'DELETE' : 'GET')) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
     try {
       if (login) return json(response, 200, await accounts.removeLogin(login[1], login[2]))
-      if (!reset) return json(response, 200, await accounts.list())
+      if (!reset) {
+        const list = await accounts.list()
+        return json(response, 200, exactScopes ? list : legacyAccounts(list))
+      }
+      const [, harness, slot] = reset
       const body = await readJson(request, 4096)
       if (!Array.isArray(body?.observedLimits) || Object.keys(body).length !== 1)
         return json(response, 400, { error: 'ACCOUNT_LIMIT_RESET_INVALID' })
-      // An older engine ignores the harness argument and would clear the Claude slot of that name: refuse unless it lists antigravity.
-      if (reset[1] === 'antigravity' && !(await accounts.list())?.harnesses?.some(row => row?.harness === 'antigravity'))
+      const legacyAntigravity = !exactScopes && harness === 'antigravity'
+      if (legacyAntigravity && body.observedLimits.some(limit => limit?.scope !== 'all'))
+        return json(response, 400, { error: 'ACCOUNT_LIMIT_RESET_INVALID' })
+      // An older engine can ignore the harness argument and clear the Claude slot of that name.
+      if (harness !== 'claude' && !(await accounts.list?.())?.harnesses?.some(row => row?.harness === harness))
         return json(response, 404, { error: 'NOT_FOUND' })
-      return json(response, 200, await accounts.resetLimits(reset[2], body.observedLimits, reset[1]))
+      const result = await accounts.resetLimits(slot, body.observedLimits, harness)
+      return json(response, 200, legacyAntigravity ? { ...result, limits: accountWideLimits(result.limits) } : result)
     } catch (error) {
       if (unsupported(error)) return json(response, 404, { error: 'NOT_FOUND' })
       if (reset || login) {
