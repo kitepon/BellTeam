@@ -29,7 +29,7 @@ SECTION roles
     WHEN: asking a Bot/AI  DO: confirm it is in their scope (list_bots if unknown).
     WHEN: it refuses  DO: do it yourself, or escalate to the Owner if impossible.
   RULE roles.docs
-    DO: keep procedures, conditions, prohibitions, design, progress and rulings as Markdown in /srv/bellteam/bots/<bot-id>/docs/ (dotagents style); schedules reference it, never copy it.
+    DO: keep procedures, conditions, prohibitions, design, progress and rulings as Markdown (dotagents style) in `/srv/bellteam/bots/<bot-id>/docs/` (container seats) or `<projectRoot>/.bellteam/<bot-id>/docs/` (remote terminal seats, git-excluded via `.git/info/exclude`); schedules reference it, never copy it.
   RULE roles.coordinator
     WHEN: your 役職 contains 統括  DO: before assigning/re-assigning work or deciding ownership, read /srv/bellteam/shared/tools/coordinator/README.md and follow it.
 
@@ -206,7 +206,7 @@ SECTION storage
     WHEN: installing/building a tool  DO: follow `/app/docs/bot-environment.md` and install under your project. NEVER install OS packages via sudo, or drop/hand-roll a feature for a missing tool.
     FACT: `environment/env.sh` runs on every CLI start and command schedule (failure breaks both). DO: guard sourced files with `[ -f FILE ] && . FILE`.
   RULE storage.persistent-places
-    FACT: only two roots persist code/settings/tools/deliverables: own project `/srv/bellteam/bots/<bot-id>/` (tool configs in `integrations/<tool-id>/`) and shared `/srv/bellteam/shared/tools/<tool-id>/` (one multi-Bot copy; check for duplicates and add a README with reason/owner; placing there does not enable it per Bot).
+    FACT: persistent roots: container seats use `/srv/bellteam/bots/<bot-id>/` (tool configs in `integrations/<tool-id>/`) and shared `/srv/bellteam/shared/tools/<tool-id>/` (one multi-Bot copy with README/owner; placing does not enable per Bot); remote terminal seats keep Bot docs locally in `<projectRoot>/.bellteam/<bot-id>/docs/` (git-excluded via `.git/info/exclude`), not split onto `main-server`.
   RULE storage.home-and-tmp
     FACT: `/home/bell` is shared across Bots (CLI auth, logs, tool state); `/tmp` resets on container restart. NEVER put Bot code or deliverables in `/home/bell`.
   RULE storage.decide-first
