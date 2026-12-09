@@ -5,12 +5,12 @@ import { AitermTransport } from '../src/aiterm-transport.mjs'
 
 // harness-accounts.md "Known-limited hold": every usable Claude slot limited and no fallback step -> BOT_RATE_LIMIT_WAIT before any Aiterm call.
 function setup({ limited }) {
-  const calls = [], sent = []
+  const calls = [], sent = [], reports = []
   const client = { call: async name => { calls.push(name); return {} } }
   const accounts = { watch: () => () => {}, close: () => {}, state: { seats: {} }, inputAt: () => null, freeSlot: async () => null,
-    bothLimited: async () => Boolean(limited), knownLimit: async () => limited, renewDue: async () => false }
+    now: () => Date.now(), bothLimited: async () => Boolean(limited), knownLimit: async () => limited, renewDue: async () => false }
   const bot = { id: 'bot-a', session: 'bot-a', harness: 'claude', model: 'sonnet', project: '/tmp' }
-  const transport = new AitermTransport({ client, accounts, resolveBot: () => bot })
+  const transport = new AitermTransport({ client, accounts, resolveBot: () => bot, reportError: report => reports.push(report) })
   transport.imageFiles = async () => []
   transport.accountFallback = async () => null
   transport.currentFallback = async () => null
@@ -19,7 +19,7 @@ function setup({ limited }) {
   transport.hibernatedOtherHarness = async () => false
   transport.sendToSession = async (session, message) => { sent.push([session, message]); return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: {} } } }
   transport.removeRetainedImages = async () => {}
-  return { transport, bot, calls, sent }
+  return { transport, bot, calls, sent, reports }
 }
 
 test('known-limited with no fallback: dispatch throws BOT_RATE_LIMIT_WAIT with resetAt and makes zero Aiterm calls', async () => {
@@ -30,6 +30,20 @@ test('known-limited with no fallback: dispatch throws BOT_RATE_LIMIT_WAIT with r
   assert.deepEqual(calls, [])
   assert.deepEqual(sent, [])
   await transport.close()
+})
+
+test('known-limited submission passes the typed wait back without reporting a failure', async t => {
+  const resetAt = '2026-12-09T19:00:00.000Z'
+  const { transport, bot, calls, sent, reports } = setup({ limited: { resetAt } })
+  t.after(() => transport.close())
+  const statuses = []
+  const pending = transport.submit(bot, 'hello', { onStatus: status => statuses.push(status) })
+  const expected = { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt }
+  await Promise.all([assert.rejects(pending.accepted, expected), assert.rejects(pending, expected)])
+  assert.deepEqual(statuses, [])
+  assert.deepEqual(reports, [])
+  assert.equal(transport.activity.failed.has(bot.id), false)
+  assert.deepEqual([calls, sent], [[], []])
 })
 
 test('not limited (a slot or the limit freed): the same dispatch sends', async () => {
