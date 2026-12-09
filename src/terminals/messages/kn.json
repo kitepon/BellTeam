@@ -26,5 +26,6 @@
   "kind.ssh": "SSH ಕೀ",
   "kind.sudo": "sudo ಪಾಸ್‌ವರ್ಡ್",
   "secret.label": "ಟರ್ಮಿನಲ್ {id} ನ {kind}",
-  "secret.loginLabel": "ಟರ್ಮಿನಲ್ {id} ನ {os} ನ ಲಾಗಿನ್ ಪಾಸ್‌ವರ್ಡ್"
+  "secret.loginLabel": "ಟರ್ಮಿನಲ್ {id} ನ {os} ನ ಲಾಗಿನ್ ಪಾಸ್‌ವರ್ಡ್",
+  "folder.insideGit": "{os} ನಲ್ಲಿ ಈ ಫೋಲ್ಡರ್ Git ರೆಪೊಸಿಟರಿಯ ಒಳಗೆ ಇದೆ. ಯಾವುದೇ ರೆಪೊಸಿಟರಿಯ ಹೊರಗಿನ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ."
 }

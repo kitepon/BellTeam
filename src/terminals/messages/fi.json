@@ -26,5 +26,6 @@
   "kind.ssh": "SSH-avain",
   "kind.sudo": "sudo-salasana",
   "secret.label": "Päätteen {id} {kind}",
-  "secret.loginLabel": "Päätteen {id} {os}-koneen kirjautumissalasana"
+  "secret.loginLabel": "Päätteen {id} {os}-koneen kirjautumissalasana",
+  "folder.insideGit": "Tämä kansio on Git-repositoryn sisällä laitteella {os}. Valitse kansio, joka on kaikkien repositorioiden ulkopuolella."
 }

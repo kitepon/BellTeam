@@ -26,5 +26,6 @@
   "kind.ssh": "Khóa SSH",
   "kind.sudo": "Mật khẩu sudo",
   "secret.label": "{kind} của thiết bị đầu cuối {id}",
-  "secret.loginLabel": "Mật khẩu đăng nhập {os} của thiết bị đầu cuối {id}"
+  "secret.loginLabel": "Mật khẩu đăng nhập {os} của thiết bị đầu cuối {id}",
+  "folder.insideGit": "Thư mục này nằm trong một kho Git trên {os}. Hãy chọn thư mục nằm ngoài mọi kho."
 }

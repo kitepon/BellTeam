@@ -26,5 +26,6 @@
   "kind.ssh": "SSH 金鑰",
   "kind.sudo": "sudo 密碼",
   "secret.label": "終端機 {id} 的{kind}",
-  "secret.loginLabel": "終端機 {id} 的 {os} 登入密碼"
+  "secret.loginLabel": "終端機 {id} 的 {os} 登入密碼",
+  "folder.insideGit": "此資料夾位於 {os} 上的 Git 儲存庫內。請選擇任何儲存庫之外的資料夾。"
 }

@@ -26,5 +26,6 @@
   "kind.ssh": "SSH की",
   "kind.sudo": "sudo पासवर्ड",
   "secret.label": "टर्मिनल {id} ची {kind}",
-  "secret.loginLabel": "टर्मिनल {id} च्या {os} चा लॉगिन पासवर्ड"
+  "secret.loginLabel": "टर्मिनल {id} च्या {os} चा लॉगिन पासवर्ड",
+  "folder.insideGit": "{os} वर हा फोल्डर Git रिपॉझिटरीच्या आत आहे. कोणत्याही रिपॉझिटरीच्या बाहेरील फोल्डर निवडा."
 }

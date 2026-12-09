@@ -300,6 +300,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     launchInput: { set: (terminalId, input, scope = 'launch') => serial(terminalId, () => registry.update(terminalId, { [scope === 'maintenance' ? 'maintainInput' : 'launchInput']: input === 'remote' ? 'remote' : null })) },
     keys: { request: requestKey, remove: removeKey, authorize: authorizeKey },
     folder: request => connection.folder(request),
+    workspace: request => connection.workspace(request),
     folders: request => connection.folders(request),
     trust: { attest },
     connection,

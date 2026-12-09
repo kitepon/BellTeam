@@ -26,5 +26,6 @@
   "kind.ssh": "cheia SSH",
   "kind.sudo": "parola sudo",
   "secret.label": "{kind} a terminalului {id}",
-  "secret.loginLabel": "Parola de autentificare a {os} de pe terminalul {id}"
+  "secret.loginLabel": "Parola de autentificare a {os} de pe terminalul {id}",
+  "folder.insideGit": "Acest dosar se află într-un depozit Git pe {os}. Alegeți un dosar în afara oricărui depozit."
 }

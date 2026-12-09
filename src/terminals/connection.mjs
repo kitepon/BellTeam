@@ -1,5 +1,5 @@
 import { message } from './messages.mjs'
-import { OS_LABEL, childPath, isEntryName, isTerminalPath, parentPath } from './paths.mjs'
+import { OS_LABEL, childPath, isEntryName, isTerminalPath, parentPath, workspaceRootOf } from './paths.mjs'
 import { parseExport } from './trust-copy.mjs'
 
 export const CONNECTION_CODES = ['TERMINAL_UNAVAILABLE', 'CREDENTIAL_UNAVAILABLE', 'TARGET_MISMATCH']
@@ -29,10 +29,12 @@ const ACTIONS = {
   AUTH_FAILED: os => message('conn.authFailed', { os: label(os) }),
   UNREACHABLE: os => message('conn.unreachable', { os: label(os) })
 }
+const BOT_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
 const FOLDER_ACTIONS = {
   FOLDER_MISSING: os => message('folder.missing', { os: label(os) }),
   FOLDER_NOT_DIRECTORY: () => message('folder.notDirectory'),
   FOLDER_NOT_WRITABLE: os => message('folder.notWritable', { os: label(os) }),
+  FOLDER_INSIDE_GIT_REPO: os => message('folder.insideGit', { os: label(os) }),
   FOLDER_NOT_PERMITTED: os => os === 'macos' ? message('folder.deniedMac') : message('folder.denied', { os: label(os) })
 }
 // The Mac and Windows apps attest (S2) only an untrusted terminal, so a changed key gets the fingerprint step on every OS (Rapi #1019).
@@ -522,6 +524,33 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }))
   }
 
+  // Terminal workspace root (Owner ruling 2026-12-09 19:14 JST): with the existing path_status/make_dir only (no Aiterm op), refuse a root that is or lies
+  // inside a Git work tree (a `.git` at or above it), then make <root>/bots/<botId>/{docs,work,environment,assets,assets/character-sheet} and <root>/shared.
+  // Idempotent, so launch and startup repeat it. Availability is a reason, never a throw.
+  const workspace = request => {
+    const { terminalId, botId } = request ?? {}
+    if (botId !== undefined && !(typeof botId === 'string' && BOT_ID.test(botId))) throw Object.assign(new Error('botId must be a member ID (letters, digits, - and _)'), { code: 'INVALID_BOT_ID', status: 400 })
+    const observation = { terminalId, observedAt: now().toISOString(), workspaceRoot: null, reason: null }
+    return track(() => onFolder(terminalId, observation, null, {}, null, async (session, record) => {
+      const os = record.os
+      const root = observation.workspaceRoot = workspaceRootOf(record)
+      for (let dir = root; dir; dir = parentPath(os, dir))
+        if ((await session.command('path_status', { path: childPath(os, dir, '.git') }))?.exists) return 'FOLDER_INSIDE_GIT_REPO'
+      if (botId === undefined) return null
+      const bot = childPath(os, childPath(os, root, 'bots'), botId)
+      const at = (...names) => names.reduce((dir, name) => childPath(os, dir, name), bot)
+      const layout = { docs: at('docs'), work: at('work'), environment: at('environment'), assets: at('assets'), characterSheet: at('assets', 'character-sheet') }
+      observation.botDir = { path: bot, ...layout, shared: childPath(os, root, 'shared'), ready: false }
+      // Parents first: make_dir is not assumed to create them.
+      for (const dir of [root, childPath(os, root, 'bots'), observation.botDir.shared, bot, layout.docs, layout.work, layout.environment, layout.assets, layout.characterSheet]) {
+        const made = await session.command('make_dir', { path: dir })
+        if (!(made?.exists && made.directory && made.writable)) return !made?.exists ? 'FOLDER_MISSING' : !made.directory ? 'FOLDER_NOT_DIRECTORY' : 'FOLDER_NOT_WRITABLE'
+      }
+      observation.botDir.ready = true
+      return null
+    }))
+  }
+
   // S6: the member editor's folder picker. Read only; an unreachable terminal is a reason, never an empty list.
   const folders = request => {
     const { terminalId, path = null } = request ?? {}
@@ -543,7 +572,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }))
   }
 
-  async function onFolder(terminalId, observation, op, args, read) {
+  async function onFolder(terminalId, observation, op, args, read, extra = null) {
     let os
     const done = reason => ({ ...observation, reason, ...(FOLDER_ACTIONS[reason] ? { action: FOLDER_ACTIONS[reason](os) } : {}) })
     if (disposed) return done('TERMINAL_UNAVAILABLE')
@@ -556,11 +585,12 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (args.path !== undefined && !isTerminalPath(os, args.path)) throw invalidPath()
     try {
       const binding = await resolveBinding(record, null)
-      const result = await withProcess(record, binding, session => {
+      const reason = await withProcess(record, binding, async session => {
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
-        return session.command(op, args)
+        const first = op ? read(await session.command(op, args), os) : null
+        return first ?? (extra ? extra(session, record) : null)
       }, current)
-      return done(read(result, os))
+      return done(reason)
     } catch (error) {
       if (error?.code === 'FOLDER_NOT_PERMITTED') return done('FOLDER_NOT_PERMITTED')
       // The terminal was reached but its Aiterm failed the folder command (rabbit 2026-11-11: aiterm-remote-terminal missing, exit 127).
@@ -620,6 +650,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     runOnTerminalStdin,
     check,
     folder,
+    workspace,
     folders,
     authorize,
     generation: terminalId => generations.get(terminalId) ?? 0,

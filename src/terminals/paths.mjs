@@ -19,6 +19,10 @@ export function isTerminalPath(os, path) {
 export const isEntryName = (os, name) => typeof name === 'string' && !!name && !name.includes('/') && !name.includes('\\') && !name.includes('\0')
   && !(windows(os) && name.includes(':')) && name !== '.' && name !== '..'
 
+// The terminal's BellTeam remote folder (Owner ruling 2026-12-09 19:14 JST): stored, else <home>/BellTeam in the OS's native form.
+export const defaultWorkspaceRoot = (os, user) => windows(os) ? `C:\\Users\\${user}\\BellTeam` : os === 'linux' ? `/home/${user}/BellTeam` : `/Users/${user}/BellTeam`
+export const workspaceRootOf = record => record.workspaceRoot ?? defaultWorkspaceRoot(record.os, record.user)
+
 export const childPath = (os, at, name) => isRoot(os, at) ? `${at}${name}` : `${at}${separator(os)}${name}`
 export function parentPath(os, at) {
   if (isRoot(os, at)) return null

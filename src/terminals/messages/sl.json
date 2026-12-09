@@ -26,5 +26,6 @@
   "kind.ssh": "Ključ SSH",
   "kind.sudo": "geslo sudo",
   "secret.label": "{kind} terminala {id}",
-  "secret.loginLabel": "Geslo za prijavo naprave {os} terminala {id}"
+  "secret.loginLabel": "Geslo za prijavo naprave {os} terminala {id}",
+  "folder.insideGit": "Ta mapa je na napravi {os} znotraj repozitorija Git. Izberite mapo zunaj vseh repozitorijev."
 }

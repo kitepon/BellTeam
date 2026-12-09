@@ -26,5 +26,6 @@
   "kind.ssh": "SSH కీ",
   "kind.sudo": "sudo పాస్‌వర్డ్",
   "secret.label": "టెర్మినల్ {id} యొక్క {kind}",
-  "secret.loginLabel": "టెర్మినల్ {id} యొక్క {os} లాగిన్ పాస్‌వర్డ్"
+  "secret.loginLabel": "టెర్మినల్ {id} యొక్క {os} లాగిన్ పాస్‌వర్డ్",
+  "folder.insideGit": "{os}లో ఈ ఫోల్డర్ Git రిపాజిటరీ లోపల ఉంది. ఏ రిపాజిటరీకీ బయట ఉన్న ఫోల్డర్‌ను ఎంచుకోండి."
 }

@@ -29,7 +29,7 @@ export function createTerminalsApi({ terminals, internal }) {
   }
 
   async function handle(request, response, url, locale, json) {
-    const match = /^\/api\/terminals(?:\/([a-z0-9][a-z0-9-]{0,63})(\/check|\/trust|\/folders|\/folder|\/keys\/([a-z]+)(\/authorize)?)?)?$/u.exec(url.pathname)
+    const match = /^\/api\/terminals(?:\/([a-z0-9][a-z0-9-]{0,63})(\/check|\/trust|\/folders|\/folder|\/workspace|\/keys\/([a-z]+)(\/authorize)?)?)?$/u.exec(url.pathname)
     if (!match) return false
     if (internal) return json(response, 403, { error: 'TERMINALS_OWNER_REQUIRED' })
     const core = terminals()
@@ -49,6 +49,13 @@ export function createTerminalsApi({ terminals, internal }) {
       if (body === null || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some(key => key !== 'path' && key !== 'create'))
         return json(response, 400, { error: 'INVALID_PATH', message: 'Send {path, create?} with an absolute folder path on that terminal' })
       return json(response, 200, await core.folder({ terminalId: id, path: body.path, create: body.create ?? false }))
+    }
+    if (sub === '/workspace') {
+      if (method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      const body = await readJson(request, {})
+      if (body === null || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some(key => key !== 'botId'))
+        return json(response, 400, { error: 'INVALID_BOT_ID', message: 'Send {botId?} with a member ID' })
+      return json(response, 200, await core.workspace({ terminalId: id, ...(body.botId === undefined ? {} : { botId: body.botId }) }))
     }
     if (sub === '/trust') {
       if (method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
