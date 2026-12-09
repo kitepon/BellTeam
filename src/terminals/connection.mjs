@@ -596,18 +596,27 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (side === 'container') return { dir: nodePath.join(botsRoot, botId, 'docs') }
     const ready = await workspace({ terminalId: side, botId })
     if (ready.reason || !ready.botDir?.ready) return { reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', action: ready.action }
-    const record = await registry.target(side).catch(() => null)
-    return record ? { dir: ready.botDir.docs, record, cwd: ready.workspaceRoot } : { reason: 'TERMINAL_NOT_FOUND' }
+    // The checked workspace and everything run afterwards are one registry state: the pin of the receipt is re-verified against a fresh read here and again
+    // right before the ssh (docsRun), so a target resolved separately can never belong to another revision, host or root.
+    const place = { dir: ready.botDir.docs, cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
+    const record = await docsPinned(side, place)
+    return record ? { ...place, record } : { reason: 'TERMINAL_TARGET_CHANGED' }
+  }
+  const docsPinned = async (terminalId, place) => {
+    const record = await registry.target(terminalId).catch(() => null)
+    return record && !disposed && workspacePin(record, generations.get(terminalId) ?? 0) === place.pin ? record : null
   }
   const docsRun = async (place, mode, bundle) => {
     if (!place.record) return mode === 'export' ? { ok: await exportLocal(fs, nodePath, { createHash, randomBytes }, place.dir) } : { ok: await importLocal(fs, nodePath, { createHash, randomBytes }, place.dir, bundle) }
     const built = await remoteForNow(place.record.terminalId)
     if (!built.remote) return { reason: built.reason }
+    if (!await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' }
     const answer = await native.runRemote({ remote: built.remote, os: place.record.os, cwd: place.cwd, ...remoteCommand(mode, place.dir),
       input: mode === 'import' ? JSON.stringify(bundle) : '', timeoutMs: DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
     if (answer.exitCode !== 0) return { reason: 'DOCS_NODE_UNAVAILABLE' }
     let parsed = null
     try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
+    if (mode === 'export' && !await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' } // a stale source is never imported
     return parsed?.ok ? { ok: parsed.ok } : { reason: typeof parsed?.error === 'string' && /^DOCS_[A-Z_]+$/.test(parsed.error) ? parsed.error : 'DOCS_IO_FAILED' }
   }
   const docsSync = request => track(async () => {

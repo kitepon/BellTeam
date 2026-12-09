@@ -461,3 +461,22 @@ test('docsSync: container <-> terminal over the pinned ssh with the one script; 
   const inside = await connection.docsSync({ botId: 'bot-1', from: 'container', to: 'owner-macbook' })
   assert.deepEqual([inside.reason, runs.length], ['FOLDER_INSIDE_GIT_REPO', before], 'a root inside a Git work tree gets no files')
 })
+
+test('docsSync binds the checked workspace and the native target to one terminal state (Molly review of #3867)', async t => {
+  const { mkdtemp: mk, mkdir, writeFile } = await import('node:fs/promises')
+  const bots = await mk(join(tmpdir(), 'docs-pin-bots-')), terminalRoot = await mk(join(tmpdir(), 'docs-pin-terminal-'))
+  t.after(() => Promise.all([rm(bots, { recursive: true, force: true }), rm(terminalRoot, { recursive: true, force: true })]))
+  await mkdir(join(bots, 'bot-1/docs'), { recursive: true }); await writeFile(join(bots, 'bot-1/docs/a.md'), 'a')
+  const runs = []
+  let change = null
+  const native = switched({ async runRemote(request) { runs.push(request); return { exitCode: 0, stdout: '{"ok":{"written":[],"same":[],"conflicts":[]}}\n', stderr: '' } } })
+  for (const hook of ['exportBinding', 'agentHeld']) { const original = native[hook]; native[hook] = async (...args) => { if (change) { const run = change; change = null; await run() } return original(...args) } }
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
+  const { connection, registry } = await switchedSetup(t, { native, botsRoot: bots, workspaceRoot: terminalRoot })
+
+  assert.equal((await connection.docsSync({ botId: 'bot-1', from: 'container', to: 'owner-macbook' })).reason, null)
+  const before = runs.length
+  change = () => registry.update('owner-macbook', { host: '192.168.1.99' })
+  const moved = await connection.docsSync({ botId: 'bot-1', from: 'container', to: 'owner-macbook' })
+  assert.deepEqual([moved.reason, runs.length], ['TERMINAL_TARGET_CHANGED', before], 'the host changed after the workspace was checked: no ssh, no files')
+})
