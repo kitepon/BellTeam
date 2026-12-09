@@ -223,8 +223,12 @@ internal sealed class ApprovalsPage : Grid
     // MARK: 工程表との連携 (Delta 2026-11-23): the one BellTeam-to-Approval Box connection the server-side link engine needs (entitlement through /v1/me). A small panel, not a gate on the list.
     // The module gives the hosted consent page; the browser does the sign-in; the module polls.
 
-    private static readonly string Lapsed = AppStrings.ApprovalsWindow_Lapsed_1, ConnectFailed = Approvals.ConnectFailed, Blocked_ = AppStrings.ApprovalsWindow_Blocked__1,
-        DropAsk = AppStrings.ApprovalsWindow_DropAsk_1, DropFailed = AppStrings.ApprovalsWindow_DropFailed_1;
+    // Properties, not fields: the language can change while the process runs.
+    private static string Lapsed => AppStrings.ApprovalsWindow_Lapsed_1;
+    private static string ConnectFailed => Approvals.ConnectFailed;
+    private static string Blocked_ => AppStrings.ApprovalsWindow_Blocked__1;
+    private static string DropAsk => AppStrings.ApprovalsWindow_DropAsk_1;
+    private static string DropFailed => AppStrings.ApprovalsWindow_DropFailed_1;
     internal async Task OpenLinkAsync() { linkOpen = true; connect = new("idle"); Paint(); await ReadConnectionAsync(); }
 
     internal async Task ReadConnectionAsync()

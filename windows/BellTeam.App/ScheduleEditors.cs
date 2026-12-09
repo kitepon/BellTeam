@@ -193,8 +193,8 @@ public sealed class SchedulesWindow : EditorWindow
 // Mac ScheduleEditor: 担当, 実行内容 and タイミング as a grouped form in the sheet. The same schedule is written back whole (PUT); a new one is a POST. 保存 sends once and never again by itself.
 public sealed class ScheduleEditorView : EditorFormView
 {
-    internal static readonly FormOption[] Frequencies = [new("once", AppStrings.ScheduleEditors_Frequencies_1), new("hourly", AppStrings.ScheduleEditors_Frequencies_2), new("daily", AppStrings.ScheduleEditors_Frequencies_3), new("weekly", AppStrings.ScheduleEditors_Frequencies_4), new("interval_days", AppStrings.ScheduleEditors_Frequencies_5), new("interval_hours", AppStrings.ScheduleEditors_Frequencies_6), new("cron", AppStrings.ScheduleEditors_Frequencies_7)];
-    private static readonly string[] DayNames = [AppStrings.ScheduleEditors_DayNames_1, AppStrings.ScheduleEditors_DayNames_2, AppStrings.ScheduleEditors_DayNames_3, AppStrings.ScheduleEditors_DayNames_4, AppStrings.ScheduleEditors_DayNames_5, AppStrings.ScheduleEditors_DayNames_6, AppStrings.ScheduleEditors_DayNames_7];
+    internal static FormOption[] Frequencies => [new("once", AppStrings.ScheduleEditors_Frequencies_1), new("hourly", AppStrings.ScheduleEditors_Frequencies_2), new("daily", AppStrings.ScheduleEditors_Frequencies_3), new("weekly", AppStrings.ScheduleEditors_Frequencies_4), new("interval_days", AppStrings.ScheduleEditors_Frequencies_5), new("interval_hours", AppStrings.ScheduleEditors_Frequencies_6), new("cron", AppStrings.ScheduleEditors_Frequencies_7)];
+    private static string[] DayNames => [AppStrings.ScheduleEditors_DayNames_1, AppStrings.ScheduleEditors_DayNames_2, AppStrings.ScheduleEditors_DayNames_3, AppStrings.ScheduleEditors_DayNames_4, AppStrings.ScheduleEditors_DayNames_5, AppStrings.ScheduleEditors_DayNames_6, AppStrings.ScheduleEditors_DayNames_7];
     private readonly Workspace workspace;
     private readonly ScheduledEntry? initial;
     private Action? dismissed;

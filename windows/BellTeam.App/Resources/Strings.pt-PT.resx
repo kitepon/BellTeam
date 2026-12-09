@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Leitura dos dados de login do BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Falha ao abrir os dados de login. Verifique o WebView2 Runtime e o endereço e volte a abrir.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>A abrir o ecrã de login…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Reabra o BellTeam para mudar o idioma.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Falha ao guardar o idioma. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Idioma</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Do sistema</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Contexto</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Sugestão de {0}: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Repetir</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Externo</value></data>
@@ -368,6 +367,8 @@ Também não foi possível concluir a desativação das notificações. {0}</val
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Falha ao carregar o texto integral. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Não foi possível confirmar o resultado. Atualize o estado para o verificar.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Parar a ação de {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Enviar mensagem a {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Atualização disponível. Abrir atualização</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Resultado da paragem</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Falha no envio</value></data>
@@ -596,7 +597,7 @@ Também não foi possível concluir a desativação das notificações. {0}</val
   <data name="RemoteImages_status_1" xml:space="preserve"><value>A carregar imagem…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrar por nome ou cofre</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Modo de introdução</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Não foi possível confirmar o registo. Feche e consulte o estado atual.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Introduzir dados confidenciais</value></data>

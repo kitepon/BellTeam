@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Lendo dados de login do BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Falha ao abrir os dados de login. Confira o WebView2 Runtime e o endereço, e abra de novo.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Abrindo login…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Reabra o BellTeam para aplicar o idioma.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Falha ao salvar o idioma. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Idioma</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Seguir sistema</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Contexto</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Recomendação de {0}: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Tentar de novo</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>De fora</value></data>
@@ -368,6 +367,8 @@ Também houve falha ao encerrar as notificações. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Falha ao carregar o texto completo. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Resultado da operação incerto. Atualize o estado para conferir.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Parar a ação atual de {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Enviar mensagem a {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Atualização disponível. Abrir atualização</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Resultado da interrupção</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Falha no envio</value></data>
@@ -596,7 +597,7 @@ Também houve falha ao encerrar as notificações. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Carregando imagem…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrar por nome ou cofre</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Modo de entrada</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Falha ao confirmar o cadastro. Feche e confira o status atual.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Inserir segredo</value></data>
@@ -832,7 +833,7 @@ Também houve falha ao encerrar as notificações. {0}</value></data>
   <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>Destino</value></data>
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Falha ao conectar para abrir a janela existente. {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-これセットアップしたい</value></data>
+Quero configurar isso</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>Falha ao copiar. {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Com sua equipe, sempre.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Entrar</value></data>

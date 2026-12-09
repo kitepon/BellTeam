@@ -145,7 +145,7 @@ public static class LatticeChart
     public static string UnavailableNext  => CoreStrings.LatticeChart_UnavailableNext_1;
     public static string NoCards  => CoreStrings.LatticeChart_NoCards_1;
     public static string LoginRequired  => CoreStrings.LatticeChart_LoginRequired_1;
-    public static readonly IReadOnlyDictionary<string, string> DecisionStates = new Dictionary<string, string> { ["pending"] = CoreStrings.LatticeChart_DecisionStates_1, ["held"] = CoreStrings.Approvals_BadgesOf_2, ["answered"] = CoreStrings.Approvals_BadgesOf_3, ["cancelled"] = CoreStrings.Approvals_BadgesOf_4 };
+    public static IReadOnlyDictionary<string, string> DecisionStates => new Dictionary<string, string> { ["pending"] = CoreStrings.LatticeChart_DecisionStates_1, ["held"] = CoreStrings.Approvals_BadgesOf_2, ["answered"] = CoreStrings.Approvals_BadgesOf_3, ["cancelled"] = CoreStrings.Approvals_BadgesOf_4 };
     /// <summary>web decisionOf: a non-empty decisionId and a known status (the title is optional: ids and state only since the /v1 close), else null (no 決裁 block).</summary>
     public static LatticeDecision? DecisionOf(JsonElement value)
         => value.ValueKind == JsonValueKind.Object && value.TryGetProperty("decisionId", out var id) && id.ValueKind == JsonValueKind.String && id.GetString() is { Length: > 0 } decisionId

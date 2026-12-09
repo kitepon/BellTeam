@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Lecture des identifiants BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Identifiants inaccessibles. Vérifiez WebView2 Runtime et l’adresse, puis réessayez.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Ouverture de la connexion…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Rouvrez BellTeam pour appliquer la langue.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Impossible d’enregistrer la langue. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Langue</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Langue du système</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Contexte</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} recommande : {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Annuler</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Réessayer</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Externe</value></data>
@@ -368,6 +367,8 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Impossible de charger le texte complet. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Résultat incertain. Actualisez l’état pour le vérifier.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Arrêter l’action de {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Écrire à {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Mise à jour disponible. Ouvrir les mises à jour</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Résultat de l’arrêt</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Échec de l’envoi</value></data>
@@ -596,7 +597,7 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Chargement de l’image…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrer par nom ou coffre</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Mode de saisie</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Impossible de confirmer l’enregistrement. Fermez cette fenêtre et vérifiez l’état actuel.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Saisie d’un secret</value></data>
@@ -892,7 +893,7 @@ Je veux configurer ça</value></data>
   <data name="TerminalsView_Render_14" xml:space="preserve"><value>Connexion</value></data>
   <data name="TerminalsView_Render_16" xml:space="preserve"><value>Vérification…</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Tester la connexion</value></data>
-  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Le test ouvre puis ferme aussitôt une connexion SSH, sans lancer de席 de membre.</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Brève connexion SSH unique. Aucun siège de membre ne démarre.</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>État de la connexion</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>La clé d’hôte identifie cet appareil. Elle est approuvée seulement si son empreinte correspond à celle lue sur l’appareil.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Clés</value></data>

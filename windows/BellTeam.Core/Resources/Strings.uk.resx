@@ -826,7 +826,7 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Придбайте на iPhone, iPad або Mac і ввійдіть на цьому сервері.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Перший місяць безплатно</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Керувати або скасувати</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Підписка не поновиться. Діє до {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Підписка не поновиться. Діє до {0:g}.</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Для цієї програми потрібна підписка. Щоб користуватися безплатно, самостійно зберіть її з опублікованого вихідного коду.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 єн/міс. (з податком)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Придбати</value></data>

@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam लॉगिन माहिती वाचत आहे</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>लॉगिन माहिती उघडली नाही. WebView2 Runtime आणि पत्ता तपासून पुन्हा उघडा.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>लॉगिन उघडत आहे…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>BellTeam पुन्हा उघडल्यावर भाषा बदलेल.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>भाषा जतन करता आली नाही.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>भाषा</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>सिस्टमप्रमाणे</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>संदर्भ</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} यांची शिफारस: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>रद्द करा</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>पुन्हा</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>बाहेरून</value></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>पूर्ण मजकूर लोड झाला नाही. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>कृतीचा निकाल पडताळता आला नाही. स्थिती रिफ्रेश करून तपासा.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>{0}ची सध्याची कृती थांबवा</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>{0}ला संदेश पाठवा</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>अपडेट उपलब्ध आहे. अपडेट उघडा</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>थांबवण्याचा निकाल</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>संदेश पाठवता आला नाही</value></data>
@@ -596,7 +597,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>चित्र लोड होत आहे…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>नाव किंवा व्हॉल्टनुसार गाळा</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>नोंद पद्धत</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>नोंदणी झाली का हे तपासता आले नाही. हे बंद करा आणि सद्यस्थिती तपासा.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · गुप्त माहिती भरा</value></data>

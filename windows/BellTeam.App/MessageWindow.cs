@@ -14,9 +14,13 @@ public sealed class MessageWindow : ObservableCollection<MessageItem>
     public MessageWindow(ObservableCollection<MessageItem> source)
     {
         this.source = source;
-        source.CollectionChanged += (_, args) => { if (args.Action == NotifyCollectionChangedAction.Reset && source.Count == 0) size = Step; Sync(); };
+        sourceChanged = (_, args) => { if (args.Action == NotifyCollectionChangedAction.Reset && source.Count == 0) size = Step; Sync(); };
+        source.CollectionChanged += sourceChanged;
         Sync();
     }
+    private readonly NotifyCollectionChangedEventHandler sourceChanged;
+    // The window that shows this list is replaced on a language switch; the old list must stop following the shared source.
+    public void Detach() => source.CollectionChanged -= sourceChanged;
     public bool HasHidden => source.Count > Count;
     public void Grow() { size += Step; Sync(); }
     // The window holds at least this row.

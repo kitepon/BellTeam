@@ -826,7 +826,7 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Vásároljon iPhone-on, iPaden vagy Macen, majd jelentkeztesse be ezt a szervert.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Az első hónap ingyenes</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Előfizetés kezelése és lemondása</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Nem újul meg. Eddig használható: {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Nem újul meg. Eddig használható: {0:g}.</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Az alkalmazáshoz előfizetés szükséges. Ingyenes használathoz építse meg saját maga a nyilvános forráskódból.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/hó (áfával)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Vásárlás</value></data>
@@ -1036,7 +1036,7 @@
   <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>Csatlakozva · új üzenetek fogadása</value></data>
   <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>Az új üzenetek fogadása leállt.</value></data>
   <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>Újracsatlakozás az új üzenetekhez…</value></data>
-  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>ベル</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>Bell</value></data>
   <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>Mesterséges előnézeti adatok</value></data>
   <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>A Windows app ellenőrzése</value></data>
   <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>Technológiai partner</value></data>

@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Leser BellTeam-pålogging</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Kunne ikke åpne påloggingsdata. Sjekk WebView2 Runtime og adressen, og prøv igjen.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Åpner pålogging …</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Språkbyttet vises når du åpner BellTeam på nytt.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Kunne ikke lagre språk. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Språk</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Følg systemet</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Bakgrunn</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} anbefaler: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Avbryt</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Prøv igjen</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Eksternt</value></data>
@@ -368,6 +367,8 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Kunne ikke laste hele teksten. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Kunne ikke bekrefte resultatet. Oppdater statusen og sjekk igjen.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Stopp det {0} gjør</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Send melding til {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Oppdatering tilgjengelig. Åpne oppdatering</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Stoppresultat</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Sendefeil</value></data>
@@ -596,7 +597,7 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Laster bildet…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrer på navn eller hvelv</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Inndatametode</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Kunne ikke bekrefte registreringen. Lukk og sjekk gjeldende status.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Oppgi hemmelighet</value></data>
@@ -832,7 +833,7 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>Del med</value></data>
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Kunne ikke koble til det åpne vinduet. {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-これセットアップしたい</value></data>
+Jeg vil sette opp dette</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>Kunne ikke kopiere. {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Alltid med teamet ditt.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Logg inn</value></data>

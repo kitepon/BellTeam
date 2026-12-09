@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Зчитування даних входу BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Не вдалося відкрити дані входу. Перевірте WebView2 Runtime й адресу та спробуйте ще раз.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Відкриваємо вхід…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Щоб змінити мову, відкрийте BellTeam знову.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Не вдалося зберегти мову.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Мова</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Як у системі</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Контекст</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Рекомендація ({0}): {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Скасувати</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Ще раз</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Ззовні</value></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Не вдалося завантажити весь текст. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Не вдалося підтвердити результат дії. Оновіть стан і перевірте його.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Зупинити поточну дію {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Написати {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Є оновлення. Відкрити</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Результат зупинки</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Помилка надсилання</value></data>
@@ -596,7 +597,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Завантажуємо зображення…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Фільтр за назвою чи сховищем</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Спосіб введення</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Не вдалося перевірити реєстрацію. Закрийте вікно й перевірте поточний стан.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Введення секрету</value></data>

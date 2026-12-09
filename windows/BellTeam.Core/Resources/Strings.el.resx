@@ -826,7 +826,7 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Αγοράστε από iPhone, iPad ή Mac και συνδέστε αυτόν τον διακομιστή.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>1ος μήνας δωρεάν</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Διαχείριση ή ακύρωση</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Δεν θα ανανεωθεί. Ισχύει έως {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Δεν θα ανανεωθεί. Ισχύει έως {0:g}.</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Αυτή η εφαρμογή απαιτεί συνδρομή. Για δωρεάν χρήση, δημιουργήστε τη δική σας έκδοση από τον δημόσιο πηγαίο κώδικα.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/μήνα (με φόρο)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Αγορά</value></data>

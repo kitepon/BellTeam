@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Načítání přihlášení BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Přihlašovací údaje se nepodařilo otevřít. Ověřte WebView2 Runtime a adresu a zkuste to znovu.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Otevírá se přihlášení…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Změna jazyka se projeví po restartu BellTeam.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Jazyk nelze uložit. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Jazyk</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Podle systému</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Kontext</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Doporučení ({0}): {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Zrušit</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Znovu</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Zvenčí</value></data>
@@ -368,6 +367,8 @@ Ukončení oznámení se také nezdařilo. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Celý text se nepodařilo načíst. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Výsledek akce se nepodařilo ověřit. Obnovte zobrazení a zkontrolujte aktuální stav.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Zastavit aktuální činnost – {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Poslat zprávu – {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Je dostupná aktualizace. Otevřít aktualizaci</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Výsledek zastavení</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Chyba odeslání</value></data>
@@ -596,7 +597,7 @@ Ukončení oznámení se také nezdařilo. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Načítám obrázek…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrovat podle názvu či trezoru</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Způsob zadání</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Registraci se nepodařilo ověřit. Zavřete okno a zkontrolujte aktuální stav.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Zadání tajných údajů</value></data>

@@ -826,7 +826,7 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Kupite na uređaju iPhone, iPad ili Mac pa prijavite ovaj server.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Prvi mjesec besplatno</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Upravljaj ili otkaži</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Nema sljedeće obnove. Možete koristiti do {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Nema sljedeće obnove. Možete koristiti do {0:g}.</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Za ovu aplikaciju potrebna je pretplata. Za besplatno korištenje sami je izgradite iz javnog izvornog koda.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 JPY mjesečno (s porezom)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Kupi</value></data>

@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Baca maklumat log masuk BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Maklumat log masuk gagal dibuka. Semak WebView2 Runtime dan alamat, lalu buka semula.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Membuka skrin log masuk…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Buka semula BellTeam untuk menukar bahasa paparan.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Gagal menyimpan bahasa. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Bahasa</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Ikut sistem</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Latar belakang</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Saranan {0}: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Batal</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Cuba lagi</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Dari luar</value></data>
@@ -368,6 +367,8 @@ Proses menghentikan pemberitahuan juga gagal. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Gagal memuatkan teks penuh. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Hasil tindakan tidak dapat disahkan. Muat semula status untuk menyemaknya.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Hentikan tindakan {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Hantar mesej ke {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Kemas kini tersedia. Buka kemas kini</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Hasil henti</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Gagal dihantar</value></data>
@@ -596,7 +597,7 @@ Proses menghentikan pemberitahuan juga gagal. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Memuatkan imej…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Tapis ikut nama atau peti simpanan</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Kaedah input</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Pendaftaran tidak dapat disahkan. Tutup dan semak status terkini.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Masukkan maklumat rahsia</value></data>

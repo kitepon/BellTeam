@@ -79,8 +79,8 @@ public enum HarnessTone { Muted, Good, Warning }
 // State text and action label of one AI-authentication row in the AI settings card (Mac HarnessAuthenticationRow).
 public sealed record HarnessRowState(string Title, HarnessTone Tone, string Action)
 {
-    public static readonly HarnessRowState Checking = new(CoreStrings.SettingsModels_Checking_1, HarnessTone.Muted, CoreStrings.SettingsModels_Checking_2);
-    public static readonly HarnessRowState Unavailable = new(CoreStrings.SettingsModels_RowText_2, HarnessTone.Warning, CoreStrings.SettingsModels_Checking_2);
+    public static HarnessRowState Checking => new(CoreStrings.SettingsModels_Checking_1, HarnessTone.Muted, CoreStrings.SettingsModels_Checking_2);
+    public static HarnessRowState Unavailable => new(CoreStrings.SettingsModels_RowText_2, HarnessTone.Warning, CoreStrings.SettingsModels_Checking_2);
     // An unreadable status is shown as unavailable, never as 未認証.
     public static HarnessRowState From(string? status, bool? reloginSupported) => status switch
     {

@@ -826,7 +826,7 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Beli di iPhone, iPad, atau Mac, lalu masuk ke server ini.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Bulan pertama gratis</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Kelola atau batalkan</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Tidak akan diperpanjang. Dapat digunakan hingga {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Tidak akan diperpanjang. Dapat digunakan hingga {0:g}.</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Aplikasi ini memerlukan langganan. Untuk menggunakannya gratis, gunakan versi yang Anda build sendiri dari kode sumber publik.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 yen/bulan (termasuk pajak)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Beli</value></data>

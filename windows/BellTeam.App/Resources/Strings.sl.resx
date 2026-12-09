@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Branje prijavnih podatkov BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Prijavnih podatkov ni bilo mogoče odpreti. Preverite WebView2 Runtime in naslov ter poskusite znova.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Odpiranje prijave…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Sprememba jezika se uveljavi ob ponovnem zagonu BellTeam.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Jezika ni bilo mogoče shraniti.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Jezik</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Po sistemu</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Ozadje</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Predlog ({0}): {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Prekliči</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Poskusi znova</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Od zunaj</value></data>
@@ -368,6 +367,8 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Besedila ni bilo mogoče naložiti. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Izida ni bilo mogoče potrditi. Osvežite stanje in ga preverite.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Ustavi trenutno dejanje za {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Pošlji sporočilo za {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Na voljo je posodobitev. Odpri jo.</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Izid ustavitve</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Napaka pri pošiljanju</value></data>
@@ -596,7 +597,7 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Nalaganje slike…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtriraj po imenu ali trezorju</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Način vnosa</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Registracije ni bilo mogoče potrditi. Zaprite okno in preverite trenutno stanje.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Vnos skrivnosti</value></data>

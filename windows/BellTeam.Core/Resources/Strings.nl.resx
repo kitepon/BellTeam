@@ -826,7 +826,7 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Koop via een iPhone, iPad of Mac en meld deze server aan.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Eerste maand gratis</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Abonnement beheren/opzeggen</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Wordt niet verlengd. Te gebruiken tot {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Wordt niet verlengd. Te gebruiken tot {0:g}.</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Voor deze app is een abonnement nodig. Bouw de app zelf vanuit de openbare broncode om hem gratis te gebruiken.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>¥ 980/maand (incl. btw)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Kopen</value></data>

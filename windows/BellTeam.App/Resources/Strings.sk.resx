@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Načítanie prihlasovacích údajov BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Prihlasovacie údaje sa nepodarilo otvoriť. Skontrolujte WebView2 Runtime aj adresu a skúste znova.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Otvára sa prihlásenie…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Zmena jazyka sa prejaví po opätovnom otvorení aplikácie BellTeam.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Jazyk sa nepodarilo uložiť.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Jazyk</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Podľa systému</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Kontext</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} odporúča: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Zrušiť</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Skúsiť znova</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Zvonka</value></data>
@@ -368,6 +367,8 @@ Nepodarilo sa ani dokončiť vypínanie oznámení. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Celý text sa nenačítal. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Výsledok operácie sa nepodarilo overiť. Obnovte stav a skontrolujte ho.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Zastaviť aktuálnu činnosť {0}</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Poslať správu pre {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Dostupná aktualizácia. Otvoriť aktualizáciu</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Výsledok zastavenia</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Chyba odoslania</value></data>
@@ -596,7 +597,7 @@ Nepodarilo sa ani dokončiť vypínanie oznámení. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Načítava sa obrázok…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrovať podľa názvu či trezora</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Spôsob zadania</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Výsledok registrácie sa nepodarilo overiť. Zavrite okno a skontrolujte aktuálny stav.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Zadanie tajných údajov</value></data>

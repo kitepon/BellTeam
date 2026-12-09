@@ -18,7 +18,6 @@ internal static class AppStrings
     public static string AccessLogin_WithBrowserAsync_1 => Get("AccessLogin_WithBrowserAsync_1");
     public static string AccessLogin_WithBrowserAsync_2 => Get("AccessLogin_WithBrowserAsync_2");
     public static string AccessLogin_status_1 => Get("AccessLogin_status_1");
-    public static string AppLanguage_Restart => Get("AppLanguage_Restart");
     public static string AppLanguage_SaveFailed(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("AppLanguage_SaveFailed"), a0);
     public static string AppLanguage_Section => Get("AppLanguage_Section");
     public static string AppLanguage_System => Get("AppLanguage_System");
@@ -364,6 +363,8 @@ internal static class AppStrings
     public static string MachineCards_Opened_1 => Get("MachineCards_Opened_1");
     public static string MachineCards_Opened_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MachineCards_Opened_2"), a0);
     public static string MachineCards_SendAsync_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MachineCards_SendAsync_1"), a0);
+    public static string MainWindow_StopBot_Format => Get("MainWindow_StopBot_Format");
+    public static string MainWindow_Welcome_Format => Get("MainWindow_Welcome_Format");
     public static string MainWindow_AutomationProperties_Name_1 => Get("MainWindow_AutomationProperties_Name_1");
     public static string MainWindow_AutomationProperties_Name_1_10 => Get("MainWindow_AutomationProperties_Name_1_10");
     public static string MainWindow_AutomationProperties_Name_1_11 => Get("MainWindow_AutomationProperties_Name_1_11");

@@ -826,7 +826,7 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Köp på iPhone, iPad eller Mac och logga in den här servern.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Första månaden gratis</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Hantera eller avsluta</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Förnyas inte. Kan användas till {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Förnyas inte. Kan användas till {0:g}.</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Den här appen kräver en prenumeration. Använd den gratis genom att själv bygga den från den publicerade källkoden.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 yen/mån. (inkl. moms)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Köp</value></data>
@@ -1036,7 +1036,7 @@
   <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>Ansluten · tar emot nytt</value></data>
   <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>Mottagningen har stoppats.</value></data>
   <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>Återansluter för nytt…</value></data>
-  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>ベル</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>Bell</value></data>
   <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>Testdata för förhandsvisning</value></data>
   <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Kontrollerar Windows-appen</value></data>
   <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>Teknisk partner</value></data>

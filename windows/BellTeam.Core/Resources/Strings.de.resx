@@ -826,7 +826,7 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Kaufen Sie es auf iPhone, iPad oder Mac und melden Sie diesen Server an.</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Erster Monat gratis</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>Abo verwalten/kündigen</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Keine weitere Verlängerung. Nutzbar bis {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Keine weitere Verlängerung. Nutzbar bis {0:g}.</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Diese App erfordert ein Abo. Zur kostenlosen Nutzung können Sie sie selbst aus dem veröffentlichten Quellcode bauen.</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>980 Yen/Monat (inkl. MwSt.)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Kaufen</value></data>

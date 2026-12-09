@@ -548,7 +548,7 @@
   <data name="QueueState_Line_1" xml:space="preserve"><value>পাঠানোর অপেক্ষায়</value></data>
   <data name="QueueState_Line_2" xml:space="preserve"><value>চলছে</value></data>
   <data name="QueueState_Sent_1" xml:space="preserve"><value>থামানোর নির্দেশ পাঠানো হয়েছে।কথোপকথন চালিয়ে যেতে পারেন।</value></data>
-  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>থামানোর ফল যাচাই করা যায়নি।অবস্থা দেখে আবার操作 করুন।</value></data>
+  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>বন্ধের ফল নিশ্চিত হয়নি। অবস্থা দেখে কাজ করুন।</value></data>
   <data name="RunningExclusions_Empty_1" xml:space="preserve"><value>চলমান হিসেবে বাদ দেওয়া কোনো কাজ নেই।</value></data>
   <data name="RunningExclusions_Entries_1" xml:space="preserve"><value>অনুমোদন {0}</value></data>
   <data name="RunningExclusions_Entries_2" xml:space="preserve"><value>অনুমোদিত</value></data>
@@ -635,7 +635,7 @@
   <data name="SettingsModels_StatusText_1" xml:space="preserve"><value>এখন সবাই কাজ করতে প্রস্তুত।</value></data>
   <data name="SettingsModels_StatusText_2" xml:space="preserve"><value>সবাইকে থামার নির্দেশ পাঠানো হচ্ছে।</value></data>
   <data name="SettingsModels_StatusText_3" xml:space="preserve"><value>সবাইকে থামার নির্দেশ পাঠানো হয়েছে। OFF করলে আবার অনুরোধ নেওয়া হবে।</value></data>
-  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>থেমেছে কি না যাচাই করা যায়নি।全体停止 ON-ই আছে।</value></data>
+  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>বন্ধ হয়েছে কি না জানা যায়নি। সব বন্ধের সেটিং ON আছে।</value></data>
   <data name="SettingsModels_UnconfirmedText_1" xml:space="preserve"><value>থেমেছে বলে যাচাই করা যায়নি এমন সদস্য: {0} জন</value></data>
   <data name="SettingsStatus_Ai_1" xml:space="preserve"><value>AI প্রমাণীকরণের অবস্থা যাচাই করা যায়নি</value></data>
   <data name="SettingsStatus_Ai_10" xml:space="preserve"><value>{0}-এর প্রমাণীকরণ যাচাই হচ্ছে{1}</value></data>
@@ -708,7 +708,7 @@
   <data name="SettingsStatus_Rules_3" xml:space="preserve"><value>এখনো কোনো নিয়ম নেই</value></data>
   <data name="SettingsStatus_Rules_5" xml:space="preserve"><value>{0}টি নিয়ম</value></data>
   <data name="SettingsStatus_Rules_6" xml:space="preserve"><value>{0} লাইনের নিয়ম</value></data>
-  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>全体停止-এর অবস্থা লোড করা যায়নি</value></data>
+  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>সব বন্ধের অবস্থা লোড হয়নি</value></data>
   <data name="SettingsStatus_SummaryAgent_1" xml:space="preserve"><value>এখনো বাছা হয়নি</value></data>
   <data name="SettingsStatus_SummaryAgent_3" xml:space="preserve"><value>পদক্ষেপ দরকার</value></data>
   <data name="SettingsStatus_Terminals_1" xml:space="preserve"><value>Device-এর তালিকা যাচাই করা যায়নি</value></data>
@@ -826,7 +826,7 @@
   <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone・iPad・Mac-এ কিনে এই সার্ভারটিকে লগ ইন করান।</value></data>
   <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>প্রথম মাস বিনামূল্যে</value></data>
   <data name="Subscription_Manage_1" xml:space="preserve"><value>সাবস্ক্রিপশন পরিচালনা/বাতিল</value></data>
-  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>আর নবায়ন হবে না। {0:yyyy年M月d日 H:mm} পর্যন্ত ব্যবহার করা যাবে।</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>আর নবায়ন হবে না। {0:g} পর্যন্ত ব্যবহার করা যাবে।</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>এই অ্যাপের জন্য সাবস্ক্রিপশন প্রয়োজন। বিনামূল্যে ব্যবহার করতে প্রকাশিত সোর্স কোড থেকে নিজে বিল্ড করুন।</value></data>
   <data name="Subscription_Price_1" xml:space="preserve"><value>মাসে 980 ইয়েন (করসহ)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>কিনুন</value></data>
@@ -1049,12 +1049,12 @@
   <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>কাজে ব্যস্ত</value></data>
   <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>অনলাইন・অপেক্ষায়</value></data>
   <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>অফলাইন</value></data>
-  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Windows版でも、会話を読みやすくしたい。</value></data>
-  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**画像・カードの表示確認です。**</value></data>
-  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>確認用の入力</value></data>
-  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>どちらから始めましょうか。</value></data>
-  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>画像を確認</value></data>
-  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>会話を書き出す</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Windows সংস্করণেও চ্যাট পড়া সহজ করতে চাই।</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**ছবি ও কার্ড দেখানোর পরীক্ষা।**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>পরীক্ষার ইনপুট</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>কোনটা দিয়ে শুরু করি?</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>ছবি দেখুন</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>কথোপকথন রপ্তানি</value></data>
   <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
 {1}
 

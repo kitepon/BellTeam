@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam giriş bilgilerini okuma</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Giriş bilgileri açılamadı. WebView2 Runtime ve adresi kontrol edip yeniden açın.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Giriş ekranı açılıyor…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Dil değişikliği BellTeam yeniden açılınca uygulanır.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Dil kaydedilemedi. {0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Dil</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Sistem dili</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Bağlam</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} öneriyor: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Vazgeç</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Tekrar dene</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Dış kaynaklı</value></data>
@@ -368,6 +367,8 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Tam metin yüklenemedi. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>İşlem sonucu doğrulanamadı. Durumu yenileyip kontrol edin.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>{0} işlemini durdur</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>{0} için mesaj yaz</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Güncelleme var. Aç</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Durdurma sonucu</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Gönderim hatası</value></data>
@@ -596,7 +597,7 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Görsel yükleniyor…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Ada veya kasaya göre filtrele</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Giriş yöntemi</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Kayıt sonucu doğrulanamadı. Pencereyi kapatıp son durumu kontrol edin.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Gizli bilgi girişi</value></data>

@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam belépési adatok olvasása</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>A belépési adatok nem nyithatók meg. Ellenőrizze a WebView2 Runtime-ot és a címet, majd próbálja újra.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Belépési ablak megnyitása…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>A nyelvváltás a BellTeam újranyitásakor lép életbe.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>A nyelv mentése sikertelen.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Nyelv</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Rendszer nyelve</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Háttér</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} ajánlása: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Mégse</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Újra</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Külső</value></data>
@@ -368,6 +367,8 @@ Az értesítések leállítása is sikertelen. {0}</value></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>A teljes szöveg nem töltődött be. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Az eredmény nem ellenőrizhető. Frissítsd az állapotot az ellenőrzéshez.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>{0} leállítása</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Üzenet neki: {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Új frissítés. Frissítések megnyitása</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Leállítás eredménye</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Küldési hiba</value></data>
@@ -596,7 +597,7 @@ Az értesítések leállítása is sikertelen. {0}</value></data>
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Kép betöltése…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Szűrés név vagy tároló szerint</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Beviteli mód</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>A rögzítés eredménye nem ellenőrizhető. Zárja be az ablakot, és ellenőrizze az aktuális állapotot.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Titkos adat megadása</value></data>

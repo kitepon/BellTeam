@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam ಲಾಗಿನ್ ವಿವರಗಳನ್ನು ಓದಲಾಗುತ್ತಿದೆ</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>ಲಾಗಿನ್ ವಿವರಗಳನ್ನು ತೆರೆಯಲಾಗಲಿಲ್ಲ. WebView2 Runtime ಮತ್ತು ಸಂಪರ್ಕ ವಿಳಾಸ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ತೆರೆಯಿರಿ.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>ಲಾಗಿನ್ ಪರದೆ ತೆರೆಯುತ್ತಿದೆ…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>BellTeam ಮತ್ತೆ ತೆರೆದಾಗ ಭಾಷೆ ಬದಲಾಗುತ್ತದೆ.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>ಭಾಷೆ ಉಳಿಸಲಾಗಲಿಲ್ಲ.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>ಭಾಷೆ</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>ಸಿಸ್ಟಂ ಪ್ರಕಾರ</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>ಹಿನ್ನೆಲೆ</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} ಅವರ ಶಿಫಾರಸು: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>ರದ್ದು</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>ಹೊರಗಿನಿಂದ</value></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>ಪೂರ್ಣ ಪಠ್ಯ ಲೋಡ್ ಆಗಲಿಲ್ಲ. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>ಕ್ರಿಯೆಯ ಫಲಿತಾಂಶ ಖಚಿತವಾಗಲಿಲ್ಲ. ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಿ ಪರಿಶೀಲಿಸಿ.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>{0} ಅವರ ಈಗಿನ ಕೆಲಸ ನಿಲ್ಲಿಸಿ</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>{0}ಗೆ ಸಂದೇಶ ಕಳುಹಿಸಿ</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>ನವೀಕರಣ ಲಭ್ಯ. ತೆರೆಯಿರಿ</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>ನಿಲ್ಲಿಸಿದ ಫಲಿತಾಂಶ</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>ಕಳುಹಿಸುವಿಕೆ ವಿಫಲ</value></data>
@@ -596,7 +597,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>ಚಿತ್ರ ಲೋಡ್ ಆಗುತ್ತಿದೆ…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>ಹೆಸರು ಅಥವಾ ವಾಲ್ಟ್‌ನಿಂದ ಶೋಧಿಸಿ</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>ನಮೂದು ವಿಧಾನ</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>ನೋಂದಣಿ ಫಲಿತಾಂಶ ಖಚಿತವಾಗಲಿಲ್ಲ. ಮುಚ್ಚಿ, ಇತ್ತೀಚಿನ ಸ್ಥಿತಿ ನೋಡಿ.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · ರಹಸ್ಯ ಮಾಹಿತಿ ನಮೂದು</value></data>
@@ -832,7 +833,7 @@
   <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>ಸ್ವೀಕರಿಸುವವರು</value></data>
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>ಈಗಾಗಲೇ ತೆರೆದಿರುವ ವಿಂಡೋಗೆ ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ. {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-これセットアップしたい</value></data>
+ಇದನ್ನು ಸೆಟಪ್ ಮಾಡಬೇಕು</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>ನಕಲಿಸಲು ಆಗಲಿಲ್ಲ. {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>ನಿಮ್ಮ ತಂಡದ ಜೊತೆ, ಸದಾ.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>ಲಾಗಿನ್ ಮಾಡಿ ಪ್ರಾರಂಭಿಸಿ</value></data>

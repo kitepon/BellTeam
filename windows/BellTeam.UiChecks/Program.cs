@@ -16,7 +16,7 @@ public static class UiChecks {
   [STAThread] public static void Main(string[] args) {
     var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }; app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/BellTeam;component/Theme.xaml") });
     var dispatcher = Dispatcher.CurrentDispatcher; SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(dispatcher));
-    dispatcher.BeginInvoke(async () => { try { if (args is ["--access-cookie", var action, var profile]) await AccessCookieCheck.Run([action,profile]); else if (args is ["--notification-register"]) await NativeNotificationCheck.RunAsync(); else if (args is ["--notification-silent"]) await NativeNotificationCheck.RunAsync(showSilently:true); else if (args.Length == 0) await Run(); else throw new ArgumentException("引数は --access-cookie <write|read|clear|empty> <試験プロファイル> または --notification-register です。"); } catch (Exception error) { Console.Error.WriteLine(error); Environment.ExitCode = 1; } finally { app.Shutdown(); dispatcher.InvokeShutdown(); } });
+    dispatcher.BeginInvoke(async () => { try { if (args is ["--access-cookie", var action, var profile]) await AccessCookieCheck.Run([action,profile]); else if (args is ["--live-language"]) await LiveLanguageCheck(); else if (args is ["--notification-register"]) await NativeNotificationCheck.RunAsync(); else if (args is ["--notification-silent"]) await NativeNotificationCheck.RunAsync(showSilently:true); else if (args.Length == 0) await Run(); else throw new ArgumentException("引数は --access-cookie <write|read|clear|empty> <試験プロファイル> または --notification-register です。"); } catch (Exception error) { Console.Error.WriteLine(error); Environment.ExitCode = 1; } finally { app.Shutdown(); dispatcher.InvokeShutdown(); } });
     Dispatcher.Run();
   }
   private static async Task Run() {
@@ -492,4 +492,87 @@ public static class UiChecks {
   private static IEnumerable<T> Descendants<T>(DependencyObject root) where T:DependencyObject { for(var index=0;index<VisualTreeHelper.GetChildrenCount(root);index++){var child=VisualTreeHelper.GetChild(root,index);if(child is T match)yield return match;foreach(var item in Descendants<T>(child))yield return item;} }
   private sealed class GatedHandler(Func<HttpRequestMessage,Task<string>> response):HttpMessageHandler { protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)=>new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(await response(request),System.Text.Encoding.UTF8,"application/json")}; }
   private sealed class MockHandler(Func<HttpRequestMessage,string> response):HttpMessageHandler { protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)=>Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(response(request),System.Text.Encoding.UTF8,"application/json")}); }
+
+  // Owner 2026-12-09: switching the language rebuilds the windows without a restart and leaves no Japanese behind.
+  private static readonly System.Text.RegularExpressions.Regex Japanese = new(@"[぀-ヿ一-鿿]");
+  private static List<string> Texts(Window window, params Func<DependencyObject,bool>[] skip) {
+    var found = new List<string>(); if (window.Title is { Length: > 0 } title) found.Add(title);
+    void Walk(DependencyObject node) {
+      if (skip.Any(test => test(node))) return;
+      switch (node) {
+        case TextBlock block when block.Text.Length > 0: found.Add(block.Text); break;
+        case ContentControl { Content: string text } when text.Length > 0: found.Add(text); break;
+        case TextBox { IsReadOnly: true } box when box.Text.Length > 0: found.Add(box.Text); break;
+      }
+      if (node is FrameworkElement element) { if (element.ToolTip is string tip) found.Add(tip); var name = System.Windows.Automation.AutomationProperties.GetName(element); if (name.Length > 0) found.Add(name); var help = System.Windows.Automation.AutomationProperties.GetHelpText(element); if (help.Length > 0) found.Add(help); }
+      for (var index = 0; index < VisualTreeHelper.GetChildrenCount(node); index++) Walk(VisualTreeHelper.GetChild(node, index));
+    }
+    Walk(window); return found;
+  }
+  private static void Render(Window window, string path) {
+    var root = (FrameworkElement)window.Content; root.Measure(new Size(1280, 820)); root.Arrange(new Rect(0, 0, 1280, 820)); root.UpdateLayout();
+    var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(1280, 820, 96, 96, PixelFormats.Pbgra32); bitmap.Render(root);
+    var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder(); encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+    Directory.CreateDirectory(Path.GetDirectoryName(path)!); using var stream = File.Create(path); encoder.Save(stream);
+  }
+  private static async Task LiveLanguageCheck() {
+    var start = System.Globalization.CultureInfo.CurrentUICulture;
+    BellTeam.App.AppLanguage.Directory = Path.Combine(Path.GetTempPath(), "bell-live-language-" + Guid.NewGuid().ToString("N"));
+    System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("ja"); // the starting language of the check
+    var seen = new List<string>(); var time = DateTimeOffset.UtcNow;
+    using var workspace = new Workspace(origin => new BellApi(origin, BellTeam.App.AppLanguage.Wrap(new MockHandler(request => {
+      seen.Add(request.RequestUri!.AbsolutePath + " " + string.Join(",", request.Headers.AcceptLanguage.Select(value => value.Value)));
+      var path = request.RequestUri!.AbsolutePath;
+      object result = path switch {
+        "/api/session" => new { authenticated = true, authMode = "local" }, "/api/home/session" => new { },
+        "/api/setup" => new { phase = "ready", harness = (string?)null, harnesses = Array.Empty<object>(), guideBotId = (string?)null, complete = true, auth = (object?)null },
+        "/api/bots" => new { bots = new[] { new { id = "one", name = "Yuki", displayName = "Yuki", color = "indigo" } } },
+        "/api/rooms" => new { rooms = new[] { new { id = "r1", name = "Team", memberIds = new[] { "one" }, defaultBotId = "one", purpose = "" } } }, "/api/queue" => new { items = Array.Empty<object>() },
+        "/api/ratchet-rules" => new { builtin = new { text = "", rules = Array.Empty<object>() }, custom = new { text = "", hash = "h", rules = Array.Empty<object>() } },
+        "/api/owner" => new { owner = new { name = "Owner" } }, "/api/settings" => new { settings = Array.Empty<object>() },
+        _ when path.EndsWith("/schedules") => new { schedules = Array.Empty<object>() },
+        _ when path.EndsWith("/messages") => new MessagePage { Items = [new TimelineMessage { Id = "m1", At = time, Direction = "incoming", Message = "Hello" }], HasMore = false },
+        _ => new { }
+      };
+      return JsonSerializer.Serialize(result, BellApi.Json);
+    }))));
+    MainWindow Create() => new(workspace, persistPlacement: false);
+    Task Connect(MainWindow fresh, string server) => workspace.ConnectAsync(server, listen: false);
+    await workspace.ConnectAsync("http://localhost", listen: false);
+    var current = Create(); current.Show(); await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+    var before = Texts(current); Check(before.Any(text => Japanese.IsMatch(text)), "日本語の画面から日本語が見つかりません（検査が働いていません）。");
+    var culture = ""; var done = new TaskCompletionSource<MainWindow>();
+    App.ReplaceMain = async () => { culture = System.Globalization.CultureInfo.CurrentUICulture.Name; done.SetResult(current = await MainShell.ReplaceAsync(current, Create, workspace.Server, SettingsPage.Display, Connect)); };
+    async Task<T> On<T>(Func<T> work) => await Application.Current.Dispatcher.InvokeAsync(work).Task; // real handlers run as dispatcher callbacks, where the chosen culture lives
+    async Task Choose(string id) {
+      var old = current; done = new TaskCompletionSource<MainWindow>(); await On(() => { old.ShowSettings(SettingsPage.Display); return 0; }); await old.PageReady; await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+      var combo = await On(() => Descendants<ComboBox>(old).First(box => System.Windows.Automation.AutomationProperties.GetName(box) == AppStrings.AppLanguage_Section));
+      _ = Application.Current.Dispatcher.BeginInvoke(() => combo.SelectedValue = id); var fresh = await done.Task; await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); await fresh.PageReady;
+      Check(!ReferenceEquals(old, fresh) && old.Reloading && !old.IsVisible, "言語を切り替えても窓が作り直されていません。");
+      Check(Application.Current.Windows.OfType<MainWindow>().Count(window => window.IsVisible) == 1, "切り替え後に主窓が1つではありません。");
+      Check(fresh.SettingsPageWindow is not null, "切り替え後に設定の表示ページへ戻っていません。");
+    }
+    bool IsLanguageCombo(DependencyObject node) => node is ComboBox box && System.Windows.Automation.AutomationProperties.GetName(box) == AppStrings.AppLanguage_Section;
+    await Choose("en");
+    Check(culture == "en" && BellTeam.App.AppLanguage.Current == "en", $"切り替えで表示言語が英語になっていません。culture={culture} current={BellTeam.App.AppLanguage.Current}");
+    Check(seen.Any(line => line.EndsWith(" en")) && !seen.Last().EndsWith(" "), "切り替え後のAPI呼び出しにAccept-Language: enが付いていません。");
+    var all = new List<string>(); Directory.CreateDirectory("C:/Users/kite_/BellTeam-publish/i10");
+    foreach (var page in Enum.GetValues<SettingsPage>().Where(page => page != SettingsPage.Stop)) {
+      await On(() => { current.ShowSettings(page); return 0; }); await current.PageReady; await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); await Task.Delay(50);
+      var texts = await On(() => { var found = Texts(current, IsLanguageCombo); Render(current, $"C:/Users/kite_/BellTeam-publish/i10/en-settings-{page}.png"); return found; }); var bad = texts.Where(text => Japanese.IsMatch(text)).ToList(); all.AddRange(texts);
+      Check(bad.Count == 0, $"英語の設定「{page}」に日本語が残っています: " + string.Join(" | ", bad.Take(5)));
+    }
+    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+    var main = await On(() => { var found = Texts(current, IsLanguageCombo); Render(current, "C:/Users/kite_/BellTeam-publish/i10/en-main.png"); return found; });
+    var left = main.Where(text => Japanese.IsMatch(text)).ToList(); Check(left.Count == 0, "英語の主窓に日本語が残っています: " + string.Join(" | ", left.Take(8)));
+    foreach (var open in new Func<Window?>[] { () => current.ShowApprovals(), () => current.ShowLattice(), () => current.ShowWorkGraph() }) {
+      var window = await On(open); await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); await Task.Delay(100); if (window is null) continue;
+      var bad = (await On(() => { var found = Texts(window, IsLanguageCombo); Render(window, $"C:/Users/kite_/BellTeam-publish/i10/en-{window.GetType().Name}.png"); return found; })).Where(text => Japanese.IsMatch(text)).ToList();
+      Check(bad.Count == 0, $"英語の{window.GetType().Name}に日本語が残っています: " + string.Join(" | ", bad.Take(5))); window.Close();
+    }
+    await Choose("ko"); Check(BellTeam.App.AppLanguage.Current == "ko" && !(await On(() => Texts(current, IsLanguageCombo))).Any(text => Japanese.IsMatch(text)), "韓国語への2回目の切り替えが効いていません。");
+    await Choose(""); Check(culture == start.Name && BellTeam.App.AppLanguage.Current == "", "システムへ戻しても最初の言語に戻りません。");
+    current.Close(); App.ReplaceMain = null;
+    Console.WriteLine($"言語の切り替えを再起動なしで確認しました（英語・韓国語・システム。設定{all.Count}件の文に日本語なし）。");
+  }
 }

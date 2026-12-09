@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeamログイン情報の読み取り</value><comment> | sites: AccessLogin.cs:33 WithBrowserAsync: new HwndSourceParameters() {Width = 1, Height = 1} | ja chars: 19</comment></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>ログイン情報を開けませんでした。WebView2 Runtimeと接続先を確認して、開き直してください。</value><comment> | sites: AccessLogin.cs:39 WithBrowserAsync: new BellApiException() | ja chars: 52</comment></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>ログイン画面を開いています…</value><comment> | sites: AccessLogin.cs:53 status: Text = ...; {TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12)} | ja chars: 14</comment></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>言語の変更は、BellTeamを開き直すと画面に反映されます。</value><comment> | sites: SettingsPages.cs LanguageRow: FormSection() footer | ja chars: 31</comment></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>言語を保存できませんでした。{0}</value><comment>{0} = error text;  | sites: SettingsPages.cs LanguageRow: Banner() | ja chars: 17</comment></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>言語</value><comment> | sites: SettingsPages.cs LanguageRow: label and section header | ja chars: 2</comment></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>システムの設定に従う</value><comment> | sites: SettingsPages.cs LanguageRow: first choice, follow the OS | ja chars: 10</comment></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>背景</value><comment> | sites: ApprovalsWindow.cs:581 DetailColumn: Section() | ja chars: 2</comment></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0}の推奨：{1}</value><comment>{0} = origin.Who; {1} = rec.Label;  | sites: ApprovalsWindow.cs:584 DetailColumn: Text(13) | ja chars: 10</comment></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>やめる</value><comment> | sites: ApprovalsWindow.cs:383 DeviceStrip: Action() ; ApprovalsWindow.cs:424 LinkPanel: Act() ; ApprovalsWindow.cs:426 LinkPanel: Act() ; ApprovalsWindow.cs:693 AnswerArea: Action() (+4 more) | ja chars: 3</comment></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value><comment> | sites: ApprovalsWindow.cs:383 DeviceStrip: Key() | ja chars: 10</comment></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value><comment> | sites: ApprovalsWindow.cs:383 DeviceStrip: Key() | ja chars: 10</comment></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>もう一度</value><comment> | sites: ApprovalsWindow.cs:397 DeviceStrip: Line() ; MemberFolderView.cs:187 Retry: LinkButton() | ja chars: 4</comment></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value><comment> | sites: ApprovalsWindow.cs:543 DoneRows: Join() | ja chars: 1</comment></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>外部から</value><comment> | sites: ApprovalsWindow.cs:543 DoneRows: Join() | ja chars: 4</comment></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>全文を読み込めませんでした。{0}</value><comment>{0} = error.Message;  | sites: MachineCards.cs:103 Opened: failure.Text = ...;  | ja chars: 17</comment></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>操作の結果を確認できませんでした。現在の状態を更新して確認してください。
 {0}</value><comment>{0} = failure.Message;  | sites: MachineCards.cs:251 SendAsync: error.Text = ...;  ; RequestCards.cs:343 AnswerAsync: error.Text = ...;  | ja chars: 40</comment></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>{0}の今の動作を止める</value><comment>format for the stop button's accessible name | sites: MainWindow.xaml StopBot_Click</comment></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>{0}にメッセージを送る</value><comment>format for the message box's heading | sites: MainWindow.xaml composer</comment></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>更新があります。アップデートを開く</value><comment> | sites: MainWindow.xaml:15 &lt;Button&gt; AutomationProperties.Name; {x:Name=UpdateBadge, Padding=6, Margin=10,0,0,0} | ja chars: 17</comment></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>停止の結果</value><comment> | sites: MainWindow.xaml:81 &lt;TextBlock&gt; AutomationProperties.Name; {x:Name=StopNoticeText, FontSize=14, TextWrapping=Wrap} | ja chars: 5</comment></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>送信の失敗</value><comment> | sites: MainWindow.xaml:82 &lt;TextBlock&gt; AutomationProperties.Name; {FontSize=14, TextWrapping=Wrap, Margin=0,0,0,8} | ja chars: 5</comment></data>

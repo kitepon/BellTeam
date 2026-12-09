@@ -285,7 +285,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public string Profile => selected?.Bot is { } bot
         ? CoreStrings.Workspace_Profile_4(bot.DisplayName, (bot.Online ? CoreStrings.Workspace_ConversationSubtitle_1 : CoreStrings.Workspace_PresenceLabel_3), Empty(bot.Position), Empty(bot.ProfileText), Empty(bot.Personality), Empty(bot.SpeechStyle), Empty(bot.Role), bot.Harness, Empty(bot.Model, CoreStrings.UserRules_Label_9))
         : selected?.Room is { } room ? CoreStrings.Workspace_Profile_5(room.Name, Empty(room.Purpose), string.Join('\n', room.MemberIds.Select(id => all.FirstOrDefault(item => item.Target == new ChatTarget(id, false))?.Name ?? id))) : CoreStrings.Workspace_Profile_6;
-    private static string Empty(string value, string replacement = "未設定") => string.IsNullOrWhiteSpace(value) ? replacement : value;
+    private static string Empty(string value, string? replacement = null) => string.IsNullOrWhiteSpace(value) ? replacement ?? CoreStrings.PlanningModels_StatusText_4 : value;
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action<bool>? ScrollToBottom;
     // Raised once the server has accepted a send; the window uses it to close the touch keyboard.

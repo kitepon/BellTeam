@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam ലോഗിൻ വിവരങ്ങൾ വായിക്കുന്നു</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>ലോഗിൻ വിവരങ്ങൾ തുറക്കാനായില്ല. WebView2 Runtime-ഉം വിലാസവും പരിശോധിച്ച് വീണ്ടും തുറക്കുക.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>ലോഗിൻ പേജ് തുറക്കുന്നു…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>BellTeam വീണ്ടും തുറക്കുമ്പോൾ ഭാഷ മാറും.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>ഭാഷ സേവ് ചെയ്യാനായില്ല.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>ഭാഷ</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>സിസ്റ്റം അനുസരിച്ച്</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>പശ്ചാത്തലം</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} നൽകുന്ന ശുപാർശ: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>റദ്ദാക്കുക</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>വീണ്ടും ശ്രമിക്കുക</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>പുറത്തുനിന്ന്</value></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>മുഴുവൻ ലോഡ് ചെയ്യാനായില്ല. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>പ്രവർത്തനഫലം സ്ഥിരീകരിക്കാനായില്ല. പുതുക്കി നിലവിലെ സ്ഥിതി പരിശോധിക്കുക.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>{0} ഇപ്പോൾ ചെയ്യുന്നത് നിർത്തുക</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>{0} എന്നയാൾക്ക് സന്ദേശമയയ്ക്കുക</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>അപ്‌ഡേറ്റ് ലഭ്യമാണ്. അപ്‌ഡേറ്റ് തുറക്കുക</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>നിർത്തലിന്റെ ഫലം</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>അയയ്ക്കൽ പരാജയം</value></data>
@@ -596,7 +597,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>ചിത്രം ലോഡ് ചെയ്യുന്നു…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>പേരോ വോൾട്ടോ വച്ച് തിരയുക</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>നൽകുന്ന വിധം</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>രജിസ്ട്രേഷൻ ഫലം സ്ഥിരീകരിക്കാനായില്ല. അടച്ച് ഇപ്പോഴത്തെ നില പരിശോധിക്കുക.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · രഹസ്യവിവരം നൽകുക</value></data>

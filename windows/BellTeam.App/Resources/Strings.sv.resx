@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Läser inloggningsdata för BellTeam</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Kunde inte öppna inloggningsdata. Kontrollera WebView2 Runtime och adressen och öppna igen.</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>Öppnar inloggning…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>Språket ändras när du öppnar BellTeam igen.</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>Kunde inte spara språket.{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>Språk</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>Följ systemet</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Bakgrund</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} rekommenderar: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Avbryt</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Försök igen</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Utifrån</value></data>
@@ -368,6 +367,8 @@ Det gick heller inte att slutföra avstängningen av aviseringarna. {0}</value><
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>Kunde inte läsa in hela texten. {0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Kunde inte bekräfta resultatet. Uppdatera statusen och kontrollera igen.
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>Stoppa det {0} gör nu</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>Skicka meddelande till {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Uppdatering finns. Öppna uppdateringen.</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Resultat av stopp</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Kunde inte skicka</value></data>
@@ -596,7 +597,7 @@ Det gick heller inte att slutföra avstängningen av aviseringarna. {0}</value><
   <data name="RemoteImages_status_1" xml:space="preserve"><value>Läser in bilden…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrera på namn eller valv</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Inmatningssätt</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Kunde inte bekräfta registreringen. Stäng och kontrollera aktuell status.</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Ange en hemlighet</value></data>
@@ -832,7 +833,7 @@ Det gick heller inte att slutföra avstängningen av aviseringarna. {0}</value><
   <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>Dela till</value></data>
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Kunde inte ansluta för att öppna det befintliga fönstret. {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-これセットアップしたい</value></data>
+Jag vill sätta upp det här</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>Kunde inte kopiera. {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Alltid med ditt team.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Logga in och börja</value></data>

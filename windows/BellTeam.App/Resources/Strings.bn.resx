@@ -12,7 +12,6 @@
   <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam লগইন তথ্য পড়া</value></data>
   <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>লগইন তথ্য খোলেনি। WebView2 Runtime ও ঠিকানা দেখে আবার খুলুন।</value></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>লগইন পৃষ্ঠা খুলছে…</value></data>
-  <data name="AppLanguage_Restart" xml:space="preserve"><value>BellTeam আবার খুললে ভাষা বদলাবে।</value></data>
   <data name="AppLanguage_SaveFailed" xml:space="preserve"><value>ভাষা সেভ হয়নি।{0}</value></data>
   <data name="AppLanguage_Section" xml:space="preserve"><value>ভাষা</value></data>
   <data name="AppLanguage_System" xml:space="preserve"><value>সিস্টেম অনুযায়ী</value></data>
@@ -106,7 +105,7 @@
   <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>পটভূমি</value></data>
   <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0}-এর সুপারিশ: {1}</value></data>
   <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>বাতিল</value></data>
-  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:cancel</value></data>
   <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>আবার</value></data>
   <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
   <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>বাইরে থেকে</value></data>
@@ -368,6 +367,8 @@
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>পুরো লেখা লোড হয়নি।{0}</value></data>
   <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>কাজের ফল যাচাই করা যায়নি। বর্তমান অবস্থা রিফ্রেশ করে দেখুন।
 {0}</value></data>
+  <data name="MainWindow_StopBot_Format" xml:space="preserve"><value>{0} এর চলতি কাজ থামান</value></data>
+  <data name="MainWindow_Welcome_Format" xml:space="preserve"><value>{0} কে বার্তা পাঠান</value></data>
   <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>আপডেট আছে। আপডেট খুলুন</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>থামানোর ফল</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>পাঠানো ব্যর্থ</value></data>
@@ -596,7 +597,7 @@
   <data name="RemoteImages_status_1" xml:space="preserve"><value>ছবি লোড হচ্ছে…</value></data>
   <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
   <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>নাম বা ভল্ট দিয়ে ছাঁকুন</value></data>
-  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://vault/item/field</value></data>
   <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>ইনপুট পদ্ধতি</value></data>
   <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>নিবন্ধন নিশ্চিত করা যায়নি। বন্ধ করে সর্বশেষ অবস্থা দেখুন।</value></data>
   <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · গোপন তথ্য দিন</value></data>

@@ -7,7 +7,7 @@ using BellTeam.Core;
 namespace BellTeam.App;
 
 // The in-app language (Owner 2026-12-09): "" follows the OS; otherwise one id of config/i18n-locales.json (dotnet ids), shown by its own name.
-// It lives in its own file, not in LocalSettings (Core is shared with Linux). The UI language applies at the next start; Accept-Language follows at once.
+// It lives in its own file, not in LocalSettings (Core is shared with Linux). A choice changes the UI language and Accept-Language at once (MainShell rebuilds the windows).
 internal static class AppLanguage
 {
     public static readonly (string Id, string Name)[] Choices =
@@ -58,6 +58,8 @@ internal static class AppLanguage
     ];
     public static string Directory { get; set; } = SettingsStore.UserDirectory;
     public static string Current { get; private set; } = "";
+    // The UI language the process started with: what "System" returns to after another language was chosen.
+    private static readonly CultureInfo SystemCulture = CultureInfo.CurrentUICulture;
     private static string FilePath => Path.Combine(Directory, "language.txt");
 
     // shortcut: an id no longer in Choices reads as System, upgrade if a language is ever withdrawn and the Owner must be told.
@@ -69,9 +71,11 @@ internal static class AppLanguage
     public static void Load()
     {
         Current = Stored();
-        if (Current.Length == 0) return;
-        CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(Current);
+        if (Current.Length != 0) SetCulture();
     }
+    // A choice made while the app runs: stored, and the UI language changes at once (the caller then rebuilds the windows, MainShell).
+    public static void Apply(string id) { Save(id); SetCulture(); }
+    private static void SetCulture() => CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture = Current.Length == 0 ? SystemCulture : CultureInfo.GetCultureInfo(Current);
     public static void Save(string id)
     {
         if (id.Length != 0 && Choices.All(choice => choice.Id != id)) throw new ArgumentException(id, nameof(id));
@@ -79,6 +83,7 @@ internal static class AppLanguage
         File.WriteAllText(FilePath, id); Current = id;
     }
 
+    public static HttpMessageHandler Wrap(HttpMessageHandler inner) => new AcceptLanguageHandler(inner);
     public static BellApi Api(Uri origin, CookieContainer? cookies = null, string? sessionToken = null) => new(origin, new AcceptLanguageHandler(new HttpClientHandler { AllowAutoRedirect = false, CookieContainer = cookies ?? new CookieContainer() })) { SessionToken = sessionToken };
 
     private sealed class AcceptLanguageHandler(HttpMessageHandler inner) : DelegatingHandler(inner)
