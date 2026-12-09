@@ -1,5 +1,5 @@
 // Remote seats (docs/architecture/modules/execution/remote-seat.md, Owner ruling 2026-11-09: ONE launch path). A Bot whose
-// member record names a terminal launches through the same Aiterm agent_launch with terminals' target and its projectRoot;
+// member record names a terminal launches through the same Aiterm agent_launch with the terminal's resolved Bot directory;
 // every later call is the same session call as a local seat. This module only adds the launch inputs, the asleep-terminal
 // queue edge, the seat credential and C7 (Throughline) for the transcript that stays on the terminal.
 import { authenticationPreflightCodes, authenticationPreflightFailure, launchRefusal } from './agent-launch-error.mjs'
@@ -20,7 +20,8 @@ const gitIdentityEnv = () => {
 const REACHABILITY = new Set(['TERMINAL_UNAVAILABLE', 'CREDENTIAL_UNAVAILABLE', 'UNREACHABLE', 'HOST_TRUST_STALE', 'SEAT_FORWARD_UNAVAILABLE',
   'TERMINAL_TARGET_CHANGED', 'TERMINAL_UNRESPONSIVE'])
 const NOT_STARTED = new Set([...REACHABILITY, 'TARGET_MISMATCH', 'HOST_KEY_MISMATCH', 'TERMINAL_NOT_FOUND',
-  'BOT_REMOTE_BINDING_MISSING', 'MEMBERS_EFFECT_UNSUPPORTED', 'SEAT_CREDENTIAL_INVALID', 'TERMINALS_UNAVAILABLE'])
+  'BOT_REMOTE_BINDING_MISSING', 'MEMBERS_EFFECT_UNSUPPORTED', 'SEAT_CREDENTIAL_INVALID', 'TERMINALS_UNAVAILABLE',
+  'FOLDER_INSIDE_GIT_REPO', 'FOLDER_MISSING', 'FOLDER_NOT_DIRECTORY', 'FOLDER_NOT_WRITABLE', 'FOLDER_NOT_PERMITTED'])
 export const reachability = code => REACHABILITY.has(code) || typeof code === 'string' && code.startsWith('CREDENTIAL_')
 // Trony 2026-11-10: Aiterm's Claude auth preflight on the terminal refused before any session (session_created false).
 // No observer sees the login; the exit is the next drain of the member's queue (its next delivery or launch).
@@ -86,9 +87,8 @@ const reloadCode = error => error?.code ?? error?.aitermErrorCode
   ?? (error?.aitermResponseReturned === true ? /^(?:aiterm: )?([A-Z][A-Z0-9_]+):/u.exec(String(error.message ?? ''))?.[1] : undefined)
 
 export const isRemoteBot = bot => typeof bot?.terminalId === 'string' && bot.terminalId !== ''
-  && typeof bot.projectRoot === 'string' && bot.projectRoot !== ''
-// The authoritative target of a seat: a change of either member field is a fresh launch at the next idle boundary.
-export const seatTarget = bot => isRemoteBot(bot) ? `${bot.terminalId}\n${bot.projectRoot}` : ''
+// Compare the current Members projection with the cwd recorded at launch.
+export const seatTarget = (bot, cwd = bot?.projectRoot ?? '') => isRemoteBot(bot) ? `${bot.terminalId}\n${cwd}` : ''
 
 export class RemoteSeats {
   // recorded(sessionName) reads the transport's launch record (D5), which keeps a remote seat's target, botId and launchId
@@ -115,7 +115,12 @@ export class RemoteSeats {
     const sessionName = args.session_name
     let issuedRef = null
     try {
-      const { terminal, remote, forward, cwd, accountOwner } = await this.target(bot, harness)
+      // A fork on the same terminal still needs its parent's actual cwd during a workspace migration.
+      const parent = kind === 'fork' && args.fork_from?.session_id ? await this.seatOf(args.fork_from.session_id) : null
+      const projectRoot = parent?.botId === bot.id && parent.terminalId === bot.terminalId && parent.projectRoot
+        ? parent.projectRoot : await this.startupProjectRoot(bot)
+      const launchTarget = { ...bot, projectRoot }
+      const { terminal, remote, forward, cwd, accountOwner } = await this.target(launchTarget, harness)
       const compose = memory => this.launchContext(bot.id, { sessionName, shortTermMemory: memory }, context)
       const codexWithHandoff = ['codex-cli', 'codex-machine'].includes(args.harness) && shortTermMemory?.trim()
       let { text } = await compose(shortTermMemory)
@@ -168,7 +173,7 @@ export class RemoteSeats {
         // the same target intent. A changed owner, binding, host or folder would mix the prepared login/options with another
         // target, so it is not started; terminals' observer drains it and the next wake prepares afresh.
         reloadKey: async () => {
-          const fresh = await this.target(bot, harness)
+          const fresh = await this.target(launchTarget, harness)
           if (fresh.accountOwner !== accountOwner || fresh.cwd !== cwd || fresh.terminal?.ref !== terminal.ref
             || JSON.stringify(fresh.terminal?.target) !== JSON.stringify(terminal.target))
             throw Object.assign(new Error('TERMINAL_TARGET_CHANGED'), { code: 'TERMINAL_TARGET_CHANGED', effect: 'not_started' })
@@ -190,6 +195,18 @@ export class RemoteSeats {
       else if (kind !== 'fork' && (NOT_STARTED.has(error?.code) || reachability(error?.code))) { this.wait(bot); this.notice(bot, error) }
       throw notStarted(error)
     }
+  }
+
+  async startupProjectRoot(bot) {
+    const connection = this.terminals.connection
+    // An older body still supplies its validated literal cwd through target().
+    if (typeof connection.workspace !== 'function') return bot.projectRoot
+    const result = await connection.workspace({ terminalId: bot.terminalId, botId: bot.id })
+    if (!result?.reason && result?.botDir?.ready === true && typeof result.botDir.path === 'string' && result.botDir.path)
+      return result.botDir.path
+    const code = result?.reason ?? 'TARGET_MISMATCH'
+    if (reachability(code)) connection.observe?.(bot.terminalId)
+    throw Object.assign(new Error(code), { code, action: result?.action, effect: 'not_started' })
   }
 
   // terminals' target; an app-set key (terminal.credential) is loaded into Aiterm before the target is used (R13).
@@ -260,7 +277,7 @@ export class RemoteSeats {
 
   // After a successful launch receipt. Only an entry of the same name is replaced; another seat of this Bot under another name
   // (account-slot move, #750/#756) stays until its explicit pty_close.
-  launched(bot, receipt, { route } = {}) {
+  launched(bot, receipt, { route, cwd = bot.projectRoot } = {}) {
     const sessionName = receipt?.session_id
     if (typeof sessionName !== 'string') return
     // A confirmed launch on legacy `terminal` (no `remote` route) ends any older remote route of that name.
@@ -271,7 +288,7 @@ export class RemoteSeats {
       if (Array.isArray(names) && names.length) process.stderr.write(`BellTeam remote seat: caller MCP ${kind} by the terminal's own config: ${bot.id}: ${names.filter(name => typeof name === 'string').join(', ')}\n`)
     }
     const launchId = receipt.launch_id
-    this.seats.set(sessionName, { sessionName, botId: bot.id, terminalId: bot.terminalId, projectRoot: bot.projectRoot,
+    this.seats.set(sessionName, { sessionName, botId: bot.id, terminalId: bot.terminalId, projectRoot: cwd,
       launchId: typeof launchId === 'string' ? launchId : null, cursor: null })
     if (this.notices.delete(bot.id)) this.notify()
   }

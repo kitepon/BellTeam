@@ -250,6 +250,58 @@ test('one launch path: the same agent_launch with terminal + cwd; the checkpoint
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
+test('workspace startup uses the terminal-native provisioned cwd and records the actual launch target', async t => {
+  for (const projectRoot of ['/home/quo/BellTeam space/bots/bot-aaaa1111', String.raw`C:\Users\quo\BellTeam\bots\bot-aaaa1111`]) {
+    const { root, calls, transport, member, remote } = await transportFixture()
+    t.after(() => rm(root, { recursive: true, force: true }))
+    const workspaceCalls = []
+    remote.seats.terminals.connection.workspace = async request => {
+      workspaceCalls.push(request)
+      return { botDir: { path: projectRoot, ready: true }, reason: null }
+    }
+    const session = await transport.wakeNow({ ...member, projectRoot: '' }, { membersLease: 'L' })
+    assert.deepEqual(workspaceCalls, [{ terminalId: member.terminalId, botId: member.id }])
+    assert.equal(remote.log.find(entry => entry.op === 'target').request.projectRoot, projectRoot)
+    assert.equal(calls.find(call => call.name === 'agent_launch').args.cwd, projectRoot)
+    assert.equal((await transport.readRuntimeLaunches())[session].target, member.terminalId + '\n' + projectRoot)
+    assert.equal((await remote.seats.seatOf(session)).projectRoot, projectRoot)
+    assert.equal(await transport.seatTargetChanged({ ...member, projectRoot }), false)
+    assert.equal(await transport.seatTargetChanged({ ...member, projectRoot: projectRoot + '-next' }), true)
+  }
+})
+
+test('missing or refused remote workspace never issues a container launch or a seat credential', async t => {
+  for (const reason of ['TERMINAL_NOT_FOUND', 'FOLDER_INSIDE_GIT_REPO']) {
+    const { root, calls, transport, member, remote } = await transportFixture()
+    t.after(() => rm(root, { recursive: true, force: true }))
+    remote.seats.terminals.connection.workspace = async () => ({ reason })
+    const missing = { ...member, projectRoot: '' }
+    await assert.rejects(transport.wakeNow(missing, { membersLease: 'L' }), { code: reason, effect: 'not_started' })
+    assert.equal(calls.some(call => call.name === 'agent_launch'), false)
+    assert.equal(remote.log.some(entry => entry.op === 'target' || entry.op === 'issue'), false)
+    assert.equal(remote.seats.launchNotice(missing).code, reason)
+    assert.equal(remoteSeatNotStarted(missing, 'delivery', { code: reason, effect: 'not_started' }).code, reason)
+  }
+})
+
+test('a fork and reconnect keep the recorded cwd of a legacy parent on the same terminal', async () => {
+  const { seats, records, log } = fixture()
+  const projectRoot = '/Users/quo/BellTeam/bots/bot-aaaa1111'
+  const migrated = { ...bot, projectRoot }
+  seats.terminals.connection.workspace = async () => ({ botDir: { path: projectRoot, ready: true } })
+  const parent = bot.id
+  records[parent] = { target: bot.terminalId + '\n' + bot.projectRoot, botId: bot.id }
+  const args = { ...launchArgs, fork_from: { session_id: parent, fork_id: 'migration' } }
+  const prepared = await seats.prepare(migrated, args, { kind: 'fork' })
+  assert.equal(prepared.args.cwd, bot.projectRoot)
+  await prepared.reloadKey()
+  await seats.reloadKey(parent)
+  assert.deepEqual(log.filter(entry => entry.op === 'target').map(entry => entry.request.projectRoot),
+    [bot.projectRoot, bot.projectRoot, bot.projectRoot])
+  const rebound = await seats.prepare({ ...migrated, terminalId: 'other-terminal' }, args, { kind: 'fork' })
+  assert.equal(rebound.args.cwd, projectRoot)
+})
+
 test('target revision at the delivery: an idle seat on another target is closed and woken there; a running turn keeps it', async () => {
   const { root, calls, transport, member } = await transportFixture()
   try {

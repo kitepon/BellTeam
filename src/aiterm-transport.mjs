@@ -872,7 +872,7 @@ export class AitermTransport {
       if (selectedAcp && !machineSkipped) requireAcpReceipt(launch?.structuredContent, launchArgs.session_name, selectedAcp)
       if (remote) {
         await remote.activate?.()
-        this.remoteSeats.launched(bot, launch?.structuredContent, { route: remote.route ?? null })
+        this.remoteSeats.launched(bot, launch?.structuredContent, { route: remote.route ?? null, cwd: remote.args.cwd })
       }
       if (remote && codeModeSkipped) this.remoteSeats.codeModeSkipped(bot, codeModeSkipped)
       // remote-seat.md "Claude machine mode": the fallback shows the plain notice; the next machine launch clears it.
@@ -920,7 +920,7 @@ export class AitermTransport {
     this.sessions.set(bot.id, session)
     this.seatHarnesses.set(bot.id, { session, harness })
     await this.recordRuntimeLaunch(session, runtime, harness,
-      { ...(remote ? { target: seatTarget(bot), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}) } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}) })
+      { ...(remote ? { target: seatTarget(bot, remote.args.cwd), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}) } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}) })
     try {
       this.membersAdmission.assertLease(membersLease)
       await this.updateSession(bot.id, session, { membersLease })
@@ -2582,7 +2582,7 @@ export class AitermTransport {
           .catch(() => {})
       } finally {
         // remote-seat.md C7: the fork's transcript once, labelled from the launch receipt, before its seat closes.
-        if (remote) await this.remoteSeats.forward({ sessionName, botId: bot.id, terminalId: bot.terminalId, projectRoot: bot.projectRoot,
+        if (remote) await this.remoteSeats.forward({ sessionName, botId: bot.id, terminalId: bot.terminalId, projectRoot: remote.args.cwd,
           launchId: typeof receipt.launch_id === 'string' ? receipt.launch_id : null, cursor: null,
           fork: { parentSessionId: receipt.fork_of.vendor_session_id, forkId } })
         await close()
