@@ -338,6 +338,8 @@
     "src/work-graph-ipc.mjs -> src/module-ipc.mjs",
     "src/work-graph-process.mjs -> src/work-graph-ipc.mjs",
     "src/work-graph-process.mjs -> src/work-graph-protocol.mjs",
-    "src/work-graph/http-api.mjs -> src/http-response.mjs"
+    "src/work-graph/http-api.mjs -> src/http-response.mjs",
+    "src/workspace/http-api.mjs -> src/http-response.mjs",
+    "src/workspace/http-api.mjs -> src/room-access.mjs"
   ]
 }
