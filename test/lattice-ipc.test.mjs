@@ -8,7 +8,7 @@ import test from 'node:test'
 import { createLatticeParentChannel } from '../src/lattice-ipc.mjs'
 import { LATTICE_STATE_COMPATIBILITY, validateLatticeControl, validateLatticeControlResult, validateLatticeEffect, validateLatticeEffectResult,
   validateLatticeReady, validateLatticeRequest, validateLatticeResult, latticeWireError, latticeRunReads } from '../src/lattice-protocol.mjs'
-import { waitModuleChildClose } from '../src/module-ipc.mjs'
+import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
 
 const generation = 'builtin:fixture'
 const context = { generation }
@@ -232,7 +232,7 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   const script = join(dir, 'child.mjs')
   await writeFile(script, CHILD(new URL('..', import.meta.url).pathname.replace(/\/$/u, '')))
   const child = fork(script, [], { env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced' })
-  const ended = waitModuleChildClose(child)
+  const ended = waitNotificationsChildClose(child)
   let stderr = ''; child.stderr.on('data', bytes => { stderr += bytes })
   const effects = []
   const channel = createLatticeParentChannel(child, { generation, onEffect: async method => {
@@ -313,7 +313,7 @@ cli.run = async call => {
 }
 `))
   const child = fork(script, [], { env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced' })
-  const ended = waitModuleChildClose(child)
+  const ended = waitNotificationsChildClose(child)
   const channel = createLatticeParentChannel(child, { generation, onEffect: async () => ({ members: [] }) })
   t.after(async () => { child.kill('SIGKILL'); await ended; channel.reaped() })
 

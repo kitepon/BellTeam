@@ -189,20 +189,3 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
   }
 }
 
-// A parent-initiated IPC disconnect can omit ChildProcess close on Node 26.
-// Reap still requires OS exit, disconnected IPC and every owned pipe's close.
-export function waitModuleChildClose(child) {
-  return new Promise(resolve => {
-    let exited = child.exitCode !== null || child.signalCode !== null
-    let result = { code: child.exitCode, signal: child.signalCode }
-    const streams = [child.stdin, child.stdout, child.stderr].filter(Boolean)
-    const finish = () => {
-      if (exited && !child.connected && streams.every(stream => stream.closed)) resolve(result)
-    }
-    child.once('exit', (code, signal) => { exited = true; result = { code, signal }; finish() })
-    child.once('close', (code, signal) => resolve({ code, signal }))
-    child.on('disconnect', finish)
-    for (const stream of streams) stream.once('close', finish)
-    finish()
-  })
-}

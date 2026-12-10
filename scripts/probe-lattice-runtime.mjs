@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createLatticeParentChannel } from '../src/lattice-ipc.mjs'
 import { LATTICE_STATE_COMPATIBILITY } from '../src/lattice-protocol.mjs'
-import { waitModuleChildClose } from '../src/module-ipc.mjs'
+import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
 
 if (process.argv.length !== 2 || process.getuid() !== 0 || Number(process.versions.node.split('.')[0]) !== 26)
   throw new Error('LATTICE_PROBE_ENVIRONMENT')
@@ -10,7 +10,7 @@ const generation = 'builtin:probe'
 const child = spawn('/usr/local/libexec/bellteam-lattice-start', ['builtin'], {
   uid: 1001, gid: 1001, env: {}, stdio: ['ignore', 'inherit', 'inherit', 'ipc'], serialization: 'advanced',
 })
-const ended = waitModuleChildClose(child)
+const ended = waitNotificationsChildClose(child)
 const channel = createLatticeParentChannel(child, { generation, onEffect: async () => { throw new Error('LATTICE_PROBE_EFFECT') } })
 let finished = false, timer
 try {

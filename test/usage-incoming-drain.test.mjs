@@ -7,7 +7,7 @@ import test from 'node:test'
 import { createUsageParentChannel } from '../src/usage/channel.mjs'
 import { createUsageAuthority } from '../src/usage/authority.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
-import { waitModuleChildClose } from '../src/module-ipc.mjs'
+import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
 
 const deferred = () => { let resolve; const promise = new Promise(yes => { resolve = yes }); return { promise, resolve } }
 const bootstrap = { environment: {}, seatRuntime: false, subscription: {} }
@@ -16,7 +16,7 @@ test('after real child OS exit, incoming effect and commit drain before reaped w
   for (const held of ['effect', 'commit']) {
     const root = await mkdtemp(join(tmpdir(), 'bellteam-usage-incoming-'))
     const child = fork(new URL('./fixtures/usage-channel-child.mjs', import.meta.url), [root], { serialization: 'advanced', stdio: ['ignore', 'ignore', 'ignore', 'ipc'] })
-    const ended = waitModuleChildClose(child), entered = deferred(), release = deferred()
+    const ended = waitNotificationsChildClose(child), entered = deferred(), release = deferred()
     const generation = `incoming-${held}`, admission = new MembersAdmission(generation), authority = createUsageAuthority()
     const channel = createUsageParentChannel(child, { generation, admission, authorizeActor: authority.authorizeActor,
       onEffect: method => {

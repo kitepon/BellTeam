@@ -7,7 +7,7 @@ import { open } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { writeAtomic } from './json-file.mjs'
-import { waitModuleChildClose } from './module-ipc.mjs'
+import { waitNotificationsChildClose } from './notifications-ipc.mjs'
 
 const REQUEST_ADMISSION_WAIT_MS = 5000
 const versionValid = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value)
@@ -165,7 +165,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     const target = { spawnedAt: Date.now(), parentSignal: null, sequence: childSequence, versionId, child, generation: nextGeneration, ticket, ended: false, resumed: false, channel: null }
     target.stderrObservation = observeModuleChild(child, line => stderrLog.append(target.sequence, line))
     instance = target
-    const osClosed = waitModuleChildClose(child)
+    const osClosed = waitNotificationsChildClose(child)
     const terminationEvidence = new Set()
     const reportTermination = (stage, event, error) => {
       if (!target.unexpected && !recovering && !target.retirementAck) return
