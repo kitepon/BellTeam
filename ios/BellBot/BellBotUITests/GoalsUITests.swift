@@ -193,7 +193,9 @@ final class GoalsUITests: XCTestCase {
         #if targetEnvironment(macCatalyst)
         throw XCTSkip("前面復帰の操作はiPhone・iPadの試験です。")
         #else
+#if !targetEnvironment(macCatalyst)
         XCUIDevice.shared.press(.home)
+#endif
         #endif
         app.activate()
         XCTAssertTrue(objective.waitForExistence(timeout: 8))
@@ -304,7 +306,9 @@ final class GoalsUITests: XCTestCase {
         #if targetEnvironment(macCatalyst)
         throw XCTSkip("前面復帰の操作はiPhone・iPadの試験です。")
         #else
+#if !targetEnvironment(macCatalyst)
         XCUIDevice.shared.press(.home)
+#endif
         #endif
         app.activate()
         let proofURL = try XCTUnwrap(URL(string: url + "/test/proof"))
