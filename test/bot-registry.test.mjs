@@ -167,6 +167,18 @@ test('旧肩書きは役職へ移さず、プロフィールから除去する',
   await assert.rejects(registry.update('bot-a', { title: '残骸' }), /BOT_UPDATE_FIELD_INVALID: title/u)
 })
 
+test('migrateV8:false leaves a bot.v8 file untouched (the installed v8 members child must still read it)', async () => {
+  const { root, seedPath } = await fixture()
+  const profilePath = join(root, 'bots/bot-a/bot.json')
+  const v8 = JSON.stringify({ schema: 'bellteam.bot.v8', id: 'bot-a', name: 'あかり', position: '調査', role: '調査', harness: 'grok', color: 'rose' })
+  await writeFile(profilePath, v8)
+  const registry = new BotRegistry({ seedPath, botsRoot: join(root, 'bots'), migrateV8: false })
+  await registry.initialize()
+  assert.equal(registry.get('bot-a').assignment, '調査')
+  assert.equal(await readFile(profilePath, 'utf8'), v8)
+  await assert.rejects(access(profilePath + '.v8'))
+})
+
 test('旧人格を失わずに移行し、3欄の編集と再起動で内容を保持する', async () => {
   const { root, seedPath, registry } = await fixture()
   const path = join(root, 'bots/bot-a/bot.json')

@@ -74,6 +74,7 @@ export const bots = new BotRegistry({
   projectFiles: seatRuntime.projectFiles,
   models,
   onChange: configure,
+  migrateV8: false,
 })
 await bots.initialize()
 await Promise.all([

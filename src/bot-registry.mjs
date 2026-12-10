@@ -36,11 +36,13 @@ export class BotRegistry extends Map {
   #removalOperations = new Map()
 
   constructor(options) {
-    const { seedPath, botsRoot, now = () => new Date(), id = randomUUID, botId = () => `bot-${randomUUID().slice(0, 8)}`, onChange = async () => {}, models = new LiveModelCatalog(), projectFiles = new ProjectFiles() } = options
+    const { seedPath, botsRoot, now = () => new Date(), id = randomUUID, botId = () => `bot-${randomUUID().slice(0, 8)}`, onChange = async () => {}, models = new LiveModelCatalog(), projectFiles = new ProjectFiles(), migrateV8 = true } = options
     const stateRoot = Object.hasOwn(options, 'stateRoot') ? options.stateRoot : botsRoot
     super()
     this.seedPath = seedPath
     this.botsRoot = botsRoot
+    // false in the Body: a bot.v8 file is left for the members release that owns the v9 migration (an installed v8 members child refuses v9).
+    this.migrateV8 = migrateV8
     if (typeof stateRoot !== 'string' || !isAbsolute(stateRoot) || stateRoot.includes('\0'))
       throw Object.assign(new Error('BOT_STATE_ROOT_INVALID'), { code: 'BOT_STATE_ROOT_INVALID' })
     this.stateRoot = resolve(stateRoot)
@@ -827,7 +829,7 @@ export class BotRegistry extends Map {
       const path = join(this.stateRoot, entry.name, 'bot.json')
       if (!await exists(path)) continue
       const value = JSON.parse(await readFile(path, 'utf8'))
-      if (value?.schema === 'bellteam.bot.v9' && !Object.hasOwn(value, 'title')) continue
+      if ((value?.schema === 'bellteam.bot.v9' || !this.migrateV8 && value?.schema === 'bellteam.bot.v8') && !Object.hasOwn(value, 'title')) continue
       try {
         await this.#mutateProfile(entry.name, async () => {
           const profile = normalizeProfile({ ...value, id: entry.name, project: this.projectPath(entry.name) })

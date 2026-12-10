@@ -143,7 +143,7 @@ flowchart TD
   W --> Re["regenerate AGENTS.md (CLAUDE.md = @AGENTS.md), global refresh"]
 ```
 
-Counts on 2026-12-10: 45 統括 (including Ingrid's 統括向け指導教官, Owner-accepted), 111 一般 (including the 10 audit seats, Owner-accepted), 4 なし. The step is idempotent per bot (a v9 file is skipped), failure of one bot is reported by diagnostic `MEMBERS_JOB_TITLE_MIGRATION_FAILED` once per generation and retried at the next `owner.read`; it never stops members. Common rules that conditioned on the free-text 役職 (`roles.coordinator` and the like) switch to "job title is 統括" in the same release (Behemoth's wording), so no coordinator loses its rules at the swap.
+Counts on 2026-12-10: 45 統括 (including Ingrid's 統括向け指導教官, Owner-accepted), 111 一般 (including the 10 audit seats, Owner-accepted), 4 なし. The Body's own registry (`bootstrap.mjs`) is built with `migrateV8: false`, so a bot.v8 file is migrated only by the members release that declares bot.v9; otherwise the new Body would rewrite the files at boot and the still-installed v8 members child would refuse them (Rabbit .3, 023055Z). The step is idempotent per bot (a v9 file is skipped), failure of one bot is reported by diagnostic `MEMBERS_JOB_TITLE_MIGRATION_FAILED` once per generation and retried at the next `owner.read`; it never stops members. Common rules that conditioned on the free-text 役職 (`roles.coordinator` and the like) switch to "job title is 統括" in the same release (Behemoth's wording), so no coordinator loses its rules at the swap.
 
 ## Cross-module lines (each owner confirms by reply; members changes no file outside its scope)
 
