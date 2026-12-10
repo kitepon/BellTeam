@@ -95,6 +95,8 @@ test('runRemote: one pinned ssh, the value only on stdin, every word quoted; fai
   assert.equal(runs[0].options.input, 'SECRET')
   assert.equal(JSON.stringify(runs[0].args).includes('SECRET'), false)
   assert.equal(runs[0].args.at(-1), "cd '/p/it'\\''s' && exec 'adb' 'x y'")
+  await make({ stdout: '', stderr: '', code: 0 }).runRemote({ remote, cwd: '/p', command: 'node', args: ['-e', 'x'], input: '', timeoutMs: 500 })
+  assert.equal(runs.at(-1).args.at(-1), "cd '/p' && export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin\" && exec 'node' '-e' 'x'", 'node also searches the Homebrew and /usr/local dirs')
   assert.ok(runs[0].args.includes('StrictHostKeyChecking=yes') && runs[0].args.includes('IdentityAgent=/a.sock') && runs[0].args.includes('ForwardAgent=no'))
   // Windows (cmd): every word inside double quotes; a word cmd would interpret is refused, never escaped.
   await make({ stdout: '', stderr: '', code: 0 }).runRemote({ remote, os: 'windows', cwd: 'C:\\Users\\k b\\BellTeam', command: 'node', args: ['-e', "eval(Buffer.from('QQ==','base64').toString())", 'export', 'C:\\Users\\k b\\BellTeam\\bots\\b\\docs'], input: '', timeoutMs: 500 })
