@@ -94,5 +94,3 @@ flowchart TD
 検索は完全な読取専用ではなく、欠けた索引を同じscope内で作る。HTTP/MCPの呼出元へDB接続を渡さず、検索moduleには既に開いたDBだけを渡す。旧trigram索引は互換の残存物で、現検索が使うのはmemory_index/section_index。この整理で勝手に旧索引を消さない。
 
 実装：[memory-service.mjs](../../../../src/memory-service.mjs)、[memory-search.mjs](../../../../src/memory-search.mjs)、[seat-runtime.mjs](../../../../src/seat-runtime.mjs)。参照する局所試験はmemory-service、memory-search、memory-search-integration、各database-init/write/close/transaction-error、seat-memory、knowledge-rebuild-retention。今回これらを再実行したという意味ではない。
-
-起動計画：[memory-install-plan.mjs](../../../../src/memory-install-plan.mjs) は記憶の子を新しく起こす時の入口。現在のコンテナ状態とnormal設定（stdin JSON）を受け取り、`webGatewayInstallPlan(normal, current, 'memory')` の結果だけを返す。計画の中身と検証はweb gatewayの所有で、記憶側は成分名 `memory` を渡すだけ。DBや索引には触れない。試験は web-gateway-install-plan.test.mjs が持つ。
