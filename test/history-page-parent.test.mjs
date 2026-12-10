@@ -99,7 +99,7 @@ test('bot listing prefers recent batch while preserving usage cards and post-awa
   const views = createMessageViews({ store, secretRequests: { timeline: () => [row('newest-card', 2)] } })
   const api = createMemberProfileApi({ bots, store, sources: views.sources, transport: { runningBots: async () => new Set(['a', 'b', 'c']) }, administration: {} })
   const response = { writeHead(status) { this.status = status }, end(body) { this.body = JSON.parse(body) } }
-  const pending = api({ method: 'GET' }, response, new URL('http://fixture/api/bots'))
+  const pending = api({ method: 'GET', headers: {} }, response, new URL('http://fixture/api/bots'))
   await tick(); states.set('a', 'pending'); states.set('b', 'absent'); actual.resolve(); await pending
   assert.equal(response.status, 200); assert.deepEqual(response.body.bots.map(bot => bot.id), ['a', 'c'])
   assert.equal(response.body.bots[0].deleting, true); assert.equal(response.body.bots[0].online, false)

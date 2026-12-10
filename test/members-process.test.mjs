@@ -82,7 +82,8 @@ test('controller routes a method pin through actual IPC while all AI lease slots
   const gate = new MembersAdmission(), x = await setup(t, { membersAdmission: gate })
   await x.controller.start()
   const leases = Array.from({ length: MODULE_CONCURRENCY }, () => gate.enter()), pin = gate.enterReadPin('owner.read')
-  await assert.rejects(x.controller.request('owner.read', {}), { code: 'MEMBERS_NOT_ACCEPTED' })
+  // a505b (#2280): occupied AI leases no longer refuse a read.
+  assert.equal((await x.controller.request('owner.read', {})).owner.name, 'fixture')
   assert.equal((await x.controller.request('owner.read', {}, { membersReadPin: pin })).owner.name, 'fixture')
   gate.finishReadPin(pin); leases.forEach(lease => gate.finish(lease))
   await x.controller.close()

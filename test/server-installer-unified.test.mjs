@@ -728,7 +728,8 @@ test('bundled updater body swap keeps the exact Aiterm backing across Aiterm rel
 
 test('起動猶予後のhealthyを有限待機し、期限超過の失敗と保存世代を保持する',async t=>{
  const ready=await fixture(t);await ready.run([],{TEST_HEALTH_READY_AFTER:'180'});
- const up=(await ready.calls()).filter(c=>c.args.includes('up'));assert.equal(up.length,1);
+ const up=(await ready.calls()).filter(c=>c.args.includes('up')&&!c.args.includes('-f')); // the module-installer service has its own up (-f module-installer.json)
+ assert.equal(up.length,1);
  assert.equal(up[0].args[up[0].args.indexOf('--wait-timeout')+1],'300');
  const late=await fixture(t);await assert.rejects(late.run([],{TEST_HEALTH_READY_AFTER:'301'}),{code:58});
  assert.equal((await late.calls()).filter(c=>c.args.includes('up')).length,1);
@@ -830,7 +831,9 @@ test('termination bridge installer runs fixed helper before maintenance and refu
  assert.ok(helper>=0&&maintenance>helper)
  assert.equal(calls.some(c=>(c.args.includes('stop')||c.args.includes('rm'))&&c.args.includes('module-installer')),false)
  const model=JSON.parse(await readFile(saved+'/module-worker-termination.json'))
- assert.deepEqual(model.services['module-worker-termination'].command,['selected-project',currentImage,'fixture_state'])
+ const terminationCommand=model.services['module-worker-termination'].command // module-update-compose adds the private state-data path as the fourth argument
+ assert.deepEqual(terminationCommand.slice(0,3),['selected-project',currentImage,'fixture_state'])
+ assert.match(terminationCommand[3],/\/runtime\/server-only\/state-data$/u)
  assert.equal(model.services['module-worker-termination'].volumes.some(m=>m.target==='/var/run/docker.sock'),true)
  const failed=await fixture(t)
  await assert.rejects(failed.run([],{TEST_TERMINATION:'1',TEST_TERMINATION_FAIL:'1'}),e=>e.code===67&&/HOST_MODULE_TERMINATION_UNCONFIRMED/.test(e.stderr))

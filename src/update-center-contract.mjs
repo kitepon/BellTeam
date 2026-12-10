@@ -92,7 +92,7 @@ export function validateUpdateRequest(name, value) {
   if (!requests[name](value).valid) throw Object.assign(new Error('UPDATE_INPUT_INVALID'), { code: 'UPDATE_INPUT_INVALID', status: 400 })
 }
 
-export const updateEventSchema = object({ at: date, topics: { const: ['updates'] }, botIds: { const: [] }, roomIds: { const: [] }, type: { const: 'updates' }, all: { const: true } })
+export const updateEventSchema = object({ at: date, topics: { const: ['updates'] }, botIds: { const: [] }, roomIds: { const: [] }, type: { const: 'updates' }, all: { const: false } })
 updateEventSchema.properties.jobs = list(updateJobSchema)
 updateEventSchema.properties.error = objectSchema({ code: text, message: text, path: text, reason: text }, ['code', 'message'])
 export const updateResponseSchemas = { inventory: updatesSchema, plan: object({ plan }), operation: object({ operation }),

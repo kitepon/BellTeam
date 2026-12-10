@@ -12,7 +12,7 @@ const child=()=>Object.assign(new EventEmitter(),{stdout:Object.assign(new Event
  stderr:Object.assign(new EventEmitter(),{closed:false,resume(){}})})
 const gc=(before=4053.3)=>`[1493:0x123] 54008 ms: Mark-Compact ${before} (4140.0) -> 4033.9 (4138.5) MB, pooled: 0 MB, 2338.21 / 0.00 ms secret-path`
 const heap='FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory'
-const snapshot=(observation,signal='SIGABRT')=>({schema:'bellteam.module-child-exit.v1',component:'usage',exitCode:null,signal,...observation})
+const snapshot=({childExitOrigin:_origin,...observation},signal='SIGABRT')=>({schema:'bellteam.module-child-exit.v1',component:'usage',exitCode:null,signal,...observation})
 
 test('whole large chunks and split markers retain only bounded closed OOM/GC evidence',()=>{
  const c=child(),observe=observeModuleChild(c)
@@ -74,9 +74,9 @@ test('one real controller close reports after pipes, ignores callback failure, r
  assert.equal(reports.length,1);assert.equal(validateModuleChildExitDiagnostic(reports[0]),true)
  assert.equal(reports[0].reason,'heap_out_of_memory')
  t.mock.timers.tick(1000)
- for(let i=0;i<40;i++)await Promise.resolve()
+ for(let i=0;i<200&&!(children.length>=2&&controller.snapshot().available);i++)await new Promise(resolve=>setImmediate(resolve)) // termination stages now await real I/O turns
  assert.equal(children.length,2);assert.equal(controller.snapshot().available,true)
- await controller.close();assert.equal(reports.length,1);assert.equal(consoleRows.length,1)
+ await controller.close();assert.equal(reports.length,1);assert.equal(consoleRows.filter(row=>row.code==='MODULE_CHILD_EXITED').length,1) // lifecycle/termination rows are logged too
  const c=child(),read=observeModuleChild(c)
  c.stderr.emit('data',Buffer.from('ERR_WORKER_OUT_OF_MEMORY'))
  reportModuleChildExit('members',{code:null,signal:'SIGABRT'},read(),()=>Promise.reject(Error('callback rejection')))

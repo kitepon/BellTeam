@@ -72,7 +72,7 @@ test('eight occupied AI leases do not reject normal HTTP reads or accepted user 
   assert.equal(response.status, 200)
   assert.equal((await response.json()).delivery, 'running')
   assert.equal(f.sends, 1)
-  assert.throws(() => f.admission.enter(), { code: 'MEMBERS_NOT_ACCEPTED' })
+  f.admission.finish(f.admission.enter()) // a505b (#2280): no lease cap
   f.leases.forEach(lease => f.admission.assertLease(lease))
 })
 
@@ -85,7 +85,7 @@ test('MCP identity and direct contact use fresh reads with eight unrelated AI le
   assert.equal(sent.delivery, 'running')
   assert.equal(f.sends, 1)
   assert(f.calls.includes('profiles.read') && f.calls.includes('profile.read'))
-  assert.throws(() => f.admission.enter(), { code: 'MEMBERS_NOT_ACCEPTED' })
+  f.admission.finish(f.admission.enter()) // a505b (#2280): no lease cap
 })
 
 test('direct conversation reads avoid a whole-roster refresh and preserve 401/404/closed rejection', async t => {
@@ -116,7 +116,7 @@ test('readonly room schedule effect has a dedicated assembly branch and cannot r
   assert.deepEqual(await options.onEffect('room.schedules.list', { roomId: 'room-test' }, context), [])
   await assert.rejects(options.onEffect('models.read', { harness: 'codex' }, context), { code: 'MEMBERS_EFFECT_UNSUPPORTED' })
   const other = admission.enterReadPin('owner.read')
-  await assert.rejects(options.onEffect('room.schedules.list', { roomId: 'room-test' }, { ...context, membersReadPin: other }), { code: 'MEMBERS_NOT_ACCEPTED' })
+  await assert.rejects(options.onEffect('room.schedules.list', { roomId: 'room-test' }, { ...context, membersReadPin: other }), { code: 'MEMBERS_EFFECT_UNSUPPORTED' })
   assert.equal(calls, 1)
   admission.finishReadPin(pin); admission.finishReadPin(other)
 })

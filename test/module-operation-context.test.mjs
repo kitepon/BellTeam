@@ -13,19 +13,20 @@ const setup = () => {
   return { membersAdmission, conversationAdmission, ...createModuleOperationContext({ membersAdmission, conversationAdmission }) }
 }
 
-test('a closed or full peer rejects before work and releases the first reservation without waiting', async () => {
+test('closed conversation admission never gates; a closed members peer rejects before work and releases the first reservation without waiting', async () => {
   const gate = setup()
   const closed = gate.conversationAdmission.close()
   let effects = 0
-  assert.throws(() => gate.withContext(() => { effects++ }), { code: 'CONVERSATION_NOT_ACCEPTED' })
-  const ticket = gate.membersAdmission.close()
-  await gate.membersAdmission.drain(ticket)
-  assert.equal(effects, 0)
-  gate.membersAdmission.resume(ticket)
+  await gate.withContext(() => { effects++ }) // 3e5e7c1fe: conversation admission no longer gates new work
+  assert.equal(effects, 1)
   gate.conversationAdmission.resume(closed)
-  const leases = Array.from({ length: MODULE_CONCURRENCY }, () => gate.membersAdmission.enter())
-  assert.throws(() => gate.reserve(), { code: 'MEMBERS_NOT_ACCEPTED' })
-  assert.equal(gate.conversationAdmission.snapshot().active, 0)
+  const ticket = gate.membersAdmission.close()
+  assert.throws(() => gate.withContext(() => { effects++ }), { code: 'MEMBERS_NOT_ACCEPTED' })
+  await gate.membersAdmission.drain(ticket)
+  assert.equal(effects, 1)
+  gate.membersAdmission.resume(ticket)
+  const leases = Array.from({ length: MODULE_CONCURRENCY + 1 }, () => gate.membersAdmission.enter()) // a505b: no lease cap
+  gate.finish(gate.reserve())
   for (const lease of leases) gate.membersAdmission.finish(lease)
   const second = gate.membersAdmission.close()
   await gate.membersAdmission.drain(second)
@@ -88,7 +89,7 @@ test('accepted paired preparation releases members while a real conversation del
   gate.finish(context)
   const members = gate.membersAdmission.close(), conversation = gate.conversationAdmission.close()
   await gate.membersAdmission.drain(members)
-  assert.deepEqual(await gate.conversationAdmission.drain(conversation, { timeoutMs: 0 }), { status: 'busy' })
+  assert.deepEqual(await gate.conversationAdmission.drain(conversation, { timeoutMs: 0 }), { status: 'drained' }) // drain is a compatibility no-op since 3e5e7c1fe
   assert.deepEqual(await gate.conversationAdmission.invoke(delivery, 'delivery.answer', { text: 'finite fixture' }), { applied: true })
   gate.conversationAdmission.finish(delivery)
   assert.deepEqual(await gate.conversationAdmission.drain(conversation), { status: 'drained' })

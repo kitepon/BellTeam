@@ -33,6 +33,7 @@ on:
       - scripts/emergency-body.py
       - scripts/lattice-sensor-init
       - config/lattice-harness-entries.json
+      - config/rtk-harness-entries.json
       - scripts/assert-state-writers-stopped.sh
       - scripts/patch-npm-bundled.sh
       - scripts/update-cursor.sh

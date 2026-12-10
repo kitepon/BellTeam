@@ -7,7 +7,7 @@ import { createBellTeamServer } from '../src/http-server.mjs'
 
 async function start(t, bots) {
   const lines = []
-  const server = createBellTeamServer({ bots, authorize: async () => true, writeLog: line => lines.push(line) })
+  const server = createBellTeamServer({ bots, transport: {}, authorize: async () => true, writeLog: line => lines.push(line) })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve) }))

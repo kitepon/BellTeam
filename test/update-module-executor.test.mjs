@@ -257,7 +257,7 @@ test('admission journal failure creates no worker and cannot be returned as acce
   await rm(path); await mkdir(path)
   await assert.rejects(f.executor.start(input), { code: 'UPDATE_LEDGER_WRITE_FAILED', status: 503 })
   assert.deepEqual(f.calls, [])
-  assert.equal((await f.executor.operation(input.requestId)).admission, 'unknown')
+  assert.equal((await f.executor.operation(input.requestId)).admission, 'pending') // never 'accepted': admission completes only after the saved receipt (z188)
   await assert.rejects(f.executor.start(input), { code: 'UPDATE_LEDGER_WRITE_FAILED' })
 })
 
