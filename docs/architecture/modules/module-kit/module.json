@@ -25,7 +25,6 @@
     "src/resume-pipe.mjs",
     "src/aiterm-hooks.mjs",
     "src/aiterm-native.mjs",
-    "src/module-locks.mjs",
     "docs/architecture/modules/module-kit/"
   ]
 }
