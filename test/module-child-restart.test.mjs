@@ -120,3 +120,16 @@ test('escaped quotes, unclosed quotes and truncated long quoted lines leave no b
   await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(seen, ['[line truncated]', 'next "…"'])
 })
+
+test('a failed restart records its code and masked message once per attempt', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const lines = []
+  t.mock.method(console, 'error', line => lines.push(line))
+  const recovery = createModuleChildRestart(async () => { throw Object.assign(new Error("open '/secret/path' failed"), { code: 'EACCES' }) }, 'members')
+  recovery.lost()
+  t.mock.timers.tick(1000); await settle()
+  recovery.close()
+  const failed = lines.map(line => JSON.parse(line)).filter(line => line.code === 'MODULE_RESTART_FAILED')
+  assert.equal(failed.length, 1)
+  assert.deepEqual(failed[0], { code: 'MODULE_RESTART_FAILED', component: 'members', reason: 'EACCES', message: "open '…' failed" })
+})

@@ -1,5 +1,5 @@
 import { probeModuleReady } from './module-ready-probe.mjs'
-import { createModuleChildRestart, reportModuleChildExit, observeModuleChild } from './module-child-restart.mjs'
+import { createChildStderrLog, maskStderrLine, createModuleChildRestart, reportModuleChildExit, observeModuleChild } from './module-child-restart.mjs'
 import { spawn } from 'node:child_process'
 import { constants } from 'node:fs'
 import { open } from 'node:fs/promises'
@@ -36,6 +36,8 @@ export function createMembersProcess({ root, membersAdmission = new MembersAdmis
   prepareRelease = prepareMembersRelease, exchangeMutex = null }) {
   const adoptionPath = join(root, 'state/members-release.json')
   let instance = null, currentVersionId = null, previousVersionId = null, builtinSourceCommit = null
+  // module-process.md ML01-ML05: the members child's masked stderr was never recorded (no members.log), so a failed start had no cause.
+  const stderrLog = createChildStderrLog(join(root, 'logs/module-stderr/members.log')); let childSequence = 0
   let available = false, exchanging = false, phase = 'unavailable', initialized = false, closed = false
   let operation = null, closing = null, update = null, cancellation = null
   const recovery = createModuleChildRestart(async () => {
@@ -112,7 +114,8 @@ export function createMembersProcess({ root, membersAdmission = new MembersAdmis
     const target = { child, versionId, ended: false, resumed: false, generation,
       channel: createMembersParentChannel(child, { generation, admission: membersAdmission,
         onEffect, onProjection, onDiagnostic, authorizeOwner }) }
-    target.stderrObservation = observeModuleChild(child)
+    const sequence = ++childSequence
+    target.stderrObservation = observeModuleChild(child, line => stderrLog.append(sequence, line))
     instance = target
     const osClosed = waitMembersChildClose(child)
     target.finishTermination = () => target.termination ??= (async () => {
@@ -203,6 +206,7 @@ export function createMembersProcess({ root, membersAdmission = new MembersAdmis
     }
   })
   const start = () => available ? Promise.resolve(snapshot()) : startAttempt().catch(error => {
+    try { console.error(JSON.stringify({ code: 'MODULE_RESTART_FAILED', component: 'members', reason: error?.code ?? null, message: maskStderrLine(String(error?.message ?? '')) })) } catch {}
     if (closed || phase !== 'unavailable') throw error
     return recovery.wait().then(() => { if (closed) throw error; return snapshot() })
   })

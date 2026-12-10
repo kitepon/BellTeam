@@ -289,6 +289,7 @@ flowchart LR
 | ML03 | 控えは子のprocessをまたいで同じファイルの末尾200行。本体の再起動では前の内容を読み直さず、最初の書込で置き換わる。 |
 | ML04 | 書込の失敗は捨てる（子・交換・再起動・終了報告へ伝えない）。書く場所は`<root>/logs/module-stderr/`（0755）。`logs/`は0711のままで、ファイル名を知る者だけが読む。 |
 | ML05 | 守るもの：秘密と本文の露出（ML02）。止まる仕組みは無い。 |
+| ML07 | membersの子（`members-process.mjs`）も同じ控え（`logs/module-stderr/members.log`、ML01〜ML05）を書く。子を起動できない・起動後に用意できない時は、`MODULE_RESTART_FAILED`（component、reason＝errorのcode、message＝ML02の伏字済み）を1回ごとにconsole行へ出す（`module-child-restart.mjs`の再起動と`members-process.mjs`の初回起動）。判断は変えない。 |
 | ML06 | 予期しない終了のconsole行`MODULE_CHILD_EXITED`は、閉じた値として`parentSignal`（親自身が送ったsignal。無ければnull＝終了は外から来た）と`uptimeMs`（起動から終了まで）も持つ。BugHub行（診断DTO）は変えない。親が送るsignalはSIGKILLの2か所（交換の未採用停止と終了の5秒後）だけなので、SIGTERMで終わった子は、親が送ったものではない。 |
 
 shortcut: ML02の伏字は形で判断する。子が引用なしの本文や40字未満の秘密をstderrへ出すようになったら、子の側でcode化する。
