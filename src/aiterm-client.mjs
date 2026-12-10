@@ -357,6 +357,16 @@ export class AitermClient {
           error.code = preflight.code
         }
       }
+      // Aiterm >= 0.70.161 answers AGENT_RESUME_FAILED with the phase and the vendor's startup result (BugHub d23c7c27): keep only the closed tokens for the diagnostic.
+      const resumeFailed = name === 'agent_launch' ? result._meta?.['aiterm/resume_error'] : null
+      if (resumeFailed?.schema === 'aiterm.agent-resume-error.v1' && resumeFailed.code === 'AGENT_RESUME_FAILED') {
+        const token = value => typeof value === 'string' && /^[a-z0-9_.-]{1,64}$/u.test(value) ? value : null
+        const count = value => Number.isSafeInteger(value) && value >= 0 ? value : null
+        const vendor = resumeFailed.vendor_reason
+        error.resumeFailure = { phase: token(resumeFailed.phase), readiness: token(resumeFailed.readiness?.reason),
+          ...(vendor ? { subtype: token(vendor.result?.subtype), turns: count(vendor.result?.num_turns), terminal: token(vendor.result?.terminal_reason),
+            startup_errors: count(vendor.startup_error_results), exited: vendor.machine_exited === true } : {}) }
+      }
       const executionError = returnedExecutionError(result._meta?.[ERROR_META])
       if (executionError) error.executionError = executionError
       // Aiterm >= 0.70.43 carries pty_send's typed refusals in _meta; earlier releases in structuredContent.

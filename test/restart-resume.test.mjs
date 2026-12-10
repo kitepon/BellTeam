@@ -157,6 +157,17 @@ test('a resume refusal that carries its code only in the message is reported wit
   assert.ok(!JSON.stringify(rows).includes('PRIVATE_BODY_STACK'))
 })
 
+test('AGENT_RESUME_FAILED from agent_launch keeps the phase and the vendor startup tokens (BugHub d23c7c27)', async () => {
+  const client = new AitermClient()
+  client.client = { request: async () => ({ tools: [{ name: 'agent_launch', inputSchema: { properties: { require_existing_resume: { type: 'boolean' } } } }] }),
+    callTool: async () => ({ isError: true, content: [], _meta: { 'aiterm/resume_error': { schema: 'aiterm.agent-resume-error.v1', code: 'AGENT_RESUME_FAILED',
+      phase: 'vendor_start', readiness: { status: 'blocked', reason: 'harness_exited' },
+      vendor_reason: { harness: 'claude-machine', result: { subtype: 'error_during_execution', num_turns: 0, terminal_reason: 'x', errors: 'PRIVATE TEXT' }, machine_exited: true, startup_error_results: 3 } } } }) }
+  await assert.rejects(client.call('agent_launch', { session_name: 'active', require_existing_resume: true }), error =>
+    JSON.stringify(error.resumeFailure) === JSON.stringify({ phase: 'vendor_start', readiness: 'harness_exited', subtype: 'error_during_execution', turns: 0, terminal: 'x', startup_errors: 3, exited: true })
+    && !JSON.stringify(error.resumeFailure).includes('PRIVATE'))
+})
+
 test('a save queued before a handover runs after it as a no-op, not RESTART_ACTIVITY_UNAVAILABLE (BugHub af20e350)', async t => {
   const root = await mkdtemp(join(tmpdir(), 'restart-handover-'))
   t.after(() => rm(root, { recursive: true, force: true }))
