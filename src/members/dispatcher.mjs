@@ -8,6 +8,7 @@ import { OwnerProfile } from '../owner-profile.mjs'
 import { UserRules } from '../user-rules.mjs'
 import { renderBotInstructions, renderGlobalInstructions, renderRemoteAccessNote } from './instructions.mjs'
 import { MEMBERS_STATE_COMPATIBILITY } from './state-compatibility.mjs'
+import { JobTitles, describeJobTitleChanges, legacyJobTitleId } from './job-titles.mjs'
 import { normalizeMembersError } from './errors.mjs'
 import { validateMembersRequest, validateMembersCallback, validateMembersControl, validateMembersContext,
   validateMembersResult, validateMembersEffect, validateMembersEffectResult, validateMembersProjection } from './protocol.mjs'
@@ -34,6 +35,8 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     validateMembersEffectResult(method, value)
     return value
   }
+  // Antigravity truncates one rule file at 24,000 B: runtime cuts the composed project body (job-titles.md).
+  const split = profile => profile.harness === 'antigravity' ? { split: 'antigravity' } : {}
   const projectFiles = {
     ensureRoot: () => call('project.ensureRoot', {}),
     claim: project => call('project.claim', { botId: projectId(project) }),
@@ -41,10 +44,10 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     remove: project => call('project.remove', { botId: projectId(project) }),
     async writeInstructions(profile) {
       const previous = await call('project.readPreviousSession', { botId: profile.id })
-      await call('project.writeInstructions', { botId: profile.id, body: renderBotInstructions(profile, previous.trim()) })
+      await call('project.writeInstructions', { botId: profile.id, body: renderBotInstructions(profile, previous.trim(), await titleOf(profile)), ...split(profile) })
     },
-    prepareStartupContext: (profile, memory) => call('project.prepareStartupContext', { botId: profile.id,
-      previousSession: `${memory.trim()}\n`, body: renderBotInstructions(profile, memory.trim()) }),
+    prepareStartupContext: async (profile, memory) => call('project.prepareStartupContext', { botId: profile.id,
+      previousSession: `${memory.trim()}\n`, body: renderBotInstructions(profile, memory.trim(), await titleOf(profile)), ...split(profile) }),
     appendInstructions: (profile, text) => call('project.appendInstructions', { botId: profile.id, text }),
   }
   function projectId(project) {
@@ -70,6 +73,18 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     },
   })
   const ownerProfile = new OwnerProfile({ root }), userRules = new UserRules({ root })
+  const jobTitles = new JobTitles({ directory: userRules.directory })
+  // A pre-v9 profile (jobTitleId null) renders with its mapped title until the migration writes it.
+  const titleOf = async (profile, master) => {
+    const id = profile.jobTitleId ?? legacyJobTitleId(profile)
+    return id ? (master ?? await jobTitles.current()).titles.find(title => title.id === id) ?? null : null
+  }
+  // Every profile that leaves members carries the resolved title; an id the master no longer has reads as none.
+  const titled = async (profile, master) => {
+    const title = profile.jobTitleId === '' ? null : await titleOf(profile, master)
+    return { ...profile, jobTitleId: title ? title.id : '', jobTitle: title ? { id: title.id, name: title.name } : null }
+  }
+  const holders = () => new Map([...bots.values()].map(bot => [bot.id, bot.jobTitleId ?? '']))
   let ownerSaving = Promise.resolve(), globalWriting = Promise.resolve()
   const saveOwner = operation => {
     const task = ownerSaving.then(operation)
@@ -85,15 +100,58 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
   // Each owner.read queues its own attempt in its own context: a read-pinned attempt the parent refuses must not satisfy the leased probe.
   let generationRendered = false, renderReported = false
   const renderForGeneration = () => refreshGlobalInstructions(async () => {
-    if (generationRendered) return
-    await writeGlobal()
-    generationRendered = true
+    if (!generationRendered) {
+      await writeGlobal()
+      generationRendered = true
+    }
+    await migrateJobTitles()
   }).catch(async error => {
     const code = error?.code
     if (renderReported || code === 'MEMBERS_EFFECT_UNSUPPORTED') return
     renderReported = true
     try { await diagnostic({ code: 'MEMBERS_GLOBAL_INSTRUCTIONS_FAILED', module: 'members', diagnostic_log: /^[A-Z_0-9]{1,100}$/.test(code ?? '') ? code : 'UNKNOWN' }) } catch { /* Keep members available. */ }
   })
+  // One-time job-title migration (job-titles.md): presets when the master is absent, every pre-v9 profile mapped and
+  // regenerated, unknown ids cleared. A failed Bot is reported once per generation and retried at the next owner.read.
+  let jobTitlesMigrated = false, migrationReported = false
+  async function migrateJobTitles() {
+    if (jobTitlesMigrated) return
+    const failures = []
+    try {
+      await jobTitles.ensurePresets()
+      await bots.migrateProfiles({ failures })
+      await bots.refresh()
+      const known = new Set((await jobTitles.current()).titles.map(title => title.id))
+      for (const bot of [...bots.values()].filter(bot => bot.jobTitleId && !known.has(bot.jobTitleId))) {
+        try { await bots.setJobTitle(bot.id, '') } catch (error) { failures.push({ botId: bot.id, code: error?.code }) }
+      }
+    } catch (error) { failures.push({ code: error?.code }) }
+    if (!failures.length) { jobTitlesMigrated = true; return }
+    if (migrationReported) return
+    migrationReported = true
+    const code = failures[0].code
+    try { await diagnostic({ code: 'MEMBERS_JOB_TITLE_MIGRATION_FAILED', module: 'members', diagnostic_log: /^[A-Z_0-9]{1,100}$/.test(code ?? '') ? code : 'UNKNOWN' }) } catch { /* Keep members available. */ }
+  }
+  // Per-bot writes after an applied master change: never roll the master back, never report a failed Bot as done.
+  async function applyToBots({ assignments, regenerate }) {
+    const failures = []
+    for (const [botId, jobTitleId] of assignments) {
+      try { await bots.setJobTitle(botId, jobTitleId) } catch (error) { failures.push({ botId, code: normalizeMembersError(error)?.code ?? 'UNKNOWN' }) }
+    }
+    for (const botId of regenerate) {
+      try { await bots.refresh(); const bot = bots.get(botId); if (bot) await bots.writeInstructions(bot) }
+      catch (error) { failures.push({ botId, code: normalizeMembersError(error)?.code ?? 'UNKNOWN' }) }
+    }
+    return failures
+  }
+  async function describeRequest(request, master) {
+    await bots.refresh()
+    const names = new Map([...bots.values()].map(bot => [bot.id, bot.name]))
+    const requester = { id: request.requester, name: names.get(request.requester) ?? request.requester }
+    const view = request.state === 'pending' ? describeJobTitleChanges(master.titles, request.changes, { holders: holders(), names }) : { diff: [], affectedBots: [] }
+    const { schema, ...rest } = request
+    return { ...rest, requester, ...view }
+  }
   async function globalBody() {
     const common = await readFile(new URL('../../config/common-agents.md', import.meta.url), 'utf8')
     return renderGlobalInstructions(await ownerProfile.restore(), await userRules.restore(), common)
@@ -106,16 +164,25 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     return { ...profile, projectRoot: root ? remoteProjectRoot(root, profile.id) : '' }
   }
   // Remote seat C1/C6: compose home and project instructions, after any pending docs copy for this cwd.
-  async function launchContext({ botId, shortTermMemory, forkCwd }) {
+  async function launchContext({ botId, shortTermMemory, forkCwd, writeStatic }) {
     const profile = await withWorkspace(await currentBot(botId))
     if (!profile.terminalId) throw Object.assign(new Error('BOT_REMOTE_BINDING_MISSING'), { code: 'BOT_REMOTE_BINDING_MISSING', status: 409 })
     if (!profile.projectRoot && forkCwd === undefined) throw new Error('TERMINAL_NOT_FOUND')
     const serverDocs = forkCwd !== undefined && forkCwd !== profile.projectRoot
     if (!serverDocs) await bots.retryPendingDocs(botId, profile.terminalId)
-    const member = await call('project.composeInstructions', { botId, body: renderBotInstructions(profile, shortTermMemory.trim()) })
-    // Remote Claude seats get the same Claude-only rule the local CLAUDE.md carries (config/common-claude.md); other harnesses nothing.
-    const claude = profile.harness === 'claude' ? `\n\n${await readFile(new URL('../../config/common-claude.md', import.meta.url), 'utf8')}` : ''
-    return { text: `${renderRemoteAccessNote(profile, { serverDocs })}\n${await globalBody()}\n\n${member}${claude}`, revision: remoteBindingRevision(profile) }
+    const member = await call('project.composeInstructions', { botId, body: renderBotInstructions(profile, shortTermMemory.trim(), await titleOf(profile)) })
+    // Static layers 1-4, then the remote note and the short-term memory (job-titles.md, remote seats).
+    const at = member.lastIndexOf('\n# 前セッションの短期記憶\n')
+    const staticText = `${await globalBody()}\n\n${member.slice(0, at)}`
+    const dynamicText = `${renderRemoteAccessNote(profile, { serverDocs })}${member.slice(at)}`
+    const revision = remoteBindingRevision(profile)
+    if (!writeStatic) return { text: `${staticText}\n\n${dynamicText}`, staticText, dynamicText, revision }
+    // A fork whose cwd is not the seat's project keeps today's fallback (the port writes only the bot's own project file).
+    if (serverDocs) throw Object.assign(new Error('TERMINALS_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE', status: 503 })
+    // Codex over 64 KiB: the static layers go to the terminal project AGENTS.md; a failed write fails the launch, never a partial context.
+    const receipt = await call('terminals.project.writeInstructions', { terminalId: profile.terminalId, botId, body: staticText })
+    if (receipt.reason !== null) throw Object.assign(new Error('TERMINALS_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE', status: 503 })
+    return { text: dynamicText, staticWritten: true, revision }
   }
   async function currentBot(botId) {
     await bots.refresh()
@@ -143,10 +210,11 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
         if (!roots.has(terminalId)) roots.set(terminalId, readWorkspaceRoot(terminalId))
         return roots.get(terminalId)
       }
+      const master = await jobTitles.current()
       for (const profile of await bots.listForClient()) {
         // The initial snapshot precedes the parent's Terminals Core and has no effect lease.
         const view = context.leaseId === null ? { ...profile, projectRoot: '' } : await withWorkspace(profile, readRoot)
-        await send({ type: 'profile', revision: current, bot: withoutImages(view) })
+        await send({ type: 'profile', revision: current, bot: withoutImages(await titled(view, master)) })
       }
       await send({ type: 'snapshot-end', revision: current })
       return current
@@ -176,24 +244,65 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
         await bots.refresh()
         const bot = bots.get(params.botId) ?? (params.includeDeleting ? (await bots.listForClient()).find(bot => bot.id === params.botId) : undefined)
         if (!bot) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
-        const profile = await withWorkspace(bot)
+        const profile = await titled(await withWorkspace(bot))
         return { bot: params.summary ? withoutImageBodies(profile) : profile }
       }
-      case 'profile.preview': return { bot: await withWorkspace(await bots.previewUpdate(params.botId, params.changes)) }
+      case 'profile.preview': return { bot: await titled(await withWorkspace(await bots.previewUpdate(params.botId, params.changes))) }
       case 'profile.remove': return bots.remove(params.botId)
-      case 'profile.update': { const saved = {}; const bot = await bots.update(params.botId, params.changes, saved); return { bot: await withWorkspace(bot), ...saved } }
+      case 'profile.update': { const saved = {}; const bot = await bots.update(params.botId, params.changes, saved); return { bot: await titled(await withWorkspace(bot)), ...saved } }
       case 'profile.create': {
         const saved = {}
         const bot = await bots.create(params.input, params.id === undefined ? { saved } : { id: params.id, saved })
-        return { bot: await withWorkspace(bot), ...saved }
+        return { bot: await titled(await withWorkspace(bot)), ...saved }
       }
       case 'profile.launchContext': return { launchContext: await launchContext(params) }
       case 'docs.list': await currentBot(params.botId); return { files: await call('project.docs.list', { botId: params.botId }) }
       case 'docs.read': await currentBot(params.botId); return call('project.docs.read', params)
       case 'docs.write': await currentBot(params.botId); return call('project.docs.write', params)
       case 'profile.startup': await bots.prepareStartupContext(params.botId, params.shortTermMemory); return { prepared: true }
-      case 'profile.session': return { bot: await withWorkspace(await bots.updateSession(params.botId, params.session)) }
-      case 'profile.fastMode': return { bot: await withWorkspace(await bots.updateFastMode(params.botId, params.fastMode)) }
+      case 'profile.session': return { bot: await titled(await withWorkspace(await bots.updateSession(params.botId, params.session))) }
+      case 'profile.fastMode': return { bot: await titled(await withWorkspace(await bots.updateFastMode(params.botId, params.fastMode))) }
+      case 'jobTitles.read': {
+        const master = await jobTitles.current()
+        const pending = (await jobTitles.requests({ state: 'pending' })).map(({ id, requester, state, reason }) => ({ id, requester, state, reason }))
+        return { version: master.version, titles: master.titles, pending }
+      }
+      // Filing validates and stores only; nothing is applied (job-titles.md, request_job_title_change).
+      case 'jobTitles.request': {
+        await bots.refresh()
+        if (!bots.get(params.requester)) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
+        const request = await jobTitles.file({ ...params, holders: holders() })
+        return { request: await describeRequest(request, await jobTitles.current()), version: (await jobTitles.current()).version }
+      }
+      case 'jobTitles.requests': {
+        const master = await jobTitles.current()
+        const requests = []
+        for (const request of await jobTitles.requests(params.state ? { state: params.state } : {})) requests.push(await describeRequest(request, master))
+        return { requests }
+      }
+      // Bulk and single decisions: in the order given, each applied or refused on its own.
+      case 'jobTitles.decide': {
+        const results = []
+        for (const id of params.ids) {
+          await bots.refresh()
+          try {
+            const decided = await jobTitles.decide(id, params.decision, { holders: holders() })
+            const failures = decided.assignments ? await applyToBots(decided) : []
+            results.push({ id, state: decided.request.state, requester: decided.request.requester, failures })
+          } catch (error) {
+            const code = normalizeMembersError(error)?.code
+            results.push({ id, state: error.request?.state ?? null, requester: error.request?.requester ?? null,
+              error: { code: typeof code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(code) ? code : 'JOB_TITLE_DECISION_FAILED', status: Number.isInteger(error.status) ? error.status : 503 } })
+          }
+        }
+        return { results }
+      }
+      case 'jobTitles.edit': {
+        await bots.refresh()
+        const applied = await jobTitles.apply(params.changes, { baseVersion: params.baseVersion, holders: holders() })
+        const failures = await applyToBots(applied)
+        return { version: applied.master.version, titles: applied.master.titles, failures }
+      }
       case 'removals.read': return bots.readRemovalStates()
       case 'owner.read': await renderForGeneration(); return { owner: await ownerProfile.restore() }
       case 'owner.update': {
@@ -237,7 +346,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     ;(callback ? validateMembersCallback : validateMembersRequest)(method, params, context)
     assertContext(context)
     return track(() => contexts.run(context, async () => {
-      const changesProjection = !['profiles.cli', 'profiles.read', 'profile.read', 'profile.preview', 'removals.read', 'owner.read', 'rules.read', 'rules.history', 'schedules.list', 'profile.launchContext', 'docs.list', 'docs.read', 'docs.write'].includes(method)
+      const changesProjection = !['profiles.cli', 'profiles.read', 'profile.read', 'profile.preview', 'removals.read', 'owner.read', 'rules.read', 'rules.history', 'schedules.list', 'profile.launchContext', 'docs.list', 'docs.read', 'docs.write', 'jobTitles.read', 'jobTitles.request', 'jobTitles.requests'].includes(method)
       try {
         const result = await execute(method, params)
         validateMembersResult(method, result)

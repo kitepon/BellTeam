@@ -18,7 +18,7 @@ class MembersWriterTest(unittest.TestCase):
         self.f.setUp()
         self.addCleanup(self.f.doCleanups)
         manifest = dict(schema='bellteam.members.artifact.v1', component='members', sourceCommit='a'*40,
-            entry='payload/src/members-entry.mjs', runtime=dict(os='linux',arch='amd64',nodeMajor=26,parentProtocol=1,stateCompatibility=dict(botProfileSchema='bellteam.bot.v8',scheduleSchema='bellteam.schedule.v1',ownerProfileSchema='bellteam.owner-profile.v1',deletionReceiptSchema='bellteam.bot-deletion.v1',userRulesEncoding='utf8',initializedMarker='.initialized')))
+            entry='payload/src/members-entry.mjs', runtime=dict(os='linux',arch='amd64',nodeMajor=26,parentProtocol=1,stateCompatibility=dict(botProfileSchema='bellteam.bot.v9',jobTitlesSchema='bellteam.job-titles.v1',scheduleSchema='bellteam.schedule.v1',ownerProfileSchema='bellteam.owner-profile.v1',deletionReceiptSchema='bellteam.bot-deletion.v1',userRulesEncoding='utf8',initializedMarker='.initialized')))
         files={'payload/src/members-entry.mjs': b'export {}\n','payload/package.json':b'{}\n','payload/package-lock.json':b'{}\n','payload/config/common-agents.md':b'fixture\n','payload/src/members/state-compatibility.mjs':b'export {}\n'}
         manifest['files']=[dict(path=k,bytes=len(v),sha256=hashlib.sha256(v).hexdigest()) for k,v in files.items()]
         self.manifest=manifest

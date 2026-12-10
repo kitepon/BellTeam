@@ -23,6 +23,15 @@ export function sendList(request, response, value) {
   response.end(out)
 }
 
+// Requests accept position or assignment (assignment wins); a job title is never written here (PUT /api/bots/:id/job-title).
+function profileInput(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return body
+  if (Object.hasOwn(body, 'jobTitleId') || Object.hasOwn(body, 'jobTitle')) return null
+  if (!Object.hasOwn(body, 'position')) return body
+  const { position, ...rest } = body
+  return Object.hasOwn(rest, 'assignment') ? rest : { ...rest, assignment: position }
+}
+
 export function createMemberProfileApi({ bots, transport, administration, memory, characterSheets, sources, store }) {
   const readMember = id => bots.readMember ? bots.readMember(id) : bots.get(id)
   return async (request, response, url, measure = (_stage, run) => run()) => {
@@ -62,7 +71,11 @@ export function createMemberProfileApi({ bots, transport, administration, memory
           profileText: bot.profileText ?? '',
           personality: bot.personality ?? '',
           speechStyle: bot.speechStyle ?? '',
-          position: bot.position ?? '',
+          // Position alias boundary (job-titles.md): old clients read position, new ones assignment.
+          position: bot.assignment ?? bot.position ?? '',
+          assignment: bot.assignment ?? bot.position ?? '',
+          jobTitleId: bot.jobTitleId ?? '',
+          jobTitle: bot.jobTitle ?? null,
           role: bot.role ?? '',
           terminalId: bot.terminalId ?? '',
           projectRoot: bot.projectRoot ?? '',
@@ -98,7 +111,9 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       return sendList(request, response, { bots: current })
     }
     if (request.method === 'POST' && url.pathname === '/api/bots') {
-      const bot = await bots.create(await readJson(request))
+      const input = profileInput(await readJson(request))
+      if (!input) return json(response, 400, { error: 'BOT_UPDATE_FIELD_INVALID' })
+      const bot = await bots.create(input)
       await memory?.ensureScope(bot.id, 'personal')
       return json(response, 201, { bot })
     }
@@ -155,7 +170,9 @@ export function createMemberProfileApi({ bots, transport, administration, memory
         return json(response, 200, { bot: { ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback }) } })
       }
       if (request.method === 'PATCH') {
-        const updated = await administration.update(botId, await readJson(request))
+        const input = profileInput(await readJson(request))
+        if (!input) return json(response, 400, { error: 'BOT_UPDATE_FIELD_INVALID' })
+        const updated = await administration.update(botId, input)
         return json(response, 200, updated)
       }
     }

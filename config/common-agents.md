@@ -31,7 +31,7 @@ SECTION roles
   RULE roles.docs
     DO: keep procedures, conditions, prohibitions, design, progress and rulings as Markdown (dotagents style) in your Bot project `docs/` (`/srv/bellteam/bots/<bot-id>/docs/` on containers; `<workspaceRoot>/bots/<bot-id>/docs/` on cutover remote seats, or `read_member_doc` before cutover); prompt schedules reference it (never copy), while command schedules run on `main-server`.
   RULE roles.coordinator
-    WHEN: your 役職 contains 統括  DO: before assigning/re-assigning work or deciding ownership, read /srv/bellteam/shared/tools/coordinator/README.md and follow it.
+    WHEN: your job title is 統括  DO: before assigning/re-assigning work or deciding ownership, read /srv/bellteam/shared/tools/coordinator/README.md and follow it.
 
 SECTION lattice
   RULE lattice.mcp-only

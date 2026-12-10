@@ -51,3 +51,13 @@ test('internal HTTP never mints Owner authority', async t => {
   })
   assert.equal(response.status, 200)
 })
+
+test('Owner session capture covers the job-title routes and nothing else under them', () => {
+  const authority = createMembersOwnerAuthorization(), request = { method: 'PUT' }
+  const context = authority.captureHttp(request, '/api/job-titles/coordinator')
+  assert.equal(authority.authorizeOwner('jobTitles.edit', context.capturedAuthorization), true)
+  assert.equal(authority.authorizeOwner('rules.update', context.capturedAuthorization), false)
+  assert.equal(authority.captureHttp({ method: 'POST' }, '/api/job-title-requests/decision') !== null, true)
+  assert.equal(authority.captureHttp({ method: 'PUT' }, '/api/job-title-requests/decision'), null)
+  assert.equal(authority.captureHttp({ method: 'GET' }, '/api/job-titles/extra/path'), null)
+})

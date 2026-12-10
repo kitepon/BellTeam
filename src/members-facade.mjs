@@ -1,11 +1,13 @@
 import { validateMembersResult } from './members/protocol.mjs'
+import { createJobTitlesPort } from './members/job-titles-port.mjs'
 import { MEMBERS_READ_PIN_METHODS } from './members-admission.mjs'
 
 // Existence/authorization callers need the identity, not the avatar bodies (~1 MB): the summary read where the facade has one.
 export const readMemberSummary = (bots, id, context) => (bots.readMemberSummary ?? bots.readMember).call(bots, id, context)
 
 // Request/callback are the same live controller's closed public channel methods.
-export function createMembersFacade({ request, callback, admission, projection }) {
+// notify: the change emitter /api/events listens to; the job-title port tells clients with topic 'job-titles'.
+export function createMembersFacade({ request, callback, admission, projection, notify = null }) {
   const withContext = (method, context, operation) => context.membersReadPin || !context.membersLease && MEMBERS_READ_PIN_METHODS.includes(method)
     ? admission.withReadPin(method, membersReadPin => operation({ membersReadPin,
       capturedAuthorization: context.capturedAuthorization, membersEffect: context.membersEffect }), { pin: context.membersReadPin })
@@ -115,6 +117,7 @@ export function createMembersFacade({ request, callback, admission, projection }
       update: async (changes, context) => (await invoke('owner.update', { changes }, context)).owner,
     },
     userRules: {
+      jobTitles: createJobTitlesPort(invoke, notify),
       get: async context => (await invoke('rules.read', {}, context)).text,
       update: async (text, context) => (await invoke('rules.update', { text }, context)).text,
       botUpdate: (text, { before, botId, instruction }, context) => invoke('rules.botUpdate', { text, before, botId, ...(instruction ? { instruction } : {}) }, context),

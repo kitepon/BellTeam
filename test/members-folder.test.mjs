@@ -72,7 +72,7 @@ test('new remote seats provision the selected terminal workspace and save a v8-c
     assert.deepEqual(f.workspaces.at(-1), { terminalId, botId: id })
     const saved = JSON.parse(await readFile(join(f.root, 'state/bots', id, 'bot.json'), 'utf8'))
     assert.equal(saved.terminalId, terminalId)
-    assert.equal(saved.schema, 'bellteam.bot.v8')
+    assert.equal(saved.schema, 'bellteam.bot.v9')
     assert.equal(saved.projectRoot, bot.projectRoot)
   }
 })

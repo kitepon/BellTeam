@@ -240,3 +240,14 @@ test('readMemberSummary asks for a summary, retries once without it on MEMBERS_I
   const listed = cachedFixture(); await listed.bots.readMemberSummary(bot.id, undefined, { includeDeleting: true })
   assert.deepEqual(listed.requests[0].params, { botId: bot.id, includeDeleting: true, summary: true })
 })
+
+test('the job-title port is mounted on userRules and tells clients with the job-titles topic', async () => {
+  const f = fixture(), changes = []
+  const facade = createMembersFacade({ admission: f.admission, projection: { snapshot: () => ({ available: false }) }, notify: change => changes.push(change),
+    request: async (method, params) => { f.calls.push({ method, params }); return method === 'jobTitles.read' ? { version: 1, titles: [], pending: [] } : { request: {}, version: 1 } },
+    callback: async () => ({}) })
+  assert.deepEqual(await facade.userRules.jobTitles.read({ membersLease: f.admission.enter() }), { version: 1, titles: [], pending: [] })
+  assert.equal(changes.length, 0)
+  await facade.userRules.jobTitles.request({ requester: bot.id, reason: 'x', changes: [] }, { membersLease: f.admission.enter() })
+  assert.deepEqual(changes, [{ all: false, topics: ['job-titles'], botIds: [], roomIds: [] }])
+})

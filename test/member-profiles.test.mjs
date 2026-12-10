@@ -15,7 +15,7 @@ test('専用プロフィール受付は通常保存と実行設定の公開confi
   registry.update = async (id, changes) => { saved.push([id, changes]); return { ...bot, ...changes } }
   const configure = async (id, changes) => { configured.push([id, changes]); return pending }
   const context = { from: bot.id, registry, configure }
-  assert.deepEqual(await callMemberTool({ ...context, name: 'update_self', args: { role: 'fixture' } }), { bot: { ...bot, role: 'fixture' } })
+  assert.deepEqual(await callMemberTool({ ...context, name: 'update_self', args: { role: 'fixture' } }), { bot: { ...bot, role: 'fixture', assignment: '', jobTitle: null } })
   assert.equal(await callMemberTool({ ...context, name: 'update_bot', args: { botId: bot.id, model: 'candidate', role: 'fixture' } }), pending)
   assert.deepEqual(saved, [[bot.id, { role: 'fixture' }]])
   assert.deepEqual(configured, [[bot.id, { model: 'candidate', role: 'fixture' }]])

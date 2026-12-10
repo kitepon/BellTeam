@@ -22,13 +22,14 @@ const crop = value => {
   if (value === null) return
   object(value, Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, number => { if (!Number.isFinite(number)) fail() }])))
 }
+const antigravitySplit = value => { if (value !== 'antigravity') fail() }
 const profileFields = {
   name: value => { string(value, 100); if (!value.trim()) fail() }, harness,
   model: value => string(value, 200), reasoningEffort: text, fastMode: bool,
   interactionMode: value => { if (!['default', 'plan'].includes(value)) fail() }, runtimeMode: value => { if (!['turbo', 'supervised'].includes(value)) fail() },
   configurationLocked: bool, pinned: bool,
   profileText: value => string(value, 8000), personality: value => string(value, 8000), speechStyle: value => string(value, 8000),
-  position: value => string(value, 100), role: value => string(value, 8000),
+  assignment: value => string(value, 100), position: value => string(value, 100), role: value => string(value, 8000),
   color: value => { if (!['rose', 'indigo', 'violet'].includes(value)) fail() },
   avatar: validateAvatar, avatarLarge: validateAvatar, avatarSource: validateAvatar, avatarLargeSource: validateAvatar,
   avatarCrop: crop, avatarLargeCrop: crop,
@@ -57,6 +58,12 @@ const instruction = value => object(value, { messageId: value => { string(value,
 const rulesChange = value => object(value, { schema: value => { if (value !== 'bellteam.user-rules-change.v1') fail() }, at: time,
   actor: value => { if (value?.kind === 'owner') object(value, { kind: text }); else object(value, { kind: value => { if (value !== 'bot') fail() }, botId: id }) },
   instruction, before: body, after: body }, ['schema', 'at', 'actor', 'before', 'after'])
+// Job titles (job-titles.md): changes are checked in full by the members apply step; here only their outer shape.
+const titleId = value => { if (typeof value !== 'string' || !/^[a-z0-9][a-z0-9-]{0,31}$/u.test(value)) fail() }
+const jobTitleChanges = value => { if (!Array.isArray(value) || !value.length || value.length > 1000 || value.some(item => !item || typeof item !== 'object' || Array.isArray(item))) fail() }
+const requestState = value => { if (!['pending', 'approved', 'rejected', 'stale'].includes(value)) fail() }
+const jobTitle = value => object(value, { id: titleId, name: value => string(value, 40), rules: text, updatedAt: text })
+const jobTitles = value => { if (!Array.isArray(value) || value.length > 10) fail(); value.forEach(jobTitle) }
 const turnClaim = { botId: id, scheduleId: text, expectedRevision: revision, expectedAfterTurn: validateScheduleTurn, observedTurn: validateScheduleTurn, ranAt: time }
 
 export function validateMembersContext(context, { initialize = false } = {}) {
@@ -71,7 +78,7 @@ const requests = {
   'profile.startup': value => object(value, { botId: id, shortTermMemory: body }),
   'profile.launchContext': value => object(value, {
     botId: id, sessionName: value => { string(value, 200); if (!value) fail() }, shortTermMemory: body,
-    forkCwd: value => { if (!validRemoteProjectRoot(value)) fail() },
+    forkCwd: value => { if (!validRemoteProjectRoot(value)) fail() }, writeStatic: value => { if (value !== true) fail() },
   }, ['botId', 'sessionName', 'shortTermMemory']),
   'docs.list': value => object(value, { botId: id }),
   'docs.read': value => object(value, { botId: id, path: docPath }),
@@ -82,6 +89,12 @@ const requests = {
   'rules.read': empty, 'rules.update': value => object(value, { text: value => string(value, 20000) }),
   'rules.botUpdate': value => object(value, { text: value => string(value, 20000), before: body, botId: id, instruction }, ['text', 'before', 'botId']),
   'rules.history': empty,
+  'jobTitles.read': empty,
+  'jobTitles.request': value => object(value, { requester: id, reason: value => string(value, 4000), baseVersion: revision, changes: jobTitleChanges }),
+  'jobTitles.requests': value => object(value, { state: requestState }, []),
+  'jobTitles.decide': value => object(value, { ids: value => { if (!Array.isArray(value) || !value.length || value.length > 100) fail(); value.forEach(item => string(item, 64)) },
+    decision: value => { if (!['approve', 'reject'].includes(value)) fail() } }),
+  'jobTitles.edit': value => object(value, { changes: jobTitleChanges, baseVersion: revision }, ['changes']),
   'schedules.claimAfterTurn': value => object(value, turnClaim),
   'schedules.list': value => object(value, owner),
   'schedules.set': value => object(value, { ...owner, input: schedule }),
@@ -99,7 +112,8 @@ function validate(table, method, params, context) {
   validateMembersContext(context)
   if (!Object.hasOwn(table, method) || Buffer.byteLength(JSON.stringify(params) ?? '') > 16 * 1024 * 1024) fail()
   table[method](params)
-  if (['owner.update', 'rules.update'].includes(method) && context.ownerWrite !== true) fail()
+  // Job-title decisions and edits exist only behind the authenticated Owner HTTP session (no bot, internal-port or owner-MCP path).
+  if (['owner.update', 'rules.update', 'jobTitles.requests', 'jobTitles.decide', 'jobTitles.edit'].includes(method) && context.ownerWrite !== true) fail()
 }
 export const validateMembersRequest = (method, params, context) => {
   try { validate(requests, method, params, context) } catch (error) { throw normalizeMembersError(error) }
@@ -119,8 +133,8 @@ const effects = {
   'project.ensureRoot': empty,
   'project.claim': value => object(value, projectId), 'project.initialize': value => object(value, projectId), 'project.remove': value => object(value, projectId),
   'project.readPreviousSession': value => object(value, projectId),
-  'project.writeInstructions': value => object(value, { ...projectId, body }),
-  'project.prepareStartupContext': value => object(value, { ...projectId, previousSession: body, body }),
+  'project.writeInstructions': value => object(value, { ...projectId, body, split: antigravitySplit }, ['botId', 'body']),
+  'project.prepareStartupContext': value => object(value, { ...projectId, previousSession: body, body, split: antigravitySplit }, ['botId', 'previousSession', 'body']),
   'project.appendInstructions': value => object(value, { ...projectId, text: body }),
   'global.writeInstructions': value => object(value, { body }),
   'project.composeInstructions': value => object(value, { ...projectId, body }),
@@ -139,6 +153,7 @@ const effects = {
   },
   'terminals.project.writeInstructions': value => object(value, { terminalId: value => string(value, 128), botId: id, body }),
   'terminals.workspace': value => object(value, { terminalId: value => string(value, 128), botId: id }),
+  'terminals.project.writeInstructions': value => object(value, { terminalId: value => string(value, 128), botId: id, body: value => { body(value); if (Buffer.byteLength(value) > 4 * 1024 * 1024) fail() } }),
   'terminals.folder': value => object(value, { terminalId: value => string(value, 128), path: value => string(value, 4096), create: bool }),
   'assets.prepareBotAssetRemoval': value => object(value, projectId),
   'assets.cancelBotAssetRemoval': value => object(value, { ...projectId, lease: text, state: value => object(value, {
@@ -162,7 +177,8 @@ export function validateMembersControl(method, params) {
 const version = value => { if (value !== '' && (typeof value !== 'string' || !/^[a-f0-9]{16}$/u.test(value))) fail() }
 const avatarVersions = { avatarVersion: version, avatarLargeVersion: version, avatarSourceVersion: version, avatarLargeSourceVersion: version }
 const bot = (value, metadata = false) => {
-  object(value, { ...profileFields, ...(metadata ? avatarVersions : {}), pinnedAt: value => { if (value !== null) time(value) }, id, session: text, project: text, displayName: text, deleting: bool, hasAvatar: bool, hasAvatarLarge: bool }, ['id', 'name', 'harness', 'session'])
+  object(value, { ...profileFields, ...(metadata ? avatarVersions : {}), jobTitleId: value => { if (value !== '') titleId(value) },
+    jobTitle: value => { if (value !== null) object(value, { id: titleId, name: value => string(value, 40) }) }, pinnedAt: value => { if (value !== null) time(value) }, id, session: text, project: text, displayName: text, deleting: bool, hasAvatar: bool, hasAvatarLarge: bool }, ['id', 'name', 'harness', 'session'])
 }
 const persistedSchedule = value => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail()
@@ -183,6 +199,8 @@ const removalStates = value => object(value, { removals: values => {
 } })
 const code = value => { if (typeof value !== 'string' || !/^[A-Z][A-Z0-9_]{2,63}$/u.test(value)) fail() }
 const nullable = check => value => { if (value !== null) check(value) }
+const plainObject = value => { if (!value || typeof value !== 'object' || Array.isArray(value)) fail() }
+const botFailures = values => { if (!Array.isArray(values)) fail(); values.forEach(item => object(item, { botId: id, code: text }, ['code'])) }
 const folderCheck = value => object(value, { checked: bool, reason: nullable(code), observedAt: time, action: value => string(value, 1000) }, ['checked', 'reason', 'observedAt'])
 const docFile = value => object(value, { path: docPath, size: revision, modifiedAt: time })
 const docFiles = value => { if (!Array.isArray(value)) fail(); value.forEach(docFile) }
@@ -195,7 +213,20 @@ function checkMembersResult(method, value) {
   if (method === 'profiles.read') { object(value, { revision }); return }
   if (['profile.create', 'profile.update'].includes(method)) { object(value, { bot, folderCheck }, ['bot']); return }
   if (['profile.read', 'profile.preview', 'profile.session', 'profile.fastMode'].includes(method)) { object(value, { bot }); return }
-  if (method === 'profile.launchContext') { object(value, { launchContext: value => object(value, { text: body, revision: value => { if (!/^[a-f0-9]{16}$/u.test(value)) fail() } }) }); return }
+  if (method === 'profile.launchContext') { object(value, { launchContext: value => object(value, { text: body, staticText: body, dynamicText: body, staticWritten: value => { if (value !== true) fail() },
+    revision: value => { if (!/^[a-f0-9]{16}$/u.test(value)) fail() } }, ['text', 'revision']) }); return }
+  if (method === 'jobTitles.read') {
+    object(value, { version: revision, titles: jobTitles, pending: values => { if (!Array.isArray(values)) fail(); values.forEach(item => object(item, { id: text, requester: id, state: requestState, reason: text })) } })
+    return
+  }
+  if (method === 'jobTitles.request') { object(value, { request: plainObject, version: revision }); return }
+  if (method === 'jobTitles.requests') { object(value, { requests: values => { if (!Array.isArray(values)) fail(); values.forEach(plainObject) } }); return }
+  if (method === 'jobTitles.decide') {
+    object(value, { results: values => { if (!Array.isArray(values)) fail(); values.forEach(item => object(item, { id: text, state: nullable(requestState), requester: nullable(id), failures: botFailures,
+      error: value => object(value, { code, status: value => { if (!Number.isInteger(value)) fail() } }) }, ['id', 'state', 'requester'])) } })
+    return
+  }
+  if (method === 'jobTitles.edit') { object(value, { version: revision, titles: jobTitles, failures: botFailures }); return }
   if (method === 'docs.list') { object(value, { files: docFiles }); return }
   if (method === 'docs.read') { object(value, { path: docPath, content: docContent, modifiedAt: time }); return }
   if (method === 'docs.write') { docFile(value); return }
@@ -226,6 +257,10 @@ function checkMembersEffectResult(method, value) {
   }
   if (method === 'terminals.read') { if (value != null) object(value, { user: value => string(value, 256), os: value => string(value, 16) }, ['user']); return }
   if (method === 'terminals.workspaceRoot') { nullable(value => string(value, 4096))(value); return }
+  if (method === 'terminals.project.writeInstructions') {
+    object(value, { terminalId: text, botId: id, observedAt: time, reason: nullable(code), action: text, bytes: revision }, ['terminalId', 'botId', 'observedAt', 'reason'])
+    return
+  }
   if (method === 'terminals.docs.sync') {
     const conflict = item => object(item, { path: docPath, reason: reason => {
       if (reason !== 'NOT_A_FILE' && reason !== 'DIFFERS') fail()

@@ -27,7 +27,7 @@ async function fixture(t) {
   const effect = async (method, params) => {
     effects.push(method)
     if (method === 'project.readPreviousSession') return ''
-    if (method === 'project.composeInstructions') return `${params.body}LOCAL-RULES\n`
+    if (method === 'project.composeInstructions') return params.body.replace('\n# 前セッションの短期記憶\n', '\nLOCAL-RULES\n\n# 前セッションの短期記憶\n')
     if (method === 'terminals.workspaceRoot') return terminal.root
     if (method === 'terminals.docs.sync') return { ...params, observedAt: '2026-12-09T00:00:00.000Z', reason: null }
     if (method === 'terminals.workspace') return { terminalId: params.terminalId, workspaceRoot: terminal.root,
@@ -51,9 +51,14 @@ test('launch context follows current terminal workspace without fetching the ser
   await writeMemberDoc(project, 'docs/legacy-file.md', 'DOC-CONTENT')
   f.effects.length = 0
   const { launchContext: first } = await launch()
-  assert.ok(first.text.startsWith('# Remote seat\n'))
-  for (const marker of ['/Users/fixture/BellTeam/bots/bot-a', './docs/', './work/', 'AGENTS.local.md', 'schedules run on main-server', 'HANDOFF-TEXT', 'LOCAL-RULES', '# Role: Orchestrator'])
+  // 4-layer order (job-titles.md): static layers, then the remote note, then the short-term memory last.
+  assert.ok(first.text.startsWith(first.staticText) && first.text.endsWith(first.dynamicText))
+  assert.ok(first.dynamicText.startsWith('# Remote seat\n') && first.text.indexOf('LOCAL-RULES') < first.text.indexOf('# Remote seat\n'))
+  assert.ok(first.text.indexOf('# Remote seat\n') < first.text.indexOf('HANDOFF-TEXT') && !first.staticText.includes('HANDOFF-TEXT'))
+  for (const marker of ['/Users/fixture/BellTeam/bots/bot-a', './docs/', './work/', 'AGENTS.local.md', 'schedules run on main-server', 'HANDOFF-TEXT', 'LOCAL-RULES'])
     assert.ok(first.text.includes(marker), marker)
+  // config/common-claude.md is no longer appended to remote Claude seats (Owner 2026-12-10).
+  assert.ok(!first.text.includes('# Role: Orchestrator'))
   assert.ok(!first.text.includes('docs/legacy-file.md'))
   assert.ok(!first.text.includes('DOC-CONTENT'))
   assert.deepEqual(f.effects, ['terminals.workspaceRoot', 'terminals.docs.sync', 'terminals.workspaceRoot', 'project.composeInstructions'])
