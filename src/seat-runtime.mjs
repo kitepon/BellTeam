@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
+import { JobTitles, legacyJobTitleId } from './members/job-titles.mjs'
 import { createSeatProcessRunner } from './seat-process.mjs'
 import { readImageBytes } from './message-assets.mjs'
 import { createSeatStreamRunner } from './seat-stream.mjs'
@@ -22,8 +23,18 @@ export class SeatRuntime {
     this.run = run
     this.stream = stream
     this.memoryModule = createMemoryProcess({ root, run, onModuleRestartLimit })
+    // The Owner master is written 0600 by members (the body's UID); the UID-1000 seat child cannot read it (EACCES for every Bot at start),
+    // so the body resolves the title here and the child never reads the master.
+    const titles = new JobTitles({ directory: join(root, 'owner') })
+    const withTitle = async (method, args) => {
+      const [profile, ...rest] = args
+      if (!['writeInstructions', 'prepareStartupContext'].includes(method) || typeof profile?.jobTitle?.rules === 'string') return args
+      const id = profile?.jobTitleId ?? legacyJobTitleId({ assignment: profile?.assignment ?? '', role: profile?.role ?? '' })
+      const jobTitle = id ? (await titles.current()).titles.find(title => title.id === id) : null
+      return jobTitle ? [{ ...profile, jobTitle }, ...rest] : args
+    }
     this.projectFiles = Object.fromEntries(SEAT_PROJECT_METHODS.map(method =>
-      [method, (...args) => this.call('project', { method, args })]))
+      [method, async (...args) => this.call('project', { method, args: await withTitle(method, args) })]))
   }
 
   async call(action, input, options = {}) {

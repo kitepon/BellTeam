@@ -2,7 +2,6 @@
 import { basename, dirname, isAbsolute, join } from 'node:path'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { ProjectFiles } from './project-files.mjs'
-import { JobTitles } from './members/job-titles.mjs'
 import { SEAT_PROJECT_METHODS } from './seat-runtime.mjs'
 import { configureHarnesses, writeHarnessConfig } from './harness-config.mjs'
 import { removeSeatClaudeCopies } from './bot-environment.mjs'
@@ -27,8 +26,8 @@ async function operate(request) {
     case 'aiterm-registration':
       return aitermExecutionRegistration()
     case 'project': {
-      // The Owner master lives beside user-rules.md (<root>/owner); a profile without a resolved title is rendered from it.
-      const projects = new ProjectFiles({ jobTitles: new JobTitles({ directory: join(request.root, 'owner') }) })
+      // The body resolves the job title (the master is 0600 for the body's UID, unreadable here); this child never reads it.
+      const projects = new ProjectFiles()
       if (!SEAT_PROJECT_METHODS.includes(request.method))
         throw new Error('SEAT_PROJECT_OPERATION_INVALID')
       return projects[request.method](...request.args)
