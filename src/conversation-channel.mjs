@@ -35,6 +35,8 @@ const safeError = (error, side) => {
 const CALL_ID_WINDOW = 2048
 const exitFailureCodes = new Set(['IPC_INVALID', 'IPC_DISCONNECTED', 'IPC_TIMEOUT', 'IPC_ACK_TIMEOUT', 'IPC_SEND_FAILED',
   'CHILD_EXITED', 'BACKGROUND_UNCONFIRMED', 'DELIVERY_RELEASE_UNCONFIRMED', 'PROTOCOL_UNCONFIRMED'].map(code => `CONVERSATION_${code}`))
+// Closed set for the parent-side line: the child's exit codes plus the stream and call failures that make the parent close the channel.
+const parentFailureCodes = new Set([...exitFailureCodes, 'CONVERSATION_STREAM_IDLE', 'CONVERSATION_STREAM_ABORTED', 'CONVERSATION_STREAM_INVALID', 'CONVERSATION_STREAM_BUSY', 'CONVERSATION_STREAM_UNCONSUMED', 'CONVERSATION_IPC_INVALID'])
 const historyMethods = ['history.listMessages', 'history.listRoomMessages', 'history.page', 'history.recentBatch', 'history.recentRooms']
 const streamLane = kind => ['control', 'effect', 'event', 'diagnostic'].includes(kind) ? 'continuation' : kind
 async function encodedLength(value) {
@@ -75,6 +77,11 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     void work.finally(() => incomingWork.delete(work)).catch(() => {})
     return work
   }
+  // The parent side of the same record: the Body's own closed cause line, because the child can only say parent_disconnect.
+  const parentCause = cause => {
+    if (side !== 'parent' || !cause || cause.code === 'CONVERSATION_IPC_DISCONNECTED') return
+    try { console.error(JSON.stringify({ code: 'CONVERSATION_PARENT_PEER_FAILED', failureCode: parentFailureCodes.has(cause.code) ? cause.code : 'OTHER', reason: parentFailureCodes.has(cause.code) ? 'known' : 'unlisted' })) } catch {}
+  }
   const wake = () => { for (const resolve of waiters) resolve(); waiters.clear() }
   const release = (record, outbound) => {
     if (record.released) return
@@ -89,6 +96,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     dead = true
     const error = cause ?? conversationChannelError('CONVERSATION_IPC_DISCONNECTED')
     exitOrigin('peer_failure', error)
+    parentCause(error)
     for (const task of pending.values()) { clearTimeout(task.ack); clearTimeout(task.timer); task.result.reject(error); task.admitted.reject(error); task.acknowledgement.reject(error) }
     for (const entry of running.values()) if (!entry.bodyStarted && !entry.executing) finishEntry(entry)
     for (const entry of running.values()) entry.replyReady?.reject(error)

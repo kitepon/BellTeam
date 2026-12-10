@@ -360,7 +360,9 @@ reverse effectは呼出結果とpeerの実completionを両方追跡する。call
 
 ## 子終了理由の有限記録（T原因の不足計測）
 
-子peerは最初の終了理由を一回だけstderrへ一行のexact `{code:'CONVERSATION_CHILD_EXIT_ORIGIN',origin,failureCode}`として記録する。originはpeer_failure/parent_disconnect/exit_control/exit_writer_controlのみ。failureCodeはCONVERSATION_接頭辞のIPC_INVALID/IPC_DISCONNECTED/IPC_TIMEOUT/IPC_ACK_TIMEOUT/IPC_SEND_FAILED/CHILD_EXITED/BACKGROUND_UNCONFIRMED/DELIVERY_RELEASE_UNCONFIRMED/PROTOCOL_UNCONFIRMEDかnull。自由例外、本文、生世代は渡さない。親peerは記録しない。
+子peerは最初の終了理由を一回だけstderrへ一行のexact `{code:'CONVERSATION_CHILD_EXIT_ORIGIN',origin,failureCode}`として記録する。originはpeer_failure/parent_disconnect/exit_control/exit_writer_controlのみ。failureCodeはCONVERSATION_接頭辞のIPC_INVALID/IPC_DISCONNECTED/IPC_TIMEOUT/IPC_ACK_TIMEOUT/IPC_SEND_FAILED/CHILD_EXITED/BACKGROUND_UNCONFIRMED/DELIVERY_RELEASE_UNCONFIRMED/PROTOCOL_UNCONFIRMEDかnull。自由例外、本文、生世代は渡さない。
+
+親peerは、自分が失敗で通信路を閉じた時だけ、本体（親）のconsoleへ一回だけexact3key `{code:'CONVERSATION_PARENT_PEER_FAILED',failureCode,reason}` を記録する。failureCodeは子の閉9種に加えてCONVERSATION_STREAM_IDLE/STREAM_ABORTED/STREAM_INVALID/STREAM_BUSY/STREAM_UNCONSUMED/IPC_INVALIDの閉集合か`OTHER`（reasonはknown/unlisted）。通常のdisconnect（CONVERSATION_IPC_DISCONNECTED）と原因なしの`fail()`は記録しない。子が`parent_disconnect`しか言えない時の、親側の原因を残すためで、子のstderrや診断のschemaは変えない。
 
 ```mermaid
 flowchart LR
