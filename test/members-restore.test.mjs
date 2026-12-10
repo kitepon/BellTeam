@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { BotRegistry } from '../src/bot-registry.mjs'
 import { OwnerProfile } from '../src/owner-profile.mjs'
 import { UserRules } from '../src/user-rules.mjs'
-import { MEMBERS_STATE_COMPATIBILITY, assertMembersStateCompatibility } from '../src/members/state-compatibility.mjs'
+import { MEMBERS_PREVIOUS_STATE_COMPATIBILITY, MEMBERS_STATE_COMPATIBILITY, assertMembersStateCompatibility } from '../src/members/state-compatibility.mjs'
 
 async function snapshot(root) {
   const files = {}
@@ -82,8 +82,13 @@ test('restore rejects uninitialized, corrupt and old-schema state without repair
   }
 })
 
-test('state compatibility accepts only the exact existing format declaration', () => {
+test('state compatibility accepts exactly the current or the previous declaration', () => {
   assertMembersStateCompatibility(structuredClone(MEMBERS_STATE_COMPATIBILITY))
-  for (const value of [{ ...MEMBERS_STATE_COMPATIBILITY, botProfileSchema: 'bellteam.bot.v8' }, { ...MEMBERS_STATE_COMPATIBILITY, extra: true }, null])
+  assertMembersStateCompatibility(structuredClone(MEMBERS_PREVIOUS_STATE_COMPATIBILITY))
+  assert.equal(MEMBERS_PREVIOUS_STATE_COMPATIBILITY.botProfileSchema, 'bellteam.bot.v8')
+  assert.equal(MEMBERS_STATE_COMPATIBILITY.botProfileSchema, 'bellteam.bot.v9')
+  // Mixed (v8 profile with the job-titles master), extended, or unknown sets are refused.
+  for (const value of [{ ...MEMBERS_STATE_COMPATIBILITY, botProfileSchema: 'bellteam.bot.v8' }, { ...MEMBERS_PREVIOUS_STATE_COMPATIBILITY, jobTitlesSchema: 'bellteam.job-titles.v1' },
+    { ...MEMBERS_PREVIOUS_STATE_COMPATIBILITY, botProfileSchema: 'bellteam.bot.v7' }, { ...MEMBERS_STATE_COMPATIBILITY, extra: true }, {}, null])
     assert.throws(() => assertMembersStateCompatibility(value), { code: 'MEMBERS_STATE_INCOMPATIBLE' })
 })
