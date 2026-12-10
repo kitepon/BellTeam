@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-10T22:06:08Z",
-  "expiresAt": "2026-12-17T22:06:08Z",
+  "publishedAt": "2026-12-10T23:08:47Z",
+  "expiresAt": "2026-12-17T23:08:47Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3",
-      "versionId": "225535e0ffaf546e70bea42159b6c2d0f406301efb80bcc91a4b2ea9665a90c5",
+      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
+      "versionId": "7efb02cff412d895c0b1d72aa39ea972055a8ee82b3fbd3f3374fc2a07b403ee",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T184651Z/web-gateway-e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3-linux-amd64.tar.gz",
-          "bytes": 5225645,
-          "sha256": "225535e0ffaf546e70bea42159b6c2d0f406301efb80bcc91a4b2ea9665a90c5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230805Z/web-gateway-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz",
+          "bytes": 5226046,
+          "sha256": "7efb02cff412d895c0b1d72aa39ea972055a8ee82b3fbd3f3374fc2a07b403ee"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T184651Z/web-gateway-e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11064,
-          "sha256": "3b2656a7951da89d8f1026acef97a5b4195730da9ad666e3b44b3d964f82e44b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230805Z/web-gateway-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10974,
+          "sha256": "20922177e88986d6ab550a414bda0d278782354542bd6f2fb467257c129e37a8"
         },
-        "signerCommit": "e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3"
+        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "更新センターの通知イベントの形（all:false）を、実際に送る内容と同じに揃えます。"
+        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3",
-      "versionId": "96b0d4b45437ad93b2d02b9b492cf794d617a30bb781f2a47b7d9cd941429282",
+      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
+      "versionId": "5bd48b94e138b188192c7f565e6e1e17756c889df692bf21246f0bf25730e426",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T184651Z/web-gateway-e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3-linux-arm64.tar.gz",
-          "bytes": 5225646,
-          "sha256": "96b0d4b45437ad93b2d02b9b492cf794d617a30bb781f2a47b7d9cd941429282"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230805Z/web-gateway-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz",
+          "bytes": 5226045,
+          "sha256": "5bd48b94e138b188192c7f565e6e1e17756c889df692bf21246f0bf25730e426"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T184651Z/web-gateway-e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11252,
-          "sha256": "013b520168ffac3884f5fd5beef7345a475d38641295ef57837930ad985a4ade"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230805Z/web-gateway-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11111,
+          "sha256": "df886bfdc67e6800233caba1ee235c5c5df4173d0ea6baaeeb09cec497dff1a4"
         },
-        "signerCommit": "e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3"
+        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,13 +482,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "更新センターの通知イベントの形（all:false）を、実際に送る内容と同じに揃えます。"
+        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "e1be092531156ea9b1cf89eae0a078726b924229",
-      "versionId": "c3285100e50490b53e7c9cff4c3938c47aeaec86bd479fc9ea248b7627e89ed5",
+      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
+      "versionId": "4b345bb07aadc454ca799d066fb69a9001052d5d79e4a1d8730491d5b3a5c131",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T165011Z/execution-e1be092531156ea9b1cf89eae0a078726b924229-linux-amd64.tar.gz",
-          "bytes": 4076054,
-          "sha256": "c3285100e50490b53e7c9cff4c3938c47aeaec86bd479fc9ea248b7627e89ed5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230744Z/execution-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz",
+          "bytes": 4076132,
+          "sha256": "4b345bb07aadc454ca799d066fb69a9001052d5d79e4a1d8730491d5b3a5c131"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T165011Z/execution-e1be092531156ea9b1cf89eae0a078726b924229-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11118,
-          "sha256": "45ba1af0f7e6a179e72839382dc8b67d2177dd9de5199188d64313f07a015fd1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230744Z/execution-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11177,
+          "sha256": "8e7f4f020f7f629afc6793bbbffa7834ff3369c31552c97a2ecfa81eb9323ff1"
         },
-        "signerCommit": "e1be092531156ea9b1cf89eae0a078726b924229"
+        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,16 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "再起動で止まった再開の失敗が、aitermの鍵名を示すようにします。",
-        "席の起動規則が変わった待機中の席を、次の配送で起動し直します。",
-        "待機の失敗の行が、理由を書くようにします（unknownだけにしません）。",
-        "リモートの未起動の証拠が当てはまらなかった BOT_LAUNCH_FAILED の行が、その理由を示します。"
+        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "e1be092531156ea9b1cf89eae0a078726b924229",
-      "versionId": "2875b7cdeccc7612ac2158eaf9159fdd8653ac1ad5804fac69af8102e9d301e2",
+      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
+      "versionId": "c0556743b7d5b5f54df7e47a60341db57e5f4a140d7fcf672c856e8fa0cf6d1c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -532,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T165011Z/execution-e1be092531156ea9b1cf89eae0a078726b924229-linux-arm64.tar.gz",
-          "bytes": 4076054,
-          "sha256": "2875b7cdeccc7612ac2158eaf9159fdd8653ac1ad5804fac69af8102e9d301e2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230744Z/execution-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz",
+          "bytes": 4076132,
+          "sha256": "c0556743b7d5b5f54df7e47a60341db57e5f4a140d7fcf672c856e8fa0cf6d1c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T165011Z/execution-e1be092531156ea9b1cf89eae0a078726b924229-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11130,
-          "sha256": "426d253986aa17ad8d07ea3cfafe58b9b8b70d13cbc6e83cbb59eb89b9d74f97"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230744Z/execution-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11165,
+          "sha256": "1dcba5a535ccd485fdcea8fcfdaa0f92502079678ed315f2d0b847c17966a0a6"
         },
-        "signerCommit": "e1be092531156ea9b1cf89eae0a078726b924229"
+        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -551,16 +548,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "再起動で止まった再開の失敗が、aitermの鍵名を示すようにします。",
-        "席の起動規則が変わった待機中の席を、次の配送で起動し直します。",
-        "待機の失敗の行が、理由を書くようにします（unknownだけにしません）。",
-        "リモートの未起動の証拠が当てはまらなかった BOT_LAUNCH_FAILED の行が、その理由を示します。"
+        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "e1be092531156ea9b1cf89eae0a078726b924229",
-      "versionId": "061c34c7490b29cd17549c24f083eaaaa651ca32fd94e2791f7749b4e8fec76d",
+      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
+      "versionId": "ea47daa14256199ffb094b89c052a5dd58c1a87cfe5ad2d9bd9e959ddb72f2b9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -568,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T165044Z/members-e1be092531156ea9b1cf89eae0a078726b924229-linux-amd64.tar.gz",
-          "bytes": 5238769,
-          "sha256": "061c34c7490b29cd17549c24f083eaaaa651ca32fd94e2791f7749b4e8fec76d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230755Z/members-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz",
+          "bytes": 5239378,
+          "sha256": "ea47daa14256199ffb094b89c052a5dd58c1a87cfe5ad2d9bd9e959ddb72f2b9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T165044Z/members-e1be092531156ea9b1cf89eae0a078726b924229-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11184,
-          "sha256": "9520ba564899378d10792e17ae220c36fcfb135814d930206bb6ac52b15c83e2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230755Z/members-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11043,
+          "sha256": "cd018c9327402f781844eaa3a6419ba960debb9c4d536e5e715f954d813e0bc6"
         },
-        "signerCommit": "e1be092531156ea9b1cf89eae0a078726b924229"
+        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -595,13 +589,13 @@
         }
       },
       "changes": [
-        "席の起動の部品が共有する aiterm の入口の読み取りを揃えます。"
+        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "e1be092531156ea9b1cf89eae0a078726b924229",
-      "versionId": "a8fb741ee8351767bd47294955b73969602b4e6d264b2b0fa769beb29de1f4b4",
+      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
+      "versionId": "0a597915e55fac3bafd5debf56cfc355d3e5fa8af7d150f2c6f827be87ac82a0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -609,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T165044Z/members-e1be092531156ea9b1cf89eae0a078726b924229-linux-arm64.tar.gz",
-          "bytes": 5238774,
-          "sha256": "a8fb741ee8351767bd47294955b73969602b4e6d264b2b0fa769beb29de1f4b4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230755Z/members-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz",
+          "bytes": 5239378,
+          "sha256": "0a597915e55fac3bafd5debf56cfc355d3e5fa8af7d150f2c6f827be87ac82a0"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T165044Z/members-e1be092531156ea9b1cf89eae0a078726b924229-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11137,
-          "sha256": "4035b95fa03554adb7593527aa3c66a09020497cd577dfbd448ab389b0ddf475"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230755Z/members-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10808,
+          "sha256": "549428b17094ec80a72e8e25f2732d0adcc5547f24ddf472d1e0cda738878d14"
         },
-        "signerCommit": "e1be092531156ea9b1cf89eae0a078726b924229"
+        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -636,7 +630,7 @@
         }
       },
       "changes": [
-        "席の起動の部品が共有する aiterm の入口の読み取りを揃えます。"
+        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
       ]
     },
     {
@@ -711,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "70bd2987c2e21cac37ed6dd80476baa590acad6a",
-      "versionId": "sha256:7ec2e0211f8f219917eeda550c0dfeaaf278348c8c99bbe69be03c2a82e506cd",
+      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
+      "versionId": "sha256:96734483af855ceca48ff7b7596ea3f8fa2adf41b56d1f54ad6ae34f72d47504",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7ec2e0211f8f219917eeda550c0dfeaaf278348c8c99bbe69be03c2a82e506cd"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:96734483af855ceca48ff7b7596ea3f8fa2adf41b56d1f54ad6ae34f72d47504"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -728,21 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体の入れ替え後に席のClaudeを再開するとき、一時的な「組織ポリシーを読めない」拒否が出ても、再開を待っている間は再起動を続けます（Aiterm 0.70.164）。席が会話を失わないようにします。",
-        "予定を手動で実行したとき、操作の文脈を失わないようにします。"
+        "席のClaudeを再開するとき、一時的な「組織ポリシーを読めない」拒否が出ても、再開を最大180秒まで待ち続けます（Aiterm 0.70.165）。席が会話を失わないようにします。",
+        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "70bd2987c2e21cac37ed6dd80476baa590acad6a",
-      "versionId": "sha256:7ec2e0211f8f219917eeda550c0dfeaaf278348c8c99bbe69be03c2a82e506cd",
+      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
+      "versionId": "sha256:96734483af855ceca48ff7b7596ea3f8fa2adf41b56d1f54ad6ae34f72d47504",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7ec2e0211f8f219917eeda550c0dfeaaf278348c8c99bbe69be03c2a82e506cd"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:96734483af855ceca48ff7b7596ea3f8fa2adf41b56d1f54ad6ae34f72d47504"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -751,8 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体の入れ替え後に席のClaudeを再開するとき、一時的な「組織ポリシーを読めない」拒否が出ても、再開を待っている間は再起動を続けます（Aiterm 0.70.164）。席が会話を失わないようにします。",
-        "予定を手動で実行したとき、操作の文脈を失わないようにします。"
+        "席のClaudeを再開するとき、一時的な「組織ポリシーを読めない」拒否が出ても、再開を最大180秒まで待ち続けます（Aiterm 0.70.165）。席が会話を失わないようにします。",
+        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
       ]
     },
     {
