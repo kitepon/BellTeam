@@ -1,8 +1,32 @@
 import { json, readJson } from '../http-response.mjs'
 import { listAvatar, sendAvatar } from '../http-assets.mjs'
+import { jobTitleOwnerMethod } from './job-titles-port.mjs'
+
+const jst = at => `${new Date(at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })} JST`
+const STATE_TEXT = { approved: '承認されました', rejected: '却下されました', stale: '役職の一覧が申請後に変わったため適用されませんでした。list_job_titlesで読み直して申請し直してください' }
 
 // members re-renders the CLI homes' instructions itself after owner/rules saves (bd14 E4).
-export function createOwnerApi({ ownerProfile, userRules }) {
+// jobTitles: the members job-title port (job-titles-port.mjs); deliverMessage: the conversation.messages port for the one result message.
+export function createOwnerApi({ ownerProfile, userRules, jobTitles = userRules?.jobTitles, deliverMessage = null }) {
+  // One result message per decided request; it never undoes the decision.
+  const tell = async result => {
+    // Only a decision made now is told: an already-decided request had its message when it was decided.
+    if (!result.requester || !STATE_TEXT[result.state] || result.error && result.error.code !== 'JOB_TITLES_STALE') return null
+    if (!deliverMessage) return { delivered: false, error: 'MESSAGES_UNAVAILABLE' }
+    try {
+      await deliverMessage({ from: 'user', target: result.requester, message: `【自動記録】役職の変更申請 ${result.id} は${STATE_TEXT[result.state]}（${jst(Date.now())}）。` })
+      return { delivered: true }
+    } catch (error) { return { delivered: false, error: error?.code ?? 'UNKNOWN' } }
+  }
+  const decide = async (ids, decision, context) => {
+    const results = await jobTitles.decide(ids, decision, context)
+    for (const result of results) { const notice = await tell(result); if (notice) result.requesterNotice = notice }
+    return results
+  }
+  const baseVersion = value => {
+    if (!Number.isSafeInteger(value) || value < 0) throw Object.assign(new Error('JOB_TITLE_BASE_VERSION_INVALID'), { code: 'JOB_TITLE_BASE_VERSION_INVALID', status: 400 })
+    return value
+  }
   return async (request, response, url, context) => {
     if (request.method === 'GET' && url.pathname === '/api/owner') {
       const owner = await ownerProfile.get()
@@ -19,6 +43,39 @@ export function createOwnerApi({ ownerProfile, userRules }) {
       const text = await userRules.update((await readJson(request)).text, context)
       return json(response, 200, { text })
     }
-    return false
+    // Job titles: only the authenticated Owner listener captures an authorization for these routes (never the internal port).
+    if (!jobTitleOwnerMethod(request.method, url.pathname)) return false
+    if (!context?.capturedAuthorization) return json(response, 403, { error: 'JOB_TITLES_OWNER_REQUIRED' })
+    if (!jobTitles) return json(response, 503, { error: 'MEMBERS_UNAVAILABLE' })
+    if (url.pathname === '/api/job-titles' && request.method === 'GET') {
+      const { version, titles } = await jobTitles.read(context)
+      return json(response, 200, { version, titles })
+    }
+    if (url.pathname === '/api/job-title-requests') return json(response, 200, { requests: await jobTitles.requests(url.searchParams.get('state') || undefined, context) })
+    if (url.pathname === '/api/job-title-requests/decision') {
+      const { ids, decision } = await readJson(request)
+      return json(response, 200, { results: await decide(ids, decision, context) })
+    }
+    const single = url.pathname.match(/^\/api\/job-title-requests\/([^/]+)\/(approve|reject)$/u)
+    if (single) {
+      const [result] = await decide([single[1]], single[2], context)
+      if (result.error) return json(response, result.error.status, { error: result.error.code, state: result.state, ...(result.requesterNotice ? { requesterNotice: result.requesterNotice } : {}) })
+      return json(response, 200, { result })
+    }
+    const bot = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)\/job-title$/u)
+    if (bot) {
+      const { jobTitleId } = await readJson(request)
+      if (typeof jobTitleId !== 'string') return json(response, 400, { error: 'JOB_TITLE_CHANGES_INVALID' })
+      return json(response, 200, await jobTitles.edit([{ op: 'assign', botIds: [bot[1]], jobTitleId: jobTitleId || null }], undefined, context))
+    }
+    if (request.method === 'POST') {
+      const input = await readJson(request)
+      return json(response, 201, await jobTitles.edit([{ op: 'create', name: input.name, rules: input.rules }], baseVersion(input.baseVersion), context))
+    }
+    const id = url.pathname.slice('/api/job-titles/'.length)
+    if (request.method === 'DELETE') return json(response, 200, await jobTitles.edit([{ op: 'delete', id }], baseVersion(Number(url.searchParams.get('baseVersion') ?? NaN)), context))
+    const input = await readJson(request)
+    const change = { op: 'update', id, ...(input.name === undefined ? {} : { name: input.name }), ...(input.rules === undefined ? {} : { rules: input.rules }) }
+    return json(response, 200, await jobTitles.edit([change], baseVersion(input.baseVersion), context))
   }
 }

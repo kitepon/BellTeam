@@ -11,17 +11,17 @@ const AVATAR_KINDS = ['small', 'large']
 export const memberReadTools = [
   {
     name: 'list_bots',
-    description: 'BellTeamに登録されている全BotのID、名前、役職、CLI、プロフィール、性格（考え方）、口調、役割を一覧する。',
+    description: 'BellTeamに登録されている全BotのID、名前、役職（jobTitle）、担当（assignment）、CLI、プロフィール、性格（考え方）、口調、役割を一覧する。',
     inputSchema: objectSchema({}),
   },
   {
     name: 'get_bot',
-    description: '指定したBellTeam Botの名前、プロフィール、性格（考え方）、口調、役職、役割、アバターの有無（hasAvatar小/hasAvatarLarge大）、CLI種別を取得する。画像本体は返さず、見るにはget_avatarを使う。',
+    description: '指定したBellTeam Botの名前、プロフィール、性格（考え方）、口調、役職（jobTitle）、担当（assignment）、役割、アバターの有無（hasAvatar小/hasAvatarLarge大）、CLI種別を取得する。画像本体は返さず、見るにはget_avatarを使う。',
     inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 } }, ['botId']),
   },
   {
     name: 'get_self',
-    description: '自分の名前、プロフィール、性格（考え方）、口調、役職、役割、アバターの有無（hasAvatar小/hasAvatarLarge大）、CLI種別を取得する。画像本体は返さず、見るにはget_avatarを使う。稼働中の設定変更に対する適用記録がある場合だけ、返却するbotにconfigurationApplicationを含める。そのstateはpendingが保存受付・適用待ち、acceptedが設定適用の受付完了、failedが適用処理の失敗（結果不明を含む）を表す。acceptedは次ターンの実モデルを測定した証明ではない。',
+    description: '自分の名前、プロフィール、性格（考え方）、口調、役職（jobTitle）、担当（assignment）、役割、アバターの有無（hasAvatar小/hasAvatarLarge大）、CLI種別を取得する。画像本体は返さず、見るにはget_avatarを使う。稼働中の設定変更に対する適用記録がある場合だけ、返却するbotにconfigurationApplicationを含める。そのstateはpendingが保存受付・適用待ち、acceptedが設定適用の受付完了、failedが適用処理の失敗（結果不明を含む）を表す。acceptedは次ターンの実モデルを測定した証明ではない。',
     inputSchema: objectSchema({}),
   },
   {
@@ -42,6 +42,11 @@ export const memberReadTools = [
     description: 'オーナーが全Botに課しているユーザー規範の本文を返す。正本は画面と同じ。',
     inputSchema: objectSchema({}),
   },
+  {
+    name: 'list_job_titles',
+    description: '役職の一覧（最大10件、各役職のルール本文つき）、現在のversion、承認待ちの変更申請を返す。読むだけで何も変えない。',
+    inputSchema: objectSchema({}),
+  },
 ]
 
 export const memberWriteTools = [
@@ -53,14 +58,28 @@ export const memberWriteTools = [
     }, ['text']),
   },
   {
+    name: 'request_job_title_change',
+    description: '役職の一覧やBotの役職の変更を申請する。適用はしない。ユーザーがクライアント画面で承認した時だけ反映され、結果は1通のメッセージで届く。申請はユーザーとの会話へ差分付きで自動記録される。baseVersionはlist_job_titlesのversion。一覧が申請後に変わると承認時にstaleになるので、読み直して申請し直す。',
+    inputSchema: objectSchema({
+      reason: { type: 'string', minLength: 1, maxLength: 4000, description: '申請の理由' },
+      baseVersion: { type: 'integer', minimum: 0, description: 'list_job_titlesで読んだversion' },
+      changes: {
+        type: 'array', minItems: 1, maxItems: 1000,
+        description: '順に適用する変更。{op:"create",name,rules} / {op:"update",id,name?,rules?} / {op:"delete",id} / {op:"assign",botIds:[...],jobTitleId:id|null}（nullはなし）',
+        items: { type: 'object' },
+      },
+    }, ['reason', 'baseVersion', 'changes']),
+  },
+  {
     name: 'update_self',
-    description: '自分の名前、プロフィール、性格（考え方）、口調、役職、役割、アバター、CLI、モデル、エフォートを変更する。pendingは保存受付であり現在のターンのモデルは変わらない。CLI、モデル、エフォートは設定画面と同じ経路で保存し、現在の作業終了後に適用する。適用記録はget_selfのbot.configurationApplicationで返し、stateの意味はget_selfの説明に記載する。同じCLIのモデル・エフォート変更では会話を維持し、CLI変更時だけセッションを起こし直す。',
+    description: '自分の名前、プロフィール、性格（考え方）、口調、担当（assignment）、役割、アバター、CLI、モデル、エフォートを変更する。役職は変えられず、request_job_title_changeで申請する。pendingは保存受付であり現在のターンのモデルは変わらない。CLI、モデル、エフォートは設定画面と同じ経路で保存し、現在の作業終了後に適用する。適用記録はget_selfのbot.configurationApplicationで返し、stateの意味はget_selfの説明に記載する。同じCLIのモデル・エフォート変更では会話を維持し、CLI変更時だけセッションを起こし直す。',
     inputSchema: objectSchema({
       name: { type: 'string', minLength: 1, maxLength: 100 },
       profileText: { type: 'string', maxLength: 8000, description: 'プロフィール。背景・見た目・関係性。表現の見本にはしない。' },
       personality: { type: 'string', maxLength: 8000, description: '性格（考え方）。気持ち・判断・接し方に反映し、表現の見本にはしない。' },
       speechStyle: { type: 'string', maxLength: 8000, description: '口調。一人称・語尾・話し方。表現の見本にするのはこの欄だけ。' },
-      position: { type: 'string', maxLength: 100 },
+      assignment: { type: 'string', maxLength: 100, description: '担当（自由記述）。役職ではない。' },
+      position: { type: 'string', maxLength: 100, description: '廃止。assignmentを使う。指定すると拒否する。' },
       role: { type: 'string', maxLength: 8000 },
       avatar: { type: 'string', maxLength: 3000000 },
       color: { type: 'string', enum: ['rose', 'indigo', 'violet'] },
@@ -71,14 +90,15 @@ export const memberWriteTools = [
   },
   {
     name: 'update_bot',
-    description: '指定したBellTeam Botの名前、プロフィール、性格（考え方）、口調、役職、役割、アバター、テーマ色、CLI、モデル、エフォートを変更する。CLI、モデル、エフォートは設定画面と同じ経路で保存し、稼働中なら対象Botの現在の作業終了後に適用する。pendingは保存受付であり実適用ではない。呼出元がターンを終えるだけでは対象Botの作業は終了しない。保存されたmodelは適用済みを表さない。CLI変更はそのBotのセッションを再起動する。元へ戻す時も同じツールで元の値を渡す。',
+    description: '指定したBellTeam Botの名前、プロフィール、性格（考え方）、口調、担当（assignment）、役割、アバター、テーマ色、CLI、モデル、エフォートを変更する。CLI、モデル、エフォートは設定画面と同じ経路で保存し、稼働中なら対象Botの現在の作業終了後に適用する。pendingは保存受付であり実適用ではない。呼出元がターンを終えるだけでは対象Botの作業は終了しない。保存されたmodelは適用済みを表さない。CLI変更はそのBotのセッションを再起動する。元へ戻す時も同じツールで元の値を渡す。',
     inputSchema: objectSchema({
       botId: { type: 'string', minLength: 1 },
       name: { type: 'string', minLength: 1, maxLength: 100 },
       profileText: { type: 'string', maxLength: 8000, description: 'プロフィール。背景・見た目・関係性。表現の見本にはしない。' },
       personality: { type: 'string', maxLength: 8000, description: '性格（考え方）。気持ち・判断・接し方に反映し、表現の見本にはしない。' },
       speechStyle: { type: 'string', maxLength: 8000, description: '口調。一人称・語尾・話し方。表現の見本にするのはこの欄だけ。' },
-      position: { type: 'string', maxLength: 100 },
+      assignment: { type: 'string', maxLength: 100, description: '担当（自由記述）。役職ではない。' },
+      position: { type: 'string', maxLength: 100, description: '廃止。assignmentを使う。指定すると拒否する。' },
       role: { type: 'string', maxLength: 8000 },
       avatar: { type: 'string', maxLength: 3000000, description: '画像のdata URL。画像URLは指定しない。' },
       color: { type: 'string', enum: ['rose', 'indigo', 'violet'] },
@@ -108,7 +128,8 @@ export const memberWriteTools = [
       profileText: { type: 'string', maxLength: 8000, description: 'プロフィール。背景・見た目・関係性。表現の見本にはしない。' },
       personality: { type: 'string', maxLength: 8000, description: '性格（考え方）。気持ち・判断・接し方に反映し、表現の見本にはしない。' },
       speechStyle: { type: 'string', maxLength: 8000, description: '口調。一人称・語尾・話し方。表現の見本にするのはこの欄だけ。' },
-      position: { type: 'string', maxLength: 100 },
+      assignment: { type: 'string', maxLength: 100, description: '担当（自由記述）。役職ではない。' },
+      position: { type: 'string', maxLength: 100, description: '廃止。assignmentを使う。指定すると拒否する。' },
       role: { type: 'string', maxLength: 8000 },
       avatar: { type: 'string', maxLength: 3000000 },
       color: { type: 'string', enum: ['rose', 'indigo', 'violet'] },
@@ -134,26 +155,42 @@ export const memberWriteTools = [
   },
 ]
 
-export async function callMemberTool({ name, args = {}, from, registry, botView = bot => bot, configure, memory, ownerProfile, userRules, store, deliverMessage }) {
+// MCP results carry assignment and jobTitle {id,name}|null; the legacy position key and the rules text stay out (job-titles.md).
+const mcpBot = bot => {
+  if (!bot || typeof bot !== 'object') return bot
+  const { position, ...rest } = bot
+  return { ...rest, assignment: bot.assignment ?? position ?? '', jobTitle: bot.jobTitle ?? null }
+}
+const refused = (code, detail) => Object.assign(new Error(detail ? `${code}: ${detail}` : code), { code, status: 400 })
+// No bot path writes a job title; the free-text 担当 is written as assignment only.
+function refuseJobTitleInput(args) {
+  if (Object.hasOwn(args, 'jobTitleId') || Object.hasOwn(args, 'jobTitle')) throw refused('BOT_JOB_TITLE_REQUEST_ONLY', 'use request_job_title_change')
+  if (Object.hasOwn(args, 'position')) throw refused('BOT_UPDATE_FIELD_INVALID', 'position was renamed; use assignment')
+}
+
+export async function callMemberTool({ name, args = {}, from, registry, botView = bot => bot, configure, memory, ownerProfile, userRules, jobTitles = userRules?.jobTitles, store, deliverMessage }) {
   if (name === 'list_bots') {
     await registry.refresh?.()
     return { bots: [...registry.values()].map(bot => ({
-      id: bot.id, name: bot.name, position: bot.position ?? '', cli: bot.harness, fastMode: bot.fastMode === true, profileText: bot.profileText ?? '', personality: bot.personality, speechStyle: bot.speechStyle ?? '', role: bot.role,
+      id: bot.id, name: bot.name, assignment: bot.assignment ?? bot.position ?? '', jobTitle: bot.jobTitle ?? null, cli: bot.harness, fastMode: bot.fastMode === true, profileText: bot.profileText ?? '', personality: bot.personality, speechStyle: bot.speechStyle ?? '', role: bot.role,
       ...(bot.terminalId ? { terminalId: bot.terminalId, projectRoot: bot.projectRoot } : {}),
     })) }
   }
   // The summary read carries hasAvatar, not up to four image bodies that botView would drop anyway (F32).
   const readSummary = id => (registry.readMemberSummary ?? registry.readMember).call(registry, id)
-  if (name === 'get_bot') return { bot: botView(registry.readMember ? await readSummary(args.botId) : requireBot(registry, args.botId)) }
-  if (name === 'get_self') return { bot: botView(registry.readMember ? await readSummary(from) : registry.get(from)) }
+  if (name === 'list_job_titles') return requireJobTitles(jobTitles).read()
+  if (name === 'request_job_title_change') return requestJobTitleChange({ args, from, registry, jobTitles: requireJobTitles(jobTitles), deliverMessage })
+  if (name === 'get_bot') return { bot: mcpBot(botView(registry.readMember ? await readSummary(args.botId) : requireBot(registry, args.botId))) }
+  if (name === 'get_self') return { bot: mcpBot(botView(registry.readMember ? await readSummary(from) : registry.get(from))) }
   if (name === 'get_owner_profile') return { owner: await ownerProfile.get() }
   if (name === 'get_user_rules') return { text: await userRules.get() }
   if (name === 'update_user_rules') return updateUserRules({ args, from, registry, userRules, store, deliverMessage })
   if (name === 'update_self' || name === 'update_bot') {
+    refuseJobTitleInput(args)
     const { botId, ...changes } = name === 'update_self' ? { ...args, botId: from } : args
     // CLI・モデル・エフォートは稼働中セッションへの適用が要るので、設定画面と同じ経路（supervisor）で保存と適用を行う。
     if (['harness', 'model', 'reasoningEffort'].some(key => Object.hasOwn(changes, key))) return configure(botId, changes)
-    return { bot: await registry.update(botId, changes) }
+    return { bot: mcpBot(await registry.update(botId, changes)) }
   }
   if (name === 'set_avatar') {
     const botId = args.botId ?? from
@@ -167,7 +204,7 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
     const mime = avatarMime(source)
     const image = `data:${mime};base64,${(await readFile(source)).toString('base64')}`
     // The registry clears the stale crop/source of the field it changes; the other slot is never in the changes.
-    return { bot: await registry.update(botId, { [avatarKind(args.kind) === 'large' ? 'avatarLarge' : 'avatar']: image }) }
+    return { bot: mcpBot(await registry.update(botId, { [avatarKind(args.kind) === 'large' ? 'avatarLarge' : 'avatar']: image })) }
   }
   if (name === 'get_avatar') return getAvatar({ args, from, registry })
   // C6: always the caller's own project; `from` is the ingress-resolved botId, never an argument.
@@ -175,11 +212,30 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
   if (name === 'read_member_doc') return registry.docs.read(from, args.path)
   if (name === 'write_member_doc') return registry.docs.write(from, args.path, args.content)
   if (name === 'create_bot') {
+    refuseJobTitleInput(args)
     const bot = await registry.create(args)
     await memory?.ensureScope(bot.id, 'personal')
-    return { bot }
+    return { bot: mcpBot(bot) }
   }
   throw new Error(`TOOL_NOT_FOUND: ${name}`)
+}
+
+function requireJobTitles(jobTitles) {
+  if (!jobTitles) throw Object.assign(new Error('MEMBERS_UNAVAILABLE'), { code: 'MEMBERS_UNAVAILABLE', status: 503 })
+  return jobTitles
+}
+
+// Files a request only; the Owner sees it as an automatic record with the server diff (same mechanism as update_user_rules).
+async function requestJobTitleChange({ args, from, registry, jobTitles, deliverMessage, now = Date.now() }) {
+  const { request, version } = await jobTitles.request({ requester: from, reason: args.reason, baseVersion: args.baseVersion, changes: args.changes })
+  const bot = registry.get(from)
+  const ownerNotice = await notify(deliverMessage, from, [
+    '【自動記録】役職の変更を申請しました（クライアント画面で承認するまで反映されません）。',
+    `申請したBot: ${bot?.name ?? from}（${from}）`, `時刻: ${jst(now)}`, `申請ID: ${request.id}`, `理由: ${request.reason}`,
+    ...request.affectedBots.map(item => `役職が変わるBot: ${item.name}（${item.id}） ${item.from?.name ?? 'なし'} → ${item.to?.name ?? 'なし'}`),
+    ...request.diff.flatMap(item => ['', `差分（${item.name}、- 変更前 / + 変更後）:`, item.lines]),
+  ])
+  return { requestId: request.id, state: request.state, version, ownerNotice }
 }
 
 function avatarKind(kind = 'small') {
