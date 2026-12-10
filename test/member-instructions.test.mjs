@@ -1,24 +1,26 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createHash } from 'node:crypto'
-import { renderBotInstructions, renderGlobalInstructions, renderRemoteAccessNote } from '../src/members/instructions.mjs'
+import { PRECEDENCE_LINE, renderBotInstructions, renderGlobalInstructions, renderRemoteAccessNote } from '../src/members/instructions.mjs'
 import { ownerInstructions } from '../src/owner-profile.mjs'
 import { userRulesInstructions } from '../src/user-rules.mjs'
 
-test('pure Bot rendering preserves baseline 9e83 bytes for defaults and Japanese multiline content', () => {
-  // Hashes captured from 9e83 ProjectFiles' original template before extraction.
-  const cases = [
-    [{ id: 'bot-a', name: 'Synthetic' }, '', '95591b7f66b2a624887f5c20031a2f51cea8e37d44590da112f9f5d312cc3ccb'],
-    [{ id: 'bot-a', name: '検証', profileText: '本文\n二行', personality: '性格', speechStyle: '口調', position: '役職', role: '役割' }, '前の会話\n次の行', '55ce1aa45a8e97c956ae2041ed30cbe7be6f7b509cb0950f0f169ff8c7593113'],
-  ]
-  for (const [profile, memory, hash] of cases)
-    assert.equal(createHash('sha256').update(renderBotInstructions(profile, memory)).digest('hex'), hash)
+test('Bot rendering: job-title layer first (only when set), then bot info with 担当 and the precedence line, memory last', () => {
+  const profile = { id: 'bot-a', name: '検証', profileText: '本文\n二行', personality: '性格', speechStyle: '口調', assignment: '設計', role: '役割' }
+  const none = renderBotInstructions(profile, '前の会話')
+  assert.ok(none.startsWith(`# 自分のBot情報\n\n${PRECEDENCE_LINE}\n\n`))
+  assert.ok(none.includes('## 担当\n\n「設計」') && !none.includes('## 役職'))
+  assert.ok(none.endsWith('# 前セッションの短期記憶\n\n前の会話\n'))
+  const rules = 'x'.repeat(200_000) // no artificial length limit
+  const titled = renderBotInstructions(profile, '前の会話', { id: 'coordinator', name: '統括', rules })
+  assert.equal(titled, `# 役職（統括）\n\n${PRECEDENCE_LINE}\n\n${rules}\n\n${none}`)
+  // A v8-shaped profile (position only) renders the same 担当 value.
+  assert.equal(renderBotInstructions({ ...profile, assignment: undefined, position: '設計' }, '前の会話'), none)
 })
 
-test('pure global rendering preserves Owner, user rules, common rules order', () => {
+test('global rendering: common, then precedence line, Owner info and user rules (4-layer order)', () => {
   const owner = { name: 'Synthetic', profile: '', xUrl: '', githubUrl: '', links: [] }
   const rules = 'fixture rule', common = '# common\n'
-  assert.equal(renderGlobalInstructions(owner, rules, common), `${ownerInstructions(owner)}\n\n${userRulesInstructions(rules)}\n\n${common}`)
+  assert.equal(renderGlobalInstructions(owner, rules, common), `# common\n\n${PRECEDENCE_LINE}\n\n${ownerInstructions(owner)}\n\n${userRulesInstructions(rules)}\n`)
 })
 
 test('a 統括 seat renders no coordinator-only section (the common rule roles.coordinator links the index)', () => {
