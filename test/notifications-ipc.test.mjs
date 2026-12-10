@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import test from 'node:test'
-import { createNotificationsParentChannel, waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
+import { createNotificationsParentChannel } from '../src/notifications-ipc.mjs'
+import { waitModuleChildClose } from '../src/module-ipc.mjs'
 const fixture = new URL('./fixtures/notifications-runtime-child.mjs', import.meta.url).pathname
 async function start(t, options = {}) {
   const child = spawn(process.execPath, [fixture, 'builtin', options.mode ?? ''], { env: {}, stdio: ['ignore','ignore','pipe','ipc'] })
-  const ended = waitNotificationsChildClose(child).then(({code,signal})=>[code,signal])
+  const ended = waitModuleChildClose(child).then(({code,signal})=>[code,signal])
   const channel = createNotificationsParentChannel(child, options)
   t.after(async () => { child.kill('SIGKILL'); await ended; channel.dispose() })
   await channel.control('initialize', {configuration:{apns:{enabled:false,relayUrl:''},webPush:{enabled:false,subject:''}}})

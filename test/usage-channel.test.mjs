@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fork } from 'node:child_process'
-import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
+import { waitModuleChildClose } from '../src/module-ipc.mjs'
 import { MODULE_PAYLOAD_LIMIT } from '../src/module-ipc.mjs'
 import { createUsageParentChannel, createUsageChildChannel } from '../src/usage/channel.mjs'
 import { createUsageChannelDispatcher } from '../src/usage/channel-dispatcher.mjs'
@@ -30,7 +30,7 @@ function pair() {
 async function fixture(t, options = {}) {
   const root = options.root ?? await mkdtemp(join(tmpdir(), 'bellteam-usage-channel-'))
   const actual = options.process ? fork(new URL('./fixtures/usage-channel-child.mjs', import.meta.url), [root], { serialization: 'advanced', stdio: ['ignore', 'pipe', 'pipe', 'ipc'] }) : null
-  const ended = actual ? waitNotificationsChildClose(actual) : null
+  const ended = actual ? waitModuleChildClose(actual) : null
   let stderr = ''; actual?.stderr.on('data', data => { stderr += data })
   const [parentEndpoint, childEndpoint] = actual ? [actual, null] : pair()
   const generation = options.generation ?? 'generation-a', admission = new MembersAdmission(generation), authority = createUsageAuthority()

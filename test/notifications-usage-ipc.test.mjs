@@ -5,7 +5,8 @@ import { mkdtemp, readFile, readdir, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { createNotificationsParentChannel, waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
+import { createNotificationsParentChannel } from '../src/notifications-ipc.mjs'
+import { waitModuleChildClose } from '../src/module-ipc.mjs'
 
 const fixture = new URL('./fixtures/notifications-usage-child.mjs', import.meta.url).pathname
 const device = { token: 'a'.repeat(64), environment: 'production', server: 'https://bellteam.example', signedTransaction: 'PRIVATE_TRANSACTION' }
@@ -16,7 +17,7 @@ const event = { type: 'direct', id: 'slow', botId: 'bot-a', senderName: 'ミカ'
 async function start(t, { mode = '', configuration = { enabled: false, relayUrl: '' }, webConfiguration = null, onDiagnostic = async () => {} } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'notifications-usage-ipc-'))
   const child = spawn(process.execPath, [fixture, 'builtin', root, mode], { env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] })
-  const ended = waitNotificationsChildClose(child)
+  const ended = waitModuleChildClose(child)
   let stderr = ''
   child.stderr.on('data', chunk => { stderr += chunk })
   const channel = createNotificationsParentChannel(child, { onDiagnostic })
@@ -120,7 +121,7 @@ test('a487n stage 2: the child ignores the webPush configuration of an older bod
   await mkdir(join(root, 'state'), { recursive: true })
   for (const name of ['web-push-keys.json', 'web-push-subscriptions.json']) await writeFile(join(root, 'state', name), '{}', { mode: 0o600 })
   const child = spawn(process.execPath, [fixture, 'builtin', root, ''], { env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] })
-  const ended = waitNotificationsChildClose(child)
+  const ended = waitModuleChildClose(child)
   const channel = createNotificationsParentChannel(child)
   t.after(async () => { child.kill('SIGKILL'); await ended; channel.dispose(); await rm(root, { recursive: true, force: true }) })
   await channel.control('initialize', { configuration: { apns: { enabled: false, relayUrl: '' }, webPush: { enabled: true, subject: 'mailto:ops@example.com' } } })

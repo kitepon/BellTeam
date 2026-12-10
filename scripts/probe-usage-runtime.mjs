@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createUsageParentChannel } from '../src/usage/channel.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
-import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
+import { waitModuleChildClose } from '../src/module-ipc.mjs'
 import { USAGE_STATE_COMPATIBILITY } from '../src/usage/state-compatibility.mjs'
 
 if (process.argv.length !== 2 || process.getuid() !== 0 || Number(process.versions.node.split('.')[0]) !== 26) throw new Error('USAGE_PROBE_ENVIRONMENT')
 const child = spawn('/usr/local/libexec/bellteam-usage-start', ['builtin'], {
   uid: 1001, gid: 1001, env: {}, serialization: 'advanced', stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
 })
-const ended = waitNotificationsChildClose(child), generation = 'usage-probe', admission = new MembersAdmission(generation)
+const ended = waitModuleChildClose(child), generation = 'usage-probe', admission = new MembersAdmission(generation)
 let finished = false, timer, metadataReads = 0
 const channel = createUsageParentChannel(child, { generation, admission,
   authorizeActor: () => { throw new Error('USAGE_PROBE_AUTHORITY') },
