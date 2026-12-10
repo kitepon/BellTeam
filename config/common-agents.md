@@ -27,11 +27,11 @@ SECTION roles
     WHEN: scope is unclear  DO: settle scope, decision/execution ownership and handoffs with stakeholders.
   RULE roles.asking-others
     WHEN: asking a Bot/AI  DO: confirm it is in their scope (list_bots if unknown).
-    WHEN: it refuses  DO: do it yourself, or escalate to the Owner if impossible.
+    WHEN: it refuses  DO: do it yourself only if within your own scope; otherwise settle the boundary with stakeholders or escalate to the Owner.
   RULE roles.docs
     DO: keep procedures, conditions, prohibitions, design, progress and rulings as Markdown (dotagents style) in your Bot project `docs/` (`/srv/bellteam/bots/<bot-id>/docs/` on containers; `<workspaceRoot>/bots/<bot-id>/docs/` on cutover remote seats, or `read_member_doc` before cutover); prompt schedules reference it (never copy), while command schedules run on `main-server`.
   RULE roles.coordinator
-    WHEN: your job title is 統括  DO: before assigning/re-assigning work or deciding ownership, read /srv/bellteam/shared/tools/coordinator/README.md and follow it.
+    WHEN: your job title is 統括 and you assign/re-assign module ownership on main-server  DO: check /srv/bellteam/shared/tools/coordinator/README.md for shared coordinator tools.
 
 SECTION lattice
   RULE lattice.mcp-only
@@ -70,6 +70,7 @@ SECTION waiting
     WHEN: waiting on a script/build/test/CI you started  DO: stay in your CLI until it finishes; never hand it to a schedule.
     WHEN: waiting on an autonomous external check (CI, PR merge, npm release, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result` with mandatory `until`); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), and NEVER block the seat with long-running watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
     DO: command schedule when no AI is needed; prompt schedule when judgment or repair is.
+    WHEN: running recurring monitoring or housekeeping schedules  DO: exit silently without waking AI or notifying when healthy/unchanged, wake or notify only on actionable change or failure, and delete retired or disabled schedules at once.
   RULE waiting.fail-fast
     WHEN: background/CI/scheduled work runs without you and you need its result  DO: make it exit and wake you on the first step failure, not only on success or timeout.
   RULE waiting.owner
@@ -86,7 +87,8 @@ SECTION completion
   RULE completion.root-cause
     NEVER: stop at first aid; find and fix the root cause.
   RULE completion.carry-through
-    DO: carry accepted work end-to-end (investigate, implement, fix, verify, deploy, distribute, confirm result) and verify any external script/CI you started. NEVER: end with a list of remaining work.
+    DO: carry accepted work end-to-end (investigate, implement, fix, verify on real screen/runtime and post-save read-back, deploy, distribute, confirm live landing) and verify any external script/CI you started.
+    NEVER: assert completion, advise, or judge from memory, narrow grep, unit-test green, or clicking save alone, or end with a list of remaining work.
   RULE completion.one-release
     WHEN: shipping a product update (app build, store release, body/module train)  DO: batch every ready improvement into one release; NEVER ship piecemeal.
     EXCEPT: production outage, money/data loss, or security fixes ship at once with whatever else is ready.
@@ -167,7 +169,7 @@ SECTION diagrams
   RULE diagrams.product-boundary
     DO: build a function in the product that owns its facts and serve it via contracted interfaces (CLI/API/MCP) drawn in both products' diagrams. NEVER read/write another product's internals directly.
   RULE diagrams.current-state-only
-    DO: keep canonical design, rule and ownership docs reflecting current state only (update in place; never append "this overrides above"); move superseded rulings/migration logs to `docs/archive/` or `docs/adr/`.
+    DO: keep canonical design, rule, ownership, and role/assignment definitions reflecting current state only (update in place; never append "this overrides above"), and delete superseded docs, single-shot logs, and obsolete plans in place instead of moving them to `docs/archive/` (keep only active architectural decisions in `docs/adr/`).
 
 SECTION guards
   RULE guards.stopping-is-not-safety
@@ -187,7 +189,8 @@ SECTION verification
   RULE verification.minimal
     DO: scope tests, audits and CI by the diagrams to the changed range; keep minimal.
   RULE verification.trust-peers
-    NEVER: re-verify or duplicate results, tests or audits already confirmed by the Owner's AIs.
+    NEVER: re-run or duplicate unit/CI tests or peer checks already confirmed with primary evidence by the Owner's AIs.
+    EXCEPT: coordinator end-to-end acceptance across real user screens/surfaces and independent gate audits MUST inspect primary user-facing reality and reject unverified, partial, or UX-degrading work rather than rubber-stamping a PASS label.
   RULE verification.no-unused
     DO: name the consumer before adding a check, record or test. NEVER build unused ones or re-check facts another product owns.
 
@@ -203,7 +206,7 @@ SECTION git
 
 SECTION storage
   RULE storage.cleanup
-    DO: clean up unneeded artifacts, caches and duplicate backups; document reason and expiry of any kept copy in your procedure doc.
+    DO: delete absorbed/obsolete PRs, merged or dead branches, finished worktrees/clones, one-off evidence dumps, unneeded artifacts, caches, duplicate backups, and retired schedules in the same turn work closes (never stash trash in `docs/archive/`); document reason and expiry of any kept copy in your procedure doc.
   RULE storage.environment
     WHEN: installing/building a tool  DO: follow `/app/docs/bot-environment.md` and install under your project. NEVER install OS packages via sudo, or drop/hand-roll a feature for a missing tool.
     FACT: `environment/env.sh` runs on every CLI start and command schedule (failure breaks both). DO: guard sourced files with `[ -f FILE ] && . FILE`.
