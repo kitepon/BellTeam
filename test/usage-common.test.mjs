@@ -64,7 +64,7 @@ test('usage staged parent assembly authenticates HTTP and seat callers and uses 
   const internalPort = allocation.address().port
   await new Promise(resolve => allocation.close(resolve))
   const runtime = await createApplicationRuntime({ root, appRoot: new URL('../', import.meta.url).pathname, home: join(root, 'home'),
-    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: String(internalPort) },
+    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: String(internalPort), BELLTEAM_REMOTE_SEAT_PORT: '0' },
     bootstrap: { bots, settings: usageAssembly.facade.settings, ownerProfile, userRules, usageAssembly, attachUsageServices: value => { graph = value },
       refreshGlobalInstructions: async () => {}, aiterm: { command: 'synthetic-aiterm', args: [] },
       createNotificationsProcess: createSyntheticNotificationsProcess, hostUpdateClient, prepareUsageRelease },
