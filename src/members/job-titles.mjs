@@ -18,7 +18,7 @@ const plain = value => value && typeof value === 'object' && !Array.isArray(valu
 
 async function writeText(path, text) {
   const temporary = `${path}.${randomUUID()}.tmp`
-  await writeFile(temporary, text, { mode: 0o600 })
+  await writeFile(temporary, text)
   await rename(temporary, path)
 }
 
@@ -143,8 +143,8 @@ export class JobTitles {
   }
 
   async #commit(before, after, entry) {
-    await mkdir(this.directory, { recursive: true, mode: 0o700 })
-    await appendFile(this.historyPath, `${JSON.stringify({ ...entry, before, after })}\n`, { mode: 0o600 })
+    await mkdir(this.directory, { recursive: true })
+    await appendFile(this.historyPath, `${JSON.stringify({ ...entry, before, after })}\n`)
     await writeText(this.path, `${JSON.stringify(after, null, 2)}\n`)
   }
 
@@ -170,7 +170,7 @@ export class JobTitles {
     applyJobTitleChanges((await this.current()).titles, changes, { holders, now: '', newId: this.newId })
     const request = { schema: REQUEST_SCHEMA, id: this.requestId(), requester, reason: reason.trim(), baseVersion, changes,
       state: 'pending', createdAt: this.now().toISOString() }
-    await mkdir(this.requestsPath, { recursive: true, mode: 0o700 })
+    await mkdir(this.requestsPath, { recursive: true })
     await writeText(join(this.requestsPath, `${request.id}.json`), `${JSON.stringify(request)}\n`)
     return request
   }
