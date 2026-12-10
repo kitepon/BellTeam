@@ -399,6 +399,11 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     if (remoteSeats && handoff.remoteSeats instanceof Map) remoteSeats.seats = handoff.remoteSeats
     if (remoteSeats && handoff.remoteNotices instanceof Map) remoteSeats.notices = handoff.remoteNotices
   }
+  // BugHub d23c7c27 07:53Z sample: Aiterm's AGENT_RESUME_FAILED came as message text only ("aiterm: CODE: ..."), so both codes were null.
+  const restartErrorCode = error => {
+    const code = error?.aitermErrorCode ?? error?.code ?? /^(?:aiterm: )?([A-Z][A-Z0-9_]{2,96}):/u.exec(String(error?.message ?? ''))?.[1] ?? ''
+    return /^[A-Z][A-Z0-9_]{2,96}$/u.test(code) ? code : null
+  }
   // shutdown: the parent is closing for good; running work is not waited for (recorded interrupted by update-hold, resumed by the next Body).
   async function retire({ shutdown = false } = {}) {
     if (phase === 'retired') return { closed: true }
@@ -456,7 +461,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
                 stage: 'restart_resume', code: 'RESTART_RESUME_UNAVAILABLE', botId: bot.id, sessionId: reference.sessionId,
                 cause_code: ['AGENT_RESUME_UNAVAILABLE', 'RESUME_CAPABILITY_UNAVAILABLE', 'RESTART_RESUME_UNCONFIRMED'].includes(error?.code) ? error.code : null,
                 // cause_code null named nothing (14 rows): keep the refusal's own symbolic code so the next sample says why.
-                error_code: /^[A-Z][A-Z0-9_]{2,96}$/u.test(error?.aitermErrorCode ?? error?.code ?? '') ? (error.aitermErrorCode ?? error.code) : null,
+                error_code: restartErrorCode(error),
                 // BugHub d23c7c27: 12-06 06:25 JST both codes were null; the error's type and known-cause tokens say what kind of failure it was (no text).
                 failure: diagnosticFailureDetails(error),
                 ...(continuation ? { continuation } : {}),
