@@ -3,6 +3,11 @@ name: Publish Linux app
 # The release never becomes Latest: Latest is the server update catalog (scripts/container-update-host.py).
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Replace the rolling release linux-app (false = build and test only, keep the packages as a run artifact)"
+        type: boolean
+        default: true
 permissions:
   contents: write
 concurrency:
@@ -34,7 +39,14 @@ jobs:
         run: dotnet test linux/BellTeam.Linux.slnx -c Release
       - name: Package
         run: scripts/package-linux-app.sh dist
+      - name: Keep the packages as a run artifact (no release change)
+        if: ${{ !inputs.publish }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: linux-app-${{ github.sha }}
+          path: dist/*
       - name: Publish the rolling release
+        if: ${{ inputs.publish }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
