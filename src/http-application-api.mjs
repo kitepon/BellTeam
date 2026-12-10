@@ -155,9 +155,9 @@ export function createControlApi(options) {
   }
 }
 
-export function createApplicationApi({ ownerProfile, userRules, events, assets }) {
+export function createApplicationApi({ ownerProfile, userRules, events, assets, deliverMessage }) {
   const conversation = createConversationAssetsApi({ events, assets })
-  const owner = createOwnerApi({ ownerProfile, userRules })
+  const owner = createOwnerApi({ ownerProfile, userRules, deliverMessage })
   return async (request, response, url, context) => {
     const handled = await owner(request, response, url, context)
     if (handled !== false) return handled
