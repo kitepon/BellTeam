@@ -612,7 +612,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!built.remote) return { reason: built.reason }
     if (!await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' }
     const answer = await native.runRemote({ remote: built.remote, os: place.record.os, cwd: place.cwd, ...remoteCommand(mode, place.dir),
-      input: mode === 'import' ? JSON.stringify(bundle) : mode === 'write' ? bundle : '', timeoutMs: DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
+      input: mode === 'import' || mode === 'mirror' ? JSON.stringify(bundle) : mode === 'write' ? bundle : '', timeoutMs: DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
     if (answer.exitCode !== 0) return { reason: answer.exitCode === 127 ? 'DOCS_NODE_UNAVAILABLE' : 'DOCS_IO_FAILED' } // 127 = the shell found no node
     let parsed = null
     try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
@@ -656,7 +656,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       const record = await docsPinned(terminalId, pinned)
       if (!record) return { ...result, reason: 'TERMINAL_TARGET_CHANGED' }
       const dir = [ 'shared', 'tools', toolId ].reduce((at, name) => childPath(record.os, at, name), ready.workspaceRoot)
-      const imported = await docsRun({ ...pinned, dir, record }, 'import', { files: exported.ok.files, replace: true })
+      const imported = await docsRun({ ...pinned, dir, record }, 'mirror', { files: exported.ok.files, replace: true })
       if (imported.reason) return { ...result, reason: imported.reason }
       return { ...result, sourceExists: true, sourceFiles: exported.ok.files.length, skipped: exported.ok.skipped, ...imported.ok }
     } catch (error) {

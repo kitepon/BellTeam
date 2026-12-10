@@ -80,8 +80,9 @@ export const importLocal = async (fs, path, crypto, dir, bundle) => importBundle
 // The terminal's program: argv = <export|import> <dir>; the bundle comes in on stdin (import) or out on stdout (export), one JSON line, exit 0.
 // A failure is {"error":CODE} on stdout with exit 0, so ssh's own failure (255) stays distinguishable.
 export const remoteScript = mode => `const fs=require('fs'),path=require('path'),crypto=require('crypto'),L=${JSON.stringify(LIMITS)};`
-  + `const ${{ export: 'exportDir', import: 'importBundle', write: 'writeFileAtomic' }[mode]}=${{ export: exportDir, import: importBundle, write: writeFileAtomic }[mode].toString()};`
-  + (mode === 'import' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '') // importBundle replaces a differing file in tool-mirror mode // only the function this mode runs: the Windows cmd line is short
+  // only the function this mode runs: the Windows cmd line is short. 'mirror' is import that may replace a differing file, so it also carries writeFileAtomic.
+  + `const ${{ export: 'exportDir', import: 'importBundle', mirror: 'importBundle', write: 'writeFileAtomic' }[mode]}=${{ export: exportDir, import: importBundle, mirror: importBundle, write: writeFileAtomic }[mode].toString()};`
+  + (mode === 'mirror' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '')
   + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^DOCS_/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
   + `const dir=process.argv[2],out=r=>process.stdout.write(JSON.stringify({ok:r})+'\\n');`
   + (mode === 'export' ? `try{out(exportDir(fs,path,crypto,dir,L))}catch(e){fail(e)}`
