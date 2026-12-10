@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-10T11:37:19Z",
-  "expiresAt": "2026-12-17T11:37:19Z",
+  "publishedAt": "2026-12-10T12:59:28Z",
+  "expiresAt": "2026-12-17T12:59:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df",
-      "versionId": "c54740fc37c83d3b382f98caace8da2d4b9af1c8845ed615f7538e6fcb5be076",
+      "sourceCommit": "17272eac1bf24e5b7dac91478d4d2ffa925f9f57",
+      "versionId": "36d34895fd473e221f435d5945c83e171a8966929a93255b4307ee48ac98dd8f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T021042Z/conversation-42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df-linux-amd64.tar.gz",
-          "bytes": 3810426,
-          "sha256": "c54740fc37c83d3b382f98caace8da2d4b9af1c8845ed615f7538e6fcb5be076"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T125814Z/conversation-17272eac1bf24e5b7dac91478d4d2ffa925f9f57-linux-amd64.tar.gz",
+          "bytes": 3810764,
+          "sha256": "36d34895fd473e221f435d5945c83e171a8966929a93255b4307ee48ac98dd8f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T021042Z/conversation-42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11190,
-          "sha256": "437b808a026dcd22b5bf2ffe61eb3ee7e6e8a3e06d381ecb8c6d4e1ed41e3e49"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T125814Z/conversation-17272eac1bf24e5b7dac91478d4d2ffa925f9f57-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11174,
+          "sha256": "cdfa70d22f356b3042ff79f4ae6a84121dd7ce1983084b51b98c3c564c99064d"
         },
-        "signerCommit": "42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df"
+        "signerCommit": "17272eac1bf24e5b7dac91478d4d2ffa925f9f57"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "メンバー一覧と部屋の表示で、役職と担当を分けて出します。"
+        "本体が失敗で会話の通信路を閉じた時、その原因を本体の記録に一行残します。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df",
-      "versionId": "8e7ecf68fd358167cc80775d85719d4e8d21d643a41869875359697c3252c98e",
+      "sourceCommit": "17272eac1bf24e5b7dac91478d4d2ffa925f9f57",
+      "versionId": "4e7b609d8e8b76f537e559348c28972ea5bbe428eb761bf45d7ce6f6eb91c537",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T021042Z/conversation-42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df-linux-arm64.tar.gz",
-          "bytes": 3810426,
-          "sha256": "8e7ecf68fd358167cc80775d85719d4e8d21d643a41869875359697c3252c98e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T125814Z/conversation-17272eac1bf24e5b7dac91478d4d2ffa925f9f57-linux-arm64.tar.gz",
+          "bytes": 3810764,
+          "sha256": "4e7b609d8e8b76f537e559348c28972ea5bbe428eb761bf45d7ce6f6eb91c537"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T021042Z/conversation-42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11139,
-          "sha256": "d6827240291df496e784a89cd864a9b9623d820fbd00bd7fd024daf6251cd177"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T125814Z/conversation-17272eac1bf24e5b7dac91478d4d2ffa925f9f57-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11327,
+          "sha256": "f860784ff52ee4319c17b2837634743c1fc90d46b0411909bc0e3f09a5883428"
         },
-        "signerCommit": "42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df"
+        "signerCommit": "17272eac1bf24e5b7dac91478d4d2ffa925f9f57"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "メンバー一覧と部屋の表示で、役職と担当を分けて出します。"
+        "本体が失敗で会話の通信路を閉じた時、その原因を本体の記録に一行残します。"
       ]
     },
     {
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3",
-      "versionId": "f8120dcd59051dfd5574c408896d4e4beb7538d7b88531ec358a290237749a35",
+      "sourceCommit": "17272eac1bf24e5b7dac91478d4d2ffa925f9f57",
+      "versionId": "d5ae8b2b7beed0dd1da6c824bc8faa50520536d74b1ef56a434826fbbb120deb",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113634Z/execution-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-amd64.tar.gz",
-          "bytes": 4074804,
-          "sha256": "f8120dcd59051dfd5574c408896d4e4beb7538d7b88531ec358a290237749a35"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T125807Z/execution-17272eac1bf24e5b7dac91478d4d2ffa925f9f57-linux-amd64.tar.gz",
+          "bytes": 4075025,
+          "sha256": "d5ae8b2b7beed0dd1da6c824bc8faa50520536d74b1ef56a434826fbbb120deb"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113634Z/execution-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10926,
-          "sha256": "2d7c16b09ee0a1b994fb759d9603b74af7f3b4618df995590754156d69ad932b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T125807Z/execution-17272eac1bf24e5b7dac91478d4d2ffa925f9f57-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11181,
+          "sha256": "c9fa198150a42bdf0548b62923c1e16690014028ca4209d3b3c7fdbba59b171e"
         },
-        "signerCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3"
+        "signerCommit": "17272eac1bf24e5b7dac91478d4d2ffa925f9f57"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Aiterm 0.70.161の起動失敗の詳細（段階と原因）を、診断に残します。"
+        "完了したターンの後にAitermが入力を置き換えた時、配達を失敗にせず、届いたものとして扱います。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3",
-      "versionId": "0dbb08da5865025802ce53f766fc82298c79f85d16fd095b4830206b018d90b8",
+      "sourceCommit": "17272eac1bf24e5b7dac91478d4d2ffa925f9f57",
+      "versionId": "fb5f15e835a3bcb73b0f9a35e4b5b7c0d58defca23190b5c3b69d5b96e909ae1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113634Z/execution-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-arm64.tar.gz",
-          "bytes": 4074804,
-          "sha256": "0dbb08da5865025802ce53f766fc82298c79f85d16fd095b4830206b018d90b8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T125807Z/execution-17272eac1bf24e5b7dac91478d4d2ffa925f9f57-linux-arm64.tar.gz",
+          "bytes": 4075025,
+          "sha256": "fb5f15e835a3bcb73b0f9a35e4b5b7c0d58defca23190b5c3b69d5b96e909ae1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113634Z/execution-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-arm64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T125807Z/execution-17272eac1bf24e5b7dac91478d4d2ffa925f9f57-linux-arm64.tar.gz.sigstore.json",
           "bytes": 11067,
-          "sha256": "c64eb99d6be8b89d2a0a4e0f891fc44cf7cf35244ec618b53a26693732d9e29f"
+          "sha256": "03e959c10122c5abd176bf0bbf16f041879f540bee6c80b8fd156505cba2f99c"
         },
-        "signerCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3"
+        "signerCommit": "17272eac1bf24e5b7dac91478d4d2ffa925f9f57"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Aiterm 0.70.161の起動失敗の詳細（段階と原因）を、診断に残します。"
+        "完了したターンの後にAitermが入力を置き換えた時、配達を失敗にせず、届いたものとして扱います。"
       ]
     },
     {
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3",
-      "versionId": "sha256:3874b39cfb572f1d4ffdffd5626f5730f8eacccafed6ad87cf1654da811c27ff",
+      "sourceCommit": "17272eac1bf24e5b7dac91478d4d2ffa925f9f57",
+      "versionId": "sha256:7420b3e1896c40fab869f4f5cbe0876579e3a8b702fa132474430573e35fb814",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3874b39cfb572f1d4ffdffd5626f5730f8eacccafed6ad87cf1654da811c27ff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7420b3e1896c40fab869f4f5cbe0876579e3a8b702fa132474430573e35fb814"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,22 +724,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "共通の規範を、新しい書き方（DSL）に統一し、全席へ届くようにします。",
-        "Botの指示文を組み立てる処理をmembersにまとめ、本体と実行環境はできあがった本文だけを受け取ります。",
-        "Aiterm 0.70.161を同梱します。"
+        "完了したターンの後にAitermが入力を置き換えた時の配達を、失敗にしません。",
+        "本体が失敗で会話の通信路を閉じた時、その原因を記録に一行残します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3",
-      "versionId": "sha256:3874b39cfb572f1d4ffdffd5626f5730f8eacccafed6ad87cf1654da811c27ff",
+      "sourceCommit": "17272eac1bf24e5b7dac91478d4d2ffa925f9f57",
+      "versionId": "sha256:7420b3e1896c40fab869f4f5cbe0876579e3a8b702fa132474430573e35fb814",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3874b39cfb572f1d4ffdffd5626f5730f8eacccafed6ad87cf1654da811c27ff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7420b3e1896c40fab869f4f5cbe0876579e3a8b702fa132474430573e35fb814"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,9 +747,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "共通の規範を、新しい書き方（DSL）に統一し、全席へ届くようにします。",
-        "Botの指示文を組み立てる処理をmembersにまとめ、本体と実行環境はできあがった本文だけを受け取ります。",
-        "Aiterm 0.70.161を同梱します。"
+        "完了したターンの後にAitermが入力を置き換えた時の配達を、失敗にしません。",
+        "本体が失敗で会話の通信路を閉じた時、その原因を記録に一行残します。"
       ]
     },
     {
