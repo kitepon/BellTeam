@@ -150,7 +150,6 @@
     "src/execution-adoption.mjs",
     "src/diagnostics-process.mjs",
     "src/usage-process.mjs",
-    "src/usage-locks.mjs",
     "src/diagnostics-locks.mjs",
     "scripts/probe-members-runtime.mjs",
     "scripts/install-members-release.py",

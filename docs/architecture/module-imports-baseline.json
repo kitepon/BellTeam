@@ -226,7 +226,6 @@
     "src/usage-assembly.mjs -> src/usage/native-secret-credentials.mjs",
     "src/usage-assembly.mjs -> src/usage/projection.mjs",
     "src/usage-assembly.mjs -> src/usage/secret-credentials.mjs",
-    "src/usage-entry.mjs -> src/usage-locks.mjs",
     "src/usage-process.mjs -> src/usage/channel.mjs",
     "src/usage-process.mjs -> src/usage/state-compatibility.mjs",
     "src/usage/application-features.mjs -> src/call-bridge-server.mjs",
