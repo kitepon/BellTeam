@@ -200,17 +200,18 @@ export class BotScheduler {
     return !context && this.membersAdmission?.whenOpen ? this.membersAdmission.whenOpen(enter) : enter()
   }
 
-  async dispatchBotSchedule(bot, schedule, options = {}) {
+  // manual is a flag beside options so the accepted operation context is passed on as the same object (its identity is checked).
+  async dispatchBotSchedule(bot, schedule, options = {}, { manual = false } = {}) {
     this.assertWorkAllowed()
     if (schedule.command) {
       // 正常commandはAIを起こさず、失敗だけ予定所有BotとOwnerへ届ける。notify=resultは成功も予定所有Botへ届ける。
       // A previous run of the same schedule still alive: skip this one (F28), say so once.
       const live = [...this.commandJobs].find(job => job.key === `${bot.id}\0${schedule.id}`)
-      if (live && !options.manual) {
+      if (live && !manual) {
         if (!live.skipNoticed) { live.skipNoticed = true; process.stderr.write(`BellTeam scheduler: ${bot.id} ${schedule.id} skipped, previous command still running\n`) }
         return
       }
-      this.runCommandSchedule(bot, schedule, { manual: Boolean(options.manual), expiredDeadline: options.expiredDeadline }).catch(reportError)
+      this.runCommandSchedule(bot, schedule, { manual, expiredDeadline: options.expiredDeadline }).catch(reportError)
       return
     }
     await this.messenger.sendmessage({
@@ -391,7 +392,7 @@ export class BotScheduler {
       if (!bot) throw new Error(`BOT_NOT_FOUND: ${botId}`)
       const schedule = (await this.registry.listSchedules(botId, options)).find(item => item.id === scheduleId)
       if (!schedule) throw new Error(`SCHEDULE_NOT_FOUND: ${scheduleId}`)
-      await this.dispatchBotSchedule(bot, schedule, { ...options, manual: true })
+      await this.dispatchBotSchedule(bot, schedule, options, { manual: true })
       return { id: schedule.id }
     }, options)
   }
