@@ -9,6 +9,7 @@
 - [親安定の耐久受領・保存済ID](durable-receipt.md)
 
 - [独立processの業務境界と状態互換](process.md)（固定契約v1に沿って実装中）
+- [会話子channelの機能・データ流・状態遷移](channel.md)（peer/entry/streams/input/callbacks/effects/native/requests）
 - [クラッシュ後の直接JSONL追記境界](log-append.md)
 - [直接会話ログの読取り: 常駐は索引だけ、本文はfileから読む history-store](history-store.md)（mem-conversation-store、2026-11-26）
 

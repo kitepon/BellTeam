@@ -99,6 +99,14 @@
     "scripts/restore-machine-stream.mjs",
     "src/working-words.mjs",
     "src/working-words.json",
-    "src/http-seat-request-api.mjs"
+    "src/http-seat-request-api.mjs",
+    "src/conversation-channel.mjs",
+    "src/conversation-entry.mjs",
+    "src/conversation-streams.mjs",
+    "src/conversation-input.mjs",
+    "src/conversation/callbacks.mjs",
+    "src/conversation/effects.mjs",
+    "src/conversation/native.mjs",
+    "src/conversation/requests.mjs"
   ]
 }
