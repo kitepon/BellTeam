@@ -80,6 +80,12 @@ struct JobTitleDecisionResult: Decodable, Equatable {
     let id: String
     var state: String? = nil
     var error: Failure? = nil
+
+    /// Shown to the user when any id of a bulk decision was refused; nil when all went through.
+    static func failureText(_ results: [JobTitleDecisionResult]) -> String? {
+        let failed = results.compactMap { r in r.error.map { "\(r.id): \($0.code)" } }
+        return failed.isEmpty ? nil : failed.joined(separator: "\n")
+    }
 }
 
 struct JobTitleDecisionsResponse: Decodable { let results: [JobTitleDecisionResult] }

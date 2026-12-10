@@ -36,6 +36,8 @@ final class JobTitlesTests: XCTestCase {
         XCTAssertEqual(results.map(\.id), ["request-1", "request-2"])
         XCTAssertNil(results[0].error)
         XCTAssertEqual(results[1].error, .init(code: "JOB_TITLES_STALE", status: 409))
+        XCTAssertEqual(JobTitleDecisionResult.failureText(results), "request-2: JOB_TITLES_STALE")
+        XCTAssertNil(JobTitleDecisionResult.failureText([results[0]]))
     }
 
     func testTheJobTitlesTopicEventIsTargetedWithoutBots() throws {

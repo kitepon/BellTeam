@@ -7,6 +7,8 @@ struct JobTitlesPage: View {
     @State private var titles: JobTitlesResponse?
     @State private var requests: [JobTitleRequest] = []
     @State private var error: String?
+    /// A refused decision; kept apart from `error` because load() clears that one on every refresh.
+    @State private var decisionError: String?
     @State private var notice: String?
     @State private var busy = false
     @State private var editing: JobTitleEdit?
@@ -21,6 +23,10 @@ struct JobTitlesPage: View {
             }
         } content: {
             if let error { SettingsBanner(message: String(localized: "役職を読み込めませんでした。"), detail: error) }
+            if let decisionError {
+                SettingsBanner(message: String(localized: "操作を完了できませんでした。内容は「詳細」で確認できます。"), detail: decisionError)
+                    .accessibilityIdentifier("job-title-decision-error")
+            }
             if let notice { Text(notice).font(BellTheme.detailFont).foregroundStyle(BellTheme.success).frame(maxWidth: .infinity, alignment: .leading) }
             if !requests.isEmpty { requestsSection }
             if let titles {
@@ -100,17 +106,18 @@ struct JobTitlesPage: View {
     private func decideAll(approve: Bool) async {
         await run {
             let results = try await store.api.decideJobTitleRequests(requests.map(\.id), approve: approve)
-            if let failed = results.first(where: { $0.error != nil }) { throw JobTitleDecisionFailure(text: failed.error?.code ?? failed.id) }
+            if let text = JobTitleDecisionResult.failureText(results) { throw JobTitleDecisionFailure(text: text) }
         }
     }
 
     private func run(_ work: () async throws -> Void) async {
         busy = true
         defer { busy = false }
+        decisionError = nil; notice = nil
         do { try await work(); notice = String(localized: "反映しました。") }
         catch is CancellationError { }
         catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
-        catch { self.error = BellAPIError.operationFailureMessage(error) }
+        catch { decisionError = BellAPIError.operationFailureMessage(error) }
         await load()
     }
 
