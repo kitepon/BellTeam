@@ -130,7 +130,7 @@ test('Web APIはCloudflare Access認証を必須にし、一覧・会話取得�
   assert.equal(botsResponse.status, 200)
   assert.deepEqual(await botsResponse.json(), { bots: [{
     id: bot.id, displayName: bot.displayName, harness: 'grok', color: 'rose', online: true,
-    name: bot.name, model: '', reasoningEffort: '', fastMode: false, configurationLocked: false, pinned: false, pinnedAt: null, profileText: '', personality: '', speechStyle: '', position: bot.position, role: '', avatar: '', avatarLarge: '', avatarSource: '', avatarLargeSource: '', avatarVersion: '',
+    name: bot.name, model: '', reasoningEffort: '', fastMode: false, configurationLocked: false, pinned: false, pinnedAt: null, profileText: '', personality: '', speechStyle: '', position: bot.position, assignment: bot.position, jobTitle: null, jobTitleId: '', interactionMode: 'default', runtimeMode: 'turbo', role: '', avatar: '', avatarLarge: '', avatarSource: '', avatarLargeSource: '', avatarVersion: '',
     avatarLargeVersion: '', avatarSourceVersion: '',
     avatarLargeSourceVersion: '', avatarCrop: null, avatarLargeCrop: null, terminalId: '', projectRoot: '',
     currentWork: { state: 'unknown', summary: null, summaryStatus: 'missing', summaryUpdatedAt: null, observedAt: null, source: null },
@@ -430,14 +430,14 @@ test('Web APIからBot追加・プロフィール編集・予定管理ができ�
     body: JSON.stringify({ name: 'Bot B', harness: 'grok', profileText: '調査チームの一員', personality: '穏やか', speechStyle: '一人称は私', position: '設計者', role: '開発' }),
   })
   assert.equal(createResponse.status, 201)
-  assert.equal((await createResponse.json()).bot.position, '設計者')
+  assert.equal((await createResponse.json()).bot.assignment, '設計者')
 
   const updateResponse = await fetch(`${base}/api/bots/bot-b`, {
     method: 'PATCH', headers, body: JSON.stringify({ position: 'リード', role: '設計', speechStyle: '一人称は僕' }),
   })
   assert.equal(updateResponse.status, 200)
   const updated = (await updateResponse.json()).bot
-  assert.equal(updated.position, 'リード')
+  assert.equal(updated.assignment, 'リード')
   assert.equal(updated.role, '設計')
   assert.equal(updated.profileText, '調査チームの一員')
   assert.equal(updated.personality, '穏やか')
@@ -634,16 +634,13 @@ test('a487: 本体の公開受付は画面を持たず、API以外のpathは認�
   }
 })
 
-test('Web APIからルーム作成・設定・会話・予定を操作できる', async (t) => {
+test('Web APIからルーム作成・設定・会話を操作できる（予定は廃止）', async (t) => {
   const room = { id: 'room-dev', name: '開発室', purpose: '連携', memberIds: ['bot-a', 'bot-b'] }
   const rooms = new Map()
   rooms.refresh = async () => rooms
   rooms.create = async input => { const value = { ...room, ...input, id: room.id }; rooms.set(value.id, value); return value }
   rooms.update = async (id, changes) => { const value = { ...rooms.get(id), ...changes }; rooms.set(id, value); return value }
   rooms.messages = async () => [{ id: 'm-1', at: '2026-08-31T00:00:00Z', sender: { id: 'bot-a', name: 'あかり', role: '調査' }, room: { members: [] }, targets: [], message: '共有', image: false }]
-  rooms.listSchedules = async () => [{ id: 's-1', prompt: '朝会' }]
-  rooms.setSchedule = async (_id, value) => ({ id: 's-2', ...value })
-  rooms.removeSchedule = async () => true
   const sent = []
   const server = createBellTeamServer({
     bots: new Map(), rooms, roomMessenger: { async sendroommessage(value) { sent.push(value); return { id: 'm-2' } } },
@@ -664,8 +661,6 @@ test('Web APIからルーム作成・設定・会話・予定を操作できる'
   assert.equal((await fetch(`${base}/api/rooms/room-dev/messages`, { method: 'POST', headers, body: JSON.stringify({ message: '全員へ', mode: 'all' }) })).status, 200)
   assert.equal((await fetch(`${base}/api/rooms/room-dev/messages`, { method: 'POST', headers, body: JSON.stringify({ message: 'あかりへ', mode: 'member', targetBotId: 'bot-a' }) })).status, 200)
   assert.deepEqual(sent.slice(1).map(({ mode, targetBotId }) => [mode, targetBotId]), [['all', undefined], ['member', 'bot-a']])
-  assert.equal((await fetch(`${base}/api/rooms/room-dev/schedules`, { method: 'POST', headers, body: JSON.stringify({ kind: 'cron', expression: '0 9 * * *', prompt: '朝会' }) })).status, 201)
-  assert.equal((await fetch(`${base}/api/rooms/room-dev/schedules/s-2`, { method: 'DELETE', headers })).status, 204)
 })
 
 test('モデル候補APIはCLIごとの一覧を返す', async (t) => {
