@@ -122,3 +122,25 @@ test('member docs listing never follows a symlinked top-level docs directory', a
   await symlink(outside, join(project, 'docs'))
   await assert.rejects(listMemberDocs(project), { code: 'MEMBERS_DOC_PATH_INVALID' })
 })
+
+test('rulesRevision: read only, the same value from launchContext, independent of memory and binding, changes with the rules', async t => {
+  const f = await fixture(t)
+  await f.request('profile.update', { botId: 'bot-a', changes: binding })
+  await mkdir(join(f.root, 'bots/bot-a'), { recursive: true })
+  const launch = shortTermMemory => f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory })
+  const revision = async () => (await f.request('profile.rulesRevision', { botId: 'bot-a' })).rulesRevision
+  const before = await revision()
+  assert.match(before, /^[a-f0-9]{16}$/u)
+  assert.equal((await launch('MEMORY-ONE')).launchContext.rulesRevision, before)
+  assert.equal((await launch('MEMORY-TWO')).launchContext.rulesRevision, before, 'short-term memory is not part of the revision')
+  f.terminal.root = '/Users/fixture/NewRoot'
+  assert.equal(await revision(), before, 'binding fields are not part of the revision')
+  await f.request('profile.update', { botId: 'bot-a', changes: { role: 'NEW-ROLE-TEXT' } })
+  const changed = await revision()
+  assert.notEqual(changed, before, 'a rules change changes the revision')
+  assert.equal((await launch('MEMORY-THREE')).launchContext.rulesRevision, changed)
+  await assert.rejects(f.request('profile.rulesRevision', { botId: 'bot-none' }), { code: 'BOT_NOT_FOUND' })
+  const afterRead = f.records.length
+  await revision()
+  assert.equal(f.records.length, afterRead, 'the request is not a projection-changing method')
+})
