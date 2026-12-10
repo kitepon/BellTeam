@@ -9,7 +9,7 @@ import { OwnerProfile } from '../src/owner-profile.mjs'
 import { UserRules } from '../src/user-rules.mjs'
 import { createMembersDispatcher } from '../src/members/dispatcher.mjs'
 import { operateMembersProject } from '../src/members-project-files.mjs'
-import { listMemberDocs, readMemberDoc, writeMemberDoc } from '../src/members/project-docs.mjs'
+import { listMemberDocs, readMemberDoc, writeMemberDoc } from '../src/project-docs.mjs'
 
 const context = Object.freeze({ generation: 'test', leaseId: 'lease', rootId: 'root', ownerWrite: false, continuation: false })
 const binding = { terminalId: 'mac-owner' }
