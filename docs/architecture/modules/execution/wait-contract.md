@@ -115,6 +115,18 @@ flowchart LR
 
 Cause (7681ba25 / 95f155b7, bot-d0c6b7d9 14:34 JST): the unbound read means "the seat's latest turn". The Owner's next message started a new Claude turn 0.5 s after the answered turn ended (done 05:34:45.509Z, next input 05:34:45.988Z). Aiterm refused the read because the new turn was still active, although the answer existed. The delivery became BOT_SEND_FAILED. The read now passes the dispatch receipt's `input_id` when it is a 32-hex Claude input ID. Steer and non-Claude receipts carry none and keep today's read (Codex already binds by `turn_id`). The bound read and its codes are an Aiterm public addition requested from Elegg (`AITERM_TRANSCRIPT_INPUT_PENDING`, `AITERM_TRANSCRIPT_INPUT_REPLACED`). An Aiterm without it strips the unknown argument and behaves as before. No retry, wait or new guard is added. Fixture: `test/answer-input-bound.test.mjs`.
 
+### Replaced answer of a completed turn (2026-12-10)
+
+```mermaid
+flowchart LR
+  Done["completion of the turn that took this input"] --> Read["readTurnAnswer<br/>pty_read agent_transcript + input_id / input_ref"]
+  Read -->|"text"| Answer["delivered answer"]
+  Read -->|"aiterm: AITERM_TRANSCRIPT_INPUT_REPLACED<br/>(a later turn's result replaced this input's text)"| Empty["delivered, answer ''<br/>no delivery_completion diagnostic"]
+  Read -->|"INPUT_PENDING / TURN_ACTIVE / other TRANSCRIPT_*"| Fail["delivery_completion errorCode"]
+```
+
+Cause (BugHub 95f155b7 / 7681ba25, delivery e81c72f0 to Trony, 2026-12-10 19:23:23 JST): the Owner's message started a 9-minute Claude turn, ten steered messages joined it, the turn ended, and the ten steers were delivered 5 ms after the starter's read got REPLACED. The seat's turn had completed and the message was consumed; only the starter's answer text was folded into a later result (Aiterm keeps one result per seat, observation-results.md). The read is only made after the completion, so REPLACED means "no own text", not "not delivered". `readTurnAnswer` returns an empty string; `recordUserReply` already adds no row for an empty reply. Aiterm attribution stays Aiterm's. Test: `test/answer-input-bound.test.mjs`.
+
 ### Answer read of a steer that started the next turn (2026-11-19, a445)
 
 ```mermaid

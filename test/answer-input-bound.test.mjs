@@ -47,6 +47,16 @@ test('a steer that started the next turn binds its answer read to its input_ref 
   assert.deepEqual(calls.pop(), { session_id: 'bot-fixture', agent_transcript: true })
 })
 
+test('a completed turn whose answer was replaced by a later turn is delivered with an empty answer', async () => {
+  const replaced = new Error('aiterm: AITERM_TRANSCRIPT_INPUT_REPLACED: x の回答は後の番の結果で置き換わりました。')
+  const transport = new AitermTransport({})
+  const delivery = { session: 'bot-fixture', receipt: { mode: 'agent_dispatch', input_id: inputId } }
+  assert.equal(await transport.readTurnAnswer(delivery, { turn_id: null, operation_id: null }, { call: async () => { throw replaced } }), '')
+  // Every other read refusal still fails the delivery.
+  await assert.rejects(transport.readTurnAnswer(delivery, { turn_id: null, operation_id: null },
+    { call: async () => { throw new Error('aiterm: AITERM_TRANSCRIPT_INPUT_PENDING: x') } }), /INPUT_PENDING/u)
+})
+
 test('delivery_completion keeps the Aiterm code token, never the text', () => {
   const code = message => JSON.parse(executionFailureReport('bot-fixture', 'delivery_completion', new Error(message), { step: 'answer' }).diagnostic_log).errorCode
   assert.equal(code('aiterm: AITERM_TRANSCRIPT_INPUT_REPLACED: private-canary'), 'AITERM_TRANSCRIPT_INPUT_REPLACED')
