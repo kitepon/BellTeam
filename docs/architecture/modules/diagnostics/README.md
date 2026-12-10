@@ -31,6 +31,8 @@ Signalが内部図・source・直接検証を同差分で供給、Signalが固�
 
 ## Execution reports
 
+The `integration` module accepts one fixed `warn` code, `REMOTE_SEAT_LISTEN_FAILED` (the body could not bind the remote-seat MCP listener, `diagnostic_log` = the errno; integration/remote-seat-ingress.md RS05). The parent records it without waiting and contains a refused report, so a refusal is never an unhandled rejection.
+
 Execution reports pass through the existing parent facade to the diagnostics validator, fixed-code registry and sole writer; persisted rows are restored and returned by the existing list. The `execution` module accepts five fixed `warn` codes: `REMOTE_SEAT_RESUME_REFUSED`, `RUNNING_EXCLUSIONS_UNAVAILABLE`, `RESTART_ACTIVITY_UNAVAILABLE`, `RUNTIME_LAUNCH_RECORD_UNAVAILABLE`, and `RESTART_RESUME_FAILED` (a401: a seat active before a body restart could not be resumed and its fresh continuation was not requested; before a401 this filed under `SERVER_TURN_TRACKING_FAILED`/`conversation`, which is BugHub 95f155b7's bucket). An older body that does not know the code refuses the report as `DIAGNOSTIC_INVALID`; the dispatcher already drops a refused report, so only that one diagnostic is lost until the body carries the code. Reports use the existing optional `diagnostic_log` string and existing aggregation and storage contract; they add no fields. `RESTART_ACTIVITY_UNAVAILABLE` covers both reading and writing the activity record used to resume after a body restart.
 
 ## Restart-limit problems

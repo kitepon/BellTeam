@@ -92,7 +92,10 @@ test('Apple結合入口のqueue/カード/予定/ownerは実GETと対応する�
     assert.equal(item.enabled, true)
     assert.equal(item.nextRunAt, '2099-01-01T00:00:00.000Z')
     assert.equal(item.name, `結合試験予定 ${kind === 'bot' ? 'bot-one' : 'planning'}`)
-    assert.ok((await f.get(path)).schedules.some(x => x.id === item.id && x.enabled && x.nextRunAt === item.nextRunAt))
+    const listed = (await f.get(path)).schedules
+    // Room-only schedules are retired (members/schedules.md, #3266): the room HTTP stays as an inert compatibility route and lists nothing.
+    if (kind === 'room') assert.deepEqual(listed, [])
+    else assert.ok(listed.some(x => x.id === item.id && x.enabled && x.nextRunAt === item.nextRunAt))
     assert.equal((await fetch(f.url + `${path}/${item.id}/run`, { method: 'POST' })).status, 405)
   }
   await f.get('/test/owner?text=人工利用者'); change = await sse.message()

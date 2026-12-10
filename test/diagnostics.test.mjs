@@ -29,6 +29,13 @@ test('execution diagnostic registry persists and restores all four reports', asy
   assert.deepEqual(restored.list().sort((a, b) => a.category.localeCompare(b.category)), rows.sort((a, b) => a.category.localeCompare(b.category)))
 })
 
+test('the integration remote-seat listener failure is a registered warn report', async () => {
+  const diagnostics = new Diagnostics(join(root, 'integration-registry.json'))
+  await diagnostics.initialize()
+  const row = await diagnostics.record({ code: 'REMOTE_SEAT_LISTEN_FAILED', module: 'integration', diagnostic_log: 'EADDRINUSE' })
+  assert.equal(row.severity, 'warn'); assert.equal(row.module, 'integration'); assert.equal(row.diagnostic_log, 'EADDRINUSE')
+})
+
 test('診断を署名で集計し、解決後の再発を開き直す', async () => {
   const file = join(root, 'diagnostics.json')
   const diagnostics = new Diagnostics(file)
