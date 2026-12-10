@@ -157,11 +157,13 @@ test('requests: filing changes nothing, then pending -> approved / rejected / st
   await f.request('owner.read', {})
   const registry = new Map([['bot-a', { id: 'bot-a', name: 'A' }]])
   const notices = [], delivered = []
-  const port = createJobTitlesPort((method, params) => f.request(method, params))
+  const changes = []
+  const port = createJobTitlesPort((method, params) => f.request(method, params), change => changes.push(change))
   const fileRequest = args => callMemberTool({ name: 'request_job_title_change', args, from: 'bot-a', registry, jobTitles: port, deliverMessage: async message => { notices.push(message) } })
   const masterBefore = await readFile(join(f.root, 'owner/job-titles.json'), 'utf8'), profileBefore = await readFile(join(f.state, 'bot-a/bot.json'), 'utf8')
   const filed = await fileRequest({ reason: '監査役を作る', baseVersion: 1, changes: [{ op: 'create', name: '監査', rules: '監査ルール' }, { op: 'update', id: 'general', rules: '新しい一般' }, { op: 'assign', botIds: ['bot-a'], jobTitleId: 'coordinator' }] })
   assert.deepEqual([filed.state, filed.version, filed.ownerNotice], ['pending', 1, { delivered: true }])
+  assert.deepEqual(changes, [{ all: false, topics: ['job-titles'], botIds: [], roomIds: [] }], 'filing emits the job-titles change notice')
   assert.equal(await readFile(join(f.root, 'owner/job-titles.json'), 'utf8'), masterBefore, 'filing never changes the master')
   assert.equal(await readFile(join(f.state, 'bot-a/bot.json'), 'utf8'), profileBefore, 'filing never changes a profile')
   assert.equal(notices[0].from, 'bot-a')

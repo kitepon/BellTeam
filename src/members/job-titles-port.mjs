@@ -1,12 +1,15 @@
 // Parent side of the members job-title methods (job-titles.md). The integration facade mounts createJobTitlesPort(invoke)
 // as `jobTitles`, and members-owner-authorization maps the routes below with jobTitleOwnerMethod; both are integration seams.
-export function createJobTitlesPort(invoke) {
+// notify: the integration's change emitter (the one /api/events listens to); each master, request or title change tells clients with topic 'job-titles'.
+// Profile changes (jobTitleId) keep the existing 'bots' topic. A failed notice never undoes the change.
+export function createJobTitlesPort(invoke, notify = null) {
+  const changed = result => { try { notify?.({ all: false, topics: ['job-titles'], botIds: [], roomIds: [] }) } catch {} return result }
   return {
     read: context => invoke('jobTitles.read', {}, context),
-    request: (input, context) => invoke('jobTitles.request', input, context),
+    request: async (input, context) => changed(await invoke('jobTitles.request', input, context)),
     requests: async (state, context) => (await invoke('jobTitles.requests', state ? { state } : {}, context)).requests,
-    decide: async (ids, decision, context) => (await invoke('jobTitles.decide', { ids, decision }, context)).results,
-    edit: (changes, baseVersion, context) => invoke('jobTitles.edit', { changes, ...(baseVersion === undefined ? {} : { baseVersion }) }, context),
+    decide: async (ids, decision, context) => changed((await invoke('jobTitles.decide', { ids, decision }, context)).results),
+    edit: async (changes, baseVersion, context) => changed(await invoke('jobTitles.edit', { changes, ...(baseVersion === undefined ? {} : { baseVersion }) }, context)),
   }
 }
 
