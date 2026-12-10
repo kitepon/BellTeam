@@ -1,38 +1,73 @@
-// lattice/README.md (two-step draft lanes): the first `plan backchain` publish naming a Bot lane for a (caller Bot, lane Bot) pair is refused, the next one runs.
-// `todo add` is retired in Lattice 0.119.0 (Owner 2026-12-05); a task is added only as a step of a plan draft, whose `steps[].task.lane` names the owner.
-// shortcut: memory only, so a body restart arms every pair again; two parallel first calls to one pair let the second pass (same limit as send-gate.mjs).
+// lattice/README.md (Two-step owner gates): in the BellTeam MCP seat wrapper only (standalone Lattice CLI unchanged),
+// (1) the first publishing `plan create` / `plan revise` / `plan backchain` naming a Bot lane for a (caller Bot, lane Bot) pair is refused, the next one runs;
+// (2) the first `todo start` for a (caller Bot, project, plan, task) tuple is refused so the receiver checks `assign-owner` and `SECTION diagrams`, the next one runs.
+// shortcut: memory only, so a body restart arms every key again; two parallel first calls to one key let the second pass (same limit as send-gate.mjs).
 import { OWNER_SKILL, OWNER_SKILL_PATH } from '../conversation/send-gate.mjs'
 
 export const ADD_CHECK_CODE = 'TODO_ADD_OWNER_CHECK_REQUIRED'
+export const START_CHECK_CODE = 'TODO_START_OWNER_CHECK_REQUIRED'
 
 export function addCheckRefusal(bots) {
   const names = bots.map(bot => {
-    const who = [bot.position, bot.role].filter(Boolean).join(' / ')
+    const who = [bot.jobTitle?.name, bot.assignment ?? bot.position, bot.role].filter(Boolean).join(' / ')
     return `「${bot.name}」（${who ? `${who}、` : ''}${bot.id}）`
   }).join('、')
-  const error = new Error(`${ADD_CHECK_CODE}: まだ工程を足していません。下書きの担当は ${names} です。足す前に、スキル ${OWNER_SKILL}（${OWNER_SKILL_PATH}）の who-owns.mjs で、各工程が直すファイルや入口を持っているのが、その担当か判定してください。あなたが統括なら、スキル coordinator-guidance も読んでください。正しければ、同じ下書きでもう一度 plan backchain を呼ぶと足されます。違えば、正しい担当の lane に直して呼び直してください（その担当も、最初の一回はこの確認になります）。`)
+  const error = new Error(`${ADD_CHECK_CODE}: まだ計画・工程を書き込んでいません。担当に指定されているのは ${names} です。書き込む前に、スキル ${OWNER_SKILL}（${OWNER_SKILL_PATH}）の who-owns.mjs で、各工程が触るファイルや入口を持っているのが、その担当か判定してください。正しければ、同じ入力でもう一度呼ぶと書き込まれます。違えば、正しい担当の lane に直して呼び直してください（その担当も、最初の一回はこの確認になります）。`)
   error.code = ADD_CHECK_CODE
   return error
 }
 
-// The Bot lanes of a publishing `plan backchain` call (not --template, not --dry-run), in the draft's step order; [] for any other command or a lane that is no Bot (approval-box, ...).
+export function startCheckRefusal({ projectId, plan, task }) {
+  const error = new Error(`${START_CHECK_CODE}: まだ着手していません（${projectId}/${plan}/${task}）。取りかかる前に、スキル ${OWNER_SKILL}（${OWNER_SKILL_PATH}）の who-owns.mjs でこの工程が自分の担当範囲か判定し、あわせて対象範囲の設計図（機能図・データフロー図・状態遷移図）が存在し前工程の変更まで反映されているか確認してください（共通規範 SECTION diagrams）。自分の担当範囲で設計図も揃っていれば、同じ引数でもう一度 todo start を呼ぶと着手されます。自分の担当外、または設計図の未整備・更新漏れがある場合は、着手せずに統括または起票者へ差し戻してください。`)
+  error.code = START_CHECK_CODE
+  return error
+}
+
+// The Bot lanes of a publishing `plan create` / `plan revise` / `plan backchain` call (not --template, not --dry-run), in encounter order; [] for any other command or non-Bot lane.
 export function draftLaneBots(args, input, registry) {
-  if (args[0] !== 'plan' || args[1] !== 'backchain' || args.includes('--template') || args.includes('--dry-run') || !Array.isArray(input?.steps)) return []
-  const lanes = new Set(input.steps.map(step => step?.task?.lane).filter(lane => typeof lane === 'string'))
+  if (!Array.isArray(args) || args[0] !== 'plan' || !['create', 'revise', 'backchain'].includes(args[1])
+    || args.some(arg => ['--template', '--dry-run', '--help', '-h'].includes(arg))) return []
+  const raw = [
+    ...(Array.isArray(input?.tasks) ? input.tasks.map(task => task?.lane) : []),
+    input?.final?.task?.lane,
+    ...(Array.isArray(input?.steps) ? input.steps.map(step => step?.task?.lane) : []),
+  ]
+  const lanes = new Set(raw.filter(lane => typeof lane === 'string' && lane.length > 0))
   return [...lanes].map(lane => registry?.get(lane)).filter(Boolean)
 }
 
-// admit(from, bots) throws the refusal naming every unarmed Bot of a draft and arms them; when all are armed it returns settle(), to run once the draft is accepted.
+// The target `{projectId, plan, task}` of a `todo start` call (not --help, not --dry-run); null when another command or when --plan/--task is missing so Lattice validates args itself.
+export function todoStartTarget(projectId, args) {
+  if (!Array.isArray(args) || args[0] !== 'todo' || args[1] !== 'start'
+    || args.some(arg => ['--help', '-h', '--dry-run'].includes(arg))) return null
+  let plan = null, task = null
+  for (let i = 2; i < args.length; i++) {
+    const arg = args[i]
+    if (arg === '--plan' && i + 1 < args.length && !String(args[i + 1]).startsWith('--')) plan = args[++i]
+    else if (typeof arg === 'string' && arg.startsWith('--plan=')) plan = arg.slice('--plan='.length)
+    else if (arg === '--task' && i + 1 < args.length && !String(args[i + 1]).startsWith('--')) task = args[++i]
+    else if (typeof arg === 'string' && arg.startsWith('--task=')) task = arg.slice('--task='.length)
+  }
+  if (!plan || !task || typeof projectId !== 'string' || !projectId) return null
+  return { projectId, plan: String(plan), task: String(task) }
+}
+
+// admit(from, bots) gates plan writes by (caller, laneBot); admitStart(from, target) gates todo start by (caller, projectId, plan, task).
 export function createAddGate() {
   const armed = new Set()
   return {
     admit(from, bots) {
-      const keys = bots.map(bot => `${from}|${bot.id}`), fresh = bots.filter((bot, i) => !armed.has(keys[i]))
+      const keys = bots.map(bot => `plan|${from}|${bot.id}`), fresh = bots.filter((_, i) => !armed.has(keys[i]))
       if (fresh.length) { keys.forEach(key => armed.add(key)); throw addCheckRefusal(fresh) }
       return () => keys.forEach(key => armed.delete(key))
+    },
+    admitStart(from, target) {
+      const key = `start|${from}|${target.projectId}|${target.plan}|${target.task}`
+      if (!armed.has(key)) { armed.add(key); throw startCheckRefusal(target) }
+      return () => armed.delete(key)
     },
   }
 }
 
 export const addGate = createAddGate()
-export const openAddGate = Object.freeze({ admit: () => () => {} })
+export const openAddGate = Object.freeze({ admit: () => () => {}, admitStart: () => () => {} })
