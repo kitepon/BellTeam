@@ -91,6 +91,7 @@
     ".github/workflows/publish-auth-mediation.yml",
     "scripts/package-auth-mediation.py",
     "scripts/probe-auth-mediation-runtime.mjs",
-    "config/auth-mediation-verification.json"
+    "config/auth-mediation-verification.json",
+    "src/distribution-profile.mjs"
   ]
 }
