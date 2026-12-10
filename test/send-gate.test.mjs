@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { callConversationTool, conversationTools } from '../src/mcp-conversation-tools.mjs'
 import { directEnvelope } from '../src/messenger.mjs'
-import { createSendGate, OWNER_CHECK_CODE, OWNER_SKILL, RECEIVER_LINE } from '../src/conversation/send-gate.mjs'
+import { createSendGate, OWNER_CHECK_CODE, OWNER_SKILL, OWNER_SKILL_PATH, RECEIVER_LINE, ownerSkillPath } from '../src/conversation/send-gate.mjs'
 
 const registry = new Map([
   ['bot-a', { id: 'bot-a', name: 'A' }],
@@ -55,4 +55,16 @@ test('the receiver line goes into a Bot request, not into the Owner, scheduler o
   assert.doesNotMatch(directEnvelope(bot, '本文', { answer: true }), /assign-owner/u)
   assert.ok(RECEIVER_LINE.includes(OWNER_SKILL))
   assert.match(conversationTools.find(tool => tool.name === 'sendmessage').description, /assign-owner/u)
+})
+
+test('the skill path is the one valid on the seat that reads the text (remote: <workspaceRoot>/shared/tools)', () => {
+  const mac = { id: 'bot-m', terminalId: 'mac', projectRoot: '/Users/q/BellTeam/bots/bot-m' }
+  const win = { id: 'bot-w', terminalId: 'fox', projectRoot: 'C:\\Users\\q\\BellTeam\\bots\\bot-w' }
+  assert.equal(ownerSkillPath({ id: 'bot-c', terminalId: '', projectRoot: '/srv/bellteam/bots/bot-c' }), OWNER_SKILL_PATH)
+  assert.equal(ownerSkillPath(mac), '/Users/q/BellTeam/shared/tools/assign-owner/SKILL.md')
+  assert.equal(ownerSkillPath(win), 'C:\\Users\\q\\BellTeam\\shared\\tools\\assign-owner\\SKILL.md')
+  assert.equal(ownerSkillPath({ ...mac, projectRoot: '/odd/place' }), OWNER_SKILL_PATH)
+  assert.equal(directEnvelope({ id: 'bot-a', name: 'A', position: '', role: '' }, '本文', { to: mac }).includes('/Users/q/BellTeam/shared/tools/assign-owner/SKILL.md'), true)
+  const bot = { id: 'bot-b', name: 'B', position: '', role: '' }
+  assert.throws(() => createSendGate().admit('bot-m', bot, mac), error => error.message.includes('/Users/q/BellTeam/shared/tools/assign-owner/SKILL.md'))
 })

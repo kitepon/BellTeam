@@ -8,7 +8,7 @@ Status: **ruled by Tronie 2026-11-28 17:1x JST (all nine points as proposed) and
 
 1. 「sendmessageは、最初はメッセージを受け付けない。スキルを使って妥当な相手か判定しろというメッセージが返ってくる。その次にsendmessageを呼ぶ時はメッセージを受け付けてくれる。という二段構え。」
 2. 「sendmessageを受け取った側には、依頼内容を受けるべきかスキルで確認しろという趣旨を添えてメッセージを送る。」
-3. 「スキルの名前は正しく書いてやれ。」 Both texts name the skill exactly as its SKILL.md frontmatter does: `assign-owner` (file `/srv/bellteam/shared/tools/assign-owner/SKILL.md`).
+3. 「スキルの名前は正しく書いてやれ。」 Both texts name the skill exactly as its SKILL.md frontmatter does: `assign-owner` (file `<shared tools>/assign-owner/SKILL.md`; the path is per seat, see "Skill path per seat").
 
 Why: senders hand work to the wrong party without reading the owner map. The check is server-side, so it holds for every harness (all four go through the one seat MCP).
 
@@ -98,15 +98,28 @@ Every state has an exit by a plain next call; the guard never needs a timer or a
 
 First-call answer to the sender (error code `SENDMESSAGE_OWNER_CHECK_REQUIRED`, stable so a script can match it):
 
-> SENDMESSAGE_OWNER_CHECK_REQUIRED: まだ送っていません。宛先は「{name}」（{position} / {role}、{botId}）です。送る前に、スキル assign-owner（/srv/bellteam/shared/tools/assign-owner/SKILL.md）で、この依頼を渡す相手が正しいか判定してください。正しければ、同じ宛先でもう一度 sendmessage を呼ぶと送られます。違えば、正しい宛先で呼び直してください（その宛先も、最初の一回はこの確認になります）。
+> SENDMESSAGE_OWNER_CHECK_REQUIRED: まだ送っていません。宛先は「{name}」（{position} / {role}、{botId}）です。送る前に、スキル assign-owner（{送り手の席で有効なSKILL.mdのパス}）で、この依頼を渡す相手が正しいか判定してください。正しければ、同じ宛先でもう一度 sendmessage を呼ぶと送られます。違えば、正しい宛先で呼び直してください（その宛先も、最初の一回はこの確認になります）。
 
 Line added for the receiver, between the existing preface and the body:
 
 > 「{名前}」からあなたへ次のメッセージが届いています。
 >
-> この依頼を受けるべきか、取りかかる前にスキル assign-owner（/srv/bellteam/shared/tools/assign-owner/SKILL.md）で確かめてください。
+> この依頼を受けるべきか、取りかかる前にスキル assign-owner（{受け手の席で有効なSKILL.mdのパス}）で確かめてください。
 >
 > {本文}
+
+## Skill path per seat
+
+2026-12-10 (chart remote-assign-owner-skill t02). The path in both texts is valid on the host of the seat that reads the text: the refusal names it for the **sender**, the receiver line for the **receiving Bot**. `ownerSkillPath(bot)` in `send-gate.mjs`:
+
+| seat | project root (registry) | path in the text |
+| --- | --- | --- |
+| container (no terminalId) | `/srv/bellteam/bots/<id>` | `/srv/bellteam/shared/tools/assign-owner/SKILL.md` |
+| remote (terminalId) | `<workspaceRoot>/bots/<id>` | `<workspaceRoot>/shared/tools/assign-owner/SKILL.md` (POSIX or Windows separators by the root's form) |
+
+`<workspaceRoot>` is read from the bot's registry `projectRoot`, which members sets from the terminals `workspaceRoot` (port: terminals `registry`/`workspace`, via members `remoteProjectRoot`); a root that does not have the `bots/<id>` shape falls back to the container path. The mirror at that path is the terminals `tool-mirror` port (Clust, #3976). Ports used: members registry (`terminalId`, `projectRoot`) only; no terminals internals. `add-gate.mjs` (Lattice) still names the container path.
+
+`directEnvelope(from, message, { to })` takes the receiving Bot; the three call sites (`messenger.mjs` notify and resume, `direct-receipt-assembly.mjs`) pass it, so a replay names the same path.
 
 The skill is named `assign-owner` in both, exactly as its frontmatter `name:`. The path is carried because a remote seat or a harness without a skill list can still open the file; the name is what a seat calls. Both strings live in one constant file (`send-gate.mjs`), so a rename of the skill changes one place.
 
