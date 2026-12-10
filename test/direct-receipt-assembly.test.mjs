@@ -348,6 +348,27 @@ test('a launch refused by the swap files no report: BOT_LAUNCH_FAILED status hel
   await f.direct.close()
 })
 
+for (const proven of [true, false]) {
+  test(`a remote launch refused ${proven ? 'with' : 'without'} the not-started proof (CREDENTIAL_UNAVAILABLE after a Body swap) ${proven ? 'files no report and is requeued' : 'still reports'} (BugHub 3beb1932)`, async t => {
+    let seen = 0
+    const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+      async notify(_bot, _envelope, options) {
+        seen++
+        await options.onStatus('failed', { code: 'BOT_LAUNCH_FAILED', delivery_error: { code: 'BOT_LAUNCH_FAILED' } })
+        if (!proven) throw Object.assign(new Error('BOT_LAUNCH_FAILED'), { code: 'BOT_LAUNCH_FAILED', executionError: { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_BUSY', effect: 'not_started', follow_up: 'none' } })
+        throw Object.assign(new Error('CREDENTIAL_UNAVAILABLE'), { code: 'CREDENTIAL_UNAVAILABLE', effect: 'not_started',
+          remoteSeatNotStarted: { schema: 'bellteam.remote-seat-not-started.v1', code: 'CREDENTIAL_UNAVAILABLE', deliveryId: 'x', botId: 'bot-quincy', terminalId: 'macbook' } })
+      } }) })
+    f.direct.start(); f.aiControl.enable()
+    await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'after the swap' }))
+    await settled(() => seen >= 1)
+    for (let n = 0; n < 20; n++) await tick()
+    if (proven) assert.deepEqual(f.errors, [])
+    else assert.equal(f.errors[0]?.code, 'BOT_LAUNCH_FAILED')
+    await f.direct.close()
+  })
+}
+
 test('a continuation refused as superseded (typed not_started) files no delivery-failure report (BugHub 19f8721f)', async t => {
   let seen = 0
   const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},

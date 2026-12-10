@@ -311,6 +311,20 @@ error.remoteSeatNotStarted = {
 - Exact keys only, strings only; no message, host, key or path. The parent wrapper copies it unchanged (`Object.assign(..., error, {effect: 'unknown'})`).
 - Parent acceptance (Molly, PR #901): no observed acceptance (with or without the saved `failed`), exact schema/keys, `code` `^[A-Z][A-Z0-9_]{0,63}$`, `terminalId` 1-128 chars, `deliveryId === record.delivery_id` and `botId === record.target` → append `queued`; no `onPending`. Anything else keeps today's `unknown`. The receipt's "unknown is never replayed" guard (duplicate input) is unchanged.
 
+### In-flight remote delivery across a Body restart (2026-12-10, BugHub 3beb1932)
+
+```mermaid
+flowchart LR
+  Saved["delivery saved + dispatching (old Body)"] --> Swap["Body swap: old attempt ends BOT_SEND_FAILED, receipt queued"]
+  Swap --> Retry["new Body drains the receipt: agent_launch / send"]
+  Retry -->|"terminal key not yet loaded: CREDENTIAL_UNAVAILABLE, effect not_started + remoteSeatNotStarted proof"| Requeue["status failed (history) + receipt queued; NO BugHub report"]
+  Requeue -->|"key loaded / terminals observer reachable: true / next drain"| Retry
+  Retry -->|"accepted"| Running["running -> delivered at turn end"]
+  Retry -->|"refusal without the proof"| Report["report SERVER_DELIVERY_LAUNCH_FAILED"]
+```
+
+Cause (delivery 2925f4d9 to Rapi, 2026-12-10 22:35 JST swap): the new Body's first attempt at 13:37:02Z got `CREDENTIAL_UNAVAILABLE` (the terminal key loads after the Body starts), the receipt requeued the same ID and it ran 10 s later (13:37:12Z), but `reportOnce` (`direct-receipt-assembly.mjs`) filed the first attempt as `SERVER_DELIVERY_LAUNCH_FAILED`. A refusal that carries `remoteSeatNotStarted` is a designed wait with an exit (table above), so it files no report; the Owner-visible reason stays the launch notice. A history row that stays `running` is the steered follow of a seat whose turn has not ended; it ends with that turn. Test: `test/direct-receipt-assembly.test.mjs`.
+
 ## Launch notice for the Owner (2026-11-10, Crust / Trony)
 
 A not-started remote launch calls `onStatus('failed')` and rejects; when the code has an exit, the rejected error carries the remote-seat not-started proof and the durable receipt puts the same ID back to `queued` ("Pending delivery" above). `CWD_UNAVAILABLE` and `REMOTE_AITERM_TOO_OLD` without Aiterm's launch refusal stay a visible delivery failure. While the ID waits queued, the history alone does not say why or what the Owner should do (first real case: macbook answered `HOST_TRUST_MISSING` → `TARGET_MISMATCH`, action "confirm the host key of 192.168.1.12"). Execution keeps the latest not-started outcome per member and projects it; it is information only and changes no queue, retry or guard.

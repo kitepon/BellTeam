@@ -111,6 +111,9 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       if (error?.code === 'BOT_UPDATE_HOLD' || error?.code === 'BOT_AWAITING_USER' || error?.code === 'BOT_RATE_LIMIT_WAIT') return
       // a447n: a refusal by the swap (BOT_UPDATE_HOLD, or Aiterm's stale-generation frame proving not_started) is on the thrown error, not the status-stage object; durable receipts requeue on the same proof.
       if (!accepted && (evidence?.code === 'BOT_UPDATE_HOLD' || swapNotStarted(evidence))) return
+      // 2026-12-10 (BugHub 3beb1932): a remote launch refused before any input (typed not_started: terminal key not loaded right after a Body swap, host not reachable)
+      // carries the delivery-bound proof; the durable receipt puts the same ID back to queued and the observer/drain delivers it, so it is a designed wait, not a launch failure.
+      if (!accepted && evidence?.remoteSeatNotStarted) return
       // a463: a designed refusal of the input (an image for a remote seat): the sender reads it in the failed status; not a launch or tracking failure.
       if (!accepted && evidence?.code === 'BOT_IMAGE_UNSUPPORTED') return
       // harness-accounts.md "one continuation": a second delivery for an already claimed limit end is refused before any input
