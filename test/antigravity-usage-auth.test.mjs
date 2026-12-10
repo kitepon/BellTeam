@@ -163,9 +163,10 @@ test('Antigravity Settings supports first sign-in and offers account switching o
   assert.equal(native.length, callsBeforeDowngrade)
 
   assert.equal((await http(api, 'GET', '/api/setup')).body.harnesses.some(row => row.id === harness), false)
-  const retired = await effects('auth.call', { harness: 'antigravity-cli', action: 'status' }, context('onboarding.status'))
-  assert.equal(retired.structuredContent.status, 'failed')
-  assert.equal(native.at(-1)[1].action, 'start')
+  // First-run onboarding has no Antigravity (it is a Settings harness, #3734 dropped the retired-harness reply): the effect is refused and Aiterm is not asked.
+  const callsBeforeOnboarding = native.length
+  await assert.rejects(effects('auth.call', { harness: 'antigravity-cli', action: 'status' }, context('onboarding.status')), { code: 'USAGE_EFFECT_INVALID' })
+  assert.equal(native.length, callsBeforeOnboarding)
 })
 
 test('Antigravity effects are limited to the Settings operation and retain the legacy first-run contract', () => {

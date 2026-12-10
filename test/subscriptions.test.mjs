@@ -101,13 +101,10 @@ for (const purchaseState of ['契約を確かめない']) {
     const scheduler = new BotScheduler({ registry: {
       refresh: async () => {}, values: () => [bot], listSchedules: async () => schedules,
       claimDue: async input => { marked.push(input); return schedules.find(schedule => schedule.id === input.scheduleId) },
-    }, messenger, rooms: {
-      refresh: async () => {}, values: () => [room], listSchedules: async () => [{ ...schedules[1], targets: [bot.id] }],
-      claimDue: async input => { marked.push(input); return { ...schedules[1], targets: [bot.id] } },
-    }, roomMessenger, runCommand: async input => { executed.push(input); return { code: 0 } } })
+    }, messenger, runCommand: async input => { executed.push(input); return { code: 0 } } })
     await scheduler.runDue()
     assert.equal(executed.length, 1)
-    assert.equal(marked.length, 3)
+    assert.equal(marked.length, 2) // room-only schedules were retired (#3266): only the two Bot schedules are claimed
     assert.ok(calls.some(call => call[0] === 'turn'))
     assert.ok(calls.some(call => call[0] === 'notify' && call[2].includes('Bot間の配送')))
     assert.ok(calls.some(call => call[0] === 'notify' && call[2].includes('予定のAI送信')))

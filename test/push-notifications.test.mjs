@@ -28,7 +28,7 @@ async function fixture(t) {
   return { root, bots, provider, service, sent, reports, diagnostics }
 }
 
-test('返信だけを通知し、明示返信とターン完了で二重送信しない', async t => {
+test('Botからオーナーへの発言は1行ごとに1回通知し、Bot間の連絡は通知しない', async t => {
   const { root, bots, service, sent } = await fixture(t)
   const messenger = new BellTeamMessenger({ bots, transport: { notify: async () => ({ delivery: 'running' }) },
     logPath: join(root, 'messages.jsonl'), onMessage: item => service.direct(item) })
@@ -38,8 +38,9 @@ test('返信だけを通知し、明示返信とターン完了で二重送信�
   await messenger.sendmessage({ from: 'bot-a', target: 'user', message: '秘密の回答' })
   await messenger.finishUserTurn(prepared, '秘密の回答')
   await service.close()
-  assert.equal(sent.length, 1)
-  assert.equal(sent[0][1].bellteam.botId, 'bot-a')
+  // a148: a mid-turn message to the Owner and the turn's final answer are two rows, so two pushes (the send_user_message dedupe went with a116).
+  assert.equal(sent.length, 2)
+  assert.deepEqual(sent.map(item => item[1].bellteam.botId), ['bot-a', 'bot-a'])
   assert.equal(sent[0][1].aps.alert.title, 'テストメンバー')
   assert.equal(sent[0][1].aps['mutable-content'], 1)
   assert.deepEqual(sent[0][1].bellteam.sender, { id: 'bot-a', name: 'テストメンバー' })

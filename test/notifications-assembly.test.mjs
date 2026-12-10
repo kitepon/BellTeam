@@ -23,7 +23,7 @@ test('一つの通知factoryをHTTP/設定/会話/終了へ接続し、通知失
   let creates = 0, starts = 0, closes = 0, options, controller, rejectConfigure = false
   const requests = []
   const runtime = await createApplicationRuntime({ root, appRoot: fileURLToPath(new URL('../', import.meta.url)), home: join(root, 'home'),
-    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0' },
+    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0', BELLTEAM_REMOTE_SEAT_PORT: '0' },
     bootstrap: { bots, settings, ownerProfile, userRules, aiterm: {}, refreshGlobalInstructions: async () => {},
       createNotificationsProcess: input => {
         creates++; options = input
