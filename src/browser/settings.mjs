@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { isIP } from 'node:net'
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { writeAtomic } from '../json-file.mjs'
 
 export const BROWSER_ENGINES = new Set(['builtin', 'external'])
 export const BROWSER_PROFILE_MODES = new Set(['owner', 'shared', 'per_bot'])
@@ -88,8 +89,7 @@ export function botBrowserOverrideValid(v) {
 }
 
 export class BrowserSettingsStore {
-  constructor({ root, writeAtomic }) {
-    this.writeAtomic = writeAtomic
+  constructor({ root }) {
     this.path = join(root, 'shared/tools/bellteam-settings/browser.json')
     this.overridesPath = join(root, 'state/browser-bot-overrides.json')
     this.record = { revision: null, settings: { ...BROWSER_DEFAULTS } }
@@ -164,7 +164,7 @@ export class BrowserSettingsStore {
       if (!browserSettingsValuesValid(nextSettings)) throw browserError('BROWSER_SETTINGS_INPUT_INVALID', 400)
       const next = { revision: randomUUID(), settings: nextSettings }
       await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
-      await this.writeAtomic(this.path, { schema: 'bellteam.browser-settings.v1', ...next })
+      await writeAtomic(this.path, { schema: 'bellteam.browser-settings.v1', ...next })
       this.record = next
       return this.configuration()
     }
@@ -189,7 +189,7 @@ export class BrowserSettingsStore {
         this.overrides.set(botId, normalized)
       }
       await mkdir(dirname(this.overridesPath), { recursive: true, mode: 0o700 })
-      await this.writeAtomic(this.overridesPath, {
+      await writeAtomic(this.overridesPath, {
         schema: 'bellteam.browser-bot-overrides.v1',
         bots: Object.fromEntries(this.overrides),
       })

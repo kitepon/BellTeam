@@ -162,9 +162,7 @@
     "src/usage/channel-dispatcher.mjs",
     "src/usage/state-compatibility.mjs",
     "src/usage-entry.mjs",
-    "src/usage-locks.mjs",
     "src/usage-parent-effects.mjs",
-    "src/usage-cli-effects.mjs",
     "src/usage/secret-credentials.mjs",
     "src/usage/native-secret-credentials.mjs"
   ]

@@ -26,7 +26,7 @@ import { randomUUID } from 'node:crypto'
 import { DEVICE_ROLE_BASE } from './usage/device-roles.mjs'
 import { hostRefusal } from './server-address.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
-import { crossSiteWrite, json, readJson } from './http-response.mjs'
+import { crossSiteWrite, json } from './http-response.mjs'
 import { logWriteRequest, logReadRequest, recordSlowOrAborted } from './http-request-log.mjs'
 import { respondHttpError } from './http-errors.mjs'
 import { createMessageViews } from './http-messages.mjs'
@@ -65,7 +65,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
   // read-only methods throws TypeError, so every seat restart/stop answered BOT_RESTART_FAILED (a442d, 2026-11-19).
   const seatAdministration = internal ? Object.create(administration, { update: {
     value: (id, changes, options = {}) => administration.update(id, changes, { ...options, actorKind: 'bot' }) } }) : administration
-  const browserApi = createBrowserApi({ browser, bots, http: { json, readJson }, messenger, internal })
+  const browserApi = createBrowserApi({ browser, bots, messenger, internal })
   const featureApis = [
     createApplicationApi({ ownerProfile, userRules, events, assets, deliverMessage: value => messenger.sendmessage(value) }),
     createMemberDeletionApi({ administration, resolveSeat: internal ? request => resolveInternalSeat(request, bots, forkSeat) : null }),
@@ -86,10 +86,10 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createTerminalsApi({ terminals, internal }),
     createRunningExclusionsApi({ runningExclusions, internal }),
     createRatchetRulesApi({ ratchetRules, internal }),
-    createWorkspaceApi({ workspace: workspace ? { ...workspace, bots } : null, internal, http: { json, readJson } }),
+    createWorkspaceApi({ workspace: workspace ? { ...workspace, bots } : null, internal }),
     browserApi,
   ]
-  const workspacePublicRoutes = createWorkspacePublicRoutes({ workspace: workspace ? { ...workspace, bots } : null, internal, http: { json } })
+  const workspacePublicRoutes = createWorkspacePublicRoutes({ workspace: workspace ? { ...workspace, bots } : null, internal })
 
   const publicHost = () => { try { return new URL(settings?.configuration('cloudflare')?.publicUrl).hostname.toLowerCase() } catch { return null } }
   const server = createServer(async (request, response) => {

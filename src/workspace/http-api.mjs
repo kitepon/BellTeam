@@ -1,3 +1,5 @@
+import { json, readJson } from '../http-response.mjs'
+import { requireRoom } from '../room-access.mjs'
 import { isRelativeWorkspaceInput, parseWorkspacePathInput } from './path-input.mjs'
 import { createWorkspaceBackend } from './fs-backend.mjs'
 import { WORKSPACE_PANEL_JS } from './panel-client.mjs'
@@ -75,18 +77,13 @@ export function createWorkspaceService({ bots, rooms = () => null, seatRun = nul
     previews,
     backend,
     sendInstructionToBot,
-    roomMemberIds(roomId) {
-      const room = rooms()?.get(roomId)
-      if (!room) throw new Error(`ROOM_NOT_FOUND: ${roomId}`)
-      return room.memberIds.filter(id => bots.get?.(id))
-    },
+    roomMemberIds(roomId) { return requireRoom(rooms(), roomId).memberIds.filter(id => bots.get?.(id)) },
     isPanelCookieAllowedPath,
     verifyPanelRequest: request => sessions.verifyRequest(request),
   }
 }
 
-// http = { json, readJson } of the integration module, injected so workspace imports no other module's file.
-export function createWorkspacePublicRoutes({ workspace, internal = false, http: { json } }) {
+export function createWorkspacePublicRoutes({ workspace, internal = false }) {
   return async (request, response, url) => {
     if (!workspace) return false
 
@@ -142,7 +139,7 @@ export function createWorkspacePublicRoutes({ workspace, internal = false, http:
   }
 }
 
-export function createWorkspaceApi({ workspace, internal = false, http: { json, readJson } }) {
+export function createWorkspaceApi({ workspace, internal = false }) {
   return async (request, response, url) => {
     if (url.pathname !== '/api/workspace' && !url.pathname.startsWith('/api/workspace/')) return false
     if (internal) return json(response, 403, { error: 'WORKSPACE_OWNER_REQUIRED' })

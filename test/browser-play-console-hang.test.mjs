@@ -7,7 +7,6 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { createCdpSidecarDriver } from '../src/browser/drivers.mjs'
 import { createBrowserService } from '../src/browser/engine.mjs'
-import { writeAtomic } from '../src/json-file.mjs'
 import { clickTargetExpression } from '../src/browser/interact.mjs'
 import { acceptWebSocketUpgrade } from '../src/browser/ws-protocol.mjs'
 import { callBrowserTool } from '../src/browser/mcp.mjs'
@@ -121,7 +120,7 @@ test('ハンドオフ中のセッションが一覧の先頭。完了時、ロ�
     reload: async id => { calls.reloads.push(id) }, snapshot: async (id, o) => { calls.snaps.push(o); return { url: '', title: '', text: '', interactive: [] } },
   }
   const bots = new Map([['bot-a', { id: 'bot-a' }], ['bot-b', { id: 'bot-b' }]]); bots.refresh = async () => {}
-  const browser = createBrowserService({ writeAtomic, root, bots, driverFactory: async () => driver })
+  const browser = createBrowserService({ root, bots, driverFactory: async () => driver })
   await browser.initialize()
   t.after(() => browser.close())
   const a = await browser.openSession({ actorKind: 'bot', botId: 'bot-a', url: 'https://example.org/' })

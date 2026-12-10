@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createDiagnosticsParentChannel } from '../src/diagnostics-ipc.mjs'
 import { DIAGNOSTICS_STATE_COMPATIBILITY } from '../src/diagnostics-protocol.mjs'
-import { waitModuleChildClose } from '../src/module-ipc.mjs'
+import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
 
 if (process.argv.length !== 2 || process.getuid() !== 0 || Number(process.versions.node.split('.')[0]) !== 26)
   throw new Error('DIAGNOSTICS_PROBE_ENVIRONMENT')
@@ -10,7 +10,7 @@ const generation = 'builtin:probe'
 const child = spawn('/usr/local/libexec/bellteam-diagnostics-start', ['builtin'], {
   uid: 1001, gid: 1001, env: {}, stdio: ['ignore', 'inherit', 'inherit', 'ipc'], serialization: 'advanced',
 })
-const ended = waitModuleChildClose(child)
+const ended = waitNotificationsChildClose(child)
 const channel = createDiagnosticsParentChannel(child, { generation })
 let finished = false, timer
 try {

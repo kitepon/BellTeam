@@ -6,8 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { createHash } from 'node:crypto'
-import { createNotificationsParentChannel } from '../../src/notifications-ipc.mjs'
-import { waitModuleChildClose } from '../../src/module-ipc.mjs'
+import { createNotificationsParentChannel, waitNotificationsChildClose } from '../../src/notifications-ipc.mjs'
 import { PushNotifications } from '../../src/push-notifications.mjs'
 
 assert.equal(process.getuid(), 1001)
@@ -30,7 +29,7 @@ try {
   const before = await state()
   child = spawn(process.execPath, [new URL('../fixtures/notifications-usage-child.mjs', import.meta.url).pathname, 'builtin', root, 'both-providers'],
     { env: {}, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] })
-  ended = waitModuleChildClose(child).then(result => { closed = true; return result })
+  ended = waitNotificationsChildClose(child).then(result => { closed = true; return result })
   channel = createNotificationsParentChannel(child, { onDiagnostic: async report => { throw Error(report.code) } })
   const configuration = { apns: { enabled: true, relayUrl: '' } }
   await channel.control('initialize', { configuration })

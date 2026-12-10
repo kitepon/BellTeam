@@ -14,8 +14,7 @@ export function profileSlotKey(profileMode, botId) {
 export function createBrowserService({
   root,
   bots,
-  writeAtomic,
-  settingsStore = new BrowserSettingsStore({ root, writeAtomic }),
+  settingsStore = new BrowserSettingsStore({ root }),
   sidecarEndpoint = process.env.BELLTEAM_BROWSER_SIDECAR ?? '/run/bellteam-browser/sidecar.sock',
   externalClientFactory = null,
   driverFactory = null,

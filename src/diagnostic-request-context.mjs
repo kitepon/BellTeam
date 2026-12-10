@@ -1,5 +1,5 @@
 import { mcpDisconnectContext, mcpRequestContext } from './mcp-request-context.mjs'
-import { diagnosticFailureDetails } from './diagnostic-failure-details.mjs'
+import { diagnosticFailureDetails } from './diagnostic-report-context.mjs'
 import { returnedExecutionError } from './execution-error.mjs'
 import { authenticationPreflightFailure } from './agent-launch-error.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'

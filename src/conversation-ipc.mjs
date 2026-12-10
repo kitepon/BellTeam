@@ -9,7 +9,7 @@ import { validateConversationEffect, validateConversationEffectResult } from './
 import { validateConversationCallback, validateConversationCallbackResult, normalizeConversationCallback } from './conversation/callbacks.mjs'
 import { CONVERSATION_STATE_COMPATIBILITY, assertConversationStateCompatibility } from './conversation/state-compatibility.mjs'
 export { verifyConversationLocks } from './conversation-locks.mjs'
-export { waitModuleChildClose as waitConversationChildClose } from './module-ipc.mjs'
+export { waitNotificationsChildClose as waitConversationChildClose } from './notifications-ipc.mjs'
 
 const deferred = () => { const d = Promise.withResolvers(); d.promise.catch(() => {}); return d }
 const bindingKey = value => JSON.stringify([value.generation, value.operationId, value.deliveryId, value.target])

@@ -134,7 +134,7 @@ Execution (Kiro): reads `get` before a launch / summary / catalog run; only `ins
 
 ## Runner contract (Molly, agreed 2026-11-19)
 
-Two parent effects on the usage module channel, composed in `src/usage-cli-effects.mjs` (owned by usage since 2026-12-10; injected runner), harness in `claude|codex|grok|cursor`, nothing else crosses:
+Two parent effects on the usage module channel, composed in `src/usage-cli-effects.mjs` (new, injected runner), harness in `claude|codex|grok|cursor`, nothing else crosses:
 
 | Effect | Result |
 | --- | --- |

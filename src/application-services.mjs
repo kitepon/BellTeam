@@ -7,7 +7,6 @@ import { createModuleChildExitReporter } from './module-child-exit-reporter.mjs'
 import { mkdir } from 'node:fs/promises'
 import { createSeatProcessRunner } from './seat-process.mjs'
 import { seatCommandSpec } from './seat-command.mjs'
-import { writeAtomic } from './json-file.mjs'
 import { createUserToolRelay } from './remote-user-tools.mjs'
 import { aitermCallerReplaceSupported } from './aiterm-hooks.mjs'
 import { createTeamBackgroundSummary } from './background-summary-assembly.mjs'
@@ -50,7 +49,7 @@ import { createApprovalBoxExtensionEffects } from './approval-box-parent-effects
 import { createApprovalsFacade } from './approval-box-parent-facade.mjs'
 import { createAuthMediationEffects } from './auth-mediation-effects.mjs'
 import { createAuthMediationFacade } from './auth-mediation-facade.mjs'
-import { createAuthMediationRelay, relayAnswer } from './auth-mediation-relay.mjs'
+import { createAuthMediationRelay } from './auth-mediation-relay.mjs'
 import { createAuthMediationCallerSockets } from './auth-mediation-caller-sockets.mjs'
 import { createRunningExclusions } from './running-exclusions.mjs'
 import { createSeatCredentials } from './seat-credentials.mjs'
@@ -669,7 +668,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     // The sockets (container.sock, host.sock) are the relay's, run as the seat uid; this is the body's endpoint and its supervision. No seat runtime (dev, tests): no relay.
     if (seatRuntime) {
       // Callers whose folder the host gave to the body's uid are served by the body itself (a seat shares the relay's uid and cannot be kept out of the relay's sockets); the rest stay on the relay.
-      const callerSockets = createAuthMediationCallerSockets({ relayAnswer, facade: authMediation, streamDir: join(root, 'state', 'auth-mediation-streams') })
+      const callerSockets = createAuthMediationCallerSockets({ facade: authMediation, streamDir: join(root, 'state', 'auth-mediation-streams') })
       authMediationCallerSockets = callerSockets
       void callerSockets.start().catch(() => {})
       authMediationRelay = createAuthMediationRelay({ root, facade: authMediation, hostedUnits: callerSockets.units, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit })
@@ -690,9 +689,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const browser = createBrowserService({
     root,
     bots,
-    writeAtomic,
     sidecarEndpoint: environment.BELLTEAM_BROWSER_SIDECAR ?? '/run/bellteam-browser/sidecar.sock',
-    externalClientFactory: seatRuntime ? createChromeOpsMcpClientFactory({ project: root, seatCommand: seatCommandSpec, terminals: () => terminals }) : null,
+    externalClientFactory: seatRuntime ? createChromeOpsMcpClientFactory({ project: root, terminals: () => terminals }) : null,
     onHandoff: item => notifications.question({ id: item.sessionId, botId: item.botId }),
     onSessionOpened: payload => notify?.({ type: 'browser_session_opened', ...payload }),
   })

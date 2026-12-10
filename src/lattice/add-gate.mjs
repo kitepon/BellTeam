@@ -1,9 +1,7 @@
 // lattice/README.md (two-step draft lanes): the first `plan backchain` publish naming a Bot lane for a (caller Bot, lane Bot) pair is refused, the next one runs.
 // `todo add` is retired in Lattice 0.119.0 (Owner 2026-12-05); a task is added only as a step of a plan draft, whose `steps[].task.lane` names the owner.
 // shortcut: memory only, so a body restart arms every pair again; two parallel first calls to one pair let the second pass (same limit as send-gate.mjs).
-// shortcut: the skill name and path are copied from conversation/send-gate.mjs (no cross-module import), change both together.
-const OWNER_SKILL = 'assign-owner'
-const OWNER_SKILL_PATH = '/srv/bellteam/shared/tools/assign-owner/SKILL.md'
+import { OWNER_SKILL, OWNER_SKILL_PATH } from '../conversation/send-gate.mjs'
 
 export const ADD_CHECK_CODE = 'TODO_ADD_OWNER_CHECK_REQUIRED'
 

@@ -1,6 +1,7 @@
 import { request as httpRequest } from 'node:http'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { seatCommandSpec } from '../seat-command.mjs'
 import { DOM_CAPTURE_EXPRESSION, DOM_WATCHER_SOURCE, domFocusExpression, domSetValueExpression, domTargetExpression, domWatchExpression } from './dom-mirror.mjs'
 import { CLICK_ERRORS, clickTargetExpression } from './interact.mjs'
 import { PASSKEY_SHIM_SOURCE } from './login.mjs'
@@ -391,7 +392,7 @@ export function wrapChromeOpsToolCaller({ callTool, close = async () => {} }) {
   }
 }
 
-export function createChromeOpsMcpClientFactory({ project, seatCommand, terminals = () => null, command = 'chrome-ops-mcp' } = {}) {
+export function createChromeOpsMcpClientFactory({ project, terminals = () => null, command = 'chrome-ops-mcp' } = {}) {
   return async externalTerminalId => {
     let transportSpec
     if (externalTerminalId) {
@@ -409,9 +410,9 @@ export function createChromeOpsMcpClientFactory({ project, seatCommand, terminal
         '-p', String(target.port ?? 22),
         `${target.user}@${target.host}`, '--', command,
       ]
-      transportSpec = seatCommand('/usr/bin/env', ['ssh', ...sshArgs], { project, environment: 'base' })
+      transportSpec = seatCommandSpec('/usr/bin/env', ['ssh', ...sshArgs], { project, environment: 'base' })
     } else {
-      transportSpec = seatCommand('/usr/bin/env', [command], { project, environment: 'base' })
+      transportSpec = seatCommandSpec('/usr/bin/env', [command], { project, environment: 'base' })
     }
 
     const mcpClient = new Client({ name: 'bellteam-browser-external', version: '0.1.0' }, { capabilities: {} })
