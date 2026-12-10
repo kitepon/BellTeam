@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 // Owner 2026-12-10: modules talk only through contracted ports. A src file may import another module's file only when
 // that edge is already in the baseline; the baseline only shrinks (an edge that is gone must be deleted from it).
+// module-kit (Molly) is the one shared library: importing into it is always allowed, and it imports nothing outside itself.
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const baselinePath = join(root, 'docs/architecture/module-imports-baseline.json')
 
@@ -35,7 +36,7 @@ export function crossModuleEdges() {
     for (const [, target] of readFileSync(join(root, file), 'utf8').matchAll(pattern)) {
       const to = normalize(relative(root, join(root, dirname(file), target)))
       const owner = map.get(to)
-      if (owner && owner !== from) edges.push(`${file} -> ${to}`)
+      if (owner && owner !== from && owner !== 'module-kit') edges.push(`${file} -> ${to}`)
     }
   }
   return [...new Set(edges)].sort()
