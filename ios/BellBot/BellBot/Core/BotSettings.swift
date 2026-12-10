@@ -123,7 +123,7 @@ struct BotSettingsRequest: Encodable {
     var imageOnlyVariant: AvatarCropVariant? = nil
 
     private enum CodingKeys: String, CodingKey {
-        case name, profileText, personality, speechStyle, position, role, avatar, color
+        case name, profileText, personality, speechStyle, position, assignment, role, avatar, color
         case harness, model, reasoningEffort, fastMode, configurationLocked
         case avatarLarge, avatarSource, avatarCrop, avatarLargeSource, avatarLargeCrop
         case terminalId
@@ -147,7 +147,9 @@ struct BotSettingsRequest: Encodable {
         try body.encode(value.profileText, forKey: .profileText)
         try body.encode(value.personality, forKey: .personality)
         try body.encode(value.speechStyle, forKey: .speechStyle)
+        // Same value under both names: an older server reads position, a job-title server reads assignment.
         try body.encode(value.position, forKey: .position)
+        try body.encode(value.position, forKey: .assignment)
         try body.encode(value.role, forKey: .role)
         try body.encode(value.color, forKey: .color)
         try body.encode(value.harness, forKey: .harness)

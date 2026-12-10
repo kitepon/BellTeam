@@ -118,6 +118,22 @@ flowchart LR
 
 保存の答えは`BellAPI.saveRatchetRules`が`loginResponse`で状態と本文を取り、`RatchetSaveOutcome.read`が200/409/422だけを契約の答えとして読む（既存の`put`は409/422の本文を捨てるため使わない）。401は認証切れ、ほかの状態は設定の保存と同じ文のエラー（結果が確かでない時は「操作の結果を確認できませんでした」）。保存成功は`PUT`の`hash`・`rules`と送った全文でページを更新して閉じ、ページに「保存しました。次のツール呼び出しから効きます。」を出す。要求の間は入力欄と閉じるボタンを止める。読み込みの失敗は理由と「読み直す」。ホームの一覧の行は固定の一行（ライブ状態なし）。iPhone・iPad・Macは同じ画面（`SettingsPage.ratchet`、`settings-row-ratchet`）。
 
+### 役職（Job titles）
+
+`Views/JobTitlesView.swift`・`Core/JobTitles.swift`。契約の正本は[members/job-titles.md](../members/job-titles.md)（HTTP表）。`diff`と`affectedBots`はサーバーが計算し、クライアントは差分を作らない。`job-titles`変更通知topicは未確認のため、画面を開いた時・前面復帰・引っ張って更新で`GET /api/job-title-requests`を読み直す（代替方式）。
+
+```mermaid
+flowchart LR
+  Page["JobTitlesPage<br/>GET /api/job-titles + GET /api/job-title-requests?state=pending"] --> Req["申請カード: reason・diff・affectedBots"]
+  Req -->|承認/却下| One["POST /api/job-title-requests/:id/approve|reject"]
+  Req -->|まとめて| Bulk["POST /api/job-title-requests/decision {ids,decision}"]
+  Page -->|追加/編集/削除（sheet, baseVersion付き）| Edit["POST/PUT/DELETE /api/job-titles"]
+  Edit -->|409 JOB_TITLES_CHANGED| Page
+  Bot["BotEditor 役職Picker"] -->|PUT /api/bots/:id/job-title| Page
+```
+
+Bot DTOは`position`と`assignment`（同値、`assignment`優先）・`jobTitleId`・`jobTitle`を読み、画面の「担当」は`Bot.position`に`assignment`を入れて表示する。保存は両方の名前で同じ値を送る（旧サーバー互換）。
+
 ## AIControlCard
 
 状態の所有者はAppStore。表示部品は`control.state`の4値をstatus(for:)で文言化し、Toggleを`setAIControlPaused`へ渡す。更新中はToggleを無効化する。stopping/unconfirmedは状態更新ボタン、aiControlが無く未読込中でもなければ再確認ボタンを表示する。unconfirmedの未確認Bot IDは件数だけを画面へ出す。

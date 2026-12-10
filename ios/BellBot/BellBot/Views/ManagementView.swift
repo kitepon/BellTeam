@@ -57,6 +57,9 @@ struct BotEditor: View {
     @State private var deletionResultUnconfirmed = false
     @State private var name = ""
     @State private var position = ""
+    @State private var jobTitleId = ""
+    @State private var jobTitleChoices: [JobTitle] = []
+    @State private var jobTitleError: String?
     @State private var role = ""
     @State private var profileText = ""
     @State private var personality = ""
@@ -94,6 +97,7 @@ struct BotEditor: View {
         // プロフィールの保存はモデル候補の通信を待たない。最初の描画から保存済みの値を持つ。
         _name = State(initialValue: initial?.name ?? "")
         _position = State(initialValue: initial?.position ?? "")
+        _jobTitleId = State(initialValue: initial?.jobTitleId ?? "")
         _role = State(initialValue: initial?.role ?? "")
         _profileText = State(initialValue: initial?.profileText ?? "")
         _personality = State(initialValue: initial?.personality ?? "")
@@ -176,7 +180,23 @@ struct BotEditor: View {
                         }
                     }
                     LabeledField(label: String(localized: "名前")) { TextField("名前", text: $name, prompt: Text("呼び名")) }
-                    LabeledField(label: String(localized: "役職")) { TextField("役職", text: $position, prompt: Text("例：BellTeam Appleアプリ")) }
+                    LabeledField(label: String(localized: "担当")) { TextField("担当", text: $position, prompt: Text("例：BellTeam Appleアプリ")) }
+                    if let initial {
+                        Picker("役職", selection: $jobTitleId) {
+                            Text("なし").tag("")
+                            ForEach(jobTitleChoices) { Text($0.name).tag($0.id) }
+                        }
+                        .accessibilityIdentifier("bot-job-title-picker")
+                        .task { jobTitleChoices = (try? await store.api.jobTitles().titles) ?? [] }
+                        .onChange(of: jobTitleId) { old, new in
+                            guard old != new else { return }
+                            Task {
+                                do { try await store.api.assignJobTitle(botId: initial.id, jobTitleId: new); jobTitleError = nil }
+                                catch { jobTitleId = old; jobTitleError = BellAPIError.operationFailureMessage(error) }
+                            }
+                        }
+                        if let jobTitleError { Text(jobTitleError).font(.caption).foregroundStyle(.red) }
+                    }
                     Picker("テーマ色", selection: $color) {
                         Text("紫").tag("violet")
                         Text("ローズ").tag("rose")

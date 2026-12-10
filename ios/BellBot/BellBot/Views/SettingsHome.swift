@@ -218,7 +218,7 @@ final class SettingsHomeState: ObservableObject {
             if let errorStatus = SettingsSummary.featureError(store.featureSettings.first { $0.id == "thinkingDisplay" }, page: .display) { return errorStatus }
             return nil
         case .rules: return SettingsSummary.rules(rulesText, unreadable: rulesUnreadable)
-        case .ratchet: return SettingsStatus(line: page.detail)
+        case .ratchet, .jobTitles: return SettingsStatus(line: page.detail)
         case .advanced: return SettingsSummary.advanced(exclusions: exclusions, settings: store.featureSettings)
         case .connection:
             if let errorStatus = SettingsSummary.featureError(store.featureSettings.first { $0.id == "cloudflare" }, page: .connection) { return errorStatus }

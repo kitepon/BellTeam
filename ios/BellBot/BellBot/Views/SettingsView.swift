@@ -9,13 +9,13 @@ struct SettingsSection: Identifiable, Hashable {
 
 /// One settings category: its own page, reached from the category list (iPhone) or the sidebar (iPad/Mac).
 enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
-    case profile, rules, ratchet, ai, summary, terminals, notifications, display, connection, integrations, update, advanced, billing, about, stop
+    case profile, rules, ratchet, jobTitles, ai, summary, terminals, notifications, display, connection, integrations, update, advanced, billing, about, stop
 
     var id: String { rawValue }
 
     /// Canonical 6 sections in list order; 全体停止 stays alone at the bottom.
     static var sections: [SettingsSection] { [
-        SettingsSection(id: "you-and-team", title: String(localized: "あなたとチーム"), pages: [.profile, .rules, .ratchet]),
+        SettingsSection(id: "you-and-team", title: String(localized: "あなたとチーム"), pages: [.profile, .rules, .ratchet, .jobTitles]),
         SettingsSection(id: "ai-and-members", title: String(localized: "AIとメンバー"), pages: [.ai, .summary, .terminals]),
         SettingsSection(id: "notifications-and-display", title: String(localized: "通知と表示"), pages: [.notifications, .display]),
         SettingsSection(id: "connection-and-integrations", title: String(localized: "接続と外部連携"), pages: [.connection, .integrations]),
@@ -31,6 +31,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .profile: String(localized: "プロフィール")
         case .rules: String(localized: "チームの決まり")
         case .ratchet: String(localized: "禁止ルール")
+        case .jobTitles: String(localized: "役職")
         case .ai: String(localized: "AIの認証と切替")
         case .summary: String(localized: "チーム補助AI")
         case .terminals: String(localized: "端末")
@@ -52,6 +53,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .profile: String(localized: "名前・写真・紹介文")
         case .rules: String(localized: "チームが守るあなたの決まり")
         case .ratchet: String(localized: "AIが実行・書き込みの前に守らされる禁止ルール")
+        case .jobTitles: String(localized: "役職ごとのルールと、メンバーからの変更申請")
         case .ai: String(localized: "AIの認証と利用制限時の切り替え先")
         case .summary: String(localized: "仕事の要約を書くAIとルームの応答振り分け")
         case .terminals: String(localized: "メンバーの席を動かすMac・Windows・Linuxと、その鍵")
@@ -72,6 +74,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .profile: "person.crop.circle.fill"
         case .rules: "list.bullet.rectangle.fill"
         case .ratchet: "hand.raised.fill"
+        case .jobTitles: "person.text.rectangle.fill"
         case .ai: "sparkles"
         case .summary: "text.badge.star"
         case .terminals: "desktopcomputer"
@@ -92,6 +95,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .profile: BellTheme.violet
         case .rules: .brown
         case .ratchet: .pink
+        case .jobTitles: .orange
         case .ai: .purple
         case .summary: .pink
         case .terminals: .cyan
@@ -470,6 +474,7 @@ struct SettingsPageView: View {
             case .profile: ProfileEditor()
             case .rules: UserRulesPage()
             case .ratchet: RatchetRulesPage()
+            case .jobTitles: JobTitlesPage()
             case .ai: AISettingsPage().id(store.serverURL)
             case .summary: BackgroundAgentEditor()
             case .terminals: TerminalListPage()
