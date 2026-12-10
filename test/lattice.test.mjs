@@ -990,7 +990,7 @@ test('http-api: routes, auth and errors', async () => {
   await assert.rejects(call(createLatticeApi({ facade: fakeFacade({ chart: async () => { throw new Error('boom') } }) }), '/api/lattice/charts/alpha/events'), /boom/u)
 })
 
-test('http-api: a cold retry preserves desktop auto-open until the real counts arrive', async () => {
+test('http-api: a list asked during the first read is answered with the real counts, not refused', async () => {
   for (const includeEmpty of [false, true]) {
     const x = rig()
     if (includeEmpty) {
@@ -1006,11 +1006,10 @@ test('http-api: a cold retry preserves desktop auto-open until the real counts a
     // The facade turns the child's code into LATTICE_UNAVAILABLE with a cause (lattice-child.md); the route puts that cause in the 503 body.
     const api = createLatticeApi({ facade: { charts: () => x.core.charts({}, x.effect).catch(error => { throw Object.assign(new Error('LATTICE_UNAVAILABLE'), { code: 'LATTICE_UNAVAILABLE', status: 503, cause: `CHILD_${error.code.replace(/^LATTICE_/u, '')}` }) }) } })
     const list = () => call(api, '/api/lattice/charts')
-    const cold = await list()
-    assert.deepEqual([cold.response.head[0], JSON.parse(cold.chunks[0])], [503, { error: 'LATTICE_UNAVAILABLE', cause: 'CHILD_LIST_UNREAD' }])
+    const asked = list()
+    await new Promise(resolve => setTimeout(resolve, 100))
     release()
-    await new Promise(resolve => setImmediate(() => setImmediate(resolve)))
-    const ready = await list()
+    const ready = await asked
     const charts = JSON.parse(ready.chunks[0]).charts
     assert.equal(ready.response.head[0], 200)
     // The shipped Windows client uses Shown; the shipped Linux client uses the full catalogue.
@@ -1018,6 +1017,14 @@ test('http-api: a cold retry preserves desktop auto-open until the real counts a
     if (includeEmpty) assert.equal(charts.find(chart => chart.projectId === 'empty').counts.total, 0)
     else assert.deepEqual(charts.map(chart => chart.projectId), ['alpha'])
   }
+})
+
+test('http-api: a list whose first read never finishes is refused after the wait, keeping auto-open', async () => {
+  const x = rig({ firstListWaitMs: 100 })
+  x.cli.run = () => new Promise(() => {})
+  const api = createLatticeApi({ facade: { charts: () => x.core.charts({}, x.effect).catch(error => { throw Object.assign(new Error('LATTICE_UNAVAILABLE'), { code: 'LATTICE_UNAVAILABLE', status: 503, cause: `CHILD_${error.code.replace(/^LATTICE_/u, '')}` }) }) } })
+  const cold = await call(api, '/api/lattice/charts')
+  assert.deepEqual([cold.response.head[0], JSON.parse(cold.chunks[0])], [503, { error: 'LATTICE_UNAVAILABLE', cause: 'CHILD_LIST_UNREAD' }])
 })
 
 test('http-api: two known nonempty charts allow an immediate list while another is unread', async () => {
@@ -1146,7 +1153,7 @@ test('a stale summary omits its stamp and a fresh detail never joins its backgro
 })
 
 test('stopping list refresh cancels its active read and drops pending charts', async () => {
-  const x = rig()
+  const x = rig({ firstListWaitMs: 20 })
   x.cli.charts.push('beta')
   const reads = []
   x.cli.run = ({ id, signal }) => {

@@ -252,7 +252,8 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   assert.deepEqual(await channel.ready, { versionId: null, protocolVersion: 1, stateCompatibility: LATTICE_STATE_COMPATIBILITY })
   await assert.rejects(channel.request('charts', {}), { outcome: 'not_accepted' })
   assert.deepEqual(await channel.control('resume'), { resumed: true })
-  await assert.rejects(channel.request('charts', {}), { code: 'LATTICE_LIST_UNREAD', status: 503 })
+  // The first list waits for the first read and is answered (BugHub d0a42588 r3), not refused.
+  assert.deepEqual((await channel.request('charts', {})).charts.map(chart => [chart.projectId, chart.counts.total > 0]), [['alpha', true]])
   const first = await channel.request('chart', { projectId: 'alpha' })
   assert.deepEqual([first.version, first.members.map(member => member.name), first.cards.map(card => card.producer)], [1, ['A'], ['a']])
   const warmed = await channel.request('charts', {})
@@ -342,12 +343,14 @@ cli.run = async call => {
   await channel.control('initialize', { generation, mode: 'restore' })
   await channel.ready
   await channel.control('resume')
-  await assert.rejects(channel.request('charts', {}), { code: 'LATTICE_LIST_UNREAD', status: 503 })
+  const listing = channel.request('charts', {}).then(() => null, error => error)
   await waitFor('background started')
   const refresh = channel.request('refresh', { projectIds: ['alpha'] })
   await waitFor('foreground started')
   const [quiesced, result] = await Promise.all([channel.control('quiesce', {}, 1000), refresh])
   assert.deepEqual(quiesced, { quiesced: true })
+  await listing // a list still waiting for the first read ends with quiesce, answered or refused
+
   assert.deepEqual(result.snapshots.map(snapshot => snapshot.projectId), ['alpha'])
   await channel.control('resume')
   assert.equal((await channel.request('charts', {})).charts[0].counts.total, 1)
