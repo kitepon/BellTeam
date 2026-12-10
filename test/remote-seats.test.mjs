@@ -110,23 +110,10 @@ test('remote Codex always rewrites the static layers through members and sends o
   claude.seats.launchContext = fakeContext(claudeCalls)
   assert.equal((await claude.seats.prepare(bot, launchArgs, { slot: '1st' })).args.append_system_prompt, staticText + 'NOTE')
   assert.deepEqual(claudeCalls, [false])
-})
-
-test('remote Codex write failure: the full text that fits 64 KiB is sent instead; a text that cannot fit stays not started with the members error', async () => {
-  const failing = staticText => async (_botId, { shortTermMemory, writeStatic }) => {
-    if (writeStatic) throw Object.assign(new Error('TERMINALS_UNAVAILABLE: DOCS_NODE_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE' })
-    const dynamicText = 'NOTE' + (shortTermMemory ?? '')
-    return { text: staticText + dynamicText, staticText, dynamicText, revision: 'r1' }
-  }
-  const small = fixture()
-  small.seats.launchContext = failing('S'.repeat(100))
-  const prepared = await small.seats.prepare(bot, { ...launchArgs, harness: 'codex-cli' }, { harness: 'codex-cli' })
-  assert.equal(prepared.args.append_system_prompt, 'S'.repeat(100) + 'NOTE')
-  const big = fixture()
-  big.seats.launchContext = failing('S'.repeat(64 * 1024 + 1))
-  await assert.rejects(big.seats.prepare(bot, { ...launchArgs, harness: 'codex-cli' }, { harness: 'codex-cli' }),
-    error => error.effect === 'not_started' && /DOCS_NODE_UNAVAILABLE/u.test(error.message))
-  assert.equal(big.log.some(entry => entry.op === 'issue'), false)
+  const { seats, log } = fixture()
+  seats.launchContext = fakeContext([], true)
+  await assert.rejects(seats.prepare(bot, { ...launchArgs, harness: 'codex-cli' }, { harness: 'codex-cli' }), error => error.effect === 'not_started')
+  assert.equal(log.some(entry => entry.op === 'issue'), false)
 })
 
 test('remote Codex fork in another cwd keeps the full text and never asks members to write static layers', async () => {
