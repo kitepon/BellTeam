@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-10T02:30:55Z",
-  "expiresAt": "2026-12-17T02:30:55Z",
+  "publishedAt": "2026-12-10T03:27:43Z",
+  "expiresAt": "2026-12-17T03:27:43Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "a333f893861d4d96152fa4ef46574eb20fcba5f9",
-      "versionId": "01e8bea8c67db2fca78c7565ffa1dff7cacde9d9a37e6256af36303b2ffec73c",
+      "sourceCommit": "e27b88384f536dc056bd47834c758c58173cbdc0",
+      "versionId": "12c733ada41a9e8005f04aa6314e38ee0fc8770ffebc451e3b685ddb691a3c92",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T022912Z/members-a333f893861d4d96152fa4ef46574eb20fcba5f9-linux-amd64.tar.gz",
-          "bytes": 5227662,
-          "sha256": "01e8bea8c67db2fca78c7565ffa1dff7cacde9d9a37e6256af36303b2ffec73c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T032202Z/members-e27b88384f536dc056bd47834c758c58173cbdc0-linux-amd64.tar.gz",
+          "bytes": 5227793,
+          "sha256": "12c733ada41a9e8005f04aa6314e38ee0fc8770ffebc451e3b685ddb691a3c92"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T022912Z/members-a333f893861d4d96152fa4ef46574eb20fcba5f9-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10808,
-          "sha256": "d7f55b2b482f231ca041464fdace6e69768de3096132e16ce340935da02c57e4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T032202Z/members-e27b88384f536dc056bd47834c758c58173cbdc0-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10886,
+          "sha256": "2ccc809dfcaf882512fba226ae772dc3312af850a75c52156df36979389de589"
         },
-        "signerCommit": "a333f893861d4d96152fa4ef46574eb20fcba5f9"
+        "signerCommit": "e27b88384f536dc056bd47834c758c58173cbdc0"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -597,8 +597,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "a333f893861d4d96152fa4ef46574eb20fcba5f9",
-      "versionId": "fb1aba5789bdb9d1fe8da708b5909752f4d7e7e6fe252bc5c69b82d605625ef8",
+      "sourceCommit": "e27b88384f536dc056bd47834c758c58173cbdc0",
+      "versionId": "7c64984a3af81a056008b5e81861a33b04ef97b148c9cfb4e272b69ae8c431eb",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -606,16 +606,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T022912Z/members-a333f893861d4d96152fa4ef46574eb20fcba5f9-linux-arm64.tar.gz",
-          "bytes": 5227663,
-          "sha256": "fb1aba5789bdb9d1fe8da708b5909752f4d7e7e6fe252bc5c69b82d605625ef8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T032202Z/members-e27b88384f536dc056bd47834c758c58173cbdc0-linux-arm64.tar.gz",
+          "bytes": 5227789,
+          "sha256": "7c64984a3af81a056008b5e81861a33b04ef97b148c9cfb4e272b69ae8c431eb"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T022912Z/members-a333f893861d4d96152fa4ef46574eb20fcba5f9-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "d9a47a21b7693d60c70a0e21504745c0b26bcdc61207f3da6ce5e7eb1b810d51"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T032202Z/members-e27b88384f536dc056bd47834c758c58173cbdc0-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11000,
+          "sha256": "3356ede910d23ac96e556957542ae042c7417c5ae57af1c26194874720ac79e2"
         },
-        "signerCommit": "a333f893861d4d96152fa4ef46574eb20fcba5f9"
+        "signerCommit": "e27b88384f536dc056bd47834c758c58173cbdc0"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -711,15 +711,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "a333f893861d4d96152fa4ef46574eb20fcba5f9",
-      "versionId": "sha256:fd9856aaa715cbe7dab7c9348d64637d5d6008f91a39787bb1026c21e4b3c44e",
+      "sourceCommit": "e27b88384f536dc056bd47834c758c58173cbdc0",
+      "versionId": "sha256:3a1c91342d551e3c967e849488928fcdc3d94a2f37d8979ace29f9500a1dea6e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fd9856aaa715cbe7dab7c9348d64637d5d6008f91a39787bb1026c21e4b3c44e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3a1c91342d551e3c967e849488928fcdc3d94a2f37d8979ace29f9500a1dea6e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -735,15 +735,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "a333f893861d4d96152fa4ef46574eb20fcba5f9",
-      "versionId": "sha256:fd9856aaa715cbe7dab7c9348d64637d5d6008f91a39787bb1026c21e4b3c44e",
+      "sourceCommit": "e27b88384f536dc056bd47834c758c58173cbdc0",
+      "versionId": "sha256:3a1c91342d551e3c967e849488928fcdc3d94a2f37d8979ace29f9500a1dea6e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fd9856aaa715cbe7dab7c9348d64637d5d6008f91a39787bb1026c21e4b3c44e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3a1c91342d551e3c967e849488928fcdc3d94a2f37d8979ace29f9500a1dea6e"
       },
       "compatibility": {
         "nodeMajor": null,
