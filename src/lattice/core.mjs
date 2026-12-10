@@ -20,13 +20,15 @@ async function pool(ids, fn) {
 }
 // A live round or list does not re-read a chart fully read less than max(READ_GAP_MS, READ_GAP_FACTOR x that read's duration) ago: writes in between share one read (incident 2026-11-26: a busy chart's 17 MB read ran ~14 times per 20 s).
 const READ_GAP_MS = 10_000, READ_GAP_FACTOR = 4
+// A list asked during the child's first read waits this long for the charts to be read (the body's 60 s request timeout is the outer bound).
+const FIRST_LIST_WAIT_MS = 30_000
 const iso = ms => new Date(ms).toISOString()
 const parse = text => { try { return JSON.parse(text) } catch { return undefined } }
 
 // Chart state of one child generation: a memo per chart, re-read only when its token moves or it is dirty (README State it owns, task a95).
 // README L13 (a509, Owner 2026-11-22): the first sweep of a child generation waits 3 minutes, so the body's auto-resume of cut turns comes first.
 export const FIRST_NUDGE_MS = 180_000
-export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId = 'bot-7b140b27', refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS,
+export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId = 'bot-7b140b27', refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS, firstListWaitMs = FIRST_LIST_WAIT_MS,
   log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }) }) {
   let quiet = 0 // consecutive refresh rounds that returned no change (F22: 2 s -> 10 s -> 30 s while nothing moves)
   const epoch = randomUUID(), startedAt = now(), memos = new Map(), locks = new Map(), warned = new Map(), promptedAt = new Map(), again = new Map()
@@ -190,7 +192,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       listRefresh?.controller.abort()
       await listRefresh?.completion
     },
-    async charts(params, effect) {
+    async charts(params, effect, waited = false) {
       const [{ rows }, rosterBad] = await Promise.all([listed({ forSummary: true }), rosterReader(effect)()])
       for (const id of memos.keys()) if (!rows.has(id)) memos.delete(id)
       const byId = tokensOf(rows)
@@ -212,7 +214,13 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
         || a.projectId.localeCompare(b.projectId))
       refreshList(charts, rows, byId, rosterBad)
       // Released desktop clients consume auto-open on the first successful list.
-      if (unread && charts.filter(chart => chart.counts.total > 0).length < 2) throw latticeError('LATTICE_LIST_UNREAD', 503)
+      if (unread && charts.filter(chart => chart.counts.total > 0).length < 2) {
+        // The background read above is under way: answer once it has read the charts, and refuse only if it never does or the child is quiescing (desktop auto-open needs real counts).
+        if (waited) throw latticeError('LATTICE_LIST_UNREAD', 503)
+        const readEnough = () => [...rows.keys()].every(id => memos.get(id)?.content) || [...rows.keys()].filter(id => memos.get(id)?.projection?.counts.total > 0).length >= 2
+        for (const stop = Date.now() + firstListWaitMs; !readEnough() && !listPaused && Date.now() < stop;) await new Promise(resolve => setTimeout(resolve, 50))
+        return this.charts(params, effect, true)
+      }
       return { schema: 'bellteam.lattice-charts.v1', at: iso(now()), charts }
     },
     async chart({ projectId }, effect) {
