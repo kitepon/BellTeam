@@ -181,7 +181,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     if (serverDocs) throw Object.assign(new Error('TERMINALS_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE', status: 503 })
     // Codex over 64 KiB: the static layers go to the terminal project AGENTS.md; a failed write fails the launch, never a partial context.
     const receipt = await call('terminals.project.writeInstructions', { terminalId: profile.terminalId, botId, body: staticText })
-    if (receipt.reason !== null) throw Object.assign(new Error('TERMINALS_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE', status: 503 })
+    if (receipt.reason !== null) throw Object.assign(new Error(`TERMINALS_UNAVAILABLE: ${receipt.reason}`), { code: 'TERMINALS_UNAVAILABLE', status: 503, reason: receipt.reason })
     return { text: dynamicText, staticWritten: true, revision }
   }
   async function currentBot(botId) {

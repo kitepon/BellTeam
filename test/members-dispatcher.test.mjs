@@ -360,3 +360,22 @@ test('concurrent reads share the queued snapshot instead of queueing one full sn
   assert.equal(bot.name, 'Joined')
   assert.equal(f.records.filter(item => item.record.type === 'profile' && item.record.revision === after.revision).at(-1).record.bot.name, 'Joined')
 })
+
+test('a refused static write carries the terminal reason into the launch error', async t => {
+  const effect = async (method, params) => {
+    if (method === 'terminals.workspaceRoot') return '/home/fixture/BellTeam'
+    if (method === 'terminals.workspace') {
+      const path = '/home/fixture/BellTeam/bots/' + params.botId
+      return { terminalId: params.terminalId, workspaceRoot: '/home/fixture/BellTeam', observedAt: '2026-12-10T00:00:00.000Z', reason: null,
+        botDir: { path, docs: path + '/docs', work: path + '/work', environment: path + '/environment', assets: path + '/assets', characterSheet: path + '/assets/character-sheet', shared: '/home/fixture/BellTeam/shared', ready: true } }
+    }
+    if (method === 'terminals.docs.sync') return { ...params, observedAt: '2026-12-10T00:00:00.000Z', reason: null }
+    if (method === 'terminals.project.writeInstructions') return { terminalId: params.terminalId, botId: params.botId, observedAt: '2026-12-10T00:00:00.000Z', reason: 'TERMINAL_OFFLINE', bytes: 0 }
+    if (method === 'project.composeInstructions') return params.body + '\n# 前セッションの短期記憶\n'
+    return method === 'project.readPreviousSession' ? '' : undefined
+  }
+  const f = await fixture(t, effect)
+  await f.request('profile.update', { botId: 'bot-a', changes: { terminalId: 'mac' } })
+  await assert.rejects(f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: '', writeStatic: true }),
+    { code: 'TERMINALS_UNAVAILABLE', status: 503, reason: 'TERMINAL_OFFLINE', message: 'TERMINALS_UNAVAILABLE: TERMINAL_OFFLINE' })
+})
