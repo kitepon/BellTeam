@@ -1,7 +1,14 @@
 // Parent side of the lattice child (docs/architecture/modules/runtime/lattice-child.md).
 // Reads go at once; writes one at a time per lane (a project, or `shared`), lanes beside each other, seat writes first, background after (doc: Call queue; the child runs reads beside writes).
 // While any chart has subscribers, one timer drives a root 'refresh'.
-const unavailable = () => Object.assign(new Error('LATTICE_UNAVAILABLE'), { code: 'LATTICE_UNAVAILABLE', status: 503 })
+// `cause` names the path that fired (lattice-child.md: LATTICE_UNAVAILABLE causes); it rides on the error, in the message the seat reads, and in one server log line.
+const TOKEN = /^[A-Z][A-Z0-9_]{0,47}$/u
+const token = value => typeof value === 'string' && TOKEN.test(value) ? value : null
+const unavailable = cause => Object.assign(new Error(`LATTICE_UNAVAILABLE (cause ${cause})`), { code: 'LATTICE_UNAVAILABLE', status: 503, cause })
+// What the parent can tell of a child or controller error; a child that sends its own `cause` token is believed (shortcut: the wire does not carry one yet, Flora).
+const causeOf = error => token(error?.cause) ?? (error?.code === 'LATTICE_NOT_ACCEPTED' ? 'CHILD_NOT_ACCEPTED'
+  : error?.code === 'LATTICE_UNAVAILABLE' ? 'CHILD_UNAVAILABLE'
+  : /^LATTICE_/u.test(error?.code) ? token(error.code.replace(/^LATTICE_/u, 'CHILD_')) ?? 'CHILD_UNKNOWN' : token(error?.code && `PARENT_${error.code}`) ?? 'PARENT_UNKNOWN')
 // Not an error: the write was accepted and has not finished, running or queued behind others (docs/architecture/modules/runtime/lattice-child.md: Call queue).
 const pending = () => ({ exitCode: null, result: { schema: 'bellteam.lattice-write-pending.v1', code: 'LATTICE_WRITE_PENDING',
   next_action: 'The write was accepted and has not finished (running, or waiting behind other writes). Do not resend and do not poll todo show: its real outcome is sent to you as one message when it ends.' }, stdout: null, stderr: null })
@@ -31,7 +38,7 @@ export function lateAnswerText({ projectId, args, value, error }) {
   return `Lattice: your write that was answered LATTICE_WRITE_PENDING has finished: ${what} -> ${outcome}. Do not resend and do not poll todo show.`.slice(0, 1500)
 }
 
-export function createLatticeFacade({ controller, reminders = null, onLate = null, retryMs = 2000, nudgeMs = NUDGE_MS, waitMs = QUEUE_WAIT_MS, answerMs = SEAT_ANSWER_MS, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createLatticeFacade({ controller, reminders = null, onLate = null, onUnavailable = null, retryMs = 2000, nudgeMs = NUDGE_MS, waitMs = QUEUE_WAIT_MS, answerMs = SEAT_ANSWER_MS, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout }) {
   const subscribers = new Map()
   const queues = { seat: [], background: [] }
   const busyLanes = new Set()
@@ -39,8 +46,10 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
 
   // The seat was told PENDING: its real outcome goes to the body once, swallowed on failure (the seat's own todo show still tells the truth).
   const late = (job, outcome) => { if (job.late && onLate) try { Promise.resolve(onLate({ from: job.params.from, projectId: job.params.projectId, args: job.params.args, ...outcome })).catch(() => {}) } catch {} }
-  const fail = error => PASS.has(error?.code) ? Object.assign(new Error(error.code), { code: error.code, status: error.status ?? 400 }) : unavailable()
-  const send = (method, params) => Promise.resolve().then(() => controller.request(method, params)).catch(error => { throw fail(error) })
+  // One server log line per refusal, swallowed on failure; the caller of the facade never waits on it.
+  const refuse = (cause, method) => { try { onUnavailable?.({ cause, method }) } catch {} return unavailable(cause) }
+  const fail = (error, method) => PASS.has(error?.code) ? Object.assign(new Error(error.code), { code: error.code, status: error.status ?? 400 }) : refuse(causeOf(error), method)
+  const send = (method, params) => Promise.resolve().then(() => controller.request(method, params)).catch(error => { throw fail(error, method) })
 
   // A lane is busy until the child finishes the write (the call's completion), not at the parent's IPC deadline: sent order stays child order.
   // Seat writes are taken first; a background write goes when no seat write could be sent now.
@@ -51,20 +60,20 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
         if (job.answered) { queue.splice(i, 1); continue }
         if (busyLanes.has(job.lane)) { i++; continue }
         queue.splice(i, 1)
-        if (!job.pending && now() - job.queuedAt > waitMs) { job.reject(unavailable()); continue }
+        if (!job.pending && now() - job.queuedAt > waitMs) { job.reject(refuse('QUEUE_WAIT_EXPIRED', job.method)); continue }
         busyLanes.add(job.lane); job.sent = true
         const finish = () => { busyLanes.delete(job.lane); pump() }
         const sendJob = params => {
           let request
           try { request = controller.request(job.method, params) } catch (error) { request = Promise.reject(error) }
-          request.then(job.resolve, error => job.reject(fail(error)))
+          request.then(job.resolve, error => job.reject(fail(error, job.method)))
           Promise.resolve(request.completion ?? request).then(() => {}, () => {}).finally(finish)
         }
         // Read at dispatch so a switch saved while the sweep was queued applies to this sweep.
         if (job.method === 'nudge' && reminders) {
           // Every chart the child knows, minus the ones switched OFF (a default ON covers charts with no setting).
           void Promise.resolve(controller.request('charts', {})).then(({ charts }) => reminders.enabledOf(charts.map(chart => chart.projectId))).then(projectIds => sendJob({ projectIds }), () => {
-            job.reject(unavailable())
+            job.reject(refuse('NUDGE_CHARTS_FAILED', 'nudge'))
             finish()
           })
         } else sendJob(job.params)
@@ -126,17 +135,17 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
     },
     nudge,
     async reminderSettings(projectId, enabled) {
-      if (!reminders) throw unavailable()
+      if (!reminders) throw refuse('REMINDERS_NOT_CONFIGURED', 'reminders')
       await call('chart', { projectId })
       try {
         const saved = enabled === undefined ? reminders.effective(await reminders.read(), projectId) : await reminders.set(projectId, enabled)
         return { schema: 'bellteam.lattice-reminders.v1', projectId, enabled: saved }
-      } catch { throw unavailable() }
+      } catch { throw refuse('REMINDERS_IO_FAILED', 'reminders') }
     },
     // The default every chart without its own switch follows (Owner 2026-12-05, R4); the Owner's global setting.
     async reminderDefault(enabled) {
-      if (!reminders) throw unavailable()
-      try { return { schema: 'bellteam.lattice-reminders-default.v1', enabled: enabled === undefined ? (await reminders.read()).default : await reminders.setDefault(enabled) } } catch { throw unavailable() }
+      if (!reminders) throw refuse('REMINDERS_NOT_CONFIGURED', 'reminders')
+      try { return { schema: 'bellteam.lattice-reminders-default.v1', enabled: enabled === undefined ? (await reminders.read()).default : await reminders.setDefault(enabled) } } catch { throw refuse('REMINDERS_IO_FAILED', 'reminders') }
     },
     blockers: () => call('blockers', {}),
     async unblock({ projectId, stopId }) {

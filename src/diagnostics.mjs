@@ -35,6 +35,7 @@ const reports = {
   SERVER_DELIVERY_FAILED: ['high', 'AIへの配送に失敗した（起動・送信・事前確認以外の段階）'],
   SERVER_MODULE_CHILD_EXITED: ['high', 'BellTeamの部品が予期せず終了した'],
   GOAL_OPERATION_UNCONFIRMED: ['warn', 'ゴール操作の結果を確認できなかった'],
+  LATTICE_UNAVAILABLE: ['warn', 'Latticeの読み書きを LATTICE_UNAVAILABLE で断った（どの経路かはdiagnostic_logの先頭の語。同じ語と呼び名は1分に1行）'],
   REMOTE_SEAT_LISTEN_FAILED: ['warn', '外の席のMCP入口（127.0.0.1の専用ポート）を開けなかった（理由はdiagnostic_log。次の外の席の起動で開け直す）'],
   REMOTE_SEAT_RESUME_REFUSED: ['warn', '外の席の会話を再開できなかった（理由はdiagnostic_log）'],
   RUNNING_EXCLUSIONS_UNAVAILABLE: ['warn', '稼働中の除外設定を読み取れず、プロセスを稼働中に数えられなかった'],

@@ -36,6 +36,13 @@ test('the integration remote-seat listener failure is a registered warn report',
   assert.equal(row.severity, 'warn'); assert.equal(row.module, 'integration'); assert.equal(row.diagnostic_log, 'EADDRINUSE')
 })
 
+test('the facade\'s LATTICE_UNAVAILABLE cause row is a registered warn report', async () => {
+  const diagnostics = new Diagnostics(join(root, 'lattice-unavailable-registry.json'))
+  await diagnostics.initialize()
+  const row = await diagnostics.record({ code: 'LATTICE_UNAVAILABLE', module: 'integration', diagnostic_log: 'CHILD_UNAVAILABLE charts' })
+  assert.equal(row.severity, 'warn'); assert.equal(row.diagnostic_log, 'CHILD_UNAVAILABLE charts')
+})
+
 test('診断を署名で集計し、解決後の再発を開き直す', async () => {
   const file = join(root, 'diagnostics.json')
   const diagnostics = new Diagnostics(file)

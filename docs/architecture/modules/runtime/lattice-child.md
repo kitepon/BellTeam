@@ -105,11 +105,26 @@ Late answer: a write answered PENDING keeps its job. When the child answers it (
 
 Limit: a pending write is not cancelled. Its real duration is the child chain (maintain of the code chart up to 120 s, the Lattice CLI up to 60 s, notice sends) and can exceed 40 s on a large plan; the speed of the Lattice write itself is Snow White's. No client request id exists yet: a retry after a pending answer would write twice, hence "never resend".
 
+## LATTICE_UNAVAILABLE causes
+
+Every 503 `LATTICE_UNAVAILABLE` the facade (or the seat tool) raises carries `cause`, a stable token `[A-Z][A-Z0-9_]{0,47}`. The error message the seat reads is `LATTICE_UNAVAILABLE (cause <TOKEN>)`; `code` and `status` are unchanged. Nothing is retried or slept on: the cause only names the path. No stderr text and no path reaches the seat. The body also records one `LATTICE_UNAVAILABLE` diagnostics row (module `integration`, severity warn, `diagnostic_log` = `<TOKEN> <method>`), at most one per token and method a minute (a burst over all charts is one line).
+
+| Token | Path |
+| --- | --- |
+| `CHILD_UNAVAILABLE` | The child answered `LATTICE_UNAVAILABLE` itself (Lattice CLI exit or timeout, I/O error, list "unread" rule, dispatcher generation or exiting). The wire carries no detail yet; a child that sends its own `cause` token is believed as is (follow-up for the lattice owner). |
+| `CHILD_NOT_ACCEPTED` | The child is not accepting (exchange or quiesce): `LATTICE_NOT_ACCEPTED`. |
+| `CHILD_<CODE>` | Any other child code with `LATTICE_` removed (`CHILD_IPC_INVALID`, `CHILD_OPERATION_FAILED`, `CHILD_EFFECT_FAILED`, ...). |
+| `PARENT_<CODE>` | The module controller refused before the child answered (start, exchange, crash, request timeout), with its own code; `PARENT_UNKNOWN` when it has none. |
+| `QUEUE_WAIT_EXPIRED` | A background write or `unblock` waited over 50 s in the facade queue and was never sent. |
+| `NUDGE_CHARTS_FAILED` | The nudge sweep could not read the chart list to apply the reminder switches. |
+| `REMINDERS_NOT_CONFIGURED` / `REMINDERS_IO_FAILED` | The reminder switch store is absent, or could not be read or written. |
+| `FACADE_ABSENT` | The seat tool was called while the body has no lattice facade (the module is not installed in this body). |
+
 ## Failure handling
 
 | Failure | Behavior | Self-exit |
 | --- | --- | --- |
-| Child not available (start, exchange, crash) | facade rejects 503 `LATTICE_UNAVAILABLE`; http-api returns it; the seat tool returns the error | Shared `module-child-restart` lifecycle (1→30 s backoff, no limit) |
+| Child not available (start, exchange, crash) | facade rejects 503 `LATTICE_UNAVAILABLE` with its `cause` (table above); http-api returns it; the seat tool returns the error | Shared `module-child-restart` lifecycle (1→30 s backoff, no limit) |
 | Refresh fails while subscribers exist | Nothing is sent; the loop re-arms with 2000 ms | Next refresh after the child is back; a new epoch is pushed whole |
 | Parent `members.list` fails | Effect returns the error; the child keeps the last roster, `degraded:['members']` | Next read |
 | Nudge tick fails (child unavailable, old child) | Swallowed; nothing is sent this tick | Next tick 60 s later |
