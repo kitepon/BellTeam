@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-10T16:57:45Z",
-  "expiresAt": "2026-12-17T16:57:45Z",
+  "publishedAt": "2026-12-10T17:49:28Z",
+  "expiresAt": "2026-12-17T17:49:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -711,15 +711,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e1be092531156ea9b1cf89eae0a078726b924229",
-      "versionId": "sha256:3190e456e974047628200016c34f49915ec6c2a5403aa1544c1d54aa52fbd262",
+      "sourceCommit": "14828cea8067e775c959734709539e1d474d5242",
+      "versionId": "sha256:bbd57950fb308979fdb4748c93124143c46a4c968ff27b4b75b30618a21d110a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3190e456e974047628200016c34f49915ec6c2a5403aa1544c1d54aa52fbd262"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bbd57950fb308979fdb4748c93124143c46a4c968ff27b4b75b30618a21d110a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -728,22 +728,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "LATTICE_UNAVAILABLE が、どの経路で断ったかを原因の語で示し、診断に1行残します。",
-        "Latticeの部品の使えない理由を区別した名前で受け、503の本文にも原因を入れます。",
-        "execution の失敗の行が理由と鍵名を書き、規則が変わった待機中の席を次の配送で起動し直します。"
+        "本体自身の催促・配達・更新の巡回が失敗しても、LATTICE_UNAVAILABLE の断りとして診断に残さなくします（席やHTTPの断りは従来どおり残します）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e1be092531156ea9b1cf89eae0a078726b924229",
-      "versionId": "sha256:3190e456e974047628200016c34f49915ec6c2a5403aa1544c1d54aa52fbd262",
+      "sourceCommit": "14828cea8067e775c959734709539e1d474d5242",
+      "versionId": "sha256:bbd57950fb308979fdb4748c93124143c46a4c968ff27b4b75b30618a21d110a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3190e456e974047628200016c34f49915ec6c2a5403aa1544c1d54aa52fbd262"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bbd57950fb308979fdb4748c93124143c46a4c968ff27b4b75b30618a21d110a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -752,9 +750,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "LATTICE_UNAVAILABLE が、どの経路で断ったかを原因の語で示し、診断に1行残します。",
-        "Latticeの部品の使えない理由を区別した名前で受け、503の本文にも原因を入れます。",
-        "execution の失敗の行が理由と鍵名を書き、規則が変わった待機中の席を次の配送で起動し直します。"
+        "本体自身の催促・配達・更新の巡回が失敗しても、LATTICE_UNAVAILABLE の断りとして診断に残さなくします（席やHTTPの断りは従来どおり残します）。"
       ]
     },
     {
