@@ -26,7 +26,7 @@ import { randomUUID } from 'node:crypto'
 import { DEVICE_ROLE_BASE } from './usage/device-roles.mjs'
 import { hostRefusal } from './server-address.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
-import { crossSiteWrite, json } from './http-response.mjs'
+import { crossSiteWrite, json, readJson } from './http-response.mjs'
 import { logWriteRequest, logReadRequest, recordSlowOrAborted } from './http-request-log.mjs'
 import { respondHttpError } from './http-errors.mjs'
 import { createMessageViews } from './http-messages.mjs'
@@ -86,10 +86,10 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createTerminalsApi({ terminals, internal }),
     createRunningExclusionsApi({ runningExclusions, internal }),
     createRatchetRulesApi({ ratchetRules, internal }),
-    createWorkspaceApi({ workspace: workspace ? { ...workspace, bots } : null, internal }),
+    createWorkspaceApi({ workspace: workspace ? { ...workspace, bots } : null, internal, http: { json, readJson } }),
     browserApi,
   ]
-  const workspacePublicRoutes = createWorkspacePublicRoutes({ workspace: workspace ? { ...workspace, bots } : null, internal })
+  const workspacePublicRoutes = createWorkspacePublicRoutes({ workspace: workspace ? { ...workspace, bots } : null, internal, http: { json } })
 
   const publicHost = () => { try { return new URL(settings?.configuration('cloudflare')?.publicUrl).hostname.toLowerCase() } catch { return null } }
   const server = createServer(async (request, response) => {
