@@ -25,6 +25,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.LOGIN_BILLING_READ_TOKEN }}
         run: linux/fetch-login-billing.sh
+      # kitepon/approval-box-apps is private too; linux/nuget.config restores Kitepon.ApprovalBox.Client only from this sha256-checked folder.
+      - name: Fetch the pinned Approval Box client (sha256-checked)
+        env:
+          GH_TOKEN: ${{ secrets.LOGIN_BILLING_READ_TOKEN }}
+        run: linux/fetch-approval-box-client.sh
       - name: Test
         run: dotnet test linux/BellTeam.Linux.slnx -c Release
       - name: Package
