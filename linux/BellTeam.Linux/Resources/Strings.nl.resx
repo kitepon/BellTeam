@@ -496,6 +496,7 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Werk gedeeld in deze ruimte</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Ruimte</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rol</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Taak</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Standaardontvanger</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Ruimte verwijderen</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Themakleur</value></data>

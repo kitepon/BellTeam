@@ -496,6 +496,7 @@ Nepodarilo sa dokončiť ani ukončenie oznámení. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Práca zdieľaná v tejto miestnosti</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Miestnosť</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rola</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Priradenie</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Predvolený príjemca</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Odstrániť miestnosť</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Farba motívu</value></data>

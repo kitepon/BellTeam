@@ -496,6 +496,7 @@ Nie udało się też zakończyć powiadomień. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Praca współdzielona w tym pokoju</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Pokój</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rola</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Przydział</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Domyślny adresat</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Usuń pokój</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Kolor motywu</value></data>

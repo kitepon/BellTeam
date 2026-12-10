@@ -496,6 +496,7 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>此房間共享的工作</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>房間</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>職稱</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>負責</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>預設傳送對象</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>刪除房間</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>主題色</value></data>

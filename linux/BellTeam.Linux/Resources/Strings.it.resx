@@ -496,6 +496,7 @@ Impossibile completare anche l'arresto delle notifiche. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Lavoro condiviso in questa stanza</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Stanza</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Ruolo</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Incarico</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Destinatario predefinito</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Elimina stanza</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Colore tema</value></data>

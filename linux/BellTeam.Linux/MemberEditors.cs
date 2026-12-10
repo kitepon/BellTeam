@@ -211,7 +211,7 @@ public sealed class MemberEditorView : EditorFormView
         var edited = new Action(Edited);
         // メンバー
         var member = new FormGroup();
-        var nameField = Field(LinuxStrings.MemberEditors_Build_1, original.Name); name = nameField.Box; var positionField = Field(LinuxStrings.MemberEditors_Build_2, original.Position); position = positionField.Box;
+        var nameField = Field(LinuxStrings.MemberEditors_Build_1, original.Name); name = nameField.Box; var positionField = Field(LinuxStrings.MemberEditors_Assignment, original.Position); position = positionField.Box;
         color = Popup(LinuxStrings.MemberEditors_Build_3, [new("violet", LinuxStrings.MemberEditors_Build_4), new("rose", LinuxStrings.MemberEditors_Build_5), new("indigo", LinuxStrings.MemberEditors_Build_6)], original.Color);
         if (id is null)
         {

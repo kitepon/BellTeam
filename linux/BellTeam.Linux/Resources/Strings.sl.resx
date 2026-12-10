@@ -496,6 +496,7 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Skupno delo v tej sobi</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Soba</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Vloga</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Dodelitev</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Privzeti prejemnik</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Izbriši sobo</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Barva teme</value></data>

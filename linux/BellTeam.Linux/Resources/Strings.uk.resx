@@ -496,6 +496,7 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Спільна робота в цій кімнаті</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Кімната</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Роль</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Обов’язок</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Типовий одержувач</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Видалити кімнату</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Колір теми</value></data>

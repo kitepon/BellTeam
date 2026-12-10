@@ -496,6 +496,7 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>この部屋で共有する仕事</value><comment> | sites: MemberEditors.cs:515 Build: Field(48) ; ProfileView.cs:132 Render: Heading() ; ProfileView.cs:133 Render: Body() | ja chars: 11</comment></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>ルーム</value><comment> | sites: MemberEditors.cs:516 Build: FormSection() | ja chars: 3</comment></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>役職</value><comment> | sites: MemberEditors.cs:222 Build: Field() ; ProfileView.cs:121 Render: statement | ja chars: 2</comment></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>担当</value><comment> | sites: MemberEditors.cs Build: Field() ; ProfileView.cs Render: statement | ja chars: 2 | the old free-text 役職 field, renamed 担当 (assignment); 役職 itself is MemberEditors_Build_2 (job title)</comment></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>デフォルト送信先</value><comment> | sites: MemberEditors.cs Build: Popup() ; FormSection() | ja chars: 11</comment></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>ルームを削除</value><comment> | sites: MemberEditors.cs:528 Build: LinkButton() | ja chars: 6</comment></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>テーマ色</value><comment> | sites: MemberEditors.cs:223 Build: Popup() ; MemberEditors.cs:230 Build: Labeled() | ja chars: 4</comment></data>

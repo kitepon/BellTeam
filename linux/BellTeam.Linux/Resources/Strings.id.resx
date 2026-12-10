@@ -496,6 +496,7 @@ Proses penghentian notifikasi juga gagal diselesaikan. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Pekerjaan yang dibagikan di Ruang ini</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Ruang</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Jabatan</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Tugas</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Tujuan kirim default</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Hapus Ruang</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Warna tema</value></data>

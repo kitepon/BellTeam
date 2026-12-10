@@ -496,6 +496,7 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>이 룸에서 공유할 업무</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>룸</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>역할</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>담당</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>기본 전송 대상</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>룸 삭제</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>테마 색상</value></data>

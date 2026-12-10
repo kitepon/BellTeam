@@ -496,6 +496,7 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Bu odada paylaşılan işler</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Oda</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Görev</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Atama</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Varsayılan alıcı</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Odayı sil</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Tema rengi</value></data>

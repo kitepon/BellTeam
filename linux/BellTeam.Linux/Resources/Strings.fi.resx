@@ -496,6 +496,7 @@ Myöskään ilmoitusten lopetusta ei voitu viimeistellä. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Tässä huoneessa jaettava työ</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Huone</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rooli</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Vastuu</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Oletusvastaanottaja</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Poista huone</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Teemaväri</value></data>

@@ -496,6 +496,7 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Κοινή εργασία στην αίθουσα</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Αίθουσα</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Ρόλος</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Ανάθεση</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Προεπιλεγμένος παραλήπτης</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Διαγραφή αίθουσας</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Χρώμα θέματος</value></data>

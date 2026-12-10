@@ -496,6 +496,7 @@ Proses menutup pemberitahuan juga gagal. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Kerja dikongsi dalam bilik ini</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Bilik</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Jawatan</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Tugas</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Destinasi lalai</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Padam bilik</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Warna tema</value></data>

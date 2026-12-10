@@ -496,6 +496,7 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>In diesem Raum geteilte Arbeit</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Raum</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rolle</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Aufgabe</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Standardempfänger</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Raum löschen</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Designfarbe</value></data>

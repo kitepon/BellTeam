@@ -496,6 +496,7 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Travail partagé dans ce salon</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Salon</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rôle</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Affectation</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Destinataire par défaut</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Supprimer le salon</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Couleur du thème</value></data>

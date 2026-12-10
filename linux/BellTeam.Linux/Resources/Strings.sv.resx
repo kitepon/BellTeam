@@ -496,6 +496,7 @@ Aviseringarna kunde inte heller avslutas. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Arbete som delas i rummet</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Rum</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Roll</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Ansvar</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Standardmottagare</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Radera rum</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Temafärg</value></data>

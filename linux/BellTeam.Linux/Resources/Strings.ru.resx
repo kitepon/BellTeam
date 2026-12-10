@@ -496,6 +496,7 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Задачи для этой комнаты</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Комната</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Роль</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Функция</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Адресат по умолчанию</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Удалить комнату</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Цвет темы</value></data>
