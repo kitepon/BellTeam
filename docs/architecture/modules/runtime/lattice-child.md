@@ -107,7 +107,7 @@ Limit: a pending write is not cancelled. Its real duration is the child chain (m
 
 ## LATTICE_UNAVAILABLE causes
 
-Every 503 `LATTICE_UNAVAILABLE` the facade (or the seat tool) raises carries `cause`, a stable token `[A-Z][A-Z0-9_]{0,47}`. The error message the seat reads is `LATTICE_UNAVAILABLE (cause <TOKEN>)`; `code` and `status` are unchanged. Nothing is retried or slept on: the cause only names the path. No stderr text and no path reaches the seat. The body also records one `LATTICE_UNAVAILABLE` diagnostics row (module `integration`, severity warn, `diagnostic_log` = `<TOKEN> <method>`), at most one per token and method a minute (a burst over all charts is one line).
+Every 503 `LATTICE_UNAVAILABLE` the facade (or the seat tool) raises carries `cause`, a stable token `[A-Z][A-Z0-9_]{0,47}`. The error message the seat reads is `LATTICE_UNAVAILABLE (cause <TOKEN>)`; `code` and `status` are unchanged. Nothing is retried or slept on: the cause only names the path. No stderr text and no path reaches the seat. The body also records one `LATTICE_UNAVAILABLE` diagnostics row (module `integration`, severity warn, `diagnostic_log` = `<TOKEN> <method>`), at most one per token and method a minute (a burst over all charts is one line). Only a refusal of a caller is filed (seat read or write, HTTP route, `unblock`); the facade's own `nudge`, `deliver` and `refresh` timers never file one.
 
 | Token | Path |
 | --- | --- |
@@ -116,7 +116,7 @@ Every 503 `LATTICE_UNAVAILABLE` the facade (or the seat tool) raises carries `ca
 | `CHILD_NOT_ACCEPTED` | The child is not accepting (exchange or quiesce): `LATTICE_NOT_ACCEPTED`. |
 | `CHILD_<CODE>` | Any other child code with `LATTICE_` removed (`CHILD_IPC_INVALID`, `CHILD_OPERATION_FAILED`, `CHILD_EFFECT_FAILED`, ...). |
 | `PARENT_<CODE>` | The module controller refused before the child answered (start, exchange, crash, request timeout), with its own code; `PARENT_UNKNOWN` when it has none. |
-| `QUEUE_WAIT_EXPIRED` | A background write or `unblock` waited over 50 s in the facade queue and was never sent. |
+| `QUEUE_WAIT_EXPIRED` | A background write or `unblock` waited over 50 s in the facade queue and was never sent. The facade's own timers (`nudge`, `deliver`, the `refresh` loop) carry the cause on their swallowed error but are not filed: nobody was refused and the next tick runs again. |
 | `NUDGE_CHARTS_FAILED` | The nudge sweep could not read the chart list to apply the reminder switches. |
 | `REMINDERS_NOT_CONFIGURED` / `REMINDERS_IO_FAILED` | The reminder switch store is absent, or could not be read or written. |
 | `FACADE_ABSENT` | The seat tool was called while the body has no lattice facade (the module is not installed in this body). |
