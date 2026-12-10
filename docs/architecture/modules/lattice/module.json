@@ -46,6 +46,7 @@
     "src/lattice-protocol.mjs",
     "src/lattice-ipc.mjs",
     "src/lattice-dispatcher.mjs",
-    "src/lattice-entry.mjs"
+    "src/lattice-entry.mjs",
+    "src/lattice-locks.mjs"
   ]
 }
