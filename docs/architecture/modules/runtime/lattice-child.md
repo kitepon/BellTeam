@@ -125,7 +125,7 @@ Every 503 `LATTICE_UNAVAILABLE` the facade (or the seat tool) raises carries `ca
 
 | Failure | Behavior | Self-exit |
 | --- | --- | --- |
-| Child not available (start, exchange, crash) | facade rejects 503 `LATTICE_UNAVAILABLE` with its `cause` (table above); http-api returns it; the seat tool returns the error | Shared `module-child-restart` lifecycle (1→30 s backoff, no limit) |
+| Child not available (start, exchange, crash) | the parent holds the call up to `MODULE_HOLD_MS` (60 s) for the new child (t00x: 5 s refused chart reads during the 2026-12-10 19:00Z exchange); then facade rejects 503 `LATTICE_UNAVAILABLE` with its `cause` (table above); http-api returns it; the seat tool returns the error | Shared `module-child-restart` lifecycle (1→30 s backoff, no limit) |
 | Refresh fails while subscribers exist | Nothing is sent; the loop re-arms with 2000 ms | Next refresh after the child is back; a new epoch is pushed whole |
 | Parent `members.list` fails | Effect returns the error; the child keeps the last roster, `degraded:['members']` | Next read |
 | Nudge tick fails (child unavailable, old child) | Swallowed; nothing is sent this tick | Next tick 60 s later |

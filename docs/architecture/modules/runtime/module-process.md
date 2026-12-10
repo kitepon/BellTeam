@@ -394,7 +394,7 @@ Owner: a module exchange or a child loss must be invisible to callers. Members g
 ```mermaid
 flowchart LR
   Req[request] -->|usable child| Send[child / engine]
-  Req -->|between children, not closed| Hold[Shared controller waits up to 5 s]
+  Req -->|between children, not closed| Hold[Shared controller waits up to 5 s; lattice up to MODULE_HOLD_MS (60 s)]
   Hold -->|running: exchange done, rollback, recovered| Send
   Hold -->|close or admission budget exhausted| Refuse[503 / not_accepted]
   Refuse -->|a subsequent caller request| Req

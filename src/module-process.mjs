@@ -26,7 +26,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
   initializeParams = ({ generation, mode }) => ({ generation, mode }),
   exportHandoff = async () => undefined, admission, canContinue = () => false,
   onGeneration = () => {}, onState = () => {}, onModuleChildExit, onModuleRestartLimit, probeCandidate, investigationsFile = null,
-  startPaused = false, restoreAfterRestart = async () => {}, exchangeMutex = null, spawnProcess = spawn }) {
+  startPaused = false, restoreAfterRestart = async () => {}, exchangeMutex = null, spawnProcess = spawn, requestWaitMs = REQUEST_ADMISSION_WAIT_MS }) {
   if (!['conversation', 'usage', 'diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'].includes(component) || typeof root !== 'string'
     || typeof createChannel !== 'function' || typeof prepareRelease !== 'function' || typeof validateReady !== 'function'
     || component !== 'diagnostics' && investigationsFile !== null
@@ -315,7 +315,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       if (!target || target.ended || component !== 'conversation' && kind === 'request' && !available && !canContinue(method, options, target.generation)) {
         if (kind === 'request' && !closed) {
           const now = performance.now()
-          const deadline = admissionDeadline ?? now + REQUEST_ADMISSION_WAIT_MS
+          const deadline = admissionDeadline ?? now + requestWaitMs
           return recovery.hold(() => invoke(kind, method, params, options, deadline), () => fail('NOT_ACCEPTING'), deadline - now)
         }
         throw fail('NOT_ACCEPTING')
