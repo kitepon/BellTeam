@@ -296,6 +296,35 @@ public sealed class EditorTests
         });
     }
 
+    [Theory]
+    [InlineData("general", false)]
+    [InlineData("coordinator", true)]
+    [InlineData("", true)]
+    public void CreateScreenShowsTheJobTitleChoiceAndWritesItOnlyWhenItDiffersFromGeneral(string choice, bool assigned)
+    {
+        RunSta(() =>
+        {
+            var writes = new List<string>(); string? postBody = null;
+            using var workspace = Stubbed((request, _) =>
+            {
+                var path = request.RequestUri!.AbsolutePath;
+                if (path == "/api/job-titles") return StubHandler.Json("""{"version":1,"titles":[{"id":"coordinator","name":"統括","rules":""},{"id":"general","name":"一般","rules":""}]}""");
+                if (path == "/api/bots" && request.Method == HttpMethod.Post) { postBody = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult(); return StubHandler.Json("""{"bot":{"id":"bot-new","name":"新人","harness":"codex"}}""", HttpStatusCode.Created); }
+                if (path.EndsWith("/job-title")) { writes.Add(request.Method + " " + path + " " + request.Content!.ReadAsStringAsync().GetAwaiter().GetResult()); return StubHandler.Json("{}"); }
+                return null;
+            }, () => TwoBots);
+            Await(workspace.ConnectAsync("http://localhost", listen: false));
+            var editor = new MemberEditorView(workspace, null); Await(editor.InitializeAsync()); Await(editor.ReadyTask);
+            var picker = Named<ComboBox>(editor, "役職");
+            Assert.True(picker.IsEnabled); Assert.Equal("general", picker.SelectedValue);
+            Named<TextBox>(editor, "名前").Text = "新人"; picker.SelectedValue = choice;
+            Await(editor.SaveAsync());
+            Assert.NotNull(postBody); Assert.DoesNotContain("jobTitle", postBody);
+            Assert.Equal(assigned ? [$"PUT /api/bots/bot-new/job-title {{\"jobTitleId\":\"{choice}\"}}"] : [], writes);
+            editor.Dispose();
+        });
+    }
+
     [Fact]
     public void NewMemberShowsTheImageSectionAndEditShowsTheDeleteSection()
     {

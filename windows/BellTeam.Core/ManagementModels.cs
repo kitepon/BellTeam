@@ -25,6 +25,8 @@ public sealed record BotSettings
     public string? ProjectRoot { get; init; }
     // Read only (members/job-titles.md): null = a server without job titles; changed only through PUT /api/bots/:id/job-title, so Fields() never sends it.
     public string? JobTitleId { get; init; }
+    // Read only: the id the server gave a created member (POST /api/bots answers {bot}); never sent.
+    public string? Id { get; init; }
     [JsonIgnore] public BotSettings Normalized => this with { Name = Name.Trim(), Position = Position.Trim(), Model = Model.Trim(), ReasoningEffort = ReasoningEffort.Trim(), ProfileText = TextContent.Normalize(ProfileText), Personality = TextContent.Normalize(Personality), SpeechStyle = TextContent.Normalize(SpeechStyle), Role = TextContent.Normalize(Role) };
     public Dictionary<string, object?> Fields()
     {

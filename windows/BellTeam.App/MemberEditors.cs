@@ -168,6 +168,9 @@ public sealed class MemberEditorView : EditorFormView
     private TextBox name = null!, position = null!, profile = null!, personality = null!, speech = null!, role = null!;
     private ComboBox color = null!;
     private ComboBox? jobTitle;
+    private UIElement? jobTitleRow;
+    // What the server gives a new member (the general preset, else none): the choice is written only when it differs.
+    private string createDefaultTitle = "";
     private ModelPicker models = null!;
     private AvatarPicker? avatar;
     private BotImageFields? small, large;
@@ -213,12 +216,15 @@ public sealed class MemberEditorView : EditorFormView
         try
         {
             var titles = (await JobTitles.ListAsync(api.Api, Token)).Titles; Token.ThrowIfCancellationRequested();
-            var current = original.JobTitleId ?? "";
+            var current = original.JobTitleId ?? (titles.Any(title => title.Id == "general") ? "general" : "");
+            if (id is null) createDefaultTitle = current;
             var options = new List<FormOption> { new("", AppStrings.JobTitles_None) }; options.AddRange(titles.Select(title => new FormOption(title.Id, title.Name)));
-            jobTitle!.ItemsSource = options; jobTitle.SelectedValue = current; jobTitle.IsEnabled = true;
+            jobTitle!.ItemsSource = options; jobTitle.SelectedValue = current; jobTitle.IsEnabled = true; if (jobTitleRow is not null) jobTitleRow.Visibility = Visibility.Visible;
             jobTitle.SelectionChanged += (_, _) => Edited();
         }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
+        // A server without job titles (create screen): the row simply stays hidden.
+        catch (Exception error) when (id is null) { _ = error; }
         catch (Exception error) { errorText = JobTitleText.Error(error); RenderNotices(); }
     }
     private void Build(ManagementApi api)
@@ -236,7 +242,8 @@ public sealed class MemberEditorView : EditorFormView
         }
         member.Add(nameField.Row); member.Add(positionField.Row);
         // A job title is changed with PUT /api/bots/:id/job-title, never in the profile save; shown only for a saved member on a server that has them.
-        if (id is not null && original.JobTitleId is not null) { jobTitle = Popup(AppStrings.MemberEditors_JobTitle, [new("", AppStrings.JobTitles_None)], ""); jobTitle.IsEnabled = false; member.Add(Labeled(AppStrings.MemberEditors_JobTitle, jobTitle)); InitialLoads.Add(LoadJobTitlesAsync(api)); }
+        // A new member shows it only once GET /api/job-titles answers (the choice is written after the create, see CreateAsync).
+        if (id is null || original.JobTitleId is not null) { jobTitle = Popup(AppStrings.MemberEditors_JobTitle, [new("", AppStrings.JobTitles_None)], ""); jobTitle.IsEnabled = false; var titleRow = Labeled(AppStrings.MemberEditors_JobTitle, jobTitle); if (id is null) { titleRow.Visibility = Visibility.Collapsed; jobTitleRow = titleRow; } member.Add(titleRow); InitialLoads.Add(LoadJobTitlesAsync(api)); }
         member.Add(Labeled(AppStrings.MemberEditors_Build_5, color));
         if (id is not null && workspace.MemberEntry(id) is { } opened) Form.Children.Add(Header(opened));
         name.TextChanged += (_, _) => { avatar?.SetIdentity(name.Text, (string?)color.SelectedValue ?? "violet"); SyncHeader(); Edited(); }; position.TextChanged += (_, _) => { SyncHeader(); Edited(); };
@@ -439,9 +446,17 @@ public sealed class MemberEditorView : EditorFormView
 
     private async Task CreateAsync(ManagementApi api, BotSettings edited)
     {
-        try { await api.CreateBotAsync(edited, new[] { small, large }.OfType<BotImageFields>().ToArray(), Token); }
+        BotSettingsResponse created;
+        try { created = await api.CreateBotAsync(edited, new[] { small, large }.OfType<BotImageFields>().ToArray(), Token); }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
         catch (Exception error) { errorText = SaveRefusal(error) ?? EditorText.Failure(error); RenderNotices(); return; }
+        // The member exists now, so a failed assignment is reported outside this form (saving again would create a second member).
+        if (jobTitle is { IsEnabled: true } && (string?)jobTitle.SelectedValue is { } chosen && chosen != createDefaultTitle && created.Bot.Id is { Length: > 0 } createdId)
+        {
+            try { await JobTitles.AssignAsync(api.Api, createdId, chosen, Token); }
+            catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
+            catch (Exception error) { workspace.ReportActionError(JobTitleText.Error(error)); }
+        }
         await workspace.RefreshManagementAsync(); Close();
     }
     // A GET only: compares what the server holds with what was submitted. A failed read is "unconfirmed", never a reason to send again.
