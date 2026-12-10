@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-10T18:48:04Z",
-  "expiresAt": "2026-12-17T18:48:04Z",
+  "publishedAt": "2026-12-10T20:18:49Z",
+  "expiresAt": "2026-12-17T20:18:49Z",
   "releases": [
     {
       "componentId": "usage",
@@ -711,15 +711,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3",
-      "versionId": "sha256:6e2fb6aa692ceb3d5cba51059e5d3407c7c626a0beaabdb60f42301b17a99464",
+      "sourceCommit": "208eaa9ca59ef13a701264686e0e4233801ef2f2",
+      "versionId": "sha256:8d4777a37c2b48a29503f5395e7cad2efd6a2f5df305c984863dbe3448a9ce5b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6e2fb6aa692ceb3d5cba51059e5d3407c7c626a0beaabdb60f42301b17a99464"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8d4777a37c2b48a29503f5395e7cad2efd6a2f5df305c984863dbe3448a9ce5b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -728,21 +728,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席の起動が失敗したとき、再開に失敗した理由と付随情報（resumeFailure・metaKeys）を失わずに診断へ渡します。",
-        "更新センターの通知イベントの形を、実際に送る内容（all:false）と同じに揃えます。"
+        "接続された予定の停止通知を送れなかったとき、その予定を無効のままにせず有効に戻します。",
+        "Latticeの部品を入れ替えている間の読み書きを、5秒で断らず、新しい部品が立ち上がるまで最大60秒待たせます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3",
-      "versionId": "sha256:6e2fb6aa692ceb3d5cba51059e5d3407c7c626a0beaabdb60f42301b17a99464",
+      "sourceCommit": "208eaa9ca59ef13a701264686e0e4233801ef2f2",
+      "versionId": "sha256:8d4777a37c2b48a29503f5395e7cad2efd6a2f5df305c984863dbe3448a9ce5b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6e2fb6aa692ceb3d5cba51059e5d3407c7c626a0beaabdb60f42301b17a99464"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8d4777a37c2b48a29503f5395e7cad2efd6a2f5df305c984863dbe3448a9ce5b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -751,8 +751,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席の起動が失敗したとき、再開に失敗した理由と付随情報（resumeFailure・metaKeys）を失わずに診断へ渡します。",
-        "更新センターの通知イベントの形を、実際に送る内容（all:false）と同じに揃えます。"
+        "接続された予定の停止通知を送れなかったとき、その予定を無効のままにせず有効に戻します。",
+        "Latticeの部品を入れ替えている間の読み書きを、5秒で断らず、新しい部品が立ち上がるまで最大60秒待たせます。"
       ]
     },
     {
