@@ -65,7 +65,7 @@ test('実公開受付の202後に同port交換し、短い業務drain/保存/旧
     environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0' },
     bootstrap: { createNotificationsProcess: createSyntheticNotificationsProcess, bots, settings, ownerProfile, userRules, refreshGlobalInstructions: async () => {},
       aiterm: { command: 'synthetic-aiterm', args: [] }, prepareGatewayRelease: async id => releases.get(id),
-      models: { list: async () => { modelCalls++; entered.resolve(); return business.promise } } },
+      models: { forHarness: async () => ({ models: [] }), list: async () => { modelCalls++; entered.resolve(); return business.promise } } },
     client: { async call() { return { content: [{ type: 'text', text: '(セッション無し)' }] } }, async close() { clientCloses++ } },
   })
   t.after(async () => { business.resolve([]); await runtime.close(); await rm(root, { recursive: true, force: true }) })

@@ -48,7 +48,7 @@ test('Owner HTTP and existing SSE forward the same stored job, and expose reader
   assert.deepEqual(event.jobs, [job]); assert.equal(event.type, 'updates')
   validateUpdateResponse('event', event)
   unreadable = true
-  const response = await fetch(base)
+  const response = await fetch(base + '/jobs') // the inventory itself survives an unreadable Host (t20 f6c057c6); the job list answers 503
   assert.equal(response.status, 503)
   const error = await response.json()
   assert.equal(error.reason, 'INVALID_JSON'); assert.equal(Object.hasOwn(error, 'state'), false)

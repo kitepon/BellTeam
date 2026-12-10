@@ -38,8 +38,8 @@ test('17 Bot histories use actual assembly and logical8 without overlapping root
   assert.deepEqual([...result.keys()], ids)
   for (const id of ids) assert.equal(result.get(id).at(0).id, `row-${id}`)
   assert.equal(h.calls.length, 17); assert.equal(h.maximum(), 1)
-  const leases = Array.from({ length: 8 }, () => h.admission.enter())
-  assert.throws(() => h.admission.enter(), { code: 'MEMBERS_NOT_ACCEPTED' })
+  // a505b (#2280): the members admission has no lease cap.
+  const leases = Array.from({ length: 9 }, () => h.admission.enter())
   for (const lease of leases) h.admission.finish(lease)
 })
 

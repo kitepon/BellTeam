@@ -135,7 +135,9 @@ test('a saved ready report resumes after a reader failure without replaying the 
   const saved = JSON.parse(await readFile(join(f.root, 'state/update-ledger/ledger.json')))
   assert.equal(saved.operations[0].steps[0].jobReport.state, 'ready')
   f.allowReady()
-  const result = await f.executor.operation(f.input.requestId)
+  // A closed executor no longer writes (publicJobs); the restarted body resumes the saved report.
+  const restarted = await f.reload(); t.after(() => restarted.close())
+  const result = await restarted.operation(f.input.requestId)
   assert.equal(result.jobs[0].state, 'ready'); assert.equal(result.phase, 'completed')
   assert.deepEqual(f.applied, ['web-gateway'])
 })

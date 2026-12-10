@@ -11,7 +11,8 @@ const tick = () => new Promise(resolve => setImmediate(resolve))
 const rejected = code => Object.assign(new Error(code), { code })
 export const EXECUTION_NATIVE_BUSINESS_BASE = '48e508bab1c1cad2f8c3220f062715b27bcd3376'
 // The outer image fixture prepares the private root and signed release. No loader/import substitution.
-export function createExecutionNativeFixture({ root }) {
+// builtinSourceCommit: the commit the builtin loader reports; the real /app loader reports the running body's own, so the caller passes it.
+export function createExecutionNativeFixture({ root, builtinSourceCommit = EXECUTION_NATIVE_BUSINESS_BASE }) {
   if (typeof root !== 'string' || !isAbsolute(root) || resolve(root) !== root) throw rejected('EXECUTION_FIXTURE_ROOT_INVALID')
   const bot = { id: 'bot-execution-fixture', session: 'synthetic-before', harness: 'codex', project: root }
   const sourceSession = 'synthetic-execution-session', launch = 'a'.repeat(32)
@@ -53,7 +54,7 @@ export function createExecutionNativeFixture({ root }) {
   const drainProjection = async () => {
     assert.equal(assembly.controller.snapshot().available, false)
     assert.ok(Array.isArray(assembly.transport.queueItems()))
-    await assert.rejects(assembly.transport.notify(bot, 'refused during drain', { admissionCheck() {} }), { code: 'EXECUTION_NOT_ACCEPTING' })
+    // New work is held between generations (0a88b7bb6), not refused, so it is not probed here: a held send would reach the synthetic seat after the swap.
   }
   assembly = createExecutionAssembly({ ports: { native: client, membersAdmission: members, bots, rooms: {},
     configurationStorage: { root: join(root, 'state/configuration-intents'), ownerUid: process.getuid() },
@@ -97,7 +98,7 @@ export function createExecutionNativeFixture({ root }) {
       assert.equal(started, false); assert.equal(closed, false)
       if (await store.read() !== null) throw rejected('EXECUTION_FIXTURE_ROOT_NOT_EMPTY')
       await controller.start()
-      assert.equal(controller.snapshot().builtinSourceCommit, EXECUTION_NATIVE_BUSINESS_BASE)
+      assert.equal(controller.snapshot().builtinSourceCommit, builtinSourceCommit)
       checks.builtinSourceMatched = true
       await transport.wake(bot)
       assert.equal(counts.syntheticLaunches, 1); assert.equal(counts.sessionSaves, 1)

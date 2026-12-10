@@ -59,7 +59,7 @@ test('product services replace bootstrap writers, preserve the shared gate/asset
   }
   services = await createApplicationServices({ root, bots, ownerProfile, userRules, settings, seatRuntime,
     aiterm: { command: 'synthetic', args: [] }, client: { async close() {} },
-    createMembersProcess, createNotificationsProcess: createSyntheticNotificationsProcess, olrwManagement: null,
+    createMembersProcess, createNotificationsProcess: createSyntheticNotificationsProcess, olrwManagement: null, models: { forHarness: async () => { throw new Error('UNEXPECTED_MODEL_EFFECT') } }, 
   })
   assert.notEqual(services.bots, bots); assert.notEqual(services.userRules, userRules)
   assert.equal(services.scheduler.membersAdmission, services.transport.membersAdmission)

@@ -55,9 +55,9 @@ test('道具の返事は画像本体を外し、有無と取得先だけを返�
   }
   const call = (name, args = {}) => callBellTeamTool({ ...context, name, arguments: args })
 
-  assert.deepEqual(await call('get_self'), { bot: { id: 'bot-a', name: 'あ', hasAvatar: true, currentWork: { state: 'unknown', summary: null, summaryStatus: 'missing', summaryUpdatedAt: null, observedAt: null, source: null }, currentWorkBinding: null } })
-  assert.deepEqual(await call('get_bot', { botId: 'bot-b' }), { bot: { id: 'bot-b', name: 'い', hasAvatar: false } })
-  assert.deepEqual(await call('update_self', { role: '整備' }), { bot: { id: 'bot-a', name: 'あ', role: '整備', hasAvatar: true } })
+  assert.deepEqual(await call('get_self'), { bot: { id: 'bot-a', name: 'あ', assignment: '', jobTitle: null, hasAvatar: true, currentWork: { state: 'unknown', summary: null, summaryStatus: 'missing', summaryUpdatedAt: null, observedAt: null, source: null }, currentWorkBinding: null } })
+  assert.deepEqual(await call('get_bot', { botId: 'bot-b' }), { bot: { id: 'bot-b', name: 'い', assignment: '', jobTitle: null, hasAvatar: false } })
+  assert.deepEqual(await call('update_self', { role: '整備' }), { bot: { id: 'bot-a', name: 'あ', role: '整備', assignment: '', jobTitle: null, hasAvatar: true } })
   assert.deepEqual(await call('get_owner_profile'), { owner: { name: '利用者', hasAvatar: true, avatarUrl: 'http://127.0.0.1:4181/api/owner/avatar' } })
   assert.deepEqual(await call('get_room', { roomId: 'room-1' }), { room: { id: 'room-1', name: '部屋', memberIds: ['bot-a'], hasAvatar: true } })
   assert.deepEqual(await call('list_rooms'), { rooms: [{ id: 'room-1', name: '部屋', memberIds: ['bot-a'], hasAvatar: true }] })
@@ -121,17 +121,17 @@ test('MCPから自分のプロフィールと予定を変更できる', async ()
     async create(profile) { calls.push(['create', profile]); return profile },
   }
   const messenger = { async sendmessage(value) { calls.push(['message', value]); return { delivery: 'delivered' } } }
-  await callBellTeamTool({ name: 'update_self', arguments: { name: '新しい名前', profileText: '調査チームの一員', personality: '好奇心旺盛', speechStyle: '一人称は私', position: '主任', role: '調査' }, from: 'bot-a', registry, messenger })
+  await callBellTeamTool({ name: 'update_self', arguments: { name: '新しい名前', profileText: '調査チームの一員', personality: '好奇心旺盛', speechStyle: '一人称は私', assignment: '主任', role: '調査' }, from: 'bot-a', registry, messenger })
   await callBellTeamTool({ name: 'set_schedule', arguments: { kind: 'cron', expression: '0 * * * *', prompt: '確認して' }, from: 'bot-a', registry, messenger })
 
-  assert.deepEqual(calls[0], ['update', 'bot-a', { name: '新しい名前', profileText: '調査チームの一員', personality: '好奇心旺盛', speechStyle: '一人称は私', position: '主任', role: '調査' }])
+  assert.deepEqual(calls[0], ['update', 'bot-a', { name: '新しい名前', profileText: '調査チームの一員', personality: '好奇心旺盛', speechStyle: '一人称は私', assignment: '主任', role: '調査' }])
   assert.equal(calls[1][0], 'schedule')
   assert.ok(bellTeamTools.some(tool => tool.name === 'create_bot'))
   assert.ok(bellTeamTools.some(tool => tool.name === 'list_schedules'))
   assert.equal('id' in bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties, false)
   assert.deepEqual(
     bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties.harness.enum,
-    ['claude', 'codex', 'grok', 'cursor'],
+    ['claude', 'codex', 'grok', 'cursor', 'antigravity'],
   )
   assert.equal(bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties.position.maxLength, 100)
   assert.equal('title' in bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties, false)
@@ -260,12 +260,10 @@ test('Bot内MCPのメッセージ配送はメインサーバーへ集約する',
   }
 
   await callBellTeamTool({ ...context, name: 'sendmessage', arguments: { target: 'bot-b', message: '確認して' } })
-  await callBellTeamTool({ ...context, name: 'sendroommessage', arguments: { room: 'room-a', message: '共有' } })
   await callBellTeamTool({ ...context, name: 'list_queued_messages', arguments: { botId: 'bot-b' } })
 
   assert.deepEqual(calls, [
     ['direct', { from: 'bot-a', target: 'bot-b', message: '確認して', image: null }],
-    ['room', { from: 'bot-a', room: 'room-a', message: '共有', image: null }],
     ['list-queued', 'bot-b'],
   ])
 })
@@ -315,7 +313,7 @@ test('MCPから全Botの管理、画像設定、会話取得、ユーザー送�
   await writeFile(avatarPath, Buffer.from('iVBORw0KGgo=', 'base64'))
 
   assert.deepEqual((await callBellTeamTool({ ...context, name: 'list_bots' })).bots[1], {
-    id: 'bot-b', name: 'ゆず', position: '開発主任', cli: 'codex', fastMode: false, profileText: '', personality: '率直', speechStyle: '', role: '開発',
+    id: 'bot-b', name: 'ゆず', assignment: '開発主任', jobTitle: null, cli: 'codex', fastMode: false, profileText: '', personality: '率直', speechStyle: '', role: '開発',
   })
   assert.equal((await callBellTeamTool({ ...context, name: 'get_bot', arguments: { botId: 'bot-b' } })).bot.displayName, 'ゆず 開発主任')
   assert.deepEqual(await callBellTeamTool({ ...context, name: 'restart_session' }), { restarting: 'bot-a' })
@@ -383,7 +381,7 @@ test('update_botのCLI・モデル・エフォート変更は設定画面と同�
     ['update', 'bot-b', { role: '設計' }],
   ])
   const schema = bellTeamTools.find(tool => tool.name === 'update_bot').inputSchema.properties
-  assert.deepEqual(schema.harness.enum, ['claude', 'codex', 'grok', 'cursor'])
+  assert.deepEqual(schema.harness.enum, ['claude', 'codex', 'grok', 'cursor', 'antigravity'])
   assert.equal(schema.reasoningEffort.type, 'string')
   assert.equal(schema.reasoningEffort.enum, undefined, '動的な候補をMCP起動時のenumに固定しない')
 })
@@ -405,7 +403,7 @@ test('update_selfのCLI・モデル・エフォート変更は自分の席を設
     ['update', 'bot-a', { role: '整備' }],
   ])
   const schema = bellTeamTools.find(tool => tool.name === 'update_self').inputSchema.properties
-  assert.deepEqual(schema.harness.enum, ['claude', 'codex', 'grok', 'cursor'])
+  assert.deepEqual(schema.harness.enum, ['claude', 'codex', 'grok', 'cursor', 'antigravity'])
   assert.equal(schema.reasoningEffort.enum, undefined, '動的な候補をMCP起動時のenumに固定しない')
   assert.equal(Object.hasOwn(schema, 'botId'), false)
 })
@@ -450,68 +448,14 @@ test('MCPのルーム設定はメンバーが行い、発言者は呼出元か�
   assert.equal(created.room.representativeId, undefined)
   assert.deepEqual(created.room.memberIds, ['bot-b', 'bot-a'])
   await callBellTeamTool({ ...context, name: 'update_room', arguments: { roomId: 'room-1', purpose: '共同開発' } })
-  await callBellTeamTool({ ...context, name: 'sendroommessage', arguments: { room: 'room-1', message: '始めよう', targets: ['bot-b'] } })
-  assert.deepEqual(sent[0], { from: 'bot-a', room: 'room-1', message: '始めよう', targets: ['bot-b'], image: null })
 
-  const silentContext = { ...context, listQueued: async () => ({ items: [
-    { status: 'running', context: 'room', contextId: 'room-1', groupId: 'room-message-silent', from: 'bot-b' },
-  ] }) }
-  const silent = await callBellTeamTool({
-    ...silentContext, name: 'respond_to_room',
-    arguments: { action: 'silent' },
-  })
-  assert.deepEqual(silent, { delivery: 'suppressed' })
-  assert.equal(sent.length, 1)
-
-  const reply = await callBellTeamTool({
-    ...context, name: 'respond_to_room',
-    arguments: { action: 'reply', message: '進めます' },
-  })
-  assert.deepEqual(sent[1], { from: 'bot-a', room: 'room-1', responseTo: 'room-message-1', message: '進めます', image: null })
-  assert.deepEqual(reply, { id: 'm-1', delivery: 'posted' })
-
-  const simultaneous = { ...context, listQueued: async () => ({ items: [
-    { status: 'running', context: 'room', contextId: 'room-1', groupId: 'room-message-1', from: 'bot-b' },
-    { status: 'running', context: 'room', contextId: 'room-1', groupId: 'room-message-2', from: 'bot-b' },
-  ] }) }
-  await assert.rejects(callBellTeamTool({ ...simultaneous, name: 'respond_to_room',
-    arguments: { action: 'reply', message: '二件目に返答' },
-  }), /ROOM_RESPONSE_CONTEXT_AMBIGUOUS/u)
-  await callBellTeamTool({ ...simultaneous, name: 'respond_to_room',
-    arguments: { action: 'reply', messageId: 'room-message-2', message: '二件目に返答' },
-  })
-  assert.deepEqual(sent[2], { from: 'bot-a', room: 'room-1', responseTo: 'room-message-2', message: '二件目に返答', image: null })
-
-  const completed = { ...context, listQueued: async () => ({ items: [] }) }
-  await callBellTeamTool({ ...completed, name: 'respond_to_room',
-    arguments: { action: 'reply', messageId: 'room-message-3', message: 'あとから返信' },
-  })
-  assert.deepEqual(sent[3], { from: 'bot-a', room: 'room-1', responseTo: 'room-message-3', message: 'あとから返信', image: null })
-  await assert.rejects(callBellTeamTool({ ...completed, name: 'respond_to_room',
-    arguments: { action: 'reply', messageId: '別の発言', message: '返信' },
-  }), /ROOM_RESPONSE_CONTEXT_MISSING/u)
-
-  await assert.rejects(
-    callBellTeamTool({
-      ...context, name: 'respond_to_room',
-      arguments: { action: 'silent', message: '黙ります' },
-    }),
-    /ROOM_SILENT_ARGUMENT_INVALID/u,
-  )
-
-  await assert.rejects(
-    callBellTeamTool({ ...context, from: 'bot-b', name: 'update_room', arguments: { roomId: 'room-1', purpose: '変更' } }),
-    /ROOM_REPRESENTATIVE_REQUIRED/u,
-  )
-  await assert.rejects(
-    callBellTeamTool({ ...context, from: 'bot-b', name: 'delete_room', arguments: { roomId: 'room-1' } }),
-    /ROOM_REPRESENTATIVE_REQUIRED/u,
-  )
+  // Any member manages the room (rooms.md: no representative); bot-b is a member.
+  await callBellTeamTool({ ...context, from: 'bot-b', name: 'update_room', arguments: { roomId: 'room-1', purpose: '変更' } })
   assert.deepEqual(await callBellTeamTool({ ...context, name: 'delete_room', arguments: { roomId: 'room-1' } }), { removed: 'room-1' })
   assert.equal(rooms.has('room-1'), false)
-  for (const name of ['list_rooms', 'create_room', 'update_room', 'delete_room', 'sendroommessage', 'respond_to_room'])
+  for (const name of ['list_rooms', 'create_room', 'update_room', 'delete_room'])
     assert.ok(bellTeamTools.some(tool => tool.name === name), `${name}がない`)
-  for (const name of ['set_room_schedule', 'list_room_schedules', 'remove_room_schedule'])
+  for (const name of ['sendroommessage', 'respond_to_room', 'set_room_schedule', 'list_room_schedules', 'remove_room_schedule'])
     assert.ok(!bellTeamTools.some(tool => tool.name === name), `${name}が残っている`)
 })
 

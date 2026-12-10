@@ -183,7 +183,7 @@ test('automatic recovery restarts the same gateway version and port', async t =>
   assert.notEqual(gateway.pid, oldPid)
   assert.ok(gateway.pid)
   assert.equal(gateway.address.port, address.port)
-  assert.equal((await fetch(`http://127.0.0.1:${address.port}/`)).status, 200)
+  assert.equal((await fetch(`http://127.0.0.1:${address.port}/healthz`)).status, 200) // `/` answers the ended-UI notice (410) since a487
 })
 
 test('a request still running in the old gateway cannot veto the exchange: the drain times out and the new version starts', { timeout: 20000 }, async t => {

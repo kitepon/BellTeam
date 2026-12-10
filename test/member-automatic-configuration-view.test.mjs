@@ -33,7 +33,7 @@ test('HTTP roster and single profile preserve the optional execution snapshot an
       transport: { runningBots: async () => new Set() }, store: {}, sources: async () => [] })
     for (const path of ['/api/bots?avatar=omit', '/api/bots/bot-a']) {
       const response = { writeHead(status) { this.status = status }, end(body) { this.body = JSON.parse(body) } }
-      await api({ method: 'GET' }, response, new URL(path, 'http://fixture'))
+      await api({ method: 'GET', headers: {} }, response, new URL(path, 'http://fixture'))
       assert.equal(response.status, 200)
       verify(response.body.bot ?? response.body.bots[0], f, present)
     }
@@ -48,6 +48,6 @@ for (const name of ['get_self', 'get_bot']) test(`${name} retains optional unkno
     verify(result.bot, f, present)
     for (const field of ['avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource']) assert.equal(Object.hasOwn(result.bot, field), false)
     assert.equal(result.bot.hasAvatar, true)
-    assert.equal(result.bot.avatarUrl, 'http://fixture/api/bots/bot-a/avatar')
+    assert.equal(Object.hasOwn(result.bot, 'avatarUrl'), false)
   }
 })

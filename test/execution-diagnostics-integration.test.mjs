@@ -18,7 +18,7 @@ test('同じサービス組立てのモデル拒否と追跡失敗が共通診�
   bots.previewUpdate = async (id, changes) => ({ ...bots.get(id), ...changes })
   bots.update = async (id, changes) => { const next = { ...bots.get(id), ...changes }; bots.set(id, next); return next }
   bots.readRemovalStates = async () => ({ removals: [] })
-  const services = await createApplicationServices({ createNotificationsProcess: createSyntheticNotificationsProcess, root, bots, environment: {},
+  const services = await createApplicationServices({ createNotificationsProcess: createSyntheticNotificationsProcess, root, bots, environment: {}, models: { forHarness: async () => { throw new Error('UNEXPECTED_MODEL_EFFECT') } }, 
     client: { async close() {} }, settings: {}, refreshGlobalInstructions: async () => {} })
   t.after(() => services.notifications.close())
   services.transport.isRunning = async () => true

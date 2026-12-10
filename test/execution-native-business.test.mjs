@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdtemp, mkdir, rm, access } from 'node:fs/promises'
+import { mkdtemp, mkdir, rm, access, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -33,9 +33,11 @@ test('native fixture refuses an existing parent selection before touching defaul
   await f.close()
 })
 test('native fixture uses actual fixed builtin loader and never substitutes a factory when entry is absent', async t => {
-  const root = await rootFor(t), f = createExecutionNativeFixture({ root })
+  const root = await rootFor(t)
+  let present = true, builtinSourceCommit
+  try { builtinSourceCommit = JSON.parse(await readFile('/app/distribution.json', 'utf8')).sourceCommit } catch {}
+  const f = createExecutionNativeFixture({ root, ...(builtinSourceCommit ? { builtinSourceCommit } : {}) })
   t.after(() => f.close().catch(() => {}))
-  let present = true
   try { await access('/app/src/execution-dispatcher.mjs') } catch (error) { assert.equal(error.code, 'ENOENT'); present = false }
   if (!present) {
     await assert.rejects(f.start(), { code: 'ERR_MODULE_NOT_FOUND' })
