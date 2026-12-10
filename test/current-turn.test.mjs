@@ -45,10 +45,10 @@ test('currentTurn follows the native observation; watchCurrentTurn emits every c
   // Stale observation is unknown (not idle); the next valid read leaves it on its own.
   clock = 20_000
   assert.deepEqual(transport.currentTurn('bot-a'), { state: 'unknown', turnId: null })
-  // No live seat in a valid read: idle for after_turn, while the Bot list keeps unknown.
+  // No live seat in a valid read: idle for after_turn and the Bot list while that read is fresh, unknown once it ages (Trony 2026-11-11).
   seats = []; await poll()
   assert.deepEqual(transport.currentTurn('bot-a'), { state: 'idle', turnId: null })
-  assert.equal(transport.currentWork(bot).state, 'unknown')
+  assert.equal(transport.currentWork(bot).state, 'idle')
   // A read refused during an exchange is retried on the next change.
   refuse = true; seats = [running('three')]; await poll()
   refuse = false; transport.emitQueue({ bot: { id: 'bot-other' } })

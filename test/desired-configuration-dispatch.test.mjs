@@ -111,7 +111,9 @@ test('saved settings wait for the captured turn, allow Owner steer, and persist 
   assert.equal((await steer.accepted).delivery, 'steered')
   assert.equal(f.calls.some(c => c.name === 'agent_configure'), false)
   done.resolve()
-  // Queue immediately at the boundary, before the earlier transcript/callback work finishes.
+  // Queue as soon as the boundary is reached, before the earlier transcript/callback work finishes. The turns share one wait
+  // process (#2711), so the boundary now takes a few ticks after the wait settles; wait for it instead of racing it.
+  while (!f.transport.activity.configurationChanges.get(f.bot.id)?.atBoundary?.()) await new Promise(resolve => setImmediate(resolve))
   const next = f.transport.turn(f.bot, 'next', { queue: { groupId: 'next' } })
   await applying.promise
   assert.equal(sends, 2, 'next turn waits for actual settings apply')

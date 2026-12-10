@@ -42,7 +42,7 @@ flowchart TD
 
 dispatch先sessionは実pty_send発行直前に記録する。close時にreceiptがまだ返らない旧jobも同session閉鎖証拠を保持し、後着receiptを登録した直後に元opaqueへ同証拠を対応させる。新launchへ旧入力を送る/元receiptを捏造する処理は無い。native発行後・receipt前のcloseを直接反例に含める。
 
-親builtinがこのmethodを持たない、又は旧jobにdispatch先sessionが記録されていない場合、unknownを持つ明示restartはclose前に閉拒否する。署名executionだけの更新を親builtin更新や既Root復旧へ補完しない。旧in-memory unknownは元binding/実closure原本を持つ正規回復又は許可済み親更新が別に必要。新getter/API/権限は追加しない。
+明示restartは、閉鎖証拠が無い（親builtinがこのmethodを持たない、旧jobにdispatch先sessionが無い、close結果が欠測・誤session）場合でも拒否せず閉じて起こし直す（02e7f51a1）。その場合は元のnative未知を履歴のまま保持し、占有は退役させない。署名executionだけの更新を親builtin更新や既Root復旧へ補完しない。新getter/API/権限は追加しない。
 
 `new ConversationLifetimes(generation='builtin',{onProtocolFailure?})`。generation/operationIdは親生成の空白無し1〜128字、runtimeはversion/builtin＋UUID、operationIdはUUIDを使用する。モデルJSONからopaqueを復元しない。
 

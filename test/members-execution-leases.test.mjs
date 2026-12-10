@@ -42,11 +42,14 @@ test('wake retains one old lease through prepare, native and both persistence ca
   await prepared.promise
   const ticket = f.gate.close(); let drained = false
   const drain = f.gate.drain(ticket).then(() => { drained = true })
-  assert.throws(() => f.transport.wake(f.bot), { code: 'MEMBERS_NOT_ACCEPTED' })
+  // A new unleased wake during the exchange waits for it to end (MembersAdmission.withLease), instead of refusing.
+  let queuedSettled = false
+  f.transport.wake(f.bot).then(() => { queuedSettled = true }, () => { queuedSettled = true })
   prepare.resolve(); await saved.promise
   f.gate.assertLease(contexts[0].membersLease)
-  assert.deepEqual(f.calls, ['agent_launch']); assert.equal(drained, false)
+  assert.deepEqual(f.calls, ['pty_observe', 'agent_launch']); assert.equal(drained, false)
   saving.resolve(); await operation; await drain
+  assert.equal(queuedSettled, false)
   assert.equal(contexts.length, 3)
   assert.ok(contexts.every(context => context.membersLease === contexts[0].membersLease))
   assert.throws(() => f.gate.assertLease(contexts[0].membersLease), { code: 'MEMBERS_NOT_ACCEPTED' })
@@ -67,15 +70,15 @@ test('restart uses the same root across close and wake even with seven other roo
   others.forEach(lease => f.gate.finish(lease)); await f.gate.drain(ticket)
 })
 
-test('idle configure waits outside leases and rejects an exchange epoch before native input', async t => {
+test('idle configure waits outside leases, so an exchange drains without it and the apply takes the epoch current then', async t => {
   const waiting = deferred(), f = await fixture(t)
-  f.transport.idle = () => waiting.promise
+  f.transport.activity.active.set('turn', { bot: { id: f.bot.id }, completion: waiting.promise })
   const configure = f.transport.reconfigure(f.bot, { ...f.bot, model: 'next' })
   await tick()
   const ticket = f.gate.close(); await f.gate.drain(ticket)
-  f.gate.resume(ticket); waiting.resolve()
-  await assert.rejects(configure, { code: 'MEMBERS_NOT_ACCEPTED' })
-  assert.deepEqual(f.calls, [])
+  f.gate.resume(ticket); assert.deepEqual(f.calls, []); waiting.resolve()
+  await configure
+  assert.ok(f.calls.includes('agent_configure'))
 })
 
 test('idle close drains while unrelated existing activity is retained', async t => {
@@ -95,7 +98,7 @@ test('session save failure is reported but does not fence the next module genera
   await assert.rejects(f.transport.wake(f.bot), error => error === original)
   const ticket = f.gate.close(); await f.gate.drain(ticket); f.gate.adopt(ticket, 'b'); f.gate.resume(ticket)
   await assert.rejects(f.transport.wake(f.bot), error => error === original)
-  assert.deepEqual(f.calls, ['agent_launch', 'agent_launch'])
+  assert.deepEqual(f.calls, ['pty_observe', 'agent_launch', 'pty_observe', 'agent_launch'])
 })
 
 test('failed fresh member validation emits no native operation', async t => {
@@ -129,6 +132,7 @@ test('claim lease survives quiesce through notify wake persistence and acceptanc
   f.transport.updateSession = async (id, session, context) => { callbacks.push(context.membersLease); f.gate.assertLease(context.membersLease) }
   f.transport.waitProcess = () => turnDone.promise
   const lease = f.gate.enter(), notify = f.transport.notify(f.bot, 'synthetic', { membersLease: lease })
+  await tick() // notify claims its continuation first, then submit registers the delivery on the lease
   f.gate.finish(lease)
   const ticket = f.gate.close(); f.gate.assertLease(lease)
   configuration.resolve()
@@ -151,9 +155,10 @@ test('pre-accept failure holds the claim lease through the failed-status persist
   const failed = completion.catch(error => error)
   f.gate.finish(lease); const ticket = f.gate.close()
   await entered.promise
-  await assert.rejects(completion.accepted, error => error === original)
   f.gate.assertLease(lease)
-  persisting.resolve(); assert.equal(await failed, original); await f.gate.drain(ticket)
+  // The acceptance settles only after the failed status is saved, so it is awaited once that save ends.
+  const accepted = assert.rejects(completion.accepted, error => error === original)
+  persisting.resolve(); await accepted; assert.equal(await failed, original); await f.gate.drain(ticket)
 })
 
 test('ended lease is rejected before job registration', async t => {

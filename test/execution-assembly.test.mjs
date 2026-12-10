@@ -34,7 +34,7 @@ async function fixture(t, { initial = null, previous = null, onAdopt = async () 
 
 test('assembly stays dormant and exposes one controller with the exact parent mechanical ports', async t => {
   const f = await fixture(t), a = f.assembly
-  assert.deepEqual(Object.keys(a).sort(), ['administration', 'controller', 'goals', 'transport'])
+  assert.deepEqual(Object.keys(a).sort(), ['accounts', 'administration', 'controller', 'goals', 'hold', 'lifecycle', 'transport'])
   assert.deepEqual(f.loads, []); assert.equal(f.engines.length, 0)
   assert.equal(a.transport.client, f.client); assert.equal(a.transport.membersAdmission, f.gate)
   assert.equal(a.transport.requestStop, f.requestStop); assert.equal(a.transport.watchQueue, f.watchQueue)
@@ -55,7 +55,8 @@ test('parent selection and real persistence completion connect one real generati
   assert.equal(view(f.bot).id, f.bot.id); assert.deepEqual(a.transport.queueItems(), [])
   const old = f.engines[0], update = a.controller.replace('builtin')
   await called.promise
-  assert.throws(() => view(f.bot), { code: 'EXECUTION_NOT_ACCEPTING' })
+  // Reads stay open while the generation exchange quiesces (execution-dispatcher enterFor).
+  assert.equal(view(f.bot).id, f.bot.id)
   assert.equal(a.controller.snapshot().currentVersionId, versionId)
   persisted.resolve(); await update
   assert.deepEqual(f.writes, [{ currentVersionId: null, previousVersionId: versionId }])

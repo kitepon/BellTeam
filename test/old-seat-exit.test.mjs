@@ -53,7 +53,7 @@ test('IdleSessions passes only Bots whose pending decisions are known 0, and not
   const transport = { isIdle: () => true, observeChain: async () => ({ observation: { exists: false }, generation: null }),
     closeOldSeats: async bots => { passed.push(bots.map(bot => bot.id)); return ['bot-a-1st-old'] } }
   const idle = new IdleSessions({ bots: new Map([['bot-a', { id: 'bot-a', harness: 'claude' }], ['bot-c', { id: 'bot-c', harness: 'codex' }]]),
-    transport, allowClose: () => allow, report: line => reports.push(line) })
+    transport, pendingDecisions: async bot => bot.id === 'bot-a' ? 0 : null, allowClose: () => allow, report: line => reports.push(line) })
   await idle.check()
   assert.deepEqual(passed, [['bot-a']])
   assert.ok(reports.some(line => line.includes('bot-a-1st-old')))

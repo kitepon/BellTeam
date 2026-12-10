@@ -48,7 +48,7 @@ for (const code of ['AGENT_RESUME_UNCONFIRMED', 'AGENT_RESUME_FAILED']) {
     })
     assert.equal(response.status, 200)
     await transport.idle(bot.id)
-    assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'agent_launch', 'pty_send', 'pty_observe', 'pty_read'])
+    assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'pty_observe', 'agent_launch', 'pty_send', 'pty_observe', 'pty_read'])
     assert.deepEqual(calls[2][1], { session_id: 'bot-a' })
     const records = await messenger.store.records()
     assert.equal(records.length, 1)

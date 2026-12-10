@@ -6,6 +6,8 @@ import test from 'node:test'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 
 const unknown = { schema: 'bellteam.delivery-tracking.v1', admission: 'accepted', completion: 'unknown' }
+// The status carries the safe failure fields only, never the original error object (aiterm-transport statusFailure).
+const failedStatus = { code: 'BOT_DELIVERY_FAILED', delivery_error: { code: 'BOT_DELIVERY_FAILED' } }
 
 async function fixture(t, { mode = 'agent_dispatch', sendError, wait, readError, statusError } = {}) {
   const project = await mkdtemp(join(tmpdir(), 'bellteam-tracking-status-'))
@@ -43,17 +45,15 @@ test('accepted input with a broken waiter keeps the original error and reports u
   const rejected = assert.rejects(completion, value => value === error)
   assert.deepEqual(await completion.accepted, { delivery: 'running' })
   await rejected
-  assert.deepEqual(f.statuses, [['running'], ['failed', error, unknown]])
+  assert.deepEqual(f.statuses, [['running'], ['failed', failedStatus, unknown]])
   assert.deepEqual(f.calls, ['pty_send'])
   assert.equal(Object.hasOwn(error, 'delivery_tracking'), false)
 })
 
 for (const [name, options] of [
   ['pre-admission refusal', { sendError: new Error('REFUSED') }],
-  ['running status persistence failure', { statusError: new Error('SAVE_FAILED') }],
   ['answer read failure after completion', { readError: new Error('READ_FAILED'), wait: async () => ({ outcome: 'done' }) }],
   ['native terminal error', { wait: async () => ({ outcome: 'error', error: 'fixture vendor failure' }) }],
-  ['native terminal rate limit', { wait: async () => ({ outcome: 'rate_limited', rate_limit: 'fixture limit' }) }],
 ]) test(`${name} has no tracking-unknown attribution`, async t => {
   const f = await fixture(t, options)
   const completion = f.start()
@@ -61,6 +61,22 @@ for (const [name, options] of [
   const failed = f.statuses.find(([status]) => status === 'failed')
   assert.ok(failed)
   assert.equal(failed[2], undefined)
+  assert.equal(f.calls.filter(name => name === 'pty_send').length, 1)
+})
+
+// The input was accepted, so a failed running-status save reports accepted + unknown completion (never a replayable failure).
+test('running status persistence failure is attributed as accepted with unknown completion', async t => {
+  const f = await fixture(t, { statusError: new Error('SAVE_FAILED') })
+  await assert.rejects(f.start())
+  assert.deepEqual(f.statuses.find(([status]) => status === 'failed')?.[2], unknown)
+  assert.equal(f.calls.filter(name => name === 'pty_send').length, 1)
+})
+
+// a526: the seat took the text and only the turn stopped at the limit, so the delivery is delivered.
+test('native terminal rate limit is delivered without tracking-unknown attribution', async t => {
+  const f = await fixture(t, { wait: async () => ({ outcome: 'rate_limited', rate_limit: 'fixture limit' }) })
+  await assert.rejects(f.start())
+  assert.deepEqual(f.statuses, [['running'], ['delivered']])
   assert.equal(f.calls.filter(name => name === 'pty_send').length, 1)
 })
 
@@ -94,7 +110,7 @@ test('an accepted steer with invalid wait JSON has unknown completion', async t 
   const rejected = assert.rejects(completion, value => value === error)
   assert.deepEqual(await completion.accepted, { delivery: 'steered' })
   await rejected
-  assert.deepEqual(f.statuses.at(-1), ['failed', error, unknown])
+  assert.deepEqual(f.statuses.at(-1), ['failed', failedStatus, unknown])
   assert.deepEqual(f.calls, ['pty_send'])
 })
 
@@ -108,5 +124,5 @@ for (const waitFails of [false, true]) test(`interim persistence failure is not 
   f.transport.followInterim = () => ({ stop: async () => { throw saveError } })
   const completion = f.start({ onInterim: () => {} })
   await assert.rejects(completion, value => value === saveError)
-  assert.deepEqual(f.statuses.at(-1), ['failed', saveError])
+  assert.deepEqual(f.statuses.at(-1), waitFails ? ['failed', failedStatus, unknown] : ['failed', failedStatus])
 })
