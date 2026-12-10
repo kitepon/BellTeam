@@ -67,7 +67,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     value: (id, changes, options = {}) => administration.update(id, changes, { ...options, actorKind: 'bot' }) } }) : administration
   const browserApi = createBrowserApi({ browser, bots, messenger, internal })
   const featureApis = [
-    createApplicationApi({ ownerProfile, userRules, events, assets }),
+    createApplicationApi({ ownerProfile, userRules, events, assets, deliverMessage: value => messenger.sendmessage(value) }),
     createMemberDeletionApi({ administration, resolveSeat: internal ? request => resolveInternalSeat(request, bots, forkSeat) : null }),
     createBotApi({ bots, transport, memory, characterSheets, aiControl, notify: event => server.notify(event), sources, store, messagePage, messenger,
       administration: seatAdministration, internal }),

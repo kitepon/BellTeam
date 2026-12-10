@@ -36,6 +36,7 @@ flowchart TD
   HTTP["http-server / 共通認証・失敗応答"] --> App["http-application-api"]
   App --> Usage["usage.createUsageApi"]
   App --> Owner["members.createOwnerApi"]
+  Owner -->|"deliverMessage: 決定済みの役職変更申請の結果1通（http-serverがmessenger.sendmessageを渡す。2026-12-10 r12m）"| Msgs["conversation.messages"]
   HTTP --> Delete["members.createMemberDeletionApi"]
   HTTP --> Bot["http-bot-api"]
   Bot --> Profiles["members.createMemberProfileApi"]

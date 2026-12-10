@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 import { avatarVersion, createBellTeamServer, pageItems } from '../src/http-server.mjs'
+import { createMembersOwnerAuthorization } from '../src/members-owner-authorization.mjs'
 
 const mockAuthorize = request => request.headers['cf-access-jwt-assertion'] === 'test-assertion'
 
@@ -1006,4 +1007,19 @@ test('a485: with the home front, Enforced admits only a session, 503 when it can
   const body = await (await fetch(`${base}/api/subscription`)).json()
   assert.equal(body.subscription.entitlementState, 'active') // a540: no per-session state; the answer is the same for every session
   assert.equal(await status('/healthz'), 200)
+})
+
+test('a decided job-title request tells its requester through the conversation messenger (requesterNotice delivered)', async t => {
+  const sent = []
+  const userRules = { jobTitles: { decide: async ids => ids.map(id => ({ id, requester: 'bot-a', state: 'approved' })) } }
+  const messenger = { sendmessage: async value => { sent.push(value); return { delivery: 'running' } } }
+  const server = createBellTeamServer({ bots: new Map(), authorize: mockAuthorize, membersAuthorization: createMembersOwnerAuthorization(), ownerProfile: {}, userRules, messenger, store: {}, transport: {} })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/api/job-title-requests/r1/approve`, { method: 'POST', headers: { 'cf-access-jwt-assertion': 'test-assertion' } })
+  assert.equal(response.status, 200)
+  assert.deepEqual((await response.json()).result, { id: 'r1', requester: 'bot-a', state: 'approved', requesterNotice: { delivered: true } })
+  assert.equal(sent.length, 1)
+  assert.deepEqual([sent[0].from, sent[0].target], ['user', 'bot-a'])
 })
