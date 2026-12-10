@@ -1,5 +1,5 @@
 import { dirname, join } from 'node:path'
-import { diagnosticFailureDetails } from './diagnostic-failure-details.mjs'
+import { diagnosticFailureDetails } from './diagnostic-report-context.mjs'
 import { ModelHandoff } from './model-handoff.mjs'
 import { createManagedTransport } from './aiterm-transport.mjs'
 import { BotAdministration } from './bot-administration.mjs'

@@ -18,7 +18,6 @@
     "src/module-ipc.mjs",
     "src/module-streams.mjs",
     "src/module-ready-probe.mjs",
-    "src/diagnostic-failure-details.mjs",
     "src/runtime-selection.mjs",
     "src/bot-environment.mjs",
     "src/module-child-restart.mjs",

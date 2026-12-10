@@ -1,7 +1,7 @@
 import { DurableMessageReceipts } from './durable-message-receipts.mjs'
 import { directEnvelope, userEnvelope } from './messenger.mjs'
 import { normalInputPending } from './conversation-channel.mjs'
-import { diagnosticCauseCodes, diagnosticFailureDetails, failureCode } from './diagnostic-failure-details.mjs'
+import { diagnosticCauseCodes, diagnosticFailureDetails, failureCode } from './diagnostic-report-context.mjs'
 import { mcpRequestContext, sendOutcomeUnknown } from './mcp-request-context.mjs'
 import { returnedExecutionError } from './execution-error.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
