@@ -22,6 +22,7 @@
     }
   ],
   "source": [
-    "linux/"
+    "linux/",
+    ".github/workflows/publish-linux-app.yml"
   ]
 }
