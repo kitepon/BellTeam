@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createBrowserService } from '../src/browser/engine.mjs'
+import { writeAtomic } from '../src/json-file.mjs'
 
 function setup() {
   const listeners = new Set()
@@ -24,7 +25,7 @@ async function open(t) {
   t.after(() => rm(root, { recursive: true, force: true }))
   const env = setup()
   const bots = new Map([['bot-a', { id: 'bot-a' }]]); bots.refresh = async () => {}
-  const browser = createBrowserService({ root, bots, driverFactory: async () => env.driver })
+  const browser = createBrowserService({ writeAtomic, root, bots, driverFactory: async () => env.driver })
   await browser.initialize()
   t.after(() => browser.close())
   return { ...env, browser }

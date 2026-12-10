@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createBrowserService } from '../src/browser/engine.mjs'
+import { writeAtomic } from '../src/json-file.mjs'
 import { createMessageEvents } from '../src/http-events.mjs'
 
 const driver = { onTargetEvent: () => () => {}, createTab: async url => ({ targetId: 't' + Math.random(), url, title: url }), closeTab: async () => {}, close: async () => {}, stopScreencast: async () => {} }
@@ -15,7 +16,7 @@ test('Botごとの0->1と全体の件数がbrowser_session_openedとして鳴り
   let throwOnce = false
   const bots = new Map([['bot-a', { id: 'bot-a' }], ['bot-b', { id: 'bot-b' }]])
   bots.refresh = async () => {}
-  const browser = createBrowserService({ root, bots, driverFactory: async () => driver,
+  const browser = createBrowserService({ writeAtomic, root, bots, driverFactory: async () => driver,
     onSessionOpened: p => { seen.push(p); if (throwOnce) throw new Error('listener down') } })
   await browser.initialize()
   t.after(() => browser.close())

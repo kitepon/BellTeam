@@ -1,7 +1,7 @@
-import { json, readJson } from '../http-response.mjs'
 import { acceptWebSocketUpgrade } from './ws-protocol.mjs'
 
-export function createBrowserApi({ browser, bots, messenger = null, internal = false }) {
+// http = { json, readJson }: the integration module's response helpers, handed in by the composition root.
+export function createBrowserApi({ browser, bots, http: { json, readJson }, messenger = null, internal = false }) {
   return async (request, response, url) => {
     const botBrowserMatch = /^\/api\/bots\/([a-z0-9-]+)\/browser$/u.exec(url.pathname)
     const isSettingsRoute = url.pathname === '/api/settings/browser'
