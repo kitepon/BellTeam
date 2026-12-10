@@ -40,7 +40,7 @@ class MembersArtifactTest(unittest.TestCase):
             manifest, digest = check_archive(stream, SOURCE, ARCH, component='members')
         self.assertEqual(manifest, self.manifest)
         self.assertEqual(manifest['schema'], 'bellteam.members.artifact.v1')
-        self.assertEqual(manifest['runtime']['stateCompatibility']['botProfileSchema'], 'bellteam.bot.v8')
+        self.assertEqual(manifest['runtime']['stateCompatibility']['botProfileSchema'], 'bellteam.bot.v9')
         self.assertEqual(len(digest), 64)
         self.assertEqual(len(manifest['files']), 6)
         self.assertIn('payload/node_modules/jose/package.json', [f['path'] for f in manifest['files']])
@@ -51,7 +51,7 @@ class MembersArtifactTest(unittest.TestCase):
                        lambda m: m.update(entry='payload/src/http-gateway-entry.mjs'),
                        lambda m: m['runtime'].pop('stateCompatibility'),
                        lambda m: m['runtime'].update(stateCompatibility={}),
-                       lambda m: m['runtime']['stateCompatibility'].update(botProfileSchema='bellteam.bot.v9'),
+                       lambda m: m['runtime']['stateCompatibility'].update(botProfileSchema='bellteam.bot.v8'),
                        lambda m: m['runtime']['stateCompatibility'].update(unknown='v1'),
                        lambda m: m['runtime'].update(stateSchema=2),
                        lambda m: m['runtime'].update(stateSchema=True),
@@ -169,7 +169,7 @@ class MembersArtifactTest(unittest.TestCase):
         changes=[lambda c:c.pop('stateCompatibility'),lambda c:c.update(extra=1),lambda c:c.update(stateCompatibility=None),lambda c:c.update(stateCompatibility={}),lambda c:c['stateCompatibility'].update(extra={'nested':1}),lambda c:c.update(nodeMajor='26'),lambda c:c.update(parentProtocol=True),lambda c:c.update(stateSchema=1),lambda c:c.update(containerUpdate=1)]
         # A published row keeps its own state: another well-formed state passes the catalog and is refused per target.
         from update_catalog import validate_members_archive
-        for other in [lambda c:c['stateCompatibility'].pop('initializedMarker'),lambda c:c['stateCompatibility'].update(extra='v1'),lambda c:c['stateCompatibility'].update(botProfileSchema='bellteam.bot.v9')]:
+        for other in [lambda c:c['stateCompatibility'].pop('initializedMarker'),lambda c:c['stateCompatibility'].update(extra='v1'),lambda c:c['stateCompatibility'].update(botProfileSchema='bellteam.bot.v8')]:
             catalog=json.loads(json.dumps(self.catalog()));other(catalog['releases'][0]['compatibility'])
             validate_catalog(catalog,now=now)
             with self.assertRaises(ValueError):validate_members_archive(catalog['releases'][0],self.manifest,self.manifest['runtime']['stateCompatibility'])
@@ -200,7 +200,7 @@ class MembersArtifactTest(unittest.TestCase):
             manifest=json.loads(json.dumps(self.manifest));change(manifest)
             with self.assertRaises(ValueError):validate_members_archive(release,manifest,state)
         with self.assertRaisesRegex(ValueError,'UPDATE_MEMBERS_CONSUMER_UNSUPPORTED'):validate_members_archive(release,self.manifest,{})
-        for other in [{**state,'extra':'v1'},{**state,'botProfileSchema':'bellteam.bot.v9'}]:
+        for other in [{**state,'extra':'v1'},{**state,'botProfileSchema':'bellteam.bot.v8'}]:
             with self.assertRaisesRegex(ValueError,'UPDATE_MEMBERS_ARCHIVE_INCOMPATIBLE'):validate_members_archive(release,self.manifest,other)
         spec=importlib.util.spec_from_file_location('members_publication',ROOT/'scripts/check-update-catalog-publication.py');publication=importlib.util.module_from_spec(spec);spec.loader.exec_module(publication)
         data=b'fixed archive';expected=dict(url=release['artifact']['archive']['url'],bytes=len(data),sha256=sha256(data))

@@ -457,7 +457,7 @@ def contract(component):
     elif component == 'members':
         # Match the writer's existing formats; exchange never authorizes migration.
         runtime['stateCompatibility'] = dict(
-            botProfileSchema='bellteam.bot.v8', scheduleSchema='bellteam.schedule.v1',
+            botProfileSchema='bellteam.bot.v9', jobTitlesSchema='bellteam.job-titles.v1', scheduleSchema='bellteam.schedule.v1',
             ownerProfileSchema='bellteam.owner-profile.v1', deletionReceiptSchema='bellteam.bot-deletion.v1',
             userRulesEncoding='utf8', initializedMarker='.initialized')
     elif component == 'conversation':

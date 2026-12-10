@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readFile, rm, stat, symlink, link, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, readdir, rm, stat, symlink, link, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { operateMembersProject, validateMembersProjectRequest } from '../src/members-project-files.mjs'
 
@@ -54,4 +54,30 @@ test('arbitrary paths and linked destinations cannot replace another file', asyn
   await symlink(root, project)
   await assert.rejects(call('project.remove', { botId: 'bot-fixture' }), { code: 'MEMBERS_PROJECT_INVALID' })
   assert.equal(await readFile(target, 'utf8'), 'preserved')
+})
+
+test('Antigravity project body splits into AGENTS.md plus always_on rules; surplus parts go on shrink and harness change', async t => {
+  const { call, project } = await fixture(t)
+  await call('project.claim', { botId: 'bot-fixture' }); await call('project.initialize', { botId: 'bot-fixture' })
+  const rules = join(project, '.agents/rules')
+  const big = n => Array.from({ length: n }, (_, i) => `SECTION line ${i} ${'x'.repeat(80)}\n`).join('')
+  await call('project.writeInstructions', { botId: 'bot-fixture', body: big(700), split: 'antigravity' })
+  const names = (await readdir(rules)).sort()
+  assert.ok(names.length >= 2 && names.every(name => /^bellteam-project-[2-9]\.md$/u.test(name)))
+  const parts = [await readFile(join(project, 'AGENTS.md'), 'utf8')]
+  for (const name of names) {
+    const text = await readFile(join(rules, name), 'utf8')
+    assert.match(text, /^---\ntrigger: always_on\n/u); assert.equal((await stat(join(rules, name))).mode & 0o777, 0o600)
+    assert.ok(Buffer.byteLength(text) <= 24000); parts.push(text.replace(/^---\n[^]*?\n---\n/u, ''))
+  }
+  assert.ok(Buffer.byteLength(parts[0]) <= 24000)
+  assert.equal(parts.join(''), big(700))
+  await call('project.writeInstructions', { botId: 'bot-fixture', body: big(300), split: 'antigravity' })
+  assert.ok((await readdir(rules)).length < names.length)
+  await writeFile(join(rules, 'own-rule.md'), 'kept')
+  await call('project.writeInstructions', { botId: 'bot-fixture', body: 'plain' })
+  assert.deepEqual(await readdir(rules), ['own-rule.md'])
+  assert.equal(await readFile(join(project, 'AGENTS.md'), 'utf8'), 'plain')
+  assert.throws(() => validateMembersProjectRequest('project.writeInstructions', { botId: 'bot-fixture', body: 'x', split: 'other' }), { code: 'MEMBERS_PROJECT_INVALID' })
+  assert.throws(() => validateMembersProjectRequest('global.writeInstructions', { body: 'x', split: 'antigravity' }), { code: 'MEMBERS_PROJECT_INVALID' })
 })

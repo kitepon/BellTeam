@@ -6,11 +6,22 @@ import { promisify } from 'node:util'
 import { CHARACTER_SHEET_DIRECTORY } from './character-sheets.mjs'
 
 import { renderBotInstructions } from './members/instructions.mjs'
+import { legacyJobTitleId } from './members/job-titles.mjs'
 import { composeProjectInstructions } from './project-instructions.mjs'
 
 const exec = promisify(execFile)
 
 export class ProjectFiles {
+  // jobTitles: a JobTitles master reader for callers whose profile carries no resolved title (BotRegistry in the body, the seat runtime child).
+  constructor({ jobTitles = null } = {}) { this.jobTitles = jobTitles }
+
+  async #title(profile) {
+    if (typeof profile.jobTitle?.rules === 'string') return profile.jobTitle
+    if (!this.jobTitles) return null
+    const id = profile.jobTitleId ?? legacyJobTitleId({ assignment: profile.assignment ?? '', role: profile.role ?? '' })
+    return id ? (await this.jobTitles.current()).titles.find(title => title.id === id) ?? null : null
+  }
+
   async ensureRoot(root) { await mkdir(root, { recursive: true }) }
 
   async claim(project) {
@@ -30,7 +41,7 @@ export class ProjectFiles {
   async writeInstructions(profile) {
     const memoryPath = join(profile.project, 'memory', 'previous-session.md')
     const shortTermMemory = await exists(memoryPath) ? (await readFile(memoryPath, 'utf8')).trim() : ''
-    const body = await composeProjectInstructions(profile.project, renderBotInstructions(profile, shortTermMemory, profile.jobTitle ?? null))
+    const body = await composeProjectInstructions(profile.project, renderBotInstructions(profile, shortTermMemory, await this.#title(profile)))
     await Promise.all([
       writeFile(join(profile.project, 'AGENTS.md'), body, { mode: 0o644 }),
       writeFile(join(profile.project, 'CLAUDE.md'), '@AGENTS.md', { mode: 0o644 }),
