@@ -33,7 +33,8 @@ export const latticeToolHandlers = {
   async lattice({ lattice, from, args, registry, addGate = defaultAddGate }) {
     const bots = draftLaneBots(args.args, args.input, registry)
     const start = bots.length ? null : todoStartTarget(args.project, args.args)
-    const settle = bots.length ? addGate.admit(from, bots) : start ? addGate.admitStart(from, start) : null
+    const sender = registry?.get(from) ?? null
+    const settle = bots.length ? addGate.admit(from, bots, sender) : start ? addGate.admitStart(from, start, sender) : null
     const result = await lattice.run({ from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }) })
     // A refused or failed write/start keeps the pass, so fixing and retrying is not refused twice.
     if (result?.exitCode === 0 || result?.result?.code === 'LATTICE_WRITE_PENDING') settle?.()

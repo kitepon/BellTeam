@@ -218,6 +218,7 @@ Owner 2026-12-04 19:34 JST (`plan backchain` draft lanes) and Owner 2026-12-10 2
 - **Task-start gate (`addGate.admitStart`, `TODO_START_OWNER_CHECK_REQUIRED`)**:
   - Trigger: `args` start `todo start` (not `--help`/`-h`, not `--dry-run`) with both `--plan <P>` and `--task <T>` (`--flag value` or `--flag=value`). Incomplete arguments fall through to Lattice's own CLI argument validation.
   - First call of a `(caller Bot from, projectId, plan, task)` tuple (key `start|from|projectId|plan|task`): nothing runs; the tool errors `TODO_START_OWNER_CHECK_REQUIRED` asking the Bot to verify with skill `assign-owner` (`who-owns.mjs`) that the task belongs to its own scope and that target diagrams exist and reflect prior steps (common rules `SECTION diagrams`), remanding to the coordinator/creator without starting if out of scope or missing diagrams, or calling the same `todo start` again to proceed. Next call for the tuple runs; the pass is spent when Lattice accepts the start (`exitCode === 0` or `LATTICE_WRITE_PENDING`), and kept if Lattice refuses (e.g. undeclared `witness` or unfinished predecessor).
+- **Skill path per seat** (2026-12-10, chart remote-assign-owner-skill t02f): both refusals name the skill path valid on the calling seat's host, the same rule as the send gate ([send-gate.md](../conversation/send-gate.md), "Skill path per seat"). The port is the exported helper `ownerSkillPath(bot)` of `src/conversation/send-gate.mjs` (N102; it reads only the registry fields `terminalId` and `projectRoot`); this module does not copy the rule. `latticeToolHandlers.lattice` passes the caller `registry.get(from)` to `admit(from, bots, sender)` / `admitStart(from, target, sender)`, which hand it to the refusal text. The caller is the one who reads the refusal, so the path is the caller's: container `/srv/bellteam/shared/tools/assign-owner/SKILL.md`, remote `<workspaceRoot>/shared/tools/assign-owner/SKILL.md`; an unknown caller or a root of another shape falls back to the container path. No state and no new failure: the arming and self-exit below are unchanged.
 - Named protection: work assigned to or started by the wrong party, or started with missing/stale diagrams (wrong target connection / out-of-scope write). Self-exit: the next call with the same key runs. State is memory only; a body restart arms every key again. Known limit: two parallel first calls to one key let the second pass.
 
 ```mermaid
@@ -233,17 +234,17 @@ stateDiagram-v2
 ```mermaid
 flowchart LR
   Seat["seat: lattice {project, args, input?}<br/>from = resolved seat"] --> H["latticeToolHandlers.lattice"]
-  Reg[("Bot registry")] --> H
+  Reg[("Bot registry: lane Bots, sender = registry.get(from)")] --> H
   H --> G1{"draftLaneBots: plan create/revise/backchain<br/>publish + lane Bot?"}
-  G1 -- yes --> Gate1{"addGate.admit(from, bots)"}
+  G1 -- yes --> Gate1{"addGate.admit(from, bots, sender)"}
   Armed[("armed set: plan|from|laneBot &<br/>start|from|project|plan|task<br/>memory, add-gate.mjs only")] <--> Gate1
-  Gate1 -- first call --> Err1["error TODO_ADD_OWNER_CHECK_REQUIRED<br/>nothing runs"]
+  Gate1 -- first call --> Err1["error TODO_ADD_OWNER_CHECK_REQUIRED<br/>skill path = ownerSkillPath(sender) (send-gate.mjs)<br/>nothing runs"]
   Gate1 -- armed --> Run["facade.run (L2)"]
   G1 -- no --> G2{"todoStartTarget: todo start<br/>with --plan & --task?"}
   G2 -- no --> Run
-  G2 -- yes --> Gate2{"addGate.admitStart(from, target)"}
+  G2 -- yes --> Gate2{"addGate.admitStart(from, target, sender)"}
   Armed <--> Gate2
-  Gate2 -- first call --> Err2["error TODO_START_OWNER_CHECK_REQUIRED<br/>nothing runs"]
+  Gate2 -- first call --> Err2["error TODO_START_OWNER_CHECK_REQUIRED<br/>skill path = ownerSkillPath(sender)<br/>nothing runs"]
   Gate2 -- armed --> Run
   Run -- "accepted (exit 0 / LATTICE_WRITE_PENDING)" --> Settle["delete spent key(s)"]
 ```

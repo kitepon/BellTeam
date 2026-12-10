@@ -3,12 +3,13 @@ import test from 'node:test'
 
 import { createAddGate, ADD_CHECK_CODE, START_CHECK_CODE } from '../src/lattice/add-gate.mjs'
 import { latticeToolHandlers, latticeTools } from '../src/lattice/mcp.mjs'
-import { OWNER_SKILL } from '../src/conversation/send-gate.mjs'
+import { OWNER_SKILL, OWNER_SKILL_PATH } from '../src/conversation/send-gate.mjs'
 
 const registry = new Map([
   ['bot-a', { id: 'bot-a', name: 'A' }],
   ['bot-b', { id: 'bot-b', name: 'B', jobTitle: { id: 'general', name: '一般' }, assignment: '開発', role: '開発担当' }],
   ['bot-c', { id: 'bot-c', name: 'C', position: '試験', role: '試験担当' }],
+  ['bot-r', { id: 'bot-r', name: 'R', terminalId: 'mac', projectRoot: '/Users/q/BellTeam/bots/bot-r' }],
 ])
 const setup = (answer = { exitCode: 0, result: {} }) => {
   const runs = []
@@ -118,4 +119,13 @@ test('the tool description names both two-step owner checks', () => {
   assert.match(latticeTools[0].description, /plan create \/ plan revise \/ plan backchain/u)
   assert.match(latticeTools[0].description, /TODO_ADD_OWNER_CHECK_REQUIRED/u)
   assert.match(latticeTools[0].description, /TODO_START_OWNER_CHECK_REQUIRED/u)
+})
+
+test('both refusals name the skill path valid on the caller seat: container path, remote <workspaceRoot> path, container fallback for an unknown caller', async () => {
+  const { call } = setup()
+  const start = ['todo', 'start', '--plan', 'p1', '--task', 't01']
+  await assert.rejects(call(publish, draft('bot-b'), 'bot-r'), error => error.code === ADD_CHECK_CODE && error.message.includes('/Users/q/BellTeam/shared/tools/assign-owner/SKILL.md') && !error.message.includes(OWNER_SKILL_PATH))
+  await assert.rejects(call(start, null, 'bot-r'), error => error.code === START_CHECK_CODE && error.message.includes('/Users/q/BellTeam/shared/tools/assign-owner/SKILL.md') && !error.message.includes(OWNER_SKILL_PATH))
+  await assert.rejects(call(publish, draft('bot-b'), 'bot-a'), error => error.message.includes(OWNER_SKILL_PATH))
+  await assert.rejects(call(start, null, 'bot-unknown'), error => error.message.includes(OWNER_SKILL_PATH))
 })

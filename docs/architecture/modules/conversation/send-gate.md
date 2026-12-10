@@ -117,7 +117,7 @@ Line added for the receiver, between the existing preface and the body:
 | container (no terminalId) | `/srv/bellteam/bots/<id>` | `/srv/bellteam/shared/tools/assign-owner/SKILL.md` |
 | remote (terminalId) | `<workspaceRoot>/bots/<id>` | `<workspaceRoot>/shared/tools/assign-owner/SKILL.md` (POSIX or Windows separators by the root's form) |
 
-`<workspaceRoot>` is read from the bot's registry `projectRoot`, which members sets from the terminals `workspaceRoot` (port: terminals `registry`/`workspace`, via members `remoteProjectRoot`); a root that does not have the `bots/<id>` shape falls back to the container path. The mirror at that path is the terminals `tool-mirror` port (Clust, #3976). Ports used: members registry (`terminalId`, `projectRoot`) only; no terminals internals. `add-gate.mjs` (Lattice) still names the container path.
+`<workspaceRoot>` is read from the bot's registry `projectRoot`, which members sets from the terminals `workspaceRoot` (port: terminals `registry`/`workspace`, via members `remoteProjectRoot`); a root that does not have the `bots/<id>` shape falls back to the container path. The mirror at that path is the terminals `tool-mirror` port (Clust, #3976). Ports used: members registry (`terminalId`, `projectRoot`) only; no terminals internals. `add-gate.mjs` (Lattice) calls the same `ownerSkillPath(bot)` for the calling seat (lattice/README.md, Two-step owner gates).
 
 `directEnvelope(from, message, { to })` takes the receiving Bot; the three call sites (`messenger.mjs` notify and resume, `direct-receipt-assembly.mjs`) pass it, so a replay names the same path.
 
