@@ -24,8 +24,8 @@ public sealed class JobTitlesFixtureTests
         Assert.Equal(1, list.Version); Assert.Contains(list.Titles, title => title.Id == "coordinator" && title.Name == "統括");
         var requests = Decode<JobTitleRequestList>("get-job-title-requests.json").Requests;
         var first = requests[0];
-        Assert.True(first.Pending); Assert.Equal(["delete", "update", "create"], first.Diff.Select(change => change.Op));
-        Assert.Null(first.Diff[2].Id); Assert.StartsWith("統括\n- # 統括", first.DiffText);
+        Assert.True(first.Pending); Assert.Equal(["delete", "update", "create"], first.Diff!.Select(change => change.Op));
+        Assert.Null(first.Diff[2].Id); Assert.StartsWith("- # 統括", first.DiffText);
         Assert.Equal(("統括", ""), (first.AffectedBots[0].FromText, first.AffectedBots[0].ToText));
         Assert.Equal(("", "一般"), (first.AffectedBots[1].FromText, first.AffectedBots[1].ToText));
         Assert.Empty(requests[1].AffectedBots);
@@ -45,7 +45,7 @@ public sealed class JobTitlesFixtureTests
     {
         var data = Read("events-job-titles.txt").Split('\n').Single(line => line.StartsWith("data: ")).Substring(6);
         var item = JsonDocument.Parse(data).RootElement;
-        Assert.True(JobTitles.InTopics(item));
-        Assert.False(JobTitles.InTopics(JsonDocument.Parse("""{"topics":["bots"]}""").RootElement));
+        Assert.True(JobTitles.IsNotice(item));
+        Assert.False(JobTitles.IsNotice(JsonDocument.Parse("""{"topics":["bots"]}""").RootElement));
     }
 }
