@@ -112,7 +112,7 @@ test('caller rejection still waits a separate real callback ACK and original ope
   }
   let armed = false
   const unsubscribe = runtime.services.conversationAssembly.watch(async change => {
-    if (armed && change.all === true) { entered.resolve(); await ack.promise }
+    if (armed && (change.all === true || change.botIds?.includes('bot-lifetime-fixture'))) { entered.resolve(); await ack.promise }
   })
   t.after(() => { ack.resolve(); unsubscribe() })
   const held = await fixture.hold('ai'), originalError = Object.assign(Error('caller deadline'), { code: 'CONVERSATION_IPC_TIMEOUT' })

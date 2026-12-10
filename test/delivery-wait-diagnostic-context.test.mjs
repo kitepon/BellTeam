@@ -109,6 +109,8 @@ for (const outcome of ['error', 'rate_limited']) test(`accepted turn ending ${ou
   const completion = transport.submit(bot, 'synthetic input', { info: { groupId }, onStatus: (...values) => statuses.push(values) })
   await assert.rejects(completion, error => error.turnCompleted === true)
   const [status, failure, tracking] = statuses.at(-1)
+  // harness-accounts.md (a526): a turn that ends rate_limited is delivered; the continuation keeps the work.
+  if (outcome === 'rate_limited') { assert.equal(status, 'delivered'); assert.doesNotMatch(JSON.stringify(statuses), /private-canary/); return }
   assert.equal(status, 'failed')
   assert.equal(failure.turnCompleted, true)
   assert.equal(typeof failure.code, 'string')

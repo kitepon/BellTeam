@@ -36,7 +36,8 @@ test('a delivery keeps every RPC and its wait process on the generation it start
   const engine = createExecutionDispatcher({ generation: 'engine', ports: { native: facade, bots, rooms: {},
     membersAdmission: new MembersAdmission(), configurationStorage: { root: join(root, 'intents'), ownerUid: process.getuid() },
     access: { assertWorkAllowed() {} }, observer: { report() {} }, diagnostics: { record() {} },
-    seat: { waitProcess: async descriptor => { waits.push(descriptor.executable); if (waits.length === 1) await wait.promise; return { outcome: 'done', turn_id: 'turn' } } } } })
+    // Seat file reads (harness-accounts) also pass through this port; only the turn waits count.
+    seat: { waitProcess: async descriptor => { if (descriptor.executable.endsWith('-wait')) { waits.push(descriptor.executable); if (waits.length === 1) await wait.promise } return { outcome: 'done', turn_id: 'turn' } } } } })
   // Stop the engine before its activity directory is removed.
   t.after(async () => {
     try { await engine.control('quiesce', { timeoutMs: 200 }); await engine.disconnect() } catch {}
