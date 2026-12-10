@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { createLatticeParentChannel } from '../src/lattice-ipc.mjs'
 import { LATTICE_STATE_COMPATIBILITY, validateLatticeControl, validateLatticeControlResult, validateLatticeEffect, validateLatticeEffectResult,
-  validateLatticeReady, validateLatticeRequest, validateLatticeResult, latticeWireError, latticeRunReads } from '../src/lattice-protocol.mjs'
+  validateLatticeReady, validateLatticeRequest, validateLatticeResult, latticeWireError, latticeCliCode, latticeRunReads } from '../src/lattice-protocol.mjs'
 import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
 
 const generation = 'builtin:fixture'
@@ -138,6 +138,13 @@ test('protocol: controls, ready and wire errors', () => {
   const statuses = { LATTICE_INVALID: 400, LATTICE_CONTROL_INVALID: 400, LATTICE_CHART_NOT_FOUND: 404, LATTICE_PROJECT_INVALID: 400, LATTICE_INPUT_CONFLICT: 400,
     LATTICE_COMMAND_NOT_SEAT_SURFACE: 400, LATTICE_NOT_ACCEPTED: 503, LATTICE_UNAVAILABLE: 503, LATTICE_NOT_QUIESCED: 503, LATTICE_EFFECT_FAILED: 503 }
   for (const [code, status] of Object.entries(statuses)) assert.deepEqual(latticeWireError({ code }, 'unknown'), { code, status, outcome: 'unknown' })
+  // The cause rides in the code (lattice-child.md, LATTICE_UNAVAILABLE causes): named paths and CLI exit / errno codes pass, free text never does.
+  for (const code of ['LATTICE_CLI_TIMEOUT', 'LATTICE_LIST_UNREAD', 'LATTICE_GENERATION_EXITING', 'LATTICE_CLI_EXIT_2', 'LATTICE_IO_EIO'])
+    assert.deepEqual(latticeWireError({ code }, 'unknown'), { code, status: 503, outcome: 'unknown' })
+  for (const code of ['LATTICE_CLI_EXIT_9999', 'LATTICE_IO_eio', 'LATTICE_IO_', 'spawn /srv/x failed'])
+    assert.equal(latticeWireError({ code }, 'unknown').code, 'LATTICE_OPERATION_FAILED')
+  assert.deepEqual([[0, ''], [2, ''], [null, 'LATTICE_CLI_TIMEOUT'], [null, 'LATTICE_CLI_SPAWN_FAILED'], [null, 'secret stderr /srv']].map(([exit, reason]) => latticeCliCode(exit, reason)),
+    ['LATTICE_CLI_BAD_JSON', 'LATTICE_CLI_EXIT_2', 'LATTICE_CLI_TIMEOUT', 'LATTICE_CLI_SPAWN_FAILED', 'LATTICE_CLI_FAILED'])
 })
 
 // A fake child end of the IPC pipe: the test sends raw frames to the parent channel.
@@ -244,7 +251,7 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   assert.deepEqual(await channel.ready, { versionId: null, protocolVersion: 1, stateCompatibility: LATTICE_STATE_COMPATIBILITY })
   await assert.rejects(channel.request('charts', {}), { outcome: 'not_accepted' })
   assert.deepEqual(await channel.control('resume'), { resumed: true })
-  await assert.rejects(channel.request('charts', {}), { code: 'LATTICE_UNAVAILABLE', status: 503 })
+  await assert.rejects(channel.request('charts', {}), { code: 'LATTICE_LIST_UNREAD', status: 503 })
   const first = await channel.request('chart', { projectId: 'alpha' })
   assert.deepEqual([first.version, first.members.map(member => member.name), first.cards.map(card => card.producer)], [1, ['A'], ['a']])
   const warmed = await channel.request('charts', {})
@@ -331,7 +338,7 @@ cli.run = async call => {
   await channel.control('initialize', { generation, mode: 'restore' })
   await channel.ready
   await channel.control('resume')
-  await assert.rejects(channel.request('charts', {}), { code: 'LATTICE_UNAVAILABLE', status: 503 })
+  await assert.rejects(channel.request('charts', {}), { code: 'LATTICE_LIST_UNREAD', status: 503 })
   await waitFor('background started')
   const refresh = channel.request('refresh', { projectIds: ['alpha'] })
   await waitFor('foreground started')

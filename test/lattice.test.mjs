@@ -646,7 +646,7 @@ test('core: history reads one page on demand, never keeps it, and tells a refuse
   x.cli.fail.add('history'); x.cli.historyExit = 2
   await assert.rejects(x.core.history({ projectId: 'alpha', before: 'h1.bad', limit: 5 }, x.effect), { code: 'LATTICE_INVALID', status: 400 })
   x.cli.historyExit = 1
-  await assert.rejects(x.core.history({ projectId: 'alpha', before: null, limit: 5 }, x.effect), { code: 'LATTICE_UNAVAILABLE', status: 503 })
+  await assert.rejects(x.core.history({ projectId: 'alpha', before: null, limit: 5 }, x.effect), { code: 'LATTICE_CLI_EXIT_1', status: 503 })
   x.cli.fail.clear()
   await assert.rejects(x.core.history({ projectId: 'nope', before: null, limit: 5 }, x.effect), { code: 'LATTICE_CHART_NOT_FOUND' })
 })
@@ -790,7 +790,7 @@ test('cli: host calls go through the contract only (K1 list, K2 sources, K4 char
   assert.deepEqual([named.options.env.LATTICE_PROJECT_ID, named.options.env.LATTICE_SEAT_ID, named.options.cwd], ['alpha', 'bot-b', home])
   assert.deepEqual([(await cli.repoBind('bellteam', 'u', 'main')).status, (await cli.repoSync('bellteam')).status], ['bound', 'synced'])
   assert.deepEqual((await cli.setNoCodeLanes('bellteam', ['approval-box', 'x'])).no_code_lanes, ['approval-box', 'x'])
-  await assert.rejects(cli.repoSync('nochart').then(() => cli.setName('alpha', 'x', 'y')), { code: 'LATTICE_UNAVAILABLE' })
+  await assert.rejects(cli.repoSync('nochart').then(() => cli.setName('alpha', 'x', 'y')), { code: 'LATTICE_CLI_EXIT_1' })
   assert.equal(spawned.calls.every(call => call.options.env.LATTICE_CHARTS_ROOT === '/charts' && !('cwd' in call.options && call.options.cwd.startsWith('/charts'))), true)
 })
 
@@ -946,7 +946,7 @@ test('cli: the bundled package is resolved at first use, not at creation', async
   const cli = createLatticeCli({ spawnImpl: () => assert.fail('must not spawn') })
   let installed = true
   try { createRequire(import.meta.url).resolve('@quolu/lattice/bin/lattice.mjs') } catch { installed = false }
-  if (!installed) await assert.rejects(cli.run({ id: 'alpha', args: ['status'] }), { code: 'LATTICE_UNAVAILABLE', status: 503 })
+  if (!installed) await assert.rejects(cli.run({ id: 'alpha', args: ['status'] }), { code: 'LATTICE_BIN_MISSING', status: 503 })
 })
 
 function fakeConnection(method = 'GET') {
@@ -1003,10 +1003,11 @@ test('http-api: a cold retry preserves desktop auto-open until the real counts a
     const run = x.cli.run
     x.cli.run = async args => { await gate; return run(args) }
 
-    const api = createLatticeApi({ facade: { charts: () => x.core.charts({}, x.effect) } })
+    // The facade turns the child's code into LATTICE_UNAVAILABLE with a cause (lattice-child.md); the route puts that cause in the 503 body.
+    const api = createLatticeApi({ facade: { charts: () => x.core.charts({}, x.effect).catch(error => { throw Object.assign(new Error('LATTICE_UNAVAILABLE'), { code: 'LATTICE_UNAVAILABLE', status: 503, cause: `CHILD_${error.code.replace(/^LATTICE_/u, '')}` }) }) } })
     const list = () => call(api, '/api/lattice/charts')
     const cold = await list()
-    assert.deepEqual([cold.response.head[0], JSON.parse(cold.chunks[0])], [503, { error: 'LATTICE_UNAVAILABLE' }])
+    assert.deepEqual([cold.response.head[0], JSON.parse(cold.chunks[0])], [503, { error: 'LATTICE_UNAVAILABLE', cause: 'CHILD_LIST_UNREAD' }])
     release()
     await new Promise(resolve => setImmediate(() => setImmediate(resolve)))
     const ready = await list()

@@ -3,7 +3,7 @@ import { lstat, mkdir, mkdtemp, open, readFile, rename, rm, writeFile } from 'no
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { LATTICE_PROJECT_ID, latticeError, validLatticeName } from '../lattice-protocol.mjs'
+import { LATTICE_PROJECT_ID, latticeCliCode, latticeError, validLatticeName } from '../lattice-protocol.mjs'
 
 const SEAT_COMMANDS = ['plan', 'todo', 'status', 'session-context', 'help', '--help', '--version']
 // stderr keeps 64 KiB: Lattice's JSON refusals (lattice.cli_error.v2) list every problem and run past 4 KiB on a 20-task plan.
@@ -36,7 +36,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   let resolved = bin
   const binPath = () => {
     try { return resolved ??= createRequire(import.meta.url).resolve('@quolu/lattice/bin/lattice.mjs') }
-    catch { throw latticeError('LATTICE_UNAVAILABLE', 503) }
+    catch { throw latticeError('LATTICE_BIN_MISSING', 503) }
   }
   async function readRecord(file) {
     const link = await lstat(file).catch(error => failed(error))
@@ -59,7 +59,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   // BellTeam's own record (README L18), in BellTeam's own state dir, never inside Lattice's charts root (a102).
   const recordFile = join(stateDir, 'owner-decisions.json'), newsFile = join(stateDir, 'connection-news.json') // README L26
   // Only a missing path means "nothing yet"; any other I/O error is LATTICE_UNAVAILABLE and nothing is cached.
-  const failed = (error, missing = ['ENOENT', 'ENOTDIR']) => { if (missing.includes(error?.code)) return null; throw Object.assign(latticeError('LATTICE_UNAVAILABLE', 503), { detail: error?.code ?? 'EIO' }) }
+  const failed = (error, missing = ['ENOENT', 'ENOTDIR']) => { if (missing.includes(error?.code)) return null; throw Object.assign(latticeError(/^[A-Z0-9]{1,16}$/u.test(error?.code) ? `LATTICE_IO_${error.code}` : 'LATTICE_IO_FAILED', 503), { detail: error?.code ?? 'EIO' }) }
 
   // Spawn gate (a466f): one child on bellteam is 451-540 MB, and 8 at once pushed the box over its memory bound. A slot is held only while the child runs; waiters go in arrival order.
   let running = 0
@@ -114,7 +114,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     const result = await spawnHost(args, home, envOf(id, env), limitMs)
     let value
     try { value = JSON.parse(result.stdout) } catch {}
-    if (result.exitCode !== 0 || value === undefined) throw Object.assign(latticeError('LATTICE_UNAVAILABLE', 503), { detail: result.exitCode === null ? result.stderr.trim().slice(0, 64) : `EXIT_${result.exitCode}` })
+    if (result.exitCode !== 0 || value === undefined) throw Object.assign(latticeError(latticeCliCode(result.exitCode, result.stderr), 503), { detail: result.exitCode === null ? result.stderr.trim().slice(0, 64) : `EXIT_${result.exitCode}` })
     return value
   }
   // K2: change tokens of the given charts in one process; null = no chart.

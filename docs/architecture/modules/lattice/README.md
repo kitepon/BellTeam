@@ -305,7 +305,7 @@ The list answers from K1 metadata and the last chart projection. An unread chart
 - Lane `approval-box` (決裁箱, Owner 2026-11-16, a188/a189: no task without a worker, an Owner wait is a 決裁箱 task) is the Owner-wait lane: `laneResolver` resolves it, like the retired `owner` / `指揮官` (kept so existing cards still work), to the reserved `"owner"`; the hand-over (L18) and the extension's link treat it as the Owner lane, and the nudge never prompts a Bot for it (no creator reassign warning). The raw `lane` text stays as authored.
 - `producer` / `waiter` may be the reserved value `"owner"`: the Owner (指揮官). It is never in `members`; apps draw it from the Owner profile they already read (`GET /api/owner` name, `GET /api/owner/avatar`), fallback name 指揮官, no chat button, not in the member rail.
 - `members`: only members referenced by `producer`/`waiter`. A Bot id not in the roster is omitted here; apps draw it as 名簿にないメンバー.
-- Errors: 404 `LATTICE_CHART_NOT_FOUND`, 503 `LATTICE_UNAVAILABLE`, 405 other methods.
+- Errors: 404 `LATTICE_CHART_NOT_FOUND`, 503 `LATTICE_UNAVAILABLE`, 405 other methods. A 503 body is `{ error: "LATTICE_UNAVAILABLE", cause: "<TOKEN>" }` (the stable token of runtime/lattice-child.md, "LATTICE_UNAVAILABLE causes"; `cause` is absent when the facade error has none, e.g. an older body).
 
 ### `GET /api/lattice/charts/:projectId/history?before=<cursor>&limit=<n>` (a457)
 
@@ -376,7 +376,7 @@ Every stop on every chart, read from `lattice todo blockers --json` per chart at
 - `lane`, `blockedBy`: a Bot id, the reserved `"owner"` (draw as the Owner, like `producer`), or null; `blockedBy` = the agent of the last block event. A Bot id not in the app's roster is drawn as 名簿にないメンバー.
 - `reason`: Lattice's full `blocked_reason` text as written by whoever set the stop (may be English or Japanese; shown as is).
 - `unreadCharts`: charts whose read failed this time (their stops are missing from the list). Apps say 「一部の工程表を読めませんでした」 when it is non-empty; never show the ids.
-- Errors: 503 `LATTICE_UNAVAILABLE` (child down, or a child older than this route), 405 other methods.
+- Errors: 503 `LATTICE_UNAVAILABLE` (child down, or a child older than this route), 405 other methods. The 503 body carries `cause` like every route (see above).
 
 #### `POST /api/lattice/charts/:projectId/unblock`
 

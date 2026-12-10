@@ -13,7 +13,9 @@ export function createLatticeDispatcher({ core }) {
   const stopListRefresh = () => core.stopListRefresh?.()
   const validate = (method, params, context) => {
     validateLatticeRequest(method, params, context)
-    if (!generation || context.generation !== generation || exiting) throw latticeError('LATTICE_UNAVAILABLE', 503)
+    if (exiting) throw latticeError('LATTICE_GENERATION_EXITING', 503)
+    if (!generation) throw latticeError('LATTICE_GENERATION_UNSET', 503)
+    if (context.generation !== generation) throw latticeError('LATTICE_GENERATION_MISMATCH', 503)
   }
   const validateRequest = (method, params, context) => {
     validate(method, params, context)
