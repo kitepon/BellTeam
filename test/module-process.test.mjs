@@ -29,7 +29,7 @@ async function fixture(t, options = {}) {
     child.emit('exit', 0, null); child.emit('close', 0, null)
   }
   const process = createModuleProcess({ component, root, investigationsFile: component === 'diagnostics' ? '/fixture/notes.json' : null,
-    exchangeMutex: options.exchangeMutex, admission: options.admission,
+    exchangeMutex: options.exchangeMutex, admission: options.admission, requestWaitMs: options.requestWaitMs,
     probeCandidate: channel => behavior.probe ? behavior.probe(channel) : Promise.resolve(),
     exportHandoff: () => behavior.export?.() ?? Promise.resolve(undefined),
     prepareRelease: async (versionId, expected) => {
@@ -117,6 +117,21 @@ test('shared exchange mutex retains OS close and rejects another controller befo
   await second.process.replace(sha)
   assert.equal(second.process.snapshot().currentVersionId, sha)
   await exchangeMutex.runExclusive(() => {})
+})
+
+test('requestWaitMs holds a request past 5 s until the exchange ends', async t => {
+  const f = await fixture(t, { requestWaitMs: 60000 })
+  await f.process.start()
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  f.behavior.holdExit = true
+  const exchanging = f.process.replace(sha)
+  await turn()
+  let settled = false
+  const held = f.process.request('record', { report: 'held' }).finally(() => { settled = true })
+  t.mock.timers.tick(5000); await turn()
+  assert.equal(settled, false)
+  f.reap(f.children[0]); await exchanging
+  assert.equal(await held, 'result')
 })
 
 test('exchange retains actual request completion and OS/pipe close before the next generation', async t => {
