@@ -73,6 +73,9 @@ test('parent requeues only matching new proof and resumes that saved ID on a lat
   assert.equal((await direct.receipts.dispatchSaved(first.delivery_id)).delivery, 'queued')
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(calls, 1)
+  // #3414: a not-started refusal waits 1 s before its next ask; end the wait here instead of sleeping (the timer would also drain by itself).
+  assert.ok(direct.receipts.backoff.get(first.delivery_id)?.notBefore > Date.now())
+  direct.receipts.backoff.delete(first.delivery_id)
   mode = 'ready'
   const resumed = await direct.receipts.drain()
   assert.equal(resumed[0].delivery_id, first.delivery_id)
