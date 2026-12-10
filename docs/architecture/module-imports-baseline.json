@@ -61,7 +61,6 @@
     "src/application-services.mjs -> src/usage/notifications.mjs",
     "src/application-services.mjs -> src/web-gateway-release.mjs",
     "src/application-services.mjs -> src/workspace/http-api.mjs",
-    "src/approval-box-extension-locks.mjs -> src/module-locks.mjs",
     "src/approval-box-parent-process.mjs -> src/approval-box-extension-ipc.mjs",
     "src/approval-box-parent-process.mjs -> src/approval-box-extension-protocol.mjs",
     "src/auth-mediation-caller-sockets.mjs -> src/auth-mediation-relay.mjs",

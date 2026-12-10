@@ -6,7 +6,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| 中身 | `json-file`（JSON の読み書き）、`http-response`（HTTP 応答）、`runtime-home`（実行ホームのパス）、`seat-process` / `seat-command` / `resume-policy`（席の起動コマンド）、`module-ipc` / `module-streams` / `module-ready-probe`（子 module との IPC・ストリーム・準備確認） |
+| 中身 | `json-file`（JSON の読み書き）、`http-response`（HTTP 応答）、`runtime-home`（実行ホームのパス）、`seat-process` / `seat-command` / `resume-policy`（席の起動コマンド）、`module-ipc` / `module-streams` / `module-ready-probe` / `module-locks`（子 module との IPC・ストリーム・準備確認・ロック検査） |
 | 入る条件 | 複数の機能が使う。状態を持たない。業務の判断を含まない。module-kit の外を import しない |
 | 使い方 | どの機能も直接 import してよい。module.json の `uses` には書かず、接続線にも出さない |
 | import の規則 | `test/module-imports.test.mjs` が module-kit への import を許す。module-kit 自身が外を import すると同じ試験が落ちる |
