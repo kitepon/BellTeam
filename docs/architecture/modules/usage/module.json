@@ -164,7 +164,6 @@
     "src/usage-entry.mjs",
     "src/card-timelines.mjs",
     "src/server-address.mjs",
-    "src/usage-install-plan.mjs",
     "src/usage/vendor/login-billing-home.mjs",
     "src/usage-parent-effects.mjs",
     "src/usage/secret-credentials.mjs",

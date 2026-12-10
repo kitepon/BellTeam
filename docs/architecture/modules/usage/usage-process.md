@@ -263,10 +263,6 @@ Root appoints Molly temporarily for this two-contact correction; permanent owner
 | onboarding.prepareStartup | Existing system-authorized `{botId}` → await existing registry refresh → exact current identity lookup → existing onboarding instruction append | Fresh absent target remains BOT_NOT_FOUND; refresh failure propagates without cached fallback. No native/config/delivery state changes. |
 | members.read effect admission | Existing closed empty params/root context additionally permits ONLY onboarding.prepareStartup | Existing context, actor authority, inherited members lease and result validation remain mandatory. Other root methods gain no permission. |
 
-## Install plan entry (registered 2026-12-10, Trony ruling base-gaps t14)
+## Files registered to usage (2026-12-10, Trony ruling base-gaps t14)
 
-| Function | Public input/output | Failure boundary |
-| --- | --- | --- |
-| `src/usage-install-plan.mjs` `usageInstallPlan(normal, current)` | Pure call into the runtime's `web-gateway-install-plan` with component `usage`; run as a script it reads `[encodedNormal, current]` JSON on stdin and prints the plan JSON (`$` doubled on the wire). Called by `scripts/install-usage-release.py`. | Any bad input prints `USAGE_INSTALL_MODEL_INVALID` to stderr and exits 1; no state is read or written. |
-
-Also owned here now: `src/card-timelines.mjs` (card display rows for owner questions and secret requests; see support-and-runtime.md), `src/server-address.mjs` (server URL validation for subscriptions and notifications; used by usage and by integration), `src/usage/vendor/login-billing-home.mjs` (vendored home part, see app-sessions.md).
+`src/card-timelines.mjs` (card display rows for owner questions and secret requests; see support-and-runtime.md), `src/server-address.mjs` (server URL validation for subscriptions and notifications; also used by integration), `src/usage/vendor/login-billing-home.mjs` (vendored home part, see app-sessions.md). `src/usage-install-plan.mjs` is runtime's installer plan (same family as every other <module>-install-plan.mjs), not usage's.
