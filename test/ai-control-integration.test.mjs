@@ -7,7 +7,6 @@ import { once } from 'node:events'
 import { AiControl, aiControlError, stopRegisteredWork } from '../src/ai-control.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { BotRegistry } from '../src/bot-registry.mjs'
-import { RoomRegistry } from '../src/room-registry.mjs'
 import { BotScheduler, runShellCommand } from '../src/scheduler.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
@@ -166,34 +165,33 @@ test('合成commandのprocess groupを終了させ、終了と消失を確認す
   assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' })
 })
 
-test('停止中のBot/room予定は実行せず、解除前の期限を飛ばして新しい予定から再開する', async t => {
+test('停止中のBot予定は実行せず、解除前の期限を飛ばして新しい予定から再開する', async t => {
   const root = await directory(t), before = new Date('2026-10-21T00:00:00Z')
   const seed = join(root, 'seed.json'); let sequence = 0
   await writeFile(seed, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [{ id: 'bot-a', displayName: 'A', session: 'bot-a', harness: 'codex', project: root }] }))
   const registry = new BotRegistry({ seedPath: seed, botsRoot: join(root, 'bots'), now: () => before, id: () => `schedule-${++sequence}` })
   await registry.initialize()
-  const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots: registry, now: () => before, id: () => `schedule-${++sequence}`, roomId: () => 'room-a' })
-  await rooms.initialize(); await rooms.create({ name: 'fixture', memberIds: ['bot-a'] })
-  for (const [owner, id] of [[registry, 'bot-a'], [rooms, 'room-a']]) {
+  // Room schedules are retired (members #3266): the scheduler has no room source, so only the Bot's schedules resume.
+  for (const [owner, id] of [[registry, 'bot-a']]) {
     await owner.setSchedule(id, { kind: 'once', at: '2026-10-21T00:05:00Z', prompt: 'old' })
     await owner.setSchedule(id, { kind: 'cron', expression: '* * * * *', timezone: 'UTC', prompt: 'repeat' })
     await owner.setSchedule(id, { kind: 'once', at: '2026-10-21T00:12:00Z', prompt: 'new' })
   }
   let paused = true; const sent = []
-  const scheduler = new BotScheduler({ registry, rooms, paused: () => paused,
-    messenger: { async sendmessage(value) { sent.push(value.message) } }, roomMessenger: { async sendroommessage(value) { sent.push(value.message) } },
+  const scheduler = new BotScheduler({ registry, paused: () => paused,
+    messenger: { async sendmessage(value) { sent.push(value.message) } },
   })
   await scheduler.runDue(new Date('2026-10-21T00:10:01Z')); assert.deepEqual(sent, [])
   await scheduler.prepareResume(new Date('2026-10-21T00:10:00Z'))
   paused = false
   await scheduler.runDue(new Date('2026-10-21T00:10:01Z')); assert.deepEqual(sent, [])
-  for (const [owner, id] of [[registry, 'bot-a'], [rooms, 'room-a']]) {
+  for (const [owner, id] of [[registry, 'bot-a']]) {
     const schedules = await owner.listSchedules(id)
     assert.equal(schedules[0].enabled, false); assert.equal(schedules[0].lastRunAt, null)
     assert.equal(schedules[1].lastRunAt, null); assert.equal(schedules[1].nextRunAt, '2026-10-21T00:11:00.000Z')
   }
   await scheduler.runDue(new Date('2026-10-21T00:12:01Z'))
-  assert.equal(sent.length, 4); assert.equal(sent.some(value => value.includes('old')), false)
+  assert.equal(sent.length, 2); assert.equal(sent.some(value => value.includes('old')), false)
   await registry.setSchedule('bot-a', { kind: 'once', at: '2026-10-21T00:05:00Z', prompt: 'newly-created-past' })
   await scheduler.runDue(new Date('2026-10-21T00:12:02Z'))
   assert.equal(sent.at(-1).includes('newly-created-past'), true)
