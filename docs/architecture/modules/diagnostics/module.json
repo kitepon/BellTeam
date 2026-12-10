@@ -20,6 +20,7 @@
     "src/diagnostics-protocol.mjs",
     "src/diagnostics-ipc.mjs",
     "src/diagnostics-entry.mjs",
+    "src/diagnostics-install-plan.mjs",
     "scripts/probe-diagnostics-runtime.mjs"
   ]
 }
