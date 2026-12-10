@@ -147,6 +147,7 @@ struct BotSettingsRequest: Encodable {
         try body.encode(value.profileText, forKey: .profileText)
         try body.encode(value.personality, forKey: .personality)
         try body.encode(value.speechStyle, forKey: .speechStyle)
+        // position only: servers before the job-title release refuse unknown profile keys, and the contract accepts position on every version.
         try body.encode(value.position, forKey: .position)
         try body.encode(value.role, forKey: .role)
         try body.encode(value.color, forKey: .color)

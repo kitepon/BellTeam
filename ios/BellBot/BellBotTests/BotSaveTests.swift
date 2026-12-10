@@ -243,6 +243,14 @@ final class BotSaveTests: XCTestCase {
         XCTAssertEqual(fixture.methods, ["PATCH", "GET"])
     }
 
+    func testProfileBodySendsPositionOnlyForOldServers() throws {
+        let body = try JSONSerialization.jsonObject(with: JSONEncoder().encode(
+            BotSettingsRequest(settings: newSettings, originalFastMode: false))) as! [String: Any]
+        XCTAssertEqual(body["position"] as? String, newSettings.position)
+        XCTAssertNil(body["assignment"], "job-title前のサーバーは未知のキーを拒否する")
+        XCTAssertNil(body["jobTitleId"])
+    }
+
     func testFastModeIsSentOnlyWhenChanged() throws {
         let unchanged = try JSONSerialization.jsonObject(with: JSONEncoder().encode(
             BotSettingsRequest(settings: newSettings, originalFastMode: false))) as! [String: Any]

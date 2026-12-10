@@ -16,7 +16,10 @@ struct Bot: Decodable, Identifiable, Equatable {
     let profileText: String
     let personality: String
     let speechStyle: String
+    /// 担当 (assignment). The server sends the same value as position; assignment wins when both are present.
     let position: String
+    var jobTitleId: String? = nil
+    var jobTitle: JobTitleRef? = nil
     let role: String
     var avatar: String
     var avatarVersion: String? = nil
@@ -128,7 +131,7 @@ extension Bot {
 extension Bot {
     private enum CodingKeys: String, CodingKey {
         case id, name, displayName, harness, model, reasoningEffort, fastMode, interactionMode, runtimeMode, configurationLocked, color, profileText, personality
-        case speechStyle, position, role, avatar, avatarVersion, avatarLargeVersion, deleting, online, recent, currentWork, account
+        case speechStyle, position, assignment, jobTitleId, jobTitle, role, avatar, avatarVersion, avatarLargeVersion, deleting, online, recent, currentWork, account
         case terminalId, projectRoot, seatLaunch, configurationApplication, harnessNotice, pinnedAt, activeFallback
     }
 
@@ -148,7 +151,9 @@ extension Bot {
         profileText = try c.decode(String.self, forKey: .profileText)
         personality = try c.decode(String.self, forKey: .personality)
         speechStyle = try c.decode(String.self, forKey: .speechStyle)
-        position = try c.decode(String.self, forKey: .position)
+        position = try c.decodeIfPresent(String.self, forKey: .assignment) ?? c.decode(String.self, forKey: .position)
+        jobTitleId = try? c.decodeIfPresent(String.self, forKey: .jobTitleId)
+        jobTitle = try? c.decodeIfPresent(JobTitleRef.self, forKey: .jobTitle)
         role = try c.decode(String.self, forKey: .role)
         avatar = try c.decodeIfPresent(String.self, forKey: .avatar) ?? ""
         avatarVersion = try c.decodeIfPresent(String.self, forKey: .avatarVersion)
