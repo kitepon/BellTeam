@@ -51,6 +51,7 @@ export function directFailureReport(error, context) {
     mcp_error: returnedMcpError(error),
     // BugHub 8c23f7cd: an agent_launch whose answer was lost has no text (private tool); its error type and known-cause tokens name the kind.
     failure: diagnosticFailureDetails(error),
+    ...(context?.evidence && error?.code === 'BOT_LAUNCH_FAILED' ? { evidence: context.evidence, evidence_code: /^[A-Z][A-Z0-9_]{2,63}$/u.test(context.evidence_code ?? '') ? context.evidence_code : null, evidence_effect: ['not_started', 'possible'].includes(context.evidence_effect) ? context.evidence_effect : null, remote_proof: context.remote_proof === true } : {}),
   }) }
 }
 
@@ -127,7 +128,9 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       if (filed.has(key)) return
       filed.add(key)
       if (filed.size > 1000) filed.delete(filed.values().next().value) // shortcut: oldest key forgotten past 1000 deliveries, so a very old retry may file once more
-      report(unknown ? evidence : error, { delivery_id: record.delivery_id, target: record.target, stage, accepted, ...(unknown ? { outcome: 'unknown' } : {}) })
+      // BugHub 3beb1932 (15:53Z, Body stop, SEAT_FORWARD_UNAVAILABLE still filed after #3980): say what the thrown evidence was, so the next row shows why the proof did not apply.
+      report(unknown ? evidence : error, { delivery_id: record.delivery_id, target: record.target, stage, accepted, ...(unknown ? { outcome: 'unknown' } : {}),
+        evidence: evidence === error ? 'same' : 'thrown', evidence_code: evidence?.code, evidence_effect: evidence?.effect, remote_proof: Boolean(evidence?.remoteSeatNotStarted) })
     }
     try {
       // a149c: wait the seat's setup.sh outside the lease, so a cold start's deliveries do not fill the 64 lease slots.
