@@ -124,3 +124,22 @@ test('アカウント台帳の変更は settings topic として流し、全体�
   handlers.close?.()
   events.stopWatching()
 })
+
+test('job-titles topic (members change notice) reaches a subscriber as a global targeted event, not all: true', async () => {
+  let fire
+  const written = [], handlers = {}
+  const events = createMessageEvents({
+    store: { async watch() { return () => {} } },
+    seatApprovals: { watch(listener) { fire = listener; return () => {} } },
+    eventKeepalive: 60000, messageEventWindow: 0,
+  })
+  events.connect({ on(name, handler) { handlers[name] = handler } }, { writeHead() {}, write(chunk) { written.push(chunk) }, writableEnded: false })
+  await events.startMessageWatch()
+  fire({ all: false, topics: ['job-titles'], botIds: [], roomIds: [] })
+  await new Promise(resolve => setTimeout(resolve, 10))
+  const payloads = written.filter(chunk => chunk.startsWith('event: messages')).map(chunk => JSON.parse(chunk.slice(chunk.indexOf('data: ') + 6)))
+  assert.equal(payloads.length, 1)
+  assert.deepEqual([payloads[0].all, payloads[0].topics], [false, ['job-titles']])
+  events.stopWatching()
+  handlers.close()
+})
