@@ -44,3 +44,18 @@
 公開入出力、所有データ、実装・全caller・関連試験、他担当との接点を図で確定する。自分の内部変更が他担当の内部コードや保存データの直接変更を要求しない形へ分離する。共有入口は登録/呼出だけにして、業務処理を自分のmoduleへ移す。変更した図とコード・限定検証結果を一つの差分にする。
 
 - [Previously active conversations after box restart](restart-resume.md): Root-authorized R-resume cold-start selection, existing-resume-only admission and existing summary sender.
+
+## Registered helper files (2026-12-10, Trony's ownership ruling, base-gaps t11)
+
+Each file below is in `module.json` `source`; none adds a port or an import across a module boundary.
+
+| File | What it does | Contract it stays within |
+| --- | --- | --- |
+| `bot-execution-errors.mjs`, `execution-error.mjs`, `returned-mcp-error.mjs`, `stop-failure-report.mjs` | typed delivery/stop errors and the Aiterm `aiterm/execution_error` projection, reduced to closed codes before any report | [wait-contract.md](wait-contract.md) (failure codes), [update-hold.md](update-hold.md) |
+| `session-interruption.mjs` | confirms a session close from Aiterm's receipt for the stop button | stop in [control-details.md](../../control-details.md) |
+| `launch-gate.mjs`, `memory-pressure.mjs`, `memory-budget-record.mjs` | cold-launch memory gate, cgroup reading and its record | [memory-budget.md](memory-budget.md) |
+| `throughline-context.mjs` | reads the seat's Throughline turn count and last handoff for nightly restart and fresh wake | [restart-resume.md](restart-resume.md), scheduler's nightly restart |
+| `ai-control-state-transfer.mjs` | validates the `bellteam.ai-control.v1` bytes (`ai-control.mjs`'s own schema) that runtime's server-state transfer carries across a swap; called by runtime only | schema owner validates its own file; runtime owns the transfer |
+| `cursor-models.mjs` | strips efforts from the Cursor CLI model catalog; no src caller today (only `test/cursor-models.test.mjs`; boundary-details.md line 35) | model candidates, configuration |
+
+Not registered: `execution-install-plan.mjs` is the installer plan of the execution artifact, built on runtime's `web-gateway-install-plan.mjs` (Molly) and referenced only by runtime's install-plan test and the real-boundary helper; it belongs to runtime.
