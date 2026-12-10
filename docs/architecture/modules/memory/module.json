@@ -22,6 +22,7 @@
     "src/memory-search.mjs",
     "src/memory/factory.mjs",
     "src/memory/dispatcher.mjs",
-    "src/memory/state-compatibility.mjs"
+    "src/memory/state-compatibility.mjs",
+    "src/memory-install-plan.mjs"
   ]
 }
