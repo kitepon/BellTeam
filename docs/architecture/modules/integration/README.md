@@ -1144,3 +1144,24 @@ Application services reuse `directMessages.receipts.store` for direct timeline/t
 ## Durable updater jobs and restart-limit visibility
 
 Canonical common function/data-flow and API contract: [update-jobs.md](update-jobs.md). Runtime owns disk jobs/client/probe/detector; Signal owns the closed problem projection and existing diagnostics writer; common assembly forwards their stored values.
+
+## 結合入口が持つ付随ファイル（2026-12-10 割り当て）
+
+本体の組立（application-services / application-runtime / http-server / mcp-tools）が直接呼ぶだけの小さな入口を、このモジュールが持つ。中身の契約は呼び先の担当にあり、ここは配線だけ。
+
+| ファイル | 役割 | 呼び元 | 契約の正本 |
+|---|---|---|---|
+| src/application-features.mjs | usage の application-features を本体へ再公開する薄い入口 | application-runtime | usage/app-sessions.md |
+| src/bughub-security.mjs | BugHub のセキュリティ記録口へ、鍵と呼んだ席を付けて送る道具 | mcp-tools, application-runtime | BugHub の契約（/api/security/v1） |
+| src/container-memory-control.mjs | コンテナの memory 上限の読み書き（4〜1024 GB） | http-application-api, application-services | このモジュール（コンテナ memory 上限） |
+| src/http-goal-api.mjs | ゴールの HTTP 入口（create/edit/pause/resume/clear）。実体は注入された service | http-server | 注入された service の持ち主（この入口は経路と入力検査だけ） |
+| src/http-seat-approvals-api.mjs | 席の承認待ちへの Owner の回答入口。内部ポートは 403 | http-server | execution/seat-approvals.md |
+| src/mcp-schema.mjs | MCP 道具の引数 schema と鍵検査の共通部品 | mcp-tools ほか | なし（部品） |
+| src/room-row-fan-in.mjs | 本体が持つ機械席の行と Owner カードを、席のいる各ルームの統合ログへ追記 | application-services | conversation（rooms.md） |
+| src/source-history.mjs | image の build 元 commit 履歴の読み出し（旧版 row 拒否に使う） | update-module-catalog | runtime/module-process.md |
+| src/vendor/login-billing-home-guard.mjs | 取り込み済みの @kitepon/login-billing 0.19.3 ガード（改変しない） | home-login-front | usage/app-sessions.md |
+| package.json | 本体の依存と npm scripts | 全体 | なし |
+| .github/workflows/*（publish-server-image と publish-auth-mediation は distribution） | 配布の publish / promote / verify の実行定義。入口は各 workflow の dispatch | GitHub | distribution/update-catalog.md |
+
+src/distribution-profile.mjs は distribution が持つ（開発者向け profile。一般配布物は distribution/server/distribution-profile.mjs）。
+
