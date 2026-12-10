@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { BotRegistry, normalizeSchedule } from '../src/bot-registry.mjs'
-const CLAUDE = `@AGENTS.md\n\n${await readFile(new URL('../config/common-claude.md', import.meta.url), 'utf8')}`
+const CLAUDE = '@AGENTS.md'
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-bots-'))

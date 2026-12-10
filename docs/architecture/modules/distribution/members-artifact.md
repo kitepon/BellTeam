@@ -19,7 +19,7 @@ flowchart LR
 
 固定entryはpayload/src/members-entry.mjs、linux amd64/arm64、Node26/parentProtocol1。runtime.stateCompatibilityは作者src/members/state-compatibility.mjsのMEMBERS_STATE_COMPATIBILITYを完全一致で収録する。現既形式のbotProfileSchema/scheduleSchema/ownerProfileSchema/deletionReceiptSchema/userRulesEncoding/initializedMarkerだけを持ち、未知field/値/不足を拒否する。作者最終source/commit/hashを署名前に照合し、仮schema名やmigration許可を作らない。producerは固定sourceの同exportを読み一致assert、verifierは署名後もpayload JSを実行せず同じ固定値を検査する。
 
-membersのsrc/package/lock/clean production依存に、本文生成が読むpayload/config/common-agents.mdと、Claude席だけが読むpayload/config/common-claude.md（本文はmembers所有、書込はruntimeのwriter）を必須収録する。実Owner/rules/Bot予定/私有state/HOME/envは収録しない。全file path/bytes/SHA256と既512MiB/20000file等上限、link/越境/重複拒否を維持する。
+membersのsrc/package/lock/clean production依存に、本文生成が読むpayload/config/common-agents.mdを必須収録する。実Owner/rules/Bot予定/私有state/HOME/envは収録しない。全file path/bytes/SHA256と既512MiB/20000file等上限、link/越境/重複拒否を維持する。
 
 署名policyは固定repo kitepon/BellTeam/ID1404510084/main/SLSAv1/publish-members.ymlと既trustroot。root承認archive/source/signerの3期待値を用い、Web/通知のpolicyや署名をmembersへ流用しない。package-members.py/verify-members.pyは既共通内部処理の固定members入口だけを公開する。
 

@@ -31,10 +31,9 @@ export class ProjectFiles {
     const memoryPath = join(profile.project, 'memory', 'previous-session.md')
     const shortTermMemory = await exists(memoryPath) ? (await readFile(memoryPath, 'utf8')).trim() : ''
     const body = await composeProjectInstructions(profile.project, renderBotInstructions(profile, shortTermMemory))
-    const claude = `@AGENTS.md\n\n${await readFile(new URL('../config/common-claude.md', import.meta.url), 'utf8')}`
     await Promise.all([
       writeFile(join(profile.project, 'AGENTS.md'), body, { mode: 0o644 }),
-      writeFile(join(profile.project, 'CLAUDE.md'), claude, { mode: 0o644 }),
+      writeFile(join(profile.project, 'CLAUDE.md'), '@AGENTS.md', { mode: 0o644 }),
     ])
   }
 

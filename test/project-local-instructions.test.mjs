@@ -10,7 +10,7 @@ import { createMembersDispatcher } from '../src/members/dispatcher.mjs'
 import { operateMembersProject } from '../src/members-project-files.mjs'
 import { OwnerProfile } from '../src/owner-profile.mjs'
 import { UserRules } from '../src/user-rules.mjs'
-const CLAUDE = `@AGENTS.md\n\n${await readFile(new URL('../config/common-claude.md', import.meta.url), 'utf8')}`
+const CLAUDE = '@AGENTS.md'
 
 async function fixture(t) {
   const root = await mkdtemp(join(process.cwd(), '.local-instructions-'))
