@@ -521,6 +521,7 @@
   <data name="JobTitles_Decided" xml:space="preserve"><value>За цим запитом уже є рішення.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>Посади</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>Правила посад і запити на зміни</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>Заявок: {0}</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Обов’язок</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Типовий одержувач</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Видалити кімнату</value></data>

@@ -521,6 +521,7 @@
   <data name="JobTitles_Decided" xml:space="preserve"><value>ਇਸ ਬੇਨਤੀ ਦਾ ਫ਼ੈਸਲਾ ਹੋ ਚੁੱਕਾ ਹੈ।</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>ਅਹੁਦੇ</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>ਅਹੁਦਿਆਂ ਦੇ ਨਿਯਮ ਤੇ ਬਦਲਾਅ ਬੇਨਤੀਆਂ</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>{0} ਬੇਨਤੀਆਂ</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>ਜ਼ਿੰਮਾ</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>ਮੂਲ ਪ੍ਰਾਪਤਕਰਤਾ</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>ਰੂਮ ਮਿਟਾਓ</value></data>

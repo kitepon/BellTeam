@@ -521,6 +521,7 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="JobTitles_Decided" xml:space="preserve"><value>Denne forespørselen er allerede avgjort.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>Roller</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>Regler for roller og endringsforespørsler</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>{0} søknader</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Ansvar</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Standardmottaker</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Slett rom</value></data>

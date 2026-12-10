@@ -521,6 +521,7 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="JobTitles_Decided" xml:space="preserve"><value>Bu talep zaten karara bağlandı.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>Unvanlar</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>Unvan kuralları ve değişiklik talepleri</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>{0} başvuru</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Atama</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Varsayılan alıcı</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Odayı sil</value></data>

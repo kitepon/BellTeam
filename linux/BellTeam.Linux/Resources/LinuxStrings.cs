@@ -523,6 +523,7 @@ internal static class LinuxStrings
     public static string JobTitles_Decided => Get("JobTitles_Decided");
     public static string JobTitles_PageTitle => Get("JobTitles_PageTitle");
     public static string JobTitles_PageDetail => Get("JobTitles_PageDetail");
+    public static string JobTitles_Badge(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("JobTitles_Badge"), a0);
     public static string MemberEditors_Assignment => Get("MemberEditors_Assignment");
     public static string MemberEditors_Build_DefaultBot => Get("MemberEditors_Build_DefaultBot");
     public static string MemberEditors_Build_24 => Get("MemberEditors_Build_24");

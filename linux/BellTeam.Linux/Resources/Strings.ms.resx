@@ -521,6 +521,7 @@ Proses menutup pemberitahuan juga gagal. {0}</value></data>
   <data name="JobTitles_Decided" xml:space="preserve"><value>Permohonan ini telah diputuskan.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>Jawatan</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>Peraturan jawatan dan permohonan perubahan</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>{0} permohonan</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Tugas</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Destinasi lalai</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Padam bilik</value></data>

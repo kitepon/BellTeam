@@ -184,7 +184,7 @@ public sealed class MemberEditorView : EditorFormView
         this.workspace = workspace; this.id = id; this.manageTerminals = manageTerminals ?? (() => { });
         workspace.RosterChanged += RosterChanged;
     }
-    public override void Dispose() { workspace.RosterChanged -= RosterChanged; terminal?.Dispose(); base.Dispose(); }
+    public override void Dispose() { workspace.JobTitlesChanged -= JobTitlesNotice; workspace.RosterChanged -= RosterChanged; terminal?.Dispose(); base.Dispose(); }
     internal MemberTerminalSection Terminal => terminal;
     private bool DeletionPending => id is not null && workspace.BotDeletionPending(id);
     private bool Locked => DeletionPending || deletionUnconfirmed;
@@ -208,15 +208,18 @@ public sealed class MemberEditorView : EditorFormView
         catch (Exception error) { loading.Text = error.Message; loading.Foreground = Red; }
     }
 
+    private void JobTitlesNotice() => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = LoadJobTitlesAsync(workspace.Management));
     private async Task LoadJobTitlesAsync(ManagementApi api)
     {
         try
         {
             var titles = (await JobTitles.ListAsync(api.Api, Token)).Titles; Token.ThrowIfCancellationRequested();
             var options = new List<FormOption> { new("", LinuxStrings.JobTitles_None) }; options.AddRange(titles.Select(title => new FormOption(title.Id, title.Name)));
-            jobTitle = Popup(LinuxStrings.MemberEditors_Build_2, options, original.JobTitleId ?? "");
+            // A change notice reads again: the choice the Owner already made stays; one whose title was deleted falls back to none.
+            var chosen = jobTitle?.SelectedId() ?? original.JobTitleId ?? "";
+            jobTitle = Popup(LinuxStrings.MemberEditors_Build_2, options, options.Any(option => option.Id == chosen) ? chosen : "");
             jobTitle.SelectionChanged += (_, _) => Edited();
-            jobTitleHost.Children.Add(Labeled(LinuxStrings.MemberEditors_Build_2, jobTitle));
+            jobTitleHost.Children.Clear(); jobTitleHost.Children.Add(Labeled(LinuxStrings.MemberEditors_Build_2, jobTitle));
         }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
         catch (Exception error) { errorText = JobTitleText.Error(error); RenderNotices(); }
@@ -237,7 +240,7 @@ public sealed class MemberEditorView : EditorFormView
         }
         member.Add(Row(nameField.Element)); member.Add(Row(positionField.Element));
         // A job title is changed with PUT /api/bots/:id/job-title, never in the profile save; shown only for a saved member on a server that has them.
-        if (id is not null && original.JobTitleId is not null) { member.Add(jobTitleHost); InitialLoads.Add(LoadJobTitlesAsync(api)); }
+        if (id is not null && original.JobTitleId is not null) { member.Add(jobTitleHost); InitialLoads.Add(LoadJobTitlesAsync(api)); workspace.JobTitlesChanged += JobTitlesNotice; }
         member.Add(Labeled(LinuxStrings.MemberEditors_Build_3, color));
         name.TextChanged += (_, _) => { avatar?.SetIdentity(name.Text ?? "", color.SelectedId() ?? "violet"); Edited(); }; position.TextChanged += (_, _) => Edited();
         color.SelectionChanged += (_, _) => { avatar?.SetIdentity(name.Text ?? "", color.SelectedId() ?? "violet"); Edited(); };

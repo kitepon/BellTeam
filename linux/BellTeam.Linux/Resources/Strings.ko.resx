@@ -521,6 +521,7 @@
   <data name="JobTitles_Decided" xml:space="preserve"><value>이 요청은 이미 처리되었습니다.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>직책</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>직책별 규칙과 변경 요청</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>신청 {0}건</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>담당</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>기본 전송 대상</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>룸 삭제</value></data>

@@ -521,6 +521,7 @@
   <data name="JobTitles_Decided" xml:space="preserve"><value>या अर्जावर आधीच निर्णय झाला आहे.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>पदे</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>पदानुसार नियम आणि बदलांचे अर्ज</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>{0} अर्ज</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>नेमणूक</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>डीफॉल्ट प्राप्तकर्ता</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>रूम हटवा</value></data>

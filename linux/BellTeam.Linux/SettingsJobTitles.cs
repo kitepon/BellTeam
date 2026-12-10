@@ -16,6 +16,8 @@ internal static class JobTitleText
 
 public sealed partial class SettingsWindow
 {
+    // Render seam (--render-page settings-JobTitles-edit): opens the edit form once the page has read.
+    internal static bool RenderJobTitleForm;
     // 役職: pending requests (the server's diff and affected members; approve / reject / all at once) and the master list (human direct edit, baseVersion on every write).
     private async Task JobTitlesPageAsync(CancellationToken token)
     {
@@ -58,6 +60,7 @@ public sealed partial class SettingsWindow
         void Render(JobTitleList list, JobTitleRequest[] requests)
         {
             content.Children.Clear();
+            if (RenderJobTitleForm) { RenderJobTitleForm = false; editing = list.Titles.FirstOrDefault()?.Id; creating = editing is null; }
             if (notice is not null) content.Children.Add(Banner(notice));
             var api = workspace.Management.Api;
             content.Children.Add(Text(LinuxStrings.JobTitles_Requests, 13, Secondary, FontWeight.SemiBold, new Thickness(0, 14, 0, 0)));
@@ -96,7 +99,10 @@ public sealed partial class SettingsWindow
             if (editing is null && !creating) { var add = Capsule(LinuxStrings.JobTitles_Add, Violet, Brushes.White, 8, 13, new Thickness(14, 8, 14, 8)); add.Click += (_, _) => { creating = true; Render(list, requests); }; add.Margin = new Thickness(0, 14, 0, 0); add.HorizontalAlignment = HorizontalAlignment.Left; content.Children.Add(add); return; }
             var current = list.Titles.FirstOrDefault(title => title.Id == editing);
             var name = Field(LinuxStrings.JobTitles_Name, current?.Name ?? ""); var body = Field(LinuxStrings.JobTitles_Rules, current?.Rules ?? "", multiline: true, minHeight: 200);
-            var form = new StackPanel(); form.Children.Add(name.Element); form.Children.Add(body.Element);
+            var form = new StackPanel();
+            // The hint shows only while a field is empty, so each field carries its own label.
+            form.Children.Add(Text(LinuxStrings.JobTitles_Name, 12, Secondary, FontWeight.SemiBold)); form.Children.Add(name.Element);
+            form.Children.Add(Text(LinuxStrings.JobTitles_Rules, 12, Secondary, FontWeight.SemiBold, new Thickness(0, 10, 0, 0))); form.Children.Add(body.Element);
             var save = Action(LinuxStrings.EditorForm_SaveLabel_1, () => _ = ActAsync(async () =>
             {
                 if (current is null) await JobTitles.CreateAsync(api, (name.Box.Text ?? "").Trim(), body.Box.Text ?? "", list.Version, token);
@@ -106,6 +112,9 @@ public sealed partial class SettingsWindow
             form.Children.Add(Buttons(save, Action(LinuxStrings.JobTitles_Cancel, () => { editing = null; creating = false; Render(list, requests); })));
             var formCard = Card(form); formCard.Margin = new Thickness(0, 14, 0, 0); content.Children.Add(formCard);
         }
+        // The change notice reads the page again, but never over an open form or a running write.
+        void Live() { if (!Busy && editing is null && !creating) _ = LoadAsync(); }
+        JobTitlesLive += Live; token.Register(() => JobTitlesLive -= Live);
         await LoadAsync();
     }
 }

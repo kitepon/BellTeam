@@ -521,6 +521,7 @@ Afslutning af notifikationer kunne heller ikke fuldføres. {0}</value></data>
   <data name="JobTitles_Decided" xml:space="preserve"><value>Denne anmodning er allerede afgjort.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>Roller</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>Regler pr. rolle og ændringsanmodninger</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>Ansøg. {0}</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Ansvar</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Standardmodtager</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Slet rum</value></data>
