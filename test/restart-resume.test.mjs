@@ -132,6 +132,42 @@ for (const sendFails of [false, true]) test(`refused resume asks for one fresh c
   else assert.equal(JSON.parse(rows[0].diagnostic_log).continuation, 'failed')
 })
 
+test('a resume refusal that carries its code only in the message is reported with that code (BugHub d23c7c27)', async t => {
+  const { Diagnostics } = await import('../src/diagnostics.mjs')
+  const root = await mkdtemp(join(tmpdir(), 'restart-msgcode-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const activity = new CurrentWork({ activityPath: join(root, 'execution-activity.json') })
+  activity.startedActivity('bot-active', 'codex-cli', 'bot-active', { session_id: 'bot-active', launch_id: 'a'.repeat(32) })
+  await activity.activityQueue
+  const diagnostics = new Diagnostics(join(root, 'diagnostics.json')); await diagnostics.initialize()
+  const bots = new Map([['bot-active', { id: 'bot-active', session: 'bot-active', harness: 'codex', project: root }]])
+  const dispatcher = createExecutionDispatcher({ generation: 'one', ports: {
+    native: { launchOptions: async () => ({}), call: async tool => {
+      if (tool === 'pty_list') return { content: [] }
+      throw new Error('aiterm: AGENT_RESUME_FAILED: PRIVATE_BODY_STACK')
+    } }, bots, rooms: {}, membersAdmission: new MembersAdmission(),
+    configurationStorage: { root: join(root, 'intents'), ownerUid: process.getuid() },
+    access: { assertWorkAllowed() {} }, diagnostics: { record: report => diagnostics.record(report) }, observer: { report() {} },
+  } })
+  t.after(async () => { await dispatcher.control('quiesce'); await dispatcher.control('exit') })
+  await dispatcher.control('initialize')
+  for (let i = 0; i < 100 && !(await diagnostics.list()).length; i++) await new Promise(resolve => setTimeout(resolve, 1))
+  const rows = await diagnostics.list()
+  assert.equal(JSON.parse(rows[0].diagnostic_log).error_code, 'AGENT_RESUME_FAILED')
+  assert.ok(!JSON.stringify(rows).includes('PRIVATE_BODY_STACK'))
+})
+
+test('AGENT_RESUME_FAILED from agent_launch keeps the phase and the vendor startup tokens (BugHub d23c7c27)', async () => {
+  const client = new AitermClient()
+  client.client = { request: async () => ({ tools: [{ name: 'agent_launch', inputSchema: { properties: { require_existing_resume: { type: 'boolean' } } } }] }),
+    callTool: async () => ({ isError: true, content: [], _meta: { 'aiterm/resume_error': { schema: 'aiterm.agent-resume-error.v1', code: 'AGENT_RESUME_FAILED',
+      phase: 'vendor_start', readiness: { status: 'blocked', reason: 'harness_exited' },
+      vendor_reason: { harness: 'claude-machine', result: { subtype: 'error_during_execution', num_turns: 0, terminal_reason: 'x', errors: 'PRIVATE TEXT' }, machine_exited: true, startup_error_results: 3 } } } }) }
+  await assert.rejects(client.call('agent_launch', { session_name: 'active', require_existing_resume: true }), error =>
+    JSON.stringify(error.resumeFailure) === JSON.stringify({ phase: 'vendor_start', readiness: 'harness_exited', subtype: 'error_during_execution', turns: 0, terminal: 'x', startup_errors: 3, exited: true })
+    && !JSON.stringify(error.resumeFailure).includes('PRIVATE'))
+})
+
 test('a save queued before a handover runs after it as a no-op, not RESTART_ACTIVITY_UNAVAILABLE (BugHub af20e350)', async t => {
   const root = await mkdtemp(join(tmpdir(), 'restart-handover-'))
   t.after(() => rm(root, { recursive: true, force: true }))
