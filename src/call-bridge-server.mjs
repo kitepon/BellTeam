@@ -28,7 +28,8 @@ export function createCallBridgeServer({ bots, messenger }) {
         await bots.refresh?.()
         const members = [...bots.values()].map(bot => ({
           system: 'bellteam', id: bot.id, name: bot.name,
-          ...(bot.position ? { title: bot.position } : {}),
+          ...(bot.jobTitle?.name ? { title: bot.jobTitle.name } : {}),
+          ...((bot.assignment ?? bot.position) ? { assignment: bot.assignment ?? bot.position } : {}),
           ...(bot.role ? { role: bot.role } : {}),
         }))
         return json(response, 200, { schema: 'bellteam.call-directory.v1', members })

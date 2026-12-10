@@ -70,7 +70,7 @@ HTTPの`POST /api/rooms/:id/messages`（`http-room-api.mjs`、会話の所有）
 
 ### 自動の宛先（Jev）
 
-`chooseRoomMember({room, message, members, defaultBotId})`は、メンバーの名前・役職・役割（`defaultBotId`は窓口・統括と印を付ける）に照らして、オーナーのメッセージの担当が一人に決まるかを問う（`clear`）と、誰の役割かを選ぶ（`owner`）。旧「続けるか」の問いは無い。`clear`が0.6未満、所有者が不正、HTTPや例外、キー無し、メンバーが一人、自動選択の無効のどれでも、`defaultBotId`へ送る（`jev-fallback`）。止めない・捨てない。
+`chooseRoomMember({room, message, members, defaultBotId})`は、メンバーの名前・役職（`jobTitle.name`）・担当（`assignment`、旧`position`は別名を外すまで同値で残す）・役割（`defaultBotId`は窓口・統括と印を付ける。役職ではなく部屋の既定で決まる）に照らして、オーナーのメッセージの担当が一人に決まるかを問う（`clear`）と、誰の役割かを選ぶ（`owner`）。旧「続けるか」の問いは無い。`clear`が0.6未満、所有者が不正、HTTPや例外、キー無し、メンバーが一人、自動選択の無効のどれでも、`defaultBotId`へ送る（`jev-fallback`）。止めない・捨てない。
 
 Ownerの部屋投稿の任意`reply_to`（部屋の行のid）は、直接送信の`reply_to`として宛先へ渡る。引用の原本は部屋の統合ログの行から引く（[reply.md](reply.md)）。
 

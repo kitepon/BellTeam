@@ -256,7 +256,7 @@ export class BellTeamMessenger extends ConversationWriter {
     const from = `call-bridge:${sourceSystem}:${sourceId}`
     await this.requireAccess({ from, target })
     const deliveryId = this.deliveryId()
-    const identity = { id: from, name: sourceLabel, position: sourceSystem, role: '通話相手' }
+    const identity = { id: from, name: sourceLabel, system: sourceSystem, position: sourceSystem, role: '通話相手' }
     const record = {
       schema: 'bellteam.direct-message.v1', delivery_id: deliveryId, at: this.now(),
       from, target, from_identity: identity, target_identity: memberIdentity(this.bots, target),
@@ -459,7 +459,7 @@ function callEnvelope(record) {
   const party = record.call_event === 'session.reply' ? 'local' : 'member'
   const replyHint = record.call_reply_required === false ? ''
     : `\n\n返信する時は call-bridge MCP の call_send に session_id=${record.session_id}、from_party=${party} を指定して。`
-  return `「${identity.name}」（${identity.position}:${record.from.split(':').slice(2).join(':')}）から通話が届いています。session_id=${record.session_id}${record.call_seq == null ? '' : ` seq=${record.call_seq}`}\n\n${record.message}${replyHint}`
+  return `「${identity.name}」（${identity.system ?? identity.position}:${record.from.split(':').slice(2).join(':')}）から通話が届いています。session_id=${record.session_id}${record.call_seq == null ? '' : ` seq=${record.call_seq}`}\n\n${record.message}${replyHint}`
 }
 
 function validateImage(image) {

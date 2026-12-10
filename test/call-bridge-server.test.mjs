@@ -59,7 +59,7 @@ test('socketのchmod失敗は待受とsocketを片付け、元の例外を返す
 test('通話電話帳をUNIXソケットで提供し、外部発信者を本人として偽装せずBotへ配送する', async () => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-call-'))
   const socketPath = join(root, 'bridge.sock')
-  const bot = { id: 'bot-a', name: 'トロニー', position: 'GrokBotBridge整備', role: '電子工学' }
+  const bot = { id: 'bot-a', name: 'トロニー', position: 'GrokBotBridge整備', assignment: 'GrokBotBridge整備', jobTitle: { id: 'jt-general', name: '一般' }, role: '電子工学' }
   const bots = new Map([[bot.id, bot]])
   const sent = []
   const messenger = new BellTeamMessenger({
@@ -70,7 +70,7 @@ test('通話電話帳をUNIXソケットで提供し、外部発信者を本人�
   try {
     const directory = await call(socketPath, 'GET', '/v0/directory')
     assert.equal(directory.status, 200)
-    assert.deepEqual(directory.body.members, [{ system: 'bellteam', id: 'bot-a', name: 'トロニー', title: 'GrokBotBridge整備', role: '電子工学' }])
+    assert.deepEqual(directory.body.members, [{ system: 'bellteam', id: 'bot-a', name: 'トロニー', title: '一般', assignment: 'GrokBotBridge整備', role: '電子工学' }])
     const delivered = await call(socketPath, 'POST', '/v0/deliver', {
       schema: 'call-bridge.delivery.v1', event: 'session.message', session_id: 'session-1',
       target_id: 'bot-a', source_system: 'grokbot', source_id: 'grok-1', source_label: 'ラピ',
@@ -83,6 +83,7 @@ test('通話電話帳をUNIXソケットで提供し、外部発信者を本人�
     const records = (await readFile(join(root, 'messages.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse)
     assert.equal(records[0].from, 'call-bridge:grokbot:grok-1')
     assert.equal(records[0].from_identity.name, 'ラピ')
+    assert.equal(records[0].from_identity.system, 'grokbot')
     assert.equal(records[0].target, 'bot-a')
     const reply = await call(socketPath, 'POST', '/v0/deliver', {
       schema: 'call-bridge.delivery.v1', event: 'session.reply', session_id: 'session-1', seq: 2,
