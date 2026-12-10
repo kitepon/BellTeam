@@ -35,6 +35,8 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     validateMembersEffectResult(method, value)
     return value
   }
+  // Antigravity truncates one rule file at 24,000 B: runtime cuts the composed project body (job-titles.md).
+  const split = profile => profile.harness === 'antigravity' ? { split: 'antigravity' } : {}
   const projectFiles = {
     ensureRoot: () => call('project.ensureRoot', {}),
     claim: project => call('project.claim', { botId: projectId(project) }),
@@ -42,12 +44,10 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     remove: project => call('project.remove', { botId: projectId(project) }),
     async writeInstructions(profile) {
       const previous = await call('project.readPreviousSession', { botId: profile.id })
-      // seam(runtime i03): an Antigravity seat sends {split:'antigravity', parts} once validateMembersProjectRequest accepts them;
-      // until then the whole project body goes to AGENTS.md as before (job-titles.md, Antigravity project split).
-      await call('project.writeInstructions', { botId: profile.id, body: renderBotInstructions(profile, previous.trim(), await titleOf(profile)) })
+      await call('project.writeInstructions', { botId: profile.id, body: renderBotInstructions(profile, previous.trim(), await titleOf(profile)), ...split(profile) })
     },
     prepareStartupContext: async (profile, memory) => call('project.prepareStartupContext', { botId: profile.id,
-      previousSession: `${memory.trim()}\n`, body: renderBotInstructions(profile, memory.trim(), await titleOf(profile)) }),
+      previousSession: `${memory.trim()}\n`, body: renderBotInstructions(profile, memory.trim(), await titleOf(profile)), ...split(profile) }),
     appendInstructions: (profile, text) => call('project.appendInstructions', { botId: profile.id, text }),
   }
   function projectId(project) {

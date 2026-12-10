@@ -6,6 +6,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createMembersDispatcher } from '../src/members/dispatcher.mjs'
+import { validateMembersEffect } from '../src/members/protocol.mjs'
 import { createJobTitlesPort, jobTitleOwnerMethod } from '../src/members/job-titles-port.mjs'
 import { JOB_TITLE_PRESETS } from '../src/members/job-title-presets.mjs'
 import { createOwnerApi } from '../src/members/owner-http.mjs'
@@ -33,11 +34,11 @@ async function fixture(t, bots) {
     await writeFile(join(state, bot.id, 'schedule.json'), JSON.stringify({ schema: 'bellteam.schedule.v1', schedules: [] }))
   }
   await writeFile(join(state, '.initialized'), '')
-  const bodies = new Map(), effects = []
+  const bodies = new Map(), splits = new Map(), effects = []
   const effect = async (method, params) => {
     effects.push(method)
     if (method === 'project.readPreviousSession') return ''
-    if (method === 'project.writeInstructions') bodies.set(params.botId, params.body)
+    if (method === 'project.writeInstructions') { bodies.set(params.botId, params.body); splits.set(params.botId, params.split) }
     if (method === 'models.read') return { efforts: [] }
     return null
   }
@@ -46,7 +47,7 @@ async function fixture(t, bots) {
   await dispatcher.control('resume', {})
   const request = async (method, params, context = leased) => { dispatcher.validateRequest(method, params, context); return dispatcher.dispatch(method, params, context) }
   const saved = async id => JSON.parse(await readFile(join(state, id, 'bot.json'), 'utf8'))
-  return { root, state, request, bodies, effects, saved }
+  return { root, state, request, bodies, splits, effects, saved }
 }
 
 const seats = (count, make) => Array.from({ length: count }, (_, i) => make(i))
@@ -271,4 +272,15 @@ test('HTTP DTO position alias both ways; MCP results carry assignment and jobTit
   assert.deepEqual([self.assignment, self.jobTitle, Object.hasOwn(self, 'position')], ['設計', { id: 'general', name: '一般' }, false])
   assert.deepEqual(memberIdentity(new Map([[bot.id, { ...bot, position: undefined }]]), 'bot-a'), { id: 'bot-a', name: 'A', position: '設計', role: '' })
   assert.deepEqual(memberIdentity(registry, 'user').position, '')
+})
+
+test('Antigravity seats send the split marker with the raw body; other harnesses send nothing; parts are refused', async t => {
+  const f = await fixture(t, [{ id: 'bot-ag', name: 'AG', harness: 'antigravity', position: '', role: 'r' }, { id: 'bot-cl', name: 'CL', position: '', role: 'r' }])
+  await f.request('owner.read', {})
+  assert.equal(f.splits.get('bot-ag'), 'antigravity')
+  assert.equal(f.splits.get('bot-cl'), undefined)
+  const ok = { botId: 'bot-ag', body: 'x' }
+  validateMembersEffect('project.writeInstructions', { ...ok, split: 'antigravity' }, leased)
+  assert.throws(() => validateMembersEffect('project.writeInstructions', { ...ok, parts: ['x'] }, leased))
+  assert.throws(() => validateMembersEffect('project.writeInstructions', { ...ok, split: 'claude' }, leased))
 })

@@ -22,6 +22,7 @@ const crop = value => {
   if (value === null) return
   object(value, Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, number => { if (!Number.isFinite(number)) fail() }])))
 }
+const antigravitySplit = value => { if (value !== 'antigravity') fail() }
 const profileFields = {
   name: value => { string(value, 100); if (!value.trim()) fail() }, harness,
   model: value => string(value, 200), reasoningEffort: text, fastMode: bool,
@@ -132,8 +133,8 @@ const effects = {
   'project.ensureRoot': empty,
   'project.claim': value => object(value, projectId), 'project.initialize': value => object(value, projectId), 'project.remove': value => object(value, projectId),
   'project.readPreviousSession': value => object(value, projectId),
-  'project.writeInstructions': value => object(value, { ...projectId, body }),
-  'project.prepareStartupContext': value => object(value, { ...projectId, previousSession: body, body }),
+  'project.writeInstructions': value => object(value, { ...projectId, body, split: antigravitySplit }, ['botId', 'body']),
+  'project.prepareStartupContext': value => object(value, { ...projectId, previousSession: body, body, split: antigravitySplit }, ['botId', 'previousSession', 'body']),
   'project.appendInstructions': value => object(value, { ...projectId, text: body }),
   'global.writeInstructions': value => object(value, { body }),
   'project.composeInstructions': value => object(value, { ...projectId, body }),
