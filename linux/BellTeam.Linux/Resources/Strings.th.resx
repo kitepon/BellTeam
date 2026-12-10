@@ -496,6 +496,32 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>งานที่แชร์ในห้องนี้</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>ห้อง</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>ตำแหน่ง</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>คำขอรออนุมัติ</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>ไม่มีคำขอรออนุมัติ</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>คำขอจาก {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>เหตุผล: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>อนุมัติ</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>ปฏิเสธ</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>อนุมัติทั้งหมด</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>ปฏิเสธทั้งหมด</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>รายชื่อตำแหน่ง</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>ยังไม่มีตำแหน่ง</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>เพิ่มตำแหน่ง</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>แก้ไข</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>ลบ</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>ลบตำแหน่งนี้หรือไม่?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>จะลบ “{0}” สมาชิกในตำแหน่งนี้จะไม่มีตำแหน่ง</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>ชื่อ</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>ข้อกำหนดของตำแหน่งนี้</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>ไม่มี</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>โหลดตำแหน่งไม่ได้ {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>มีการเปลี่ยนแปลงอื่นก่อน ระบบโหลดใหม่แล้ว โปรดลองอีกครั้ง</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>คำขอนี้ได้รับการตัดสินแล้ว</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>ตำแหน่ง</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>ข้อกำหนดแต่ละตำแหน่งและคำขอเปลี่ยนแปลง</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>หน้าที่</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>ปลายทางส่งเริ่มต้น</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>ลบห้อง</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>สีธีม</value></data>

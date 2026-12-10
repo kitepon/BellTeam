@@ -496,6 +496,32 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Arbeid som deles i dette rommet</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Rom</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rolle</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Forespørsler til godkjenning</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Ingen forespørsler venter på godkjenning.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Forespørsel fra {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Grunn: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Godkjenn</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Avvis</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Godkjenn alle</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Avvis alle</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Roller</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Ingen roller ennå.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Legg til rolle</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Rediger</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Slett</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Slette rollen?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>«{0}» slettes. Medlemmer med denne rollen blir stående uten rolle.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Navn</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Regler for rollen</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Ingen</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Kunne ikke laste rollene. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Noen andre endret dette først. Dataene er lastet inn på nytt. Prøv igjen.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Denne forespørselen er allerede avgjort.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Roller</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Regler for roller og endringsforespørsler</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Ansvar</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Standardmottaker</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Slett rom</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Temafarge</value></data>

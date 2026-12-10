@@ -121,7 +121,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
         {
             await (page switch
             {
-                SettingsPage.Profile => ProfilePageAsync(token), SettingsPage.Rules => RulesPageAsync(token), SettingsPage.RatchetRules => RatchetRulesPageAsync(token),
+                SettingsPage.Profile => ProfilePageAsync(token), SettingsPage.Rules => RulesPageAsync(token), SettingsPage.RatchetRules => RatchetRulesPageAsync(token), SettingsPage.JobTitles => JobTitlesPageAsync(token),
                 SettingsPage.Ai => AiPageAsync(token), SettingsPage.Summary => SummaryPageAsync(token), SettingsPage.Terminals => TerminalsPageAsync(token),
                 SettingsPage.Integrations or SettingsPage.Features => IntegrationsPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token),
                 SettingsPage.Fallback => FallbackPageAsync(token), SettingsPage.Memory => MemoryPageAsync(token), SettingsPage.Exclusions => ExclusionsPageAsync(token), SettingsPage.Notifications => NotificationsPageAsync(token), SettingsPage.Connection => ConnectionPageAsync(token), SettingsPage.Display => DisplayPageAsync(token),
@@ -195,7 +195,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
     internal SettingsStatus ItemStatus(SettingsPage page) => page switch
     {
         SettingsPage.Rules => SettingsSummary.Rules(rulesText, rulesUnreadable),
-        SettingsPage.RatchetRules => Calm(page),
+        SettingsPage.RatchetRules or SettingsPage.JobTitles => Calm(page),
         SettingsPage.Ai => aiAnswered ? SettingsSummary.Ai(aiEntries) : Calm(page),
         SettingsPage.Summary => SettingsSummary.SummaryAgent(backgroundAgent, modelCatalog),
         SettingsPage.Terminals => SettingsSummary.Terminals(workspace.Terminals.State, workspace.Terminals.Terminals),

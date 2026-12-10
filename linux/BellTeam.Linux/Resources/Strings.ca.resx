@@ -496,6 +496,32 @@ Tampoc no s'ha pogut completar el tancament de les notificacions. {0}</value></d
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Feina compartida en aquesta sala</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Sala</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Càrrec</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Sol·licituds pendents</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>No hi ha sol·licituds pendents.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Sol·licitud de {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Motiu: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Aprova</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Rebutja</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Aprova-ho tot</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Rebutja-ho tot</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Llista de càrrecs</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Encara no hi ha càrrecs.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Afegeix un càrrec</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Edita</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Suprimeix</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Vols suprimir el càrrec?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Se suprimirà «{0}». Els membres amb aquest càrrec es quedaran sense càrrec.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Normes del càrrec</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Cancel·la</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Cap</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>No s'han pogut carregar els càrrecs. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Hi ha hagut un altre canvi. S'ha recarregat; torna-ho a provar.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Aquesta sol·licitud ja s'ha resolt.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Càrrecs</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Normes per càrrec i sol·licituds de canvi</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Assignació</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Destinació predeterminada</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Suprimeix la sala</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Color del tema</value></data>

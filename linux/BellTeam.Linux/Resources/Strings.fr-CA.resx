@@ -496,6 +496,32 @@ La fermeture des notifications a aussi échoué. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Travail partagé dans cette Room</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Room</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rôle</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Demandes à approuver</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Aucune demande à approuver.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Demande de {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Motif : {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0} : {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Approuver</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Refuser</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Tout approuver</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Tout refuser</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Liste des rôles</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Aucun rôle pour l’instant.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Ajouter un rôle</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Supprimer ce rôle?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>« {0} » sera supprimé. Les membres ayant ce rôle n’en auront plus.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Règles du rôle</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Aucun</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Impossible de charger les rôles. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Une autre modification a été faite. Données rechargées; réessayez.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Cette demande a déjà été traitée.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Rôles</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Règles par rôle et demandes de modification</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Affectation</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Destinataire par défaut</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Supprimer la Room</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Couleur du thème</value></data>

@@ -496,6 +496,32 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Κοινή εργασία στην αίθουσα</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Αίθουσα</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Ρόλος</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Αιτήματα έγκρισης</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Δεν υπάρχουν αιτήματα έγκρισης.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Αίτημα από {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Αιτία: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Έγκριση</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Απόρριψη</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Έγκριση όλων</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Απόρριψη όλων</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Λίστα ρόλων</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη ρόλοι.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Προσθήκη ρόλου</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Διαγραφή ρόλου;</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Θα διαγραφεί το «{0}». Τα μέλη αυτού του ρόλου θα μείνουν χωρίς ρόλο.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Κανόνες ρόλου</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Άκυρο</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Κανένας</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των ρόλων. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Έγινε άλλη αλλαγή νωρίτερα. Τα δεδομένα φορτώθηκαν ξανά· δοκιμάστε πάλι.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Αυτό το αίτημα έχει ήδη κριθεί.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Ρόλοι</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Κανόνες ανά ρόλο και αιτήματα αλλαγής</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Ανάθεση</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Προεπιλεγμένος παραλήπτης</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Διαγραφή αίθουσας</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Χρώμα θέματος</value></data>

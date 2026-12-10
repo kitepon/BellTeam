@@ -496,6 +496,32 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>या रूममध्ये सामायिक काम</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>रूम</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>भूमिका</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>मंजुरीसाठी अर्ज</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>मंजुरीसाठी कोणतेही अर्ज नाहीत.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0}कडून अर्ज</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>कारण: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>मंजूर करा</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>फेटाळा</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>सर्व मंजूर करा</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>सर्व फेटाळा</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>पदांची यादी</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>अद्याप पदे नाहीत.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>पद जोडा</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>संपादित करा</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>हटवा</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>पद हटवायचे?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>“{0}” हटवले जाईल. या पदाचे सदस्य पदाविना होतील.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>नाव</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>या पदाचे नियम</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>रद्द करा</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>नाही</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>पदे लोड करता आली नाहीत. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>आधी दुसरा बदल झाला. पुन्हा लोड केले आहे; कृपया पुन्हा प्रयत्न करा.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>या अर्जावर आधीच निर्णय झाला आहे.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>पदे</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>पदानुसार नियम आणि बदलांचे अर्ज</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>नेमणूक</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>डीफॉल्ट प्राप्तकर्ता</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>रूम हटवा</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>थीम रंग</value></data>

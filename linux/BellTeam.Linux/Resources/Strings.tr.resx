@@ -496,6 +496,32 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Bu odada paylaşılan işler</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Oda</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Görev</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Onay bekleyen talepler</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Onay bekleyen talep yok.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} tarafından talep</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Gerekçe: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Onayla</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Reddet</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Tümünü onayla</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Tümünü reddet</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Unvanlar</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Henüz unvan yok.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Unvan ekle</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Sil</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Unvan silinsin mi?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>“{0}” silinecek. Bu unvana sahip üyeler unvansız kalacak.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Ad</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Bu unvanın kuralları</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Yok</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Unvanlar yüklenemedi. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Önce başka bir değişiklik yapıldı. Yeniden yüklendi; tekrar deneyin.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Bu talep zaten karara bağlandı.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Unvanlar</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Unvan kuralları ve değişiklik talepleri</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Atama</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Varsayılan alıcı</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Odayı sil</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Tema rengi</value></data>

@@ -496,6 +496,32 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>此房间共享的工作</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>房间</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>职务</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>待审批申请</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>没有待审批申请。</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>来自{0}的申请</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>理由：{0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>批准</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>拒绝</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>全部批准</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>全部拒绝</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>职务列表</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>暂无职务。</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>添加职务</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>编辑</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>要删除职务吗？</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>将删除“{0}”。担任此职务的成员将变为无职务。</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>名称</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>此职务的规则</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>无</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>无法加载职务。{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>已有其他更改。已重新加载，请重试。</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>此申请已处理。</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>职务</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>各职务的规则与变更申请</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>分工</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>默认发送对象</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>删除房间</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>主题色</value></data>

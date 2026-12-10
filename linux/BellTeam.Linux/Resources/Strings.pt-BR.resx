@@ -496,6 +496,32 @@ Também não foi possível encerrar as notificações. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Trabalho compartilhado nesta sala</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Sala</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Cargo</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Solicitações pendentes</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Não há solicitações pendentes.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Solicitação de {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Motivo: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Aprovar</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Recusar</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Aprovar tudo</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Recusar tudo</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Lista de cargos</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Ainda não há cargos.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Adicionar cargo</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Excluir</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Excluir cargo?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>“{0}” será excluído. Os membros com este cargo ficarão sem cargo.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Nome</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Regras deste cargo</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Nenhum</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Não foi possível carregar os cargos. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Houve outra alteração. Recarregamos os dados; tente de novo.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Esta solicitação já foi resolvida.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Cargos</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Regras por cargo e solicitações de alteração</value></data>
+  <data name="MemberEditors_Assignment" xml:space="preserve"><value>Atribuição</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Destino padrão</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Excluir sala</value></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>Cor do tema</value></data>

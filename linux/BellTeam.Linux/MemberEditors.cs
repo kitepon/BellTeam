@@ -165,6 +165,8 @@ public sealed class MemberEditorView : EditorFormView
     private bool deletionUnconfirmed;
     private TextBox name = null!, position = null!, profile = null!, personality = null!, speech = null!, role = null!;
     private ComboBox color = null!;
+    private ComboBox? jobTitle;
+    private readonly StackPanel jobTitleHost = new();
     private ModelPicker models = null!;
     private AvatarPicker? avatar;
     private BotImageFields? small, large;
@@ -206,12 +208,26 @@ public sealed class MemberEditorView : EditorFormView
         catch (Exception error) { loading.Text = error.Message; loading.Foreground = Red; }
     }
 
+    private async Task LoadJobTitlesAsync(ManagementApi api)
+    {
+        try
+        {
+            var titles = (await JobTitles.ListAsync(api.Api, Token)).Titles; Token.ThrowIfCancellationRequested();
+            var options = new List<FormOption> { new("", LinuxStrings.JobTitles_None) }; options.AddRange(titles.Select(title => new FormOption(title.Id, title.Name)));
+            jobTitle = Popup(LinuxStrings.MemberEditors_Build_2, options, original.JobTitleId ?? "");
+            jobTitle.SelectionChanged += (_, _) => Edited();
+            jobTitleHost.Children.Add(Labeled(LinuxStrings.MemberEditors_Build_2, jobTitle));
+        }
+        catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
+        catch (Exception error) { errorText = JobTitleText.Error(error); RenderNotices(); }
+    }
+
     private void Build(ManagementApi api)
     {
         var edited = new Action(Edited);
         // メンバー
         var member = new FormGroup();
-        var nameField = Field(LinuxStrings.MemberEditors_Build_1, original.Name); name = nameField.Box; var positionField = Field(LinuxStrings.MemberEditors_Build_2, original.Position); position = positionField.Box;
+        var nameField = Field(LinuxStrings.MemberEditors_Build_1, original.Name); name = nameField.Box; var positionField = Field(LinuxStrings.MemberEditors_Assignment, original.Position); position = positionField.Box;
         color = Popup(LinuxStrings.MemberEditors_Build_3, [new("violet", LinuxStrings.MemberEditors_Build_4), new("rose", LinuxStrings.MemberEditors_Build_5), new("indigo", LinuxStrings.MemberEditors_Build_6)], original.Color);
         if (id is null)
         {
@@ -219,7 +235,10 @@ public sealed class MemberEditorView : EditorFormView
             avatar.Chosen += chosen => { small = chosen.Selection is { } selection ? BotImageFields.From(AvatarVariant.Small, selection) : small; Edited(); RenderImages(); };
             member.Add(Row(avatar, 0));
         }
-        member.Add(Row(nameField.Element)); member.Add(Row(positionField.Element)); member.Add(Labeled(LinuxStrings.MemberEditors_Build_3, color));
+        member.Add(Row(nameField.Element)); member.Add(Row(positionField.Element));
+        // A job title is changed with PUT /api/bots/:id/job-title, never in the profile save; shown only for a saved member on a server that has them.
+        if (id is not null && original.JobTitleId is not null) { member.Add(jobTitleHost); InitialLoads.Add(LoadJobTitlesAsync(api)); }
+        member.Add(Labeled(LinuxStrings.MemberEditors_Build_3, color));
         name.TextChanged += (_, _) => { avatar?.SetIdentity(name.Text ?? "", color.SelectedId() ?? "violet"); Edited(); }; position.TextChanged += (_, _) => Edited();
         color.SelectionChanged += (_, _) => { avatar?.SetIdentity(name.Text ?? "", color.SelectedId() ?? "violet"); Edited(); };
         Form.Children.Add(Section(LinuxStrings.MemberEditors_Build_9, member));
@@ -367,13 +386,21 @@ public sealed class MemberEditorView : EditorFormView
             var api = workspace.Management;
             errorText = null; outcome = null; outcomeError = null; submitted = []; RenderNotices();
             if (string.IsNullOrWhiteSpace(name.Text)) { errorText = EditorText.NameRequired; RenderNotices(); return; }
+            var chosenTitle = jobTitle?.SelectedId();
+            var titleChanged = id is not null && chosenTitle is not null && chosenTitle != (original.JobTitleId ?? "");
+            if (titleChanged)
+            {
+                try { await JobTitles.AssignAsync(api.Api, id!, chosenTitle!, Token); original = original with { JobTitleId = chosenTitle }; }
+                catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
+                catch (Exception error) { errorText = JobTitleText.Error(error); RenderNotices(); return; }
+            }
             BotSettings edited;
             try { edited = models.Apply(original with { Name = name.Text, Position = position.Text ?? "", ProfileText = profile.Text ?? "", Personality = personality.Text ?? "", SpeechStyle = speech.Text ?? "", Role = role.Text ?? "", Color = color.SelectedId() ?? original.Color }); }
             catch (ArgumentException invalid) { errorText = invalid.Message; RenderNotices(); return; }
             if (terminal.BindingAvailable) edited = edited with { TerminalId = terminal.TerminalId, ProjectRoot = null };
             if (id is null) { await CreateAsync(api, edited); return; }
             submitted = edited.ChangesFrom(original); submittedSettings = edited;
-            if (submitted.Count == 0) { Close(); return; }
+            if (submitted.Count == 0) { if (titleChanged) await workspace.RefreshManagementAsync(); Close(); return; }
             BotSettingsResponse saved;
             try { saved = await api.SaveBotAsync(id, submitted, Token); }
             catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
