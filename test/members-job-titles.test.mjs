@@ -172,7 +172,7 @@ test('requests: filing changes nothing, then pending -> approved / rejected / st
   assert.equal(notices[0].target, 'user')
   assert.match(notices[0].message, /役職の変更を申請しました/u)
   assert.match(notices[0].message, /\+ 監査ルール/u)
-  assert.match(notices[0].message, /- - 目的と責任境界の厳守/u)
+  assert.match(notices[0].message, /- RULES bellteam\.role\.general v1/u)
   assert.match(notices[0].message, /A（bot-a） 一般 → 統括/u)
   const listed = await callMemberTool({ name: 'list_job_titles', args: {}, from: 'bot-a', registry, jobTitles: port })
   assert.deepEqual(listed.pending, [{ id: filed.requestId, requester: 'bot-a', state: 'pending', reason: '監査役を作る' }])
