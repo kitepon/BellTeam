@@ -61,7 +61,7 @@ test('restore reads active sessions and schedules without recreating missing doc
   assert.deepEqual(await snapshot(f.root), before)
   const path = join(f.options.stateRoot, 'bot-a/schedule.json')
   await rm(path)
-  await assert.rejects(new BotRegistry(f.options).restore(), { code: 'ENOENT' })
+  await assert.rejects(new BotRegistry(f.options).restore(), { code: 'ENOENT', message: `ENOENT: ${path}` })
   await assert.rejects(stat(path), { code: 'ENOENT' })
 })
 

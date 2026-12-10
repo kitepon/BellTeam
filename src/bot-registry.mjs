@@ -21,6 +21,11 @@ import { JobTitles } from './members/job-titles.mjs'
 import { createProjectPort } from './members/project-port.mjs'
 
 const BOT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
+
+// restore reads one file per Bot; a bare ENOENT named no path, so the message carries it (code and status stay the system's).
+async function readNamed(path) {
+  try { return await readFile(path, 'utf8') } catch (error) { error.message = `${error.code ?? 'READ_FAILED'}: ${path}`; throw error }
+}
 const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,199}$/u
 const COLORS = new Set(['rose', 'indigo', 'violet'])
 const HARNESSES = new Set(['claude', 'codex', 'grok', 'cursor', 'antigravity'])
@@ -133,11 +138,11 @@ export class BotRegistry extends Map {
     const entries = await readdir(this.stateRoot, { withFileTypes: true })
     for (const entry of entries) {
       if (!entry.isDirectory() || !BOT_ID.test(entry.name)) continue
-      const value = JSON.parse(await readFile(join(this.statePath(entry.name), 'bot.json'), 'utf8'))
+      const value = JSON.parse(await readNamed(join(this.statePath(entry.name), 'bot.json')))
       if (!['bellteam.bot.v8', 'bellteam.bot.v9'].includes(value?.schema) || value.id !== entry.name || Object.hasOwn(value, 'title'))
         throw registryError('BOT_PROFILE_INVALID')
       normalizeProfile({ ...value, project: this.projectPath(entry.name) })
-      const document = JSON.parse(await readFile(join(this.statePath(entry.name), 'schedule.json'), 'utf8'))
+      const document = JSON.parse(await readNamed(join(this.statePath(entry.name), 'schedule.json')))
       if (document?.schema !== 'bellteam.schedule.v1' || !Array.isArray(document.schedules))
         throw registryError('SCHEDULE_FILE_INVALID')
       for (const schedule of document.schedules) {
