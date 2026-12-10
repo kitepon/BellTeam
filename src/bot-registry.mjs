@@ -405,6 +405,9 @@ export class BotRegistry extends Map {
     if (!profile.reasoningEffort) return
     const catalog = await this.models.forHarness(profile.harness)
     if (!catalog.efforts.includes(profile.reasoningEffort)) throw new Error('BOT_REASONING_EFFORT_INVALID')
+    // The pair must be runnable: a listed model accepts only its own efforts (none listed = none accepted). An alias not in the list stays with Aiterm.
+    const model = (catalog.models ?? []).find(candidate => candidate.id === (profile.model || catalog.defaultModel))
+    if (Array.isArray(model?.efforts) && !model.efforts.includes(profile.reasoningEffort)) throw new Error('BOT_REASONING_EFFORT_INVALID')
   }
 
   // ファストモードの切り替え方はAitermが所有する。BellTeamは、Aitermの一覧がそのモデルで切り替えられると返す時だけ有効を保存する。
