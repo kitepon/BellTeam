@@ -130,6 +130,35 @@ test('remote Codex fork in another cwd keeps the full text and never asks member
   assert.equal(calls[0].forkCwd, '/Users/quo/other')
 })
 
+test('remote Codex forwards isolated codexHome as CODEX_HOME in privateEnv and rejects codexHome drift on reloadKey', async () => {
+  const codexHome = '/Users/quo/BellTeam/codex-home'
+  let returnedCodexHome = codexHome
+  const { seats } = fixture()
+  const baseTarget = seats.terminals.connection.target
+  seats.terminals.connection.target = async request => ({ ...(await baseTarget(request)), codexHome: returnedCodexHome })
+  const prepared = await seats.prepare(bot, { ...launchArgs, harness: 'codex-cli' }, { harness: 'codex-cli' })
+  assert.ok(prepared.privateEnv.names.includes('CODEX_HOME'))
+  assert.equal((await prepared.privateEnv.resolve()).CODEX_HOME, codexHome)
+  assert.deepEqual(await prepared.reloadKey(), terminal)
+  returnedCodexHome = '/Users/quo/Other/codex-home'
+  await assert.rejects(prepared.reloadKey(), { code: 'TERMINAL_TARGET_CHANGED', effect: 'not_started' })
+})
+
+test('remote Codex without codexHome (preparation fell back to the host CODEX_HOME) launches with no CODEX_HOME and survives the fallback flipping on reloadKey', async () => {
+  const codexHome = '/Users/quo/BellTeam/codex-home'
+  let returned
+  const { seats } = fixture()
+  const baseTarget = seats.terminals.connection.target
+  seats.terminals.connection.target = async request => ({ ...(await baseTarget(request)), ...(returned ? { codexHome: returned } : {}) })
+  const prepared = await seats.prepare(bot, { ...launchArgs, harness: 'codex-cli' }, { harness: 'codex-cli' })
+  assert.ok(!prepared.privateEnv.names.includes('CODEX_HOME'))
+  assert.equal((await prepared.privateEnv.resolve()).CODEX_HOME, undefined)
+  returned = codexHome // the next preparation succeeded: not a changed target
+  assert.deepEqual(await prepared.reloadKey(), terminal)
+  returned = undefined
+  assert.deepEqual(await prepared.reloadKey(), terminal)
+})
+
 test('asleep terminal: not started without a credential, then the availability event drains the same Bot', async () => {
   const { seats, log, queued, emit } = fixture({ targetErrors: ['TERMINAL_UNAVAILABLE'] })
   await assert.rejects(seats.prepare(bot, launchArgs, { slot: '1st' }), error => error.effect === 'not_started')

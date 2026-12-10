@@ -209,7 +209,7 @@ function switched(extra = {}) {
   return native
 }
 // A secret-handle key: the key bytes reach the agent, so the generic input can carry it.
-async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = true, keyReader = null, memberTerminal = null, botsRoot, sharedRoot, workspaceRoot } = {}) {
+async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = true, keyReader = null, memberTerminal = null, botsRoot, sharedRoot, workspaceRoot, report = null } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'trust-copy-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const registry = createTerminalRegistry({ stateRoot: root })
@@ -218,10 +218,33 @@ async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = tr
   if (workspaceRoot) await registry.update('owner-macbook', { workspaceRoot })
   if (trustCopy) await registry.setTrustCopy('owner-macbook', parseExport(exported({ ref: sshKeyRef }), sshKeyRef, 'now'), (await registry.target('owner-macbook')).revision)
   const secrets = { async withResolved(handle, context, consume) { return consume('KEY') }, credential: async handle => ({ handle, revision: 2, available: true }) }
-  const connection = createTerminalConnection({ registry, secrets, native, keyReader, memberTerminal, ...(botsRoot ? { botsRoot } : {}), ...(sharedRoot ? { sharedRoot } : {}), probeDelays: { first: 5, max: 10 } })
+  const connection = createTerminalConnection({ registry, secrets, native, keyReader, memberTerminal, ...(botsRoot ? { botsRoot } : {}), ...(sharedRoot ? { sharedRoot } : {}), ...(report ? { report } : {}), probeDelays: { first: 5, max: 10 } })
   t.after(() => connection.dispose())
   return { registry, connection }
 }
+
+test('codex-home: a failed preparation launches with the host CODEX_HOME and names why; the next target prepares again; other harnesses are untouched', async t => {
+  const answers = [{ exitCode: 1, stdout: '', stderr: '' }, { exitCode: 0, stdout: '{"error":"DOCS_AUTH_NOT_LINKED"}\n', stderr: '' }, 'throw',
+    { exitCode: 0, stdout: '{"ok":{"codexHome":"/Users/kite/BellTeam/codex-home"}}\n', stderr: '' }]
+  const runs = []
+  const native = switched({ async runRemote(req) { runs.push(req.args[2]); const a = answers.shift(); if (a === 'throw') throw new Error('ssh down'); return a } })
+  const reports = []
+  const { connection } = await switchedSetup(t, { native, report: dto => reports.push(dto) })
+  const codex = { ...request, harness: 'codex-cli' }
+  const fell = []
+  for (const reason of ['DOCS_IO_FAILED', 'DOCS_AUTH_NOT_LINKED', 'TERMINAL_UNAVAILABLE']) {
+    const target = await connection.target(codex)
+    fell.push([target.codexHome, target.codexHomeFallback, Boolean(target.terminal)])
+    assert.equal(target.codexHomeFallback, reason)
+  }
+  assert.deepEqual(fell.map(f => [f[0], f[2]]), [[undefined, true], [undefined, true], [undefined, true]], 'the seat still launches, with the host CODEX_HOME')
+  const ok = await connection.target(codex)
+  assert.deepEqual([ok.codexHome, ok.codexHomeFallback], ['/Users/kite/BellTeam/codex-home', undefined], 'the fallback leaves by itself')
+  assert.deepEqual(reports.map(r => [r.code, r.terminalId, r.cause_code]), ['DOCS_IO_FAILED', 'DOCS_AUTH_NOT_LINKED', 'TERMINAL_UNAVAILABLE'].map(c => ['TERMINAL_CODEX_HOME_FALLBACK', 'owner-macbook', c]), 'one diagnostic per reason change')
+  assert.deepEqual(runs, ['codex-home', 'codex-home', 'codex-home', 'codex-home'])
+  const other = await connection.target(request)
+  assert.deepEqual([other.codexHome, other.codexHomeFallback, runs.length], [undefined, undefined, 4], 'a non-Codex harness never prepares')
+})
 
 test('a switched terminal gets remote + ssh + forward beside terminal; every unmet condition keeps terminal alone and names why', async t => {
   const { connection } = await switchedSetup(t, { native: switched() })

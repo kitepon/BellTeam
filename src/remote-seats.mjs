@@ -120,7 +120,7 @@ export class RemoteSeats {
       const forkCwd = parent?.botId === bot.id && parent.terminalId === bot.terminalId ? parent.projectRoot : null
       const { projectRoot, workspaceRevision } = forkCwd ? { projectRoot: forkCwd } : await this.startupTarget(bot)
       const launchTarget = { ...bot, projectRoot }
-      const { terminal, remote, forward, cwd, accountOwner } = await this.target(launchTarget, harness, workspaceRevision)
+      const { terminal, remote, forward, cwd, accountOwner, codexHome } = await this.target(launchTarget, harness, workspaceRevision)
       // job-titles.md: writeStatic asks members to put the static layers into the terminal project AGENTS.md and return only the dynamic part.
       const compose = (memory, writeStatic) => this.launchContext(bot.id, { sessionName, shortTermMemory: memory, ...(forkCwd ? { forkCwd } : {}), ...(writeStatic ? { writeStatic: true } : {}) }, context)
       const isCodex = ['codex-cli', 'codex-machine'].includes(args.harness)
@@ -168,6 +168,7 @@ export class RemoteSeats {
       // Owner ruling: the Owner's 1st/2nd login applies only on the Owner's terminals; others use the terminal's own login.
       // One login per slot (harness-accounts.md 2026-11-11): every slot, the 1st too, so no host login is needed.
       const claudeLogin = accountOwner === 'owner' && slot ? slot : null
+      const extraEnv = { ...gitIdentityEnv(), ...(typeof codexHome === 'string' && codexHome ? { CODEX_HOME: codexHome } : {}) }
       return {
         args: { ...args, ...(route ? { remote: route.remote } : { terminal }), cwd, append_system_prompt: text,
           mcp_config: { mcpServers: { ...userServers, bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } } },
@@ -185,14 +186,15 @@ export class RemoteSeats {
         // target, so it is not started; terminals' observer drains it and the next wake prepares afresh.
         reloadKey: async () => {
           const fresh = await this.target(launchTarget, harness, workspaceRevision)
-          if (fresh.accountOwner !== accountOwner || fresh.cwd !== cwd || fresh.terminal?.ref !== terminal.ref
+          if (fresh.accountOwner !== accountOwner || fresh.cwd !== cwd || (fresh.codexHome && codexHome && fresh.codexHome !== codexHome)
+            || fresh.terminal?.ref !== terminal.ref
             || JSON.stringify(fresh.terminal?.target) !== JSON.stringify(terminal.target))
             throw Object.assign(new Error('TERMINAL_TARGET_CHANGED'), { code: 'TERMINAL_TARGET_CHANGED', effect: 'not_started' })
           return fresh.terminal
         },
         // The seat launcher forwards exactly these names (Molly #793); the login value still comes only from claudeLogin.
-        privateEnv: { names: ['BELLTEAM_MCP_TOKEN', ...(claudeLogin ? ['CLAUDE_CODE_OAUTH_TOKEN'] : []), ...Object.keys(gitIdentityEnv())],
-          resolve: async () => ({ BELLTEAM_MCP_TOKEN: await this.ingress.seatCredential.reveal(credentialRef), ...gitIdentityEnv() }) },
+        privateEnv: { names: ['BELLTEAM_MCP_TOKEN', ...(claudeLogin ? ['CLAUDE_CODE_OAUTH_TOKEN'] : []), ...Object.keys(extraEnv)],
+          resolve: async () => ({ BELLTEAM_MCP_TOKEN: await this.ingress.seatCredential.reveal(credentialRef), ...extraEnv }) },
         activate: () => this.activate(sessionName, credentialRef),
         revoke: () => this.revoke(sessionName, credentialRef),
       }

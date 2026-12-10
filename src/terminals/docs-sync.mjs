@@ -73,20 +73,104 @@ function writeFileAtomic(fs, path, crypto, file, data, limits) {
   return { bytes: data.length }
 }
 
+// Isolated CODEX_HOME (terminals/README.md): mirrors ~/.codex into <workspaceRoot>/codex-home without AGENTS.md or AGENTS.override.md
+// so host personal rules never leak into BellTeam seats or eat Codex's 32 KiB project_doc_max_bytes budget. The same function runs on the terminal.
+function prepareCodexHome(fs, path, os, targetDir) {
+  const excluded = new Set(['AGENTS.md', 'AGENTS.override.md'])
+  const sourceDir = path.join(os.homedir(), '.codex')
+  if (path.resolve(sourceDir) === path.resolve(targetDir)) throw Object.assign(new Error('DOCS_IO_FAILED'), { code: 'DOCS_IO_FAILED' })
+  fs.mkdirSync(targetDir, { recursive: true })
+  for (const name of excluded) fs.rmSync(path.join(targetDir, name), { recursive: true, force: true })
+  if (!fs.existsSync(sourceDir)) return { codexHome: targetDir, linked: 0, copied: 0 }
+  const isWin = os.platform() === 'win32'
+  let linked = 0, copied = 0
+  const sourceNames = new Set()
+  for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
+    const name = entry.name
+    if (excluded.has(name)) continue
+    sourceNames.add(name)
+    const src = path.join(sourceDir, name), dst = path.join(targetDir, name)
+    let srcStat
+    try { srcStat = fs.statSync(src) } catch { continue }
+    let dstLstat = null
+    try { dstLstat = fs.lstatSync(dst) } catch (error) { if (error.code !== 'ENOENT') throw error }
+    if (srcStat.isDirectory()) {
+      if (dstLstat) {
+        if (dstLstat.isSymbolicLink()) {
+          try { if (path.resolve(path.dirname(dst), fs.readlinkSync(dst)) === path.resolve(src)) { linked++; continue } } catch {}
+          fs.rmSync(dst, { recursive: true, force: true })
+        } else continue
+      }
+      fs.symlinkSync(src, dst, isWin ? 'junction' : 'dir')
+      linked++
+    } else if (srcStat.isFile()) {
+      if (isWin && name === 'auth.json') {
+        // The login secret. Codex saves it by temp file + rename, follows a symlink to the host file and refuses a hard-linked one, so on Windows it is a file symlink or nothing:
+        // never a hardlink or a second copy (a rotated token would split the two logins). Without the privilege the preparation fails and the caller falls back to the host CODEX_HOME.
+        const notLinked = () => Object.assign(new Error('DOCS_AUTH_NOT_LINKED'), { code: 'DOCS_AUTH_NOT_LINKED' })
+        if (dstLstat) {
+          if (dstLstat.isSymbolicLink()) {
+            try { if (path.resolve(path.dirname(dst), fs.readlinkSync(dst)) === path.resolve(src)) { linked++; continue } } catch {}
+            fs.rmSync(dst, { force: true })
+          } else if (dstLstat.isFile() && dstLstat.ino && dstLstat.ino === srcStat.ino && dstLstat.dev === srcStat.dev) fs.rmSync(dst, { force: true }) // only another name of the host file
+          else throw notLinked() // an unknown regular file may hold a refreshed login: not removed
+        }
+        try { fs.symlinkSync(src, dst, 'file'); linked++ } catch { throw notLinked() }
+        continue
+      }
+      if (!isWin) {
+        if (dstLstat) {
+          if (dstLstat.isSymbolicLink()) {
+            try { if (path.resolve(path.dirname(dst), fs.readlinkSync(dst)) === path.resolve(src)) { linked++; continue } } catch {}
+            fs.rmSync(dst, { force: true })
+          } else if (dstLstat.isFile()) {
+            if (dstLstat.mtimeMs >= srcStat.mtimeMs) continue
+            fs.rmSync(dst, { force: true })
+          } else continue
+        }
+        fs.symlinkSync(src, dst, 'file')
+        linked++
+      } else {
+        if (dstLstat) {
+          if (dstLstat.isFile()) {
+            if (dstLstat.ino && srcStat.ino && dstLstat.ino === srcStat.ino && dstLstat.dev === srcStat.dev) { linked++; continue }
+            if (dstLstat.mtimeMs >= srcStat.mtimeMs) continue
+            fs.rmSync(dst, { force: true })
+          } else if (dstLstat.isSymbolicLink()) fs.rmSync(dst, { force: true })
+          else continue
+        }
+        try { fs.linkSync(src, dst); linked++ } catch { fs.copyFileSync(src, dst); copied++ }
+      }
+    }
+  }
+  for (const entry of fs.readdirSync(targetDir, { withFileTypes: true })) {
+    if (sourceNames.has(entry.name) || !entry.isSymbolicLink()) continue
+    const dst = path.join(targetDir, entry.name)
+    if (!fs.existsSync(dst)) fs.rmSync(dst, { force: true })
+  }
+  return { codexHome: targetDir, linked, copied }
+}
+
 export const writeFileLocal = async (fs, path, crypto, file, data) => writeFileAtomic(fs, path, crypto, file, data, LIMITS)
 export const exportLocal = async (fs, path, crypto, dir) => exportDir(fs, path, crypto, dir, LIMITS)
 export const importLocal = async (fs, path, crypto, dir, bundle) => importBundle(fs, path, crypto, dir, bundle, LIMITS)
+export const prepareCodexHomeLocal = async (fs, path, os, dir) => prepareCodexHome(fs, path, os, dir)
 
-// The terminal's program: argv = <export|import> <dir>; the bundle comes in on stdin (import) or out on stdout (export), one JSON line, exit 0.
+// The terminal's program: argv = <export|import|mirror|write|codex-home> <dir>; the bundle comes in on stdin (import/mirror/write) or out on stdout (export/codex-home), one JSON line, exit 0.
 // A failure is {"error":CODE} on stdout with exit 0, so ssh's own failure (255) stays distinguishable.
-export const remoteScript = mode => `const fs=require('fs'),path=require('path'),crypto=require('crypto'),L=${JSON.stringify(LIMITS)};`
+const REMOTE_FNS = { export: ['exportDir', exportDir], import: ['importBundle', importBundle], mirror: ['importBundle', importBundle], write: ['writeFileAtomic', writeFileAtomic], 'codex-home': ['prepareCodexHome', prepareCodexHome] }
+export const remoteScript = mode => {
+  const [fnName, fn] = REMOTE_FNS[mode]
   // only the function this mode runs: the Windows cmd line is short. 'mirror' is import that may replace a differing file, so it also carries writeFileAtomic.
-  + `const ${{ export: 'exportDir', import: 'importBundle', mirror: 'importBundle', write: 'writeFileAtomic' }[mode]}=${{ export: exportDir, import: importBundle, mirror: importBundle, write: writeFileAtomic }[mode].toString()};`
-  + (mode === 'mirror' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '')
-  + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^DOCS_/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
-  + `const dir=process.argv[2],out=r=>process.stdout.write(JSON.stringify({ok:r})+'\\n');`
-  + (mode === 'export' ? `try{out(exportDir(fs,path,crypto,dir,L))}catch(e){fail(e)}`
-    : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
+  return `const fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require('os'),L=${JSON.stringify(LIMITS)};`
+    + `const ${fnName}=${fn.toString()};`
+    + (mode === 'mirror' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '')
+    + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^DOCS_/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
+    + `const dir=process.argv[2],out=r=>process.stdout.write(JSON.stringify({ok:r})+'\\n');`
+    + (mode === 'export' ? `try{out(exportDir(fs,path,crypto,dir,L))}catch(e){fail(e)}`
+      : mode === 'codex-home' ? `try{out(prepareCodexHome(fs,path,os,dir))}catch(e){fail(e)}`
+        : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
+}
 
 // The one command line the terminal runs; the script travels base64 so no shell (sh, cmd) has anything to interpret.
 export const remoteCommand = (mode, dir) => ({

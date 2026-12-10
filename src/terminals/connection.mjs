@@ -99,9 +99,10 @@ function classify(error, target) {
 // Trony ruling (2026-11-09 16:1x JST): ONE launch path. Execution passes the returned `terminal` + `cwd` to Aiterm's own
 // agent_launch; send/wait/transcript go through Aiterm like a local seat. terminals opens a remote process only for
 // reachability (open -> close) and C8 upkeep (version/update/install, login for codex/grok), never for a seat.
-export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, botsRoot = '/srv/bellteam/bots', sharedRoot = '/srv/bellteam/shared', now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 } } = {}) {
+export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, botsRoot = '/srv/bellteam/bots', sharedRoot = '/srv/bellteam/shared', report = null, now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 } } = {}) {
   if (!registry?.target || typeof secrets?.withResolved !== 'function' || typeof native?.connect !== 'function') throw new TypeError('Invalid terminal connection configuration')
   const wanted = new Map() // terminalId -> probe state
+  const codexHomeFallbacks = new Map() // terminalId -> reason of the codex-home fallback last reported
   const maintenance = new Map()
   const upkeep = new Map() // terminalId\0harness -> {generation, run}: in-flight C8 run shared by concurrent launches
   const listeners = new Set()
@@ -481,6 +482,28 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
       }
       if (!current()) throw failure('TERMINAL_UNAVAILABLE')
+      let codexHome, codexHomeFallback
+      if ((harness === 'codex-cli' || harness === 'codex-machine') && typeof native.runRemote === 'function') {
+        const remote = inputFields.remote ?? (await remoteForNow(terminalId)).remote
+        if (!current()) throw failure('TERMINAL_UNAVAILABLE')
+        if (remote) {
+          const root = workspaceRootOf(record)
+          const dir = childPath(record.os, root, 'codex-home')
+          // No named protection refuses the seat here (guards.named-protection): a failed preparation launches with the host CODEX_HOME (the project AGENTS.md
+          // wins on conflict) and the reason travels on the target as codexHomeFallback. The next target() prepares again, so the fallback leaves by itself.
+          try {
+            const answer = await native.runRemote({ remote, os: record.os, cwd: root, ...remoteCommand('codex-home', dir), input: '', timeoutMs: 30_000, maxBuffer: 65536 })
+            let parsed = null
+            try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
+            if (answer.exitCode === 0 && parsed?.ok?.codexHome) codexHome = parsed.ok.codexHome
+            else codexHomeFallback = answer.exitCode === 127 ? 'DOCS_NODE_UNAVAILABLE' : /^DOCS_[A-Z_]+$/.test(parsed?.error ?? '') ? parsed.error : 'DOCS_IO_FAILED'
+          } catch { codexHomeFallback = 'TERMINAL_UNAVAILABLE' }
+          if (!current()) throw failure('TERMINAL_UNAVAILABLE')
+          // One diagnostic per fallback episode (until it clears or the reason changes), not one per launch.
+          if (!codexHomeFallback) codexHomeFallbacks.delete(terminalId)
+          else if (codexHomeFallbacks.get(terminalId) !== codexHomeFallback) { codexHomeFallbacks.set(terminalId, codexHomeFallback); report?.({ code: 'TERMINAL_CODEX_HOME_FALLBACK', terminalId, cause_code: codexHomeFallback }) }
+        }
+      }
       return {
         terminal: { ref: binding.ref, target: { host: record.host, user: record.user, port: record.port }, trustRevision: record.hostTrust.revision,
           ...(binding.credential ? { credential: binding.credential } : { credentialRevision: binding.credentialRevision }),
@@ -488,6 +511,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         cwd: projectRoot,
         os: record.os,
         accountOwner: record.accountOwner,
+        ...(codexHome ? { codexHome } : {}),
+        ...(codexHomeFallback ? { codexHomeFallback } : {}),
         ...(aitermVersion ? { aitermVersion } : {}),
         ...inputFields
       }
