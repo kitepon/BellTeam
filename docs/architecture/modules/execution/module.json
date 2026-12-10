@@ -172,6 +172,17 @@
     "src/background-summary-worker.mjs",
     "src/harness-cli-wait.mjs",
     "src/model-catalog.mjs",
-    "src/http-screen-input-api.mjs"
+    "src/http-screen-input-api.mjs",
+    "src/ai-control-state-transfer.mjs",
+    "src/bot-execution-errors.mjs",
+    "src/cursor-models.mjs",
+    "src/execution-error.mjs",
+    "src/launch-gate.mjs",
+    "src/memory-budget-record.mjs",
+    "src/memory-pressure.mjs",
+    "src/returned-mcp-error.mjs",
+    "src/session-interruption.mjs",
+    "src/stop-failure-report.mjs",
+    "src/throughline-context.mjs"
   ]
 }
