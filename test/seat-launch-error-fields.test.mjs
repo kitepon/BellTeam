@@ -63,6 +63,13 @@ test('seat launch fields: sanitized reportable MCP fields survive while private 
   }
 })
 
+test('seat launch fields: the resume diagnostics survive the fixed boundary (BugHub d23c7c27)', async () => {
+  const value = await crossBoundary(Object.assign(new Error('synthetic refusal'), { resumeFailure: { phase: 'vendor_start' },
+    metaKeys: ['aiterm/resume_error'], stack: secret }))
+  assert.deepEqual(value.resumeFailure, { phase: 'vendor_start' })
+  assert.deepEqual(value.metaKeys, ['aiterm/resume_error'])
+})
+
 test('seat launch fields: validated launchRefusal survives the fixed boundary, invalid or extra fields do not', async () => {
   const refusal = { schema: 'aiterm.agent-launch-error.v1', harness: 'claude-code', code: 'CWD_UNAVAILABLE',
     phase: 'terminal', effect: 'not_started', session_created: false, action: 'Choose an existing folder.' }
