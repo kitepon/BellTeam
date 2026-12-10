@@ -188,7 +188,6 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         if (params.botId !== GUIDE_BOT_ID) throw usageError('USAGE_EFFECT_INVALID')
         const bot = await readMember(bots, params.botId, context)
         if (seatRuntime?.membersProject) await complete(seatRuntime.membersProject('project.appendInstructions', { botId: bot.id, text: params.text }))
-        else if (seatRuntime?.projectFiles) await complete(seatRuntime.projectFiles.appendInstructions(bot, params.text, context))
         else {
           const project = bots.projectPath?.(bot.id) ?? bot.project
           if (!project) unavailable()

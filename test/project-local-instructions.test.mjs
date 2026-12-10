@@ -3,7 +3,6 @@ import test from 'node:test'
 import { mkdtemp, mkdir, readFile, writeFile, rm, stat, symlink, link } from 'node:fs/promises'
 import { join } from 'node:path'
 import { BotRegistry } from '../src/bot-registry.mjs'
-import { ProjectFiles } from '../src/project-files.mjs'
 import { renderBotInstructions } from '../src/members/instructions.mjs'
 import { callMemberTool } from '../src/members/profiles-mcp.mjs'
 import { createMembersDispatcher } from '../src/members/dispatcher.mjs'
@@ -27,11 +26,11 @@ async function fixture(t) {
 
 test('new and existing seats without a local source keep the exact generated instructions', async t => {
   const f = await fixture(t)
-  const files = new ProjectFiles(), profile = f.registry.get('bot-fixture')
+  const profile = f.registry.get('bot-fixture')
   assert.equal(await readFile(join(f.project, 'AGENTS.md'), 'utf8'), renderBotInstructions(profile))
   await assert.rejects(stat(f.local), { code: 'ENOENT' })
   await writeFile(f.local, ' \n\t')
-  await files.prepareStartupContext(profile, 'synthetic memory')
+  await f.registry.prepareStartupContext('bot-fixture', 'synthetic memory')
   assert.equal(await readFile(join(f.project, 'AGENTS.md'), 'utf8'), renderBotInstructions(profile, 'synthetic memory'))
   assert.equal(await readFile(f.local, 'utf8'), ' \n\t')
   assert.equal(await readFile(join(f.project, 'CLAUDE.md'), 'utf8'), CLAUDE)
@@ -90,11 +89,11 @@ test('members dispatcher and the real seat writer compose the same source for up
 
 test('invalid local sources fail before replacing either generated instruction file', async t => {
   const f = await fixture(t)
-  const files = new ProjectFiles(), profile = f.registry.get('bot-fixture')
+  const profile = f.registry.get('bot-fixture')
   const original = await readFile(join(f.project, 'AGENTS.md'), 'utf8')
   const target = join(f.root, 'synthetic-outside.txt'); await writeFile(target, 'SYNTHETIC OUTSIDE')
   const writers = [
-    () => files.writeInstructions(profile),
+    () => f.registry.writeInstructions(profile),
     () => operateMembersProject({ root: f.root, home: join(f.root, 'home') }, 'project.writeInstructions', { botId: profile.id, body: 'replacement' }),
   ]
   for (const create of [() => symlink(target, f.local), () => link(target, f.local), () => mkdir(f.local)]) {
