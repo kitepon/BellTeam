@@ -2056,13 +2056,20 @@ export class AitermTransport {
     const inputRef = !completion.operation_id && !inputId && completion.steer?.placement === 'next_turn'
       && (delivery.receipt?.vendor === 'claude' || ACP_HARNESSES.has(delivery.receipt?.harness))
       ? delivery.steer?.inputRef ?? null : null
-    return transcriptText(await client.call('pty_read', {
-      session_id: delivery.session,
-      agent_transcript: true,
-      ...(completion.operation_id ? { operation_id: completion.operation_id } : {}),
-      ...(inputId ? { input_id: inputId } : {}),
-      ...(inputRef ? { input_ref: inputRef } : {}),
-    }), completion)
+    try {
+      return transcriptText(await client.call('pty_read', {
+        session_id: delivery.session,
+        agent_transcript: true,
+        ...(completion.operation_id ? { operation_id: completion.operation_id } : {}),
+        ...(inputId ? { input_id: inputId } : {}),
+        ...(inputRef ? { input_ref: inputRef } : {}),
+      }), completion)
+    } catch (error) {
+      // The turn completed (the caller holds its completion); Aiterm only says a later turn's result replaced this input's text, so the
+      // delivery stands with an empty answer instead of a tracking failure (wait-contract.md "Replaced answer", BugHub 95f155b7/7681ba25).
+      if (/\bAITERM_TRANSCRIPT_INPUT_REPLACED\b/u.test(`${error?.aitermErrorCode ?? ''} ${error?.message ?? ''}`)) return ''
+      throw error
+    }
   }
 
   retainUntrackedImages(job, delivery, followed, parent) {
