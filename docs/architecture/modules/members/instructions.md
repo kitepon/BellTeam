@@ -113,3 +113,24 @@ Webの`createOwnerEditor.save`はprofile PATCH→rules PUTの順であり、一�
 Function: members owns config/common-agents.md (module.json source, Tronie ruling 2026-11-28), including the verbatim DSL prefix. DFD: unchanged rendered Owner/user prefix + full common template → existing five CLI global writers. Model usage lives in the user rules (Owner ruling 2026-11-15), so the common template has no `SECTION models`; execution forwards the caller's original message text without a `bellteam_task_settings` suffix. members/dispatcher and members/instructions pass the template through without heading parsing. Root’s fixed communication-through-Japanese-preamble DSL is copied verbatim; the original English Ponytail body remains byte-identical. No endpoint, write location or runtime policy parser is introduced.
 
 Root final content decision supersedes the initial prefix-only constraint: the two canonical fenced DSL blocks form the common policy, followed by the original English Ponytail text. Both fenced blocks and the pass-through renderer/writers are unchanged; only execution's duplicate per-delivery suffix is removed.
+
+## Rules revision (read only; execution relaunches an idle live seat on it)
+
+Contract with execution: [rules-relaunch.md](../execution/rules-relaunch.md). members derives the value; it stores nothing and writes nothing.
+
+```mermaid
+flowchart LR
+  Req["profile.rulesRevision {botId}<br/>(facade bots.rulesRevision)"] --> Static
+  Start["profile.startup {botId, shortTermMemory}"] --> Static
+  Launch["profile.launchContext (remote seat)"] --> Static
+  Static["static layers a launch writes:<br/>global (common + Owner + user rules) + job-title rules + bot layers incl. AGENTS.local.md,<br/>cut before '# 前セッションの短期記憶'; no memory, no binding fields"] --> Hash["sha256, first 16 hex"]
+  Hash --> Out["{rulesRevision}; the same value also from profile.startup and profile.launchContext"]
+```
+
+| Item | Contract |
+| --- | --- |
+| Request | `profile.rulesRevision {botId}` -> `{rulesRevision}` (16 lowercase hex). Unknown Bot: `BOT_NOT_FOUND` 404. Read only: it is not a projection-changing method. |
+| Same value | `profile.launchContext` returns `rulesRevision` inside `launchContext`: the hash of the static text that call composed. `profile.startup` returns `{prepared:true, rulesRevision?}`; a failed hash read there omits the field (startup never fails for it), and execution reads a missing value as unchanged. |
+| State owner | none: derived on every call from `config/common-agents.md`, Owner profile, user rules, the job-title master, the Bot profile and `AGENTS.local.md`. |
+| Failure | any read failure is the request's error; no partial value. |
+| Release order | the parent protocol (validators accept the optional field) ships before the members child that sends it, as with every additive result field. |

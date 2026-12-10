@@ -89,7 +89,9 @@ export function createMembersFacade({ request, callback, admission, projection, 
     create: async (input, context = {}) => withFolderCheck(await invoke('profile.create', { input, ...(context.id === undefined ? {} : { id: context.id }) }, context)),
     previewUpdate: async (botId, changes, context) => (await invoke('profile.preview', { botId, changes }, context)).bot,
     update: async (botId, changes, context) => withFolderCheck(await invoke('profile.update', { botId, changes }, context)),
-    prepareStartupContext: async (botId, shortTermMemory, context) => { await invoke('profile.startup', { botId, shortTermMemory }, context) },
+    // Returns the launch's rulesRevision, or undefined when members could not compute it (rules-relaunch.md).
+    prepareStartupContext: async (botId, shortTermMemory, context) => (await invoke('profile.startup', { botId, shortTermMemory }, context)).rulesRevision,
+    rulesRevision: async (botId, context) => (await invoke('profile.rulesRevision', { botId }, context)).rulesRevision,
     // Remote seat C1/C6 (modules/members/remote-seat.md); execution calls this instead of prepareStartupContext.
     launchContext: async (botId, { sessionName, shortTermMemory, forkCwd, writeStatic }, context) => (
       await invoke('profile.launchContext', {

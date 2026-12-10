@@ -8,6 +8,7 @@ const string = (value, max = 16 * 1024 * 1024) => { if (typeof value !== 'string
 const id = value => { string(value, 64); if (!/^[a-z0-9][a-z0-9-]{0,63}$/u.test(value)) fail() }
 const bool = value => { if (typeof value !== 'boolean') fail() }
 const time = value => { string(value); if (!Number.isFinite(Date.parse(value))) fail() }
+const rulesRevision = value => { if (typeof value !== 'string' || !/^[a-f0-9]{16}$/u.test(value)) fail() }
 const revision = value => { if (!Number.isSafeInteger(value) || value < 0) fail() }
 const object = (value, fields, required = Object.keys(fields)) => {
   if (!value || typeof value !== 'object' || Array.isArray(value) || required.some(key => !Object.hasOwn(value, key))) fail()
@@ -76,6 +77,7 @@ const requests = {
   'profile.preview': value => object(value, { botId: id, changes }),
   'profile.update': value => object(value, { botId: id, changes }),
   'profile.startup': value => object(value, { botId: id, shortTermMemory: body }),
+  'profile.rulesRevision': value => object(value, { botId: id }),
   'profile.launchContext': value => object(value, {
     botId: id, sessionName: value => { string(value, 200); if (!value) fail() }, shortTermMemory: body,
     forkCwd: value => { if (!validRemoteProjectRoot(value)) fail() }, writeStatic: value => { if (value !== true) fail() },
@@ -214,7 +216,8 @@ function checkMembersResult(method, value) {
   if (['profile.create', 'profile.update'].includes(method)) { object(value, { bot, folderCheck }, ['bot']); return }
   if (['profile.read', 'profile.preview', 'profile.session', 'profile.fastMode'].includes(method)) { object(value, { bot }); return }
   if (method === 'profile.launchContext') { object(value, { launchContext: value => object(value, { text: body, staticText: body, dynamicText: body, staticWritten: value => { if (value !== true) fail() },
-    revision: value => { if (!/^[a-f0-9]{16}$/u.test(value)) fail() } }, ['text', 'revision']) }); return }
+    revision: value => { if (!/^[a-f0-9]{16}$/u.test(value)) fail() }, rulesRevision }, ['text', 'revision']) }); return }
+  if (method === 'profile.rulesRevision') { object(value, { rulesRevision }); return }
   if (method === 'jobTitles.read') {
     object(value, { version: revision, titles: jobTitles, pending: values => { if (!Array.isArray(values)) fail(); values.forEach(item => object(item, { id: text, requester: id, state: requestState, reason: text })) } })
     return
@@ -230,7 +233,7 @@ function checkMembersResult(method, value) {
   if (method === 'docs.list') { object(value, { files: docFiles }); return }
   if (method === 'docs.read') { object(value, { path: docPath, content: docContent, modifiedAt: time }); return }
   if (method === 'docs.write') { docFile(value); return }
-  if (method === 'profile.startup') { object(value, { prepared: value => { if (value !== true) fail() } }); return }
+  if (method === 'profile.startup') { object(value, { prepared: value => { if (value !== true) fail() }, rulesRevision }, ['prepared']); return }
   if (method === 'removals.read') { removalStates(value); return }
   if (['rules.read', 'rules.update'].includes(method)) { object(value, { text: body }); return }
   if (method === 'rules.botUpdate') { object(value, { text: body, before: body }); return }

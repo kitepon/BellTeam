@@ -3,6 +3,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { BotRegistry, remoteBindingRevision, remoteProjectRoot } from '../bot-registry.mjs'
 import { OwnerProfile } from '../owner-profile.mjs'
 import { UserRules } from '../user-rules.mjs'
@@ -164,6 +165,14 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     const root = await readRoot(profile.terminalId)
     return { ...profile, projectRoot: root ? remoteProjectRoot(root, profile.id) : '' }
   }
+  // The static layers of a launch (global + job-title + bot, cut before the memory) are what rulesRevision hashes.
+  const MEMORY_HEADING = '\n# 前セッションの短期記憶\n'
+  const rulesHash = staticText => createHash('sha256').update(staticText).digest('hex').slice(0, 16)
+  async function composeMember(profile, shortTermMemory) {
+    return call('project.composeInstructions', { botId: profile.id, body: renderBotInstructions(profile, shortTermMemory, await titleOf(profile)) })
+  }
+  const staticOf = async member => `${await globalBody()}\n\n${member.slice(0, member.lastIndexOf(MEMORY_HEADING))}`
+  const rulesRevision = async botId => rulesHash(await staticOf(await composeMember(await currentBot(botId), '')))
   // Remote seat C1/C6: compose home and project instructions, after any pending docs copy for this cwd.
   async function launchContext({ botId, shortTermMemory, forkCwd, writeStatic }) {
     const profile = await withWorkspace(await currentBot(botId))
@@ -171,19 +180,20 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     if (!profile.projectRoot && forkCwd === undefined) throw new Error('TERMINAL_NOT_FOUND')
     const serverDocs = forkCwd !== undefined && forkCwd !== profile.projectRoot
     if (!serverDocs) await bots.retryPendingDocs(botId, profile.terminalId)
-    const member = await call('project.composeInstructions', { botId, body: renderBotInstructions(profile, shortTermMemory.trim(), await titleOf(profile)) })
+    const member = await composeMember(profile, shortTermMemory.trim())
     // Static layers 1-4, then the remote note and the short-term memory (job-titles.md, remote seats).
-    const at = member.lastIndexOf('\n# 前セッションの短期記憶\n')
-    const staticText = `${await globalBody()}\n\n${member.slice(0, at)}`
+    const at = member.lastIndexOf(MEMORY_HEADING)
+    const staticText = await staticOf(member)
+    const rules = rulesHash(staticText)
     const dynamicText = `${renderRemoteAccessNote(profile, { serverDocs })}${member.slice(at)}`
     const revision = remoteBindingRevision(profile)
-    if (!writeStatic) return { text: `${staticText}\n\n${dynamicText}`, staticText, dynamicText, revision }
+    if (!writeStatic) return { text: `${staticText}\n\n${dynamicText}`, staticText, dynamicText, revision, rulesRevision: rules }
     // A fork whose cwd is not the seat's project keeps today's fallback (the port writes only the bot's own project file).
     if (serverDocs) throw Object.assign(new Error('TERMINALS_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE', status: 503 })
     // Codex over 64 KiB: the static layers go to the terminal project AGENTS.md; a failed write fails the launch, never a partial context.
     const receipt = await call('terminals.project.writeInstructions', { terminalId: profile.terminalId, botId, body: staticText })
     if (receipt.reason !== null) throw Object.assign(new Error(`TERMINALS_UNAVAILABLE: ${receipt.reason}`), { code: 'TERMINALS_UNAVAILABLE', status: 503, reason: receipt.reason })
-    return { text: dynamicText, staticWritten: true, revision }
+    return { text: dynamicText, staticWritten: true, revision, rulesRevision: rules }
   }
   async function currentBot(botId) {
     await bots.refresh()
@@ -260,7 +270,11 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       case 'docs.list': await currentBot(params.botId); return { files: await call('project.docs.list', { botId: params.botId }) }
       case 'docs.read': await currentBot(params.botId); return call('project.docs.read', params)
       case 'docs.write': await currentBot(params.botId); return call('project.docs.write', params)
-      case 'profile.startup': await bots.prepareStartupContext(params.botId, params.shortTermMemory); return { prepared: true }
+      case 'profile.rulesRevision': return { rulesRevision: await rulesRevision(params.botId) }
+      case 'profile.startup': {
+        await bots.prepareStartupContext(params.botId, params.shortTermMemory)
+        try { return { prepared: true, rulesRevision: await rulesRevision(params.botId) } } catch { return { prepared: true } }
+      }
       case 'profile.session': return { bot: await titled(await withWorkspace(await bots.updateSession(params.botId, params.session))) }
       case 'profile.fastMode': return { bot: await titled(await withWorkspace(await bots.updateFastMode(params.botId, params.fastMode))) }
       case 'jobTitles.read': {
@@ -347,7 +361,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     ;(callback ? validateMembersCallback : validateMembersRequest)(method, params, context)
     assertContext(context)
     return track(() => contexts.run(context, async () => {
-      const changesProjection = !['profiles.cli', 'profiles.read', 'profile.read', 'profile.preview', 'removals.read', 'owner.read', 'rules.read', 'rules.history', 'schedules.list', 'profile.launchContext', 'docs.list', 'docs.read', 'docs.write', 'jobTitles.read', 'jobTitles.request', 'jobTitles.requests'].includes(method)
+      const changesProjection = !['profiles.cli', 'profiles.read', 'profile.read', 'profile.preview', 'removals.read', 'owner.read', 'rules.read', 'rules.history', 'schedules.list', 'profile.launchContext', 'profile.rulesRevision', 'docs.list', 'docs.read', 'docs.write', 'jobTitles.read', 'jobTitles.request', 'jobTitles.requests'].includes(method)
       try {
         const result = await execute(method, params)
         validateMembersResult(method, result)
