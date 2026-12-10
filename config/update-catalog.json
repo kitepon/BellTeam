@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-10T13:15:06Z",
-  "expiresAt": "2026-12-17T13:15:06Z",
+  "publishedAt": "2026-12-10T14:24:49Z",
+  "expiresAt": "2026-12-17T14:24:49Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "a15ed7cd82b107ba6e9838437b1dfd5481dc2736",
-      "versionId": "4fcade82cbf303c58e0c55b7696b79918e0d8e03af15e5d13f7316e93ee005ff",
+      "sourceCommit": "47f367adfbe222c0533d66bd2dcc066605953eb6",
+      "versionId": "ec6a097531f2279ab0e181f366d813fbed6966f6ab25bf901c6deec7cd0a7635",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T130801Z/conversation-a15ed7cd82b107ba6e9838437b1dfd5481dc2736-linux-amd64.tar.gz",
-          "bytes": 3810858,
-          "sha256": "4fcade82cbf303c58e0c55b7696b79918e0d8e03af15e5d13f7316e93ee005ff"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T140613Z/conversation-47f367adfbe222c0533d66bd2dcc066605953eb6-linux-amd64.tar.gz",
+          "bytes": 3811312,
+          "sha256": "ec6a097531f2279ab0e181f366d813fbed6966f6ab25bf901c6deec7cd0a7635"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T130801Z/conversation-a15ed7cd82b107ba6e9838437b1dfd5481dc2736-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11186,
-          "sha256": "5813db110cb0d4f3c5b9de71b2aa8a7012f3a1c5ffdad472ce7dd9e3c3afd44e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T140613Z/conversation-47f367adfbe222c0533d66bd2dcc066605953eb6-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11096,
+          "sha256": "d9183d40afa50ba264d3e9cf56b02c97d9403422dc1c29bdb4ae12e9f7d17b0d"
         },
-        "signerCommit": "a15ed7cd82b107ba6e9838437b1dfd5481dc2736"
+        "signerCommit": "47f367adfbe222c0533d66bd2dcc066605953eb6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "会話の通信路で、同時に開くストリームの番号が順番を外れて送られることがあった不具合を直し、本体が失敗で通信路を閉じた時の原因を記録に一行残します。"
+        "会話の依頼文が、受け取る席で使えるassign-ownerスキルのパスを書くようにします。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "a15ed7cd82b107ba6e9838437b1dfd5481dc2736",
-      "versionId": "f515ce3d03a3ba2738a1864fd72d368f3b371ad4523c3ea8150504f6be0063dd",
+      "sourceCommit": "47f367adfbe222c0533d66bd2dcc066605953eb6",
+      "versionId": "6a92473ad980eb836900bcc717cc277162b2159d3071ac41c501971de4aa630e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T130801Z/conversation-a15ed7cd82b107ba6e9838437b1dfd5481dc2736-linux-arm64.tar.gz",
-          "bytes": 3810858,
-          "sha256": "f515ce3d03a3ba2738a1864fd72d368f3b371ad4523c3ea8150504f6be0063dd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T140613Z/conversation-47f367adfbe222c0533d66bd2dcc066605953eb6-linux-arm64.tar.gz",
+          "bytes": 3811316,
+          "sha256": "6a92473ad980eb836900bcc717cc277162b2159d3071ac41c501971de4aa630e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T130801Z/conversation-a15ed7cd82b107ba6e9838437b1dfd5481dc2736-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11280,
-          "sha256": "0e10b0e3ce617481bdc992fe1a0ea96c84004ebbec17029cd758eb29137a06cd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T140613Z/conversation-47f367adfbe222c0533d66bd2dcc066605953eb6-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11237,
+          "sha256": "1259d7a8c3db84bf417e1bffb8d18c51aa60b26d1cbd3d75476e3bb9113345f2"
         },
-        "signerCommit": "a15ed7cd82b107ba6e9838437b1dfd5481dc2736"
+        "signerCommit": "47f367adfbe222c0533d66bd2dcc066605953eb6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "会話の通信路で、同時に開くストリームの番号が順番を外れて送られることがあった不具合を直し、本体が失敗で通信路を閉じた時の原因を記録に一行残します。"
+        "会話の依頼文が、受け取る席で使えるassign-ownerスキルのパスを書くようにします。"
       ]
     },
     {
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3",
-      "versionId": "deddcee68e2b5c3c17a897706e4fdd58b9593696017a68a883b6be50e109fb32",
+      "sourceCommit": "47f367adfbe222c0533d66bd2dcc066605953eb6",
+      "versionId": "5da173494c61d4d83dfb9808ebe5f421e67867fa00c4a51d48afb076873d0b90",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113642Z/web-gateway-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-amd64.tar.gz",
-          "bytes": 5216719,
-          "sha256": "deddcee68e2b5c3c17a897706e4fdd58b9593696017a68a883b6be50e109fb32"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T140629Z/web-gateway-47f367adfbe222c0533d66bd2dcc066605953eb6-linux-amd64.tar.gz",
+          "bytes": 5219936,
+          "sha256": "5da173494c61d4d83dfb9808ebe5f421e67867fa00c4a51d48afb076873d0b90"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113642Z/web-gateway-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11052,
-          "sha256": "f60f3ed246c10e28a0cd825c56deb1d55ae8142d9544fbf16949e6c0888a3e1a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T140629Z/web-gateway-47f367adfbe222c0533d66bd2dcc066605953eb6-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11287,
+          "sha256": "b706062fd9ba9b02c67aa7bfd39796dd509802950e1751bb0928039026dff590"
         },
-        "signerCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3"
+        "signerCommit": "47f367adfbe222c0533d66bd2dcc066605953eb6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "共通の規範と役職の雛形を、新しい書き方（DSL）に統一します。"
+        "Latticeの持ち主確認の拒否文が、呼んだ席で使えるassign-ownerスキルのパスを示します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3",
-      "versionId": "992c19252291d606faa7c6c4db5be9381d4b03015b8df9ad6ae5364e2909752d",
+      "sourceCommit": "47f367adfbe222c0533d66bd2dcc066605953eb6",
+      "versionId": "b8f3fa6bb464e12180017a891fa545c4ce9cb02af14cc0bcbeb6f0f11a07ee43",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113642Z/web-gateway-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-arm64.tar.gz",
-          "bytes": 5216721,
-          "sha256": "992c19252291d606faa7c6c4db5be9381d4b03015b8df9ad6ae5364e2909752d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T140629Z/web-gateway-47f367adfbe222c0533d66bd2dcc066605953eb6-linux-arm64.tar.gz",
+          "bytes": 5219940,
+          "sha256": "b8f3fa6bb464e12180017a891fa545c4ce9cb02af14cc0bcbeb6f0f11a07ee43"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113642Z/web-gateway-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11017,
-          "sha256": "c82729112bc91718ba97971f30d3ea2ffd2ecf94d7666dd3573eb4983f309c84"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T140629Z/web-gateway-47f367adfbe222c0533d66bd2dcc066605953eb6-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11334,
+          "sha256": "ad64099e97beecf2b915e65d5e4ecb03828fc48516a56e931ac7ab620b93a36c"
         },
-        "signerCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3"
+        "signerCommit": "47f367adfbe222c0533d66bd2dcc066605953eb6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "共通の規範と役職の雛形を、新しい書き方（DSL）に統一します。"
+        "Latticeの持ち主確認の拒否文が、呼んだ席で使えるassign-ownerスキルのパスを示します。"
       ]
     },
     {
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3",
-      "versionId": "9343ce56dd499b310103bf78cc8d01770e30bbc7c3c2dfe63578623ac1e8e27d",
+      "sourceCommit": "5af42254c035b843a5d271676830648757098e9f",
+      "versionId": "d1a7943d912d7a59665b174f958ddff8fe2de0a087bb40764edab15e2bec63e4",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113628Z/members-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-amd64.tar.gz",
-          "bytes": 5230553,
-          "sha256": "9343ce56dd499b310103bf78cc8d01770e30bbc7c3c2dfe63578623ac1e8e27d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T142413Z/members-5af42254c035b843a5d271676830648757098e9f-linux-amd64.tar.gz",
+          "bytes": 5234050,
+          "sha256": "d1a7943d912d7a59665b174f958ddff8fe2de0a087bb40764edab15e2bec63e4"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113628Z/members-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "756c0e19904a9b584f86f6624d701cd64700ef3abaae7fd0c59ec173f8702916"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T142413Z/members-5af42254c035b843a5d271676830648757098e9f-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11137,
+          "sha256": "f37530086e2297639c561ed7c03435096a6cbf0209d5e044c62d45fc7809530c"
         },
-        "signerCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3"
+        "signerCommit": "5af42254c035b843a5d271676830648757098e9f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,14 +589,13 @@
         }
       },
       "changes": [
-        "共通の規範と役職の雛形を、新しい書き方（DSL）に統一します。",
-        "Botの指示文を組み立てる処理をmembersにまとめ、起動時にBotのファイル名つきで読み込みの失敗を伝えます。"
+        "職種ごとの承認の答えを30秒の枠で返し、Botごとの書き込みは8件ずつ、残りは裏で続けます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3",
-      "versionId": "4f33d09dd59d36a31e387633d5957c0fecb702abcceffd93ecd49b304ba8df2a",
+      "sourceCommit": "5af42254c035b843a5d271676830648757098e9f",
+      "versionId": "50c1ddce3fa3b8e35bf5df4250f7adc6ae9daf867ec53fc6955b81d6cdb718b3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -604,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113628Z/members-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-arm64.tar.gz",
-          "bytes": 5230556,
-          "sha256": "4f33d09dd59d36a31e387633d5957c0fecb702abcceffd93ecd49b304ba8df2a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T142413Z/members-5af42254c035b843a5d271676830648757098e9f-linux-arm64.tar.gz",
+          "bytes": 5234057,
+          "sha256": "50c1ddce3fa3b8e35bf5df4250f7adc6ae9daf867ec53fc6955b81d6cdb718b3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T113628Z/members-fa6655e0159741245e1460fad7cdc124ca0f2cf3-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10996,
-          "sha256": "c70b94d419ec16847c29859977a4632a4dffe6d40723f3c76f4a7381aa8412dd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T142413Z/members-5af42254c035b843a5d271676830648757098e9f-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11121,
+          "sha256": "ca52c2dd78320865be855d6f1c08e501d3c68811009ae35ff5db2b7608f69aa2"
         },
-        "signerCommit": "fa6655e0159741245e1460fad7cdc124ca0f2cf3"
+        "signerCommit": "5af42254c035b843a5d271676830648757098e9f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -631,8 +630,7 @@
         }
       },
       "changes": [
-        "共通の規範と役職の雛形を、新しい書き方（DSL）に統一します。",
-        "Botの指示文を組み立てる処理をmembersにまとめ、起動時にBotのファイル名つきで読み込みの失敗を伝えます。"
+        "職種ごとの承認の答えを30秒の枠で返し、Botごとの書き込みは8件ずつ、残りは裏で続けます。"
       ]
     },
     {
@@ -707,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "a15ed7cd82b107ba6e9838437b1dfd5481dc2736",
-      "versionId": "sha256:185d6b3fa77ac39a318382732df0cdb27eb3c401bf860a9b25c08e2bcb25711e",
+      "sourceCommit": "2995521a08230531d35d522cf9243fed1c19f47e",
+      "versionId": "sha256:552692724f4fc768588e4ec188be3c149a0d45f5d40d86a706b97d31d6d3747d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:185d6b3fa77ac39a318382732df0cdb27eb3c401bf860a9b25c08e2bcb25711e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:552692724f4fc768588e4ec188be3c149a0d45f5d40d86a706b97d31d6d3747d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,22 +722,22 @@
         "containerUpdate": 1
       },
       "changes": [
-        "完了したターンの後にAitermが入力を置き換えた時の配達を、失敗にしません。",
-        "本体が失敗で会話の通信路を閉じた時、その原因を記録に一行残します。",
-        "会話の通信路で、ストリームの開く順番が入れ替わって通信路が切れる不具合を直します。"
+        "リモート席でassign-ownerスキルを使えるよう、端末へ共通ツールを複製する入口を足します。",
+        "依頼文とLatticeの拒否文が、受け取る席で有効なスキルのパスを書くようにします。",
+        "リモート席の起動が証拠つきで拒否された時、起動失敗の報告を出しません。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "a15ed7cd82b107ba6e9838437b1dfd5481dc2736",
-      "versionId": "sha256:185d6b3fa77ac39a318382732df0cdb27eb3c401bf860a9b25c08e2bcb25711e",
+      "sourceCommit": "2995521a08230531d35d522cf9243fed1c19f47e",
+      "versionId": "sha256:552692724f4fc768588e4ec188be3c149a0d45f5d40d86a706b97d31d6d3747d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:185d6b3fa77ac39a318382732df0cdb27eb3c401bf860a9b25c08e2bcb25711e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:552692724f4fc768588e4ec188be3c149a0d45f5d40d86a706b97d31d6d3747d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,9 +746,9 @@
         "containerUpdate": 1
       },
       "changes": [
-        "完了したターンの後にAitermが入力を置き換えた時の配達を、失敗にしません。",
-        "本体が失敗で会話の通信路を閉じた時、その原因を記録に一行残します。",
-        "会話の通信路で、ストリームの開く順番が入れ替わって通信路が切れる不具合を直します。"
+        "リモート席でassign-ownerスキルを使えるよう、端末へ共通ツールを複製する入口を足します。",
+        "依頼文とLatticeの拒否文が、受け取る席で有効なスキルのパスを書くようにします。",
+        "リモート席の起動が証拠つきで拒否された時、起動失敗の報告を出しません。"
       ]
     },
     {
