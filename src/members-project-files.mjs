@@ -1,5 +1,5 @@
 import { constants } from 'node:fs'
-import { lstat, mkdir, open, readdir, readFile, realpath, rm } from 'node:fs/promises'
+import { lstat, mkdir, open, readdir, realpath, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -30,10 +30,8 @@ export function validateMembersProjectRequest(operation, params) {
     if (Object.hasOwn(params, name) && !text(params[name])) fail()
 }
 
-// Claude-only: @AGENTS.md plus the members-owned Claude rule (config/common-claude.md); other CLIs get nothing new.
-export async function claudeInstructions() {
-  return `@AGENTS.md\n\n${await readFile(new URL('../config/common-claude.md', import.meta.url), 'utf8')}`
-}
+// CLAUDE.md only imports AGENTS.md; no Claude-only rule text exists (Owner 2026-12-10).
+const CLAUDE_INSTRUCTIONS = '@AGENTS.md'
 
 async function directory(path, create = false) {
   if (create) await mkdir(path, { recursive: true })
@@ -96,7 +94,7 @@ export async function operateMembersProject({ root, home }, operation, params) {
       const target = join(home, cli)
       await directory(target)
       await file(join(target, 'AGENTS.md'), params.body, 0o600)
-      if (cli === '.claude') await file(join(target, 'CLAUDE.md'), await claudeInstructions(), 0o600)
+      if (cli === '.claude') await file(join(target, 'CLAUDE.md'), CLAUDE_INSTRUCTIONS, 0o600)
     }
     await writeAntigravityInstructions(join(home, '.gemini'), params.body)
     return null
@@ -160,7 +158,7 @@ export async function operateMembersProject({ root, home }, operation, params) {
   else {
     const body = await composeProjectInstructions(project, params.body)
     await file(join(project, 'AGENTS.md'), body, 0o644)
-    await file(join(project, 'CLAUDE.md'), await claudeInstructions(), 0o644)
+    await file(join(project, 'CLAUDE.md'), CLAUDE_INSTRUCTIONS, 0o644)
   }
   return null
 }
