@@ -317,7 +317,7 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null } = {}) {
+  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null } = {}) {
     this.launchGate = launchGate
     this.backgroundSummary = backgroundSummary
     this.summaryJobs = new Set()
@@ -340,6 +340,7 @@ export class AitermTransport {
     this.handoffContext = handoffContext
     this.seatActivity = seatActivity
     this.prepareStartup = prepareStartup
+    this.rulesRevision = rulesRevision
     this.updateSession = updateSession
     this.updateFastMode = updateFastMode
     this.requireAccess = requireAccess
@@ -736,7 +737,7 @@ export class AitermTransport {
     accountRead?.catch(() => {})
     const shortTermMemory = isRemoteBot(bot) && this.remoteSeats
       ? await this.remoteSeats.handoffContext(bot.id) : await this.handoffContext(bot.project)
-    await this.prepareStartup(bot, shortTermMemory, { membersLease })
+    const startupRules = await this.prepareStartup(bot, shortTermMemory, { membersLease })
     this.membersAdmission.assertLease(membersLease)
     // Owner 2026-11-28 (fresh-wake-after-cache): a hibernated Claude seat idle past its 1-hour prompt cache with a long conversation starts fresh from Throughline memory.
     if (!boundSession && !crossedProvider && harness === 'claude-code') await this.discardStaleHibernated(bot, version)
@@ -956,8 +957,10 @@ export class AitermTransport {
     if (typeof session !== 'string' || !session) throw new Error(`AITERM_LAUNCH_RECEIPT_INVALID: ${bot.id}`)
     this.sessions.set(bot.id, session)
     this.seatHarnesses.set(bot.id, { session, harness })
+    // rules-relaunch.md: the revision of the rules this launch read, so a later render can be told from it.
+    const rules = remote ? remote.rules : startupRules
     await this.recordRuntimeLaunch(session, runtime, harness,
-      { ...(remote ? { target: seatTarget(bot, remote.args.cwd), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}) } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}) })
+      { ...(/^[a-f0-9]{16}$/u.test(rules) ? { rules } : {}), ...(remote ? { target: seatTarget(bot, remote.args.cwd), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}) } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}) })
     try {
       this.membersAdmission.assertLease(membersLease)
       await this.updateSession(bot.id, session, { membersLease })
@@ -1144,6 +1147,13 @@ export class AitermTransport {
   async seatTargetChanged(bot) {
     const recorded = (await this.readRuntimeLaunches())[this.session(bot)]
     return recorded ? (recorded.target ?? '') !== seatTarget(bot) : false
+  }
+
+  // rules-relaunch.md: the recorded launch rules differ from the current ones. No record, no `rules`, or a failed read = unchanged.
+  async seatRulesChanged(bot, context) {
+    const recorded = (await this.readRuntimeLaunches())[this.session(bot)]?.rules
+    if (!recorded || !this.rulesRevision) return false
+    try { const current = await this.rulesRevision(bot.id, context); return /^[a-f0-9]{16}$/u.test(current) && current !== recorded } catch { return false }
   }
 
   async restart(bot, { membersLease } = {}) {
@@ -2777,7 +2787,7 @@ export class AitermTransport {
       // remote-seat.md "Target revision": every member update path (HTTP administration or members' MCP update_bot) reaches
       // this delivery, so the move happens here. An idle seat on another terminal/folder (or local <-> remote) is closed
       // and woken on the new target; a running turn keeps today's delivery and the next delivery moves it.
-      if (await this.seatTargetChanged(bot)) {
+      if (await this.seatTargetChanged(bot) || await this.seatRulesChanged(bot, { membersLease })) {
         const observed = await this.observeForDispatch(bot, check)
         if (!(observed?.exists === true && (observed.state === 'busy' || observed.pending_child_deliveries > 0))) {
           if (executionJob) executionJob.deliveryStage = 'BOT_LAUNCH_FAILED'

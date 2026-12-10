@@ -195,7 +195,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     // No SM10 port (older body): no seen fact, so the route rule stays off instead of resuming every seat (Molly 11/13).
     seatMcpSeen: typeof ports.ingress?.seatMcp?.seen === 'function' ? name => { try { return ports.ingress.seatMcp.seen(name) ?? null } catch { return null } } : null,
     trackCompletion: track, client: remoteSeats ? remoteSeats.route(native) : native, membersAdmission: ports.membersAdmission, conversationAdmission: ports.conversationAdmission,
-    resolveBot: id => ports.bots.get(id), configurationRequests: requests, requireMember: ports.access.requireMember,
+    resolveBot: id => ports.bots.get(id), rulesRevision: typeof ports.bots.rulesRevision === 'function' ? (...args) => ports.bots.rulesRevision(...args) : null, configurationRequests: requests, requireMember: ports.access.requireMember,
     requireAccess: ports.access.requireAccess,
     assertWorkAllowed: () => { alive(); ports.access.assertWorkAllowed() },
     assertInputAllowed: () => ports.access.assertInput?.(),

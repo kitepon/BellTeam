@@ -336,8 +336,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     deliveryAnchor: (input, options) => conversationAssembly.run(options.actor,
       () => conversationAssembly.facade.store.deliveryAnchor(input, options)),
     prepareStartup: async (bot, shortTermMemory, context) => {
-      await bots.prepareStartupContext(bot.id, shortTermMemory, context)
+      const rules = await bots.prepareStartupContext(bot.id, shortTermMemory, context)
       await onboarding.prepareStartup(bot, usageAssembly ? usageAssembly.systemContext('onboarding.prepareStartup', context) : context)
+      return rules
     },
     updateSession: (botId, session, context) => bots.updateSession(botId, session, context),
     updateFastMode: (botId, fastMode, context) => members ? bots.updateFastMode(botId, fastMode, context) : bots.update(botId, { fastMode }, context),

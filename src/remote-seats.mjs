@@ -173,6 +173,7 @@ export class RemoteSeats {
         args: { ...args, ...(route ? { remote: route.remote } : { terminal }), cwd, append_system_prompt: text,
           mcp_config: { mcpServers: { ...userServers, bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } } },
         claudeLogin,
+        rules: context0.rulesRevision,
         route,
         ...(deferRoute && registerRoute ? { registerRoute } : {}),
         ...(codexWithHandoff ? { contextAfterRefusal: async error => {
