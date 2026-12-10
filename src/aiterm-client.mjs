@@ -359,6 +359,8 @@ export class AitermClient {
       }
       // Aiterm >= 0.70.161 answers AGENT_RESUME_FAILED with the phase and the vendor's startup result (BugHub d23c7c27): keep only the closed tokens for the diagnostic.
       const resumeFailed = name === 'agent_launch' ? result._meta?.['aiterm/resume_error'] : null
+      // BugHub d23c7c27 (14:52Z): the row had no resume_failure although Aiterm 0.70.161 always sends it; the next row says which _meta keys arrived.
+      if (name === 'agent_launch' && args.require_existing_resume === true) error.metaKeys = Object.keys(result._meta ?? {}).filter(key => /^aiterm\/[a-z_]{1,40}$/u.test(key)).slice(0, 12)
       if (resumeFailed?.schema === 'aiterm.agent-resume-error.v1' && resumeFailed.code === 'AGENT_RESUME_FAILED') {
         const token = value => typeof value === 'string' && /^[a-z0-9_.-]{1,64}$/u.test(value) ? value : null
         const count = value => Number.isSafeInteger(value) && value >= 0 ? value : null

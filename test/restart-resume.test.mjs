@@ -164,7 +164,8 @@ test('AGENT_RESUME_FAILED from agent_launch keeps the phase and the vendor start
       phase: 'vendor_start', readiness: { status: 'blocked', reason: 'harness_exited' },
       vendor_reason: { harness: 'claude-machine', result: { subtype: 'error_during_execution', num_turns: 0, terminal_reason: 'x', errors: 'PRIVATE TEXT' }, machine_exited: true, startup_error_results: 3 } } } }) }
   await assert.rejects(client.call('agent_launch', { session_name: 'active', require_existing_resume: true }), error =>
-    JSON.stringify(error.resumeFailure) === JSON.stringify({ phase: 'vendor_start', readiness: 'harness_exited', subtype: 'error_during_execution', turns: 0, terminal: 'x', startup_errors: 3, exited: true })
+    JSON.stringify(error.metaKeys) === JSON.stringify(['aiterm/resume_error'])
+    && JSON.stringify(error.resumeFailure) === JSON.stringify({ phase: 'vendor_start', readiness: 'harness_exited', subtype: 'error_during_execution', turns: 0, terminal: 'x', startup_errors: 3, exited: true })
     && !JSON.stringify(error.resumeFailure).includes('PRIVATE'))
 })
 
