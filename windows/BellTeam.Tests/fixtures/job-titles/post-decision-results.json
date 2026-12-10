@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "id": "request-1",
+      "state": "approved",
+      "requester": "bot-a",
+      "failures": [],
+      "requesterNotice": {
+        "delivered": true
+      }
+    },
+    {
+      "id": "request-2",
+      "state": "stale",
+      "requester": "bot-a",
+      "error": {
+        "code": "JOB_TITLES_STALE",
+        "status": 409
+      },
+      "requesterNotice": {
+        "delivered": true
+      }
+    }
+  ]
+}
