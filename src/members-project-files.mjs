@@ -79,8 +79,7 @@ async function writeAntigravityInstructions(target, body) {
   await file(join(target, 'AGENTS.md'), parts[0], 0o600)
   if (parts.length > 1) { await directory(join(target, 'config'), true); await directory(rules, true) }
   let names = []
-  // An odd .agents never blocks an ordinary write; only a split write needs the folder to be ours.
-  try { await directory(rules); names = await readdir(rules) } catch (error) { if (error.code !== 'ENOENT' && (split || error.code !== 'MEMBERS_PROJECT_INVALID')) throw error }
+  try { await directory(rules); names = await readdir(rules) } catch (error) { if (error.code !== 'ENOENT') throw error }
   for (let n = 2; n <= parts.length; n++) await file(join(rules, `bellteam-global-${n}.md`), antigravityFrontmatter(n) + parts[n - 1], 0o600)
   for (const name of names) {
     const n = Number(name.match(/^bellteam-global-([1-9][0-9]*)\.md$/u)?.[1])
@@ -95,7 +94,8 @@ async function writeProjectInstructions(project, body, split) {
   await file(join(project, 'AGENTS.md'), parts[0], 0o644)
   if (parts.length > 1) { await directory(join(project, '.agents'), true); await directory(rules, true) }
   let names = []
-  try { await directory(rules); names = await readdir(rules) } catch (error) { if (error.code !== 'ENOENT') throw error }
+  // An odd .agents never blocks an ordinary write; only a split write needs the folder to be ours.
+  try { await directory(rules); names = await readdir(rules) } catch (error) { if (error.code !== 'ENOENT' && (split || error.code !== 'MEMBERS_PROJECT_INVALID')) throw error }
   for (let n = 2; n <= parts.length; n++) await file(join(rules, `bellteam-project-${n}.md`), antigravityFrontmatter(n, 'project') + parts[n - 1], 0o600)
   for (const name of names) {
     const n = Number(name.match(/^bellteam-project-([2-9]|[1-9][0-9]+)\.md$/u)?.[1])
