@@ -132,6 +132,8 @@ flowchart LR
   Bot["BotEditor 役職Picker"] -->|PUT /api/bots/:id/job-title| Page
 ```
 
+承認・却下が拒否された時（単発の失敗、または一括の`results[].error`。`JobTitleDecisionResult.failureText`が`id: code`を行にする）は、ページの`decisionError`に入れ、赤いバナー（`job-title-decision-error`、文言は「操作を完了できませんでした。…」、詳細に拒否理由）を次の操作まで残す。読み込みの`error`とは別の状態で、`load()`は消さない（消すと拒否が無言になる）。成功時は「反映しました。」。
+
 Bot DTOは`position`と`assignment`（同値、`assignment`優先）・`jobTitleId`・`jobTitle`を読み、画面の「担当」は`Bot.position`に`assignment`を入れて表示する。保存は`position`だけを送る（job-title前のサーバーは未知のキーを拒否するため）。
 
 ## AIControlCard
