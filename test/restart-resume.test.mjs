@@ -11,7 +11,7 @@ import { AitermClient } from '../src/aiterm-client.mjs'
 
 test('cold startup resumes saved active conversations with resume-only launches, asks once for the known gap, and a refused resume gets one fresh continuation delivery', async t => {
   const root = await mkdtemp(join(tmpdir(), 'restart-resume-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 }))
   const path = join(root, 'execution-activity.json'), now = '2026-11-06T06:00:00.000Z'
   const activity = new CurrentWork({ activityPath: path, now: () => now })
   for (const id of ['active','unavailable','idle','missing']) {
@@ -75,7 +75,7 @@ test('cold startup resumes saved active conversations with resume-only launches,
 test('cold resume rejection reaches the existing registered diagnostics sink without exception text', async t => {
   const { Diagnostics } = await import('../src/diagnostics.mjs')
   const root = await mkdtemp(join(tmpdir(), 'restart-diagnostic-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 }))
   const activity = new CurrentWork({ activityPath: join(root, 'execution-activity.json') })
   activity.startedActivity('bot-active', 'codex-cli', 'bot-active', { session_id: 'bot-active', launch_id: 'a'.repeat(32) })
   await activity.activityQueue
@@ -105,7 +105,7 @@ test('cold resume rejection reaches the existing registered diagnostics sink wit
 for (const sendFails of [false, true]) test(`refused resume asks for one fresh continuation delivery (send fails: ${sendFails})`, async t => {
   const { Diagnostics } = await import('../src/diagnostics.mjs')
   const root = await mkdtemp(join(tmpdir(), 'restart-fresh-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 }))
   const activity = new CurrentWork({ activityPath: join(root, 'execution-activity.json') })
   activity.startedActivity('bot-active', 'codex-cli', 'bot-active', { session_id: 'bot-active', launch_id: 'a'.repeat(32) })
   await activity.activityQueue
@@ -128,7 +128,7 @@ for (const sendFails of [false, true]) test(`refused resume asks for one fresh c
   for (let i = 0; i < 20; i++) await new Promise(resolve => setTimeout(resolve, 1))
   assert.equal(requests.length, 1)
   assert.equal(requests[0].botId, 'bot-active'); assert.equal(requests[0].resumed, false)
-  assert.ok(Date.parse(requests[0].from) < Date.parse(requests[0].to))
+  assert.ok(Date.parse(requests[0].from) <= Date.parse(requests[0].to)) // the clock can tick within one millisecond
   const rows = await diagnostics.list()
   if (!sendFails) assert.equal(rows.length, 0)
   else assert.equal(JSON.parse(rows[0].diagnostic_log).continuation, 'failed')
@@ -137,7 +137,7 @@ for (const sendFails of [false, true]) test(`refused resume asks for one fresh c
 test('a resume refusal that carries its code only in the message is reported with that code (BugHub d23c7c27)', async t => {
   const { Diagnostics } = await import('../src/diagnostics.mjs')
   const root = await mkdtemp(join(tmpdir(), 'restart-msgcode-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 }))
   const activity = new CurrentWork({ activityPath: join(root, 'execution-activity.json') })
   activity.startedActivity('bot-active', 'codex-cli', 'bot-active', { session_id: 'bot-active', launch_id: 'a'.repeat(32) })
   await activity.activityQueue
@@ -173,7 +173,7 @@ test('AGENT_RESUME_FAILED from agent_launch keeps the phase and the vendor start
 
 test('a save queued before a handover runs after it as a no-op, not RESTART_ACTIVITY_UNAVAILABLE (BugHub af20e350)', async t => {
   const root = await mkdtemp(join(tmpdir(), 'restart-handover-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 }))
   let reports = 0, release
   const activity = new CurrentWork({ activityPath: join(root, 'execution-activity.json'), reportActivity: () => { reports++ } })
   activity.activityQueue = new Promise(resolve => { release = resolve }) // an earlier save still running
@@ -187,7 +187,7 @@ test('a save queued before a handover runs after it as a no-op, not RESTART_ACTI
 
 test('a handover during the save directory setup leaves the file to the successor (BugHub af20e350, Epinel #1485)', async t => {
   const root = await mkdtemp(join(tmpdir(), 'restart-handover-mid-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 }))
   let reports = 0
   const path = join(root, 'state', 'execution-activity.json')
   const activity = new CurrentWork({ activityPath: path, reportActivity: () => { reports++ } })
