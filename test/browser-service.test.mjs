@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createBrowserService } from '../src/browser/engine.mjs'
+import { writeAtomic } from '../src/json-file.mjs'
 import { wrapChromeOpsToolCaller } from '../src/browser/drivers.mjs'
 import { assertSafeNavigationUrl } from '../src/browser/settings.mjs'
 import { connectWebSocketClient } from '../src/browser/ws-protocol.mjs'
@@ -101,7 +102,7 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
   const messenger = { async enqueueUserTurn(item) { sentTurns.push(item); return { delivery: 'queued' } } }
   const { driversBySlot, factory } = createSyntheticDriverFactory()
   const workspace = createWorkspaceService({ bots, messenger })
-  const browser = createBrowserService({
+  const browser = createBrowserService({ writeAtomic,
     root,
     bots,
     driverFactory: factory,
@@ -251,7 +252,7 @@ test('externalモードがchrome-ops-mcp公開ツール契約(tab_open/page_navi
     return client
   }
 
-  const browser = createBrowserService({ root, bots, externalClientFactory })
+  const browser = createBrowserService({ writeAtomic, root, bots, externalClientFactory })
   await browser.initialize()
   t.after(() => browser.close())
 
@@ -298,7 +299,7 @@ test('2軸設定楽観ロック・プロファイル1(owner)直接ログイン�
 
   let driverCreates = 0
   let lastEmit = null
-  const browser = createBrowserService({
+  const browser = createBrowserService({ writeAtomic,
     root,
     bots,
     driverFactory: async ({ engine, profileSlot }) => {
