@@ -24,7 +24,10 @@ export function validateMembersProjectRequest(operation, params) {
     'project.composeInstructions': 'botId,body',
     'project.docs.list': 'botId', 'project.docs.read': 'botId,path', 'project.docs.write': 'botId,content,path',
   }
-  if (!Object.hasOwn(fields, operation) || !exact(params, fields[operation])) fail()
+  // `split: 'antigravity'` (optional, project body only) asks for the 24,000 B part split; runtime cuts it after the local compose.
+  const splitting = ['project.writeInstructions', 'project.prepareStartupContext'].includes(operation) && params && Object.hasOwn(params, 'split')
+  if (!Object.hasOwn(fields, operation) || !exact(params, fields[operation] + (splitting ? ',split' : ''))) fail()
+  if (splitting && params.split !== 'antigravity') fail()
   if (Object.hasOwn(params, 'botId') && !bot(params.botId)) fail()
   for (const name of ['body', 'previousSession', 'text', 'path', 'content'])
     if (Object.hasOwn(params, name) && !text(params[name])) fail()
@@ -54,12 +57,12 @@ async function file(path, body, mode, append = false) {
 // Antigravity truncates one rule file at 24,000 B (antigravity.google/docs/rules.md, a147): part 1 is ~/.gemini/AGENTS.md,
 // later parts are always_on rule files. Parts are whole lines (preferably cut before a SECTION line) and rejoin to the body.
 const ANTIGRAVITY_FILE_LIMIT = 24000
-const antigravityFrontmatter = n => `---\ntrigger: always_on\ndescription: BellTeam global instructions (part ${n})\n---\n`
-function splitAntigravityInstructions(body) {
+const antigravityFrontmatter = (n, scope = 'global') => `---\ntrigger: always_on\ndescription: BellTeam ${scope} instructions (part ${n})\n---\n`
+function splitAntigravityInstructions(body, scope = 'global') {
   const parts = []
   let rest = Buffer.from(body)
   for (;;) {
-    const limit = ANTIGRAVITY_FILE_LIMIT - (parts.length ? Buffer.byteLength(antigravityFrontmatter(parts.length + 1)) : 0)
+    const limit = ANTIGRAVITY_FILE_LIMIT - (parts.length ? Buffer.byteLength(antigravityFrontmatter(parts.length + 1, scope)) : 0)
     if (rest.length <= limit) { parts.push(rest.toString()); return parts }
     const window = rest.subarray(0, limit)
     let cut = window.lastIndexOf('\nSECTION ') + 1
@@ -76,10 +79,26 @@ async function writeAntigravityInstructions(target, body) {
   await file(join(target, 'AGENTS.md'), parts[0], 0o600)
   if (parts.length > 1) { await directory(join(target, 'config'), true); await directory(rules, true) }
   let names = []
-  try { await directory(rules); names = await readdir(rules) } catch (error) { if (error.code !== 'ENOENT') throw error }
+  // An odd .agents never blocks an ordinary write; only a split write needs the folder to be ours.
+  try { await directory(rules); names = await readdir(rules) } catch (error) { if (error.code !== 'ENOENT' && (split || error.code !== 'MEMBERS_PROJECT_INVALID')) throw error }
   for (let n = 2; n <= parts.length; n++) await file(join(rules, `bellteam-global-${n}.md`), antigravityFrontmatter(n) + parts[n - 1], 0o600)
   for (const name of names) {
     const n = Number(name.match(/^bellteam-global-([1-9][0-9]*)\.md$/u)?.[1])
+    if (n > parts.length) await rm(join(rules, name))
+  }
+}
+
+// Antigravity project parts: part 1 stays in the project AGENTS.md, later parts are always_on workspace rules
+// <project>/.agents/rules/bellteam-project-N.md (antigravity.google/docs/rules.md). Surplus N>=2 files are removed on shrink and when the harness is not Antigravity.
+async function writeProjectInstructions(project, body, split) {
+  const parts = split ? splitAntigravityInstructions(body, 'project') : [body], rules = join(project, '.agents/rules')
+  await file(join(project, 'AGENTS.md'), parts[0], 0o644)
+  if (parts.length > 1) { await directory(join(project, '.agents'), true); await directory(rules, true) }
+  let names = []
+  try { await directory(rules); names = await readdir(rules) } catch (error) { if (error.code !== 'ENOENT') throw error }
+  for (let n = 2; n <= parts.length; n++) await file(join(rules, `bellteam-project-${n}.md`), antigravityFrontmatter(n, 'project') + parts[n - 1], 0o600)
+  for (const name of names) {
+    const n = Number(name.match(/^bellteam-project-([2-9]|[1-9][0-9]+)\.md$/u)?.[1])
     if (n > parts.length) await rm(join(rules, name))
   }
 }
@@ -157,7 +176,7 @@ export async function operateMembersProject({ root, home }, operation, params) {
   if (operation === 'project.appendInstructions') await file(join(project, 'AGENTS.md'), params.text, 0o644, true)
   else {
     const body = await composeProjectInstructions(project, params.body)
-    await file(join(project, 'AGENTS.md'), body, 0o644)
+    await writeProjectInstructions(project, body, params.split === 'antigravity')
     await file(join(project, 'CLAUDE.md'), CLAUDE_INSTRUCTIONS, 0o644)
   }
   return null

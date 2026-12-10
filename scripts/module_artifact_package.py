@@ -53,7 +53,7 @@ def main(component):
         if component == 'web-gateway':
             paths += ['services/subscriptions/product.json', 'services/subscriptions/endpoints.json', 'config/setup-guide.json']
         elif component == 'members':
-            paths += ['config/common-agents.md', 'config/common-claude.md']
+            paths += ['config/common-agents.md']
         if component == 'execution':
             paths = sorted(name.removeprefix('payload/') for name in EXECUTION_FILES)
         if component in BUSINESS_FILES:

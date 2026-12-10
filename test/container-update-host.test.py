@@ -443,7 +443,7 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
 
     def test_members_catalog_selection_keeps_exact_state_compatibility(self):
         catalog=self.make_catalog(seconds=-30)
-        state=dict(botProfileSchema='bellteam.bot.v8',scheduleSchema='bellteam.schedule.v1',ownerProfileSchema='bellteam.owner-profile.v1',deletionReceiptSchema='bellteam.bot-deletion.v1',userRulesEncoding='utf8',initializedMarker='.initialized')
+        state=dict(botProfileSchema='bellteam.bot.v9',jobTitlesSchema='bellteam.job-titles.v1',scheduleSchema='bellteam.schedule.v1',ownerProfileSchema='bellteam.owner-profile.v1',deletionReceiptSchema='bellteam.bot-deletion.v1',userRulesEncoding='utf8',initializedMarker='.initialized')
         url='https://github.com/kitepon/BellTeam/releases/download/updates-20261103T000000Z/members-'+('b'*40)+'-linux-amd64.tar.gz'
         release=dict(componentId='members',sourceCommit='b'*40,versionId='f'*64,platform=self.config['platform'],changes=[],
           compatibility=dict(nodeMajor=26,parentProtocol=1,stateSchema=None,containerUpdate=None,stateCompatibility=state),

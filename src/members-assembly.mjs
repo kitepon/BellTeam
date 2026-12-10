@@ -22,7 +22,8 @@ export async function syncMembersDocs(terminals, { botId, from, to }) {
 export function createMembersAssembly({ root, seatRuntime, aiterm, settings, models, membersAdmission,
   membersAuthorization, diagnostics, dependencies, exchangeMutex, onModuleChildExit, onModuleRestartLimit, onState = () => {}, createProcess = createMembersProcess }) {
   const listeners = new Set()
-  const notify = () => { for (const listener of listeners) listener({ all: true, topics: ['bots', 'owner', 'schedules'], botIds: [], roomIds: [] }) }
+  const emit = change => { for (const listener of listeners) listener(change) }
+  const notify = () => emit({ all: true, topics: ['bots', 'owner', 'schedules'], botIds: [], roomIds: [] })
   const projection = createMembersProjection({ onChange: notify })
   let facade, unwatchWorkspaceRoot, workspaceRefreshAfterReady = false
   const onEffect = async (method, params, context) => {
@@ -108,7 +109,7 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
     },
     authorizeOwner: (method, authorization) => membersAuthorization.authorizeOwner(method, authorization),
   })
-  facade = createMembersFacade({ request: (method, params, options) => dependencies().conversationAssembly?.memberRequest(method, params, options, (...args) => controller.request(...args)) ?? controller.request(method, params, options), callback: (...args) => controller.callback(...args), admission: membersAdmission, projection })
+  facade = createMembersFacade({ request: (method, params, options) => dependencies().conversationAssembly?.memberRequest(method, params, options, (...args) => controller.request(...args)) ?? controller.request(method, params, options), callback: (...args) => controller.callback(...args), admission: membersAdmission, projection, notify: emit })
   Object.defineProperty(facade.bots, 'size', { get: () => [...facade.bots.keys()].length })
   facade.bots.projectPath = id => {
     if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(id)) throw new Error('BOT_ID_INVALID')
