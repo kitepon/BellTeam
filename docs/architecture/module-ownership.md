@@ -7,7 +7,6 @@ Owner 指示による本体分担の現行正本。機能を分離し、担当�
 - 各担当の正本は `modules/<機能>/README.md` とそこから辿る機能内の図。公開窓口と使用する接点は同じ場所の `module.json`。
 - [全体機能図](feature-map.md) は各 module の接続情報から `node scripts/render-feature-map.mjs` で生成する。生成物は手で直さず、各 module の正本を直して再生成する。全体には機能内部を複製しない。
 - [全体データフロー](data-flow.md) は要求・返却・通知・保存と状態所有の唯一の全体正本。対象版・範囲・制限を同文書に示し、内部は担当の正本へリンクする。
-- 機能をまたぐ import は、相手の `module.json` の `public`（公開入口ファイル。できるだけ少なく、理想は factory/facade 1 つで、`provides` の窓口だけを export する）に載るファイルだけに許す。それ以外は `module-imports-baseline.json` に載る既存分だけで、縮む一方。組立の根（application-services、application-runtime、bootstrap、http-server、mcp-tools、`*-assembly`）も public だけを import し、窓口は注入で渡す。`test/module-imports.test.mjs` が見張る（Owner 裁定 2026-12-10）。module-kit は `source` にある src 全ファイルが public。
 - 接続先の `provides` に存在する窓口を `uses` で参照する。内部の図・入出力・所有データ・実装・関連試験は機能担当が一か所で管理する。別製品内部は当該製品の正本へリンクする。
 - 全員は変更前に全体図から担当図、使用先、呼出元の図へ辿る。相手の内部状態を直接参照・更新する接続を作らない。横断する契約変更は両担当で入出力と互換性を合わせ、全体接続はトロニーが整合する。
 
