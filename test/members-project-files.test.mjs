@@ -81,3 +81,14 @@ test('Antigravity project body splits into AGENTS.md plus always_on rules; surpl
   assert.throws(() => validateMembersProjectRequest('project.writeInstructions', { botId: 'bot-fixture', body: 'x', split: 'other' }), { code: 'MEMBERS_PROJECT_INVALID' })
   assert.throws(() => validateMembersProjectRequest('global.writeInstructions', { body: 'x', split: 'antigravity' }), { code: 'MEMBERS_PROJECT_INVALID' })
 })
+
+test('an odd .agents/rules never blocks a non-split project write, a split write still refuses it', async t => {
+  const { call, project, root } = await fixture(t)
+  await call('project.claim', { botId: 'bot-fixture' }); await call('project.initialize', { botId: 'bot-fixture' })
+  await mkdir(join(project, '.agents'))
+  await symlink(join(root, 'elsewhere'), join(project, '.agents/rules'))
+  await mkdir(join(root, 'elsewhere'))
+  await call('project.writeInstructions', { botId: 'bot-fixture', body: 'plain' })
+  assert.equal(await readFile(join(project, 'AGENTS.md'), 'utf8'), 'plain')
+  await assert.rejects(call('project.writeInstructions', { botId: 'bot-fixture', body: 'split', split: 'antigravity' }), { code: 'MEMBERS_PROJECT_INVALID' })
+})
