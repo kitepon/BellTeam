@@ -1,0 +1,160 @@
+# Job titles (役職) and the 4-layer instructions
+
+[Members owner document](README.md). Owner: Belota. Requirement: Owner 2026-12-10 (accepted v1 09:08 JST via his local proxy). Coordinator ruling and live counts: `/srv/bellteam/bots/bot-7b140b27/docs/job-title-4layer-design-20261210.md` (stays until this page is adopted). Plan: Lattice `bellteam/job-title-4layer-20261210`; this page is task d01 and is the contract every implementation row builds against (i02 server, i03 runtime, i04 remote, i05 conversation, c07/c08/c09 clients).
+
+Status: design contract, **not implemented** until i02 merges. Wire shapes marked *(client-agreed pending)* are Members' proposal; Rapi, Anis and Neon confirm or amend them before their rows start.
+
+## Fixed requirements (Owner; this page never changes them)
+
+1. Instructions are composed fully static in 4 layers: common rules → user rules (owner info + user-rules) → job-title rules (only when set) → bot rules (bot info + `AGENTS.local.md`). Dynamic text (short-term memory) only at the very end. No artificial length limit on job-title rules.
+2. A master of job titles (役職), at most 10, each with a rules text. A bot has 0 or 1 title. The title is structured data exposed in list_bots/get_bot/get_self and the call directory. The old free-text field `position` ("役職") is renamed **担当 (assignment)**, losslessly.
+3. Bots can only **request** changes to the master or to a bot's title. Only a human approving on a client screen (Apple, Windows, Linux, Android; no Web) applies them. No bot path (MCP update_self/update_bot/create_bot, internal port, owner MCP) can write them; tests prove refusal.
+4. Presets "統括" and "一般" exist in new and existing environments (texts supplied by the Owner, installed by i02, not copied into this page). A new bot defaults to "一般"; "なし" is allowed.
+
+## Function diagram
+
+```mermaid
+flowchart LR
+  BotMcp["bot MCP (profiles-mcp)<br/>list_job_titles / request_job_title_change"] --> Titles
+  Client["4 clients, authenticated Owner HTTP session"] --> OwnerHttp["members/owner-http<br/>job-title routes"]
+  OwnerHttp --> Titles["members job-titles (new)<br/>master, requests, history, migration"]
+  Titles --> Master[("state/owner/job-titles.json<br/>job-titles-history.jsonl<br/>job-title-requests/")]
+  Titles -->|"assign / delete: per-bot profile write"| Registry["BotRegistry<br/>bot.v9 jobTitleId, assignment"]
+  Titles -->|"result message"| Messages["conversation.messages<br/>requester → user record, requester notice"]
+  Registry --> Render["renderBotInstructions(profile, jobTitle, memory)"]
+  Titles --> Render
+  Render --> Project["project.composeInstructions → bots/id/AGENTS.md<br/>(runtime project-files)"]
+  Render --> Launch["profile.launchContext (remote seats)"]
+  Global["renderGlobalInstructions<br/>common → owner → user rules"] --> Homes["global.writeInstructions → 5 CLI homes"]
+  Global --> Launch
+  Registry --> Dir["list_bots/get_bot/get_self, HTTP DTO,<br/>call directory, room routing, memberIdentity"]
+```
+
+No approval route exists on the internal port or in the owner MCP. The only writers of the master are (a) approval of a request and (b) the human direct-edit routes, both reachable only through the authenticated Owner HTTP session; the only writer of `jobTitleId` in a profile is the same two paths plus the one-time migration and the new-bot default.
+
+## Data
+
+| Data | Shape and owner |
+| --- | --- |
+| Master | `state/owner/job-titles.json`: `{schema:'bellteam.job-titles.v1', version:n, titles:[{id,name,rules,updatedAt}]}`, at most 10 titles; `id` is stable (`^[a-z0-9][a-z0-9-]{0,31}$`, preset ids `coordinator` and `general`), `name` 1–40 chars and unique, `rules` any UTF-8 text (only the existing HTTP body cap applies). `version` increases by 1 per applied change. Atomic temp-file rename, owner-only mode, same writer rules as `user-rules.md`. Owned by members. |
+| History | `state/owner/job-titles-history.jsonl`, one line per applied change: `{at, actor:{kind:'owner'}|{kind:'migration'}, requestId?, requester?, before, after}`. Appended before the master is replaced (same order as user rules). |
+| Requests | `state/owner/job-title-requests/<requestId>.json`: `{schema:'bellteam.job-title-request.v1', id, requester:botId, reason, baseVersion, changes, state, createdAt, decidedAt?, result?}`. |
+| Profile | `bellteam.bot.v9`: key `position` becomes `assignment` (same 100-char limit and trim); new `jobTitleId` (`''` = none, else a master id). `normalizeProfile` reads a legacy `position` as `assignment` when `assignment` is absent. The key `title` stays unused (removed in v8). A `jobTitleId` that no longer exists in the master is read as none and cleared by the reconcile step below. |
+| State compatibility | `MEMBERS_STATE_COMPATIBILITY` gains `botProfileSchema:'bellteam.bot.v9'` and `jobTitlesSchema`. A v8 reader refuses a v9 file (`BOT_PROFILE_INVALID`), so conversion is forward-only: before the first v9 write of a bot, members copies `bot.json` once to `bot.json.v8` in the same directory (named protection: data loss on rollback). x14 deletes these copies after the release is verified (expiry). |
+
+## Public contract
+
+### MCP (AI-facing, profiles-mcp)
+
+| Tool | Contract |
+| --- | --- |
+| list_bots / get_bot / get_self / get_avatar results | `assignment` (string) and `jobTitle: {id, name} | null`. The key `position` is gone from MCP results. Rules text is **not** in these results. |
+| update_self / update_bot / create_bot input | `assignment` only. `position` is refused with a message naming `assignment`. `jobTitleId` / `jobTitle` are refused (`TOOL_ARGUMENT_INVALID`-style rejection by the shared schema check, or `BOT_JOB_TITLE_REQUEST_ONLY` where the schema allows the key through). The free-text assignment stays directly writable as `position` was. |
+| list_job_titles {} | `{version, titles:[{id,name,rules,updatedAt}], pending:[{id,requester,state,reason}]}`. Read-only. |
+| request_job_title_change {reason, baseVersion, changes} | `changes` is a non-empty list of `{op:'create', name, rules}`, `{op:'update', id, name?, rules?}`, `{op:'delete', id}`, `{op:'assign', botIds:[...], jobTitleId: id|null}` (many changes and many bots in one request). Validation at filing: ids/names unique, at most 10 titles after applying all changes in order, unknown ids and bots rejected, `baseVersion` a number. Result `{requestId, state:'pending', version}`; nothing is applied. Filing records a message from the requester to the user (same mechanism as `update_user_rules`: who, JST time, reason, server-computed diff lines). Failure of that message does not cancel the request (`ownerNotice.delivered=false`). |
+
+### HTTP (authenticated Owner session only) *(client-agreed pending)*
+
+| Route | Contract |
+| --- | --- |
+| GET /api/job-titles | `{version, titles:[...with rules]}` |
+| GET /api/job-title-requests[?state=pending] | `{requests:[{id, requester:{id,name}, reason, baseVersion, state, changes, diff, affectedBots:[{id,name,from,to}], createdAt, decidedAt?}]}`. The server computes `diff` (the existing `userRulesDiff` line format per changed title) and `affectedBots`; clients never diff. |
+| POST /api/job-title-requests/:id/approve, /reject | Approve applies every change atomically (below). `baseVersion` ≠ current → 409 `JOB_TITLES_STALE`, request becomes `stale`, requester told. A request already decided → 409 `JOB_TITLE_REQUEST_DECIDED`. |
+| POST /api/job-title-requests/decision {ids, decision:'approve'|'reject'} | Bulk form; returns one result per id, each applied or refused independently, in the order given. |
+| POST /api/job-titles {name,rules,baseVersion}, PUT /api/job-titles/:id {name?,rules?,baseVersion}, DELETE /api/job-titles/:id?baseVersion=n | Human direct edit; `baseVersion` mismatch → 409 `JOB_TITLES_CHANGED` (overwriting existing state is the named protection). History actor `owner`. |
+| PUT /api/bots/:id/job-title {jobTitleId: id|''} | Human direct assignment; same history and regeneration. |
+| Bot DTO (GET /api/bots, GET/PATCH /api/bots/:id, list items) | Adds `jobTitleId` and `jobTitle:{id,name}|null`; keeps `position` **and** adds `assignment` with the same value (**position alias boundary**). Requests (POST create / PATCH) accept either; `assignment` wins when both are present. `jobTitleId` in POST/PATCH is refused (`BOT_UPDATE_FIELD_INVALID`); a created bot takes the default preset. The alias is dropped in a later release once the new client minimums are out. |
+
+Deleting an assigned title: the approval card lists the affected bots; on approval they become none (`jobTitleId:''`). Approval order inside one request is the list order of `changes`; `delete` then `assign` to the deleted id fails validation at filing.
+
+Change notice: a master or request change emits the existing members `watch` change notice with a new topic `job-titles` *(client-agreed pending: if a client library rejects unknown topics, clients poll GET /api/job-title-requests instead; no other channel is added)*. Profile changes keep the existing `bots` topic.
+
+### Request state diagram
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: request_job_title_change (validated, requester message recorded)
+  pending --> approved: human approve, baseVersion = version, all changes applied
+  pending --> rejected: human reject
+  pending --> stale: approve attempted with baseVersion ≠ version (409)
+  approved --> [*]: one result message to requester
+  rejected --> [*]: one result message to requester
+  stale --> [*]: one result message; requester re-reads list_job_titles and files again
+```
+
+Self-exit: nothing waits on a pending request; a requester that is told `stale` or `rejected` files a new request with the current `version`. Pending requests do not expire and do not block other requests or direct edits; deleting a requester bot leaves its requests readable and decidable (the result message is dropped as `BOT_NOT_FOUND`).
+
+### Apply order (approve and direct edit share it)
+
+```mermaid
+flowchart TD
+  A["check baseVersion = version, validate changes on a copy<br/>(≤10 titles, unique names, known ids/bots)"] -->|fail| X["409/400, nothing written"]
+  A --> H["append history line"]
+  H --> M["replace job-titles.json (version+1)"]
+  M --> R["request state := approved (or direct edit done)"]
+  R --> P["per affected bot: write profile jobTitleId, regenerate AGENTS.md (existing per-bot serialization)"]
+  P -->|"bot write or regeneration fails"| F["reported in result.failures; master stays applied;<br/>reader treats unknown/stale id as none; reconcile retries"]
+  P --> N["one result message to requester"]
+```
+
+The master and the request are one atomic decision (history, master rename, request state in that order; a crash between them is repaired by replay at the next start because `approved` is derived from the history line's `requestId`). Per-bot writes are not part of that atomicity: a failure never rolls the master back and never reports success for the failed bot. A bot whose title changed, or whose title text changed, gets its `AGENTS.md` regenerated; running CLIs read it at their next instruction load, the same contract as profile and user-rules edits.
+
+## Composition (all harnesses)
+
+Final order: `[common] → [owner info → user rules] → [job-title rules] → [bot info → AGENTS.local.md] → [remote-seat note] → [short-term memory, last]`.
+
+```mermaid
+flowchart LR
+  subgraph Home["Global (home AGENTS.md of each CLI)"]
+    C["1 common-agents.md"] --> O["2 owner info → user rules"]
+  end
+  subgraph Proj["Project bots/id/AGENTS.md"]
+    J["3 job-title rules (only if set)"] --> B["4 bot info + 担当 → AGENTS.local.md"] --> Mem["short-term memory (last)"]
+  end
+  Home --> Proj
+```
+
+- `renderGlobalInstructions(owner, rules, common)` changes to **common → owner info → user rules**, so a user-rules edit no longer invalidates the ~22 KB common prefix. Same function writes all five CLI homes and the remote `launchContext`.
+- `renderBotInstructions(profile, shortTermMemory, jobTitle)` renders, when `jobTitle` is set, a first block `# 役職（<name>）` carrying the rules text verbatim, before `# 自分のBot情報`. The free-text section heading `## 役職` becomes `## 担当` (value `assignment`). `composeProjectInstructions` is unchanged: `AGENTS.local.md` still goes before the memory marker, so it stays in layer 4 and memory stays last. Callers (all pass the resolved title, `null` = none): `ProjectFiles.writeInstructions`, dispatcher `writeInstructions` / `prepareStartupContext` / `composeInstructions`, and remote `launchContext`.
+- **Precedence lines**: each layer carries one fixed line stating the order *user rules > common rules > job-title rules > bot rules; a lower layer never overrides a higher one*. Wording is the rules owner's (Behemoth); members places the line as the first line of the layer: in the user-rules block, the job-title block and the bot-info block (the common template keeps its own `PRECEDENCE`/header lines under Behemoth's text).
+- `config/common-claude.md` is deleted (Owner ruling 2026-12-10) with its reader (`claudeInstructions()` in `members-project-files.mjs`): global `~/.claude/CLAUDE.md` and each project `CLAUDE.md` become exactly `@AGENTS.md`; `launchContext` stops appending Claude-only text. Removed from module.json source and from the members artifact file list.
+- Cursor: the sessionStart hook passes only the static `~/.cursor/AGENTS.md`; the project `AGENTS.md` is read natively, so the job-title layer reaches Cursor through the project file (runtime owns the hook, no change).
+- **Antigravity project split**: the global body already splits at 24,000 B (`AGENTS.md` + `config/rules/bellteam-global-N.md`). The project instructions (layers 3–4 + memory) use the same `splitAntigravityInstructions`: part 1 stays in the project `AGENTS.md`, later parts are `always_on` workspace rules `bellteam-project-N.md` (N from 2) in the workspace rules folder documented at antigravity.google/docs/rules.md; the memory sits in the last part; surplus parts are removed on shrink and on a harness change. The members writer builds the parts and passes them as one `project.writeInstructions` body with a `split:'antigravity'` marker; the file writes belong to runtime (see lines below). This must be proven on a real Antigravity seat launch, not only unit tests (Owner guard).
+- **Remote seats**: `append_system_prompt` carries the same order after the remote note: global text, then the project text. Codex remote limit 64 KiB (argv, `CODEX_CONTEXT_REFUSAL`): execution extends `contextAfterRefusal` to write the static layers (1–4) into the terminal project `AGENTS.md` and send only the note plus memory in append. Members supplies the static and dynamic parts separately in `launchContext` (see lines below).
+- Re-render: on approval, regenerate the project `AGENTS.md` of every bot holding the changed title (or the reassigned bot). The global files are unaffected by job-title edits.
+
+## One-time migration
+
+```mermaid
+flowchart TD
+  S["first lease-bearing owner.read of the new members generation<br/>(same slot as the generation global refresh)"] --> Q{"job-titles.json exists?"}
+  Q -->|no| Preset["write presets 統括 + 一般 (Owner-supplied texts), history actor migration"]
+  Q -->|yes| Keep["keep (Owner edits never overwritten)"]
+  Preset --> Each
+  Keep --> Each["for each bot.json still v8 (no jobTitleId key)"]
+  Each --> Bk["copy bot.json → bot.json.v8 once"]
+  Bk --> Map{"legacy position"}
+  Map -->|"contains 統括"| T["jobTitleId = coordinator"]
+  Map -->|"position and role both empty"| Z["jobTitleId = ''"]
+  Map -->|otherwise| G["jobTitleId = general"]
+  T --> W["write v9: assignment = position (unchanged), no position key"]
+  Z --> W
+  G --> W
+  W --> Re["regenerate AGENTS.md (CLAUDE.md = @AGENTS.md), global refresh"]
+```
+
+Counts on 2026-12-10: 45 統括 (including Ingrid's 統括向け指導教官, Owner-accepted), 111 一般 (including the 10 audit seats, Owner-accepted), 4 なし. The step is idempotent per bot (a v9 file is skipped), failure of one bot is reported by diagnostic `MEMBERS_JOB_TITLE_MIGRATION_FAILED` once per generation and retried at the next `owner.read`; it never stops members. Common rules that conditioned on the free-text 役職 (`roles.coordinator` and the like) switch to "job title is 統括" in the same release (Behemoth's wording), so no coordinator loses its rules at the swap.
+
+## Cross-module lines (each owner confirms by reply; members changes no file outside its scope)
+
+| With | Line |
+| --- | --- |
+| runtime (Molly) | (1) `project.writeInstructions` / `global.writeInstructions` bodies keep the string form; for Antigravity project split runtime's writer creates `bellteam-project-N.md` (0600, `always_on`, same O_NOFOLLOW/owner/nlink checks, surplus removal) from the marker. (2) The writer's CLAUDE.md content becomes the constant `@AGENTS.md` (reader of `config/common-claude.md` removed). (3) `cursor-instructions.mjs` and `integrations/cursor/instructions-hook.mjs` stay on static `~/.cursor/AGENTS.md`. (4) cli-registration.md and distribution members-artifact.md drop `common-claude.md` (owners edit their pages). |
+| execution (Kiro) | `profile.launchContext` returns `{text, revision, staticText?, dynamicText?}`: `staticText` = global + job-title + bot layers without memory, `dynamicText` = remote note + memory; `text` stays the concatenation in the final order for old receivers. Codex over 64 KiB: execution writes `staticText` to the terminal project `AGENTS.md` and appends only `dynamicText`. No new error code. |
+| conversation (N102) | Directory (`call_directory`, `call-bridge-server.mjs`): `title` field becomes the job-title name (`jobTitle.name`) and a separate `assignment`; `room-routing.mjs` member lines show `役職: <jobTitle.name>` and `担当: <assignment>`; `memberIdentity()` (`src/member-identity.mjs`, now members-owned) returns `{id,name,assignment,jobTitle,role}` and `memberLabel` uses the assignment, keeping a `position` key equal to `assignment` for old callers until the alias is dropped; room coordinator flag is unchanged (it follows the room default, not the title). Result messages to requesters use the existing `conversation.messages` port. |
+| clients (Rapi, Anis, Neon) | The HTTP routes, DTO fields and the `job-titles` change topic above; approval screens show server `diff` and `affectedBots`; bulk decision route; the 役職 label in bot detail becomes 担当 (`assignment`) and a new 役職 picker writes `PUT /api/bots/:id/job-title`. Old clients keep reading `position`. |
+| rules wording (Behemoth) | The precedence line and the switch of conditions from the free-text 役職 to the job title in `config/common-agents.md`; members keeps RULE IDs and conditions' meaning and only places text. |
+
+## Boundaries and tests (i02)
+
+Refusal tests (all expected to fail the write): MCP update_self/update_bot/create_bot with `jobTitleId`, `jobTitle` or `position`; `request_job_title_change` never changes the master or a profile; internal port and owner MCP have no job-title tool; HTTP routes without the Owner session are refused; stale `baseVersion`; 11th title; duplicate name; unknown bot/id. Positive: migration counts on a fixture of 45/111/4 style profiles, composition order (global and project), Antigravity part split on the project body, remote `launchContext` order, lossless `position`→`assignment`, DTO alias both ways.

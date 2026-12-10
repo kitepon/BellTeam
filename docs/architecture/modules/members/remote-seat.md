@@ -20,7 +20,7 @@ flowchart LR
   Resolve -->|projection snapshot and profile reads| Views[list / get_bot / get_self / execution]
   Resolve -->|projectRoot and binding revision| Launch
   Exec[execution wakeNow, member.terminalId set] -->|profile.launchContext botId, sessionName, shortTermMemory| Launch[members launchContext]
-  Launch -->|owner, user rules, common template| Global[renderGlobalInstructions]
+  Launch -->|common template, owner, user rules| Global[renderGlobalInstructions]
   Launch -->|profile + shortTermMemory| Body[renderBotInstructions]
   Launch -->|project.composeInstructions, read-only| Runtime[runtime members-project: merge AGENTS.local.md]
   Launch -->|local docs directions, text and revision| Exec
@@ -58,9 +58,9 @@ Limit: a pre-C1 members child writes `bot.json` without the two fields, so a rol
 | Part of `text`, in order | Source |
 | --- | --- |
 | Remote access note | `# Remote seat` opens every fresh remote launch context, including fallback launches. The process starts with `cwd = <workspaceRoot>/bots/<botId>`, which has the same layout as a container project (`./docs/`, `./work/`, `./environment/`, `./assets/character-sheet/`, and seat-local skills). The seat reads and writes `./docs/` directly on the terminal filesystem (`launchContext` does not call `project.docs.list` or inject server file listings into the 64 KiB prompt budget); if an expected file is absent after a seat move, it checks `list_member_docs` / `read_member_doc` before recreating from scratch. `AGENTS.local.md` (composed at launch, updated via `write_member_doc`), memory/RAG, Lattice charts (`bellteam` MCP `lattice`), and `command` schedules (which execute on `main-server` with `/srv/bellteam/bots/<botId>/environment/env.sh`) remain on `main-server`, while remote CLI seats run on the terminal (Windows terminals do not source POSIX `environment/env.sh`). Execution owns Codex handoff budgeting. |
-| Owner info, user rules, BellTeam common rules | `renderGlobalInstructions(owner, rules, config/common-agents.md)`: the same text the local seat reads from its home `AGENTS.md` |
-| Member instructions with `AGENTS.local.md` and the previous-session block | `renderBotInstructions(profile, shortTermMemory)` merged by runtime `project.composeInstructions` (the same `composeProjectInstructions` the local `AGENTS.md` uses) |
-| Claude-only instructions | `config/common-claude.md` for Claude members |
+| BellTeam common rules, owner info, user rules | `renderGlobalInstructions(owner, rules, config/common-agents.md)` (common first since 2026-12-10): the same text the local seat reads from its home `AGENTS.md` |
+| Job-title rules (only when set) and member instructions with `AGENTS.local.md` and the previous-session block | `renderBotInstructions(profile, shortTermMemory, jobTitle)` merged by runtime `project.composeInstructions` (the same `composeProjectInstructions` the local `AGENTS.md` uses) |
+| (removed 2026-12-10) | `config/common-claude.md` is deleted; no Claude-only text is appended. Order and the Codex 64 KiB split: [job-titles.md](job-titles.md#composition-all-harnesses) |
 
 It composes instructions without writing `previous-session.md`, `AGENTS.md` or `CLAUDE.md`. A current-workspace launch can also settle pending docs transfers as described in C1. Errors are the existing members errors (`BOT_NOT_FOUND`, `MEMBERS_UNAVAILABLE`, `MEMBERS_PROJECT_INVALID`, ...); execution maps them to `effect: 'not_started'` and the message stays queued. A member without a binding returns `BOT_REMOTE_BINDING_MISSING` so a local member is never launched with remote instructions by mistake.
 

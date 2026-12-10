@@ -21,7 +21,7 @@ flowchart TD
   Generation["新members世代の初回owner.read<br/>候補の準備確認、利用可能の公開前"] --> Refresh
   Common["members所有<br/>common-agents.md"] --> Refresh
   Data --> Refresh
-  Refresh --> Write["Owner情報→個別規範→製品規範<br/>members global.writeInstructions（唯一のwriter、bd14 E4）"]
+  Refresh --> Write["共通規範→Owner情報→ユーザー規範（4層順、job-titles.md）<br/>members global.writeInstructions（唯一のwriter、bd14 E4）"]
   Write --> Globals["home下4CLI（.claude/.codex/.grok/.cursor）のAGENTS<br/>全文そのまま。次の通常指示読込から"]
   Refresh -->|"失敗"| Failure["生成失敗を返す<br/>既保存は残る"]
   Refresh -->|"世代起動時の失敗"| Diagnostic["初回だけdiagnostic MEMBERS_GLOBAL_INSTRUCTIONS_FAILED<br/>owner.readは成功、次のowner.readで再試行"]
@@ -36,8 +36,11 @@ flowchart LR
   Render --> Compose
   Compose --> Agents[生成AGENTS.md]
   Agents --> CLI[各CLIの既project指示読込]
-  Claude["CLAUDE.md = @AGENTS.md + common-claude.md"] --> Agents
+  Title["役職ルール（設定時のみ）<br/>job-titles.md"] --> Render
+  Claude["CLAUDE.md = @AGENTS.md のみ"] --> Agents
 ```
+
+4層指示の順序は 共通→ユーザー(Owner情報+規範)→役職ルール(設定時のみ)→Bot(自己情報+AGENTS.local.md)で、短期記憶が最後。役職層と優先順位の固定行、Antigravity project分割、remote席は[job-titles.md](job-titles.md)が正本。
 
 正本は `/srv/bellteam/bots/<bot-id>/AGENTS.local.md`。これは全席が任意に使える個別指示で、生成処理が作成・編集するファイルではない。本人と正規の設置担当はこのファイルを保存し、次の起動準備又は既プロフィール更新から再生成する。roleへ本文を入れず、生成AGENTS/CLAUDEを直接編集しない。
 
@@ -49,11 +52,11 @@ CLI固有のAGENTS.overrideやCLAUDE.localに依存しない。個別指示は�
 
 ## Ownerプロフィールと規範
 
-`OwnerProfile.get/update`が`owner/profile.json`、`UserRules.get/update/history`が`owner/user-rules.md`と`owner/user-rules-history.jsonl`を所有する。HTTPの更新、通常MCPのBot更新と別owner MCPは、保存後に`refreshGlobalInstructions`を呼ぶ。`createGlobalInstructionsRefresher`はOwner情報→ユーザー規範→製品規範の順に生成して、`writeGlobalInstructions`または席proxyに渡す。Bot個別のAGENTS生成とは別責任である。全製品共通テンプレート`config/common-agents.md`はmembersが所有する（module.jsonのsource、Tronie裁定 2026-11-28 assign-owner）。本文の圧縮・改訂でもRULE IDと条件の意味は変えない。
+`OwnerProfile.get/update`が`owner/profile.json`、`UserRules.get/update/history`が`owner/user-rules.md`と`owner/user-rules-history.jsonl`を所有する。HTTPの更新、通常MCPのBot更新と別owner MCPは、保存後に`refreshGlobalInstructions`を呼ぶ。`createGlobalInstructionsRefresher`は共通規範→Owner情報→ユーザー規範の順（2026-12-10、4層の静的順。[job-titles.md](job-titles.md)）に生成して、`writeGlobalInstructions`または席proxyに渡す。Bot個別のAGENTS生成とは別責任である。全製品共通テンプレート`config/common-agents.md`はmembersが所有する（module.jsonのsource、Tronie裁定 2026-11-28 assign-owner）。本文の圧縮・改訂でもRULE IDと条件の意味は変えない。
 
 ### 全文共通指示の有効template
 
-共通規範の正本は`config/common-agents.md`一か所。別に、Claude席だけが読むCLAUDE.md用の規範`config/common-claude.md`（英文、本文はmembers所有・同梱、書込はruntimeのwriter。全CLIへは配らない）を持つ。全文を`renderGlobalInstructions`が各CLIのglobal指示へ組み立て、membersの`global.writeInstructions`（`members-project-files.mjs`）だけがCLIの指示ファイルへ保存する。4CLIは全文を1ファイルのまま書く。ローカルAntigravityは通常席と一時席が共有する有効なHOMEを使う。`~/.gemini/AGENTS.md`と`~/.gemini/config/rules/bellteam-global-N.md`（Nは2から、`always_on`）に同じ本文を収録し、各ファイルはヘッダー込みで最大24,000バイト。余った管理対象の分割ファイルだけを除き、個別ルールやリモートの起動文は既存の経路で扱う。どれも0600、同じwriter（O_NOFOLLOW・所有者・単一リンクの確認）。本体の旧writer（`global-instructions.mjs`のrefresher、bootstrap起動時の書込み、席の`global-instructions`操作）は2026-11-14 bd14 E4で削除した（Belota合意）。モデル運用の規範（旧`SECTION models`）はユーザー規範が持ち（2026-11-15 オーナー裁定）、共通規範には置かない。通常dispatch/steer本文へ規範を再付記しない。通常配送は元の入力本文を維持する。別段落やUserRulesに規範を複製しない。背景agentの実行・入力束縛・要約投影はexecution、設定保存はusage、共通組立はintegrationが所有する。既API/handler/DTO/TTLはこの差分では変えない。
+共通規範の正本は`config/common-agents.md`一か所。`config/common-claude.md`は2026-12-10のOwner裁定で廃止する（CLAUDE.mdは`@AGENTS.md`のみ。[job-titles.md](job-titles.md#composition-all-harnesses)）。全文を`renderGlobalInstructions`が共通→Owner情報→ユーザー規範の順で各CLIのglobal指示へ組み立て、membersの`global.writeInstructions`（`members-project-files.mjs`）だけがCLIの指示ファイルへ保存する。4CLIは全文を1ファイルのまま書く。ローカルAntigravityは通常席と一時席が共有する有効なHOMEを使う。`~/.gemini/AGENTS.md`と`~/.gemini/config/rules/bellteam-global-N.md`（Nは2から、`always_on`）に同じ本文を収録し、各ファイルはヘッダー込みで最大24,000バイト。余った管理対象の分割ファイルだけを除き、個別ルールやリモートの起動文は既存の経路で扱う。どれも0600、同じwriter（O_NOFOLLOW・所有者・単一リンクの確認）。本体の旧writer（`global-instructions.mjs`のrefresher、bootstrap起動時の書込み、席の`global-instructions`操作）は2026-11-14 bd14 E4で削除した（Belota合意）。モデル運用の規範（旧`SECTION models`）はユーザー規範が持ち（2026-11-15 オーナー裁定）、共通規範には置かない。通常dispatch/steer本文へ規範を再付記しない。通常配送は元の入力本文を維持する。別段落やUserRulesに規範を複製しない。背景agentの実行・入力束縛・要約投影はexecution、設定保存はusage、共通組立はintegrationが所有する。既API/handler/DTO/TTLはこの差分では変えない。
 
 供給にはbuiltinの`package-server.mjs`収録config、members artifactの本文生成用config、executionの`EXECUTION_FILES`収録configを従来どおり同じSHAへ揃える。前者のglobal helperとmembers dispatcherは各配置内のtemplateを読み、execution artifactは既署名版との互換性のためassetを保持するが、新しいdispatchでは読み込まない。stateのUserRules更新だけではこのtemplateは変わらない。module導入で配置のtemplateが変わった時は、新世代の初回owner.readでglobal指示へ反映する。採用mainからの通常image又は既公開moduleの反映単位・供給順はintegration/distribution/runtimeの既条件に従う。
 
