@@ -272,14 +272,20 @@ struct DesktopWorkspaceView: View {
                 .padding(.horizontal, 14).padding(.bottom, 8)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 5) {
-                    DisclosureGroup(isExpanded: $roomsExpanded) {
+                    // Rows are direct children of the LazyVStack so only the visible ones are built; a DisclosureGroup around them made all rows one eager item.
+                    HomeSectionHeader(expanded: $roomsExpanded) { sectionTitle("ルーム", count: visibleRooms.count) }
+                    if roomsExpanded {
                         ForEach(visibleRooms) { room in
                             row(target: .room(room.id), name: room.name, subtitle: room.listSubtitle,
                                 avatar: room.displayAvatar(bots: store.bots), color: BellTheme.violet, online: false)
                         }
-                    } label: { sectionTitle("ルーム", count: visibleRooms.count) }
-                    .disclosureGroupStyle(HomeDisclosureStyle(spacing: 5))
-                    DisclosureGroup(isExpanded: $membersExpanded) {
+                    }
+                    HomeSectionHeader(expanded: $membersExpanded) {
+                        sectionTitle("メンバー", count: visibleBots.count,
+                                     pendingApproval: !membersExpanded && visibleBots.contains { store.seatApprovalBots.contains($0.id) })
+                    }
+                    .padding(.top, 16)
+                    if membersExpanded {
                         ForEach(visibleBots) { bot in
                             row(target: .bot(bot.id), name: bot.displayName, subtitle: CurrentWork.label(bot.currentWork),
                                 avatar: bot.avatar, color: BellTheme.accent(bot.color), online: bot.online,
@@ -288,12 +294,7 @@ struct DesktopWorkspaceView: View {
                                 approvalPending: store.seatApprovalBots.contains(bot.id))
                             .botPinMenu(bot)
                         }
-                    } label: {
-                        sectionTitle("メンバー", count: visibleBots.count,
-                                     pendingApproval: !membersExpanded && visibleBots.contains { store.seatApprovalBots.contains($0.id) })
                     }
-                    .disclosureGroupStyle(HomeDisclosureStyle(spacing: 5))
-                    .padding(.top, 16)
                     if visibleBots.isEmpty && visibleRooms.isEmpty { Text("見つかりませんでした").font(.footnote).padding() }
                 }
                 .padding(.horizontal, 10).padding(.bottom, 15)
