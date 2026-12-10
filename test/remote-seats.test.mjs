@@ -116,6 +116,20 @@ test('remote Codex always rewrites the static layers through members and sends o
   assert.equal(log.some(entry => entry.op === 'issue'), false)
 })
 
+test('remote Codex fork in another cwd keeps the full text and never asks members to write static layers', async () => {
+  const { seats } = fixture()
+  const calls = []
+  seats.launchContext = async (_botId, request) => {
+    calls.push(request)
+    return { text: 'STATICNOTE', staticText: 'STATIC', dynamicText: 'NOTE', revision: 'r1' }
+  }
+  seats.seatOf = async () => ({ botId: bot.id, terminalId: bot.terminalId, projectRoot: '/Users/quo/other' })
+  const prepared = await seats.prepare(bot, { ...launchArgs, harness: 'codex-cli', fork_from: { session_id: 'parent' } }, { harness: 'codex-cli', kind: 'fork' })
+  assert.equal(prepared.args.append_system_prompt, 'STATICNOTE')
+  assert.deepEqual(calls.map(c => c.writeStatic), [undefined])
+  assert.equal(calls[0].forkCwd, '/Users/quo/other')
+})
+
 test('asleep terminal: not started without a credential, then the availability event drains the same Bot', async () => {
   const { seats, log, queued, emit } = fixture({ targetErrors: ['TERMINAL_UNAVAILABLE'] })
   await assert.rejects(seats.prepare(bot, launchArgs, { slot: '1st' }), error => error.effect === 'not_started')

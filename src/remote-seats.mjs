@@ -126,9 +126,9 @@ export class RemoteSeats {
       const isCodex = ['codex-cli', 'codex-machine'].includes(args.harness)
       const codexWithHandoff = isCodex && shortTermMemory?.trim()
       let context0 = await compose(shortTermMemory)
-      // Remote Codex always gets the static layers from the terminal project AGENTS.md, rewritten on every launch so it is never stale (Trony 2026-12-10);
+      // Remote Codex seat launches always get the static layers from the terminal project AGENTS.md, rewritten on every launch so it is never stale (Trony 2026-12-10);
       // append carries note + memory only. A failed write fails the launch (not started). Old members without staticText keep the single text.
-      const staticWritten = isCodex && typeof context0.staticText === 'string'
+      const staticWritten = isCodex && !forkCwd && typeof context0.staticText === 'string' // a fork in another cwd keeps the single text: members writes only the bot's own project file
       if (staticWritten) context0 = await compose(shortTermMemory, true)
       const textOf = ctx => staticWritten ? ctx.dynamicText ?? ctx.text : ctx.text
       let text = context0.text
