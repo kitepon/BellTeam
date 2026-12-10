@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { lstatSync } from 'node:fs'
-import { lstat, mkdir, readFile, readdir, rename, rm, writeFile, stat } from 'node:fs/promises'
+import { constants } from 'node:fs'
+import { copyFile, lstat, mkdir, readFile, readdir, rename, rm, writeFile, stat } from 'node:fs/promises'
 import { isAbsolute, join, posix, relative, resolve, win32 } from 'node:path'
 
 import { normalizeSchedule, scheduleDeadline, scheduleDocument, validateScheduleTurn } from './schedule-definition.mjs'
@@ -14,6 +15,7 @@ import { loadBots } from './bots.mjs'
 import { ProjectFiles } from './project-files.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
 import { mutateSchedules, nextScheduleRevision, scheduleRevision } from './schedule-mutations.mjs'
+import { legacyJobTitleId } from './members/job-titles.mjs'
 
 const BOT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
 const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,199}$/u
@@ -21,7 +23,7 @@ const COLORS = new Set(['rose', 'indigo', 'violet'])
 const HARNESSES = new Set(['claude', 'codex', 'grok', 'cursor', 'antigravity'])
 const INTERACTION_MODES = new Set(['default', 'plan'])
 const RUNTIME_MODES = new Set(['turbo', 'supervised'])
-const PROFILE_FIELDS = new Set(['name', 'harness', 'model', 'reasoningEffort', 'fastMode', 'interactionMode', 'runtimeMode', 'configurationLocked', 'pinned', 'profileText', 'personality', 'speechStyle', 'position', 'role', 'avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource', 'avatarCrop', 'avatarLargeCrop', 'color', 'terminalId', 'projectRoot'])
+const PROFILE_FIELDS = new Set(['name', 'harness', 'model', 'reasoningEffort', 'fastMode', 'interactionMode', 'runtimeMode', 'configurationLocked', 'pinned', 'profileText', 'personality', 'speechStyle', 'assignment', 'position', 'role', 'avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource', 'avatarCrop', 'avatarLargeCrop', 'color', 'terminalId', 'projectRoot'])
 const pendingDocsSources = Symbol('pendingDocsSources')
 const TERMINAL_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u
 
@@ -124,7 +126,7 @@ export class BotRegistry extends Map {
     for (const entry of entries) {
       if (!entry.isDirectory() || !BOT_ID.test(entry.name)) continue
       const value = JSON.parse(await readFile(join(this.statePath(entry.name), 'bot.json'), 'utf8'))
-      if (value?.schema !== 'bellteam.bot.v8' || value.id !== entry.name || Object.hasOwn(value, 'title'))
+      if (!['bellteam.bot.v8', 'bellteam.bot.v9'].includes(value?.schema) || value.id !== entry.name || Object.hasOwn(value, 'title'))
         throw registryError('BOT_PROFILE_INVALID')
       normalizeProfile({ ...value, project: this.projectPath(entry.name) })
       const document = JSON.parse(await readFile(join(this.statePath(entry.name), 'schedule.json'), 'utf8'))
@@ -203,7 +205,9 @@ export class BotRegistry extends Map {
       profileText: input.profileText ?? '',
       personality: input.personality ?? '',
       speechStyle: input.speechStyle ?? '',
-      position: input.position ?? '',
+      assignment: input.assignment ?? input.position ?? '',
+      // A new Bot starts as 一般; job titles are never taken from the input (job-titles.md).
+      jobTitleId: 'general',
       role: input.role ?? '',
       avatar: input.avatar ?? '',
       avatarLarge: input.avatarLarge ?? '',
@@ -244,9 +248,10 @@ export class BotRegistry extends Map {
       await this.refresh()
       const current = this.get(id), base = this.#previewBases.get(candidate)
       if (!current) throw new Error(`BOT_NOT_FOUND: ${id}`)
-      if (Object.keys(base).some(key => key !== 'session' && JSON.stringify(base[key]) !== JSON.stringify(current[key])))
+      // The job title has its own writer (setJobTitle); a profile save never carries or reverts it.
+      if (Object.keys(base).some(key => !['session', 'jobTitleId'].includes(key) && JSON.stringify(base[key]) !== JSON.stringify(current[key])))
         throw Object.assign(registryError('BOT_UPDATE_CONFLICT'), { status: 409 })
-      const profile = normalizeProfile({ ...candidate, session: current.session,
+      const profile = normalizeProfile({ ...candidate, session: current.session, jobTitleId: current.jobTitleId,
         [pendingDocsSources]: current[pendingDocsSources] })
       const rebound = current.terminalId !== profile.terminalId
       if (rebound) {
@@ -320,7 +325,9 @@ export class BotRegistry extends Map {
     for (const key of Object.keys(changes)) {
       if (!PROFILE_FIELDS.has(key) && key !== 'createFolder') throw new Error(`BOT_UPDATE_FIELD_INVALID: ${key}`)
     }
-    const { createFolder, projectRoot, pinned, ...images } = changes
+    const { createFolder, projectRoot, pinned, position, ...images } = changes
+    // An old parent still sends the free text as position; assignment wins when both are present.
+    if (position !== undefined && images.assignment === undefined) images.assignment = position
     // a480: the pin is an Owner switch; its order is the time it was pinned. Pinning a pinned Bot keeps its place.
     if (pinned !== undefined) {
       if (typeof pinned !== 'boolean') throw registryError('BOT_PINNED_INVALID')
@@ -755,7 +762,7 @@ export class BotRegistry extends Map {
 
   async readProfile(id) {
     const value = JSON.parse(await readFile(join(this.statePath(id), 'bot.json'), 'utf8'))
-    if (!['bellteam.bot.v1', 'bellteam.bot.v2', 'bellteam.bot.v3', 'bellteam.bot.v4', 'bellteam.bot.v5', 'bellteam.bot.v6', 'bellteam.bot.v7', 'bellteam.bot.v8'].includes(value?.schema)) throw new Error(`BOT_PROFILE_INVALID: ${id}`)
+    if (!['bellteam.bot.v1', 'bellteam.bot.v2', 'bellteam.bot.v3', 'bellteam.bot.v4', 'bellteam.bot.v5', 'bellteam.bot.v6', 'bellteam.bot.v7', 'bellteam.bot.v8', 'bellteam.bot.v9'].includes(value?.schema)) throw new Error(`BOT_PROFILE_INVALID: ${id}`)
     return normalizeProfile({ ...value, id, project: this.projectPath(id) })
   }
 
@@ -766,9 +773,14 @@ export class BotRegistry extends Map {
       projectRoot = workspaceRoot ? remoteProjectRoot(workspaceRoot, profile.id) : profile.projectRoot
       if (!validRemoteProjectRoot(projectRoot)) throw registryError('TERMINAL_NOT_FOUND')
     }
+    // jobTitleId null = read from a pre-v9 file: keep that file once as bot.json.v8 (a v8 reader refuses v9), then map the legacy 役職.
+    const path = join(this.statePath(profile.id), 'bot.json')
+    if (profile.jobTitleId === null) {
+      try { await copyFile(path, `${path}.v8`, constants.COPYFILE_EXCL) } catch (error) { if (!['ENOENT', 'EEXIST'].includes(error.code)) throw error }
+    }
     const value = {
-      schema: 'bellteam.bot.v8', id: profile.id, session: profile.session,
-      name: profile.name, position: profile.position, role: profile.role,
+      schema: 'bellteam.bot.v9', id: profile.id, session: profile.session,
+      name: profile.name, assignment: profile.assignment, jobTitleId: profile.jobTitleId ?? legacyJobTitleId(profile), role: profile.role,
       profileText: profile.profileText, personality: profile.personality, speechStyle: profile.speechStyle, avatar: profile.avatar, color: profile.color,
       avatarLarge: profile.avatarLarge, avatarSource: profile.avatarSource, avatarLargeSource: profile.avatarLargeSource,
       avatarCrop: profile.avatarCrop, avatarLargeCrop: profile.avatarLargeCrop,
@@ -779,7 +791,21 @@ export class BotRegistry extends Map {
       ...(profile[pendingDocsSources]?.length ? { pendingDocsSources: profile[pendingDocsSources] } : {}),
     }
     await mkdir(this.statePath(profile.id), { recursive: true, mode: 0o700 })
-    await writeAtomic(join(this.statePath(profile.id), 'bot.json'), value)
+    await writeAtomic(path, value)
+  }
+
+  // Only the job-title apply path (Owner approval, direct edit, reconcile) calls this; no profile input reaches it.
+  async setJobTitle(id, jobTitleId) {
+    await this.#mutateProfile(id, async () => {
+      await this.refresh()
+      const current = this.get(id)
+      if (!current) throw new Error(`BOT_NOT_FOUND: ${id}`)
+      await this.writeProfile({ ...current, jobTitleId })
+      await this.refresh()
+    })
+    await this.writeInstructions(this.get(id))
+    this.changed(id)
+    return this.get(id)
   }
 
   async writeInstructions(profile) {
@@ -794,16 +820,24 @@ export class BotRegistry extends Map {
     await this.projectFiles.prepareStartupContext(profile, shortTermMemory)
   }
 
-  async migrateProfiles() {
+  // failures given: one Bot's failure is recorded and the rest continue (the job-title migration retries at the next owner.read).
+  async migrateProfiles({ failures } = {}) {
     for (const entry of await readdir(this.stateRoot, { withFileTypes: true })) {
       if (!entry.isDirectory() || !BOT_ID.test(entry.name)) continue
       const path = join(this.stateRoot, entry.name, 'bot.json')
       if (!await exists(path)) continue
       const value = JSON.parse(await readFile(path, 'utf8'))
-      if (value?.schema === 'bellteam.bot.v8' && !Object.hasOwn(value, 'title')) continue
-      const profile = normalizeProfile({ ...value, id: entry.name, project: this.projectPath(entry.name) })
-      await this.writeProfile(profile)
-      await this.writeInstructions(profile)
+      if (value?.schema === 'bellteam.bot.v9' && !Object.hasOwn(value, 'title')) continue
+      try {
+        await this.#mutateProfile(entry.name, async () => {
+          const profile = normalizeProfile({ ...value, id: entry.name, project: this.projectPath(entry.name) })
+          await this.writeProfile(profile)
+          await this.writeInstructions(normalizeProfile({ ...profile, jobTitleId: profile.jobTitleId ?? legacyJobTitleId(profile) }))
+        })
+      } catch (error) {
+        if (!failures) throw error
+        failures.push({ botId: entry.name, code: error?.code ?? error?.message?.split(':', 1)[0] ?? 'UNKNOWN' })
+      }
     }
   }
 
@@ -842,13 +876,16 @@ function normalizeProfile(value) {
   validateId(value.id)
   const legacy = legacyIdentity(value.displayName)
   const name = typeof value.name === 'string' ? value.name.trim() : legacy.name
-  const position = typeof value.position === 'string' ? value.position.trim() : ''
+  // v9 renamed the free-text 役職 (position) to 担当 (assignment), losslessly.
+  const assignment = typeof value.assignment === 'string' ? value.assignment.trim() : typeof value.position === 'string' ? value.position.trim() : ''
+  const jobTitleId = typeof value.jobTitleId === 'string' ? value.jobTitleId : null
   const role = typeof value.role === 'string' && value.role.length > 0 ? value.role : legacy.role
   const model = typeof value.model === 'string' ? value.model.trim() : ''
   const reasoningEffort = typeof value.reasoningEffort === 'string' ? value.reasoningEffort.trim() : ''
   const session = typeof value.session === 'string' && value.session.trim() ? value.session.trim() : value.id
   if (!name || name.length > 100) throw new Error('BOT_NAME_INVALID')
-  if (position.length > 100) throw new Error('BOT_POSITION_INVALID')
+  if (assignment.length > 100) throw new Error('BOT_ASSIGNMENT_INVALID')
+  if (jobTitleId && !/^[a-z0-9][a-z0-9-]{0,31}$/u.test(jobTitleId)) throw registryError('BOT_JOB_TITLE_INVALID')
   if (!HARNESSES.has(value.harness)) throw new Error(`BOT_HARNESS_INVALID: ${value.id}`)
   if (model && !MODEL_ID.test(model)) throw new Error('BOT_MODEL_INVALID')
   if (value.harness === 'cursor' && reasoningEffort && !model) throw new Error('BOT_CURSOR_MODEL_REQUIRED_FOR_EFFORT')
@@ -874,7 +911,7 @@ function normalizeProfile(value) {
   return {
     id: value.id,
     name,
-    displayName: position ? `${name} ${position}` : name,
+    displayName: assignment ? `${name} ${assignment}` : name,
     harness: value.harness,
     model,
     reasoningEffort,
@@ -887,7 +924,10 @@ function normalizeProfile(value) {
     profileText: value.profileText ?? '',
     personality: value.personality ?? '',
     speechStyle: value.speechStyle ?? '',
-    position,
+    assignment,
+    // Alias for parent readers until the client minimums drop position (job-titles.md, position alias boundary).
+    position: assignment,
+    jobTitleId,
     role,
     avatar: value.avatar ?? '',
     avatarLarge: value.avatarLarge ?? '',

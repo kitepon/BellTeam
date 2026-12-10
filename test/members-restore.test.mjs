@@ -68,7 +68,7 @@ test('restore reads active sessions and schedules without recreating missing doc
 test('restore rejects uninitialized, corrupt and old-schema state without repair', async t => {
   const f = await fixture(t), path = join(f.options.stateRoot, 'bot-a/bot.json')
   const raw = await readFile(path, 'utf8')
-  for (const content of ['{', raw.replace('bellteam.bot.v8', 'bellteam.bot.v7')]) {
+  for (const content of ['{', raw.replace('bellteam.bot.v9', 'bellteam.bot.v7')]) {
     await writeFile(path, content)
     await assert.rejects(new BotRegistry(f.options).restore())
     assert.equal(await readFile(path, 'utf8'), content)
@@ -84,6 +84,6 @@ test('restore rejects uninitialized, corrupt and old-schema state without repair
 
 test('state compatibility accepts only the exact existing format declaration', () => {
   assertMembersStateCompatibility(structuredClone(MEMBERS_STATE_COMPATIBILITY))
-  for (const value of [{ ...MEMBERS_STATE_COMPATIBILITY, botProfileSchema: 'bellteam.bot.v9' }, { ...MEMBERS_STATE_COMPATIBILITY, extra: true }, null])
+  for (const value of [{ ...MEMBERS_STATE_COMPATIBILITY, botProfileSchema: 'bellteam.bot.v8' }, { ...MEMBERS_STATE_COMPATIBILITY, extra: true }, null])
     assert.throws(() => assertMembersStateCompatibility(value), { code: 'MEMBERS_STATE_INCOMPATIBLE' })
 })
