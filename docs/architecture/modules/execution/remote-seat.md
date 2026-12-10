@@ -15,7 +15,7 @@ flowchart LR
   Workspace -->|ready botDir.path and terminal revision / refusal| Prep
   D5[Recorded remote launch target] -->|same member and terminal: parent cwd for a fork| Prep
   Prep -->|target terminalId, memberId, resolved cwd, harness, workspace revision when provisioned| Term[terminals.connection.target]
-  Term -->|terminal, cwd, accountOwner, codexHome for Codex / not_started| Prep
+  Term -->|terminal, cwd, accountOwner, codexHome for Codex (absent + codexHomeFallback when preparing failed: host CODEX_HOME) / not_started| Prep
   Prep -->|launchContext with held parent cwd for a fork| Members[members.launchContext]
   Members --> Context[Remote launch instructions]
   Context -->|Codex context over 64 KiB with a handoff| Budget[Measure a fresh composition without handoff; recompose with a UTF-8 bounded handoff]

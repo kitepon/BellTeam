@@ -123,3 +123,21 @@ test('codex-home: mirrors ~/.codex without AGENTS.md/AGENTS.override.md, shares 
   const { args } = remoteCommand('codex-home', '/x')
   assert.ok(args[1].length < 7000 && !/["%^&|<>!]/.test(args[1]), 'codex-home script stays well under Windows cmd limit')
 })
+
+test('codex-home on Windows: auth.json is hardlinked or the preparation fails, never copied; other files may fall back to a copy', async t => {
+  const { prepareCodexHomeLocal } = await import('../src/terminals/docs-sync.mjs')
+  const root = await temp(t), home = join(root, 'home'), host = join(home, '.codex'), target = join(root, 'workspace', 'codex-home')
+  await mkdir(host, { recursive: true })
+  await writeFile(join(host, 'auth.json'), '{"token":"secret"}'); await writeFile(join(host, 'config.toml'), 'model = "x"\n'); await writeFile(join(host, 'AGENTS.md'), 'host')
+  const win = { homedir: () => home, platform: () => 'win32' }
+  const noLinks = { ...fs, mkdirSync: fs.mkdirSync, linkSync() { throw Object.assign(new Error('EPERM'), { code: 'EPERM' }) } }
+  await assert.rejects(prepareCodexHomeLocal(noLinks, path, win, target), { code: 'DOCS_AUTH_NOT_LINKED' })
+  assert.equal(fs.existsSync(join(target, 'auth.json')), false, 'no copy of the login secret')
+  await fs.promises.rm(target, { recursive: true, force: true })
+  await fs.promises.rm(join(host, 'auth.json'))
+  const copied = await prepareCodexHomeLocal(noLinks, path, win, target)
+  assert.deepEqual([copied.copied, (await readdir(target)).sort()], [1, ['config.toml']], 'other files may be copied when a hardlink is refused')
+  await writeFile(join(host, 'auth.json'), '{"token":"secret"}')
+  assert.equal((await prepareCodexHomeLocal(fs, path, win, target)).linked, 1)
+  assert.equal((await fs.promises.stat(join(target, 'auth.json'))).ino, (await fs.promises.stat(join(host, 'auth.json'))).ino, 'a real hardlink')
+})

@@ -186,7 +186,7 @@ export class RemoteSeats {
         // target, so it is not started; terminals' observer drains it and the next wake prepares afresh.
         reloadKey: async () => {
           const fresh = await this.target(launchTarget, harness, workspaceRevision)
-          if (fresh.accountOwner !== accountOwner || fresh.cwd !== cwd || (fresh.codexHome ?? null) !== (codexHome ?? null)
+          if (fresh.accountOwner !== accountOwner || fresh.cwd !== cwd || (fresh.codexHome && codexHome && fresh.codexHome !== codexHome)
             || fresh.terminal?.ref !== terminal.ref
             || JSON.stringify(fresh.terminal?.target) !== JSON.stringify(terminal.target))
             throw Object.assign(new Error('TERMINAL_TARGET_CHANGED'), { code: 'TERMINAL_TARGET_CHANGED', effect: 'not_started' })

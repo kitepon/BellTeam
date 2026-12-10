@@ -82,7 +82,7 @@ function prepareCodexHome(fs, path, os, targetDir) {
   fs.mkdirSync(targetDir, { recursive: true })
   for (const name of excluded) fs.rmSync(path.join(targetDir, name), { recursive: true, force: true })
   if (!fs.existsSync(sourceDir)) return { codexHome: targetDir, linked: 0, copied: 0 }
-  const isWin = process.platform === 'win32'
+  const isWin = os.platform() === 'win32'
   let linked = 0, copied = 0
   const sourceNames = new Set()
   for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
@@ -125,7 +125,11 @@ function prepareCodexHome(fs, path, os, targetDir) {
           } else if (dstLstat.isSymbolicLink()) fs.rmSync(dst, { force: true })
           else continue
         }
-        try { fs.linkSync(src, dst); linked++ } catch { fs.copyFileSync(src, dst); copied++ }
+        // auth.json is the login secret: never a second copy (a refresh would leave the host login with a rotated token), so a failed hardlink is a reason and the caller falls back.
+        try { fs.linkSync(src, dst); linked++ } catch (error) {
+          if (name === 'auth.json') throw Object.assign(new Error('DOCS_AUTH_NOT_LINKED'), { code: 'DOCS_AUTH_NOT_LINKED' })
+          fs.copyFileSync(src, dst); copied++
+        }
       }
     }
   }

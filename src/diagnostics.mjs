@@ -47,6 +47,7 @@ const reports = {
   SERVER_FEATURE_CONFIGURATION_FAILED: ['high', '起動時に機能の設定を反映できなかった'],
   SERVER_CALL_CONFIGURATION_FAILED: ['warn', '通話の設定をメンバーへ反映できなかった'],
   TERMINAL_TARGET_MISMATCH: ['warn', '席の接続先が一致しなかった'],
+  TERMINAL_CODEX_HOME_FALLBACK: ['warn', 'リモートのCodex席専用のCODEX_HOMEを用意できず、端末本来のCODEX_HOMEで起動した（理由はdiagnostic_logのcause_code）'],
   SECRET_CREDENTIAL_REFRESH_FAILED: ['warn', '秘密情報の認証更新に失敗した'],
   UPDATE_CATALOG_CHECK_FAILED: ['warn', '更新カタログの確認に失敗した'],
   OLRW_MANAGEMENT_UNAVAILABLE: ['warn', 'OLRW管理機能が利用できなかった'],

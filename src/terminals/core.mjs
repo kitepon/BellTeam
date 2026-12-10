@@ -35,7 +35,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     connectRemote: request => native().connectRemote(request), containerAitermVersion: () => native().containerAitermVersion(),
     exportBinding: request => native().exportBinding(request), loadAgent: request => native().loadAgent(request),
     runRemote: request => native().runRemote(request), agentHeld: request => native().agentHeld(request), agentSocket: request => native().agentSocket(request), trustFile: request => native().trustFile(request) }
-  const connection = createTerminalConnection({ registry, secrets, native: lazyNative, ...options })
+  const connection = createTerminalConnection({ registry, secrets, native: lazyNative, report: dto => { void record(dto) }, ...options })
   connection.onAvailable(({ terminalId }) => publish({ terminalId, reachable: true, observedAt: new Date().toISOString() }))
   const unwatchCredentials = credentials?.watchCredentials?.(event => {
     if (event?.purpose === 'terminal.login') return void applyLogin(event)
