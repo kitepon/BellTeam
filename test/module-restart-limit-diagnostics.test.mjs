@@ -9,7 +9,7 @@ import { createDiagnosticsDispatcher } from '../src/diagnostics-dispatcher.mjs'
 import { createDiagnosticsFacade } from '../src/diagnostics-facade.mjs'
 import { createDiagnosticsParentChannel } from '../src/diagnostics-ipc.mjs'
 import { validateDiagnosticsRequest, validateDiagnosticsRow } from '../src/diagnostics-protocol.mjs'
-import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
+import { waitModuleChildClose } from '../src/module-ipc.mjs'
 
 const generation = 'restart-limit:fixture'
 const active = (moduleId = 'conversation') => ({ kind: 'module_restart_limit', moduleId, count: 5,
@@ -46,7 +46,7 @@ test('facade and real IPC retain per-module problems, explicit recovery and safe
   const child = spawn(process.execPath, [new URL('./fixtures/diagnostics-runtime-child.mjs', import.meta.url).pathname, root], {
     env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced',
   })
-  const ended = waitNotificationsChildClose(child)
+  const ended = waitModuleChildClose(child)
   const channel = createDiagnosticsParentChannel(child, { generation })
   t.after(async () => { child.kill('SIGKILL'); await ended; channel.reaped() })
   await channel.control('initialize', { generation, mode: 'restore' })

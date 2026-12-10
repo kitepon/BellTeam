@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { createDiagnosticsParentChannel } from '../src/diagnostics-ipc.mjs'
 import { DIAGNOSTICS_STATE_COMPATIBILITY } from '../src/diagnostics-protocol.mjs'
-import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
+import { waitModuleChildClose } from '../src/module-ipc.mjs'
 
 const generation = 'builtin:fixture'
 const report = { code: 'SERVER_HTTP_503', module: 'server', diagnostic_log: 'code=unknown' }
@@ -19,7 +19,7 @@ async function start(t, populate) {
   const child = spawn(process.execPath, [new URL('./fixtures/diagnostics-runtime-child.mjs', import.meta.url).pathname, root], {
     env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced',
   })
-  const ended = waitNotificationsChildClose(child)
+  const ended = waitModuleChildClose(child)
   let stderr = ''; child.stderr.on('data', bytes => { stderr += bytes })
   const channel = createDiagnosticsParentChannel(child, { generation })
   t.after(async () => { child.kill('SIGKILL'); await ended; channel.reaped(); await rm(root, { recursive: true, force: true }) })

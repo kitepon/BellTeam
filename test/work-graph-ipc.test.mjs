@@ -6,7 +6,7 @@ import { createWorkGraphParentChannel } from '../src/work-graph-ipc.mjs'
 import { projectGraph } from '../src/work-graph/projection.mjs'
 import { WORK_GRAPH_STATE_COMPATIBILITY, validateWorkGraphControl, validateWorkGraphControlResult, validateWorkGraphEffect,
   validateWorkGraphEffectResult, validateWorkGraphReady, validateWorkGraphRequest, validateWorkGraphResult, workGraphWireError } from '../src/work-graph-protocol.mjs'
-import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
+import { waitModuleChildClose } from '../src/module-ipc.mjs'
 
 const generation = 'builtin:fixture'
 const bad = (fn, code) => assert.throws(fn, error => code ? error.code === code : true)
@@ -144,7 +144,7 @@ test('parent: effects inside a pending root call run onEffect and map failures t
 
 test('actual IPC: initialize, ready, resume, refresh with effects, snapshot, quiesce, exit', { timeout: 15000 }, async t => {
   const child = fork(new URL('./fixtures/work-graph-child.mjs', import.meta.url).pathname, [], { env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced' })
-  const ended = waitNotificationsChildClose(child)
+  const ended = waitModuleChildClose(child)
   let stderr = ''; child.stderr.on('data', bytes => { stderr += bytes })
   const world = { turns: { a: { state: 'working', turnId: 't', startedAt: '2026-11-08T10:00:00.000Z' } }, queue: [], calls: [] }
   const channel = createWorkGraphParentChannel(child, { generation, onEffect: async (method, params) => {

@@ -4,7 +4,7 @@ import { validateMembersRequest, validateMembersCallback, validateMembersEffect,
 import { MEMBERS_STATE_COMPATIBILITY, assertMembersStateCompatibility } from './members/state-compatibility.mjs'
 import { MEMBERS_READ_PIN_METHODS } from './members-admission.mjs'
 export { verifyMembersLocks } from './members-locks.mjs'
-export { waitNotificationsChildClose as waitMembersChildClose } from './notifications-ipc.mjs'
+export { waitModuleChildClose as waitMembersChildClose } from './module-ipc.mjs'
 export const MEMBERS_PAYLOAD_LIMIT = 16 * 1024 * 1024
 export const MEMBERS_ENVELOPE_LIMIT = 64 * 1024
 export const MEMBERS_BUFFER_LIMIT = 64 * 1024 * 1024

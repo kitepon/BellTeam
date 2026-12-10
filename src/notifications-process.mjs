@@ -7,7 +7,8 @@ import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { writeAtomic } from './json-file.mjs'
 import { prepareNotificationsRelease, assertNotificationsCatalogRelease } from './notifications-release.mjs'
-import { createNotificationsParentChannel, waitNotificationsChildClose, notificationError } from './notifications-ipc.mjs'
+import { createNotificationsParentChannel, notificationError } from './notifications-ipc.mjs'
+import { waitModuleChildClose } from './module-ipc.mjs'
 
 const versionValid = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 const failure = (code, status = 503) => notificationError(code, 'not_accepted', status)
@@ -119,7 +120,7 @@ export function createNotificationsProcess({ root, configuration, onDiagnostic =
       env: {}, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
     })
     const target = { child, versionId, ended: false, attemptedEpoch: {}, channel: createNotificationsParentChannel(child, { onDiagnostic }) }
-    const osClosed = waitNotificationsChildClose(child)
+    const osClosed = waitModuleChildClose(child)
     target.finishTermination = () => target.termination ??= (async () => {
       await osClosed
       target.ended = true
