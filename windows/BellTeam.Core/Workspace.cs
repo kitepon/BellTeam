@@ -156,6 +156,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     // Mac eventRevision: the server events that make an open goal view read its goals again (see GoalEvents).
     public event Action? GoalEvent;
     public event Action? UpdatesChanged;
+    // The members "job-titles" change notice (job-titles.md): the master or a request changed.
+    public event Action? JobTitlesChanged;
     public event Action<BrowserSessionOpened>? BrowserSessionOpened;
     // a485 7c: login.requested / login.* / session.* on the stream; an app with a session reads its requests and session list again.
     public event Action? LoginEvent;
