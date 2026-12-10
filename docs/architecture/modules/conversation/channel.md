@@ -60,3 +60,12 @@ module.json の source に追加した10ファイル。いずれも会話子と�
 | `src/conversation/state-compatibility.mjs` | 状態互換の公開export（7key固定） | process.md「先着供給」の図が正本 |
 
 状態遷移は channel の遷移（上）と process.md の世代分離の図に従う。この10ファイルに固有の新しい状態はない。
+
+## 設定データのJSON（2026-12-10追加）
+
+| ファイル | 役割 | 読む側 |
+| --- | --- | --- |
+| `src/conversation/probe-fixture.json` | 会話子のprobe/試験が使う固定fixture（閉DTOの代表値） | 会話の試験（dispatcher / process / ipc / delivery-anchor）。実行時の入力ではない |
+| `src/machine-display-rules.json` | machine stream の表示規則の既定値 | `src/machine-stream.mjs`（会話）が import し、a481 の表示表の既定に使う |
+
+どちらもデータだけで、port・状態は増えない。
