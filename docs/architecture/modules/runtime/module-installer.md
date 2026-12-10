@@ -204,3 +204,7 @@ The same service also installs the four fixed runtime targets (`kind:"runtime"`)
 `serve`は起動時に公式catalogを一回確認する（GitHub APIとRelease）。この確認が失敗しても、serviceは止まらずにsocketを開く。失敗は`catalog/refresh.json`のstatus `failed`として残り、受理済みのcatalogがあればそれで計画を受け付け続ける。再確認は成功するまで60秒ごと、成功後は900秒ごと。初回でcatalogが一つも無い間は`--health`が失敗する（catalogが無ければ計画できないため）。次の確認が成功すれば、その時点でhealthyになる。
 
 原因：以前は起動時の確認の失敗がそのまま例外になった。serviceは`MODULE_INSTALLER_STOPPED`で終了し、再起動を繰り返していた。2026-11-08のCI（arm64、run 42478770320）では、共有IPのGitHub API回数制限でこの状態になり、`MODULE_INSTALLER_START_FAILED`で失敗した。本番でも、本体の入れ替えの瞬間にGitHubへつながらないと、同じ理由で入れ替えが失敗し得た。この停止は何も守っていなかったので外した。
+
+## モジュール別 install plan（2026-12-10 割り当て）
+
+src/execution-install-plan.mjs、src/diagnostics-install-plan.mjs、src/memory-install-plan.mjs、src/usage-install-plan.mjs は、runtime の webGatewayInstallPlan へ「どの部品か」を名乗るだけの固定入口で、このモジュールが持つ（notifications-install-plan.mjs と同じ形）。置き換え手順・検証・権限は web-gateway-release.md と notifications-release.md が正本。試験は test/web-gateway-install-plan.test.mjs だけ。各部品の担当は、自分のモジュールからこれらを外している。
