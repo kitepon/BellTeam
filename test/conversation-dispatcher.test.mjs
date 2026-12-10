@@ -14,7 +14,8 @@ const controlContext = { generation, operationId: null }
 const owner = { kind: 'owner' }, observer = { kind: 'observer' }
 const deferred = () => Promise.withResolvers()
 const settle = () => new Promise(resolve => setImmediate(resolve))
-const until = async check => { for (let i = 0; i < 100 && !check(); i++) await settle() }
+// Wait on the clock, not on a tick count: the dispatch does file I/O, which takes more ticks on a busy host (fork.ask failed only in the full run).
+const until = async check => { for (const end = Date.now() + 10000; Date.now() < end && !check();) await settle() }
 async function fingerprint(root) {
   const result = {}
   for (const name of await readdir(root)) {

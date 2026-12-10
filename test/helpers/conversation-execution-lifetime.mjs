@@ -123,7 +123,7 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
       runtime = value
       unsubscribe = live().watch(async change => {
         const state = current
-        if (state?.kind === 'callback' && state.accepted && !state.callbackPending && change.all === true) {
+        if (state?.kind === 'callback' && state.accepted && !state.callbackPending && (change.all === true || change.botIds?.includes(botId))) {
           state.callbackPending = true; counts.callbacksHeld++
           state.entered.resolve(); await state.callback.promise; state.callbackPending = false
         }

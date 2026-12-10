@@ -160,7 +160,7 @@ test('application constructs sole receiver before child start and performs initi
   await writeFile(join(root, 'logs/direct-messages.jsonl'), JSON.stringify(original) + '\n')
   let childStartReceiver, sends = 0
   const runtime = await createApplicationRuntime({ root, appRoot: new URL('../', import.meta.url).pathname, home: join(root, 'home'),
-    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0' },
+    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0', BELLTEAM_REMOTE_SEAT_PORT: '0' },
     bootstrap: { bots, settings, ownerProfile, userRules, aiterm: {}, createNotificationsProcess: createSyntheticNotificationsProcess,
       createConversationAssembly: options => createConversationAssembly({ ...options, createProcess: processOptions => ({
         async start() { childStartReceiver = options.getServices().directReceipts; assert.ok(childStartReceiver); processOptions.onState({ phase: 'running', available: true, exchanging: true }) },
@@ -202,7 +202,7 @@ test('parent display reads saved history while the conversation child is unavail
   await writeFile(join(root, 'logs/direct-messages.jsonl'), JSON.stringify(original) + '\n')
   let childStartReceiver, sends = 0
   const runtime = await createApplicationRuntime({ root, appRoot: new URL('../', import.meta.url).pathname, home: join(root, 'home'),
-    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0' },
+    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0', BELLTEAM_REMOTE_SEAT_PORT: '0' },
     bootstrap: { bots, settings, ownerProfile, userRules, aiterm: {}, createNotificationsProcess: createSyntheticNotificationsProcess,
       createConversationAssembly: options => createConversationAssembly({ ...options, createProcess: processOptions => ({
         async start() { childStartReceiver = options.getServices().directReceipts; assert.ok(childStartReceiver); processOptions.onState({ phase: 'running', available: true, exchanging: true }) },
