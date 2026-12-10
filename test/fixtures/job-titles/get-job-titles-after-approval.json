@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "titles": [
+    {
+      "id": "general",
+      "name": "一般",
+      "rules": "新しい一般ルール",
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "id": "t-new-1",
+      "name": "監査",
+      "rules": "監査ルール",
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

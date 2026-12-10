@@ -1,6 +1,7 @@
 // Job titles and the 4-layer instructions (docs/architecture/modules/members/job-titles.md), members i02.
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { isDeepStrictEqual } from 'node:util'
 import { Readable } from 'node:stream'
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -283,4 +284,47 @@ test('Antigravity seats send the split marker with the raw body; other harnesses
   validateMembersEffect('project.writeInstructions', { ...ok, split: 'antigravity' }, leased)
   assert.throws(() => validateMembersEffect('project.writeInstructions', { ...ok, parts: ['x'] }, leased))
   assert.throws(() => validateMembersEffect('project.writeInstructions', { ...ok, split: 'claude' }, leased))
+})
+
+// Real server output pinned as JSON fixtures for the clients (Windows Core, Apple, Linux/Android decode exactly these files).
+// Ids, timestamps and generated title ids are normalised; JOB_TITLE_FIXTURES=write regenerates, otherwise the test compares.
+const fixtureDirectory = new URL('./fixtures/job-titles/', import.meta.url)
+function normalise(value) {
+  let text = JSON.stringify(value, null, 2)
+  const numbered = (pattern, label) => { const seen = new Map(); text = text.replace(pattern, id => { if (!seen.has(id)) seen.set(id, `${label}-${seen.size + 1}`); return seen.get(id) }) }
+  numbered(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gu, 'request')
+  numbered(/\bt-[0-9a-f]{8}\b/gu, 't-new')
+  return text.replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/gu, '2026-12-10T00:00:00.000Z') + '\n'
+}
+async function pin(name, value) {
+  const path = new URL(name, fixtureDirectory), text = typeof value === 'string' ? value : normalise(value)
+  if (process.env.JOB_TITLE_FIXTURES === 'write') { await mkdir(fixtureDirectory, { recursive: true }); await writeFile(path, text) }
+  assert.equal(await readFile(path, 'utf8'), text, `fixture ${name} drifted; run with JOB_TITLE_FIXTURES=write and review the diff`)
+}
+
+test('client fixtures: master, request cards, decision results and the change notice', async t => {
+  const f = await fixture(t, [{ id: 'bot-a', name: 'A', position: '', role: 'r' }, { id: 'bot-b', name: 'B', position: '統括', role: 'r' }, { id: 'bot-n', name: 'N', position: '', role: '' }])
+  await f.request('owner.read', {})
+  const registry = new Map([['bot-a', { id: 'bot-a', name: 'A' }]])
+  const changes = []
+  const port = createJobTitlesPort((method, params) => f.request(method, params, owner), change => changes.push(change))
+  const api = createOwnerApi({ ownerProfile: {}, userRules: {}, deliverMessage: async () => {}, jobTitles: port })
+  const fileRequest = args => callMemberTool({ name: 'request_job_title_change', args, from: 'bot-a', registry, jobTitles: port })
+  await fileRequest({ reason: '監査役を作り、統括を廃止し、無役職を一般にする', baseVersion: 1, changes: [
+    { op: 'create', name: '監査', rules: '監査ルール' }, { op: 'update', id: 'general', rules: '新しい一般ルール' },
+    { op: 'delete', id: 'coordinator' }, { op: 'assign', botIds: ['bot-n'], jobTitleId: 'general' }] })
+  await fileRequest({ reason: '名前変更（先の申請の後で古くなる）', baseVersion: 1, changes: [{ op: 'update', id: 'general', name: '標準' }] })
+  await pin('get-job-titles.json', (await call(api, 'GET', '/api/job-titles', undefined, session)).body)
+  const pending = (await call(api, 'GET', '/api/job-title-requests?state=pending', undefined, session)).body
+  // Both requests are filed in the same millisecond and listed by id (random); pin the larger request first.
+  pending.requests.sort((a, b) => b.changes.length - a.changes.length)
+  await pin('get-job-title-requests.json', pending)
+  const ids = pending.requests.map(request => request.id)
+  const decided = (await call(api, 'POST', '/api/job-title-requests/decision', { ids, decision: 'approve' }, session)).body
+  assert.deepEqual(decided.results.map(result => [result.state, result.error?.code ?? null]), [['approved', null], ['stale', 'JOB_TITLES_STALE']])
+  await pin('post-decision-results.json', decided)
+  await pin('get-job-titles-after-approval.json', (await call(api, 'GET', '/api/job-titles', undefined, session)).body)
+  // /api/events writes this change as one `messages` event (http-events.mjs); the topic is accepted there by N102's i06.
+  assert.ok(changes.length >= 3 && changes.every(change => isDeepStrictEqual(change, { all: false, topics: ['job-titles'], botIds: [], roomIds: [] })))
+  await pin('events-job-titles.txt', `event: messages\ndata: ${JSON.stringify({ at: '2026-12-10T00:00:00.000Z', ...changes[0] })}\n\n`)
 })
