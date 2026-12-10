@@ -221,6 +221,26 @@ struct HomeDisclosureStyle: DisclosureGroupStyle {
     }
 }
 
+/// Section header with the disclosure chevron, for sections whose rows must stay direct children of a LazyVStack.
+struct HomeSectionHeader<Label: View>: View {
+    @Binding var expanded: Bool
+    @ViewBuilder var label: Label
+
+    var body: some View {
+        Button { expanded.toggle() } label: {
+            HStack(spacing: 8) {
+                label
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(BellTheme.muted)
+                    .rotationEffect(.degrees(expanded ? 90 : 0)).accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityValue(expanded ? Text("開いています") : Text("閉じています"))
+    }
+}
+
 /// a480: the pin glyph on a pinned member's row.
 struct PinMark: View {
     var body: some View {

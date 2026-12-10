@@ -37,7 +37,7 @@ flowchart TD
 
 `HomeView.search`と`DesktopWorkspaceView.search`は別々の画面内状態。検索はサーバーへ送信しない。name（Botの内部名）、id、position、role、purpose、会話本文は検索条件に含まない。空検索で全件、大文字小文字を区別せず`localizedCaseInsensitiveContains`を使う。検索語のtrimは行わない。iPhoneは消去ボタン、iPad/Macは消去と検索focus、⌘Kを持つ。
 
-ルーム一覧とメンバー一覧は畳める（`HomeDisclosureStyle`：見出しの末尾のシェブロンを押すと行だけが隠れ、見出しの件数は残る。畳んだメンバー見出しには、確認待ちの席があれば`SeatApprovalBadge`を足す）。畳み状態は端末のAppStorage（`HomeSection.storageKey`＝`bellteam.home.rooms.expanded`／`bellteam.home.members.expanded`、既定は開く）で、iPhoneの`HomeView`とiPad/Macの`DesktopWorkspaceView.sidebar`が同じキーを使う。決裁箱の行（`ApprovalsEntryRow`）は両画面とも検索欄の下・ルーム一覧の上で、畳みの影響を受けない。サーバーへは送らない。VoiceOverは見出しボタンの値として「開いています／閉じています」を読む。
+ルーム一覧とメンバー一覧は畳める（iPhoneは`HomeDisclosureStyle`、iPad/Macのサイドバーは`HomeSectionHeader`：見出しの末尾のシェブロンを押すと行だけが隠れ。サイドバーの行は`LazyVStack`の直接の子で、見える行だけを作る、見出しの件数は残る。畳んだメンバー見出しには、確認待ちの席があれば`SeatApprovalBadge`を足す）。畳み状態は端末のAppStorage（`HomeSection.storageKey`＝`bellteam.home.rooms.expanded`／`bellteam.home.members.expanded`、既定は開く）で、iPhoneの`HomeView`とiPad/Macの`DesktopWorkspaceView.sidebar`が同じキーを使う。決裁箱の行（`ApprovalsEntryRow`）は両画面とも検索欄の下・ルーム一覧の上で、畳みの影響を受けない。サーバーへは送らない。VoiceOverは見出しボタンの値として「開いています／閉じています」を読む。
 
 HomeViewの並び（`pinnedFirst`の前）は`BellDate.parse`で日時へ変換し、欠損・不正日時はdistantPast。同じ日時は元の配列順を保つ。DesktopWorkspaceViewは`recent.at ?? ""`の文字列比較を使う。
 
