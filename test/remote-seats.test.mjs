@@ -88,49 +88,32 @@ test('remote Codex launch recomposes oversize context within the byte budget wit
   }
 })
 
-test('remote Codex: static layers over 64 KiB are written by members, only the dynamic part is sent; a failed write is not started', async () => {
-  const staticText = 'S'.repeat(64 * 1024 + 1)
-  for (const memory of ['', '過去の作業']) {
+test('remote Codex always rewrites the static layers through members and sends only note + memory; other harnesses send the full text', async () => {
+  const staticText = 'S'.repeat(100)
+  const fakeContext = (calls, fail) => async (_botId, { shortTermMemory, writeStatic }) => {
+    calls.push(writeStatic === true)
+    if (writeStatic && fail) throw Object.assign(new Error('TERMINALS_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE' })
+    const dynamicText = 'NOTE' + (shortTermMemory ?? '')
+    return writeStatic ? { text: dynamicText, staticWritten: true, revision: 'r1' } : { text: staticText + dynamicText, staticText, dynamicText, revision: 'r1' }
+  }
+  for (const harness of ['codex-cli', 'codex-machine']) for (const memory of ['', '過去の作業']) {
     const { seats, log } = fixture()
     const calls = []
-    seats.launchContext = async (_botId, { shortTermMemory, writeStatic }) => {
-      calls.push(writeStatic === true)
-      const dynamicText = 'NOTE' + shortTermMemory
-      return writeStatic ? { text: dynamicText, staticWritten: true, revision: 'r1' } : { text: staticText + dynamicText, staticText, dynamicText, revision: 'r1' }
-    }
-    const prepared = await seats.prepare(bot, { ...launchArgs, harness: 'codex-cli' }, { shortTermMemory: memory, harness: 'codex-cli' })
+    seats.launchContext = fakeContext(calls)
+    const prepared = await seats.prepare(bot, { ...launchArgs, harness }, { shortTermMemory: memory, harness })
     assert.equal(prepared.args.append_system_prompt, 'NOTE' + memory)
     assert.deepEqual(calls, [false, true])
     assert.equal(log.filter(entry => entry.op === 'issue').length, 1)
   }
+  const claude = fixture()
+  const claudeCalls = []
+  claude.seats.launchContext = fakeContext(claudeCalls)
+  assert.equal((await claude.seats.prepare(bot, launchArgs, { slot: '1st' })).args.append_system_prompt, staticText + 'NOTE')
+  assert.deepEqual(claudeCalls, [false])
   const { seats, log } = fixture()
-  seats.launchContext = async (_botId, { writeStatic }) => {
-    if (writeStatic) throw Object.assign(new Error('TERMINALS_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE' })
-    return { text: staticText, staticText, dynamicText: '', revision: 'r1' }
-  }
+  seats.launchContext = fakeContext([], true)
   await assert.rejects(seats.prepare(bot, { ...launchArgs, harness: 'codex-cli' }, { harness: 'codex-cli' }), error => error.effect === 'not_started')
   assert.equal(log.some(entry => entry.op === 'issue'), false)
-})
-
-test('remote Codex refusal with new members: static layers are written then, and a failed write stays not started', async () => {
-  const message = 'aiterm: AGENT_LAUNCH_NOT_STARTED: append_system_prompt must be non-empty and at most 64 KiB for codex-cli (it travels in argv)'
-  const refusal = Object.assign(new Error(message), { aitermResponseReturned: true })
-  for (const fail of [false, true]) {
-    const { seats } = fixture()
-    const calls = []
-    seats.launchContext = async (_botId, { shortTermMemory, writeStatic }) => {
-      calls.push(writeStatic === true)
-      if (writeStatic && fail) throw Object.assign(new Error('TERMINALS_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE' })
-      const dynamicText = 'NOTE' + (shortTermMemory ?? '')
-      return writeStatic ? { text: dynamicText, staticWritten: true } : { text: 'STATIC' + dynamicText, staticText: 'STATIC', dynamicText }
-    }
-    const prepared = await seats.prepare(bot, { ...launchArgs, harness: 'codex-cli' }, { harness: 'codex-cli' })
-    assert.equal(prepared.args.append_system_prompt, 'STATIC' + 'NOTE')
-    const next = prepared.contextAfterRefusal(refusal)
-    if (fail) await assert.rejects(next, error => error.effect === 'not_started')
-    else assert.equal(await next, 'NOTE')
-    assert.deepEqual(calls, [false, true])
-  }
 })
 
 test('asleep terminal: not started without a credential, then the availability event drains the same Bot', async () => {
