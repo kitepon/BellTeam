@@ -879,6 +879,25 @@ test('member DELETE closes every seat of the member on every terminal; a failed 
   assert.deepEqual(calls, [['pty_close', { session_id: 'bot-a-2nd-x1' }]])
 })
 
+test('seatRulesChanged (rules-relaunch.md): only a recorded revision that differs counts; no record, no rules or a failed read is unchanged', async t => {
+  const { writeFile, rm } = await import('node:fs/promises')
+  const dir = await mkdtemp(join(tmpdir(), 'bellteam-rules-changed-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const runtimeLaunchesPath = join(dir, 'launches.json')
+  await writeFile(runtimeLaunchesPath, JSON.stringify({ launches: { 'bot-a': { rules: 'a'.repeat(16) }, 'bot-b': {}, 'bot-c': { rules: 'a'.repeat(16) } } }))
+  let current = 'b'.repeat(16)
+  const make = rulesRevision => new AitermTransport({ runtimeLaunchesPath, handoffContext: noMemory, rulesRevision, client: { async call() { return {} } } })
+  const transport = make(async () => current)
+  assert.equal(await transport.seatRulesChanged({ id: 'bot-a', session: 'bot-a' }), true)
+  current = 'a'.repeat(16)
+  assert.equal(await transport.seatRulesChanged({ id: 'bot-a', session: 'bot-a' }), false)
+  assert.equal(await transport.seatRulesChanged({ id: 'bot-b', session: 'bot-b' }), false)
+  assert.equal(await transport.seatRulesChanged({ id: 'bot-none', session: 'bot-none' }), false)
+  assert.equal(await make(async () => { throw new Error('members down') }).seatRulesChanged({ id: 'bot-c', session: 'bot-c' }), false)
+  assert.equal(await make(async () => undefined).seatRulesChanged({ id: 'bot-c', session: 'bot-c' }), false)
+  assert.equal(await make(null).seatRulesChanged({ id: 'bot-c', session: 'bot-c' }), false)
+})
+
 test('画面整形は起動コマンドの塊を落とし、空行をまとめ、末尾だけ返す', () => {
   const raw = [
     "bell@abc:/app$ cd '/srv/bellteam/bots/bot-a' && GROK_AUTH_PATH='x' '/usr/local/bin/grok' --rules '<aiterm_subagent_context>",
