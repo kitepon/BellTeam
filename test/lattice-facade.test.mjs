@@ -395,3 +395,24 @@ test('a156: ownerTask (its project lane) and link (the shared lane) queue as wri
   await assert.rejects(f.facade.ownerTask({ projectId: 'alpha', args: ['refused'] }), { code: 'LATTICE_OWNER_TASK_REFUSED', status: 403 })
   await assert.rejects(f.facade.link({ projectId: 'alpha', plan: 'p', taskId: 'old' }), { code: 'LATTICE_UNAVAILABLE', status: 503 })
 })
+
+test('LATTICE_UNAVAILABLE names the path that fired, to the caller and in one log call', async () => {
+  const logged = []
+  let error = Object.assign(new Error('x'), { code: 'LATTICE_UNAVAILABLE' })
+  const controller = { request: async () => { throw error } }
+  const facade = createLatticeFacade({ controller, nudgeMs: null, onUnavailable: row => logged.push(row) })
+  const cause = async () => (await facade.charts().catch(e => e)).cause
+  assert.equal(await cause(), 'CHILD_UNAVAILABLE')
+  error = Object.assign(new Error('x'), { code: 'LATTICE_NOT_ACCEPTED' }); assert.equal(await cause(), 'CHILD_NOT_ACCEPTED')
+  error = Object.assign(new Error('x'), { code: 'LATTICE_IPC_INVALID' }); assert.equal(await cause(), 'CHILD_IPC_INVALID')
+  error = Object.assign(new Error('x'), { code: 'MODULE_NOT_AVAILABLE' }); assert.equal(await cause(), 'PARENT_MODULE_NOT_AVAILABLE')
+  error = new Error('boom'); assert.equal(await cause(), 'PARENT_UNKNOWN')
+  error = Object.assign(new Error('x'), { code: 'LATTICE_UNAVAILABLE', cause: 'CLI_EXIT_2' }); assert.equal(await cause(), 'CLI_EXIT_2')
+  const seen = await facade.charts().catch(e => e)
+  assert.equal(seen.code, 'LATTICE_UNAVAILABLE'); assert.equal(seen.status, 503); assert.match(seen.message, /LATTICE_UNAVAILABLE \(cause CLI_EXIT_2\)/)
+  assert.deepEqual(logged.at(-1), { cause: 'CLI_EXIT_2', method: 'charts' })
+  // A request error the caller can act on keeps its code and is not an unavailable path.
+  error = Object.assign(new Error('x'), { code: 'LATTICE_CHART_NOT_FOUND', status: 404 })
+  const before = logged.length
+  await assert.rejects(facade.chart('missing'), { code: 'LATTICE_CHART_NOT_FOUND' }); assert.equal(logged.length, before)
+})

@@ -644,7 +644,15 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       onGeneration: () => { void lattice?.deliver() },
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
     // Late answer (lattice-child.md): the real outcome of a write that was answered PENDING goes to its seat, through the notice send path.
+    // One diagnostics row per cause and method a minute: a refused burst (all charts in 2 s) is one line, not nine.
+    const refusedAt = new Map()
     lattice = createLatticeFacade({ controller: latticeModule, reminders,
+      onUnavailable: ({ cause, method }) => {
+        const key = `${cause} ${method}`, at = Date.now()
+        if (at - (refusedAt.get(key) ?? 0) < 60_000) return
+        refusedAt.set(key, at)
+        void Promise.resolve().then(() => diagnostics.record({ code: 'LATTICE_UNAVAILABLE', module: 'integration', diagnostic_log: key })).catch(() => {})
+      },
       onLate: late => latticeEffects('messages.send', { from: 'scheduler', target: late.from, message: lateAnswerText(late) }) })
     void latticeModule.start().catch(() => {})
   }
