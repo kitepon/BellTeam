@@ -10,6 +10,7 @@ import { renderBotInstructions, renderGlobalInstructions, renderRemoteAccessNote
 import { MEMBERS_STATE_COMPATIBILITY } from './state-compatibility.mjs'
 import { JobTitles, describeJobTitleChanges, legacyJobTitleId } from './job-titles.mjs'
 import { normalizeMembersError } from './errors.mjs'
+import { createProjectPort } from './project-port.mjs'
 import { validateMembersRequest, validateMembersCallback, validateMembersControl, validateMembersContext,
   validateMembersResult, validateMembersEffect, validateMembersEffectResult, validateMembersProjection } from './protocol.mjs'
 
@@ -35,28 +36,11 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     validateMembersEffectResult(method, value)
     return value
   }
-  // Antigravity truncates one rule file at 24,000 B: runtime cuts the composed project body (job-titles.md).
-  const split = profile => profile.harness === 'antigravity' ? { split: 'antigravity' } : {}
-  const projectFiles = {
-    ensureRoot: () => call('project.ensureRoot', {}),
-    claim: project => call('project.claim', { botId: projectId(project) }),
-    initialize: project => call('project.initialize', { botId: projectId(project) }),
-    remove: project => call('project.remove', { botId: projectId(project) }),
-    async writeInstructions(profile) {
-      const previous = await call('project.readPreviousSession', { botId: profile.id })
-      await call('project.writeInstructions', { botId: profile.id, body: renderBotInstructions(profile, previous.trim(), await titleOf(profile)), ...split(profile) })
-    },
-    prepareStartupContext: async (profile, memory) => call('project.prepareStartupContext', { botId: profile.id,
-      previousSession: `${memory.trim()}\n`, body: renderBotInstructions(profile, memory.trim(), await titleOf(profile)), ...split(profile) }),
-    appendInstructions: (profile, text) => call('project.appendInstructions', { botId: profile.id, text }),
-  }
-  function projectId(project) {
-    const id = project.slice(project.lastIndexOf('/') + 1)
-    if (project !== join(root, 'bots', id)) throw failure('MEMBERS_PROJECT_INVALID')
-    return id
-  }
+  const ownerProfile = new OwnerProfile({ root }), userRules = new UserRules({ root })
+  const jobTitles = new JobTitles({ directory: userRules.directory })
+  const projectFiles = createProjectPort({ root, call })
   const bots = new BotRegistry({ seedPath: join(dirname(dirname(dirname(fileURLToPath(import.meta.url)))), 'config/bots.json'),
-    botsRoot: join(root, 'bots'), stateRoot: join(root, 'state/bots'), projectFiles,
+    botsRoot: join(root, 'bots'), stateRoot: join(root, 'state/bots'), projectFiles, jobTitles,
     currentTurn: botId => call('schedules.currentTurn', { botId }),
     // The parent owns Lattice: it closes the 接続 of a connected schedule this child removed (a164).
     onScheduleRemoved: (botId, { id, name, command, connect }) => call('schedules.connectionRemoved', { botId, schedule: { id, name, command, connect } }),
@@ -72,8 +56,6 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       cancelBotAssetRemoval: (botId, lease, state) => call('assets.cancelBotAssetRemoval', { botId, lease, state }),
     },
   })
-  const ownerProfile = new OwnerProfile({ root }), userRules = new UserRules({ root })
-  const jobTitles = new JobTitles({ directory: userRules.directory })
   // A pre-v9 profile (jobTitleId null) renders with its mapped title until the migration writes it.
   const titleOf = async (profile, master) => {
     const id = profile.jobTitleId ?? legacyJobTitleId(profile)

@@ -553,9 +553,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   assets = conversation.assets
   const onboarding = usage?.onboarding ?? new Onboarding({
     root, bots, client: transport.client, subscriptions,
-    ...(seatRuntime ? { path: join(root, 'state/onboarding.json'), projectFiles: members ? {
+    ...(seatRuntime ? { path: join(root, 'state/onboarding.json'), projectFiles: {
       appendInstructions: (bot, text) => seatRuntime.membersProject('project.appendInstructions', { botId: bot.id, text }),
-    } : seatRuntime.projectFiles } : {}),
+    } } : {}),
     startConversation: (bot, message) => conversationAssembly ? conversationAssembly.run({ kind: 'onboarding', botId: bot.id }, () => messenger.enqueueUserTurn({ target: bot.id, message, recordUser: false })) : messenger.enqueueUserTurn({ target: bot.id, message, recordUser: false }),
   })
   await assets.initialize()

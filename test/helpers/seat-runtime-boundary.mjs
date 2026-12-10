@@ -4,6 +4,7 @@ import { access, readFile, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { SeatRuntime } from '../../src/seat-runtime.mjs'
 import { BotRegistry } from '../../src/bot-registry.mjs'
+import { createProjectPort } from '../../src/members/project-port.mjs'
 import { aitermExecutionRegistration } from '../../src/aiterm-hooks.mjs'
 import { MessageAssets } from '../../src/message-assets.mjs'
 
@@ -13,7 +14,7 @@ const seat = new SeatRuntime({ root, home })
 const seedPath = join(root, 'state/seed.json')
 await writeFile(seedPath, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [] }))
 const bots = new BotRegistry({ seedPath, botsRoot: join(root, 'bots'), stateRoot: join(root, 'state/bots'),
-  projectFiles: seat.projectFiles })
+  projectFiles: createProjectPort({ root, call: (method, params) => seat.membersProject(method, params) }) })
 await bots.initialize()
 const bot = await bots.create({ name: 'Synthetic seat', harness: 'codex' }, { id: 'bot-synthetic' })
 await bots.prepareStartupContext(bot.id, 'synthetic previous session')

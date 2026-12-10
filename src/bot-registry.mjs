@@ -16,6 +16,7 @@ import { ProjectFiles } from './project-files.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
 import { mutateSchedules, nextScheduleRevision, scheduleRevision } from './schedule-mutations.mjs'
 import { legacyJobTitleId } from './members/job-titles.mjs'
+import { renderBotInstructions } from './members/instructions.mjs'
 
 const BOT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
 const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,199}$/u
@@ -36,7 +37,7 @@ export class BotRegistry extends Map {
   #removalOperations = new Map()
 
   constructor(options) {
-    const { seedPath, botsRoot, now = () => new Date(), id = randomUUID, botId = () => `bot-${randomUUID().slice(0, 8)}`, onChange = async () => {}, models = new LiveModelCatalog(), projectFiles = new ProjectFiles(), migrateV8 = true } = options
+    const { seedPath, botsRoot, now = () => new Date(), id = randomUUID, botId = () => `bot-${randomUUID().slice(0, 8)}`, onChange = async () => {}, models = new LiveModelCatalog(), projectFiles = new ProjectFiles(), jobTitles = null, migrateV8 = true } = options
     const stateRoot = Object.hasOwn(options, 'stateRoot') ? options.stateRoot : botsRoot
     super()
     this.seedPath = seedPath
@@ -60,6 +61,8 @@ export class BotRegistry extends Map {
     this.onScheduleRemoved = options.onScheduleRemoved ?? (async () => {})
     this.models = models
     this.projectFiles = projectFiles
+    // The Owner master reader (members/job-titles.mjs); null renders a profile without a resolved title as having none.
+    this.jobTitles = jobTitles
     this.currentTurn = options.currentTurn ?? (() => ({ state: 'idle', turnId: null }))
     this.assetRemoval = options.assetRemoval ?? null
     // The parent forwards terminal workspace provisioning through the public Terminals port.
@@ -810,8 +813,17 @@ export class BotRegistry extends Map {
     return this.get(id)
   }
 
+  // The only renderer of a Bot's instructions: runtime receives the finished body.
+  async #body(profile, shortTermMemory) {
+    let title = typeof profile.jobTitle?.rules === 'string' ? profile.jobTitle : null
+    const id = title || !this.jobTitles ? null : profile.jobTitleId ?? legacyJobTitleId(profile)
+    if (id) title = (await this.jobTitles.current()).titles.find(candidate => candidate.id === id) ?? null
+    return renderBotInstructions(profile, shortTermMemory, title)
+  }
+
   async writeInstructions(profile) {
-    await this.projectFiles.writeInstructions(profile)
+    const body = await this.#body(profile, (await this.projectFiles.readPreviousSession(profile)).trim())
+    await this.projectFiles.writeInstructions(profile, body)
   }
 
   async prepareStartupContext(id, shortTermMemory) {
@@ -819,7 +831,7 @@ export class BotRegistry extends Map {
     const profile = this.get(id)
     if (!profile) throw new Error(`BOT_NOT_FOUND: ${id}`)
     if (!profile.terminalId) await this.retryPendingDocs(id, '')
-    await this.projectFiles.prepareStartupContext(profile, shortTermMemory)
+    await this.projectFiles.prepareStartupContext(profile, `${shortTermMemory.trim()}\n`, await this.#body(profile, shortTermMemory.trim()))
   }
 
   // failures given: one Bot's failure is recorded and the rest continue (the job-title migration retries at the next owner.read).

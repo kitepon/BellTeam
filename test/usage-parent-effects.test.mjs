@@ -130,9 +130,9 @@ test('setup native work is refused for missing/busy members and startup uses onl
   await assert.rejects(direct('onboarding.prepareStartup', { botId: '../outside', text: 'bad' }, context), { code: 'USAGE_EFFECT_INVALID' })
   const projectCalls = []
   const seated = createUsageParentEffects({ getServices: () => f.services, getFeatures: () => null,
-    seatRuntime: { projectFiles: { appendInstructions: async (...args) => projectCalls.push(args) } } })
+    seatRuntime: { membersProject: async (...args) => projectCalls.push(args) } })
   await seated('onboarding.prepareStartup', { botId: GUIDE_BOT_ID, text: 'seat' }, context)
-  assert.deepEqual(projectCalls, [[f.bots.get(GUIDE_BOT_ID), 'seat', context]])
+  assert.deepEqual(projectCalls, [['project.appendInstructions', { botId: GUIDE_BOT_ID, text: 'seat' }]])
 })
 
 test('real usage factory saves once and holds quiesce until the parent settings effect and error terminate', async t => {
