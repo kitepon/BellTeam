@@ -20,6 +20,8 @@ import { configurationConnection, configurationError, markConfigurationNotIssued
 // pty_send wakes a hibernated machine seat inside the call (Aiterm resume: ready wait 30 s, then input), so the SDK's default 60 s
 // can expire after the input was consumed and fail an accepted delivery (BugHub 7681ba25, 13:08 JST: failed at exactly 60.0 s, turn ended normally).
 const SEND_TIMEOUT_MS = 180_000
+// A resume launch may stay open up to 180 s while Claude refuses to resume (Aiterm 0.70.165, BugHub d23c7c27); the SDK default is 60 s.
+const RESUME_LAUNCH_TIMEOUT_MS = 240_000
 
 // pty_list `include` support per connection (a532b2 stage 3).
 const INCLUDE_SUPPORT = new WeakMap()
@@ -293,6 +295,7 @@ export class AitermClient {
     admissionCheck?.()
     const issue = async () => {
       try { return await callClient.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }, undefined, name === 'pty_send' ? { timeout: SEND_TIMEOUT_MS }
+        : name === 'agent_launch' && args.require_existing_resume === true ? { timeout: RESUME_LAUNCH_TIMEOUT_MS }
         // agent_wait holds the request for wait_ms (up to 600 s), far past the SDK's 60 s default.
         : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000 } : undefined) }
       catch (error) {
