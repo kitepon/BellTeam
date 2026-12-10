@@ -6,7 +6,7 @@ import { createSeatStreamRunner } from './seat-stream.mjs'
 import { validateMembersProjectRequest } from './members-project-files.mjs'
 import { createMemoryProcess } from './memory-process.mjs'
 
-export const SEAT_PROJECT_METHODS = ['ensureRoot', 'claim', 'initialize', 'remove', 'appendInstructions']
+export const SEAT_PROJECT_METHODS = ['ensureRoot', 'claim', 'initialize', 'remove']
 export const SEAT_MEMORY_METHODS = ['initialize', 'ensureScope', 'remember', 'reviseMemory', 'pinMemory', 'consolidateGrowth', 'recallMemory', 'recordKnowledge', 'searchKnowledge', 'rebuildKnowledgeIndex']
 const projects = bots => [...bots.values()].map(({ id, project }) => ({ id, project }))
 
