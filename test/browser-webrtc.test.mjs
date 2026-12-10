@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createBrowserService } from '../src/browser/engine.mjs'
-import { writeAtomic } from '../src/json-file.mjs'
 import { webrtcConfig } from '../src/browser/webrtc.mjs'
 
 test('WebRTCは明示の宣言が無ければ無効で、ICEサーバーは配列の形だけ受ける', () => {
@@ -40,7 +39,7 @@ async function open(t, { rtc = true, enabled = true } = {}) {
   t.after(() => rm(root, { recursive: true, force: true }))
   const env = setup({ rtc })
   const bots = new Map(); bots.refresh = async () => {}
-  const browser = createBrowserService({ writeAtomic, root, bots, driverFactory: async () => env.driver, webrtc: { enabled, iceServers: [{ urls: 'stun:s:3478' }] } })
+  const browser = createBrowserService({ root, bots, driverFactory: async () => env.driver, webrtc: { enabled, iceServers: [{ urls: 'stun:s:3478' }] } })
   await browser.initialize()
   t.after(() => browser.close())
   const session = await browser.openSession({ actorKind: 'owner', url: 'https://example.org/' })

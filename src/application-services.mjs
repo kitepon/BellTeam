@@ -7,7 +7,6 @@ import { createModuleChildExitReporter } from './module-child-exit-reporter.mjs'
 import { mkdir } from 'node:fs/promises'
 import { createSeatProcessRunner } from './seat-process.mjs'
 import { seatCommandSpec } from './seat-command.mjs'
-import { writeAtomic } from './json-file.mjs'
 import { createUserToolRelay } from './remote-user-tools.mjs'
 import { aitermCallerReplaceSupported } from './aiterm-hooks.mjs'
 import { createTeamBackgroundSummary } from './background-summary-assembly.mjs'
@@ -690,9 +689,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const browser = createBrowserService({
     root,
     bots,
-    writeAtomic,
     sidecarEndpoint: environment.BELLTEAM_BROWSER_SIDECAR ?? '/run/bellteam-browser/sidecar.sock',
-    externalClientFactory: seatRuntime ? createChromeOpsMcpClientFactory({ project: root, seatCommand: seatCommandSpec, terminals: () => terminals }) : null,
+    externalClientFactory: seatRuntime ? createChromeOpsMcpClientFactory({ project: root, terminals: () => terminals }) : null,
     onHandoff: item => notifications.question({ id: item.sessionId, botId: item.botId }),
     onSessionOpened: payload => notify?.({ type: 'browser_session_opened', ...payload }),
   })

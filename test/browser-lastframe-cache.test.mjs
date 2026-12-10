@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createBrowserService } from '../src/browser/engine.mjs'
-import { writeAtomic } from '../src/json-file.mjs'
 
 function setup() {
   const listeners = new Set()
@@ -27,7 +26,7 @@ test('2台目以降の接続へ直近フレームを即送り、タブ切替・�
   t.after(() => rm(root, { recursive: true, force: true }))
   const { driver, emit, sub } = setup()
   const bots = new Map(); bots.refresh = async () => {}
-  const browser = createBrowserService({ writeAtomic, root, bots, driverFactory: async () => driver })
+  const browser = createBrowserService({ root, bots, driverFactory: async () => driver })
   await browser.initialize()
   t.after(() => browser.close())
   const { sessionId, activeTargetId } = await browser.openSession({ actorKind: 'owner', url: 'https://example.org/' })

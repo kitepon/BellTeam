@@ -5,7 +5,6 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { createBrowserService } from '../src/browser/engine.mjs'
-import { writeAtomic } from '../src/json-file.mjs'
 import { FALLBACK_REASONS } from '../src/browser/dom-mirror.mjs'
 import { isAuthUrl, LOGIN_PAGE_REASON, PASSKEY_SHIM_SOURCE } from '../src/browser/login.mjs'
 
@@ -52,7 +51,7 @@ async function open(t, url, signals) {
   t.after(() => rm(root, { recursive: true, force: true }))
   const env = setup(signals)
   const bots = new Map(); bots.refresh = async () => {}
-  const browser = createBrowserService({ writeAtomic, root, bots, driverFactory: async () => env.driver })
+  const browser = createBrowserService({ root, bots, driverFactory: async () => env.driver })
   await browser.initialize()
   t.after(() => browser.close())
   const session = await browser.openSession({ actorKind: 'owner', url })
