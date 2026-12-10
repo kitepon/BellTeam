@@ -1,5 +1,4 @@
-import { authenticationPreflightCodes } from './agent-launch-error.mjs'
-import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js'
+import { diagnosticCauseCodes, errorTypes } from './diagnostic-failure-details.mjs'
 
 // 既存の診断文脈だけから集約の単位を決める。本文や任意のエラー文字列は使わない。
 const operations = new Map([
@@ -9,34 +8,12 @@ const operations = new Map([
   ['subscription_status_read', '購読状態取得'], ['event_stream_connect', 'SSE接続'],
   ['session_check', 'セッション確認'], ['settings_read', '設定取得'],
 ])
-export const diagnosticCauseCodes = new Set([
-  ...authenticationPreflightCodes,
-  'MCP_REQUEST_TIMEOUT',
-  'ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN', 'EPIPE',
-  'ENOENT', 'EACCES', 'ERR_STREAM_PREMATURE_CLOSE',
-  'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT',
-  'UND_ERR_SOCKET', 'UND_ERR_ABORTED',
-])
-const errorTypes = new Set(['Error', 'TypeError', 'RangeError', 'SyntaxError', 'ReferenceError', 'URIError', 'EvalError', 'AggregateError', 'McpError'])
 const results = new Map([
   ['network_timeout', '通信時間切れ'], ['connection_lost', '接続切断'],
   ['network_failure', '通信失敗'], ['background_send_expired', '背景送信の期限切れ'],
   ['background_send_unavailable', '背景送信を開始できない'], ['response_invalid', '応答形式の異常'],
   ['http_500_response_selected', 'HTTP500応答を選択'],
 ])
-export const failureCode = error => error instanceof McpError && error.code === ErrorCode.RequestTimeout ? 'MCP_REQUEST_TIMEOUT' : error?.code
-
-export function diagnosticFailureDetails(error) {
-  const type = error?.constructor?.name
-  const code = failureCode(error)
-  const cause = failureCode(error?.cause)
-  return {
-    error_type: errorTypes.has(type) ? type : 'unknown',
-    error_code: diagnosticCauseCodes.has(code) ? code : 'unknown',
-    cause_code: diagnosticCauseCodes.has(cause) ? cause : 'unknown',
-  }
-}
-
 export function diagnosticReportContext(log) {
   if (typeof log !== 'string') return null
   const fields = new Map()
