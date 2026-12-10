@@ -126,6 +126,25 @@ test('四つのハーネスへBellTeam設定を反映する', async () => {
     assert.doesNotMatch(await readFile(join(home, path), 'utf8'), /Bearer |18910|header-file|mcp-remote/u)
 })
 
+test('Grokの信頼フォルダへBotのフォルダを足し、既存の項目は変えない', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'bellteam-grok-trust-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  await mkdir(join(home, '.grok'), { recursive: true })
+  const path = join(home, '.grok/trusted_folders.toml')
+  const existing = '[folders."/elsewhere/project"]\ntrusted = true\ndecided_at = 1\n\n[folders."/srv/bellteam/bots/bot-denied"]\ntrusted = false\ndecided_at = 2\n'
+  await writeFile(path, existing)
+  const bots = new Map([['bot-new', { project: '/srv/bellteam/bots/bot-new' }], ['bot-denied', { project: '/srv/bellteam/bots/bot-denied' }]])
+
+  await writeHarnessConfig(bots, home)
+  const first = await readFile(path, 'utf8')
+  assert.ok(first.startsWith(existing))
+  assert.match(first, /\[folders\."\/srv\/bellteam\/bots\/bot-new"\]\ntrusted = true\ndecided_at = \d+\n/u)
+  assert.equal(first.match(/bot-denied/gu).length, 1)
+
+  await writeHarnessConfig(bots, home)
+  assert.equal(await readFile(path, 'utf8'), first)
+})
+
 test('BellTeam設定の後に公式Throughline installを実行する', async () => {
   const home = await mkdtemp(join(tmpdir(), 'bellteam-throughline-config-'))
   const calls = []

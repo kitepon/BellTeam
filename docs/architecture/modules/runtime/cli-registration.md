@@ -52,7 +52,7 @@ flowchart TD
   Registration["Aitermの公開登録<br/>callBridge有効設定"] --> Config
   Config --> Direct["BellTeam / 通話<br/>内部HTTPと席header"]
   Config --> Native["Aiterm<br/>同梱native入口とmcp-lazy"]
-  Direct --> Files["CLIごとのTOML / JSON<br/>管理節だけ更新"]
+  Direct --> Files["CLIごとのTOML / JSON<br/>管理節だけ更新<br/>Grok trusted_folders.tomlは足すだけ"]
   Native --> Files
   Files --> Hooks["configureHarnesses<br/>Throughlineと既存hook登録"]
   Hooks --> Use["次のCLI起動・道具の呼出し"]
@@ -67,6 +67,7 @@ flowchart TD
 | CLI差異 | `tomlSeat/jsonSeat/aitermFor`等の局所関数 | Codex env_http_headers、Grok/Claude展開header、Cursor env参照、AGYはstdio中継。形式差を各機能serviceへ広げない |
 | native遅延起動 | `relayedAiterm` | mcp-lazyは起動後idle停止なし。nativeでは旧profile/旧tool cache/wakeを使用しない。独立製品の実装は変えない |
 | 管理節の置換 | `writeCodexConfig/writeGrokConfig/mergeMcpConfig` | BellTeam管理MCPと対象project trustを更新、他MCPを保持。Codexでは `config/batchWrite` が引用符付きで書いたMCP表も同じキーとして扱い、管理対象の表と子表を取り除いてから現在の登録を書き出す。無効MCPの扱いはplatform条件を維持 |
+| Grokの信頼フォルダ（2026-12-10 r12g） | `trustGrokFolders`（`~/.grok/trusted_folders.toml`） | Grokは信頼していないフォルダのプロジェクトAGENTS.mdを読まない。Codexの`trust_level`・Claudeの`hasTrustDialogAccepted`と同じく、現在のBot projectのうち表に無いものへ`[folders."<project>"] trusted = true`を足す。既にある項目（利用者が決めたものも含む）と他の節は書き換えず、足す物が無ければ書かない。0600 |
 | Claude初回画面の省略（2026-11-12 a15） | `mergeMcpConfig`（`~/.claude.json`の`hasCompletedOnboarding: true`）、`acceptBypassPrompt`（`~/.claude/settings.json`の`skipDangerousModePermissionPrompt: true`） | Webでログインしただけの新しい環境では、Claude Codeを一度も手で起動していない。最初の席が初回案内（テーマ・Security notes）と「Bypass Permissions」の確認画面で止まり、配送が終わらない（Centi 95a8 lab）。BellTeamは全Claude席を`--dangerously-skip-permissions`で起こし、容器が隔離の境界なので、この2つをBellTeamが答える。他の項目は保持。利用規約の更新への回答は書かない（アカウントの持ち主が選ぶ。Aitermの`vendor_onboarding_required`案内のまま） |
 | hook登録 | `configureHarnesses` | Throughline install --own-files（Throughline自身のファイルだけ。hookは書かない）の後、Cursor instructions、製品のE1（RTK/testgate、native登録のAitermのhookを含む。下のbd14）、旧登録の時だけAitermの公開登録関数を個別登録。後三者の失敗は報告し続行。Throughline installまで成功扱いに広げない。製品E1の位置はRTK writerが走っていた所と同じで、各hookのevent順と配列順が変わらない |
 

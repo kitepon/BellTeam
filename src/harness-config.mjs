@@ -132,6 +132,7 @@ export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridg
   await Promise.all([
     writeCodexConfig(join(home, '.codex/config.toml'), bots, `approval_policy = "never"\nsandbox_mode = "danger-full-access"\n\n${codexMcp}${codexUnusableMcp}${codexProjects}`),
     writeGrokConfig(join(home, '.grok/config.toml'), `[ui]\npermission_mode = "always-approve"\n\n${grokMcp}`),
+    trustGrokFolders(join(home, '.grok/trusted_folders.toml'), [...bots.values()].map(bot => bot.project)),
     mergeMcpConfig(join(home, '.claude.json'), claudeMcp, [...bots.values()].map(bot => bot.project)),
     acceptBypassPrompt(join(home, '.claude/settings.json')),
     mergeMcpConfig(join(home, '.cursor/mcp.json'), cursorMcp),
@@ -205,6 +206,22 @@ async function writeGrokConfig(path, managedConfig) {
   }).map(section => section.trim()).filter(Boolean)
   const next = [managedConfig.trim(), ...preservedSections].filter(Boolean).join('\n\n') + '\n'
   if (next !== current) await writeFile(path, next, { mode: 0o600 })
+}
+
+// Grokは信頼していないフォルダのプロジェクトAGENTS.mdを読まない。Codex/Claudeと同じく、Botのフォルダが無ければ信頼済みで足す。
+// 既にある項目（利用者が決めたものも含む）は書き換えず、足すだけ。
+async function trustGrokFolders(path, projects) {
+  let current = ''
+  try {
+    current = await readFile(path, 'utf8')
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  const known = new Set([...current.matchAll(/^\s*\[folders\.("(?:[^"\\\n]|\\.)*")\]/gmu)].map(match => match[1]))
+  const decidedAt = Math.floor(Date.now() / 1000)
+  const added = projects.map(project => JSON.stringify(project)).filter(key => !known.has(key))
+    .map(key => `[folders.${key}]\ntrusted = true\ndecided_at = ${decidedAt}\n`)
+  if (added.length) await writeFile(path, `${current}${current && !current.endsWith('\n\n') ? (current.endsWith('\n') ? '\n' : '\n\n') : ''}${added.join('\n')}`, { mode: 0o600 })
 }
 
 // BellTeamが書き直すMCPの節と、その下の表（headers・envなど）。
