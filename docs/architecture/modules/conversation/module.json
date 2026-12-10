@@ -117,6 +117,8 @@
     "src/conversation/restore.mjs",
     "src/conversation/results.mjs",
     "src/conversation/routing.mjs",
-    "src/conversation/state-compatibility.mjs"
+    "src/conversation/state-compatibility.mjs",
+    "src/conversation/probe-fixture.json",
+    "src/machine-display-rules.json"
   ]
 }
