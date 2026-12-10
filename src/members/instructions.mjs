@@ -2,7 +2,7 @@ import { ownerInstructions } from '../owner-profile.mjs'
 import { userRulesInstructions } from '../user-rules.mjs'
 
 // Fixed precedence line, first line of the user-rules, job-title and bot layers (job-titles.md). Wording: rules owner (Behemoth).
-export const PRECEDENCE_LINE = '指示の優先順位: ユーザー規範 > 共通規範 > 役職規範 > Bot規範。下位の層は上位の層を上書きしない。'
+export const PRECEDENCE_LINE = 'Instruction precedence: user rules (ユーザー規範) > common rules (BellTeam Common Rules) > job-title rules (役職) > bot rules (自分のBot情報, AGENTS.local.md). A lower layer never overrides a higher one.'
 
 // jobTitle: the resolved {name, rules} or null (none). The rules text goes in verbatim, with no length limit.
 export function renderBotInstructions(profile, shortTermMemory = '', jobTitle = null) {
