@@ -166,6 +166,7 @@ public sealed class MemberEditorView : EditorFormView
     private TextBox name = null!, position = null!, profile = null!, personality = null!, speech = null!, role = null!;
     private ComboBox color = null!;
     private ComboBox? jobTitle;
+    private string defaultTitleId = "";
     private readonly StackPanel jobTitleHost = new();
     private ModelPicker models = null!;
     private AvatarPicker? avatar;
@@ -216,12 +217,16 @@ public sealed class MemberEditorView : EditorFormView
             var titles = (await JobTitles.ListAsync(api.Api, Token)).Titles; Token.ThrowIfCancellationRequested();
             var options = new List<FormOption> { new("", LinuxStrings.JobTitles_None) }; options.AddRange(titles.Select(title => new FormOption(title.Id, title.Name)));
             // A change notice reads again: the choice the Owner already made stays; one whose title was deleted falls back to none.
-            var chosen = jobTitle?.SelectedId() ?? original.JobTitleId ?? "";
+            // A new member starts as 一般 (fixed requirement 4; the master's "general"); an existing one keeps what the Owner already chose.
+            defaultTitleId = titles.FirstOrDefault(title => title.Id == "general" || title.Name == "一般")?.Id ?? "";
+            var chosen = jobTitle?.SelectedId() ?? (id is null ? defaultTitleId : original.JobTitleId ?? "");
             jobTitle = Popup(LinuxStrings.MemberEditors_Build_2, options, options.Any(option => option.Id == chosen) ? chosen : "");
             jobTitle.SelectionChanged += (_, _) => Edited();
             jobTitleHost.Children.Clear(); jobTitleHost.Children.Add(Labeled(LinuxStrings.MemberEditors_Build_2, jobTitle));
         }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
+        // A create screen on a server without job titles just shows no picker; an edit screen reports the failed read.
+        catch (Exception error) when (id is null) { _ = error; }
         catch (Exception error) { errorText = JobTitleText.Error(error); RenderNotices(); }
     }
 
@@ -240,7 +245,7 @@ public sealed class MemberEditorView : EditorFormView
         }
         member.Add(Row(nameField.Element)); member.Add(Row(positionField.Element));
         // A job title is changed with PUT /api/bots/:id/job-title, never in the profile save; shown only for a saved member on a server that has them.
-        if (id is not null && original.JobTitleId is not null) { member.Add(jobTitleHost); InitialLoads.Add(LoadJobTitlesAsync(api)); workspace.JobTitlesChanged += JobTitlesNotice; }
+        if (id is null || original.JobTitleId is not null) { member.Add(jobTitleHost); InitialLoads.Add(LoadJobTitlesAsync(api)); workspace.JobTitlesChanged += JobTitlesNotice; }
         member.Add(Labeled(LinuxStrings.MemberEditors_Build_3, color));
         name.TextChanged += (_, _) => { avatar?.SetIdentity(name.Text ?? "", color.SelectedId() ?? "violet"); Edited(); }; position.TextChanged += (_, _) => Edited();
         color.SelectionChanged += (_, _) => { avatar?.SetIdentity(name.Text ?? "", color.SelectedId() ?? "violet"); Edited(); };
@@ -421,9 +426,17 @@ public sealed class MemberEditorView : EditorFormView
 
     private async Task CreateAsync(ManagementApi api, BotSettings edited)
     {
-        try { await api.CreateBotAsync(edited, new[] { small, large }.OfType<BotImageFields>().ToArray(), Token); }
+        BotSettingsResponse created;
+        try { created = await api.CreateBotAsync(edited, new[] { small, large }.OfType<BotImageFields>().ToArray(), Token); }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
         catch (Exception error) { errorText = SaveRefusal(error) ?? EditorText.Failure(error); RenderNotices(); return; }
+        // The server gives a new member 一般; only another choice (or なし) is a second write, in the same save.
+        if (jobTitle?.SelectedId() is { } pick && pick != defaultTitleId && created.Bot.Id is { Length: > 0 } createdId)
+        {
+            try { await JobTitles.AssignAsync(api.Api, createdId, pick, Token); }
+            catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
+            catch (Exception error) { workspace.ReportActionError(JobTitleText.Error(error)); }
+        }
         await workspace.RefreshManagementAsync(); Close();
     }
     // A GET only: compares what the server holds with what was submitted. A failed read is "unconfirmed", never a reason to send again.
