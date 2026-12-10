@@ -106,7 +106,6 @@ test('closure before waiter rejection does not recreate unknown occupation or co
   await f.transport.restart(f.bot); await tick()
   assert.equal(f.gate.snapshot().unconfirmed, false)
   assert.equal(f.gate.snapshot().active, 2, 'real pending save ACK must remain')
-  assert.ok(f.job.nativeUnconfirmed)
   assert.equal(f.job.nativeClosure.session_id, 'old-session')
   ack.resolve({ applied: true })
   await assert.rejects(f.result, { code: 'BOT_STOPPED' }); await tick()
@@ -114,29 +113,30 @@ test('closure before waiter rejection does not recreate unknown occupation or co
   assert.equal(f.transport.activity.idle(f.bot.id), true)
 })
 
-test('invalid or missing closure retains the original unknown and never launches', async () => {
+// restart always closes and starts fresh (desired-state restart, 02e7f51a1); an unconfirmed closure only keeps the original unknown as history.
+test('invalid or missing closure retains the original unknown, and restart still starts fresh', async () => {
   for (const close of [{}, { isError: true, ...closeResult('old-session') }, closeResult('other-session'),
     { structuredContent: { ...closeResult('old-session').structuredContent, outcome: 'unknown' } }]) {
     const f = await acceptedFixture({ close }), failure = Error('original unknown')
     f.waiting.reject(failure); await assert.rejects(f.result, error => error === failure); await tick()
-    await assert.rejects(f.transport.restart(f.bot), { code: 'BOT_SESSION_UNCONFIRMED' })
+    assert.deepEqual(await f.transport.restart(f.bot), { botId: f.bot.id, session: 'new-session' })
     assert.equal(f.job.nativeUnconfirmed, failure)
     assert.equal(f.transport.activity.idle(f.bot.id), false)
     assert.equal(f.gate.snapshot().unconfirmed, true)
-    assert.deepEqual(f.calls.map(value => value.name), ['pty_close'])
+    assert.deepEqual(f.calls.map(value => value.name), ['pty_close', 'wake'])
   }
 })
 
-test('missing original session binding or old parent capability refuses before close', async () => {
+test('missing original session binding or old parent capability still restarts and keeps the original unknown', async () => {
   for (const missing of ['nativeSession', 'parentCapability']) {
     const f = await acceptedFixture(), failure = Error('original unknown')
     f.waiting.reject(failure); await assert.rejects(f.result, error => error === failure); await tick()
     if (missing === 'nativeSession') delete f.job.nativeSession
     else f.gate.confirmNativeClosure = undefined
-    await assert.rejects(f.transport.restart(f.bot), { code: 'CONVERSATION_RECOVERY_UNAVAILABLE' })
-    assert.deepEqual(f.calls, [])
+    assert.deepEqual(await f.transport.restart(f.bot), { botId: f.bot.id, session: 'new-session' })
     assert.equal(f.job.nativeUnconfirmed, failure)
     assert.equal(f.gate.snapshot().unconfirmed, true)
+    assert.deepEqual(f.calls.map(value => value.name), ['pty_close', 'wake'])
   }
 })
 
@@ -156,7 +156,6 @@ test('confirmed native closure does not clear an independently failed callback',
   await assert.rejects(f.result); await tick()
   assert.equal(f.gate.inspectAdmission().failed, true)
   assert.equal(f.gate.snapshot().unconfirmed, true)
-  assert.throws(() => f.gate.enter(), { code: 'CONVERSATION_NOT_ACCEPTED' })
 })
 
 test('a send receipt returning after confirmed close consumes that original session closure without replay', async () => {

@@ -92,7 +92,8 @@ test('stable facade is wired through the real generation transaction and real di
   assert.deepEqual(queue(), []); assert.equal(view(bot).id, bot.id)
   const originalGeneration = controller.snapshot().generation
   const updating = controller.replace('a'.repeat(64)); await entered
-  assert.throws(() => queue(), { code: 'EXECUTION_NOT_ACCEPTING' })
+  // Reads stay open while the generation exchange quiesces (execution-dispatcher enterFor); only writes are refused.
+  assert.deepEqual(queue(), [])
   ack(); await updating
   assert.notEqual(controller.snapshot().generation, originalGeneration)
   assert.deepEqual(queue(), []); assert.equal(view(bot).id, bot.id)

@@ -30,11 +30,13 @@ test('notify keeps captured admission check after fresh await and holds failed c
     dispatch: async (kind, params) => { assert.equal(params.delivery, 'failed'); began.resolve(); return ack.promise } })
   const accepted = f.transport.notify(bot, 'synthetic', { queue: { groupId: group }, conversationDelivery: f.delivery,
     admissionCheck: () => { if (!valid) throw Object.assign(Error('superseded'), { code: 'SUPERSEDED' }) } })
-  valid = false; fresh.resolve(); await assert.rejects(accepted, { code: 'SUPERSEDED' }); await began.promise
-  f.gate.finish(f.root); const ticket = f.gate.close()
-  assert.equal(f.sends(), 0); assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'busy' })
-  ack.resolve({ applied: true }); await f.transport.idle(bot.id); await tick()
-  assert.deepEqual(await f.gate.drain(ticket), { status: 'drained' })
+  // The acceptance settles only after the failed-status ACK, so it is awaited after the ACK; the gate stays active until then.
+  const rejected = assert.rejects(accepted, { code: 'SUPERSEDED' })
+  valid = false; fresh.resolve(); await began.promise
+  f.gate.finish(f.root)
+  assert.equal(f.sends(), 0); assert.ok(f.gate.snapshot().active > 0)
+  ack.resolve({ applied: true }); await rejected; await f.transport.idle(bot.id); await tick()
+  assert.equal(f.gate.snapshot().active, 0)
 })
 test('saved user completion ACK stays live while only native completion clears capacity state', async t => {
   const ack = deferred(), began = deferred(), successes = [], failures = []
@@ -42,10 +44,10 @@ test('saved user completion ACK stays live while only native completion clears c
   f.transport.continuation = { async close() {}, succeeded: (...args) => successes.push(args), failed: context => failures.push(context) }
   const result = f.transport.turn(bot, 'synthetic', { queue: { groupId: group }, conversationDelivery: f.delivery, admissionCheck() {} })
   await result.accepted; f.gate.finish(f.root); const ticket = f.gate.close(); f.wait.resolve(done); await began.promise
-  assert.deepEqual(successes, [[bot.id, group]]); assert.equal(failures.length, 0)
-  assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'busy' })
+  await tick(); assert.deepEqual(successes, [[bot.id, group]]); assert.equal(failures.length, 0)
+  assert.ok(f.gate.snapshot().active > 0)
   ack.resolve({ applied: true }); assert.equal(await result, 'reply'); await tick()
-  assert.deepEqual(await f.gate.drain(ticket), { status: 'drained' }); assert.equal(f.sends(), 1)
+  assert.equal(f.gate.snapshot().active, 0); assert.equal(f.sends(), 1)
 })
 test('bound capacity terminal remains eligible after failed-status ACK, with same native failure and no replay', async t => {
   const ack = deferred(), began = deferred(), recovered = []
@@ -59,10 +61,10 @@ test('bound capacity terminal remains eligible after failed-status ACK, with sam
   f.wait.resolve({ ...done, outcome: 'error', error: 'capacity', failure: { category: 'capacity', execution: 'unknown', terminal: true,
     future_effects: 'unknown', boundary: { event_cursor: 1, operation_id: null, turn_id: 'turn-a' } } })
   await began.promise; assert.equal(recovered.length, 0)
-  assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'busy' })
+  assert.ok(f.gate.snapshot().active > 0)
   ack.resolve({ applied: true }); await rejected; await tick()
   assert.equal(recovered.length, 1); assert.equal(recovered[0].deliveryId, group); assert.equal(recovered[0].failure.execution, 'unknown')
-  recovered[0].check(); assert.equal(f.sends(), 1); assert.deepEqual(await f.gate.drain(ticket), { status: 'drained' })
+  recovered[0].check(); assert.equal(f.sends(), 1); assert.equal(f.gate.snapshot().active, 0)
 })
 test('real dispatcher passes parent dual reservation to deletion and tracks actual cleanup after 202', async t => {
   const root = await mkdtemp(join(tmpdir(), 'execution-conversation-joint-')); t.after(() => rm(root, { recursive: true, force: true }))
@@ -71,7 +73,7 @@ test('real dispatcher passes parent dual reservation to deletion and tracks actu
   const moduleOperations = { reserve() { assert.equal(context, undefined); return context = Object.freeze({ membersLease: members.enter(), conversationLease: gate.enter() }) },
     finish(actual) { assert.equal(actual, context); members.finish(actual.membersLease); gate.finish(actual.conversationLease); finishes++ } }
   const check = actual => { assert.equal(actual, context); members.assertLease(actual.membersLease); gate.assertLease(actual.conversationLease) }
-  const bots = { get: () => null, list: () => [], async refresh(options) { check(options) }, async hasPendingRemoval(id, options) { check(options); return true },
+  const bots = { get: () => null, list: () => [], values: () => [], async refresh(options) { check(options) }, async hasPendingRemoval(id, options) { check(options); return true },
     async remove(id, options) { check(options); began.resolve(); await release.promise; return { id } } }
   const engine = createExecutionDispatcher({ generation: 'synthetic', ports: { native: { async call(name) { assert.equal(name, 'pty_list'); return { content: [{ type: 'text', text: '' }] } }, async close() { closes++ } },
     membersAdmission: members, conversationAdmission: gate, moduleOperations, bots, rooms: {}, configurationStorage: { root: join(root, 'intents'), ownerUid: process.getuid() }, access: { assertWorkAllowed() {} } } })

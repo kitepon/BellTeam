@@ -108,7 +108,7 @@ async function readApi(f, pathname) {
   let status, raw
   const api = createBotApi({ bots: f.bots, transport: f.transport, administration: f.admin,
     sources: async () => [], store: {} })
-  await api({ method: 'GET' }, { writeHead(value) { status = value }, end(value) { raw = value } }, new URL(pathname, 'http://synthetic'))
+  await api({ method: 'GET', headers: {} }, { writeHead(value) { status = value }, end(value) { raw = value } }, new URL(pathname, 'http://synthetic'))
   assert.equal(status, 200)
   return JSON.parse(raw)
 }
