@@ -613,7 +613,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' }
     const answer = await native.runRemote({ remote: built.remote, os: place.record.os, cwd: place.cwd, ...remoteCommand(mode, place.dir),
       input: mode === 'import' ? JSON.stringify(bundle) : mode === 'write' ? bundle : '', timeoutMs: DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
-    if (answer.exitCode !== 0) return { reason: 'DOCS_NODE_UNAVAILABLE' }
+    if (answer.exitCode !== 0) return { reason: answer.exitCode === 127 ? 'DOCS_NODE_UNAVAILABLE' : 'DOCS_IO_FAILED' } // 127 = the shell found no node
     let parsed = null
     try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
     if (mode === 'export' && !await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' } // a stale source is never imported
