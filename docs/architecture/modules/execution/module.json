@@ -183,6 +183,8 @@
     "src/returned-mcp-error.mjs",
     "src/session-interruption.mjs",
     "src/stop-failure-report.mjs",
-    "src/throughline-context.mjs"
+    "src/throughline-context.mjs",
+    "src/approval-box-client.mjs",
+    "src/update-hold.mjs"
   ]
 }
