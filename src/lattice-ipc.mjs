@@ -115,7 +115,8 @@ export function createLatticeChildChannel({ dispatcher, event = process, version
         }
       }
       check(message.kind === 'root' && message.context?.generation === generation)
-      if (!accepting || active.size >= 8) throw failure('LATTICE_NOT_ACCEPTED', 'not_accepted')
+      // No count cap: callers beyond the 64 root slots already wait in module-ipc and CLI spawns wait in the spawn gate (lattice-child.md, CHILD_NOT_ACCEPTED).
+      if (!accepting) throw failure('LATTICE_NOT_ACCEPTED', 'not_accepted')
       dispatcher.validateRequest(message.method, message.params, message.context)
       quiesced = false
       // Writes of one lane run one at a time in arrival order, lanes beside each other; reads never wait behind a write (README L3; incident 2026-11-14:

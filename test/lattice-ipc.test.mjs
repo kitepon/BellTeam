@@ -228,7 +228,8 @@ const cli = { list: async () => [{ id: 'alpha', name: 'Lattice組込', createdBy
   exists: async id => id === 'alpha', setName: async () => {}, migrateLegacy: async () => ({ names: 0, record: false }),
   run: async ({ args, env }) => args.join(' ') === 'todo display read --json --open' ? ok({ ...read, closed: { trees: 1, tasks: 4 } })
     : args[2] === 'history' ? ok({ schema: 'lattice.todo_display_history_result.v1', state: 'verified', closed: { trees: 1, tasks: 4 }, next_cursor: null, tasks: [{ tree_id: 'p1/h', plan_key: 'p1', task_id: 'h', title: 'Old', lane: null, phase_id: 'ph', parent_task_id: null, design_memo: 'm', done_condition: null, status: 'done', done_at: '2026-11-11T09:00:00.000Z', finished_at: '2026-11-11T09:00:00.000Z', activity: { changed_at: '2026-11-11T09:00:00.000Z', started: { at: '2026-11-11T08:00:00.000Z', agent: 'a' } } }] }) : args.join(' ') === 'todo status --json' ? ok({ next_ready: [] })
-    : args[0] === 'todo' && args[1] === 'slow' ? new Promise(resolve => setTimeout(() => resolve(ok({ slow: true })), 800)) : ok({ args, seat: env.LATTICE_SEAT_ID }) }
+    : args[0] === 'todo' && args[1] === 'slow' ? new Promise(resolve => setTimeout(() => resolve(ok({ slow: true })), 800))
+    : args[0] === 'todo' && args[1] === 'show' ? new Promise(resolve => setTimeout(() => resolve(ok({ shown: true })), 300)) : ok({ args, seat: env.LATTICE_SEAT_ID }) }
 ${setup}
 createLatticeChildChannel({ dispatcher: createLatticeDispatcher({ core: createLatticeCore({ cli }) }), versionId: null })
 `
@@ -285,6 +286,9 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   assert.deepEqual(lanes, ['beta'], 'beta finished while alpha was still running')
   await slowAlpha
   assert.deepEqual(lanes, ['beta', 'alpha slow'])
+  // Reads under load are served, never refused for being many (Fragile 2026-12-10 18:22Z: 8 chart reads got CHILD_NOT_ACCEPTED at 8 active): 20 slow reads at once all answer.
+  const shown = await Promise.all(Array.from({ length: 20 }, () => channel.request('run', { from: 'bot-a', projectId: 'alpha', args: ['todo', 'show', '--plan', 'p', '--task', 't'], input: null })))
+  assert.deepEqual(shown.map(value => value.exitCode), Array(20).fill(0))
   await assert.rejects(channel.request('run', { from: 'bot-a', projectId: 'alpha', args: ['setup'], input: null }), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE', status: 400 })
   assert.equal(effects.length >= 1, true)
   assert.equal(channel.snapshot().root, 0)
