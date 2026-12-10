@@ -19,3 +19,5 @@ windows/BellTeam.App/SettingsRatchetRules.cs|、
 file:windows/BellTeam.Core/AppLanguage.cs|the language picker's own-language names
 # Windows twin of the language picker: the same own-language names.
 file:windows/BellTeam.App/AppLanguage.cs|the language picker own-language names
+# The master's job-title name 一般 is data matched against the server list (the id "general" is tried first); it is never shown.
+linux/BellTeam.Linux/MemberEditors.cs|一般
