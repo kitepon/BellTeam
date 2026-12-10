@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-10T06:03:02Z",
-  "expiresAt": "2026-12-17T06:03:02Z",
+  "publishedAt": "2026-12-10T06:56:18Z",
+  "expiresAt": "2026-12-17T06:56:18Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "e983974e03d6b42cc6b5bb1304da27ca524fa677",
-      "versionId": "c663fcb08ea291ea5efc24be7e7b4ff6b8c06649875c6d33412b3b0a02cd3282",
+      "sourceCommit": "3fe8bf3cf56a4296a622b897a2f54b7f250fa175",
+      "versionId": "72ca794b04997301b5277fe0d5d38598b343638f95b244324b524faa8fc82e9c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T054651Z/web-gateway-e983974e03d6b42cc6b5bb1304da27ca524fa677-linux-amd64.tar.gz",
-          "bytes": 5215770,
-          "sha256": "c663fcb08ea291ea5efc24be7e7b4ff6b8c06649875c6d33412b3b0a02cd3282"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T063036Z/web-gateway-3fe8bf3cf56a4296a622b897a2f54b7f250fa175-linux-amd64.tar.gz",
+          "bytes": 5215471,
+          "sha256": "72ca794b04997301b5277fe0d5d38598b343638f95b244324b524faa8fc82e9c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T054651Z/web-gateway-e983974e03d6b42cc6b5bb1304da27ca524fa677-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11393,
-          "sha256": "bb1fa8210cb39c05449c40829da36de7ed8eb4bcae9859e476594b946084a240"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T063036Z/web-gateway-3fe8bf3cf56a4296a622b897a2f54b7f250fa175-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11052,
+          "sha256": "1578f040f5629a11b45483c35832404eb0f25ae60857251d0f993b53f1e06c1d"
         },
-        "signerCommit": "e983974e03d6b42cc6b5bb1304da27ca524fa677"
+        "signerCommit": "3fe8bf3cf56a4296a622b897a2f54b7f250fa175"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,14 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "役職の変更の承認・却下で、申請したBotへ結果の連絡が届くようにします。",
-        "Botの思考の強さの検証を、そのプロファイルのモデルが持つ値で行います。"
+        "役職の変更の承認・却下で、申請したBotへ結果の連絡が届くようにします。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "e983974e03d6b42cc6b5bb1304da27ca524fa677",
-      "versionId": "24f2394e11df5b62968de48283b8c4ceb6c99e611141bd8adb3a28de390443a8",
+      "sourceCommit": "3fe8bf3cf56a4296a622b897a2f54b7f250fa175",
+      "versionId": "b562b4ca5b78db44e7720a9bb07e17d262e154a960b7662075d0d3002abbb92e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -465,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T054651Z/web-gateway-e983974e03d6b42cc6b5bb1304da27ca524fa677-linux-arm64.tar.gz",
-          "bytes": 5215774,
-          "sha256": "24f2394e11df5b62968de48283b8c4ceb6c99e611141bd8adb3a28de390443a8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T063036Z/web-gateway-3fe8bf3cf56a4296a622b897a2f54b7f250fa175-linux-arm64.tar.gz",
+          "bytes": 5215473,
+          "sha256": "b562b4ca5b78db44e7720a9bb07e17d262e154a960b7662075d0d3002abbb92e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T054651Z/web-gateway-e983974e03d6b42cc6b5bb1304da27ca524fa677-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11381,
-          "sha256": "d13f2c8c43b3521dd0e82e4b186fad7cf892487c560730b8712f04eda78c7ff6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T063036Z/web-gateway-3fe8bf3cf56a4296a622b897a2f54b7f250fa175-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11111,
+          "sha256": "5349ae5e39d2e9ba8a25ba53ecc4bec8e5daa8df5449001136c79dcae787624e"
         },
-        "signerCommit": "e983974e03d6b42cc6b5bb1304da27ca524fa677"
+        "signerCommit": "3fe8bf3cf56a4296a622b897a2f54b7f250fa175"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -483,14 +482,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "役職の変更の承認・却下で、申請したBotへ結果の連絡が届くようにします。",
-        "Botの思考の強さの検証を、そのプロファイルのモデルが持つ値で行います。"
+        "役職の変更の承認・却下で、申請したBotへ結果の連絡が届くようにします。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "ee64e686089d19d45a32066c51d8b114584944f2",
-      "versionId": "773c42e393b0b5ec161f0ca8b7a8dea667b5ebb5608b28ca5fcd7b7b9e6da29e",
+      "sourceCommit": "42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df",
+      "versionId": "88fa00fa2f0e5e967ee70c667fb561341305a216bf4ac0e4e337060e0135367e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -498,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T050351Z/execution-ee64e686089d19d45a32066c51d8b114584944f2-linux-amd64.tar.gz",
-          "bytes": 4073371,
-          "sha256": "773c42e393b0b5ec161f0ca8b7a8dea667b5ebb5608b28ca5fcd7b7b9e6da29e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T021024Z/execution-42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df-linux-amd64.tar.gz",
+          "bytes": 4073250,
+          "sha256": "88fa00fa2f0e5e967ee70c667fb561341305a216bf4ac0e4e337060e0135367e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T050351Z/execution-ee64e686089d19d45a32066c51d8b114584944f2-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11114,
-          "sha256": "76dc28c12c0201c8f3b3113e3aa9bcc25432a88dad893f06c7b67b8c5d08a8fe"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T021024Z/execution-42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11208,
+          "sha256": "648184328a6dd360ff4b3980c81c92d1f2dd578af8190e69c7124b11e7f87afc"
         },
-        "signerCommit": "ee64e686089d19d45a32066c51d8b114584944f2"
+        "signerCommit": "42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -517,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Codexのリモート席で、静的な指示の書き込みに失敗した時、64 KiBに収まれば全文を1つにして渡します。"
+        "Codexのリモート席で64 KiBを超える指示を、静的な層と動的な層に分けて渡します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "ee64e686089d19d45a32066c51d8b114584944f2",
-      "versionId": "4ca11dfe2c90bef36f2b0ecc052156da31efa9c14a1215621521ec0337554395",
+      "sourceCommit": "42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df",
+      "versionId": "a01d3d6fbc1d8bae5192a1d877d513aa35cfa562b19d662c56b960a9f5686149",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -531,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T050351Z/execution-ee64e686089d19d45a32066c51d8b114584944f2-linux-arm64.tar.gz",
-          "bytes": 4073371,
-          "sha256": "4ca11dfe2c90bef36f2b0ecc052156da31efa9c14a1215621521ec0337554395"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T021024Z/execution-42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df-linux-arm64.tar.gz",
+          "bytes": 4073250,
+          "sha256": "a01d3d6fbc1d8bae5192a1d877d513aa35cfa562b19d662c56b960a9f5686149"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T050351Z/execution-ee64e686089d19d45a32066c51d8b114584944f2-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11083,
-          "sha256": "b9fdb94bd2f1ffe7d37db2bdfcecc78695d2b72c94aae0ded927f03fe798d1c4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T021024Z/execution-42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11118,
+          "sha256": "16b8175c413d60e90f1cc269f2e4fa3a33b26f0e4ee31755546c8959d6227e0e"
         },
-        "signerCommit": "ee64e686089d19d45a32066c51d8b114584944f2"
+        "signerCommit": "42c7f0af5dd14bee263b8fc1e0dad6c1e3cb10df"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -550,13 +548,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Codexのリモート席で、静的な指示の書き込みに失敗した時、64 KiBに収まれば全文を1つにして渡します。"
+        "Codexのリモート席で64 KiBを超える指示を、静的な層と動的な層に分けて渡します。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "ee64e686089d19d45a32066c51d8b114584944f2",
-      "versionId": "a6102a9d062739b48def92d27b46ba0b991c82d9fd494ce907e8fb519a504d14",
+      "sourceCommit": "3fe8bf3cf56a4296a622b897a2f54b7f250fa175",
+      "versionId": "c40f65cba71ac4f8cf506f2877edb1e9ab596ef721b845619a030634d941025f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -564,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T050400Z/members-ee64e686089d19d45a32066c51d8b114584944f2-linux-amd64.tar.gz",
-          "bytes": 5228351,
-          "sha256": "a6102a9d062739b48def92d27b46ba0b991c82d9fd494ce907e8fb519a504d14"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T063020Z/members-3fe8bf3cf56a4296a622b897a2f54b7f250fa175-linux-amd64.tar.gz",
+          "bytes": 5228489,
+          "sha256": "c40f65cba71ac4f8cf506f2877edb1e9ab596ef721b845619a030634d941025f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T050400Z/members-ee64e686089d19d45a32066c51d8b114584944f2-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11043,
-          "sha256": "aa794f7ec1a5c5a0d1a19120114d33cf8aa7503667e153e52023332633f6315b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T063020Z/members-3fe8bf3cf56a4296a622b897a2f54b7f250fa175-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10792,
+          "sha256": "8995a9ad1abe27dff444743065f32693e4c44d034b920a8ed72e75262b9285da"
         },
-        "signerCommit": "ee64e686089d19d45a32066c51d8b114584944f2"
+        "signerCommit": "3fe8bf3cf56a4296a622b897a2f54b7f250fa175"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -591,14 +589,13 @@
         }
       },
       "changes": [
-        "端末が使えない時の拒否の理由を、静的な指示の書き込みの失敗にそのまま伝えます。",
-        "Botの思考の強さの検証を、そのプロファイルのモデルが持つ値で行います。"
+        "端末が使えない時の拒否の理由を、静的な指示の書き込みの失敗にそのまま伝えます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "ee64e686089d19d45a32066c51d8b114584944f2",
-      "versionId": "d8619b2f8eac1ca8123f731ee528f309a649548ef9363415ceec44529a7c5adf",
+      "sourceCommit": "3fe8bf3cf56a4296a622b897a2f54b7f250fa175",
+      "versionId": "c804a60cff5779f2dcab80ae41efda084a43d19ab56521db6d2699036f7ce44a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -606,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T050400Z/members-ee64e686089d19d45a32066c51d8b114584944f2-linux-arm64.tar.gz",
-          "bytes": 5228344,
-          "sha256": "d8619b2f8eac1ca8123f731ee528f309a649548ef9363415ceec44529a7c5adf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T063020Z/members-3fe8bf3cf56a4296a622b897a2f54b7f250fa175-linux-arm64.tar.gz",
+          "bytes": 5228488,
+          "sha256": "c804a60cff5779f2dcab80ae41efda084a43d19ab56521db6d2699036f7ce44a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T050400Z/members-ee64e686089d19d45a32066c51d8b114584944f2-linux-arm64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T063020Z/members-3fe8bf3cf56a4296a622b897a2f54b7f250fa175-linux-arm64.tar.gz.sigstore.json",
           "bytes": 11043,
-          "sha256": "aa49868e441aca3053f4d71592a35b9cc43ae5062175a7979576d9b953e3b043"
+          "sha256": "e40335bc43b39e46aa7d789678ae31abd6877572fd02581f8350cac05bd9fe4c"
         },
-        "signerCommit": "ee64e686089d19d45a32066c51d8b114584944f2"
+        "signerCommit": "3fe8bf3cf56a4296a622b897a2f54b7f250fa175"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -633,8 +630,7 @@
         }
       },
       "changes": [
-        "端末が使えない時の拒否の理由を、静的な指示の書き込みの失敗にそのまま伝えます。",
-        "Botの思考の強さの検証を、そのプロファイルのモデルが持つ値で行います。"
+        "端末が使えない時の拒否の理由を、静的な指示の書き込みの失敗にそのまま伝えます。"
       ]
     },
     {
@@ -709,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e983974e03d6b42cc6b5bb1304da27ca524fa677",
-      "versionId": "sha256:bc23073221821a4dc936aef23df3d1fc6f04a00ae90c4a005bb045e64aa615d5",
+      "sourceCommit": "4533a73eb1d5409c1bae3c571f704235ccd4810c",
+      "versionId": "sha256:54ec678db9c594be7be885ce84644cc1cbd147a0bf6a3da569a8ba9d9911d849",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bc23073221821a4dc936aef23df3d1fc6f04a00ae90c4a005bb045e64aa615d5"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:54ec678db9c594be7be885ce84644cc1cbd147a0bf6a3da569a8ba9d9911d849"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,7 +722,6 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Botの思考の強さの検証を、そのプロファイルのモデルが持つ値で行います。",
         "役職の変更の承認・却下で、申請したBotへ結果の連絡が届くようにします。",
         "GrokでBotのフォルダを信頼済みにし、プロジェクトの指示を読めるようにします。",
         "SSHの端末でnodeが見つからない席（Homebrewなど）に対応します。",
@@ -735,15 +730,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e983974e03d6b42cc6b5bb1304da27ca524fa677",
-      "versionId": "sha256:bc23073221821a4dc936aef23df3d1fc6f04a00ae90c4a005bb045e64aa615d5",
+      "sourceCommit": "4533a73eb1d5409c1bae3c571f704235ccd4810c",
+      "versionId": "sha256:54ec678db9c594be7be885ce84644cc1cbd147a0bf6a3da569a8ba9d9911d849",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bc23073221821a4dc936aef23df3d1fc6f04a00ae90c4a005bb045e64aa615d5"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:54ec678db9c594be7be885ce84644cc1cbd147a0bf6a3da569a8ba9d9911d849"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -752,7 +747,6 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Botの思考の強さの検証を、そのプロファイルのモデルが持つ値で行います。",
         "役職の変更の承認・却下で、申請したBotへ結果の連絡が届くようにします。",
         "GrokでBotのフォルダを信頼済みにし、プロジェクトの指示を読めるようにします。",
         "SSHの端末でnodeが見つからない席（Homebrewなど）に対応します。",
