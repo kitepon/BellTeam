@@ -148,14 +148,16 @@ SECTION owner
 
 SECTION diagrams
   RULE diagrams.read-first
-    WHEN: changing code  DO: read overall, own, and caller/connection diagrams for the target version first to assess function, I/O, state ownership, connection and failure impact.
-  RULE diagrams.first
-    WHEN: creating/changing code or altering design mid-work  DO: update function and data-flow diagrams first; on completion, verify both match implementation.
-  RULE diagrams.same-diff
-    DO: include diagram updates in the same diff; if none needed, state which existing contract the change stays within.
-  RULE diagrams.fix-mismatch-first
-    DO: fix diagram/reality mismatches first; products lacking diagrams must produce them before code/repair changes.
+    WHEN: taking on any code or design task (single, serial, or parallel)  DO: read overall, own, and caller/connection diagrams for the target version first to assess function, I/O, state ownership, state transitions, connection and failure impact.
+  RULE diagrams.no-diagram-no-work
+    NEVER: write code or dispatch implementation tasks before target function, data-flow, and (where state exists) state-transition diagrams plus contracted ports (entry, I/O, state owner, failure) exist; old pre-change diagrams do not qualify.
+    WHEN: creating/changing code, refactoring, or altering design mid-work  DO: draw/update target diagrams first (as a preceding design task before any multi-step or multi-owner implementation), then code; NEVER code first and retrofit diagrams later.
     EXCEPT: outage, money/data loss, or security: draw the repaired range first, then fix at once.
+  RULE diagrams.step-check
+    WHEN: finishing any task  DO: verify diagrams match reality; include diagram updates in the same diff, or record in PR/done evidence the exact existing contract it stays within.
+    WHEN: starting any task (serial or parallel) and a diagram is missing or omits/contradicts a prior task's changes  NEVER: start the task; DO: report a diagram-update omission to the coordinator (or run a diagram-fix task first if self-owned).
+  RULE diagrams.no-boundary-evasion
+    NEVER: copy another module's constants, error codes, schemas, or logic (even with a `shortcut:` comment) to bypass boundary/import rules, or reclassify stateful/domain/runtime files into an ungraphed shared bucket to hide edges.
   RULE diagrams.purpose
     FACT: diagrams exist so AI grasps structure/data-flow accurately; structured text/tables suffice (human visuals not required).
   RULE diagrams.canonical
