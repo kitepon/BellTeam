@@ -44,6 +44,7 @@
     }
   ],
   "source": [
+    "src/workspace/README.md",
     "src/workspace/tickets.mjs",
     "src/workspace/fs-worker.mjs",
     "src/workspace/fs-backend.mjs",
