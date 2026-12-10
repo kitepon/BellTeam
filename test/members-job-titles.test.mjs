@@ -24,7 +24,7 @@ const leased = Object.freeze({ generation: 'test', leaseId: 'lease', rootId: 'ro
 const owner = Object.freeze({ ...leased, ownerWrite: true })
 
 // v8 profiles as the 2026-12-10 server has them: 統括 in the free text, plain seats, and seats with neither 役職 nor role.
-async function fixture(t, bots) {
+async function fixture(t, bots, { applyBudgetMs, gate } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'members-job-titles-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const state = join(root, 'state/bots')
@@ -39,11 +39,11 @@ async function fixture(t, bots) {
   const effect = async (method, params) => {
     effects.push(method)
     if (method === 'project.readPreviousSession') return ''
-    if (method === 'project.writeInstructions') { bodies.set(params.botId, params.body); splits.set(params.botId, params.split) }
+    if (method === 'project.writeInstructions') { await gate; bodies.set(params.botId, params.body); splits.set(params.botId, params.split) }
     if (method === 'models.read') return { efforts: [] }
     return null
   }
-  const dispatcher = createMembersDispatcher({ root, effect, projection: async () => {}, diagnostic: async report => effects.push(report.code) })
+  const dispatcher = createMembersDispatcher({ root, effect, projection: async () => {}, diagnostic: async report => effects.push(report.code), ...(applyBudgetMs === undefined ? {} : { applyBudgetMs }) })
   await dispatcher.control('initialize', { generation: 'test' }, { ...leased, leaseId: null })
   await dispatcher.control('resume', {})
   const request = async (method, params, context = leased) => { dispatcher.validateRequest(method, params, context); return dispatcher.dispatch(method, params, context) }
@@ -327,4 +327,22 @@ test('client fixtures: master, request cards, decision results and the change no
   // /api/events writes this change as one `messages` event (http-events.mjs); the topic is accepted there by N102's i06.
   assert.ok(changes.length >= 3 && changes.every(change => isDeepStrictEqual(change, { all: false, topics: ['job-titles'], botIds: [], roomIds: [] })))
   await pin('events-job-titles.txt', `event: messages\ndata: ${JSON.stringify({ at: '2026-12-10T00:00:00.000Z', ...changes[0] })}\n\n`)
+})
+
+test('apply budget: a slow per-bot stage answers at the budget with the unfinished Bots, then finishes in the background', async t => {
+  const releases = []
+  let open = false
+  const gate = { then: (resolve, reject) => (open ? Promise.resolve() : new Promise(r => releases.push(r))).then(resolve, reject) }
+  const f = await fixture(t, seats(20, i => ({ id: `bot-s${i}`, name: `S${i}`, position: '', role: 'r' })), { applyBudgetMs: 50, gate })
+  open = true
+  await f.request('owner.read', {})
+  open = false
+  const started = Date.now()
+  const edited = await f.request('jobTitles.edit', { changes: [{ op: 'update', id: 'general', rules: 'new general rules' }], baseVersion: 1 }, owner)
+  assert.ok(Date.now() - started < 5000)
+  assert.equal(edited.version, 2, 'the master is applied')
+  assert.ok(edited.failures.length > 0 && edited.failures.every(failure => failure.code === 'JOB_TITLE_APPLY_CONTINUING'))
+  open = true; releases.forEach(release => release())
+  for (let n = 0; n < 50 && !f.bodies.get('bot-s19')?.includes('new general rules'); n++) await new Promise(resolve => setTimeout(resolve, 20))
+  assert.ok(f.bodies.get('bot-s19').includes('new general rules'), 'the background writes finish')
 })

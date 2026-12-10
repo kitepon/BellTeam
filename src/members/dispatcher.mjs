@@ -24,7 +24,9 @@ const withoutImages = profile => {
     avatarSourceVersion: avatarVersion(avatarSource), avatarLargeSourceVersion: avatarVersion(avatarLargeSource) }
 }
 
-export function createMembersDispatcher({ root, effect, projection, diagnostic = async () => {} }) {
+const JOB_TITLE_APPLY_CONCURRENCY = 8
+
+export function createMembersDispatcher({ root, effect, projection, diagnostic = async () => {}, applyBudgetMs = 30_000 }) {
   const contexts = new AsyncLocalStorage()
   let generation, initialized = false, initializationStarted = false, accepting = false, quiesced = false, exiting = false, epoch = 0, revision = 0
   const active = new Set()
@@ -115,16 +117,33 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     try { await diagnostic({ code: 'MEMBERS_JOB_TITLE_MIGRATION_FAILED', module: 'members', diagnostic_log: /^[A-Z_0-9]{1,100}$/.test(code ?? '') ? code : 'UNKNOWN' }) } catch { /* Keep members available. */ }
   }
   // Per-bot writes after an applied master change: never roll the master back, never report a failed Bot as done.
-  async function applyToBots({ assignments, regenerate }) {
-    const failures = []
-    for (const [botId, jobTitleId] of assignments) {
-      try { await bots.setJobTitle(botId, jobTitleId) } catch (error) { failures.push({ botId, code: normalizeMembersError(error)?.code ?? 'UNKNOWN' }) }
+  // The caller's wait is bounded by budget.deadline (shared by one request): past it the unfinished bots are reported as continuing and keep running here.
+  async function applyToBots({ assignments, regenerate }, budget = { deadline: Date.now() + applyBudgetMs }) {
+    const failures = [], unfinished = new Set()
+    const jobs = [
+      ...[...assignments].map(([botId, jobTitleId]) => [botId, () => bots.setJobTitle(botId, jobTitleId)]),
+      ...[...regenerate].map(botId => [botId, async () => { await bots.refresh(); const bot = bots.get(botId); if (bot) await bots.writeInstructions(bot) }]),
+    ]
+    for (const [botId] of jobs) unfinished.add(botId)
+    let late = false
+    const queue = [...jobs]
+    const worker = async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        const [botId, run] = job
+        try { await run() } catch (error) {
+          const code = normalizeMembersError(error)?.code ?? 'UNKNOWN'
+          if (late) { try { await diagnostic({ code: 'MEMBERS_JOB_TITLE_APPLY_FAILED', module: 'members', diagnostic_log: /^[A-Z_0-9]{1,100}$/.test(code) ? code : 'UNKNOWN' }) } catch { /* Keep members available. */ } }
+          else failures.push({ botId, code })
+        }
+        unfinished.delete(botId)
+      }
     }
-    for (const botId of regenerate) {
-      try { await bots.refresh(); const bot = bots.get(botId); if (bot) await bots.writeInstructions(bot) }
-      catch (error) { failures.push({ botId, code: normalizeMembersError(error)?.code ?? 'UNKNOWN' }) }
-    }
-    return failures
+    const all = Promise.all(Array.from({ length: Math.min(JOB_TITLE_APPLY_CONCURRENCY, jobs.length) }, worker))
+    let timer
+    const expired = await Promise.race([all.then(() => false), new Promise(resolve => { timer = setTimeout(() => resolve(true), Math.max(0, budget.deadline - Date.now())) })])
+    clearTimeout(timer)
+    if (expired) { late = true; track(() => all) }
+    return [...failures, ...[...unfinished].map(botId => ({ botId, code: 'JOB_TITLE_APPLY_CONTINUING' }))]
   }
   async function describeRequest(request, master) {
     await bots.refresh()
@@ -264,12 +283,12 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       }
       // Bulk and single decisions: in the order given, each applied or refused on its own.
       case 'jobTitles.decide': {
-        const results = []
+        const results = [], budget = { deadline: Date.now() + applyBudgetMs }
         for (const id of params.ids) {
           await bots.refresh()
           try {
             const decided = await jobTitles.decide(id, params.decision, { holders: holders() })
-            const failures = decided.assignments ? await applyToBots(decided) : []
+            const failures = decided.assignments ? await applyToBots(decided, budget) : []
             results.push({ id, state: decided.request.state, requester: decided.request.requester, failures })
           } catch (error) {
             const code = normalizeMembersError(error)?.code

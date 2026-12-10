@@ -92,12 +92,13 @@ flowchart TD
   A --> H["append history line"]
   H --> M["replace job-titles.json (version+1)"]
   M --> R["request state := approved (or direct edit done)"]
-  R --> P["per affected bot: write profile jobTitleId, regenerate AGENTS.md (existing per-bot serialization)"]
+  R --> P["per affected bot (8 at a time): write profile jobTitleId, regenerate AGENTS.md (existing per-bot serialization)"]
   P -->|"bot write or regeneration fails"| F["reported in result.failures; master stays applied;<br/>reader treats unknown/stale id as none; reconcile retries"]
+  P -->|"not all done within 30 s (one budget per request)"| C["answer now: unfinished bots listed in result.failures as JOB_TITLE_APPLY_CONTINUING;<br/>the writes keep running in members; a late failure goes to diagnostic MEMBERS_JOB_TITLE_APPLY_FAILED"]
   P --> N["one result message to requester"]
 ```
 
-The master and the request are one atomic decision (history, master rename, request state in that order; a crash between them is repaired by replay at the next start because `approved` is derived from the history line's `requestId`). Per-bot writes are not part of that atomicity: a failure never rolls the master back and never reports success for the failed bot. A bot whose title changed, or whose title text changed, gets its `AGENTS.md` regenerated; running CLIs read it at their next instruction load, the same contract as profile and user-rules edits.
+The master and the request are one atomic decision (history, master rename, request state in that order; a crash between them is repaired by replay at the next start because `approved` is derived from the history line's `requestId`). Per-bot writes are not part of that atomicity: a failure never rolls the master back and never reports success for the failed bot. The caller's wait is bounded: the per-bot stage is serial work over every holder of a title (a coordinator/general edit touches nearly every Bot, each with profile read/write, an effect read of previous-session, an effect write of AGENTS.md), so it can outlast the 60 s members IPC deadline (2026-12-10 20:14 JST, v18: 503 MEMBERS_IPC_TIMEOUT although applied). The decision is answered by the 30 s budget at the latest. A bot whose title changed, or whose title text changed, gets its `AGENTS.md` regenerated; running CLIs read it at their next instruction load, the same contract as profile and user-rules edits.
 
 ## Composition (all harnesses)
 
