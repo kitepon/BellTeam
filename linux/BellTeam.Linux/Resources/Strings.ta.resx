@@ -496,6 +496,31 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>இந்த அறையில் பகிரும் வேலை</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>அறை</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>பதவி</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>ஒப்புதல் காத்த கோரிக்கைகள்</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>ஒப்புதல் காத்த கோரிக்கைகள் இல்லை.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} இன் கோரிக்கை</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>காரணம்: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>ஒப்புதல்</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>நிராகரி</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>அனைத்தையும் ஒப்புதல்</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>அனைத்தையும் நிராகரி</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>பதவிப் பட்டியல்</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>பதவிகள் இன்னும் இல்லை.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>பதவி சேர்</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>திருத்து</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>நீக்கு</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>பதவியை நீக்கவா?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>「{0}」 நீக்கப்படும். இப்பதவியின் உறுப்பினர்கள் பதவியற்றவர்களாவர்.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>பெயர்</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>இப்பதவியின் விதிகள்</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>ரத்துசெய்</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>இல்லை</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>பதவிகளை ஏற்ற முடியவில்லை. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>வேறொரு மாற்றம் முதலில் செய்யப்பட்டது. மீண்டும் ஏற்றியுள்ளோம்; மறுபடி முயலுங்கள்.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>இந்தக் கோரிக்கை ஏற்கெனவே முடிவுசெய்யப்பட்டது.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>பதவிகள்</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>பதவிவாரி விதிகளும் மாற்றக் கோரிக்கைகளும்</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>பொறுப்பு</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>இயல்புநிலை பெறுநர்</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>அறையை நீக்கு</value></data>

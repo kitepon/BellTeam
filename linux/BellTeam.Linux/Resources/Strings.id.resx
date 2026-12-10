@@ -496,6 +496,31 @@ Proses penghentian notifikasi juga gagal diselesaikan. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Pekerjaan yang dibagikan di Ruang ini</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Ruang</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Jabatan</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Permintaan persetujuan</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Tidak ada permintaan persetujuan.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Permintaan dari {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Alasan: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Setujui</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Tolak</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Setujui semua</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Tolak semua</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Daftar jabatan</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Belum ada jabatan.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Tambah jabatan</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Hapus</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Hapus jabatan?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Hapus “{0}”. Anggota dengan jabatan ini tidak akan memiliki jabatan.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Nama</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Aturan jabatan ini</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Batal</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Tidak ada</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Gagal memuat jabatan. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Ada perubahan lain lebih dulu. Data dimuat ulang. Coba lagi.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Permintaan ini sudah diputuskan.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Jabatan</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Aturan per jabatan dan permintaan perubahan</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Tugas</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Tujuan kirim default</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Hapus Ruang</value></data>

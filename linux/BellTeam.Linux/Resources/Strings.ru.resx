@@ -496,6 +496,31 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Задачи для этой комнаты</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Комната</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Роль</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Заявки на одобрение</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Нет заявок на одобрение.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Заявка от {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Причина: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Одобрить</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Отклонить</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Одобрить все</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Отклонить все</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Список должностей</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Должностей пока нет.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Добавить должность</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Изменить</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Удалить должность?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Должность «{0}» будет удалена. Её участники останутся без должности.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Название</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Правила должности</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Нет</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Не удалось загрузить должности. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Кто-то уже внёс изменения. Данные обновлены. Повторите попытку.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>По этой заявке уже принято решение.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Должности</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Правила должностей и заявки на изменения</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Функция</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Адресат по умолчанию</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Удалить комнату</value></data>

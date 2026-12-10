@@ -496,6 +496,31 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Werk gedeeld in deze ruimte</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Ruimte</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rol</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Openstaande aanvragen</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Geen openstaande aanvragen.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Aanvraag van {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Reden: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Goedkeuren</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Afwijzen</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Alles goedkeuren</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Alles afwijzen</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Functies</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Er zijn nog geen functies.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Functie toevoegen</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Bewerken</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Verwijderen</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Functie verwijderen?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>‘{0}’ wordt verwijderd. Leden met deze functie krijgen geen functie.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Naam</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Regels voor deze functie</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Geen</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Functies konden niet worden geladen. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Iemand heeft dit al gewijzigd. De gegevens zijn herladen. Probeer het opnieuw.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Over deze aanvraag is al beslist.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Functies</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Regels per functie en wijzigingsaanvragen</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Taak</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Standaardontvanger</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Ruimte verwijderen</value></data>

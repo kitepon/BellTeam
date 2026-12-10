@@ -496,6 +496,31 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>આ રૂમમાં વહેંચાતું કામ</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>રૂમ</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>હોદ્દો</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>મંજૂરી બાકી અરજીઓ</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>મંજૂરી બાકી કોઈ અરજી નથી.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} તરફથી અરજી</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>કારણ: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>મંજૂર</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>નકારો</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>બધી મંજૂર કરો</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>બધી નકારો</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>હોદ્દાની યાદી</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>હજુ કોઈ હોદ્દો નથી.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>હોદ્દો ઉમેરો</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>ફેરફાર</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>કાઢો</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>હોદ્દો કાઢવો છે?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>「{0}」 કાઢી નાખવામાં આવશે. આ હોદ્દાના સભ્યો હોદ્દા વિનાના થશે.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>નામ</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>આ હોદ્દાના નિયમો</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>રદ કરો</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>કોઈ નહીં</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>હોદ્દા લોડ ન થયા. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>પહેલાં બીજો ફેરફાર થયો. ફરી લોડ કર્યું છે; ફરી પ્રયાસ કરો.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>આ અરજી પર પહેલેથી નિર્ણય લેવાયો છે.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>હોદ્દા</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>હોદ્દાના નિયમો અને ફેરફારની અરજીઓ</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>સોંપણી</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>મૂળ મોકલવાનું સ્થાન</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>રૂમ કાઢો</value></data>

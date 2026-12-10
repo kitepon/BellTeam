@@ -496,6 +496,31 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>ఈ గదిలో పంచుకునే పని</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>గది</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>పాత్ర</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>ఆమోదం కోసం అభ్యర్థనలు</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>ఆమోదం కోసం అభ్యర్థనలు లేవు.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} నుండి అభ్యర్థన</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>కారణం: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>ఆమోదించు</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>తిరస్కరించు</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>అన్నీ ఆమోదించు</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>అన్నీ తిరస్కరించు</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>పదవుల జాబితా</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>ఇంకా పదవులు లేవు.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>పదవి జోడించు</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>సవరించు</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>తొలగించు</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>పదవిని తొలగించాలా?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>「{0}」ను తొలగిస్తారు. ఈ పదవిలోని సభ్యులకు ఇక పదవి ఉండదు.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>పేరు</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>ఈ పదవి నియమాలు</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>రద్దు</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>ఏదీ లేదు</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>పదవులను లోడ్ చేయలేకపోయాం. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>ముందుగా మరో మార్పు జరిగింది. మళ్లీ లోడ్ చేశాం. మరోసారి ప్రయత్నించండి.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>ఈ అభ్యర్థనపై ఇప్పటికే నిర్ణయం తీసుకున్నారు.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>పదవులు</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>పదవివారీ నియమాలు, మార్పు అభ్యర్థనలు</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>బాధ్యత</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>డిఫాల్ట్ పంపే గమ్యం</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>గదిని తొలగించు</value></data>

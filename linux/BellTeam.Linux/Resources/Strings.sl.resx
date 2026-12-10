@@ -496,6 +496,31 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Skupno delo v tej sobi</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Soba</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Vloga</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Zahteve v odobritev</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Ni zahtev v odobritev.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Zahteva od {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Razlog: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Odobri</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Zavrni</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Odobri vse</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Zavrni vse</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Seznam vlog</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Vlog še ni.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Dodaj vlogo</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Uredi</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Izbriši</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Želite izbrisati vlogo?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>»{0}« bo izbrisana. Člani s to vlogo bodo ostali brez vloge.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Ime</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Pravila te vloge</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Prekliči</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Brez</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Vlog ni bilo mogoče naložiti. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Medtem je prišlo do druge spremembe. Podatki so znova naloženi. Poskusite znova.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>O tej zahtevi je že odločeno.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Vloge</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Pravila vlog in zahteve za spremembe</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Dodelitev</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Privzeti prejemnik</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Izbriši sobo</value></data>

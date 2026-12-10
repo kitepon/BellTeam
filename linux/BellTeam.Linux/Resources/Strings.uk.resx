@@ -496,6 +496,31 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Спільна робота в цій кімнаті</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Кімната</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Роль</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Запити на схвалення</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Немає запитів на схвалення.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Запит від {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Причина: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Схвалити</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Відхилити</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Схвалити всі</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Відхилити всі</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Список посад</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Посад ще немає.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Додати посаду</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Редагувати</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Видалити</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Видалити посаду?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Посаду «{0}» буде видалено. Її учасники залишаться без посади.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Назва</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Правила цієї посади</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Немає</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Не вдалося завантажити посади. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Зміни вже внесено. Дані оновлено, спробуйте ще раз.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>За цим запитом уже є рішення.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Посади</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Правила посад і запити на зміни</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Обов’язок</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Типовий одержувач</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Видалити кімнату</value></data>

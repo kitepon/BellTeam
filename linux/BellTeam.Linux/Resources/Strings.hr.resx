@@ -496,6 +496,31 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Posao koji se dijeli u ovoj sobi</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Soba</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Uloga</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Zahtjevi za odobrenje</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Nema zahtjeva za odobrenje.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Zahtjev od {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Razlog: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Odobri</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Odbij</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Odobri sve</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Odbij sve</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Popis uloga</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Još nema uloga.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Dodaj ulogu</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Uredi</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Izbriši</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Izbrisati ulogu?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Izbrisat će se „{0}”. Članovi s tom ulogom ostat će bez uloge.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Naziv</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Pravila ove uloge</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Odustani</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Nema</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Uloge se nisu mogle učitati. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Netko je već izmijenio podatke. Ponovno su učitani; pokušajte opet.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>O ovom je zahtjevu već odlučeno.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Uloge</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Pravila uloga i zahtjevi za izmjene</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Zaduženje</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Zadani primatelj</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Izbriši sobu</value></data>

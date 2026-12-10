@@ -496,6 +496,31 @@ Nepodařilo se ani dokončit ukončení oznámení. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Práce sdílená v této místnosti</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Místnost</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Role</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Žádosti ke schválení</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Žádné žádosti ke schválení.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Žádost od {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Důvod: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Schválit</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Zamítnout</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Schválit vše</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Zamítnout vše</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Seznam rolí</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Zatím tu nejsou žádné role.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Přidat roli</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Upravit</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Smazat</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Smazat roli?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Role „{0}“ bude smazána. Její členové zůstanou bez role.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Název</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Pravidla této role</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Zrušit</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Žádná</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Role se nepodařilo načíst. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Mezitím došlo k jiné změně. Obsah byl znovu načten, zkuste to znovu.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>O této žádosti už bylo rozhodnuto.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Role</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Pravidla rolí a žádosti o změnu</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Úkol</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Výchozí příjemce</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Smazat místnost</value></data>

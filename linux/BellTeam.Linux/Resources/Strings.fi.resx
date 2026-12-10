@@ -496,6 +496,31 @@ Myöskään ilmoitusten lopetusta ei voitu viimeistellä. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Tässä huoneessa jaettava työ</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Huone</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rooli</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Hyväksyntää odottavat pyynnöt</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Ei hyväksyntää odottavia pyyntöjä.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Pyyntö käyttäjältä {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Syy: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Hyväksy</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Hylkää</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Hyväksy kaikki</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Hylkää kaikki</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Roolit</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Rooleja ei vielä ole.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Lisää rooli</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Muokkaa</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Poista</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Poistetaanko rooli?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>”{0}” poistetaan. Tämän roolin jäsenet jäävät ilman roolia.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Nimi</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Roolin säännöt</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Peruuta</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Ei roolia</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Rooleja ei voitu ladata. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Joku ehti tehdä muutoksen. Tiedot ladattiin uudelleen. Yritä uudestaan.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Tämä pyyntö on jo ratkaistu.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Roolit</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Roolien säännöt ja muutospyynnöt</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Vastuu</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Oletusvastaanottaja</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Poista huone</value></data>

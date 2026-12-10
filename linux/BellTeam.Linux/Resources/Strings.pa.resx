@@ -496,6 +496,31 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>ਇਸ ਰੂਮ ਵਿੱਚ ਸਾਂਝਾ ਕੰਮ</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>ਰੂਮ</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>ਭੂਮਿਕਾ</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>ਮਨਜ਼ੂਰੀ ਬਾਕੀ ਬੇਨਤੀਆਂ</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>ਮਨਜ਼ੂਰੀ ਲਈ ਕੋਈ ਬੇਨਤੀ ਨਹੀਂ।</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} ਵੱਲੋਂ ਬੇਨਤੀ</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>ਕਾਰਨ: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>ਮਨਜ਼ੂਰ</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>ਰੱਦ</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>ਸਭ ਮਨਜ਼ੂਰ</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>ਸਭ ਰੱਦ</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>ਅਹੁਦਿਆਂ ਦੀ ਸੂਚੀ</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>ਹਾਲੇ ਕੋਈ ਅਹੁਦਾ ਨਹੀਂ।</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>ਅਹੁਦਾ ਜੋੜੋ</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>ਸੋਧੋ</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>ਮਿਟਾਓ</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>ਅਹੁਦਾ ਮਿਟਾਉਣਾ ਹੈ?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>「{0}」 ਨੂੰ ਮਿਟਾਇਆ ਜਾਵੇਗਾ। ਇਸ ਅਹੁਦੇ ਦੇ ਮੈਂਬਰ ਬਿਨਾਂ ਅਹੁਦੇ ਦੇ ਹੋ ਜਾਣਗੇ।</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>ਨਾਮ</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>ਇਸ ਅਹੁਦੇ ਦੇ ਨਿਯਮ</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>ਛੱਡੋ</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>ਕੋਈ ਨਹੀਂ</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>ਅਹੁਦੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ।{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>ਪਹਿਲਾਂ ਹੋਰ ਬਦਲਾਅ ਹੋ ਗਿਆ। ਮੁੜ ਲੋਡ ਕੀਤਾ ਹੈ, ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>ਇਸ ਬੇਨਤੀ ਦਾ ਫ਼ੈਸਲਾ ਹੋ ਚੁੱਕਾ ਹੈ।</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>ਅਹੁਦੇ</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>ਅਹੁਦਿਆਂ ਦੇ ਨਿਯਮ ਤੇ ਬਦਲਾਅ ਬੇਨਤੀਆਂ</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>ਜ਼ਿੰਮਾ</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>ਮੂਲ ਪ੍ਰਾਪਤਕਰਤਾ</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>ਰੂਮ ਮਿਟਾਓ</value></data>

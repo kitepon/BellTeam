@@ -227,6 +227,8 @@ flowchart LR
 
 The built-in rules sit in a collapsed list (id, level, reason, fix). Typing clears the last check result and the saved note only when the text really changed. A failed read retries on the shared capped backoff without a count limit; a refusal (owner only, old server) stops and shows why. Leaving the page, closing Settings or leaving the connection cancels the pending request. A write whose answer was lost is never resent. On Android the page is the compact Settings list's Profile page, so the view is the same.
 
+- 役職（job-title-4layer c09、契約は[job-titles](architecture/modules/members/job-titles.md)、Windows版は[windows-architecture](windows-architecture.md)）：Linux・Android共通の設定「あなたとチーム」に「役職」の頁を持つ（`SettingsWindow.JobTitlesPageAsync`、Coreの`JobTitles`が各経路の窓口）。承認待ちの申請はサーバーが出す`diff`と`affectedBots`をそのまま見せ、承認・却下・すべて承認／却下を置く（クライアントは差分を作らない）。役職の追加・編集・削除は`baseVersion`付きで人が直接行い、削除は二度押し、409は文にして一覧を読み直す。メンバー編集の旧「役職」欄は「担当」（`position`のまま送る）、新しい「役職」の選びは`PUT /api/bots/:id/job-title`で保存時に別送する。`job-titles`通知は購読せず、頁を開くたびに読み直す（契約の代替）。
+
 ## データの流れ
 
 ```mermaid

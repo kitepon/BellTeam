@@ -496,6 +496,31 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>ഈ റൂമിൽ പങ്കിടുന്ന ജോലി</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>റൂം</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>പദവി</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>അംഗീകാരത്തിനുള്ള അപേക്ഷകൾ</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>അംഗീകാരത്തിനുള്ള അപേക്ഷകളില്ല.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0}-ൽ നിന്നുള്ള അപേക്ഷ</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>കാരണം: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>അംഗീകരിക്കുക</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>നിരസിക്കുക</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>എല്ലാം അംഗീകരിക്കുക</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>എല്ലാം നിരസിക്കുക</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>പദവികളുടെ പട്ടിക</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>ഇതുവരെ പദവികളില്ല.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>പദവി ചേർക്കുക</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>തിരുത്തുക</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>നീക്കുക</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>പദവി നീക്കണോ?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>“{0}” നീക്കും. ഈ പദവിയിലെ അംഗങ്ങൾക്ക് പദവിയില്ലാതാകും.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>പേര്</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>ഈ പദവിയുടെ ചട്ടങ്ങൾ</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>റദ്ദാക്കുക</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>ഒന്നുമില്ല</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>പദവികൾ ലോഡ് ചെയ്യാനായില്ല. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>മറ്റൊരു മാറ്റം മുമ്പേ വന്നു. വീണ്ടും ലോഡ് ചെയ്തു; വീണ്ടും ശ്രമിക്കുക.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>ഈ അപേക്ഷയിൽ ഇതിനകം തീരുമാനമായി.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>പദവികൾ</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>പദവിവാരിയായ ചട്ടങ്ങളും മാറ്റ അപേക്ഷകളും</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>ചുമതല</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>ഡിഫോൾട്ട് സ്വീകർത്താവ്</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>റൂം ഇല്ലാതാക്കുക</value></data>

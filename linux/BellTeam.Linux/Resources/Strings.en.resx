@@ -496,6 +496,31 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>Work Shared in This Room</value></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>Room</value></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>Role</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Pending requests</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>No pending requests.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Request from {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Reason: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Approve all</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Reject all</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Roles</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>No roles yet.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Add role</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Delete role?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Delete “{0}”? Members with this role will have no role.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Role rules</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>None</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Could not load roles. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Another change was made first. We reloaded the data; please try again.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>This request has already been decided.</value></data>
+  <data name="JobTitles_PageTitle" xml:space="preserve"><value>Roles</value></data>
+  <data name="JobTitles_PageDetail" xml:space="preserve"><value>Role rules and change requests</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Assignment</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Default Recipient</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Delete Room</value></data>

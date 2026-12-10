@@ -8,7 +8,7 @@ using Avalonia.Media;
 
 namespace BellTeam.Linux;
 
-public enum SettingsPage { Profile, Rules, RatchetRules, Ai, Summary, Terminals, Features, Integrations, Advanced, Notifications, Connection, Display, Billing, Update, About, Stop, Fallback, Memory, Exclusions }
+public enum SettingsPage { Profile, Rules, RatchetRules, JobTitles, Ai, Summary, Terminals, Features, Integrations, Advanced, Notifications, Connection, Display, Billing, Update, About, Stop, Fallback, Memory, Exclusions }
 
 public sealed record SettingsSection(string? Heading, SettingsPage[] Pages);
 
@@ -17,7 +17,7 @@ public static class SettingsPageInfo
 {
     public static SettingsSection[] Sections =>
     [
-        new(LinuxStrings.Settings_Section_1, [SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules]),
+        new(LinuxStrings.Settings_Section_1, [SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules, SettingsPage.JobTitles]),
         new(LinuxStrings.Settings_Section_2, [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals]),
         new(LinuxStrings.Settings_Section_3, [SettingsPage.Notifications, SettingsPage.Display]),
         new(LinuxStrings.Settings_Section_4, [SettingsPage.Connection, SettingsPage.Integrations]),
@@ -27,7 +27,7 @@ public static class SettingsPageInfo
     ];
     public static readonly SettingsPage[][] Groups =
     [
-        [SettingsPage.Rules, SettingsPage.RatchetRules],
+        [SettingsPage.Rules, SettingsPage.RatchetRules, SettingsPage.JobTitles],
         [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals],
         [SettingsPage.Notifications, SettingsPage.Display],
         [SettingsPage.Connection, SettingsPage.Integrations],
@@ -43,6 +43,7 @@ public static class SettingsPageInfo
         SettingsPage.Profile => LinuxStrings.MemberEditors_Build_16,
         SettingsPage.Rules => LinuxStrings.SettingsEditors_RefreshRows_2,
         SettingsPage.RatchetRules => LinuxStrings.SettingsRatchetRules_Title,
+        SettingsPage.JobTitles => LinuxStrings.JobTitles_PageTitle,
         SettingsPage.Ai => LinuxStrings.Settings_Title_Ai,
         SettingsPage.Summary => LinuxStrings.Settings_Title_Summary,
         SettingsPage.Terminals => LinuxStrings.SettingsUi_Title_3,
@@ -65,6 +66,7 @@ public static class SettingsPageInfo
         SettingsPage.Profile => LinuxStrings.SettingsUi_Detail_1,
         SettingsPage.Rules => LinuxStrings.Settings_Detail_Rules,
         SettingsPage.RatchetRules => LinuxStrings.Settings_Detail_RatchetRules,
+        SettingsPage.JobTitles => LinuxStrings.JobTitles_PageDetail,
         SettingsPage.Ai => LinuxStrings.Settings_Detail_Ai,
         SettingsPage.Summary => LinuxStrings.Settings_Detail_Summary,
         SettingsPage.Terminals => LinuxStrings.SettingsUi_Detail_3,
@@ -86,6 +88,7 @@ public static class SettingsPageInfo
         SettingsPage.Profile => SettingsIcons.Person,
         SettingsPage.Rules => SettingsIcons.List,
         SettingsPage.RatchetRules => SettingsIcons.Shield,
+        SettingsPage.JobTitles => SettingsIcons.Sliders,
         SettingsPage.Ai => Icons.Sparkle,
         SettingsPage.Summary => SettingsIcons.Bolt,
         SettingsPage.Terminals => SettingsIcons.Laptop,
@@ -105,6 +108,7 @@ public static class SettingsPageInfo
         SettingsPage.Profile => Color.FromRgb(0x61, 0x47, 0xD4),
         SettingsPage.Rules => Color.FromRgb(0xA2, 0x84, 0x5E),
         SettingsPage.RatchetRules => Color.FromRgb(0xE1, 0x1D, 0x48),
+        SettingsPage.JobTitles => Color.FromRgb(0x34, 0xC7, 0x59),
         SettingsPage.Ai => Color.FromRgb(0xAF, 0x52, 0xDE),
         SettingsPage.Summary => Color.FromRgb(0xFF, 0x2D, 0x55),
         SettingsPage.Terminals => Color.FromRgb(0x32, 0xAD, 0xE6),
