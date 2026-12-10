@@ -6,7 +6,7 @@ export function createLatticeApi({ facade, internal, heartbeatMs = 15000 }) {
   const failed = (response, error) => {
     const known = { LATTICE_UNAVAILABLE: 503, LATTICE_CHART_NOT_FOUND: 404 }[error?.code]
     if (!known) throw error
-    return json(response, known, { error: error.code })
+    return json(response, known, { error: error.code, ...(error.code === 'LATTICE_UNAVAILABLE' && typeof error.cause === 'string' && { cause: error.cause }) })
   }
   // The stops routes send only valid params, so LATTICE_INVALID from the child means a child older than them (README Stops).
   const stopsFailed = (response, error) => failed(response, error?.code === 'LATTICE_INVALID' ? { code: 'LATTICE_UNAVAILABLE' } : error)

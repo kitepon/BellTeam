@@ -212,7 +212,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
         || a.projectId.localeCompare(b.projectId))
       refreshList(charts, rows, byId, rosterBad)
       // Released desktop clients consume auto-open on the first successful list.
-      if (unread && charts.filter(chart => chart.counts.total > 0).length < 2) throw latticeError('LATTICE_UNAVAILABLE', 503)
+      if (unread && charts.filter(chart => chart.counts.total > 0).length < 2) throw latticeError('LATTICE_LIST_UNREAD', 503)
       return { schema: 'bellteam.lattice-charts.v1', at: iso(now()), charts }
     },
     async chart({ projectId }, effect) {
@@ -226,7 +226,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       await rosterReader(effect)()
       let result
       try { result = await lattice(projectId, ['todo', 'display', 'history', '--json', '--limit', String(limit), ...before === null ? [] : ['--before', before]]) } catch (error) {
-        throw error.code === 'LATTICE_CLI_EXIT_2' ? latticeError('LATTICE_INVALID') : latticeError('LATTICE_UNAVAILABLE', 503) // exit 2 = Lattice refused the cursor or the limit
+        throw error.code === 'LATTICE_CLI_EXIT_2' ? latticeError('LATTICE_INVALID') : latticeError(/^LATTICE_CLI_(?:EXIT_[0-9]{1,3}|TIMEOUT|SPAWN_FAILED|FAILED|BAD_JSON)$/u.test(error.code) ? error.code : 'LATTICE_HISTORY_READ_FAILED', 503) // exit 2 = Lattice refused the cursor or the limit
       }
       const page = projectHistory({ result, members: roster })
       const known = new Map(roster.filter(member => !member.deleting).map(member => [member.id, member]))

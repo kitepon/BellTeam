@@ -205,8 +205,16 @@ const knownErrors = new Map([
   ['LATTICE_INPUT_CONFLICT', 400], ['LATTICE_NAME_INVALID', 400], ['LATTICE_COMMAND_NOT_SEAT_SURFACE', 400], ['LATTICE_NOT_ACCEPTED', 503], ['LATTICE_UNAVAILABLE', 503],
   ['LATTICE_NOT_QUIESCED', 503], ['LATTICE_EFFECT_FAILED', 503], ['LATTICE_DECISIONS_UNAVAILABLE', 503], ['LATTICE_DECISIONS_REFUSED', 409], ['LATTICE_DECISIONS_GONE', 404],
   ['LATTICE_OWNER_TASK_REFUSED', 403],
+  // The path that made the child unavailable rides in the code itself (lattice-child.md, LATTICE_UNAVAILABLE causes); the facade reads it as CHILD_<code>.
+  ['LATTICE_CLI_TIMEOUT', 503], ['LATTICE_CLI_SPAWN_FAILED', 503], ['LATTICE_CLI_FAILED', 503], ['LATTICE_CLI_BAD_JSON', 503], ['LATTICE_IO_FAILED', 503], ['LATTICE_BIN_MISSING', 503],
+  ['LATTICE_LIST_UNREAD', 503], ['LATTICE_HISTORY_READ_FAILED', 503], ['LATTICE_GENERATION_UNSET', 503], ['LATTICE_GENERATION_MISMATCH', 503], ['LATTICE_GENERATION_EXITING', 503],
 ])
+const causeCode = /^LATTICE_(?:CLI_EXIT_[0-9]{1,3}|IO_[A-Z0-9]{1,16})$/u
 export function latticeWireError(error, outcome) {
-  const code = knownErrors.has(error?.code) ? error.code : knownErrors.has(error?.message) ? error.message : 'LATTICE_OPERATION_FAILED'
+  const code = knownErrors.has(error?.code) || causeCode.test(error?.code) ? error.code : knownErrors.has(error?.message) ? error.message : 'LATTICE_OPERATION_FAILED'
   return { code, status: knownErrors.get(code) ?? 503, outcome }
+}
+// The cause code of a Lattice CLI failure from its exit code or the spawn reason; never any stderr text.
+export function latticeCliCode(exitCode, reason) {
+  return exitCode === null ? (['LATTICE_CLI_TIMEOUT', 'LATTICE_CLI_SPAWN_FAILED'].includes(reason) ? reason : 'LATTICE_CLI_FAILED') : exitCode === 0 ? 'LATTICE_CLI_BAD_JSON' : `LATTICE_CLI_EXIT_${exitCode}`
 }
