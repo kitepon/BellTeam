@@ -2,23 +2,24 @@
 // (1) the first publishing `plan create` / `plan revise` / `plan backchain` naming a Bot lane for a (caller Bot, lane Bot) pair is refused, the next one runs;
 // (2) the first `todo start` for a (caller Bot, project, plan, task) tuple is refused so the receiver checks `assign-owner` and `SECTION diagrams`, the next one runs.
 // shortcut: memory only, so a body restart arms every key again; two parallel first calls to one key let the second pass (same limit as send-gate.mjs).
-import { OWNER_SKILL, OWNER_SKILL_PATH } from '../conversation/send-gate.mjs'
+import { OWNER_SKILL, ownerSkillPath } from '../conversation/send-gate.mjs'
 
 export const ADD_CHECK_CODE = 'TODO_ADD_OWNER_CHECK_REQUIRED'
 export const START_CHECK_CODE = 'TODO_START_OWNER_CHECK_REQUIRED'
 
-export function addCheckRefusal(bots) {
+// sender: the seat that reads the refusal, so the skill path is valid on its host (send-gate.md, Skill path per seat).
+export function addCheckRefusal(bots, sender = null) {
   const names = bots.map(bot => {
     const who = [bot.jobTitle?.name, bot.assignment ?? bot.position, bot.role].filter(Boolean).join(' / ')
     return `「${bot.name}」（${who ? `${who}、` : ''}${bot.id}）`
   }).join('、')
-  const error = new Error(`${ADD_CHECK_CODE}: まだ計画・工程を書き込んでいません。担当に指定されているのは ${names} です。書き込む前に、スキル ${OWNER_SKILL}（${OWNER_SKILL_PATH}）の who-owns.mjs で、各工程が触るファイルや入口を持っているのが、その担当か判定してください。正しければ、同じ入力でもう一度呼ぶと書き込まれます。違えば、正しい担当の lane に直して呼び直してください（その担当も、最初の一回はこの確認になります）。`)
+  const error = new Error(`${ADD_CHECK_CODE}: まだ計画・工程を書き込んでいません。担当に指定されているのは ${names} です。書き込む前に、スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs で、各工程が触るファイルや入口を持っているのが、その担当か判定してください。正しければ、同じ入力でもう一度呼ぶと書き込まれます。違えば、正しい担当の lane に直して呼び直してください（その担当も、最初の一回はこの確認になります）。`)
   error.code = ADD_CHECK_CODE
   return error
 }
 
-export function startCheckRefusal({ projectId, plan, task }) {
-  const error = new Error(`${START_CHECK_CODE}: まだ着手していません（${projectId}/${plan}/${task}）。取りかかる前に、スキル ${OWNER_SKILL}（${OWNER_SKILL_PATH}）の who-owns.mjs でこの工程が自分の担当範囲か判定し、あわせて対象範囲の設計図（機能図・データフロー図・状態遷移図）が存在し前工程の変更まで反映されているか確認してください（共通規範 SECTION diagrams）。自分の担当範囲で設計図も揃っていれば、同じ引数でもう一度 todo start を呼ぶと着手されます。自分の担当外、または設計図の未整備・更新漏れがある場合は、着手せずに統括または起票者へ差し戻してください。`)
+export function startCheckRefusal({ projectId, plan, task }, sender = null) {
+  const error = new Error(`${START_CHECK_CODE}: まだ着手していません（${projectId}/${plan}/${task}）。取りかかる前に、スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs でこの工程が自分の担当範囲か判定し、あわせて対象範囲の設計図（機能図・データフロー図・状態遷移図）が存在し前工程の変更まで反映されているか確認してください（共通規範 SECTION diagrams）。自分の担当範囲で設計図も揃っていれば、同じ引数でもう一度 todo start を呼ぶと着手されます。自分の担当外、または設計図の未整備・更新漏れがある場合は、着手せずに統括または起票者へ差し戻してください。`)
   error.code = START_CHECK_CODE
   return error
 }
@@ -52,18 +53,18 @@ export function todoStartTarget(projectId, args) {
   return { projectId, plan: String(plan), task: String(task) }
 }
 
-// admit(from, bots) gates plan writes by (caller, laneBot); admitStart(from, target) gates todo start by (caller, projectId, plan, task).
+// admit(from, bots, sender) gates plan writes by (caller, laneBot); admitStart(from, target, sender) gates todo start by (caller, projectId, plan, task); sender = registry.get(from).
 export function createAddGate() {
   const armed = new Set()
   return {
-    admit(from, bots) {
+    admit(from, bots, sender = null) {
       const keys = bots.map(bot => `plan|${from}|${bot.id}`), fresh = bots.filter((_, i) => !armed.has(keys[i]))
-      if (fresh.length) { keys.forEach(key => armed.add(key)); throw addCheckRefusal(fresh) }
+      if (fresh.length) { keys.forEach(key => armed.add(key)); throw addCheckRefusal(fresh, sender) }
       return () => keys.forEach(key => armed.delete(key))
     },
-    admitStart(from, target) {
+    admitStart(from, target, sender = null) {
       const key = `start|${from}|${target.projectId}|${target.plan}|${target.task}`
-      if (!armed.has(key)) { armed.add(key); throw startCheckRefusal(target) }
+      if (!armed.has(key)) { armed.add(key); throw startCheckRefusal(target, sender) }
       return () => armed.delete(key)
     },
   }
