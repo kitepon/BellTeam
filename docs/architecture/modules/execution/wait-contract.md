@@ -229,3 +229,23 @@ flowchart TD
 | 出口 | 追跡例外で配送のjobが終わり、`#takeSeatWait`のreleaseが働く。席のstreamが動く（idle以外）限り、何も変えない。TUI席・fork・readerの無い席は従来どおり（idleForがnull） |
 | 完了の意味 | 答えは不明。配送は受理済みのまま`completion unknown`で、再送はしない（既存の追跡例外の扱い） |
 | 値の所有 | idleSince/seenAtはreaderのメモリのみ。保存しない |
+
+## Our own restart close ends the wait (BugHub 95f155b7, 2026-12-10)
+
+Fact: Viper's planned `restart_session` (macbook, 23:27 JST) closed the seat while delivery 265c3c13 (a nudge steered into the running turn) was waiting. The wait process died before `pty_close` returned and gave no outcome, so `#followTurn` threw `AITERM_TURN_UNDEFINED` (`waitOutcome` undefined). The job was not yet marked stopped (that waits for the confirmed close), so the delivery ended `BOT_DELIVERY_FAILED` with no cause and filed `SERVER_TURN_TRACKING_FAILED`.
+
+```mermaid
+flowchart TD
+  Restart["retireSeatWork(bot): job.seatClosing = true"] --> Close["pty_close issued"]
+  Close --> Wait["wait process ends"]
+  Wait --> Out{"waitOutcome"}
+  Out --> |"closed or none, job.seatClosing"| Stop["waitForTurnCompletion throws BOT_STOPPED; no diagnostic"]
+  Out --> |"other"| Fail["existing tracking failure + diagnostic"]
+```
+
+| Item | Content |
+| --- | --- |
+| Owner of the flag | `retireSeatWork` sets `job.seatClosing` on the seat's jobs before any close is issued (a446); nothing else sets it |
+| Typed end | a wait failure with outcome `closed` or none while `seatClosing` ends as `BOT_STOPPED` (status `stopped`, no resend, same as the confirmed-stop path) |
+| Report | `executionFailureReport` returns null for the same pair; any other outcome during the close (for example `error`) is still reported |
+| Self-exit | the restart relaunches the seat and later deliveries use the new session; the flag lives on the retired job only |
