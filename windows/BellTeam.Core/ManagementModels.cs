@@ -4,6 +4,8 @@ namespace BellTeam.Core;
 
 public sealed record BotSettings
 {
+    // Read only: the member's id as the server answers it (POST /api/bots needs it for the job-title assignment that follows); Fields() never sends it.
+    public string? Id { get; init; }
     public required string Name { get; init; }
     public string ProfileText { get; init; } = "";
     public string Personality { get; init; } = "";
