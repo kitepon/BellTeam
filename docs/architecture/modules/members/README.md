@@ -15,6 +15,7 @@
 - [予定](schedules.md)：Bot/部屋予定のMCP説明/schema/handler、HTTP受付、共通定義と発行。部屋の公開資格helperを使用する。
 - [プロフィール・画像](profiles.md)：9つのMCP説明/schema/handlerと一覧/profile/画像のHTTP受付。実行設定はexecutionへ委譲する。
 - [Owner個別規範・起動指示](instructions.md)：読取/更新の専用窓口、保存後の生成、共通テンプレートとの境界。
+- [Job titles (役職) and the 4-layer instructions](job-titles.md)：役職マスター、依頼→人間承認、bot.v9（`position`→`assignment`）、4層の静的指示順、Antigravity project分割、一回限りの移行、他担当との接続行。
 - [Remote seat C1/C6](remote-seat.md): member terminalId/projectRoot, launch-time instruction text for execution, member-scoped docs/AGENTS.local MCP interface.
 
 | 公開窓口 | 入出力と所有者間の境界 |
