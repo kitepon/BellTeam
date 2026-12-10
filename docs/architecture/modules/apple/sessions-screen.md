@@ -24,7 +24,7 @@ Status: wording ruled by Tronie/Mint 2026-11-23. Built in a529a (2026-11-23): on
 | Row line 1 | 「<origin>・<network>」; origin: 「スマホで承認」 / 「サーバーのコンソールのコード」 / 「「アプリを追加」のコード」; network: 「同じネットワークから」 / 「ネットワークは確認できません」 |
 | Row line 2 | 「入った日時 <time>」 + 「・最後に使った日時 <time>」 (when known) |
 | Row buttons | own row: 「ログアウト」. Another device's row: 「ログアウトさせる」 (ends that session here at once: `endSession`). Only a phone with a store pass also shows 「締め出す」 (`stop(passId)` at the operator, then `endSession`), after the confirm line 「この端末は、もう一度サインインするまで使えなくなります。」. All destructive, bordered. The words 「取り消す」 and 「終了」 are not used. |
-| Add-app sheet | title 「アプリを追加」; button 「コードを出す」 / 「作っています…」; the code, 「<time>まで有効」; note 「この画面のコードは1回だけ使えて、10分で切れます。購読していない人は、このコードでブラウザー版に入れます。このコードで入ったものは、このアプリが終わると一緒に終わります。」; button 「閉じる」 |
+| Add-app sheet | title 「アプリを追加」; button 「コードを出す」 / 「作っています…」; the code, 「<time>まで有効」; note 「この画面のコードは1回だけ使えて、10分で切れます。このコードで入ったものは、このアプリが終わると一緒に終わります。」; button 「閉じる」 |
 | Error | one red footnote line under the section (the reason, never a raw code) |
 
 ## Rules

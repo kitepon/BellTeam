@@ -44,6 +44,7 @@ struct JobTitlesPage: View {
         }
         .task { await load() }
         .refreshable { await load() }
+        .onReceive(store.jobTitleChanges) { Task { await load() } }
         .sheet(item: $editing) { edit in
             JobTitleEditor(edit: edit) { message in
                 notice = message
@@ -67,13 +68,17 @@ struct JobTitlesPage: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack { Text(request.requester.name).font(.headline); BellBadge(text: String(localized: "承認待ち"), tone: .violet) }
                     if !request.reason.isEmpty { Text(request.reason).font(BellTheme.detailFont).fixedSize(horizontal: false, vertical: true) }
-                    ForEach(Array(request.diff.enumerated()), id: \.offset) { _, line in
-                        Text(line).font(.caption.monospaced()).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                    ForEach(Array(request.diff.enumerated()), id: \.offset) { _, entry in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(entry.name).font(.subheadline.weight(.semibold))
+                            Text(entry.lines).font(.caption.monospaced()).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     if !request.affectedBots.isEmpty {
                         BellSectionHeader(String(localized: "影響を受けるメンバー"))
                         ForEach(request.affectedBots) { bot in
-                            Text("\(bot.name): \(bot.from ?? "—") → \(bot.to ?? "—")").font(BellTheme.detailFont)
+                            Text("\(bot.name): \(bot.from?.name ?? "—") → \(bot.to?.name ?? "—")").font(BellTheme.detailFont)
                         }
                     }
                     HStack {
@@ -95,7 +100,7 @@ struct JobTitlesPage: View {
     private func decideAll(approve: Bool) async {
         await run {
             let results = try await store.api.decideJobTitleRequests(requests.map(\.id), approve: approve)
-            if let failed = results.first(where: { $0.ok == false || $0.error != nil }) { throw JobTitleDecisionFailure(text: failed.error ?? failed.id) }
+            if let failed = results.first(where: { $0.error != nil }) { throw JobTitleDecisionFailure(text: failed.error?.code ?? failed.id) }
         }
     }
 

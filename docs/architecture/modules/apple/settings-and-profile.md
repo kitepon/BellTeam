@@ -120,7 +120,7 @@ flowchart LR
 
 ### 役職（Job titles）
 
-`Views/JobTitlesView.swift`・`Core/JobTitles.swift`。契約の正本は[members/job-titles.md](../members/job-titles.md)（HTTP表）。`diff`と`affectedBots`はサーバーが計算し、クライアントは差分を作らない。`job-titles`変更通知topicは未確認のため、画面を開いた時・前面復帰・引っ張って更新で`GET /api/job-title-requests`を読み直す（代替方式）。
+`Views/JobTitlesView.swift`・`Core/JobTitles.swift`。契約の正本は[members/job-titles.md](../members/job-titles.md)（HTTP表）。`diff`と`affectedBots`はサーバーが計算し、クライアントは差分を作らない。`job-titles`変更通知topic（SSE `messages`の`topics`）を受けると`AppStore.jobTitleChanges`が流れ、ページ・設定ホームの承認待ち件数（行のバッジ）・Botエディタの役職ピッカーが読み直す。再接続（`ready`）と全更新でも流れる。
 
 ```mermaid
 flowchart LR

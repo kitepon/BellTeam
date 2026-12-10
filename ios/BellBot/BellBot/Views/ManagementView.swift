@@ -58,8 +58,10 @@ struct BotEditor: View {
     @State private var name = ""
     @State private var position = ""
     @State private var jobTitleId = ""
-    @State private var jobTitleChoices: [JobTitle] = []
-    @State private var jobTitleError: String?
+    @State private var jobTitleChoices: [JobTitle]?
+    @State private var jobTitleTouched = false
+    /// A member created by this save whose 役職 step then failed: a retry must not create it again.
+    @State private var createdBotId: String?
     @State private var role = ""
     @State private var profileText = ""
     @State private var personality = ""
@@ -181,21 +183,14 @@ struct BotEditor: View {
                     }
                     LabeledField(label: String(localized: "名前")) { TextField("名前", text: $name, prompt: Text("呼び名")) }
                     LabeledField(label: String(localized: "担当")) { TextField("担当", text: $position, prompt: Text("例：BellTeam Appleアプリ")) }
-                    if let initial {
+                    // Shown only when the master list was read; the choice is applied on 保存, never on selection.
+                    if let choices = jobTitleChoices {
                         Picker("役職", selection: $jobTitleId) {
                             Text("なし").tag("")
-                            ForEach(jobTitleChoices) { Text($0.name).tag($0.id) }
+                            ForEach(choices) { Text($0.name).tag($0.id) }
                         }
                         .accessibilityIdentifier("bot-job-title-picker")
-                        .task { jobTitleChoices = (try? await store.api.jobTitles().titles) ?? [] }
-                        .onChange(of: jobTitleId) { old, new in
-                            guard old != new else { return }
-                            Task {
-                                do { try await store.api.assignJobTitle(botId: initial.id, jobTitleId: new); jobTitleError = nil }
-                                catch { jobTitleId = old; jobTitleError = BellAPIError.operationFailureMessage(error) }
-                            }
-                        }
-                        if let jobTitleError { Text(jobTitleError).font(.caption).foregroundStyle(.red) }
+                        .onChange(of: jobTitleId) { jobTitleTouched = true }
                     }
                     Picker("テーマ色", selection: $color) {
                         Text("紫").tag("violet")
@@ -405,6 +400,8 @@ struct BotEditor: View {
             }
             .task { await load() }
             .task { await store.refreshTerminals() }
+            .task { await loadJobTitleChoices() }
+            .onReceive(store.jobTitleChanges) { Task { await loadJobTitleChoices() } }
             .onChange(of: settings) { _, _ in
                 persistDraft()
                 saveResult = nil
@@ -515,6 +512,15 @@ struct BotEditor: View {
             appearanceLoaded: appearanceLoaded)
     }
 
+    /// The 一般 title: the default a new member takes (fixed requirement 4); the 役職 step is skipped when the choice is still this.
+    private var generalJobTitleId: String { jobTitleChoices?.first { $0.name == "一般" }?.id ?? "" }
+
+    private func loadJobTitleChoices() async {
+        guard let titles = try? await store.api.jobTitles().titles else { return }
+        jobTitleChoices = titles
+        if initial == nil, !jobTitleTouched, jobTitleId.isEmpty { jobTitleId = generalJobTitleId }
+    }
+
     private func save() async {
         guard !deletionPending && !deletionResultUnconfirmed else { return }
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -542,8 +548,15 @@ struct BotEditor: View {
                 let body = BotSettingsRequest(settings: request, originalFastMode: false,
                                               smallAvatarChanged: smallAvatarChanged,
                                               largeAvatarChanged: largeAvatarChanged)
-                let _: APIAcknowledgement = try await store.api.post("/api/bots", body: body)
+                if createdBotId == nil {
+                    let created: CreatedBotResponse = try await store.api.post("/api/bots", body: body)
+                    createdBotId = created.bot.id
+                }
                 saveResult = .saved
+            }
+            // Every server before the job-title release lacks the route; the picker is hidden there (choices nil), so nothing is sent.
+            if jobTitleChoices != nil, let botId = initial?.id ?? createdBotId, jobTitleId != (initial?.jobTitleId ?? generalJobTitleId) {
+                try await store.api.assignJobTitle(botId: botId, jobTitleId: jobTitleId)
             }
             do { try await store.refresh(origin: .memberSave) } catch { /* 保存自体は完了済み */ }
             close()

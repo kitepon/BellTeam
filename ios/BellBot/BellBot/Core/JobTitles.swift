@@ -20,8 +20,16 @@ struct JobTitleChange: Decodable, Equatable {
 struct JobTitleAffectedBot: Decodable, Equatable, Identifiable {
     let id: String
     let name: String
-    let from: String?
-    let to: String?
+    let from: JobTitleRef?
+    let to: JobTitleRef?
+}
+
+/// One changed title in the server's diff; `id` is null for a title that does not exist yet. `lines` is the server's userRulesDiff text.
+struct JobTitleDiffEntry: Decodable, Equatable {
+    let op: String
+    let id: String?
+    let name: String
+    let lines: String
 }
 
 struct JobTitleRequest: Decodable, Equatable, Identifiable {
@@ -31,7 +39,7 @@ struct JobTitleRequest: Decodable, Equatable, Identifiable {
     let baseVersion: Int
     let state: String
     let changes: [JobTitleChange]
-    let diff: [String]
+    let diff: [JobTitleDiffEntry]
     let affectedBots: [JobTitleAffectedBot]
     let createdAt: String
     var isPending: Bool { state == "pending" }
@@ -46,12 +54,16 @@ struct JobTitleRequest: Decodable, Equatable, Identifiable {
         baseVersion = try c.decode(Int.self, forKey: .baseVersion)
         state = try c.decode(String.self, forKey: .state)
         changes = try c.decodeIfPresent([JobTitleChange].self, forKey: .changes) ?? []
-        // The diff is the server's line list; a single string is read as its lines.
-        if let lines = try? c.decode([String].self, forKey: .diff) { diff = lines }
-        else { diff = ((try? c.decode(String.self, forKey: .diff)) ?? "").split(separator: "\n", omittingEmptySubsequences: true).map(String.init) }
+        diff = try c.decodeIfPresent([JobTitleDiffEntry].self, forKey: .diff) ?? []
         affectedBots = try c.decodeIfPresent([JobTitleAffectedBot].self, forKey: .affectedBots) ?? []
         createdAt = try c.decode(String.self, forKey: .createdAt)
     }
+}
+
+/// POST /api/bots answers 201 {bot:{id,...}}.
+struct CreatedBotResponse: Decodable {
+    struct Created: Decodable { let id: String }
+    let bot: Created
 }
 
 struct JobTitleRequestsResponse: Decodable { let requests: [JobTitleRequest] }
@@ -62,10 +74,12 @@ struct JobTitleDecision: Encodable { let ids: [String]; let decision: String }
 
 struct JobTitleAssignment: Encodable { let jobTitleId: String }
 
+/// One id of a bulk decision. A refused id has no ok key and carries error {code, status}; failures (bot writes after an approval) leave the master applied.
 struct JobTitleDecisionResult: Decodable, Equatable {
+    struct Failure: Decodable, Equatable { let code: String; let status: Int? }
     let id: String
-    var ok: Bool? = nil
-    var error: String? = nil
+    var state: String? = nil
+    var error: Failure? = nil
 }
 
 struct JobTitleDecisionsResponse: Decodable { let results: [JobTitleDecisionResult] }
