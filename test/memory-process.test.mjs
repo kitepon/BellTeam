@@ -37,11 +37,14 @@ test('source changes only after every old seat result/close and returns to built
   const replacing = f.controller.replace(version)
   while (f.controller.snapshot().phase !== 'draining') await tick()
   assert.equal(f.calls.length, 2)
-  await assert.rejects(f.controller.request('recallMemory', { args: [{}], profiles: [] }), { code: 'MEMORY_NOT_ACCEPTED' })
+  // A request during the exchange is held (recovery.hold) and runs after it, so it cannot be awaited before the old write is released.
+  const held2 = f.controller.request('recallMemory', { args: [{}], profiles: [] })
   held.resolve(); assert.equal(await writing, 'same-current-data'); await replacing
+  assert.equal(await held2, 'same-current-data')
   assert.equal(f.controller.snapshot().currentVersionId, version)
-  assert.equal(f.calls.at(-1).entry, `/run/bellteam-memory-code/${version}/payload/src/run-memory-runtime.mjs`)
-  assert.equal(f.calls.at(-1).method, null, 'restore never invokes business initialize')
+  const restored = f.calls.findLast(call => call.method === null)
+  assert.equal(restored.entry, `/run/bellteam-memory-code/${version}/payload/src/run-memory-runtime.mjs`)
+  assert.equal(f.calls.at(-1).entry, restored.entry, 'the held request ran on the new generation')
   assert.equal(await f.controller.request('recallMemory', { args: [{}], profiles: [] }), 'same-current-data')
   await f.controller.replace('builtin')
   assert.equal(f.controller.snapshot().currentVersionId, null)

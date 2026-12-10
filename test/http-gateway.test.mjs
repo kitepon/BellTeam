@@ -26,53 +26,69 @@ test('公開受付の終了・kill・起動失敗から業務実行を止めず�
   const settings = new FeatureSettings({ root, environment: {} })
   const ownerProfile = new OwnerProfile({ root }), userRules = new UserRules({ root })
   for (const value of [bots, settings, ownerProfile, userRules]) await value.initialize()
-  let clientClosed = 0, turns = 0
+  let clientClosed = 0, turns = 0, releaseStalled = () => {}
+  const extras = []
   const runtime = await createApplicationRuntime({ root, appRoot, home: join(root, 'home'),
     environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0' },
     bootstrap: { createNotificationsProcess: createSyntheticNotificationsProcess, bots, settings, ownerProfile, userRules, aiterm: { command: 'synthetic', args: ['/synthetic/native.js', '--execution-interrupt'] }, refreshGlobalInstructions: async () => {} },
     client: { async call() { return { content: [{ type: 'text', text: '(セッション無し)' }] } }, async close() { clientClosed++ } },
   })
-  t.after(async () => { await runtime.close().catch(() => {}); await rm(root, { recursive: true, force: true }) })
-  const answer = Promise.withResolvers(), saved = Promise.withResolvers()
+  // The after hook never depends on the assertions passing: it ends the extra gateways, frees a stalled owner read and bounds the close.
+  t.after(async () => {
+    releaseStalled()
+    for (const extraGateway of extras) await extraGateway.close().catch(() => {})
+    await Promise.race([runtime.close().catch(() => {}), new Promise(resolve => setTimeout(resolve, 3000).unref())])
+    await rm(root, { recursive: true, force: true })
+  })
+  const answer = Promise.withResolvers()
   runtime.services.transport.turn = (_bot, _message, options) => {
     turns++
     assert.equal(options.queue.target, 'bot-synthetic')
     answer.promise.accepted = Promise.resolve({ delivery: 'running' })
     return answer.promise
   }
-  const finish = runtime.services.messenger.finishUserTurn.bind(runtime.services.messenger)
-  runtime.services.messenger.finishUserTurn = (...args) => finish(...args).then(saved.resolve, saved.reject)
   await runtime.start()
   const socket = runtime.server.address()
   assert.equal((await stat(join(socket, '..'))).mode & 0o777, 0o700)
   const base = () => `http://127.0.0.1:${runtime.gateway.address.port}`
   const internal = `http://127.0.0.1:${runtime.internalServer.address().port}`
-  const sse = await fetch(base() + '/api/events')
+  // A closed gateway never starts again (GATEWAY_CLOSED, 9459087de): the close, kill and refused-start checks run on a second gateway
+  // on the same socket, so the body's own public gateway stays up for the answer read and the drain check at the end.
+  const extra = createHttpGatewayProcess({ socketPath: socket, port: 0, appRoot })
+  extras.push(extra)
+  await extra.start()
+  const extraBase = () => `http://127.0.0.1:${extra.address.port}`
+  const sse = await fetch(extraBase() + '/api/events')
   const reader = sse.body.getReader()
   assert.match(new TextDecoder().decode((await reader.read()).value), /event: ready/)
   const accepted = await (await fetch(base() + '/api/bots/bot-synthetic/messages', {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: 'synthetic question' }),
   })).json()
-  assert.equal(accepted.delivery, 'running')
+  // The message is saved and answered 'queued'; the drain starts the turn right after (execution assembly).
+  assert.equal(accepted.delivery, 'queued')
+  for (let waited = 0; turns === 0 && waited < 5000; waited += 20) await new Promise(resolve => setTimeout(resolve, 20))
   assert.equal(turns, 1)
   const watchCount = runtime.services.store.listeners.size
   const closedStream = assert.rejects(reader.read(), TypeError)
-  await runtime.gateway.close()
+  await extra.close()
   await closedStream
-  assert.equal(runtime.gateway.pid, null)
+  assert.equal(extra.pid, null)
   assert.equal(clientClosed, 0)
   assert.equal(runtime.services.store.listeners.size, watchCount)
+  await assert.rejects(extra.start(), /GATEWAY_CLOSED/)
   assert.deepEqual(await (await fetch(internal + '/healthz')).json(), { status: 'ok' })
   answer.resolve('synthetic final answer')
-  await saved.promise
-  await runtime.gateway.start()
-  const history = await (await fetch(base() + '/api/bots/bot-synthetic/messages')).json()
-  assert.equal(history.items.filter(row => row.message === 'synthetic final answer').length, 1)
+  // The final answer is saved through the conversation dispatcher: read it back from the history.
+  const answerRows = async () => (await (await fetch(base() + '/api/bots/bot-synthetic/messages')).json()).items.filter(row => row.message === 'synthetic final answer')
+  for (let waited = 0; !(await answerRows()).length && waited < 5000; waited += 50) await new Promise(resolve => setTimeout(resolve, 50))
+  assert.equal((await answerRows()).length, 1)
   assert.equal(turns, 1)
-  const pid = runtime.gateway.pid
-  process.kill(pid, 'SIGKILL')
-  await runtime.gateway.close().catch(() => {})
-  assert.equal(runtime.gateway.pid, null)
+  const killed = createHttpGatewayProcess({ socketPath: socket, port: 0, appRoot })
+  extras.push(killed)
+  await killed.start()
+  process.kill(killed.pid, 'SIGKILL')
+  await killed.close().catch(() => {})
+  assert.equal(killed.pid, null)
   assert.equal(clientClosed, 0)
   assert.deepEqual(await (await fetch(internal + '/healthz')).json(), { status: 'ok' })
   const blocker = createServer()
@@ -82,20 +98,20 @@ test('公開受付の終了・kill・起動失敗から業務実行を止めず�
   await assert.rejects(conflict.start(), /GATEWAY_START_FAILED/)
   assert.equal(conflict.pid, null)
   assert.equal(clientClosed, 0)
-  await runtime.gateway.start()
   const finalPid = runtime.gateway.pid
   if (process.platform === 'linux') assert.equal((await readFile(`/proc/${finalPid}/environ`)).includes(Buffer.from('BELLTEAM_ROOT=')), false)
   const stalled = Promise.withResolvers(), release = Promise.withResolvers()
+  releaseStalled = () => release.resolve(undefined)
   const owner = await ownerProfile.get()
   ownerProfile.get = () => { stalled.resolve(); return release.promise }
-  const unanswered = assert.rejects(fetch(base() + '/api/owner'), TypeError)
+  const unanswered = fetch(base() + '/api/owner')
   await stalled.promise
   const closed = runtime.close()
   assert.equal(runtime.close(), closed)
-  await assert.rejects(closed, error => error.message === 'APPLICATION_CLOSE_FAILED'
-    && error.errors.some(value => value.message === 'GATEWAY_DRAIN_TIMEOUT'))
+  // The gateway closes last (#3389): the business side ends the stalled read first, the gateway answers it 502, and the close completes without a drain timeout.
+  await closed
+  assert.equal((await unanswered).status, 502)
   release.resolve(owner)
-  await unanswered
   assert.equal(clientClosed, 1)
   assert.equal(runtime.gateway.pid, null)
   await assert.rejects(stat(socket), { code: 'ENOENT' })
@@ -174,6 +190,7 @@ test('受付の正常終了は受信中の更新をdrainし、遅れて開くSSE
   const backend = createServer(async (request, response) => {
     const chunks = []
     for await (const chunk of request) chunks.push(chunk)
+    if (request.url === '/healthz') return response.end()
     if (request.url === '/api/events') {
       receivedSse.resolve()
       await sendSse.promise
@@ -187,7 +204,8 @@ test('受付の正常終了は受信中の更新をdrainし、遅れて開くSSE
   })
   backend.listen(socketPath); await once(backend, 'listening')
   const gateway = createHttpGatewayProcess({ socketPath, port: 0, appRoot })
-  t.after(async () => { finish.resolve(); sendSse.resolve(); await gateway.close(); await new Promise(resolve => backend.close(resolve)); await rm(root, { recursive: true, force: true }) })
+  let lateGateway = null
+  t.after(async () => { finish.resolve(); sendSse.resolve(); await gateway.close(); await lateGateway?.close(); await new Promise(resolve => backend.close(resolve)); await rm(root, { recursive: true, force: true }) })
   await gateway.start()
   const response = fetch(`http://127.0.0.1:${gateway.address.port}/api/write`, { method: 'POST', body: 'one mutation' })
   await received.promise
@@ -196,17 +214,21 @@ test('受付の正常終了は受信中の更新をdrainし、遅れて開くSSE
   assert.equal(await (await response).text(), 'one mutation')
   await closing
   assert.equal(gateway.pid, null)
-  await gateway.start()
-  const stream = fetch(`http://127.0.0.1:${gateway.address.port}/api/events`)
+  // A closed gateway never starts again (GATEWAY_CLOSED, 9459087de): the late SSE goes to a new gateway process.
+  await assert.rejects(gateway.start(), /GATEWAY_CLOSED/)
+  const late = createHttpGatewayProcess({ socketPath, port: 0, appRoot })
+  lateGateway = late
+  await late.start()
+  const stream = fetch(`http://127.0.0.1:${late.address.port}/api/events`)
   const failedStream = assert.rejects(async () => {
     const response = await stream
     const reader = response.body.getReader()
     while (!(await reader.read()).done) {}
   }, TypeError)
   await receivedSse.promise
-  const closeSse = gateway.close()
+  const closeSse = late.close()
   sendSse.resolve()
   await closeSse
   await failedStream
-  assert.equal(gateway.pid, null)
+  assert.equal(late.pid, null)
 })
