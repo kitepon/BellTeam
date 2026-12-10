@@ -8,8 +8,8 @@ namespace BellTeam.App;
 internal static class JobTitleText
 {
     // The 409 codes of members/job-titles.md: another change came first, or the request was already decided.
-    public static string Error(Exception error) => error is BellApiException { Code: "JOB_TITLES_STALE" or "JOB_TITLES_CHANGED" } ? AppStrings.JobTitles_Changed
-        : error is BellApiException { Code: "JOB_TITLE_REQUEST_DECIDED" } ? AppStrings.JobTitles_Decided : UserError.Text(error);
+    public static string Error(Exception error) => error is BellApiException { Code: { } code } && Code(code) is { } known ? known : UserError.Text(error);
+    public static string? Code(string code) => code is "JOB_TITLES_STALE" or "JOB_TITLES_CHANGED" ? AppStrings.JobTitles_Changed : code == "JOB_TITLE_REQUEST_DECIDED" ? AppStrings.JobTitles_Decided : null;
 }
 
 public sealed partial class SettingsWindow
@@ -64,7 +64,7 @@ public sealed partial class SettingsWindow
             if (pending.Length > 1)
             {
                 var ids = pending.Select(request => request.Id).ToArray();
-                content.Children.Add(Buttons(Action(AppStrings.JobTitles_ApproveAll, () => _ = ActAsync(() => JobTitles.DecideAllAsync(api, ids, true, token))), Action(AppStrings.JobTitles_RejectAll, () => _ = ActAsync(() => JobTitles.DecideAllAsync(api, ids, false, token)), danger: true)));
+                content.Children.Add(Buttons(Action(AppStrings.JobTitles_ApproveAll, () => _ = ActAsync(async () => { var results = await JobTitles.DecideAllAsync(api, ids, true, token); if (results.FirstOrDefault(result => result.Failed) is { Error: { } refused }) notice = JobTitleText.Code(refused.Code) ?? refused.Code; })), Action(AppStrings.JobTitles_RejectAll, () => _ = ActAsync(async () => { var results = await JobTitles.DecideAllAsync(api, ids, false, token); if (results.FirstOrDefault(result => result.Failed) is { Error: { } refused }) notice = JobTitleText.Code(refused.Code) ?? refused.Code; }), danger: true)));
             }
             foreach (var request in pending)
             {

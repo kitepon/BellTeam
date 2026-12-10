@@ -398,8 +398,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     reconnecting = null;
                     ConnectionStatus = CoreStrings.Workspace_ListenAsync_1;
                     var typeName = item.TryGetProperty("type", out var type) && type.ValueKind == System.Text.Json.JsonValueKind.String ? type.GetString() : null;
+                    if (JobTitles.IsNotice(item)) JobTitlesChanged?.Invoke();
                     if (typeName == "updates") UpdatesChanged?.Invoke();
-                    else if (typeName == JobTitles.Topic) JobTitlesChanged?.Invoke();
                     else if (typeName == "browser_session_opened") { if (Core.BrowserSessionOpened.From(item) is { } opened) BrowserSessionOpened?.Invoke(opened); }
                     else if (typeName is not null && (typeName.StartsWith("login.") || typeName.StartsWith("session."))) LoginEvent?.Invoke();
                     // Events may have been missed while the stream was down, so the first event after a reconnect reads everything again.
