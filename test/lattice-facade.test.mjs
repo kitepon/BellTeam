@@ -416,3 +416,13 @@ test('LATTICE_UNAVAILABLE names the path that fired, to the caller and in one lo
   const before = logged.length
   await assert.rejects(facade.chart('missing'), { code: 'LATTICE_CHART_NOT_FOUND' }); assert.equal(logged.length, before)
 })
+
+test('the facade\'s own timers are not filed as a refusal, a caller\'s refusal still is (BugHub d0a42588)', async () => {
+  const logged = []
+  const controller = { request: async () => { throw Object.assign(new Error('x'), { code: 'LATTICE_NOT_ACCEPTED' }) } }
+  const facade = createLatticeFacade({ controller, nudgeMs: null, onUnavailable: row => logged.push(row) })
+  assert.equal((await facade.nudge().catch(e => e)), null)
+  await assert.rejects(facade.charts(), { code: 'LATTICE_UNAVAILABLE', cause: 'CHILD_NOT_ACCEPTED' })
+  await facade.deliver()
+  assert.deepEqual(logged, [{ cause: 'CHILD_NOT_ACCEPTED', method: 'charts' }], 'only the charts read of a caller is filed')
+})
