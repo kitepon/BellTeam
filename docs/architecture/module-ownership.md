@@ -18,7 +18,6 @@ Owner 指示による本体分担の現行正本。機能を分離し、担当�
 | エピネル | 通常 main 採用 gate | 通常 `main` への統合・採用 gate |
 | センチ | 製品試験・受入 | 候補 image / モジュールの事前試験・製品受入確認（配布コード所有はモリー） |
 | モリー | 本体・実行環境・共通入口・商用配布 | 薄い親・安定 facade・共通 HTTP/MCP dispatch・全 module 共通 ledger/adapter 組立・共通交換 runner/controller・世代/close-drain・bootstrap/supervisor/lifecycle・SeatRuntime/短命 runner・CLI/hook 登録・DB 実行 proxy・状態移行・installer・backup/restore・更新実行コード・Docker/Compose/profile・package・候補 CI・公式版発行/promotion コード |
-| モリー | 共通部品（module-kit） | 複数の機能が直接 import する小さな状態を持たない部品（JSON 入出力、HTTP 応答、実行ホーム、席の起動、module IPC）。[module-kit](modules/module-kit/README.md)。変更の main 採用はエピネル |
 | キロ | AI 実行制御 | AitermTransport/Client、DeliveryJob、SeatActivity、BotSessionState、AiControl、Goal、SeatTurns、IdleSessions。モデル保存後の適用と再開まで |
 | N102 | 会話・履歴 | Messenger、RoomMessenger/Registry/History、ConversationStore、画像、履歴/SSE、SelfTurns、TurnReports、通話の本体受入口 |
 | ベロータ | メンバー・予定 | BotRegistry、ProjectFiles のメンバー構造と指示、Owner 規範、アバター/設定画、Schedule 定義・実行発行、削除業務 |

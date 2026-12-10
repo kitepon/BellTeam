@@ -4,8 +4,6 @@
 
 各機能の接続情報から生成する。個別の内部図と公開契約は下表の正本を参照。[担当と変更手順](module-ownership.md)。
 
-共通部品 module-kit（モリー）は、どの機能も直接 import してよい小さなライブラリで、接続線には出さない。
-
 担当は設定済み。コード・詳細図の単独更新に向けた分離は各担当が実施中で、完了を意味しない。接続線は公開窓口への依存を示し、全てが直接の関数呼出しという意味ではない。
 
 ## 本体の接続
@@ -248,11 +246,10 @@ flowchart LR
 | [mcp-lazy](modules/mcp-lazy/README.md) | レオナ | relay |
 | [メンバー・予定](modules/members/README.md) | ベロータ | registry / schedules / instructions / docs |
 | [記憶・知識](modules/memory/README.md) | ビスケット | memory |
-| [共通部品（module-kit）](modules/module-kit/README.md) | モリー | shared-helpers (direct import allowed for every module; see README) |
 | [Ratchet共通ルール評価](modules/ratchet/README.md) | ギルティ | bellteam.harness-entries.v1 (ratchet) / bellteam.ratchet-rules.v1 (ratchet) |
 | [RTK](modules/rtk/README.md) | ドリリー | hook / harness-entries.json |
 | [実行環境・更新復旧](modules/runtime/README.md) | モリー | lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner |
-| [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / workspace / docs-transfer / project-instructions / privilege / maintenance |
+| [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / privilege / maintenance |
 | [testgate](modules/testgate/README.md) | シラツル | registration v1 (item in RTK harness-entries.json) |
 | [Throughline](modules/throughline/README.md) | リヴァリン | context CLI / storage: THROUGHLINE_HOME, locate, export |
 | [利用設定・通知](modules/usage/README.md) | ミカ | settings / notify / auth / secrets / harnessCli (installed, watch) / homeLogin (/api/home, bellteam-console) / deviceRoles |
