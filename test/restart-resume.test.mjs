@@ -18,11 +18,11 @@ test('cold startup resumes saved active conversations with resume-only launches,
     const entry = activity.startedActivity(id, 'codex-cli', id, { session_id: id, launch_id: 'a'.repeat(32) })
     if (id === 'idle') activity.finishedActivity(id, entry)
   }
-  // A working seat on a harness without resume support is woken fresh, not silently left down.
-  activity.startedActivity('grok', 'grok-cli', 'grok', { session_id: 'grok', launch_id: 'a'.repeat(32) })
+  // A working seat that cannot be resumed here (its session changed since) is woken fresh, not silently left down. Grok has its own machine resume now.
+  activity.startedActivity('moved', 'codex-cli', 'moved', { session_id: 'moved', launch_id: 'a'.repeat(32) })
   await activity.activityQueue
   const bots = new Map(['active','unavailable','idle','no-reference'].map(id => [id, { id, session: id, harness: 'codex', project: root }]))
-  bots.set('grok', { id: 'grok', session: 'grok', harness: 'grok', project: root })
+  bots.set('moved', { id: 'moved', session: 'moved-later', harness: 'codex', project: root })
   bots.refresh = async () => {}
   const launches = [], summaries = [], reports = []
   const ports = { native: { launchOptions: async () => ({}), async call(name, args) {
@@ -44,13 +44,15 @@ test('cold startup resumes saved active conversations with resume-only launches,
       loadFactory: async () => Object.freeze({ versionId: null, sourceCommit: 'a'.repeat(40), createExecutionDispatcher }),
       onAdopt: async () => {}, requestStop: async () => {}, watchQueue: () => () => {} })
     await assembly.controller.start()
+    // Reconnects run beside start (tracked per target); close only after they ended, or the retired generation refuses them.
+    for (let n = 0; n < 200 && generation === 'first' && summaries.length < 3; n++) await new Promise(resolve => setTimeout(resolve, 5))
     await assembly.controller.close()
   }
   await start('first')
   assert.deepEqual(launches.map(value => value.session_name).sort(), ['active','unavailable'])
   const byBot = Object.fromEntries(summaries.map(value => [value.botId, value]))
   assert.equal(summaries.length, 3); assert.equal(byBot.active.from, now); assert.equal(byBot.active.resumed, undefined)
-  assert.equal(byBot.grok.resumed, false)
+  assert.equal(byBot.moved.resumed, false)
   // Owner 2026-11-08: the refused seat is not left down; one ordinary delivery wakes it fresh (restart-resume.md).
   assert.equal(byBot.unavailable.resumed, false); assert.equal(byBot.unavailable.from, now)
   assert.equal(reports.some(value => value.code === 'RESTART_RESUME_FAILED'), false)
