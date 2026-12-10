@@ -124,20 +124,33 @@ test('codex-home: mirrors ~/.codex without AGENTS.md/AGENTS.override.md, shares 
   assert.ok(args[1].length < 7000 && !/["%^&|<>!]/.test(args[1]), 'codex-home script stays well under Windows cmd limit')
 })
 
-test('codex-home on Windows: auth.json is hardlinked or the preparation fails, never copied; other files may fall back to a copy', async t => {
+test('codex-home on Windows: auth.json is a file symlink to the host file or the preparation fails; never a hardlink or a copy; other files may be hardlinked or copied', async t => {
   const { prepareCodexHomeLocal } = await import('../src/terminals/docs-sync.mjs')
   const root = await temp(t), home = join(root, 'home'), host = join(home, '.codex'), target = join(root, 'workspace', 'codex-home')
   await mkdir(host, { recursive: true })
   await writeFile(join(host, 'auth.json'), '{"token":"secret"}'); await writeFile(join(host, 'config.toml'), 'model = "x"\n'); await writeFile(join(host, 'AGENTS.md'), 'host')
   const win = { homedir: () => home, platform: () => 'win32' }
-  const noLinks = { ...fs, mkdirSync: fs.mkdirSync, linkSync() { throw Object.assign(new Error('EPERM'), { code: 'EPERM' }) } }
-  await assert.rejects(prepareCodexHomeLocal(noLinks, path, win, target), { code: 'DOCS_AUTH_NOT_LINKED' })
-  assert.equal(fs.existsSync(join(target, 'auth.json')), false, 'no copy of the login secret')
+  const denied = () => { throw Object.assign(new Error('EPERM'), { code: 'EPERM' }) }
+  // No symlink privilege (no Developer Mode): nothing is linked, hardlinked or copied for auth.json.
+  const noSymlinks = { ...fs, symlinkSync: denied }
+  await assert.rejects(prepareCodexHomeLocal(noSymlinks, path, win, target), { code: 'DOCS_AUTH_NOT_LINKED' })
+  assert.equal(fs.existsSync(join(target, 'auth.json')), false, 'no hardlink or copy of the login secret')
+  // With the privilege: a file symlink to the host file (Codex follows it and its rename replaces the host file, so one login).
+  const first = await prepareCodexHomeLocal(fs, path, win, target)
+  assert.equal(fs.lstatSync(join(target, 'auth.json')).isSymbolicLink(), true)
+  assert.equal(fs.realpathSync(join(target, 'auth.json')), fs.realpathSync(join(host, 'auth.json')))
+  assert.equal(first.copied, 0)
+  assert.equal((await prepareCodexHomeLocal(fs, path, win, target)).linked, first.linked, 'a second run changes nothing')
+  // A hardlink left by an earlier build is only another name of the host file: replaced by the symlink.
+  await fs.promises.rm(join(target, 'auth.json')); fs.linkSync(join(host, 'auth.json'), join(target, 'auth.json'))
+  await prepareCodexHomeLocal(fs, path, win, target)
+  assert.equal(fs.lstatSync(join(target, 'auth.json')).isSymbolicLink(), true)
+  // An unknown regular file (possibly a refreshed login) is never removed: the preparation fails instead.
+  await fs.promises.rm(join(target, 'auth.json')); await writeFile(join(target, 'auth.json'), '{"token":"other"}')
+  await assert.rejects(prepareCodexHomeLocal(fs, path, win, target), { code: 'DOCS_AUTH_NOT_LINKED' })
+  assert.equal(await readFile(join(target, 'auth.json'), 'utf8'), '{"token":"other"}')
+  // Other files keep the hardlink then copy order.
+  const noHardlinks = { ...fs, linkSync: denied }
   await fs.promises.rm(target, { recursive: true, force: true })
-  await fs.promises.rm(join(host, 'auth.json'))
-  const copied = await prepareCodexHomeLocal(noLinks, path, win, target)
-  assert.deepEqual([copied.copied, (await readdir(target)).sort()], [1, ['config.toml']], 'other files may be copied when a hardlink is refused')
-  await writeFile(join(host, 'auth.json'), '{"token":"secret"}')
-  assert.equal((await prepareCodexHomeLocal(fs, path, win, target)).linked, 1)
-  assert.equal((await fs.promises.stat(join(target, 'auth.json'))).ino, (await fs.promises.stat(join(host, 'auth.json'))).ino, 'a real hardlink')
+  assert.equal((await prepareCodexHomeLocal(noHardlinks, path, win, target)).copied, 1, 'config.toml copied when a hardlink is refused')
 })

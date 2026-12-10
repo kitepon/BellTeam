@@ -104,6 +104,20 @@ function prepareCodexHome(fs, path, os, targetDir) {
       fs.symlinkSync(src, dst, isWin ? 'junction' : 'dir')
       linked++
     } else if (srcStat.isFile()) {
+      if (isWin && name === 'auth.json') {
+        // The login secret. Codex saves it by temp file + rename, follows a symlink to the host file and refuses a hard-linked one, so on Windows it is a file symlink or nothing:
+        // never a hardlink or a second copy (a rotated token would split the two logins). Without the privilege the preparation fails and the caller falls back to the host CODEX_HOME.
+        const notLinked = () => Object.assign(new Error('DOCS_AUTH_NOT_LINKED'), { code: 'DOCS_AUTH_NOT_LINKED' })
+        if (dstLstat) {
+          if (dstLstat.isSymbolicLink()) {
+            try { if (path.resolve(path.dirname(dst), fs.readlinkSync(dst)) === path.resolve(src)) { linked++; continue } } catch {}
+            fs.rmSync(dst, { force: true })
+          } else if (dstLstat.isFile() && dstLstat.ino && dstLstat.ino === srcStat.ino && dstLstat.dev === srcStat.dev) fs.rmSync(dst, { force: true }) // only another name of the host file
+          else throw notLinked() // an unknown regular file may hold a refreshed login: not removed
+        }
+        try { fs.symlinkSync(src, dst, 'file'); linked++ } catch { throw notLinked() }
+        continue
+      }
       if (!isWin) {
         if (dstLstat) {
           if (dstLstat.isSymbolicLink()) {
@@ -125,11 +139,7 @@ function prepareCodexHome(fs, path, os, targetDir) {
           } else if (dstLstat.isSymbolicLink()) fs.rmSync(dst, { force: true })
           else continue
         }
-        // auth.json is the login secret: never a second copy (a refresh would leave the host login with a rotated token), so a failed hardlink is a reason and the caller falls back.
-        try { fs.linkSync(src, dst); linked++ } catch (error) {
-          if (name === 'auth.json') throw Object.assign(new Error('DOCS_AUTH_NOT_LINKED'), { code: 'DOCS_AUTH_NOT_LINKED' })
-          fs.copyFileSync(src, dst); copied++
-        }
+        try { fs.linkSync(src, dst); linked++ } catch { fs.copyFileSync(src, dst); copied++ }
       }
     }
   }
