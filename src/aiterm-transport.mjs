@@ -3065,7 +3065,10 @@ export class AitermTransport {
       if (result.outcome === 'rate_limited' && (result.rate_limit || recoveryFailure?.quotaExceeded)) throw Object.assign(new Error(`AITERM_TURN_RATE_LIMITED: ${result.rate_limit ?? result.error ?? 'confirmed quota exhaustion'}`), { waitOutcome: result.outcome, turnCompleted: true, ...limit, ...(recoveryFailure ? { recoveryFailure } : {}) })
       // BugHub 7681ba25: an aiterm-wait that failed prints {ok:false, code} with no outcome; keep the code token so the row names it.
       const envelopeCode = result.ok === false && typeof result.code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(result.code) ? result.code : null
-      throw Object.assign(new Error(`AITERM_TURN_${String(result.outcome).toUpperCase()}`), { waitOutcome: result.outcome, ...(envelopeCode ? { waitFailureCode: envelopeCode } : {}) })
+      // Aiterm's failure = {kind, probe, code, signal} (Elegg t00c1); only the closed kind and code tokens are kept.
+      const failure = envelopeCode && result.failure && typeof result.failure === 'object' ? result.failure : null
+      const waitFailure = failure && ['process_probe', 'tmux', 'metadata', 'stale_generation', 'input_invalid', 'other'].includes(failure.kind) && /^(?:E[A-Z0-9]{2,12}|UNKNOWN|timeout|output_limit)$/u.test(failure.code ?? '') ? { kind: failure.kind, code: failure.code } : null
+      throw Object.assign(new Error(`AITERM_TURN_${String(result.outcome).toUpperCase()}`), { waitOutcome: result.outcome, ...(envelopeCode ? { waitFailureCode: envelopeCode } : {}), ...(waitFailure ? { waitFailure } : {}) })
     }
     throw new Error('AITERM_WAIT_STOPPED')
   }

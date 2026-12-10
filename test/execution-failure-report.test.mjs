@@ -214,6 +214,8 @@ test('a delivery_wait failure keeps unsettled, its AITERM_TURN code and the wait
   const unsettled = row(Object.assign(new Error('AITERM_TURN_UNSETTLED: the seat stream says idle'), { waitOutcome: 'unsettled' }))
   assert.equal(unsettled.waitOutcome, 'unsettled'); assert.equal(unsettled.turnCode, 'AITERM_TURN_UNSETTLED')
   const envelope = row(Object.assign(new Error('AITERM_TURN_UNDEFINED'), { waitOutcome: undefined, waitFailureCode: 'AITERM_WAIT_FAILED' }))
+  const probe = row(Object.assign(new Error('AITERM_TURN_UNDEFINED'), { waitFailureCode: 'AITERM_WAIT_FAILED', waitFailure: { kind: 'process_probe', code: 'ETIMEDOUT' } }))
+  assert.deepEqual(probe.waitFailure, { kind: 'process_probe', code: 'ETIMEDOUT' })
   assert.equal(envelope.waitOutcome, 'unknown'); assert.equal(envelope.turnCode, 'AITERM_TURN_UNDEFINED'); assert.equal(envelope.waitFailureCode, 'AITERM_WAIT_FAILED')
   const hostile = row(Object.assign(new Error('secret words'), { waitOutcome: 'x', waitFailureCode: 'secret words' }))
   assert.equal(hostile.turnCode, undefined); assert.equal(hostile.waitFailureCode, undefined); assert.doesNotMatch(JSON.stringify(hostile), /secret/u)

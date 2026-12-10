@@ -34,6 +34,7 @@ export function executionFailureReport(botId, phase, error, context = {}) {
   if (phase === 'delivery_wait') {
     const turn = /^(AITERM_TURN_[A-Z_]{1,40})\b/u.exec(String(error?.message ?? ''))?.[1]
     if (turn) detail.turnCode = turn
+    if (error?.waitFailure?.kind && error.waitFailure.code) detail.waitFailure = { kind: error.waitFailure.kind, code: error.waitFailure.code }
     if (typeof error?.waitFailureCode === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(error.waitFailureCode)) detail.waitFailureCode = error.waitFailureCode
   }
   if (phase === 'delivery_wait') {
