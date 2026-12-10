@@ -172,6 +172,7 @@
     "src/members-locks.mjs",
     "src/members-process.mjs",
     "src/members-project-files.mjs",
+    "src/project-docs.mjs",
     "src/members-runtime-effects.mjs",
     "src/members-release.mjs",
     "src/members-install-plan.mjs",

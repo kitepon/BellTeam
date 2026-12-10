@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { composeProjectInstructions } from './project-instructions.mjs'
-import { listMemberDocs, readMemberDoc, writeMemberDoc } from './members/project-docs.mjs'
+import { listMemberDocs, readMemberDoc, writeMemberDoc } from './project-docs.mjs'
 
 const exec = promisify(execFile)
 const maximum = 16 * 1024 * 1024
