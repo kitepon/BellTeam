@@ -96,6 +96,8 @@
     "src/avatar-value.mjs",
     "src/members/project-port.mjs",
     "src/identity.mjs",
+    "src/run-command.mjs",
+    "src/mcp-owner-server.mjs",
     "config/common-agents.md"
   ]
 }
