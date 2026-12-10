@@ -42,3 +42,21 @@ stateDiagram-v2
 - 子が dead になる原因は origin で区別する: parent_disconnect（親が閉じた）/ peer_failure（子自身が不正を検出）/ exit_control。parent_disconnect の根は親側の fail() で、親は CONVERSATION_PARENT_PEER_FAILED に原因を残す。
 - 親が受信した不正frameで fail() した場合の連鎖: 受信検査 → streams.failure → peer.fail → endpoint.disconnect() → 子 parent_disconnect。
 - 切断後の復帰: 親の childClosed/reaped → runtime が新世代の子を起動。会話側は自力で再接続しない。
+
+## 親側・復元・観測・背景報告のファイル（2026-12-10追加）
+
+module.json の source に追加した10ファイル。いずれも会話子と親の間の契約（上の port）の内側で、新しい port は作らない。
+
+| ファイル | 機能 | 入出力 / 状態 |
+| --- | --- | --- |
+| `src/conversation-parent-effects.mjs` | 親が受ける子のeffect（members・delivery・画像読取り）の実装 | effect名と検証済み引数 → 親の既存portへ。失敗は effect 失敗として子へ返す |
+| `src/conversation-background-ipc.mjs` | 背景報告の親側（createConversationBackgroundParent）。独立control laneで begin/end の記録を保つ | 検証済みの背景effect（generation束縛）。不一致・切断は CONVERSATION_BACKGROUND_UNCONFIRMED |
+| `src/conversation/background.mjs` | 背景報告（begin/end/完了）の台帳 | backgroundId ごとの状態。親の実終端まで保持 |
+| `src/conversation-delivery-release.mjs` | delivery の release ACK の確認 | release要求 → ACK確認。未確認は CONVERSATION_DELIVERY_RELEASE_UNCONFIRMED |
+| `src/conversation/observer.mjs` / `observer-parent.mjs` | 観測（observer）の project scope（tlop1.<hash>）と親側の読取り | scope → 許可された bot の self-turns 読取り |
+| `src/conversation/restore.mjs` | 保存済み状態からの子の復元（既readerを使う） | 保存済み direct/room/self-turns → ready。書込みなし |
+| `src/conversation/results.mjs` | 子の結果DTOの閉検証 | 結果 → 検証済み値。不正は CONVERSATION_RESULT_INVALID |
+| `src/conversation/routing.mjs` | 部屋の自動宛先の判定（Jev）の呼出し | 部屋発言 → 宛先 member。失敗時は宛先なし（room-routing.mjs の契約） |
+| `src/conversation/state-compatibility.mjs` | 状態互換の公開export（7key固定） | process.md「先着供給」の図が正本 |
+
+状態遷移は channel の遷移（上）と process.md の世代分離の図に従う。この10ファイルに固有の新しい状態はない。
