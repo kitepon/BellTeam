@@ -135,6 +135,7 @@
     "src/notifications-process.mjs",
     "src/notifications-release.mjs",
     "src/notifications-install-plan.mjs",
+    "src/usage-install-plan.mjs",
     "scripts/install-notifications-release.py",
     "src/container-update-client.mjs",
     "scripts/container-update-host.py",
