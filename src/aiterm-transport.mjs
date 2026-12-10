@@ -3063,7 +3063,9 @@ export class AitermTransport {
       if (result.outcome === 'error') throw Object.assign(new Error(`AITERM_TURN_ERROR: ${result.error ?? 'unknown'}`), { waitOutcome: result.outcome, turnCompleted: true, ...limit, ...(recoveryFailure ? { recoveryFailure } : {}) })
       // rate_limited: harnessの利用上限。Aitermが画面や記録から拾った上限の知らせを理由に残す。
       if (result.outcome === 'rate_limited' && (result.rate_limit || recoveryFailure?.quotaExceeded)) throw Object.assign(new Error(`AITERM_TURN_RATE_LIMITED: ${result.rate_limit ?? result.error ?? 'confirmed quota exhaustion'}`), { waitOutcome: result.outcome, turnCompleted: true, ...limit, ...(recoveryFailure ? { recoveryFailure } : {}) })
-      throw Object.assign(new Error(`AITERM_TURN_${String(result.outcome).toUpperCase()}`), { waitOutcome: result.outcome })
+      // BugHub 7681ba25: an aiterm-wait that failed prints {ok:false, code} with no outcome; keep the code token so the row names it.
+      const envelopeCode = result.ok === false && typeof result.code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(result.code) ? result.code : null
+      throw Object.assign(new Error(`AITERM_TURN_${String(result.outcome).toUpperCase()}`), { waitOutcome: result.outcome, ...(envelopeCode ? { waitFailureCode: envelopeCode } : {}) })
     }
     throw new Error('AITERM_WAIT_STOPPED')
   }

@@ -207,3 +207,14 @@ test('a confirmed stop during a model change files nothing; another failure stil
   assert.equal(executionFailureReport('bot-a', 'configuration', Object.assign(new Error('stopped'), { code: 'BOT_STOPPED' })), null)
   assert.equal(executionFailureReport('bot-a', 'configuration', Object.assign(new Error('x'), { code: 'CONFIGURATION_STORAGE_INVALID' })).code, 'SERVER_MODEL_CONFIGURATION_FAILED')
 })
+
+// BugHub 7681ba25: a wait row names which failure it was instead of a bare 'unknown'.
+test('a delivery_wait failure keeps unsettled, its AITERM_TURN code and the wait envelope code, never free text', () => {
+  const row = error => JSON.parse(executionFailureReport('bot-a', 'delivery_wait', error).diagnostic_log)
+  const unsettled = row(Object.assign(new Error('AITERM_TURN_UNSETTLED: the seat stream says idle'), { waitOutcome: 'unsettled' }))
+  assert.equal(unsettled.waitOutcome, 'unsettled'); assert.equal(unsettled.turnCode, 'AITERM_TURN_UNSETTLED')
+  const envelope = row(Object.assign(new Error('AITERM_TURN_UNDEFINED'), { waitOutcome: undefined, waitFailureCode: 'AITERM_WAIT_FAILED' }))
+  assert.equal(envelope.waitOutcome, 'unknown'); assert.equal(envelope.turnCode, 'AITERM_TURN_UNDEFINED'); assert.equal(envelope.waitFailureCode, 'AITERM_WAIT_FAILED')
+  const hostile = row(Object.assign(new Error('secret words'), { waitOutcome: 'x', waitFailureCode: 'secret words' }))
+  assert.equal(hostile.turnCode, undefined); assert.equal(hostile.waitFailureCode, undefined); assert.doesNotMatch(JSON.stringify(hostile), /secret/u)
+})

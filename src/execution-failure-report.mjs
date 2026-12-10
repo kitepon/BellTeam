@@ -7,7 +7,7 @@ import { configurationBinding, configurationRequestFailure } from './configurati
 
 const processCodes = new Set(['ABORT_ERR', 'SEAT_PROCESS_FAILED', 'SEAT_PROCESS_START_FAILED',
   'SEAT_BUFFER_EXCEEDED', 'SEAT_INPUT_FAILED', 'AITERM_WAIT_INVALID', 'AITERM_FAST_UNAVAILABLE'])
-const waitOutcomes = new Set(['done', 'running', 'timeout', 'closed', 'error', 'rate_limited', 'not_taken'])
+const waitOutcomes = new Set(['done', 'running', 'timeout', 'closed', 'error', 'rate_limited', 'not_taken', 'unsettled'])
 const configurationCodes = new Set(['CONFIGURATION_INTENT_SAVE_UNCONFIRMED', 'CONFIGURATION_STORAGE_INVALID'])
 
 export function executionFailureReport(botId, phase, error, context = {}) {
@@ -30,6 +30,12 @@ export function executionFailureReport(botId, phase, error, context = {}) {
   if (Object.hasOwn(error ?? {}, 'exitCode') && (error.exitCode === null || Number.isSafeInteger(error.exitCode))) detail.exitCode = error.exitCode
   if (Object.hasOwn(error ?? {}, 'signal') && (error.signal === null || Object.hasOwn(constants.signals, error.signal))) detail.signal = error.signal
   if (Object.hasOwn(error ?? {}, 'waitOutcome')) detail.waitOutcome = waitOutcomes.has(error.waitOutcome) ? error.waitOutcome : 'unknown'
+  // BugHub 7681ba25: 'unknown' hid which wait failure it was. Our own AITERM_TURN_* message head and the wait envelope's code token say it.
+  if (phase === 'delivery_wait') {
+    const turn = /^(AITERM_TURN_[A-Z_]{1,40})\b/u.exec(String(error?.message ?? ''))?.[1]
+    if (turn) detail.turnCode = turn
+    if (typeof error?.waitFailureCode === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(error.waitFailureCode)) detail.waitFailureCode = error.waitFailureCode
+  }
   if (phase === 'delivery_wait') {
     for (const key of ['jobId', 'groupId']) {
       if (typeof context?.[key] === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(context[key])) detail[key] = context[key]
