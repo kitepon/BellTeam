@@ -45,7 +45,7 @@ Members owns `src/bots.mjs` (`loadBots`) and its validation of the saved member 
 | Remote binding | HTTP/MCP create/update → `create/update` | `terminalId`/`projectRoot` saved in bot.json v8 as additive fields; pair rule and path validation. See [remote-seat.md](remote-seat.md) |
 | Model catalog | Member create/edit → `models.read {harness}` → parent `LiveModelCatalog.forHarness`. The picker uses `GET /api/models` → `LiveModelCatalog.list` on the same parent catalog | The Members effect keeps the existing request and result shape for older receivers. For Antigravity it sends the member value `antigravity`; Execution resolves the provider and target. Ordinary effort and fast-mode validation use the catalog result. Saved configuration alone does not prove native application. Claude catalog reads use `claudeLogin: '1st'` ([boundary-details](../../boundary-details.md)). |
 
-稼働反映の内部状態と実行結果の正本は[execution](../execution/README.md)。保存値と反映観測を同じ正本へまとめない。[bot-registry.mjs](../../../../src/bot-registry.mjs)、[project-files.mjs](../../../../src/project-files.mjs)を参照。
+稼働反映の内部状態と実行結果の正本は[execution](../execution/README.md)。保存値と反映観測を同じ正本へまとめない。[bot-registry.mjs](../../../../src/bot-registry.mjs)、[project-files.mjs](../../../../src/project-files.mjs)を参照。members所有の補助: [avatar-value.mjs](../../../../src/avatar-value.mjs)（avatar値の形式検証と版hash。仕様は[profiles.md](profiles.md)、Bot/roomが使う）、[members/project-port.mjs](../../../../src/members/project-port.mjs)（runtimeのproject-files窓口へ本文とフォルダ操作だけを渡す唯一の経路。[job-titles.md](job-titles.md)）、[identity.mjs](../../../../src/identity.mjs)（`resolveBotId`: 台帳のproject==cwdで引く旧照合。`bots.loadBots`の兄弟で通常の席HTTP名札判定とは別。[boundary-details.md](../../boundary-details.md)、試験は`test/identity.test.mjs`）。
 
 ## 予定：定義、発行、実行結果は別
 
