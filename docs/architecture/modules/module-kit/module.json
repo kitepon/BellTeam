@@ -2,7 +2,7 @@
   "title": "共通部品（module-kit）",
   "owner": "モリー",
   "botId": "bot-39be7047",
-  "scope": "Small stateless helpers that several modules import directly (JSON file I/O, HTTP responses, runtime home paths, seat process/command, module IPC and streams, ready probe). No business logic, no state, no import outside this module. Owner: Molly; any change goes through main adoption by Epinel.",
+  "scope": "Small stateless helpers that several modules import directly (JSON file I/O, HTTP responses, runtime home paths, seat process/command, module IPC and streams, ready probe, runtime selection, bot environment, child restart, resume storage and pipe, aiterm hooks and native lookup). No business logic, no state, no import outside this module. Owner: Molly; any change goes through main adoption by Epinel.",
   "external": false,
   "provides": [
     "shared-helpers (direct import allowed for every module; see README)"
@@ -18,6 +18,13 @@
     "src/module-ipc.mjs",
     "src/module-streams.mjs",
     "src/module-ready-probe.mjs",
+    "src/runtime-selection.mjs",
+    "src/bot-environment.mjs",
+    "src/module-child-restart.mjs",
+    "src/resume-storage.mjs",
+    "src/resume-pipe.mjs",
+    "src/aiterm-hooks.mjs",
+    "src/aiterm-native.mjs",
     "docs/architecture/modules/module-kit/"
   ]
 }
