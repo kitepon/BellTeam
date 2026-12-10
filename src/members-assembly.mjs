@@ -19,6 +19,14 @@ export async function syncMembersDocs(terminals, { botId, from, to }) {
   return result
 }
 
+export async function writeMembersProjectInstructions(terminals, { terminalId, botId, body }) {
+  if (typeof terminals?.project?.writeInstructions !== 'function') throw TERMINALS_UNAVAILABLE()
+  const receipt = await terminals.project.writeInstructions({ terminalId, botId, body })
+  const result = { terminalId: receipt.terminalId, botId: receipt.botId, observedAt: receipt.observedAt, reason: receipt.reason }
+  for (const field of ['action', 'bytes']) if (Object.hasOwn(receipt, field)) result[field] = receipt[field]
+  return result
+}
+
 export function createMembersAssembly({ root, seatRuntime, aiterm, settings, models, membersAdmission,
   membersAuthorization, diagnostics, dependencies, exchangeMutex, onModuleChildExit, onModuleRestartLimit, onState = () => {}, createProcess = createMembersProcess }) {
   const listeners = new Set()
@@ -60,6 +68,7 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
             ...(action === undefined ? {} : { action }), ...(botDir === undefined ? {} : { botDir }) }
           break
         }
+        case 'terminals.project.writeInstructions': value = await writeMembersProjectInstructions(dependencies().terminals, params); break
         case 'terminals.docs.sync': value = await syncMembersDocs(dependencies().terminals, params); break
         case 'terminals.folder': {
           const core = dependencies().terminals

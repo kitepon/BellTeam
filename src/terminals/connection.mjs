@@ -612,7 +612,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!built.remote) return { reason: built.reason }
     if (!await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' }
     const answer = await native.runRemote({ remote: built.remote, os: place.record.os, cwd: place.cwd, ...remoteCommand(mode, place.dir),
-      input: mode === 'import' ? JSON.stringify(bundle) : '', timeoutMs: DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
+      input: mode === 'import' ? JSON.stringify(bundle) : mode === 'write' ? bundle : '', timeoutMs: DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
     if (answer.exitCode !== 0) return { reason: 'DOCS_NODE_UNAVAILABLE' }
     let parsed = null
     try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
@@ -634,6 +634,29 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       const imported = await docsRun(target, 'import', { files: exported.ok.files })
       if (imported.reason) return { ...result, reason: imported.reason }
       return { ...result, sourceExists: exported.ok.exists, sourceFiles: exported.ok.files.length, skipped: exported.ok.skipped, ...imported.ok }
+    } catch (error) {
+      return { ...result, reason: ['TERMINAL_TIMEOUT', 'OUTPUT_TOO_LARGE', 'COMMAND_INVALID'].includes(error?.code) ? error.code : 'TERMINAL_UNAVAILABLE' }
+    }
+  })
+
+  // terminals.project.writeInstructions: <workspaceRoot>/bots/<botId>/AGENTS.md on a registered terminal, through the same workspace layout and Git-repo
+  // guard, pinned target and node transport as docsSync (Codex remote launches whose static instructions exceed the 64 KiB argv limit). Reasons, never throws.
+  const writeInstructions = request => track(async () => {
+    const { terminalId, botId, body } = request ?? {}
+    if (typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(terminalId) || typeof botId !== 'string' || !BOT_ID.test(botId) || typeof body !== 'string')
+      throw Object.assign(new Error('writeInstructions needs a terminal id, a botId and a text body'), { code: 'INVALID_PROJECT_INSTRUCTIONS', status: 400 })
+    const result = { terminalId, botId, observedAt: now().toISOString(), reason: null }
+    const data = Buffer.from(body)
+    if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
+    try {
+      const ready = await workspace({ terminalId, botId })
+      if (ready.reason || !ready.botDir?.ready) return { ...result, reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', ...(ready.action ? { action: ready.action } : {}) }
+      const pinned = { cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
+      const record = await docsPinned(terminalId, pinned)
+      if (!record) return { ...result, reason: 'TERMINAL_TARGET_CHANGED' }
+      const place = { ...pinned, dir: childPath(record.os, ready.botDir.path, 'AGENTS.md') }
+      const written = await docsRun({ ...place, record }, 'write', data)
+      return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
     } catch (error) {
       return { ...result, reason: ['TERMINAL_TIMEOUT', 'OUTPUT_TOO_LARGE', 'COMMAND_INVALID'].includes(error?.code) ? error.code : 'TERMINAL_UNAVAILABLE' }
     }
@@ -745,6 +768,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     workspace,
     checkWorkspaceRoot,
     docsSync,
+    writeInstructions,
     folders,
     authorize,
     generation: terminalId => generations.get(terminalId) ?? 0,

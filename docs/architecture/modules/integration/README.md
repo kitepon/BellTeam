@@ -594,6 +594,8 @@ The parent subscribes after creating the Terminals core and refreshes any existi
 
 For seat reassignment, Members can call `terminals.docs.sync({botId, from, to})` on a live lease. The parent forwards the two endpoint IDs and the Bot ID to Terminals `core.docs.sync`. A read pin cannot invoke the effect. Terminals receives the application's existing Bot root for the `container` endpoint and owns the non-destructive transfer. The parent forwards the contracted receipt fields, including reasons and conflicts, without transporting file contents on Members IPC. If the provider is unavailable, the effect returns the existing `TERMINALS_UNAVAILABLE` error.
 
+For a Codex remote launch whose static instructions exceed the argv limit, Members calls `terminals.project.writeInstructions({terminalId, botId, body})` on a live lease (a read pin cannot). The parent forwards it to Terminals `core.project.writeInstructions`, which replaces `<workspaceRoot>/bots/<botId>/AGENTS.md` under the same workspace layout, Git-repo guard and pinned target as the docs transfer, and the parent returns the closed receipt `{terminalId, botId, observedAt, reason, action?, bytes?}` (a non-null `reason` means nothing was written). The body travels once on Members IPC and the ssh stdin and is never stored or logged by the parent. A missing provider returns `TERMINALS_UNAVAILABLE`.
+
 ```mermaid
 flowchart LR
   Members -->|"live lease: Bot ID and endpoint IDs"| Adapter["Members parent effect: terminals.docs.sync"]

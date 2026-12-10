@@ -137,6 +137,7 @@ const effects = {
     object(value, docsSyncRequest)
     if (value.from === value.to) fail()
   },
+  'terminals.project.writeInstructions': value => object(value, { terminalId: value => string(value, 128), botId: id, body }),
   'terminals.workspace': value => object(value, { terminalId: value => string(value, 128), botId: id }),
   'terminals.folder': value => object(value, { terminalId: value => string(value, 128), path: value => string(value, 4096), create: bool }),
   'assets.prepareBotAssetRemoval': value => object(value, projectId),
@@ -234,6 +235,10 @@ function checkMembersEffectResult(method, value) {
         if (!Array.isArray(items)) fail()
         items.forEach(conflict)
       } }, ['botId', 'from', 'to', 'observedAt', 'reason'])
+    return
+  }
+  if (method === 'terminals.project.writeInstructions') {
+    object(value, { terminalId: text, botId: id, observedAt: time, reason: nullable(code), action: text, bytes: revision }, ['terminalId', 'botId', 'observedAt', 'reason'])
     return
   }
   if (method === 'terminals.workspace') {

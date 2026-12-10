@@ -480,3 +480,41 @@ test('docsSync binds the checked workspace and the native target to one terminal
   const moved = await connection.docsSync({ botId: 'bot-1', from: 'container', to: 'owner-macbook' })
   assert.deepEqual([moved.reason, runs.length], ['TERMINAL_TARGET_CHANGED', before], 'the host changed after the workspace was checked: no ssh, no files')
 })
+
+test('writeInstructions: <workspaceRoot>/bots/<botId>/AGENTS.md replaced over the pinned ssh; Git root, bad input, size and a moved target give reasons', async t => {
+  const { spawnSync } = await import('node:child_process')
+  const { mkdtemp: mk, readFile } = await import('node:fs/promises')
+  const terminalRoot = await mk(join(tmpdir(), 'project-instructions-'))
+  t.after(() => rm(terminalRoot, { recursive: true, force: true }))
+  const runs = []
+  let change = null
+  const native = switched({ async runRemote(request) {
+    runs.push(request)
+    const ran = spawnSync(request.command, request.args, { input: request.input, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    return { exitCode: ran.status, stdout: ran.stdout, stderr: ran.stderr }
+  } })
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
+  for (const hook of ['exportBinding', 'agentHeld']) { const original = native[hook]; native[hook] = async (...args) => { if (change) { const run = change; change = null; await run() } return original(...args) } }
+  const { connection, registry } = await switchedSetup(t, { native, workspaceRoot: terminalRoot })
+  const file = join(terminalRoot, 'bots/bot-1/AGENTS.md')
+  await (await import('node:fs/promises')).mkdir(join(terminalRoot, 'bots/bot-1'), { recursive: true }) // the mocked make_dir does not create it; the real one does
+
+  const big = 'あ'.repeat(1024 * 1024) // 3 MiB
+  const first = await connection.writeInstructions({ terminalId: 'owner-macbook', botId: 'bot-1', body: big })
+  assert.deepEqual([first.reason, first.bytes], [null, Buffer.byteLength(big)])
+  assert.equal(await readFile(file, 'utf8'), big)
+  assert.deepEqual([runs[0].command, runs[0].args[2], runs[0].args[3], runs[0].cwd], ['node', 'write', file, terminalRoot])
+  assert.equal((await connection.writeInstructions({ terminalId: 'owner-macbook', botId: 'bot-1', body: 'short' })).bytes, 5)
+  assert.equal(await readFile(file, 'utf8'), 'short', 'replaced whole')
+
+  for (const bad of [{ terminalId: 'owner-macbook', botId: '../x', body: 'a' }, { terminalId: 'a/b', botId: 'bot-1', body: 'a' }, { terminalId: 'owner-macbook', botId: 'bot-1', body: 1 }, {}])
+    await assert.rejects(connection.writeInstructions(bad), { code: 'INVALID_PROJECT_INSTRUCTIONS' })
+  const before = runs.length
+  assert.equal((await connection.writeInstructions({ terminalId: 'owner-macbook', botId: 'bot-1', body: 'x'.repeat(4 * 1024 * 1024 + 1) })).reason, 'DOCS_TOO_LARGE')
+  assert.equal((await connection.writeInstructions({ terminalId: 'nope', botId: 'bot-1', body: 'a' })).reason, 'TERMINAL_NOT_FOUND')
+  change = () => registry.update('owner-macbook', { host: '192.168.1.99' })
+  assert.equal((await connection.writeInstructions({ terminalId: 'owner-macbook', botId: 'bot-1', body: 'moved' })).reason, 'TERMINAL_TARGET_CHANGED')
+  native.pathResult = (op, { path }) => ({ exists: path === '/.git' || !path.endsWith('.git'), directory: true, writable: true })
+  assert.equal((await connection.writeInstructions({ terminalId: 'owner-macbook', botId: 'bot-1', body: 'a' })).reason, 'FOLDER_INSIDE_GIT_REPO')
+  assert.equal(runs.length, before, 'no refusal reached ssh')
+})
