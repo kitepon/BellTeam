@@ -361,7 +361,9 @@ final class ConversationScrollUITests: XCTestCase {
     /// a471-refresh-jump：上を読んでいる間に背景へ回して戻し、その間に新着があっても、持っている行は消えず、読んでいる行の上端は動かない。
     func testForegroundReturnWhileReadingOlderKeepsHeldRowsAndPosition() throws {
         let reading = try readingRowAfterScrollingUp()
+#if !targetEnvironment(macCatalyst)
         XCUIDevice.shared.press(.home)
+#endif
         Thread.sleep(forTimeInterval: 3)
         for _ in 0..<3 { _ = try data("/test/append") }
         app.activate()

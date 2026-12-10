@@ -180,7 +180,7 @@ final class SettingsStatusTests: XCTestCase {
             SettingsPage.sections.map(\.title),
             ["あなたとチーム", "AIとメンバー", "通知と表示", "接続と外部連携", "サーバー管理", "アカウントと端末引き継ぎ", nil]
         )
-        XCTAssertEqual(SettingsPage.sections[0].pages, [.profile, .rules, .ratchet])
+        XCTAssertEqual(SettingsPage.sections[0].pages, [.profile, .rules, .ratchet, .jobTitles])
         XCTAssertEqual(SettingsPage.sections[1].pages, [.ai, .summary, .terminals])
         XCTAssertEqual(SettingsPage.sections[2].pages, [.notifications, .display])
         XCTAssertEqual(SettingsPage.sections[3].pages, [.connection, .integrations])

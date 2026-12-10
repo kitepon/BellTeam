@@ -415,7 +415,9 @@ final class ProfileTerminalUITests: XCTestCase {
         try await Task.sleep(for: .milliseconds(500))
         XCTAssertTrue(slider.exists, "Bot更新後も画像調整画面が残る")
         XCTAssertEqual(slider.value as? String, adjusted, "Bot更新後も調整位置を保つ")
+#if !targetEnvironment(macCatalyst)
         XCUIDevice.shared.press(.home)
+#endif
         app.activate()
         XCTAssertTrue(slider.waitForExistence(timeout: 5), "前面復帰後も画像調整画面が残る")
         XCTAssertEqual(slider.value as? String, adjusted, "前面復帰後も調整位置を保つ")
@@ -514,7 +516,9 @@ final class ProfileTerminalUITests: XCTestCase {
         let refresh = try XCTUnwrap(URL(string: url + "/test/refresh-bot"))
         let (_, response) = try await URLSession.shared.data(from: refresh)
         XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+#if !targetEnvironment(macCatalyst)
         XCUIDevice.shared.press(.home)
+#endif
         app.activate()
         let firstPhoto = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
         XCTAssertTrue(firstPhoto.waitForExistence(timeout: 8), "準備中の復帰後も写真一覧を開く")

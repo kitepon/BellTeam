@@ -251,6 +251,11 @@ final class BotSaveTests: XCTestCase {
         XCTAssertNil(body["jobTitleId"])
     }
 
+    func testCreatedBotResponseReadsTheNewId() throws {
+        let created = try JSONDecoder().decode(CreatedBotResponse.self, from: Data(#"{"bot":{"id":"bot-new","name":"x"}}"#.utf8))
+        XCTAssertEqual(created.bot.id, "bot-new")
+    }
+
     func testFastModeIsSentOnlyWhenChanged() throws {
         let unchanged = try JSONSerialization.jsonObject(with: JSONEncoder().encode(
             BotSettingsRequest(settings: newSettings, originalFastMode: false))) as! [String: Any]

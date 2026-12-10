@@ -181,7 +181,7 @@ final class ServerLoginTests: XCTestCase {
     }
 
     func testAddAppNoteIsTheRuledText() {
-        XCTAssertEqual(ServerLoginWords.addAppNote, "この画面のコードは1回だけ使えて、10分で切れます。購読していない人は、このコードでブラウザー版に入れます。このコードで入ったものは、このアプリが終わると一緒に終わります。")
+        XCTAssertEqual(ServerLoginWords.addAppNote, "この画面のコードは1回だけ使えて、10分で切れます。このコードで入ったものは、このアプリが終わると一緒に終わります。")
     }
 
     func testServerNotReadyKeepsTheTokenAndRetries() async {

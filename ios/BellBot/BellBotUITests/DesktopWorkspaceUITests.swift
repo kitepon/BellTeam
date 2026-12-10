@@ -190,7 +190,7 @@ final class DesktopWorkspaceUITests: XCTestCase {
         let save = editor.toolbars.buttons["保存"]
         XCTAssertTrue(save.waitForExistence(timeout: 5), "保存ボタンの公開位置を確認する必要があります。\n\(app.debugDescription)")
         XCTAssertTrue(save.isEnabled)
-        let position = editor.textFields["役職"]
+        let position = editor.textFields["担当"]
         XCTAssertTrue(position.waitForExistence(timeout: 5))
         let text = "Mac保存の確認"
         position.click(); position.typeText(text)

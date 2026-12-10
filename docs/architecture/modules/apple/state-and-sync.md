@@ -77,6 +77,7 @@ flowchart TD
 | topic `schedules` | IDからChatTarget集合を作りscheduleChangesへ。予定画面が対象分を取得 |
 | topic `bots`・`rooms`・`owner`・`queue` | 対応する共通資源を再取得。現在の仕事の変化はbotIds付きqueueで届くため、queueはbotIdsがあればbotsを再取得する |
 | topic `settings`・`setup`・`ai-control`・`updates` | 上のイベント単体の分岐と同じく`requestSideRefresh`へ積む |
+| topic `job-titles` | `AppStore.jobTitleChanges`へ流す（役職ページ・設定ホームの承認待ち件数・役職ピッカーが読み直す）。`ready`と全更新でも流す |
 | 対象指定messagesを受けた時にrefreshErrorが残っている | 対象更新に進まずeventRevision増加と全取得 |
 | type不正、allがfalseでない、未知/空topic、ID配列不正、宛先が必要なのに無い | BellEvent.scopeをallにする。型列挙はBellEventTopicの11値 |
 

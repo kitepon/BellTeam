@@ -12,6 +12,8 @@ final class SettingsHomeState: ObservableObject {
     @Published private(set) var harnessOptions: [String: HarnessAuthenticationOption] = [:]
     @Published private(set) var rulesText: String?
     @Published private(set) var rulesUnreadable = false
+    /// Pending job-title requests; nil until read or after a failed read.
+    @Published private(set) var jobTitleRequestCount: Int?
     /// 稼働中に数えない処理 (a64): nil until the first answer. No SSE carries it; read on open, foreground, page open and after a removal.
     @Published private(set) var exclusions: RunningExclusionsRead?
     private var exclusionsReads = 0
@@ -30,6 +32,7 @@ final class SettingsHomeState: ObservableObject {
             store.updates.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() },
             store.billing.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() },
             BellNotifications.shared.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() },
+            store.jobTitleChanges.sink { [weak self] in Task { await self?.loadJobTitleRequests() } },
         ]
     }
 
@@ -56,9 +59,10 @@ final class SettingsHomeState: ObservableObject {
             async let control: Void = store.refreshAIControl()
             async let rules: Void = loadRules()
             async let exclusions: Void = loadExclusions()
+            async let jobTitles: Void = loadJobTitleRequests()
             async let models: Void = loadModels()
             async let authorization: Void = BellNotifications.shared.refreshAuthorization()
-            _ = await (settings, updates, control, rules, exclusions, models, authorization)
+            _ = await (settings, updates, control, rules, exclusions, models, authorization, jobTitles)
         }
         _ = await (ai, terminals)
     }
@@ -80,6 +84,14 @@ final class SettingsHomeState: ObservableObject {
         } catch is CancellationError { }
         catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch { store.api.diagnostics.report(error, path: "/api/models", method: "GET", observation: .read(error, retainedData: !modelCatalog.isEmpty)) }
+    }
+
+    func loadJobTitleRequests() async {
+        guard let store else { return }
+        do { jobTitleRequestCount = try await store.api.jobTitleRequests().count }
+        catch is CancellationError { }
+        catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
+        catch { jobTitleRequestCount = nil }  // an older server has no job titles: the row keeps its calm line
     }
 
     func loadRules() async {
@@ -218,7 +230,10 @@ final class SettingsHomeState: ObservableObject {
             if let errorStatus = SettingsSummary.featureError(store.featureSettings.first { $0.id == "thinkingDisplay" }, page: .display) { return errorStatus }
             return nil
         case .rules: return SettingsSummary.rules(rulesText, unreadable: rulesUnreadable)
-        case .ratchet, .jobTitles: return SettingsStatus(line: page.detail)
+        case .ratchet: return SettingsStatus(line: page.detail)
+        case .jobTitles:
+            guard let count = jobTitleRequestCount, count > 0 else { return SettingsStatus(line: page.detail) }
+            return SettingsStatus(line: String(localized: "\(count)件"), badge: String(localized: "承認待ち"), tone: .orange, needsAttention: true, attentionRoute: .page(.jobTitles))
         case .advanced: return SettingsSummary.advanced(exclusions: exclusions, settings: store.featureSettings)
         case .connection:
             if let errorStatus = SettingsSummary.featureError(store.featureSettings.first { $0.id == "cloudflare" }, page: .connection) { return errorStatus }

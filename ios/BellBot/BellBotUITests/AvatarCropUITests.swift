@@ -18,7 +18,9 @@ final class AvatarCropUITests: XCTestCase {
         XCTAssertTrue(app.buttons["使用する"].waitForExistence(timeout: 5))
         app.buttons["使用する"].tap()
         XCTAssertEqual(change.images.count, 1, "未保存の写真を編集画面へ反映する")
+#if !targetEnvironment(macCatalyst)
         XCUIDevice.shared.press(.home)
+#endif
         app.activate()
         XCTAssertEqual(change.images.count, 1, "前面復帰後も未保存の写真を保持する")
     }

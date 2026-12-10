@@ -128,6 +128,8 @@ final class AppStore: ObservableObject {
     @Published private(set) var eventConnectionRevision = 0
     let conversationChanges = PassthroughSubject<ChatTarget, Never>()
     let scheduleChanges = PassthroughSubject<Set<ChatTarget>, Never>()
+    /// A job-title master or request change (topic "job-titles"), or a reconnect where anything may have changed.
+    let jobTitleChanges = PassthroughSubject<Void, Never>()
     @Published private(set) var aiControl: AIControl?
     @Published private(set) var aiControlLoading = false
     @Published private(set) var aiControlUpdating = false
@@ -955,6 +957,7 @@ final class AppStore: ObservableObject {
                             self.eventConnectionRevision += 1
                             self.requestRefreshFromEvent()
                             self.requestSideRefresh([.updates, .seatApprovals])
+                            self.jobTitleChanges.send()
                         case "login.requested", "session.created", "session.ended": await self.serverSessions.refresh()
                         case "updates": self.requestSideRefresh([.updates])
                         case "settings": self.requestSideRefresh([.settings])
@@ -967,6 +970,7 @@ final class AppStore: ObservableObject {
                             case .all:
                                 self.eventRevision += 1
                                 self.requestRefreshFromEvent()
+                                self.jobTitleChanges.send()
                             case .targeted(let topics, let botIDs, let roomIDs):
                                 if self.refreshFailure.message != nil {
                                     self.eventRevision += 1
@@ -1020,6 +1024,7 @@ final class AppStore: ObservableObject {
             for id in botIDs { conversationChanges.send(.bot(id)) }
             for id in roomIDs { conversationChanges.send(.room(id)) }
         }
+        if topics.contains(.jobTitles) { jobTitleChanges.send() }
         if topics.contains(.schedules) {
             scheduleChanges.send(Set(botIDs.map(ChatTarget.bot) + roomIDs.map(ChatTarget.room)))
         }

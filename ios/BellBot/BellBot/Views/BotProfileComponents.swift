@@ -267,6 +267,9 @@ struct BotProfileHero: View {
             Text(bot.name)
                 .font(BellTheme.profileTitleFont.bold())
                 .foregroundStyle(BellTheme.ink)
+            if let jobTitle = bot.jobTitle {
+                Text(jobTitle.name).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
+            }
             if !bot.position.isEmpty {
                 Text(bot.position).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
             }
