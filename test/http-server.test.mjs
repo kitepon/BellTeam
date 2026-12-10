@@ -634,6 +634,35 @@ test('a487: 本体の公開受付は画面を持たず、API以外のpathは認�
   }
 })
 
+test('Web APIからルーム作成・設定・会話を操作できる（予定は廃止）', async (t) => {
+  const room = { id: 'room-dev', name: '開発室', purpose: '連携', memberIds: ['bot-a', 'bot-b'] }
+  const rooms = new Map()
+  rooms.refresh = async () => rooms
+  rooms.create = async input => { const value = { ...room, ...input, id: room.id }; rooms.set(value.id, value); return value }
+  rooms.update = async (id, changes) => { const value = { ...rooms.get(id), ...changes }; rooms.set(id, value); return value }
+  rooms.messages = async () => [{ id: 'm-1', at: '2026-08-31T00:00:00Z', sender: { id: 'bot-a', name: 'あかり', role: '調査' }, room: { members: [] }, targets: [], message: '共有', image: false }]
+  const sent = []
+  const server = createBellTeamServer({
+    bots: new Map(), rooms, roomMessenger: { async sendroommessage(value) { sent.push(value); return { id: 'm-2' } } },
+    authorize: mockAuthorize, messenger: {}, store: {}, transport: {},
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const base = `http://127.0.0.1:${server.address().port}`
+  const headers = { 'cf-access-jwt-assertion': 'test-assertion', 'content-type': 'application/json' }
+
+  assert.equal((await fetch(`${base}/api/rooms`, { method: 'POST', headers, body: JSON.stringify({ name: room.name, purpose: room.purpose, memberIds: room.memberIds }) })).status, 201)
+  assert.equal((await fetch(`${base}/api/rooms`, { headers })).status, 200)
+  assert.equal((await fetch(`${base}/api/rooms/room-dev`, { method: 'PATCH', headers, body: JSON.stringify({ purpose: '共同開発' }) })).status, 200)
+  assert.equal((await fetch(`${base}/api/rooms/room-dev/messages`, { method: 'POST', headers, body: JSON.stringify({ message: '始めよう' }) })).status, 200)
+  assert.deepEqual(sent[0], { from: 'user', room: 'room-dev', message: '始めよう', images: [], targets: null })
+  // room-v2: the composer's mode and member choice reach the room messenger
+  assert.equal((await fetch(`${base}/api/rooms/room-dev/messages`, { method: 'POST', headers, body: JSON.stringify({ message: '全員へ', mode: 'all' }) })).status, 200)
+  assert.equal((await fetch(`${base}/api/rooms/room-dev/messages`, { method: 'POST', headers, body: JSON.stringify({ message: 'あかりへ', mode: 'member', targetBotId: 'bot-a' }) })).status, 200)
+  assert.deepEqual(sent.slice(1).map(({ mode, targetBotId }) => [mode, targetBotId]), [['all', undefined], ['member', 'bot-a']])
+})
+
 test('モデル候補APIはCLIごとの一覧を返す', async (t) => {
   let calls = 0
   const server = createBellTeamServer({
