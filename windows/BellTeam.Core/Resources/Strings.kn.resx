@@ -1060,21 +1060,21 @@
   <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
 {1}
 
-ಪ್ರೊಫೈಲ್
+ಪರಿಚಯ
 
-ಹುದ್ದೆ
+ಹೊಣೆ
 {2}
 
-ಹಿನ್ನೆಲೆ・ರೂಪ・ಸಂಬಂಧ
+ಹಿನ್ನೆಲೆ, ನೋಟ, ಸಂಬಂಧಗಳು
 {3}
 
-ವ್ಯಕ್ತಿತ್ವ・ಚಿಂತನೆ
+ಸ್ವಭಾವ, ಚಿಂತನೆ
 {4}
 
 ಮಾತಿನ ಶೈಲಿ
 {5}
 
-ಹೊಣೆಗಾರ ಕೆಲಸ
+ವಹಿಸಿದ ಕೆಲಸ
 {6}
 
 AI
@@ -1136,4 +1136,6 @@ AI ಪ್ರಕಾರ: {7}
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>ಸೀಟ್‌ಗಳು ಬಳಸುವ ಮೆಮೊರಿ ಮತ್ತು ಕಂಟೇನರ್ ಮೆಮೊರಿ ಮಿತಿಯನ್ನು ನಿಗದಿಪಡಿಸಿ.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>ಎಲ್ಲ ಮಾದರಿಗಳು</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>ಮೂರನೇ ಪಕ್ಷದ ಮಾದರಿಗಳು</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>ಹುದ್ದೆಗಳು</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>ಹುದ್ದೆಯ ನಿಯಮಗಳು ಮತ್ತು ಬದಲಾವಣೆಗೆ ಅರ್ಜಿ</value></data>
 </root>

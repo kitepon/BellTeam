@@ -468,8 +468,8 @@
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>அறையில் பேசும் தலைப்புகளும் செய்யும் பணிகளும்</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>அறை</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>பங்கேற்போர்</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>பெயர் அல்லது பதவியால் தேடு</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>பதவி</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>பெயர் / பொறுப்பு தேடல்</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>பொறுப்பு</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>அறையை நீக்கு</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>எ.கா. BellTeam Apple செயலி</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>தீம் நிறம்</value></data>
@@ -1123,4 +1123,28 @@
   <data name="Workspace_Title" xml:space="preserve"><value>பணியிடம்</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>பணியிடத்தைத் திறக்க முடியவில்லை: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>பணியிடம் திறக்கிறது…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>ஒப்புதல் காத்திருக்கும் கோரிக்கைகள்</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>ஒப்புதலுக்காகக் காத்திருக்கும் கோரிக்கைகள் இல்லை.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} அனுப்பிய கோரிக்கை</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>காரணம்: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>ஒப்புதல் அளி</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>நிராகரி</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>அனைத்தையும் ஏற்க</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>அனைத்தையும் நிராகரி</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>பதவிப் பட்டியல்</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>இன்னும் பதவிகள் இல்லை.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>பதவி சேர்</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>திருத்து</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>நீக்கு</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>பதவியை நீக்கவா?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>«{0}» நீக்கப்படும். இந்தப் பதவியில் உள்ள உறுப்பினர்கள் பதவியின்றி இருப்பார்கள்.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>பெயர்</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>இந்தப் பதவிக்கான விதிகள்</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>ரத்து செய்</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>இல்லை</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>பதவிகளை ஏற்ற முடியவில்லை.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>வேறொரு மாற்றம் ஏற்கெனவே செய்யப்பட்டது. மீண்டும் ஏற்றியுள்ளோம். மறுபடியும் முயலுங்கள்.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>இந்தக் கோரிக்கை குறித்து ஏற்கெனவே முடிவெடுக்கப்பட்டது.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>பதவி</value></data>
 </root>

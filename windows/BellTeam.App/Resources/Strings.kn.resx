@@ -468,8 +468,8 @@
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>ಈ ರೂಮ್‌ನಲ್ಲಿ ಚರ್ಚಿಸುವ ವಿಷಯಗಳು ಮತ್ತು ಮಾಡುವ ಕೆಲಸ</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>ರೂಮ್</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>ಭಾಗವಹಿಸುವ ಸದಸ್ಯರು</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>ಹೆಸರು ಅಥವಾ ಹುದ್ದೆಯಿಂದ ಹುಡುಕಿ</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>ಹುದ್ದೆ</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>ಹೆಸರು ಅಥವಾ ಹೊಣೆಯಿಂದ ಹುಡುಕಿ</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>ಹೊಣೆ</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>ರೂಮ್ ಅಳಿಸಿ</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>ಉದಾ: BellTeam Apple ಆ್ಯಪ್</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>ಥೀಮ್ ಬಣ್ಣ</value></data>
@@ -1123,4 +1123,28 @@
   <data name="Workspace_Title" xml:space="preserve"><value>ಕಾರ್ಯಸ್ಥಳ</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>ಕಾರ್ಯಸ್ಥಳ ತೆರೆಯಲಾಗಲಿಲ್ಲ: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>ಕಾರ್ಯಸ್ಥಳ ತೆರೆಯುತ್ತಿದೆ…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>ಅನುಮೋದನೆ ಬಾಕಿಯಿರುವ ಅರ್ಜಿಗಳು</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>ಅನುಮೋದನೆ ಬಾಕಿಯಿರುವ ಅರ್ಜಿಗಳಿಲ್ಲ.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} ಅವರ ಅರ್ಜಿ</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>ಕಾರಣ: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>ಅನುಮೋದಿಸಿ</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>ತಿರಸ್ಕರಿಸಿ</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>ಎಲ್ಲವನ್ನೂ ಅನುಮೋದಿಸಿ</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>ಎಲ್ಲವನ್ನೂ ತಿರಸ್ಕರಿಸಿ</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>ಹುದ್ದೆಗಳ ಪಟ್ಟಿ</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>ಇನ್ನೂ ಹುದ್ದೆಗಳಿಲ್ಲ.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>ಹುದ್ದೆ ಸೇರಿಸಿ</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>ತಿದ್ದು</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>ಅಳಿಸಿ</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>ಹುದ್ದೆಯನ್ನು ಅಳಿಸಬೇಕೇ?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>‘{0}’ ಅನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ಈ ಹುದ್ದೆಯ ಸದಸ್ಯರಿಗೆ ಹುದ್ದೆ ಇರುವುದಿಲ್ಲ.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>ಹೆಸರು</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>ಈ ಹುದ್ದೆಯ ನಿಯಮಗಳು</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>ರದ್ದು</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>ಇಲ್ಲ</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>ಹುದ್ದೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>ಅಷ್ಟರಲ್ಲಿ ಬೇರೊಂದು ಬದಲಾವಣೆ ಆಗಿದೆ. ಮತ್ತೆ ಲೋಡ್ ಮಾಡಲಾಗಿದೆ. ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>ಈ ಅರ್ಜಿಯ ಬಗ್ಗೆ ಈಗಾಗಲೇ ನಿರ್ಧಾರವಾಗಿದೆ.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>ಹುದ್ದೆ</value></data>
 </root>

@@ -1062,24 +1062,24 @@
 
 પ્રોફાઇલ
 
-હોદ્દો
+ભૂમિકા
 {2}
 
-પૃષ્ઠભૂમિ, દેખાવ અને સંબંધ
+પૃષ્ઠભૂમિ, દેખાવ અને સંબંધો
 {3}
 
-વ્યક્તિત્વ અને વિચારધારા
+સ્વભાવ અને વિચારસરણી
 {4}
 
-વાત કરવાની શૈલી
+બોલવાની શૈલી
 {5}
 
-જવાબદાર કામ
+સોંપેલાં કામ
 {6}
 
 AI
 AIનો પ્રકાર: {7}
-મોડેલ: {8}</value></data>
+મૉડલ: {8}</value></data>
   <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
 
 આ રૂમમાં વહેંચવાનું કામ
@@ -1136,4 +1136,6 @@ AIનો પ્રકાર: {7}
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>સીટ માટેની મેમરી અને કન્ટેનરની મેમરી મર્યાદા નક્કી કરો.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>બધાં મોડેલ</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>તૃતીય-પક્ષ મૉડલ</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>હોદ્દા</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>હોદ્દાવાર નિયમો અને ફેરફારની અરજી</value></data>
 </root>

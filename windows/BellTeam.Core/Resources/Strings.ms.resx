@@ -1062,16 +1062,16 @@
 
 Profil
 
-Jawatan
+Peranan
 {2}
 
 Latar, rupa dan hubungan
 {3}
 
-Personaliti dan pemikiran
+Sifat dan cara fikir
 {4}
 
-Gaya bicara
+Gaya tutur
 {5}
 
 Tugas
@@ -1136,4 +1136,6 @@ Ahli terlibat
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Tetapkan memori untuk slot dan had memori kontena.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>Semua model</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Model pihak ketiga</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Jawatan</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Peraturan jawatan dan permohonan pindaan</value></data>
 </root>

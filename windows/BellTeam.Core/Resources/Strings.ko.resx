@@ -1062,7 +1062,7 @@
 
 프로필
 
-직책
+담당
 {2}
 
 배경·외모·관계
@@ -1078,7 +1078,7 @@
 {6}
 
 AI
-AI 종류: {7}
+AI 유형: {7}
 모델: {8}</value></data>
   <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
 
@@ -1136,4 +1136,6 @@ AI 종류: {7}
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>좌석이 사용할 메모리와 컨테이너 메모리 제한을 설정합니다.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>모든 모델</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>타사 모델</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>직책</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>직책별 규칙과 변경 신청</value></data>
 </root>

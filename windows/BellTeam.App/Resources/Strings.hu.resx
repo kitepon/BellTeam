@@ -468,8 +468,8 @@ Az értesítések leállítása is sikertelen. {0}</value></data>
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>A szoba témái és feladatai</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Szoba</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Résztvevők</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Keresés név vagy szerep szerint</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Szerep</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Név vagy feladatkör</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Feladatkör</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Szoba törlése</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Pl. BellTeam Apple-app</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Témaszín</value></data>
@@ -1123,4 +1123,28 @@ Szeretném ezt beállítani.</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Munkaterület</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Nem sikerült megnyitni a munkaterületet: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Munkaterület megnyitása…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Függő kérelmek</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Nincs függő kérelem.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} kérelme</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Indok: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Jóváhagy</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Elutasít</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Mindet jóváhagy</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Mindet elutasít</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Beosztások</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Még nincs beosztás.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Új beosztás</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Szerkeszt</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Törlés</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Törlöd a beosztást?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>A(z) „{0}” törlésével az érintett tagok beosztás nélkül maradnak.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Név</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>A beosztás szabályai</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Mégse</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Nincs</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>A beosztások betöltése sikertelen. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Közben más módosítás történt. Frissítettük az adatokat, próbáld újra.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Erről a kérelemről már döntöttek.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Beosztás</value></data>
 </root>

@@ -1062,16 +1062,16 @@
 
 Profil
 
-Position
+Rolle
 {2}
 
-Hintergrund, Aussehen und Beziehungen
+Hintergrund, Aussehen, Beziehungen
 {3}
 
-Persönlichkeit und Denkweise
+Persönlichkeit, Denkweise
 {4}
 
-Sprechweise
+Tonfall
 {5}
 
 Aufgaben
@@ -1136,4 +1136,6 @@ Mitglieder
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Legt den Speicher für Plätze und das Speicherlimit des Containers fest.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>Alle Modelle</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modelle von Drittanbietern</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Rollen</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Rollenregeln und Änderungsanträge</value></data>
 </root>

@@ -313,11 +313,11 @@ public sealed class MemberFolderTests
         {
             var older = new Server(BellOld); using var oldWorkspace = older.Open(); var oldEditor = Open(oldWorkspace, "bot-bell");
             Assert.Contains(Texts(oldEditor), text => text.Text == "このBellTeamはまだメンバーの端末設定に対応していません");
-            Named<TextBox>(oldEditor, "役職").Text = "相談役"; Await(oldEditor.SaveAsync());
+            Named<TextBox>(oldEditor, "担当").Text = "相談役"; Await(oldEditor.SaveAsync());
             Assert.Equal(["position"], Assert.Single(older.Writes).Body.EnumerateObject().Select(property => property.Name).ToArray()); oldEditor.Dispose();
 
             var server = new Server(Bell); using var workspace = server.Open(); var editor = Open(workspace, "bot-bell");
-            Named<TextBox>(editor, "役職").Text = "相談役"; Await(editor.SaveAsync()); Assert.Equal(["position"], Assert.Single(server.Writes).Body.EnumerateObject().Select(property => property.Name).ToArray());
+            Named<TextBox>(editor, "担当").Text = "相談役"; Await(editor.SaveAsync()); Assert.Equal(["position"], Assert.Single(server.Writes).Body.EnumerateObject().Select(property => property.Name).ToArray());
             editor.Terminal.Picker.SelectedValue = "fox"; Await(editor.SaveAsync());
             var body = server.Writes[^1].Body; Assert.Equal(["terminalId"], body.EnumerateObject().Select(property => property.Name).ToArray());
             Assert.Equal("fox", body.GetProperty("terminalId").GetString());

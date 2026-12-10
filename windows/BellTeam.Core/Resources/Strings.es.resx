@@ -1065,16 +1065,16 @@ Perfil
 Cargo
 {2}
 
-Contexto, aspecto y relación
+Historia, aspecto y vínculos
 {3}
 
-Personalidad y forma de pensar
+Carácter y forma de pensar
 {4}
 
-Forma de hablar
+Tono
 {5}
 
-Trabajo asignado
+Tareas
 {6}
 
 IA
@@ -1136,4 +1136,6 @@ Miembros
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Configura la memoria de los puestos y el límite de memoria del contenedor.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>Todos los modelos</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modelos de terceros</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Cargos</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Normas por cargo y solicitudes de cambio</value></data>
 </root>

@@ -7,7 +7,7 @@ namespace BellTeam.Core;
 
 public enum SettingsTone { Gray, Green, Violet, Orange }
 
-public enum SettingsPage { Profile, Ai, Summary, Terminals, Exclusions, OnePassword, Notifications, Rules, RatchetRules, Features, Integrations, Advanced, Memory, Connection, Display, Billing, Update, About, Stop }
+public enum SettingsPage { Profile, Ai, Summary, Terminals, Exclusions, OnePassword, Notifications, Rules, RatchetRules, JobTitles, Features, Integrations, Advanced, Memory, Connection, Display, Billing, Update, About, Stop }
 
 public sealed record SettingsSection(string? Heading, SettingsPage[] Pages);
 
@@ -16,7 +16,7 @@ public static class SettingsPages
     // Canonical 6-section settings layout across all clients; 全体停止 stays alone at the bottom.
     public static IReadOnlyList<SettingsSection> Sections =>
     [
-        new(CoreStrings.SettingsStatus_Section_1, [SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules]),
+        new(CoreStrings.SettingsStatus_Section_1, [SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules, SettingsPage.JobTitles]),
         new(CoreStrings.SettingsStatus_Section_2, [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals]),
         new(CoreStrings.SettingsStatus_Section_3, [SettingsPage.Notifications, SettingsPage.Display]),
         new(CoreStrings.SettingsStatus_Section_4, [SettingsPage.Connection, SettingsPage.Integrations]),
@@ -28,7 +28,7 @@ public static class SettingsPages
     // Category groups in list order (excluding Profile, which has its own avatar row); 全体停止 stays alone at the bottom.
     public static readonly IReadOnlyList<SettingsPage[]> Groups =
     [
-        [SettingsPage.Rules, SettingsPage.RatchetRules],
+        [SettingsPage.Rules, SettingsPage.RatchetRules, SettingsPage.JobTitles],
         [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals],
         [SettingsPage.Notifications, SettingsPage.Display],
         [SettingsPage.Connection, SettingsPage.Integrations],
@@ -39,7 +39,7 @@ public static class SettingsPages
     public static string Title(this SettingsPage page) => page switch
     {
         SettingsPage.Profile => CoreStrings.SettingsStatus_Title_1, SettingsPage.Ai => CoreStrings.SettingsStatus_Title_2, SettingsPage.Summary => CoreStrings.SettingsStatus_Title_3, SettingsPage.Terminals => CoreStrings.SettingsStatus_Title_4, SettingsPage.Exclusions => CoreStrings.SettingsStatus_Title_5,
-        SettingsPage.OnePassword => "1Password", SettingsPage.Notifications => CoreStrings.SettingsStatus_Title_6, SettingsPage.Rules => CoreStrings.SettingsStatus_Title_7, SettingsPage.RatchetRules => CoreStrings.SettingsStatus_Title_15, SettingsPage.Features => CoreStrings.SettingsStatus_Title_8,
+        SettingsPage.OnePassword => "1Password", SettingsPage.Notifications => CoreStrings.SettingsStatus_Title_6, SettingsPage.Rules => CoreStrings.SettingsStatus_Title_7, SettingsPage.RatchetRules => CoreStrings.SettingsStatus_Title_15, SettingsPage.JobTitles => CoreStrings.SettingsStatus_Title_JobTitles, SettingsPage.Features => CoreStrings.SettingsStatus_Title_8,
         SettingsPage.Integrations => CoreStrings.SettingsStatus_Title_16, SettingsPage.Advanced => CoreStrings.SettingsStatus_Title_17, SettingsPage.Memory => CoreStrings.SettingsStatus_Title_Memory,
         SettingsPage.Connection => CoreStrings.SettingsStatus_Title_9, SettingsPage.Display => CoreStrings.SettingsStatus_Title_10, SettingsPage.Billing => CoreStrings.SettingsStatus_Title_11, SettingsPage.Update => CoreStrings.SettingsStatus_Title_12,
         SettingsPage.About => CoreStrings.SettingsStatus_Title_13, _ => CoreStrings.SettingsStatus_Title_14
@@ -56,6 +56,7 @@ public static class SettingsPages
         SettingsPage.Notifications => CoreStrings.SettingsStatus_Detail_7,
         SettingsPage.Rules => CoreStrings.SettingsStatus_Detail_8,
         SettingsPage.RatchetRules => CoreStrings.SettingsStatus_Detail_RatchetRules,
+        SettingsPage.JobTitles => CoreStrings.SettingsStatus_Detail_JobTitles,
         SettingsPage.Features => CoreStrings.SettingsStatus_Detail_9,
         SettingsPage.Integrations => CoreStrings.SettingsStatus_Detail_Integrations,
         SettingsPage.Advanced => CoreStrings.SettingsStatus_Detail_Advanced,

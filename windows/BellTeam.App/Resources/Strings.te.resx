@@ -468,8 +468,8 @@
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>రూమ్‌లో చర్చించే అంశాలు, చేసే పనులు</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>రూమ్</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>పాల్గొనే సభ్యులు</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>పేరు లేదా పాత్రతో వెతకండి</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>పాత్ర</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>పేరు లేదా బాధ్యతతో వెతకండి</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>బాధ్యత</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>రూమ్ తొలగించు</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>ఉదా. BellTeam Apple యాప్</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>థీమ్ రంగు</value></data>
@@ -1123,4 +1123,28 @@
   <data name="Workspace_Title" xml:space="preserve"><value>వర్క్‌స్పేస్</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>వర్క్‌స్పేస్ తెరవలేకపోయాం: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>వర్క్‌స్పేస్ తెరుచుకుంటోంది…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>ఆమోదం కోసం వేచి ఉన్న అభ్యర్థనలు</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>ఆమోదం కోసం వేచి ఉన్న అభ్యర్థనలు లేవు.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} నుంచి అభ్యర్థన</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>కారణం: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>ఆమోదించు</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>తిరస్కరించు</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>అన్నీ ఆమోదించు</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>అన్నీ తిరస్కరించు</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>పదవుల జాబితా</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>ఇంకా పదవులు లేవు.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>పదవిని జోడించు</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>సవరించు</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>తొలగించు</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>పదవిని తొలగించాలా?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>“{0}” తొలగించబడుతుంది. ఈ పదవిలో ఉన్న సభ్యులకు ఇక పదవి ఉండదు.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>పేరు</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>ఈ పదవికి నియమాలు</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>రద్దు</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>ఏదీ లేదు</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>పదవులను లోడ్ చేయలేకపోయాం.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>మరో మార్పు ముందే జరిగింది. డేటాను మళ్లీ లోడ్ చేశాం. మరోసారి ప్రయత్నించండి.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>ఈ అభ్యర్థనపై ఇప్పటికే నిర్ణయం తీసుకున్నారు.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>పదవి</value></data>
 </root>

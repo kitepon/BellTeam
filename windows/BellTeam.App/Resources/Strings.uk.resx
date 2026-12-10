@@ -468,8 +468,8 @@
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Що тут обговорюємо й над чим працюємо</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Кімната</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Учасники</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Пошук за ім’ям або роллю</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Роль</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Ім’я або обов’язки</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Обов’язки</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Видалити кімнату</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Напр., застосунок BellTeam для Apple</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Колір теми</value></data>
@@ -1123,4 +1123,28 @@
   <data name="Workspace_Title" xml:space="preserve"><value>Робочий простір</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Не вдалося відкрити робочий простір: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Відкриваємо робочий простір…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Заявки на схвалення</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Немає заявок на схвалення.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Заявка від {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Причина: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Схвалити</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Відхилити</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Схвалити всі</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Відхилити всі</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Посади</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Посад ще немає.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Додати посаду</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Редагувати</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Видалити</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Видалити посаду?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Посаду «{0}» буде видалено. Її учасники залишаться без посади.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Назва</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Правила посади</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Немає</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Не вдалося завантажити посади.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Дані вже змінилися. Їх оновлено. Спробуйте ще раз.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Заявку вже розглянуто.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Посада</value></data>
 </root>

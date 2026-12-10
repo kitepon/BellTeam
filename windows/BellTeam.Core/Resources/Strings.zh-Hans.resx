@@ -1062,13 +1062,13 @@
 
 简介
 
-职位
+职责
 {2}
 
 背景、外貌与关系
 {3}
 
-性格与思维
+性格与想法
 {4}
 
 语气
@@ -1078,8 +1078,8 @@
 {6}
 
 AI
-AI类型：{7}
-模型：{8}</value></data>
+AI 类型: {7}
+模型: {8}</value></data>
   <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
 
 此房间共享的工作
@@ -1136,4 +1136,6 @@ AI类型：{7}
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>设置席位使用的内存和容器内存上限。</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>所有模型</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>第三方模型</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>职务</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>各职务的规定与变更申请</value></data>
 </root>

@@ -468,8 +468,8 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Teme pogovora in naloge v sobi</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Soba</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Člani sobe</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Išči po imenu ali vlogi</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Vloga</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Po imenu ali zadolžitvi</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Zadolžitev</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Izbriši sobo</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Npr. aplikacija BellTeam za Apple</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Barva teme</value></data>
@@ -1123,4 +1123,28 @@ To želim nastaviti</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Delovni prostor</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Delovnega prostora ni bilo mogoče odpreti: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Odpiranje delovnega prostora…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Zahteve za odobritev</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Nobena zahteva ne čaka na odobritev.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Zahteva od {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Razlog: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Odobri</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Zavrni</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Odobri vse</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Zavrni vse</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Seznam funkcij</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Funkcij še ni.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Dodaj funkcijo</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Uredi</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Izbriši</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Izbrišem funkcijo?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Funkcija »{0}« bo izbrisana. Njeni člani bodo brez funkcije.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Ime</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Pravila te funkcije</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Prekliči</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Brez</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Funkcij ni bilo mogoče naložiti. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Funkcije so se medtem spremenile. Seznam je osvežen. Poskusite znova.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>O tej zahtevi je že odločeno.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Funkcija</value></data>
 </root>

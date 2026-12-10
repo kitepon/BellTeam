@@ -468,8 +468,8 @@
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>এই রুমে আলোচনার বিষয় ও কাজ</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>রুম</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>রুমের সদস্য</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>নাম বা পদ দিয়ে খুঁজুন</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>পদ</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>নাম বা দায়িত্ব দিয়ে খুঁজুন</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>দায়িত্ব</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>রুম মুছুন</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>যেমন: BellTeam Apple অ্যাপ</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>থিমের রং</value></data>
@@ -1123,4 +1123,28 @@
   <data name="Workspace_Title" xml:space="preserve"><value>ওয়ার্কস্পেস</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>ওয়ার্কস্পেস খোলা যায়নি: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>ওয়ার্কস্পেস খুলছে…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>অনুমোদনের অপেক্ষায়</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>অনুমোদনের অপেক্ষায় কোনো আবেদন নেই।</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} এর আবেদন</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>কারণ: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>অনুমোদন</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>প্রত্যাখ্যান</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>সব অনুমোদন</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>সব প্রত্যাখ্যান</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>পদের তালিকা</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>এখনো কোনো পদ নেই।</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>পদ যোগ করুন</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>সম্পাদনা</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>মুছুন</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>পদটি মুছবেন?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>‘{0}’ মুছে যাবে। এই পদের সদস্যদের কোনো পদ থাকবে না।</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>নাম</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>এই পদের নিয়ম</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>বাতিল</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>নেই</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>পদগুলো লোড করা যায়নি।{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>এর মধ্যে আরেকটি পরিবর্তন হয়েছে। আবার লোড করা হয়েছে, ফের চেষ্টা করুন।</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>এই আবেদনের সিদ্ধান্ত আগেই নেওয়া হয়েছে।</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>পদ</value></data>
 </root>

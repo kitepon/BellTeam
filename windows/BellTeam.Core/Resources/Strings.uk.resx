@@ -1065,20 +1065,20 @@
 Посада
 {2}
 
-Передісторія, вигляд і стосунки
+Передісторія, зовнішність і стосунки
 {3}
 
 Характер і погляди
 {4}
 
-Стиль мовлення
+Манера мовлення
 {5}
 
-Завдання
+Обов’язки
 {6}
 
-ШІ
-Тип ШІ: {7}
+AI
+Тип AI: {7}
 Модель: {8}</value></data>
   <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
 
@@ -1136,4 +1136,6 @@
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Задайте пам’ять для місць і ліміт пам’яті контейнера.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>Усі моделі</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Моделі сторонніх розробників</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Посади</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Правила посад і заявки на зміни</value></data>
 </root>

@@ -1062,24 +1062,24 @@
 
 Profil
 
-Poste
+Rôle
 {2}
 
-Parcours, apparence et relations
+Parcours, apparence et liens
 {3}
 
-Personnalité et façon de penser
+Personnalité et valeurs
 {4}
 
-Façon de parler
+Ton
 {5}
 
-Responsabilités
+Missions
 {6}
 
-IA
-Type d’IA : {7}
-Modèle : {8}</value></data>
+AI
+Type d’AI: {7}
+Modèle: {8}</value></data>
   <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
 
 Travail partagé dans cette salle
@@ -1136,4 +1136,6 @@ Membres
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Définit la mémoire des sièges et la limite de mémoire du conteneur.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>Tous les modèles</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modèles tiers</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Postes</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Règles par poste et demandes de changement</value></data>
 </root>

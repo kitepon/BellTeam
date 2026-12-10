@@ -468,8 +468,8 @@
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>이 룸에서 논의할 주제와 진행할 업무</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>룸</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>참여 멤버</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>이름·직책 검색</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>직책</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>이름·담당 검색</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>담당</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>룸 삭제</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>예: BellTeam Apple 앱</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>테마 색</value></data>
@@ -1123,4 +1123,28 @@
   <data name="Workspace_Title" xml:space="preserve"><value>워크스페이스</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>워크스페이스를 열지 못했습니다: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>워크스페이스 여는 중…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>승인 대기 신청</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>승인 대기 신청이 없습니다.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0}의 신청</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>이유: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>승인</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>거절</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>모두 승인</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>모두 거절</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>직책 목록</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>아직 직책이 없습니다.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>직책 추가</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>편집</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>삭제</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>직책을 삭제할까요?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>‘{0}’을 삭제합니다. 이 직책의 멤버는 직책이 없어집니다.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>이름</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>이 직책의 규칙</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>취소</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>없음</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>직책을 불러오지 못했습니다. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>다른 변경이 먼저 적용되어 다시 불러왔습니다. 다시 시도해 주세요.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>이미 처리된 신청입니다.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>직책</value></data>
 </root>

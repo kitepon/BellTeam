@@ -1106,4 +1106,6 @@ internal static class CoreStrings
     public static string ContainerMemory_Problem_Limit(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("ContainerMemory_Problem_Limit"), a0, a1);
     public static string SettingsStatus_Title_Memory => Get("SettingsStatus_Title_Memory");
     public static string SettingsStatus_Detail_Memory => Get("SettingsStatus_Detail_Memory");
+    public static string SettingsStatus_Title_JobTitles => Get("SettingsStatus_Title_JobTitles");
+    public static string SettingsStatus_Detail_JobTitles => Get("SettingsStatus_Detail_JobTitles");
 }

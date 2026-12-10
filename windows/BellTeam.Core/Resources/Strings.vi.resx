@@ -1062,19 +1062,19 @@
 
 Hồ sơ
 
-Chức vụ
+Phụ trách
 {2}
 
-Bối cảnh, diện mạo và mối quan hệ
+Bối cảnh, diện mạo, quan hệ
 {3}
 
-Tính cách và cách suy nghĩ
+Tính cách, tư duy
 {4}
 
-Cách nói
+Giọng điệu
 {5}
 
-Công việc phụ trách
+Nhiệm vụ
 {6}
 
 AI
@@ -1136,4 +1136,6 @@ Thành viên tham gia
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Đặt bộ nhớ dùng cho các ghế và giới hạn bộ nhớ của container.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>Mọi mô hình</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Mô hình của bên thứ ba</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Chức vụ</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Quy định theo chức vụ và yêu cầu thay đổi</value></data>
 </root>

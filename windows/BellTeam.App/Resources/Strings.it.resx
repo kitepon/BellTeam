@@ -468,8 +468,8 @@ Impossibile anche completare l’arresto delle notifiche. {0}</value></data>
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Argomenti e attività della stanza</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Stanza</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Partecipanti</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Cerca per nome o ruolo</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Ruolo</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Cerca per nome o incarico</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Incarico</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Elimina stanza</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Es. app Apple di BellTeam</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Colore tema</value></data>
@@ -1123,4 +1123,28 @@ Vorrei configurarlo</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Workspace</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Impossibile aprire il Workspace: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Apertura del Workspace…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Richieste da approvare</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Nessuna richiesta in attesa.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Richiesta di {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Motivo: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Approva</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Rifiuta</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Approva tutte</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Rifiuta tutte</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Elenco ruoli</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Nessun ruolo per ora.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Aggiungi ruolo</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Modifica</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Elimina</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Eliminare il ruolo?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>«{0}» verrà eliminato. I membri con questo ruolo resteranno senza ruolo.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Nome</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Regole del ruolo</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Annulla</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Nessuno</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Impossibile caricare i ruoli. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>È intervenuta un’altra modifica. I dati sono stati ricaricati. Riprova.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>La richiesta è già stata esaminata.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Ruolo</value></data>
 </root>

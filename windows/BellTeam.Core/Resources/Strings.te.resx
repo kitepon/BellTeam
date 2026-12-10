@@ -1062,19 +1062,19 @@
 
 ప్రొఫైల్
 
-పదవి
+పాత్ర
 {2}
 
-నేపథ్యం, రూపం, సంబంధం
+నేపథ్యం, రూపం, సంబంధాలు
 {3}
 
-వ్యక్తిత్వం, ఆలోచన
+స్వభావం, ఆలోచనా తీరు
 {4}
 
-మాట తీరు
+మాటతీరు
 {5}
 
-బాధ్యతలు
+చేసే పనులు
 {6}
 
 AI
@@ -1136,4 +1136,6 @@ AI రకం: {7}
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>సీట్‌ల మెమరీని, కంటైనర్ మెమరీ పరిమితిని సెట్ చేయండి.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>అన్ని మోడళ్లు</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>మూడవ పక్ష మోడళ్లు</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>పదవులు</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>పదవుల వారీ నియమాలు, మార్పు అభ్యర్థనలు</value></data>
 </root>
