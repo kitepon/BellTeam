@@ -53,7 +53,9 @@ try {
     const mcp_error = returnedMcpError(error)
     const mcp_request = mcpRequestContext(error)
     response = { error: { ...Object.fromEntries(['message', 'code', 'status', 'publicMessage',
-      'aitermResponseReturned', 'executionError', 'launch', 'resumeUnavailable', 'effect'].filter(key => error[key] !== undefined).map(key => [key, error[key]])),
+      'aitermResponseReturned', 'executionError', 'launch', 'resumeUnavailable', 'effect',
+      // Closed tokens AitermClient built for the restart-resume row (BugHub d23c7c27); without them the row named neither.
+      'resumeFailure', 'metaKeys'].filter(key => error[key] !== undefined).map(key => [key, error[key]])),
     ...(mcp_request ? { mcp_request } : {}), ...(agentLaunchError ? { agentLaunchError } : {}), ...(refusal ? { launchRefusal: refusal } : {}), ...(excerpt ? { startupScreenExcerpt: excerpt } : {}), ...(mcp_error ? { mcp_error } : {}) } }
   }
   await client.close()
