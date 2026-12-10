@@ -45,6 +45,19 @@ async function setup(t, { mode = '', prepare = async () => {}, membersAdmission,
   return { root, controller, children, generations }
 }
 
+test('a slow first owner.read (job-title migration) is not the ready probe: the exchange succeeds at once and owner.read still runs at activation', async t => {
+  const x = await setup(t, { mode: 'slow-owner-read' }), marker = join(x.root, 'owner-read-done')
+  const seen = async () => { for (let i = 0; i < 80; i++) { try { await readFile(marker); return } catch { await new Promise(resolve => setTimeout(resolve, 100)) } } await readFile(marker) }
+  await x.controller.start()
+  await seen(); await rm(marker) // the first generation's activation read has finished
+  const started = Date.now()
+  const snapshot = await x.controller.replace(a)
+  assert.ok(Date.now() - started < 2500, 'replace must not wait for the 3 s owner.read')
+  assert.equal(snapshot.currentVersionId, a); assert.equal(x.controller.snapshot().available, true)
+  await assert.rejects(readFile(marker), { code: 'ENOENT' })
+  await seen()
+})
+
 test('shared exchange mutex rejects members before prepare and releases when close aborts preparation', async t => {
   const exchangeMutex = createModuleExchangeMutex()
   let entered, finish, preparations = 0

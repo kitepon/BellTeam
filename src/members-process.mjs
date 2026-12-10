@@ -145,8 +145,12 @@ export function createMembersProcess({ root, membersAdmission = new MembersAdmis
     membersAdmission.resume(ticket)
     if (!target.probed) {
       try {
-        await probeModuleReady(() => membersAdmission.withLease(membersLease => target.channel.request('owner.read', {}, { membersLease })))
+        // rules.read, not owner.read: the first leased owner.read renders the global instructions and migrates every profile (160 on the
+        // 2026-12-10 server, ~33 s), which outlived the 30 s probe and reported a live generation as READY_TIMEOUT (f-p12a).
+        await probeModuleReady(() => membersAdmission.withLease(membersLease => target.channel.request('rules.read', {}, { membersLease })))
         target.probed = true
+        // The generation's first owner.read still runs right at activation, under its own lease, outside the exchange result.
+        void membersAdmission.withLease(membersLease => target.channel.request('owner.read', {}, { membersLease })).catch(() => {})
       } catch (error) { target.probeFailed = true; state('unavailable'); recovery.lost(error); throw error }
     }
     exchanging = false; state('running', true)
