@@ -29,6 +29,7 @@ test('real child IPC preserves the first closed exit origin and leaves no privat
     const code = `CONVERSATION_${suffix}`
     assert.deepEqual(await observe(code), [{ code: 'CONVERSATION_CHILD_EXIT_ORIGIN', origin: 'peer_failure', failureCode: code }])
   }
-  assert.deepEqual(await observe('parent'), [])
+  // The parent records only its own closed cause line (never the child's origin line), once.
+  assert.deepEqual(await observe('parent'), [{ code: 'CONVERSATION_PARENT_PEER_FAILED', failureCode: 'OTHER', reason: 'unlisted' }])
   assert.deepEqual(await observe('sink_failure'), [])
 })
