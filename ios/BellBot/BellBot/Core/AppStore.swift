@@ -936,6 +936,11 @@ final class AppStore: ObservableObject {
 
     private static let eventsFailureReportThreshold = 5
 
+    /// The failure run a disconnect belongs to: one that ends a connection held over 30 s starts a new run (state-and-sync.md), so it never adds to the earlier failures.
+    static func eventsFailures(afterDisconnectWith previous: Int, connectedFor seconds: TimeInterval) -> Int {
+        (seconds > 30 ? 0 : previous) + 1
+    }
+
     func startEvents() {
         stopEvents()
         eventsTask = Task { [weak self] in
@@ -998,7 +1003,7 @@ final class AppStore: ObservableObject {
                 } catch let error as URLError {
                     if Task.isCancelled { return }
                     // 切断1回は想定内。連続して失敗が続く時だけ、その連続を1件として報告する。
-                    failures += 1
+                    failures = Self.eventsFailures(afterDisconnectWith: failures, connectedFor: Date().timeIntervalSince(connectedAt))
                     eventsError = String(localized: "更新へ接続できません。再接続しています。")
                     updateConnectionError()
                     if failures == Self.eventsFailureReportThreshold { api.diagnostics.report(error, path: "/api/events", method: "GET", observation: .reconnecting, elapsedMilliseconds: BellDiagnostics.elapsedMilliseconds(since: requestStarted)) }
@@ -1006,7 +1011,7 @@ final class AppStore: ObservableObject {
                     if Task.isCancelled { return }
                     // 404・読めない応答でも止めない。理由を出したまま同じ間隔で再接続し、報告は失敗の連続ごとに1件。
                     // 止めるのは取消（サインアウト・接続先変更を含む）と認証拒否だけ（Windows #677と同じ）。
-                    failures += 1
+                    failures = Self.eventsFailures(afterDisconnectWith: failures, connectedFor: Date().timeIntervalSince(connectedAt))
                     eventsError = String(localized: "更新を受け取れませんでした（\(BellAPIError.operationFailureMessage(error))）。再接続しています。")
                     updateConnectionError()
                     if failures == 1 { api.diagnostics.report(error, path: "/api/events", method: "GET", observation: .read(error, retainedData: !bots.isEmpty || !rooms.isEmpty)) }
