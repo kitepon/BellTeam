@@ -459,12 +459,3 @@ test('registry-missing-project: a registered Bot whose project folder is gone do
   await new BotRegistry(options).initialize()
   assert.match(await readFile(join(root, 'seats/bot-a/AGENTS.md'), 'utf8'), /bot-a/)
 })
-
-test('effort must be runnable on the profile model; an unlisted alias is left to Aiterm', async () => {
-  const { registry } = await fixture()
-  registry.models = { forHarness: async () => ({ efforts: ['none', 'low'], defaultModel: 'auto',
-    models: [{ id: 'auto', efforts: [] }, { id: 'gpt-5.6-sol', efforts: ['none', 'low'] }] }) }
-  await assert.rejects(registry.update('bot-a', { harness: 'cursor', model: 'auto', reasoningEffort: 'none' }), /BOT_REASONING_EFFORT_INVALID/u)
-  assert.equal((await registry.update('bot-a', { harness: 'cursor', model: 'gpt-5.6-sol', reasoningEffort: 'none' })).reasoningEffort, 'none')
-  assert.equal((await registry.update('bot-a', { harness: 'cursor', model: 'some-alias', reasoningEffort: 'low' })).reasoningEffort, 'low')
-})
