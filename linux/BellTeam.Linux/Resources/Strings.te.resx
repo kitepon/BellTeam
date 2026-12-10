@@ -521,6 +521,7 @@
   <data name="JobTitles_Decided" xml:space="preserve"><value>ఈ అభ్యర్థనపై ఇప్పటికే నిర్ణయం తీసుకున్నారు.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>పదవులు</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>పదవివారీ నియమాలు, మార్పు అభ్యర్థనలు</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>వినతులు {0}</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>బాధ్యత</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>డిఫాల్ట్ పంపే గమ్యం</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>గదిని తొలగించు</value></data>

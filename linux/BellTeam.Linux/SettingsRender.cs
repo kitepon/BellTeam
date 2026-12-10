@@ -28,6 +28,7 @@ internal static class SettingsRender
         window.Show();
         // "<page>-lower" shows the page scrolled to its end (the AI rows below Claude).
         var lower = kind.EndsWith("-lower", StringComparison.Ordinal); if (lower) kind = kind[..^"-lower".Length];
+        if (kind == "settings-JobTitles-edit") { SettingsWindow.RenderJobTitleForm = true; kind = "settings-JobTitles"; lower = true; }
         if (kind is "settings") window.ShowSettings();
         else if (kind.StartsWith("settings-", StringComparison.Ordinal) && Enum.TryParse<SettingsPage>(kind["settings-".Length..], ignoreCase: true, out var page)) window.ShowSettings(page);
         else if (kind.StartsWith("onepassword-", StringComparison.Ordinal)) window.ShowSettings(SettingsPage.Integrations);

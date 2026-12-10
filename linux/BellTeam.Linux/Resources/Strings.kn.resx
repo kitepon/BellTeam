@@ -521,6 +521,7 @@
   <data name="JobTitles_Decided" xml:space="preserve"><value>ಈ ಅರ್ಜಿಯ ಕುರಿತು ಈಗಾಗಲೇ ನಿರ್ಧರಿಸಲಾಗಿದೆ.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>ಹುದ್ದೆಗಳು</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>ಹುದ್ದೆಗಳ ನಿಯಮಗಳು ಮತ್ತು ಬದಲಾವಣೆ ಅರ್ಜಿಗಳು</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>{0} ಅರ್ಜಿಗಳು</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>ನಿಯೋಜನೆ</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>ಡೀಫಾಲ್ಟ್ ಕಳುಹಿಸುವ ಗುರಿ</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>ರೂಮ್ ಅಳಿಸಿ</value></data>

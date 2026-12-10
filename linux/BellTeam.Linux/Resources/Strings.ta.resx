@@ -521,6 +521,7 @@
   <data name="JobTitles_Decided" xml:space="preserve"><value>இந்தக் கோரிக்கை ஏற்கெனவே முடிவுசெய்யப்பட்டது.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>பதவிகள்</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>பதவிவாரி விதிகளும் மாற்றக் கோரிக்கைகளும்</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>{0} கோரிக்கை</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>பொறுப்பு</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>இயல்புநிலை பெறுநர்</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>அறையை நீக்கு</value></data>

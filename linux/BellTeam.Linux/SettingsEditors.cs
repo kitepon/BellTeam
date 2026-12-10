@@ -67,13 +67,13 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
         Grid.SetRow(pane, 1); pane.HorizontalContentAlignment = HorizontalAlignment.Stretch; pane.VerticalContentAlignment = VerticalAlignment.Stretch; right.Children.Add(pane); Grid.SetColumn(right, 2); layout.Children.Add(right); rightPane = right;
         Content = layout; ApplyCompact();
         if (notifications is not null) notifications.PropertyChanged += NotificationsChanged;
-        workspace.UpdatesChanged += UpdatesChanged; workspace.Terminals.Changed += TerminalsChanged;
+        workspace.UpdatesChanged += UpdatesChanged; workspace.JobTitlesChanged += JobTitlesNotice; workspace.Terminals.Changed += TerminalsChanged;
         // Coming back to the front re-reads the home, as the Mac does on foreground.
         AttachedToVisualTree += (_, _) => { if (host is null && OwnerWindow.Of(this) is { } window && window != this) { host = window; host.Activated += HostActivated; } };
         PageClosed += () =>
         {
             if (notifications is not null) notifications.PropertyChanged -= NotificationsChanged;
-            workspace.UpdatesChanged -= UpdatesChanged; workspace.Terminals.Changed -= TerminalsChanged; if (host is not null) host.Activated -= HostActivated;
+            workspace.UpdatesChanged -= UpdatesChanged; workspace.JobTitlesChanged -= JobTitlesNotice; workspace.Terminals.Changed -= TerminalsChanged; if (host is not null) host.Activated -= HostActivated;
             lifetime?.Cancel(); embedded?.ClosePage(); updateContent?.Dispose();
         };
         RefreshRows();
@@ -195,7 +195,8 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
     internal SettingsStatus ItemStatus(SettingsPage page) => page switch
     {
         SettingsPage.Rules => SettingsSummary.Rules(rulesText, rulesUnreadable),
-        SettingsPage.RatchetRules or SettingsPage.JobTitles => Calm(page),
+        SettingsPage.RatchetRules => Calm(page),
+        SettingsPage.JobTitles => jobTitlePending is > 0 and var waiting ? new(SettingsPageInfo.Detail(page), LinuxStrings.JobTitles_Badge(waiting), SettingsTone.Orange) : Calm(page),
         SettingsPage.Ai => aiAnswered ? SettingsSummary.Ai(aiEntries) : Calm(page),
         SettingsPage.Summary => SettingsSummary.SummaryAgent(backgroundAgent, modelCatalog),
         SettingsPage.Terminals => SettingsSummary.Terminals(workspace.Terminals.State, workspace.Terminals.Terminals),
@@ -282,7 +283,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
             do
             {
                 homePending = false;
-                await Task.WhenAll(withAi ? LoadAiAsync() : Task.CompletedTask, LoadSettingsAsync(), LoadModelsAsync(), LoadRulesAsync(), LoadControlAsync(), LoadUpdateAsync(), workspace.Terminals.RefreshAsync(Token));
+                await Task.WhenAll(withAi ? LoadAiAsync() : Task.CompletedTask, LoadSettingsAsync(), LoadModelsAsync(), LoadRulesAsync(), LoadControlAsync(), LoadUpdateAsync(), LoadJobTitlePendingAsync(), workspace.Terminals.RefreshAsync(Token));
                 RefreshRows();
             } while (homePending && !Token.IsCancellationRequested);
         }
@@ -290,6 +291,17 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
         finally { homeReading = false; }
     }
     private void HostActivated(object? sender, EventArgs args) => _ = ReloadHomeAsync();
+    // The pending-request count for the list row's badge; null (unread or a server without job titles) shows no badge.
+    private int? jobTitlePending;
+    internal event Action? JobTitlesLive;
+    private async Task LoadJobTitlePendingAsync()
+    {
+        try { jobTitlePending = (await JobTitles.PendingAsync(workspace.Management.Api, Token)).Count(request => request.Pending); }
+        catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
+        catch (Exception) { jobTitlePending = null; }
+    }
+    // The change notice: the badge, the open page and an open member picker read again.
+    private void JobTitlesNotice() => Dispatcher.UIThread.Post(async () => { await LoadJobTitlePendingAsync(); RefreshRows(); JobTitlesLive?.Invoke(); });
     private void UpdatesChanged() => Dispatcher.UIThread.Post(async () => { await LoadUpdateAsync(); RefreshRows(); });
     private void TerminalsChanged() => Dispatcher.UIThread.Post(RefreshRows);
 

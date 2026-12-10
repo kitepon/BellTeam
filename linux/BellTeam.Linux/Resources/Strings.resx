@@ -521,6 +521,7 @@
   <data name="JobTitles_Decided" xml:space="preserve"><value>この申請はすでに決まっています。</value><comment> | sites: SettingsJobTitles.cs (c09) | ja chars: 16</comment></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>役職</value><comment> | sites: SettingsUi.cs Title (c09) | ja chars: 2</comment></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>役職ごとの決まりと、変更の申請</value><comment> | sites: SettingsUi.cs Detail (c09) | ja chars: 15</comment></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>申請{0}件</value><comment> | sites: SettingsEditors.cs ItemStatus (c09) | ja chars: 5 | {0} = pending 役職 requests</comment></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>担当</value><comment> | sites: MemberEditors.cs Build: Field() ; ProfileView.cs Render: statement | ja chars: 2 | the old free-text 役職 field, renamed 担当 (assignment); 役職 itself is MemberEditors_Build_2 (job title)</comment></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>デフォルト送信先</value><comment> | sites: MemberEditors.cs Build: Popup() ; FormSection() | ja chars: 11</comment></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>ルームを削除</value><comment> | sites: MemberEditors.cs:528 Build: LinkButton() | ja chars: 6</comment></data>

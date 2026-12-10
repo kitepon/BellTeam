@@ -521,6 +521,7 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="JobTitles_Decided" xml:space="preserve"><value>Dieser Antrag wurde bereits entschieden.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>Rollen</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>Regeln je Rolle und Änderungsanträge</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>{0} Anträge</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Aufgabe</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Standardempfänger</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Raum löschen</value></data>

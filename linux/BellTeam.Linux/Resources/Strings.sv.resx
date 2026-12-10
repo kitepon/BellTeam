@@ -521,6 +521,7 @@ Aviseringarna kunde inte heller avslutas. {0}</value></data>
   <data name="JobTitles_Decided" xml:space="preserve"><value>Ansökan är redan avgjord.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>Roller</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>Regler per roll och ändringsansökningar</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>{0} ansökningar</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Ansvar</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Standardmottagare</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Radera rum</value></data>

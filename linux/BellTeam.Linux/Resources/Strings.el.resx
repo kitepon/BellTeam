@@ -521,6 +521,7 @@
   <data name="JobTitles_Decided" xml:space="preserve"><value>Αυτό το αίτημα έχει ήδη κριθεί.</value></data>
   <data name="JobTitles_PageTitle" xml:space="preserve"><value>Ρόλοι</value></data>
   <data name="JobTitles_PageDetail" xml:space="preserve"><value>Κανόνες ανά ρόλο και αιτήματα αλλαγής</value></data>
+  <data name="JobTitles_Badge" xml:space="preserve"><value>Αιτ. {0}</value></data>
   <data name="MemberEditors_Assignment" xml:space="preserve"><value>Ανάθεση</value></data>
   <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Προεπιλεγμένος παραλήπτης</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Διαγραφή αίθουσας</value></data>

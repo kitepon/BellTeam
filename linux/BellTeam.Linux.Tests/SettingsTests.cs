@@ -190,4 +190,9 @@ public sealed class SettingsTests
         Assert.Equal([SettingsPage.Billing, SettingsPage.About], sections[5].Pages);
         Assert.Equal([SettingsPage.Stop], sections[6].Pages);
     }
+
+    // The create screen's 役職 write (PUT /api/bots/:id/job-title) needs the id the POST answered with.
+    [Fact]
+    public void ACreateAnswerCarriesTheNewMembersId() =>
+        Assert.Equal("bot-new", System.Text.Json.JsonSerializer.Deserialize<BotSettingsResponse>("""{"bot":{"id":"bot-new","name":"新人","harness":"codex"}}""", BellApi.Json)!.Bot.Id);
 }
