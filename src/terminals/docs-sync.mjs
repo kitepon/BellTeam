@@ -26,7 +26,8 @@ function exportDir(fs, path, crypto, dir, limits) {
 }
 
 function importBundle(fs, path, crypto, dir, bundle, limits) {
-  const result = { written: [], same: [], conflicts: [] }
+  const replace = bundle?.replace === true // tool mirror: the container's copy is canonical, so a differing file is replaced (docs/ transfers never set it)
+  const result = { written: [], same: [], conflicts: [], ...(replace ? { updated: [] } : {}) }
   const valid = rel => typeof rel === 'string' && rel.length > 0 && rel.length <= 512 && rel.split('/').every(part => part && part !== '.' && part !== '..' && !/[\\:*?"<>|\0]/.test(part))
   if (!bundle || !Array.isArray(bundle.files) || bundle.files.length > limits.files) throw Object.assign(new Error('DOCS_BUNDLE_INVALID'), { code: 'DOCS_BUNDLE_INVALID' })
   let bytes = 0
@@ -47,6 +48,7 @@ function importBundle(fs, path, crypto, dir, bundle, limits) {
     if (current) {
       const have = crypto.createHash('sha256').update(current).digest('hex')
       if (have === sha256) result.same.push(rel)
+      else if (replace) { writeFileAtomic(fs, path, crypto, target, data, limits); result.updated.push(rel) }
       else result.conflicts.push({ path: rel, reason: 'DIFFERS', destinationSha256: have, sourceSha256: sha256 })
       continue
     }
@@ -78,7 +80,9 @@ export const importLocal = async (fs, path, crypto, dir, bundle) => importBundle
 // The terminal's program: argv = <export|import> <dir>; the bundle comes in on stdin (import) or out on stdout (export), one JSON line, exit 0.
 // A failure is {"error":CODE} on stdout with exit 0, so ssh's own failure (255) stays distinguishable.
 export const remoteScript = mode => `const fs=require('fs'),path=require('path'),crypto=require('crypto'),L=${JSON.stringify(LIMITS)};`
-  + `const ${{ export: 'exportDir', import: 'importBundle', write: 'writeFileAtomic' }[mode]}=${{ export: exportDir, import: importBundle, write: writeFileAtomic }[mode].toString()};` // only the function this mode runs: the Windows cmd line is short
+  // only the function this mode runs: the Windows cmd line is short. 'mirror' is import that may replace a differing file, so it also carries writeFileAtomic.
+  + `const ${{ export: 'exportDir', import: 'importBundle', mirror: 'importBundle', write: 'writeFileAtomic' }[mode]}=${{ export: exportDir, import: importBundle, mirror: importBundle, write: writeFileAtomic }[mode].toString()};`
+  + (mode === 'mirror' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '')
   + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^DOCS_/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
   + `const dir=process.argv[2],out=r=>process.stdout.write(JSON.stringify({ok:r})+'\\n');`
   + (mode === 'export' ? `try{out(exportDir(fs,path,crypto,dir,L))}catch(e){fail(e)}`
