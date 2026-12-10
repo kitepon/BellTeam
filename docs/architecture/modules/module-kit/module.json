@@ -28,5 +28,23 @@
     "src/aiterm-native.mjs",
     "src/module-locks.mjs",
     "docs/architecture/modules/module-kit/"
+  ],
+  "public": [
+    "src/json-file.mjs",
+    "src/http-response.mjs",
+    "src/runtime-home.mjs",
+    "src/seat-process.mjs",
+    "src/seat-command.mjs",
+    "src/resume-policy.mjs",
+    "src/module-ipc.mjs",
+    "src/module-streams.mjs",
+    "src/module-ready-probe.mjs",
+    "src/runtime-selection.mjs",
+    "src/bot-environment.mjs",
+    "src/module-child-restart.mjs",
+    "src/resume-storage.mjs",
+    "src/resume-pipe.mjs",
+    "src/aiterm-hooks.mjs",
+    "src/aiterm-native.mjs"
   ]
 }
