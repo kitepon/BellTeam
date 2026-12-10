@@ -214,9 +214,10 @@ test('close-only original-ID ownership and same-claim convergence', async t => {
       assert.equal(await f.normalDispatch(async () => f.options.adapters.execution.available()), true)
       assert.equal(f.calls.drains, 0)
       assert.throws(() => f.executor().reserveExchange(), { code: 'MODULE_EXCHANGE_BUSY' })
-      await assert.rejects(f.executor().inspectModuleInstall(f.request.requestId, f.installId, input, f.grant()), { code: 'MODULE_EXCHANGE_BUSY' })
-      await assert.rejects(f.executor().operation(f.request.requestId), { code: 'MODULE_EXCHANGE_BUSY' })
-      await assert.rejects(f.executor().snapshot({ components: [] }), { code: 'MODULE_EXCHANGE_BUSY' })
+      // Ledger reads and writes take turns instead of refusing (update-module-executor.mjs `exclusive`, production 2026-11-08): they wait behind the paused close.
+      const waiting = [f.executor().inspectModuleInstall(f.request.requestId, f.installId, input, f.grant()), f.executor().operation(f.request.requestId), f.executor().snapshot({ components: [] })]
+      const none = Symbol('pending')
+      for (const turn of waiting) assert.equal(await Promise.race([turn.catch(() => 'settled'), new Promise(resolve => setImmediate(() => resolve(none)))]), none)
     } finally { resume.resolve() }
     assert.equal((await closing).resolution.state, 'closed')
     assert.deepEqual(await f.executor().operation(f.request.requestId), f.original)
@@ -262,10 +263,14 @@ test('close-only original-ID ownership and same-claim convergence', async t => {
     const reading = f.executor().operation(f.request.requestId)
     await entered.promise
     try {
-      await assert.rejects(f.executor().inspectModuleInstall(f.request.requestId, f.installId, input, f.grant()), { code: 'MODULE_EXCHANGE_BUSY' })
+      // The close takes its turn behind the mutating read (ledger reads wait, they do not refuse: update-module-executor.mjs `exclusive`).
+      const queued = f.executor().inspectModuleInstall(f.request.requestId, f.installId, input, f.grant())
+      const none = Symbol('pending')
+      assert.equal(await Promise.race([queued.catch(() => 'settled'), new Promise(resolve => setImmediate(() => resolve(none)))]), none)
       assert.equal(f.calls.finalizes, 0)
+      var closeAfterRead = queued
     } finally { resume.resolve() }
-    await reading
+    await reading; await closeAfterRead
     const saved = (await f.read()).operations[0]
     assert.equal(saved.interrupted, false)
     assert.equal(saved.steps[0].jobReport, undefined)
@@ -312,7 +317,8 @@ test('close-only original-ID ownership and same-claim convergence', async t => {
     }
     await assert.rejects(f.close(), { code: 'UPDATE_LEDGER_WRITE_FAILED' })
     assert.equal(f.executor().installReconciliation(f.request.requestId, f.installId).resolution.state, 'unknown')
-    assert.throws(() => f.executor().reserveExchange(), { code: 'UPDATE_LEDGER_WRITE_FAILED' })
+    // Since 0c6e524e0 (stops that protect nothing removed) the exchange is refused by the unfinished operation, not by the write fault.
+    assert.throws(() => f.executor().reserveExchange(), { code: 'MODULE_EXCHANGE_BUSY' })
     assert.equal((await f.executor().operation(f.request.requestId)).phase, 'unknown')
     await rm(f.path, { recursive: true }); await writeFile(f.path, durable, { mode: 0o600 })
     await f.reload()

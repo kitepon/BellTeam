@@ -147,7 +147,8 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       remoteSeatBound = true
     }, error => {
       process.stderr.write(`REMOTE_SEAT_LISTEN_FAILED ${error.code ?? ''}\n`)
-      try { diagnostics?.record({ code: 'REMOTE_SEAT_LISTEN_FAILED', module: 'integration', diagnostic_log: String(error?.code ?? 'UNKNOWN') }) } catch {}
+      // record() answers a promise: a refused report must be contained here, never an unhandled rejection.
+      Promise.resolve().then(() => diagnostics?.record({ code: 'REMOTE_SEAT_LISTEN_FAILED', module: 'integration', diagnostic_log: String(error?.code ?? 'UNKNOWN') })).catch(() => {})
       throw Object.assign(new Error('REMOTE_SEAT_INGRESS_UNAVAILABLE'), { code: 'REMOTE_SEAT_INGRESS_UNAVAILABLE', status: 503, cause: error })
     }).finally(() => { remoteSeatBinding = null })
   services.remoteSeatListener?.bind(ensureRemoteSeatListener)
