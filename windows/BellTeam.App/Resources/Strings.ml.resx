@@ -468,8 +468,8 @@
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>ഈ റൂമിലെ ചർച്ചാവിഷയങ്ങളും ജോലികളും</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>റൂം</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>പങ്കെടുക്കുന്ന അംഗങ്ങൾ</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>പേരോ പദവിയോ ഉപയോഗിച്ച് തിരയുക</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>പദവി</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>പേരോ ചുമതലയോ തിരയുക</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>ചുമതല</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>റൂം മായ്ക്കുക</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>ഉദാ: BellTeam Apple ആപ്പ്</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>തീം നിറം</value></data>
@@ -1123,4 +1123,28 @@
   <data name="Workspace_Title" xml:space="preserve"><value>വർക്ക്‌സ്‌പേസ്</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>വർക്ക്‌സ്‌പേസ് തുറക്കാനായില്ല: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>വർക്ക്‌സ്‌പേസ് തുറക്കുന്നു…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>അംഗീകാരം കാത്ത അപേക്ഷകൾ</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>അംഗീകാരം കാത്ത അപേക്ഷകളില്ല.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} അയച്ച അപേക്ഷ</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>കാരണം: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>അംഗീകരിക്കുക</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>തള്ളുക</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>എല്ലാം അംഗീകരിക്കുക</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>എല്ലാം തള്ളുക</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>പദവികൾ</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>ഇതുവരെ പദവികളില്ല.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>പദവി ചേർക്കുക</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>തിരുത്തുക</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>നീക്കുക</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>പദവി നീക്കണോ?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>“{0}” നീക്കും. ഈ പദവിയിലുള്ള അംഗങ്ങൾക്ക് പിന്നെ പദവിയുണ്ടാകില്ല.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>പേര്</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>ഈ പദവിയുടെ ചട്ടങ്ങൾ</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>റദ്ദാക്കുക</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>ഇല്ല</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>പദവികൾ ലഭ്യമാക്കാനായില്ല.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>മറ്റൊരു മാറ്റം ആദ്യം വന്നു. വിവരങ്ങൾ പുതുക്കി. വീണ്ടും ശ്രമിക്കുക.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>ഈ അപേക്ഷയിൽ നേരത്തേ തീരുമാനമെടുത്തു.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>പദവി</value></data>
 </root>

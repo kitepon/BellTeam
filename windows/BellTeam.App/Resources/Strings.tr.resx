@@ -468,8 +468,8 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Bu odada konuşulacak konular ve yapılacak işler</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Oda</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Katılan üyeler</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Ada veya role göre ara</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Rol</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Ad veya görevle ara</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Görev</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Odayı sil</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Ör. BellTeam Apple uygulaması</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Tema rengi</value></data>
@@ -1123,4 +1123,28 @@ Bunu kurmak istiyorum</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Çalışma Alanı</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Çalışma alanı açılamadı: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Çalışma alanı açılıyor…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Onay bekleyen talepler</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Onay bekleyen talep yok.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Talep sahibi: {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Neden: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Onayla</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Reddet</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Tümünü onayla</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Tümünü reddet</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Unvanlar</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Henüz unvan yok.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Unvan ekle</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Sil</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Unvan silinsin mi?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>«{0}» silinecek. Bu unvanı taşıyan üyeler unvansız kalacak.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Ad</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Unvan kuralları</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Yok</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Unvanlar yüklenemedi.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Başka bir değişiklik yapıldı. Liste yenilendi, tekrar deneyin.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Bu talep zaten sonuçlandı.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Unvan</value></data>
 </root>

@@ -181,6 +181,7 @@ public sealed class ProfileView : StackPanel
         status = new StackPanel(); hero.Children.Add(status);
         // DisplayName is name + position; the hero shows them on two lines, then the presence pill.
         hero.Children.Add(new TextBlock { Text = bot.Name, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = InspectorUi.Ink, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
+        if (bot.JobTitle is { } jobTitle) hero.Children.Add(new TextBlock { Text = jobTitle.Name, FontSize = 14, Foreground = InspectorUi.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
         if (bot.Position.Length != 0) hero.Children.Add(new TextBlock { Text = bot.Position, FontSize = 14, Foreground = InspectorUi.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
         var presence = SettingsUi.Badge(bot.Online ? AppStrings.ProfileView_Hero_3 : AppStrings.ProfileView_Hero_4, bot.Online ? SettingsTone.Green : SettingsTone.Gray, "\uEA3B"); presence.HorizontalAlignment = HorizontalAlignment.Left; presence.Margin = new Thickness(0, 10, 0, 0);
         hero.Children.Add(presence);

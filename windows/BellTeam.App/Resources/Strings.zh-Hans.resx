@@ -468,8 +468,8 @@
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>在此房间讨论的事项和推进的工作</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>房间</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>参与成员</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>按姓名或职位搜索</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>职位</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>按姓名或职责搜索</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>职责</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>删除房间</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>例：BellTeam Apple 应用</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>主题色</value></data>
@@ -1123,4 +1123,28 @@
   <data name="Workspace_Title" xml:space="preserve"><value>工作区</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>无法打开工作区: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>正在打开工作区…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>待审批申请</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>暂无待审批申请。</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0}的申请</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>原因: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>批准</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>驳回</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>全部批准</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>全部驳回</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>职务列表</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>暂无职务。</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>添加职务</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>编辑</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>删除此职务？</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>将删除“{0}”。该职务的成员将不再有职务。</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>名称</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>此职务的规则</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>无</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>无法加载职务。{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>已有其他更改。已重新加载，请重试。</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>此申请已处理。</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>职务</value></data>
 </root>

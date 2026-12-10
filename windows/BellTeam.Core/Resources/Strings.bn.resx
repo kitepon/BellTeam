@@ -1062,19 +1062,19 @@
 
 প্রোফাইল
 
-পদ
+দায়িত্ব
 {2}
 
-পটভূমি・চেহারা・সম্পর্ক
+পটভূমি, চেহারা ও সম্পর্ক
 {3}
 
-ব্যক্তিত্ব・ভাবনা
+স্বভাব ও চিন্তাধারা
 {4}
 
 কথার ধরন
 {5}
 
-দায়িত্ব
+দায়িত্বের কাজ
 {6}
 
 AI
@@ -1136,4 +1136,6 @@ AI-এর ধরন: {7}
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>সিটের মেমরি ও কনটেইনারের মেমরি সীমা ঠিক করুন।</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>সব মডেল</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>তৃতীয় পক্ষের মডেল</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>পদ</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>পদভেদে নিয়ম ও পদ বদলের আবেদন</value></data>
 </root>

@@ -44,7 +44,11 @@ public sealed record Bot
     public string ProfileText { get; init; } = "";
     public string Personality { get; init; } = "";
     public string SpeechStyle { get; init; } = "";
+    // Same value as Assignment on a server that has job titles; old servers send only this.
     public string Position { get; init; } = "";
+    // Absent on a server that predates job titles (members/job-titles.md): "" / null = none.
+    public string JobTitleId { get; init; } = "";
+    public JobTitleRef? JobTitle { get; init; }
     public string Role { get; init; } = "";
     public bool Online { get; init; }
     public bool FastMode { get; init; }

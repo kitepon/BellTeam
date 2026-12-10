@@ -420,7 +420,7 @@ public sealed class EditorTests
             Assert.Contains(Texts(editor), text => text.Text == "参加メンバー（1人）"); Assert.Equal(new[] { "ベル 開発を外す" }, Tapped());
             // The others stay folded until the owner opens the list or searches (the count is the others only).
             Assert.Contains(Buttons(editor), button => System.Windows.Automation.AutomationProperties.GetName(button) == "すべてのメンバーから選ぶ（2人）");
-            var search = Named<TextBox>(editor, "名前や役職で探す");
+            var search = Named<TextBox>(editor, "名前や担当で探す");
             search.Text = "調査"; Assert.Equal(new[] { "ベル 開発を外す", "ミカ 調査担当を加える" }, Tapped());
             search.Text = "ZZZ"; Assert.Equal(new[] { "ベル 開発を外す" }, Tapped()); Assert.Contains(Texts(editor), text => text.Text == "見つかりません");
             search.Text = ""; Assert.Contains(Buttons(editor), button => System.Windows.Automation.AutomationProperties.GetName(button) == "すべてのメンバーから選ぶ（2人）");

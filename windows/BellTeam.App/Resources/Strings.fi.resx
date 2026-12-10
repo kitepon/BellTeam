@@ -468,8 +468,8 @@ Myös ilmoitusten lopetus epäonnistui. {0}</value></data>
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Huoneen keskusteluaiheet ja työt</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Huone</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Osallistujat</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Hae nimellä tai roolilla</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Rooli</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Hae nimellä tai tehtävällä</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Tehtävä</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Poista huone</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Esim. BellTeam Apple -sovellus</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Teemaväri</value></data>
@@ -1123,4 +1123,28 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Työtila</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Työtilaa ei voitu avata: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Avataan työtilaa…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Odottavat hakemukset</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Ei odottavia hakemuksia.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Hakija: {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Syy: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Hyväksy</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Hylkää</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Hyväksy kaikki</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Hylkää kaikki</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Nimikkeet</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Ei vielä nimikkeitä.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Lisää nimike</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Muokkaa</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Poista</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Poistetaanko nimike?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Nimike ”{0}” poistetaan. Sen käyttäjät jäävät ilman nimikettä.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Nimi</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Nimikkeen säännöt</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Peruuta</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Ei mitään</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Nimikkeiden lataus epäonnistui.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Toinen muutos ehti ensin. Tiedot ladattiin uudelleen. Yritä uudelleen.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Hakemus on jo käsitelty.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Nimike</value></data>
 </root>

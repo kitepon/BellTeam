@@ -468,8 +468,8 @@ Nie udało się też zakończyć obsługi powiadomień. {0}</value></data>
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Tematy rozmów i zadania w pokoju</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Pokój</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Członkowie pokoju</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Szukaj po nazwie lub roli</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Rola</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Nazwa lub zadania</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Zadania</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Usuń pokój</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Np. aplikacja BellTeam na Apple</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Kolor motywu</value></data>
@@ -1123,4 +1123,28 @@ Chcę to skonfigurować</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Obszar roboczy</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Nie udało się otworzyć obszaru roboczego: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Otwieranie obszaru roboczego…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Wnioski do zatwierdzenia</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Brak wniosków do zatwierdzenia.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Wniosek od {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Powód: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Zatwierdź</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Odrzuć</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Zatwierdź wszystkie</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Odrzuć wszystkie</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Stanowiska</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Brak stanowisk.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Dodaj stanowisko</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Edytuj</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Usuń</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Usunąć stanowisko?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Stanowisko „{0}” zostanie usunięte. Jego członkowie pozostaną bez stanowiska.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Nazwa</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Zasady stanowiska</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Anuluj</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Brak</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Nie udało się wczytać stanowisk.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>W międzyczasie zapisano inną zmianę. Dane odświeżono. Spróbuj ponownie.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Ten wniosek już rozpatrzono.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Stanowisko</value></data>
 </root>

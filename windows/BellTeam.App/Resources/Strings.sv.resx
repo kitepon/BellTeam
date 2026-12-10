@@ -468,8 +468,8 @@ Det gick heller inte att slutföra avstängningen av aviseringarna. {0}</value><
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Vad ni diskuterar och arbetar med här</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Rum</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Deltagare</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Sök på namn eller roll</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Roll</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Sök på namn eller ansvar</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Ansvar</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Ta bort rum</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>T.ex. BellTeams Apple-app</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Temafärg</value></data>
@@ -1123,4 +1123,28 @@ Jag vill sätta upp det här</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Arbetsyta</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Kunde inte öppna arbetsytan: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Öppnar arbetsytan…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Väntande ansökningar</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Inga väntande ansökningar.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Ansökan från {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Skäl: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Godkänn</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Avslå</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Godkänn alla</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Avslå alla</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Roller</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Inga roller än.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Lägg till roll</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Redigera</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Ta bort</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Ta bort rollen?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>”{0}” tas bort. Medlemmar med den rollen blir utan roll.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Namn</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Rollens regler</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Ingen</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Kunde inte läsa in rollerna. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>En annan ändring hann före. Listan har lästs in på nytt. Försök igen.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Ansökan är redan avgjord.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Roll</value></data>
 </root>

@@ -468,8 +468,8 @@ Também houve falha ao encerrar as notificações. {0}</value></data>
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Assuntos a discutir e tarefas da sala</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Sala</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Participantes</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Buscar por nome ou cargo</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Cargo</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Buscar por nome ou função</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Função</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Excluir sala</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Ex.: app BellTeam para Apple</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Cor do tema</value></data>
@@ -1123,4 +1123,28 @@ Quero configurar isso</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Espaço de trabalho</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Não foi possível abrir o espaço de trabalho: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Abrindo o espaço de trabalho…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Pedidos pendentes</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Nenhum pedido pendente.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Pedido de {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Motivo: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Aprovar</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Rejeitar</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Aprovar todos</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Rejeitar todos</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Cargos</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Ainda não há cargos.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Novo cargo</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Excluir</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Excluir cargo?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>O cargo “{0}” será excluído. Seus membros ficarão sem cargo.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Nome</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Regras do cargo</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Nenhum</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Falha ao carregar os cargos.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Outra alteração foi feita antes. Os dados foram recarregados. Tente novamente.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Já houve uma decisão sobre este pedido.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Cargo</value></data>
 </root>

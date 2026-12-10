@@ -1062,23 +1062,23 @@
 
 Profil
 
-Unvan
+Görev
 {2}
 
 Geçmiş, görünüm ve ilişkiler
 {3}
 
-Kişilik ve düşünce
+Kişilik ve düşünce tarzı
 {4}
 
-Konuşma tarzı
+Üslup
 {5}
 
-Sorumlu olduğu işler
+Sorumluluklar
 {6}
 
-AI
-AI türü: {7}
+Yapay zekâ
+Tür: {7}
 Model: {8}</value></data>
   <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
 
@@ -1136,4 +1136,6 @@ Katılımcılar
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Koltukların kullanacağı belleği ve konteyner bellek sınırını belirleyin.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>Tüm modeller</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Üçüncü taraf modelleri</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Unvanlar</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Unvan kuralları ve değişiklik talepleri</value></data>
 </root>

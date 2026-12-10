@@ -97,7 +97,7 @@ public sealed partial class SettingsWindow : EditorWindow
             await (page switch
             {
                 SettingsPage.Profile => ProfilePageAsync(token), SettingsPage.Ai => AiPageAsync(token), SettingsPage.Summary => SummaryPageAsync(token), SettingsPage.Terminals => TerminalsPageAsync(token), SettingsPage.Exclusions => ExclusionsPageAsync(token),
-                SettingsPage.OnePassword => OnePasswordPageAsync(token), SettingsPage.Notifications => NotificationsPageAsync(token), SettingsPage.Rules => RulesPageAsync(token), SettingsPage.RatchetRules => RatchetRulesPageAsync(token),
+                SettingsPage.OnePassword => OnePasswordPageAsync(token), SettingsPage.Notifications => NotificationsPageAsync(token), SettingsPage.Rules => RulesPageAsync(token), SettingsPage.RatchetRules => RatchetRulesPageAsync(token), SettingsPage.JobTitles => JobTitlesPageAsync(token),
                 SettingsPage.Integrations or SettingsPage.Features => IntegrationsPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token), SettingsPage.Memory => MemoryPageAsync(token),
                 SettingsPage.Connection => ConnectionPageAsync(token), SettingsPage.Display => DisplayPageAsync(token), SettingsPage.Billing => BillingPage(), SettingsPage.Update => UpdatePageAsync(), SettingsPage.About => AboutPage(), _ => StopPageAsync(token)
             });
@@ -192,6 +192,7 @@ public sealed partial class SettingsWindow : EditorWindow
         SettingsPage.Notifications => notifications is null ? new(SettingsPageInfo.Detail(page)) : SettingsSummary.Notifications(notifications.Enabled ? NotificationState.Registered : NotificationState.Unregistered, failed: notifications.Error is not null),
         SettingsPage.Rules => SettingsSummary.Rules(rulesText, rulesUnreadable),
         SettingsPage.RatchetRules => new(SettingsPageInfo.Detail(page)),
+        SettingsPage.JobTitles => new(SettingsPageInfo.Detail(page)),
         SettingsPage.Integrations or SettingsPage.Features => SettingsSummary.Integrations(features ?? []),
         SettingsPage.Advanced => SettingsSummary.Advanced(exclusions, exclusionsUnreadable, features ?? []),
         SettingsPage.Connection => new(ServerHost),

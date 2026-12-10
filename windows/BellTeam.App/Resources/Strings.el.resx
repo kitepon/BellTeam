@@ -468,8 +468,8 @@
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Θέματα συζήτησης και εργασίες του δωματίου</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Δωμάτιο</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Μέλη δωματίου</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Αναζήτηση με όνομα ή ρόλο</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Ρόλος</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Όνομα ή αρμοδιότητα</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Αρμοδιότητα</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Διαγραφή δωματίου</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Π.χ. εφαρμογή BellTeam για Apple</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Χρώμα θέματος</value></data>
@@ -1123,4 +1123,28 @@
   <data name="Workspace_Title" xml:space="preserve"><value>Χώρος εργασίας</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Αποτυχία ανοίγματος του χώρου εργασίας: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Άνοιγμα χώρου εργασίας…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Αιτήματα προς έγκριση</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Κανένα αίτημα προς έγκριση.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Αίτημα από {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Λόγος: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Έγκριση</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Απόρριψη</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Έγκριση όλων</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Απόρριψη όλων</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Ρόλοι</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη ρόλοι.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Νέος ρόλος</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Διαγραφή ρόλου;</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Ο ρόλος «{0}» θα διαγραφεί. Τα μέλη του θα μείνουν χωρίς ρόλο.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Κανόνες ρόλου</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Κανένας</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Αποτυχία φόρτωσης ρόλων.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Έγινε άλλη αλλαγή. Τα δεδομένα ανανεώθηκαν. Δοκιμάστε ξανά.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Έχει ήδη ληφθεί απόφαση για αυτό το αίτημα.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Ρόλος</value></data>
 </root>

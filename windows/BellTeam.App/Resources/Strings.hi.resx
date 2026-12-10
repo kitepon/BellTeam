@@ -468,8 +468,8 @@
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>इस रूम में चर्चा के विषय और काम</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>रूम</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>शामिल सदस्य</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>नाम या पद से खोजें</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>पद</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>नाम या काम से खोजें</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>काम</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>रूम हटाएँ</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>जैसे: BellTeam Apple ऐप</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>थीम का रंग</value></data>
@@ -1123,4 +1123,28 @@
   <data name="Workspace_Title" xml:space="preserve"><value>वर्कस्पेस</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>वर्कस्पेस नहीं खुल सका: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>वर्कस्पेस खुल रहा है…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>मंज़ूरी के लिए अनुरोध</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>मंज़ूरी के लिए कोई अनुरोध नहीं है।</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} का अनुरोध</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>कारण: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>मंज़ूर</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>नामंज़ूर</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>सब मंज़ूर</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>सब नामंज़ूर</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>पदों की सूची</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>अभी कोई पद नहीं है।</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>पद जोड़ें</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>बदलें</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>हटाएँ</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>पद हटाएँ?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>«{0}» हट जाएगा। इस पद के सदस्य बिना पद के रह जाएँगे।</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>नाम</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>इस पद के नियम</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>रद्द करें</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>कोई नहीं</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>पद लोड नहीं हो सके।{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>पहले ही एक और बदलाव हो गया। सूची फिर से लोड हो गई है, दोबारा कोशिश करें।</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>इस अनुरोध पर फ़ैसला हो चुका है।</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>पद</value></data>
 </root>

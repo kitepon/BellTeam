@@ -1062,19 +1062,19 @@
 
 個人資料
 
-職稱
+職責
 {2}
 
-背景・外觀・關係
+背景、外貌與關係
 {3}
 
-個性・思維
+性格與想法
 {4}
 
-語氣
+說話語氣
 {5}
 
-負責的工作
+負責工作
 {6}
 
 AI
@@ -1136,4 +1136,6 @@ AI 類型: {7}
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>設定席位使用的記憶體與容器記憶體上限。</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>所有模型</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>第三方模型</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>職位</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>各職位的規則與變更申請</value></data>
 </root>

@@ -1062,16 +1062,16 @@
 
 Profil
 
-Funcție
+Rol
 {2}
 
-Context, aspect și relații
+Trecut, aspect, relații
 {3}
 
 Personalitate și gândire
 {4}
 
-Stil de vorbire
+Ton
 {5}
 
 Sarcini
@@ -1136,4 +1136,6 @@ Membri participanți
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Stabiliți memoria pentru locuri și limita de memorie a containerului.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>Toate modelele</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modele de la terți</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Funcții</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Reguli pe funcții și cereri de schimbare</value></data>
 </root>

@@ -468,8 +468,8 @@ Kunne heller ikke afslutte notifikationerne korrekt. {0}</value></data>
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Emner og opgaver i rummet</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Rum</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Deltagere</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Søg på navn eller rolle</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Rolle</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Søg på navn eller ansvar</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Ansvar</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Slet rum</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Fx BellTeam til Apple</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Temafarve</value></data>
@@ -1123,4 +1123,28 @@ Jeg vil gerne sætte det op</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Arbejdsområde</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Arbejdsområdet kunne ikke åbnes: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Åbner arbejdsområdet…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Ansøgninger til godkendelse</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Ingen ansøgninger afventer godkendelse.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Ansøgning fra {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Grund: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Godkend</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Afvis</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Godkend alle</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Afvis alle</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Titler</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Ingen titler endnu.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Tilføj titel</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Rediger</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Slet</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Slet titlen?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>»{0}« slettes. Medlemmer med denne titel mister den.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Navn</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Regler for titlen</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Annuller</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Ingen</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Kunne ikke hente titler. {0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>En anden ændring kom først. Listen er genindlæst. Prøv igen.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Ansøgningen er allerede afgjort.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Titel</value></data>
 </root>

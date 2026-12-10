@@ -1062,19 +1062,19 @@
 
 प्रोफाइल
 
-पद
+भूमिका
 {2}
 
-पार्श्वभूमी, रूप आणि नाते
+पार्श्वभूमी, रूप व नाती
 {3}
 
-स्वभाव आणि विचार
+स्वभाव व विचार
 {4}
 
-बोलण्याची शैली
+बोलण्याची ढब
 {5}
 
-जबाबदारीचे काम
+कामे
 {6}
 
 AI
@@ -1136,4 +1136,6 @@ AI प्रकार: {7}
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>सीटसाठी मेमरी आणि कंटेनरची मेमरी मर्यादा ठरवा.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>सर्व मॉडेल</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>तृतीय-पक्ष मॉडेल</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>पदे</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>पदनिहाय नियम व बदलाचा अर्ज</value></data>
 </root>

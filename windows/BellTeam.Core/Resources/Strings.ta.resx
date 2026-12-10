@@ -1062,24 +1062,24 @@
 
 சுயவிவரம்
 
-பதவி
+பொறுப்பு
 {2}
 
-பின்னணி · தோற்றம் · உறவு
+பின்னணி, தோற்றம், உறவுகள்
 {3}
 
-ஆளுமை · சிந்தனை
+குணம், சிந்தனை
 {4}
 
-பேச்சு முறை
+பேச்சு நடை
 {5}
 
-பொறுப்புகள்
+பணிகள்
 {6}
 
 AI
 AI வகை: {7}
-மாடல்: {8}</value></data>
+மாதிரி: {8}</value></data>
   <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
 
 இந்த அறையில் பகிரும் பணி
@@ -1136,4 +1136,6 @@ AI வகை: {7}
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>இருக்கைகளுக்கான நினைவகத்தையும் கொள்கலன் நினைவக வரம்பையும் அமைக்கவும்.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>எல்லா மாதிரிகளும்</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>மூன்றாம் தரப்பு மாதிரிகள்</value></data>
+  <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>பதவிகள்</value></data>
+  <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>பதவி விதிகளும் மாற்றக் கோரிக்கையும்</value></data>
 </root>

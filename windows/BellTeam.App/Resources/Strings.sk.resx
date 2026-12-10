@@ -468,8 +468,8 @@ Nepodarilo sa ani dokončiť vypínanie oznámení. {0}</value></data>
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Témy a úlohy v miestnosti</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Miestnosť</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Členovia miestnosti</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Hľadať podľa mena či funkcie</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Funkcia</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Meno alebo agenda</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Agenda</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Odstrániť miestnosť</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Napr. aplikácia BellTeam pre Apple</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Farba motívu</value></data>
@@ -1123,4 +1123,28 @@ Chcem to nastaviť</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Pracovný priestor</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Pracovný priestor sa nepodarilo otvoriť: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Pracovný priestor sa otvára…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Čakajúce žiadosti</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Žiadne žiadosti na schválenie.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Žiadosť od {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Dôvod: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Schváliť</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Zamietnuť</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Schváliť všetky</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Zamietnuť všetky</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Zoznam funkcií</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Zatiaľ žiadne funkcie.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Pridať funkciu</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Upraviť</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Zmazať</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Zmazať funkciu?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>Funkcia „{0}“ sa zmaže. Jej členovia zostanú bez funkcie.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Názov</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Pravidlá funkcie</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Zrušiť</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Žiadna</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Funkcie sa nepodarilo načítať.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Medzitým nastala iná zmena. Údaje sa obnovili. Skúste to znova.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>O tejto žiadosti sa už rozhodlo.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Funkcia</value></data>
 </root>

@@ -23,6 +23,8 @@ public sealed record BotSettings
     // members C1: null = this BellTeam predates the fields (never sent); "" = this BellTeam's own seat.
     public string? TerminalId { get; init; }
     public string? ProjectRoot { get; init; }
+    // Read only (members/job-titles.md): null = a server without job titles; changed only through PUT /api/bots/:id/job-title, so Fields() never sends it.
+    public string? JobTitleId { get; init; }
     [JsonIgnore] public BotSettings Normalized => this with { Name = Name.Trim(), Position = Position.Trim(), Model = Model.Trim(), ReasoningEffort = ReasoningEffort.Trim(), ProfileText = TextContent.Normalize(ProfileText), Personality = TextContent.Normalize(Personality), SpeechStyle = TextContent.Normalize(SpeechStyle), Role = TextContent.Normalize(Role) };
     public Dictionary<string, object?> Fields()
     {

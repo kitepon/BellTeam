@@ -167,6 +167,7 @@ public sealed class MemberEditorView : EditorFormView
     private bool deletionUnconfirmed;
     private TextBox name = null!, position = null!, profile = null!, personality = null!, speech = null!, role = null!;
     private ComboBox color = null!;
+    private ComboBox? jobTitle;
     private ModelPicker models = null!;
     private AvatarPicker? avatar;
     private BotImageFields? small, large;
@@ -207,6 +208,19 @@ public sealed class MemberEditorView : EditorFormView
         catch (Exception error) { loading.Text = UserError.Text(error); loading.Foreground = Red; }
     }
 
+    private async Task LoadJobTitlesAsync(ManagementApi api)
+    {
+        try
+        {
+            var titles = (await JobTitles.ListAsync(api.Api, Token)).Titles; Token.ThrowIfCancellationRequested();
+            var current = original.JobTitleId ?? "";
+            var options = new List<FormOption> { new("", AppStrings.JobTitles_None) }; options.AddRange(titles.Select(title => new FormOption(title.Id, title.Name)));
+            jobTitle!.ItemsSource = options; jobTitle.SelectedValue = current; jobTitle.IsEnabled = true;
+            jobTitle.SelectionChanged += (_, _) => Edited();
+        }
+        catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
+        catch (Exception error) { errorText = JobTitleText.Error(error); RenderNotices(); }
+    }
     private void Build(ManagementApi api)
     {
         var edited = new Action(Edited);
@@ -220,7 +234,10 @@ public sealed class MemberEditorView : EditorFormView
             avatar.Chosen += chosen => { small = chosen.Selection is { } selection ? BotImageFields.From(AvatarVariant.Small, selection) : small; Edited(); RenderImages(); };
             member.Add(Row(avatar, 0));
         }
-        member.Add(nameField.Row); member.Add(positionField.Row); member.Add(Labeled(AppStrings.MemberEditors_Build_5, color));
+        member.Add(nameField.Row); member.Add(positionField.Row);
+        // A job title is changed with PUT /api/bots/:id/job-title, never in the profile save; shown only for a saved member on a server that has them.
+        if (id is not null && original.JobTitleId is not null) { jobTitle = Popup(AppStrings.MemberEditors_JobTitle, [new("", AppStrings.JobTitles_None)], ""); jobTitle.IsEnabled = false; member.Add(Labeled(AppStrings.MemberEditors_JobTitle, jobTitle)); InitialLoads.Add(LoadJobTitlesAsync(api)); }
+        member.Add(Labeled(AppStrings.MemberEditors_Build_5, color));
         if (id is not null && workspace.MemberEntry(id) is { } opened) Form.Children.Add(Header(opened));
         name.TextChanged += (_, _) => { avatar?.SetIdentity(name.Text, (string?)color.SelectedValue ?? "violet"); SyncHeader(); Edited(); }; position.TextChanged += (_, _) => { SyncHeader(); Edited(); };
         color.SelectionChanged += (_, _) => { avatar?.SetIdentity(name.Text, (string?)color.SelectedValue ?? "violet"); Edited(); };
@@ -388,6 +405,14 @@ public sealed class MemberEditorView : EditorFormView
             var api = workspace.Management;
             errorText = null; outcome = null; outcomeError = null; submitted = []; RenderNotices();
             if (string.IsNullOrWhiteSpace(name.Text)) { errorText = EditorText.NameRequired; RenderNotices(); return; }
+            var chosenTitle = jobTitle is { IsEnabled: true } ? (string?)jobTitle.SelectedValue ?? "" : null;
+            var titleChanged = id is not null && chosenTitle is not null && chosenTitle != (original.JobTitleId ?? "");
+            if (titleChanged)
+            {
+                try { await JobTitles.AssignAsync(api.Api, id!, chosenTitle!, Token); original = original with { JobTitleId = chosenTitle }; }
+                catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
+                catch (Exception error) { errorText = JobTitleText.Error(error); RenderNotices(); return; }
+            }
             BotSettings edited;
             try { edited = models.Apply(original with { Name = name.Text, Position = position.Text, ProfileText = profile.Text, Personality = personality.Text, SpeechStyle = speech.Text, Role = role.Text, Color = (string?)color.SelectedValue ?? original.Color }); }
             catch (ArgumentException invalid) { errorText = invalid.Message; RenderNotices(); return; }
@@ -396,7 +421,7 @@ public sealed class MemberEditorView : EditorFormView
             if (terminal.BindingAvailable) edited = edited with { TerminalId = terminal.TerminalId };
             if (id is null) { await CreateAsync(api, edited); return; }
             submitted = edited.ChangesFrom(original); submittedSettings = edited;
-            if (submitted.Count == 0) { Close(); return; }
+            if (submitted.Count == 0) { if (titleChanged) await workspace.RefreshManagementAsync(); Close(); return; }
             BotSettingsResponse saved;
             try { saved = await api.SaveBotAsync(id, submitted, Token); }
             catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }

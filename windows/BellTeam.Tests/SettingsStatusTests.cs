@@ -207,10 +207,10 @@ public sealed class SettingsStatusTests
     [Fact]
     public void PagesKeepTheMacOrderAndWording()
     {
-        Assert.Equal(19, Enum.GetValues<SettingsPage>().Length);
+        Assert.Equal(20, Enum.GetValues<SettingsPage>().Length);
         Assert.Equal("メモリ制御", SettingsPage.Memory.Title()); // a sub-page of 詳細設定, not a row of the list
         Assert.DoesNotContain(SettingsPage.Memory, SettingsPages.Groups.SelectMany(group => group));
-        Assert.Equal(["チームの決まり", "禁止ルール"], SettingsPages.Groups[0].Select(SettingsPages.Title));
+        Assert.Equal(["チームの決まり", "禁止ルール", "役職"], SettingsPages.Groups[0].Select(SettingsPages.Title));
         Assert.Equal(["AIの認証と切替", "チーム補助AI", "端末"], SettingsPages.Groups[1].Select(SettingsPages.Title));
         Assert.Equal([SettingsPage.Stop], SettingsPages.Groups[^1]);
         Assert.Equal("全員のAIの動作をまとめて止める", SettingsPage.Stop.Detail());
@@ -286,7 +286,7 @@ public sealed class SettingsStatusTests
         var sections = SettingsPages.Sections;
         Assert.Equal(7, sections.Count);
         Assert.Equal(["あなたとチーム", "AIとメンバー", "通知と表示", "接続と外部連携", "サーバー管理", "アカウントと端末引き継ぎ", null], sections.Select(s => s.Heading));
-        Assert.Equal([SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules], sections[0].Pages);
+        Assert.Equal([SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules, SettingsPage.JobTitles], sections[0].Pages);
         Assert.Equal([SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals], sections[1].Pages);
         Assert.Equal([SettingsPage.Notifications, SettingsPage.Display], sections[2].Pages);
         Assert.Equal([SettingsPage.Connection, SettingsPage.Integrations], sections[3].Pages);

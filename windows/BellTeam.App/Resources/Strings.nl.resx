@@ -468,8 +468,8 @@ Meldingen afsluiten is ook mislukt. {0}</value></data>
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>Wat je hier bespreekt en oppakt</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>Ruimte</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>Deelnemers</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Zoek op naam of functie</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Functie</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Zoek op naam of taak</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Taak</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>Ruimte verwijderen</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>Bijv. BellTeam-app voor Apple</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>Themakleur</value></data>
@@ -1123,4 +1123,28 @@ Dit wil ik instellen</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Werkruimte</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>De werkruimte kon niet worden geopend: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>Werkruimte openen…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>Open aanvragen</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>Geen open aanvragen.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>Aanvraag van {0}</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>Reden: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>Goedkeuren</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>Afwijzen</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>Alles goedkeuren</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>Alles afwijzen</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>Functies</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>Nog geen functies.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>Functie toevoegen</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>Bewerken</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>Verwijderen</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>Functie verwijderen?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>‘{0}’ wordt verwijderd. Leden met deze functie hebben daarna geen functie meer.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>Naam</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>Functieregels</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>Geen</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>Laden van functies mislukt.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>Er was al een andere wijziging. De lijst is vernieuwd. Probeer het opnieuw.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>Over deze aanvraag is al beslist.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Functie</value></data>
 </root>

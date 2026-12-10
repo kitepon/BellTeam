@@ -468,8 +468,8 @@
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>આ રૂમમાં ચર્ચાના વિષયો અને કરવાનાં કામ</value></data>
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>રૂમ</value></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>જોડાયેલા સભ્યો</value></data>
-  <data name="MemberEditors_Build_25" xml:space="preserve"><value>નામ કે પદથી શોધો</value></data>
-  <data name="MemberEditors_Build_3" xml:space="preserve"><value>પદ</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>નામ કે જવાબદારીથી શોધો</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>જવાબદારી</value></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>રૂમ કાઢો</value></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>દા.ત. BellTeam Apple ઍપ</value></data>
   <data name="MemberEditors_Build_5" xml:space="preserve"><value>થીમનો રંગ</value></data>
@@ -1123,4 +1123,28 @@
   <data name="Workspace_Title" xml:space="preserve"><value>વર્કસ્પેસ</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>વર્કસ્પેસ ખોલી શકાયું નહીં: {0}</value></data>
   <data name="Workspace_Opening" xml:space="preserve"><value>વર્કસ્પેસ ખૂલી રહ્યું છે…</value></data>
+  <data name="JobTitles_Requests" xml:space="preserve"><value>મંજૂરી બાકી હોય તેવી અરજીઓ</value></data>
+  <data name="JobTitles_NoRequests" xml:space="preserve"><value>કોઈ અરજીની મંજૂરી બાકી નથી.</value></data>
+  <data name="JobTitles_RequestFrom" xml:space="preserve"><value>{0} તરફથી અરજી</value></data>
+  <data name="JobTitles_Reason" xml:space="preserve"><value>કારણ: {0}</value></data>
+  <data name="JobTitles_Affected" xml:space="preserve"><value>{0}：{1} → {2}</value></data>
+  <data name="JobTitles_Approve" xml:space="preserve"><value>મંજૂર કરો</value></data>
+  <data name="JobTitles_Reject" xml:space="preserve"><value>નકારો</value></data>
+  <data name="JobTitles_ApproveAll" xml:space="preserve"><value>બધી મંજૂર કરો</value></data>
+  <data name="JobTitles_RejectAll" xml:space="preserve"><value>બધી નકારો</value></data>
+  <data name="JobTitles_List" xml:space="preserve"><value>પદોની યાદી</value></data>
+  <data name="JobTitles_Empty" xml:space="preserve"><value>હજુ કોઈ પદ નથી.</value></data>
+  <data name="JobTitles_Add" xml:space="preserve"><value>પદ ઉમેરો</value></data>
+  <data name="JobTitles_Edit" xml:space="preserve"><value>ફેરફાર કરો</value></data>
+  <data name="JobTitles_Delete" xml:space="preserve"><value>કાઢી નાખો</value></data>
+  <data name="JobTitles_DeleteTitle" xml:space="preserve"><value>પદ કાઢી નાખવું?</value></data>
+  <data name="JobTitles_DeleteMessage" xml:space="preserve"><value>«{0}» કાઢી નાખવામાં આવશે. આ પદના સભ્યોનું પદ દૂર થશે.</value></data>
+  <data name="JobTitles_Name" xml:space="preserve"><value>નામ</value></data>
+  <data name="JobTitles_Rules" xml:space="preserve"><value>આ પદના નિયમો</value></data>
+  <data name="JobTitles_Cancel" xml:space="preserve"><value>રદ કરો</value></data>
+  <data name="JobTitles_None" xml:space="preserve"><value>કોઈ નહીં</value></data>
+  <data name="JobTitles_ReadFailed" xml:space="preserve"><value>પદો લોડ થઈ શક્યાં નહીં.{0}</value></data>
+  <data name="JobTitles_Changed" xml:space="preserve"><value>બીજો ફેરફાર પહેલાં થઈ ગયો. માહિતી ફરી લોડ થઈ છે. ફરી પ્રયાસ કરો.</value></data>
+  <data name="JobTitles_Decided" xml:space="preserve"><value>આ અરજીનો નિર્ણય થઈ ચૂક્યો છે.</value></data>
+  <data name="MemberEditors_JobTitle" xml:space="preserve"><value>પદ</value></data>
 </root>
