@@ -818,3 +818,28 @@ flowchart LR
 | PATH on a Linux/macOS terminal | the non-interactive ssh shell of a terminal gets `$HOME/.local/lib/node-v24/bin` and `$HOME/.local/bin` after the user's own PATH, next to the Homebrew dirs, so the `node` script runs on rabbit-linux (measured: node only under `~/.local/lib/node-v24/bin`, so every docs transfer there was `DOCS_NODE_UNAVAILABLE`) |
 
 Impact (function map / DFD): `connection.toolsMirror` (new) reads the container tool folder and the terminal's mirror; writes only `<workspaceRoot>/shared/tools/<toolId>` on that terminal; failure leaves the previous mirror (per-file atomic, idempotent on rerun). `docs-sync.importBundle` gains an optional `replace` flag (default off; `docs.sync` receipts and its terminal script mode `import` keep their shape). The Windows `mirror` line measured 5358 chars and ran on fox-windows (PowerShell 7, empty bundle, exit 0), under the cmd limit of 8191. `remote-process.runRemote` PATH line gains two dirs for the command `node`. State owner: terminals; no new store.
+
+## Isolated `CODEX_HOME` for remote Codex seats
+
+Prevents a host user's personal `~/.codex/AGENTS.md` (or `AGENTS.override.md`) from leaking into BellTeam remote Codex seats or consuming Codex's 32 KiB `project_doc_max_bytes` budget ahead of `<workspaceRoot>/bots/<botId>/AGENTS.md`, while preserving the host's personal `~/.codex` untouched and keeping Codex authentication, config, and session transcripts (`sessions/`) shared.
+
+```mermaid
+flowchart LR
+  Exec["execution RemoteSeats.prepare"] -->|"target({terminalId, memberId, projectRoot, harness: codex-cli|codex-machine, workspaceRevision?})"| Target["terminals connection.targetNow"]
+  Target -->|"pinned ssh: node -e script codex-home <workspaceRoot>/codex-home"| Host["terminal filesystem: <workspaceRoot>/codex-home"]
+  Host -->|"symlink (POSIX) / junction+hardlink-or-copy (Windows) ~/.codex/* except AGENTS.md & AGENTS.override.md"| CodexHome["isolated CODEX_HOME (auth.json, config.toml, sessions/, ...; no global AGENTS)"]
+  Target -->|"terminal, cwd, accountOwner, codexHome / TERMINAL_UNAVAILABLE"| Exec
+```
+
+| Item | Contract |
+| --- | --- |
+| Trigger & scope | In `connection.targetNow`, when `harness` is `codex-cli` or `codex-machine` and `native.runRemote` is available with a pinned `remote`, Terminals runs `docs-sync.mjs` (`codex-home` mode) against `<workspaceRoot>/codex-home` before returning the target. Non-Codex harnesses are untouched |
+| Mirroring rules | Creates `<workspaceRoot>/codex-home`, actively removes `AGENTS.md` and `AGENTS.override.md` inside it, and mirrors every other top-level entry from `os.homedir()/.codex`: directories as symlinks on POSIX or directory junctions on Windows (no Admin/Developer Mode needed, so `sessions/` writes directly to `~/.codex/sessions` for Aiterm transcript read and resume); files as symlinks on POSIX or hardlinks (falling back to mtime-checked copy on cross-drive `EXDEV`/`EPERM`) on Windows. If a file inside `<workspaceRoot>/codex-home` (such as an OAuth-refreshed `auth.json`) is a regular file newer than `~/.codex`, the newer file is kept; dangling links are pruned |
+| Port output & failure contract | `target()` adds `codexHome: "<workspaceRoot>/codex-home"` to its existing return object (no new IPC port). Any preparation error (`DOCS_NODE_UNAVAILABLE`, `DOCS_IO_FAILED`, SSH failure) or registry generation change fails closed with `TERMINAL_UNAVAILABLE`, so a remote Codex seat never silently launches with host global `AGENTS.md` |
+
+| Function | Reads | Writes / answers | Failure impact |
+| --- | --- | --- | --- |
+| `docs-sync.prepareCodexHome` (new) | `os.homedir()/.codex` entries | `<workspaceRoot>/codex-home` links/copies without `AGENTS.md` / `AGENTS.override.md` | host `~/.codex` is never modified; failure returns `DOCS_IO_FAILED` |
+| `connection.targetNow` (changed) | `harness`, `workspaceRootOf(record)`, pinned `remote` | adds `codexHome` to the target answer | fails closed with `TERMINAL_UNAVAILABLE` (`effect: not_started`) |
+
+Callers: Execution (`RemoteSeats.prepare` forwards `codexHome` as `CODEX_HOME` in `privateEnv`). State owner: terminals (`<workspaceRoot>/codex-home`, derived from `~/.codex`); no new store.

@@ -83,3 +83,43 @@ test('writeInstructions: the terminal script replaces one file atomically, refus
   for (const name of ['link.md', 'folder']) assert.deepEqual(onTerminal('write', join(dir, name), 'z'), { error: 'DOCS_NOT_FILE' })
   assert.equal((await writeFileLocal(fs, path, crypto, join(dir, 'local.md'), Buffer.from('ok'))).bytes, 2)
 })
+
+test('codex-home: mirrors ~/.codex without AGENTS.md/AGENTS.override.md, shares sessions/, and stays under Windows cmd limit', async t => {
+  const root = await temp(t), fakeHome = join(root, 'home'), hostCodex = join(fakeHome, '.codex'), target = join(root, 'workspace', 'codex-home')
+  await mkdir(join(hostCodex, 'sessions'), { recursive: true })
+  await writeFile(join(hostCodex, 'AGENTS.md'), '# host dotagents')
+  await writeFile(join(hostCodex, 'AGENTS.override.md'), '# host override')
+  await writeFile(join(hostCodex, 'auth.json'), '{"token":"v1"}')
+  await writeFile(join(hostCodex, 'config.toml'), 'model = "gpt-5.6-sol"\n')
+  await writeFile(join(hostCodex, 'obsolete.txt'), 'old')
+  await mkdir(target, { recursive: true })
+  await writeFile(join(target, 'AGENTS.md'), 'stale-in-target')
+
+  const runCodexHome = dir => {
+    const { command, args } = remoteCommand('codex-home', dir)
+    const result = spawnSync(command, args, { env: { ...process.env, HOME: fakeHome, USERPROFILE: fakeHome }, encoding: 'utf8' })
+    assert.equal(result.status, 0, result.stderr)
+    return JSON.parse(result.stdout.trim())
+  }
+
+  const first = runCodexHome(target)
+  assert.equal(first.ok.codexHome, target)
+  const names = (await readdir(target)).sort()
+  assert.deepEqual(names, ['auth.json', 'config.toml', 'obsolete.txt', 'sessions'])
+  assert.equal(await readFile(join(hostCodex, 'AGENTS.md'), 'utf8'), '# host dotagents', 'host ~/.codex untouched')
+  await writeFile(join(target, 'sessions', 'rollout.jsonl'), '{"ok":true}\n')
+  assert.equal(await readFile(join(hostCodex, 'sessions', 'rollout.jsonl'), 'utf8'), '{"ok":true}\n', 'sessions/ writes through to ~/.codex/sessions')
+
+  await fs.promises.rm(join(target, 'auth.json'))
+  await writeFile(join(target, 'auth.json'), '{"token":"refreshed"}')
+  const future = new Date(Date.now() + 60_000)
+  await fs.promises.utimes(join(target, 'auth.json'), future, future)
+  await fs.promises.rm(join(hostCodex, 'obsolete.txt'))
+  runCodexHome(target)
+  assert.equal(await readFile(join(target, 'auth.json'), 'utf8'), '{"token":"refreshed"}', 'newer refreshed auth.json kept')
+  assert.deepEqual((await readdir(target)).sort(), ['auth.json', 'config.toml', 'sessions'], 'dangling symlink pruned')
+
+  assert.deepEqual(runCodexHome(hostCodex), { error: 'DOCS_IO_FAILED' })
+  const { args } = remoteCommand('codex-home', '/x')
+  assert.ok(args[1].length < 7000 && !/["%^&|<>!]/.test(args[1]), 'codex-home script stays well under Windows cmd limit')
+})

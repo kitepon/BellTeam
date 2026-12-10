@@ -481,6 +481,21 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
       }
       if (!current()) throw failure('TERMINAL_UNAVAILABLE')
+      let codexHome
+      if ((harness === 'codex-cli' || harness === 'codex-machine') && typeof native.runRemote === 'function') {
+        const remote = inputFields.remote ?? (await remoteForNow(terminalId)).remote
+        if (!current()) throw failure('TERMINAL_UNAVAILABLE')
+        if (remote) {
+          const root = workspaceRootOf(record)
+          const dir = childPath(record.os, root, 'codex-home')
+          const answer = await native.runRemote({ remote, os: record.os, cwd: root, ...remoteCommand('codex-home', dir), input: '', timeoutMs: 30_000, maxBuffer: 65536 })
+          if (!current()) throw failure('TERMINAL_UNAVAILABLE')
+          let parsed = null
+          try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
+          if (answer.exitCode !== 0 || !parsed?.ok?.codexHome) throw failure('TERMINAL_UNAVAILABLE')
+          codexHome = parsed.ok.codexHome
+        }
+      }
       return {
         terminal: { ref: binding.ref, target: { host: record.host, user: record.user, port: record.port }, trustRevision: record.hostTrust.revision,
           ...(binding.credential ? { credential: binding.credential } : { credentialRevision: binding.credentialRevision }),
@@ -488,6 +503,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         cwd: projectRoot,
         os: record.os,
         accountOwner: record.accountOwner,
+        ...(codexHome ? { codexHome } : {}),
         ...(aitermVersion ? { aitermVersion } : {}),
         ...inputFields
       }
