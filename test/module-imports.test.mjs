@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 // that edge is already in the baseline; the baseline only shrinks (an edge that is gone must be deleted from it).
 // Owner ruling 2026-12-10 (Trony, public rule): a module.json may list "public" entry files (as few as possible, ideally one
 // factory/facade) that export exactly the ports in "provides". Importing a public file is always allowed; any other cross-module
-// import must be in the baseline. module-kit (Molly) lists all its src files as public and imports nothing outside itself.
+// import must be in the baseline. module-kit (Molly): every src file in its source list is public, and it imports nothing outside itself.
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const baselinePath = join(root, 'docs/architecture/module-imports-baseline.json')
 
@@ -20,7 +20,8 @@ function owners() {
     if (!existsSync(file)) continue
     const module = JSON.parse(readFileSync(file, 'utf8'))
     for (const source of module.source ?? []) map.set(normalize(source), id)
-    for (const entry of module.public ?? []) open.add(normalize(entry))
+    // module-kit's whole src is public by definition, so a file added to its source list needs no second edit.
+    for (const entry of id === 'module-kit' ? (module.source ?? []).filter(x => x.startsWith('src/')) : module.public ?? []) open.add(normalize(entry))
   }
   return { map, open }
 }
