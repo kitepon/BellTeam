@@ -310,6 +310,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     folder: request => connection.folder(request),
     workspace: request => connection.workspace(request),
     docs: { sync: request => connection.docsSync(request) },
+    project: { writeInstructions: request => connection.writeInstructions(request) },
     folders: request => connection.folders(request),
     trust: { attest },
     connection,

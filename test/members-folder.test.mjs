@@ -208,3 +208,15 @@ test('an existing terminal named container is never mistaken for the server endp
   const saved = JSON.parse(await readFile(join(f.root, 'state/bots/bot-a/bot.json'), 'utf8'))
   assert.deepEqual(saved.pendingDocsSources, ['container'])
 })
+
+test('project instructions write accepts only the closed request and receipt formats', () => {
+  const method = 'terminals.project.writeInstructions'
+  const request = { terminalId: 'mac', botId: 'bot-a', body: '# rules' }
+  const receipt = { terminalId: 'mac', botId: 'bot-a', observedAt: '2026-12-10T00:00:00.000Z', reason: null, bytes: 7 }
+  validateMembersEffect(method, request, context)
+  validateMembersEffectResult(method, receipt)
+  for (const bad of [{ ...request, path: '/x' }, { ...request, botId: '../a' }, { terminalId: 'mac', botId: 'bot-a' }, { ...request, body: 1 }])
+    assert.throws(() => validateMembersEffect(method, bad, context), { code: 'MEMBERS_INPUT_INVALID' })
+  for (const bad of [{ ...receipt, extra: true }, { ...receipt, reason: undefined }, { ...receipt, bytes: -1 }])
+    assert.throws(() => validateMembersEffectResult(method, bad), { code: 'MEMBERS_RESULT_INVALID' })
+})

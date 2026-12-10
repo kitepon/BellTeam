@@ -61,22 +61,33 @@ function importBundle(fs, path, crypto, dir, bundle, limits) {
   return result
 }
 
+// Instructions file (terminals.project.writeInstructions): one regular file replaced whole by temp + rename, so a reader sees the old or the new text, never half.
+// A symlink or directory at the target is refused, not followed. The same function runs on the terminal.
+function writeFileAtomic(fs, path, crypto, file, data, limits) {
+  if (data.length > limits.file) throw Object.assign(new Error('DOCS_TOO_LARGE'), { code: 'DOCS_TOO_LARGE' })
+  try { if (!fs.lstatSync(file).isFile()) throw Object.assign(new Error('DOCS_NOT_FILE'), { code: 'DOCS_NOT_FILE' }) } catch (error) { if (error.code !== 'ENOENT') throw error }
+  const temp = path.join(path.dirname(file), `.bellteam-tmp-${crypto.randomBytes(6).toString('hex')}`)
+  try { fs.writeFileSync(temp, data, { flag: 'wx', mode: 0o644 }); fs.renameSync(temp, file) } finally { fs.rmSync(temp, { force: true }) }
+  return { bytes: data.length }
+}
+
+export const writeFileLocal = async (fs, path, crypto, file, data) => writeFileAtomic(fs, path, crypto, file, data, LIMITS)
 export const exportLocal = async (fs, path, crypto, dir) => exportDir(fs, path, crypto, dir, LIMITS)
 export const importLocal = async (fs, path, crypto, dir, bundle) => importBundle(fs, path, crypto, dir, bundle, LIMITS)
 
 // The terminal's program: argv = <export|import> <dir>; the bundle comes in on stdin (import) or out on stdout (export), one JSON line, exit 0.
 // A failure is {"error":CODE} on stdout with exit 0, so ssh's own failure (255) stays distinguishable.
-export const remoteScript = () => `const fs=require('fs'),path=require('path'),crypto=require('crypto'),L=${JSON.stringify(LIMITS)};`
-  + `const exportDir=${exportDir.toString()};const importBundle=${importBundle.toString()};`
+export const remoteScript = mode => `const fs=require('fs'),path=require('path'),crypto=require('crypto'),L=${JSON.stringify(LIMITS)};`
+  + `const ${{ export: 'exportDir', import: 'importBundle', write: 'writeFileAtomic' }[mode]}=${{ export: exportDir, import: importBundle, write: writeFileAtomic }[mode].toString()};` // only the function this mode runs: the Windows cmd line is short
   + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^DOCS_/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
-  + `const mode=process.argv[1],dir=process.argv[2];`
-  + `if(mode==='export'){try{process.stdout.write(JSON.stringify({ok:exportDir(fs,path,crypto,dir,L)})+'\\n')}catch(e){fail(e)}}`
-  + `else{const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{process.stdout.write(JSON.stringify({ok:importBundle(fs,path,crypto,dir,JSON.parse(Buffer.concat(c).toString()),L)})+'\\n')}catch(e){fail(e)}})}`
+  + `const dir=process.argv[2],out=r=>process.stdout.write(JSON.stringify({ok:r})+'\\n');`
+  + (mode === 'export' ? `try{out(exportDir(fs,path,crypto,dir,L))}catch(e){fail(e)}`
+    : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
 
 // The one command line the terminal runs; the script travels base64 so no shell (sh, cmd) has anything to interpret.
 export const remoteCommand = (mode, dir) => ({
   command: 'node',
-  args: ['-e', `eval(Buffer.from('${Buffer.from(remoteScript()).toString('base64')}','base64').toString())`, mode, dir]
+  args: ['-e', `eval(Buffer.from('${Buffer.from(remoteScript(mode)).toString('base64')}','base64').toString())`, mode, dir]
 })
 
 export const SAFE_ARG = /^[A-Za-z0-9_.:\\/ @+=,~()-]+$/ // what Windows cmd is given verbatim inside double quotes (no " % ^ & | < > !)
