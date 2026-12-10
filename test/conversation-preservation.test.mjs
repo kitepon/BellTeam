@@ -90,7 +90,7 @@ test('business helper uses the default parent runtime across builtin, substitute
   const settings = new FeatureSettings({ root, environment: {} }), ownerProfile = new OwnerProfile({ root }), userRules = new UserRules({ root })
   for (const value of [bots, settings, ownerProfile, userRules]) await value.initialize()
   const runtime = await createApplicationRuntime({ root, appRoot, home: join(root, 'home'),
-    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0' },
+    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0', BELLTEAM_REMOTE_SEAT_PORT: '0' },
     client: { async call(...args) { nativeCalls.push(args); return { content: [{ type: 'text', text: '(セッション無し)' }] } }, async close() {} },
     bootstrap: { bots, settings, ownerProfile, userRules, refreshGlobalInstructions: async () => {}, aiterm: { command: 'synthetic', args: [] },
       createNotificationsProcess: createSyntheticNotificationsProcess,

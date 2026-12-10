@@ -29,7 +29,7 @@ async function setup(t) {
   const loadExecutionFactory = createExecutionFactoryLoader({ builtinIdentity: async () => 'a'.repeat(40),
     importFactory: async url => { assert.equal(url, 'file:///app/src/execution-dispatcher.mjs'); return import('../src/execution-dispatcher.mjs') } })
   const runtime = await createApplicationRuntime({ root, appRoot: new URL('../', import.meta.url).pathname, home: join(root, 'home'),
-    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0' }, client: fixture.client,
+    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0', BELLTEAM_REMOTE_SEAT_PORT: '0' }, client: fixture.client,
     bootstrap: { bots, settings, ownerProfile, userRules, refreshGlobalInstructions: async () => {}, aiterm: { command: 'synthetic', args: [] },
       createNotificationsProcess: createSyntheticNotificationsProcess, olrwManagement: null,
       createExecutionAssembly: fixture.createExecutionAssembly, loadExecutionFactory,
@@ -112,7 +112,7 @@ test('caller rejection still waits a separate real callback ACK and original ope
   }
   let armed = false
   const unsubscribe = runtime.services.conversationAssembly.watch(async change => {
-    if (armed && change.all === true) { entered.resolve(); await ack.promise }
+    if (armed && (change.all === true || change.botIds?.includes('bot-lifetime-fixture'))) { entered.resolve(); await ack.promise }
   })
   t.after(() => { ack.resolve(); unsubscribe() })
   const held = await fixture.hold('ai'), originalError = Object.assign(Error('caller deadline'), { code: 'CONVERSATION_IPC_TIMEOUT' })

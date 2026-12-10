@@ -194,7 +194,7 @@ if (mode === 'initialize') {
   try {
     await progress('application-create')
     runtime = await createApplicationRuntime({ root, appRoot: '/app', home: '/home/bell',
-      environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0' }, client: lifetime.client,
+      environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0', BELLTEAM_REMOTE_SEAT_PORT: '0' }, client: lifetime.client,
       bootstrap: { bots, settings, ownerProfile, userRules, refreshGlobalInstructions: async () => {},
         aiterm: { command: 'synthetic', args: [] }, olrwManagement: null,
         createNotificationsProcess: createSyntheticNotificationsProcess,
