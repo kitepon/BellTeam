@@ -4,12 +4,12 @@ import { join } from 'node:path'
 
 const failure = code => Object.assign(new Error(code), { code, outcome: 'not_accepted', status: 503 })
 
-export function createProjectPort({ root, call }) {
+export function createProjectPort({ botsRoot, call }) {
   // Antigravity truncates one rule file at 24,000 B: runtime cuts the composed project body (job-titles.md).
   const split = profile => profile.harness === 'antigravity' ? { split: 'antigravity' } : {}
   function projectId(project) {
     const id = project.slice(project.lastIndexOf('/') + 1)
-    if (project !== join(root, 'bots', id)) throw failure('MEMBERS_PROJECT_INVALID')
+    if (project !== join(botsRoot, id)) throw failure('MEMBERS_PROJECT_INVALID')
     return id
   }
   return {

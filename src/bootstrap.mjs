@@ -14,8 +14,6 @@ import { createModuleExchangeMutex } from './module-exchange-mutex.mjs'
 import { createUsageParentEffects } from './usage-parent-effects.mjs'
 import { defaultCallBridgeMcpUrl } from './distribution-profile.mjs'
 import { SeatRuntime } from './seat-runtime.mjs'
-import { createProjectPort } from './members/project-port.mjs'
-import { JobTitles } from './members/job-titles.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
 import { AitermClient } from './aiterm-client.mjs'
 export { createExecutionAssembly } from './execution-assembly.mjs'
@@ -73,8 +71,8 @@ export const bots = new BotRegistry({
   seedPath: configPath,
   botsRoot: join(root, 'bots'),
   stateRoot: join(root, 'state/bots'),
-  projectFiles: createProjectPort({ root, call: (method, params) => seatRuntime.membersProject(method, params) }),
-  jobTitles: new JobTitles({ directory: userRules.directory }),
+  projectCall: (method, params) => seatRuntime.membersProject(method, params),
+  jobTitleDirectory: userRules.directory,
   models,
   onChange: configure,
   migrateV8: false,
