@@ -518,3 +518,28 @@ test('writeInstructions: <workspaceRoot>/bots/<botId>/AGENTS.md replaced over th
   assert.equal((await connection.writeInstructions({ terminalId: 'owner-macbook', botId: 'bot-1', body: 'a' })).reason, 'FOLDER_INSIDE_GIT_REPO')
   assert.equal(runs.length, before, 'no refusal reached ssh')
 })
+
+test('writeInstructions answers within its own bound: a terminal that never replies gives TERMINAL_TIMEOUT; the body is framed; cmd "not recognized" is NODE_UNAVAILABLE', async t => {
+  const { mkdtemp: mk, mkdir } = await import('node:fs/promises')
+  const root = await mk(join(tmpdir(), 'write-bound-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  await mkdir(join(root, 'bots/bot-1'), { recursive: true })
+  const runs = []
+  let mode = 'hang'
+  const native = switched({ runRemote(request) {
+    runs.push(request)
+    if (mode === 'hang') return new Promise(() => {})
+    return Promise.resolve({ exitCode: 1, stdout: '', stderr: "'node' is not recognized as an internal or external command" })
+  } })
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
+  const { connection } = await switchedSetup(t, { native, workspaceRoot: root })
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const pending = connection.writeInstructions({ terminalId: 'owner-macbook', botId: 'bot-1', body: 'hello' })
+  for (let i = 0; i < 50 && !runs.length; i++) await new Promise(resolve => setImmediate(resolve))
+  assert.equal(String(runs[0].input), '5\nhello', 'byte count, newline, bytes')
+  t.mock.timers.tick(31 * 1000)
+  assert.equal((await pending).reason, 'TERMINAL_TIMEOUT')
+  mode = 'cmd'
+  t.mock.timers.reset()
+  assert.equal((await connection.writeInstructions({ terminalId: 'owner-macbook', botId: 'bot-1', body: 'x' })).reason, 'DOCS_NODE_UNAVAILABLE')
+})

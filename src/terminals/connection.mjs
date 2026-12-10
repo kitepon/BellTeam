@@ -592,6 +592,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   // <botsRoot>/<botId>/docs. Export reads, import adds files that are missing and reports (never overwrites) the ones that differ, nothing is
   // deleted, so a failure leaves the source whole. Bounded by LIMITS; a Windows terminal runs the same script through cmd. Reasons, never throws.
   const DOCS_MAX_MS = 5 * 60 * 1000
+  // One AGENTS.md answers within these bounds (a Members IPC call waits for it): the ssh run and the whole call, workspace check included.
+  const WRITE_MAX_MS = 15 * 1000, WRITE_TOTAL_MS = 30 * 1000
   const docsPlace = async (side, botId) => {
     if (side === 'container') return { dir: nodePath.join(botsRoot, botId, 'docs') }
     const ready = await workspace({ terminalId: side, botId })
@@ -612,8 +614,9 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!built.remote) return { reason: built.reason }
     if (!await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' }
     const answer = await native.runRemote({ remote: built.remote, os: place.record.os, cwd: place.cwd, ...remoteCommand(mode, place.dir),
-      input: mode === 'import' ? JSON.stringify(bundle) : mode === 'write' ? bundle : '', timeoutMs: DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
-    if (answer.exitCode !== 0) return { reason: answer.exitCode === 127 ? 'DOCS_NODE_UNAVAILABLE' : 'DOCS_IO_FAILED' } // 127 = the shell found no node
+      input: mode === 'import' ? JSON.stringify(bundle) : mode === 'write' ? Buffer.concat([Buffer.from(`${bundle.length}\n`), bundle]) : '', timeoutMs: mode === 'write' ? WRITE_MAX_MS : DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
+    // 127 = sh found no node; cmd (Windows) says "'node' is not recognized"
+    if (answer.exitCode !== 0) return { reason: answer.exitCode === 127 || /not recognized|not found/i.test(String(answer.stderr)) ? 'DOCS_NODE_UNAVAILABLE' : 'DOCS_IO_FAILED' }
     let parsed = null
     try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
     if (mode === 'export' && !await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' } // a stale source is never imported
@@ -648,7 +651,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     const result = { terminalId, botId, observedAt: now().toISOString(), reason: null }
     const data = Buffer.from(body)
     if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
-    try {
+    const attempt = async () => {
       const ready = await workspace({ terminalId, botId })
       if (ready.reason || !ready.botDir?.ready) return { ...result, reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', ...(ready.action ? { action: ready.action } : {}) }
       const pinned = { cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
@@ -657,9 +660,12 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       const place = { ...pinned, dir: childPath(record.os, ready.botDir.path, 'AGENTS.md') }
       const written = await docsRun({ ...place, record }, 'write', data)
       return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
-    } catch (error) {
-      return { ...result, reason: ['TERMINAL_TIMEOUT', 'OUTPUT_TOO_LARGE', 'COMMAND_INVALID'].includes(error?.code) ? error.code : 'TERMINAL_UNAVAILABLE' }
     }
+    let timer
+    const late = new Promise(resolve => { timer = setTimeout(() => resolve({ ...result, reason: 'TERMINAL_TIMEOUT' }), WRITE_TOTAL_MS) })
+    try { return await Promise.race([attempt(), late]) } catch (error) {
+      return { ...result, reason: ['TERMINAL_TIMEOUT', 'OUTPUT_TOO_LARGE', 'COMMAND_INVALID'].includes(error?.code) ? error.code : 'TERMINAL_UNAVAILABLE' }
+    } finally { clearTimeout(timer) }
   })
 
   // S6: the member editor's folder picker. Read only; an unreachable terminal is a reason, never an empty list.

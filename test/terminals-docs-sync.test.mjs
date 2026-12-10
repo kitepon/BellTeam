@@ -10,6 +10,8 @@ import crypto from 'node:crypto'
 import { exportLocal, importLocal, writeFileLocal, remoteCommand, LIMITS } from '../src/terminals/docs-sync.mjs'
 
 const temp = async t => { const dir = await mkdtemp(join(tmpdir(), 'docs-sync-')); t.after(() => rm(dir, { recursive: true, force: true })); return dir }
+// The write mode takes "<byte count>\n<bytes>" on stdin.
+const framed = text => { const data = Buffer.from(text); return Buffer.concat([Buffer.from(`${data.length}\n`), data]) }
 // What the terminal runs: the very command line Terminals sends (node -e <script> <mode> <dir>), here on this machine.
 const onTerminal = (mode, dir, input = '') => {
   const { command, args } = remoteCommand(mode, dir)
@@ -71,15 +73,28 @@ test('the terminal script is the same logic: export and import through node -e, 
 
 test('writeInstructions: the terminal script replaces one file atomically, refuses a symlink or directory, and bounds the size', async t => {
   const dir = await temp(t), file = join(dir, 'AGENTS.md')
-  assert.deepEqual(onTerminal('write', file, 'first'), { ok: { bytes: 5 } })
+  assert.deepEqual(onTerminal('write', file, framed('first')), { ok: { bytes: 5 } })
   const big = 'x'.repeat(3 * 1024 * 1024)
-  assert.deepEqual(onTerminal('write', file, big), { ok: { bytes: big.length } }, 'replaces whole, a few MiB')
+  assert.deepEqual(onTerminal('write', file, framed(big)), { ok: { bytes: big.length } }, 'replaces whole, a few MiB')
   assert.equal(await readFile(file, 'utf8'), big)
   assert.deepEqual((await readdir(dir)).filter(name => name.startsWith('.bellteam-tmp-')), [], 'no temp file is left')
-  assert.deepEqual(onTerminal('write', file, 'y'.repeat(LIMITS.file + 1)), { error: 'DOCS_TOO_LARGE' })
+  assert.deepEqual(onTerminal('write', file, framed('y'.repeat(LIMITS.file + 1))), { error: 'DOCS_TOO_LARGE' })
   assert.equal(await readFile(file, 'utf8'), big, 'a refused write changes nothing')
   await symlink('/etc/passwd', join(dir, 'link.md'))
   await mkdir(join(dir, 'folder'))
-  for (const name of ['link.md', 'folder']) assert.deepEqual(onTerminal('write', join(dir, name), 'z'), { error: 'DOCS_NOT_FILE' })
+  for (const name of ['link.md', 'folder']) assert.deepEqual(onTerminal('write', join(dir, name), framed('z')), { error: 'DOCS_NOT_FILE' })
   assert.equal((await writeFileLocal(fs, path, crypto, join(dir, 'local.md'), Buffer.from('ok'))).bytes, 2)
+})
+
+test('writeInstructions: the terminal script answers from the byte count and never waits for stdin to close', async t => {
+  const dir = await temp(t), file = join(dir, 'AGENTS.md')
+  const { command, args } = remoteCommand('write', file)
+  const child = (await import('node:child_process')).spawn(command, args, { stdio: ['pipe', 'pipe', 'ignore'] })
+  const answer = new Promise(resolve => { let out = ''; child.stdout.on('data', d => { out += d; if (out.includes('\n')) resolve(JSON.parse(out)) }) })
+  const timer = setTimeout(() => child.kill(), 10000); t.after(() => { clearTimeout(timer); child.kill() })
+  child.stdin.write(framed('x'.repeat(60 * 1024))) // stdin stays open
+  assert.deepEqual(await answer, { ok: { bytes: 60 * 1024 } })
+  assert.equal((await readFile(file)).length, 60 * 1024)
+  assert.deepEqual(onTerminal('write', file, '5\nab'), { error: 'DOCS_BUNDLE_INVALID' }, 'a short body is refused and writes nothing')
+  assert.equal((await readFile(file)).length, 60 * 1024)
 })

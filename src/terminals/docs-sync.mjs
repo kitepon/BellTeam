@@ -82,7 +82,12 @@ export const remoteScript = mode => `const fs=require('fs'),path=require('path')
   + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^DOCS_/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
   + `const dir=process.argv[2],out=r=>process.stdout.write(JSON.stringify({ok:r})+'\\n');`
   + (mode === 'export' ? `try{out(exportDir(fs,path,crypto,dir,L))}catch(e){fail(e)}`
-    : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
+    : mode === 'write'
+      // The body arrives as "<byte count>\n<bytes>": the script answers once it has the bytes and does not wait for the end of stdin (a Windows cmd/sshd may never close it).
+      ? `let b=Buffer.alloc(0),need=-1;const end=()=>process.stdin.destroy();const go=()=>{try{out(writeFileAtomic(fs,path,crypto,dir,b.subarray(0,need),L))}catch(e){fail(e)}end()};`
+        + `process.stdin.on('data',d=>{b=Buffer.concat([b,d]);if(need<0){const i=b.indexOf(10);if(i<0)return;need=Number(b.subarray(0,i).toString());b=b.subarray(i+1);if(!Number.isSafeInteger(need)||need<0){fail({});return end()}}if(b.length>=need)go()});`
+        + `process.stdin.on('end',()=>{if(need<0||b.length<need){fail({code:'DOCS_BUNDLE_INVALID'});end()}})`
+    : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L))}catch(e){fail(e)}})`)
 
 // The one command line the terminal runs; the script travels base64 so no shell (sh, cmd) has anything to interpret.
 export const remoteCommand = (mode, dir) => ({
