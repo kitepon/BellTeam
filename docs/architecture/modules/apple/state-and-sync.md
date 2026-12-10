@@ -126,7 +126,7 @@ flowchart TD
 | AppStoreがbackgroundへ | foregroundTaskをcancel、stopEventsでSSE task・資源再取得taskをcancelして保留集合を消す |
 | activeへ復帰してready | 前のforegroundTaskをcancel、session.flush、一覧/購読本体状態、AI停止、Apple権利を順に確認。取消を各境界で確認してSSE・通知を開始 |
 | 会話が非activeまたは非表示 | readerと過去読取taskをcancel、世代を増加。背景送信は専用の実行時間管理を通る |
-| SSE終了・通信失敗・HTTP429/5xx | 画面へ再接続中と表示。1秒から倍増し最大30秒。30秒超の接続後は遅延・連続失敗数をリセット。URLError連続5回目に診断 |
+| SSE終了・通信失敗・HTTP429/5xx | 画面へ再接続中と表示。1秒から倍増し最大30秒。30秒超の接続後は遅延・連続失敗数をリセット（その接続を終えた切断は新しい連続の1回目：`AppStore.eventsFailures`）。URLError連続5回目に診断 |
 | SSE認証失敗 | requireLoginへ渡して再接続loopを終了 |
 | SSEのその他の応答（404など）/復号等の異常 | 理由を表示し、同じ間隔（1秒から倍増・最大30秒）で再接続を続ける。診断は失敗の連続の初回だけ。止めるのは取消と認証拒否だけ |
 | 通常HTTPのGETでnetworkConnectionLost、または要求の計時（`timeoutInterval`）より早いtimedOut | BellAPI.loadが一度だけGETを取り直す。早いtimedOutは共有の接続が死んだ時に出る（同じ接続の要求が同じ瞬間にそろって切れる）ので、接続切断と同じ扱い。計時を使い切ったtimedOut、他のGET失敗、POST/PATCH/PUT/DELETEはここでは再送しない |

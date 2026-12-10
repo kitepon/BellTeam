@@ -218,6 +218,7 @@
 		D2B825C0E1E37368F926DBF3 /* BearerRedirectGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 887647AEA4453FDB025FBE81 /* BearerRedirectGuard.swift */; };
 		D2C41EF2F6330CC13B43961C /* NotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9CF9B993CAE157FD87092D72 /* NotificationService.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		D4A130FFEA9A6AA802FFC42B /* TerminalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6781B9CADD0605237013A956 /* TerminalsView.swift */; };
+		D617CD18C24396FD3621C0DA /* EventsFailureRunTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7CEF88E97B1E8CED7FAB05A /* EventsFailureRunTests.swift */; };
 		D7F1C971318B3D8F639572B6 /* BotScreenKeyBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70E6B86A44AFB7053F2260B5 /* BotScreenKeyBar.swift */; };
 		D9090FD32702DDE687079C6D /* BellNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF1230D327F5DB87E3EAEC0A /* BellNotificationService.swift */; };
 		D92876F1B31412D01B07F9B4 /* ImageViewerPartsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F024A1C87BBACCC133D54A63 /* ImageViewerPartsTests.swift */; };
@@ -541,6 +542,7 @@
 		E5FB291F103F8489EC171FD0 /* PreviewFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewFixtures.swift; sourceTree = "<group>"; };
 		E6D57EF59E97FCE6C1EA9805 /* LatticeChartUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatticeChartUITests.swift; sourceTree = "<group>"; };
 		E7068A5D60C4E93973B38F19 /* SSHHostKeyVector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHHostKeyVector.swift; sourceTree = "<group>"; };
+		E7CEF88E97B1E8CED7FAB05A /* EventsFailureRunTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventsFailureRunTests.swift; sourceTree = "<group>"; };
 		E84D909378D259B30ED5A9AE /* CommunicationNotificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunicationNotificationTests.swift; sourceTree = "<group>"; };
 		E9D3D74EF4A36F15C49C36CE /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
 		EB6C3A43320220B41AE46E08 /* StoreAccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreAccountView.swift; sourceTree = "<group>"; };
@@ -650,6 +652,7 @@
 				FCA2FFA3D879C25501EC4AC0 /* ConversationAppearanceTests.swift */,
 				2F48C4A7EAAA1CFDBE5B1F39 /* ConversationDraftTests.swift */,
 				111BABF39834B4AAC46442D0 /* ConversationTimelineStateTests.swift */,
+				E7CEF88E97B1E8CED7FAB05A /* EventsFailureRunTests.swift */,
 				9E6415CA59C389AF3A2462C7 /* EventStreamLiveTests.swift */,
 				4D9B17BC6A80949A87D72E6A /* ForegroundRefreshTests.swift */,
 				2A9EFE8F6BBB4199572FA56B /* ForwardTests.swift */,
@@ -1518,6 +1521,7 @@
 				EDDE752CCF33981F828EE435 /* ConversationDraftTests.swift in Sources */,
 				0DA1D18D904869960DA78C0B /* ConversationTimelineStateTests.swift in Sources */,
 				82C939EA660C75EED3519805 /* EventStreamLiveTests.swift in Sources */,
+				D617CD18C24396FD3621C0DA /* EventsFailureRunTests.swift in Sources */,
 				1EB95B06637C5D8F0CF5C98E /* ForegroundRefreshTests.swift in Sources */,
 				367E2E784A378D9FC78E6525 /* ForwardTests.swift in Sources */,
 				8A43E9BCA8E26D57E771C76C /* HarnessAccountsTests.swift in Sources */,
