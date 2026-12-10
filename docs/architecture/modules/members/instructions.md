@@ -64,23 +64,23 @@ CLI固有のAGENTS.overrideやCLAUDE.localに依存しない。個別指示は�
 
 ### Candidate probe and rollback ordering
 
-The active members assembly uses `src/members-process.mjs` (`members-assembly.mjs`), not the generic module controller. Its replacement flow exits the old child, launches the candidate, saves the adoption record, then resumes the candidate and probes `owner.read`. The generation render therefore runs before the caller receives successful replacement/availability ACK, but after durable candidate selection. A render failure alone still returns a successful `owner.read` and retries on a later read.
+The active members assembly uses `src/members-process.mjs` (`members-assembly.mjs`), not the generic module controller. Its replacement flow exits the old child, launches the candidate, saves the adoption record, then resumes the candidate and probes `rules.read`. Right after activation the parent issues the candidate's first leased `owner.read` (own lease, outside the exchange result); that read runs the generation render and the job-title migration, so a slow migration (160 profiles, ~33 s) can never turn a live generation into READY_TIMEOUT (f-p12a, production 2026-12-10). A render failure alone still returns a successful `owner.read` and retries on a later read.
 
 ```mermaid
 flowchart TD
   Old[Old child quiesced] --> Exit[Exit old OS process]
   Exit --> New[Launch candidate and receive READY]
   New --> Adopt[Save candidate adoption record]
-  Adopt --> Probe[Resume and probe owner.read]
+  Adopt --> Probe[Resume, probe rules.read, then activation owner.read]
   Probe --> Render[Render candidate template for five CLIs]
   Render --> Available[Publish availability and successful replacement ACK]
   Probe -->|Probe failure| Recover[Keep candidate selected; lifecycle recovery]
   New -->|Other replacement failure| Restart[Launch fresh old-version child]
   Adopt -->|Other replacement failure| Restart
-  Restart --> OldProbe[Old child resumes and probes owner.read]
+  Restart --> OldProbe[Old child resumes, probes rules.read, then activation owner.read]
 ```
 
-A failed probe takes lifecycle recovery without old-version rollback. Other rollback errors after old-process exit launch a fresh old-version child; they never reuse the previously rendered child. That fresh child renders its own template on its first probe if its version includes this refresh hook. Restoring a pre-hook version cannot promise automatic refresh: candidate global files may remain until an Owner/UserRules save, another generation with the hook, or body bootstrap refreshes them. Only drain/preparation failure before candidate launch reuses the same old child, and then no candidate render has occurred. Sources: `members-process.mjs` replacement/resume and `members/dispatcher.mjs` generation refresh. The parent continues to issue only the documented `owner.read`; no parent change is needed (Molly, 2026-11-08).
+A failed probe takes lifecycle recovery without old-version rollback. Other rollback errors after old-process exit launch a fresh old-version child; they never reuse the previously rendered child. That fresh child renders its own template on its first activation `owner.read` if its version includes this refresh hook. Restoring a pre-hook version cannot promise automatic refresh: candidate global files may remain until an Owner/UserRules save, another generation with the hook, or body bootstrap refreshes them. Only drain/preparation failure before candidate launch reuses the same old child, and then no candidate render has occurred. Sources: `members-process.mjs` replacement/resume and `members/dispatcher.mjs` generation refresh. The parent issues only the documented `rules.read` and `owner.read` (no public ABI change; Molly, 2026-12-10).
 
 Webの`createOwnerEditor.save`はprofile PATCH→rules PUTの順であり、一括transactionではない。後段に失敗した時にも前段の保存は残り得る。指示生成失敗も、正本保存の失敗と同じ意味にはしない。[owner-profile.mjs](../../../../src/owner-profile.mjs)、[user-rules.mjs](../../../../src/user-rules.mjs)を参照。
 
