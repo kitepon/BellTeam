@@ -57,5 +57,7 @@ Each file below is in `module.json` `source`; none adds a port or an import acro
 | `throughline-context.mjs` | reads the seat's Throughline turn count and last handoff for nightly restart and fresh wake | [restart-resume.md](restart-resume.md), scheduler's nightly restart |
 | `ai-control-state-transfer.mjs` | validates the `bellteam.ai-control.v1` bytes (`ai-control.mjs`'s own schema) that runtime's server-state transfer carries across a swap; called by runtime only | schema owner validates its own file; runtime owns the transfer |
 | `cursor-models.mjs` | strips efforts from the Cursor CLI model catalog; no src caller today (only `test/cursor-models.test.mjs`; boundary-details.md line 35) | model candidates, configuration |
+| `approval-box-client.mjs` | the body's plain client of the host's Approval Box MCP: file / read / cancel cards for seat approvals, typed `UNAVAILABLE` / `REFUSED` / `GONE`, idempotent per `session_label` | Backend in [seat-approvals.md](seat-approvals.md) |
+| `update-hold.mjs` | the Z-c body update hold: refuses new inputs while a swap is held, records interrupted work for the next Body | [update-hold.md](update-hold.md) |
 
 Not registered: `execution-install-plan.mjs` is the installer plan of the execution artifact, built on runtime's `web-gateway-install-plan.mjs` (Molly) and referenced only by runtime's install-plan test and the real-boundary helper; it belongs to runtime.
