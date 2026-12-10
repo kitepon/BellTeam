@@ -40,6 +40,8 @@
     "src/terminals/paths.mjs",
     "src/terminals/trust-copy.mjs",
     "src/terminals/credential-agent.mjs",
-    "src/terminals/trust-file.mjs"
+    "src/terminals/trust-file.mjs",
+    "src/terminals/messages.mjs",
+    "src/terminals/messages/"
   ]
 }

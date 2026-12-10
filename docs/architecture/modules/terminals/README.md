@@ -664,6 +664,7 @@ The `action` texts (reachability, folder, trust, login-required, key steps) and 
 
 | Piece | Contract |
 | --- | --- |
+| Files (module.json `source`) | `src/terminals/messages.mjs` (`message`, `localizeText`, `localizeValue`, the loaded `catalogs`) and the catalogs `src/terminals/messages/<locale>.json`; the only importers are `src/http-terminals-api.mjs` (the HTTP edge) and `test/terminals-i18n.test.mjs`; it imports usage's `resolveLocale` (the one locale resolver). No state and no port of its own |
 | Owner HTTP `/api/terminals/*` | `Accept-Language` selects the locale (usage's `resolveLocale`, the one locale resolver). Every string of a response body that equals a Japanese catalog text (exactly, or as a template whose values are filled) is answered in that locale; names, hosts and Aiterm text are untouched. A thrown error's `action` is restored the same way before it leaves |
 | Secret-request labels | `keys.request(id, kind, locale)` and `keys.authorize(id, locale)` build the label the Owner sees in Mika's secret card in the caller's locale at request time (a stored label is not rewritten later) |
 | Not covered | The MCP tool descriptions of `terminals-mcp.mjs` are instructions for AIs, not an app answer |
