@@ -9,7 +9,7 @@
 | 公開窓口 | 入力 | 出力・所有 |
 | --- | --- | --- |
 | `workspace-http` | オーナー認証済み HTTP（`/api/workspace/tree`, `/content`, `/entry`, `/search`, `/files`, `/diff`, `/git-discard`, `/instruct`） | ローカル席は `seat-process`（`uid 1000`）、リモート席は `terminals` 経由でファイル操作・検索・Diff・Bot への抜粋付き指示送信を実行。内部入口（Bot）は `403` |
-| `workspace-panel` | `POST /api/workspace/panel-ticket` および `GET /api/workspace/panel/*` | `roomId`（任意）を受けると、conversation の `room-access`（`requireRoom`）でルームのメンバーBotを解決し、`botId` をメンバーへ限定、`GET /api/workspace/room-members?roomId=` で登録済みメンバーを返す。パネルはメンバー切替ストリップを出し、メンバーごとの開いたタブを画面内だけで保持する（保存・記憶なし）。30 秒有効・単発の起動チケットを `/api/` 限定 `HttpOnly; SameSite=Strict` 短命セッションへ交換し、T3 Code 対抗の共通 Web パネル（エディタ・Diff・プレビュー・ライブブラウザ表示枠）を配信 |
+| `workspace-panel` | `POST /api/workspace/panel-ticket` および `GET /api/workspace/panel/*` | `roomId`（任意）を受けると、conversation の `room-access`（組立が渡す部屋台帳の `get`。ROOM_NOT_FOUNDの意味は同じ）でルームのメンバーBotを解決し、`botId` をメンバーへ限定、`GET /api/workspace/room-members?roomId=` で登録済みメンバーを返す。パネルはメンバー切替ストリップを出し、メンバーごとの開いたタブを画面内だけで保持する（保存・記憶なし）。30 秒有効・単発の起動チケットを `/api/` 限定 `HttpOnly; SameSite=Strict` 短命セッションへ交換し、T3 Code 対抗の共通 Web パネル（エディタ・Diff・プレビュー・ライブブラウザ表示枠）を配信 |
 | `workspace-html-preview` | `POST /api/workspace/preview-token` および `GET /api/workspace/preview/:token/*` | 短命スコープトークンを発行し、`sandbox="allow-scripts allow-downloads"`（不透明オリジン `null`）＋ `Access-Control-Allow-Origin: *` ＋ `Referrer-Policy: no-referrer` で相対 CSS / JS / 画像を含む HTML 資料を安全に描画 |
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
