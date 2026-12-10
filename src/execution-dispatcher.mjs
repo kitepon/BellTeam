@@ -465,6 +465,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
                 // BugHub d23c7c27: 12-06 06:25 JST both codes were null; the error's type and known-cause tokens say what kind of failure it was (no text).
                 failure: diagnosticFailureDetails(error),
                 ...(error?.resumeFailure ? { resume_failure: error.resumeFailure } : {}),
+                ...(Array.isArray(error?.metaKeys) ? { meta_keys: error.metaKeys } : {}),
                 ...(continuation ? { continuation } : {}),
               }),
             })).catch(() => {}) } catch {} }
