@@ -300,7 +300,14 @@ export class BotScheduler {
     }
     if (problem && (status === 'disabled' || (manual && status === 'already_disabled'))) {
       const tail = status === 'disabled' ? 'この予定は止めた。' : 'この予定は停止中のまま。'
-      await this.notifyLane(bot.id, schedule.connect, `[BellTeam schedule ${schedule.id}] ${problem}\n接続（${plan}/${task}）は開いたままで、${tail}`)
+      try {
+        await this.notifyLane(bot.id, schedule.connect, `[BellTeam schedule ${schedule.id}] ${problem}\n接続（${plan}/${task}）は開いたままで、${tail}`)
+      } catch (error) {
+        // A stop nobody heard leaves the 接続 open and the task stalled: re-enable so the next tick settles and notifies again.
+        // shortcut: a once schedule was disabled at claim and has no re-run, so it stays stopped; upgrade if once connections need delivery retry.
+        if (status === 'disabled' && !claimedOnce) await this.enableAfterDisable(bot, schedule).catch(reportError)
+        throw error
+      }
     }
     return result
   }
@@ -356,6 +363,16 @@ export class BotScheduler {
       const input = Object.fromEntries(SCHEDULE_INPUT.filter(key => Object.hasOwn(current, key)).map(key => [key, current[key]]))
       await this.registry.setSchedule(bot.id, { ...input, enabled: false }, options)
       return 'disabled'
+    })
+  }
+
+  // Undo our own disable only: the stored revision is exactly one past the one we disabled, so no editor wrote meanwhile.
+  async enableAfterDisable(bot, schedule) {
+    return this.withOperationContext(async options => {
+      const current = (await this.registry.listSchedules(bot.id, options)).find(item => item.id === schedule.id)
+      if (!current || current.enabled || scheduleRevision(current) !== scheduleRevision(schedule) + 1) return
+      const input = Object.fromEntries(SCHEDULE_INPUT.filter(key => Object.hasOwn(current, key)).map(key => [key, current[key]]))
+      await this.registry.setSchedule(bot.id, { ...input, enabled: true }, options)
     })
   }
 

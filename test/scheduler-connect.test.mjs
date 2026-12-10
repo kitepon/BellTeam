@@ -217,6 +217,29 @@ test('expired connected schedule does not emit a false stop notice when disable 
   assert.match(sent[0].message, /この予定は止めた/u)
 })
 
+test('expired connected schedule whose stop notice fails is re-enabled so the next tick notifies again', async () => {
+  let stored = { ...schedule, revision: 1, template: { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until: '2026-11-15T01:00:00.000Z' } }
+  let failSend = true
+  const sent = []
+  const scheduler = new BotScheduler({
+    registry: {
+      get: id => id === 'bot-lane' ? { id } : null,
+      listSchedules: async () => [stored],
+      setSchedule: async (_id, input) => { stored = { ...stored, ...input, revision: stored.revision + 1 }; return stored },
+    },
+    messenger: { sendmessage: async value => { if (failSend) throw new Error('MESSENGER_DOWN'); sent.push(value) } },
+    runCommand: async () => ({ code: 75, signal: null, stdout: '', stderr: '' }),
+    lattice: () => ({ run: async () => ({ exitCode: 0, result: { task: { lane: 'bot-lane' }, state: { status: 'open' } } }) }),
+    now: () => new Date('2026-11-15T02:00:00.000Z'),
+  })
+  await assert.rejects(scheduler.runCommandSchedule(bot, stored), /MESSENGER_DOWN/)
+  assert.equal(stored.enabled, true)
+  failSend = false
+  await scheduler.runCommandSchedule(bot, stored)
+  assert.equal(stored.enabled, false)
+  assert.equal(sent.length, 1)
+})
+
 test('manual run-now of a connected once schedule disables before announcing stop and does not lie when disable fails', async () => {
   const onceBase = {
     id: 's-once', name: 'once-wait', kind: 'once', at: '2099-01-01T00:00:00.000Z',
