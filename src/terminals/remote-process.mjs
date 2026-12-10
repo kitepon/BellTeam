@@ -147,10 +147,15 @@ export function createRemoteTerminalProcesses({ project, connectClient = () => s
     // command line holds the folder, the command and its args (no secret). The error keeps a fixed code, never ssh's text.
     async runRemote({ remote, os, cwd, command, args = [], input, timeoutMs, maxBuffer = 1024 * 1024 }) {
       const quote = word => `'${String(word).replaceAll("'", "'\\''")}'`
-      // A Windows terminal's ssh shell is cmd: every word goes inside double quotes, so a word cmd would interpret is refused, never escaped.
-      const winQuote = word => { if (/["%^&|<>!\r\n\0]/.test(word)) throw Object.assign(new Error('COMMAND_INVALID'), { code: 'COMMAND_INVALID' }); return `"${word}"` }
+      // A Windows terminal's ssh shell is whatever its OpenSSH DefaultShell is (stock cmd; fox: PowerShell 7), so the line uses only what cmd and PowerShell both read the same:
+      // plain words bare, any other word inside double quotes (a word either shell would interpret is refused, never escaped), no `cd`, no `&&` and no quoted command name.
+      const winQuote = word => {
+        if (/^[A-Za-z0-9_.-]+$/.test(word)) return word
+        if (/["%^&|<>!$`\r\n\0]/.test(word)) throw Object.assign(new Error('COMMAND_INVALID'), { code: 'COMMAND_INVALID' })
+        return `"${word}"`
+      }
       // A non-interactive ssh shell has a bare PATH (macOS: no Homebrew), so `node` also looks in the two usual install dirs, after the user's own PATH.
-      const line = os === 'windows' ? `cd /d ${winQuote(cwd)} && ${[command, ...args].map(winQuote).join(' ')}` : `cd ${quote(cwd)} && ${command === 'node' ? 'export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin" && ' : ''}exec ${[command, ...args].map(quote).join(' ')}`
+      const line = os === 'windows' ? [command, ...args].map(winQuote).join(' ') : `cd ${quote(cwd)} && ${command === 'node' ? 'export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin" && ' : ''}exec ${[command, ...args].map(quote).join(' ')}`
       const { host, user, port, ssh } = remote
       const options = ['-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', `UserKnownHostsFile=${ssh.known_hosts_file}`,
         ...(ssh.host_key_alias ? ['-o', `HostKeyAlias=${ssh.host_key_alias}`] : []), '-o', `IdentityAgent=${ssh.identity_agent}`,
