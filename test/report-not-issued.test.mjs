@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { ConversationLifetimes } from '../src/conversation-lifetimes.mjs'
-const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex' }, launch = 'a'.repeat(32)
+const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: '/tmp/report-not-issued-bot-a' }, launch = 'a'.repeat(32)
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no }); return { promise, resolve, reject } }
 const tick = () => new Promise(resolve => setImmediate(resolve))
 const done = () => ({ schema: 'aiterm.agent-wait-result.v1', outcome: 'done', session_id: bot.id, launch_id: launch, turn_id: 'turn-a' })
@@ -51,7 +51,8 @@ test('failed status save remains original rejection and fails admission',async t
  f.gate.finish(f.delivery);f.gate.finish(f.root)
 })
 test('dispatch-stage failure cannot use code, status, effect or absent receipt as proof',async t=>{
- const error=refusal(),f=fixture(t,{kinds:[]})
+ // effect 'possible' is the one send outcome that never wakes or resends (wake-first, delivery-details.md); a not_started refusal now relaunches the seat.
+ const error=Object.assign(refusal(),{effect:'possible'}),f=fixture(t,{kinds:[]})
  let invoked=0
  f.transport.client.call=async name=>{assert.equal(name,'pty_send');invoked++;throw error}
  f.transport.isRunning=async()=>true
@@ -63,8 +64,10 @@ test('ordinary notify keeps its original early rejection while save ACK is pendi
  const error=refusal(),saved=deferred(),entered=deferred()
  const f=fixture(t,{requireAccess:async()=>{throw error},dispatch:async()=>{entered.resolve();return saved.promise}})
  const result=f.transport.notify(bot,'ordinary',{queue:{groupId:'delivery-a'},conversationDelivery:f.delivery})
- await assert.rejects(result,e=>e===error);await entered.promise
- saved.resolve({applied:true});await f.transport.idle(bot.id);await tick()
+ // the caller's rejection waits the failure save ACK, like a report (same ACK rule), and is still the original error
+ let settled=false;const rejected=assert.rejects(result,e=>e===error);result.then(()=>{settled=true},()=>{settled=true})
+ await entered.promise;await tick();assert.equal(settled,false)
+ saved.resolve({applied:true});await rejected;await f.transport.idle(bot.id);await tick()
  f.gate.finish(f.root);assert.equal(f.gate.inspectAdmission().failed,false)
 })
 test('accepted report returns before its real native completion',async t=>{

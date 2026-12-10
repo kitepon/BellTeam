@@ -52,7 +52,7 @@ test('復帰に失敗した記録の席は、設定を当てずに記録ごと�
 
   await transport.turn(bot, '再現用の本文')
 
-  assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'agent_launch', 'pty_send', 'pty_read'])
+  assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'pty_observe', 'agent_launch', 'pty_send', 'pty_read'])
   assert.deepEqual(calls[2][1], { session_id: 'bot-a' })
   assert.deepEqual(calls.filter(([name]) => name === 'pty_send').map(([, args]) => args),
     Array(2).fill({ session_id: 'bot-a', text: '再現用の本文', require_agent: true }))
@@ -83,7 +83,7 @@ test('起こした直後の席が入力受付の確認に通らなかった時�
 
   await transport.turn(bot, '再現用の本文')
 
-  assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'agent_launch', 'pty_send', 'pty_send', 'pty_send', 'pty_read'])
+  assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'pty_observe', 'agent_launch', 'pty_send', 'pty_send', 'pty_send', 'pty_read'])
   assert.equal(new Set(calls.filter(([name]) => name === 'pty_send').map(([, args]) => JSON.stringify(args))).size, 1)
   assert.equal(written.filter(text => text.includes('woken seat not ready')).length, 2)
 })
@@ -159,7 +159,7 @@ test('元から居る席が入力受付の確認に通らない時は、まず�
 test('送り直しても入力を受けない動いていない席は、閉じて起こしてから届ける', async t => {
   const run = await deliver(t, { sends: [notReady, notReady, notReady, notReady, null] })
   await run.delivered
-  assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'pty_send', 'pty_send', 'pty_send', 'pty_close', 'agent_launch', 'pty_send', 'pty_read'])
+  assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'pty_send', 'pty_send', 'pty_send', 'pty_close', 'pty_observe', 'agent_launch', 'pty_send', 'pty_read'])
 })
 
 test('端末が無い席は、断りの型や文言によらず、残った記録を閉じて起こしてから届ける', async t => {
@@ -171,7 +171,7 @@ test('端末が無い席は、断りの型や文言によらず、残った記�
 test('端末があり型の無い断りでも、動いているターンが無ければ閉じて起こしてから届ける', async t => {
   const run = await deliver(t, { sends: [replacedNative, null] })
   await run.delivered
-  assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'pty_close', 'agent_launch', 'pty_send', 'pty_read'])
+  assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'pty_close', 'pty_observe', 'agent_launch', 'pty_send', 'pty_read'])
 })
 
 // kiro-launch-fail-rapi (2026-11-14 19:47): the close discarded Rapi's conversation, then the fresh launch failed.
@@ -180,7 +180,7 @@ const unconfirmed = 'aiterm: AGENT_LAUNCH_UNCONFIRMED: 新規起動の結果を�
 test('生きている席の回復は休止で閉じ、同じ席名で起こし直して届ける（会話を捨てない）', async t => {
   const run = await deliver(t, { sends: [replacedNative, null], hibernate: 'ok' })
   await run.delivered
-  assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'pty_close', 'agent_launch', 'pty_send', 'pty_read'])
+  assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'pty_close', 'pty_observe', 'agent_launch', 'pty_send', 'pty_read'])
   assert.deepEqual(run.calls[2][1], { session_id: 'bot-a', hibernate: true })
 })
 
@@ -222,13 +222,13 @@ test('Aitermが再送しないよう言う断りは、観測も起動もせず�
 
 // 2026-11-13 a46：SDKが返りを例外に変え、Aitermの断りが失われた。席は休止として残り、端末は無い。
 const lostAnswer = () => new Error("MCP error -32602: Structured content does not match the tool's output schema")
-const hibernated = { ...observation('idle_timeout', 'hibernated'), pane_alive: false }
+const hibernated = { ...observation('idle_timeout', 'hibernated'), harness: 'claude-code', pane_alive: false }
 
-test('答えが届かなくても、観測で休止中の席は、閉じずに同じ席名で起こしてから届ける', async t => {
+// 2c352d89: a lost answer may hide an accepted input, so it is neither observed nor resent.
+test('答えが届かない時は、休止中の席でも観測も起動もせず、元の失敗を返す', async t => {
   const run = await deliver(t, { sends: [lostAnswer(), null], observed: hibernated }, 'claude')
-  await run.delivered
-  assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'agent_launch', 'pty_send', 'pty_read'])
-  assert.equal(run.calls[2][1].session_name, 'bot-a')
+  await assert.rejects(run.delivered, /-32602/u)
+  assert.deepEqual(run.names(), ['pty_send'])
 })
 
 // 2026-11-13 a49：休止中の席を閉じてから起こしたので、新しい会話で戻った。閉じなければAitermが同じ会話を再開する。
@@ -256,7 +256,7 @@ test('休止中の席の再開の答えが届かない時は、何も閉じず�
 test('答えが届かず、端末が生きている席には触れずに元の失敗を返す', async t => {
   const run = await deliver(t, { sends: [lostAnswer()], observed: { ...observation('composer_ready'), pane_alive: true } })
   await assert.rejects(run.delivered, /-32602/u)
-  assert.deepEqual(run.names(), ['pty_send', 'pty_observe'])
+  assert.deepEqual(run.names(), ['pty_send'])
 })
 
 test('受理されたが追う手がかりの無い返りは、失敗にせず受理として終える', async t => {
@@ -292,7 +292,7 @@ async function swapDuring(t, { sends, closeAt, observed = absent, launches = [] 
   let closed = false
   const original = client.call
   client.call = async (name, args, options) => {
-    try { return await original(name, args, options) } finally { if (name === closeAt) closed = true }
+    try { return await original(name, args, options) } finally { if (name === closeAt && calls.some(([tool]) => tool === closeAt)) closed = true } // the machine probe fails before Aiterm sees a launch
   }
   const statuses = []
   const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }) })

@@ -68,6 +68,9 @@ function aiterm(rows) {
 const END = (at, hold = 'armed', continued = false) => ({ at, reset_at: '2026-11-11T19:00:00.000Z', continued, hold })
 const row = (session_id, last_input_at, limit_end = null) => [session_id, { session_id, last_input_at, limit_end }]
 
+// Shared Usage fallback (d9ae86f3): the temporary Codex seat comes only from this configured step, never from a built-in mapping.
+const fallbackFor = model => async () => ({ revision: 'r1', patterns: [{ steps: [{ harness: 'claude', model }, { harness: 'codex', model: 'gpt-6.2-sol', reasoningEffort: 'medium' }] }] })
+
 async function recovery(t, { limited = ['2nd'], rows, model = 'opus', secondUnknown = false }) {
   const now = { at: Date.UTC(2026, 10, 11, 16, 0) }
   const { accounts } = await registry(t, now)
@@ -80,7 +83,7 @@ async function recovery(t, { limited = ['2nd'], rows, model = 'opus', secondUnkn
   ])
   await accounts.setSeat('bot-elegg', '2nd'); await accounts.setSeat('bot-n102', '1st')
   const { client, calls, keys, rows: listed } = aiterm(new Map(rows))
-  const transport = new AitermTransport({ client, accounts, resolveBot: id => bots.get(id) })
+  const transport = new AitermTransport({ client, accounts, resolveBot: id => bots.get(id), rateLimitFallback: fallbackFor(model) })
   transport.holdReleasePollMs = 1
   const switched = [], sent = [], hooks = { refuse: 0, input: true }
   let deliveries = 0, clock = Date.UTC(2026, 10, 11, 16, 20)
@@ -165,7 +168,7 @@ test('both Claude slots limited: one keyed Codex continuation, then the member r
   const bot = bots.get('bot-n102')
   await review()
   await review()
-  assert.match(transport.session(bot), /^bot-n102-1st-codex[a-z0-9]+$/u)
+  assert.match(transport.session(bot), /^bot-n102-1st-fallback[a-z0-9]+$/u)
   assert.equal(transport.seatHarness(bot), 'codex-cli')
   assert.deepEqual(keyed(), [['bot-n102', 'Escape']])
   assert.equal(sent.length, 1)
@@ -175,45 +178,9 @@ test('both Claude slots limited: one keyed Codex continuation, then the member r
 
   await accounts.clear(accounts.limitFor('claude', '1st', bot.model)[0])
   await review()
-  assert.match(transport.session(bot), /^bot-n102-1st-(?!codex)[a-z0-9]+$/u)
+  assert.match(transport.session(bot), /^bot-n102-1st-(?!fallback)[a-z0-9]+$/u)
   assert.equal(transport.seatHarness(bot), 'claude-code')
   assert.equal(sent.length, 1)
-})
-
-test('cold normal wake maps all Claude families and keeps Claude for missing or unclassified limits', async t => {
-  const now = { at: Date.UTC(2026, 10, 11, 16, 0) }
-  const { home, accounts } = await registry(t, now)
-  const calls = []
-  const client = { launchOptions: async () => ({}), async call(name, args, options = {}) {
-    assert.equal(name, 'agent_launch')
-    calls.push({ ...args, login: options.claudeLogin ?? null })
-    return { structuredContent: { session_id: args.session_name, fast: false } }
-  } }
-  const transport = new AitermTransport({ client, accounts, handoffContext: async () => '',
-    captureRuntime: async () => ({}), updateFastMode: async () => assert.fail('temporary speed must stay local to the launch') })
-  t.after(() => transport.close())
-  const base = { harness: 'claude', project: home, reasoningEffort: 'low', fastMode: false }
-  const limit = (slot, text) => accounts.recordLimit({ harness: 'claude', slot, model: 'opus', text })
-  const limitText = "You've hit your weekly limit · resets 7pm (UTC)"
-  await limit('1st', limitText)
-  await transport.wake({ ...base, id: 'bot-one', model: 'claude-opus-4-8' })
-  await limit('2nd', 'usage status unavailable')
-  await transport.wake({ ...base, id: 'bot-unknown', model: 'claude-sonnet-4-6' })
-  await limit('2nd', limitText)
-  await transport.wake({ ...base, id: 'bot-opus', model: 'claude-opus-4-8', fastMode: true })
-  await transport.wake({ ...base, id: 'bot-sonnet', model: 'claude-sonnet-4-6' })
-  await transport.wake({ ...base, id: 'bot-fable', model: 'fable', reasoningEffort: 'medium' })
-  await transport.wake({ ...base, id: 'bot-haiku', model: 'claude-haiku-4-5', reasoningEffort: 'high' })
-  await transport.wake({ ...base, id: 'bot-default' })
-  assert.deepEqual(calls.map(({ harness, model, reasoning_effort, login }) => [harness, model, reasoning_effort, login]), [
-    ['claude-machine', 'claude-opus-4-8', 'low', '2nd'],
-    ['claude-machine', 'claude-sonnet-4-6', 'low', '1st'],
-    ['codex-cli', 'gpt-6.2-sol', 'high', null],
-    ['codex-cli', 'gpt-6.2-sol', 'medium', null],
-    ['codex-cli', 'gpt-6.2-astra', 'medium', null],
-    ['codex-cli', 'gpt-6.1-terra', 'high', null],
-    ['codex-cli', 'gpt-6.2-sol', 'medium', null],
-  ])
 })
 
 test('ordinary delivery changes provider before a dormant seat can auto-resume and restores Claude before the next send', async t => {
@@ -239,14 +206,14 @@ test('ordinary delivery changes provider before a dormant seat can auto-resume a
     }
     assert.fail(name)
   } }
-  const transport = new AitermTransport({ client, accounts, handoffContext: async () => '', captureRuntime: async () => ({}) })
+  const transport = new AitermTransport({ client, accounts, handoffContext: async () => '', captureRuntime: async () => ({}), rateLimitFallback: fallbackFor('sonnet') })
   t.after(() => transport.close())
   for (const slot of ['1st', '2nd']) await accounts.recordLimit({ harness: 'claude', slot, model: 'sonnet', text: 'Usage limit reached' })
   const first = await transport.dispatch(bot, 'first', [])
-  assert.match(first.session, /^bot-sonnet-1st-codex[a-z0-9]+$/u)
+  assert.match(first.session, /^bot-sonnet-1st-fallback[a-z0-9]+$/u)
   await accounts.clear(accounts.limitFor('claude', '1st', bot.model)[0])
   const next = await transport.dispatch(bot, 'next', [])
-  assert.match(next.session, /^bot-sonnet-1st-(?!codex)[a-z0-9]+$/u)
+  assert.match(next.session, /^bot-sonnet-1st-(?!fallback)[a-z0-9]+$/u)
   assert.deepEqual(calls, [
     ['agent_launch', 'codex-cli', 'gpt-6.2-sol', 'medium'], ['pty_send', first.session],
     ['agent_launch', 'claude-machine', 'sonnet', 'high'], ['pty_send', next.session],
