@@ -92,7 +92,6 @@
     "src/members/job-titles.mjs",
     "src/members/job-title-presets.mjs",
     "src/members/job-titles-port.mjs",
-    "src/member-identity.mjs",
     "config/common-agents.md"
   ]
 }
