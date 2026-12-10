@@ -116,12 +116,28 @@ for (const outcome of ['error', 'rate_limited']) test(`accepted turn ending ${ou
   assert.doesNotMatch(JSON.stringify(failure), /private-canary/)
 })
 
+test('a delivery whose wait dies with our own restart close ends BOT_STOPPED, not an untyped failure (95f155b7)', async () => {
+  const statuses = [], reports = []
+  let transport
+  transport = new AitermTransport({ activeId: () => jobId,
+    client: { async call() { return { structuredContent: receipt } } },
+    waitProcess: async () => { transport.retireSeatWork(bot); return {} },
+    reportError: report => reports.push(report) })
+  await assert.rejects(transport.submit(bot, 'synthetic input', { info: { groupId }, onStatus: (...values) => statuses.push(values) }),
+    error => error.code === 'BOT_STOPPED')
+  assert.deepEqual(reports, [])
+  assert.equal(statuses.at(-1)[0], 'failed')
+})
+
 test('a closed wait during our own restart/delete close is not a tracking failure (a446)', () => {
   const closed = Object.assign(new Error('AITERM_TURN_CLOSED: private-canary'), { waitOutcome: 'closed' })
   assert.equal(executionFailureReport(bot.id, 'delivery_wait', closed, { jobId, groupId, stopped: false, seatClosing: true }), null)
   // Without our close in flight, or another outcome during it, the report stays.
   assert.ok(executionFailureReport(bot.id, 'delivery_wait', closed, { stopped: false, seatClosing: false }))
   assert.ok(executionFailureReport(bot.id, 'delivery_wait', Object.assign(new Error('x'), { waitOutcome: 'error' }), { seatClosing: true }))
+  // BugHub 95f155b7: the wait that dies with the seat names no outcome; that is the same close.
+  assert.equal(executionFailureReport(bot.id, 'delivery_wait', Object.assign(new Error('AITERM_TURN_UNDEFINED'), { waitOutcome: undefined }), { seatClosing: true }), null)
+  assert.ok(executionFailureReport(bot.id, 'delivery_wait', Object.assign(new Error('AITERM_TURN_UNDEFINED'), { waitOutcome: undefined }), { seatClosing: false }))
   // retireSeatWork marks the seat's jobs when the restart starts, before any close is issued.
   const transport = new AitermTransport({})
   const job = { bot, id: jobId }
