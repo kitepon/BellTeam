@@ -64,7 +64,6 @@
     "src/approval-box-extension-locks.mjs -> src/module-locks.mjs",
     "src/approval-box-parent-process.mjs -> src/approval-box-extension-ipc.mjs",
     "src/approval-box-parent-process.mjs -> src/approval-box-extension-protocol.mjs",
-    "src/auth-mediation-caller-sockets.mjs -> src/auth-mediation-relay.mjs",
     "src/auth-mediation-process.mjs -> src/auth-mediation-ipc.mjs",
     "src/auth-mediation-process.mjs -> src/auth-mediation-protocol.mjs",
     "src/background-summary-assembly.mjs -> src/background-summary-runner.mjs",
