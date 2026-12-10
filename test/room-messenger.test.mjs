@@ -79,6 +79,16 @@ test('Jevは役割が一人に決まる時だけその人を選び、継続の�
   assert.equal(body.state.members.find(member => member.id === 'bot-a').coordinator, true)
 })
 
+test('Jevには役職（jobTitle.name）と担当（assignment）を別に渡し、旧positionも残す', async () => {
+  let body
+  const fetcher = async (_url, init) => { body = JSON.parse(init.body); return { ok: true, json: async () => ({ answers: {} }) } }
+  const withTitle = [{ id: 'bot-a', name: 'A', position: '会話', assignment: '会話', jobTitle: { id: 'jt1', name: '統括' }, role: '全体' }, members[1]]
+  await choose(fetcher, { members: withTitle })
+  assert.match(body.questions.owner.criteria['bot-a'], /役職: 統括\n担当: 会話\n役割: 全体/u)
+  assert.match(body.questions.owner.criteria['bot-b'], /役職: 未設定\n担当: 実装/u)
+  assert.deepEqual(body.state.members[0], { id: 'bot-a', name: 'A', position: '会話', assignment: '会話', jobTitle: '統括', role: '全体', coordinator: true })
+})
+
 test('曖昧・横断・低い確信・不正な答え・Jevのエラー・キー無しは既定の宛先へ戻る', async () => {
   const fallback = { botId: 'bot-a', routedBy: 'jev-fallback' }
   assert.deepEqual(await choose(jev({ clear: { noul: 0.3 }, owner: { choice: 'bot-b' } })), fallback)

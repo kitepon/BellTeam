@@ -9,7 +9,7 @@ export async function chooseRoomMember({ room, message, members, defaultBotId, f
   if (members.length < 2 || !apiKey) return fallback
   try {
     const criteria = Object.fromEntries(members.map(member => [member.id,
-      `名前: ${member.name}\n役職: ${member.position || '未設定'}\n役割: ${member.role || '未設定'}${member.id === defaultBotId ? '\n（この部屋の窓口・統括）' : ''}`]))
+      `名前: ${member.name}\n役職: ${member.jobTitle?.name || '未設定'}\n担当: ${(member.assignment ?? member.position) || '未設定'}\n役割: ${member.role || '未設定'}${member.id === defaultBotId ? '\n（この部屋の窓口・統括）' : ''}`]))
     const response = await fetcher('https://api.typesafe.ai/v1/systemone', {
       method: 'POST',
       signal: AbortSignal.timeout(ROUTING_TIMEOUT_MS),
@@ -18,7 +18,7 @@ export async function chooseRoomMember({ room, message, members, defaultBotId, f
         model: 'jev-latest',
         state: {
           room: { name: room.name, purpose: room.purpose },
-          members: members.map(({ id, name, position, role }) => ({ id, name, position, role, coordinator: id === defaultBotId })),
+          members: members.map(({ id, name, position, assignment = position, jobTitle, role }) => ({ id, name, position, assignment, jobTitle: jobTitle?.name ?? '', role, coordinator: id === defaultBotId })),
           message,
         },
         questions: {

@@ -129,7 +129,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const from = `call-bridge:${sourceSystem}:${sourceId}`
     await this.requireAccess({ from, target })
     return this.saveReceipt({ schema: 'bellteam.direct-message.v1', delivery_id: this.deliveryId(), at: this.now(),
-      from, target, from_identity: { id: from, name: sourceLabel, position: sourceSystem, role: '通話相手' },
+      from, target, from_identity: { id: from, name: sourceLabel, system: sourceSystem, position: sourceSystem, role: '通話相手' },
       target_identity: memberIdentity(this.bots, target), message, image: false, delivery: 'queued', durable_receipt: true,
       session_id: sessionId, call_event: event, call_seq: seq, call_reply_required: replyRequired })
   }

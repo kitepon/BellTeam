@@ -4,7 +4,7 @@
 
 | 窓口 | caller → 実関数 | 本体が所有すること | 外部が所有すること・失敗 |
 | --- | --- | --- | --- |
-| 通話directory | 通話bridge → `createCallBridgeServer` GET | 台帳refresh、公開するid/name/title/role | 通話sessionの正本はbridge。Bot一覧を会話の宛先権限に読み替えない |
+| 通話directory | 通話bridge → `createCallBridgeServer` GET | 台帳refresh、公開するid/name/title(=jobTitle.name)/assignment/role。通話相手の身元は `system`（grokbot/bellteam/local）を持ち、旧 `position` 同値は別名を外すまで残す | 通話sessionの正本はbridge。Bot一覧を会話の宛先権限に読み替えない |
 | 通話配達 | bridge → POST → `receiveCallBridge` | 64KiB上限、schema/event/送信元/宛先/本文型の検証。通常会話へ受付して記録 | 全停止423、宛先不在404、配送例外502。bridgeへの応答をBotの最終回答にしない |
 | 通話socket | `listenCallBridge` → runtime.close | 親dir/socket型、listen/mode、setup失敗時close/unlink。所有するsocketを片付ける | 他の通信口を新設しない。setup cleanupの失敗もAggregateErrorへ保持 |
 

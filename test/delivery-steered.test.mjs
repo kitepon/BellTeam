@@ -18,8 +18,7 @@ test('delivery.status accepts steered only as true with delivered, and normalize
     assert.throws(() => validateConversationCallback('delivery.status', params))
   const row = { schema: 'bellteam.delivery-status.v1', delivery_id: 'd1', at: '2026-11-12T00:00:00Z', delivery: 'delivered' }
   assert.equal(validateDirectLogRecord({ ...row, steered: true }), true)
-  assert.throws(() => validateDirectLogRecord({ ...row, delivery: 'failed', steered: true }))
-})
+  assert.throws(() => validateDirectLogRecord({ ...row, delivery: 'failed', steered: true }))})
 
 test('a steered delivered status is stored and exposed on direct list_messages; a later status clears it', async t => {
   const root = await mkdtemp(join(tmpdir(), 'delivery-steered-')); t.after(() => rm(root, { recursive: true, force: true }))
@@ -37,4 +36,12 @@ test('a steered delivered status is stored and exposed on direct list_messages; 
   await callback.onStatus('failed')
   assert.equal((await store.timeline('bot-a')).at(-1).steered, undefined)
 
+})
+
+test('direct.log.append validator accepts a call-peer identity with system and rejects a non-string system', () => {
+  const peer = { id: 'call-bridge:grokbot:g1', name: 'ラピ', system: 'grokbot', position: 'grokbot', role: '通話相手' }
+  const row = { schema: 'bellteam.direct-message.v1', delivery_id: 'd1', at: '2026-11-12T00:00:00Z', from: peer.id, target: 'bot-a',
+    from_identity: peer, target_identity: { id: 'bot-a', name: 'A', position: '', role: '' }, message: 'm', image: false, delivery: 'queued' }
+  assert.equal(validateDirectLogRecord(row), true)
+  assert.throws(() => validateDirectLogRecord({ ...row, from_identity: { ...peer, system: 1 } }), { code: 'DIRECT_LOG_RECORD_INVALID' })
 })

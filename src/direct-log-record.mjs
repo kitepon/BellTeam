@@ -10,7 +10,7 @@ const object = (value, required, optional = {}) => {
     || Object.entries(optional).some(([key, check]) => Object.hasOwn(value, key) && !check(value[key]))) fail()
   return true
 }
-const identity = value => object(value, { id, name: text, position: text, role: text })
+const identity = value => object(value, { id, name: text, position: text, role: text }, { system: text })
 const asset = value => object(value, { owner: id, file: id, mime: text })
 const replyTo = value => object(value, { id, available: flag => typeof flag === 'boolean' },
   { sender: sender => object(sender, { id, name: text }), at: id, text, truncated: flag => flag === true, image: flag => flag === true,

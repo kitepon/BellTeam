@@ -163,7 +163,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
           const identity = record.from_identity, party = record.call_event === 'session.reply' ? 'local' : 'member'
           const hint = record.call_reply_required === false ? ''
             : `\n\n返信する時は call-bridge MCP の call_send に session_id=${record.session_id}、from_party=${party} を指定して。`
-          envelope = `「${identity.name}」（${identity.position}:${record.from.split(':').slice(2).join(':')}）から通話が届いています。session_id=${record.session_id}${record.call_seq == null ? '' : ` seq=${record.call_seq}`}\n\n${record.message}${hint}`
+          envelope = `「${identity.name}」（${identity.system ?? identity.position}:${record.from.split(':').slice(2).join(':')}）から通話が届いています。session_id=${record.session_id}${record.call_seq == null ? '' : ` seq=${record.call_seq}`}\n\n${record.message}${hint}`
         }
         invoked = true
         return await transport.notify(bot, envelope, options)
