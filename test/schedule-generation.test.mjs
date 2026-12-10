@@ -5,30 +5,28 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { readFileSync } from 'node:fs'
 import { BotRegistry } from '../src/bot-registry.mjs'
-import { RoomRegistry } from '../src/room-registry.mjs'
 import { BotScheduler } from '../src/scheduler.mjs'
 
 const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done }); return { promise, resolve } }
 const now = new Date('2026-10-25T11:25:01Z')
 const due = { kind: 'once', at: '2026-10-25T11:25:00Z', prompt: 'old prompt' }
-async function fixture(t, room = false) {
+// Room-only schedules are retired (members #3266): the scheduler has no room source, so only the Bot's schedules are generated and delivered.
+async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-schedule-generation-')); t.after(() => rm(root, { recursive: true, force: true }))
   const seedPath = join(root, 'seed.json')
   await writeFile(seedPath, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [{ id: 'bot-a', displayName: 'A', harness: 'grok', session: 'bot-a', project: '/unused' }] }))
   const bots = new BotRegistry({ seedPath, botsRoot: join(root, 'bots'), id: () => 'once-id' }); await bots.initialize()
-  const registry = room ? new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots, roomId: () => 'room-a', id: () => 'once-id' }) : bots
-  if (room) { await registry.initialize(); await registry.create({ name: 'Synthetic', memberIds: ['bot-a'] }) }
-  const owner = room ? 'room-a' : 'bot-a'
+  const registry = bots
+  const owner = 'bot-a'
   const entered = deferred(), delivery = deferred(), sent = []
   const send = async value => { sent.push(value); entered.resolve(); await delivery.promise }
-  const scheduler = new BotScheduler({ registry: room ? { async refresh() {}, values() { return [] } } : bots,
-    messenger: { sendmessage: send }, ...(room ? { rooms: registry, roomMessenger: { sendroommessage: send } } : {}) })
+  const scheduler = new BotScheduler({ registry: bots, messenger: { sendmessage: send } })
   await registry.setSchedule(owner, due)
   return { root, registry, scheduler, owner, entered, delivery, sent }
 }
 
-for (const room of [false, true]) test(`${room ? 'room' : 'bot'} old delivery completion preserves a future same-ID update`, async t => {
-  const f = await fixture(t, room), running = f.scheduler.runDue(now)
+test('bot old delivery completion preserves a future same-ID update', async t => {
+  const f = await fixture(t), running = f.scheduler.runDue(now)
   await f.entered.promise
   const future = await f.registry.setSchedule(f.owner, { ...due, id: 'once-id', at: '2026-10-25T11:45:00Z', prompt: 'future prompt' })
   f.delivery.resolve(); await running
