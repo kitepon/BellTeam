@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-10T23:08:47Z",
-  "expiresAt": "2026-12-17T23:08:47Z",
+  "publishedAt": "2026-12-10T23:46:14Z",
+  "expiresAt": "2026-12-17T23:46:14Z",
   "releases": [
     {
       "componentId": "usage",
@@ -751,8 +751,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3",
-      "versionId": "1f922a82d672d70a44725229769975babb0268cf973d46bacf121fb5fca3be16",
+      "sourceCommit": "e5e155a8edfa56c1a871ace8ec0f9d958c0deb0f",
+      "versionId": "bf89b0a33b230dcc08bbaa0d7a65768fce58720bb6e31ec65626399c15afcc1d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -760,16 +760,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T184638Z/lattice-e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3-linux-amd64.tar.gz",
-          "bytes": 15445516,
-          "sha256": "1f922a82d672d70a44725229769975babb0268cf973d46bacf121fb5fca3be16"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T234550Z/lattice-e5e155a8edfa56c1a871ace8ec0f9d958c0deb0f-linux-amd64.tar.gz",
+          "bytes": 15445786,
+          "sha256": "bf89b0a33b230dcc08bbaa0d7a65768fce58720bb6e31ec65626399c15afcc1d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T184638Z/lattice-e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11188,
-          "sha256": "c1ea13be53e519b4c64a7b7770866cfac6cfff2dd80281795889d59d27c6fec7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T234550Z/lattice-e5e155a8edfa56c1a871ace8ec0f9d958c0deb0f-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10812,
+          "sha256": "32990de1f8e103f8b673feea7b55805d8eeb065f5990f401ea01cdca87431a9e"
         },
-        "signerCommit": "e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3"
+        "signerCommit": "e5e155a8edfa56c1a871ace8ec0f9d958c0deb0f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -781,13 +781,13 @@
         }
       },
       "changes": [
-        "Latticeの部品が、同時に8件を超える読み書きを受け付けなくする断り（CHILD_NOT_ACCEPTED）をやめます。上限を超えた呼び出しは、これまでどおり順番待ちになります。"
+        "再起動の直後に Lattice のチャート一覧を読んだとき、子の最初の読み込みを最大30秒待ってから答えます。これまでは、読み込み前に LATTICE_LIST_UNREAD（503）で断っていました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3",
-      "versionId": "866b478d36e33377c07690384372950a450647a18e631bb8990a7a9016d18848",
+      "sourceCommit": "e5e155a8edfa56c1a871ace8ec0f9d958c0deb0f",
+      "versionId": "5eefb8f83bf9e3643ec53f37b47791ac2b37e15cda383ca045f9971262f46037",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -795,16 +795,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T184638Z/lattice-e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3-linux-arm64.tar.gz",
-          "bytes": 15445509,
-          "sha256": "866b478d36e33377c07690384372950a450647a18e631bb8990a7a9016d18848"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T234550Z/lattice-e5e155a8edfa56c1a871ace8ec0f9d958c0deb0f-linux-arm64.tar.gz",
+          "bytes": 15445791,
+          "sha256": "5eefb8f83bf9e3643ec53f37b47791ac2b37e15cda383ca045f9971262f46037"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T184638Z/lattice-e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11137,
-          "sha256": "44588c6d9f9d6e9f5216929b1dc9e857b7edacdef9c03a2508071be30e823dae"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T234550Z/lattice-e5e155a8edfa56c1a871ace8ec0f9d958c0deb0f-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11090,
+          "sha256": "3667bcde5cfc4b8013c0171a0fca5da5423b6dc4b6679d09a2667cf891833778"
         },
-        "signerCommit": "e9854ceec6aa81f2a0fd8a6c00f7e5e8222822d3"
+        "signerCommit": "e5e155a8edfa56c1a871ace8ec0f9d958c0deb0f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -816,7 +816,7 @@
         }
       },
       "changes": [
-        "Latticeの部品が、同時に8件を超える読み書きを受け付けなくする断り（CHILD_NOT_ACCEPTED）をやめます。上限を超えた呼び出しは、これまでどおり順番待ちになります。"
+        "再起動の直後に Lattice のチャート一覧を読んだとき、子の最初の読み込みを最大30秒待ってから答えます。これまでは、読み込み前に LATTICE_LIST_UNREAD（503）で断っていました。"
       ]
     },
     {
