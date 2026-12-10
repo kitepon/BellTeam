@@ -121,18 +121,25 @@ export class RemoteSeats {
       const { projectRoot, workspaceRevision } = forkCwd ? { projectRoot: forkCwd } : await this.startupTarget(bot)
       const launchTarget = { ...bot, projectRoot }
       const { terminal, remote, forward, cwd, accountOwner } = await this.target(launchTarget, harness, workspaceRevision)
-      const compose = memory => this.launchContext(bot.id, { sessionName, shortTermMemory: memory, ...(forkCwd ? { forkCwd } : {}) }, context)
-      const codexWithHandoff = ['codex-cli', 'codex-machine'].includes(args.harness) && shortTermMemory?.trim()
-      let { text } = await compose(shortTermMemory)
+      // job-titles.md: writeStatic asks members to put the static layers into the terminal project AGENTS.md and return only the dynamic part.
+      const compose = (memory, writeStatic) => this.launchContext(bot.id, { sessionName, shortTermMemory: memory, ...(forkCwd ? { forkCwd } : {}), ...(writeStatic ? { writeStatic: true } : {}) }, context)
+      const isCodex = ['codex-cli', 'codex-machine'].includes(args.harness)
+      const codexWithHandoff = isCodex && shortTermMemory?.trim()
+      let context0 = await compose(shortTermMemory)
+      // Static layers alone over the argv limit: write them first (also without handoff memory). A failed write fails the launch (not started).
+      const staticWritten = isCodex && Buffer.byteLength(context0.staticText ?? '') > CODEX_LAUNCH_CONTEXT_MAX
+      if (staticWritten) context0 = await compose(shortTermMemory, true)
+      const textOf = ctx => staticWritten ? ctx.dynamicText ?? ctx.text : ctx.text
+      let text = context0.text
       let base
       if (codexWithHandoff && Buffer.byteLength(text) > CODEX_LAUNCH_CONTEXT_MAX) {
-        base = (await compose('')).text
+        base = textOf(await compose(''))
         const budget = CODEX_LAUNCH_CONTEXT_MAX - Buffer.byteLength(base)
         if (budget >= 0) {
           const memory = Buffer.from(shortTermMemory.trim())
           let end = Math.min(memory.length, budget)
           while ((memory[end] & 0xc0) === 0x80) end--
-          const bounded = end > 0 ? (await compose(memory.subarray(0, end).toString())).text : base
+          const bounded = end > 0 ? textOf(await compose(memory.subarray(0, end).toString())) : base
           text = Buffer.byteLength(bounded) <= CODEX_LAUNCH_CONTEXT_MAX ? bounded : base
         }
       }
@@ -166,10 +173,18 @@ export class RemoteSeats {
         claudeLogin,
         route,
         ...(deferRoute && registerRoute ? { registerRoute } : {}),
-        ...(codexWithHandoff ? { contextAfterRefusal: async error => {
+        ...(codexWithHandoff || isCodex && typeof context0.staticText === 'string' ? { contextAfterRefusal: async error => {
           if (error?.aitermResponseReturned !== true || error.launch || !CODEX_CONTEXT_REFUSAL.test(error.message)) return null
-          base ??= (await compose('')).text
-          return base !== text && base.trim() && Buffer.byteLength(base) <= CODEX_LAUNCH_CONTEXT_MAX ? base : null
+          const fits = candidate => candidate && candidate.trim() && Buffer.byteLength(candidate) <= CODEX_LAUNCH_CONTEXT_MAX ? candidate : null
+          if (typeof context0.staticText !== 'string') {
+            base ??= (await compose('')).text
+            return base !== text ? fits(base) : null
+          }
+          // New members: write the static layers on refusal too; nothing is launched with a partial context, so a failure stays not started.
+          try {
+            const written = staticWritten ? context0 : await compose(shortTermMemory, true)
+            return fits(written.text) ?? fits((await compose('')).dynamicText)
+          } catch (failure) { try { failure.effect = 'not_started' } catch {} throw failure }
         } } : {}),
         // CREDENTIAL_NOT_LOADED / CREDENTIAL_REVISION_STALE on agent_launch: load again and launch once more (R13), only for
         // the same target intent. A changed owner, binding, host or folder would mix the prepared login/options with another
