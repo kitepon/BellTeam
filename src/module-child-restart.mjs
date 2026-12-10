@@ -37,7 +37,10 @@ export function createModuleChildRestart(restart, component = null, onModuleRest
       if (closed) return
       attempting = true
       try { await restart() }
-      catch (error) { lastReason = error?.code === 'READY_TIMEOUT' ? 'ready_timeout' : error?.code === 'READY_PROBE_FAILED' ? 'ready_probe_failed' : 'recovery_failed' }
+      catch (error) {
+        // The failed restart's cause was never recorded (members backoff at 160 bots, 2026-12-10); code and masked message only.
+        if (component) try { console.error(JSON.stringify({ code: 'MODULE_RESTART_FAILED', component, reason: error?.code ?? null, message: maskStderrLine(String(error?.message ?? '')) })) } catch {}
+        lastReason = error?.code === 'READY_TIMEOUT' ? 'ready_timeout' : error?.code === 'READY_PROBE_FAILED' ? 'ready_probe_failed' : 'recovery_failed' }
       finally {
         delay = Math.min(30000, delay * 2)
         attempting = false
