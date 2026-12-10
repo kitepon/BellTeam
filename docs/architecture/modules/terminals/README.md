@@ -794,3 +794,27 @@ flowchart LR
 | `remote-process.runRemote` (changed) | optional `os` | Windows line valid in cmd and PowerShell (no `cd /d`, no quoted command), `COMMAND_INVALID` for unsafe words | POSIX callers other than `node` (`runOnTerminalStdin`) unchanged byte for byte; `node` gets the extra PATH dirs |
 
 Callers: members/Execution seat moves (h02/h03/h07) call `core.docs.sync`; members `launchContext` (job-title-4layer i04) calls `core.project.writeInstructions`; the terminal settings save path calls the check. State owner: terminals; no new store.
+
+## Shared tool mirror (remote-assign-owner-skill t01)
+
+Common rule storage.persistent-places: a shared tool lives at `<workspaceRoot>/shared/tools/<tool-id>/` on every terminal. The container's `/srv/bellteam/shared/tools/<tool-id>` stays canonical; the terminal copy is a read-only mirror of it.
+
+```mermaid
+flowchart LR
+  Call["MCP mirror_terminal_tool({terminalId, toolId}) / core.tools.mirror"] --> Val["validate ids (400 INVALID_TOOL_MIRROR)"]
+  Val --> WS["connection.workspace (layout + git guard, no botId)"]
+  Val -->|"exportLocal, bounded"| Src["container sharedRoot/tools/toolId"]
+  WS -->|"workspaceRevision pin"| Run["docsRun import mode with replace"]
+  Src -.->|"bundle JSON"| Run
+  Run -->|"pinned ssh: node -e script (base64), stdin/stdout"| Dst["terminal workspaceRoot/shared/tools/toolId"]
+  Dst -->|"who-owns --repo (home)/Developer/BellTeam"| Seat["remote seat reads SKILL.md, runs who-owns"]
+```
+
+| Item | Contract |
+| --- | --- |
+| `core.tools.mirror({terminalId, toolId})` | `terminalId` a registered terminal (slug), `toolId` `[a-z0-9][a-z0-9-]{0,62}` (else 400 `INVALID_TOOL_MIRROR`). Source = `<sharedRoot>/tools/<toolId>` in the container (`sharedRoot` option, default `/srv/bellteam/shared`); destination = `<workspaceRoot>/shared/tools/<toolId>` made by `workspace` first (a root inside a Git work tree gets no files). Answer `{terminalId, toolId, observedAt, reason, sourceExists, sourceFiles, skipped, written[], updated[], same[]}`; failures are reasons, never throws: the `docs.sync` set (`FOLDER_INSIDE_GIT_REPO`, `TERMINAL_NOT_FOUND`, `TERMINAL_TARGET_CHANGED`, `DOCS_TOO_LARGE`, `DOCS_BUNDLE_INVALID`, `DOCS_NODE_UNAVAILABLE`, `TERMINAL_TIMEOUT`, ...) plus `TOOL_MISSING` when the container has no such tool directory |
+| Container wins | Same bundle, bounds, transport and pinned target as `docs.sync`. Import in `replace` mode adds a missing file and replaces a file that differs (temp file + rename, a reader sees the old or the new text, never half); same content is `same[]`. A file only the terminal has is left alone (nothing is deleted). A directory in the way is reported as a conflict with nothing written |
+| Product clone for `who-owns` | Terminals ships no product clone. who-owns needs a git clone of the product and fetches `origin/main` itself; each registered terminal already has its own at `<home>/Developer/BellTeam` (measured 2026-12-10: macbook, rabbit-linux and fox-windows, origin kitepon/BellTeam). A remote seat passes that path as `--repo`; the mirror carries no manifests |
+| PATH on a Linux/macOS terminal | the non-interactive ssh shell of a terminal gets `$HOME/.local/lib/node-v24/bin` and `$HOME/.local/bin` after the user's own PATH, next to the Homebrew dirs, so the `node` script runs on rabbit-linux (measured: node only under `~/.local/lib/node-v24/bin`, so every docs transfer there was `DOCS_NODE_UNAVAILABLE`) |
+
+Impact (function map / DFD): `connection.toolsMirror` (new) reads the container tool folder and the terminal's mirror; writes only `<workspaceRoot>/shared/tools/<toolId>` on that terminal; failure leaves the previous mirror (per-file atomic, idempotent on rerun). `docs-sync.importBundle` gains an optional `replace` flag (default off: `docs.sync` unchanged byte for byte). `remote-process.runRemote` PATH line gains two dirs for the command `node`. State owner: terminals; no new store.

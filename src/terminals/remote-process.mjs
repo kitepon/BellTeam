@@ -154,8 +154,8 @@ export function createRemoteTerminalProcesses({ project, connectClient = () => s
         if (/["%^&|<>!$`\r\n\0]/.test(word)) throw Object.assign(new Error('COMMAND_INVALID'), { code: 'COMMAND_INVALID' })
         return `"${word}"`
       }
-      // A non-interactive ssh shell has a bare PATH (macOS: no Homebrew), so `node` also looks in the two usual install dirs, after the user's own PATH.
-      const line = os === 'windows' ? [command, ...args].map(winQuote).join(' ') : `cd ${quote(cwd)} && ${command === 'node' ? 'export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin" && ' : ''}exec ${[command, ...args].map(quote).join(' ')}`
+      // A non-interactive ssh shell has a bare PATH (macOS: no Homebrew), so `node` also looks in the usual install dirs (Homebrew, /usr/local, and the user-local ones Linux terminals use), after the user's own PATH.
+      const line = os === 'windows' ? [command, ...args].map(winQuote).join(' ') : `cd ${quote(cwd)} && ${command === 'node' ? 'export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$HOME/.local/lib/node-v24/bin" && ' : ''}exec ${[command, ...args].map(quote).join(' ')}`
       const { host, user, port, ssh } = remote
       const options = ['-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', `UserKnownHostsFile=${ssh.known_hosts_file}`,
         ...(ssh.host_key_alias ? ['-o', `HostKeyAlias=${ssh.host_key_alias}`] : []), '-o', `IdentityAgent=${ssh.identity_agent}`,

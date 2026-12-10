@@ -209,7 +209,7 @@ function switched(extra = {}) {
   return native
 }
 // A secret-handle key: the key bytes reach the agent, so the generic input can carry it.
-async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = true, keyReader = null, memberTerminal = null, botsRoot, workspaceRoot } = {}) {
+async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = true, keyReader = null, memberTerminal = null, botsRoot, sharedRoot, workspaceRoot } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'trust-copy-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const registry = createTerminalRegistry({ stateRoot: root })
@@ -218,7 +218,7 @@ async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = tr
   if (workspaceRoot) await registry.update('owner-macbook', { workspaceRoot })
   if (trustCopy) await registry.setTrustCopy('owner-macbook', parseExport(exported({ ref: sshKeyRef }), sshKeyRef, 'now'), (await registry.target('owner-macbook')).revision)
   const secrets = { async withResolved(handle, context, consume) { return consume('KEY') }, credential: async handle => ({ handle, revision: 2, available: true }) }
-  const connection = createTerminalConnection({ registry, secrets, native, keyReader, memberTerminal, ...(botsRoot ? { botsRoot } : {}), probeDelays: { first: 5, max: 10 } })
+  const connection = createTerminalConnection({ registry, secrets, native, keyReader, memberTerminal, ...(botsRoot ? { botsRoot } : {}), ...(sharedRoot ? { sharedRoot } : {}), probeDelays: { first: 5, max: 10 } })
   t.after(() => connection.dispose())
   return { registry, connection }
 }
@@ -460,6 +460,37 @@ test('docsSync: container <-> terminal over the pinned ssh with the one script; 
   const before = runs.length
   const inside = await connection.docsSync({ botId: 'bot-1', from: 'container', to: 'owner-macbook' })
   assert.deepEqual([inside.reason, runs.length], ['FOLDER_INSIDE_GIT_REPO', before], 'a root inside a Git work tree gets no files')
+})
+
+test('toolsMirror: the container tool folder replaces differing files on the terminal, keeps terminal-only files, and refuses bad input, a missing tool and a Git root', async t => {
+  const { spawnSync } = await import('node:child_process')
+  const { mkdtemp: mk, mkdir, readFile, writeFile } = await import('node:fs/promises')
+  const shared = await mk(join(tmpdir(), 'tools-shared-')), terminalRoot = await mk(join(tmpdir(), 'tools-terminal-'))
+  t.after(() => Promise.all([rm(shared, { recursive: true, force: true }), rm(terminalRoot, { recursive: true, force: true })]))
+  const native = switched({ async runRemote(request) {
+    const ran = spawnSync(request.command, request.args, { input: request.input, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    return { exitCode: ran.status, stdout: ran.stdout, stderr: ran.stderr }
+  } })
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
+  const { connection } = await switchedSetup(t, { native, sharedRoot: shared, workspaceRoot: terminalRoot })
+  await mkdir(join(shared, 'tools/assign-owner'), { recursive: true })
+  await writeFile(join(shared, 'tools/assign-owner/SKILL.md'), 'skill v1'); await writeFile(join(shared, 'tools/assign-owner/who-owns.mjs'), 'same')
+  const mirror = join(terminalRoot, 'shared/tools/assign-owner')
+
+  const first = await connection.toolsMirror({ terminalId: 'owner-macbook', toolId: 'assign-owner' })
+  assert.deepEqual([first.reason, first.written.sort(), first.updated], [null, ['SKILL.md', 'who-owns.mjs'], []])
+  await writeFile(join(shared, 'tools/assign-owner/SKILL.md'), 'skill v2'); await writeFile(join(mirror, 'local-only.txt'), 'mine')
+  const second = await connection.toolsMirror({ terminalId: 'owner-macbook', toolId: 'assign-owner' })
+  assert.deepEqual([second.reason, second.updated, second.same, second.written], [null, ['SKILL.md'], ['who-owns.mjs'], []])
+  assert.equal(await readFile(join(mirror, 'SKILL.md'), 'utf8'), 'skill v2', 'the container copy wins')
+  assert.equal(await readFile(join(mirror, 'local-only.txt'), 'utf8'), 'mine', 'nothing is deleted')
+
+  for (const bad of [{ terminalId: 'owner-macbook', toolId: '../x' }, { terminalId: 'a/b', toolId: 'assign-owner' }, {}])
+    await assert.rejects(connection.toolsMirror(bad), { code: 'INVALID_TOOL_MIRROR' })
+  assert.equal((await connection.toolsMirror({ terminalId: 'owner-macbook', toolId: 'nope' })).reason, 'TOOL_MISSING')
+  assert.equal((await connection.toolsMirror({ terminalId: 'nope', toolId: 'assign-owner' })).reason, 'TERMINAL_NOT_FOUND')
+  native.pathResult = (op, { path }) => ({ exists: path === '/.git' || !path.endsWith('.git'), directory: true, writable: true })
+  assert.equal((await connection.toolsMirror({ terminalId: 'owner-macbook', toolId: 'assign-owner' })).reason, 'FOLDER_INSIDE_GIT_REPO')
 })
 
 test('docsSync binds the checked workspace and the native target to one terminal state (Molly review of #3867)', async t => {

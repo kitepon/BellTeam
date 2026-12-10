@@ -99,7 +99,7 @@ function classify(error, target) {
 // Trony ruling (2026-11-09 16:1x JST): ONE launch path. Execution passes the returned `terminal` + `cwd` to Aiterm's own
 // agent_launch; send/wait/transcript go through Aiterm like a local seat. terminals opens a remote process only for
 // reachability (open -> close) and C8 upkeep (version/update/install, login for codex/grok), never for a seat.
-export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, botsRoot = '/srv/bellteam/bots', now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 } } = {}) {
+export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, botsRoot = '/srv/bellteam/bots', sharedRoot = '/srv/bellteam/shared', now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 } } = {}) {
   if (!registry?.target || typeof secrets?.withResolved !== 'function' || typeof native?.connect !== 'function') throw new TypeError('Invalid terminal connection configuration')
   const wanted = new Map() // terminalId -> probe state
   const maintenance = new Map()
@@ -639,6 +639,31 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }
   })
 
+  // Shared tool mirror (remote-assign-owner-skill t01): <sharedRoot>/tools/<toolId> (container, canonical) -> <workspaceRoot>/shared/tools/<toolId> on a terminal,
+  // same bundle, bounds, pinned target and node transport as docsSync; import in replace mode (container wins), nothing deleted. Reasons, never throws.
+  const toolsMirror = request => track(async () => {
+    const { terminalId, toolId } = request ?? {}
+    if (typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(terminalId) || typeof toolId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(toolId))
+      throw Object.assign(new Error('tools mirror needs a terminal id and a tool id (lowercase letters, digits, -)'), { code: 'INVALID_TOOL_MIRROR', status: 400 })
+    const result = { terminalId, toolId, observedAt: now().toISOString(), reason: null }
+    try {
+      const exported = await docsRun({ dir: nodePath.join(sharedRoot, 'tools', toolId) }, 'export')
+      if (exported.reason) return { ...result, reason: exported.reason }
+      if (!exported.ok.exists) return { ...result, reason: 'TOOL_MISSING' }
+      const ready = await workspace({ terminalId })
+      if (ready.reason) return { ...result, reason: ready.reason, ...(ready.action ? { action: ready.action } : {}) }
+      const pinned = { cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
+      const record = await docsPinned(terminalId, pinned)
+      if (!record) return { ...result, reason: 'TERMINAL_TARGET_CHANGED' }
+      const dir = [ 'shared', 'tools', toolId ].reduce((at, name) => childPath(record.os, at, name), ready.workspaceRoot)
+      const imported = await docsRun({ ...pinned, dir, record }, 'import', { files: exported.ok.files, replace: true })
+      if (imported.reason) return { ...result, reason: imported.reason }
+      return { ...result, sourceExists: true, sourceFiles: exported.ok.files.length, skipped: exported.ok.skipped, ...imported.ok }
+    } catch (error) {
+      return { ...result, reason: ['TERMINAL_TIMEOUT', 'OUTPUT_TOO_LARGE', 'COMMAND_INVALID'].includes(error?.code) ? error.code : 'TERMINAL_UNAVAILABLE' }
+    }
+  })
+
   // terminals.project.writeInstructions: <workspaceRoot>/bots/<botId>/AGENTS.md on a registered terminal, through the same workspace layout and Git-repo
   // guard, pinned target and node transport as docsSync (Codex remote launches whose static instructions exceed the 64 KiB argv limit). Reasons, never throws.
   const writeInstructions = request => track(async () => {
@@ -768,6 +793,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     workspace,
     checkWorkspaceRoot,
     docsSync,
+    toolsMirror,
     writeInstructions,
     folders,
     authorize,
