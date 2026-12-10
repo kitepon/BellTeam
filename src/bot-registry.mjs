@@ -17,6 +17,8 @@ import { LiveModelCatalog } from './model-catalog.mjs'
 import { mutateSchedules, nextScheduleRevision, scheduleRevision } from './schedule-mutations.mjs'
 import { legacyJobTitleId } from './members/job-titles.mjs'
 import { renderBotInstructions } from './members/instructions.mjs'
+import { JobTitles } from './members/job-titles.mjs'
+import { createProjectPort } from './members/project-port.mjs'
 
 const BOT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
 const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,199}$/u
@@ -37,7 +39,7 @@ export class BotRegistry extends Map {
   #removalOperations = new Map()
 
   constructor(options) {
-    const { seedPath, botsRoot, now = () => new Date(), id = randomUUID, botId = () => `bot-${randomUUID().slice(0, 8)}`, onChange = async () => {}, models = new LiveModelCatalog(), projectFiles = new ProjectFiles(), jobTitles = null, migrateV8 = true } = options
+    const { seedPath, botsRoot, now = () => new Date(), id = randomUUID, botId = () => `bot-${randomUUID().slice(0, 8)}`, onChange = async () => {}, models = new LiveModelCatalog(), migrateV8 = true } = options
     const stateRoot = Object.hasOwn(options, 'stateRoot') ? options.stateRoot : botsRoot
     super()
     this.seedPath = seedPath
@@ -60,9 +62,10 @@ export class BotRegistry extends Map {
     // Called with (botId, schedule) after a connected schedule is durably gone; application-services sets it (like currentTurn).
     this.onScheduleRemoved = options.onScheduleRemoved ?? (async () => {})
     this.models = models
-    this.projectFiles = projectFiles
-    // The Owner master reader (members/job-titles.mjs); null renders a profile without a resolved title as having none.
-    this.jobTitles = jobTitles
+    // projectCall: runtime's contracted project port (callers outside members pass only this); otherwise an explicit projectFiles, else in-process files.
+    this.projectFiles = options.projectFiles ?? (options.projectCall ? createProjectPort({ botsRoot, call: options.projectCall }) : new ProjectFiles())
+    // The Owner master reader; no directory renders a profile without a resolved title as having none.
+    this.jobTitles = options.jobTitleDirectory ? new JobTitles({ directory: options.jobTitleDirectory }) : null
     this.currentTurn = options.currentTurn ?? (() => ({ state: 'idle', turnId: null }))
     this.assetRemoval = options.assetRemoval ?? null
     // The parent forwards terminal workspace provisioning through the public Terminals port.

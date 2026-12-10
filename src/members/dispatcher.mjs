@@ -38,9 +38,9 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
   }
   const ownerProfile = new OwnerProfile({ root }), userRules = new UserRules({ root })
   const jobTitles = new JobTitles({ directory: userRules.directory })
-  const projectFiles = createProjectPort({ root, call })
+  const projectFiles = createProjectPort({ botsRoot: join(root, 'bots'), call })
   const bots = new BotRegistry({ seedPath: join(dirname(dirname(dirname(fileURLToPath(import.meta.url)))), 'config/bots.json'),
-    botsRoot: join(root, 'bots'), stateRoot: join(root, 'state/bots'), projectFiles, jobTitles,
+    botsRoot: join(root, 'bots'), stateRoot: join(root, 'state/bots'), projectFiles, jobTitleDirectory: userRules.directory,
     currentTurn: botId => call('schedules.currentTurn', { botId }),
     // The parent owns Lattice: it closes the 接続 of a connected schedule this child removed (a164).
     onScheduleRemoved: (botId, { id, name, command, connect }) => call('schedules.connectionRemoved', { botId, schedule: { id, name, command, connect } }),
