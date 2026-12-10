@@ -117,7 +117,7 @@ export async function callConversationTool({ name, args, from, registry, messeng
     const { image, ...message } = args
     const target = args.target === 'user' ? 'user' : resolveBotTarget(registry, args.target)
     // send-gate.md: the first call to a Bot is not sent; the pair is settled only after the delivery is accepted.
-    const settle = target === 'user' ? null : sendGate.admit(from, registry.get(target))
+    const settle = target === 'user' ? null : sendGate.admit(from, registry.get(target), registry.get(from))
     const receipt = await (deliverMessage ?? (value => messenger.sendmessage(value)))({
       from, ...message, target,
       image: image ? { path: await imagePath(registry.get(from), image) } : null,
