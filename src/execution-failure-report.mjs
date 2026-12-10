@@ -1,6 +1,6 @@
 import { constants } from 'node:os'
 import { returnedExecutionError } from './execution-error.mjs'
-import { diagnosticFailureDetails } from './diagnostic-report-context.mjs'
+import { diagnosticFailureDetails } from './diagnostic-failure-details.mjs'
 import { mcpRequestContext } from './mcp-request-context.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { configurationBinding, configurationRequestFailure } from './configuration-request.mjs'
