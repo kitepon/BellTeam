@@ -132,7 +132,7 @@ flowchart LR
   Bot["BotEditor 役職Picker"] -->|PUT /api/bots/:id/job-title| Page
 ```
 
-Bot DTOは`position`と`assignment`（同値、`assignment`優先）・`jobTitleId`・`jobTitle`を読み、画面の「担当」は`Bot.position`に`assignment`を入れて表示する。保存は両方の名前で同じ値を送る（旧サーバー互換）。
+Bot DTOは`position`と`assignment`（同値、`assignment`優先）・`jobTitleId`・`jobTitle`を読み、画面の「担当」は`Bot.position`に`assignment`を入れて表示する。保存は`position`だけを送る（job-title前のサーバーは未知のキーを拒否するため）。
 
 ## AIControlCard
 
