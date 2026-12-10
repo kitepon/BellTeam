@@ -52,6 +52,12 @@ public sealed partial class SettingsWindow
             finally { Busy = false; }
             await LoadAsync();
         }
+        // A bulk decision answers 200 with one result per id; a refused id (stale, already decided) becomes the same error a single decision throws, so ActAsync shows it after the reload.
+        async Task BulkAsync(IEnumerable<string> ids, bool approve)
+        {
+            var failed = (await JobTitles.DecideAllAsync(workspace.Management.Api, ids, approve, token)).FirstOrDefault(result => result.Failed)?.Error;
+            if (failed is not null) throw new BellApiException(failed.Code, (System.Net.HttpStatusCode)failed.Status, failed.Code);
+        }
         Button Action(string label, Action click, bool danger = false)
         {
             var button = Capsule(label, Fill, danger ? Red : Violet, 8, 13, new Thickness(12, 6, 12, 6)); button.Margin = new Thickness(0, 0, 8, 0); button.Click += (_, _) => click(); return button;
@@ -69,7 +75,7 @@ public sealed partial class SettingsWindow
             if (pending.Length > 1)
             {
                 var ids = pending.Select(request => request.Id).ToArray();
-                content.Children.Add(Buttons(Action(LinuxStrings.JobTitles_ApproveAll, () => _ = ActAsync(() => JobTitles.DecideAllAsync(api, ids, true, token))), Action(LinuxStrings.JobTitles_RejectAll, () => _ = ActAsync(() => JobTitles.DecideAllAsync(api, ids, false, token)), danger: true)));
+                content.Children.Add(Buttons(Action(LinuxStrings.JobTitles_ApproveAll, () => _ = ActAsync(() => BulkAsync(ids, true))), Action(LinuxStrings.JobTitles_RejectAll, () => _ = ActAsync(() => BulkAsync(ids, false)), danger: true)));
             }
             foreach (var request in pending)
             {
