@@ -438,13 +438,6 @@ export class BotScheduler {
     }
   }
 
-  async restartLongSessions(now) {
-    const maintenanceDate = tokyoMaintenanceDate(now)
-    if (!this.transport || !maintenanceDate || maintenanceDate === this.maintenanceDate) return
-    this.maintenanceDate = maintenanceDate
-    await this.runNightlySessionRestarts()
-  }
-
   async runNightlySessionRestarts() {
     if (!this.transport) return
     // shortcut: fixed pool, raise NIGHTLY_RESTART_CONCURRENCY if the 3 AM restarts take too long.
