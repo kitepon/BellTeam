@@ -70,7 +70,7 @@ SECTION waiting
     WHEN: waiting on a script/build/test/CI you started  DO: stay in your CLI until it finishes; never hand it to a schedule.
     WHEN: waiting on an autonomous external check (CI, PR merge, npm release, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result` with mandatory `until`); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), and NEVER block the seat with long-running watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
     DO: command schedule when no AI is needed; prompt schedule when judgment or repair is.
-    WHEN: running recurring monitoring or housekeeping schedules  DO: exit silently without waking AI or notifying when healthy/unchanged, and wake or notify only on actionable change or failure.
+    WHEN: running recurring monitoring or housekeeping schedules  DO: exit silently without waking AI or notifying when healthy/unchanged, wake or notify only on actionable change or failure, and delete a recurring schedule at once when you retire it (the 03:00 JST cleanup keeps paused recurring schedules).
   RULE waiting.fail-fast
     WHEN: background/CI/scheduled work runs without you and you need its result  DO: make it exit and wake you on the first step failure, not only on success or timeout.
   RULE waiting.owner
