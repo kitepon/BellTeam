@@ -37,6 +37,28 @@ export function draftLaneBots(args, input, registry) {
   return [...lanes].map(lane => registry?.get(lane)).filter(Boolean)
 }
 
+const RELEASE_PLAN_SIGNAL = /(?:update-catalog|本番(?:更新|反映|展開|スワップ|配備)|スワップ|rollout|\btrain\b|\bswap\b|\bdeploy\b)/iu
+const ACCEPTANCE_ROLE_SIGNAL = /(?:製品試験|事前受入)/u
+
+// Non-blocking 1-line advisory when a full publishing plan (`plan create` / `plan revise`) targets production update/catalog/rollout without an existing product-test/acceptance Bot lane (SECTION guards: never blocks; RULE products.standalone: active only if such a seat exists in registry).
+export function releaseAcceptanceAdvisory(args, input, registry) {
+  if (!Array.isArray(args) || args[0] !== 'plan' || !['create', 'revise'].includes(args[1])
+    || args.some(arg => ['--template', '--dry-run', '--help', '-h'].includes(arg))) return null
+  const tester = [...(registry?.values?.() ?? [])].find(bot =>
+    bot && !bot.deleting && ACCEPTANCE_ROLE_SIGNAL.test(`${bot.assignment ?? bot.position ?? ''} ${bot.role ?? ''}`))
+  if (!tester) return null
+  const tasks = Array.isArray(input?.tasks) ? input.tasks : []
+  if (tasks.some(task => task?.lane === tester.id)) return null
+  const surface = [
+    input?.plan_key,
+    input?.title,
+    input?.goal,
+    ...tasks.flatMap(task => [task?.title, ...(Array.isArray(task?.owns) ? task.owns : [task?.owns])]),
+  ].filter(value => typeof value === 'string').join('\n')
+  if (!RELEASE_PLAN_SIGNAL.test(surface)) return null
+  return `本番更新・配布計画に製品試験・受入担当「${tester.name}」（${tester.id}）の工程が含まれていません（緊急障害等の例外を除き事前受入工程を確認してください）。`
+}
+
 // The target `{projectId, plan, task}` of a `todo start` call (not --help, not --dry-run); null when another command or when --plan/--task is missing so Lattice validates args itself.
 export function todoStartTarget(projectId, args) {
   if (!Array.isArray(args) || args[0] !== 'todo' || args[1] !== 'start'

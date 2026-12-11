@@ -129,3 +129,35 @@ test('both refusals name the skill path valid on the caller seat: container path
   await assert.rejects(call(publish, draft('bot-b'), 'bot-a'), error => error.message.includes(OWNER_SKILL_PATH))
   await assert.rejects(call(start, null, 'bot-unknown'), error => error.message.includes(OWNER_SKILL_PATH))
 })
+
+test('accepted rollout/catalog plan create or revise emits a non-blocking 1-line acceptance advisory only when a product-test seat exists and is absent from tasks', async () => {
+  const withQa = new Map([
+    ...registry,
+    ['bot-qa', { id: 'bot-qa', name: 'QA', assignment: '製品試験・事前受入', role: '候補imageの事前受入' }],
+  ])
+  const addGate = createAddGate()
+  const lattice = { run: async () => ({ exitCode: 0, result: { ok: true } }) }
+  const runCall = (reg, args, input) => latticeToolHandlers.lattice({ lattice, from: 'bot-a', registry: reg, addGate, args: { project: 'bellteam', args, input } })
+
+  const missingQaPlan = {
+    schema: 'lattice.plan_create_input.v5',
+    plan_key: 'body-rollout-20261211',
+    title: '本番スワップ展開',
+    tasks: [{ task_id: 't1', title: 'update catalog', lane: 'bot-b', owns: ['config/update-catalog.json'] }],
+  }
+  await assert.rejects(runCall(withQa, ['plan', 'create', '--json'], missingQaPlan), { code: ADD_CHECK_CODE })
+  const warned = await runCall(withQa, ['plan', 'create', '--json'], missingQaPlan)
+  assert.equal(warned.exitCode, 0)
+  assert.match(warned.advisory, /製品試験・受入担当「QA」（bot-qa）/u)
+
+  // Including the QA lane suppresses the advisory.
+  const withQaLane = { ...missingQaPlan, tasks: [...missingQaPlan.tasks, { task_id: 't2', title: '受入試験', lane: 'bot-qa' }] }
+  await assert.rejects(runCall(withQa, ['plan', 'create', '--json'], withQaLane), { code: ADD_CHECK_CODE })
+  const clean = await runCall(withQa, ['plan', 'create', '--json'], withQaLane)
+  assert.equal(clean.advisory, undefined)
+
+  // Standalone workspace with no product-test seat emits no advisory.
+  await assert.rejects(runCall(registry, ['plan', 'create', '--json'], missingQaPlan), { code: ADD_CHECK_CODE })
+  const standalone = await runCall(registry, ['plan', 'create', '--json'], missingQaPlan)
+  assert.equal(standalone.advisory, undefined)
+})
