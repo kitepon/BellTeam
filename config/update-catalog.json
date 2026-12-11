@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-11T14:24:53Z",
-  "expiresAt": "2026-12-18T14:24:53Z",
+  "publishedAt": "2026-12-11T17:46:48Z",
+  "expiresAt": "2026-12-18T17:46:48Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "ea09e42167e4aa83d3edf88fbe01479870ec09ae",
-      "versionId": "sha256:3ffab2663cba817e412e830c199ff8f27d3fa04df3f3c988750f17c7c22c379d",
+      "sourceCommit": "d07c0020b1c8e1a85b17e7c2eb09b95d0baed463",
+      "versionId": "sha256:15590eb4203238a71fd674e736fa3f905286ae4b8e73c930db423807c1b065d4",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3ffab2663cba817e412e830c199ff8f27d3fa04df3f3c988750f17c7c22c379d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:15590eb4203238a71fd674e736fa3f905286ae4b8e73c930db423807c1b065d4"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "claude-machine 席の再開で、方針による拒否が続いていても、席を閉じずに待ち、再開をやり遂げます。"
+        "実行ホストが、実行項目の出力ログ（run_log）を書けるようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "ea09e42167e4aa83d3edf88fbe01479870ec09ae",
-      "versionId": "sha256:3ffab2663cba817e412e830c199ff8f27d3fa04df3f3c988750f17c7c22c379d",
+      "sourceCommit": "d07c0020b1c8e1a85b17e7c2eb09b95d0baed463",
+      "versionId": "sha256:15590eb4203238a71fd674e736fa3f905286ae4b8e73c930db423807c1b065d4",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3ffab2663cba817e412e830c199ff8f27d3fa04df3f3c988750f17c7c22c379d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:15590eb4203238a71fd674e736fa3f905286ae4b8e73c930db423807c1b065d4"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "claude-machine 席の再開で、方針による拒否が続いていても、席を閉じずに待ち、再開をやり遂げます。"
+        "実行ホストが、実行項目の出力ログ（run_log）を書けるようにします。"
       ]
     },
     {
@@ -889,8 +889,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef",
-      "versionId": "1ade19149a3f5bab7aa9db8089052cb651c22a2298c07a753c0fdef3b9d5c498",
+      "sourceCommit": "d07c0020b1c8e1a85b17e7c2eb09b95d0baed463",
+      "versionId": "5ac58c0b9f827cf013e838f94b2f14e11125b7510f72d2264c1dcd5ad686927a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -898,16 +898,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103600Z/auth-mediation-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-amd64.tar.gz",
-          "bytes": 3747372,
-          "sha256": "1ade19149a3f5bab7aa9db8089052cb651c22a2298c07a753c0fdef3b9d5c498"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T174359Z/auth-mediation-d07c0020b1c8e1a85b17e7c2eb09b95d0baed463-linux-amd64.tar.gz",
+          "bytes": 3750415,
+          "sha256": "5ac58c0b9f827cf013e838f94b2f14e11125b7510f72d2264c1dcd5ad686927a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103600Z/auth-mediation-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11077,
-          "sha256": "e3ddbd190c516966f744af1bb4d60263a6c0c821b06b8430cc5809e751c5b451"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T174359Z/auth-mediation-d07c0020b1c8e1a85b17e7c2eb09b95d0baed463-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10692,
+          "sha256": "c87c60d84289a4e4c335f69a3b9f30055de10cdcb696616633833b8cd383a286"
         },
-        "signerCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef"
+        "signerCommit": "d07c0020b1c8e1a85b17e7c2eb09b95d0baed463"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -919,13 +919,13 @@
         }
       },
       "changes": [
-        "長く動く実行コンテナへ渡す仕組みを含めます。コンテナを作るまで動きは変わりません。"
+        "実行項目の出力を、秘密を伏せた短いログとして残せるようにします（run_log を 1 にしたときだけ）。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef",
-      "versionId": "6cd6767111f45b59b1bb00faa987fa126a67c1aa762894877f4e31f56980b06b",
+      "sourceCommit": "d07c0020b1c8e1a85b17e7c2eb09b95d0baed463",
+      "versionId": "7bd6819936f7c98b69641185d3bbc255bd09fb280d95522024d7b9644eafc079",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -933,16 +933,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103600Z/auth-mediation-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-arm64.tar.gz",
-          "bytes": 3747368,
-          "sha256": "6cd6767111f45b59b1bb00faa987fa126a67c1aa762894877f4e31f56980b06b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T174359Z/auth-mediation-d07c0020b1c8e1a85b17e7c2eb09b95d0baed463-linux-arm64.tar.gz",
+          "bytes": 3750414,
+          "sha256": "7bd6819936f7c98b69641185d3bbc255bd09fb280d95522024d7b9644eafc079"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103600Z/auth-mediation-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11132,
-          "sha256": "691608444525c03f8e8e68914f862446c8ea3de63ecb89a69d927ec64df8ac65"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T174359Z/auth-mediation-d07c0020b1c8e1a85b17e7c2eb09b95d0baed463-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10974,
+          "sha256": "5353cd63da876f8681ecb0532d56b514654cce361f86160e0826e82623f8d06a"
         },
-        "signerCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef"
+        "signerCommit": "d07c0020b1c8e1a85b17e7c2eb09b95d0baed463"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -954,7 +954,7 @@
         }
       },
       "changes": [
-        "長く動く実行コンテナへ渡す仕組みを含めます。コンテナを作るまで動きは変わりません。"
+        "実行項目の出力を、秘密を伏せた短いログとして残せるようにします（run_log を 1 にしたときだけ）。"
       ]
     }
   ],
