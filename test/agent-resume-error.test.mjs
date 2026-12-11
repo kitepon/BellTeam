@@ -153,3 +153,36 @@ test('復帰拒否の分類は完全な同sessionの型だけを受け、欠測�
   await assert.rejects(client.call('pty_send', { session_id: 'bot-a' }), error =>
     error.status === undefined && error.agentResumeResult === undefined && error.executionError.effect === 'possible')
 })
+
+test('pending resume (Aiterm 0.70.168): no close, launch or send; waits on pty_observe and returns a ready resume', async () => {
+  const calls = [], states = ['unknown', 'unknown', 'idle']
+  const client = new AitermClient({ pendingResumePollMs: 1 })
+  client.client = { request: async () => ({ tools: [{ name: 'agent_launch', inputSchema: { properties: { require_existing_resume: { type: 'boolean' } } } }] }), async callTool({ name }) {
+    calls.push(name)
+    if (name === 'agent_launch') return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: 'bot-a', startup: { status: 'pending', reason: 'policy_refusal_retrying' },
+      initial_prompt: { status: 'not_sent', reason: 'resume_pending', turn_started: false }, event_cursor: null } }
+    if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, state: states.shift(), reason: 'agent_resuming' } }
+    throw new Error('unexpected ' + name)
+  } }
+  const result = await client.call('agent_launch', { session_name: 'bot-a', require_existing_resume: true })
+  assert.equal(result.structuredContent.startup.status, 'ready')
+  assert.equal(result.structuredContent.initial_prompt.status, 'not_requested')
+  assert.deepEqual(calls, ['agent_launch', 'pty_observe', 'pty_observe', 'pty_observe'])
+})
+
+test('pending resume that Aiterm ends as failed is the existing AGENT_RESUME_FAILED route (typed, nothing sent)', async () => {
+  const client = new AitermClient({ pendingResumePollMs: 1 })
+  client.client = { request: async () => ({ tools: [{ name: 'agent_launch', inputSchema: { properties: { require_existing_resume: { type: 'boolean' } } } }] }), async callTool({ name }) {
+    if (name === 'agent_launch') return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: 'bot-a', startup: { status: 'pending', reason: 'policy_refusal_retrying' } } }
+    return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, state: 'unknown', reason: 'agent_failed' } }
+  } }
+  await assert.rejects(client.call('agent_launch', { session_name: 'bot-a', require_existing_resume: true }),
+    error => error.aitermErrorCode === 'AGENT_RESUME_FAILED' && error.aitermResponseReturned === true && /^aiterm: AGENT_RESUME_FAILED:/u.test(error.message))
+})
+
+test('pty_send refused AGENT_RESUME_PENDING keeps the seat: typed not_started, and dispatch never observes, closes or relaunches', async () => {
+  const client = new AitermClient()
+  const pending = { schema: 'aiterm.agent-resume-pending.v1', code: 'AGENT_RESUME_PENDING', session_id: 'bot-a', launch_id: 'a'.repeat(32), input: 'not_sent', state: 'pending', reason: 'policy_refusal_retrying' }
+  client.client = { async callTool() { return { isError: true, _meta: { 'aiterm/resume_pending': pending }, content: [{ type: 'text', text: 'aiterm: AGENT_RESUME_PENDING: waiting' }] } } }
+  await assert.rejects(client.call('pty_send', { session_id: 'bot-a' }), error => error.code === 'AGENT_RESUME_PENDING' && error.status === 409 && error.effect === 'not_started')
+})

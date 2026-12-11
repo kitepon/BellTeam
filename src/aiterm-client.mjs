@@ -20,8 +20,12 @@ import { configurationConnection, configurationError, markConfigurationNotIssued
 // pty_send wakes a hibernated machine seat inside the call (Aiterm resume: ready wait 30 s, then input), so the SDK's default 60 s
 // can expire after the input was consumed and fail an accepted delivery (BugHub 7681ba25, 13:08 JST: failed at exactly 60.0 s, turn ended normally).
 const SEND_TIMEOUT_MS = 180_000
-// A resume launch may stay open up to 180 s while Claude refuses to resume (Aiterm 0.70.165, BugHub d23c7c27); the SDK default is 60 s.
+// An Aiterm before 0.70.168 holds a resume launch open up to 600 s while Claude refuses to resume (BugHub d23c7c27); the SDK default is 60 s.
+// Aiterm 0.70.168 returns a pending result at once instead (settlePendingResume).
 const RESUME_LAUNCH_TIMEOUT_MS = 660_000
+// restart-resume.md "Resume pending": Aiterm finishes a pending resume by itself and checks every 5 s; the cap only covers an Aiterm that never answers.
+const PENDING_RESUME_POLL_MS = 5_000
+const PENDING_RESUME_CAP_MS = 30 * 60_000
 
 // pty_list `include` support per connection (a532b2 stage 3).
 const INCLUDE_SUPPORT = new WeakMap()
@@ -70,6 +74,28 @@ export class AitermClient {
     this.client = null
     this.transport = null
     this.connecting = null
+    this.pendingResumePollMs = options.pendingResumePollMs ?? PENDING_RESUME_POLL_MS
+  }
+
+  // Aiterm 0.70.168 answers a resume whose claude-machine host still retries Claude's org-policy refusal with startup.status "pending".
+  // No close, no fresh launch, no send: read the seat until Aiterm has settled it, then hand every caller an ordinary ready resume.
+  async settlePendingResume(callClient, args, result) {
+    const launch = result.structuredContent
+    if (result.isError || launch?.schema !== 'aiterm.agent-launch-result.v1' || launch.startup?.status !== 'pending'
+      || launch.startup.reason !== 'policy_refusal_retrying') return result
+    const began = Date.now()
+    while (Date.now() - began < PENDING_RESUME_CAP_MS) {
+      await new Promise(resolve => setTimeout(resolve, this.pendingResumePollMs))
+      let observed = null
+      try { observed = (await callClient.callTool({ name: 'pty_observe', arguments: { session_id: args.session_name } })).structuredContent } catch { continue }
+      if (observed?.schema !== 'aiterm.pty-observe-result.v1') continue
+      if (observed.exists === false || observed.reason === 'agent_failed' || ['dead', 'missing'].includes(observed.state))
+        throw Object.assign(new Error('aiterm: AGENT_RESUME_FAILED: 保留していた復帰が終わりませんでした。本文は送信していません。'), { aitermResponseReturned: true, aitermErrorCode: 'AGENT_RESUME_FAILED' })
+      if (['idle', 'busy', 'blocked'].includes(observed.state))
+        return { ...result, structuredContent: { ...launch, startup: { ...launch.startup, status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+    }
+    throw Object.assign(new Error('aiterm: AGENT_RESUME_UNCONFIRMED: 保留した復帰の結果を確認できません。本文は送信していません。'),
+      { aitermResponseReturned: true, aitermErrorCode: 'AGENT_RESUME_UNCONFIRMED', effect: 'possible' })
   }
 
   runtime() {
@@ -311,6 +337,7 @@ export class AitermClient {
       args = rest
       result = await issue()
     }
+    if (name === 'agent_launch' && args.require_existing_resume === true) result = await this.settlePendingResume(callClient, args, result)
     if (result.isError) {
       if (name === 'agent_configure' && expectedConfiguration && result.structuredContent?.schema === CONFIGURATION_SCHEMA) return result
       if (name === 'agent_auth'
@@ -386,6 +413,13 @@ export class AitermClient {
         error.code = 'BOT_INPUT_NOT_READY'
         error.status = 409
         error.publicMessage = 'このBotの復帰状態を確認できないため、今回のメッセージは送信されませんでした。再送せず、席の状態を確認してください。'
+      }
+      // A resume still pending (Aiterm 0.70.168): nothing typed; the seat finishes it by itself, so it is neither closed nor relaunched.
+      const pending = result._meta?.['aiterm/resume_pending']
+      if (name === 'pty_send' && pending?.schema === 'aiterm.agent-resume-pending.v1' && pending.code === 'AGENT_RESUME_PENDING'
+        && pending.input === 'not_sent' && pending.session_id === args.session_id) {
+        Object.assign(error, { code: 'AGENT_RESUME_PENDING', status: 409, effect: 'not_started' })
+        error.publicMessage = 'このBotは会話の復帰を待っていて、メッセージは送信されませんでした。復帰が終わってから届けます。'
       }
       // 起動の準備が終わらなかった時、Aitermは作った端末の名前と止まった理由を構造で返す（aiterm.agent-launch-result.v1）。
       if (name === 'agent_launch' && result.structuredContent?.schema === 'aiterm.agent-launch-result.v1') {
