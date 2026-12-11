@@ -21,5 +21,7 @@
       "port": "HTTP/MCP"
     }
   ],
-  "source": []
+  "source": [
+    "test/approval-box-parent.test.mjs"
+  ]
 }

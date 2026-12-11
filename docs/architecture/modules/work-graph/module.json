@@ -29,6 +29,11 @@
     "src/work-graph-ipc.mjs",
     "src/work-graph-dispatcher.mjs",
     "src/work-graph-entry.mjs",
-    "scripts/probe-work-graph-runtime.mjs"
+    "scripts/probe-work-graph-runtime.mjs",
+    "config/work-graph-verification.json",
+    "test/fixtures/work-graph-child.mjs",
+    "test/work-graph-ipc.test.mjs",
+    "test/work-graph-mount.test.mjs",
+    "test/work-graph.test.mjs"
   ]
 }

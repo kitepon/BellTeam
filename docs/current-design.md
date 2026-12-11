@@ -1,6 +1,6 @@
 # BellTeam 現行設計
 
-本書を BellTeam の現行設計の正本とする。本書は**現在成立させている製品契約**のみを記録し、未実装の項目は実装済みとして扱わない。すでに退役・方針転換された過去の経緯や移行ログは [archive/current-design-history-202611.md](archive/current-design-history-202611.md) に退避している。
+本書を BellTeam の現行設計の正本とする。本書は**現在成立させている製品契約**のみを記録し、未実装の項目は実装済みとして扱わない。
 
 - 機能の関係・データ所有・実関数への入口：[全体機能図](architecture/feature-map.md)、[全体データフロー](architecture/data-flow.md)、[担当と変更手順](architecture/module-ownership.md)
 - ドキュメント全体の索引：[docs/README.md](README.md)
@@ -41,7 +41,7 @@ BellTeam は各 OSS の公開 CLI / MCP / API を使うアプリケーション�
 
 - **API 通信診断ログ**：POST・PUT・PATCH・DELETE は `BellTeam write:`、GET・HEAD は `BellTeam read:`（受付時 `started` と終了時 HTTP 状態または `aborted`・所要時間）を残す。本文・クエリ・Cookie・認証ヘッダーは記録しない。`/healthz`・静的ファイル・MCP は対象外。SSE は接続受付と閉鎖のみ記録する。
 - **アクセス制御**：未設定のコンテナでは同一マシン・LAN からの HTTP 接続を許可する（直接接続の Owner は同一ネットワーク内のみ、SEC-049）。Cloudflare Access を有効にした公開ドメインでは `Cf-Access-Jwt-Assertion` の署名・発行元・audience・期限を検証し、未認証を拒否する（LAN 直接接続は維持）。`/healthz` は監視用、`/api/session` は接続確認用に未認証でも状態を返す。
-- **コンテナ内 MCP の内部 HTTP 入口**：BellTeam MCP（`/mcp`）と通話 MCP（`/mcp/call-bridge`）は loopback 専用 HTTP 入口へ直結し、席ごとのプロセスを起こさない（経緯：[plan_mcp-http-consolidation-20261004.md](archive/plans/plan_mcp-http-consolidation-20261004.md)）。
+- **コンテナ内 MCP の内部 HTTP 入口**：BellTeam MCP（`/mcp`）と通話 MCP（`/mcp/call-bridge`）は loopback 専用 HTTP 入口へ直結し、席ごとのプロセスを起こさない（経緯：plan_mcp-http-consolidation-20261004.md）。
   - 席の識別は各 CLI が持つ `AITERM_SESSION_ID` を `X-Bellteam-Seat` ヘッダーへ写して伝える。アカウント切替席 `<botId>-<1st|2nd>-<base36>`（[harness-accounts.md](architecture/modules/execution/harness-accounts.md)）は後ろ 2 区切りを外して Bot ID へ対応付ける（実行記録には元のセッション名を残す）。
   - 台帳に無い名札（席が起こした子等）には `BELLTEAM_SEAT_UNRESOLVED`（**400**）を返す（Claude Code が 403 を認証要と誤認して共有キャッシュ `~/.claude/mcp-needs-auth-cache.json` に書くため 403 にしない）。通話ブリッジも名札なしでは中継しない。
 - 追加機能の設定は永続領域へ保存し、初回設定・公式認証・案内 bot・追加機能の仕様は [onboarding.md](onboarding.md) に従う。
@@ -94,7 +94,7 @@ Mac Catalyst で iPhone 版と機能・通信を共有し、一覧・会話・�
 
 - UI・MCP・メッセージ・Bot 管理の操作とデータ形式は全 CLI 共通とし、CLI 固有の起動引数・入力方法・完了検出・確定回答取得は Aiterm のハーネスアダプタへ委ねる。
 - **対応ハーネス**：メンバー台帳（`BotRegistry` / `loadBots`）・実行制御（`AitermTransport`）・設定の「AI の認証」（`HarnessAuth`）・モデル一覧では **Claude Code・Codex・Grok・Cursor・Antigravity の 5 種**に対応する（新 CLI 追加時も共通側へ条件分岐を足さずアダプタ追加で対応）。
-- **Antigravity（公式 `agy acp` 接続）と初回オンボーディングの境界**：Antigravity は未改変の公式 CLI（`agy acp`）へ ACP クライアント（`antigravity-machine`）として接続し、個人利用上限の記録と早期解除リセットも `/api/accounts`（`claude` と共通のアカウント台帳）で管理する（詳細：[harness-accounts.md](architecture/modules/execution/harness-accounts.md)、[members/registry.md](architecture/modules/members/registry.md)）。空環境での初回オンボーディング（`POST /api/setup/harness`、`src/onboarding.mjs`）はコンテナ内へ自動導入できる **Claude・Codex・Grok・Cursor の 4 種**から選択して開始する（メンバーの作成・編集・実行では `antigravity` を通常ハーネスとして扱う）。過去の移行経緯は [current-design-history-202611.md](archive/current-design-history-202611.md) を参照。
+- **Antigravity（公式 `agy acp` 接続）と初回オンボーディングの境界**：Antigravity は未改変の公式 CLI（`agy acp`）へ ACP クライアント（`antigravity-machine`）として接続し、個人利用上限の記録と早期解除リセットも `/api/accounts`（`claude` と共通のアカウント台帳）で管理する（詳細：[harness-accounts.md](architecture/modules/execution/harness-accounts.md)、[members/registry.md](architecture/modules/members/registry.md)）。空環境での初回オンボーディング（`POST /api/setup/harness`、`src/onboarding.mjs`）はコンテナ内へ自動導入できる **Claude・Codex・Grok・Cursor の 4 種**から選択して開始する（メンバーの作成・編集・実行では `antigravity` を通常ハーネスとして扱う）。
 - **AI の認証と再ログイン**：初期設定後も設定の「AI の認証」から `/api/harness-auth`・`/api/harness-auth/<AI>`（`start` / `input` / `cancel`）経由で Aiterm の `agent_auth`（`relogin` 対応）を使い公式認証をやり直せる（購読不要）。開始時点で既存資格情報が消える AI（Codex 等）は `startWarning` で事前警告する。席の起動失敗時は Aiterm に残った端末を閉じ、自動再起動・再送はせず 500 に「認証が切れている可能性」を添える。
 
 ---
@@ -103,7 +103,7 @@ Mac Catalyst で iPhone 版と機能・通信を共有し、一覧・会話・�
 
 ### コンテナ・イメージ構成と更新
 - 本体は `read_only: true` のコンテナで `node src/supervisor.mjs`（固定 C 入口 `/usr/local/libexec/bellteam-server-start` 経由、UID 1001）を起動する。書込可能領域は割り当てた外部保存先（`/home/bell`、`/home/bell/.local`、`/srv/bellteam`）と tmpfs（`/tmp`、`/run`）のみ。
-- **AI CLI 非同梱（a451、2026-11-19）**：各 AI CLI 本体はサーバー image に同梱せず、利用者がアプリの初期設定または「AI の認証」から `/home/bell/.local`（`cursor-cli` volume）へ最新版を導入・更新する。`bellteam-update-cursor` は互換のため空入口として残る（SEC-014 先行段の旧 Cursor 更新履歴は [archive/current-design-history-202611.md](archive/current-design-history-202611.md)）。
+- **AI CLI 非同梱（a451、2026-11-19）**：各 AI CLI 本体はサーバー image に同梱せず、利用者がアプリの初期設定または「AI の認証」から `/home/bell/.local`（`cursor-cli` volume）へ最新版を導入・更新する。
 - 一般配布 image は amd64 / arm64 ネイティブ CI で installer・初期設定・モデル候補・公式認証入口・個人設定非包含を検証後、`latest` / `preview` を公開する。installer は初回 pull 後 `--pull never` を維持する。
 - 本番反映前の quiet 確認（`check-deploy-quiet`）は、ターン途中の席（`seatTurns` running / `observe` / Linux `/proc` による CLI 子孫プロセス・配送キュー確認）を保留対象（exit 2）とし、入力待ちの待機席自体は除外する。
 

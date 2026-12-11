@@ -26,6 +26,24 @@
     "src/web-gateway-update-adapter.mjs",
     "src/http-ratchet-rules-api.mjs",
     "src/ratchet-rules-port.mjs",
-    "test/ratchet-rules-api.test.mjs"
+    "test/ratchet-rules-api.test.mjs",
+    "docs/adr/0003-cloudflare-access.md",
+    "docs/architecture/web-details.md",
+    "docs/architecture/web-final-gaps.md",
+    "docs/architecture/web-management-details.md",
+    "docs/architecture/web-ownership-plan.md",
+    "rag/cloudflare-access/",
+    "rag/cloudflare-tunnel/",
+    "test/device-roles.test.mjs",
+    "test/gateway-version-switch.test.mjs",
+    "test/helpers/web-gateway-real-boundary.py",
+    "test/helpers/web-gateway-runtime-guest.mjs",
+    "test/http-gateway.test.mjs",
+    "test/sec049-owner-peer.test.mjs",
+    "test/web-gateway-artifact.test.py",
+    "test/web-gateway-builtin.test.mjs",
+    "test/web-gateway-install.test.py",
+    "test/web-gateway-real-boundary.test.py",
+    "test/web-gateway-update-adapter.test.mjs"
   ]
 }

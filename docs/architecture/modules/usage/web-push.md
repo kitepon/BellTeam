@@ -2,7 +2,7 @@
 
 2026-11-22、オーナーの決定でブラウザー版が廃止され、Web pushの送信・HTTP入口・`webPush`設定・VAPID鍵と購読ファイルは取り除かれた（a487n）。
 以前の契約（Root固定v1.1、登録/鍵writer、origin、安全な終端、ABI2）は、git履歴の`docs/architecture/modules/usage/web-push.md`と
-[アーカイブ](../../../archive/web-ui/web-push.md)に残る。ネイティブのプッシュ（APNs・FCM）は変わらない。
+ネイティブのプッシュ（APNs・FCM）は変わらない。
 
 ## Removal of Web push (a487n, 2026-11-22; the browser version is abolished)
 

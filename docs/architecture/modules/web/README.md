@@ -1,6 +1,6 @@
 # Web受付（web-gateway）
 
-責任者：アドミ。ブラウザ版は2026-11-22に終了した（Owner判断）。このmoduleに残るのは、ネイティブアプリが使う**公開入口**（web-gateway）だけで、画面コードと画面の配信は無い。履歴は[廃止した画面の記録](../../../archive/web-ui/README.md)。
+責任者：アドミ。ブラウザ版は2026-11-22に終了した（Owner判断）。このmoduleに残るのは、ネイティブアプリが使う**公開入口**（web-gateway）だけで、画面コードと画面の配信は無い。
 
 [接続情報](module.json)から[全体図](../../feature-map.md)を生成する。[担当・変更手順](../../module-ownership.md)に従い、使用先の[integration](../integration/README.md)と接続する。
 

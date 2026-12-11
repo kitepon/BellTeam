@@ -15,5 +15,18 @@
     "Steer delivery (aiterm-steer-delivery)"
   ],
   "uses": [],
-  "source": []
+  "source": [
+    "test/aiterm-0705-codes.test.mjs",
+    "test/aiterm-auth-connection.test.mjs",
+    "test/aiterm-auth-errors.test.mjs",
+    "test/aiterm-connect.test.mjs",
+    "test/aiterm-disconnect-cause.test.mjs",
+    "test/aiterm-failed-record-wake.test.mjs",
+    "test/aiterm-generation-pin.test.mjs",
+    "test/aiterm-mcp-environment.test.mjs",
+    "test/aiterm-runtime-binding.test.mjs",
+    "test/aiterm-send-admission.test.mjs",
+    "test/aiterm-send-rejection.test.mjs",
+    "test/aiterm-swap-refusal-not-filed.test.mjs"
+  ]
 }

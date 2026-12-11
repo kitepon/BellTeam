@@ -1,6 +1,6 @@
 # 公開版の購読仕様
 
-合意した現行のゼロ PII 購読仕様（`kitepon/login-billing` ローカル形式、`a540` / `a485`）と実装の責務を記録する。ストア側の準備状況・検証結果は [subscription-setup.json](subscription-setup.json) が正本。2026-11-24 に廃止した運営 Worker（Durable Objects）および旧 Stripe 決済経路の履歴は [archive/subscription-worker-history.md](archive/subscription-worker-history.md) に退避した。
+合意した現行のゼロ PII 購読仕様（`kitepon/login-billing` ローカル形式、`a540` / `a485`）と実装の責務を記録する。ストア側の準備状況・検証結果は [subscription-setup.json](subscription-setup.json) が正本。
 
 ## 契約と利用権
 

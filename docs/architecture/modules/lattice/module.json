@@ -46,6 +46,20 @@
     "src/lattice-protocol.mjs",
     "src/lattice-ipc.mjs",
     "src/lattice-dispatcher.mjs",
-    "src/lattice-entry.mjs"
+    "src/lattice-entry.mjs",
+    "config/lattice-harness-entries.json",
+    "test/lattice-add-gate.test.mjs",
+    "test/lattice-blockers.test.mjs",
+    "test/lattice-code-chart.test.mjs",
+    "test/lattice-codegraph.test.mjs",
+    "test/lattice-decisions.test.mjs",
+    "test/lattice-ipc.test.mjs",
+    "test/lattice-mount.test.mjs",
+    "test/lattice-notices.test.mjs",
+    "test/lattice-nudge.test.mjs",
+    "test/lattice-owner-decisions.test.mjs",
+    "test/lattice-owner-task.test.mjs",
+    "test/lattice-reminders.test.mjs",
+    "test/lattice.test.mjs"
   ]
 }

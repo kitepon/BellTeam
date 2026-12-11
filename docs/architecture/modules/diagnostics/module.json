@@ -20,6 +20,22 @@
     "src/diagnostics-protocol.mjs",
     "src/diagnostics-ipc.mjs",
     "src/diagnostics-entry.mjs",
-    "scripts/probe-diagnostics-runtime.mjs"
+    "scripts/probe-diagnostics-runtime.mjs",
+    "config/diagnostics-verification.json",
+    "docs/bughub-report-context.md",
+    "docs/diagnostic-operation-context.md",
+    "test/diagnostic-report-context.test.mjs",
+    "test/diagnostics-admin-availability.test.mjs",
+    "test/diagnostics-common.test.mjs",
+    "test/diagnostics-controller.test.mjs",
+    "test/diagnostics-dispatcher.test.mjs",
+    "test/diagnostics-ipc.test.mjs",
+    "test/diagnostics-protocol.test.mjs",
+    "test/diagnostics-real-boundary.test.py",
+    "test/fixtures/diagnostics-runtime-child.mjs",
+    "test/helpers/diagnostics-real-boundary.py",
+    "test/helpers/diagnostics-runtime-guest.mjs",
+    "test/module-child-exit-diagnostics.test.mjs",
+    "test/module-restart-limit-diagnostics.test.mjs"
   ]
 }

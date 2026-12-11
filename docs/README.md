@@ -41,6 +41,5 @@ BellTeam リポジトリ内ドキュメントの正本マップ。**現行仕様
 | ディレクトリ | 内容 |
 | --- | --- |
 | `docs/adr/` | アーキテクチャ意思決定記録（ADR） |
-| `docs/archive/` | 現行正本から退避した過去仕様・移管履歴・廃止機能記録（[current-design-history-202611.md](archive/current-design-history-202611.md)、[module-ownership-history-202611.md](archive/module-ownership-history-202611.md)、[subscription-worker-history.md](archive/subscription-worker-history.md)、`archive/web-ui/`、`archive/plans/`、`archive/notes/`） |
 | `docs/evidence/` | 実測・検証・審査時の証跡ログ |
 | `docs/assets/` | UI 比較画像・画面スクリーンショット（`assets/screenshots/{android,linux,windows}/` 等） |

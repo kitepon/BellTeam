@@ -23,6 +23,27 @@
   ],
   "source": [
     "linux/",
-    ".github/workflows/publish-linux-app.yml"
+    ".github/workflows/publish-linux-app.yml",
+    "docs/assets/screenshots/android/android-jobtitles-editor.png",
+    "docs/assets/screenshots/android/android-jobtitles-list.png",
+    "docs/assets/screenshots/android/android-jobtitles-requests.png",
+    "docs/assets/screenshots/android/android-member-create.png",
+    "docs/assets/screenshots/android/android-member-editor-jobtitle.png",
+    "docs/assets/screenshots/android/android-rate-limit-fallback-edit.png",
+    "docs/assets/screenshots/android/android-rate-limit-fallback.png",
+    "docs/assets/screenshots/linux/linux-first-screen-approval.png",
+    "docs/assets/screenshots/linux/linux-first-screen.png",
+    "docs/assets/screenshots/linux/linux-jobtitles-editor.png",
+    "docs/assets/screenshots/linux/linux-jobtitles-list.png",
+    "docs/assets/screenshots/linux/linux-jobtitles-requests.png",
+    "docs/assets/screenshots/linux/linux-member-editor-jobtitle.png",
+    "docs/assets/screenshots/linux/linux-qr-guidance.png",
+    "docs/assets/screenshots/linux/linux-rate-limit-fallback.png",
+    "docs/assets/screenshots/linux/linux-seat-approvals-tui.png",
+    "docs/assets/screenshots/linux/linux-seat-approvals.png",
+    "docs/linux-architecture.md",
+    "docs/linux-lattice-list-nudge.png",
+    "scripts/install-linux.sh",
+    "scripts/package-linux-app.sh"
   ]
 }

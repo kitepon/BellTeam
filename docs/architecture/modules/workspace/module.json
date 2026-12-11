@@ -95,6 +95,12 @@
     "src/workspace/i18n/sl.mjs",
     "src/workspace/i18n/sv.mjs",
     "src/workspace/http-api.mjs",
-    "src/workspace/path-input.mjs"
+    "src/workspace/path-input.mjs",
+    "docs/architecture/workspace-files-and-html-preview-plan.md",
+    "test/workspace-browser-feature-map.test.mjs",
+    "test/workspace-browser-room-tabs.test.mjs",
+    "test/workspace-browser-sessions.test.mjs",
+    "test/workspace-files.test.mjs",
+    "test/workspace-i18n.test.mjs"
   ]
 }

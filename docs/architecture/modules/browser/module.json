@@ -58,6 +58,18 @@
     "distribution/browser-sidecar/launcher.mjs",
     "distribution/browser-sidecar/entrypoint.sh",
     "distribution/server/compose.browser-sidecar.yaml",
-    ".github/workflows/publish-browser-sidecar.yml"
+    ".github/workflows/publish-browser-sidecar.yml",
+    "test/browser-close-tab-order.test.mjs",
+    "test/browser-dom-mirror.test.mjs",
+    "test/browser-instant-frame.test.mjs",
+    "test/browser-lastframe-cache.test.mjs",
+    "test/browser-login-unblock.test.mjs",
+    "test/browser-play-console-hang.test.mjs",
+    "test/browser-service.test.mjs",
+    "test/browser-session-opened-event.test.mjs",
+    "test/browser-sidecar-compose.test.mjs",
+    "test/browser-sidecar-launcher.test.mjs",
+    "test/browser-viewport-resize.test.mjs",
+    "test/browser-webrtc.test.mjs"
   ]
 }
