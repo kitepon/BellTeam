@@ -53,16 +53,30 @@ struct WorkGraphView: View {
     private func graph(insets: EdgeInsets) -> some View {
         // 1秒30回で十分に滑らか。毎表示フレームで描くとMacのCPUを使い続けた（115で実測94%）。
         // 描くものが無い時と、窓が背景に回った時（Macは最小化・隠す）は時計を止める。
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: model.still || scenePhase == .background)) { timeline in
+        // 動いている間は1秒30回。落ち着いたら1秒2回で、点滅と流れは間のCore Animationの層が同じ位相で滑らかに動かす（behavior-spec.md「Clock and frame rate」）。
+        TimelineView(.animation(minimumInterval: model.fast ? 1.0 / 30 : 0.5, paused: model.still || scenePhase == .background)) { timeline in
             let now = timeline.date.timeIntervalSinceReferenceDate
-            Canvas { context, size in
-                MainActor.assumeIsolated {
-                    model.step(now: now, size: size, insets: insets)
-                    draw(&context, now: now)
+            let layered = overlayEffects
+            ZStack {
+                Canvas { context, size in
+                    MainActor.assumeIsolated {
+                        prepare(now: now, size: size, insets: insets)
+                        draw(&context, now: now, part: layered ? .below : .all)
+                    }
+                } symbols: {
+                    if !layered { avatars }
                 }
-            } symbols: {
-                ForEach(model.order, id: \.self) { id in
-                    if let body = model.bodies[id] { avatar(body.node).tag(id) }
+                GraphEffects(rings: layered ? rings(now: now) : [], sparks: layered ? sparks(now: now) : [], now: now)
+                    .allowsHitTesting(false)
+                Canvas { context, size in
+                    MainActor.assumeIsolated {
+                        if layered {
+                            prepare(now: now, size: size, insets: insets)
+                            draw(&context, now: now, part: .above)
+                        }
+                    }
+                } symbols: {
+                    if layered { avatars }
                 }
             }
             .accessibilityElement(children: .contain)
@@ -130,24 +144,45 @@ struct WorkGraphView: View {
             .frame(width: side, height: side)
     }
 
-    private func draw(_ context: inout GraphicsContext, now: Double) {
-        let live = model.connection == .live
+    private enum Part { case all, below, above }
+
+    /// 点滅と流れを別の層（GraphEffects）に任せる時（落ち着いて接続中、動きの軽減なし）。
+    private var overlayEffects: Bool { !model.fast && model.connection == .live && !reduceMotion }
+
+    private var avatars: some View {
+        ForEach(model.order, id: \.self) { id in
+            if let body = model.bodies[id] { avatar(body.node).tag(id) }
+        }
+    }
+
+    /// シミュレーションを進め、札を置く。落ち着いた間は下と上のCanvasが両方呼ぶ（2回目のstepは時間が進まず何もしない。1秒2回なので札の置き直しは二重でよい）。
+    private func prepare(now: Double, size: CGSize, insets: EdgeInsets) {
+        model.step(now: now, size: size, insets: insets)
         let lines = model.lines.values.sorted { $0.edge.id < $1.edge.id }
         let pointed = pointer.flatMap { model.hit(at: $0, now: now) }
         model.layoutChips(lines.compactMap { line in
             path(line, now: now).map { WorkGraphModel.EdgePath(id: line.edge.id, point: $0.point) }
         }, size: { Self.chipSize($0, maxWidth: Self.chipMaxWidth(in: model.drawable)) }, hover: hoveredEdge(pointed), peek: peekedEdge(pointed), reveal: revealedMember(pointed), now: now)
-        for line in lines { drawEdge(&context, line, now: now, live: live) }
-        // 置き場所の無い札（blocked）だけは線のすぐ上、メンバー・名前・ほかの札の下（behavior-spec.md「Edges」）。
-        drawChips(&context, model.chips.blocked)
-        var nodes = context
-        // 切断中は最後の図を残し、彩度を落として点滅と流れを止める。
-        if !live { nodes.addFilter(.saturation(0.4)) }
-        for id in model.order {
-            guard let body = model.bodies[id] else { continue }
-            drawNode(&nodes, body, now: now, live: live)
+    }
+
+    private func draw(_ context: inout GraphicsContext, now: Double, part: Part) {
+        let live = model.connection == .live
+        let overlay = part != .all
+        if part != .above {
+            for line in model.lines.values.sorted(by: { $0.edge.id < $1.edge.id }) { drawEdge(&context, line, now: now, live: live, flow: !overlay) }
+            // 置き場所の無い札（blocked）だけは線のすぐ上、メンバー・名前・ほかの札の下（behavior-spec.md「Edges」）。
+            drawChips(&context, model.chips.blocked)
         }
-        drawChips(&context, model.chips.unblocked + model.chips.above)
+        if part != .below {
+            var nodes = context
+            // 切断中は最後の図を残し、彩度を落として点滅と流れを止める。
+            if !live { nodes.addFilter(.saturation(0.4)) }
+            for id in model.order {
+                guard let body = model.bodies[id] else { continue }
+                drawNode(&nodes, body, now: now, live: live, ring: !overlay)
+            }
+            drawChips(&context, model.chips.unblocked + model.chips.above)
+        }
     }
 
     /// 指している位置（Macはポインタ、iPhone/iPadは置いた指）。
@@ -301,7 +336,26 @@ struct WorkGraphView: View {
     }
 
     /// 依頼の線：依頼元のテーマ色を濃くした電線。線の中を明るい筋が依頼元から依頼先へ走る（Owner、点の代わり）。
-    private func drawEdge(_ context: inout GraphicsContext, _ line: WorkGraphModel.Line, now: Double, live: Bool) {
+    private func rings(now: Double) -> [GraphEffects.Ring] {
+        model.order.compactMap { id in
+            guard let body = model.bodies[id], body.leavingAt == nil, body.node.working else { return nil }
+            let look = model.appearance(body, at: now)
+            let radius = side * look.scale / 2 + 5
+            return GraphEffects.Ring(id: id, rect: CGRect(x: look.point.x - radius, y: look.point.y - radius, width: radius * 2, height: radius * 2),
+                                     corner: radius * 0.62, color: UIColor(tone(body.node.botId)), since: body.activeSince)
+        }
+    }
+
+    private func sparks(now: Double) -> [GraphEffects.Spark] {
+        model.lines.values.sorted { $0.edge.id < $1.edge.id }.compactMap { line in
+            guard line.endedAt == nil, now - line.startedAt >= 0.35, let geometry = path(line, now: now) else { return nil }
+            return GraphEffects.Spark(id: line.edge.id, path: geometry.path, color: UIColor(WorkGraphColor.spark(tone(line.edge.from))),
+                                      since: line.startedAt, dimmed: line.edge.steered)
+        }
+    }
+
+    /// 依頼元のテーマ色を濃くした電線。
+    private func drawEdge(_ context: inout GraphicsContext, _ line: WorkGraphModel.Line, now: Double, live: Bool, flow: Bool) {
         guard let geometry = path(line, now: now) else { return }
         let base = tone(line.edge.from)
         let wire = WorkGraphColor.wire(base), spark = WorkGraphColor.spark(base)
@@ -327,7 +381,7 @@ struct WorkGraphView: View {
         arrow.closeSubpath()
         layer.fill(arrow, with: .color(wire))
         // 電気の流れ：線の内側だけを、明るい筋が90pt/sで依頼元から依頼先へ走る。光は太さの違う2本で描く（ぼかしは使わない）。
-        guard live && !reduceMotion && line.endedAt == nil else { return }
+        guard flow && live && !reduceMotion && line.endedAt == nil else { return }
         let phase = -CGFloat((now - line.startedAt - 0.35) * 90)
         layer.stroke(geometry.path, with: .color(spark.opacity(0.35)),
                      style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: [16, 30], dashPhase: phase))
@@ -335,13 +389,13 @@ struct WorkGraphView: View {
                      style: StrokeStyle(lineWidth: 1.8, lineCap: .round, dash: [16, 30], dashPhase: phase))
     }
 
-    private func drawNode(_ context: inout GraphicsContext, _ body: WorkGraphModel.Body, now: Double, live: Bool) {
+    private func drawNode(_ context: inout GraphicsContext, _ body: WorkGraphModel.Body, now: Double, live: Bool, ring drawsRing: Bool) {
         let look = model.appearance(body, at: now)
         let size = side * look.scale
         var layer = context
         layer.opacity = look.opacity
         let accent = tone(body.node.botId)
-        if body.node.working {
+        if body.node.working && drawsRing {
             let radius = size / 2 + 5
             let ring = Path(roundedRect: CGRect(x: look.point.x - radius, y: look.point.y - radius, width: radius * 2, height: radius * 2),
                             cornerRadius: radius * 0.62)
@@ -440,6 +494,92 @@ struct WorkGraphView: View {
                     .frame(width: avatar.width, height: avatar.height)
                     .position(x: avatar.midX, y: avatar.midY)
             }
+        }
+    }
+}
+
+/// 点滅する枠と線の中を走る光を、Core Animationの層で動かす（アプリの更新は1秒2回、動きは表示の速さ）。
+/// 位相は描画と同じ時刻の関数：点滅は`WorkGraphModel.blink`（activeSinceから）、流れは90pt/s（始まりの0.35秒後から）。層は集合・形・色が変わった時だけ作り直す。
+struct GraphEffects: UIViewRepresentable {
+    struct Ring: Equatable { let id: String; let rect: CGRect; let corner: CGFloat; let color: UIColor; let since: Double }
+    struct Spark: Equatable { let id: String; let path: Path; let color: UIColor; let since: Double; let dimmed: Bool }
+    let rings: [Ring]
+    let sparks: [Spark]
+    let now: Double
+
+    func makeUIView(context: Context) -> EffectsView {
+        let view = EffectsView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        return view
+    }
+
+    func updateUIView(_ view: EffectsView, context: Context) { view.update(rings: rings, sparks: sparks, now: now) }
+
+    final class EffectsView: UIView {
+        private var layers: [String: [CAShapeLayer]] = [:]
+
+        func update(rings: [Ring], sparks: [Spark], now: Double) {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            defer { CATransaction.commit() }
+            var keep = Set<String>()
+            for ring in rings {
+                let key = "ring-\(ring.id)-\(ring.since)"
+                keep.insert(key)
+                let pair = layers[key] ?? makeRing(key, ring, now: now)
+                let path = UIBezierPath(roundedRect: ring.rect, cornerRadius: ring.corner).cgPath
+                pair[0].path = path; pair[0].strokeColor = ring.color.withAlphaComponent(0.22).cgColor
+                pair[1].path = path; pair[1].strokeColor = ring.color.cgColor
+            }
+            for spark in sparks {
+                let key = "spark-\(spark.id)-\(spark.since)"
+                keep.insert(key)
+                let pair = layers[key] ?? makeSpark(key, spark, now: now)
+                let path = spark.path.cgPath
+                pair[0].path = path; pair[0].strokeColor = spark.color.withAlphaComponent(0.35).cgColor
+                pair[1].path = path; pair[1].strokeColor = spark.color.cgColor
+                pair.forEach { $0.opacity = spark.dimmed ? 0.75 : 1 }
+            }
+            for (key, pair) in layers where !keep.contains(key) { pair.forEach { $0.removeFromSuperlayer() }; layers[key] = nil }
+        }
+
+        private func shape(_ width: CGFloat) -> CAShapeLayer {
+            let layer = CAShapeLayer()
+            layer.fillColor = nil
+            layer.lineWidth = width
+            layer.lineCap = .round
+            return layer
+        }
+
+        private func makeRing(_ key: String, _ ring: Ring, now: Double) -> [CAShapeLayer] {
+            let pair = [shape(9), shape(3)]
+            let samples = 32
+            let blink = CAKeyframeAnimation(keyPath: "opacity")
+            blink.values = (0...samples).map { WorkGraphModel.blink(now: ring.since + 1.6 * Double($0) / Double(samples), activeSince: ring.since) }
+            blink.duration = 1.6
+            blink.repeatCount = .infinity
+            blink.timeOffset = (now - ring.since).truncatingRemainder(dividingBy: 1.6)
+            pair.forEach { $0.add(blink, forKey: "blink"); layer.addSublayer($0) }
+            layers[key] = pair
+            return pair
+        }
+
+        private func makeSpark(_ key: String, _ spark: Spark, now: Double) -> [CAShapeLayer] {
+            let pair = [shape(5), shape(1.8)]
+            let from = -((now - spark.since - 0.35) * 90).truncatingRemainder(dividingBy: 46)
+            let flow = CABasicAnimation(keyPath: "lineDashPhase")
+            flow.fromValue = from
+            flow.toValue = from - 46
+            flow.duration = 46.0 / 90
+            flow.repeatCount = .infinity
+            pair.forEach {
+                $0.lineDashPattern = [16, 30]
+                $0.add(flow, forKey: "flow")
+                layer.addSublayer($0)
+            }
+            layers[key] = pair
+            return pair
         }
     }
 }

@@ -311,6 +311,8 @@ final class WorkGraphModel: ObservableObject {
     @Published private(set) var isEmpty = true
     /// 描くものが何も無く、退場と線の消える動きも終わった（behavior-spec.md「Empty state」No animation）。描画の時計を止める。
     @Published private(set) var still = false
+    /// 動き（配置の収束・入退場・入れ替え・線と札の出入り）の間はtrue＝1秒30回。落ち着いたらfalse＝1秒2回（点滅と流れは別の層が滑らかに動かす。behavior-spec.md「Clock and frame rate」）。
+    @Published private(set) var fast = true
     /// 試験がメンバーを置けるよう、setは閉じない。
     var bodies: [String: Body] = [:] { didSet { liveCountCache = nil } }
     /// 1コマで何百回も読まれるので、bodiesが変わるまで数え直さない。
@@ -459,6 +461,7 @@ final class WorkGraphModel: ObservableObject {
 
     private func finish(degraded list: [String]?, at now: Double) {
         heat = 1
+        if !fast { fast = true }
         if connection != .live { connection = .live }
         let isDegraded = !(list ?? []).isEmpty
         if degraded != isDegraded { degraded = isDegraded }
@@ -615,6 +618,30 @@ final class WorkGraphModel: ObservableObject {
             uncross(at: now)
         }
         heat = max(0.04, heat * pow(0.985, frames))
+        // 描画の途中ではPublishedを変えられないので、次の回で切り替える。
+        if isMoving(at: now) != fast {
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                let moving = self.isMoving(at: Self.now)
+                if moving != self.fast { self.fast = moving }
+            }
+        }
+    }
+
+    /// 配置が動いている（αがまだ高い）か、時間で進む動き（入退場・入れ替え・線の伸び縮み・札の出入り）が続いている。
+    func isMoving(at now: Double) -> Bool {
+        if heat > 0.05 { return true }
+        let enter = reduceMotion ? 0.2 : 0.7
+        for body in bodies.values {
+            if body.leavingAt != nil || now - body.enteredAt < enter + 0.05 { return true }
+            if body.glideFrom != nil, now - body.glideAt < enter + 0.05 { return true }
+        }
+        for line in lines.values {
+            if line.endedAt != nil || now - line.startedAt < 0.4 { return true }
+            if let at = line.chip?.appearAt, now - at < 0.25 { return true }
+            if let at = line.chip?.nullAt, now - at < 0.35 { return true }
+        }
+        return false
     }
 
     // MARK: Uncrossing swaps
