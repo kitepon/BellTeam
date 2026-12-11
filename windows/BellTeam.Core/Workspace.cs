@@ -427,6 +427,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     /// <summary>False while the window is minimized: the one-second screen read waits (F15).</summary>
     public bool ScreenReading { get; set; } = true;
     private bool refreshRunning, refreshAgain; private Exception? refreshFault;
+    // Events that arrive during a refresh share one more refresh, started 1 s after the last (back-to-back reloads reached 12 a second on Apple).
+    public static TimeSpan RefreshSpacing { get; set; } = TimeSpan.FromSeconds(1);
     private void RequestRefresh(BellApi current, CancellationToken token, CancellationTokenSource stream)
     {
         if (refreshRunning) { refreshAgain = true; return; }
@@ -435,7 +437,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         {
             try
             {
-                do { refreshAgain = false; await RefreshAsync(current, token, notify: true); ServerChanged?.Invoke(); } while (refreshAgain);
+                do { refreshAgain = false; await RefreshAsync(current, token, notify: true); ServerChanged?.Invoke(); if (refreshAgain) await Task.Delay(RefreshSpacing, token); } while (refreshAgain);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             catch (Exception error) { refreshFault = error; stream.Cancel(); }
