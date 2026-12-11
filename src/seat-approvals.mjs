@@ -5,13 +5,15 @@ import { writeAtomic } from './json-file.mjs'
 
 // seat-approval-to-abx (execution/seat-approvals.md): a seat blocked on a tool-approval prompt reaches the Owner, as an Approval Box card
 // when the body's own QR-paired connector has a token (Delta's contract #2538), and always as an entry inside BellTeam. One record per prompt occurrence; every front answers through
-// the same Aiterm respond with the digest stored here, so the first answer wins.
+// the same Aiterm respond with the digest stored here, so the first answer wins. Unanswered prompts auto-deny after timeoutMs (or immediately when neither an Approval Box card nor a connected screen viewer is present).
 export const SEAT_APPROVALS_SCHEMA = 'bellteam.seat-approvals.v1'
+export const DEFAULT_APPROVAL_TIMEOUT_MS = 60_000
+export const TIMEOUT_DENY_MESSAGE = 'BellTeam: 対話承認の待機時間切れ（または画面未接続）のため自動拒否しました。同じコマンドを繰り返さず、権限確認の不要な別手段・専用ツールへ書き換えるか、どうしてもオーナーの承認が必要な操作であればチャット（決裁箱がある場合は request_decision）で承認を依頼してこのターンを終了してください。'
 const HARNESSES = new Set(['claude', 'codex', 'cursor', 'grok', 'antigravity'])
 const SCREEN_APPROVAL_HARNESSES = new Set(['claude', 'codex'])
 const CHOICES = Object.freeze([{ decision: 'approve_once', label: '1回だけ許可する' }, { decision: 'deny', label: '許可しない' }])
 const OPTIONS = Object.freeze(CHOICES.map(({ decision, label }) => ({ id: decision, label })))
-const CUT = 2000, KEEP_CLOSED = 50
+const CUT = 2000, KEEP_CLOSED = 50, RECENT_ANSWER_SETTLE_MS = 15_000
 const REASON = {
   claude: 'Claude Code は、この操作を自動では許可しません（権限の確認）。',
   codex: 'Codex が、この操作の許可を求めています。',
@@ -43,12 +45,15 @@ const view = (record, name) => ({ id: record.id, botId: record.botId, botName: n
   reason: record.facts.reason, since: new Date(record.firstSeen).toISOString(), choices: CHOICES, card: record.decisionId ? 'filed' : 'none' })
 
 // bots: the Bot Map; transport: screenApproval + currentWork; machineStream.pendingApprovals(botId); decisions: the 決裁箱拡張 P1 port
-// (approvals.decisions: file / read(id) / cancel(id, reason), no token held here); push.seatApproval(item); tick every intervalMs once start()ed.
-export function createSeatApprovals({ path, bots, transport, machineStream = null, decisions = null, push = null, now = Date.now, intervalMs = 10_000 }) {
+// (approvals.decisions: file / read(id) / cancel(id, reason), no token held here); push.seatApproval(item); hasViewer(): whether an Owner screen SSE stream is connected; tick every intervalMs once start()ed.
+export function createSeatApprovals({ path, bots, transport, machineStream = null, decisions = null, push = null, hasViewer = () => true, timeoutMs = DEFAULT_APPROVAL_TIMEOUT_MS, now = Date.now, intervalMs = 10_000 }) {
   const events = new EventEmitter()
   let records = null, queue = Promise.resolve(), timer = null, ticking = null
   const serial = work => { const next = queue.then(work); queue = next.catch(() => {}); return next }
   const nameOf = botId => bots.get(botId)?.name ?? botId
+  const viewerPresent = () => { try { return Boolean(hasViewer?.()) } catch { return false } }
+  const deadlineOf = record => (record.decisionId || viewerPresent()) ? timeoutMs : 0
+  const isExpired = record => Number.isFinite(timeoutMs) && timeoutMs >= 0 && (now() - record.firstSeen) >= deadlineOf(record)
 
   async function load() {
     if (records) return records
@@ -96,7 +101,17 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
     return { tool: typeof inspected.kind === 'string' ? inspected.kind : null, command, reason }
   }
 
+  const autoDeny = record => respond(record, 'deny', 'timeout', {
+    closeReason: '時間切れのため自動で拒否しました。',
+    message: TIMEOUT_DENY_MESSAGE,
+  }).catch(() => {})
+
+  const recentlyAnswered = (botId, digest) => records.some(record =>
+    record.botId === botId && record.status === 'answered' && record.digest === digest
+    && typeof record.answeredAt === 'number' && (now() - record.answeredAt) < RECENT_ANSWER_SETTLE_MS)
+
   async function open(bot, inspected) {
+    if (recentlyAnswered(bot.id, inspected.promptDigest)) return
     const firstSeen = now()
     const digestKey = inspected.promptDigest.startsWith('sha256:')
       ? inspected.promptDigest.slice(7, 23)
@@ -107,8 +122,13 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
     records.push(record)
     await save()
     changed(bot.id)
+    const cardFiled = await fileCard(record, bot)
+    if (isExpired(record)) {
+      await autoDeny(record)
+      return
+    }
     // No card (no connector secret yet, or file() failed): the Owner is told by a push; with a card the card brings its own.
-    if (!await fileCard(record, bot)) push?.seatApproval?.({ id: record.id, botId: bot.id, tool: record.facts.tool })
+    if (!cardFiled) push?.seatApproval?.({ id: record.id, botId: bot.id, tool: record.facts.tool })
   }
 
   async function fileCard(record, bot) {
@@ -123,13 +143,19 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
     } catch { return false }
   }
 
+  async function refreshCurrent(current, bot) {
+    await fileCard(current, bot)
+    await readCard(current)
+    if (current.status === 'open' && isExpired(current)) await autoDeny(current)
+  }
+
   // The prompt as Aiterm shows it now: the open record keeps its digest, a new digest is a new occurrence.
   async function watchBot(bot) {
     const current = records.find(record => record.botId === bot.id && record.status === 'open')
     const boundRow = (machineStream?.pendingApprovals?.(bot.id) ?? []).find(row => row.bound === true)
     if (boundRow) {
       const digest = `stream:${boundRow.id}`
-      if (current?.digest === digest) return fileCard(current, bot).then(() => readCard(current))
+      if (current?.digest === digest) return refreshCurrent(current, bot)
       if (current) await close(current, 'gone', null, '席の権限の確認が、別のものに替わりました。')
       return open(bot, { status: 'approval_required', promptDigest: digest, streamRequestId: boundRow.id, streamRow: boundRow })
     }
@@ -140,7 +166,7 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
     const inspected = await transport.screenApproval(bot, { action: 'inspect' }).catch(error => error?.code === 'SCREEN_SEAT_ABSENT' ? { status: 'none' } : null)
     if (!inspected) return // Aiterm did not answer: the record stays as it is, the next tick looks again
     if (inspected.status !== 'approval_required') return current && close(current, 'gone', null, '席の権限の確認が、もうありません。')
-    if (current?.digest === inspected.promptDigest) return fileCard(current, bot).then(() => readCard(current))
+    if (current?.digest === inspected.promptDigest) return refreshCurrent(current, bot)
     if (current) await close(current, 'gone', null, '席の権限の確認が、別のものに替わりました。')
     return open(bot, inspected)
   }
@@ -155,18 +181,27 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
     await respond(record, decision, 'card').catch(() => {})
   }
 
-  async function respond(record, decision, by) {
+  async function respond(record, decision, by, { closeReason = 'BellTeamの画面で答えられました。', message } = {}) {
     const bot = bots.get(record.botId)
     if (!bot) { await close(record, 'gone', null, 'Botが見つかりません。'); throw failure('SEAT_APPROVAL_CLOSED', 409) }
-    if (record.streamRequestId && typeof machineStream?.answer === 'function') {
+    const claudeStreamId = !record.streamRequestId && message && bot.harness === 'claude' && typeof machineStream?.answer === 'function'
+      ? (machineStream?.pendingApprovals?.(bot.id) ?? [])[0]?.id ?? null : null
+    const streamId = record.streamRequestId ?? claudeStreamId
+    if (streamId && typeof machineStream?.answer === 'function') {
       try {
-        await machineStream.answer(record.streamRequestId, { decision: decision === 'approve_once' ? 'allow' : 'deny' })
+        await machineStream.answer(streamId, { decision: decision === 'approve_once' ? 'allow' : 'deny', ...(message ? { message } : {}) })
       } catch (error) {
         if (['REQUEST_NOT_PENDING', 'SEAT_REQUEST_CLOSED', 'SEAT_REQUEST_NOT_FOUND'].includes(error?.code)) {
-          await close(record, 'gone', null, '席の権限の確認が、もうありません。')
-          throw failure('SEAT_APPROVAL_CLOSED', 409)
-        }
-        throw error
+          if (!record.streamRequestId) {
+            try { await transport.screenApproval(bot, { action: 'respond', decision, promptDigest: record.digest }) } catch (inner) {
+              if (inner?.code === 'SCREEN_APPROVAL_CHANGED' || inner?.code === 'SCREEN_SEAT_ABSENT') { await close(record, 'gone', null, '席の権限の確認が、もうありません。'); throw failure('SEAT_APPROVAL_CLOSED', 409) }
+              throw inner
+            }
+          } else {
+            await close(record, 'gone', null, '席の権限の確認が、もうありません。')
+            throw failure('SEAT_APPROVAL_CLOSED', 409)
+          }
+        } else throw error
       }
     } else {
       try { await transport.screenApproval(bot, { action: 'respond', decision, promptDigest: record.digest }) } catch (error) {
@@ -175,7 +210,8 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
       }
     }
     record.decision = decision
-    await close(record, 'answered', by, 'BellTeamの画面で答えられました。')
+    record.answeredAt = now()
+    await close(record, 'answered', by, closeReason)
     return { id: record.id, status: 'answered', decision }
   }
 

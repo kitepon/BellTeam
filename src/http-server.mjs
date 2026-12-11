@@ -200,6 +200,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
   })
 
   server.notify = events.notify
+  server.hasSubscribers = events.hasSubscribers
   server.on('upgrade', async (request, socket, head) => {
     if (internal || !browser) {
       socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')

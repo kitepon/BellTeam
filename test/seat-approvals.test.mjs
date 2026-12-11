@@ -3,16 +3,17 @@ import test from 'node:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createSeatApprovals, maskSecrets } from '../src/seat-approvals.mjs'
+import { createSeatApprovals, DEFAULT_APPROVAL_TIMEOUT_MS, maskSecrets, TIMEOUT_DENY_MESSAGE } from '../src/seat-approvals.mjs'
 import { createSeatApprovalsApi } from '../src/http-seat-approvals-api.mjs'
 
 const digest = char => `sha256:${char.repeat(64)}`
-async function fixture(t, { harness = 'claude', fileFails = false } = {}) {
+async function fixture(t, { harness = 'claude', fileFails = false, hasViewer = () => true, timeoutMs } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'seat-approvals-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const bot = { id: 'bot-aaaa1111', name: 'テスト', harness }
   const bots = new Map([[bot.id, bot]])
-  const seat = { inspect: { status: 'none' }, working: true, responses: [], respondError: null }
+  const clock = { now: 1_700_000_000_000 }
+  const seat = { inspect: { status: 'none' }, working: true, responses: [], respondError: null, viewer: hasViewer }
   const transport = {
     currentWork: () => ({ state: seat.state ?? (seat.working ? 'working' : 'idle') }),
     screenApproval: async (_bot, request) => {
@@ -31,8 +32,10 @@ async function fixture(t, { harness = 'claude', fileFails = false } = {}) {
   const pushes = []
   const make = () => createSeatApprovals({ path: join(dir, 'seat-approvals.json'), bots, transport, decisions,
     push: { seatApproval: item => pushes.push(item) },
-    machineStream: { pendingApprovals: () => seat.pending === false ? [] : [{ id: 'r1', tool: 'Bash', command: 'rm -rf /tmp/x TOKEN=abc123456789', reason: 'Dangerous rm operation on working directory or its ancestor: /tmp/x' }] }, now: () => 1_700_000_000_000 })
-  return { seatApprovals: make(), make, seat, cards, pushes, bot }
+    hasViewer: () => (typeof seat.viewer === 'function' ? seat.viewer() : seat.viewer),
+    ...(timeoutMs !== undefined ? { timeoutMs } : {}),
+    machineStream: { pendingApprovals: () => seat.pending === false ? [] : [{ id: 'r1', tool: 'Bash', command: 'rm -rf /tmp/x TOKEN=abc123456789', reason: 'Dangerous rm operation on working directory or its ancestor: /tmp/x' }] }, now: () => clock.now })
+  return { seatApprovals: make(), make, seat, cards, pushes, bot, clock }
 }
 const prompt = (char = 'a') => ({ status: 'approval_required', promptDigest: digest(char), choices: [{ decision: 'approve_once', label: 'Yes' }, { decision: 'deny', label: 'No' }] })
 
@@ -70,6 +73,75 @@ test('a failed file() (no connector secret yet, or the server down) leaves the i
     assert.equal(cards.filed.length, 0)
     assert.equal(pushes.length, 1)
   }
+})
+
+test('without Approval Box and with no connected screen viewer, a prompt auto-denies immediately without stalling the seat', async t => {
+  const { seatApprovals, seat, cards, pushes } = await fixture(t, { fileFails: true, hasViewer: () => false })
+  seat.inspect = prompt()
+  await seatApprovals.tick()
+  assert.deepEqual(seat.responses, [{ action: 'respond', decision: 'deny', promptDigest: digest('a') }])
+  assert.deepEqual(await seatApprovals.list(), [])
+  assert.equal(cards.filed.length, 0)
+  assert.equal(pushes.length, 0)
+  await seatApprovals.tick()
+  assert.equal(seat.responses.length, 1)
+})
+
+test('unanswered prompts time out after timeoutMs (60 s default), auto-deny the seat, and withdraw any open Approval Box card', async t => {
+  const { seatApprovals, seat, cards, clock } = await fixture(t, { hasViewer: () => false })
+  seat.inspect = prompt()
+  await seatApprovals.tick()
+  assert.equal((await seatApprovals.list()).length, 1)
+  clock.now += DEFAULT_APPROVAL_TIMEOUT_MS - 1
+  await seatApprovals.tick()
+  assert.equal((await seatApprovals.list()).length, 1)
+  assert.equal(seat.responses.length, 0)
+  clock.now += 1
+  await seatApprovals.tick()
+  assert.deepEqual(seat.responses, [{ action: 'respond', decision: 'deny', promptDigest: digest('a') }])
+  assert.deepEqual(cards.cancelled, [{ decisionId: 'card-1', reason: '時間切れのため自動で拒否しました。' }])
+  assert.deepEqual(await seatApprovals.list(), [])
+})
+
+test('an Approval Box card answer that arrived before the timeout tick wins over timeout auto-deny', async t => {
+  const { seatApprovals, seat, cards, clock } = await fixture(t, { hasViewer: () => false })
+  seat.inspect = prompt()
+  await seatApprovals.tick()
+  cards.answers.set('card-1', { status: 'answered', answer: { optionId: 'approve_once' } })
+  clock.now += DEFAULT_APPROVAL_TIMEOUT_MS + 5_000
+  await seatApprovals.tick()
+  assert.deepEqual(seat.responses.map(r => r.decision), ['approve_once'])
+  assert.deepEqual(cards.cancelled, [])
+  assert.deepEqual(await seatApprovals.list(), [])
+})
+
+test('timeout auto-deny routes Claude machine seats through machineStream.answer with actionable guidance message', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'seat-approvals-claude-timeout-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const bot = { id: 'bot-claude01', name: 'トロニー', harness: 'claude' }
+  const answered = []
+  let screenResponds = 0
+  const approvals = createSeatApprovals({
+    path: join(dir, 'a.json'),
+    bots: new Map([[bot.id, bot]]),
+    hasViewer: () => false,
+    transport: {
+      currentWork: () => ({ state: 'working' }),
+      screenApproval: async (_bot, req) => req.action === 'inspect' ? prompt() : (screenResponds++, { status: 'submitted', decision: req.decision }),
+    },
+    machineStream: {
+      pendingApprovals: () => [{ id: 'req-claude-1', tool: 'Bash', command: 'rm -rf ./tmp', reason: 'Dangerous rm' }],
+      answer: async (id, body) => { answered.push({ id, body }); return { id, status: 'answered' } },
+    },
+    now: () => 1_700_000_000_000,
+  })
+  await approvals.tick()
+  assert.equal(answered.length, 1)
+  assert.equal(answered[0].id, 'req-claude-1')
+  assert.equal(answered[0].body.decision, 'deny')
+  assert.equal(answered[0].body.message, TIMEOUT_DENY_MESSAGE)
+  assert.equal(screenResponds, 0)
+  assert.deepEqual(await approvals.list(), [])
 })
 
 test('the first answer wins: respond carries the stored digest, the card is withdrawn, a second answer is closed', async t => {

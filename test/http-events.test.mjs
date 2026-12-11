@@ -121,7 +121,9 @@ test('アカウント台帳の変更は settings topic として流し、全体�
   await new Promise(resolve => setTimeout(resolve, 5))
   const payloads = written.filter(chunk => chunk.startsWith('event: messages')).map(chunk => JSON.parse(chunk.slice(chunk.indexOf('data: ') + 6)))
   assert.deepEqual(payloads.map(payload => [payload.all, payload.topics]), [[false, ['settings']]])
+  assert.equal(events.hasSubscribers(), true)
   handlers.close?.()
+  assert.equal(events.hasSubscribers(), false)
   events.stopWatching()
 })
 

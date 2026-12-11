@@ -120,10 +120,14 @@ export function createMessageEvents({ store, secretRequests, ownerQuestions, mac
       pendingNotify = null
     }
   }
+  const hasSubscribers = () => {
+    for (const subscriber of subscribers) if (!subscriber.writableEnded && !subscriber.destroyed) return true
+    return false
+  }
   const endConnections = () => {
     for (const subscriber of subscribers) subscriber.end()
   }
-  return { connect, notify: notifyNow, startMessageWatch, stopWatching, endConnections }
+  return { connect, notify: notifyNow, hasSubscribers, startMessageWatch, stopWatching, endConnections }
 }
 
 function closeMessageWatches(stops) {
