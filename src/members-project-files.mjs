@@ -3,6 +3,7 @@ import { lstat, mkdir, open, readdir, realpath, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import { purgeSeatClaudeAutoMemory } from './bot-environment.mjs'
 import { composeProjectInstructions } from './project-instructions.mjs'
 import { listMemberDocs, readMemberDoc, writeMemberDoc } from './project-docs.mjs'
 
@@ -116,6 +117,11 @@ export async function operateMembersProject({ root, home }, operation, params) {
       if (cli === '.claude') await file(join(target, 'CLAUDE.md'), CLAUDE_INSTRUCTIONS, 0o600)
     }
     await writeAntigravityInstructions(join(home, '.gemini'), params.body)
+    const entries = await readdir(botsRoot, { withFileTypes: true }).catch(error => { if (error.code === 'ENOENT') return []; throw error })
+    for (const entry of entries) {
+      if (entry.isDirectory() && bot(entry.name))
+        await purgeSeatClaudeAutoMemory(join(botsRoot, entry.name), { home, botsRoot }).catch(() => {})
+    }
     return null
   }
   if (operation === 'project.ensureRoot') { await directory(botsRoot, true); return null }
@@ -129,10 +135,15 @@ export async function operateMembersProject({ root, home }, operation, params) {
     return null
   }
   try { await directory(project) } catch (error) {
-    if (operation === 'project.remove' && error.code === 'ENOENT') return null
+    if (operation === 'project.remove' && error.code === 'ENOENT') {
+      await purgeSeatClaudeAutoMemory(project, { home, botsRoot })
+      return null
+    }
     if (operation !== 'project.initialize' || error.code !== 'ENOENT') throw error
     await directory(project, true)
   }
+  if (['project.remove', 'project.prepareStartupContext', 'project.writeInstructions'].includes(operation))
+    await purgeSeatClaudeAutoMemory(project, { home, botsRoot })
   if (operation === 'project.remove') { await rm(project, { recursive: true, force: true }); return null }
   if (operation === 'project.initialize') {
     for (const target of ['docs', 'environment', 'assets', 'assets/character-sheet']) await directory(join(project, target), true)

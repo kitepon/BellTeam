@@ -11,7 +11,11 @@ import * as botEnvironment from './bot-environment.mjs'
 // shortcut: a body without BOT_GIT_IDENTITY (older than #2607) gives {} and the seat keeps its old behaviour; drop the guard once every body has it.
 const gitIdentityEnv = () => {
   const id = botEnvironment.BOT_GIT_IDENTITY
-  return id ? { GIT_AUTHOR_NAME: id.name, GIT_AUTHOR_EMAIL: id.email, GIT_COMMITTER_NAME: id.name, GIT_COMMITTER_EMAIL: id.email } : {}
+  const memory = botEnvironment.SEAT_HARNESS_MEMORY_ENV ?? { CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' }
+  return {
+    ...(id ? { GIT_AUTHOR_NAME: id.name, GIT_AUTHOR_EMAIL: id.email, GIT_COMMITTER_NAME: id.name, GIT_COMMITTER_EMAIL: id.email } : {}),
+    ...memory,
+  }
 }
 
 // Terminal and credential unavailability keeps the saved message queued (Owner 2026-11-09 13:38). Each code has an exit:

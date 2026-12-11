@@ -48,7 +48,7 @@ flowchart LR
 
 `operateMembersProject` のwriteInstructions/prepareStartupContext（membersが描画した本文だけを受ける。`ProjectFiles`の同名writerも同じ本文を受けるだけで描画しない）が、既プロフィール・短期記憶の生成本文に個別正本を合成する。正本無し/空は既本文を維持、改定は次の再生成で読む。プロフィール変更・harness変更・短期記憶更新も正本を書き換えず、CLAUDEは既参照一行を維持する。固定pathの通常ファイルだけを読み、symlink/所有者不一致/読取中変化等は生成AGENTSを書き換える前に拒否する。失敗を個別指示無しの成功へ丸めない。
 
-CLI固有のAGENTS.overrideやCLAUDE.localに依存しない。個別指示は生成AGENTS本文として届き、各CLIの既読込経路と制限に従う。教本等の内容・改訂判断・責任境界を生成機構が決定しない。個別正本を削除又は空にした後の再生成で追加本文を除去できる。
+CLI固有のAGENTS.overrideやCLAUDE.localに依存しない。コンテナ専有席（`root/bots/<bot-id>`）では、起動準備（`prepareStartupContext`）・指示再生成（`writeInstructions`）・全体指示更新（`global.writeInstructions`）・席削除（`project.remove`）のたびに `home/.claude/projects/<slug>/memory/` のハーネス独自自動メモリだけを除去し、同フォルダの `<session>.jsonl` 会話記録や専有席以外のプロジェクト記憶は保持する。個別指示は生成AGENTS本文として届き、各CLIの既読込経路と制限に従う。教本等の内容・改訂判断・責任境界を生成機構が決定しない。個別正本を削除又は空にした後の再生成で追加本文を除去できる。
 
 ## Ownerプロフィールと規範
 

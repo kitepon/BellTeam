@@ -8,9 +8,9 @@ import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { BOT_GIT_IDENTITY } from '../src/bot-environment.mjs'
 
 // SEC-111: a terminal seat gets the same noreply commit identity as a container seat, by name through the private env.
-const GIT_NAMES = ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL']
+const GIT_NAMES = ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL', 'CLAUDE_CODE_DISABLE_AUTO_MEMORY']
 const GIT_VALUES = { GIT_AUTHOR_NAME: BOT_GIT_IDENTITY.name, GIT_AUTHOR_EMAIL: BOT_GIT_IDENTITY.email,
-  GIT_COMMITTER_NAME: BOT_GIT_IDENTITY.name, GIT_COMMITTER_EMAIL: BOT_GIT_IDENTITY.email }
+  GIT_COMMITTER_NAME: BOT_GIT_IDENTITY.name, GIT_COMMITTER_EMAIL: BOT_GIT_IDENTITY.email, CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' }
 
 const bot = { id: 'bot-aaaa1111', terminalId: 'mac-1', projectRoot: '/Users/quo/work/app', fastMode: false }
 const code = value => Object.assign(new Error(value), { code: value })

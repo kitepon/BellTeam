@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { RemoteSeats } from '../src/remote-seats.mjs'
 
-const GIT_NAMES = ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL'] // SEC-111
+const GIT_NAMES = ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL', 'CLAUDE_CODE_DISABLE_AUTO_MEMORY'] // SEC-111 + seat Auto-Memory disable
 
 const banned = { session_id: 'bot-aaaa1111', vendor_session_id: 'v1', write_ban: { path: '/p', method: 'landlock' } }
 const receiptOf = (args, extra = {}) => ({ schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name, launch_id: 'b'.repeat(32), input_id: 'a'.repeat(32),

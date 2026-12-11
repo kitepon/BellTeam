@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
-import { access, mkdir, mkdtemp, open, readFile, realpath, rm, rmdir } from 'node:fs/promises'
+import { access, lstat, mkdir, mkdtemp, open, readFile, realpath, rm, rmdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { runtimeEnvironment, runtimeHome } from './runtime-home.mjs'
 import { createSeatProcessRunner } from './seat-process.mjs'
@@ -14,6 +14,9 @@ const github = join(root, 'shared/tools/github')
 // Environment variables win over `git -c user.email=...`, which seats wrote from the userEmail line their CLI shows them (SEC-111: 15 public commits carried the Owner's own address).
 // shortcut: duplicated from the gitconfig, not read from it; change both when the identity changes.
 export const BOT_GIT_IDENTITY = Object.freeze({ name: 'quolu', email: '226230081+quolu@users.noreply.github.com' })
+// Claude Code の Auto-Memory (~/.claude/projects/<slug>/memory/) は既定ONで、席リセット後も旧規範時代のメモを再注入して4層規範を上書きする。
+// グローバル設定やリモート端末の個人設定は書き換えず、Bot 起動プロセス単位の環境変数だけで抑止し、BellTeam 本体の memory/RAG と docs/ へ一本化する。
+export const SEAT_HARNESS_MEMORY_ENV = Object.freeze({ CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' })
 
 export function baseBotEnvironment(project, inherited = process.env) {
   return {
@@ -31,7 +34,59 @@ export function baseBotEnvironment(project, inherited = process.env) {
     // 席ごとに写しが出来て、席はコンテナの物ではなく写しを使い続ける（2026-10-06、18席に4つの版）。
     // 席では更新させず、全席がコンテナの物を使う。版は、ほかのCLIと同じく反映の時に変わる（オーナーの指摘 2026-10-06）。
     DISABLE_AUTOUPDATER: '1',
+    ...SEAT_HARNESS_MEMORY_ENV,
   }
+}
+
+// Claude Code の project slug 規則（aiterm-mcp claudeProjectSlug と同一：英数字以外を1文字ずつ '-' へ変換）。
+export const claudeProjectSlug = projectPath => String(projectPath).replace(/[^a-zA-Z0-9]/gu, '-')
+
+// コンテナ内の Bot 専有フォルダに対応する ~/.claude/projects/<slug>/memory/ だけを消す（同フォルダの <session>.jsonl 会話履歴や他フォルダの記憶は残す）。
+export async function purgeSeatClaudeAutoMemory(project, { home = runtimeHome(), botsRoot = null } = {}) {
+  if (typeof project !== 'string' || !isAbsolute(project) || typeof home !== 'string' || !isAbsolute(home)) return false
+  if (botsRoot !== null && (dirname(project) !== botsRoot || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(basename(project)))) return false
+  const realHome = await realpath(home).catch(() => home)
+  if (project === home || project === realHome || project.startsWith(`${home}/`) || project.startsWith(`${realHome}/`)) return false
+  let info = null
+  try { info = await lstat(project) } catch (error) { if (error.code !== 'ENOENT') throw error }
+  const slugs = new Set([claudeProjectSlug(project)])
+  if (info) {
+    if (!info.isDirectory()) return false
+    const realProject = await realpath(project).catch(() => project)
+    if (realProject === home || realProject === realHome || realProject.startsWith(`${home}/`) || realProject.startsWith(`${realHome}/`)) return false
+    slugs.add(claudeProjectSlug(realProject))
+  } else if (botsRoot) {
+    const realBotsRoot = await realpath(botsRoot).catch(() => botsRoot)
+    slugs.add(claudeProjectSlug(join(realBotsRoot, basename(project))))
+  }
+  const claudeRoots = [join(home, '.claude'), join(home, '.bellteam-accounts/claude/1st'), join(home, '.bellteam-accounts/claude/2nd')]
+  let purged = false
+  for (const claudeRoot of claudeRoots) {
+    const rootStat = await lstat(claudeRoot).catch(error => { if (error.code === 'ENOENT') return null; throw error })
+    if (!rootStat?.isDirectory()) continue
+    const projectsDir = join(claudeRoot, 'projects')
+    const projectsStat = await lstat(projectsDir).catch(error => { if (error.code === 'ENOENT') return null; throw error })
+    if (!projectsStat?.isDirectory()) continue
+    for (const slug of slugs) {
+      const slugDir = join(projectsDir, slug)
+      const slugStat = await lstat(slugDir).catch(error => { if (error.code === 'ENOENT') return null; throw error })
+      if (!slugStat?.isDirectory()) continue
+      const memoryDir = join(slugDir, 'memory')
+      const memoryStat = await lstat(memoryDir).catch(error => { if (error.code === 'ENOENT') return null; throw error })
+      if (!memoryStat) continue
+      await rm(memoryDir, { recursive: true, force: true })
+      purged = true
+    }
+  }
+  return purged
+}
+
+export async function purgeBotsClaudeAutoMemory(projects, options = {}) {
+  const purged = []
+  for (const project of projects) {
+    if (await purgeSeatClaudeAutoMemory(project, options)) purged.push(project)
+  }
+  return purged
 }
 
 const insideUserPlace = async path => {
@@ -94,7 +149,8 @@ export async function loadBotEnvironment(project, inherited = process.env, { run
       ], { cwd: project, env, stdio: ['ignore', 'ignore', log.fd] })).code
     } finally { await log.close() }
     if (code !== 0) throw new Error(`Command failed: bellteam-environment (${code})\n${(await readFile(errors, 'utf8')).slice(-4096)}`)
-    return checkResumeEnvironment(runtimeEnvironment(JSON.parse(await readFile(result, 'utf8')), env.BELLTEAM_HOME), inherited)
+    // CLAUDE_CODE_DISABLE_AUTO_MEMORY=0 は逆に強制有効化として働くため、env.sh の後でも常に無効化値を維持する。
+    return Object.assign(checkResumeEnvironment(runtimeEnvironment(JSON.parse(await readFile(result, 'utf8')), env.BELLTEAM_HOME), inherited), SEAT_HARNESS_MEMORY_ENV)
   } finally { await rm(dir, { recursive: true, force: true }) }
 }
 
