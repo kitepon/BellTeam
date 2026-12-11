@@ -48,6 +48,7 @@ try {
     ['compose.yaml', 'compose.yaml'],
     ['compose.aiterm-checkpoint.yaml', 'compose.aiterm-checkpoint.yaml'],
     ['compose.browser-sidecar.yaml', 'compose.browser-sidecar.yaml'],
+    ['compose.run-host.yaml', 'compose.run-host.yaml'],
     ['install-resume-state.sh', 'install-resume-state.sh'],
     ['.env.example', '.env.example'],
     ['README.md', 'README.md'],

@@ -1,0 +1,76 @@
+# Opt-in run host (auth-mediation README F25, docs/architecture/modules/runtime/run-host-unit.md): a small long-lived sibling container that runs the run_survive items
+# (run cloudflared), so a Body swap does not end them. Add it to COMPOSE_FILE in .env (README), after the body has started once, then run sh install.sh:
+#   COMPOSE_FILE=compose.yaml:compose.run-host.yaml
+# The relay's one-shot stream sockets (shared/tools/auth-mediation/runs/<uuid>.sock, made by the relay on its first run) are reached through the read-only tools mount:
+# connecting to a unix socket needs no write access to the file system (like a read-only docker.sock), and the folder does not have to exist at start.
+# Without it nothing changes (run_survive is off by default). The body gets no new mount and no environment value: the updater's storage check reads only the
+# bellteam service, and the module child finds the control socket by its fixed path inside the state mount the body already has.
+services:
+  run-host-prepare:
+    # One-shot: a subpath mount needs its folder to exist, and only this container may create them (uid 1001, mode 0700) before the run host starts.
+    image: ${BELLTEAM_SERVER_IMAGE:-ghcr.io/kitepon/bellteam-server:latest}
+    user: "1001:1001"
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/usr/local/bin/node", "-e", "for (const d of ['run-state', 'run-host-control']) require('node:fs').mkdirSync('/state/auth-mediation/' + d, { recursive: true, mode: 0o700 })"]
+    volumes:
+      - type: volume
+        source: server-state
+        target: /state
+        volume:
+          nocopy: true
+          subpath: state
+
+  run-host:
+    image: ${BELLTEAM_SERVER_IMAGE:-ghcr.io/kitepon/bellteam-server:latest}
+    user: "1001:1001"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 10s
+    read_only: true
+    mem_limit: 512m
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/usr/local/bin/node", "/app/src/auth-mediation-runhost.mjs"]
+    command: []
+    depends_on:
+      run-host-prepare:
+        condition: service_completed_successfully
+    tmpfs:
+      - /tmp:size=16m
+      - /run/bellteam-server:uid=1001,gid=1001,mode=0700,size=64m
+    volumes:
+      - type: bind
+        source: ./runtime/data/shared/tools
+        target: /srv/bellteam/shared/tools
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./runtime/data/shared/tools/auth-mediation/run-sockets
+        target: /srv/bellteam/shared/tools/auth-mediation/run-sockets
+        bind:
+          create_host_path: false
+      - type: volume
+        source: server-state
+        target: /srv/bellteam/state/auth-mediation/run-state
+        volume:
+          nocopy: true
+          subpath: state/auth-mediation/run-state
+      - type: volume
+        source: server-state
+        target: /srv/bellteam/state/auth-mediation/run-host-control
+        volume:
+          nocopy: true
+          subpath: state/auth-mediation/run-host-control
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:net').connect('/srv/bellteam/state/auth-mediation/run-host-control/run-host.sock').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 20s

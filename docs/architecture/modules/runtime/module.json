@@ -100,6 +100,7 @@
     "src/configuration-state-anchor.mjs",
     "src/server-state-writers.mjs",
     "distribution/server/install.sh",
+    "distribution/server/compose.run-host.yaml",
     "scripts/archive-live-volume.py",
     "scripts/save-deploy-restore-point.py",
     "src/supervisor.mjs",
