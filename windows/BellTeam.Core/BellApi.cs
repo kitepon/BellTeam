@@ -51,10 +51,19 @@ public sealed class BellApi : IDisposable
         if (AppLanguage.Current is { } language) client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(language);
     }
 
-    public async Task<T> GetAsync<T>(string path, CancellationToken token = default)
+    // A reused connection whose leg was cut answers nothing: each read waits 15 s, then a timed-out GET is sent once more (the cancelled connection is closed, so the second one is new). GET has no side effect, so repeating it is safe.
+    public static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(15);
+    public async Task<T> GetAsync<T>(string path, CancellationToken token = default, TimeSpan? limit = null)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, path);
-        return await JsonAsync<T>(request, token);
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, path);
+                return await JsonAsync<T>(request, token, limit ?? ReadTimeout);
+            }
+            catch (OperationCanceledException) when (attempt == 0 && !token.IsCancellationRequested) { }
+        }
     }
 
     public Task<string> SendAsync(ChatTarget target, string text, string[]? targets, CancellationToken token = default)
@@ -148,7 +157,7 @@ public sealed class BellApi : IDisposable
 
     public async Task<byte[]> ExportAsync(ChatTarget target, CancellationToken token = default)
     {
-        var document = await GetAsync<JsonElement>(target.Path + "/export", token);
+        var document = await GetAsync<JsonElement>(target.Path + "/export", token, TimeSpan.FromSeconds(30));
         if (document.ValueKind != JsonValueKind.Object || !document.TryGetProperty("format", out var format) || format.GetString() != "bellteam.conversation.v1")
             throw new BellApiException(CoreStrings.BellApi_ExportAsync_1);
         return JsonSerializer.SerializeToUtf8Bytes(document, new JsonSerializerOptions(Json) { WriteIndented = true });
