@@ -12,6 +12,19 @@ final class WorkGraphModelTests: XCTestCase {
         WorkGraphEdge(id: id ?? "\(from)>\(to)", requestId: from, from: from, to: to, label: label, state: "running")
     }
 
+    func testClockIsFastWhileMovingAndSlowOnceSettled() {
+        let model = WorkGraphModel()
+        let size = CGSize(width: 800, height: 600)
+        model.step(now: 0, size: size, insets: EdgeInsets())
+        model.apply(WorkGraphSnapshot(epoch: "e1", version: 1, degraded: [], nodes: [node("a"), node("b")], edges: [edge("a", "b")]), at: 0)
+        XCTAssertTrue(model.fast, "変化が届いたらすぐ1秒30回")
+        for t in stride(from: 1.0 / 60, to: 12.0, by: 1.0 / 60) { model.step(now: t, size: size, insets: EdgeInsets()) }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        XCTAssertFalse(model.fast, "αが床に落ち、入場・線の伸びも終われば1秒2回")
+        model.apply(WorkGraphBatch(epoch: "e1", version: 2, degraded: [], changes: [.memberLeave("b")]), at: 12)
+        XCTAssertTrue(model.fast)
+    }
+
     func testSnapshotThenBatchAppliesInOrderAndReconnectKeepsPositions() {
         let model = WorkGraphModel()
         model.step(now: 0, size: CGSize(width: 800, height: 600), insets: EdgeInsets())
