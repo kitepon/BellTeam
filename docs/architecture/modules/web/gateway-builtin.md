@@ -59,6 +59,7 @@ flowchart LR
 | `/healthz` | 変えない | 配布・監視 |
 | それ以外（`/`、`/index.html`、`/app.js`、`/sw.js`…） | 画面を返さず、410と終了のお知らせだけ。セッション確認もファイル読みもしない。`x-bellteam-gateway-version`に受付の版を載せ、列車の反映を外から確かめられる | なし |
 
+- 受付は、応答を返し終える前に閉じた`/api/*`の要求を、stderrへ1行残す（`BellTeam gateway: 時刻 METHOD 経路型 client_closed_first|upstream_failed 経過ms`。idに当たる区間は`:id`、問い合わせ文字列は残さない）。Bodyの`aborted`が、公開側の切断か本体側の失敗かを突き合わせるため（BugHub 52b5ec54）。正常終了は残さない。
 - 起動・版交換のready確認（`http-gateway-process.mjs`）は、新子専用のportを通じてBodyの `GET /healthz` を1回読む。利用者セッションの初期化前でも、実際の転送経路を確認できる。
 - 版交換の取り決め（子への`asset-version`送信と`asset-version-ack`）は変えない。画面資材が無いので子は形だけ確かめて即ackする（旧親は従来どおり待てる）。第4引数（過去版の資材root）は読まない。
 - 版交換の試験は、受付がどの版か（内蔵か署名版か）を画面の中身ではなく`x-bellteam-gateway-version`で見分ける。

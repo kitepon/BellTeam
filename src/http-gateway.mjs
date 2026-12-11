@@ -34,7 +34,7 @@ function endedNotice(request, response, assetVersion) {
 const WS_UPGRADE_PATH = /^\/api\/browser\/sessions\/[^/]+\/ws$/u
 
 // Only the business process authenticates requests and owns accepted work.
-export function createHttpGateway({ socketPath, assetVersion = Date.now().toString(36) }) {
+export function createHttpGateway({ socketPath, assetVersion = Date.now().toString(36), log = line => process.stderr.write(line) }) {
   const streams = new Set(), peers = new WeakMap()
   let closing = null, stopping = false
   const server = createServer(async (request, response) => {
@@ -53,6 +53,11 @@ export function createHttpGateway({ socketPath, assetVersion = Date.now().toStri
     if (!peer) peers.set(request.socket, peer = socketPeer(request.socket))
     const peerHeaders = await peer
     if (response.destroyed) return
+    // BugHub 52b5ec54: the Body only sees "aborted"; this line names which leg closed first (route type only, no query), so a client hang can be matched to its hop.
+    const started = Date.now(), path = pathname.replace(/\/[^/]*\d[^/]*/gu, '/:id')
+    let finished = false, upstreamFailed = false
+    response.once('finish', () => { finished = true })
+    response.once('close', () => { if (!finished) log(`BellTeam gateway: ${new Date(started).toISOString()} ${request.method} ${path} ${upstreamFailed ? 'upstream_failed' : 'client_closed_first'} ${Date.now() - started}ms\n`) })
     const upstream = httpRequest({ socketPath, method: request.method, path: request.url,
       headers: { ...endToEndHeaders(Object.fromEntries(Object.entries(request.headers).filter(([name]) => !PEER_HEADERS.includes(name)))), ...peerHeaders },
     }, incoming => {
@@ -69,7 +74,7 @@ export function createHttpGateway({ socketPath, assetVersion = Date.now().toStri
       if (socket.connecting) socket.once('connect', () => { connected = true })
       else connected = true
     })
-    upstream.once('error', unavailable)
+    upstream.once('error', error => { upstreamFailed = true; unavailable(error) })
     response.once('close', () => upstream.destroy())
     request.once('aborted', () => upstream.destroy())
     request.pipe(upstream)
