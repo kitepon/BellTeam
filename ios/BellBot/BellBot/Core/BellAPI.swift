@@ -277,8 +277,8 @@ final class BellAPI {
         return URLSession(configuration: configuration, delegate: SecretRedirectDelegate(), delegateQueue: nil)
     }
 
-    func get<T: Decodable>(_ path: String, callerContext: String? = nil) async throws -> T {
-        let (body, status) = try await dataWithStatus(path: path, method: "GET", callerContext: callerContext)
+    func get<T: Decodable>(_ path: String, callerContext: String? = nil, timeout: TimeInterval? = nil) async throws -> T {
+        let (body, status) = try await dataWithStatus(path: path, method: "GET", callerContext: callerContext, timeout: timeout)
         return try decode(T.self, from: body, path: path, method: "GET", status: status)
     }
 
@@ -458,9 +458,11 @@ final class BellAPI {
                     returnedResponse: true, errorCode: nil, metrics: metrics.snapshot()))
             }
             // A timedOut before the request's own timer is a dead shared connection (its requests fail at the same instant), handled like connection lost.
+            // A timedOut on a reused connection is the same dead leg (the app kept waiting on a connection nobody answers), so the retry opens a new one.
             catch let error as URLError where request.httpMethod == "GET" && (error.code == .networkConnectionLost
-                || error.code == .timedOut && Double(DispatchTime.now().uptimeNanoseconds - firstStartedTick) / 1e9
-                    < min(request.timeoutInterval, session.configuration.timeoutIntervalForRequest)) {
+                || error.code == .timedOut && (Double(DispatchTime.now().uptimeNanoseconds - firstStartedTick) / 1e9
+                    < min(request.timeoutInterval, session.configuration.timeoutIntervalForRequest)
+                    || metrics.snapshot()?.transactionMetrics.last?.isReusedConnection == true)) {
                 attemptDetails.append(recordedAttempt(startedAt: firstStartedAt, startedTick: firstStartedTick,
                     startedContinuousTick: firstStartedContinuousTick, startedState: firstState,
                     returnedResponse: false, errorCode: error.errorCode, metrics: metrics.snapshot()))

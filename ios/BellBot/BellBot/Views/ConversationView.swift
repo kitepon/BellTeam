@@ -798,6 +798,7 @@ private struct ConversationContent: View {
             repeat {
                 reader.again = false
                 if timeline.receivedMessages.isEmpty { await loadInitial() } else { await refresh() }
+                if reader.again { try? await Task.sleep(for: ConversationHistoryPage.repeatInterval) }
             } while reader.again && !Task.isCancelled && scenePhase == .active
             if reader.generation == generation { reader.task = nil }
         }
@@ -871,8 +872,8 @@ private struct ConversationContent: View {
         }
         do {
             // 処理待ち一覧の応答を待たず、本文を届いた時点で出す。
-            async let waiting: QueueResponse = store.api.get(target.path + "/queue")
-            let result: ListResponse<TimelineMessage> = try await store.api.get(target.path + "/messages?limit=\(ConversationHistoryPage.firstPage)")
+            async let waiting: QueueResponse = store.api.get(target.path + "/queue", timeout: ConversationHistoryPage.readTimeout)
+            let result: ListResponse<TimelineMessage> = try await store.api.get(target.path + "/messages?limit=\(ConversationHistoryPage.firstPage)", timeout: ConversationHistoryPage.readTimeout)
             try Task.checkCancellation()
             guard !stale(), !awaitingSendResponse else { loading = false; return }
             // 控えを出している時は、届いた頁で差し替えず、重なる所から後ろだけを足す（持っている行を消さない。古い側の残りは控えのまま）。
@@ -933,7 +934,7 @@ private struct ConversationContent: View {
         do {
             // before_at（持っている最古の行のat）で、本体は頁に入り得るカードだけを子へ渡せる（machine-stream.md「History pages of a long stream」）。
             let path = target.path + "/messages?limit=\(ConversationHistoryPage.pageSize)&before=\(ConversationHistoryPage.query(oldest.id))&before_at=\(ConversationHistoryPage.query(oldest.at))"
-            let result: ListResponse<TimelineMessage> = try await store.api.get(path)
+            let result: ListResponse<TimelineMessage> = try await store.api.get(path, timeout: ConversationHistoryPage.readTimeout)
             try Task.checkCancellation()
             hasMore = result.hasMore
             _ = timeline.prependReceived(result.items)
@@ -950,12 +951,12 @@ private struct ConversationContent: View {
     private func refresh() async {
         guard !loading, appIsActive, !awaitingSendResponse else { return }
         do {
-            async let waiting: QueueResponse = store.api.get(target.path + "/queue")
+            async let waiting: QueueResponse = store.api.get(target.path + "/queue", timeout: ConversationHistoryPage.readTimeout)
             let latestPath = target.path + "/messages?limit=\(timeline.receivedMessages.isEmpty ? ConversationHistoryPage.firstPage : ConversationHistoryPage.refreshPage)"
             if let lastId = timeline.receivedMessages.last?.id {
                 let encodedId = lastId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? lastId
-                async let latest: ListResponse<TimelineMessage> = store.api.get(latestPath)
-                async let after: ListResponse<TimelineMessage> = store.api.get(target.path + "/messages?after=\(encodedId)")
+                async let latest: ListResponse<TimelineMessage> = store.api.get(latestPath, timeout: ConversationHistoryPage.readTimeout)
+                async let after: ListResponse<TimelineMessage> = store.api.get(target.path + "/messages?after=\(encodedId)", timeout: ConversationHistoryPage.readTimeout)
                 let (page, additions, queued) = try await (latest, after, waiting)
                 try Task.checkCancellation()
                 guard !awaitingSendResponse else { return }
@@ -963,7 +964,7 @@ private struct ConversationContent: View {
                 if queue != queued.items { queue = queued.items }
                 if newMessageCount > 0 && !isAtBottom { hasUnreadMessages = true }
             } else {
-                let page: ListResponse<TimelineMessage> = try await store.api.get(latestPath)
+                let page: ListResponse<TimelineMessage> = try await store.api.get(latestPath, timeout: ConversationHistoryPage.readTimeout)
                 let queued = try await waiting
                 try Task.checkCancellation()
                 guard !awaitingSendResponse else { return }
@@ -1119,6 +1120,10 @@ enum ConversationHistoryPage {
     static let refreshPage = 10
     /// 過去の頁。
     static let pageSize = 1000
+    /// A room read that gets no answer in this time is cut and retried on a new connection (BellAPI.load), instead of holding the reader for the default 60 s.
+    static let readTimeout: TimeInterval = 15
+    /// Pause between one read and the next one that events queued while it ran (state-and-sync.md eventRefreshInterval).
+    static let repeatInterval: Duration = .seconds(1)
     /// 上へ読んでいる間、見ている行より上に残す描いた高さは max(1画面, 上向きの速度の2秒分)。行数では決めない（畳んだ行は低い）。
     static let stockScreens: CGFloat = 1
     static let stockSeconds: CGFloat = 2
