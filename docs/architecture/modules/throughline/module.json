@@ -9,5 +9,7 @@
     "storage: THROUGHLINE_HOME, locate, export"
   ],
   "uses": [],
-  "source": []
+  "source": [
+    "docs/adr/0010-throughline-handoff-disclosure.md"
+  ]
 }

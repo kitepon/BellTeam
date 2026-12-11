@@ -9,5 +9,7 @@
     "harness-entries.json"
   ],
   "uses": [],
-  "source": []
+  "source": [
+    "config/rtk-harness-entries.json"
+  ]
 }

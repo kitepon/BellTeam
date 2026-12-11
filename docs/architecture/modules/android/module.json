@@ -22,6 +22,20 @@
     }
   ],
   "source": [
-    "android/"
+    "android/",
+    "docs/android-architecture.md",
+    "docs/assets/brand/bellteam-icon-monochrome.svg",
+    "docs/assets/brand/bellteam-icon-transparent.svg",
+    "docs/assets/screenshots/android/android-first-screen-approval.png",
+    "docs/assets/screenshots/android/android-first-screen-qr.png",
+    "docs/assets/screenshots/android/android-first-screen.png",
+    "docs/assets/screenshots/android/android-layer2-join.png",
+    "docs/assets/screenshots/android/android-seat-approvals-list.png",
+    "docs/assets/screenshots/android/android-seat-approvals.png",
+    "docs/assets/screenshots/android/android-settings-parent-approved.png",
+    "docs/assets/screenshots/android/android-settings-parent-closed-child.png",
+    "docs/assets/screenshots/android/android-settings-parent-handover-entry.png",
+    "docs/assets/screenshots/android/android-settings-parent-handover-qr.png",
+    "docs/assets/screenshots/android/android-settings-parent-stepdown.png"
   ]
 }

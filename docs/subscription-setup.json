@@ -225,8 +225,7 @@
       "frontWorkerCpuP999Ms": 1.839,
       "objectCpuMeasured": false,
       "sourceCommit": "1fc9366",
-      "workerVersion": "a1355e8d-9335-46b6-872d-f7b52aa1480f",
-      "reportPath": "experiments/subscription-worker-probe/report.json"
+      "workerVersion": "a1355e8d-9335-46b6-872d-f7b52aa1480f"
     },
     "freeCpuScope": "無料のDurable Objectsへの配置と公開試験データの100回検証、Sandboxの実購入検証は成功。Object内のCPU集計は未取得。",
     "resolvedDeploymentError": {
@@ -3870,7 +3869,6 @@
         "ownerOperationPending": false
       },
       "existingReviewSubmissionChanged": false,
-      "plan": "docs/archive/plans/plan_harness-auth-app-20261006.md",
       "sourceCommit": "2cc0098d4cb00f3d2fbf5064fdd55647974331d6",
       "archive": {
         "ios": "passed",

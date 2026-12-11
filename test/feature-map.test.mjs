@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { access, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -46,10 +47,8 @@ test('src/** と docs/architecture/modules/<mod>/** の全ファイルが所有�
   assert.equal(docOwners.length, 1)
   assert.equal(docOwners[0].module, 'execution')
 
-  const checkedFiles = [
-    ...await walkFiles(join(repoRoot, 'src')),
-    ...await walkFiles(join(repoRoot, 'docs', 'architecture', 'modules')),
-  ].map(full => relative(repoRoot, full).replaceAll('\\', '/'))
+  // Every tracked file has an owner (night cleanup 2026-12-11: the check used to cover only src/ and module docs).
+  const checkedFiles = execFileSync('git', ['ls-files'], { cwd: repoRoot, encoding: 'utf8' }).split('\n').filter(Boolean)
   const unowned = checkedFiles.filter(file => resolveFileOwners(file, manifests).length === 0)
   assert.deepEqual(unowned, [])
 

@@ -1,6 +1,6 @@
 # 課金クライアント契約（ゼロ PII・`login-billing` ローカル形式 / `a540`・`a485`）
 
-全 BellTeam クライアント（iPhone・iPad・Mac・Android・Windows・Linux）が従うログイン・購読確認・マルチ端末承認・機種変更の共通契約。サーバー側の仕様は [subscription.md](subscription.md)、共通ライブラリの正本は `kitepon/login-billing`（契約 1.68〜1.70）を参照。2026-11-24 以前の運営 Worker および旧 Stripe 3 行表示（旧 `a358` / `a389` / `a460`）は廃止済みであり、当時の経緯は [archive/subscription-worker-history.md](archive/subscription-worker-history.md) に退避している。
+全 BellTeam クライアント（iPhone・iPad・Mac・Android・Windows・Linux）が従うログイン・購読確認・マルチ端末承認・機種変更の共通契約。サーバー側の仕様は [subscription.md](subscription.md)、共通ライブラリの正本は `kitepon/login-billing`（契約 1.68〜1.70）を参照。
 
 ## 基本条件
 

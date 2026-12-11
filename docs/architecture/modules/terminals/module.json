@@ -42,6 +42,16 @@
     "src/terminals/credential-agent.mjs",
     "src/terminals/trust-file.mjs",
     "src/terminals/messages.mjs",
-    "src/terminals/messages/"
+    "src/terminals/messages/",
+    "test/helpers/terminals-native-double.mjs",
+    "test/terminals-connection.test.mjs",
+    "test/terminals-docs-sync.test.mjs",
+    "test/terminals-i18n.test.mjs",
+    "test/terminals-keys.test.mjs",
+    "test/terminals-maintain-remote.test.mjs",
+    "test/terminals-registry.test.mjs",
+    "test/terminals-remote-process.test.mjs",
+    "test/terminals-self-service.test.mjs",
+    "test/terminals-trust-copy.test.mjs"
   ]
 }
