@@ -144,7 +144,7 @@ test('ProjectFiles and purgeBotsClaudeAutoMemory refuse home/symlink targets and
   await mkdir(join(realSlugDir, 'memory'), { recursive: true })
   await writeFile(join(realSlugDir, 'memory/MEMORY.md'), 'bot-stale')
   const pf = new ProjectFiles()
-  await pf.prepareStartupContext({ id: 'bot-safe', project: botProject }, 'stm')
+  await pf.prepareStartupContext({ id: 'bot-safe', project: botProject }, 'stm', 'body')
   assert.equal(await present(join(realSlugDir, 'memory')), false)
 
   await mkdir(join(realSlugDir, 'memory'), { recursive: true })
