@@ -8,6 +8,7 @@ import { scheduleRevision } from './schedule-mutations.mjs'
 import { completedThroughlineTurns, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
 
 const MAINTENANCE_HOUR = 3
+const RETIRED_SCHEDULE_RETENTION_MS = 24 * 60 * 60 * 1000
 const NIGHTLY_RESTART_CONCURRENCY = 8
 const COMMAND_OUTPUT_LIMIT = 1024 * 1024
 const TOKYO_TIME_ZONE = 'Asia/Tokyo'
@@ -117,11 +118,16 @@ export class BotScheduler {
     this.running = true
     let release
     this.currentRun = new Promise(resolve => { release = resolve })
+    const maintenanceDate = tokyoMaintenanceDate(now)
+    const runMaintenance = Boolean(maintenanceDate && maintenanceDate !== this.maintenanceDate)
+    const cutoffMs = now.getTime() - RETIRED_SCHEDULE_RETENTION_MS
+    let maintenanceClaimed = false
     try {
       await this.withOperationContext(async options => {
         await this.refreshRoster(options)
         const sources = [{ kind: 'bot', registry: this.registry }]
         const observed = new Set()
+        const retiredByOwner = new Map()
         for (const { kind, registry } of sources) {
           for (const owner of [...registry.values()]) {
             for (const schedule of await registry.listSchedules(owner.id, options)) {
@@ -129,7 +135,16 @@ export class BotScheduler {
               const tuple = JSON.stringify([scheduleRevision(schedule), schedule.nextRunAt])
               observed.add(key)
               if (this.unconfirmedClaims.has(key) && this.unconfirmedClaims.get(key) !== tuple) this.unconfirmedClaims.delete(key)
-              if (!schedule.enabled) continue
+              if (!schedule.enabled) {
+                if (runMaintenance && typeof registry.removeSchedule === 'function') {
+                  const action = retiredScheduleAction(schedule, cutoffMs)
+                  if (action) {
+                    if (!retiredByOwner.has(owner.id)) retiredByOwner.set(owner.id, { owner, registry, items: [] })
+                    retiredByOwner.get(owner.id).items.push({ schedule, action })
+                  }
+                }
+                continue
+              }
               const expiredDeadline = schedule.command && schedule.kind !== 'once' && (schedule.connect || schedule.notify === 'result')
                 ? expiredScheduleDeadline(schedule, now) : null
               if (expiredDeadline === null && (!schedule.nextRunAt || new Date(schedule.nextRunAt) > now || this.unconfirmedClaims.has(key))) continue
@@ -161,9 +176,14 @@ export class BotScheduler {
           }
         }
         for (const key of this.unconfirmedClaims.keys()) if (!observed.has(key)) this.unconfirmedClaims.delete(key)
+        if (runMaintenance) {
+          this.maintenanceDate = maintenanceDate
+          maintenanceClaimed = true
+          await this.pruneRetiredSchedules(retiredByOwner, options)
+        }
       })
       // After the due schedules are claimed, so the nightly check never delays them (F44).
-      await this.restartLongSessions(now)
+      if (maintenanceClaimed) await this.runNightlySessionRestarts()
     } finally {
       this.running = false
       this.currentRun = null
@@ -397,10 +417,36 @@ export class BotScheduler {
     }, options)
   }
 
+  async pruneRetiredSchedules(retiredByOwner, options) {
+    for (const { owner, registry, items } of retiredByOwner.values()) {
+      try {
+        const currentById = new Map((await registry.listSchedules(owner.id, options)).map(item => [item.id, item]))
+        for (const { schedule, action } of items) {
+          const current = currentById.get(schedule.id)
+          if (!current || current.enabled || scheduleRevision(current) !== scheduleRevision(schedule)) continue
+          if (action === 'check_task') {
+            const { project, plan, task } = current.connect
+            const shown = await this.runLattice(owner.id, project, ['todo', 'show', '--plan', plan, '--task', task])
+            if (!(['done', 'retired'].includes(shown.value?.result?.state?.status) || shown.reason === 'NOTE_TASK_NOT_FOUND')) continue
+          }
+          await registry.removeSchedule(owner.id, current.id, options)
+        }
+      } catch (error) {
+        if (error.code === 'AI_GLOBAL_PAUSED' || error.code === 'MEMBERS_NOT_ACCEPTED') return
+        reportError(error)
+      }
+    }
+  }
+
   async restartLongSessions(now) {
     const maintenanceDate = tokyoMaintenanceDate(now)
     if (!this.transport || !maintenanceDate || maintenanceDate === this.maintenanceDate) return
     this.maintenanceDate = maintenanceDate
+    await this.runNightlySessionRestarts()
+  }
+
+  async runNightlySessionRestarts() {
+    if (!this.transport) return
     // shortcut: fixed pool, raise NIGHTLY_RESTART_CONCURRENCY if the 3 AM restarts take too long.
     const queue = [...this.registry.values()]
     await Promise.all(Array.from({ length: NIGHTLY_RESTART_CONCURRENCY }, async () => {
@@ -415,6 +461,25 @@ export class BotScheduler {
     if (await this.completedTurns(bot.project) < NIGHTLY_RESTART_TURNS) return
     await this.transport.restartIfIdle(bot)
   }
+}
+
+function retiredScheduleAction(schedule, cutoffMs) {
+  if (schedule.enabled) return null
+  if (schedule.kind === 'once') {
+    const at = Date.parse(schedule.lastRunAt ?? schedule.at)
+    return Number.isFinite(at) && at <= cutoffMs ? 'remove' : null
+  }
+  if (schedule.kind === 'after_turn') {
+    const ran = schedule.lastRunAt ? Date.parse(schedule.lastRunAt) : Number.NaN
+    return Number.isFinite(ran) && ran <= cutoffMs ? 'remove' : null
+  }
+  const deadline = Date.parse(scheduleDeadline(schedule))
+  if (schedule.connect) {
+    const settled = schedule.lastRunAt ? Date.parse(schedule.lastRunAt) : deadline
+    if (Number.isFinite(settled)) return settled <= cutoffMs ? 'remove' : null
+    return 'check_task'
+  }
+  return Number.isFinite(deadline) && deadline <= cutoffMs ? 'remove' : null
 }
 
 function expiredScheduleDeadline(schedule, now) {

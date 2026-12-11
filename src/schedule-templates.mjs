@@ -25,9 +25,16 @@ echo "PR ${number}: $state" >&2; exit 1`,
   },
   npm: {
     fields: { package: value => PACKAGE.test(value), version: value => VERSION.test(value) },
-    check: ({ package: name, version }) => `out=$(npm view ${quote(`${name}@${version}`)} version 2>&1) && { echo "$out"; exit 0; }
-case "$out" in *E404*) exit 75;; esac
-echo "$out" >&2; exit 1`,
+    check: ({ package: name, version }) => {
+      const latest = version.includes('-') ? '' : `
+latest=$(npm view ${quote(name)} dist-tags.latest 2>&1) || { case "$latest" in *E404*) exit 75;; esac; echo "$latest" >&2; exit 1; }
+[ "$latest" = ${quote(version)} ] || exit 75`
+      return `tarball=$(npm view ${quote(`${name}@${version}`)} dist.tarball 2>&1) || { case "$tarball" in *E404*) exit 75;; esac; echo "$tarball" >&2; exit 1; }
+[ -n "$tarball" ] || exit 75
+code=$(curl -sIL -o /dev/null -w '%{http_code}' "$tarball") || exit 1
+case "$code" in 2??) ;; 404) exit 75;; *) echo "tarball HTTP $code" >&2; exit 1;; esac${latest}
+echo ${quote(version)}; exit 0`
+    },
   },
   url: {
     fields: { url },
