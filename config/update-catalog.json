@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-11T17:46:48Z",
-  "expiresAt": "2026-12-18T17:46:48Z",
+  "publishedAt": "2026-12-11T20:21:36Z",
+  "expiresAt": "2026-12-18T20:21:36Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "ea09e42167e4aa83d3edf88fbe01479870ec09ae",
-      "versionId": "dc8a942ada84058f165fb8fe1632b3011ef2de4d4e2e3038d0c717422f7ae39d",
+      "sourceCommit": "bb6ebf15d03cb096f3396abe00055b88ae978bf5",
+      "versionId": "49a138bb954da0264ac1c5fff19e4fee036113761f21c352af1e01f1a63c3175",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T142005Z/execution-ea09e42167e4aa83d3edf88fbe01479870ec09ae-linux-amd64.tar.gz",
-          "bytes": 4078643,
-          "sha256": "dc8a942ada84058f165fb8fe1632b3011ef2de4d4e2e3038d0c717422f7ae39d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T201824Z/execution-bb6ebf15d03cb096f3396abe00055b88ae978bf5-linux-amd64.tar.gz",
+          "bytes": 4078716,
+          "sha256": "49a138bb954da0264ac1c5fff19e4fee036113761f21c352af1e01f1a63c3175"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T142005Z/execution-ea09e42167e4aa83d3edf88fbe01479870ec09ae-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10532,
-          "sha256": "3172e149d37dbab3b694c98c730b1f74223811ce4aa483861fbf69c0c5e83415"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T201824Z/execution-bb6ebf15d03cb096f3396abe00055b88ae978bf5-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10698,
+          "sha256": "4618008ce6aa5abe74cd1a9826897528e338fab09a79b462cd8926b06f398ed9"
         },
-        "signerCommit": "ea09e42167e4aa83d3edf88fbe01479870ec09ae"
+        "signerCommit": "bb6ebf15d03cb096f3396abe00055b88ae978bf5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の再開が保留のとき、失敗にせず待つようにします。"
+        "Claude 以外の Bot の Claude 第一予備席が、再開のときに自分の枠のログインを使えるようにします。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "ea09e42167e4aa83d3edf88fbe01479870ec09ae",
-      "versionId": "5a11ef5f53e33b0fafa52ed083cde0d8060af818c6bb2ef002a09bf2c3bda3ac",
+      "sourceCommit": "bb6ebf15d03cb096f3396abe00055b88ae978bf5",
+      "versionId": "a94b2658707b8b2d18310e5e6655b0226588ec59b23bf64e70aa76b679b770b0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T142005Z/execution-ea09e42167e4aa83d3edf88fbe01479870ec09ae-linux-arm64.tar.gz",
-          "bytes": 4078643,
-          "sha256": "5a11ef5f53e33b0fafa52ed083cde0d8060af818c6bb2ef002a09bf2c3bda3ac"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T201824Z/execution-bb6ebf15d03cb096f3396abe00055b88ae978bf5-linux-arm64.tar.gz",
+          "bytes": 4078716,
+          "sha256": "a94b2658707b8b2d18310e5e6655b0226588ec59b23bf64e70aa76b679b770b0"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T142005Z/execution-ea09e42167e4aa83d3edf88fbe01479870ec09ae-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10501,
-          "sha256": "d18bca00162dd64dcd557b98e945f02a459f1f0e66ef791f3e2ae89dbd6de53f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T201824Z/execution-bb6ebf15d03cb096f3396abe00055b88ae978bf5-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10702,
+          "sha256": "fa6cc081b9639c9a6c9b728d9b1ba1dd7daf6a37c81bc29fde7ef4a01ca9516b"
         },
-        "signerCommit": "ea09e42167e4aa83d3edf88fbe01479870ec09ae"
+        "signerCommit": "bb6ebf15d03cb096f3396abe00055b88ae978bf5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の再開が保留のとき、失敗にせず待つようにします。"
+        "Claude 以外の Bot の Claude 第一予備席が、再開のときに自分の枠のログインを使えるようにします。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d07c0020b1c8e1a85b17e7c2eb09b95d0baed463",
-      "versionId": "sha256:15590eb4203238a71fd674e736fa3f905286ae4b8e73c930db423807c1b065d4",
+      "sourceCommit": "bb6ebf15d03cb096f3396abe00055b88ae978bf5",
+      "versionId": "sha256:a67e76037e5a98bcad41eaaa922dbb89c572a388e6fa38a0f2365874368e1a9d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:15590eb4203238a71fd674e736fa3f905286ae4b8e73c930db423807c1b065d4"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a67e76037e5a98bcad41eaaa922dbb89c572a388e6fa38a0f2365874368e1a9d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "実行ホストが、実行項目の出力ログ（run_log）を書けるようにします。"
+        "Claude 以外の Bot の Claude 第一予備席が、再開のときに自分の枠のログインを使えるようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d07c0020b1c8e1a85b17e7c2eb09b95d0baed463",
-      "versionId": "sha256:15590eb4203238a71fd674e736fa3f905286ae4b8e73c930db423807c1b065d4",
+      "sourceCommit": "bb6ebf15d03cb096f3396abe00055b88ae978bf5",
+      "versionId": "sha256:a67e76037e5a98bcad41eaaa922dbb89c572a388e6fa38a0f2365874368e1a9d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:15590eb4203238a71fd674e736fa3f905286ae4b8e73c930db423807c1b065d4"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a67e76037e5a98bcad41eaaa922dbb89c572a388e6fa38a0f2365874368e1a9d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "実行ホストが、実行項目の出力ログ（run_log）を書けるようにします。"
+        "Claude 以外の Bot の Claude 第一予備席が、再開のときに自分の枠のログインを使えるようにします。"
       ]
     },
     {
