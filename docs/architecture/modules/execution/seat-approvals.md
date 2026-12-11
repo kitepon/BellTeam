@@ -20,12 +20,13 @@ flowchart LR
 
 ## Data flow and state (one record = one prompt occurrence)
 
-`id = sa-<botId>-<digest first 16 hex>-<firstSeen seconds>`; fields: `botId, harness, digest, firstSeen, facts{tool, command, reason}, status open|answered|gone, answeredBy app|card|elsewhere, decisionId|null`. The file survives a body restart; Delta's `file()` re-adopts the card by its `session_label`, so a restart files nothing twice.
+`id = sa-<botId>-<digest first 16 hex>-<firstSeen seconds>`; fields: `botId, harness, digest, firstSeen, facts{tool, command, reason}, status open|answered|gone, answeredBy app|card|timeout|elsewhere, decisionId|null`. The file survives a body restart; Delta's `file()` re-adopts the card by its `session_label`, so a restart files nothing twice.
 
 ```mermaid
 stateDiagram-v2
   [*] --> Open: inspect = approval_required (new digest)
   Open --> Answered: answer (app or card) and respond = submitted
+  Open --> Answered: timeout auto-deny (60 s elapsed, or 0 s when no card and no connected screen viewer)
   Open --> Gone: inspect = none, or another digest (answered in the chat card, seat stopped)
   Open --> Gone: inspect = SCREEN_SEAT_ABSENT (the seat is closed; its stream may still list the request as pending)
   Open --> Gone: respond = 409 SCREEN_APPROVAL_CHANGED (stale, nothing was sent)
@@ -33,7 +34,7 @@ stateDiagram-v2
   Gone --> [*]
 ```
 
-Every state leaves by the next tick or by a prompt change; nothing waits for the Owner. A card still unanswered when the prompt is gone is cancelled.
+Every state leaves by the next tick, by timeout auto-deny, or by a prompt change; an unanswered prompt never holds an unattended seat for an hour. When an Approval Box card is filed or an Owner client SSE stream (`/api/events`) is connected, the prompt waits up to 60 s (`DEFAULT_APPROVAL_TIMEOUT_MS`) for an interactive answer; when neither an Approval Box card nor a connected screen viewer is present, it auto-denies immediately (`0 s`) with guidance to rewrite without restricted syntax or ask the Owner in chat and end the turn. Any open Approval Box card is withdrawn on timeout (`時間切れのため自動で拒否しました。`). A card still unanswered when the prompt is gone is cancelled.
 
 ## Server contract (the clients' rows follow this; Owner session only, the internal Bot port gets 403 `SEAT_APPROVAL_OWNER_REQUIRED`)
 
@@ -53,8 +54,8 @@ The Bot screen keeps `GET/POST /api/bots/:id/screen/approval` ([screen-input.md]
   - For `claude` (TUI and `claude-machine`) and `codex` TUI seats, detection and answering use `screenApproval inspect` / `respond` (digest-bound). Claude machine seats cost no tmux read (Aiterm reads the stream files).
 - Facts: machine seat = the Bot's first pending `approval` row of the machine stream (tool name, command); Codex = `agent_approval`'s `prompt` and `kind` (cut at 2000); the harness's reason is a fixed sentence per harness plus, for a Claude machine seat, Claude Code's own `decision_reason` of the `can_use_tool` request (measured on Bready's seat 11/24: `Dangerous rm operation on working directory or its ancestor: <path>`, `classifier_approvable: false`; the request line also carries `decision_reason_type` and `description`). Secrets in the command (tokens, keys, `*=…` of secret-looking names, private key blocks) are masked before the record or the card holds the text.
 - Card: through P1 of the 決裁箱拡張 module (`approvals.decisions`, [decision-port.md](../approval-box-extension/decision-port.md), one port to Approval Box, Tronie ruling 2026-11-26): `file({title, context, options, requester, session_label, origin: 'seat-approval'})` (idempotent per `session_label`), `read(id)`, `cancel(id, reason)`. No token, secret card or pairing here (Tronie ruling 2026-11-28 b: the body is a plain Approval Box client). The backend is the host's public client, see "Backend" below. When the client cannot be run or refuses (`UNAVAILABLE`) the entry stays in-app only, one push is sent, and the next tick tries the card again.
-- Answer: always `screenApproval respond` with the digest stored at filing; a changed or gone dialog never receives an old answer. A free-text answer on the card counts as deny.
-- No new guard: nothing is refused or held; a failed tick is retried by the next one.
+- Answer: always `screenApproval respond` with the digest stored at filing (or `machineStream.answer` with actionable timeout guidance for machine-stream seats on auto-deny); a changed or gone dialog never receives an old answer. A free-text answer on the card counts as deny.
+- Bounded wait: when an Approval Box card is filed or at least one Owner client SSE subscriber is connected (`hasViewer()`), an unanswered prompt auto-denies after 60 s (`DEFAULT_APPROVAL_TIMEOUT_MS`) and withdraws the card; when neither a card nor a connected viewer exists, it auto-denies immediately so unattended seats never stall for an hour. If an Approval Box card answer already arrived before the timeout tick runs, `readCard` applies the Owner's answer first.
 
 ## Backend of `approvals.decisions`: the host's public Approval Box client (seat-approval-to-abx, Tronie ruling 2026-11-28 b)
 

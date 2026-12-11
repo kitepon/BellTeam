@@ -1,6 +1,6 @@
 # Ratchet共通ルール評価
 
-担当：ギルティ。上流Ratchetを改造せずに使い、BellTeamの共通ルールをツール実行前の警告として知らせる。図の正本はこのファイル。接続情報は [module.json](module.json)、全体の流れは [data-flow X17](../../data-flow.md)、登録側は [cli-registration](../runtime/cli-registration.md)。
+担当：ギルティ。上流Ratchetを改造せずに使い、BellTeamの共通ルールをツール実行前の警告または拒否として知らせる。図の正本はこのファイル。接続情報は [module.json](module.json)、全体の流れは [data-flow X17](../../data-flow.md)、登録側は [cli-registration](../runtime/cli-registration.md)。
 
 ## 担当と窓口
 
@@ -38,12 +38,12 @@ flowchart LR
   Port[bin/bellteam-ratchet-rules.mjs get/validate/put] -->|検査後に原子的に置換| Custom
   Settings[設定画面のAPI] -->|bellteam.ratchet-rules.v1| Port
   List -->|RATCHET_CONFIG_DIR| Up[上流 bin/ratchet 無改造]
-  Hook[bin/bellteam-ratchet.mjs 警告ラッパー] -->|元のstdinとcwd| Up
+  Hook[bin/bellteam-ratchet.mjs ラッパー] -->|元のstdinとcwd| Up
   Up -->|ネイティブ警告| Hook
   Up -.->|harness-entries.json| Runtime[runtime 単一書込口]
   Runtime -->|PreToolUse 登録（Antigravity は hooks.json の ratchet グループ、Grok は Claude 登録を読む）| Harness[Claude / Codex / Grok / Cursor / Antigravity]
   Harness -->|hook stdin| Hook
-  Hook -->|出力は最大1件（警告のみ）| Harness
+  Hook -->|出力は最大1件（構文/バッククォート拒否または警告）| Harness
 ```
 
 ## データフロー（1回の呼び出し）
@@ -51,12 +51,14 @@ flowchart LR
 1. harness が登録された hook コマンド `node <current>/bin/bellteam-ratchet.mjs hook <h>` を実行し、PreToolUse の JSON（ツール、入力、cwd）を標準入力へ渡す。
 2. ラッパーは元のバイト列と作業場所をそのまま上流 `bin/ratchet hook PreToolUse --harness <h>` へ渡す。固定の環境変数は `RATCHET_CONFIG_DIR=<current>/config`（公式の opt-in 一覧）と `XDG_STATE_HOME=/dev/null`（状態を書かせない）。ツール入力は書き換えない。
 3. 上流が何か返したら（警告でも判定でも）そのまま返し、何も足さない。Cursor の何もない許可（`{"permission":"allow"}` だけ）は無警告として扱う。
-4. 上流が無警告の時だけ、ラッパーが同じコマンド全体を調べる。`for/while/until` のループが、明らかに外部の照会と10秒以上の `sleep` を同じループ内に持つ場合に、警告を1件足す。外部の照会: `npm view|info|show`、`pnpm view|info`、`yarn info`、`pip index`、`docker manifest|pull`、`gh run|pr|release|api|workflow`、公開ホスト名（ドットを含み、`localhost`・私的アドレス・`.local`/`.internal`/`.svc` 等でない）への `curl`/`wget`。宛先が曖昧（URL無し、変数、ドット無しのホスト名、私的名・アドレス）なら警告しない。`sh -c` は1段展開し、`echo`/`printf`/`grep`/コミットメッセージの文章は無視する。ネットワーク照会はしない。
-5. 出力は最大1件。形は既存のまま: Claude/Codex は `systemMessage`、Cursor は `permission: allow` + `user_message`。ツール呼び出しは止まらない。
+4. 上流が無警告の時だけ、ラッパーが同じコマンド全体を調べる。まず壊れたシェル構文（`bash -n` 終了値2: 閉じ忘れた引用符や `$(...)` 等）または単一引用符・引用付きヒアドキュメント外の未エスケープのバッククォートコマンド置換（`` `...` ``）があれば、無人席での対話許可ダイアログ停止や意図しないコマンド実行を防ぐため、専用ツール・単一引用符・`xargs` への書き直し手順を添えて各ハーネスの PreToolUse 拒否形式で即時ブロックする。それに該当しない場合のみ、`for/while/until` のループが明らかに外部の照会と10秒以上の `sleep` を同じループ内に持つ場合に警告を1件足す。外部の照会: `npm view|info|show`、`pnpm view|info`、`yarn info`、`pip index`、`docker manifest|pull`、`gh run|pr|release|api|workflow`、公開ホスト名（ドットを含み、`localhost`・私的アドレス・`.local`/`.internal`/`.svc` 等でない）への `curl`/`wget`。宛先が曖昧（URL無し、変数、ドット無しのホスト名、私的名・アドレス）なら警告しない。`sh -c` は1段展開し、`echo`/`printf`/`grep`/コミットメッセージの文章は無視する。ネットワーク照会はしない。
+5. 出力は最大1件。警告は既存の形のまま: Claude/Codex は `systemMessage`、Cursor は `permission: allow` + `user_message`（ツール呼び出しは止まらない）。手順4の構文/バッククォート拒否だけ、ラッパー自身が各ハーネスの PreToolUse 拒否形で出す: Claude/Codex/Grok は `hookSpecificOutput.permissionDecision: deny` + 理由、Cursor は `permission: deny` + `user_message`/`agent_message`、Antigravity は `{decision: deny, reason}`。理由の文は `[shell-syntax-or-backtick]` で、書き直し手順を含む。判定は `bash -n`（1秒で打ち切り、`bash` が無い・時間切れ・終了値2以外は拒否しない）と引用符を追う走査で、ツール名が `powershell`/`pwsh`/`cmd` の時は見ない。
 6. Antigravity（`~/.gemini/config/hooks.json` の `ratchet` グループ、`PreToolUse`、matcher `run_command`）も同じラッパーを `hook antigravity` で呼ぶ（入力は `toolCall.args.CommandLine`、拒否は上流の `{decision, reason}` をそのまま返す）。Grok は専用の登録を持たない: Grok は `~/.claude/settings.json` の Claude 登録（matcher `Bash`）を読んで同じラッパーを `hook claude` で呼び、シェルのツール名 `run_terminal_command` は上流の Claude 用が知らないので、ラッパーが `Bash` に直してから上流へ渡す。いずれも同じルールファイルを使う。
 7. 上流が使えない時（バイナリなし、失敗、4秒超過）は上流の出力なしとして扱い、ラッパーの判定だけを出す。通常コマンドは無出力で実行される。何も保存しない。
 
-## ルール（助言は警告、`no-abx-receive-in-seat` と `no-ci-watch-in-seat` だけ拒否）
+## ルール（助言は警告、`no-abx-receive-in-seat`・`no-ci-watch-in-seat` とラッパーの `shell-syntax-or-backtick` だけ拒否）
+
+shell-syntax-or-backtick（ラッパーの止める判定。守る対象: 無人席が対話の許可ダイアログで止まること、意図しないコマンド実行。壊れたシェル構文と、単一引用符・引用付きヒアドキュメント外の未エスケープのバッククォート置換を拒否し、回復は引用符/括弧を直す、リテラルは単一引用符かエスケープ、専用の検索/ファイルツールか `xargs` を使う、のいずれか。直したコマンドは次の呼び出しでそのまま通る）。
 
 no-abx-receive-in-seat（止めるルール。守る対象: 席の停止と返信の消失。`approval-box-receive.mjs` の起動を拒否し、回復は `request_decision` → Owner へ通知 → ターンを終える。読むだけの操作は通る）、no-ci-watch-in-seat（止めるルール。Owner の規範 `waiting.no-watch-blocking` の機械的な実施。守る対象: 席の停止と返信の消失。コマンド先頭（`nohup`・`bash -c`・`-R repo` 付きも）の `gh run watch`、`gh workflow watch`、`gh run|pr|release|workflow … --watch` を拒否し、回復は `set_schedule`（一回きりの確認コマンドか待つ工程へ接続）→ ターンを終える。`--watch=false`、`gh pr checks 9`、引用文中の文字列は通る。複合コマンドは上流が単純コマンドごとに見るので `cd x && gh run watch` や `while …; do gh run watch; done` も拒否される）、wait-ci-in-foreground（警告のまま。`watch gh|curl` の形。`set_schedule` か自分のCLIセッションへ誘導）、no-sudo-git-in-user-repo、no-recursive-chown、no-os-package-install。止めるルールを足す時は、守る対象と回復手順を先に示す。
 

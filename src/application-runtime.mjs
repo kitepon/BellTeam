@@ -31,7 +31,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   let socketDirectory = null, gateway = null, quiesceEndpoint = null, server
   const builtinSourceCommit = await readServerSourceCommit()
   const models = bootstrap.models ?? new LiveModelCatalog({ cwd: root, harnessCli: () => bootstrap.usageAssembly?.harnessCli ?? null })
-  const services = await createApplicationServices({ root, ...bootstrap, models, environment, client, gateway: () => gateway, builtinSourceCommit, notify: change => server?.notify(change) })
+  const services = await createApplicationServices({ root, ...bootstrap, models, environment, client, gateway: () => gateway, builtinSourceCommit, notify: change => server?.notify(change), hasViewer: () => server?.hasSubscribers?.() ?? false })
   const {
     aiControl, subscriptions, settings, onboarding, harnessAuth, notifications,
     secretRequests, ownerQuestions, machineStream, bots, rooms, roomMessenger, messenger,

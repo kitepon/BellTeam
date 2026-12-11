@@ -884,12 +884,13 @@ function answerLine(request, { answers } = {}) {
   return { answers: checked, line: envelope(request, { behavior: 'allow', updatedInput: { ...request.input, answers: map } }) }
 }
 
-function decisionLine(request, { decision } = {}) {
+function decisionLine(request, { decision, message } = {}) {
   if (!['allow', 'deny'].includes(decision)) throw fail('SEAT_REQUEST_ANSWER_INVALID')
   if (request.binding?.permission) {
     const outcome = { outcome: 'selected', optionId: request.binding.permission[decision] }
     return { decision, line: { type: 'response', request_id: request.binding.nativeId, result: { outcome } } }
   }
   if (request.binding) return { decision, line: { type: 'response', request_id: request.binding.nativeId, result: { decision: decision === 'allow' ? 'accept' : 'decline' } } }
-  return { decision, line: envelope(request, decision === 'allow' ? { behavior: 'allow', updatedInput: request.input } : { behavior: 'deny', message: 'Denied by the Owner' }) }
+  const denyMessage = typeof message === 'string' && message.trim() ? message.trim() : 'Denied by the Owner'
+  return { decision, line: envelope(request, decision === 'allow' ? { behavior: 'allow', updatedInput: request.input } : { behavior: 'deny', message: denyMessage }) }
 }

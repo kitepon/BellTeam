@@ -163,3 +163,45 @@ test('upstream unavailable: ordinary commands run silently, the loop warning sti
   }
   const bad = spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', 'claude'], { input: 'not json', encoding: 'utf8' }); assert.equal(bad.status, 0); assert.equal(bad.stdout, '')
 })
+
+baseTest('wrapper pre-blocks broken shell syntax and unescaped backtick command substitution across all 5 harnesses without upstream binary', () => {
+  const dead = { BELLTEAM_RATCHET_BIN: '/nonexistent' }
+  const runWrapper = (h, payload) => spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', h], {
+    cwd: gitDir, encoding: 'utf8', env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg, ...dead }, input: JSON.stringify(payload),
+  })
+  const blocked = [
+    'git grep -n "_NOT_ACCEPTING`\\|NOT_ACCEPTING`" origin/main -- src | head -5; for f in $(git grep -l "_NOT_ACCEPTING`" origin/main -- src | sed \'s/origin\\/main://\'); do echo $f; done',
+    'git grep -n "`FOO` or `BAR`" src/',
+    'for f in `git ls-files`; do echo "$f"; done',
+    'for f in $(git grep -l "unclosed; do echo "$f"; done',
+    'cat << EOF > /tmp/x.md\nUnquoted heredoc runs `uname -a`\nEOF',
+  ]
+  const safe = [
+    "git grep -n '_NOT_ACCEPTING`\\|NOT_ACCEPTING`' origin/main -- src",
+    'git grep -n "_NOT_ACCEPTING\\`\\|NOT_ACCEPTING\\`" origin/main -- src',
+    "node -e 'const s = `hello ${1 + 1}`; console.log(s)'",
+    'node -e "const s = \\`hello\\`; console.log(s)"',
+    "cat << 'EOF' > /tmp/x.md\nUse `npm test` and ```js\ncode\n```\nEOF",
+    'echo ok # comment with `backtick`',
+  ]
+  for (const command of blocked) {
+    for (const h of ['claude', 'codex']) {
+      const out = JSON.parse(runWrapper(h, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } }).stdout)
+      assert.equal(out.hookSpecificOutput.permissionDecision, 'deny')
+      assert.match(out.hookSpecificOutput.permissionDecisionReason, /shell-syntax-or-backtick.*xargs/)
+    }
+    const grok = JSON.parse(runWrapper('claude', { hook_event_name: 'PreToolUse', tool_name: 'run_terminal_command', tool_input: { command } }).stdout)
+    assert.equal(grok.hookSpecificOutput.permissionDecision, 'deny')
+    const cursor = JSON.parse(runWrapper('cursor', { hook_event_name: 'PreToolUse', tool_name: 'Shell', command }).stdout)
+    assert.equal(cursor.permission, 'deny')
+    const agyOut = JSON.parse(runWrapper('antigravity', { hookEventName: 'PreToolUse', toolCall: { name: 'run_command', args: { CommandLine: command } } }).stdout)
+    assert.equal(agyOut.decision, 'deny')
+  }
+  for (const command of safe) {
+    for (const h of ['claude', 'codex', 'cursor', 'antigravity']) {
+      const r = runWrapper(h, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command }, command, toolCall: { name: 'run_command', args: { CommandLine: command } } })
+      assert.equal(r.status, 0)
+      assert.equal(r.stdout, '', `${h}: ${command}`)
+    }
+  }
+})
