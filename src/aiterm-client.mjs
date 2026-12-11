@@ -21,7 +21,7 @@ import { configurationConnection, configurationError, markConfigurationNotIssued
 // can expire after the input was consumed and fail an accepted delivery (BugHub 7681ba25, 13:08 JST: failed at exactly 60.0 s, turn ended normally).
 const SEND_TIMEOUT_MS = 180_000
 // A resume launch may stay open up to 180 s while Claude refuses to resume (Aiterm 0.70.165, BugHub d23c7c27); the SDK default is 60 s.
-const RESUME_LAUNCH_TIMEOUT_MS = 240_000
+const RESUME_LAUNCH_TIMEOUT_MS = 660_000
 
 // pty_list `include` support per connection (a532b2 stage 3).
 const INCLUDE_SUPPORT = new WeakMap()
