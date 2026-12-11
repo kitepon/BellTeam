@@ -96,7 +96,17 @@ test('expanded templates exit 0 / 75 / 1 as designed, and the deadline fails fir
   const pr = { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until }
   assert.deepEqual(await Promise.all(['MERGED', 'OPEN', 'CLOSED'].map(state => run(pr, { gh: `echo ${state}` }))), [0, 75, 1])
   const npm = { kind: 'npm', params: { package: '@a/b', version: '1.0.0' }, until }
-  assert.deepEqual(await Promise.all([run(npm, { npm: 'echo 1.0.0' }), run(npm, { npm: 'echo "npm ERR! code E404" >&2; exit 1' }), run(npm, { npm: 'echo boom >&2; exit 1' })]), [0, 75, 1])
+  const npmReadyStub = 'case "$*" in *"dist.tarball"*) echo "https://registry.npmjs.org/@a/b/-/b-1.0.0.tgz";; *"dist-tags.latest"*) echo "1.0.0";; esac'
+  const npmLagTagStub = 'case "$*" in *"dist.tarball"*) echo "https://registry.npmjs.org/@a/b/-/b-1.0.0.tgz";; *"dist-tags.latest"*) echo "0.9.9";; esac'
+  assert.deepEqual(await Promise.all([
+    run(npm, { npm: npmReadyStub, curl: 'echo 200' }),
+    run(npm, { npm: 'echo "npm ERR! code E404" >&2; exit 1', curl: 'echo 200' }),
+    run(npm, { npm: npmReadyStub, curl: 'echo 404' }),
+    run(npm, { npm: npmLagTagStub, curl: 'echo 200' }),
+    run({ kind: 'npm', params: { package: '@a/b', version: '1.0.0-rc.1' }, until }, { npm: 'echo "https://registry.npmjs.org/@a/b/-/b-1.0.0-rc.1.tgz"', curl: 'echo 200' }),
+    run(npm, { npm: 'echo boom >&2; exit 1', curl: 'echo 200' }),
+    run(npm, { npm: npmReadyStub, curl: 'echo 500' }),
+  ]), [0, 75, 75, 75, 0, 1, 1])
   const url = { kind: 'url', params: { url: 'https://example.com/x' }, until }
   assert.deepEqual(await Promise.all([200, 404, 500].map(code => run(url, { curl: `echo ${code}` }))), [0, 75, 1])
 })

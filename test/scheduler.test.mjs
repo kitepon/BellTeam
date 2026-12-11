@@ -221,3 +221,58 @@ test('runShellCommandはBotのフォルダでsh -cとして実行し、終了コ
   const failed = await runShellCommand({ command: 'exit 3', cwd: root })
   assert.equal(failed.code, 3)
 })
+
+test('日本時間03時に完了・期限切れから24時間経過した無効予定だけを自動削除し、通常の休止中反復予定や24時間未満の予定は残す', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-scheduler-gc-'))
+  const seedPath = join(root, 'seed.json')
+  await writeFile(seedPath, JSON.stringify({
+    schema: 'bellteam.bots.v1',
+    bots: [{ id: 'bot-a', displayName: 'Bot A', harness: 'claude', session: 'bot-a', project: '/unused' }],
+  }))
+  const ids = ['once-old', 'once-recent', 'after-old', 'until-old', 'conn-old', 'paused-cron']
+  const registry = new BotRegistry({
+    seedPath, botsRoot: join(root, 'bots'), id: () => ids.shift(),
+    now: () => new Date('2026-09-01T00:00:00.000Z'),
+  })
+  await registry.initialize()
+
+  // 1) Completed once >24h ago -> pruned
+  await registry.setSchedule('bot-a', { kind: 'once', at: '2026-08-30T10:00:00.000Z', prompt: '旧単発', enabled: true })
+  await registry.claimDue({ botId: 'bot-a', scheduleId: 'once-old', expectedRevision: 1, expectedNextRunAt: '2026-08-30T10:00:00.000Z', ranAt: '2026-08-30T10:00:05.000Z' })
+
+  // 2) Completed once <24h ago -> kept
+  await registry.setSchedule('bot-a', { kind: 'once', at: '2026-09-01T10:00:00.000Z', prompt: '直近単発', enabled: true })
+  await registry.claimDue({ botId: 'bot-a', scheduleId: 'once-recent', expectedRevision: 1, expectedNextRunAt: '2026-09-01T10:00:00.000Z', ranAt: '2026-09-01T10:00:05.000Z' })
+
+  // 3) Completed after_turn >24h ago -> pruned
+  const afterCreated = await registry.setSchedule('bot-a', { kind: 'after_turn', prompt: 'ターン終了継続', enabled: true })
+  await registry.claimAfterTurn({ botId: 'bot-a', scheduleId: 'after-old', expectedRevision: 1, expectedAfterTurn: afterCreated.afterTurn, observedTurn: { state: 'idle', turnId: null }, ranAt: '2026-08-30T11:00:00.000Z' })
+
+  // 4) Disabled notify=result schedule whose until expired >24h ago -> pruned
+  await registry.setSchedule('bot-a', { kind: 'interval_hours', intervalHours: 1, startHour: 0, endHour: 23, command: 'true', notify: 'result', until: '2026-08-30T12:00:00.000Z', enabled: false })
+
+  // 5) Disabled connected schedule settled >24h ago -> pruned (and releases Lattice connection)
+  const template = { kind: 'url', params: { url: 'https://example.com/ready' }, until: '2026-09-10T00:00:00.000Z' }
+  const connect = { project: 'bellteam', plan: 'p1', task: 't1' }
+  await registry.setSchedule('bot-a', { kind: 'interval_hours', intervalHours: 1, startHour: 0, endHour: 23, command: undefined, template, connect, enabled: true })
+  const connCreated = (await registry.listSchedules('bot-a')).find(item => item.id === 'conn-old')
+  await registry.writeScheduleDocument('bot-a', (await registry.listSchedules('bot-a')).map(item =>
+    item.id === 'conn-old' ? { ...connCreated, enabled: false, nextRunAt: null, lastRunAt: '2026-08-30T15:00:00.000Z' } : item))
+
+  // 6) Normal paused recurring schedule (no until, no connect) -> MUST be preserved
+  await registry.setSchedule('bot-a', { kind: 'cron', expression: '0 9 * * *', timezone: 'Asia/Tokyo', prompt: '毎朝報告', enabled: false })
+
+  const latticeCalls = []
+  const scheduler = new BotScheduler({
+    registry,
+    messenger: { async sendmessage() {} },
+    lattice: () => ({ async run(input) { latticeCalls.push(input); return { exitCode: 0, result: {} } } }),
+  })
+  registry.onScheduleRemoved = (botId, removed) => scheduler.releaseConnection(botId, removed)
+
+  await scheduler.runDue(new Date('2026-09-01T18:00:05.000Z'))
+
+  const remaining = (await registry.listSchedules('bot-a')).map(item => item.id).sort()
+  assert.deepEqual(remaining, ['once-recent', 'paused-cron'])
+  assert.equal(latticeCalls.some(call => call.args.includes('remove') && call.args.includes('schedule:conn-old')), true)
+})

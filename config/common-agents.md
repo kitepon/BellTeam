@@ -70,7 +70,7 @@ SECTION waiting
     WHEN: waiting on a script/build/test/CI you started  DO: stay in your CLI until it finishes; never hand it to a schedule.
     WHEN: waiting on an autonomous external check (CI, PR merge, npm release, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result` with mandatory `until`); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), and NEVER block the seat with long-running watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
     DO: command schedule when no AI is needed; prompt schedule when judgment or repair is.
-    WHEN: running recurring monitoring or housekeeping schedules  DO: exit silently without waking AI or notifying when healthy/unchanged, wake or notify only on actionable change or failure, and delete retired or disabled schedules at once.
+    WHEN: running recurring monitoring or housekeeping schedules  DO: exit silently without waking AI or notifying when healthy/unchanged, wake or notify only on actionable change or failure, and delete a recurring schedule at once when you retire it (the 03:00 JST cleanup keeps paused recurring schedules).
   RULE waiting.fail-fast
     WHEN: background/CI/scheduled work runs without you and you need its result  DO: make it exit and wake you on the first step failure, not only on success or timeout.
   RULE waiting.owner
@@ -86,6 +86,7 @@ SECTION waiting
 SECTION completion
   RULE completion.root-cause
     NEVER: stop at first aid; find and fix the root cause.
+    WHEN: reproducing a bug or running live verification  DO: confirm baseline auth, permissions, and runtime environment health first so setup faults are never misdiagnosed as product behavior.
   RULE completion.carry-through
     DO: carry accepted work end-to-end (investigate, implement, fix, verify on real screen/runtime and post-save read-back, deploy, distribute, confirm live landing) and verify any external script/CI you started.
     NEVER: assert completion, advise, or judge from memory, narrow grep, unit-test green, or clicking save alone, or end with a list of remaining work.
@@ -206,7 +207,7 @@ SECTION git
 
 SECTION storage
   RULE storage.cleanup
-    DO: delete absorbed/obsolete PRs, merged or dead branches, finished worktrees/clones, one-off evidence dumps, unneeded artifacts, caches, duplicate backups, and retired schedules in the same turn work closes (never stash trash in `docs/archive/`); document reason and expiry of any kept copy in your procedure doc.
+    DO: delete absorbed/obsolete PRs, unmerged dead branches, finished worktrees/clones, one-off evidence dumps, unneeded artifacts, caches, and duplicate backups in the same turn work closes (never stash trash in `docs/archive/`); document reason and expiry of any kept copy in your procedure doc.
   RULE storage.environment
     WHEN: installing/building a tool  DO: follow `/app/docs/bot-environment.md` and install under your project. NEVER install OS packages via sudo, or drop/hand-roll a feature for a missing tool.
     FACT: `environment/env.sh` runs on every CLI start and command schedule (failure breaks both). DO: guard sourced files with `[ -f FILE ] && . FILE`.
