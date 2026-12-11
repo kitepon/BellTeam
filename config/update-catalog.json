@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-10T23:46:14Z",
-  "expiresAt": "2026-12-17T23:46:14Z",
+  "publishedAt": "2026-12-11T03:33:47Z",
+  "expiresAt": "2026-12-18T03:33:47Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
-      "versionId": "7efb02cff412d895c0b1d72aa39ea972055a8ee82b3fbd3f3374fc2a07b403ee",
+      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
+      "versionId": "915fe983e6eb3639a44f39be705c9c40f68164ed6cb442729de2efa2f628fa17",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230805Z/web-gateway-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz",
-          "bytes": 5226046,
-          "sha256": "7efb02cff412d895c0b1d72aa39ea972055a8ee82b3fbd3f3374fc2a07b403ee"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033314Z/web-gateway-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-amd64.tar.gz",
+          "bytes": 5227856,
+          "sha256": "915fe983e6eb3639a44f39be705c9c40f68164ed6cb442729de2efa2f628fa17"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230805Z/web-gateway-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10974,
-          "sha256": "20922177e88986d6ab550a414bda0d278782354542bd6f2fb467257c129e37a8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033314Z/web-gateway-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11252,
+          "sha256": "b8ac5cb8c78a69386686af8e1a8bcd62a67f4c74f3ac2cd6766d3ad2dde455b4"
         },
-        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
+        "signerCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
+        "席のClaudeの自動メモリ（Auto-Memory）を無効にする設定（CLAUDE_CODE_DISABLE_AUTO_MEMORY=1）を、席の起動環境に加えます。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
-      "versionId": "5bd48b94e138b188192c7f565e6e1e17756c889df692bf21246f0bf25730e426",
+      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
+      "versionId": "5cc960130404947dc2f69ed3b79bd8abfbe148cbee2990539c9392ed248bf856",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230805Z/web-gateway-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz",
-          "bytes": 5226045,
-          "sha256": "5bd48b94e138b188192c7f565e6e1e17756c889df692bf21246f0bf25730e426"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033314Z/web-gateway-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-arm64.tar.gz",
+          "bytes": 5227858,
+          "sha256": "5cc960130404947dc2f69ed3b79bd8abfbe148cbee2990539c9392ed248bf856"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230805Z/web-gateway-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11111,
-          "sha256": "df886bfdc67e6800233caba1ee235c5c5df4173d0ea6baaeeb09cec497dff1a4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033314Z/web-gateway-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11162,
+          "sha256": "7c639def221a86971dfb71f34ef28f1f39e4a2741383716df8a2eb103dbb1f2d"
         },
-        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
+        "signerCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,13 +482,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
+        "席のClaudeの自動メモリ（Auto-Memory）を無効にする設定（CLAUDE_CODE_DISABLE_AUTO_MEMORY=1）を、席の起動環境に加えます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
-      "versionId": "4b345bb07aadc454ca799d066fb69a9001052d5d79e4a1d8730491d5b3a5c131",
+      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
+      "versionId": "95a16fa0eac6242fc3470f1b2c2e6d5b0c2287dd9e60fabc482318bdb561e169",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230744Z/execution-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz",
-          "bytes": 4076132,
-          "sha256": "4b345bb07aadc454ca799d066fb69a9001052d5d79e4a1d8730491d5b3a5c131"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033238Z/execution-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-amd64.tar.gz",
+          "bytes": 4077655,
+          "sha256": "95a16fa0eac6242fc3470f1b2c2e6d5b0c2287dd9e60fabc482318bdb561e169"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230744Z/execution-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11177,
-          "sha256": "8e7f4f020f7f629afc6793bbbffa7834ff3369c31552c97a2ecfa81eb9323ff1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033238Z/execution-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11024,
+          "sha256": "77d5547322d8bbcd414dfb9d109147f099588292fbe03144e0889f768acbd05c"
         },
-        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
+        "signerCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
+        "席のClaudeの自動メモリ（Auto-Memory）を無効にする設定（CLAUDE_CODE_DISABLE_AUTO_MEMORY=1）を、席の起動環境に加えます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
-      "versionId": "c0556743b7d5b5f54df7e47a60341db57e5f4a140d7fcf672c856e8fa0cf6d1c",
+      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
+      "versionId": "fe16665a743e7ccda48dbb03f843ecb946b8ebbf407fa61ee6f926a05e4e06f0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230744Z/execution-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz",
-          "bytes": 4076132,
-          "sha256": "c0556743b7d5b5f54df7e47a60341db57e5f4a140d7fcf672c856e8fa0cf6d1c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033238Z/execution-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-arm64.tar.gz",
+          "bytes": 4077655,
+          "sha256": "fe16665a743e7ccda48dbb03f843ecb946b8ebbf407fa61ee6f926a05e4e06f0"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230744Z/execution-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11165,
-          "sha256": "1dcba5a535ccd485fdcea8fcfdaa0f92502079678ed315f2d0b847c17966a0a6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033238Z/execution-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11130,
+          "sha256": "8f3001e9aa4a046e380fc747cc8028258a6fdb580cc965b8823921fe442e91e7"
         },
-        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
+        "signerCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,13 +548,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
+        "席のClaudeの自動メモリ（Auto-Memory）を無効にする設定（CLAUDE_CODE_DISABLE_AUTO_MEMORY=1）を、席の起動環境に加えます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
-      "versionId": "ea47daa14256199ffb094b89c052a5dd58c1a87cfe5ad2d9bd9e959ddb72f2b9",
+      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
+      "versionId": "dd648bbe07fe11397c644fa30cafb303bac56e767ac26da8763bcb1efe3c7da2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230755Z/members-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz",
-          "bytes": 5239378,
-          "sha256": "ea47daa14256199ffb094b89c052a5dd58c1a87cfe5ad2d9bd9e959ddb72f2b9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033256Z/members-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-amd64.tar.gz",
+          "bytes": 5241392,
+          "sha256": "dd648bbe07fe11397c644fa30cafb303bac56e767ac26da8763bcb1efe3c7da2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230755Z/members-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11043,
-          "sha256": "cd018c9327402f781844eaa3a6419ba960debb9c4d536e5e715f954d813e0bc6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033256Z/members-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11090,
+          "sha256": "aa6ad440da26e085e9613799090d1109e101d46674be984d8a4d38a0a65fe787"
         },
-        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
+        "signerCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
+        "席のClaudeの自動メモリ（Auto-Memory）を無効にする設定（CLAUDE_CODE_DISABLE_AUTO_MEMORY=1）を、席の起動環境に加えます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
-      "versionId": "0a597915e55fac3bafd5debf56cfc355d3e5fa8af7d150f2c6f827be87ac82a0",
+      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
+      "versionId": "10bcb4ba9b8fb8c7b218cbe0403dbefed12741fbd4abc1a4563a365adb5a95b2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230755Z/members-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz",
-          "bytes": 5239378,
-          "sha256": "0a597915e55fac3bafd5debf56cfc355d3e5fa8af7d150f2c6f827be87ac82a0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033256Z/members-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-arm64.tar.gz",
+          "bytes": 5241394,
+          "sha256": "10bcb4ba9b8fb8c7b218cbe0403dbefed12741fbd4abc1a4563a365adb5a95b2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261210T230755Z/members-9180918695e3ae8b00f984715c90f94c8eb4fe56-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10808,
-          "sha256": "549428b17094ec80a72e8e25f2732d0adcc5547f24ddf472d1e0cda738878d14"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033256Z/members-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11000,
+          "sha256": "3cf0e49c074d6aef76a4e78aad8ae89a195f912f1a205e54cd9ab7bbf2f69bcd"
         },
-        "signerCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56"
+        "signerCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
+        "席のClaudeの自動メモリ（Auto-Memory）を無効にする設定（CLAUDE_CODE_DISABLE_AUTO_MEMORY=1）を、席の起動環境に加えます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
-      "versionId": "sha256:96734483af855ceca48ff7b7596ea3f8fa2adf41b56d1f54ad6ae34f72d47504",
+      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
+      "versionId": "sha256:0b6293363d57a1046e0869f4a636e834a128aad8ff5173743af29d7a1eaf583e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:96734483af855ceca48ff7b7596ea3f8fa2adf41b56d1f54ad6ae34f72d47504"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0b6293363d57a1046e0869f4a636e834a128aad8ff5173743af29d7a1eaf583e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席のClaudeを再開するとき、一時的な「組織ポリシーを読めない」拒否が出ても、再開を最大180秒まで待ち続けます（Aiterm 0.70.165）。席が会話を失わないようにします。",
-        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
+        "席のClaudeの自動メモリ（Auto-Memory）を無効にして、コンテナ内の席に残っている自動メモリを消します。",
+        "リモートSSHの接続設定（ProxyJump・User・HostName・HostKeyAlias）に、シェルの特殊文字や先頭の「-」が入っていたら拒否します（Aiterm 0.70.166）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9180918695e3ae8b00f984715c90f94c8eb4fe56",
-      "versionId": "sha256:96734483af855ceca48ff7b7596ea3f8fa2adf41b56d1f54ad6ae34f72d47504",
+      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
+      "versionId": "sha256:0b6293363d57a1046e0869f4a636e834a128aad8ff5173743af29d7a1eaf583e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:96734483af855ceca48ff7b7596ea3f8fa2adf41b56d1f54ad6ae34f72d47504"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0b6293363d57a1046e0869f4a636e834a128aad8ff5173743af29d7a1eaf583e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席のClaudeを再開するとき、一時的な「組織ポリシーを読めない」拒否が出ても、再開を最大180秒まで待ち続けます（Aiterm 0.70.165）。席が会話を失わないようにします。",
-        "再開の起動呼び出し（agent_launch）が、240秒待つようにします。"
+        "席のClaudeの自動メモリ（Auto-Memory）を無効にして、コンテナ内の席に残っている自動メモリを消します。",
+        "リモートSSHの接続設定（ProxyJump・User・HostName・HostKeyAlias）に、シェルの特殊文字や先頭の「-」が入っていたら拒否します（Aiterm 0.70.166）。"
       ]
     },
     {
