@@ -118,3 +118,20 @@ test('run: run_state_dir / run_socket_dir give the process persistent and host-r
   assert.throws(() => planRun({ run_argv: JSON.stringify(['/bin/true']), run_state_dir: 'yes' }), /folders/u)
   await assert.rejects(startRun(planRun({ run_argv: JSON.stringify(['/bin/true']), run_state_dir: '1' }), { item: 'run ../x', stream: '/nope', root, stateRoot, socketRoot }), /folders/u)
 })
+
+test('run: run_log keeps a bounded, rotated, secret-scrubbed log of stdout and stderr where a seat can read it; without it nothing is kept', async () => {
+  const { stat } = await import('node:fs/promises')
+  const side = await relaySide(() => {}), root = join(side.dir, 'runs'), logRoot = join(side.dir, 'logs')
+  let end; const ended = new Promise(resolve => { end = resolve })
+  const script = 'echo hello out; echo "err line $TOKEN" >&2; i=0; while [ $i -lt 40 ]; do echo "line $i padding padding padding padding"; i=$((i+1)); done; printf partial'
+  await startRun(planRun({ run_argv: JSON.stringify(['/bin/sh', '-c', script]), run_env_TOKEN: 'tok-secret-12345', run_stdin: '0', run_log: '1', run_max_seconds: '20' }), { item: 'run lg', stream: side.path, onEnd: end, root, logRoot, logMax: 600 })
+  await ended; side.server.close()
+  const dir = join(logRoot, 'lg'), cur = await readFile(join(dir, 'current.log'), 'utf8'), prev = await readFile(join(dir, 'previous.log'), 'utf8')
+  assert.match(prev + cur, /\d{4}-\d\d-\d\dT[\d:.]+Z out line \d+ padding/u); assert.match(cur, / err err line \[redacted\]/u); assert.match(cur, / out partial/u); assert.match(cur, / run end exit 0 reason exit/u)
+  assert.ok(!(prev + cur).includes('tok-secret-12345')); assert.ok(prev.length > 0) // older lines than 2 x logMax are gone: bounded
+  assert.equal((await stat(join(dir, 'current.log'))).mode & 0o777, 0o644); assert.equal((await stat(dir)).mode & 0o777, 0o755); assert.ok(cur.length < 1200)
+  const side2 = await relaySide(() => {}); let end2; const ended2 = new Promise(resolve => { end2 = resolve })
+  await startRun(planRun({ run_argv: JSON.stringify(['/bin/sh', '-c', 'echo x']), run_stdin: '0' }), { item: 'run quiet', stream: side2.path, onEnd: end2, root, logRoot }); await ended2; side2.server.close()
+  assert.deepEqual(await readdir(logRoot), ['lg'])
+  assert.throws(() => planRun({ run_argv: JSON.stringify(['/bin/true']), run_log: 'yes' }), /log flag/u)
+})

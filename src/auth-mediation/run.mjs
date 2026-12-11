@@ -3,12 +3,14 @@
 import { spawn as nodeSpawn } from 'node:child_process'
 import { connect as netConnect } from 'node:net'
 import { existsSync, readFileSync } from 'node:fs'
-import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
+import { appendFile, chmod, lstat, mkdir, mkdtemp, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export const RUN_ROOT = '/run/bellteam-server/auth-run'
 export const STATE_ROOT = '/srv/bellteam/state/auth-mediation/run-state' // persistent, owned by the child
 export const SOCKET_ROOT = '/srv/bellteam/shared/tools/auth-mediation/run-sockets' // shared with the host: a service's unix socket here is reachable from main-server (relay.py makes it 1777)
+export const LOG_ROOT = SOCKET_ROOT + '/.logs' // run_log (F22): a leading dot, so no item folder can ever take this name
+const LOG_MAX = 1 << 20, LOG_LINE = 4096 // current.log rotates to previous.log at 1 MiB: at most 2 MiB per item
 const HEARTBEAT_MS = 15000, MAX_RUNS = 4, STDERR_MAX = 65536, DEFAULT_SECONDS = 3600, MAX_SECONDS = 86400, DEFAULT_IN = 4 * 2 ** 30
 const PATH_ENV = '/srv/bellteam/shared/tools/age/bin:/srv/bellteam/shared/tools/cloudflared/bin:/usr/local/bin:/usr/bin:/bin'
 const refuse = message => Object.assign(new Error(message), { code: 'RUN_REFUSED' })
@@ -19,6 +21,20 @@ export const stopRuns = item => { for (const run of live.values()) if (!item || 
 // A run_survive run (README F25) lives in the run host and outlives its caller's stream; the host lists them for the child's reconcile.
 export const liveRuns = () => [...live.values()].map(({ item, holder, survive }) => ({ item, holder, survive }))
 export const stopAllRuns = async () => { const all = [...live.values()]; stopRuns(); await Promise.allSettled(all.map(run => run.done)) }
+
+// The run_log of one run: stdout and stderr line by line with a UTC stamp, secret values replaced, into <logRoot>/<item>/current.log (0644 in a 0755 folder owned by this uid, so a seat can read it).
+// Logging never stops the run: any failure (a folder someone else made, a full disk) just means no log.
+async function openRunLog(logRoot, folder, secrets, logMax) {
+  let dir
+  try {
+    for (const d of [logRoot, join(logRoot, folder)]) { await mkdir(d, { mode: 0o755 }).catch(e => { if (e.code !== 'EEXIST') throw e }); const s = await lstat(d); if (!s.isDirectory() || s.uid !== process.getuid()) return null; await chmod(d, 0o755); dir = d }
+  } catch { return null }
+  const file = join(dir, 'current.log'); let size = (await stat(file).catch(() => null))?.size ?? 0, chain = Promise.resolve()
+  const put = text => { chain = chain.then(async () => { try { if (size >= logMax) { await rename(file, join(dir, 'previous.log')); size = 0 } await appendFile(file, text, { mode: 0o644 }); size += Buffer.byteLength(text) } catch {} }) }
+  const line = (tag, text) => put(`${new Date().toISOString()} ${tag} ${secrets.reduce((all, s) => all.split(s).join('[redacted]'), text.slice(0, LOG_LINE))}\n`) // shortcut: a secret split across two lines is not scrubbed; the item owners keep secrets out of the output they ask to log
+  const stream = tag => { let rest = ''; return { push(chunk) { const parts = (rest + chunk.toString('utf8')).split('\n'); rest = parts.pop(); if (rest.length > LOG_LINE) { parts.push(rest); rest = '' } for (const p of parts) line(tag, p) }, flush() { if (rest) line(tag, rest); rest = '' } } }
+  return { out: stream('out'), err: stream('err'), note: text => line('run', text), close: () => chain }
+}
 
 // A run folder records the process group of its command and its agent (pid + start time, so a reused pid is never hit). At child start every folder left by a child that was
 // killed hard is swept: the leftover command and agent die and the secret files go.
@@ -49,11 +65,12 @@ export function planRun(fields) {
   if (fields.run_survive !== undefined && fields.run_survive !== '0' && fields.run_survive !== '1') throw refuse('The key item has no usable survive flag.')
   const survive = fields.run_survive === '1'
   if (survive && (fields.run_stdin !== '0' || fields.run_stdin_prefix)) throw refuse('A survive run takes no input.') // a reattach has no input to pipe again
+  if (fields.run_log !== undefined && fields.run_log !== '0' && fields.run_log !== '1') throw refuse('The key item has no usable log flag.')
   const seconds = Number(fields.run_max_seconds ?? DEFAULT_SECONDS), bytesIn = Number(fields.run_max_bytes_in ?? DEFAULT_IN)
   if (!Number.isFinite(seconds) || seconds < 0 || seconds > MAX_SECONDS || !Number.isFinite(bytesIn) || bytesIn < 0) throw refuse('The key item has no usable limits.')
   const name = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u
   if ((fields.run_state_dir !== undefined && fields.run_state_dir !== '1') || (fields.run_socket_dir !== undefined && fields.run_socket_dir !== '1')) throw refuse('The key item has no usable folders.')
-  return { stateDir: fields.run_state_dir === '1', socketDir: fields.run_socket_dir === '1', folderName: name, argv, env, files, sshKey: fields.run_ssh_key, prefix: fields.run_stdin_prefix, stdin: fields.run_stdin !== '0', seconds: seconds || 0, bytesIn, secrets: secrets.filter(s => s.length >= 6), parallel: fields.run_parallel === '1', survive }
+  return { stateDir: fields.run_state_dir === '1', socketDir: fields.run_socket_dir === '1', folderName: name, argv, env, files, sshKey: fields.run_ssh_key, prefix: fields.run_stdin_prefix, stdin: fields.run_stdin !== '0', seconds: seconds || 0, bytesIn, secrets: secrets.filter(s => s.length >= 6), parallel: fields.run_parallel === '1', survive, log: fields.run_log === '1' }
 }
 
 // A survive run that is still alive takes a new stream (the caller came back after a Body swap); only the caller that started it may. Returns false when no such run lives.
@@ -69,7 +86,7 @@ export async function attachRun(item, holder, stream, { connect = netConnect } =
 const frame = (tag, data) => { const head = Buffer.alloc(5); head[0] = tag; head.writeUInt32BE(data.length, 1); return Buffer.concat([head, data]) }
 
 // Starts the run and returns once the process is spawned and joined to the caller's stream; the end (exit code, counts) goes to onEnd.
-export async function startRun(plan, { item, stream, onEnd, holder = null, spawn = nodeSpawn, connect = netConnect, root = RUN_ROOT, stateRoot = STATE_ROOT, socketRoot = SOCKET_ROOT }) {
+export async function startRun(plan, { item, stream, onEnd, holder = null, spawn = nodeSpawn, connect = netConnect, root = RUN_ROOT, stateRoot = STATE_ROOT, socketRoot = SOCKET_ROOT, logRoot = LOG_ROOT, logMax = LOG_MAX }) {
   if (live.size >= MAX_RUNS) throw refuse('Too many runs are in progress.')
   if (!plan.parallel && [...live.values()].some(run => run.item === item)) throw refuse('This key is already in use.')
   await mkdir(root, { recursive: true, mode: 0o700 })
@@ -82,7 +99,7 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
     const env = { PATH: PATH_ENV, HOME: dir, LANG: 'C.UTF-8', ...plan.env }
     // Item-asked folders, named after the item (never after the caller): a persistent state folder (0700) and a socket folder (0755) the host can reach.
     const folder = item.replace(/^run /u, '')
-    if (plan.stateDir || plan.socketDir) { if (!plan.folderName.test(folder)) throw refuse('The key item has no usable folders.') }
+    if (plan.stateDir || plan.socketDir || plan.log) { if (!plan.folderName.test(folder)) throw refuse('The key item has no usable folders.') }
     if (plan.stateDir) { env.STATE_DIR = join(stateRoot, folder); await mkdir(env.STATE_DIR, { recursive: true, mode: 0o700 }) }
     if (plan.socketDir) { env.SOCKET_DIR = join(socketRoot, folder); await mkdir(env.SOCKET_DIR, { recursive: true, mode: 0o755 }); await chmod(env.SOCKET_DIR, 0o755) }
     for (const [name, value] of Object.entries(plan.files)) { const path = join(dir, name.toLowerCase()); await writeFile(path, value.endsWith('\n') ? value : value + '\n', { mode: 0o600 }); env[name] = path }
@@ -94,8 +111,10 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
       await record(null)
     }
     socket = await new Promise((resolve, reject) => { const s = connect({ path: stream, allowHalfOpen: true }); s.once('connect', () => resolve(s)); s.once('error', () => reject(refuse('The caller is gone.'))) })
+    const log = plan.log ? await openRunLog(logRoot, folder, plan.secrets, logMax) : null // before spawn: an await after it could miss the child's close
     const child = spawn(plan.argv[0], plan.argv.slice(1), { env, cwd: dir, detached: true, stdio: [plan.stdin || plan.prefix ? 'pipe' : 'ignore', 'pipe', 'pipe'] }) // own process group: a kill reaches what the command started
     await new Promise((resolve, reject) => { child.once('spawn', resolve); child.once('error', () => reject(refuse('The command cannot start.'))) })
+    log?.note(`start pid ${child.pid}`)
     const started = Date.now(); let bytesIn = 0, bytesOut = 0, ended = false, killed = null, out = socket // out: where frames go now; a survive run may have none (its caller is gone) and drops the output
     const kill = reason => {
       if (ended) return
@@ -119,7 +138,7 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
       } else child.stdin.end()
     }
     child.stdout.on('data', chunk => {
-      bytesOut += chunk.length
+      bytesOut += chunk.length; log?.out.push(chunk)
       const o = out
       if (o && !o.destroyed && !o.write(frame(1, chunk))) {
         child.stdout.pause()
@@ -128,12 +147,13 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
       }
     })
     let errSize = 0
-    child.stderr.on('data', chunk => { if (errSize >= STDERR_MAX) return; let text = chunk.subarray(0, STDERR_MAX - errSize); errSize += text.length; text = Buffer.from(plan.secrets.reduce((all, s) => all.split(s).join('[redacted]'), text.toString('latin1')), 'latin1'); out?.write(frame(2, text)) })
+    child.stderr.on('data', chunk => { log?.err.push(chunk); if (errSize >= STDERR_MAX) return; let text = chunk.subarray(0, STDERR_MAX - errSize); errSize += text.length; text = Buffer.from(plan.secrets.reduce((all, s) => all.split(s).join('[redacted]'), text.toString('latin1')), 'latin1'); out?.write(frame(2, text)) })
     watch(socket)
     child.once('close', async (code, signal) => {
       if (ended) return; ended = true; clearTimeout(timer); clearInterval(beat); live.delete(id)
       const exit = killed ? 124 + (killed === 'hangup' ? 0 : 1) : code ?? 128, summary = { exit, reason: killed ?? (signal ? 'signal' : 'exit'), bytes_in: bytesIn, bytes_out: bytesOut, seconds: Math.round((Date.now() - started) / 1000) }
       try { out?.write(frame(3, Buffer.from(String(exit)))); out?.end() } catch {}
+      if (log) { log.out.flush(); log.err.flush(); log.note(`end exit ${exit} reason ${summary.reason} seconds ${summary.seconds}`); await log.close() }
       await cleanup(); finish()
       onEnd?.(summary)
     })
