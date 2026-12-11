@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-11T03:33:47Z",
-  "expiresAt": "2026-12-18T03:33:47Z",
+  "publishedAt": "2026-12-11T04:16:24Z",
+  "expiresAt": "2026-12-18T04:16:24Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
-      "versionId": "915fe983e6eb3639a44f39be705c9c40f68164ed6cb442729de2efa2f628fa17",
+      "sourceCommit": "ab13189df6404ae8697cb93b1eeabab6c79b938b",
+      "versionId": "d50e7af478e6e8f1390b3c425fc724138e660d94cc6d25fd8d0c12b831c34e01",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033314Z/web-gateway-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-amd64.tar.gz",
-          "bytes": 5227856,
-          "sha256": "915fe983e6eb3639a44f39be705c9c40f68164ed6cb442729de2efa2f628fa17"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T041559Z/web-gateway-ab13189df6404ae8697cb93b1eeabab6c79b938b-linux-amd64.tar.gz",
+          "bytes": 5228764,
+          "sha256": "d50e7af478e6e8f1390b3c425fc724138e660d94cc6d25fd8d0c12b831c34e01"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033314Z/web-gateway-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11252,
-          "sha256": "b8ac5cb8c78a69386686af8e1a8bcd62a67f4c74f3ac2cd6766d3ad2dde455b4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T041559Z/web-gateway-ab13189df6404ae8697cb93b1eeabab6c79b938b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11334,
+          "sha256": "59feaa7f5bcec1f76b5103e6009cd6af0a1a0e50363def527c17f478ca5527ef"
         },
-        "signerCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f"
+        "signerCommit": "ab13189df6404ae8697cb93b1eeabab6c79b938b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "席のClaudeの自動メモリ（Auto-Memory）を無効にする設定（CLAUDE_CODE_DISABLE_AUTO_MEMORY=1）を、席の起動環境に加えます。"
+        "席の許可ダイアログに誰も答えないとき、60秒で自動的に決着するようにします（席の承認の短時間タイムアウト）。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
-      "versionId": "5cc960130404947dc2f69ed3b79bd8abfbe148cbee2990539c9392ed248bf856",
+      "sourceCommit": "ab13189df6404ae8697cb93b1eeabab6c79b938b",
+      "versionId": "d17f00d5550dfac32de0aeb2f22e1e12cdfe618cef19f673acbe6966a6678710",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033314Z/web-gateway-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-arm64.tar.gz",
-          "bytes": 5227858,
-          "sha256": "5cc960130404947dc2f69ed3b79bd8abfbe148cbee2990539c9392ed248bf856"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T041559Z/web-gateway-ab13189df6404ae8697cb93b1eeabab6c79b938b-linux-arm64.tar.gz",
+          "bytes": 5228767,
+          "sha256": "d17f00d5550dfac32de0aeb2f22e1e12cdfe618cef19f673acbe6966a6678710"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T033314Z/web-gateway-9dc9e25a4d6232ebf55bd9d9f0912783d312d11f-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11162,
-          "sha256": "7c639def221a86971dfb71f34ef28f1f39e4a2741383716df8a2eb103dbb1f2d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261211T041559Z/web-gateway-ab13189df6404ae8697cb93b1eeabab6c79b938b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11299,
+          "sha256": "b3a0a10b07bcd3737fc01577dabc2fdd5d1641434c9e24eb18301cb8cd4eae83"
         },
-        "signerCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f"
+        "signerCommit": "ab13189df6404ae8697cb93b1eeabab6c79b938b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "席のClaudeの自動メモリ（Auto-Memory）を無効にする設定（CLAUDE_CODE_DISABLE_AUTO_MEMORY=1）を、席の起動環境に加えます。"
+        "席の許可ダイアログに誰も答えないとき、60秒で自動的に決着するようにします（席の承認の短時間タイムアウト）。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
-      "versionId": "sha256:0b6293363d57a1046e0869f4a636e834a128aad8ff5173743af29d7a1eaf583e",
+      "sourceCommit": "ab13189df6404ae8697cb93b1eeabab6c79b938b",
+      "versionId": "sha256:a2dbd8ee8f07d9921feb17e0bd9ff441ff7c97a76bc5fd44c8e2008cc9d6eace",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0b6293363d57a1046e0869f4a636e834a128aad8ff5173743af29d7a1eaf583e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a2dbd8ee8f07d9921feb17e0bd9ff441ff7c97a76bc5fd44c8e2008cc9d6eace"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席のClaudeの自動メモリ（Auto-Memory）を無効にして、コンテナ内の席に残っている自動メモリを消します。",
-        "リモートSSHの接続設定（ProxyJump・User・HostName・HostKeyAlias）に、シェルの特殊文字や先頭の「-」が入っていたら拒否します（Aiterm 0.70.166）。"
+        "席の許可ダイアログに誰も答えないとき、60秒で自動的に決着するようにします（席の承認の短時間タイムアウト）。",
+        "ratchet が、構文の誤りやバッククォートを含む実行を、実行前に差し戻します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9dc9e25a4d6232ebf55bd9d9f0912783d312d11f",
-      "versionId": "sha256:0b6293363d57a1046e0869f4a636e834a128aad8ff5173743af29d7a1eaf583e",
+      "sourceCommit": "ab13189df6404ae8697cb93b1eeabab6c79b938b",
+      "versionId": "sha256:a2dbd8ee8f07d9921feb17e0bd9ff441ff7c97a76bc5fd44c8e2008cc9d6eace",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0b6293363d57a1046e0869f4a636e834a128aad8ff5173743af29d7a1eaf583e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a2dbd8ee8f07d9921feb17e0bd9ff441ff7c97a76bc5fd44c8e2008cc9d6eace"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席のClaudeの自動メモリ（Auto-Memory）を無効にして、コンテナ内の席に残っている自動メモリを消します。",
-        "リモートSSHの接続設定（ProxyJump・User・HostName・HostKeyAlias）に、シェルの特殊文字や先頭の「-」が入っていたら拒否します（Aiterm 0.70.166）。"
+        "席の許可ダイアログに誰も答えないとき、60秒で自動的に決着するようにします（席の承認の短時間タイムアウト）。",
+        "ratchet が、構文の誤りやバッククォートを含む実行を、実行前に差し戻します。"
       ]
     },
     {
