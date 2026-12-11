@@ -1065,7 +1065,8 @@ export class AitermTransport {
       this.requireStopVersion(bot.id, version)
       // E7: the resume takes the slot's current token from this launch's env, never the recipe's older one.
       // The seat's login proof follows the token this resume really carries, so a later E6 signs that token out (not 'stale').
-      const claudeLogin = harness === 'claude-code' && this.claudeAccountBot(bot) ? this.accounts.seatSlot(bot.id) ?? '1st' : null
+      // Decided by the seat's real harness (checked equal to this.seatHarness above), not the Bot's configured CLI: an antigravity Bot's Claude 1st-fallback seat needs its slot login too.
+      const claudeLogin = harness === 'claude-code' && this.accounts ? this.accounts.seatSlot(bot.id) ?? '1st' : null
       const stamp = claudeLogin ? await this.accounts.stamp('claude', claudeLogin) : null
       // remote-seat.md "Claude machine mode": a restart never changes a seat's mode; the launch record says which harness it woke with.
       const machine = isMachineHarness(reference.harness) || (await this.readRuntimeLaunches())[reference.sessionId]?.machine === true
