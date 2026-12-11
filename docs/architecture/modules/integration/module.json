@@ -265,6 +265,8 @@
     ".github/workflows/verify-published-server.yml",
     ".github/workflows/verify-sec014-image.yml",
     ".github/workflows/verify-usage-image.yml",
-    ".github/workflows/verify-web-gateway-image.yml"
+    ".github/workflows/verify-web-gateway-image.yml",
+    "scripts/render-feature-map.mjs",
+    "scripts/who-owns.mjs"
   ]
 }

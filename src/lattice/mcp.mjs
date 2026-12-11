@@ -1,5 +1,5 @@
 import { objectSchema } from '../mcp-schema.mjs'
-import { addGate as defaultAddGate, draftLaneBots, todoStartTarget } from './add-gate.mjs'
+import { addGate as defaultAddGate, draftLaneBots, releaseAcceptanceAdvisory, todoStartTarget } from './add-gate.mjs'
 
 export const latticeTools = [
   {
@@ -37,7 +37,12 @@ export const latticeToolHandlers = {
     const settle = bots.length ? addGate.admit(from, bots, sender) : start ? addGate.admitStart(from, start, sender) : null
     const result = await lattice.run({ from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }) })
     // A refused or failed write/start keeps the pass, so fixing and retrying is not refused twice.
-    if (result?.exitCode === 0 || result?.result?.code === 'LATTICE_WRITE_PENDING') settle?.()
+    const accepted = result?.exitCode === 0 || result?.result?.code === 'LATTICE_WRITE_PENDING'
+    if (accepted) {
+      settle?.()
+      const advisory = releaseAcceptanceAdvisory(args.args, args.input, registry)
+      if (advisory) return { ...result, advisory }
+    }
     return result
   },
 }
