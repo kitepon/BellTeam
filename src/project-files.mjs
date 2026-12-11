@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process'
 import { access, appendFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
+import { purgeSeatClaudeAutoMemory } from './bot-environment.mjs'
 import { CHARACTER_SHEET_DIRECTORY } from './character-sheets.mjs'
 import { composeProjectInstructions } from './project-instructions.mjs'
 
@@ -23,7 +24,10 @@ export class ProjectFiles {
     await ensureGitProject(project)
   }
 
-  async remove(project) { await rm(project, { recursive: true, force: true }) }
+  async remove(project) {
+    await purgeSeatClaudeAutoMemory(project)
+    await rm(project, { recursive: true, force: true })
+  }
 
   // The body text is rendered by members and handed over whole; this writer only composes the local source and writes.
   async readPreviousSession(profile) {
@@ -32,6 +36,7 @@ export class ProjectFiles {
   }
 
   async writeInstructions(profile, text) {
+    await purgeSeatClaudeAutoMemory(profile.project)
     const body = await composeProjectInstructions(profile.project, text)
     await Promise.all([
       writeFile(join(profile.project, 'AGENTS.md'), body, { mode: 0o644 }),

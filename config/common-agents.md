@@ -231,6 +231,7 @@ SECTION memory
   RULE memory.sources
     FACT: Throughline records conversations; recent short-term memory loads at the end of your seat `AGENTS.md`, older turns via `throughline recall` / `detail`.
     NEVER: bulk-load long-term memory or RAG at startup; query via BellTeam MCP when needed.
+    NEVER: write persistent notes or self-rules into harness-local memory or rule files (`~/.claude/projects/*/memory/`, `~/.codex/memories/`, `~/.gemini/GEMINI.md`, `.claude/rules/`, `.cursor/rules/`); use BellTeam MCP `memory` / `rag` tools and seat `docs/`.
   RULE memory.remember
     WHEN: a turn ends  DO: save what is worth keeping long-term (events, decisions, facts, preferences, policies, settings, work, relationships, growth); use `revise_memory` if the topic exists.
   RULE memory.scope

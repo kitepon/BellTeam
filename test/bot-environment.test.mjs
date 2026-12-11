@@ -49,11 +49,13 @@ test('Bot別のPATH・npm導入先・複雑な環境変数を子プロセスへ�
   assert.equal(result.stdout, envA.CUSTOM_VALUE)
 })
 
-test('席ではClaude Codeを自動更新させない', async t => {
+test('席ではClaude Codeを自動更新させず、ハーネス独自の自動メモリも無効にする', async t => {
   const { a } = await fixture(t)
-  assert.equal((await loadBotEnvironment(a)).DISABLE_AUTOUPDATER, '1')
-  const result = await runShellCommand({ cwd: a, command: 'printf "%s" "$DISABLE_AUTOUPDATER"' })
-  assert.equal(result.stdout, '1')
+  const env = await loadBotEnvironment(a)
+  assert.equal(env.DISABLE_AUTOUPDATER, '1')
+  assert.equal(env.CLAUDE_CODE_DISABLE_AUTO_MEMORY, '1')
+  const result = await runShellCommand({ cwd: a, command: 'printf "%s:%s" "$DISABLE_AUTOUPDATER" "$CLAUDE_CODE_DISABLE_AUTO_MEMORY"' })
+  assert.equal(result.stdout, '1:1')
 })
 
 test('本体だけが使う合鍵は、席の復元・コマンド予定・CLI起動のどの環境にも入らない', async t => {

@@ -52,6 +52,8 @@ flowchart LR
 
 ## Seat binding (execution-owned, existing identity)
 
+Every remote launch passes `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` in `privateEnv` so Claude Code Auto-Memory is disabled for the Bot process only, without modifying the terminal user's global CLI config or personal project memories.
+
 | Field | Source | Notes |
 | --- | --- | --- |
 | `botId` | members | unchanged |
