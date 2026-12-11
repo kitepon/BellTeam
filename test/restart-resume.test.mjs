@@ -159,13 +159,13 @@ test('a resume refusal that carries its code only in the message is reported wit
   assert.ok(!JSON.stringify(rows).includes('PRIVATE_BODY_STACK'))
 })
 
-test('a resume agent_launch waits up to 240 s; an ordinary launch keeps the SDK default (BugHub d23c7c27)', async () => {
+test('a resume agent_launch waits up to 660 s; an ordinary launch keeps the SDK default (BugHub d23c7c27)', async () => {
   const client = new AitermClient(), timeouts = []
   client.client = { request: async () => ({ tools: [{ name: 'agent_launch', inputSchema: { properties: { require_existing_resume: { type: 'boolean' }, harness: { enum: ['codex-cli'] } } } }] }),
     callTool: async (_call, _schema, options) => { timeouts.push(options?.timeout); return { content: [] } } }
   await client.call('agent_launch', { session_name: 'active', harness: 'codex-cli', require_existing_resume: true })
   await client.call('agent_launch', { session_name: 'fresh', harness: 'codex-cli' })
-  assert.deepEqual(timeouts, [240_000, undefined])
+  assert.deepEqual(timeouts, [660_000, undefined])
 })
 
 test('AGENT_RESUME_FAILED from agent_launch keeps the phase and the vendor startup tokens (BugHub d23c7c27)', async () => {

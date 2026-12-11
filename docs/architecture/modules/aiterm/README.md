@@ -21,7 +21,7 @@
 
 機械の口（a471、2026-11-20、エレグの契約）：`agent_launch` の任意の引数 `interface: "terminal" | "machine"`（claude-codeだけ。席の再開・起こし直しでも渡せ、渡した形が保存される）。拒否は `REMOTE_AITERM_TOO_OLD`（席ができる前）と `AGENT_MACHINE_UNAVAILABLE`（半端な席はAitermが閉じる）。BellTeamの使い方・戻し方・画面の `machine` は [remote-seat.md](../execution/remote-seat.md) 「Claude machine mode」。Aitermの図はエレグの正本。
 
-再開の待ちの対（0.70.165）：BellTeam が `require_existing_resume: true` で呼ぶ `agent_launch` の MCP timeout（`src/aiterm-client.mjs` の `RESUME_LAUNCH_TIMEOUT_MS` = 240秒）は、Aiterm の claude-machine 復帰の readiness 待ち（最大180秒、`RESUME_POLICY_RETRY_WINDOW_MS`）＋起動・lock の余裕60秒より長く保つ。片方だけ変えない：BellTeam が縮める前にエレグへ、Aiterm が延ばす前にキロへ伝え、両方の文書を対の PR で直す。正本は製品 repo の `docs/architecture/bellteam-boundary.md` 「Resume wait pair」。
+再開の待ちの対（0.70.165）：BellTeam が `require_existing_resume: true` で呼ぶ `agent_launch` の MCP timeout（`src/aiterm-client.mjs` の `RESUME_LAUNCH_TIMEOUT_MS` = 660秒）は、Aiterm の claude-machine 復帰の readiness 待ち（最大600秒、`RESUME_POLICY_RETRY_WINDOW_MS`。2026-12-11 BugHub d23c7c27：Claude の組織ポリシー拒否が180秒を超えたため、エレグが180→600秒へ延ばした）＋起動・lock の余裕60秒より長く保つ。片方だけ変えない：BellTeam が縮める前にエレグへ、Aiterm が延ばす前にキロへ伝え、両方の文書を対の PR で直す。正本は製品 repo の `docs/architecture/bellteam-boundary.md` 「Resume wait pair」。
 
 約束しない物：`model-handoff-*`、状態の置き場の中の並び、入れたpackageの中のファイル一覧、子の結果の文の2行目以降。BellTeamはこれらを読まない。今のコードにある直接読込みは bd05・bd06 の切替で置き換える。図は切替後の姿を先に示す。
 
