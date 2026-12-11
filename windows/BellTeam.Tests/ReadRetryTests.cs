@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -45,6 +46,19 @@ public sealed class ReadRetryTests
         Assert.Equal(2, connections);
         Assert.InRange(watch.Elapsed.TotalSeconds, 0.4, 5);
         GC.KeepAlive(held);
+    }
+
+    [Fact]
+    public async Task TimeoutEndedByANonCancellationExceptionIsRetriedToo()
+    {
+        var sent = 0;
+        using var api = new BellApi(new("http://localhost/"), new StubHandler(async (_, token) =>
+        {
+            if (Interlocked.Increment(ref sent) == 1) { try { await Task.Delay(Timeout.Infinite, token); } catch (OperationCanceledException) { throw new IOException("Canceled"); } }
+            return StubHandler.Json(Body);
+        }));
+        Assert.False((await api.GetAsync<MessagePage>("/api/x", limit: TimeSpan.FromMilliseconds(200))).HasMore);
+        Assert.Equal(2, sent);
     }
 
     [Fact]

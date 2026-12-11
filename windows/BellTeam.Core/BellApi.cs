@@ -57,12 +57,15 @@ public sealed class BellApi : IDisposable
     {
         for (var attempt = 0; ; attempt++)
         {
+            // The timer decides, not the exception type: Android's OkHttp ends a cancelled request with IOException("Canceled").
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(limit ?? ReadTimeout);
             try
             {
                 using var request = new HttpRequestMessage(HttpMethod.Get, path);
-                return await JsonAsync<T>(request, token, limit ?? ReadTimeout);
+                return await JsonAsync<T>(request, timeout.Token, Timeout.InfiniteTimeSpan);
             }
-            catch (OperationCanceledException) when (attempt == 0 && !token.IsCancellationRequested) { }
+            catch (Exception) when (attempt == 0 && timeout.IsCancellationRequested && !token.IsCancellationRequested) { }
         }
     }
 
