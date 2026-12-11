@@ -77,6 +77,27 @@ final class ForegroundRefreshTests: XCTestCase {
         withExtendedLifetime(observation) {}
     }
 
+    func testFocusReturnWithEventsConnectedKeepsTheLegAndReadsNothing() async throws {
+        let started = expectation(description: "first foreground reads 3 GETs")
+        started.expectedFulfillmentCount = 3
+        let cancelled = expectation(description: "nothing cancelled")
+        cancelled.isInverted = true
+        let billingRead = expectation(description: "foreground reached billing")
+        let fixture = DelayedForegroundGETs(started: started, cancelled: cancelled)
+        let (store, _) = makeStore(fixture, billingRead: billingRead)
+        defer { store.sceneChanged(to: .background); fixture.finishAll(); store.stopEvents() }
+
+        store.sceneChanged(to: .active)
+        await fulfillment(of: [started], timeout: 3)
+        fixture.finishAll()
+        await fulfillment(of: [billingRead], timeout: 3)
+        try await Task.sleep(for: .milliseconds(300)) // startEvents follows the billing read
+        store.sceneChanged(to: .inactive)
+        store.sceneChanged(to: .active)
+        await fulfillment(of: [cancelled], timeout: 0.5)
+        XCTAssertEqual(fixture.loadCount, 3, "a window regaining focus must not re-read the lists or flush the connection")
+    }
+
     private func makeStore(_ fixture: DelayedForegroundGETs, billingRead: XCTestExpectation? = nil) -> (AppStore, Counter) {
         let previousOpen = BellNotifications.shared.onOpen
         addTeardownBlock { @MainActor in

@@ -911,6 +911,8 @@ final class AppStore: ObservableObject {
             .debug("画面状態=\(String(describing: next), privacy: .public)")
         #endif
         if next == .active, case .ready = phase {
+            // inactive -> active without a background (a Mac window regaining focus): events are still connected, so keep the leg instead of flushing it and re-reading everything.
+            if eventsTask != nil { return }
             foregroundTask?.cancel()
             foregroundTask = Task { [weak self] in
                 guard let self else { return }
