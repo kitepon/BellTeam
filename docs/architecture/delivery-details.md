@@ -109,6 +109,7 @@ Known limit: a Bot whose model or effort was changed while its seat was hibernat
 | `agent_launch` result in `wakeNow` (non-execution) | Then |
 |---|---|
 | Aiterm ANSWERED a resume refusal (`AGENT_RESUME_CONFLICT`, `AGENT_RESUME_UNCONFIRMED`, `AGENT_RESUME_FAILED`) | Lease, stop version and admission checked; one stderr line `hibernated seat not resumed, starting fresh`; `pty_close` of that session name; a remote seat gets a new seat credential (`remoteSeats.prepare`; the close revoked the old one); checks again; ONE more `agent_launch`. Its failure is the launch failure (typed) |
+| A resume `agent_launch` Aiterm answers `startup.status: "pending"` (claude-machine host still retrying Claude's org-policy refusal, Aiterm 0.70.168) | Not a refusal: `AitermClient.call` waits (`pty_observe` every 5 s, up to 30 min) and returns the settled launch as a ready resume; no close, no fresh start, no resend. `agent_failed` / vanished seat = `AGENT_RESUME_FAILED` as above; no answer = `AGENT_RESUME_UNCONFIRMED` (nothing closed). A `pty_send` refused `AGENT_RESUME_PENDING` (`input: not_sent`) keeps the seat: no observe, close or launch |
 | Refusal without an answer (outcome unknown), or a stop / admission change / closed lease before the close | Nothing closed (the conversation is kept); the launch failure is returned |
 | Any other launch error | Unchanged (R13 key reload, leftover close) |
 

@@ -248,7 +248,7 @@ const SWEEP_PROMPT = /^Lattice: (?:you are not running|on charts you created)\b/
 const outcomeUnknown = error => error.effect === 'possible' || error.executionError?.effect === 'possible' || error.code === 'BOT_SEND_OUTCOME_UNKNOWN' || mcpRequestContext(error)?.outcome === 'unknown'
   || String(error.message).includes('再送しないでください')
 const explicitlyUnsent = error => !outcomeUnknown(error)
-  && (['AGENT_SESSION_REQUIRED', 'BOT_AWAITING_USER', 'BOT_IMAGE_UNSUPPORTED', ...RESENDABLE].includes(error.code) || String(error.message).includes('送信していません'))
+  && (['AGENT_SESSION_REQUIRED', 'BOT_AWAITING_USER', 'BOT_IMAGE_UNSUPPORTED', 'AGENT_RESUME_PENDING', ...RESENDABLE].includes(error.code) || String(error.message).includes('送信していません'))
 // A conversation lease or an execution generation closed under the job (module swap).
 // BOT_UPDATE_HOLD (update-hold.md H2): refused before typing, so the saved receipt waits queued and the release drains it.
 const SWAP_CODES = ['CONVERSATION_NOT_ACCEPTED', 'EXECUTION_GENERATION_RETIRED', 'BOT_UPDATE_HOLD']
@@ -2814,6 +2814,8 @@ export class AitermTransport {
         check()
         // a413: a question dialog is open, so the seat waits on its user. No observe, close or launch; the receipt owner queues the same ID.
         if (error.code === 'BOT_AWAITING_USER') throw error
+        // The resume is pending in Aiterm (restart-resume.md): the seat finishes it itself; never observe, close or relaunch it.
+        if (error.code === 'AGENT_RESUME_PENDING') throw error
         // a463: the refusal is about the input (an image for a remote seat), not the seat: nothing typed, no observe, close or relaunch.
         if (error.code === 'BOT_IMAGE_UNSUPPORTED') throw error
         // Wake-first (docs/architecture/delivery-details.md). Kept failures and their exits are listed there.
