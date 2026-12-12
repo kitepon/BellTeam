@@ -270,17 +270,18 @@ test('tasks without kind: "bug" pass cleanly regardless of fix/bug words in IDs 
 
 test('first aid verifies the named chart even when a local bug has the same ID', async () => {
   const card = { plan: 'p', taskId: 'root', kind: 'bug', state: 'pending' }
-  const local = { projectId: 'a', state: 'verified', cards: [card, { ...card, taskId: 'fix' }] }
+  const local = { projectId: 'a', state: 'verified', cards: [card, { ...card, taskId: 'fix' }, { ...card, plan: 'b', taskId: 'p' }] }
   const remote = { projectId: 'b', state: 'verified', cards: [card] }
   let runs = 0
-  const done = snapshot => latticeToolHandlers.lattice({
+  const done = (snapshot, ref = 'b/p/root') => latticeToolHandlers.lattice({
     lattice: { chart: async id => id === 'a' ? local : snapshot, run: async () => { runs++; return { exitCode: 0 } } },
     from: 'bot-a', registry, addGate: createAddGate(),
-    args: { project: 'a', args: ['todo', 'done', '--plan', 'p', '--task', 'fix', '-m', 'mitigation: restored backup / followup: b/p/root'] },
+    args: { project: 'a', args: ['todo', 'done', '--plan', 'p', '--task', 'fix', '-m', 'mitigation: restored backup / followup: ' + ref] },
   })
   for (const cards of [[], [{ ...card, kind: 'task' }], [{ ...card, state: 'done' }], [{ ...card, state: 'retired' }]]) {
     await assert.rejects(done({ ...remote, cards }), { code: DONE_ROOT_CAUSE_CODE })
   }
+  for (const ref of ['b/p/root/extra', 'b/p/']) await assert.rejects(done(remote, ref), { code: DONE_ROOT_CAUSE_CODE })
   for (const snapshot of [null, local, { ...remote, state: 'last_verified' }, { ...remote, degraded: ['lattice-read'] }]) {
     await assert.rejects(done(snapshot), { code: 'LATTICE_UNAVAILABLE' })
   }

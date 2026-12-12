@@ -114,7 +114,7 @@ export function isBugFixTask(card) {
 }
 
 const MITIGATION_CLAUSE = /(?:^|[\n;/｜|、。])\s*(?:暫定止血|緊急止血|止血|mitigation|first[\s_-]*aid)\s*[:：]\s*([^\n;|｜]+)/iu
-const FOLLOWUP_CLAUSE = /(?:^|[\n;/｜|、。])\s*(?:根治工程|根治タスク|後続工程|後続|followup|follow[\s_-]*up|root[\s_-]*cause[\s_-]*task)\s*[:：]\s*(?:task:)?([a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*){0,2})/iu
+const FOLLOWUP_CLAUSE = /(?:^|[\n;/｜|、。])\s*(?:根治工程|根治タスク|後続工程|後続|followup|follow[\s_-]*up|root[\s_-]*cause[\s_-]*task)\s*[:：]\s*(?:task:)?([a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*){0,2})(?=$|[\s;|｜、。])/iu
 const CAUSE_CLAUSE = /(?:^|[\n;/｜|、。])\s*(?:根本原因|発生原因|原因|root[\s_-]*cause|cause)\s*[:：]\s*([^\n;|｜]+)/iu
 const TRAILING_FIELD = /\s*(?:\/|、|。)\s*(?:修正|対応|検証|証跡|根治工程|根治タスク|後続工程|後続|fix|pr|commit|verified|evidence|followup|follow[\s_-]*up|root[\s_-]*cause[\s_-]*task)\s*[:：].*$/iu
 const PLACEHOLDER_CAUSE = /^(?:不明|未特定|未判明|調査中|未調査|様子見|暫定|止血|対症療法|絆創膏|再現せず|(?:なし|特になし|unknown|unclear|unconfirmed|undetermined|tbd|todo|n\/a|none|first[\s_-]*aid|mitigation|band[\s_-]*aid|workaround)(?:[\s、。.,/;:：)-]|$))/iu
