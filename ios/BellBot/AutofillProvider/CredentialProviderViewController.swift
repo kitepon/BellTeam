@@ -75,7 +75,7 @@ final class EnrollmentViewController: UIViewController {
         let pem = (try? DirectEntryEnrollment.deviceKey()).map { DirectEntryClient.publicKeyPEM($0.publicKey) } ?? ""
         let key = UITextView(); key.text = pem; key.isEditable = false; key.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
         key.heightAnchor.constraint(equalToConstant: 110).isActive = true
-        for (field, hint) in [(device, "端末ID（登録済みのもの）"), (pin, "F26の公開鍵（base64）"), (url, "wss://…/api/auth-mediation/provider")] {
+        for (field, hint) in [(device, String(localized: "端末ID（登録済みのもの）")), (pin, String(localized: "F26の公開鍵（base64）")), (url, "wss://…/api/auth-mediation/provider")] {
             field.placeholder = hint; field.borderStyle = .roundedRect; field.autocapitalizationType = .none; field.autocorrectionType = .no
         }
         let save = UIButton(type: .system); save.setTitle(String(localized: "登録する"), for: .normal); save.addTarget(self, action: #selector(saveTapped), for: .touchUpInside)
