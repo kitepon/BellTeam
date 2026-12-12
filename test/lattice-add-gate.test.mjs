@@ -118,9 +118,9 @@ test('a plan write Lattice refuses keeps the pass, and LATTICE_WRITE_PENDING spe
   await assert.rejects(call(['plan', 'create', '--json'], planInput('bot-b')), { code: ADD_CHECK_CODE })
 })
 
-test('the tool description names the two-step owner checks, task kind: "bug", and the two-way root-cause gate without 種別: 非バグ', () => {
+test('the tool description preserves owner and cause checks without advertising task kind during reader rollout', () => {
   assert.match(latticeTools[0].description, /plan create \/ plan revise \/ plan backchain/u)
-  assert.match(latticeTools[0].description, /kind: "bug"/u)
+  assert.doesNotMatch(latticeTools[0].description, /kind: "bug"|title, kind,/u)
   assert.match(latticeTools[0].description, /TODO_ADD_OWNER_CHECK_REQUIRED/u)
   assert.match(latticeTools[0].description, /TODO_START_OWNER_CHECK_REQUIRED/u)
   assert.match(latticeTools[0].description, /TODO_DONE_ROOT_CAUSE_REQUIRED/u)

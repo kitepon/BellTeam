@@ -218,6 +218,8 @@ A code chart is bound to its product repo so that Lattice's conflict check (`tod
 
 ## Seat tool `lattice` (public contract for seats)
 
+L1 discovery flows from `latticeTools` through `mcp-tools.mjs` to the seat. During reader rollout, use one intermediate source with both Members instructions and the tool description omitting task kind. Keep the owner checks and both root-cause exits. Restore both instructions together for the author release. If reader, drain or rollback verification is incomplete, keep serving the intermediate source. These source selections leave the handler, protocol and K3/K10 projections unchanged.
+
 Input schema: `{ project: string, name?: string, args: string[], input?: object }`.
 
 - `project`: chart id, `^[a-z0-9][a-z0-9-]{0,62}$`. Lattice's `project_id` is this directory name. A new id creates a new chart on its first write (Owner ruling 7: anyone may make a chart).
