@@ -124,6 +124,7 @@ public sealed class AppLoginTests
         store.Clear(a); Assert.Null(store.Load(a)); Assert.Equal("tb", store.Load(b));
         File.WriteAllBytes(Directory.GetFiles(directory)[0], [1, 2, 3]); Assert.Null(store.Load(b));   // a file this user cannot unprotect asks for a new code
         store.DeleteAll(); store.DeleteAll(); Assert.False(Directory.Exists(directory));
+        store.Clear(a);   // no token and no folder: forgetting is not an error (0.9.36 died here at start-up on a home server asking for a login)
     }
 
     [Fact]
