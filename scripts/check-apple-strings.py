@@ -21,7 +21,7 @@ lit = re.compile(r'"(?:[^"\\\n]|\\.)*[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef](?
 bad = []
 # calls whose strings are logs, ids or wire values, never shown to the user
 quiet = re.compile(r'(logger\.|Logger\(|print\(|NSLog|fatalError|assert|precondition|accessibilityIdentifier|identifier:|os_log|BellDiagnostics\.|\blog\()')
-for sub in ('BellBot', 'Shared', 'ShareExtension', 'NotificationService'):
+for sub in ('BellBot', 'Shared', 'ShareExtension', 'NotificationService', 'AutofillProvider'):
     for dp, _, fs in os.walk(os.path.join(app, sub)):
         for fn in fs:
             if not fn.endswith('.swift'): continue

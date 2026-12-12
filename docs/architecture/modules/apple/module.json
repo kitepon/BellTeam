@@ -17,6 +17,7 @@
   ],
   "source": [
     "ios/BellBot",
+    "scripts/apple-direct-entry-interop/",
     "docs/app-review-mac-follow-up.md",
     "docs/app-review-preparation.md",
     "docs/app-review-response.md",
