@@ -81,3 +81,7 @@ After the normal completion line (`iPhone・iPad・別のMacなどからは、�
 ## 開発者向け profile
 
 src/distribution-profile.mjs は開発者の環境用の profile で、このモジュールが持つ。一般配布物は distribution/server/distribution-profile.mjs を使う（business-artifacts.md）。
+
+## Main branch check
+
+GitHub pull request targeting main or push to main → read-only checkout → Node 26 runs `test/feature-map.test.mjs` → GitHub check `Feature map and ownership`. GitHub owns queued, running and terminal status. The job checks graph rendering, tracked-file ownership and manifest paths. A failed test fails the check. Tronie owns branch protection. No deployment or product state changes.
