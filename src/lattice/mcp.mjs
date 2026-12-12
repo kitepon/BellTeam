@@ -9,6 +9,7 @@ export const latticeTools = [
       'project は工程表のID（プロジェクトID）で、英小文字・数字・ハイフンのみ、先頭は英小文字か数字、63字まで（例: bellteam）。まだ無いIDを指定すると最初の書き込みで工程表ができる。' +
       'name は画面に出る工程表の名前（1〜40字、例: Lattice組込）。工程表を作る時（plan create）だけ付ける。すでにある工程表への呼び出しに付けても無視される。名前を付け直す時だけ args を [] にして name を渡す。普通の呼び出しには name を付けない。画面にIDは出ないので、名前が無いと「作った人の工程表」と表示される。' +
       'args は lattice コマンドの引数で、最初の語は plan, todo, status, session-context, help, --help, --version のいずれか。' +
+      '未完了の計画を全件読むには ["plan","list"]（BellTeam専用、name・inputなし）。result.plans に plan_key、未完了数 open_task_count、着手可能な startable_task_ids、作業中の in_progress_task_ids を返す。' +
       '例: ["session-context"]、["status"]、["plan","create","--template","--json"]（plan create の input のひな形。--json が要る）、["todo","start","--plan","p1","--task","t01"]、' +
       '["todo","note","--plan","p1","--task","t01","--message","..."]。' +
       '工程を足す（todo add は廃止。Lattice が断る）: 下書きで足す。まず ["plan","backchain","--template","--plan","p1","--json"] でひな形を取り、input に下書き（steps[]）を入れて ["plan","backchain","--dry-run","--json"] で試す（書かない。--plan が付くのは --template だけで、公開と --dry-run では plan_key を下書きに書く）。指摘（draft_findings）を見て直し、--dry-run を外して公開する。step は {before: その結果を必要とする工程, task: {task_id, title, kind, design_memo, lane, phase_id, done, reason, owns, reads}, result, after, unlink}。バグ・障害・差し戻し・脆弱性修正の工程は kind: "bug"（通常工程は省略または "task"）を指定する。lane・phase・設計メモ・完了条件・触るコードは todo add と同じく残る。' +

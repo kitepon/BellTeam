@@ -1089,6 +1089,23 @@ test('http-api: SSE sends the first snapshot, then only newer versions or a new 
   assert.equal(chunks.length, after)
 })
 
+test('mcp: plan list reads every open plan and never serves stale cards', async () => {
+  const x = rig()
+  const member = (plan, ...states) => planMember({ plan, tasks: states.map(task_id => ({ task_id })), states: states.map(s => [s, s]) })
+  x.cli.reads.alpha = readOf([member('p1', 'pending', 'blocked', 'in-progress', 'done', 'retired'), member('closed', 'done'),
+    ...Array.from({ length: 130 }, (_, i) => member('wait' + i, 'blocked')),
+    { ...member('audit', 'done'), phases: [{ phase_id: 'a', status: 'reviewing' }] }], { next_ready: [ref('p1', 'pending')] })
+  const list = () => latticeToolHandlers.lattice({ lattice: { run: params => x.core.run(params, x.effect) }, from: 'bot-a', args: { project: 'alpha', args: ['plan', 'list'] } })
+  const { result: { plans } } = await list()
+  assert.equal(plans.length, 132)
+  assert.deepEqual(plans[0], { plan_key: 'p1', open_task_count: 3, startable_task_ids: ['pending'], in_progress_task_ids: ['in-progress'] })
+  assert.equal(plans.find(p => p.plan_key === 'audit').open_task_count, 0)
+  assert.deepEqual(x.cli.runs, [])
+  x.cli.tokens.alpha++
+  x.cli.fail.add('read')
+  await assert.rejects(list(), { code: 'LATTICE_UNAVAILABLE' })
+})
+
 test('mcp: one tool with a strict schema; the handler runs the chart for the calling Bot', async () => {
   assert.deepEqual(latticeTools.map(tool => tool.name), ['lattice'])
   const { inputSchema, description } = latticeTools[0]
