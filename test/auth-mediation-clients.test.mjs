@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { access, mkdtemp, readFile } from 'node:fs/promises'
+import { access, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -154,4 +154,19 @@ test('auth mail sort and check: send exactly their fields and print the result l
   const c = await run(AUTH, ['mail', 'check', 'box', '--protocol', 'smtp465'], env)
   assert.equal(c.code, 0); assert.deepEqual(JSON.parse(c.out), { tls_verified: true }); assert.deepEqual(m.seen[1], { op: 'mail-check', name: 'box', cwd: process.cwd(), protocol: 'smtp465' })
   m.close()
+})
+
+test('grant entry program: entry-register and entry-remove send the F26 registration with a decision record, and refuse missing fields or a mixed command', async () => {
+  const m = await fakeModule(() => ({ outcome: 'ok' })), env = { AUTH_SOCK: m.path }, dir = await mkdtemp(join(tmpdir(), 'auth-key-')), keyFile = join(dir, 'device.pem')
+  await writeFile(keyFile, '-----BEGIN PUBLIC KEY-----\nsynthetic\n-----END PUBLIC KEY-----\n')
+  const base = ['entry-register', '--device', 'mac-1', '--account', 'qa-main', '--field', 'password', '--origin', 'https://example.test', '--user', 'qa@example.test', '--label', 'QA account', '--device-key-file', keyFile, '--reason', 'Owner A enrollment']
+  const ok = await run(GRANT, base, env); assert.equal(ok.code, 0, ok.err)
+  assert.equal(m.seen[0].verb, 'entry.register')
+  assert.deepEqual({ ...m.seen[0].args, decision: undefined }, { device: 'mac-1', account: 'qa-main', field: 'password', origin: 'https://example.test', user: 'qa@example.test', label: 'QA account', device_key: '-----BEGIN PUBLIC KEY-----\nsynthetic\n-----END PUBLIC KEY-----\n', decision: undefined })
+  assert.ok(m.seen[0].args.decision.id && m.seen[0].args.decision.reason === 'Owner A enrollment')
+  assert.equal((await run(GRANT, ['entry-remove', '--device', 'mac-1', '--account', 'qa-main', '--field', 'password', '--reason', 'retired'], env)).code, 0)
+  assert.equal(m.seen[1].verb, 'entry.remove'); assert.equal(m.seen[1].args.origin, undefined)
+  const before = m.seen.length
+  for (const args of [base.slice(0, 8), [...base, '--bot', 'bot-a'], [...base, 'deploy'], ['entry-remove', '--device', 'mac-1', '--reason', 'x']]) assert.notEqual((await run(GRANT, args, env)).code, 0, args.join(' '))
+  assert.equal(m.seen.length, before); m.close()
 })
