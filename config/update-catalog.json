@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T13:34:42Z",
-  "expiresAt": "2026-12-19T13:34:42Z",
+  "publishedAt": "2026-12-12T14:28:07Z",
+  "expiresAt": "2026-12-19T14:28:07Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "f740c6352e52d8562c99bb963f3adba2d3161120",
-      "versionId": "69ca2d22eb221734b2dbb387df276de1d4a6a8bbdfa4b1f5f22fc495a2498165",
+      "sourceCommit": "0aa8bf848772353970a4ace635008c3fafea206e",
+      "versionId": "f5372b099f849e0b81402a26cae975e220a97625fb6ac07cd3e8bf99ad7cb99e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133412Z/web-gateway-f740c6352e52d8562c99bb963f3adba2d3161120-linux-amd64.tar.gz",
-          "bytes": 5237224,
-          "sha256": "69ca2d22eb221734b2dbb387df276de1d4a6a8bbdfa4b1f5f22fc495a2498165"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T141309Z/web-gateway-0aa8bf848772353970a4ace635008c3fafea206e-linux-amd64.tar.gz",
+          "bytes": 5237298,
+          "sha256": "f5372b099f849e0b81402a26cae975e220a97625fb6ac07cd3e8bf99ad7cb99e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133412Z/web-gateway-f740c6352e52d8562c99bb963f3adba2d3161120-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10968,
-          "sha256": "0abc357faffdf17b1c1f44b77430ed7ec637a513137ea342b1f2245ae8ff069f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T141309Z/web-gateway-0aa8bf848772353970a4ace635008c3fafea206e-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10682,
+          "sha256": "6eb38d961907ab537d650441834dff9a4f6d8c9b85217afdcf24df8d7b483d2b"
         },
-        "signerCommit": "f740c6352e52d8562c99bb963f3adba2d3161120"
+        "signerCommit": "0aa8bf848772353970a4ace635008c3fafea206e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "AIの処理状況を追跡できなかったときの診断情報に対応します。"
+        "モジュール更新の返信を待つ間に接続が閉じられ、更新が失敗する問題を直します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "f740c6352e52d8562c99bb963f3adba2d3161120",
-      "versionId": "b1ba1221277db84626eabe8147b0855c8c6de0ace2dc4d66f2bd53159e163d56",
+      "sourceCommit": "0aa8bf848772353970a4ace635008c3fafea206e",
+      "versionId": "5a4eb23d536755fda952807c1fa7bc045df18166f7b308c129e581ae700f83a0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133412Z/web-gateway-f740c6352e52d8562c99bb963f3adba2d3161120-linux-arm64.tar.gz",
-          "bytes": 5237221,
-          "sha256": "b1ba1221277db84626eabe8147b0855c8c6de0ace2dc4d66f2bd53159e163d56"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T141309Z/web-gateway-0aa8bf848772353970a4ace635008c3fafea206e-linux-arm64.tar.gz",
+          "bytes": 5237303,
+          "sha256": "5a4eb23d536755fda952807c1fa7bc045df18166f7b308c129e581ae700f83a0"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133412Z/web-gateway-f740c6352e52d8562c99bb963f3adba2d3161120-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10964,
-          "sha256": "948ebbbc8c6f8fbb534fa425d08d65d4d2d0e615268b4e14b349f01151797e91"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T141309Z/web-gateway-0aa8bf848772353970a4ace635008c3fafea206e-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10823,
+          "sha256": "43652fa69ef7bacc130f6d978e20dba1685efd70c03f67e3e663d43c32fdf79e"
         },
-        "signerCommit": "f740c6352e52d8562c99bb963f3adba2d3161120"
+        "signerCommit": "0aa8bf848772353970a4ace635008c3fafea206e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "AIの処理状況を追跡できなかったときの診断情報に対応します。"
+        "モジュール更新の返信を待つ間に接続が閉じられ、更新が失敗する問題を直します。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "f740c6352e52d8562c99bb963f3adba2d3161120",
-      "versionId": "sha256:c7d575a40ca2a393402e7c6cc6c28770b91d493b6cec8d3cc7fcc0ea63a950c9",
+      "sourceCommit": "0aa8bf848772353970a4ace635008c3fafea206e",
+      "versionId": "sha256:b5ea0c42b69ab5a13286e6ba1713b6b25524862e1ca1b53c41c121feaae786af",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c7d575a40ca2a393402e7c6cc6c28770b91d493b6cec8d3cc7fcc0ea63a950c9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b5ea0c42b69ab5a13286e6ba1713b6b25524862e1ca1b53c41c121feaae786af"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "AIの処理終了を追跡できなかったとき、本文を含めずに失敗の段階や理由を記録します。"
+        "モジュール更新の返信を待つ間に接続が閉じられ、更新が失敗する問題を直します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "f740c6352e52d8562c99bb963f3adba2d3161120",
-      "versionId": "sha256:c7d575a40ca2a393402e7c6cc6c28770b91d493b6cec8d3cc7fcc0ea63a950c9",
+      "sourceCommit": "0aa8bf848772353970a4ace635008c3fafea206e",
+      "versionId": "sha256:b5ea0c42b69ab5a13286e6ba1713b6b25524862e1ca1b53c41c121feaae786af",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c7d575a40ca2a393402e7c6cc6c28770b91d493b6cec8d3cc7fcc0ea63a950c9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b5ea0c42b69ab5a13286e6ba1713b6b25524862e1ca1b53c41c121feaae786af"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "AIの処理終了を追跡できなかったとき、本文を含めずに失敗の段階や理由を記録します。"
+        "モジュール更新の返信を待つ間に接続が閉じられ、更新が失敗する問題を直します。"
       ]
     },
     {
