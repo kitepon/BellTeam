@@ -40,7 +40,7 @@ public sealed class PhoneSettingsPage : ScrollViewer
         column.Children.Add(Card(new StackPanel
         {
             Spacing = 12,
-            Children = { new AccountCard(token), AccountStore.CreateRoleCard(workspace.Management.Api.Origin, access, tokens, token) },
+            Children = { new AccountCard(token), AccountStore.CreateRoleCard(workspace.Management.Api.Origin, access, tokens, token), new ProviderChoice() },
         }));
 
         // Contract 1.75 11.12: the devices of the user's server and ending one (only a server that keeps home sessions has the list).
