@@ -99,6 +99,7 @@
     "test/auth-mediation-run.test.mjs",
     "test/auth-mediation-sign.test.mjs",
     "test/auth-mediation-sort.test.mjs",
+    "test/auth-mediation-provider-ingress.test.mjs",
     "test/auth-mediation-direct-entry.test.mjs",
     "test/auth-mediation-ssh.test.mjs",
     "test/auth-mediation-starttls.test.mjs",

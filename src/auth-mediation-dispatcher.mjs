@@ -44,6 +44,7 @@ export function createAuthMediationDispatcher({ core }) {
     }
     if (method === 'quiesce') {
       accepting = false
+      core.closeProviders?.() // provider sessions are open root calls: they end here so the drain can finish
       const current = ++epoch
       await drain()
       quiesced = current === epoch && !accepting && !exiting
@@ -55,6 +56,7 @@ export function createAuthMediationDispatcher({ core }) {
   }
   const disconnect = async () => {
     accepting = false
+    core.closeProviders?.()
     exiting = true
     epoch++
     await drain()

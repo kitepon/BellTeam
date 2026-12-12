@@ -78,13 +78,14 @@ export function createDirectEntry({ store, items, serverKey, authorize, audit, n
   }
 
   // Provider side: one extension invocation = one session. send(buffer) writes a frame to the connection; receive(buffer) takes one. Only this session may claim, and only once.
-  function openSession(send) {
+  function openSession(send, onClose = () => {}) {
     const eph = generateKeyPairSync('x25519'), ephPub = eph.publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('base64')
     const nonce = randomBytes(32).toString('base64')
     let state = 'hello', reservation = null, keys = null, inCount = 0, outCount = 0, closed = false
     const out = value => send(seal(keys.s2c, outCount++, 's2c', value))
+    const idle = setTimeout(() => session.close(), (expirySeconds + 30) * 1000) // a session that never binds a reservation cannot live on
     const session = {
-      close() { if (closed) return; closed = true; if (reservation && reservation.session === session) { reservation.session = null; reservation.end(reservation.spent ? 'indeterminate' : 'unavailable') } },
+      close() { if (closed) return; closed = true; clearTimeout(idle); onClose(); if (reservation && reservation.session === session) { reservation.session = null; reservation.end(reservation.spent ? 'indeterminate' : 'unavailable') } },
       async receive(frame) {
         if (closed) return
         try {
