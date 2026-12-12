@@ -63,7 +63,7 @@ internal sealed class LocalRequestView : StackPanel
         Children.Add(Text(LocalFormText.Lead, 13, Muted, null, new Thickness(0, 6, 0, 0)));
     }
 
-    private static Button Button(string label, Func<Task> click) => Button(label, () => _ = click());
+    private static Button Button(string label, Func<Task> click) => Button(label, () => { _ = click(); });   // a block body is only an Action: the expression body also fits Func<Task> and bound this overload to itself (stack overflow)
     private static Button Button(string label, Action click)
     {
         var button = Capsule(label, Violet, System.Windows.Media.Brushes.White, 12, 14, new Thickness(16, 10, 16, 10));

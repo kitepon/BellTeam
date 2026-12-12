@@ -107,6 +107,16 @@ public sealed class LocalFormTests
         Assert.Contains(Descendants<Button>(view), b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "local-request-code-copy");
     });
 
+    // 0.9.35 crashed (stack overflow) the moment a request with the return-link paste was drawn: the Func<Task> button overload called itself.
+    [Fact]
+    public void TheRequestWithTheReturnLinkPasteIsDrawnAndItsButtonRunsTheTake() => RunSta(() =>
+    {
+        var taken = new List<string>(); var view = new LocalRequestView(_ => { }, () => { });
+        view.ShowRequest("QR-TEXT", DateTimeOffset.Now.AddMinutes(10), "QR-CODE", text => { taken.Add(text); return Task.FromResult<string?>(null); });
+        Descendants<TextBox>(view).Single(b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) != "local-request-code").Text = "LINK";
+        Click(view, AppStrings.Audit_PasteGo); Assert.Equal(["LINK"], taken);
+    });
+
     private static string[] Texts(DependencyObject root) => Descendants<TextBlock>(root).Select(text => text.Text).ToArray();
     private static void Click(DependencyObject root, string name) => Descendants<Button>(root).Single(button => System.Windows.Automation.AutomationProperties.GetName(button) == name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject { if (root is T found) yield return found; foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>()) foreach (var item in Descendants<T>(child)) yield return item; }
