@@ -159,7 +159,7 @@ Stated limits: the endpoint socket is 0666 so any seat-uid process can speak to 
 
 ## F26 seat transport (design for review)
 
-[Integration seat sessions](../integration/README.md) → shared MCP dispatch in `src/mcp-tools.mjs` → Rai's [F1 and F26 direct-entry contract](https://github.com/kitepon/BellTeam/pull/4120) → same authenticated session. Today the handler receives only `authExec`. The target registers Rai's `auth_direct_entry` schema on that same seat list with a separate, operation-specific facade call. No exec fallback, socket, new daemon or reusable grant. Existing auth_exec behavior stays unchanged.
+[Integration seat sessions](../integration/README.md) → shared MCP dispatch in `src/mcp-tools.mjs` → Rai's [F1 and F26 direct-entry contract](../auth-mediation/README.md#direct-entry-f26-target-contract) → same authenticated session. Today the handler receives only `authExec`. The target registers Rai's `auth_direct_entry` schema on that same seat list with a separate, operation-specific facade call. No exec fallback, socket, new daemon or reusable grant. Existing auth_exec behavior stays unchanged.
 
 | Request state | Transition and public result |
 | --- | --- |
@@ -169,4 +169,19 @@ Stated limits: the endpoint socket is 0666 so any seat-uid process can speak to 
 | In flight | Cancellation or disconnect ends the request and signals release to F26. Lost reply, malformed result, unknown status or uncertain delivery → `indeterminate` if still connected. Never retry on reconnect or child restart. No queued response to a later session. |
 | Terminal | Construct only `{status}` from the F26 enumeration: `denied`, `unavailable`, `target_mismatch`, `indeterminate`, `human_required`, `entered`, `verified`. Hand human steps back immediately. Entry implies neither submission nor verification. Discard request-local state on every exit. No raw arguments, provider text, exceptions or extra fields in responses, diagnostics or logs. |
 
-Review with synthetic requests: a fork or spoofed principal causes zero child calls. An absent capability never invokes exec. A lost reply after one dispatch causes no second call. Check that extra provider data cannot escape. A new attempt requires fresh authorization. The trusted same-field Mac receiver remains a separate design dependency.
+Review with synthetic requests: a fork or spoofed principal causes zero child calls. An absent capability never invokes exec. A lost reply after one dispatch causes no second call. Check that extra provider data cannot escape. A new attempt requires fresh authorization. The OS controls field selection. A service match cannot attest the field.
+
+## Private provider ingress (F26 target)
+
+Rapi’s macOS or simulated iOS extension → existing BellTeam HTTPS listener → Integration upgrade handler → runtime facade → [Rai’s F26 claim port](../auth-mediation/README.md#direct-entry-f26-target-contract). Replies follow the same connection in reverse. The authenticated seat call above remains separate. Only F26 associates the provider with a pending seat request.
+
+| Transport owner and state | Input → output and next state |
+| --- | --- |
+| Integration, opening | One extension invocation opens WSS at fixed path `/api/auth-mediation/provider` without query, cookies or seat credentials. Route only this upgrade to the private claim handler. No generic child access. Missing handler or child → fail opening, close without a payload. |
+| Runtime, connected | Allocate a local connection handle bound to this socket and child generation. Open(handle) → ready or close. Relay ordered binary records as data(handle, opaque bytes) in either direction only while bound. The handle never comes from the network. Reject text or invalid framing by closing. No forwarding to a replacement child. |
+| Extension ↔ F26, negotiating then active | Relay the end-to-end handshake, then ciphertext only. The extension pins F26. F26 checks fresh session-bound device proof before listing, binds the Apple origin and invocation, and rechecks selection on this session before one atomic spend. Only the endpoints hold channel keys. The parent cannot interpret a claim or certify delivery. |
+| Runtime, closing → detached | Extension cancellation or teardown, socket loss, seat cancellation via F26, expiry, child exit or normal completion → detach once, discard buffered frames and close the surviving side. Send close(handle) to the original live child on transport loss. F26 closes its bound stream on seat cancellation. Parent loss ends both streams. Ignore late frames and duplicate closes. Never resume, retry or replay. |
+
+F26 invalidates the associated reservation and challenge on cancellation or loss. Before selection, refusal leaves custody unread and approval unspent. F26 returns denied for replay, target_mismatch for a changed target and unavailable for insufficient evidence or known pre-transfer channel failure. After possible transfer, uncertainty remains indeterminate even on human handoff. A spent decision stays spent. The extension discards invalidated material before Apple completion. Only F26 returns seat status under the rules above. Transport logs and errors carry no frame, identifier or exception detail.
+
+Synthetic connection check for integration acceptance: cancel one of two simultaneous streams, then replace the child during the other transfer. Neither a late reply nor a reconnect may deliver bytes to another invocation.
