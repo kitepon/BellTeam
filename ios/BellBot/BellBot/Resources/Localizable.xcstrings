@@ -489966,6 +489966,1286 @@
           }
         }
       }
+    },
+    "ほかの端末をサインアウト" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out other devices"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অন্য ডিভাইস সাইন আউট করুন"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanca la sessió dels altres dispositius"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhlásit ostatní zařízení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log andre enheder ud"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Geräte abmelden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποσύνδεση άλλων συσκευών"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar sesión en otros dispositivos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar sesión en otros dispositivos"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa muut laitteet ulos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecter les autres appareils"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecter les autres appareils"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "અન્ય ઉપકરણો સાઇન આઉટ કરો"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अन्य डिवाइस साइन आउट करें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odjavi ostale uređaje"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Többi eszköz kijelentkeztetése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keluarkan perangkat lain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnetti gli altri dispositivi"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಇತರ ಸಾಧನಗಳನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಿ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기 로그아웃"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "മറ്റ് ഉപകരണങ്ങൾ സൈൻ ഔട്ട് ചെയ്യുക"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इतर डिव्हाइस साइन आउट करा"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log keluar peranti lain"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logg ut andre enheter"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere apparaten afmelden"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਹੋਰ ਡਿਵਾਈਸਾਂ ਸਾਈਨ ਆਊਟ ਕਰੋ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyloguj inne urządzenia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair dos outros dispositivos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar sessão nos outros dispositivos"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deconectează celelalte dispozitive"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти на других устройствах"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhlásiť ostatné zariadenia"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odjavi druge naprave"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga ut andra enheter"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பிற சாதனங்களை வெளியேற்று"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఇతర పరికరాలను సైన్ అవుట్ చేయండి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ออกจากระบบอุปกรณ์อื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer cihazların oturumunu kapat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вийти на інших пристроях"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đăng xuất các thiết bị khác"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出其他设备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登出其他裝置"
+          }
+        }
+      }
+    },
+    "ほかの端末をサインアウトしますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out other devices?"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অন্য ডিভাইস সাইন আউট করবেন?"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vols tancar la sessió dels altres dispositius?"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhlásit ostatní zařízení?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du logge andre enheder ud?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Geräte abmelden?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να γίνει αποσύνδεση άλλων συσκευών;"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cerrar sesión en otros dispositivos?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cerrar sesión en otros dispositivos?"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjataanko muut laitteet ulos?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecter les autres appareils ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecter les autres appareils ?"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "અન્ય ઉપકરણો સાઇન આઉટ કરવા છે?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अन्य डिवाइस साइन आउट करें?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odjaviti ostale uređaje?"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kijelentkezteted a többi eszközt?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keluarkan perangkat lain?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnettere gli altri dispositivi?"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಇತರ ಸಾಧನಗಳನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಬೇಕೆ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기를 로그아웃할까요?"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "മറ്റ് ഉപകരണങ്ങൾ സൈൻ ഔട്ട് ചെയ്യണോ?"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इतर डिव्हाइस साइन आउट करायचे?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log keluar peranti lain?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logge ut andre enheter?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere apparaten afmelden?"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਹੋਰ ਡਿਵਾਈਸਾਂ ਸਾਈਨ ਆਊਟ ਕਰਨੇ ਹਨ?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wylogować inne urządzenia?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair dos outros dispositivos?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar sessão nos outros dispositivos?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deconectezi celelalte dispozitive?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти на других устройствах?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhlásiť ostatné zariadenia?"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odjavim druge naprave?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga ut andra enheter?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பிற சாதனங்களை வெளியேற்றவா?"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఇతర పరికరాలను సైన్ అవుట్ చేయాలా?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ออกจากระบบอุปกรณ์อื่นหรือไม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer cihazların oturumu kapatılsın mı?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вийти на інших пристроях?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đăng xuất các thiết bị khác?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要退出其他设备吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要登出其他裝置嗎？"
+          }
+        }
+      }
+    },
+    "この親端末のほかに登録されている端末をすべて外します。外された端末は最初の画面に戻ります。もう一度使うには、この親端末でQRコードを読んで承認します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This removes every other device registered with this parent device. Removed devices go back to the first screen. To use one again, scan its QR code on this parent device and approve it."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই অভিভাবক ডিভাইসের সঙ্গে নিবন্ধিত অন্য সব ডিভাইস সরানো হবে। সরানো ডিভাইস প্রথম স্ক্রিনে ফিরে যাবে। আবার ব্যবহার করতে এই অভিভাবক ডিভাইসে QR কোড স্ক্যান করে অনুমোদন দিন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'eliminaran tots els altres dispositius registrats amb aquest dispositiu pare. Els dispositius eliminats tornen a la primera pantalla. Per tornar-los a usar, escaneja'n el codi QR en aquest dispositiu pare i aprova'ls."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odeberou se všechna ostatní zařízení registrovaná u tohoto rodičovského zařízení. Odebraná zařízení se vrátí na první obrazovku. Chcete-li zařízení znovu použít, naskenujte jeho QR kód na tomto rodičovském zařízení a schvalte ho."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle andre enheder, der er registreret på denne forælderenhed, fjernes. Fjernede enheder vender tilbage til første skærm. For at bruge en igen skal du scanne dens QR-kode på denne forælderenhed og godkende den."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle anderen Geräte, die mit diesem Elterngerät registriert sind, werden entfernt. Entfernte Geräte kehren zum ersten Bildschirm zurück. Um eines wieder zu nutzen, scannen Sie seinen QR-Code auf diesem Elterngerät und bestätigen Sie es."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θα αφαιρεθούν όλες οι άλλες συσκευές που έχουν καταχωριστεί με αυτήν τη γονική συσκευή. Οι συσκευές που αφαιρούνται επιστρέφουν στην πρώτη οθόνη. Για να τη χρησιμοποιήσετε ξανά, σαρώστε τον κωδικό QR της σε αυτήν τη γονική συσκευή και εγκρίνετέ την."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitarán todos los demás dispositivos registrados con este dispositivo principal. Los dispositivos quitados vuelven a la primera pantalla. Para usar uno de nuevo, escanea su código QR en este dispositivo principal y apruébalo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitarán todos los demás dispositivos registrados con este dispositivo principal. Los dispositivos quitados vuelven a la primera pantalla. Para usar uno de nuevo, escanea su código QR en este dispositivo principal y apruébalo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaikki muut tähän vanhempien laitteeseen rekisteröidyt laitteet poistetaan. Poistetut laitteet palaavat ensimmäiseen näyttöön. Jos haluat käyttää laitetta uudelleen, lue sen QR-koodi tällä vanhempien laitteella ja hyväksy se."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les autres appareils enregistrés avec cet appareil parent seront retirés. Les appareils retirés reviennent à l’écran de départ. Pour en réutiliser un, scannez son code QR sur cet appareil parent et approuvez-le."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les autres appareils enregistrés avec cet appareil parent seront retirés. Les appareils retirés reviennent à l’écran de départ. Pour en réutiliser un, numérisez son code QR sur cet appareil parent et approuvez-le."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ પેરેન્ટ ઉપકરણ સાથે નોંધાયેલા બધા અન્ય ઉપકરણો દૂર થશે. દૂર થયેલા ઉપકરણો પહેલી સ્ક્રીન પર પાછા જશે. ફરી વાપરવા માટે આ પેરેન્ટ ઉપકરણ પર તેનો QR કોડ સ્કેન કરીને મંજૂરી આપો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस पैरेंट डिवाइस के साथ पंजीकृत सभी अन्य डिवाइस हटा दिए जाएँगे। हटाए गए डिवाइस पहली स्क्रीन पर लौट जाएँगे। फिर से उपयोग करने के लिए इस पैरेंट डिवाइस पर उसका QR कोड स्कैन करके मंज़ूरी दें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uklonit će se svi ostali uređaji registrirani s ovim roditeljskim uređajem. Uklonjeni uređaji vraćaju se na prvi zaslon. Da biste ga ponovno koristili, skenirajte njegov QR kod na ovom roditeljskom uređaju i odobrite ga."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rendszer eltávolítja az ezzel a szülői eszközzel regisztrált összes többi eszközt. Az eltávolított eszközök az első képernyőre térnek vissza. Újbóli használatukhoz olvasd be a QR-kódjukat ezen a szülői eszközön, és hagyd jóvá."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semua perangkat lain yang terdaftar dengan perangkat induk ini akan dihapus. Perangkat yang dihapus kembali ke layar pertama. Untuk memakainya lagi, pindai kode QR-nya di perangkat induk ini lalu setujui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti gli altri dispositivi registrati con questo dispositivo genitore verranno rimossi. I dispositivi rimossi tornano alla prima schermata. Per riusarne uno, inquadra il suo codice QR su questo dispositivo genitore e approvalo."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ ಪೋಷಕ ಸಾಧನದೊಂದಿಗೆ ನೋಂದಾಯಿಸಿದ ಎಲ್ಲಾ ಇತರ ಸಾಧನಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ತೆಗೆದ ಸಾಧನಗಳು ಮೊದಲ ಪರದೆಗೆ ಮರಳುತ್ತವೆ. ಮತ್ತೆ ಬಳಸಲು ಈ ಪೋಷಕ ಸಾಧನದಲ್ಲಿ ಅದರ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅನುಮೋದಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 부모 기기에 등록된 다른 모든 기기를 제거합니다. 제거된 기기는 첫 화면으로 돌아갑니다. 다시 사용하려면 이 부모 기기에서 해당 기기의 QR 코드를 스캔해 승인하세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ രക്ഷാകർതൃ ഉപകരണത്തിൽ രജിസ്റ്റർ ചെയ്ത മറ്റ് എല്ലാ ഉപകരണങ്ങളും നീക്കം ചെയ്യും. നീക്കിയ ഉപകരണങ്ങൾ ആദ്യ സ്ക്രീനിലേക്ക് മടങ്ങും. വീണ്ടും ഉപയോഗിക്കാൻ ഈ രക്ഷാകർതൃ ഉപകരണത്തിൽ അതിന്റെ QR കോഡ് സ്കാൻ ചെയ്ത് അംഗീകരിക്കുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या पालक डिव्हाइसवर नोंदवलेली इतर सर्व डिव्हाइस काढली जातील. काढलेली डिव्हाइस पहिल्या स्क्रीनवर परत जातील. पुन्हा वापरण्यासाठी या पालक डिव्हाइसवर त्याचा QR कोड स्कॅन करून मंजुरी द्या."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semua peranti lain yang didaftarkan dengan peranti ibu bapa ini akan dikeluarkan. Peranti yang dikeluarkan kembali ke skrin pertama. Untuk menggunakannya semula, imbas kod QR peranti itu pada peranti ibu bapa ini dan luluskannya."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle andre enheter som er registrert med denne foreldreenheten, fjernes. Fjernede enheter går tilbake til første skjerm. For å bruke en igjen skanner du QR-koden på denne foreldreenheten og godkjenner den."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle andere apparaten die bij dit ouderapparaat zijn geregistreerd, worden verwijderd. Verwijderde apparaten keren terug naar het eerste scherm. Scan om er een weer te gebruiken de QR-code op dit ouderapparaat en keur het goed."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ ਮਾਪੇ ਡਿਵਾਈਸ ਨਾਲ ਰਜਿਸਟਰ ਸਾਰੇ ਹੋਰ ਡਿਵਾਈਸ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਹਟਾਏ ਡਿਵਾਈਸ ਪਹਿਲੀ ਸਕ੍ਰੀਨ ’ਤੇ ਵਾਪਸ ਚਲੇ ਜਾਣਗੇ। ਦੁਬਾਰਾ ਵਰਤਣ ਲਈ ਇਸ ਮਾਪੇ ਡਿਵਾਈਸ ’ਤੇ ਉਸਦਾ QR ਕੋਡ ਸਕੈਨ ਕਰਕੇ ਮਨਜ਼ੂਰ ਕਰੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie inne urządzenia zarejestrowane z tym urządzeniem rodzica zostaną usunięte. Usunięte urządzenia wracają do pierwszego ekranu. Aby użyć któregoś ponownie, zeskanuj jego kod QR na tym urządzeniu rodzica i zatwierdź je."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os outros dispositivos registrados neste dispositivo principal serão removidos. Os dispositivos removidos voltam à primeira tela. Para usar um de novo, leia o código QR dele neste dispositivo principal e aprove."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os outros dispositivos registados neste dispositivo principal serão removidos. Os dispositivos removidos voltam ao primeiro ecrã. Para voltar a usar um, leia o respetivo código QR neste dispositivo principal e aprove-o."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toate celelalte dispozitive înregistrate cu acest dispozitiv părinte vor fi eliminate. Dispozitivele eliminate revin la primul ecran. Pentru a-l folosi din nou, scanează codul lui QR pe acest dispozitiv părinte și aprobă-l."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все остальные устройства, зарегистрированные с этим родительским устройством, будут удалены. Удалённые устройства вернутся на первый экран. Чтобы снова использовать устройство, отсканируйте его QR-код на этом родительском устройстве и подтвердите."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstránia sa všetky ostatné zariadenia zaregistrované s týmto rodičovským zariadením. Odstránené zariadenia sa vrátia na prvú obrazovku. Ak ho chcete znova použiť, naskenujte jeho QR kód na tomto rodičovskom zariadení a schváľte ho."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranjene bodo vse druge naprave, registrirane s to starševsko napravo. Odstranjene naprave se vrnejo na prvi zaslon. Če jo želite znova uporabiti, optično preberite njeno kodo QR na tej starševski napravi in jo odobrite."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla andra enheter som är registrerade med den här föräldraenheten tas bort. Borttagna enheter återgår till första skärmen. För att använda en igen skannar du dess QR-kod på den här föräldraenheten och godkänner den."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்தப் பெற்றோர் சாதனத்தில் பதிவு செய்த மற்ற எல்லா சாதனங்களும் நீக்கப்படும். நீக்கப்பட்ட சாதனங்கள் முதல் திரைக்குத் திரும்பும். மீண்டும் பயன்படுத்த, இந்தப் பெற்றோர் சாதனத்தில் அதன் QR குறியீட்டை ஸ்கேன் செய்து அனுமதிக்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ తల్లిదండ్రుల పరికరంతో నమోదైన ఇతర అన్ని పరికరాలు తొలగించబడతాయి. తొలగించిన పరికరాలు మొదటి స్క్రీన్‌కు తిరిగి వెళ్తాయి. మళ్లీ ఉపయోగించడానికి ఈ తల్లిదండ్రుల పరికరంలో దాని QR కోడ్‌ను స్కాన్ చేసి ఆమోదించండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์อื่นทั้งหมดที่ลงทะเบียนกับอุปกรณ์ผู้ปกครองเครื่องนี้จะถูกนำออก อุปกรณ์ที่ถูกนำออกจะกลับไปที่หน้าจอแรก หากต้องการใช้อีกครั้ง ให้สแกนคิวอาร์โค้ดของอุปกรณ์นั้นบนอุปกรณ์ผู้ปกครองเครื่องนี้แล้วอนุมัติ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ebeveyn cihazına kayıtlı diğer tüm cihazlar kaldırılır. Kaldırılan cihazlar ilk ekrana döner. Birini yeniden kullanmak için QR kodunu bu ebeveyn cihazında tarayıp onaylayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі інші пристрої, зареєстровані з цим батьківським пристроєм, буде вилучено. Вилучені пристрої повернуться на перший екран. Щоб знову користуватися пристроєм, скануйте його QR-код на цьому батьківському пристрої та підтвердьте."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mọi thiết bị khác đã đăng ký với thiết bị phụ huynh này sẽ bị gỡ. Các thiết bị bị gỡ quay về màn hình đầu tiên. Để dùng lại, hãy quét mã QR của thiết bị đó trên thiết bị phụ huynh này và phê duyệt."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将移除所有已登记到此家长设备的其他设备。被移除的设备会回到第一个界面。若要再次使用，请在此家长设备上扫描其二维码并批准。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將移除所有登記到此家長裝置的其他裝置。被移除的裝置會回到第一個畫面。若要再次使用，請在此家長裝置上掃描其 QR 碼並核准。"
+          }
+        }
+      }
+    },
+    "ほかの端末を%lld台サインアウトしました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed out %lld other device(s)."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld টি অন্য ডিভাইস সাইন আউট হয়েছে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'ha tancat la sessió de %lld altres dispositius."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počet odhlášených ostatních zařízení: %lld."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld andre enheder er logget ud."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld andere Geräte abgemeldet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έγινε αποσύνδεση %lld άλλων συσκευών."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cerró la sesión en %lld otros dispositivos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cerró la sesión en %lld otros dispositivos."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld muuta laitetta kirjattiin ulos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld autre(s) appareil(s) déconnecté(s)."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld autre(s) appareil(s) déconnecté(s)."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld અન્ય ઉપકરણો સાઇન આઉટ થયા."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld अन्य डिवाइस साइन आउट हुए।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odjavljeno ostalih uređaja: %lld."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld másik eszköz kijelentkeztetve."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld perangkat lain telah dikeluarkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld altri dispositivi disconnessi."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ಇತರ ಸಾಧನಗಳನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಲಾಗಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기 %lld대를 로그아웃했습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld മറ്റ് ഉപകരണങ്ങൾ സൈൻ ഔട്ട് ചെയ്തു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld इतर डिव्हाइस साइन आउट झाली."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld peranti lain telah dilog keluar."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld andre enheter ble logget ut."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld andere apparaten afgemeld."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ਹੋਰ ਡਿਵਾਈਸ ਸਾਈਨ ਆਊਟ ਹੋਏ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wylogowano inne urządzenia: %lld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld outros dispositivos desconectados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessão terminada em %lld outros dispositivos."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld alte dispozitive au fost deconectate."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выход выполнен на других устройствах: %lld."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počet odhlásených ostatných zariadení: %lld."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odjavljenih drugih naprav: %lld."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld andra enheter loggades ut."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld பிற சாதனங்கள் வெளியேற்றப்பட்டன."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ఇతర పరికరాలు సైన్ అవుట్ అయ్యాయి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ออกจากระบบอุปกรณ์อื่น %lld เครื่องแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer %lld cihazın oturumu kapatıldı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вихід виконано на інших пристроях: %lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã đăng xuất %lld thiết bị khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已退出其他 %lld 台设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已登出其他 %lld 台裝置。"
+          }
+        }
+      }
+    },
+    "サインアウトする端末はありませんでした。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There were no other devices to sign out."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সাইন আউট করার মতো অন্য কোনো ডিভাইস ছিল না।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hi havia altres dispositius per tancar-ne la sessió."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nebylo co odhlásit."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der var ingen andre enheder at logge ud."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gab keine anderen Geräte zum Abmelden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν υπήρχαν άλλες συσκευές για αποσύνδεση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No había otros dispositivos para cerrar sesión."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No había otros dispositivos de los cuales cerrar sesión."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulos kirjattavia muita laitteita ei ollut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun autre appareil à déconnecter."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun autre appareil à déconnecter."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સાઇન આઉટ કરવા માટે કોઈ અન્ય ઉપકરણ નહોતું."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन आउट करने के लिए कोई अन्य डिवाइस नहीं था।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije bilo ostalih uređaja za odjavu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem volt kijelentkeztethető másik eszköz."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada perangkat lain yang perlu dikeluarkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c'erano altri dispositivi da disconnettere."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸೈನ್ ಔಟ್ ಮಾಡಲು ಬೇರೆ ಸಾಧನಗಳಿರಲಿಲ್ಲ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그아웃할 다른 기기가 없습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സൈൻ ഔട്ട് ചെയ്യാൻ മറ്റ് ഉപകരണങ്ങളൊന്നും ഉണ്ടായിരുന്നില്ല."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन आउट करण्यासाठी इतर डिव्हाइस नव्हते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiada peranti lain untuk dilog keluar."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det var ingen andre enheter å logge ut."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er waren geen andere apparaten om af te melden."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਸਾਈਨ ਆਊਟ ਕਰਨ ਲਈ ਕੋਈ ਹੋਰ ਡਿਵਾਈਸ ਨਹੀਂ ਸੀ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie było innych urządzeń do wylogowania."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não havia outros dispositivos para desconectar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não havia outros dispositivos para terminar sessão."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu existau alte dispozitive de deconectat."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Других устройств для выхода не было."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nebolo čo odhlásiť."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ni bilo drugih naprav za odjavo."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det fanns inga andra enheter att logga ut."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "வெளியேற்ற வேறு சாதனங்கள் இல்லை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సైన్ అవుట్ చేయడానికి ఇతర పరికరాలు లేవు."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีอุปกรณ์อื่นให้ออกจากระบบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturumu kapatılacak başka cihaz yoktu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інших пристроїв для виходу не було."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thiết bị khác để đăng xuất."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有需要退出的其他设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有需要登出的其他裝置。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

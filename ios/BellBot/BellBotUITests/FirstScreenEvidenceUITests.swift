@@ -27,6 +27,8 @@ private final class RoleServer {
 }
 
 /// L4 evidence (contract 1.73, Cecil F6): the cold start of an unregistered, unsubscribed device, walked on a real simulator. PNGs go to /tmp/bellteam-248-evidence.
+private extension String { var nilIfEmpty: String? { isEmpty ? nil : self } }
+
 final class FirstScreenEvidenceUITests: XCTestCase {
     private let dir = "/tmp/bellteam-248-evidence"
 
@@ -109,6 +111,42 @@ final class FirstScreenEvidenceUITests: XCTestCase {
         handOver.tap()
         XCTAssertTrue(app.buttons["Appleで引き継ぐ"].waitForExistence(timeout: 10))
         shot(app, "7-settings-handover-choice")
+    }
+
+    /// B5 (contract 1.75 11) on a real server built from main: a parent's one button ends the other devices and says how many. Needs a QA server whose URL is in /tmp/bellteam-qa-server.txt (a stub cannot sign for the keyholes).
+    func testParentSignsOutOtherDevicesOnARealServer() throws {
+        let url = try XCTUnwrap(try? String(contentsOfFile: "/tmp/bellteam-qa-server.txt", encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty, "no QA server")
+        let app = XCUIApplication()
+        // The settings preview pins a dead server, so the real URL goes in through the saved-server default.
+        app.launchArguments = ["-bellbot-preview-paid", "-bellbot.serverURL", url]
+        app.launch()
+        let tab = app.buttons["設定"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 60))
+        tab.tap()
+        openBilling(app)
+        let start = app.buttons["この端末から親として始める"].firstMatch
+        if start.waitForExistence(timeout: 10) {
+            scrollClear(app, start)
+            let startY = start.frame.minY
+            start.tap()
+            XCTAssertTrue(app.staticTexts["この端末を登録しますか？"].waitForExistence(timeout: 10))
+            Thread.sleep(forTimeInterval: 1)
+            // The popover's button is not under app.popovers here: take the matching element above the card's own button.
+            let matches = app.descendants(matching: .any).matching(identifier: "この端末から親として始める").allElementsBoundByIndex
+            let target = matches.filter { $0.frame.minY < startY && $0.frame.height > 0 }.first ?? matches.last!
+            target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        let button = app.buttons["settings-sign-out-others"]
+        XCTAssertTrue(button.waitForExistence(timeout: 30))
+        scrollClear(app, button)
+        shot(app, "10a-sign-out-others-parent")
+        button.tap()
+        app.buttons["ほかの端末をサインアウト"].firstMatch.tap()
+        let result = app.staticTexts["settings-sign-out-others-result"]
+        XCTAssertTrue(result.waitForExistence(timeout: 20))
+        shot(app, "10b-sign-out-others-result")
+        // Another device may or may not be registered: the words name the count or say there was none.
+        XCTAssertTrue(result.label == "サインアウトする端末はありませんでした。" || result.label.hasSuffix("台サインアウトしました。"), result.label)
     }
 
     /// After the choice (the simulator cannot sign in with Apple, so the request's QR is a placeholder): the QR at once, the code on demand, parent-handover words.

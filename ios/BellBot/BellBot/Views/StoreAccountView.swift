@@ -272,6 +272,9 @@ struct RegisteredDeviceRecoveryCard: View {
     @State private var errorText: String?
     /// 1.75: a working parent hands its role to this device; it asks for Apple or Google first, then shows the code.
     @State private var choosingHandOver = false
+    /// 1.75 §11: a parent removes every other keyhole of its entry; the removed devices fall back to the start screen.
+    @State private var confirmingSignOutOthers = false
+    @State private var signOutOthersResult: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -292,8 +295,14 @@ struct RegisteredDeviceRecoveryCard: View {
                     } else {
                         // Approving another device lives in the one card above (scan or paste, Apple or Google).
                         Text("この端末は親端末です。")
+                        Button("ほかの端末をサインアウト") { confirmingSignOutOthers = true }
+                            .buttonStyle(.bordered).disabled(busy)
+                            .accessibilityIdentifier("settings-sign-out-others")
                     }
                     if busy { ProgressView() }
+                    if let signOutOthersResult {
+                        Text(signOutOthersResult).font(BellTheme.secondaryFont).accessibilityIdentifier("settings-sign-out-others-result")
+                    }
                 }
                 .padding(20)
                 .bellCard()
@@ -316,6 +325,12 @@ struct RegisteredDeviceRecoveryCard: View {
             Button("やめる", role: .cancel) {}
         } message: {
             Text("これまでの親端末はサインアウトされます。この端末が親になり、登録済みの子端末は残ります。")
+        }
+        .confirmationDialog("ほかの端末をサインアウトしますか？", isPresented: $confirmingSignOutOthers, titleVisibility: .visible) {
+            Button("ほかの端末をサインアウト", role: .destructive) { Task { await signOutOthers() } }
+            Button("やめる", role: .cancel) {}
+        } message: {
+            Text("この親端末のほかに登録されている端末をすべて外します。外された端末は最初の画面に戻ります。もう一度使うには、この親端末でQRコードを読んで承認します。")
         }
         .confirmationDialog(Self.handOverTitle, isPresented: $choosingHandOver, titleVisibility: .visible) {
             Button("Appleで引き継ぐ") { Task { await handOver(provider: "apple") } }
@@ -454,10 +469,20 @@ struct RegisteredDeviceRecoveryCard: View {
         }
     }
 
+    private func signOutOthers() async {
+        await perform {
+            let removed = try await recovery.client.signOutOthers()
+            signOutOthersResult = removed == 0
+                ? String(localized: "サインアウトする端末はありませんでした。")
+                : String(localized: "ほかの端末を\(removed)台サインアウトしました。")
+        }
+    }
+
     private func perform(_ work: () async throws -> Void) async {
         guard !busy else { return }
         busy = true
         errorText = nil
+        signOutOthersResult = nil
         defer { busy = false }
         do { try await work() }
         catch let error as LoginBillingError where error.code == "signin_cancelled" {}
