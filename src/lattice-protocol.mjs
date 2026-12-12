@@ -1,6 +1,6 @@
 export const LATTICE_PROTOCOL_VERSION = 1
 export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
-export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'ownerTask'])
+export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState'])
 export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'claude.load', 'reminders.read', 'decisions.file', 'decisions.read', 'decisions.cancel'])
 // An Approval Box decision id (README L18-L19).
 export const LATTICE_DECISION_ID = /^K-[A-Z0-9]{4,16}$/u
@@ -31,6 +31,9 @@ const validId = value => str(value) && LATTICE_PROJECT_ID.test(value)
 // A Lattice plan key or task id as the Owner-task port takes it (README L20).
 const validRef = value => str(value) && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value)
 const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+// L20 identity (README L20 mutation evidence): an opaque UUID operation and a nonempty invocation, always as a pair.
+export const LATTICE_OPERATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu
+const validInvocation = value => str(value) && /^[\x21-\x7e]{1,128}$/u.test(value)
 const invalid = () => { throw latticeError('LATTICE_IPC_INVALID', 503) }
 const need = condition => { if (!condition) invalid() }
 
@@ -55,9 +58,15 @@ export function validateLatticeRequest(method, params, context) {
       && new Set(params.projectIds).size === params.projectIds.length)
     params.projectIds.forEach(project)
   } else if (method === 'link') { check(latticeObject(params, ['projectId', 'plan', 'taskId']) && validRef(params.plan) && validRef(params.taskId)); project(params.projectId)
+  } else if (method === 'ownerTaskReceipt') {
+    check(latticeObject(params, ['projectId', 'operationId']) && str(params.operationId) && LATTICE_OPERATION_ID.test(params.operationId)); project(params.projectId)
+  } else if (method === 'ownerLinkState') {
+    check(latticeObject(params, ['projectId', 'plan', 'taskId']) && validRef(params.plan) && validRef(params.taskId)); project(params.projectId)
   } else {
-    // ownerTask has no `from`: the child sets the actor (README L20).
-    check(method === 'ownerTask' ? latticeObject(params, ['projectId', 'args', 'input'])
+    // ownerTask has no `from`: the child sets the actor (README L20). operationId and invocationId come together or not at all (a caller without L20 identity keeps the old call).
+    if (method === 'ownerTask') check(Object.hasOwn(params ?? {}, 'operationId') === Object.hasOwn(params ?? {}, 'invocationId') && (!Object.hasOwn(params ?? {}, 'operationId')
+      || (str(params.operationId) && LATTICE_OPERATION_ID.test(params.operationId) && validInvocation(params.invocationId))))
+    check(method === 'ownerTask' ? latticeObject(params, ['projectId', 'args', 'input'], ['operationId', 'invocationId'])
       : latticeObject(params, ['from', 'projectId', 'args', 'input'], ['name']) && str(params.from) && params.from.length >= 1 && params.from.length <= 128)
     if (Object.hasOwn(params, 'name') && !validLatticeName(params.name)) throw latticeError('LATTICE_NAME_INVALID')
     project(params.projectId)
@@ -190,6 +199,11 @@ export function validateLatticeResult(method, value) {
     && validId(value.projectId) && validRef(value.plan) && validRef(value.taskId) && value.linked === true)
   else if (method === 'run' || method === 'ownerTask') need(latticeObject(value, ['exitCode', 'result', 'stdout', 'stderr'])
     && (value.exitCode === null || Number.isInteger(value.exitCode)) && strOrNull(value.stdout) && str(value.stderr))
+  else if (method === 'ownerTaskReceipt') need(latticeObject(value, ['projectId', 'operationId', 'invocationId', 'outcome', 'receipt']) && validId(value.projectId) && str(value.operationId)
+    && LATTICE_OPERATION_ID.test(value.operationId) && (value.invocationId === null || validInvocation(value.invocationId)) && ['committed', 'refused', 'noop', 'unknown', 'collision'].includes(value.outcome)
+    && (value.receipt === null || plain(value.receipt)))
+  else if (method === 'ownerLinkState') need(latticeObject(value, ['projectId', 'plan', 'taskId', 'state']) && validId(value.projectId) && validRef(value.plan) && validRef(value.taskId)
+    && ['linked', 'absent', 'unknown'].includes(value.state))
   else if (method === 'deliver') need(latticeObject(value, ['delivered', 'failed']) && count(value.delivered) && count(value.failed))
   else if (method === 'blockers') need(latticeObject(value, ['schema', 'at', 'blockers', 'unreadCharts']) && value.schema === 'bellteam.lattice-blockers.v1'
     && str(value.at) && list(value.blockers, stop) && list(value.unreadCharts, validId))

@@ -139,3 +139,74 @@ test('real Lattice: the Owner actor drives decision tasks only; link registers a
   assert.ok(chart.edges.some(item => item.from === `approval-box/${dec}` && item.to === 'p1/s1' && item.waiting), 'edges carry <plan>/<task> ids')
   assert.deepEqual(chart.cards.find(card => card.id === `approval-box/${dec}`)?.lane, 'approval-box')
 })
+
+const OP = '0b0f6f1e-65d9-4a53-9b0e-3f4d5a6b7c8d'
+test('L20 protocol: ownerTask identity comes as a pair; receipt and link-state requests and results are strict', () => {
+  const context = { generation: 'g1' }, base = { projectId: 'alpha', args: ['todo', 'start'], input: null }
+  validateLatticeRequest('ownerTask', { ...base, operationId: OP, invocationId: 'inv-1' }, context)
+  validateLatticeRequest('ownerTask', base, context)
+  for (const bad of [{ operationId: OP }, { invocationId: 'inv-1' }, { operationId: 'not-a-uuid', invocationId: 'i' }, { operationId: OP, invocationId: '' }, { operationId: OP, invocationId: 'a b' }]) {
+    assert.throws(() => validateLatticeRequest('ownerTask', { ...base, ...bad }, context), { code: 'LATTICE_INVALID' })
+  }
+  validateLatticeRequest('ownerTaskReceipt', { projectId: 'alpha', operationId: OP }, context)
+  assert.throws(() => validateLatticeRequest('ownerTaskReceipt', { projectId: 'alpha', operationId: OP, invocationId: 'x' }, context), { code: 'LATTICE_INVALID' })
+  validateLatticeRequest('ownerLinkState', { projectId: 'alpha', plan: 'p1', taskId: 't1' }, context)
+  validateLatticeResult('ownerTaskReceipt', { projectId: 'alpha', operationId: OP, invocationId: null, outcome: 'unknown', receipt: null })
+  assert.throws(() => validateLatticeResult('ownerTaskReceipt', { projectId: 'alpha', operationId: OP, invocationId: null, outcome: 'applied', receipt: null }))
+  validateLatticeResult('ownerLinkState', { projectId: 'alpha', plan: 'p1', taskId: 't1', state: 'absent' })
+  assert.throws(() => validateLatticeResult('ownerLinkState', { projectId: 'alpha', plan: 'p1', taskId: 't1', state: 'asked' }))
+})
+
+test('L20 child: identity goes to the CLI only as environment; receipt lookup sends only the operation id; link state reads the record', async () => {
+  const runs = [], record = { 'alpha/p1/t1': { status: 'linked' }, 'alpha/p1/t2': { status: 'asked' } }
+  const receipt = { schema: 'lattice.operation_receipt.v1', projectId: 'alpha', operationId: OP, invocationId: 'inv-1', status: 'committed', reference: null, requiredEffects: [], completedEffects: [] }
+  const cli = { readOwnerRecord: async () => record, exists: async () => true, sources: async () => new Map(), list: async () => [],
+    run: async call => (runs.push(call), { exitCode: 0, stdout: call.args[1] === 'operation' ? JSON.stringify(receipt) : '{}', stderr: '' }) }
+  const core = createLatticeCore({ cli, log: () => {} }), effect = async () => ({ turns: {} })
+  await core.ownerTask({ projectId: 'alpha', args: ['todo', 'start', '--plan', 'approval-box', '--task', dec], input: null, operationId: OP, invocationId: 'inv-1' }, effect)
+  const write = runs.find(call => call.args[1] === 'start')
+  assert.deepEqual([write.env.LATTICE_SEAT_ID, write.env.LATTICE_OPERATION_ID, write.env.LATTICE_INVOCATION_ID], ['owner', OP, 'inv-1'])
+  assert.ok(!write.args.some(arg => arg.includes(OP) || arg.includes('inv-1')), 'never in argv')
+  await core.ownerTask({ projectId: 'alpha', args: ['todo', 'start', '--plan', 'approval-box', '--task', dec], input: null }, effect)
+  assert.equal(runs.at(-1).env.LATTICE_OPERATION_ID, undefined, 'a caller without identity keeps the old call')
+  const found = await core.ownerTaskReceipt({ projectId: 'alpha', operationId: OP })
+  const read = runs.at(-1)
+  assert.deepEqual(read.args, ['todo', 'operation', 'show', '--json'])
+  assert.deepEqual([read.env.LATTICE_SEAT_ID, read.env.LATTICE_OPERATION_ID, read.env.LATTICE_INVOCATION_ID], ['owner', OP, undefined])
+  assert.deepEqual([found.outcome, found.invocationId, found.receipt.status], ['committed', 'inv-1', 'committed'])
+  validateLatticeResult('ownerTaskReceipt', found)
+  cli.exists = async () => false
+  const before = runs.length
+  assert.deepEqual(await core.ownerTaskReceipt({ projectId: 'alpha', operationId: OP }), { projectId: 'alpha', operationId: OP, invocationId: null, outcome: 'unknown', receipt: null })
+  assert.equal(runs.length, before, 'a missing chart is never created or run')
+  cli.exists = async () => true
+  cli.run = async () => ({ exitCode: 2, stdout: '', stderr: 'x' })
+  await assert.rejects(core.ownerTaskReceipt({ projectId: 'alpha', operationId: OP }), { code: 'LATTICE_UNAVAILABLE' })
+  const state = taskId => core.ownerLinkState({ projectId: 'alpha', plan: 'p1', taskId })
+  assert.deepEqual([(await state('t1')).state, (await state('t2')).state, (await state('t3')).state], ['linked', 'unknown', 'absent'])
+})
+
+const bin126 = process.env.LATTICE_TEST_BIN ?? bin
+test('real Lattice 0.126.0: an operation replays without a second write, a changed input collides, lookup reports it', { skip: !existsSync(bin126) && 'lattice not installed' }, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'lattice-l20-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const cli = createLatticeCli({ bin: bin126, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') })
+  const core = createLatticeCore({ cli, log: () => {} })
+  const effect = async method => method === 'members.list' ? { members: [] } : { turns: {} }
+  const draft = { schema: 'lattice.plan_draft.v1', project_id: 'alpha', plan_key: 'approval-k-abc123', goal: { purpose: 'p', outcome: 'o', acceptance: 'a' },
+    final: { task: { task_id: 'decide', title: 'decide', lane: 'approval-box', design_memo: 'm', done: 'd' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
+  const ask = (input, ids) => core.ownerTask({ projectId: 'alpha', args: ['plan', 'backchain', '--json'], input, ...ids }, effect)
+  const ids = { operationId: OP, invocationId: 'inv-1' }
+  const lookup = () => core.ownerTaskReceipt({ projectId: 'alpha', operationId: OP })
+  assert.equal((await lookup()).outcome, 'unknown', 'no chart yet')
+  const first = await ask(draft, ids)
+  assert.equal(first.exitCode, 0, first.stderr)
+  const found = await lookup()
+  assert.deepEqual([found.outcome, found.invocationId], ['committed', 'inv-1'])
+  validateLatticeResult('ownerTaskReceipt', found)
+  const replay = await ask(draft, { operationId: OP, invocationId: 'inv-2' })
+  assert.equal(replay.result?.schema, 'lattice.operation_receipt.v1', 'replay answers the receipt, no second write')
+  const changed = await ask({ ...draft, goal: { ...draft.goal, purpose: 'other' } }, ids)
+  assert.equal(changed.result?.status, 'collision')
+  assert.equal((await lookup()).invocationId, 'inv-1', 'the original binding stays')
+})
