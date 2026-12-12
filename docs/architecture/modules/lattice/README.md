@@ -129,7 +129,9 @@ flowchart LR
   Ext -->|"facade.ownerTask / facade.link (L20)"| Facade
   Sched["Body scheduler + registry (BotScheduler, BotRegistry removal hook)"] -->|"runLattice(from, projectId, args) → facade.run as owner Bot, waitForCompletion only on condition add (L21)"| Facade
   Ext -->|"facade.chart / facade.charts (read)"| Facade
-  Core -->|"root ownerTask: confined args, LATTICE_SEAT_ID=owner"| OwnerTask -->|"lattice CLI"| Cli
+  Core -->|"root ownerTask: confined args, LATTICE_SEAT_ID=owner, LATTICE_OPERATION_ID + LATTICE_INVOCATION_ID in env (L20)"| OwnerTask -->|"lattice CLI"| Cli
+  Core -->|"root ownerTaskReceipt: todo operation show --json, operation id only (L20)"| Cli
+  Core -->|"root ownerLinkState: read the record (L20)"| Rec
   Core -->|"root link: card is decision-driven"| Rec
   Core -->|"on blockers / unblock (L16-L17)"| Stops -->|"todo blockers --json; todo unblock (LATTICE_SEAT_ID=owner)"| Cli
   Nudge -->|"turns.read, claude.load, messages.send (L15, L26)"| CChan
@@ -175,7 +177,7 @@ flowchart LR
 
 ### L20 mutation evidence
 
-Design target for [parent dispatch and recovery](../runtime/lattice-child.md#l20-admission-and-recovery) and the [Approval Box extension](../approval-box-extension/README.md). The L20 row above describes today's wire. This design requires a new public Lattice CLI contract. It is unavailable in 0.125.0.
+Design target for [parent dispatch and recovery](../runtime/lattice-child.md#l20-admission-and-recovery) and the [Approval Box extension](../approval-box-extension/README.md). The child side is implemented on Lattice 0.126.0 (the public CLI contract: `lattice.operation_receipt.v1`, `todo operation show --json`); the parent dispatch (Molly) and the extension recovery (Delta) consume the child roots below.
 
 | Owner and function | Input → output and durable boundary |
 | --- | --- |
@@ -183,7 +185,7 @@ Design target for [parent dispatch and recovery](../runtime/lattice-child.md#l20
 | Molly, extension effect → parent → child | `ownerTask({projectId,operationId,args,input})` → durably fence the project and operation before sending, allocate a separate `invocationId` and add it to the child envelope. Keep the original binding across restart. Join a running call or observe its result. Never submit from an observation. A queue age alone must not discard an admitted operation. Keep the 120 s refresh and 60 s effect, IPC and child budgets. The direct CLI result stays unchanged. |
 | Flora, child → public CLI | Validate the envelope, keep `ownerTaskCheck`, the exact L20 allowlist and linked-card scope, then run under the project lock as `owner` with notices from `scheduler`. Identity travels separately from arguments and input. No caller-selected actor, seat MCP, HTTP, L21 or new command privilege. Dry runs produce no mutation receipt. |
 | Snow White, required public CLI write and read | Serialize by stable project, authenticated actor and opaque operation key. Bind the original invocation and a versioned fingerprint of verb, exact targets, semantic arguments and resolved input contents. Same binding returns status only. Different binding returns collision without replacing the original. No decision or answer text, argv or response copies in metadata, diagnostics or receipts. |
-| Flora, observation → Molly → Delta | Extension-only read `ownerTaskReceipt({projectId,operationId})` → `{projectId,operationId,invocationId,outcome}`, invocation null without a receipt. Recheck the authorized original binding and scope. Match project, operation, invocation and frozen action before advancing. Reads cannot create a chart, send a command again or deliver notices. |
+| Flora, observation → Molly → Delta | Extension-only read root `ownerTaskReceipt({projectId,operationId})` → `{projectId,operationId,invocationId,outcome,receipt}`: `outcome` is the CLI's `committed`, `refused`, `noop` or `collision`, else `unknown`; `invocationId` and `receipt` (the unchanged `lattice.operation_receipt.v1`, references only) are null without one. It runs `todo operation show --json` as the Owner actor with `LATTICE_OPERATION_ID` alone, takes no project lock (a read beside the project's writes, so a write in flight reads `unknown`), never runs on a missing chart (`unknown`) and fails 503 `LATTICE_UNAVAILABLE` when the CLI gives no answer (no evidence). The proof match against the frozen action is the consumer's. Recheck the authorized original binding and scope. Match project, operation, invocation and frozen action before advancing. Reads cannot create a chart, send a command again or deliver notices. |
 
 **Commit and recovery.** The product commits identity and an immutable reference atomically with each publication and preserves lookup through recovery and compaction. The authorized child sets both `LATTICE_OPERATION_ID` and `LATTICE_INVOCATION_ID` per mutation process. For read-only `todo operation show --json` in the same project and Owner context, set only `LATTICE_OPERATION_ID` of that pair. Never pass the key in argv. A receipt written by the child after the CLI returns would miss a crash between commit and reply.
 
@@ -208,7 +210,9 @@ For either edge path, match successor (`target`) first and predecessor (`after`)
 
 **Link observation.** Extension-only `ownerLinkState({projectId,plan,taskId})` returns the same target and `state` under existing link authorization. Read the authoritative L18 record without changing it. Only exact status `linked` proves association. A verified missing row gives `absent`, never proof of non-dispatch. Retained legacy rows, unavailable or mismatched reads give `unknown`. The current link reply can say `linked:true` while retaining a legacy row. Neither association nor the reply proves a chart mutation.
 
-**Implementation dependency.** Before enabling this path, agree the public CLI transport, fingerprint version, reference schema and follow-up completeness with the product owner, release and consume that contract, and align both child protocols, parent persistence and extension recovery. Verify lost replies at both sides of commit, including a note on an unchanged card and interrupted backchain. Existing results and internal transaction IDs cannot resolve a caller key.
+**Child roots (0.126.0).** `ownerTask` takes optional `operationId` (UUID) and `invocationId` (1-128 printable ASCII) as a pair, both or neither (else `LATTICE_INVALID`); they reach the CLI only as `LATTICE_OPERATION_ID` / `LATTICE_INVOCATION_ID` in the environment with `LATTICE_SEAT_ID=owner`, never in argv or input, and `ownerTaskCheck` is unchanged. `ownerLinkState({projectId,plan,taskId})` → `{projectId,plan,taskId,state}` reads the L18 record without changing it: exact status `linked` → `linked`, no row → `absent`, any legacy status → `unknown`. Both new roots are reads: the facade and IPC must list them with the reads, not on a write lane (Molly).
+
+**Implementation dependency (remaining).** The CLI contract is released; before enabling this path, align the public CLI transport, fingerprint version, reference schema and follow-up completeness with the product owner, release and consume that contract, and align both child protocols, parent persistence and extension recovery. Verify lost replies at both sides of commit, including a note on an unchanged card and interrupted backchain. Existing results and internal transaction IDs cannot resolve a caller key.
 
 ### L21 completion
 
@@ -493,7 +497,9 @@ Input: one `lattice.todo_display_open_result.v1` (K3, a457; the 0.112.0 compact 
 | `blockers` | `{}` | `bellteam.lattice-blockers.v1` |
 | `history` | `{projectId, before: string|null, limit: 1-100}` (a457; `before` = a previous `next`, opaque, at most 512 characters) | `bellteam.lattice-history.v1` `{projectId, at, state, closed, members, cards, next}` (L24); a read, it runs beside writes |
 | `link` | `{projectId, plan, taskId}` | `{schema:'bellteam.lattice-link.v1', projectId, plan, taskId, linked:true}` (L20) |
-| `ownerTask` | `{projectId, args, input}` (no `from`) | as `run`: `{exitCode, result, stdout, stderr}`; refusal `LATTICE_OWNER_TASK_REFUSED` (L20) |
+| `ownerTask` | `{projectId, args, input, operationId?, invocationId?}` (no `from`; the two ids come as a pair, L20) | as `run`: `{exitCode, result, stdout, stderr}`; refusal `LATTICE_OWNER_TASK_REFUSED` (L20) |
+| `ownerTaskReceipt` | `{projectId, operationId}` (extension only; a read) | `{projectId, operationId, invocationId: string\|null, outcome: 'committed'\|'refused'\|'noop'\|'unknown'\|'collision', receipt: object\|null}` (L20 mutation evidence) |
+| `ownerLinkState` | `{projectId, plan, taskId}` (extension only; a read) | `{projectId, plan, taskId, state: 'linked'\|'absent'\|'unknown'}` (L20 link observation) |
 | `unblock` | `{projectId, stopId}` (24 hex) | `{schema:'bellteam.lattice-unblock.v1', projectId, stopId, outcome:'removed'\|'already-gone'\|'refused', code?, reason?}` |
 
 Snapshot validation (`validateLatticeResult`, both ends) accepts `phases` and `history` (a457) and card `phase` / `parent` / `doneAt` / `archived` / `counted` / `waiters` / `addedBy` (2026-11-28; `connections` and `externals` follow the same rule) as optional keys, so a body with this validator takes both older and newer children. A child that sends them, or the `history` root method (a457), needs a body with this validator: they ship together in one body train (the builtin child follows the body image), never as a module-only exchange onto an older body.

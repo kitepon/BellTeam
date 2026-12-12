@@ -319,10 +319,29 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       return { schema: 'bellteam.lattice-blockers.v1', at: iso(now()), blockers: rows, unreadCharts: unreadCharts.sort() }
     },
     // Owner-task port (L20; Approval Box extension): the Owner actor, confined to decision tasks and cards `link` registered. Notices go out as 'scheduler' like L17.
-    ownerTask: async ({ projectId, args, input }, effect) => {
+    // operationId + invocationId (L20 evidence) reach the CLI only as environment, never in argv or input.
+    ownerTask: async ({ projectId, args, input, operationId, invocationId }, effect) => {
       const record = await cli.readOwnerRecord()
       ownerTaskCheck(args, input, (plan, task) => record[`${projectId}/${plan}/${task}`]?.status === 'linked')
-      return locked(projectId, () => runOnce({ from: 'owner', sender: 'scheduler', projectId, args, input }, effect))
+      const ids = operationId === undefined ? {} : { LATTICE_OPERATION_ID: operationId, LATTICE_INVOCATION_ID: invocationId }
+      return locked(projectId, () => runOnce({ from: 'owner', sender: 'scheduler', projectId, args, input, ids }, effect))
+    },
+    // L20 receipt lookup (extension only): a read beside the project's writes, so no lock; it never creates a chart and never sends a command again.
+    // The CLI keys the receipt by project, the Owner actor and the operation; the same call sees a write still in flight as `unknown`.
+    ownerTaskReceipt: async ({ projectId, operationId }) => {
+      const out = { projectId, operationId, invocationId: null, outcome: 'unknown', receipt: null }
+      if (!await cli.exists(projectId)) return out
+      const result = await cli.run({ id: projectId, args: ['todo', 'operation', 'show', '--json'], env: { LATTICE_SEAT_ID: 'owner', LATTICE_OPERATION_ID: operationId }, input: null })
+      if (result.exitCode !== 0) throw latticeError('LATTICE_UNAVAILABLE', 503)
+      const receipt = parse(result.stdout)
+      if (receipt?.schema !== 'lattice.operation_receipt.v1' || receipt.operationId !== operationId || receipt.projectId !== projectId) return out
+      const outcome = ['committed', 'refused', 'noop', 'collision'].includes(receipt.status) ? receipt.status : 'unknown'
+      return { ...out, invocationId: typeof receipt.invocationId === 'string' ? receipt.invocationId : null, outcome, receipt }
+    },
+    // L20 link observation (extension only): exact status `linked` proves association; no row is `absent`; a legacy row is `unknown`.
+    ownerLinkState: async ({ projectId, plan, taskId }) => {
+      const row = (await cli.readOwnerRecord())[`${projectId}/${plan}/${taskId}`]
+      return { projectId, plan, taskId, state: !row ? 'absent' : row.status === 'linked' ? 'linked' : 'unknown' }
     },
     // Marks a card decision-driven (L20): the Owner-lane hand-over skips it. A card that is not a decision task must exist in lane owner.
     link: async ({ projectId, plan, taskId }, effect) => {
@@ -357,7 +376,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       return answer(unblockOutcome({ exitCode: result.exitCode, out, err: parse(result.stderr) }))
     }),
   }
-  async function runOnce({ from, sender = from, projectId, args, input, name }, effect, read = false) {
+  async function runOnce({ from, sender = from, projectId, args, input, name, ids = {} }, effect, read = false) {
     if (isPlanList(args) && name === undefined && input == null) {
       if (!read) await mustExist(projectId)
       const [{ content, projection }] = await syncAll([projectId], effect)
@@ -389,7 +408,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     if (!read) await codeCharts.maintain(projectId)
     // Owner 2026-11-28 (six charts renamed 'x'): a name given with a command only names a chart this command makes; an existing chart is renamed by `args: []` + name alone.
     const existed = !naming || await cli.exists(projectId)
-    const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from }, input })
+    const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...ids }, input })
     // The name is set once the chart exists, so a refused command never leaves a named empty chart (K4).
     if (naming && !existed && result.exitCode === 0 && await cli.exists(projectId)) await cli.setName(projectId, name, from)
     // Lattice prints refusals (lattice.cli_error.v2: code, detail.pointer, detail.next_action) on stderr; they reach the seat as result.
