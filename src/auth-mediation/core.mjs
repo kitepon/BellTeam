@@ -11,14 +11,15 @@ import { planRun, startRun, stopRuns } from './run.mjs'
 import { HTTP_STREAM_MAX_SECONDS, pipeHttpStream } from './httpstream.mjs'
 import { sshIdentity, sshSign } from './sshkey.mjs'
 import { sendMail } from './mail.mjs'
-import { createDirectEntry } from './direct-entry.mjs'
+import { createPublicKey } from 'node:crypto'
+import { createDirectEntry, entryKey, validEntry } from './direct-entry.mjs'
 import { LIMITS, listFolders, openImap, readFolder, sortMessage } from './imap.mjs'
 
 const NOT_REGISTERED = 'This command is not registered.'
 const refuse = message => Object.assign(new Error(message), { code: 'RUN_REFUSED' })
 // A reason the caller may see (a server's status code or one of our fixed words): never a value from the item or the request.
 const SAFE_DETAIL = /^(?:unknown|smtp [2-5]\d\d|imap (?:NO|BAD|BYE)|token \d{3}|token request|no AUTH PLAIN|no archive folder|no MOVE|no such message|keywords do not persist|uidvalidity|connect|timeout|connection|io|item|request|keywords|nothing|date|control|q|id|labels|max_results|page_token|format|action)$/u
-const ENTRY_ONLY = ['grant', 'revoke', 'import'], DECISION_KEYS = ['id', 'role', 'record', 'need', 'reason']
+const ENTRY_ONLY = ['grant', 'revoke', 'import', 'entry.register', 'entry.remove'], DECISION_KEYS = ['id', 'role', 'record', 'need', 'reason']
 const REFUSALS = { stopped: 'This command is stopped by the operator.', denied: 'This command is not permitted.' }
 
 // store: {read, write}; items: createItemCache; audit: line => Promise; roots: () => {botId: absoluteRoot}.
@@ -84,13 +85,22 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     else if (verb === 'stop') { if (!policy.stopped.includes(args.command)) policy.stopped.push(args.command) }
     else if (verb === 'resume') policy.stopped = policy.stopped.filter(c => c !== args.command)
     else if (verb === 'entry.set') { if (!/^\/[^\0]{1,4095}$/u.test(args.path) || !/^[a-f0-9]{64}$/u.test(args.sha256)) return { outcome: 'error', error: 'entry.set needs an absolute path and a sha256.' }; policy.entry = { path: args.path, sha256: args.sha256 } }
-    else if (verb === 'flush') { items.flush(args.command); return { outcome: 'ok' } }
+    else if (verb === 'entry.pubkey') { // the key the provider extension pins; public, so any administrator may read it
+      if (!entryDeps?.serverKey) return { outcome: 'error', error: 'Direct entry is not configured.' }
+      const der = createPublicKey(entryDeps.serverKey).export({ type: 'spki', format: 'der' })
+      return { outcome: 'ok', lines: ['spki ' + der.toString('base64'), 'raw ' + der.subarray(-32).toString('base64')] }
+    } else if (verb === 'entry.register' || verb === 'entry.remove') {
+      const registration = verb === 'entry.register' ? validEntry(args) : args.device && args.account && args.field ? { key: entryKey(args) } : null
+      if (!registration?.key) return { outcome: 'error', error: 'entry needs device, account, field' + (verb === 'entry.register' ? ', an https origin, user, label and an Ed25519 device_key.' : '.') }
+      policy.direct_entries ??= {}
+      if (verb === 'entry.register') policy.direct_entries[registration.key] = registration.value
+      else delete policy.direct_entries[registration.key]    } else if (verb === 'flush') { items.flush(args.command); return { outcome: 'ok' } }
     else if (verb === 'show') return { outcome: 'ok', policy }
     else if (verb === 'import') { const out = importV1(policy, args.policy, args.host); Object.assign(policy, out.policy); result = { count: out.count } }
     else return { outcome: 'error', error: 'Unknown verb.' }
     await store.write(policy)
     if (args.command) items.flush(args.command)
-    record(base(), verb, { target: args.bot ?? args.unit, expires: args.expires, grant_cwd: args.cwd, decision, entry: verb === 'entry.set' ? policy.entry : undefined })
+    record(base(), verb, { target: args.bot ?? args.unit ?? (args.device && entryKey(args)), expires: args.expires, grant_cwd: args.cwd, decision, entry: verb === 'entry.set' ? policy.entry : undefined })
     return { outcome: 'ok', ...result }
   }
   // Key use: the module uses the key inside itself and returns only the result (wrap or unwrap). Caller = the unit of the caller socket the relay named.

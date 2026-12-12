@@ -96,6 +96,22 @@ test('cancellation and loss: before selection nothing is spent; after the approv
   assert.deepEqual(await s2, { status: 'unavailable' }); assert.equal(u.reads.length, 0)
 })
 
+test('enrollment: the pin is public and admin only; register and remove need the entry program with a decision once it is set, and refuse any bad shape', async () => {
+  const dev = generateKeyPairSync('ed25519'), good = { device: 'mac-1', account: 'qa-main', field: 'password', origin: 'https://example.test', user: 'qa@example.test', label: 'QA account', device_key: pubPem(dev) }
+  const t = setup(); t.store.policy.admins = ['bot-admin']
+  assert.equal((await t.core.admin('bot-a', 'entry.pubkey')).outcome, 'denied')
+  const pin = await t.core.admin('bot-admin', 'entry.pubkey'); assert.equal(pin.outcome, 'ok')
+  assert.equal(Buffer.from(pin.lines[1].slice(4), 'base64').compare(server.publicKey.export({ type: 'spki', format: 'der' }).subarray(-32)), 0)
+  for (const bad of [{ origin: 'http://example.test' }, { origin: 'https://example.test/path' }, { origin: 'https://EXAMPLE.test' }, { device: 'A B' }, { label: '' }, { user: 'a\nb' }, { device_key: pubPem(generateKeyPairSync('ec', { namedCurve: 'prime256v1' })) }, { device_key: 'nope' }])
+    assert.equal((await t.core.admin('bot-admin', 'entry.register', { ...good, ...bad })).outcome, 'error', JSON.stringify(bad))
+  assert.equal((await t.core.admin('bot-a', 'entry.register', good)).outcome, 'denied')
+  assert.equal((await t.core.admin('bot-admin', 'entry.register', good)).outcome, 'ok')
+  assert.equal(t.store.policy.direct_entries[KEY].origin, 'https://example.test'); assert.ok(!JSON.stringify(t.lines).includes('BEGIN PUBLIC'))
+  assert.equal((await t.core.admin('bot-admin', 'entry.remove', good)).outcome, 'ok'); assert.equal(t.store.policy.direct_entries[KEY], undefined)
+  t.store.policy.entry = { path: '/x', sha256: 'a'.repeat(64) }
+  assert.equal((await t.core.admin('bot-admin', 'entry.register', good)).outcome, 'denied') // after the entry program is set, registration only comes from it with a decision record
+})
+
 test('the wire carries only three IDs and a status', () => {
   const ctx = { generation: 'g1' }, ok = { ...TUPLE, botId: 'bot-a', via: 'mcp' }
   validateAuthMediationRequest('direct-entry', ok, ctx)
