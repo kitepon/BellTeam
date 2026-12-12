@@ -25,7 +25,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         status.text = String(localized: "接続しています…")
         Task { @MainActor in
             do {
-                guard let record = try DirectEntryEnrollment.load() else { throw DirectEntrySession.Failure.notEnrolled }
+                guard let record = try DirectEntryEnrollment.load() else { return showEnrollment { [weak self] in self?.finish(.userCanceled) } }
                 let session = try DirectEntrySession(record: record, services: serviceIdentifiers)
                 self.session = session
                 status.text = String(localized: "\(try await session.list()) を入力しますか？")
@@ -36,7 +36,12 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
 
     /// First screen when the user enables the provider in Settings: shows the device key to register and takes the one-time enrollment.
     override func prepareInterfaceForExtensionConfiguration() {
-        let enrollment = EnrollmentViewController { [weak self] in self?.extensionContext.completeExtensionConfigurationRequest() }
+        showEnrollment { [weak self] in self?.extensionContext.completeExtensionConfigurationRequest() }
+    }
+
+    /// Also shown from the first autofill request: iOS only opens the configuration UI from some Settings flows.
+    private func showEnrollment(done: @escaping () -> Void) {
+        let enrollment = EnrollmentViewController(done: done)
         addChild(enrollment); enrollment.view.frame = view.bounds; enrollment.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(enrollment.view); enrollment.didMove(toParent: self)
     }
