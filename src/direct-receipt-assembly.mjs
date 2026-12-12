@@ -3,7 +3,7 @@ import { directEnvelope, userEnvelope } from './messenger.mjs'
 import { normalInputPending } from './conversation-channel.mjs'
 import { diagnosticCauseCodes, diagnosticFailureDetails, failureCode } from './diagnostic-report-context.mjs'
 import { mcpRequestContext, sendOutcomeUnknown } from './mcp-request-context.mjs'
-import { returnedExecutionError } from './execution-error.mjs'
+import { returnedExecutionError, returnedExecutionFailure } from './execution-error.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 
@@ -37,6 +37,7 @@ export function directFailureReport(error, context) {
   const request = mcpRequestContext(error)
   const pending = normalInputPending(error)
   const execution = returnedExecutionError(error?.executionError)
+  const executionFailure = context?.accepted === true && context.stage === 'status' && returnedExecutionFailure(error?.execution_failure)
   const boundPending = pending && context && pending.deliveryId === context.delivery_id && pending.botId === context.target
   return { code: stageCode(error, context), module: 'conversation', diagnostic_log: JSON.stringify({
     delivery_id: /^[a-f0-9-]{36}$/u.test(context?.delivery_id ?? '') ? context.delivery_id : null,
@@ -49,6 +50,7 @@ export function directFailureReport(error, context) {
     outcome: request?.outcome ?? null,
     // BugHub 7681ba25 b740c850 3beb1932 95f155b7: the cause was null for every delivery stage; the Aiterm error captureMcpError already cleaned (no inputs, no secrets) names it.
     mcp_error: returnedMcpError(error),
+    ...(executionFailure ? { execution_failure: executionFailure } : {}),
     // BugHub 8c23f7cd: an agent_launch whose answer was lost has no text (private tool); its error type and known-cause tokens name the kind.
     failure: diagnosticFailureDetails(error),
     ...(context?.evidence && error?.code === 'BOT_LAUNCH_FAILED' ? { evidence: context.evidence, evidence_code: /^[A-Z][A-Z0-9_]{2,63}$/u.test(context.evidence_code ?? '') ? context.evidence_code : null, evidence_effect: ['not_started', 'possible'].includes(context.evidence_effect) ? context.evidence_effect : null, remote_proof: context.remote_proof === true } : {}),
