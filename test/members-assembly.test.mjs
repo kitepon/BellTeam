@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { BotScheduler } from '../src/scheduler.mjs'
+import { createLatticeFacade } from '../src/lattice-facade.mjs'
 import test from 'node:test'
 import { createMembersAssembly, syncMembersDocs } from '../src/members-assembly.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
@@ -151,9 +153,9 @@ test('the terminal workspace watch refreshes bound profiles, hydrates a new gene
 })
 
 // a164 (lattice README L21): the parent adds the Lattice 接続 right after a save that carries `connect`; members never calls Lattice.
-test('a164: set_schedule with connect adds the 接続 for a new schedule or a changed connect only; a failed add removes a created schedule', async () => {
+test('a164: set_schedule with connect adds the 接続 for a new schedule or a changed connect only; a refused add removes a created schedule', async () => {
   const calls = []
-  let added = { ok: true }, scheduler = null
+  let added = { exitCode: 0 }, scheduler = null
   const row = (id, connect) => ({ id, name: 'ci', kind: 'cron', expression: '* * * * *', command: 'x', lastRunAt: null, nextRunAt: null, revision: 1, connect })
   const connect = { project: 'bellteam', plan: 'plan-a', task: 'task-b' }
   const assembly = createMembersAssembly({ root: '/synthetic', membersAdmission: new MembersAdmission(), membersAuthorization: createMembersOwnerAuthorization(),
@@ -169,7 +171,11 @@ test('a164: set_schedule with connect adds the 接続 for a new schedule or a ch
   // Startup window: no scheduler yet -> refused before the save.
   await assert.rejects(assembly.bots.setSchedule('bot-test', { kind: 'cron', command: 'x', connect }), { code: 'SCHEDULE_CONNECT_FAILED' })
   assert.deepEqual(calls, [])
-  scheduler = { runLattice: async (from, project, args) => { lattice.push([from, project, args]); return added } }
+  const facade = createLatticeFacade({ controller: { async request(method, { from, projectId, args }) {
+    lattice.push([from, projectId, args])
+    return added
+  } } })
+  scheduler = new BotScheduler({ lattice: () => facade })
   const saved = await assembly.bots.setSchedule('bot-test', { kind: 'cron', command: 'x', connect })
   assert.equal(saved.id, 'sch-new')
   assert.deepEqual(lattice.at(-1), ['bot-test', 'bellteam', ['todo', 'connect', 'condition', 'add', '--plan', 'plan-a', '--task', 'task-b', '--to', 'schedule:sch-new', '--reason', 'ci']])
@@ -177,7 +183,10 @@ test('a164: set_schedule with connect adds the 接続 for a new schedule or a ch
   await assembly.bots.setSchedule('bot-test', { id: 'sch-old', enabled: false }) // the scheduler's own disable: no connect in the input
   await assembly.bots.setSchedule('bot-test', { id: 'sch-old', kind: 'cron', command: 'x', connect }) // an editor echoing the same connect back: Lattice would reopen a settled 接続
   assert.deepEqual(lattice, [])
-  calls.length = 0; added = { ok: false, reason: 'CONNECTION_INVALID' }
+  calls.length = 0; added = { exitCode: null, result: { code: 'LATTICE_WRITE_PENDING' } }
+  await assert.rejects(assembly.bots.setSchedule('bot-test', { kind: 'cron', command: 'x', connect }), { code: 'SCHEDULE_CONNECT_FAILED', message: /LATTICE_WRITE_PENDING.*schedule:sch-new/ })
+  assert.deepEqual(calls, ['schedules.set'])
+  calls.length = 0; added = { exitCode: 1, result: { code: 'CONNECTION_INVALID' } }
   await assert.rejects(assembly.bots.setSchedule('bot-test', { kind: 'cron', command: 'x', connect }), { code: 'SCHEDULE_CONNECT_FAILED' })
   assert.deepEqual(calls, ['schedules.set', 'schedules.remove'])
   calls.length = 0; lattice.length = 0

@@ -61,7 +61,7 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
         if (job.answered) { queue.splice(i, 1); continue }
         if (busyLanes.has(job.lane)) { i++; continue }
         queue.splice(i, 1)
-        if (!job.pending && now() - job.queuedAt > waitMs) { job.reject(refuse('QUEUE_WAIT_EXPIRED', job.method)); continue }
+        if (!job.waitForCompletion && !job.pending && now() - job.queuedAt > waitMs) { job.reject(refuse('QUEUE_WAIT_EXPIRED', job.method)); continue }
         busyLanes.add(job.lane); job.sent = true
         const finish = () => { busyLanes.delete(job.lane); pump() }
         const sendJob = params => {
@@ -83,11 +83,11 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
   }
 
   // A seat run that writes nothing (Flora's classifier, shared with the child) is a read too.
-  const call = (method, params) => READS.has(method) || method === 'run' && latticeRunReads(params) ? send(method, params) : new Promise((resolve, reject) => {
+  const call = (method, params, waitForCompletion = false) => READS.has(method) || method === 'run' && latticeRunReads(params) ? send(method, params) : new Promise((resolve, reject) => {
     const queue = queues[BACKGROUND.has(method) ? 'background' : 'seat']
-    const job = { method, params, lane: latticeWriteLane(method, params), queuedAt: now(), sent: false, answered: false, timer: null,
+    const job = { method, params, waitForCompletion, lane: latticeWriteLane(method, params), queuedAt: now(), sent: false, answered: false, timer: null,
       resolve: value => { late(job, { value }); job.answered = true; clearTimer(job.timer); resolve(value) }, reject: error => { late(job, { error }); job.answered = true; clearTimer(job.timer); reject(error) } }
-    if (method === 'run') job.timer = setTimer(() => {
+    if (method === 'run' && !waitForCompletion) job.timer = setTimer(() => {
       if (job.answered) return
       // A queued seat write is answered PENDING and stays queued: dropping it made the caller redo it by hand (a292); the answer is the caller's, the write still lands.
       if (job.sent) job.answered = true; else job.pending = true
@@ -159,8 +159,8 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
     chart: projectId => call('chart', { projectId }),
     // One page of the closed trees' finished cards (README L24, a457); before = a previous page's `next` or null, limit 1-100.
     history: ({ projectId, before = null, limit = 50 }) => call('history', { projectId, before, limit }),
-    async run({ from, projectId, args, input = null, name }) {
-      const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }) })
+    async run({ from, projectId, args, input = null, name }, { waitForCompletion = false } = {}) {
+      const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }) }, waitForCompletion)
       // The run may have written the chart; its subscribers get the new snapshot now, not at the next tick.
       if (subscribers.has(projectId)) void call('refresh', { projectIds: [projectId] }).then(result => publish(result?.snapshots), () => {})
       return value

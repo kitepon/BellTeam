@@ -161,6 +161,27 @@ function slowChild(now = Date.now, onLate = null) {
 }
 const writeRun = (f, step) => f.facade.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', step] })
 
+test('L21 waits through queue and answer bounds and returns one add result without late delivery', async () => {
+  let clock = 0
+  const late = []
+  const f = slowChild(() => clock, event => late.push(event))
+  const first = writeRun(f, 'note')
+  const add = f.facade.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'connect', 'condition', 'add'] }, { waitForCompletion: true })
+  assert.equal(f.bounds().length, 1)
+  clock = QUEUE_WAIT_MS + 1
+  f.bounds()[0].run()
+  assert.equal((await first).result.code, 'LATTICE_WRITE_PENDING')
+  assert.deepEqual(f.sent, ['note'])
+  f.finish[0]()
+  await tick()
+  const result = { exitCode: 0, result: { unchanged: true } }
+  f.finish[1](result)
+  assert.equal(await add, result)
+  await tick()
+  assert.deepEqual(f.sent, ['note', 'connect'])
+  assert.deepEqual(late.map(event => event.args[1]), ['note'])
+})
+
 test('a sent seat write unanswered at the answer bound resolves PENDING; the slot stays with the child until it finishes', async () => {
   const f = slowChild()
   const first = writeRun(f, 'note'), second = writeRun(f, 'start')
