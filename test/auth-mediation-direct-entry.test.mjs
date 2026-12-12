@@ -3,6 +3,7 @@ import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import { createAuthCore } from '../src/auth-mediation/core.mjs'
 import { createProviderClient, serviceOrigin } from '../src/auth-mediation/direct-entry.mjs'
+import { authMediationToolHandlers, authMediationTools } from '../src/auth-mediation/mcp.mjs'
 import { createItemCache } from '../src/auth-mediation/items.mjs'
 import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
 import { validateAuthMediationRequest, validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
@@ -119,4 +120,13 @@ test('the wire carries only three IDs and a status', () => {
     assert.throws(() => validateAuthMediationRequest('direct-entry', { ...ok, ...extra }, ctx))
   validateAuthMediationResult('direct-entry', { status: 'entered' })
   for (const bad of [{ status: 'ok' }, { status: 'entered', detail: 'x' }]) assert.throws(() => validateAuthMediationResult('direct-entry', bad))
+})
+
+test('seat tool: listed with three registered IDs only; the Bot ID comes from the transport, nothing else reaches the facade, no facade means unavailable and never exec', async () => {
+  const tool = authMediationTools((properties, required = []) => ({ type: 'object', properties, required })).find(t => t.name === 'auth_direct_entry')
+  assert.deepEqual(Object.keys(tool.inputSchema.properties), ['device', 'account', 'field']); assert.deepEqual(tool.inputSchema.required, ['device', 'account', 'field'])
+  let seen = null, execCalled = false
+  const out = await authMediationToolHandlers.auth_direct_entry({ args: { ...TUPLE, botId: 'bot-evil', url: 'https://x.test', text: 'x' }, from: 'bot-a', authDirectEntry: input => { seen = input; return { status: 'denied' } }, authExec: () => { execCalled = true } })
+  assert.deepEqual(seen, { botId: 'bot-a', ...TUPLE }); assert.deepEqual(out, { status: 'denied' }); assert.equal(execCalled, false)
+  assert.deepEqual(await authMediationToolHandlers.auth_direct_entry({ args: TUPLE, from: 'bot-a', authExec: () => { execCalled = true } }), { status: 'unavailable' }); assert.equal(execCalled, false)
 })
