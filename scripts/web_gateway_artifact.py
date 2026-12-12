@@ -260,6 +260,7 @@ BUSINESS_FILES = {
         'src/approval-box-extension/core.mjs',
         'src/approval-box-extension/entitlement.mjs',
         'src/approval-box-extension/link-plan.mjs',
+        'src/approval-box-extension/operations.mjs',
         'src/approval-box-extension/origin-view.mjs',
         'src/approval-box-extension/owner-lane.mjs',
         'src/module-ipc.mjs',
