@@ -239,7 +239,8 @@ flowchart TD
   Restart["retireSeatWork(bot): job.seatClosing = true"] --> Close["pty_close issued"]
   Close --> Wait["wait process ends"]
   Wait --> Out{"waitOutcome"}
-  Out --> |"closed or none, job.seatClosing"| Stop["waitForTurnCompletion throws BOT_STOPPED; no diagnostic"]
+  Out --> |"closed or none, job.seatClosing"| Stop["waitForTurnCompletion marks the job stopped, then throws BOT_STOPPED"]
+  Stop --> Status["submit emits stopped without unknown tracking; native release still follows confirmed closure"]
   Out --> |"other"| Fail["existing tracking failure + diagnostic"]
 ```
 
