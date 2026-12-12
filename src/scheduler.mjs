@@ -355,14 +355,24 @@ export class BotScheduler {
 
   // Lattice write through the parent facade. Never throws: ok=false covers no facade, a refusal, and an unsent or still-pending write.
   async runLattice(from, projectId, args) {
+    const add = args[0] === 'todo' && args[1] === 'connect' && args[2] === 'condition' && args[3] === 'add'
     try {
       const facade = this.lattice?.()
-      if (!facade) return { ok: false, reason: 'LATTICE_UNAVAILABLE' }
-      const value = await facade.run({ from, projectId, args })
+      if (!facade) return add ? { ok: false, reason: 'LATTICE_UNAVAILABLE', outcome: 'not_accepted' } : { ok: false, reason: 'LATTICE_UNAVAILABLE' }
+      const params = { from, projectId, args }
+      const value = add ? await facade.run(params, { waitForCompletion: true }) : await facade.run(params)
       const code = value?.result?.code
       if (value?.exitCode === 0 && code !== 'LATTICE_WRITE_PENDING') return { ok: true, value }
+      if (add) {
+        const refused = Number.isInteger(value?.exitCode) && value.exitCode !== 0 && code !== 'LATTICE_WRITE_PENDING'
+        return { ok: false, reason: code ?? (refused ? `exit ${value.exitCode}` : 'LATTICE_RESULT_MISSING'), outcome: refused ? 'not_accepted' : 'unknown' }
+      }
       return { ok: false, reason: code ?? `exit ${value?.exitCode}`, value }
-    } catch (error) { return { ok: false, reason: error.code ?? error.message } }
+    } catch (error) {
+      const reason = error?.code ?? error?.message ?? String(error)
+      if (!add) return { ok: false, reason }
+      return { ok: false, reason, outcome: error?.cause === 'CHILD_NOT_ACCEPTED' ? 'not_accepted' : 'unknown' }
+    }
   }
 
   // The task's lane Bot only (never the Owner); the schedule's owner when the lane is not a Bot.
