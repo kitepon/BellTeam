@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T06:29:53Z",
-  "expiresAt": "2026-12-19T06:29:53Z",
+  "publishedAt": "2026-12-12T09:20:16Z",
+  "expiresAt": "2026-12-19T09:20:16Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "c9e0cf80bce31c72021521f89c39b6001c11e135",
-      "versionId": "sha256:68613f345d9b274b8d324776b556292c3be89cd736ec8a460ae5059a1dbd492e",
+      "sourceCommit": "abee90407db6a4f409509276a31fa4e704d6b85d",
+      "versionId": "sha256:435fade7d0a7f0ccdea9c14ce66b4baee2f9a2e48117c9d34132a53b1ef9aa53",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:68613f345d9b274b8d324776b556292c3be89cd736ec8a460ae5059a1dbd492e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:435fade7d0a7f0ccdea9c14ce66b4baee2f9a2e48117c9d34132a53b1ef9aa53"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "送信前に端末の本人性を一時的に確認できなかった場合、稼働中の同じ端末に限り一度だけ再送します。",
-        "工程表の拡大に伴う固定上限を取り除いた Lattice 0.124.3 に更新します。"
+        "工程への接続処理が続いている予約を保持します。結果が不明な場合は予約IDを知らせます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "c9e0cf80bce31c72021521f89c39b6001c11e135",
-      "versionId": "sha256:68613f345d9b274b8d324776b556292c3be89cd736ec8a460ae5059a1dbd492e",
+      "sourceCommit": "abee90407db6a4f409509276a31fa4e704d6b85d",
+      "versionId": "sha256:435fade7d0a7f0ccdea9c14ce66b4baee2f9a2e48117c9d34132a53b1ef9aa53",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:68613f345d9b274b8d324776b556292c3be89cd736ec8a460ae5059a1dbd492e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:435fade7d0a7f0ccdea9c14ce66b4baee2f9a2e48117c9d34132a53b1ef9aa53"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,14 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "送信前に端末の本人性を一時的に確認できなかった場合、稼働中の同じ端末に限り一度だけ再送します。",
-        "工程表の拡大に伴う固定上限を取り除いた Lattice 0.124.3 に更新します。"
+        "工程への接続処理が続いている予約を保持します。結果が不明な場合は予約IDを知らせます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "524822e76f01081bf6c075cfb69c273a8d14e7c4",
-      "versionId": "39b8e53aca078f34935d08dfcaaba2ce71467864b0e2a88990122907acbbb7c6",
+      "sourceCommit": "7e5b45f3004a73a4a8264f44a11aea6fc803b36a",
+      "versionId": "c318e9742914ac75a71f1f6b9d03e988b4a5039cda8ce05388455c27bc123220",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -760,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T060912Z/lattice-524822e76f01081bf6c075cfb69c273a8d14e7c4-linux-amd64.tar.gz",
-          "bytes": 15444916,
-          "sha256": "39b8e53aca078f34935d08dfcaaba2ce71467864b0e2a88990122907acbbb7c6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T091853Z/lattice-7e5b45f3004a73a4a8264f44a11aea6fc803b36a-linux-amd64.tar.gz",
+          "bytes": 15445709,
+          "sha256": "c318e9742914ac75a71f1f6b9d03e988b4a5039cda8ce05388455c27bc123220"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T060912Z/lattice-524822e76f01081bf6c075cfb69c273a8d14e7c4-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10806,
-          "sha256": "f9868b02c0fa4d4f3f85f3e1eb6a8a7972fa5672bdfef84d00ee2830cbcf4c4c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T091853Z/lattice-7e5b45f3004a73a4a8264f44a11aea6fc803b36a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10853,
+          "sha256": "dfc0e7b5d055663155f56c69e40b4213aa6761dda639aaaccc631cdf5f8def7b"
         },
-        "signerCommit": "524822e76f01081bf6c075cfb69c273a8d14e7c4"
+        "signerCommit": "7e5b45f3004a73a4a8264f44a11aea6fc803b36a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -781,13 +779,13 @@
         }
       },
       "changes": [
-        "工程表の拡大に伴う固定上限を取り除いた Lattice 0.124.3 に更新します。"
+        "新しい工程種別を読み取れるLattice 0.125.0を導入します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "524822e76f01081bf6c075cfb69c273a8d14e7c4",
-      "versionId": "dbb561f5e5ef478fa204af0edf095a136222e46451f0d65f3a45184f1ce918ce",
+      "sourceCommit": "7e5b45f3004a73a4a8264f44a11aea6fc803b36a",
+      "versionId": "fa9c7ed00aacd89374aba8488196a21a5909aee27bdbd119a5f3ab2118c96d3a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -795,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T060912Z/lattice-524822e76f01081bf6c075cfb69c273a8d14e7c4-linux-arm64.tar.gz",
-          "bytes": 15444919,
-          "sha256": "dbb561f5e5ef478fa204af0edf095a136222e46451f0d65f3a45184f1ce918ce"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T091853Z/lattice-7e5b45f3004a73a4a8264f44a11aea6fc803b36a-linux-arm64.tar.gz",
+          "bytes": 15445701,
+          "sha256": "fa9c7ed00aacd89374aba8488196a21a5909aee27bdbd119a5f3ab2118c96d3a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T060912Z/lattice-524822e76f01081bf6c075cfb69c273a8d14e7c4-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10708,
-          "sha256": "b0e5a75d36cc56f99bf35f76be775aa5e1bdf3551084b050e9402996ba95c45a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T091853Z/lattice-7e5b45f3004a73a4a8264f44a11aea6fc803b36a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10904,
+          "sha256": "4bc96772855ccb1f0c4b5ecb970254c07340fbe05fec48d4a5eb5990a5f477be"
         },
-        "signerCommit": "524822e76f01081bf6c075cfb69c273a8d14e7c4"
+        "signerCommit": "7e5b45f3004a73a4a8264f44a11aea6fc803b36a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -816,7 +814,7 @@
         }
       },
       "changes": [
-        "工程表の拡大に伴う固定上限を取り除いた Lattice 0.124.3 に更新します。"
+        "新しい工程種別を読み取れるLattice 0.125.0を導入します。"
       ]
     },
     {
