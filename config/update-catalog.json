@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T05:50:41Z",
-  "expiresAt": "2026-12-19T05:50:41Z",
+  "publishedAt": "2026-12-12T06:29:53Z",
+  "expiresAt": "2026-12-19T06:29:53Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c",
-      "versionId": "5543fbb223a5deec7b83898312d04bd7b4905ab7b33c341aeaf9a13b2d2506c6",
+      "sourceCommit": "c9e0cf80bce31c72021521f89c39b6001c11e135",
+      "versionId": "2f169a14dd8f977a5af938b62619ca69cdfd952fd31756d815e3ca3d5459dd5a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035402Z/execution-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-amd64.tar.gz",
-          "bytes": 4079297,
-          "sha256": "5543fbb223a5deec7b83898312d04bd7b4905ab7b33c341aeaf9a13b2d2506c6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T061157Z/execution-c9e0cf80bce31c72021521f89c39b6001c11e135-linux-amd64.tar.gz",
+          "bytes": 4079775,
+          "sha256": "2f169a14dd8f977a5af938b62619ca69cdfd952fd31756d815e3ca3d5459dd5a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035402Z/execution-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10701,
-          "sha256": "c352ed3d967b4623b5c10515bc6a39dece0337ba1e2295811437929aae780764"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T061157Z/execution-c9e0cf80bce31c72021521f89c39b6001c11e135-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10983,
+          "sha256": "dd6bdd5974093f11408b32038623f904d74e9ceb0a351a8b45a6ab3e36a9376e"
         },
-        "signerCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c"
+        "signerCommit": "c9e0cf80bce31c72021521f89c39b6001c11e135"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "AI の処理終了を追えなかった問題を直します。「native replaced」で届かなかった送信は、結果が分からないものとして扱い、やり直しも完了扱いもしません。"
+        "送信前に端末の本人性を一時的に確認できなかった場合、稼働中の同じ端末に限り一度だけ再送します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c",
-      "versionId": "c9507e853a0061f6a406ed0adfd38d16ef067f7a8aa4ce9ff5c3bb90c8170b42",
+      "sourceCommit": "c9e0cf80bce31c72021521f89c39b6001c11e135",
+      "versionId": "47d76f153183419be4a6784f61f1f84ccba868696fdee82c77223153f3dd5f49",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035402Z/execution-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-arm64.tar.gz",
-          "bytes": 4079297,
-          "sha256": "c9507e853a0061f6a406ed0adfd38d16ef067f7a8aa4ce9ff5c3bb90c8170b42"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T061157Z/execution-c9e0cf80bce31c72021521f89c39b6001c11e135-linux-arm64.tar.gz",
+          "bytes": 4079775,
+          "sha256": "47d76f153183419be4a6784f61f1f84ccba868696fdee82c77223153f3dd5f49"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035402Z/execution-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10936,
-          "sha256": "99a3d54a75d05cb56c2addb8bfd0703552753f0a4dfec400ac64da2a5347c119"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T061157Z/execution-c9e0cf80bce31c72021521f89c39b6001c11e135-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11030,
+          "sha256": "5ee23d4015b1c62c8717e9b66ded9a62b9ffaf68adc71b3ccb2d3e697a9f122c"
         },
-        "signerCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c"
+        "signerCommit": "c9e0cf80bce31c72021521f89c39b6001c11e135"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "AI の処理終了を追えなかった問題を直します。「native replaced」で届かなかった送信は、結果が分からないものとして扱い、やり直しも完了扱いもしません。"
+        "送信前に端末の本人性を一時的に確認できなかった場合、稼働中の同じ端末に限り一度だけ再送します。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2c8dcb9064d47bccf771db6e290cd4b34881f2b0",
-      "versionId": "sha256:40d4b2f561b9d6428742ce58f7de1f2da740f524d7eb9d520613630c604337d0",
+      "sourceCommit": "c9e0cf80bce31c72021521f89c39b6001c11e135",
+      "versionId": "sha256:68613f345d9b274b8d324776b556292c3be89cd736ec8a460ae5059a1dbd492e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:40d4b2f561b9d6428742ce58f7de1f2da740f524d7eb9d520613630c604337d0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:68613f345d9b274b8d324776b556292c3be89cd736ec8a460ae5059a1dbd492e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "aiterm-mcp を 0.70.169 にします。送れなかった場合と結果が分からない場合を、型のある拒否として返します。"
+        "送信前に端末の本人性を一時的に確認できなかった場合、稼働中の同じ端末に限り一度だけ再送します。",
+        "工程表の拡大に伴う固定上限を取り除いた Lattice 0.124.3 に更新します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2c8dcb9064d47bccf771db6e290cd4b34881f2b0",
-      "versionId": "sha256:40d4b2f561b9d6428742ce58f7de1f2da740f524d7eb9d520613630c604337d0",
+      "sourceCommit": "c9e0cf80bce31c72021521f89c39b6001c11e135",
+      "versionId": "sha256:68613f345d9b274b8d324776b556292c3be89cd736ec8a460ae5059a1dbd492e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:40d4b2f561b9d6428742ce58f7de1f2da740f524d7eb9d520613630c604337d0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:68613f345d9b274b8d324776b556292c3be89cd736ec8a460ae5059a1dbd492e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +745,14 @@
         "containerUpdate": 1
       },
       "changes": [
-        "aiterm-mcp を 0.70.169 にします。送れなかった場合と結果が分からない場合を、型のある拒否として返します。"
+        "送信前に端末の本人性を一時的に確認できなかった場合、稼働中の同じ端末に限り一度だけ再送します。",
+        "工程表の拡大に伴う固定上限を取り除いた Lattice 0.124.3 に更新します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "dbf780fa94bf2cabb4aca8d0d11ddd0732c06271",
-      "versionId": "5150a2237e0c4d48c0ba8fdd5c175eaf2367c9cefd600a68134049ee00a0293a",
+      "sourceCommit": "524822e76f01081bf6c075cfb69c273a8d14e7c4",
+      "versionId": "39b8e53aca078f34935d08dfcaaba2ce71467864b0e2a88990122907acbbb7c6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +760,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T022530Z/lattice-dbf780fa94bf2cabb4aca8d0d11ddd0732c06271-linux-amd64.tar.gz",
-          "bytes": 15445942,
-          "sha256": "5150a2237e0c4d48c0ba8fdd5c175eaf2367c9cefd600a68134049ee00a0293a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T060912Z/lattice-524822e76f01081bf6c075cfb69c273a8d14e7c4-linux-amd64.tar.gz",
+          "bytes": 15444916,
+          "sha256": "39b8e53aca078f34935d08dfcaaba2ce71467864b0e2a88990122907acbbb7c6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T022530Z/lattice-dbf780fa94bf2cabb4aca8d0d11ddd0732c06271-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10708,
-          "sha256": "b9f72c3e8a96f65d9bf813ffd75194521b2aa820d673403bbebcf45fc2af2a9c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T060912Z/lattice-524822e76f01081bf6c075cfb69c273a8d14e7c4-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10806,
+          "sha256": "f9868b02c0fa4d4f3f85f3e1eb6a8a7972fa5672bdfef84d00ee2830cbcf4c4c"
         },
-        "signerCommit": "dbf780fa94bf2cabb4aca8d0d11ddd0732c06271"
+        "signerCommit": "524822e76f01081bf6c075cfb69c273a8d14e7c4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +781,13 @@
         }
       },
       "changes": [
-        "同梱の Lattice を 0.124.2 に更新します。"
+        "工程表の拡大に伴う固定上限を取り除いた Lattice 0.124.3 に更新します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "dbf780fa94bf2cabb4aca8d0d11ddd0732c06271",
-      "versionId": "c399fbcb9a87b655996736193a1475c752292acf73b103365c59903871c183fc",
+      "sourceCommit": "524822e76f01081bf6c075cfb69c273a8d14e7c4",
+      "versionId": "dbb561f5e5ef478fa204af0edf095a136222e46451f0d65f3a45184f1ce918ce",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +795,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T022530Z/lattice-dbf780fa94bf2cabb4aca8d0d11ddd0732c06271-linux-arm64.tar.gz",
-          "bytes": 15445925,
-          "sha256": "c399fbcb9a87b655996736193a1475c752292acf73b103365c59903871c183fc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T060912Z/lattice-524822e76f01081bf6c075cfb69c273a8d14e7c4-linux-arm64.tar.gz",
+          "bytes": 15444919,
+          "sha256": "dbb561f5e5ef478fa204af0edf095a136222e46451f0d65f3a45184f1ce918ce"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T022530Z/lattice-dbf780fa94bf2cabb4aca8d0d11ddd0732c06271-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10849,
-          "sha256": "b689abf36179e9c52316410a265c91907df572436cc8fb8ea4ef7bfa7b051609"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T060912Z/lattice-524822e76f01081bf6c075cfb69c273a8d14e7c4-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10708,
+          "sha256": "b0e5a75d36cc56f99bf35f76be775aa5e1bdf3551084b050e9402996ba95c45a"
         },
-        "signerCommit": "dbf780fa94bf2cabb4aca8d0d11ddd0732c06271"
+        "signerCommit": "524822e76f01081bf6c075cfb69c273a8d14e7c4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +816,7 @@
         }
       },
       "changes": [
-        "同梱の Lattice を 0.124.2 に更新します。"
+        "工程表の拡大に伴う固定上限を取り除いた Lattice 0.124.3 に更新します。"
       ]
     },
     {
