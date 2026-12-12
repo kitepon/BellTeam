@@ -126,3 +126,14 @@ test('EAGAIN after the deadline and other connect errors stay typed UNREADABLE',
  await assert.rejects(createContainerUpdateClient().plan({}),{code:'UNREADABLE',reason:'EAGAIN'})
  assert.ok(Date.now()-started>=4900)
 })
+
+test('module install waits for the original ledger replies beyond the connect deadline',async t=>{
+ const job={schema:'bellteam.update-job.v1',jobId:'12345678-1234-4234-8234-123456789012',state:'swapping',reason:null}
+ const {client,frames}=await fixture(t,socket=>{
+  setTimeout(()=>socket.end(JSON.stringify({ok:true,value:job})+'\n'),5200)
+ })
+ const results=await Promise.all([client.startModuleInstall({requestId:job.jobId,planId:'plan'}),
+  client.operation(job.jobId),client.updateJob({jobId:job.jobId,state:'swapping',reason:null})])
+ assert.deepEqual(results,[job,job,job])
+ assert.deepEqual(frames.map(f=>f.operation).sort(),['get','start','updateJob'])
+})

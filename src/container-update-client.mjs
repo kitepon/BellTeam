@@ -17,7 +17,7 @@ export async function createUpdateClients() {
 }
 
 export function createContainerUpdateClient(path = socketPath) {
-  const call = (operation, params, timeout = 5000) => new Promise((resolve, reject) => {
+  const call = (operation, params, timeout = 5000, awaitLedger = false) => new Promise((resolve, reject) => {
     const raw = Buffer.from(JSON.stringify({ operation, params }) + '\n')
     if (raw.length > 65536) return reject(failure('HOST_UPDATE_MESSAGE_LIMIT', 'not_accepted', 400))
     const deadline = Date.now() + timeout
@@ -40,7 +40,12 @@ export function createContainerUpdateClient(path = socketPath) {
         if (!connected && error?.code === 'EAGAIN' && Date.now() < deadline) { socket = null; current.destroy(); return void setTimeout(attempt, 50) }
         unavailable(error)
       }))
-      current.once('connect', live(() => { connected = true; current.write(raw, error => { if (error) unavailable() }) }))
+      current.once('connect', live(() => {
+        connected = true
+        // A queued ledger transaction can commit even after the caller closes.
+        if (awaitLedger) current.setTimeout(0)
+        current.write(raw, error => { if (error) unavailable() })
+      }))
       current.on('data', live(chunk => {
         response = Buffer.concat([response, chunk])
         if (response.length > 65536) return finish(unreadable('RESPONSE_LIMIT'))
@@ -87,9 +92,9 @@ export function createContainerUpdateClient(path = socketPath) {
     checkCatalog: () => call('checkCatalog', {}, 360000),
     plan: params => call('plan', params),
     planModuleInstall: params => call('plan', params),
-    startModuleInstall: ({ requestId, planId, idempotencyKey }) => call('start', { requestId, planId, confirmContainerRestart: false, ...(idempotencyKey === undefined ? {} : { idempotencyKey }) }),
+    startModuleInstall: ({ requestId, planId, idempotencyKey }) => call('start', { requestId, planId, confirmContainerRestart: false, ...(idempotencyKey === undefined ? {} : { idempotencyKey }) }, undefined, true),
     start: params => call('start', params),
-    operation: requestId => call('get', { requestId }),
+    operation: requestId => call('get', { requestId }, undefined, path === socketPath),
     memoryInfo: () => call('memoryInfo', {}),
     applyMemoryLimit: params => call('applyMemoryLimit', params),
     memoryLimitOperation: requestId => call('get', { requestId }),
@@ -100,7 +105,7 @@ export function createContainerUpdateClient(path = socketPath) {
       if (!Array.isArray(value?.jobs) || value.jobs.length > 16) throw Object.assign(failure('UNREADABLE'), { path, reason: 'JOB_RECORD_INVALID' })
       value.jobs.forEach(checkedJob); return value
     },
-    updateJob: async params => checkedJob(await call('updateJob', params)),
+    updateJob: async params => checkedJob(await call('updateJob', params, undefined, path === socketPath)),
     inspectModuleInstall: async params => checkedInstallReconciliation(await call('inspectModuleInstall', params)),
     readInstallReconciliation: async params => checkedInstallReconciliation(await call('readInstallReconciliation', params)),
     finalizeInstallReconciliation: async params => checkedInstallReconciliationFence(await call('finalizeInstallReconciliation', params)),
