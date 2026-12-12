@@ -17,7 +17,7 @@ import { runWaitProcess } from './aiterm-wait-process.mjs'
 import { BotSessionState } from './bot-session-state.mjs'
 import { DeliveryJob } from './delivery-job.mjs'
 import { SeatActivity, SeatTurnWatch } from './seat-activity.mjs'
-import { executionFailureReport, reportExecutionFailure } from './execution-failure-report.mjs'
+import { executionFailureReport, reportExecutionFailure, statusExecutionFailure } from './execution-failure-report.mjs'
 import { continuationKeyOf, recoverableTurnFailure } from './capacity-continuation.mjs'
 import { isLimitText } from './claude-limit-text.mjs'
 import { ACCOUNT_SLOTS, ACCOUNT_HARNESSES, antigravityThirdPartyModel } from './harness-accounts.mjs'
@@ -1873,7 +1873,9 @@ export class AitermTransport {
         }
         await job.applyStopResult(job.executionStopResult)
         await job.checkpoint()
+        job.step = 'running'
         await onStatus?.('running')
+        job.step = 'completion'
         await job.checkpoint()
         acknowledged = true
         this.activity.failed.delete(bot.id)
@@ -1951,6 +1953,7 @@ export class AitermTransport {
         // Same safe fields the conversation writer stores; built here so the execution closure imports no conversation file.
         const detail = returnedMcpError(error)
         const statusFailure = { code: stage, delivery_error: { code: stage },
+          ...(tracking.length ? { execution_failure: statusExecutionFailure(job.waitFailure ? 'wait' : job.step ?? 'completion', job.waitFailure ?? cause) } : {}),
           ...(detail ? { mcp_error: detail } : {}),
           ...(error.turnCompleted === true ? { turnCompleted: true } : {}) }
         // The cause of a launch-stage failure that carries no Aiterm answer was in no record (BugHub 3beb1932 / 7681ba25): keep one stderr line.

@@ -45,7 +45,7 @@ test('accepted input with a broken waiter keeps the original error and reports u
   const rejected = assert.rejects(completion, value => value === error)
   assert.deepEqual(await completion.accepted, { delivery: 'running' })
   await rejected
-  assert.deepEqual(f.statuses, [['running'], ['failed', failedStatus, unknown]])
+  assert.deepEqual(f.statuses, [['running'], ['failed', { ...failedStatus, execution_failure: { step: 'wait', errorCode: 'SEAT_PROCESS_FAILED' } }, unknown]])
   assert.deepEqual(f.calls, ['pty_send'])
   assert.equal(Object.hasOwn(error, 'delivery_tracking'), false)
 })
@@ -110,7 +110,7 @@ test('an accepted steer with invalid wait JSON has unknown completion', async t 
   const rejected = assert.rejects(completion, value => value === error)
   assert.deepEqual(await completion.accepted, { delivery: 'steered' })
   await rejected
-  assert.deepEqual(f.statuses.at(-1), ['failed', failedStatus, unknown])
+  assert.deepEqual(f.statuses.at(-1), ['failed', { ...failedStatus, execution_failure: { step: 'wait', errorCode: 'AITERM_WAIT_INVALID' } }, unknown])
   assert.deepEqual(f.calls, ['pty_send'])
 })
 
@@ -124,5 +124,22 @@ for (const waitFails of [false, true]) test(`interim persistence failure is not 
   f.transport.followInterim = () => ({ stop: async () => { throw saveError } })
   const completion = f.start({ onInterim: () => {} })
   await assert.rejects(completion, value => value === saveError)
-  assert.deepEqual(f.statuses.at(-1), waitFails ? ['failed', failedStatus, unknown] : ['failed', failedStatus])
+  assert.deepEqual(f.statuses.at(-1), waitFails ? ['failed', { ...failedStatus, execution_failure: { step: 'wait' } }, unknown] : ['failed', failedStatus])
+})
+
+test('accepted wait failure projects only known outcome and envelope codes', async t => {
+  const f = await fixture(t, { wait: async () => ({ ok: false, code: 'AITERM_WAIT_FAILED', error: 'private canary' }) })
+  await assert.rejects(f.start())
+  assert.deepEqual(f.statuses.at(-1), ['failed', { ...failedStatus, execution_failure: {
+    step: 'wait', turnCode: 'AITERM_TURN_UNDEFINED', waitFailureCode: 'AITERM_WAIT_FAILED',
+  } }, unknown])
+})
+
+test('unrecognized wait fields and message text do not enter status diagnostics', async t => {
+  const failure = Object.assign(new Error('AITERM_TURN_PRIVATE: private canary'), {
+    waitOutcome: 'private', code: 'PRIVATE', waitFailureCode: 'PRIVATE',
+  })
+  const f = await fixture(t, { wait: async () => { throw failure } })
+  await assert.rejects(f.start())
+  assert.deepEqual(f.statuses.at(-1), ['failed', { ...failedStatus, execution_failure: { step: 'wait' } }, unknown])
 })
