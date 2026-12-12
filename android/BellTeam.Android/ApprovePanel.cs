@@ -76,7 +76,7 @@ public sealed class ApprovePanel : StackPanel
     private void RenderReturn(string link)
     {
         Children.Add(Text(LocalFormText.ReturnLead, 14, Ink, FontWeight.SemiBold, new Thickness(0, 12, 0, 0)));
-        if (LocalWords.Ja(returnCause) is { } words) Children.Add(Text(words, 13, Muted, null, new Thickness(0, 6, 0, 0)));
+        if (returnCause is { } cause && LocalWords.Ja(cause) is { } words) Children.Add(Text(words, 13, Muted, null, new Thickness(0, 6, 0, 0)));
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         row.Children.Add(Button(LocalFormText.ReturnOpen, () => { MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(link))); return Task.CompletedTask; }, true));
         row.Children.Add(Button(LocalFormText.ReturnCopy, async () => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } board) await board.SetTextAsync(link); }, false));
