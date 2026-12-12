@@ -2835,7 +2835,8 @@ export class AitermTransport {
         }
         if (!result) {
           // Never close a terminal whose turn is running; that turn ends and the next delivery is taken.
-          if (turnRunning) throw refusal
+          // An unreadable native identity (Aiterm reason identity_unknown) is not a replaced seat: nothing typed, so it is neither closed nor relaunched.
+          if (turnRunning || refusal.agentResumeResult?.reason === 'identity_unknown') throw refusal
           // a443: a live seat of a terminal that is not answering is kept (RemoteSeats.holdLiveSeat); its turn may only be frozen by the host.
           const held = live && isRemoteBot(bot) ? this.remoteSeats?.holdLiveSeat(bot, refusal) : null
           if (held) throw held

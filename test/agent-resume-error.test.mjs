@@ -139,7 +139,7 @@ test('復帰拒否の分類は完全な同sessionの型だけを受け、欠測�
     return error.status === 409
   })
   for (const change of [{ schema: 'wrong' }, { code: 'other' }, { session_id: 'bot-b' },
-    { launch_id: null }, { launch_id: 'invalid' }, { input: 'unknown' }, { recovery: 'retry' }, { extra: true }]) {
+    { launch_id: null }, { launch_id: 'invalid' }, { input: 'sent' }, { reason: 'other' }, { recovery: 'retry' }, { extra: true }]) {
     result = errorResult({ ...refusal('AGENT_RESUME_FAILED'), ...change })
     await assert.rejects(client.call('pty_send', { session_id: 'bot-a' }), error => error.status === undefined && error.agentResumeResult === undefined)
   }
