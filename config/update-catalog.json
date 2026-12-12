@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T17:15:15Z",
-  "expiresAt": "2026-12-19T17:15:15Z",
+  "publishedAt": "2026-12-12T17:30:26Z",
+  "expiresAt": "2026-12-19T17:30:26Z",
   "releases": [
     {
       "componentId": "usage",
@@ -749,8 +749,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "4e3bd59f15ce3a0869c744e85dd3d726b15978eb",
-      "versionId": "2d3b6400c1d525a0a6b7eac8ecb03ce5d7823dc9869f580dd3fffdcd5c675670",
+      "sourceCommit": "832501a6520fa0f0d86c5b71362a1e0f904074d4",
+      "versionId": "77a1de49d68184f75ddb501115ea7596496f01504a1b8709c002586470963cba",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T150447Z/lattice-4e3bd59f15ce3a0869c744e85dd3d726b15978eb-linux-amd64.tar.gz",
-          "bytes": 15458331,
-          "sha256": "2d3b6400c1d525a0a6b7eac8ecb03ce5d7823dc9869f580dd3fffdcd5c675670"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T173010Z/lattice-832501a6520fa0f0d86c5b71362a1e0f904074d4-linux-amd64.tar.gz",
+          "bytes": 15458347,
+          "sha256": "77a1de49d68184f75ddb501115ea7596496f01504a1b8709c002586470963cba"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T150447Z/lattice-4e3bd59f15ce3a0869c744e85dd3d726b15978eb-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10665,
-          "sha256": "862e4b5a5aad7d997c17a76fd37cb579b45107b9531d762980cc1be57acf45a5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T173010Z/lattice-832501a6520fa0f0d86c5b71362a1e0f904074d4-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10739,
+          "sha256": "f7e73b00cee48e72611c1fa59c07c0ceac8420ce6c9f62e0ac6e206ade7f0213"
         },
-        "signerCommit": "4e3bd59f15ce3a0869c744e85dd3d726b15978eb"
+        "signerCommit": "832501a6520fa0f0d86c5b71362a1e0f904074d4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "承認箱の拡張の操作を、同じ要求の再送で二重に書かず結果を確認できるようにします（Lattice 0.126.0）。"
+        "Lattice の中身は変わりません。入れ替えの動きを確かめるため、同じ内容を署名し直した行です。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "4e3bd59f15ce3a0869c744e85dd3d726b15978eb",
-      "versionId": "c3e696978a17023a5dad7e1867674ef08c66635709d1c0b8929a3447aaaf8492",
+      "sourceCommit": "832501a6520fa0f0d86c5b71362a1e0f904074d4",
+      "versionId": "1ba12f10ff4db975ef9479029e810ee3aeb9e3e330ac8fe02e70759dcd7e08f0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T150447Z/lattice-4e3bd59f15ce3a0869c744e85dd3d726b15978eb-linux-arm64.tar.gz",
-          "bytes": 15458349,
-          "sha256": "c3e696978a17023a5dad7e1867674ef08c66635709d1c0b8929a3447aaaf8492"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T173010Z/lattice-832501a6520fa0f0d86c5b71362a1e0f904074d4-linux-arm64.tar.gz",
+          "bytes": 15458347,
+          "sha256": "1ba12f10ff4db975ef9479029e810ee3aeb9e3e330ac8fe02e70759dcd7e08f0"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T150447Z/lattice-4e3bd59f15ce3a0869c744e85dd3d726b15978eb-linux-arm64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T173010Z/lattice-832501a6520fa0f0d86c5b71362a1e0f904074d4-linux-arm64.tar.gz.sigstore.json",
           "bytes": 10755,
-          "sha256": "d19cb7e23a0b71bdea94ae504405f8eabd1ab5567d56c4861dad224e2d47c450"
+          "sha256": "c84a6f7584f8e54901ab8e8a732a4c2104df0c655cd398b2d230420fd8672754"
         },
-        "signerCommit": "4e3bd59f15ce3a0869c744e85dd3d726b15978eb"
+        "signerCommit": "832501a6520fa0f0d86c5b71362a1e0f904074d4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "承認箱の拡張の操作を、同じ要求の再送で二重に書かず結果を確認できるようにします（Lattice 0.126.0）。"
+        "Lattice の中身は変わりません。入れ替えの動きを確かめるため、同じ内容を署名し直した行です。"
       ]
     },
     {
