@@ -10,6 +10,20 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+test('effects L20: the operation pair and the two reads pass through; a facade queue expiry is told apart as not dispatched', async () => {
+  const seen = []
+  const lattice = { ownerTask: async params => { seen.push(params); if (params.args[0] === 'expire') throw Object.assign(new Error('x'), { code: 'LATTICE_UNAVAILABLE', cause: 'QUEUE_WAIT_EXPIRED' }); return { exitCode: 0 } },
+    ownerTaskReceipt: async params => ({ ...params, invocationId: null, outcome: 'unknown', receipt: null }), ownerLinkState: async params => ({ ...params, state: 'absent' }) }
+  const effects = createApprovalBoxExtensionEffects({ lattice, bots: { listForClient: async () => [] } })
+  const op = '11111111-2222-4333-8444-555555555555'
+  await effects('lattice.ownerTask', { projectId: 'p', args: ['x'], input: null, operationId: op, invocationId: 'i1' })
+  await effects('lattice.ownerTask', { projectId: 'p', args: ['x'], input: null })
+  assert.deepEqual([seen[0].operationId, seen[0].invocationId, 'operationId' in seen[1]], [op, 'i1', false])
+  await assert.rejects(effects('lattice.ownerTask', { projectId: 'p', args: ['expire'], input: null, operationId: op, invocationId: 'i2' }), { code: 'APPROVALS_NOT_DISPATCHED' })
+  assert.equal((await effects('lattice.ownerTaskReceipt', { projectId: 'p', operationId: op })).outcome, 'unknown')
+  assert.equal((await effects('lattice.ownerLinkState', { projectId: 'p', plan: 'a', taskId: 'b' })).state, 'absent')
+})
+
 test('effects: refusal is told apart, session uses the fixed scope, put/erase absent means unavailable', async () => {
   const seen = []
   const credentials = { current: async scope => (seen.push(scope), { available: true, handle: 'h' }),

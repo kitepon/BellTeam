@@ -22,8 +22,11 @@ export function createApprovalBoxExtensionEffects({ lattice, bots, credentials =
   return async (method, params) => {
     switch (method) {
       // A refused Owner-task write is told apart so the child skips that decision; every other failure ends the tick (the child's retry).
-      case 'lattice.ownerTask': return lattice.ownerTask({ projectId: params.projectId, args: params.args, input: params.input ?? null })
-        .catch(error => { throw error?.code === 'LATTICE_OWNER_TASK_REFUSED' ? fail('APPROVALS_EFFECT_REFUSED', 409) : error })
+      // L20: a facade queue expiry proves the invocation was never sent (lattice-child.md), so the child may issue the same operation again; every other failure stays unknown.
+      case 'lattice.ownerTask': return lattice.ownerTask({ projectId: params.projectId, args: params.args, input: params.input ?? null, ...params.operationId === undefined ? {} : { operationId: params.operationId, invocationId: params.invocationId } })
+        .catch(error => { throw error?.code === 'LATTICE_OWNER_TASK_REFUSED' ? fail('APPROVALS_EFFECT_REFUSED', 409) : error?.cause === 'QUEUE_WAIT_EXPIRED' ? fail('APPROVALS_NOT_DISPATCHED', 409) : error })
+      case 'lattice.ownerTaskReceipt': return lattice.ownerTaskReceipt({ projectId: params.projectId, operationId: params.operationId })
+      case 'lattice.ownerLinkState': return lattice.ownerLinkState({ projectId: params.projectId, plan: params.plan, taskId: params.taskId })
       case 'lattice.link': return lattice.link({ projectId: params.projectId, plan: params.plan, taskId: params.taskId })
       // The facade returns the full snapshot and {schema, at, charts}; the child's protocol takes only the narrowed shapes (the validator refuses extra keys).
       case 'lattice.chart': {

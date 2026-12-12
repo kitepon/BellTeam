@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { l20Fake } from './helpers/l20-fake.mjs'
 import test from 'node:test'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createApprovalBoxExtensionCore } from '../src/approval-box-extension/core.mjs'
@@ -45,6 +46,7 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
     async *events() { await new Promise(() => {}) },
   }
   const chartEffect = readChart && createApprovalBoxExtensionEffects({ lattice: { chart: readChart } })
+  const l20 = l20Fake()
   const effect = async (method, params) => {
     calls.push([method, params])
     if (method === 'session.get') return stored ? { value: stored } : null
@@ -56,7 +58,9 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
     if (method === 'lattice.charts') return [{ projectId: 'bellteam', name: 'BellTeam開発', createdBy: 'bot-7b140b27', coordinator: true }]
     if (method === 'lattice.chart') return chartEffect ? chartEffect(method, params) : { cards, edges: [] }
     if (method === 'lattice.link') return { schema: 'bellteam.lattice-link.v1', ...params, linked: true }
-    if (method === 'lattice.ownerTask') { writes.set(params.args.join(' '), params); return { exitCode: 0, result: {}, stdout: null, stderr: '' } }
+    if (method === 'lattice.ownerTask') writes.set(params.args.join(' '), params)
+    const l20result = await l20(method, params)
+    if (l20result !== undefined) return l20result
     throw new Error(`unexpected effect ${method}`)
   }
   const core = createApprovalBoxExtensionCore({ client, now, files: { read: async path => (path.endsWith('answers.json') ? bookText : path.endsWith('owner-told.json') ? toldText : rowsText), write: async (path, text) => { files.set(path.split('/').pop(), text) } }, streamBackoffMs: 5 })
@@ -101,7 +105,7 @@ test('refresh: a BellTeam decision becomes one approval-box-lane task (link firs
   const first = await h.core.refresh({ since: 0 }, h.effect)
   assert.equal(first.summary.pending, 1)
   const order = h.calls.filter(([method]) => method.startsWith('lattice.')).map(([method, params]) => params.args ? params.args.slice(0, 2).join(' ') : method)
-  assert.deepEqual(order.filter(item => item !== 'lattice.charts' && item !== 'lattice.chart'), ['lattice.link', 'plan backchain'])
+  assert.deepEqual(order.filter(item => !/^lattice\.(charts|chart|ownerTaskReceipt|ownerLinkState)$/u.test(item)), ['lattice.link', 'plan backchain'])
   const created = [...h.writes.values()][0]
   assert.equal(created.input.plan_key, 'approval-k-aaaa'); assert.equal(created.input.final.task.task_id, 'decide'); assert.equal(created.input.final.task.lane, 'approval-box')
 })
@@ -376,7 +380,7 @@ test('module.json source lists every file of src/approval-box-extension* (the pa
   const listed = JSON.parse(readFileSync(new URL('../docs/architecture/modules/approval-box-extension/module.json', import.meta.url), 'utf8')).source
   const files = [...readdirSync(new URL('../src/approval-box-extension', import.meta.url)).map(name => `src/approval-box-extension/${name}`),
     ...readdirSync(new URL('../src', import.meta.url)).filter(name => name.startsWith('approval-box-extension-')).map(name => `src/${name}`)]
-  assert.deepEqual([...listed].sort(), files.sort())
+  assert.deepEqual(listed.filter(name => name.startsWith('src/')).sort(), files.sort()) // the list also names the module's tests; only sources are compared
 })
 
 // F9 withdrawal (README section 5b): rows the module filed earlier (machine-written text) are cancelled and dropped; nothing is ever filed.

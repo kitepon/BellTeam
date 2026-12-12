@@ -8,6 +8,7 @@ import { toViewDecision, summarize, attachmentView } from './origin-view.mjs'
 import { entitlementFrom, cacheMillis } from './entitlement.mjs'
 import { nextConnect } from './connect-state.mjs'
 import { answeredAttachTarget, planLink, targetChart } from './link-plan.mjs'
+import { describeAction, keysOf, judgeReceipt, UNKNOWN_REISSUE_MS } from './operations.mjs'
 import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
 import { planRelay, relayAccepted, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
 import { approvalsError } from '../approval-box-extension-protocol.mjs'
@@ -22,14 +23,12 @@ const fileOps = {
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const JST = 9 * 3_600_000
 const sameJstDay = (iso, now) => typeof iso === 'string' && Math.floor((Date.parse(iso) + JST) / 86_400_000) === Math.floor((now + JST) / 86_400_000)
-// shortcut: a refused-because-it-exists Lattice code is read by its name; widen if Lattice names a duplicate differently.
-const existsAlready = result => /EXIST|ALREADY|UNCHANGED/iu.test(result?.code ?? '') || /final_on_existing_plan/u.test(JSON.stringify(result ?? ''))
 
 export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000 } = {}) {
   let session, unsaved = false, rows = null, pairing = null, connectState = 'not_connected', entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
   let lastOwnerScan = -Infinity
   let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, stream = null, sessionInvalid = false, lastEventId = null
-  const rowsPath = join(stateDir, 'links.json'), bookPath = join(stateDir, 'answers.json')
+  const rowsPath = join(stateDir, 'links.json'), bookPath = join(stateDir, 'answers.json'), opsPath = join(stateDir, 'ops.json')
   let book = null
   const recoveryOnly = new Set()
 
@@ -211,13 +210,56 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const warnRefresh = error => { const code = error?.code ?? 'FAILED'; if (code === 'APPROVALS_NOT_CONNECTED' || now() - (warned.get(code) ?? -Infinity) < 5 * 60_000) return; warned.set(code, now()); process.stderr.write(`approval-box-extension refresh ${code}\n`) } // once per code per 5 min; not connected is a normal state
 
   // ---- link engine: one decision at a time, idempotent; a failed step keeps the id for the next tick
-  const execute = async (effect, plan) => {
-    const owner = (projectId, args, input = null) => effect('lattice.ownerTask', { projectId, args, input }).then(result => {
-      if (result.exitCode !== 0 && !existsAlready(result.result)) throw fail('APPROVALS_EFFECT_FAILED', 503)
-    })
-    for (const action of plan.actions) {
-      if (action.op === 'link') await effect('lattice.link', { projectId: action.projectId, plan: action.plan, taskId: action.taskId })
-      else await owner(action.projectId, action.args, action.input)
+  // L20 (README "L20 recovery"): ops.json keeps, per decision, the batch of the version being applied: one opaque operationId per action and the invocations issued for it (ids and descriptors only, no text).
+  // It is written before the first send, so a restart observes the receipt of an issued step instead of writing again. links.json is published only after every step is proven, then the batch goes.
+  let ops = null
+  const loadOps = async () => (ops ??= JSON.parse((await files.read(opsPath)) ?? '{"batches":{}}').batches ?? {})
+  const saveOps = () => files.write(opsPath, `${JSON.stringify({ version: 1, batches: ops })}\n`)
+  const dropStep = async (batch, step) => { batch.steps = batch.steps.filter(item => item !== step); await saveOps() }
+  // -> true when the receipt proves the step; false when the evidence is still missing. A refusal or collision proves nothing was written under this key: drop the step so the next tick starts it afresh.
+  const observe = async (effect, batch, step) => {
+    const answer = await effect('lattice.ownerTaskReceipt', { projectId: step.at.projectId, operationId: step.operationId })
+    const verdict = judgeReceipt({ at: step.at, projectId: step.at.projectId, operationId: step.operationId, invocations: step.invocations }, answer)
+    if (verdict === 'done') { step.done = true; await saveOps(); return true }
+    if (verdict !== 'unknown') { await dropStep(batch, step); process.stderr.write(`approval-box-extension link step ${verdict}\n`); throw fail('APPROVALS_EFFECT_REFUSED', 409) }
+    return false
+  }
+  const issue = async (effect, batch, step, action) => {
+    const invocationId = randomUUID()
+    step.invocations.push(invocationId); step.issuedAt = now()
+    await saveOps() // before the send: a crash after this line observes, never writes blind
+    try { await effect('lattice.ownerTask', { projectId: action.projectId, args: action.args, input: action.input ?? null, operationId: step.operationId, invocationId }) } catch (error) {
+      if (error?.code === 'APPROVALS_NOT_DISPATCHED') { step.invocations.pop(); delete step.issuedAt; await saveOps() } // the parent proved zero sends: the same operation may go again
+      else if (error?.code === 'APPROVALS_EFFECT_REFUSED') await dropStep(batch, step)
+      throw error
+    }
+    if (!(await observe(effect, batch, step))) throw fail('APPROVALS_EFFECT_FAILED', 503) // sent, no proof yet: later ticks observe
+  }
+  // An issued step is observed, never written again, until the proof comes; after UNKNOWN_REISSUE_MS without any it is issued again under the same operationId (a replay answers with the receipt).
+  const settle = async (effect, batch, step, action) => {
+    if (await observe(effect, batch, step)) return
+    if (action && now() - step.issuedAt >= UNKNOWN_REISSUE_MS) return issue(effect, batch, step, action)
+    throw fail('APPROVALS_EFFECT_FAILED', 503)
+  }
+  const execute = async (effect, d, plan) => {
+    const all = await loadOps()
+    let batch = all[d.id]
+    if (batch && batch.version !== d.version) { // an older version's steps are resolved first; the newer version never inherits them
+      for (const step of batch.steps.filter(item => !item.done && item.invocations.length)) await settle(effect, batch, step, null)
+      batch = null
+    }
+    batch = all[d.id] = batch ?? { version: d.version, steps: [] }
+    const keys = keysOf(d.id, d.version, plan.actions)
+    for (const [i, action] of plan.actions.entries()) {
+      if (action.op === 'link') { // idempotent and no chart write: nothing to recover
+        if ((await effect('lattice.ownerLinkState', { projectId: action.projectId, plan: action.plan, taskId: action.taskId })).state !== 'linked') await effect('lattice.link', { projectId: action.projectId, plan: action.plan, taskId: action.taskId })
+        continue
+      }
+      let step = batch.steps.find(item => item.key === keys[i])
+      if (step?.done) continue
+      if (!step) { step = { key: keys[i], operationId: randomUUID(), at: describeAction(action), invocations: [] }; batch.steps.push(step); await saveOps() }
+      if (step.invocations.length) await settle(effect, batch, step, action)
+      else await issue(effect, batch, step, action)
     }
   }
   const process_ = async (effect, id, memo) => {
@@ -252,13 +294,14 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const chart = { projectId, ...await readChart(effect, projectId, memo) }
     const plan = planLink({ d, row, rows: list, chart })
     if (!plan.actions.length && !plan.row) return
-    try { await execute(effect, plan) } catch (error) { if (error?.code === 'APPROVALS_EFFECT_REFUSED') { process.stderr.write(`approval-box-extension link ${id} refused\n`); return } throw error }
+    try { await execute(effect, d, plan) } catch (error) { if (error?.code === 'APPROVALS_EFFECT_REFUSED') { process.stderr.write(`approval-box-extension link ${id} refused\n`); return } throw error }
     memo.delete(projectId) // the chart changed
     if (plan.row) {
       const next = { ...plan.row, updatedAt: new Date(now()).toISOString() }
       rows = [...list.filter(item => item.decisionId !== id), next]
       await saveRows()
     }
+    if ((await loadOps())[id]) { delete ops[id]; await saveOps() }
   }
 
   const catchUp = async effect => {

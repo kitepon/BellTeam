@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createApprovalBoxExtensionCore } from '../src/approval-box-extension/core.mjs'
+import { keysOf, judgeReceipt, describeAction, UNKNOWN_REISSUE_MS } from '../src/approval-box-extension/operations.mjs'
+import { l20Fake, receiptReference } from './helpers/l20-fake.mjs'
+import { validateApprovalsEffect, validateApprovalsEffectResult } from '../src/approval-box-extension-protocol.mjs'
+
+const OP = '11111111-2222-4333-8444-555555555555'
+const ME = { plan: 'active', expires_at: '2099-01-01T00:00:00Z', billing: 'store', store: 'app_store' }
+const decision = { id: 'K-L20AAA', title: '決めてください', context: '', options: [{ id: 'o1', label: 'はい' }], recommendation: 'o1', urgency: 'normal', status: 'pending', version: 1, created_at: '2026-11-15T01:00:00Z', updated_at: '2026-11-15T01:00:00Z',
+  resume_phrase: 'x', history: [], source: { client: 'claude-code', session_label: 'ブレッディ / billing', requester: 'ブレッディ', requester_bot_id: 'bot-823b56e9', via: 'connector' } }
+
+// A fake Approval Box and a fake parent whose Lattice side is the L20 stand-in. send(params, mem) may throw after or instead of the write.
+function rig({ send = null, now = Date.now } = {}) {
+  const calls = [], files = new Map(), mem = { ops: new Map(), writes: [], fail: () => false }, fake = l20Fake(mem)
+  const client = { async call(_t, _m, path) { return path === '/v1/me' ? { status: 200, json: ME } : path.startsWith('/v1/decisions?') ? { status: 200, json: { items: [decision], next_cursor: null } } : { status: 200, json: decision } }, async *events() { await new Promise(() => {}) } }
+  const effect = async (method, params) => {
+    calls.push([method, params])
+    if (method === 'session.get') return { value: JSON.stringify({ token: 'kss_x', expiresAt: null }) }
+    if (method === 'members.list') return [{ id: 'bot-823b56e9', name: 'ブレッディ' }]
+    if (method === 'lattice.charts') return [{ projectId: 'lattice', name: 'Lattice', createdBy: 'bot-823b56e9', coordinator: true }]
+    if (method === 'lattice.chart') return { cards: [], edges: [] }
+    if (method === 'lattice.link') return { schema: 'bellteam.lattice-link.v1', ...params, linked: true }
+    if (method === 'seat.message') return { delivery: 'delivered', deliveryId: 'd' }
+    if (method === 'lattice.ownerTask' && send) { const out = await send(params, mem, fake); if (out) return out }
+    return fake(method, params)
+  }
+  const core = createApprovalBoxExtensionCore({ client, effectTimeoutMs: 50, now, files: { read: async path => files.get(path.split('/').pop()) ?? null, write: async (path, text) => { files.set(path.split('/').pop(), text) } }, streamBackoffMs: 5, stateDir: '/x' })
+  const tick = () => core.refresh({ since: 0 }, effect).catch(() => {})
+  return { tick, calls, files, mem, rows: () => JSON.parse(files.get('links.json') ?? '{"rows":[]}').rows, batch: () => JSON.parse(files.get('ops.json') ?? '{"batches":{}}').batches[decision.id] }
+}
+
+test('L20 identity: one operationId per action, a fresh invocationId per attempt, the receipt proves each step, then the row is published and the batch removed', async () => {
+  const h = rig()
+  await h.tick()
+  assert.deepEqual(h.mem.writes.map(w => w.args.slice(0, 2).join(' ')), ['plan backchain'])
+  const [write] = h.mem.writes
+  assert.match(write.operationId, /^[0-9a-f-]{36}$/u); assert.ok(write.invocationId && write.invocationId !== write.operationId)
+  assert.equal(h.rows()[0].state, 'linked'); assert.equal(h.batch(), undefined)
+  assert.ok(!h.files.get('ops.json').includes('決めて'), 'no decision text in the recovery file')
+})
+
+test('L20 recovery: a write whose reply was lost is observed on the next tick, never written again', async () => {
+  const h = rig({ send: async (params, mem, fake) => { await fake('lattice.ownerTask', params); throw new Error('reply lost') } })
+  await h.tick()
+  assert.equal(h.mem.writes.length, 1); assert.equal(h.rows().length, 0, 'the row waits for the proof')
+  assert.equal(h.batch().steps[0].invocations.length, 1)
+  await h.tick()
+  assert.equal(h.mem.writes.length, 1, 'no second write'); assert.equal(h.rows()[0].state, 'linked'); assert.equal(h.batch(), undefined)
+})
+
+test('L20 unknown: no proof is observed until UNKNOWN_REISSUE_MS, then the same operationId goes again with a new invocationId', async () => {
+  let t = Date.parse('2026-12-12T00:00:00Z'), lost = true
+  const h = rig({ now: () => t, send: async (params, mem, fake) => { if (lost) throw new Error('never reached the chart'); return null } })
+  await h.tick(); await h.tick()
+  const step = h.batch().steps[0]
+  assert.equal(step.invocations.length, 1, 'observed, not replayed')
+  t += UNKNOWN_REISSUE_MS; lost = false
+  await h.tick()
+  assert.equal(h.mem.writes.length, 1); assert.equal(h.mem.writes[0].operationId, step.operationId); assert.notEqual(h.mem.writes[0].invocationId, step.invocations[0])
+  assert.equal(h.rows()[0].state, 'linked')
+})
+
+test('L20 not dispatched: a parent that proves zero sends lets the same operation go again at once', async () => {
+  let first = true
+  const h = rig({ send: async () => { if (first) { first = false; throw Object.assign(new Error('x'), { code: 'APPROVALS_NOT_DISPATCHED' }) } return null } })
+  await h.tick()
+  const ids = h.calls.filter(([m]) => m === 'lattice.ownerTask').map(([, p]) => [p.operationId, p.invocationId])
+  assert.equal(h.batch().steps[0].invocations.length, 0)
+  await h.tick()
+  assert.equal(h.mem.writes.length, 1); assert.equal(h.mem.writes[0].operationId, ids[0][0]); assert.notEqual(h.mem.writes[0].invocationId, ids[0][1])
+})
+
+test('L20 keys: identical tuples are told apart by occurrence; the receipt must match the action, targets, project, operation and an issued invocation', () => {
+  const note = { op: 'ownerTask', projectId: 'p', args: ['todo', 'note', '--plan', 'a', '--task', 'decide', '--message', 'm'] }
+  const edge = { op: 'ownerTask', projectId: 'p', args: ['todo', 'predecessor', 'add', '--plan', 'b', '--task', 'decide', '--after', 'a/decide', '--reason', 'r'] }
+  const [k1, k2] = keysOf('K-1', 3, [note, note])
+  assert.notEqual(k1, k2); assert.ok(k2.endsWith('|1') && !k1.includes('m|'))
+  const reference = receiptReference(edge), good = { outcome: 'committed', invocationId: 'i1', receipt: { schema: 'lattice.operation_receipt.v1', projectId: 'p', operationId: OP, invocationId: 'i1', status: 'committed', reference, requiredEffects: [{ id: 'primary' }], completedEffects: [{ id: 'primary', reference }] } }
+  const judge = (answer, extra = {}) => judgeReceipt({ at: describeAction(edge), projectId: 'p', operationId: OP, invocations: ['i1'], ...extra }, answer)
+  assert.equal(judge(good), 'done')
+  assert.equal(judge({ ...good, receipt: { ...good.receipt, reference: { ...reference, action: 'todo predecessor remove' } } }), 'unknown')
+  assert.equal(judge({ ...good, receipt: { ...good.receipt, reference: { ...reference, targets: [...reference.targets].reverse() } } }), 'unknown', 'successor first, predecessor second')
+  assert.equal(judge({ ...good, receipt: { ...good.receipt, completedEffects: [] } }), 'unknown')
+  assert.equal(judge(good, { invocations: ['other'] }), 'unknown')
+  assert.equal(judge({ ...good, outcome: 'unknown', receipt: null }), 'unknown')
+  assert.equal(judge({ ...good, outcome: 'refused' }), 'refused')
+})
+
+test('L20 protocol: operationId and invocationId are a pair; the two read effects are strict', () => {
+  const base = { projectId: 'lattice', args: ['todo', 'note'], input: null }
+  validateApprovalsEffect('lattice.ownerTask', { ...base, operationId: OP, invocationId: 'inv-1' })
+  validateApprovalsEffect('lattice.ownerTask', base)
+  assert.throws(() => validateApprovalsEffect('lattice.ownerTask', { ...base, operationId: OP }))
+  assert.throws(() => validateApprovalsEffect('lattice.ownerTask', { ...base, operationId: 'not-a-uuid', invocationId: 'i' }))
+  validateApprovalsEffect('lattice.ownerTaskReceipt', { projectId: 'lattice', operationId: OP })
+  assert.throws(() => validateApprovalsEffect('lattice.ownerTaskReceipt', { projectId: 'lattice', operationId: OP, invocationId: 'i' }))
+  validateApprovalsEffect('lattice.ownerLinkState', { projectId: 'lattice', plan: 'p', taskId: 't' })
+  validateApprovalsEffectResult('lattice.ownerTaskReceipt', { projectId: 'lattice', operationId: OP, invocationId: null, outcome: 'unknown', receipt: null })
+  assert.throws(() => validateApprovalsEffectResult('lattice.ownerTaskReceipt', { projectId: 'lattice', operationId: OP, invocationId: null, outcome: 'applied', receipt: null }))
+  validateApprovalsEffectResult('lattice.ownerLinkState', { projectId: 'lattice', plan: 'p', taskId: 't', state: 'absent' })
+})
