@@ -122,7 +122,8 @@ test('a malformed protected child (a file, a symlink) keeps the identity reserve
 })
 
 test('bellteam-push (APNs and FCM signing): default names include it; with a protected folder only that socket signs, the legacy relay unit is refused; with none the legacy route is unchanged', async t => {
-  const { BODY_CALLERS } = await import('../src/auth-mediation-caller-sockets.mjs'); assert.ok(BODY_CALLERS.includes('bellteam-push') && BODY_CALLERS.includes('license-server') && BODY_CALLERS.includes('chrome-ops-mcp'))
+  const { BODY_CALLERS } = await import('../src/auth-mediation-caller-sockets.mjs'); assert.ok(BODY_CALLERS.includes('bellteam-push') && BODY_CALLERS.includes('license-server'))
+  assert.equal(BODY_CALLERS.includes('chrome-ops-mcp'), false)
   const dir = await setup(t), seen = [], root = join(dir, 'logical'), physicalRoot = join(dir, 'protected'), unit = join(root, 'bellteam-push', 'bellteam-push.sock')
   const facade = { keyuse: async p => (seen.push(p), { outcome: 'granted', data: 'AA==' }) }
   const absent = createAuthMediationCallerSockets({ facade, root, physicalRoot, names: ['bellteam-push'], streamDir: join(dir, '.s0') }); await absent.start(); t.after(() => absent.close())
