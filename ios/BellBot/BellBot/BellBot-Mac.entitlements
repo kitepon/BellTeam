@@ -14,6 +14,8 @@
     <string>$(BELLTEAM_PUSH_ENVIRONMENT)</string>
     <key>com.apple.developer.usernotifications.communication</key>
     <true/>
+    <key>com.apple.developer.authentication-services.autofill-credential-provider</key>
+    <true/>
     <key>com.apple.developer.applesignin</key>
     <array>
         <string>Default</string>

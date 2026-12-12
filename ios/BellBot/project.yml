@@ -129,6 +129,8 @@ targets:
           - $(AppIdentifierPrefix)$(BELLTEAM_APP_BUNDLE_IDENTIFIER).share
         com.apple.developer.applesignin:
           - Default
+        # App Store Connect rejects the embedded AutofillProvider (90729) unless the containing app carries it too.
+        com.apple.developer.authentication-services.autofill-credential-provider: true
         com.apple.developer.associated-domains:
           - applinks:login-billing.kitepon.dev
           - applinks:bellteam-login.kitepon.dev
