@@ -81,6 +81,23 @@ The builtin child (`/app`) carries the same pin: the image runs `npm ci --omit=d
 | Update | `update-module-catalog.mjs`, `update-module-adapters.mjs`, `update-center.mjs`, `update-center-contract.mjs` (`updateComponents` entry), `scripts/update_catalog.py`, `scripts/container-update-host.py` (MODULES + validator), `scripts/body-preflight.mjs` (fallback set), `scripts/install-lattice-release.py`, `src/lattice-install-plan.mjs`, `scripts/verify-lattice.py`, `config/lattice-verification.json`, `web_gateway_artifact.py` / `module_artifact_package.py` / `module_artifact_verifier.py` / `install-web-gateway-release.py`, `web-gateway-release.mjs` / `web-gateway-install-plan.mjs`. The `config/update-catalog.json` record is added at supply time, after the signed asset is published |
 | Distribution | `scripts/package-lattice.py`, `scripts/probe-lattice-runtime.mjs`, `.github/workflows/publish-lattice.yml`, `distribution/lattice/package.json` + lock, `test/helpers/business-artifact-probe.py` / `members-artifact-probe.py` |
 
+## L20 admission and recovery
+
+The Approval Box extension owns the decision, independent answer relay, dirty IDs and durable link rows. [Effects 3–5](approval-box-extension-child.md) reach the parent only inside a pending root. The parent owns dispatch and project ordering. The Lattice child alone checks Owner scope and writes the chart under its project lock ([L20](../lattice/README.md)). No seat actor, pending seat reply, late message or automatic replay enters this path.
+
+| State | Observation and transition |
+| --- | --- |
+| Refresh | The root budget is 120 s. Each effect has a 60 s child timer and a 60 s IPC deadline. Relay is attempted before linkage. A link failure does not prove a lost answer or successful delivery. |
+| Queued | The current pump checks age only when a lane becomes available. Above 50 s it removes the job before dispatch. QUEUE_WAIT_EXPIRED proves zero sends for that invocation. It can be observed after the effect expired. |
+| Sent | The child root has its own 60 s budget starting at dispatch. It can outlive the effect. Scope refusal maps to APPROVALS_EFFECT_REFUSED. Other failures reach the extension as APPROVALS_EFFECT_FAILED. Only the CLI result gives the command outcome. Release the lane on actual completion or exit. |
+| Recovery | The extension keeps failed IDs for a later tick and rereads the chart. A link records association only. Check the exact plan, task state and predecessor edges on a verified snapshot. A missing or degraded projection cannot prove absence. |
+
+### Repair target for L20
+
+Keep one logical action through queueing, execution and reconciliation. A queued ownerTask must not be discarded solely because of age. Bind any later observation of that action to the outstanding operation before admitting another write. The parent must retain the distinction between never dispatched and dispatched with unknown result across the outer timeout. Do not turn an expired effect into a new submission. Preserve the existing budgets, independent relay, owner authorization, ordinary MCP and L21 behavior.
+
+After completion, reconcile against authoritative state before advancing the extension row. Cards and edges alone cannot prove a note landed: a note can leave card state unchanged. For ambiguous actions require evidence tied to the decision version and action, including after restart. Delta owns the decision identity and row transition, Flora owns chart mutation evidence, and integration owns the parent dispatch boundary. The current effect carries no decision version and the current diagnostic records only cause and method, deduplicated for 60 s. Cross-module identity and durable evidence need a contracted port before implementation. Never infer exactly-once delivery from this diagnostic.
+
 ## Call queue (facade)
 
 The child runs the writes of one lane one at a time, the lanes beside each other, and reads beside them (Flora #1382: Lattice reads take no store lock; seat runs per chart stay serialized by core's lock; per-lane write chains f20, 2026-11-26). The facade matches:
@@ -99,7 +116,7 @@ A seat write (`run`) always gets a definite answer before its MCP caller gives u
 
 The lane (and its place among the 4 in flight) is released when the child finishes the write (the call's `completion`), not when the parent's IPC deadline fires. Before a162 the slot was released at the 60 s IPC deadline while the child still held the write, so the next write was sent beside it and a late write could start after its caller had gone. Now sent order is child order inside a lane.
 
-Named protection: no late write behind a caller that already read a failure, and no failure reported for a write that may land (so a seat write is never failed or dropped after it entered; it is answered PENDING at 40 s instead). Self-exit: the answer timer needs no other event; `busy` ends when the child answers or exits (`completion` settles on both), and the next queued write is sent then. A background write (`nudge`, `deliver`) has no caller and keeps the 50 s queue wait bound (`QUEUE_WAIT_MS`), as does a seat write that was never answered PENDING (`unblock`, `ownerTask`): older than that it is dropped (the nudge timer re-arms after 60 s, deliver runs again on the next generation); `unblock` keeps the same bound and fails with 503 `LATTICE_UNAVAILABLE`. Reads are never queued, so they are never dropped.
+Named protection: no late write behind a caller that already read a failure, and no failure reported for a write that may land (so a seat write is never failed or dropped after it entered; it is answered PENDING at 40 s instead). Self-exit: the answer timer needs no other event; `busy` ends when the child answers or exits (`completion` settles on both), and the next queued write is sent then. A background write (`nudge`, `deliver`) has no caller and keeps the 50 s queue wait bound (`QUEUE_WAIT_MS`), as does a seat write that was never answered PENDING (`unblock`, `ownerTask`, `link`): older than that it is dropped (the nudge timer re-arms after 60 s, deliver runs again on the next generation); `unblock` keeps the same bound and fails with 503 `LATTICE_UNAVAILABLE`. Reads are never queued, so they are never dropped.
 
 An old child (before #1382) still runs every root call one at a time, and a child before f20 runs every write in one chain. With them the lanes the facade sends beside each other wait in the child in arrival order, reads as before, and nothing breaks (a seat write passed to the child counts as sent: its 40 s answer is PENDING, not lost).
 
@@ -118,7 +135,7 @@ Every 503 `LATTICE_UNAVAILABLE` the facade (or the seat tool) raises carries `ca
 | `CHILD_NOT_ACCEPTED` | The child is not accepting (exchange or quiesce): `LATTICE_NOT_ACCEPTED`. It is never raised for being busy: the child has no request-count cap of its own (a cap of 8 active requests refused eight chart reads at once on 2026-12-10 18:22Z, Fragile). Load is held back by what already bounds it: calls beyond the 64 root slots wait in FIFO order in `module-ipc.mjs`, and Lattice CLI spawns beyond 3 wait in the spawn gate (a466f); writes of one lane run one at a time, reads beside them. |
 | `CHILD_<CODE>` | Any other child code with `LATTICE_` removed (`CHILD_IPC_INVALID`, `CHILD_OPERATION_FAILED`, `CHILD_EFFECT_FAILED`, ...). |
 | `PARENT_<CODE>` | The module controller refused before the child answered (start, exchange, crash, request timeout), with its own code; `PARENT_UNKNOWN` when it has none. |
-| `QUEUE_WAIT_EXPIRED` | A background write or `unblock` waited over 50 s in the facade queue and was never sent. The facade's own timers (`nudge`, `deliver`, the `refresh` loop) carry the cause on their swallowed error but are not filed: nobody was refused and the next tick runs again. |
+| `QUEUE_WAIT_EXPIRED` | A background write, `unblock`, `ownerTask` or `link` waited over 50 s in the facade queue and was never sent. The facade's own timers (`nudge`, `deliver`, the `refresh` loop) carry the cause on their swallowed error but are not filed: nobody was refused and the next tick runs again. |
 | `NUDGE_CHARTS_FAILED` | The nudge sweep could not read the chart list to apply the reminder switches. |
 | `REMINDERS_NOT_CONFIGURED` / `REMINDERS_IO_FAILED` | The reminder switch store is absent, or could not be read or written. |
 | `FACADE_ABSENT` | The seat tool was called while the body has no lattice facade (the module is not installed in this body). |
@@ -133,7 +150,7 @@ Every 503 `LATTICE_UNAVAILABLE` the facade (or the seat tool) raises carries `ca
 | Nudge tick fails (child unavailable, old child) | Swallowed; nothing is sent this tick | Next tick 60 s later |
 | A seat write still queued after 40 s (the child is behind) | `LATTICE_WRITE_PENDING` result (not an error); the write stays queued and is sent in its turn | The lane passes on at each write's `completion`; a write of another project is not held; the seat gets the outcome as a message (Late answer) |
 | A seat write sent and unanswered after 40 s | `LATTICE_WRITE_PENDING` result (not an error); the write keeps running | The child finishes it; the lane passes on at its `completion`; the seat gets the outcome as a message (Late answer) |
-| A background write or `unblock` waited over 50 s in the facade queue | 503 `LATTICE_UNAVAILABLE`; the write is never sent | The next queued write is sent at once; see Call queue |
+| A background write, `unblock`, `ownerTask` or `link` waited over 50 s in the facade queue | 503 `LATTICE_UNAVAILABLE`; the write is never sent | The next queued write is sent at once; see Call queue |
 | Incompatible adopted release | Common prepareRelease refusal, same as the other modules; a state-format mismatch falls back to builtin | Common adoption path |
 
-Guards: the 40 s seat answer timer (it answers, never drops) and the 50 s queue wait bound for background writes and `unblock` (Call queue: named protection and self-exit). Beyond them, the route and the tool wait only on the child request itself.
+Guards: the 40 s seat answer timer (it answers, never drops) and the 50 s queue wait bound for background writes, `unblock`, `ownerTask` and `link` (Call queue: named protection and self-exit). Beyond them, the route and the tool wait only on the child request itself.
