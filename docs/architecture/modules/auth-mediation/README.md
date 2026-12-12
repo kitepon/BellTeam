@@ -140,9 +140,9 @@ No new effect, wire method or file in the module closure: `policy.mjs` (`readLab
 
 The helper is a body file (`/app/scripts/auth-mediation/opend-unlock.mjs`, with the relay's caller names: a body train). Transport contract (Sakura/Quincy, 2026-12-01; the approved t9 design): OpenD's own protocol encryption as the SDK does it. InitConnect is RSA-1024 PKCS#1 v1.5 with the key shared with OpenD (`rsa_private_key`), asking `packetEncAlgo` AES-CBC; every later request is AES-CBC with the key and iv OpenD answers (PKCS#7); the header SHA-1 is over the plain body. The RSA private key is item field `run_file_OPEND_RSA_KEY` (a 0600 file on tmpfs, path in `OPEND_RSA_KEY`); without a usable 1024-bit key the helper connects to nothing and answers `stage input`, so the password is never sent unencrypted. The unencrypted form needs `run_env_OPEND_PLAIN=1` and exists only for a mock peer. Network: the dedicated `internal: true` bridge `opend_internal` (10.254.250.0/28, no published ports), destination `opend:11111`, `opend` listening on `0.0.0.0` there; the module's container must be attached to it (Molly). Tests: `test/auth-mediation-opend-unlock.test.mjs` (mock OpenD in the same JSON form).
 
-## Body-hosted caller sockets (books, bellteam-push, moomoo-live, moomoo-japan, moomoo-manual, license-server, chrome-ops-mcp)
+## Body-hosted caller sockets (books, bellteam-push, moomoo-live, moomoo-japan, moomoo-manual, license-server)
 
-Production readback (Sakura, Tronie, Molly, 2026-12-01): an ordinary seat, the authorized workers and the relay are all uid:gid 1000:1000, the shared callers parent is 1000:1000 0755 (the seat sees it rw), and the Body and this module's child are 1001:1001. No file under a 1000-owned path can be kept from a seat, so these seven callers are served by the body from a separate protected root.
+Production readback (Sakura, Tronie, Molly, 2026-12-01): an ordinary seat, the authorized workers and the relay are all uid:gid 1000:1000, the shared callers parent is 1000:1000 0755 (the seat sees it rw), and the Body and this module's child are 1001:1001. No file under a 1000-owned path can be kept from a seat, so these six callers are served by the body from a separate protected root.
 
 | Piece | Contract |
 | --- | --- |
