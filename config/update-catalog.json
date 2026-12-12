@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T03:56:24Z",
-  "expiresAt": "2026-12-19T03:56:24Z",
+  "publishedAt": "2026-12-12T04:32:43Z",
+  "expiresAt": "2026-12-19T04:32:43Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c",
-      "versionId": "ed53ff43bba84329bc58e5672288c80350496e4cd35dd2fe9b0cb60d3998f141",
+      "sourceCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e",
+      "versionId": "6598c92a65b64f9b7cbdb3cd4ea8959b0663fb7cf20ddac07b9ea79816723448",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035418Z/web-gateway-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-amd64.tar.gz",
-          "bytes": 5232461,
-          "sha256": "ed53ff43bba84329bc58e5672288c80350496e4cd35dd2fe9b0cb60d3998f141"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T042445Z/web-gateway-f9c9520de4c7464999589d6c256d0635563c4b4e-linux-amd64.tar.gz",
+          "bytes": 5235863,
+          "sha256": "6598c92a65b64f9b7cbdb3cd4ea8959b0663fb7cf20ddac07b9ea79816723448"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035418Z/web-gateway-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10729,
-          "sha256": "95af99b101fe957eb9c1dda229d9e5566caf00c0babe506119ff41714230ee12"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T042445Z/web-gateway-f9c9520de4c7464999589d6c256d0635563c4b4e-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10952,
+          "sha256": "8e7390aed0f1c56e66d317e3e233f323e3ac7694c077cdc032e68da485bbed1f"
         },
-        "signerCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c"
+        "signerCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "同梱の Aiterm クライアントと login-billing 0.31.2 を更新します。"
+        "Lattice の bug 修正の完了に、原因の証明と暫定対処の区別を求めます。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c",
-      "versionId": "a2f696f54f47ada836eb4183eaec32f3be2f50b4cc5d066fee8963c7c125eadd",
+      "sourceCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e",
+      "versionId": "2b77beba63957070e910c66f83d18d16b989f0c9b5a64b689859065a4988577a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035418Z/web-gateway-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-arm64.tar.gz",
-          "bytes": 5232462,
-          "sha256": "a2f696f54f47ada836eb4183eaec32f3be2f50b4cc5d066fee8963c7c125eadd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T042445Z/web-gateway-f9c9520de4c7464999589d6c256d0635563c4b4e-linux-arm64.tar.gz",
+          "bytes": 5235870,
+          "sha256": "2b77beba63957070e910c66f83d18d16b989f0c9b5a64b689859065a4988577a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035418Z/web-gateway-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-arm64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T042445Z/web-gateway-f9c9520de4c7464999589d6c256d0635563c4b4e-linux-arm64.tar.gz.sigstore.json",
           "bytes": 10952,
-          "sha256": "e47ede70328e5290ea835c19ed53cc9043ede087ce3d6dfa8327336fd91d1ecc"
+          "sha256": "09c71a51a6f2dde60ad94798516dfe39332edb83803207cf12b8a006cc5c6927"
         },
-        "signerCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c"
+        "signerCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "同梱の Aiterm クライアントと login-billing 0.31.2 を更新します。"
+        "Lattice の bug 修正の完了に、原因の証明と暫定対処の区別を求めます。"
       ]
     },
     {
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c",
-      "versionId": "ac105ef2f2fc21c395067daeebfa2bc4ecf8b093afeb94ae18822568d29bc9fa",
+      "sourceCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e",
+      "versionId": "8ec977ba722f88552c1311a0b912cfcb8340e78649188f9a4a4f340e8cdcca7a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035410Z/members-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-amd64.tar.gz",
-          "bytes": 5246066,
-          "sha256": "ac105ef2f2fc21c395067daeebfa2bc4ecf8b093afeb94ae18822568d29bc9fa"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T042439Z/members-f9c9520de4c7464999589d6c256d0635563c4b4e-linux-amd64.tar.gz",
+          "bytes": 5250436,
+          "sha256": "8ec977ba722f88552c1311a0b912cfcb8340e78649188f9a4a4f340e8cdcca7a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035410Z/members-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10665,
-          "sha256": "78d07419dd2a5e70cb96ba57127c2425d9fda053ff4db8af778bf246adb19677"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T042439Z/members-f9c9520de4c7464999589d6c256d0635563c4b4e-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10802,
+          "sha256": "b7136a93e1b9cdb8886032ab3c56e18657a65f20537fd10d47da4214bc44fe1e"
         },
-        "signerCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c"
+        "signerCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "同梱の Aiterm クライアントを更新します。"
+        "共通の規範を更新します。bug の修正を完了にするときは、原因の証明を求めます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c",
-      "versionId": "f4cc5da60019ae81c818726782b0db9553c3b354e7ce6f6855e1d0a4f7ed5e7b",
+      "sourceCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e",
+      "versionId": "2194ef0dbc158de3f6f6e9abf19801ee24b9a76fc27b653dda406f11fef5ebde",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035410Z/members-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-arm64.tar.gz",
-          "bytes": 5246072,
-          "sha256": "f4cc5da60019ae81c818726782b0db9553c3b354e7ce6f6855e1d0a4f7ed5e7b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T042439Z/members-f9c9520de4c7464999589d6c256d0635563c4b4e-linux-arm64.tar.gz",
+          "bytes": 5250442,
+          "sha256": "2194ef0dbc158de3f6f6e9abf19801ee24b9a76fc27b653dda406f11fef5ebde"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T035410Z/members-9877ff0c0f64483ed41695a72abf2143f2c5231c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10708,
-          "sha256": "ed9a596df62ada7a05045a10fb0ddac964ede9e02fec9dfb2a9babaad2748482"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T042439Z/members-f9c9520de4c7464999589d6c256d0635563c4b4e-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10661,
+          "sha256": "2ed00dee9b04ca77b59cd68f1be1dcedde20c5ed71da5b7f3872f5034bdb6605"
         },
-        "signerCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c"
+        "signerCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "同梱の Aiterm クライアントを更新します。"
+        "共通の規範を更新します。bug の修正を完了にするときは、原因の証明を求めます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c",
-      "versionId": "sha256:295aac1ff1306ae4ef38e37dd9b026e28607eb94734a3c7ef9b0f92efa366e96",
+      "sourceCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e",
+      "versionId": "sha256:9ec638114b257ec5ac1002d2eb3b2b11e5768522d7ae84181048bba9a8c69c82",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:295aac1ff1306ae4ef38e37dd9b026e28607eb94734a3c7ef9b0f92efa366e96"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9ec638114b257ec5ac1002d2eb3b2b11e5768522d7ae84181048bba9a8c69c82"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "AI の処理終了を追えなかった問題を直します。native replaced の送信拒否は、やり直しも完了扱いもしません。Aiterm の型付きの拒否は、九つの項目つきで正しく読みます。login-billing 0.31.2 を含みます。"
+        "bug の修正を完了にするときに、原因の証明と暫定対処の区別を求めるようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9877ff0c0f64483ed41695a72abf2143f2c5231c",
-      "versionId": "sha256:295aac1ff1306ae4ef38e37dd9b026e28607eb94734a3c7ef9b0f92efa366e96",
+      "sourceCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e",
+      "versionId": "sha256:9ec638114b257ec5ac1002d2eb3b2b11e5768522d7ae84181048bba9a8c69c82",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:295aac1ff1306ae4ef38e37dd9b026e28607eb94734a3c7ef9b0f92efa366e96"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9ec638114b257ec5ac1002d2eb3b2b11e5768522d7ae84181048bba9a8c69c82"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "AI の処理終了を追えなかった問題を直します。native replaced の送信拒否は、やり直しも完了扱いもしません。Aiterm の型付きの拒否は、九つの項目つきで正しく読みます。login-billing 0.31.2 を含みます。"
+        "bug の修正を完了にするときに、原因の証明と暫定対処の区別を求めるようにします。"
       ]
     },
     {
