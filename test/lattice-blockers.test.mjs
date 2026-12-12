@@ -103,7 +103,8 @@ test('real Lattice: list across charts, Owner unblock recorded as owner, re-send
   const run = (projectId, args, input = null) => core.run({ from: 'bot-a', projectId, args, input }, effect)
   assert.equal((await run('alpha', ['plan', 'create', '--json'], plan)).exitCode, 0)
   await run('alpha', ['todo', 'start', '--plan', 'p1', '--task', 't1'])
-  await run('alpha', ['todo', 'block', '--plan', 'p1', '--task', 't1', '--reason', 'waiting for CI'])
+  // The seat surface refuses `todo block` now (Owner 2026-12-12); an old block is made straight on the CLI, as one made before the ruling.
+  execFileSync(process.execPath, [bin, 'todo', 'block', '--plan', 'p1', '--task', 't1', '--reason', 'waiting for CI'], { env: { PATH: process.env.PATH, HOME: join(root, 'home'), LATTICE_CHARTS_ROOT: join(root, 'charts'), LATTICE_PROJECT_ID: 'alpha', LATTICE_SEAT_ID: 'bot-a', LATTICE_DASHBOARD_AUTOSTART: '0' } })
   await mkdir(join(root, 'charts', 'empty'), { recursive: true }); execFileSync('git', ['init', '-q'], { cwd: join(root, 'charts', 'empty') })
   const list = await core.blockers()
   assert.deepEqual(list.blockers.map(row => [row.projectId, row.cardId, row.reason, row.blockedBy]), [['alpha', 'p1/t1', 'waiting for CI', 'bot-a']])

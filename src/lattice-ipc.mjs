@@ -1,7 +1,7 @@
 import { createModuleEndpoint } from './module-ipc.mjs'
 import { LATTICE_STATE_COMPATIBILITY, LATTICE_PROTOCOL_VERSION, validLatticeGeneration, latticeError, latticeObject,
   validateLatticeRequest, validateLatticeEffect, validateLatticeEffectResult, validateLatticeControl,
-  validateLatticeControlResult, validateLatticeReady, validateLatticeResult, latticeWireError, latticeRunReads, latticeWriteLane } from './lattice-protocol.mjs'
+  validateLatticeControlResult, validateLatticeReady, validateLatticeResult, latticeWireError, latticeRunReads, latticeWriteLane, LATTICE_READ_METHODS } from './lattice-protocol.mjs'
 
 const failure = (code, outcome = 'unknown', status = 503) => Object.assign(new Error(code), { code, outcome, status })
 const check = value => { if (!value) throw failure('LATTICE_IPC_INVALID') }
@@ -10,7 +10,7 @@ const deferred = () => {
   const promise = new Promise((yes, no) => { resolve = yes; reject = no }); promise.catch(() => {})
   return { promise, resolve, reject }
 }
-const READS = new Set(['charts', 'chart', 'history', 'refresh', 'blockers'])
+const READS = new Set(LATTICE_READ_METHODS)
 const passed = new Map([['LATTICE_DECISIONS_REFUSED', 409], ['LATTICE_DECISIONS_GONE', 404], ['LATTICE_DECISIONS_UNAVAILABLE', 503]])
 const acknowledged = value => latticeObject(value, ['acknowledged']) && value.acknowledged === true
 
