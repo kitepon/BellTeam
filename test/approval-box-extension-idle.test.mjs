@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { l20Fake } from './helpers/l20-fake.mjs'
 import test from 'node:test'
 import { createApprovalBoxExtensionCore } from '../src/approval-box-extension/core.mjs'
 
@@ -19,6 +20,7 @@ function rig({ decisions, draftExit = 0, listStatus = () => 200, hang = () => fa
     },
     async *events() { await new Promise(() => {}) },
   }
+  const l20 = l20Fake({ fail: params => draftExit !== 0 && params.args[1] === 'backchain' })
   const effect = async (method, params) => {
     calls.push([method, params])
     if (method === 'session.get') return { value: JSON.stringify({ token: 'kss_x', expiresAt: null }) }
@@ -27,7 +29,7 @@ function rig({ decisions, draftExit = 0, listStatus = () => 200, hang = () => fa
     if (hang(method, params)) return new Promise(() => {}) // a parent effect that never answers
     if (method === 'lattice.chart') return { cards: [{ id: 'p/t1', plan: 'p', taskId: 't1', state: 'ready', lane: 'approval-box', title: 'x' }], edges: [] }
     if (method === 'lattice.link') return { schema: 'bellteam.lattice-link.v1', ...params, linked: true }
-    if (method === 'lattice.ownerTask') return { exitCode: params.args[1] === 'backchain' ? draftExit : 0, result: { code: 'X' }, stdout: null, stderr: '' }
+    { const l20result = await l20(method, params); if (l20result !== undefined) return l20result }
     if (method === 'seat.message') return { delivery: 'delivered', deliveryId: 'd' }
     throw new Error(`unexpected effect ${method}`)
   }

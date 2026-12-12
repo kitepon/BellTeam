@@ -11,7 +11,7 @@ const deferred = () => {
   return { promise, resolve, reject }
 }
 // A refused Owner-task write (Lattice's LATTICE_OWNER_TASK_REFUSED, mapped by the parent) is told apart from unavailable so the child skips that decision, not the tick.
-const passed = new Map([['APPROVALS_EFFECT_REFUSED', 409]])
+const passed = new Map([['APPROVALS_EFFECT_REFUSED', 409], ['APPROVALS_NOT_DISPATCHED', 409]])
 const acknowledged = value => approvalsObject(value, ['acknowledged']) && value.acknowledged === true
 
 export function createApprovalsParentChannel(child, { generation, onEffect }) {
