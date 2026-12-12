@@ -173,7 +173,7 @@ final class LocalAccountTests: XCTestCase {
 
     func testTheGuidanceIsBellTeamsOwnWordForWord() {
         XCTAssertEqual(LocalAccount.signInGuidance, "すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。")
-        XCTAssertEqual(LocalAccount.freePeriodNotice, "最初の1か月は無料です（App Storeの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。")
+        XCTAssertEqual(LocalAccount.freePeriodNotice, "最初の1か月無料、その後月980円（税込）")
         XCTAssertEqual(LocalAccount.qrGuidance, "親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。")
     }
 

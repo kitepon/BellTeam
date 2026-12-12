@@ -233,8 +233,8 @@ final class LocalAccount: ObservableObject {
     /// 1.75 hand-over: the reader is the parent this device replaces, not a new parent.
     static var handOverQRGuidance: String { String(localized: "今の親端末（機種変更前の端末）のカメラでQRコードを読んでください。") }
 
-    /// Layer 1 (contract 1.68/1.69 11.12, Owner addendum 2026-12-03): the App Store introductory offer, announced on the main screen. Matches the store: ASC 6816773787 has one FREE_TRIAL, ONE_MONTH, JPN, no end date.
-    static var freePeriodNotice: String { String(localized: "最初の1か月は無料です（App Storeの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。") }
+    /// Layer 1 (contract 1.68/1.69 11.12, Owner addendum 2026-12-03): the App Store introductory offer, announced on the main screen as ONE line directly under Button 1 (contract 1.75 §11.12; cancellation is in the footnote). Matches the store: ASC 6816773787 has one FREE_TRIAL, ONE_MONTH, JPN, no end date.
+    static var freePeriodNotice: String { String(localized: "最初の1か月無料、その後月980円（税込）") }
 
     /// Layer 1 footnote (contract 1.74 11.13): at most two lines under the buttons. Never says what happens when every device is lost.
     static var dataNotice: String { String(localized: "BellTeamのデータは、ご自身のサーバーに保存されます。") }

@@ -397766,262 +397766,6 @@
         }
       }
     },
-    "最初の1か月は無料です（App Storeの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。" : {
-      "localizations" : {
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "প্রথম ১ মাস বিনামূল্যে (App Store-এর প্রথমবারের ফ্রি অফার)। বিনামূল্যের সময়ের পর মাসে ৯৮০ ইয়েন (কর সহ), যেকোনো সময় বাতিল করা যায়।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El primer mes és gratuït (oferta gratuïta inicial de l'App Store). Després del període gratuït costa 980 iens al mes (impostos inclosos) i el pots cancel·lar en qualsevol moment."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "První měsíc je zdarma (úvodní bezplatná nabídka App Store). Po bezplatném období stojí 980 jenů měsíčně (včetně daně) a lze ho kdykoli zrušit."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Første måned er gratis (App Stores introduktionstilbud). Efter prøveperioden koster det 980 yen pr. måned (inkl. skat), og du kan opsige når som helst."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der erste Monat ist gratis (App-Store-Angebot für Neukunden). Danach 980 Yen pro Monat (inkl. Steuer), jederzeit kündbar."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ο πρώτος μήνας είναι δωρεάν (δωρεάν δοκιμή App Store). Μετά τη δωρεάν περίοδο κοστίζει 980 ¥ τον μήνα (με φόρο) και μπορείτε να ακυρώσετε ανά πάσα στιγμή."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The first month is free (App Store introductory offer). After the free period it's ¥980 per month (tax included), and you can cancel anytime."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El primer mes es gratis (oferta de prueba gratuita de App Store). Tras el periodo gratuito cuesta 980 yenes al mes (impuestos incluidos) y puedes cancelar cuando quieras."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El primer mes es gratis (oferta gratuita inicial de App Store). Después del período gratuito cuesta ¥980 al mes (impuestos incluidos) y puedes cancelar cuando quieras."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ensimmäinen kuukausi on ilmainen (App Storen ensimmäisen kerran etu). Ilmaisjakson jälkeen hinta on 980 jeniä kuukaudessa (verot sis.), ja voit peruuttaa milloin tahansa."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le premier mois est offert (offre d'essai gratuit de l'App Store). Ensuite, 980 yens par mois (TTC), résiliable à tout moment."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le premier mois est gratuit (essai gratuit initial de l’App Store). Ensuite, 980 ¥ par mois (taxes incluses), résiliable à tout moment."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "પહેલો મહિનો મફત છે (App Storeની પ્રથમ મફત ઑફર). મફત સમયગાળા પછી માસિક ¥980 (કર સહિત), ગમે ત્યારે રદ કરી શકાય."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पहला महीना मुफ़्त है (App Store का पहली बार मुफ़्त ऑफ़र)। मुफ़्त अवधि के बाद 980 येन प्रति माह (कर सहित) है और कभी भी रद्द कर सकते हैं।"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prvi mjesec je besplatan (App Store ponuda prvog besplatnog razdoblja). Nakon besplatnog razdoblja 980 jena mjesečno (s porezom), otkazivanje u bilo kojem trenutku."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Az első hónap ingyenes (App Store első ingyenes időszak). Az ingyenes időszak után havi 980 jen (adóval), bármikor lemondható."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bulan pertama gratis (penawaran gratis awal App Store). Setelah masa gratis, ¥980 per bulan (termasuk pajak), dan dapat dibatalkan kapan saja."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il primo mese è gratis (offerta gratuita iniziale dell'App Store). Dopo il periodo gratuito, ¥980 al mese (tasse incluse), annullabile in qualsiasi momento."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಮೊದಲ 1 ತಿಂಗಳು ಉಚಿತ (App Store ನ ಮೊದಲ ಬಾರಿಯ ಉಚಿತ ಕೊಡುಗೆ). ಉಚಿತ ಅವಧಿಯ ನಂತರ ತಿಂಗಳಿಗೆ 980 ಯೆನ್ (ತೆರಿಗೆ ಸಹಿತ); ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಪಡಿಸಬಹುದು."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 1개월은 무료입니다(App Store 첫 무료 혜택). 무료 기간 후에는 월 980엔(세금 포함)이며 언제든 해지할 수 있습니다."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ആദ്യ 1 മാസം സൗജന്യം (App Store-ലെ ആദ്യ സൗജന്യ ആനുകൂല്യം). സൗജന്യ കാലയളവിന് ശേഷം പ്രതിമാസം 980 യെൻ (നികുതി ഉൾപ്പെടെ), എപ്പോൾ വേണമെങ്കിലും റദ്ദാക്കാം."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पहिला महिना विनामूल्य आहे (App Store ची पहिली मोफत सवलत). मोफत कालावधीनंतर दरमहा 980 येन (करांसह), केव्हाही रद्द करता येते."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bulan pertama percuma (tawaran percubaan percuma App Store). Selepas tempoh percuma, ¥980 sebulan (termasuk cukai) dan boleh dibatalkan bila-bila masa."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Første måned er gratis (App Stores gratis introduksjonstilbud). Etter gratisperioden koster det 980 yen i måneden (inkl. skatt), og du kan si opp når som helst."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De eerste maand is gratis (de gratis proefperiode van de App Store). Daarna kost het ¥980 per maand (incl. belasting) en kun je op elk moment opzeggen."
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਪਹਿਲਾ ਮਹੀਨਾ ਮੁਫ਼ਤ ਹੈ (App Store ਦਾ ਪਹਿਲਾ ਮੁਫ਼ਤ ਲਾਭ)। ਮੁਫ਼ਤ ਮਿਆਦ ਤੋਂ ਬਾਅਦ ਮਹੀਨੇ ਦੇ 980 ਯੇਨ (ਟੈਕਸ ਸਮੇਤ), ਕਦੇ ਵੀ ਰੱਦ ਕਰ ਸਕਦੇ ਹੋ।"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pierwszy miesiąc jest bezpłatny (oferta na pierwszy okres w App Store). Po okresie bezpłatnym płacisz 980 jenów miesięcznie (z podatkiem) i możesz zrezygnować w każdej chwili."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O primeiro mês é grátis (oferta gratuita inicial da App Store). Depois do período grátis, ¥980 por mês (impostos incluídos), com cancelamento a qualquer momento."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O primeiro mês é grátis (oferta gratuita inicial da App Store). Depois do período gratuito, custa 980 ienes por mês (impostos incluídos) e pode cancelar a qualquer momento."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prima lună este gratuită (oferta gratuită inițială App Store). După perioada gratuită, 980 JPY pe lună (taxe incluse), anulabil oricând."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Первый месяц бесплатно (бесплатный пробный период App Store). После него 980 иен в месяц (с налогом), отменить можно в любой момент."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prvý mesiac je zadarmo (úvodná ponuka App Store). Po bezplatnom období stojí 980 JPY mesačne (vrátane dane) a môžete ho kedykoľvek zrušiť."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prvi mesec je brezplačen (ugodnost App Store za prvo naročnino). Po brezplačnem obdobju 980 JPY na mesec (z davkom); prekličete lahko kadarkoli."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Första månaden är gratis (App Stores gratis introduktionserbjudande). Efter den gratis perioden kostar det 980 yen per månad (inkl. skatt) och du kan säga upp när som helst."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "முதல் 1 மாதம் இலவசம் (App Store இன் முதல் இலவசச் சலுகை). இலவசக் காலத்துக்குப் பின் மாதம் 980 யென் (வரி உட்பட); எப்போதும் ரத்து செய்யலாம்."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "మొదటి 1 నెల ఉచితం (App Store మొదటి ఉచిత ఆఫర్). ఉచిత కాలం తర్వాత నెలకు 980 యెన్ (పన్నుతో), ఎప్పుడైనా రద్దు చేయవచ్చు."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ฟรีเดือนแรก (สิทธิ์ทดลองใช้ฟรีครั้งแรกของ App Store) หลังช่วงฟรี ราคา 980 เยนต่อเดือน (รวมภาษี) ยกเลิกได้ทุกเมื่อ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk ay ücretsizdir (App Store'un ilk kez ücretsiz avantajı). Ücretsiz dönemden sonra aylık 980 yen (vergi dahil); istediğiniz zaman iptal edebilirsiniz."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перший місяць безкоштовно (пробна пропозиція App Store). Після безкоштовного періоду — 980 ієн на місяць (з податком); скасувати можна будь-коли."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tháng đầu miễn phí (ưu đãi dùng thử miễn phí lần đầu của App Store). Sau thời gian miễn phí là 980 yên/tháng (đã gồm thuế), hủy bất cứ lúc nào."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "首月免费（App Store 的首次免费优惠）。免费期结束后每月 980 日元（含税），可随时取消。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "首月免費（App Store 的首次免費優惠）。免費期間結束後為每月 980 日圓（含稅），可隨時取消。"
-          }
-        }
-      }
-    },
     "購読する（月980円・最初の1か月無料）" : {
       "localizations" : {
         "bn" : {
@@ -489963,6 +489707,262 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pravila za posamezne nazive in zahteve članov za spremembe"
+          }
+        }
+      }
+    },
+    "最初の1か月無料、その後月980円（税込）" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রথম ১ মাস বিনামূল্যে, তারপর মাসে ৯৮০ ইয়েন (কর সহ)"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer mes gratuït, després 980 iens al mes (impostos inclosos)"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "První měsíc zdarma, poté 980 jenů měsíčně (včetně daně)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Første måned gratis, derefter 980 yen om måneden (inkl. moms)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erster Monat gratis, danach 980 Yen pro Monat (inkl. Steuern)"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δωρεάν τον πρώτο μήνα, μετά 980 γεν τον μήνα (με φόρους)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First month free, then ¥980/month (tax included)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer mes gratis, después 980 yenes al mes (impuestos incluidos)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer mes gratis, luego 980 yenes al mes (impuestos incluidos)"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensimmäinen kuukausi ilmainen, sen jälkeen 980 jeniä kuussa (sis. verot)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premier mois offert, puis 980 yens par mois (taxes comprises)"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premier mois gratuit, puis 980 yens par mois (taxes incluses)"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "પહેલો મહિનો મફત, પછી દર મહિને ૯૮૦ યેન (કર સહિત)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहला महीना मुफ़्त, फिर 980 येन प्रति माह (कर सहित)"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prvi mjesec besplatno, zatim 980 jena mjesečno (porez uključen)"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az első hónap ingyenes, utána havi 980 jen (adóval)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulan pertama gratis, lalu 980 yen per bulan (sudah termasuk pajak)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primo mese gratis, poi 980 yen al mese (tasse incluse)"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಮೊದಲ ತಿಂಗಳು ಉಚಿತ, ನಂತರ ತಿಂಗಳಿಗೆ ೯೮೦ ಯೆನ್ (ತೆರಿಗೆ ಸೇರಿ)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 1개월 무료, 이후 월 980엔(세금 포함)"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ആദ്യ മാസം സൗജന്യം, പിന്നെ പ്രതിമാസം ൯൮൦ യെൻ (നികുതി ഉൾപ്പെടെ)"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहिला महिना मोफत, नंतर दरमहा ९८० येन (करासह)"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulan pertama percuma, kemudian 980 yen sebulan (termasuk cukai)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Første måned gratis, deretter 980 yen i måneden (inkl. mva.)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerste maand gratis, daarna 980 yen per maand (incl. btw)"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਪਹਿਲਾ ਮਹੀਨਾ ਮੁਫ਼ਤ, ਫਿਰ ਹਰ ਮਹੀਨੇ ੯੮੦ ਯੇਨ (ਟੈਕਸ ਸਮੇਤ)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwszy miesiąc za darmo, potem 980 jenów miesięcznie (z podatkiem)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro mês grátis, depois 980 ienes por mês (impostos incluídos)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro mês grátis, depois 980 ienes por mês (impostos incluídos)"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima lună gratuită, apoi 980 de yeni pe lună (taxe incluse)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первый месяц бесплатно, затем 980 иен в месяц (с налогом)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prvý mesiac zadarmo, potom 980 jenov mesačne (vrátane dane)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prvi mesec brezplačno, nato 980 jenov na mesec (z davkom)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Första månaden gratis, sedan 980 yen i månaden (inkl. moms)"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "முதல் மாதம் இலவசம், பின்னர் மாதம் ௯௮௦ யென் (வரி உட்பட)"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మొదటి నెల ఉచితం, తర్వాత నెలకు ౯౮౦ యెన్ (పన్నుతో కలిపి)"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฟรีเดือนแรก จากนั้น 980 เยนต่อเดือน (รวมภาษี)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk ay ücretsiz, sonra aylık 980 yen (vergiler dahil)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перший місяць безкоштовно, далі 980 єн на місяць (з податком)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miễn phí tháng đầu, sau đó 980 yên/tháng (đã gồm thuế)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首月免费，之后每月980日元（含税）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首月免費，之後每月980日圓（含稅）"
           }
         }
       }
