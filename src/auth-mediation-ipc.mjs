@@ -14,7 +14,10 @@ const deferred = () => {
 const acknowledged = value => authMediationObject(value, ['acknowledged']) && value.acknowledged === true
 
 // A root call may legitimately last as long as the MCP run it carries (timeoutSec) plus the runner's own start and stop; every other call stays short.
-export const authMediationRootTimeout = (method, params) => method === 'resolve' && params?.via === 'mcp' ? ((params.timeoutSec ?? 600) * 1000) + 30000 : 60000
+// direct-entry waits for the provider (up to the reservation's 120 s); provider-open lives as long as its session (F26 closes an idle one after 150 s).
+const WAITS = new Set(['direct-entry', 'provider-open', 'provider-data', 'provider-close'])
+const LONG = { 'direct-entry': 150000, 'provider-open': 200000 }
+export const authMediationRootTimeout = (method, params) => LONG[method] ?? (method === 'resolve' && params?.via === 'mcp' ? ((params.timeoutSec ?? 600) * 1000) + 30000 : 60000)
 // The only effect that waits on a command is seat.run, which already carries its own deadline (timeoutMs).
 const MAX_QUEUED = 256 // accepted root calls (running + waiting); beyond it the call is refused at once
 export const authMediationEffectTimeout = (method, params) => method === 'seat.run' ? params.timeoutMs + 20000 : 30000
@@ -136,10 +139,10 @@ export function createAuthMediationChildChannel({ dispatcher, event = process, v
         return value
       }
       const run = async () => {
-        const queued = Date.now(); await slots.acquire()
+        const queued = Date.now(), held = !WAITS.has(message.method); if (held) await slots.acquire() // waiting on the provider holds no run slot: the provider's own data calls must always get in
         try {
           return await queueStore.run({ wait_ms: Date.now() - queued }, () => dispatcher.dispatch(message.method, message.params, message.context, effect))
-        } catch (error) { throw Object.assign(new Error('AUTH_MEDIATION_OPERATION_FAILED'), authMediationWireError(error, 'unknown')) } finally { slots.release() }
+        } catch (error) { throw Object.assign(new Error('AUTH_MEDIATION_OPERATION_FAILED'), authMediationWireError(error, 'unknown')) } finally { if (held) slots.release() }
       }
       run.finish = () => { active.delete(done.promise); done.resolve() }
       return run

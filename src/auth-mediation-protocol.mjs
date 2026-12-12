@@ -1,8 +1,8 @@
 import { ENTRY_STATUSES } from './auth-mediation/direct-entry.mjs'
 export const AUTH_MEDIATION_PROTOCOL_VERSION = 1
 export const AUTH_MEDIATION_STATE_COMPATIBILITY = Object.freeze({ state: 'policy-v2' })
-export const AUTH_MEDIATION_METHODS = Object.freeze(['resolve', 'admin', 'keyuse', 'http', 'mail', 'gmail', 'run', 'direct-entry', 'status'])
-export const AUTH_MEDIATION_EFFECTS = Object.freeze(['members.roots', 'secret.get', 'secret.put', 'secret.erase', 'seat.run'])
+export const AUTH_MEDIATION_METHODS = Object.freeze(['resolve', 'admin', 'keyuse', 'http', 'mail', 'gmail', 'run', 'direct-entry', 'provider-open', 'provider-data', 'provider-close', 'status'])
+export const AUTH_MEDIATION_EFFECTS = Object.freeze(['members.roots', 'secret.get', 'secret.put', 'secret.erase', 'seat.run', 'provider.frame'])
 export const authMediationError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const authMediationObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
   && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => required.includes(key) || optional.includes(key))
@@ -13,6 +13,9 @@ const text = (value, max) => str(value) && value.length <= max && !value.include
 const words = (value, max, each) => Array.isArray(value) && value.length <= max && value.every(w => text(w, each))
 const path = value => text(value, 4096) && value.startsWith('/')
 const botId = value => str(value) && /^[a-z0-9][a-z0-9-]{0,63}$/u.test(value)
+// A provider connection handle is the parent's local integer; a frame is base64 of at most 64 KiB of opaque bytes (F26 itself closes on anything larger than it accepts).
+const handle = value => Number.isSafeInteger(value) && value >= 1
+const frame = value => text(value, 87384) && /^[A-Za-z0-9+/]*={0,2}$/u.test(value)
 const list = (value, each) => Array.isArray(value) && value.every(each)
 const invalid = () => { throw authMediationError('AUTH_MEDIATION_IPC_INVALID', 503) }
 const need = condition => { if (!condition) invalid() }
@@ -58,6 +61,8 @@ export function validateAuthMediationRequest(method, params, context) {
     && (params.unit === undefined || path(params.unit)) && (params.timeoutSec === undefined || Number.isInteger(params.timeoutSec) && params.timeoutSec >= 1 && params.timeoutSec <= 3600)
     && (params.via === 'mcp' ? params.botId !== undefined : true))
   else if (method === 'direct-entry') check(authMediationObject(params, ['device', 'account', 'field', 'botId', 'via']) && ['device', 'account', 'field'].every(k => str(params[k]) && /^[a-z0-9][a-z0-9._-]{0,63}$/u.test(params[k])) && botId(params.botId) && params.via === 'mcp')
+  else if (method === 'provider-open' || method === 'provider-close') check(authMediationObject(params, ['handle']) && handle(params.handle))
+  else if (method === 'provider-data') check(authMediationObject(params, ['handle', 'bytes']) && handle(params.handle) && frame(params.bytes))
   else if (method === 'admin') check(authMediationObject(params, ['verb'], ['args', 'botId', 'cwd', 'program']) && (params.botId === undefined) !== (params.cwd === undefined)
     && (params.botId === undefined || botId(params.botId)) && (params.cwd === undefined || path(params.cwd)) && str(params.verb) && /^[a-z][a-z.-]{0,31}$/u.test(params.verb)
     && (params.args === undefined || params.args && typeof params.args === 'object' && !Array.isArray(params.args))
@@ -98,6 +103,7 @@ export function validateAuthMediationEffect(method, params) {
   const check = condition => { if (!condition) throw authMediationError('AUTH_MEDIATION_INVALID') }
   check(AUTH_MEDIATION_EFFECTS.includes(method))
   if (method === 'secret.put') check(authMediationObject(params, ['value']) && text(params.value, 16384) && params.value.length > 0)
+  else if (method === 'provider.frame') check(authMediationObject(params, ['handle', 'bytes']) && handle(params.handle) && frame(params.bytes))
   else if (method === 'seat.run') check(authMediationObject(params, ['botId', 'cwd', 'argv', 'env', 'timeoutMs']) && botId(params.botId) && path(params.cwd)
     && words(params.argv, 320, 8192) && params.argv.length > 0 && authMediationObject(params.env, Object.keys(params.env ?? {})) && Object.values(params.env).every(v => text(v, 65536))
     && Number.isInteger(params.timeoutMs) && params.timeoutMs >= 1000 && params.timeoutMs <= 3600000)
@@ -107,6 +113,7 @@ export function validateAuthMediationEffect(method, params) {
 export function validateAuthMediationEffectResult(method, value) {
   if (method === 'members.roots') need(authMediationObject(value, ['roots']) && value.roots && typeof value.roots === 'object' && Object.entries(value.roots).every(([id, root]) => botId(id) && path(root)))
   else if (method === 'secret.get') need(authMediationObject(value, ['unavailable']) ? value.unavailable === true : authMediationObject(value, ['value']) && str(value.value))
+  else if (method === 'provider.frame') need(authMediationObject(value, ['accepted']) && value.accepted === true)
   else if (method === 'secret.put') need(authMediationObject(value, ['stored']) && value.stored === true)
   else if (method === 'secret.erase') need(authMediationObject(value, ['erased']) && value.erased === true)
   else if (method === 'seat.run') need(authMediationObject(value, ['exitCode', 'stdout', 'stderr', 'truncated', 'timedOut'])
@@ -161,6 +168,9 @@ export function validateAuthMediationResult(method, value) {
   else if (method === 'gmail') need(authMediationObject(value, ['outcome'], ['error', 'detail', 'status', 'body', 'truncated']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error)) && (value.detail === undefined || text(value.detail, 64))
     && (value.status === undefined || Number.isInteger(value.status) && value.status >= 100 && value.status <= 599) && (value.body === undefined || str(value.body) && value.body.length <= 1200000) && (value.truncated === undefined || typeof value.truncated === 'boolean'))
   else if (method === 'direct-entry') need(authMediationObject(value, ['status']) && ENTRY_STATUSES.includes(value.status))
+  else if (method === 'provider-open') need(authMediationObject(value, ['closed']) && value.closed === true)
+  else if (method === 'provider-data') need(authMediationObject(value, ['accepted']) && typeof value.accepted === 'boolean')
+  else if (method === 'provider-close') need(authMediationObject(value, ['closed']) && value.closed === true)
   else if (method === 'run') need(authMediationObject(value, ['outcome'], ['error']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error)))
   else if (method === 'http') need(authMediationObject(value, ['outcome'], ['error', 'status', 'headers', 'body', 'truncated']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error))
     && (value.status === undefined || Number.isInteger(value.status) && value.status >= 100 && value.status <= 599) && (value.truncated === undefined || typeof value.truncated === 'boolean')

@@ -103,12 +103,16 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     else if (next === 'unavailable' && !closed) recovery.lost()
     try { onState(snapshot()) } catch {}
   }
-  const track = promise => {
+  const activeInfo = new Map()
+  const track = (promise, label = 'internal') => {
     const completion = promise.completion ?? promise
-    active.add(completion)
-    completion.then(() => active.delete(completion), () => active.delete(completion))
+    active.add(completion); activeInfo.set(completion, { label, at: performance.now() })
+    const done = () => { active.delete(completion); activeInfo.delete(completion) }
+    completion.then(done, done)
     return promise
   }
+  // Names (never params) of the calls still running, for the drain-failure line.
+  const activeCalls = () => [...activeInfo.values()].map(item => ({ call: item.label, ageMs: Math.round(performance.now() - item.at) }))
   const waitActive = async () => { while (active.size) await Promise.allSettled([...active]) }
   const prepare = async (versionId, expectedRelease) => {
     if (versionId === null) return
@@ -320,7 +324,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
         }
         throw fail('NOT_ACCEPTING')
       }
-      return track(target.channel[kind](method, params, options))
+      return track(target.channel[kind](method, params, options), `${kind}:${method}`)
     } catch (error) { return Promise.reject(error) }
   }
   const replace = (requested, { expectedRelease } = {}) => {
@@ -352,7 +356,9 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
         markStage('export_handoff')
         const exporting = track(exportHandoff(old.channel))
         handoff = (await within(Promise.all([exporting, exporting.completion]), 60000, `${prefix}_DRAIN_TIMEOUT`))[0]
-      } catch {
+      } catch (error) {
+        // Evidence for the fixed 60 s exchange wait: which tracked calls kept the drain from finishing.
+        try { console.error(JSON.stringify({ code: 'MODULE_EXCHANGE_DRAIN_FAILED', component, reason: error?.code ?? null, active: activeCalls().slice(0, 16) })) } catch {}
         // The old module cannot veto its replacement (Owner 2026-11-08): it is stopped below like a crashed child and
         // the candidate restores from durable state, exactly as after an unexpected exit.
         handoff = undefined

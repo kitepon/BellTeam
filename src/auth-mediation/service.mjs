@@ -21,6 +21,7 @@ const clip = text => text.length > CAP ? { text: text.slice(0, CAP), cut: true }
 export function createAuthMediationService({ policyPath, auditPath, opExe, firstAdmins = [], lab, appendLine = (path, line) => appendFile(path, line, { mode: 0o600 }), runOp = null, realpath = undefined, runHost = createRunHostClient() }) {
   const calls = new AsyncLocalStorage(), current = (method, params) => calls.getStore()(method, params)
   let adminTail = Promise.resolve(), mcpRuns = 0
+  const providers = new Map() // the parent's handle -> {session, ended, tail}; frames of one handle run in order
   const withToken = async consume => {
     const got = await current('secret.get', {})
     if (got.unavailable) throw new Error('AUTH_NO_TOKEN')
@@ -91,7 +92,29 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, first
     gmail: (params, effect) => within(effect, () => core.gmail(params)),
     run: (params, effect) => within(effect, () => core.run(params)),
     'direct-entry': (params, effect) => within(effect, () => core['direct-entry'](params, effect)),
-    openProviderSession: core.openProviderSession,
+    // Provider ingress (F26, Molly's WSS): provider-open stays pending for the life of the session, so its effect context carries every frame out (provider.frame);
+    // provider-data delivers one inbound frame; provider-close and F26's own close end provider-open with {closed: true}.
+    'provider-open': ({ handle }, effect) => new Promise((resolve, reject) => {
+      if (providers.has(handle)) return reject(new Error('AUTH_MEDIATION_INVALID'))
+      let out = Promise.resolve()
+      const entry = { tail: Promise.resolve(), session: null }
+      const end = () => { if (providers.get(handle) === entry) providers.delete(handle); resolve({ closed: true }) }
+      providers.set(handle, entry)
+      const send = bytes => { out = out.then(() => effect('provider.frame', { handle, bytes: bytes.toString('base64') })).catch(() => entry.session?.close()); return out }
+      entry.session = core.openProviderSession(send, end)
+      if (!entry.session) { providers.delete(handle); reject(new Error('AUTH_MEDIATION_UNAVAILABLE')) }
+    }),
+    'provider-data': async ({ handle, bytes }) => {
+      const entry = providers.get(handle)
+      if (!entry) return { accepted: false }
+      const frame = Buffer.from(bytes, 'base64')
+      let taken = true // accepted = F26 took the frame; the session may close right after it (the claim ends it)
+      entry.tail = entry.tail.then(() => entry.session.receive(frame)).catch(() => { taken = false; entry.session.close() })
+      await entry.tail
+      return { accepted: taken }
+    },
+    'provider-close': async ({ handle }) => { providers.get(handle)?.session.close(); return { closed: true } },
+    closeProviders: () => { for (const entry of [...providers.values()]) entry.session.close() },
     status: (params, effect) => within(effect, async () => ({ state: (await effect('secret.get', {})).unavailable ? 'no-token' : 'ready' })),
   }
 }
