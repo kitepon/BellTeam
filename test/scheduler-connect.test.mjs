@@ -28,6 +28,45 @@ function harness({ outcome, answer = { exitCode: 0, result: { unchanged: false }
 }
 const done = { code: 0, signal: null, stdout: 'a\nb\nc\nd\ne\nf', stderr: '' }
 
+test('L21 waits once only for add and distinguishes refusal from ambiguous completion', async () => {
+  const args = ['todo', 'connect', 'condition', 'add', '--plan', 'p1', '--task', 't1', '--to', 'schedule:s-1', '--reason', schedule.name]
+  const calls = []
+  let answer
+  const scheduler = new BotScheduler({ lattice: () => ({ run(...input) {
+    calls.push(input)
+    if (answer instanceof Error) throw answer
+    return answer
+  } }) })
+  const run = verbs => scheduler.runLattice(bot.id, connect.project, verbs)
+  for (const unchanged of [true, false]) {
+    answer = { exitCode: 0, result: { unchanged } }
+    assert.deepEqual(await run(args), { ok: true, value: answer })
+  }
+  for (const [reply, reason, outcome] of [
+    [{ exitCode: 2, result: { code: 'INVALID' } }, 'INVALID', 'not_accepted'],
+    [new Error('unavailable', { cause: 'CHILD_NOT_ACCEPTED' }), 'unavailable', 'not_accepted'],
+    [new Error('transport'), 'transport', 'unknown'],
+    [null, 'LATTICE_RESULT_MISSING', 'unknown'],
+    [{ exitCode: null, result: { code: 'LATTICE_WRITE_PENDING' } }, 'LATTICE_WRITE_PENDING', 'unknown'],
+  ]) {
+    answer = reply
+    assert.deepEqual(await run(args), { ok: false, reason, outcome })
+  }
+  assert.equal(calls.length, 7)
+  for (const call of calls) assert.deepEqual(call, [{ from: bot.id, projectId: connect.project, args }, { waitForCompletion: true }])
+  scheduler.lattice = null
+  assert.deepEqual(await run(args), { ok: false, reason: 'LATTICE_UNAVAILABLE', outcome: 'not_accepted' })
+})
+
+test('L21 reads and settlement keep the one-argument facade call', async () => {
+  const calls = []
+  const scheduler = new BotScheduler({ lattice: () => ({ run(...input) { calls.push(input); return { exitCode: 0 } } }) })
+  for (const args of [['todo', 'show'], ['todo', 'connect', 'condition', 'resolve'], ['todo', 'connect', 'condition', 'remove']]) {
+    await scheduler.runLattice(bot.id, connect.project, args)
+    assert.deepEqual(calls.pop(), [{ from: bot.id, projectId: connect.project, args }])
+  }
+})
+
 test('a scheduler tick expires connected and result polling before their next run', async () => {
   const deadline = '2026-11-15T01:00:00.000Z'
   const { connect: _, ...unconnected } = schedule

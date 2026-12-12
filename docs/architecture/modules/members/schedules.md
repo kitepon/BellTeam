@@ -221,7 +221,11 @@ Owner go 2026-11-15 (via Trony, task a164; design: Flora `bot-7e777fe5/docs/a164
 flowchart LR
   Save[set_schedule connect / template] --> Expand[members: template expands once to command]
   Expand --> Store[members writer stores connect, template]
-  Store --> Add[parent facade: condition add, Molly]
+  Store --> Add[parent assembly: condition add via BotScheduler.runLattice]
+  Add --> Wait[parent facade: waitForCompletion for add only]
+  Wait -->|success or unchanged| Saved[Return schedule]
+  Wait -->|not_accepted on create| Remove
+  Wait -->|unknown| Keep[Keep schedule and report ID]
   Run[body scheduler: each run first reads the task, todo show] -->|task done, retired or gone| Gone
   Run -->|task still open| Deadline[check deadline]
   Deadline -->|expired| Settle[0 resolve+disable / 75 wait / else lane notice+disable]
@@ -230,7 +234,7 @@ flowchart LR
   Gone -->|SC10 effect| Release[parent scheduler.releaseConnection: condition remove]
 ```
 
-Members owns only the definition, storage and the removal report. Lattice calls (add after save, resolve, remove, lane notice) are parent/body-side; the signed members child never calls the Lattice facade (diagrams.product-boundary).
+The signed Members child owns definition, storage and removal reports. The Members scheduler runs in the parent. Its three-argument `runLattice(from, projectId, args)` selects the wait option only for `todo connect condition add` and returns the [L21 outcomes](../lattice/README.md#l21-completion) to assembly. Assembly owns rollback. Updates stay stored on refusal. Reads, resolve and remove use the ordinary facade call.
 
 | Rule | Detail |
 | --- | --- |

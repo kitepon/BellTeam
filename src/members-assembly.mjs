@@ -127,7 +127,7 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
   // a164: members saves a schedule with `connect`; the parent adds the Lattice 接続 right after the save (lattice README L21).
   // Lattice REOPENS a settled 接続 on a later `condition add` (Flora, real 0.104.0), so the add runs only for a new schedule or a changed `connect`:
   // an editor echoing the whole schedule back or re-enabling a disabled connected one never reopens it. No scheduler yet (startup window): refuse BEFORE the save.
-  // A failed add (not `unchanged`) removes a schedule this call created, so no half-linked schedule stays; an update keeps the stored one.
+  // Only a definitive refusal removes a schedule this call created, so no half-linked schedule stays; an update keeps the stored one.
   const saveSchedule = facade.bots.setSchedule
   const sameConnect = (a, b) => a?.project === b?.project && a?.plan === b?.plan && a?.task === b?.task
   const connectFailed = reason => Object.assign(new Error(`SCHEDULE_CONNECT_FAILED: ${reason}`), { code: 'SCHEDULE_CONNECT_FAILED', status: 502 })
@@ -141,6 +141,7 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
     const { project, plan, task } = schedule.connect
     const added = await scheduler.runLattice(botId, project, ['todo', 'connect', 'condition', 'add', '--plan', plan, '--task', task, '--to', `schedule:${schedule.id}`, '--reason', schedule.name || schedule.command])
     if (added.ok) return schedule
+    if (added.outcome !== 'not_accepted') throw connectFailed(`${added.reason} (connection unknown, schedule:${schedule.id} retained)`)
     if (!input.id) await facade.bots.removeSchedule(botId, schedule.id, context)
     throw connectFailed(added.reason)
   }
