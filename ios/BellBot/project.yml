@@ -152,6 +152,10 @@ targets:
         embed: true
         link: false
         codeSign: true
+      - target: AutofillProvider
+        embed: true
+        link: false
+        codeSign: true
       - sdk: Intents.framework
   NotificationService:
     type: app-extension
@@ -238,6 +242,46 @@ targets:
       properties:
         keychain-access-groups:
           - $(AppIdentifierPrefix)$(BELLTEAM_APP_BUNDLE_IDENTIFIER).share
+  AutofillProvider:
+    # F26 direct-entry Credential Provider Extension (docs/architecture/modules/apple/autofill-provider.md). Own keychain group: the device key stays in this extension.
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: AutofillProvider
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+      - path: Shared/DirectEntryProtocol.swift
+    info:
+      path: AutofillProvider/Info.plist
+      properties:
+        CFBundleDisplayName: BellTeam
+        CFBundleShortVersionString: '1.0.11'
+        CFBundleVersion: '269'
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.authentication-services-credential-provider-ui
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).CredentialProviderViewController
+          NSExtensionAttributes:
+            ASCredentialProviderExtensionCapabilities:
+              ProvidesPasswords: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BELLTEAM_APP_BUNDLE_IDENTIFIER).AutofillProvider
+        TARGETED_DEVICE_FAMILY: "1,2"
+        "TARGETED_DEVICE_FAMILY[sdk=macosx*]": '6'
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: AutofillProvider/AutofillProvider.entitlements
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": AutofillProvider/AutofillProvider-Mac.entitlements
+        "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+    entitlements:
+      path: AutofillProvider/AutofillProvider.entitlements
+      properties:
+        com.apple.developer.authentication-services.autofill-credential-provider: true
+    dependencies:
+      - sdk: AuthenticationServices.framework
   BellBotTests:
     type: bundle.unit-test
     platform: iOS
