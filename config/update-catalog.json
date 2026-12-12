@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T17:30:26Z",
-  "expiresAt": "2026-12-19T17:30:26Z",
+  "publishedAt": "2026-12-12T23:16:41Z",
+  "expiresAt": "2026-12-19T23:16:41Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "74ea8143fb270c3a7b0c20c7ace4cd7edc7cd00c",
-      "versionId": "sha256:02f16dea70659efa90ae1f94a5f505ec8b8b26bf749b90ea157898e5d5dc4254",
+      "sourceCommit": "d0d39168f4c1c99ba17ed5e316a7ddd5e5959b6c",
+      "versionId": "sha256:b8299c1437837583fbef284c74bd7acd41a18cea21b9baadade5a64f2a8a76d0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:02f16dea70659efa90ae1f94a5f505ec8b8b26bf749b90ea157898e5d5dc4254"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b8299c1437837583fbef284c74bd7acd41a18cea21b9baadade5a64f2a8a76d0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証入力の専用接続の入口を本体に追加し、モジュール入れ替えの待ち合わせの診断ログを足します。"
+        "共通規範の待ち方（相手にBot IDが無い場合の書き方）を更新します。",
+        "権限付与の入口プログラムに、直接入力の登録と削除（entry-register、entry-remove）を追加します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "74ea8143fb270c3a7b0c20c7ace4cd7edc7cd00c",
-      "versionId": "sha256:02f16dea70659efa90ae1f94a5f505ec8b8b26bf749b90ea157898e5d5dc4254",
+      "sourceCommit": "d0d39168f4c1c99ba17ed5e316a7ddd5e5959b6c",
+      "versionId": "sha256:b8299c1437837583fbef284c74bd7acd41a18cea21b9baadade5a64f2a8a76d0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:02f16dea70659efa90ae1f94a5f505ec8b8b26bf749b90ea157898e5d5dc4254"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b8299c1437837583fbef284c74bd7acd41a18cea21b9baadade5a64f2a8a76d0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証入力の専用接続の入口を本体に追加し、モジュール入れ替えの待ち合わせの診断ログを足します。"
+        "共通規範の待ち方（相手にBot IDが無い場合の書き方）を更新します。",
+        "権限付与の入口プログラムに、直接入力の登録と削除（entry-register、entry-remove）を追加します。"
       ]
     },
     {
