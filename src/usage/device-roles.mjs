@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { json } from '../http-response.mjs'
 import { isLocalHostname } from '../server-address.mjs'
-import { createKeyholes } from './vendor/login-billing-0.31.1/dist/server/index.js'
+import { createKeyholes } from './vendor/login-billing-0.31.2/dist/server/index.js'
 
 export const DEVICE_ROLE_BASE = '/api/device-roles'
 const APP_ID = 'dev.kitepon.bellbot'
