@@ -101,7 +101,7 @@ flowchart TD
 | --- | --- |
 | 状態所有 | 有効かどうかは`LocalAccount.paid`（商品・期限・どのストアか）と`checked`（最初の読み取りが済んだか）。BillingStoreは本体の`setupComplete`と操作中の表示だけを持つ。checking/active/inactiveを区別する |
 | 有効判定 | この端末のStoreの購入（`verifyAppleTransaction`：署名・bundle・商品・取消なし・期限・Sandbox許可）が有効、または受け取った返事（`paidUntil`）が期限内。サーバーの`accessMode`・`entitlementState`・`entitled`は読まない |
-| AI利用の呼出し | AppStore.authorizeAIUseがBot ID・guide ID・setup.completeを判定。初期guideは免除。それ以外は`LocalAccount.paid`が有効な時だけ許可。無ければ購読案内 |
+| AI利用の呼出し | AppStore.authorizeAIUseがBot ID・guide ID・setup.completeを判定。初期guideは免除。Other AI and schedule actions require an active local entitlement. For a registered child relying on an approved reply, BillingStore checks the [current role before authorizing the operation](login-billing.md#b5-access-after-removal-175-114-117-119-1112). An independent Store purchase remains valid. 無ければ購読案内 |
 | purchase | `purchaseLocal`（印なし。ライブラリが検証済みの取引を終える）。pendingはApple承認待ちの文言、cancelledは何も出さない |
 | restore | `AppStore.sync`のあと`start`で確かめ直す。有効なら「購読を確認しました。」、無ければ有効な購読が無い文言 |
 | 管理・解約 | 「購読を管理・解約」＝`apps.apple.com/account/subscriptions`を開く（サーバー呼出し無し） |

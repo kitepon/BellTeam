@@ -54,7 +54,7 @@ flowchart TD
 
 iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれないため、Layer 1にGoogleの親ボタンは置かない（Owner 2026-12-03）。Googleは、既存のAndroid（Google）の親へ参加する子のLayer 2にだけある。禁止の配置：Layer 1にAppleやGoogleのサインインボタンや`signInLocal`を置く／購入前の中間シートや警告の長文（全端末を失う文を含む）を置く／Layer 2に機種変更の切替やリンクを置く／Layer 1の主ボタンと「他の端末から参加する」の間に脚注を置く／Layer 1に復旧・端末管理・サインアウトを置く／`signInLocal`のあとに`makeRequest`でQRを出す（サインイン二重）／Apple専用に固定してGoogleの親へ参加する道を消す。`LocalRules`（`googleClientId`・`play`・`audiences`にGoogleクライアント全部とServices ID）は今のまま契約に適合する。Layer 1の主ボタンの下に、ストアの初回無料特典を`LocalAccount.freePeriodNotice`（識別子`first-screen-free-period`）で1行告げる（全言語で1行・折り返さない：`lineLimit(1)`。文言は「最初の1か月無料、その後月980円（税込）」、解約は脚注）。文言は実際の特典（ASC購読6816773787のFREE_TRIAL・1か月・日本・終了日なし）に合わせ、製品側に試用状態は持たない。特典を変えたらこの文言も同じ差分で変える。文言：Layer 2は`signInGuidance`、QRの横は`qrGuidance`。設定の「利用と課金」の「QRを出す（Apple／Google）」は最初の画面の外なので変えない。Layer 1の特典の下に、`LocalAccount.dataNotice`・`subscriptionNotice`の2行（識別子`first-screen-footnote`）と規約・プライバシー・サポートのリンクだけを置く。Layer 1は主ボタン・無料期間の1行・「他の端末から参加する」を続けて置き、脚注・状態・規約リンクはその下に置く（契約1.75）。機種変更の引き継ぎは設定の「利用と課金・機種変更」の静かなリンク（`settings-handover`、`RegisteredDeviceRecoveryCard`）だけ。選択後はQRと参加コードの両方を出し、LANの返事（`awaitOutcome`）と貼り付けたリンクのどちらでも1回だけ登録を完了する。完了の文言は親の引き継ぎ用（子の文言を使わない）。承認する側は、QRでも参加コードでも`LocalApprovalSheet`が役割を受け取り、親の引き継ぎなら「この端末は親ではなくなります」と告げ、承認のあと`readRole()`で役割を読み直す。新しい端末がApple／Googleを選び、`requestCode(provider:handOver: true)`でQRと参加コードを出す。使えない親からの引き継ぎ（`recoverParent`）とは別の入口。古い親は「別の端末を承認する」で、子のコードも親のコードも承認できる（`confirmAddition`は役割で止めない）。試験の識別子：`first-screen-start`（親）・`first-screen-join`・`first-screen-join-apple`・`first-screen-join-google`・`first-screen-join-back`。
 
-他の端末のサインアウト（契約1.75 11章、Mint裁定B5）：親端末の設定「利用と課金」の`RegisteredDeviceRecoveryCard`は、親の枝にだけ「ほかの端末をサインアウト」（`settings-sign-out-others`）を置く。確認のあと`RegisteredDeviceRecovery.client.signOutOthers()`（ライブラリ→サーバーの`POST /api/device-roles/keys/others`、自分以外の鍵穴を全て外し自分は残す、戻りは`removed`）を呼び、進行表示と結果の文（`settings-sign-out-others-result`）を横に出す。子の枝にはボタンを置かない（サーバーは子に403 `not_parent`）。外された端末は最初の画面に戻り、親でQRを読んで承認すると戻る。状態の持ち主：鍵穴の登録はサーバー、画面は結果の文だけを持つ。失敗は`errorText`に出す。サーバーのルートは次のBodyリリースで利用者に届く。
+他の端末のサインアウト（契約1.75 11章、Mint裁定B5）：親端末の設定「利用と課金」の`RegisteredDeviceRecoveryCard`は、親の枝にだけ「ほかの端末をサインアウト」（`settings-sign-out-others`）を置く。確認のあと`RegisteredDeviceRecovery.client.signOutOthers()`（ライブラリ→サーバーの`POST /api/device-roles/keys/others`、自分以外の鍵穴を全て外し自分は残す、戻りは`removed`）を呼び、進行表示と結果の文（`settings-sign-out-others-result`）を横に出す。子の枝にはボタンを置かない（サーバーは子に403 `not_parent`）。A removed device follows the access decision below. 状態の持ち主：鍵穴の登録はサーバー、画面は結果の文だけを持つ。失敗は`errorText`に出す。サーバーのルートは次のBodyリリースで利用者に届く。
 
 ## 機種変更の必須3点（契約1.69 11.13）
 
@@ -129,6 +129,26 @@ flowchart TD
 
 実際のSandbox取引を別の種類の端末が受け入れること、Googleのサインイン（iOSクライアントの設定の反映待ち）、ローカルネットワークの許可の初回の挙動、Macのサンドボックスでの待ち受け。カメラが無いシミュレーターではQRの読み取りは動かさない。
 
+## B5 access after removal (1.75 §§11.4, 11.7, 11.9, 11.12)
+
+The Store and the local approval are independent. Only the local form checks a purchase. The body owns registration and never grants payment. A reply can itself carry an Apple purchase, so LocalAccount records its source when reading it.
+
+```mermaid
+flowchart TD
+  Op["AI use or schedule run/save → BillingStore.requirePaidAccess"] --> Source{"Access source"}
+  Source -->|Initial guide or own Store proof| Allow["Continue under the existing local policy"]
+  Source -->|Reply from a registered device| Check["LocalAccount → signed KeyholeClient.me on this body"]
+  Card["Read role or attempt child recovery in Settings"] --> Check
+  Check -->|Registered| Continue["Use current role and existing local entitlement"]
+  Check -->|Network or protocol failure| Error["Report operation failure, keep role and proof"]
+  Check -->|Confirmed not_signed_in| Drop["Discard the previous child role and its accepted reply"]
+  Drop -->|Own Store purchase| Stay["Keep access and server connection, show enrollment controls"]
+  Drop -->|Reply alone| Wall["Publish loss of access → ReadyGate → FirstApprovalView"]
+  Wall -->|New request and actual parent reply| Add["Verify reply, send signed add → registered child"]
+```
+
+A missing local key or an add still awaiting acceptance is not evidence of removal. The access check does not start an entry, retry a purchase, sign out of the body, or poll. Publish the new expiry to the share extension on the same transition. Rejoining requires fresh parent approval.
+
 ## BellTeam device roles on Apple
 
 The account screen receives a role-enabled Swift `LocalForm` and `KeyholeClient` from the BellTeam device-role integration. Both use the same registered device key on the original BellTeam body. The keyhole base is that body’s origin plus `/api/device-roles`. Its protected session reuses the existing Access cookie store without forwarding redirects or attaching a BellTeam sign-in token. The account card checks `keys/me` before offering recovery. Ordinary BellTeam purchase checks and body sign-in stay in their existing paths.
@@ -137,7 +157,8 @@ The account screen receives a role-enabled Swift `LocalForm` and `KeyholeClient`
 flowchart TD
   Screen["Account card with registered BellTeam role context"] --> Role["KeyholeClient.me"]
   Role -->|Registered child| Confirm["Confirm that the previous parent devices will be signed out"]
-  Confirm -->|Confirm| Recover["LocalForm.recoverParent with the selected provider"]
+  Confirm -->|Confirm| Recheck["Re-read current role. Apply B5 if removed."]
+  Recheck -->|Still child| Recover["LocalForm.recoverParent with the selected provider"]
   Recover -->|Same entry becomes parent| Parent["Approve another device by pasting its bound code"]
   Role -->|Registered parent| Parent
   Parent --> Check["Settings 別の端末を承認する (StoreAccountCard, the one approval box) → LocalAccount.approve → LocalForm.answer verifies the same account and asks for approval"]

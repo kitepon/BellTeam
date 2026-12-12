@@ -45,9 +45,44 @@ final class LocalAccountTests: XCTestCase {
             XCTAssertEqual(error.code, "key_missing")
         }
 
-        let role = try await RegisteredDeviceRecoveryCard.readRole(using: client)
-        XCTAssertNil(role.entry)
-        XCTAssertTrue(role.canEnroll)
+        let account = LocalAccount(productId: "p", passStore: InMemoryPassStore())
+        let form = LocalForm(rules: account.rules, anchor: { ASPresentationAnchor() }, store: InMemoryPassStore())
+        let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client, keys: keys)
+        let role = try await account.currentRole(recovery)
+        XCTAssertNil(role)
+    }
+
+    func testParentReplyRequiresALiveRoleBeforePaidUse() async throws {
+        for host in ["active", "offline", "expired"] {
+            let (recovery, _, session) = try await roleEnrollmentFixture(host: "\(host).bell.test.invalid")
+            defer { session.invalidateAndCancel() }
+            let api = BellAPI(baseURL: URL(string: "https://\(host).bell.test.invalid"))
+            let account = LocalAccount(productId: "p", passStore: InMemoryPassStore())
+            let billing = BillingStore(api: api, account: account)
+            account.setPaid(.init(productId: "p", until: nil, store: "apple", fromParent: true), recovery: recovery)
+            try await billing.requirePaidAccess(initialGuide: true)
+            do {
+                try await billing.requirePaidAccess()
+                XCTAssertEqual(host, "active")
+            } catch {
+                XCTAssertNotEqual(host, "active")
+                if host == "offline" { XCTAssertEqual((error as? LoginBillingError)?.code, "network") }
+            }
+            XCTAssertEqual(billing.requiresPurchase, host == "expired")
+            XCTAssertEqual(api.baseURL?.host, "\(host).bell.test.invalid")
+        }
+    }
+
+    func testRemovedRoleKeepsAnIndependentPurchase() async throws {
+        let (recovery, _, session) = try await roleEnrollmentFixture(host: "expired.bell.test.invalid")
+        defer { session.invalidateAndCancel() }
+        let account = LocalAccount(productId: "p", passStore: InMemoryPassStore())
+        account.setPaid(.init(productId: "p", until: nil, store: "apple"), recovery: recovery)
+        let role = try await account.currentRole(recovery)
+        XCTAssertNil(role)
+        let billing = BillingStore(api: BellAPI(baseURL: URL(string: "https://expired.bell.test.invalid")), account: account)
+        try await billing.requirePaidAccess()
+        XCTAssertFalse(billing.requiresPurchase)
     }
 
     /// Contract 1.73 (11.2): a parent starts with an unbound key and no sign-in; the first sign-in binds that same key in place, with no leave.
@@ -232,6 +267,10 @@ private final class DeviceRoleRecoveryProtocol: URLProtocol {
         let status: Int
         switch url.path {
         case "/api/device-roles/keys/me":
+            if url.host == "offline.bell.test.invalid" {
+                client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
+                return
+            }
             if url.host == "expired.bell.test.invalid" {
                 status = 401
                 body = #"{"error":"not_signed_in"}"#

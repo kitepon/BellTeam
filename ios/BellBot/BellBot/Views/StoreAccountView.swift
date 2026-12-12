@@ -123,7 +123,7 @@ struct StoreAccountCard: View {
         Group {
             Content(account: appStore.localAccount)
             if let recovery {
-                RegisteredDeviceRecoveryCard(recovery: recovery, offersGoogle: appStore.localAccount.offersGoogle)
+                RegisteredDeviceRecoveryCard(recovery: recovery, account: appStore.localAccount)
                     .id(recovery.base)
             }
             if let recoverySetupError {
@@ -262,7 +262,8 @@ struct StoreAccountCard: View {
 
 struct RegisteredDeviceRecoveryCard: View {
     @ObservedObject var recovery: RegisteredDeviceRecovery
-    let offersGoogle: Bool
+    let account: LocalAccount
+    private var offersGoogle: Bool { account.offersGoogle }
     @State private var entry: KeyholeEntry?
     @State private var canEnroll = false
     @State private var enrollmentRole: KeyholeRole?
@@ -445,17 +446,10 @@ struct RegisteredDeviceRecoveryCard: View {
 
     private func readRole() async {
         do {
-            (entry, canEnroll) = try await Self.readRole(using: recovery.client)
+            entry = try await account.currentRole(recovery)
+            canEnroll = entry == nil
         } catch {
             errorText = LocalAccount.words(error)
-        }
-    }
-
-    static func readRole(using client: KeyholeClient) async throws -> (entry: KeyholeEntry?, canEnroll: Bool) {
-        do {
-            return (try await client.me(), false)
-        } catch let error as LoginBillingError where error.code == "key_missing" || error.code == "no_key" || error.code == "not_signed_in" {
-            return (nil, true)
         }
     }
 
@@ -465,6 +459,9 @@ struct RegisteredDeviceRecoveryCard: View {
 
     private func recover(provider: String) async {
         await perform {
+            entry = try await account.currentRole(recovery)
+            canEnroll = entry == nil
+            guard entry?.role == .child else { return }
             entry = try await Self.recoverRegisteredChild(recovery, provider: provider)
         }
     }

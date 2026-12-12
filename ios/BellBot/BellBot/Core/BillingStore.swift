@@ -136,6 +136,7 @@ final class BillingStore: ObservableObject {
     }
 
     func requirePaidAccess(initialGuide: Bool = false) async throws {
+        if !initialGuide { try await account?.checkApproval(using: api) }
         guard AppAccess.permitsAI(libraryActive: libraryActive, initialGuide: initialGuide) else {
             throw BellAPIError.server(String(localized: "AppleアプリからのAI利用には月額購読が必要です。設定の「BellTeamの購読」で購入または復元してください。初期案内と、会話の閲覧・書き出しは無料で使えます。"))
         }

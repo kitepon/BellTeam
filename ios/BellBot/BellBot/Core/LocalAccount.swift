@@ -43,6 +43,11 @@ final class RegisteredDeviceRecovery: ObservableObject {
 
     func roleChanged() { roleVersion += 1 }
 
+    func lostRegistration() {
+        enrolled = nil
+        roleChanged()
+    }
+
     #if DEBUG
     /// 画面確認用: the screen after the Apple / Google choice. The simulator has no Apple ID to sign in with, so the request's QR is a placeholder (the code is made on demand).
     func setPreviewEnrollment(qr: String, handOver: Bool) { enrollmentQR = qr; enrollmentHandOver = handOver }
@@ -165,7 +170,13 @@ final class RegisteredDeviceRecovery: ObservableObject {
 /// 払っているこの端末は自分のStoreで確かめて開き、払っていない端末はQRを出して、払っているスマホの返事を同じLANの中で直接受ける。
 @MainActor
 final class LocalAccount: ObservableObject {
-    struct Paid: Equatable { let productId: String; let until: Date?; let store: String }
+    struct Paid: Equatable {
+        let productId: String
+        let until: Date?
+        let store: String
+        // An Apple receipt may also come from a parent.
+        var fromParent = false
+    }
     struct Request: Equatable { let qr: String; let expiresAt: Date; var code: String? = nil }
     /// The answer that did not reach the wanting device over the LAN (login-billing 1.60): the link back to it, and why when the library says.
     struct Return: Identifiable, Equatable { let link: String; let words: String?; var id: String { link } }
@@ -243,7 +254,7 @@ final class LocalAccount: ObservableObject {
     var offersGoogle: Bool { rules.googleClientId != nil }
     var hasLiveContract: Bool { paid != nil }
 
-    init(productId: String, bundleId: String = Bundle.main.bundleIdentifier ?? "") {
+    init(productId: String, bundleId: String = Bundle.main.bundleIdentifier ?? "", passStore: PassStore? = nil) {
         self.productId = productId
         // shortcut: TestFlight and App Review purchase in the Sandbox, so the Sandbox is accepted in every build; upgrade when a Production-only build exists.
         let google = Self.googleClientId
@@ -253,7 +264,7 @@ final class LocalAccount: ObservableObject {
                            audiences: [bundleId, Self.appleServicesId] + Self.googleAudiences, googleClientId: google, appId: "dev.kitepon.bellbot")
         // Layer 2 asks for a child key too (1.75): the parent's add for this key is kept and sent to the server once one is entered (`flushPendingAdd`, §11.13 recoverParent). The app id is a valid constant.
         let keyholes = try! LocalKeyholes(appId: "dev.kitepon.bellbot", keys: keys)
-        form = LocalForm(rules: rules, anchor: Self.anchor, store: KeychainPassStore(service: "dev.kitepon.loginbilling.local", accessGroup: Self.passGroup), keyholes: keyholes)
+        form = LocalForm(rules: rules, anchor: Self.anchor, store: passStore ?? KeychainPassStore(service: "dev.kitepon.loginbilling.local", accessGroup: Self.passGroup), keyholes: keyholes)
         // A renewal or restore the Store delivers after launch (the device's copy can be behind on the first launch after an update) opens the app without 購入を復元.
         updates = Task { [weak self] in
             for await result in Transaction.updates {
@@ -267,7 +278,11 @@ final class LocalAccount: ObservableObject {
 
     #if DEBUG
     /// 試験用: この端末の購読確認の結果を直接置く（StoreKitに触れない）。
-    func setPaid(_ value: Paid?) { paid = value; checked = true }
+    func setPaid(_ value: Paid?, recovery: RegisteredDeviceRecovery? = nil) {
+        if let recovery { registeredRecovery = recovery }
+        paid = value
+        checked = true
+    }
     /// 画面確認用: the old parent's confirmation of a hand-over, without a second device (the library's own prompt is the same sheet).
     func setPreviewApproval(_ role: KeyholeRole) { approval = ApprovalPrompt(role: role) }
     /// 画面確認用: QRの待ち画面を、ライブラリへ触れずに出す。
@@ -297,6 +312,35 @@ final class LocalAccount: ObservableObject {
         return recovery
     }
 
+    /// Check only actions that depend on the parent's approval. A keyless local approval predates registration.
+    func checkApproval(using api: BellAPI) async throws {
+        guard paid?.fromParent == true, let body = api.baseURL else { return }
+        let recovery = try makeRegisteredDeviceRecovery(for: body, cookieStorage: api.cookieStorage)
+        guard try recovery.keys.publicKey() != nil else { return }
+        _ = try await currentRole(recovery)
+        guard api.baseURL == body else { throw CancellationError() }
+    }
+
+    func currentRole(_ recovery: RegisteredDeviceRecovery) async throws -> KeyholeEntry? {
+        let version = recovery.roleVersion
+        do {
+            return try await recovery.client.me()
+        } catch let error as LoginBillingError where error.code == "key_missing" || error.code == "no_key" {
+            return nil
+        } catch let error as LoginBillingError where error.code == "not_signed_in" && error.status == 401 {
+            guard recovery === registeredRecovery, recovery.roleVersion == version else { throw CancellationError() }
+            // A first add awaiting acceptance does not establish a prior registration.
+            guard UserDefaults.standard.data(forKey: Self.pendingAddKey) == nil else { throw error }
+            let accepted = await form.paidUntil()
+            if paid?.fromParent == true || accepted != nil {
+                try await form.signOutLocal()
+                if paid?.fromParent == true { paid = nil }
+            }
+            if recovery.enrolled != nil { recovery.lostRegistration() }
+            return nil
+        }
+    }
+
     /// 起動時と前面に戻る時: この端末のStoreの購入と、受け取った返事の期限を読み直す。
     func start() async {
         let now = Date()
@@ -320,7 +364,7 @@ final class LocalAccount: ObservableObject {
         // A purchase the device holds but this app refuses is shown with its code, not only logged (Owner 2026-12-08).
         if found == nil, errorText == nil, let refusal { errorText = refusal }
         if found == nil, let accepted = await form.paidUntil(), accepted.productId == productId {
-            found = Paid(productId: accepted.productId, until: accepted.until, store: accepted.store)
+            found = Paid(productId: accepted.productId, until: accepted.until, store: accepted.store, fromParent: true)
         }
         Self.log.notice("start own=\(own.count, privacy: .public) paid=\(found != nil, privacy: .public)")
         #if DEBUG
