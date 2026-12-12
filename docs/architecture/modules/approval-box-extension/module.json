@@ -17,7 +17,7 @@
     },
     {
       "module": "lattice",
-      "port": "lattice-owner-task (facade.ownerTask with operationId + invocationId, facade.ownerTaskReceipt, facade.ownerLinkState, facade.link, L20; caller: approval-box-extension, Delta)"
+      "port": "lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta)"
     },
     {
       "module": "usage",
