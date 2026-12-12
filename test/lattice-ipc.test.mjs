@@ -225,7 +225,7 @@ const read = { state: 'verified', verified_at: '2026-11-11T10:00:00.000Z', store
   tasks: [{ task_id: 't1', status: 'in-progress' }], activity: { first: { at: '2026-11-11T10:00:00.000Z', agent: 'a' }, last_at: '2026-11-11T10:00:00.000Z', tasks: [{ task_id: 't1', changed_at: '2026-11-11T10:00:00.000Z', started: { at: '2026-11-11T10:00:00.000Z', agent: 'a' } }] }, cross_plan_dependencies: [] }] } }
 const ok = value => ({ exitCode: 0, stdout: JSON.stringify(value), stderr: '' })
 const cli = { list: async () => [{ id: 'alpha', name: 'Lattice組込', createdBy: null, source: 's1' }], sources: async ids => new Map(ids.map(id => [id, id === 'alpha' ? 's1' : null])),
-  exists: async id => id === 'alpha', setName: async () => {}, migrateLegacy: async () => ({ names: 0, record: false }),
+  exists: async id => id === 'alpha', readOwnerRecord: async () => ({}), setName: async () => {}, migrateLegacy: async () => ({ names: 0, record: false }),
   run: async ({ args, env }) => args.join(' ') === 'todo display read --json --open' ? ok({ ...read, closed: { trees: 1, tasks: 4 } })
     : args[2] === 'history' ? ok({ schema: 'lattice.todo_display_history_result.v1', state: 'verified', closed: { trees: 1, tasks: 4 }, next_cursor: null, tasks: [{ tree_id: 'p1/h', plan_key: 'p1', task_id: 'h', title: 'Old', lane: null, phase_id: 'ph', parent_task_id: null, design_memo: 'm', done_condition: null, status: 'done', done_at: '2026-11-11T09:00:00.000Z', finished_at: '2026-11-11T09:00:00.000Z', activity: { changed_at: '2026-11-11T09:00:00.000Z', started: { at: '2026-11-11T08:00:00.000Z', agent: 'a' } } }] }) : args.join(' ') === 'todo status --json' ? ok({ next_ready: [] })
     : args[0] === 'todo' && args[1] === 'slow' ? new Promise(resolve => setTimeout(() => resolve(ok({ slow: true })), 800))
@@ -287,6 +287,15 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   assert.deepEqual(lanes, ['beta'], 'beta finished while alpha was still running')
   await slowAlpha
   assert.deepEqual(lanes, ['beta', 'alpha slow'])
+  // L20: the receipt and link-state reads (and the identity pair on ownerTask) pass beside a write of the same project.
+  const l20 = []
+  const slowL20 = channel.request('run', { from: 'bot-a', projectId: 'alpha', args: ['todo', 'slow'], input: null }).then(() => l20.push('slow write'))
+  const opId = '0b0f6f1e-65d9-4a53-9b0e-3f4d5a6b7c8d'
+  assert.equal((await channel.request('ownerTaskReceipt', { projectId: 'alpha', operationId: opId })).outcome, 'unknown')
+  assert.equal((await channel.request('ownerLinkState', { projectId: 'alpha', plan: 'p1', taskId: 't1' })).state, 'absent')
+  assert.deepEqual(l20, [], 'both reads answered before the write')
+  await slowL20
+  await assert.rejects(channel.request('ownerTask', { projectId: 'alpha', args: ['todo', 'start', '--plan', 'approval-box', '--task', 'dec-k-a'], input: null, operationId: opId }), { outcome: 'not_accepted' })
   // Reads under load are served, never refused for being many (Fragile 2026-12-10 18:22Z: 8 chart reads got CHILD_NOT_ACCEPTED at 8 active): 20 slow reads at once all answer.
   const shown = await Promise.all(Array.from({ length: 20 }, () => channel.request('run', { from: 'bot-a', projectId: 'alpha', args: ['todo', 'show', '--plan', 'p', '--task', 't'], input: null })))
   assert.deepEqual(shown.map(value => value.exitCode), Array(20).fill(0))

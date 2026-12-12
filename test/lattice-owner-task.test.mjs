@@ -120,24 +120,21 @@ test('real Lattice: the Owner actor drives decision tasks only; link registers a
   await assert.rejects(core.link({ projectId: 'alpha', plan: 'p1', taskId: 'nope' }, effect), { code: 'LATTICE_OWNER_TASK_REFUSED' })
   assert.equal((await core.link({ projectId: 'alpha', plan: 'p1', taskId: 't1' }, effect)).linked, true)
   assert.equal((await core.link({ projectId: 'alpha', plan: 'p1', taskId: 't1' }, effect)).linked, true, 'idempotent')
-  // The Owner actor: the decision plan, a decision task, the edge to the waiting task, then the answer.
-  const made = await owner(['plan', 'create', '--json'], { schema: 'lattice.plan_create_input.v5', plan_key: 'approval-box', phases: [{ phase_id: 'decisions', title: 'Decisions' }], hard_dependencies: [],
-    tasks: [{ task_id: 'dec-k-first', title: 'first', phase_id: 'decisions', design_memo: 'm', lane: 'approval-box' }] })
+  // The Owner actor (0.119.0+): a decision is its own plan approval-k-<id> made by a final-only backchain draft, then the edge to the waiting task, then the answer.
+  const decPlan = 'approval-k-first'
+  const draft = { schema: 'lattice.plan_draft.v1', project_id: 'alpha', plan_key: decPlan, goal: { purpose: 'p', outcome: 'o', acceptance: 'a' },
+    final: { task: { task_id: 'decide', title: 'decide', lane: 'approval-box', design_memo: 'the decision', done: 'answered' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
+  const made = await owner(['plan', 'backchain', '--json'], draft)
   assert.equal(made.exitCode, 0, made.stderr)
-  const added = await owner(['todo', 'add', '--plan', 'approval-box', '--task', dec, '--title', 'decide', '--phase', 'decisions', '--lane', 'approval-box', '--after', 'dec-k-first', '--design-memo', 'the decision', '--reason', 'filed'])
-  assert.equal(added.exitCode, 0, added.stderr)
-  assert.equal(added.result.actor.agent, 'owner', 'the chart records the Owner as the actor')
-  const edge = await owner(['todo', 'predecessor', 'add', '--plan', 'p1', '--task', 's1', '--after', `approval-box/${dec}`, '--reason', 'waits for the answer'])
+  const edge = await owner(['todo', 'predecessor', 'add', '--plan', 'p1', '--task', 's1', '--after', `${decPlan}/decide`, '--reason', 'waits for the answer'])
   assert.equal(edge.exitCode, 0, edge.stderr)
-  assert.equal((await owner(['todo', 'start', '--plan', 'approval-box', '--task', 'dec-k-first'])).exitCode, 0)
-  assert.equal((await owner(['todo', 'start', '--plan', 'approval-box', '--task', dec])).exitCode, 1, 'its predecessor is not done: Lattice refuses, the port passes the refusal on')
-  assert.equal((await owner(['todo', 'done', '--plan', 'approval-box', '--task', 'dec-k-first', '--message', 'answered'])).exitCode, 0)
-  assert.equal((await owner(['todo', 'start', '--plan', 'approval-box', '--task', dec])).exitCode, 0)
+  const started = await owner(['todo', 'start', '--plan', decPlan, '--task', 'decide'])
+  assert.equal(started.exitCode, 0, started.stderr)
   assert.equal((await owner(['todo', 'start', '--plan', 'p1', '--task', 't1'])).exitCode, 0, 'a linked card')
   await assert.rejects(owner(['todo', 'start', '--plan', 'p1', '--task', 's1']), { code: 'LATTICE_OWNER_TASK_REFUSED' })
   const chart = await core.chart({ projectId: 'alpha' }, effect)
-  assert.ok(chart.edges.some(item => item.from === `approval-box/${dec}` && item.to === 'p1/s1' && item.waiting), 'edges carry <plan>/<task> ids')
-  assert.deepEqual(chart.cards.find(card => card.id === `approval-box/${dec}`)?.lane, 'approval-box')
+  assert.ok(chart.edges.some(item => item.from === `${decPlan}/decide` && item.to === 'p1/s1' && item.waiting), 'edges carry <plan>/<task> ids')
+  assert.deepEqual(chart.cards.find(card => card.id === `${decPlan}/decide`)?.lane, 'approval-box')
 })
 
 const OP = '0b0f6f1e-65d9-4a53-9b0e-3f4d5a6b7c8d'
