@@ -6,8 +6,8 @@ const HEAD = 'Lattice: you are not running, and you have tasks in progress or ta
   // Owner-approved 2026-11-28 (Tronie): the CLI how-to lived here and repeated common rules SECTION waiting; two lines point there.
   // Owner-approved 2026-12-07 (Snow White f1): bots replied "waiting" to this nudge and left the chart wrong; name the cause and the `todo retract` fix.
   + 'If you have nothing you can move right now, your chart setup is wrong (the wait is not linked, or the task is still in-progress): do not just reply "waiting". '
-  + 'Fix the chart now: link what it waits on as common rules SECTION waiting says (前工程, 他条件に接続, or a schedule connection; ブロック only as the last resort), '
-  + 'then run `todo retract` if it is in-progress so it returns to pending and this nudge stops.\n'
+  + 'Fix the chart now per common rules SECTION waiting. Other AI work needs a 前工程 or cross-chart task 接続. Owner judgment, device action or input needs an approval-box 前工程 and exactly one Approval Box card (request_decision). External review or a fixed time needs a schedule 接続 and no card. '
+  + 'Then run `todo retract` if it is in-progress so it returns to pending and this nudge stops.\n'
 
 // Task a145 (Owner 2026-11-15 「こんなに工程があるのに、動いてるやつが少ない…催促で動くんじゃないんだっけ」): Lattice takes any lane id,
 // so a card whose lane is no roster Bot and not the Owner reaches nobody; the chart's creator is asked to give it to a member.

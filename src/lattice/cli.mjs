@@ -19,6 +19,7 @@ const CHILDREN_MAX = 3
 // shortcut: matches any arg token, so a `--message` text that is exactly `--input` is refused too; upgrade if a caller needs it.
 const FILE_FLAGS = new Set(['--input', '--evidence', '--test-result', '--realized', '--planned', '--file', '--plan-input', '--review', '--request', '--witness'])
 export function checkSeatArgs(args, input = null) {
+  if (args[0] === 'todo' && args[1] === 'block') throw latticeError('LATTICE_COMMAND_NOT_SEAT_SURFACE')
   if (!SEAT_COMMANDS.includes(args[0])) throw Object.assign(latticeError('LATTICE_COMMAND_NOT_SEAT_SURFACE'), { detail: `allowed: ${SEAT_COMMANDS.join(', ')}` })
   if (input !== null && args.includes('--input')) throw latticeError('LATTICE_INPUT_CONFLICT')
   if (input === null && args.includes(INPUT_TOKEN)) throw latticeError('LATTICE_INPUT_CONFLICT')
