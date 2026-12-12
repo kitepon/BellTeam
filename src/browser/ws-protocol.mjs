@@ -39,7 +39,7 @@ function encodeFrame(opcode, payloadBuf, mask = false) {
   return frame
 }
 
-function attachFrameParser(socket, { expectMasked, onText, onClose, onPing }) {
+function attachFrameParser(socket, { expectMasked, onText, onBinary, onClose, onPing, maxPayload = MAX_WS_PAYLOAD_BYTES }) {
   let buffer = Buffer.alloc(0)
   let fragments = []
   let fragmentBytes = 0
@@ -64,11 +64,11 @@ function attachFrameParser(socket, { expectMasked, onText, onClose, onPing }) {
       } else if (len === 127) {
         if (buffer.length < 10) return
         const big = buffer.readBigUInt64BE(2)
-        if (big > BigInt(MAX_WS_PAYLOAD_BYTES)) { socket.destroy(); return }
+        if (big > BigInt(maxPayload)) { socket.destroy(); return }
         len = Number(big)
         offset = 10
       }
-      if (len > MAX_WS_PAYLOAD_BYTES) { socket.destroy(); return }
+      if (len > maxPayload) { socket.destroy(); return }
       const maskBytes = masked ? 4 : 0
       if (buffer.length < offset + maskBytes + len) return
       let payload = buffer.subarray(offset + maskBytes, offset + maskBytes + len)
@@ -86,22 +86,25 @@ function attachFrameParser(socket, { expectMasked, onText, onClose, onPing }) {
       if (opcode === 0x9) { onPing?.(payload); continue }
       if (opcode === 0xa) continue
 
-      if (opcode === 0x1 || opcode === 0x0) {
+      if (onBinary && opcode === 0x1) { socket.destroy(); return } // a binary endpoint takes no text
+      if (opcode === 0x1 || opcode === 0x0 || (onBinary && opcode === 0x2)) {
         fragments.push(payload)
         fragmentBytes += payload.length
-        if (fragmentBytes > MAX_WS_PAYLOAD_BYTES) { socket.destroy(); return }
+        if (fragmentBytes > maxPayload) { socket.destroy(); return }
         if (fin) {
-          const text = Buffer.concat(fragments).toString('utf8')
+          const whole = Buffer.concat(fragments)
           fragments = []
           fragmentBytes = 0
-          onText?.(text)
+          if (onBinary) onBinary(whole)
+          else onText?.(whole.toString('utf8'))
         }
       }
     }
   })
 }
 
-export function acceptWebSocketUpgrade(request, socket, head = Buffer.alloc(0)) {
+// binary: true makes a binary-only endpoint (message events carry Buffers, no text accepted, records capped at maxPayload).
+export function acceptWebSocketUpgrade(request, socket, head = Buffer.alloc(0), { binary = false, maxPayload } = {}) {
   const key = request.headers['sec-websocket-key']
   const upgrade = String(request.headers.upgrade ?? '').toLowerCase()
   if (!key || upgrade !== 'websocket') {
@@ -128,8 +131,8 @@ export function acceptWebSocketUpgrade(request, socket, head = Buffer.alloc(0)) 
   }
 
   attachFrameParser(socket, {
-    expectMasked: true,
-    onText: text => emitter.emit('message', text),
+    expectMasked: true, maxPayload,
+    ...(binary ? { onBinary: bytes => emitter.emit('message', bytes) } : { onText: text => emitter.emit('message', text) }),
     onPing: payload => { if (!closed && !socket.destroyed) socket.write(encodeFrame(0x0a, payload, false)) },
     onClose: () => {
       if (!closed && !socket.destroyed) socket.end(encodeFrame(0x08, Buffer.alloc(0), false))
@@ -144,6 +147,7 @@ export function acceptWebSocketUpgrade(request, socket, head = Buffer.alloc(0)) 
     get closed() { return closed || socket.destroyed },
     send(data) {
       if (closed || socket.destroyed) return false
+      if (binary) return socket.write(encodeFrame(0x02, Buffer.from(data), false))
       const raw = typeof data === 'string' ? Buffer.from(data, 'utf8') : Buffer.from(JSON.stringify(data), 'utf8')
       return socket.write(encodeFrame(0x01, raw, false))
     },

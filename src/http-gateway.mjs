@@ -31,7 +31,8 @@ function endedNotice(request, response, assetVersion) {
   response.end(request.method === 'HEAD' ? undefined : ENDED_NOTICE)
 }
 
-const WS_UPGRADE_PATH = /^\/api\/browser\/sessions\/[^/]+\/ws$/u
+// The second path is the private provider ingress (runtime/auth-mediation-child.md): fixed, no query, no credentials. Same literal as PROVIDER_PATH in the Body.
+const WS_UPGRADE_PATH = /^\/api\/browser\/sessions\/[^/]+\/ws$|^\/api\/auth-mediation\/provider$/u
 
 // Only the business process authenticates requests and owns accepted work.
 export function createHttpGateway({ socketPath, assetVersion = Date.now().toString(36) }) {
@@ -78,7 +79,7 @@ export function createHttpGateway({ socketPath, assetVersion = Date.now().toStri
     let url
     try { url = new URL(request.url, 'http://bellteam.local') }
     catch { socket.destroy(); return }
-    if (stopping || !WS_UPGRADE_PATH.test(url.pathname)) {
+    if (stopping || !WS_UPGRADE_PATH.test(url.pathname) || url.pathname.endsWith('/provider') && request.url !== url.pathname) {
       socket.write('HTTP/1.1 410 Gone\r\nConnection: close\r\n\r\n')
       socket.destroy()
       return

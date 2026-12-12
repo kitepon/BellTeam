@@ -35,6 +35,10 @@ export function createAuthMediationFacade({ controller, bots }) {
     run: params => call('run', clean(params)).catch(error => error?.code === 'AUTH_MEDIATION_INVALID' ? { outcome: 'error', error: 'request invalid' } : { outcome: 'error', error: NOT_RUNNING }),
     // Http: the module makes the request with the credential added and returns the response only.
     http: params => call('http', clean(params)).catch(error => error?.code === 'AUTH_MEDIATION_INVALID' ? { outcome: 'error', error: 'request invalid' } : { outcome: 'error', error: NOT_RUNNING }),
+    // Private provider ingress (src/auth-mediation-provider-ingress.mjs): opaque records for the child's F26 session; providerOpen stays pending for the session.
+    providerOpen: ({ handle }) => call('provider-open', { handle }),
+    providerData: ({ handle, bytes }) => call('provider-data', { handle, bytes }),
+    providerClose: ({ handle }) => call('provider-close', { handle }),
     status: () => call('status', {}).catch(() => ({ state: 'unavailable' })),
   }
 }

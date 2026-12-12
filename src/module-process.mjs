@@ -25,7 +25,7 @@ const within = async (value, milliseconds, code) => {
 export function createModuleProcess({ component, root, createChannel, prepareRelease, validateReady,
   initializeParams = ({ generation, mode }) => ({ generation, mode }),
   exportHandoff = async () => undefined, admission, canContinue = () => false,
-  onGeneration = () => {}, onState = () => {}, onModuleChildExit, onModuleRestartLimit, probeCandidate, investigationsFile = null,
+  onGeneration = () => {}, onState = () => {}, beforeExchange = async () => {}, onModuleChildExit, onModuleRestartLimit, probeCandidate, investigationsFile = null,
   startPaused = false, restoreAfterRestart = async () => {}, exchangeMutex = null, spawnProcess = spawn, requestWaitMs = REQUEST_ADMISSION_WAIT_MS }) {
   if (!['conversation', 'usage', 'diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'].includes(component) || typeof root !== 'string'
     || typeof createChannel !== 'function' || typeof prepareRelease !== 'function' || typeof validateReady !== 'function'
@@ -348,6 +348,8 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       if (versionId === currentVersionId) return snapshot()
       if (closed) throw fail('CLOSED')
       const old = instance, oldVersion = currentVersionId, oldPrevious = previousVersionId
+      // Calls that live as long as a session (auth-mediation provider-open) end here, while requests are still accepted, so the drain never waits on them.
+      try { await beforeExchange() } catch {}
       const ticket = closeAdmission('module_replace')
       exchanging = true; state('quiescing')
       let handoff
