@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T04:32:43Z",
-  "expiresAt": "2026-12-19T04:32:43Z",
+  "publishedAt": "2026-12-12T05:50:41Z",
+  "expiresAt": "2026-12-19T05:50:41Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e",
-      "versionId": "sha256:9ec638114b257ec5ac1002d2eb3b2b11e5768522d7ae84181048bba9a8c69c82",
+      "sourceCommit": "2c8dcb9064d47bccf771db6e290cd4b34881f2b0",
+      "versionId": "sha256:40d4b2f561b9d6428742ce58f7de1f2da740f524d7eb9d520613630c604337d0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9ec638114b257ec5ac1002d2eb3b2b11e5768522d7ae84181048bba9a8c69c82"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:40d4b2f561b9d6428742ce58f7de1f2da740f524d7eb9d520613630c604337d0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "bug の修正を完了にするときに、原因の証明と暫定対処の区別を求めるようにします。"
+        "aiterm-mcp を 0.70.169 にします。送れなかった場合と結果が分からない場合を、型のある拒否として返します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "f9c9520de4c7464999589d6c256d0635563c4b4e",
-      "versionId": "sha256:9ec638114b257ec5ac1002d2eb3b2b11e5768522d7ae84181048bba9a8c69c82",
+      "sourceCommit": "2c8dcb9064d47bccf771db6e290cd4b34881f2b0",
+      "versionId": "sha256:40d4b2f561b9d6428742ce58f7de1f2da740f524d7eb9d520613630c604337d0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9ec638114b257ec5ac1002d2eb3b2b11e5768522d7ae84181048bba9a8c69c82"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:40d4b2f561b9d6428742ce58f7de1f2da740f524d7eb9d520613630c604337d0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "bug の修正を完了にするときに、原因の証明と暫定対処の区別を求めるようにします。"
+        "aiterm-mcp を 0.70.169 にします。送れなかった場合と結果が分からない場合を、型のある拒否として返します。"
       ]
     },
     {
