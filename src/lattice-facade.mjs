@@ -201,11 +201,15 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
     if (method === 'messages.send') {
       // 'user' would make the messenger an Owner turn (from) or an Owner-screen post (target); a notice is neither.
       if (params.from === 'user' || params.target === 'user') return { delivery: 'refused', deliveryId: null, code: 'LATTICE_SEND_USER_NOT_ALLOWED' }
+      // Execution issues this code exclusively for scheduler sweeps. A queued receipt says nothing about later dispatch.
+      const sweepRefusal = result => params.from === 'scheduler' && result?.code === 'BOT_MEMORY_PRESSURE'
       try {
         const actor = params.from === 'scheduler' ? { kind: 'scheduler' } : { kind: 'bot', botId: params.from }
         const value = await runAs(actor, () => messenger.sendmessage({ from: params.from, target: params.target, message: params.message }))
+        if (value?.delivery === 'failed' && sweepRefusal(value)) return { delivery: 'failed', deliveryId: value.delivery_id ?? null, code: value.code }
         return { delivery: text(value?.delivery) || 'delivered', deliveryId: value?.delivery_id ?? null }
       } catch (error) {
+        if (sweepRefusal(error)) return { delivery: 'failed', deliveryId: null, code: error.code }
         const code = PERMANENT.exec(error?.message ?? '')?.[1]
         if (code) return { delivery: 'refused', deliveryId: null, code }
         throw error

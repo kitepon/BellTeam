@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { checkSeatArgs } from './cli.mjs'
-import { latticeError, latticeRunReads } from '../lattice-protocol.mjs'
+import { isPlanList, latticeError, latticeRunReads } from '../lattice-protocol.mjs'
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
 import { createNoticeDelivery } from './notices.mjs'
@@ -358,6 +358,25 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     }),
   }
   async function runOnce({ from, sender = from, projectId, args, input, name }, effect, read = false) {
+    if (isPlanList(args) && name === undefined && input == null) {
+      if (!read) await mustExist(projectId)
+      const [{ content, projection }] = await syncAll([projectId], effect)
+      if (content.state !== 'verified' || content.degraded.includes('lattice-read')) throw latticeError('LATTICE_UNAVAILABLE', 503)
+      const plans = new Map()
+      function row(key) {
+        if (!plans.has(key)) plans.set(key, { plan_key: key, open_task_count: 0, startable_task_ids: [], in_progress_task_ids: [] })
+        return plans.get(key)
+      }
+      for (const card of content.cards) {
+        if (card.state === 'done' || card.state === 'retired') continue
+        const plan = row(card.plan)
+        plan.open_task_count++
+        if (card.state === 'ready') plan.startable_task_ids.push(card.taskId)
+        if (card.state === 'in-progress') plan.in_progress_task_ids.push(card.taskId)
+      }
+      for (const phase of projection.auditPending) row(phase.plan)
+      return { exitCode: 0, result: { plans: [...plans.values()] }, stdout: null, stderr: '' }
+    }
     const naming = name !== undefined
     const renameOnly = naming && args.length === 0 && input === null
     if (!renameOnly) checkSeatArgs(args, input)
