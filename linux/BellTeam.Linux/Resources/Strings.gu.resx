@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>બીજા ઉપકરણનો Join Code</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>બીજા ઉપકરણને મંજૂર કરો</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>તપાસી રહ્યાં છીએ…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>અન્ય ઉપકરણોને સાઇન આઉટ કરો</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>અન્ય {0} ઉપકરણો સાઇન આઉટ થયાં.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>ઉપલબ્ધ મુખ્ય ઉપકરણમાંથી સ્થાનાંતર કરો</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ઉપકરણ બદલતી વખતે, હાલના મુખ્ય ઉપકરણની ભૂમિકા આ ઉપકરણમાં ખસેડાશે. તમે કઈ રીતે સાઇન ઇન કરશો?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>હાલના મુખ્ય ઉપકરણથી આ QR સ્કૅન કરો અથવા જોડાવાનો કોડ પેસ્ટ કરીને મંજૂરી આપો.</value></data>

@@ -170,6 +170,8 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Codul de participare al altui dispozitiv</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Aprobă alt dispozitiv</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Se verifică…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Deconectează alte dispozitive</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>S-au deconectat alte {0} dispozitive.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Preia de pe un dispozitiv părinte disponibil</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>La schimbarea dispozitivului, rolul de părinte va fi mutat de pe dispozitivul actual pe acesta. Pe care vă autentificați?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Pe dispozitivul părinte actual, scanați acest QR sau lipiți codul de alăturare pentru aprobare.</value></data>

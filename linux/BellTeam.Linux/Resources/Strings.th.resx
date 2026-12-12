@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>รหัสเข้าร่วมของอุปกรณ์อื่น</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>อนุมัติอุปกรณ์อื่น</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>กำลังตรวจสอบ…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>ออกจากระบบอุปกรณ์อื่น</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>ออกจากระบบอุปกรณ์อื่น {0} เครื่องแล้ว</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>โอนย้ายจากอุปกรณ์หลักที่ใช้งานได้</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>เมื่อเปลี่ยนเครื่อง จะย้ายสิทธิ์อุปกรณ์หลักจากเครื่องปัจจุบันมายังเครื่องนี้ คุณจะลงชื่อเข้าใช้ที่เครื่องใด</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>บนอุปกรณ์หลักปัจจุบัน โปรดสแกน QR นี้หรือวางรหัสเข้าร่วมเพื่ออนุมัติ</value></data>

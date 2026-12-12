@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>其他裝置的加入代碼</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>核准其他裝置</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>正在確認…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>登出其他裝置</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>已登出其他 {0} 部裝置。</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>從可用的主裝置移轉</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>更換機型時，會將主裝置從目前使用的裝置移轉至此裝置。您要在哪一台裝置登入？</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>請在目前的主裝置掃描此 QR，或貼上參加代碼並核准。</value></data>

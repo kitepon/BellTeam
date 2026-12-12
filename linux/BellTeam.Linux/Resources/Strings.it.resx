@@ -170,6 +170,8 @@ Impossibile completare anche l'arresto delle notifiche. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Codice di partecipazione di un altro dispositivo</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Approva altro dispositivo</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Verifica…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Disconnetti altri dispositivi</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Disconnessi altri {0} dispositivi.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Trasferisci da un dispositivo principale</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Trasferisci il ruolo principale dal dispositivo attuale a questo. Con quale vuoi accedere?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Sul dispositivo principale attuale, scansiona questo QR o incolla il codice di partecipazione per approvare.</value></data>

@@ -170,6 +170,8 @@ La fermeture des notifications a aussi échoué. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Code de participation d’un autre appareil</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Approuver un autre appareil</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Vérification…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Déconnecter les autres appareils</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Autres appareils déconnectés : {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Transférer depuis l’appareil parent actuel</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Lors d’un changement d’appareil, transférez le rôle parent de l’appareil actuel à celui-ci. Sur lequel voulez-vous vous connecter?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Sur l’appareil parent actuel, scannez ce QR ou collez le code de participation pour approuver.</value></data>

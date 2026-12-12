@@ -170,6 +170,8 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Join Code của thiết bị khác</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Phê duyệt thiết bị khác</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Đang kiểm tra…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Đăng xuất thiết bị khác</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Đã đăng xuất {0} thiết bị khác.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Chuyển từ thiết bị chính đang dùng</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Khi đổi máy, hãy chuyển vai trò thiết bị chính từ thiết bị hiện tại sang thiết bị này. Bạn sẽ đăng nhập trên thiết bị nào?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Trên thiết bị chính hiện tại, hãy quét mã QR này hoặc dán Mã tham gia để phê duyệt.</value></data>

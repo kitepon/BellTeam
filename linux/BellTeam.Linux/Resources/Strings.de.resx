@@ -170,6 +170,8 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Beitrittscode eines anderen Geräts</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Anderes Gerät genehmigen</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Wird geprüft…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Andere Geräte abmelden</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>{0} andere Geräte abgemeldet.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Von einem verfügbaren Hauptgerät übernehmen</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Beim Gerätewechsel wird die Hauptgerätrolle vom aktuellen Hauptgerät auf dieses Gerät übertragen. Wo möchten Sie sich anmelden?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Scannen Sie diesen QR-Code auf dem aktuellen Hauptgerät oder fügen Sie den Beitrittscode ein und bestätigen Sie.</value></data>

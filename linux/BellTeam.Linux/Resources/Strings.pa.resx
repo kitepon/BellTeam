@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>ਹੋਰ ਡਿਵਾਈਸ ਦਾ Join Code</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>ਹੋਰ ਡਿਵਾਈਸ ਮਨਜ਼ੂਰ ਕਰੋ</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>ਜਾਂਚ ਜਾਰੀ ਹੈ…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>ਹੋਰ ਡਿਵਾਈਸਾਂ ਨੂੰ ਸਾਈਨ ਆਉਟ ਕਰੋ</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>ਹੋਰ {0} ਡਿਵਾਈਸਾਂ ਨੂੰ ਸਾਈਨ ਆਉਟ ਕੀਤਾ।</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>ਚੱਲਦੇ ਮੁੱਖ ਡਿਵਾਈਸ ਤੋਂ ਲਓ</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ਡਿਵਾਈਸ ਬਦਲਣ ਵੇਲੇ, ਮੌਜੂਦਾ ਮੁੱਖ ਡਿਵਾਈਸ ਤੋਂ ਮੁੱਖ ਭੂਮਿਕਾ ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਲਿਜਾਓ। ਤੁਸੀਂ ਕਿਸ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋਗੇ?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>ਮੌਜੂਦਾ ਮੁੱਖ ਡਿਵਾਈਸ 'ਤੇ ਇਹ QR ਸਕੈਨ ਕਰੋ ਜਾਂ ਸ਼ਾਮਲ ਹੋਣ ਦਾ ਕੋਡ ਪੇਸਟ ਕਰਕੇ ਮਨਜ਼ੂਰ ਕਰੋ।</value></data>

@@ -170,6 +170,8 @@ Tampoco se pudieron cerrar las notificaciones. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Código de unión de otro dispositivo</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Aprobar otro dispositivo</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Comprobando…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Cerrar sesión en otros dispositivos</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Se cerró sesión en otros {0} dispositivos.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Transferir desde el dispositivo principal</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Al cambiar de equipo, transferirás el rol principal del dispositivo actual a este. ¿En cuál iniciarás sesión?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>En el dispositivo principal actual, escanea este QR o pega el código de acceso para aprobar.</value></data>

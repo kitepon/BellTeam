@@ -170,6 +170,8 @@ Aviseringarna kunde inte heller avslutas. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Anslutningskod från annan enhet</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Godkänn annan enhet</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Kontrollerar…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Logga ut andra enheter</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Loggade ut {0} andra enheter.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Överför från en tillgänglig huvudenhet</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Vid enhetsbyte flyttas huvudrollen från den nuvarande huvudenheten till den här. På vilken enhet vill du logga in?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Skanna denna QR-kod på den nuvarande huvudenheten eller klistra in anslutningskoden och godkänn.</value></data>

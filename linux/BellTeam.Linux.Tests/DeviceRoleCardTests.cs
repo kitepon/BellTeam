@@ -78,6 +78,27 @@ public sealed class DeviceRoleCardTests
         Assert.Single(childCard.Children.OfType<QrView>());
     });
 
+    // Contract 1.75 11 (B5): only a parent's card holds "sign out other devices"; it shows how many the server removed.
+    [Fact]
+    public Task ParentSignsOutOthersAndChildHasNoButton() => Ui.Run(async () =>
+    {
+        var calls = 0;
+        var parent = new DeviceRoleCard(() => new DeviceRoleOperations(
+            () => Task.FromResult("parent"), null, (_, _) => Task.FromResult<string?>(null),
+            SignOutOthers: () => { calls++; return Task.FromResult(2); }), error => error.Message, CancellationToken.None);
+        await parent.LoadAsync();
+        Click(parent, "ほかの端末をサインアウト");
+        await Task.Delay(50); Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, calls);
+        Assert.Contains(parent.Children.OfType<TextBlock>(), text => text.Text == "ほかの端末 2 台をサインアウトしました。");
+
+        var child = new DeviceRoleCard(() => new DeviceRoleOperations(
+            () => Task.FromResult("child"), _ => Task.FromResult("parent"), null,
+            SignOutOthers: () => Task.FromResult(0)), error => error.Message, CancellationToken.None);
+        await child.LoadAsync();
+        Assert.DoesNotContain(child.Children.OfType<Button>(), button => (string?)button.Content == "ほかの端末をサインアウト");
+    });
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

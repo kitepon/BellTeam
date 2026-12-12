@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Κωδικός συμμετοχής άλλης συσκευής</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Έγκριση άλλης συσκευής</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Έλεγχος…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Αποσύνδεση άλλων συσκευών</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Αποσυνδέθηκαν {0} άλλες συσκευές.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Μεταφορά από διαθέσιμη γονική συσκευή</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Κατά την αλλαγή συσκευής, ο ρόλος γονέα μεταφέρεται από την τωρινή γονική συσκευή σε αυτή. Σε ποια θα συνδεθείτε;</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Στην τωρινή γονική συσκευή, σαρώστε αυτό το QR ή επικολλήστε τον κωδικό συμμετοχής για έγκριση.</value></data>

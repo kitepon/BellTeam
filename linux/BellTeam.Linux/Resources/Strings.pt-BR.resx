@@ -170,6 +170,8 @@ Também não foi possível encerrar as notificações. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Código de entrada de outro dispositivo</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Aprovar outro dispositivo</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Verificando…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Desconectar outros dispositivos</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Dispositivos desconectados: {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Transferir do dispositivo principal atual</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ao trocar de aparelho, transfira a função principal do dispositivo atual para este. Em qual deseja iniciar sessão?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>No dispositivo principal atual, leia este QR ou cole o código de ingresso para aprovar.</value></data>

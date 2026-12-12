@@ -170,6 +170,8 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Deltakelseskode fra en annen enhet</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Godkjenn en annen enhet</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Kontrollerer…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Logg av andre enheter</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Logget av {0} andre enheter.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Overfør fra en aktiv hovedenhet</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ved enhetsbytte flyttes hovedrollen fra enheten du bruker nå, til denne. Hvor vil du logge på?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Skann denne QR-koden på hovedenheten, eller lim inn deltakelseskoden for å godkjenne.</value></data>

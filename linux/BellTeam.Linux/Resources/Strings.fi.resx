@@ -170,6 +170,8 @@ Myöskään ilmoitusten lopetusta ei voitu viimeistellä. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Toisen laitteen liittymiskoodi</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Hyväksy toinen laite</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Tarkistetaan…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Kirjaa muut laitteet ulos</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Kirjattiin ulos {0} muuta laitetta.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Siirrä nykyiseltä päälaitteelta</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Kun vaihdat laitetta, siirrä päälaite nykyiseltä päälaitteelta tähän laitteeseen. Kummalla laitteella kirjaudut sisään?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Lue tämä QR nykyisellä päälaitteella tai liitä liittymiskoodi ja hyväksy.</value></data>

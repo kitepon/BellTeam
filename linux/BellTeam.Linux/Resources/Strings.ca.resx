@@ -170,6 +170,8 @@ Tampoc no s'ha pogut completar el tancament de les notificacions. {0}</value></d
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Codi d'unió d'un altre dispositiu</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Aprova un altre dispositiu</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Comprovant…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Tanca la sessió dels altres dispositius</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>S'ha tancat la sessió en {0} altres dispositius.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Transferir des del dispositiu principal</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>En canviar de dispositiu, el rol principal passarà del dispositiu actual a aquest. En quin voleu iniciar sessió?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Al dispositiu principal actual, escanegeu aquest QR o enganxeu el codi d’unió per aprovar-ho.</value></data>

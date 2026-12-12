@@ -20,6 +20,8 @@ flowchart LR
 
 The settings page fixes the selected body origin for this card's lifetime. A stored device key is enough to read its registered role even when the role form has no saved sign-in. A registered child confirms promotion and picks Apple or Google. The library verifies that fresh sign-in against the account bound to the original key. The body retains the entry and its remaining children, and removes the previous parent key. A parent can verify a bound code, confirm adding the child, and copy or show the sealed return link. Key and role sign-in storage are separate from the existing purchase and receipt form. A keyless installation keeps its current access and purchase state. [Body contract](architecture/modules/usage/device-roles.md).
 
+The role card's parent branch also holds one "sign out other devices" button (`DeviceRoleOperations.SignOutOthers`, the library's `Keyholes.SignOutOthersAsync` → `POST /api/device-roles/keys/others`; a parent only, a child is refused 403 `not_parent`). It is supplied by Android only; Linux never holds the parent role, so the operation is null there and no button shows.
+
 BellTeam device roles use the selected HTTPS body. Existing LAN HTTP connections continue to use their ordinary account and purchase flow.
 The shared role card reads user-facing text and accessibility labels from the Linux resource catalog, which Android also links.
 

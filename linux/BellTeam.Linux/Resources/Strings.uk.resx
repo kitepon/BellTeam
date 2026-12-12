@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Код участі іншого пристрою</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Схвалити інший пристрій</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Перевіряємо…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Вийти на інших пристроях</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Виконано вихід на інших пристроях: {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Перенести з доступного головного пристрою</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Під час заміни роль головного пристрою буде перенесено з поточного на цей. На якому пристрої ввійти?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>На поточному головному пристрої відскануйте цей QR або вставте код приєднання й підтвердьте.</value></data>

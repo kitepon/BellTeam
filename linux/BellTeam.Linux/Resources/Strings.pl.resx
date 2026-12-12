@@ -170,6 +170,8 @@ Nie udało się też zakończyć powiadomień. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Kod dołączenia z innego urządzenia</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Zatwierdź inne urządzenie</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Sprawdzanie…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Wyloguj inne urządzenia</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Wylogowano inne urządzenia: {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Przenieś z dostępnego urządzenia głównego</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Przy zmianie urządzenia przenieś rolę głównego z obecnego urządzenia na to. Gdzie chcesz się zalogować?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Na obecnym urządzeniu głównym zeskanuj ten kod QR lub wklej kod dołączenia i zatwierdź.</value></data>

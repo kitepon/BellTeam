@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>其他设备的加入代码</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>批准其他设备</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>正在确认…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>退出其他设备</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>已退出其他 {0} 台设备。</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>从可用的主设备接管</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>更换设备时，会将主设备角色从当前设备转移到此设备。要在哪台设备上登录？</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>请在当前主设备上扫描此 QR，或粘贴加入代码并批准。</value></data>

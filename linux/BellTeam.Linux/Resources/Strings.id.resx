@@ -170,6 +170,8 @@ Proses penghentian notifikasi juga gagal diselesaikan. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Kode Gabung perangkat lain</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Setujui perangkat lain</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Memeriksa…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Logout dari perangkat lain</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Berhasil logout dari {0} perangkat lain.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Alihkan dari perangkat induk aktif</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Saat ganti perangkat, pindahkan peran induk dari perangkat saat ini ke perangkat ini. Anda akan masuk di perangkat mana?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Di perangkat induk saat ini, pindai QR ini atau tempel Kode Bergabung lalu setujui.</value></data>

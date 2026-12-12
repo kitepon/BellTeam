@@ -170,6 +170,8 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Deelnamecode van ander apparaat</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Ander apparaat goedkeuren</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Controleren…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Andere apparaten afmelden</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>{0} andere apparaten afgemeld.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Overnemen van huidig hoofdapparaat</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Bij een toestelwissel zet u de ouderrol van uw huidige hoofdapparaat over naar dit apparaat. Waar wilt u inloggen?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Scan deze QR met het huidige hoofdapparaat of plak de deelnamecode om goed te keuren.</value></data>

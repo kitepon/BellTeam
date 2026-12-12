@@ -170,6 +170,8 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Join Code from Another Device</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Approve Another Device</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Checking…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Sign Out Other Devices</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Signed out {0} other devices.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Transfer from current parent device</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Move the parent role from your current device to this one. Which device will you sign in on?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>On your current parent device, scan this QR or paste the Join Code to approve.</value></data>

@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>മറ്റൊരു ഉപകരണത്തിന്റെ ചേരൽ കോഡ്</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>മറ്റൊരു ഉപകരണം അംഗീകരിക്കുക</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>പരിശോധിക്കുന്നു…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>മറ്റ് ഉപകരണങ്ങളിൽ നിന്ന് സൈൻ ഔട്ട്</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>മറ്റ് {0} ഉപകരണങ്ങളിൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്തു.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>പ്രവർത്തിക്കുന്ന മുഖ്യ ഉപകരണത്തിൽ നിന്ന് കൈമാറുക</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ഉപകരണം മാറ്റുമ്പോൾ, ഇപ്പോഴത്തെ മുഖ്യ ഉപകരണത്തിൽ നിന്ന് ഇതിലേക്ക് മുഖ്യപദവി മാറ്റും. ഏത് ഉപകരണത്തിൽ സൈൻ ഇൻ ചെയ്യും?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>ഇപ്പോഴത്തെ മുഖ്യ ഉപകരണത്തിൽ ഈ QR സ്കാൻ ചെയ്യുക, അല്ലെങ്കിൽ ചേരൽ കോഡ് ഒട്ടിച്ച് അംഗീകരിക്കുക.</value></data>

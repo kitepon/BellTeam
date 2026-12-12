@@ -170,6 +170,8 @@ Afslutning af notifikationer kunne heller ikke fuldføres. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>En anden enheds deltagelseskode</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Godkend en anden enhed</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Kontrollerer…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Log andre enheder ud</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Loggede {0} andre enheder ud.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Overfør fra den nuværende hovedenhed</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ved enhedsskift flyttes hovedenheden fra din nuværende enhed til denne. Hvor vil du logge ind?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Scan denne QR på den nuværende hovedenhed, eller indsæt deltagelseskoden for at godkende.</value></data>

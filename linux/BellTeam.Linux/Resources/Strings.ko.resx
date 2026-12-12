@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>다른 기기의 참여 코드</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>다른 기기 승인</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>확인 중…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>다른 기기에서 로그아웃</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>다른 기기 {0}대에서 로그아웃했습니다.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>사용 가능한 부모 기기에서 인계받기</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>기기 변경 시 현재 부모 기기에서 이 기기로 부모 역할을 옮깁니다. 어느 기기에서 로그인할까요?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>현재 부모 기기에서 이 QR을 스캔하거나 참여 코드를 붙여 넣어 승인해 주세요.</value></data>

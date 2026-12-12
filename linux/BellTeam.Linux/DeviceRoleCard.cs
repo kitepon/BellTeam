@@ -12,7 +12,8 @@ internal sealed record DeviceRoleOperations(
     Func<Task<string>> Read,
     Func<string, Task<string>>? Recover,   // null on a PC: only a store-capable child (iPhone, iPad, Mac, Android) can be promoted (contract 1.70 11.13 rule 3)
     Func<string, Func<string?, Task<bool>>, Task<string?>>? Approve,   // null on a PC: approving another device is a parent act, and a PC is never a parent
-    Func<string, Action<HandOverView>, CancellationToken, Task<string>>? HandOver = null);   // contract 1.75 11.12: a child asks the working old parent to hand the parent role over (makeRequest(provider, handOver: true)); null on a PC; returns the role after the old parent answered
+    Func<string, Action<HandOverView>, CancellationToken, Task<string>>? HandOver = null,   // contract 1.75 11.12: a child asks the working old parent to hand the parent role over (makeRequest(provider, handOver: true)); null on a PC; returns the role after the old parent answered
+    Func<Task<int>>? SignOutOthers = null);   // contract 1.75 11: a parent removes every other keyhole of its entry (keys/others) and learns how many; null on a PC (never a parent)
 
 // What the old parent reads: the request's QR, its join code (on demand), and where a pasted return link goes (the LAN did not take the answer).
 internal sealed record HandOverView(string Qr, Func<CancellationToken, Task<string>>? BoundCode, Func<string, Task<string?>> Take);   // BoundCode: the lbc1 join code, made only when the person asks for it (it signs in; never before the QR shows)
@@ -25,6 +26,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
     private string code = "";
     private bool busy, confirmRecovery, choosingHandOver;
     private HandOverView? handOverView;
+    private int? signedOut;
     private CancellationTokenSource? handOverAttempt;
     private TaskCompletionSource<bool>? confirmAddition;
 
@@ -159,6 +161,11 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
                 returnLink = await operations.Approve(request, ConfirmAdditionAsync);
                 if (returnLink is not null) code = "";
             })));
+            if (operations.SignOutOthers is { } signOut)
+            {
+                Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_SignOutOthers, () => RunAsync(async () => { signedOut = null; signedOut = await signOut(); })));
+                if (signedOut is { } removed) Children.Add(Text(string.Format(LinuxStrings.DeviceRoleCard_SignedOutOthers, removed), 14, Muted));
+            }
         }
         if (busy) Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_17, 14, Muted));
         if (error is not null) Children.Add(Banner(error));
