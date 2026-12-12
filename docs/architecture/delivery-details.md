@@ -58,7 +58,11 @@ flowchart TD
   ImageRefused -->|"no"| ImageFailed["input refused, seat fine: no observe, no close, no launch; delivery ends failed (BOT_SEND_FAILED, typed not_started keeps the receipt failed); no BugHub filing (a463)"]
   Reply -->|"answer lost (RPC error)"| Fail
   Reply -->|"any other refusal (including typed resume refusal with input=not_sent)"| Observe["Matching pty_observe after refusal"]
-  Observe -->|"live, not agent_failed, not-ready or busy-taking-input"| Again["Resend the same words to the same terminal (at most 3)"]
+  Observe -->|"typed not_sent + identity_unknown, live and not agent_failed"| RetryIdentity["One identical pty_send to that session"]
+  RetryIdentity -->|accepted| Accepted
+  RetryIdentity -->|refused| IdentityEnd["Return the error without closing or launching"]
+  Observe -->|"typed identity_unknown, absent / failed / unreadable"| IdentityEnd
+  Observe -->|"other live, not agent_failed, untyped not-ready or busy-taking-input"| Again["Resend the same words to the same terminal (at most 3)"]
   Again -->|accepted| Accepted
   Again -->|"still refused, turn running"| Keep["Return refusal; the turn ends and the next delivery is taken"]
   Again -->|"still refused, no running turn"| Launch

@@ -2829,7 +2829,10 @@ export class AitermTransport {
         const turnRunning = live && (observed.state === 'busy' || observed.pending_child_deliveries > 0)
         let refusal = error
         // A live seat that is only slow or still taking the previous input gets the same words again first.
-        if (live && observed.reason !== 'agent_failed' && RESENDABLE.includes(error.code) && !error.agentResumeResult) {
+        if (error.agentResumeResult?.reason === 'identity_unknown') {
+          if (!live || observed.reason === 'agent_failed' || error.agentResumeResult.input !== 'not_sent') throw error
+          result = await this.sendToSession(session, message, imageFiles, check, executionJob?.native?.client, executionJob)
+        } else if (live && observed.reason !== 'agent_failed' && RESENDABLE.includes(error.code) && !error.agentResumeResult) {
           try { result = await this.sendToWokenSession(bot, session, message, imageFiles, check, executionJob?.native?.client, executionJob) }
           catch (again) { if (outcomeUnknown(again)) throw again; refusal = again }
         }
