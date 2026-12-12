@@ -170,6 +170,8 @@ Nepodarilo sa dokončiť ani ukončenie oznámení. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Kód pripojenia iného zariadenia</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Schváliť iné zariadenie</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Kontroluje sa…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Odhlásiť ostatné zariadenia</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Odhlásené ostatné zariadenia: {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Preniesť z dostupného rodičovského zariadenia</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Pri zmene zariadenia prenesiete rolu rodiča z aktuálneho rodičovského zariadenia sem. Na ktorom sa prihlásite?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Na aktuálnom rodičovskom zariadení naskenujte tento QR kód alebo vložte kód pripojenia a schváľte.</value></data>

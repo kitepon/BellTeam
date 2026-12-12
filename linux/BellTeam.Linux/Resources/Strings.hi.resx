@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>दूसरे Device का Join Code</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>दूसरा Device स्वीकृत करें</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>जाँच जारी है…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>अन्य डिवाइसों से साइन आउट</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>अन्य {0} डिवाइसों से साइन आउट किया।</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>मौजूदा पैरेंट डिवाइस से ट्रांसफ़र करें</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>डिवाइस बदलते समय, मौजूदा पैरेंट डिवाइस की भूमिका इस डिवाइस को दें। किससे साइन इन करेंगे?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>मौजूदा पैरेंट डिवाइस पर यह QR स्कैन करें या जॉइन कोड पेस्ट करके मंज़ूरी दें।</value></data>

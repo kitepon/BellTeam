@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>दुसऱ्या डिव्हाइसचा Join Code</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>दुसरे डिव्हाइस मंजूर करा</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>तपासत आहे…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>इतर डिव्हाइस साइन आउट करा</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>इतर {0} डिव्हाइस साइन आउट केली.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>पालक डिव्हाइसवरून हस्तांतरित करा</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>डिव्हाइस बदलताना, सध्याच्या पालक डिव्हाइसवरून पालक भूमिका या डिव्हाइसवर हस्तांतरित होईल. कुठून साइन इन कराल?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>सध्याच्या पालक डिव्हाइसवर हा QR स्कॅन करा किंवा सहभाग कोड पेस्ट करून मंजूर करा.</value></data>

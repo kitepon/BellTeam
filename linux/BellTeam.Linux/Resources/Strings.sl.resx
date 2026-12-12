@@ -170,6 +170,8 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Pridružitvena koda druge naprave</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Odobri drugo napravo</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Preverjanje…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Odjavi druge naprave</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Odjavljenih je {0} drugih naprav.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Prevzemi iz razpoložljive glavne naprave</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ob menjavi naprave prenesite vlogo glavne naprave s trenutne na to napravo. Kje se želite prijaviti?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Na trenutni glavni napravi preberite ta QR ali prilepite kodo za pridružitev in odobrite.</value></data>

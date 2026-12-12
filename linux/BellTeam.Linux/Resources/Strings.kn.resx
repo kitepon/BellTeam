@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>ಬೇರೆ ಸಾಧನದ ಸೇರ್ಪಡೆ ಕೋಡ್</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>ಬೇರೆ ಸಾಧನ ಅನುಮೋದಿಸಿ</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>ಇತರ ಸಾಧನಗಳನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಿ</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>ಇತರ {0} ಸಾಧನಗಳನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಲಾಗಿದೆ.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>ಬಳಕೆಯಲ್ಲಿರುವ ಪೋಷಕ ಸಾಧನದಿಂದ ವರ್ಗಾಯಿಸಿ</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ಸಾಧನ ಬದಲಿಸುವಾಗ, ಈಗಿನ ಪೋಷಕ ಸಾಧನದಿಂದ ಈ ಸಾಧನಕ್ಕೆ ಪೋಷಕ ಪಾತ್ರವನ್ನು ವರ್ಗಾಯಿಸಲಾಗುತ್ತದೆ. ಯಾವುದರಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡುತ್ತೀರಿ?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>ಈಗಿನ ಪೋಷಕ ಸಾಧನದಲ್ಲಿ ಈ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಅಥವಾ ಸೇರ್ಪಡೆ ಕೋಡ್ ಅಂಟಿಸಿ ಅನುಮೋದಿಸಿ.</value></data>

@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Код подключения другого устройства</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Одобрить другое устройство</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Проверка…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Выйти на других устройствах</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Выполнен выход на других устройствах: {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Перенести с доступного главного устройства</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>При смене устройства роль главного будет перенесена с текущего устройства на это. Где войти?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>На текущем главном устройстве отсканируйте этот QR или вставьте код подключения и подтвердите.</value></data>

@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>別の端末の参加コード</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>別の端末を承認する</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>確認しています…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>ほかの端末をサインアウト</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>ほかの端末 {0} 台をサインアウトしました。</value><comment>{0}: how many other devices the server removed (0 or more). Shown under the parent's sign-out-others button in the role card (DeviceRoleCard.Render). About 20 characters.</comment></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>使える親端末から引き継ぐ</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>機種変更で、今使っている親端末からこの端末へ親を移します。どちらでサインインしますか。</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>今の親端末で、このQRを読むか、参加コードを貼り付けて承認してください。</value></data>

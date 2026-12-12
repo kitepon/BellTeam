@@ -170,6 +170,8 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Başka cihazın katılım kodu</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Başka cihazı onayla</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Kontrol ediliyor…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Diğer cihazlardan çıkış yap</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Diğer {0} cihazdan çıkış yapıldı.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Kullanılabilir ana cihazdan aktar</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Cihaz değiştirirken ana cihaz rolünü mevcut cihazdan buna aktarın. Hangisinde oturum açacaksınız?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Mevcut ana cihazda bu QR’ı tarayın veya Katılım Kodunu yapıştırıp onaylayın.</value></data>

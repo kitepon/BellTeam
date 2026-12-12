@@ -170,6 +170,8 @@ Proses menutup pemberitahuan juga gagal. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Kod Penyertaan peranti lain</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Luluskan peranti lain</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Menyemak…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Log keluar peranti lain</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>{0} peranti lain telah dilog keluar.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Ambil alih daripada peranti induk semasa</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Apabila menukar peranti, pindahkan peranan induk daripada peranti semasa ke peranti ini. Log masuk dengan yang mana?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Pada peranti induk semasa, imbas QR ini atau tampal Kod Penyertaan untuk meluluskan.</value></data>

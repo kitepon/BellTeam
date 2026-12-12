@@ -170,6 +170,8 @@
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>మరో పరికరం చేరిక కోడ్</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>మరో పరికరాన్ని ఆమోదించు</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>తనిఖీ చేస్తున్నాం…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>ఇతర పరికరాల నుంచి సైన్ అవుట్</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>ఇతర {0} పరికరాల నుంచి సైన్ అవుట్ చేశారు.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>వాడగల పేరెంట్ పరికరం నుంచి బదిలీ చేయండి</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>పరికరం మారుస్తున్నప్పుడు, ప్రస్తుత పేరెంట్ పరికరం నుంచి దీనికి పేరెంట్ హోదాను బదిలీ చేస్తారు. దేనితో సైన్ ఇన్ చేస్తారు?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>ప్రస్తుత పేరెంట్ పరికరంలో ఈ QRను స్కాన్ చేయండి లేదా చేరిక కోడ్‌ను అతికించి ఆమోదించండి.</value></data>

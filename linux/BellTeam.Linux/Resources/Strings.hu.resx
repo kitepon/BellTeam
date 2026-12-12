@@ -170,6 +170,8 @@ Az értesítések leállítása sem fejeződött be. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Másik eszköz csatlakozási kódja</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Másik eszköz jóváhagyása</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Ellenőrzés…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Kijelentkezés más eszközökről</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Kijelentkezett {0} másik eszközről.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Átvétel elérhető szülőeszközről</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Készülékváltáskor a szülői szerep átkerül a jelenlegi szülőeszközről erre az eszközre. Melyikkel jelentkezik be?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>A jelenlegi szülőeszközön olvassa be ezt a QR-t, vagy illessze be a csatlakozási kódot, majd hagyja jóvá.</value></data>

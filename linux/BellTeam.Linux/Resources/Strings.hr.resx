@@ -170,6 +170,8 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Kôd za pridruživanje drugog uređaja</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Odobri drugi uređaj</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Provjera…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Odjavi druge uređaje</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Odjavljeno je drugih uređaja: {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Preuzmi s dostupnog glavnog uređaja</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Pri promjeni uređaja prenijet ćete ulogu glavnog uređaja s trenutačnog na ovaj uređaj. Gdje se želite prijaviti?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Na trenutačnom glavnom uređaju skenirajte ovaj QR ili zalijepite kod za pridruživanje i odobrite.</value></data>

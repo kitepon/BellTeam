@@ -170,6 +170,8 @@ Nepodařilo se ani dokončit ukončení oznámení. {0}</value></data>
   <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Kód připojení jiného zařízení</value></data>
   <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Schválit jiné zařízení</value></data>
   <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Probíhá kontrola…</value></data>
+  <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Odhlásit ostatní zařízení</value></data>
+  <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Odhlášeno dalších zařízení: {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Převzít z dostupného hlavního zařízení</value></data>
   <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Při změně zařízení přenesete roli hlavního zařízení z aktuálního na toto. Kde se chcete přihlásit?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Na aktuálním hlavním zařízení naskenujte tento QR nebo vložte kód pro připojení a schvalte.</value></data>

@@ -102,7 +102,8 @@ public static class AccountStore
                 }
                 finally { JoinLink.Takers.Remove(taker); request.Dispose(); }
                 return (await keys.MeAsync().WaitAsync(token)).Role;
-            });
+            },
+            SignOutOthers: () => keys.SignOutOthersAsync().WaitAsync(token));   // keys/others: only a parent; the server answers how many other keyholes it removed
     }
     // One line per Apple return (the library builds it: time, fields, Apple's error code; never a token, code or subject) goes to the app's own log file in its private files folder, and nowhere else.
     internal static string AppleReturnLogPath => Path.Combine(global::Android.App.Application.Context.FilesDir!.AbsolutePath, "apple-return.log");
