@@ -21,7 +21,7 @@ A record is the runtime's complete `bellteam.update-job.v1` record. `jobId/state
 
 The caller idempotency key defaults to parent requestId. Same retained key + same plan reuses the parent operation and all step receipts; a different plan/key binding conflicts. Per-step backend keys are SHA256(JSON.stringify([parentKey,componentId])), ensuring the exact same bounded key is reused after a partial admission failure. Each step uses its persisted backend request UUID as jobId. Container uses the parent requestId; an installer-backed module reuses that same per-step UUID for startModuleInstall. No new aggregate ID exists. Partial admission produces no202; persisted successful receipts are retained and reused when the same parent key is retried. A partially admitted parent operation has `admission:"pending"` in GET/inventory until all receipts are saved. This is acceptance metadata, not a seventh job state; each admitted job still exposes only its stored six-state value.
 
-A runtime step (single-target plan only) is admitted with `kind:"runtime"` and started through startModuleInstall; the worker completes it and the parent only projects the stored ready/failed record onto the operation, like a Host-completed container step. Installed/builtin steps call admitJob without an installer launch, then downloading/verifying around existing prepare, swapping before replace, and ready only after the runtime replace Promise includes a real candidate public probe. Failures persist a fixed failed reason. If an earlier module aborts, the parent reports failed for an admitted queued/unclaimed container step through the container client; runtime rejects this after an operation/claim exists. No container worker or activation is issued to close that record. Installer-backed steps use their preadmitted jobId/key with the signed installer plan. Historical operations are not replayed or rewritten. Parent restart reconciliation records concrete parent interruption for admitted parent-owned module jobs; it never guesses successful completion.
+A runtime step (single-target plan only) is admitted with `kind:"runtime"` and started through startModuleInstall; the worker completes it and the parent only projects the stored ready/failed record onto the operation, like a Host-completed container step. Installed/builtin steps call admitJob without an installer launch, then downloading/verifying around existing prepare, swapping before replace, and ready only after the runtime replace Promise includes a real candidate public probe. The parent checks the swapping ACK against job ID, kind, key and state before persisting applyIssued and invoking the controller. A missing or mismatched ACK never issues apply. The host may already have committed swapping if its reply was lost. The parent saves a failed jobReport before sending it through updateJob and uses existing report recovery without replaying activation. For UNREADABLE the affected job retains the RPC stage, path category and allowlisted reason in reason.code (UNREADABLE_SWAPPING_SOCKET_ETIMEDOUT, for example). Unknown values become OTHER or UNKNOWN. No raw paths or exception text cross this port. The parent operation retains UNREADABLE. A later queued sibling receives UPDATE_MODULE_ABORTED. If an earlier module aborts, the parent reports failed for an admitted queued/unclaimed container step through the container client; runtime rejects this after an operation/claim exists. No container worker or activation is issued to close that record. Installer-backed steps use their preadmitted jobId/key with the signed installer plan. Historical operations are not replayed or rewritten. Parent restart reconciliation records concrete parent interruption for admitted parent-owned module jobs; it never guesses successful completion.
 
 ## Close-only function and data-flow delta
 
@@ -55,7 +55,7 @@ flowchart LR
 | --- | --- | --- |
 | Common start | Validated plan, requestId, optional caller key | Existing parent binding saved -> runtime admitJob for each step -> saved receipts ->202 |
 | Common read | Operation bindings or bounded recent lookup | Runtime body-client job/jobs -> closed schema -> unchanged record |
-| Activation | Admitted module job + existing adapter | Persist swapping -> replace/probe completion -> ready or failed |
+| Activation | Admitted module job + existing adapter | Host persists swapping -> validate ACK -> parent persists applyIssued -> replace/probe completion -> ready or failed |
 | SSE | Existing update notification | Stored recent jobs or explicit reader error; coalesce concurrent reads and retain a final pending invalidation. After active module work clears and releases its exchange reservation, an internal operationCompleted notification invalidates once even when jobs/error are unchanged, so clients re-read idle capability/notice. Ordinary identical bodies remain suppressed; scope = topic updates only (all:false) |
 | Terminal report reconciliation | Saved ready/failed report intent in existing parent ledger | Retry only idempotent updateJob ACK; never replay controller/business work |
 | Restart visibility | Runtime active/clear DTO | Existing reporter -> Signal writer -> closed problems projection -> existing update screen |
@@ -91,7 +91,12 @@ flowchart LR
   Disk -->|Stored receipt or explicit read error| Reader[Runtime body client]
   Reader -->|Exact record| Common
   Common -->|All step receipts before202| Caller
-  Common -->|swapping then actual probe result| Runtime[Runtime updateJob]
+  Common -->|swapping| Runtime[Runtime updateJob]
+  Runtime -->|matching ACK| Intent[Parent saves applyIssued]
+  Intent --> Replace[Replace and probe]
+  Replace -->|actual result| Runtime
+  Runtime -->|missing or invalid ACK| Failure[Parent saves failed report without apply]
+  Failure -->|failed with sanitized reason| Runtime
   Runtime -->|Durable transition| Disk
   Reader -->|Exact recent records or reader error| View[HTTP / existing SSE consumers]
   Detector[Runtime actual restart/clear DTO] --> Reporter[Existing parent reporter]

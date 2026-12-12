@@ -12,6 +12,16 @@ import { createInstallInspection, validateSavedInstallInspection, installReconci
 const failure = (code, status = 503) => Object.assign(new Error(code), { code, status })
 const requireValue = (ok, code, status) => { if (!ok) throw failure(code, status) }
 const safeCode = error => /^[A-Z][A-Z0-9_]{0,99}$/.test(error?.code ?? '') ? error.code : 'UPDATE_MODULE_FAILED'
+const rpcReasons = new Set(['EAGAIN', 'ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'EACCES', 'ENOENT',
+  'CONNECTION_CLOSED', 'RESPONSE_LIMIT', 'RESPONSE_INVALID', 'JOB_RECORD_INVALID', 'HOST_UPDATE_TRUST', 'HOST_UPDATE_JSON_LIMIT',
+  'HOST_UPDATE_JSON_INVALID', 'FileNotFoundError', 'PermissionError', 'OSError', 'ValueError'])
+const unreadableCode = (error, stage) => {
+  const path = typeof error.path === 'string' ? error.path : ''
+  const source = path.endsWith('/update.sock') ? 'SOCKET' : path.includes('/jobs/') ? 'JOB'
+    : path.endsWith('/operation.json') ? 'OPERATION' : 'OTHER'
+  const reason = rpcReasons.has(error.reason) ? error.reason.toUpperCase() : 'UNKNOWN'
+  return `UNREADABLE_${stage}_${source}_${reason}`
+}
 const installReason = capability => /^[A-Z][A-Z0-9_]{0,99}$/.test(capability?.reason ?? '') ? capability.reason : 'HOST_MODULE_INSTALL_UNAVAILABLE'
 const copy = value => structuredClone(value)
 const terminal = value => ['completed', 'failed', 'unknown'].includes(value.phase)
@@ -335,11 +345,13 @@ export async function createModuleUpdateExecutor({ root, catalog, adapters, host
     await save()
   }
   const work = async entry => {
+    let stage, activeIndex
     const planned = findPlan(entry.operation.plan.planId)
     try {
       requireValue(!closed, 'UPDATE_EXECUTOR_CLOSED')
       for (let index = 0; index < planned.steps.length; index++) {
         const step = planned.steps[index], progress = entry.steps[index], binding = entry.jobBindings?.[index]
+        activeIndex = index; stage = 'PREPARE'
         progress.phase = 'applying'; entry.operation.phase = 'applying'; await save()
         if (step.componentId === 'container') {
           // Persist issuance intent before Host admission; recovery only queries this UUID.
@@ -349,6 +361,7 @@ export async function createModuleUpdateExecutor({ root, catalog, adapters, host
           await refreshHost(entry); return
         }
         if (binding?.kind === 'runtime') {
+          stage = 'INSTALL'
           try { await install(step, progress, binding) } catch (error) { if (!progress.installIssued || error.outcome === 'not_accepted') throw error }
           await refreshRuntime(entry); return
         }
@@ -356,17 +369,30 @@ export async function createModuleUpdateExecutor({ root, catalog, adapters, host
         requireValue(isDeepStrictEqual(adapter.current(), step.from) && isDeepStrictEqual(adapter.capture?.() ?? null, step.guard), 'UPDATE_CURRENT_CHANGED', 409)
         const needsInstall = !await prepareStep(step)
         if (binding && !needsInstall) {
+          stage = 'DOWNLOADING'
           await moduleHost.updateJob({ jobId: binding.jobId, state: 'downloading', reason: null })
+          stage = 'VERIFYING'
           await moduleHost.updateJob({ jobId: binding.jobId, state: 'verifying', reason: null })
         }
-        if (needsInstall) await install(step, progress, binding)
+        if (needsInstall) {
+          stage = 'INSTALL'
+          await install(step, progress, binding)
+        }
+        stage = 'PREPARE'
         await adapter.prepare(step)
         requireValue(isDeepStrictEqual(adapter.current(), step.from) && isDeepStrictEqual(adapter.capture?.() ?? null, step.guard), 'UPDATE_CURRENT_CHANGED', 409)
+        if (binding) {
+          stage = 'SWAPPING'
+          const ack = await moduleHost.updateJob({ jobId: binding.jobId, state: 'swapping', reason: null })
+          requireValue(ack?.jobId === binding.jobId && ack.kind === binding.kind && ack.idempotencyKey === binding.idempotencyKey
+            && ack.state === 'swapping', 'UPDATE_JOB_BINDING_INVALID')
+        }
+        stage = 'APPLY'
         progress.applyIssued = true; await save()
-        if (binding) await moduleHost.updateJob({ jobId: binding.jobId, state: 'swapping', reason: null })
         await adapter.apply(step)
         progress.phase = 'verifying'; entry.operation.phase = 'verifying'; entry.operation.execution = 'succeeded'; await save()
         requireValue(adapter.available() && matches(adapter.current(), step.target), 'UPDATE_VERIFICATION_FAILED')
+        stage = 'READY'
         if (binding) await reportJob(entry, index, 'ready', null)
         progress.phase = 'succeeded'; entry.operation.execution = 'pending'; await save()
       }
@@ -377,7 +403,9 @@ export async function createModuleUpdateExecutor({ root, catalog, adapters, host
           if (binding.kind === 'container' && entry.hostIssued || binding.kind === 'runtime' && !runtimeUnissued(entry.steps[index]) || !binding.admitted || entry.steps[index].phase === 'succeeded'
             || entry.steps[index].jobReport?.state === 'ready') continue
           entry.steps[index].jobReport = { state: 'failed', reason: {
-            code: error.code === 'UNREADABLE' ? 'UPDATE_MODULE_ABORTED' : safeCode(error), message: '機能の更新を中断しました。' } }
+            code: error.code !== 'UNREADABLE' ? safeCode(error)
+              : index === activeIndex ? unreadableCode(error, stage) : 'UPDATE_MODULE_ABORTED',
+            message: '機能の更新を中断しました。' } }
         }
         try {
           await save(); await flushJobReports(entry)

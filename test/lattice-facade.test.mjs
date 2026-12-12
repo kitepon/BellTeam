@@ -447,3 +447,17 @@ test('the facade\'s own timers are not filed as a refusal, a caller\'s refusal s
   await facade.deliver()
   assert.deepEqual(logged, [{ cause: 'CHILD_NOT_ACCEPTED', method: 'charts' }], 'only the charts read of a caller is filed')
 })
+
+test('messages.send preserves only confirmed scheduler sweep failures and never revises queued receipts', async () => {
+  const code = 'BOT_MEMORY_PRESSURE'
+  const send = (sendmessage, from = 'scheduler') => createLatticeEffects({ messenger: { sendmessage } })(
+    'messages.send', { from, target: 'bot-a', message: 'Lattice: you are not running' })
+  const failed = () => ({ delivery: 'failed', delivery_id: 'd', code })
+  const refuse = () => { throw Object.assign(new Error('private'), { code }) }
+  assert.deepEqual(await send(failed), { delivery: 'failed', deliveryId: 'd', code })
+  assert.deepEqual(await send(refuse), { delivery: 'failed', deliveryId: null, code })
+  assert.deepEqual(await send(() => ({ ...failed(), delivery: 'queued' })), { delivery: 'queued', deliveryId: 'd' })
+  assert.deepEqual(await send(failed, 'bot-b'), { delivery: 'failed', deliveryId: 'd' })
+  await assert.rejects(send(refuse, 'bot-b'), { code })
+  await assert.rejects(send(() => { throw new Error(code) }), { message: code })
+})

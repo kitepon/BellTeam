@@ -118,17 +118,18 @@ for (const outcome of ['error', 'rate_limited']) test(`accepted turn ending ${ou
   assert.doesNotMatch(JSON.stringify(failure), /private-canary/)
 })
 
-test('a delivery whose wait dies with our own restart close ends BOT_STOPPED, not an untyped failure (95f155b7)', async () => {
+for (const outcome of [undefined, 'closed']) test(`restart close with wait outcome ${outcome} publishes stopped (95f155b7)`, async () => {
   const statuses = [], reports = []
   let transport
   transport = new AitermTransport({ activeId: () => jobId,
     client: { async call() { return { structuredContent: receipt } } },
-    waitProcess: async () => { transport.retireSeatWork(bot); return {} },
+    waitProcess: async () => { transport.retireSeatWork(bot); return { outcome } },
     reportError: report => reports.push(report) })
   await assert.rejects(transport.submit(bot, 'synthetic input', { info: { groupId }, onStatus: (...values) => statuses.push(values) }),
     error => error.code === 'BOT_STOPPED')
   assert.deepEqual(reports, [])
-  assert.equal(statuses.at(-1)[0], 'failed')
+  assert.equal(statuses.at(-1)[0], 'stopped')
+  assert.equal(statuses.at(-1)[2], undefined)
 })
 
 test('a closed wait during our own restart/delete close is not a tracking failure (a446)', () => {

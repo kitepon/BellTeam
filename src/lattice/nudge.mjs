@@ -47,21 +47,22 @@ const lineOf = (card, reassign, entry) => entry?.news ? newsLine(entry) : entry?
 // Lines that do not fit are left out and counted in the last line, so the Bot still gets exactly one prompt.
 const more = n => `\n... and ${n} more of your tasks are in progress or can start: see \`lattice status\` on each chart.`
 export function nudgeMessage(entries) {
-  const room = LIMIT - more(entries.length).length
   const own = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase)
   const other = entries.filter(entry => entry.reassign)
   const audits = entries.filter(entry => entry.auditPhase)
   const told = entries.filter(entry => entry.news)
+  const sections = [[HEAD, own], [REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
+  let room = LIMIT - more(entries.length).length - sections.map(([head]) => head).join('\n\n').length
   let text = '', left = 0
-  for (const [head, part] of [[HEAD, own], [REASSIGN, other], [AUDIT, audits], [NEWS, told]]) {
-    if (!part.length) continue
+  for (const [head, part] of sections) {
     text += (text ? '\n\n' : '') + head
     let chart = null
     for (const entry of part) {
       const { projectId, card, reassign } = entry
       // shortcut: a single task line over LIMIT is left out and counted; titles are short. Upgrade if titles ever grow past a few hundred chars.
       const piece = `${projectId === chart ? '' : `\nChart ${projectId} (bellteam MCP tool lattice, project ${projectId}; never shell lattice):`}\n${lineOf(card, reassign, entry)}`
-      if (left || text.length + piece.length > room) { left++; continue }
+      if (left || piece.length > room) { left++; continue }
+      room -= piece.length
       text += piece
       chart = projectId
     }
@@ -128,30 +129,38 @@ export async function nudgeSweep(charts, { laneOf, log, effect, warned = new Map
   let places = load ? load.cap - load.working.length : Infinity
   // Fairest first: the Bot prompted longest ago (never prompted first); the order only matters under the cap.
   const order = [...lanes].sort(([a], [b]) => (promptedAt.get(a) ?? 0) - (promptedAt.get(b) ?? 0))
+  const skip = (bot, reason) => { out.skipped++; log(`lattice-nudge-skip ${bot} ${reason}`) }
   let capped = 0
   for (const [bot, entries] of order) {
-    if (turns[bot] === 'working') { out.skipped++; continue }
+    if (turns[bot] === 'working') { skip(bot, 'working-batch'); continue }
     const sig = entries.map(entry => entry.auditPhase
       ? `${entry.projectId}/${entry.auditPhase.plan}/${entry.auditPhase.phaseId}/${entry.auditPhase.status}/${entry.auditPhase.auditRequired ? 'ar' : 'a'}`
       : `${entry.projectId}/${entry.card.plan}/${entry.card.taskId}/${entry.card.state}/${entry.newsKey ?? ''}/${entry.reassign ? 'r' : ''}`).sort().join('\n'), last = again.get(bot)
-    if (last?.sig === sig && clock() - last.at < AGAIN_MIN[Math.min(last.count - 1, AGAIN_MIN.length - 1)] * 60_000 - 5000) { out.skipped++; continue }
-    if (claude.has(bot) && places <= 0) { out.skipped++; capped++; continue }
+    if (last?.sig === sig && clock() - last.at < AGAIN_MIN[Math.min(last.count - 1, AGAIN_MIN.length - 1)] * 60_000 - 5000) { skip(bot, 'again-window'); continue }
+    if (claude.has(bot) && places <= 0) { skip(bot, 'cap'); capped++; continue }
     // The sends run one by one (a wake can take long), so the batch read above can be stale: a Bot that started a turn since then reads again just before its own send (a481, Mint 2026-11-21).
     const now = await effect('turns.read', { botIds: [bot] }).then(value => value.turns[bot], () => turns[bot])
-    if (now === 'working') { out.skipped++; continue }
+    if (now === 'working') { skip(bot, 'working-recheck'); continue }
     // The batch read above is up to a whole tick old (sends run one by one): a card done since then is dropped, or its text renewed, just before the send (Hammering 2026-11-30 15:1x, three prompts for a done task).
     const open = await fresh(entries)
-    if (!open.length) { out.skipped++; continue }
-    const value = await effect('messages.send', { from: 'scheduler', target: bot, message: nudgeMessage(open) }).catch(() => null)
+    if (!open.length) { skip(bot, 'no-open'); continue }
+    const message = nudgeMessage(open)
+    const value = await effect('messages.send', { from: 'scheduler', target: bot, message })
+      .catch(error => ({ delivery: 'error', code: error?.code }))
     if (['running', 'steered', 'queued', 'delivered', 'answered'].includes(value?.delivery)) {
+      log(`lattice-nudge-send ${bot} prompted ${value.delivery}`)
       out.prompted++
       promptedAt.set(bot, clock())
       again.set(bot, { sig, count: last?.sig === sig ? last.count + 1 : 1, at: clock() })
       if (claude.has(bot)) places--
       for (const entry of entries) { if (entry.key) warned.set(entry.key, bot); if (entry.newsKey) { record[entry.newsKey] = entry.next; recordDirty = true } }
       await flush()
+    } else {
+      out.failed++
+      const delivery = /^[a-z_]{1,64}$/u.test(value?.delivery ?? '') ? value.delivery : 'unknown'
+      const code = /^(?:BOT|LATTICE|MESSAGE|SENDER)_[A-Z_]{1,56}$/u.test(value?.code ?? '') ? value.code : 'none'
+      log(`lattice-nudge-send ${bot} not accepted ${delivery} code=${code} length=${message.length}`)
     }
-    else { out.failed++; log(`lattice-nudge-send ${bot} not accepted`) }
   }
   if (capped) log(`lattice-nudge-cap ${load.working.length}/${load.cap}`)
   await flush()
