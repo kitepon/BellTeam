@@ -35,8 +35,6 @@ export function createAuthMediationFacade({ controller, bots }) {
     run: params => call('run', clean(params)).catch(error => error?.code === 'AUTH_MEDIATION_INVALID' ? { outcome: 'error', error: 'request invalid' } : { outcome: 'error', error: NOT_RUNNING }),
     // Http: the module makes the request with the credential added and returns the response only.
     http: params => call('http', clean(params)).catch(error => error?.code === 'AUTH_MEDIATION_INVALID' ? { outcome: 'error', error: 'request invalid' } : { outcome: 'error', error: NOT_RUNNING }),
-    // Direct entry (F26): three registered IDs in, one status out. A failure after dispatch is never retried; a lost reply is indeterminate.
-    directEntry: ({ botId, device, account, field }) => call('direct-entry', { device, account, field, botId, via: 'mcp' }).catch(error => ({ status: error?.code === 'AUTH_MEDIATION_INVALID' ? 'denied' : 'unavailable' })),
     status: () => call('status', {}).catch(() => ({ state: 'unavailable' })),
   }
 }
