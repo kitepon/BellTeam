@@ -8,7 +8,7 @@
 
 | 公開窓口 | 入力 | 出力・所有 |
 | --- | --- | --- |
-| `gateway` / `createHttpGateway({socketPath, assetVersion})` | アプリからのHTTP | `/api/*`と`/healthz`は業務processへそのまま転送。それ以外は410の終了のお知らせ（版を`x-bellteam-gateway-version`に載せる）。認可は業務processだけが持つ |
+| `gateway` / `createHttpGateway({socketPath, assetVersion})` | アプリからのHTTP | `/api/*`と`/healthz`は業務processへそのまま転送。それ以外は410の終了のお知らせ（版を`x-bellteam-gateway-version`に載せる）。認可は業務processだけが持つ。WebSocket upgradeの許可はブラウザのセッションsocketに加え、リテラル`/api/auth-mediation/provider`だけ（クエリなし、資格情報なし。端から端までの認証は子のF26）。それ以外・クエリ付きは410 |
 
 | `ratchet-rules-api` | `GET/PUT /api/ratchet-rules`、`POST /api/ratchet-rules/validate`（Owner専用） | ratchetの`bellteam.ratchet-rules.v1 (ratchet)`だけを通して禁止ルールを読み・検査・保存する。契約は[ratchet-rules-api.md](ratchet-rules-api.md) |
 

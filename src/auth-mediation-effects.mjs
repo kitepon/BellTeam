@@ -7,7 +7,7 @@ export const SEAT_RUN_OUTPUT_LIMIT = 64 * 1024
 const fail = (code, status = 503) => Object.assign(new Error(code), { code, status })
 const cut = text => text.length > SEAT_RUN_OUTPUT_LIMIT ? [text.slice(0, SEAT_RUN_OUTPUT_LIMIT), true] : [text, false]
 
-export function createAuthMediationEffects({ bots, credentials = null, scope = AUTH_MEDIATION_TOKEN_SCOPE, seatRunner = project => createSeatProcessRunner(project, { environment: 'base' }),
+export function createAuthMediationEffects({ bots, credentials = null, providerFrame = null, scope = AUTH_MEDIATION_TOKEN_SCOPE, seatRunner = project => createSeatProcessRunner(project, { environment: 'base' }),
   signalFor = timeoutMs => AbortSignal.timeout(timeoutMs) }) {
   const tokenAvailable = async () => {
     if (typeof credentials?.current !== 'function') throw fail('AUTH_MEDIATION_SECRET_UNAVAILABLE')
@@ -59,6 +59,9 @@ export function createAuthMediationEffects({ bots, credentials = null, scope = A
           throw error
         }
       }
+      case 'provider.frame':
+        if (!providerFrame) throw fail('AUTH_MEDIATION_PROVIDER_UNAVAILABLE')
+        return providerFrame(params)
       default: throw fail('AUTH_MEDIATION_EFFECT_INVALID', 400)
     }
   }

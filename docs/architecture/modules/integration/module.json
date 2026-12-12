@@ -125,6 +125,10 @@
     },
     {
       "module": "browser",
+      "port": "ws-binary-upgrade"
+    },
+    {
+      "module": "browser",
       "port": "browser-live-ws"
     },
     {
@@ -236,6 +240,7 @@
     "src/lattice-facade.mjs",
     "src/approval-box-parent-facade.mjs",
     "src/auth-mediation-facade.mjs",
+    "src/auth-mediation-provider-ingress.mjs",
     "src/http-accounts-api.mjs",
     "src/seat-credentials.mjs",
     "src/http-terminals-api.mjs",
@@ -336,7 +341,9 @@
     "test/http-feature-routing.test.mjs",
     "test/http-goal-api.test.mjs",
     "test/http-schedule-list.test.mjs",
+    "test/auth-mediation-provider-ingress-parent.test.mjs",
     "test/http-server.test.mjs",
+    "test/ws-binary-endpoint.test.mjs",
     "test/http-unavailable-diagnostic.test.mjs",
     "test/json-file.test.mjs",
     "test/lattice-facade.test.mjs",

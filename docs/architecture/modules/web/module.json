@@ -39,6 +39,7 @@
     "test/helpers/web-gateway-real-boundary.py",
     "test/helpers/web-gateway-runtime-guest.mjs",
     "test/http-gateway.test.mjs",
+    "test/http-gateway-provider-path.test.mjs",
     "test/sec049-owner-peer.test.mjs",
     "test/web-gateway-artifact.test.py",
     "test/web-gateway-builtin.test.mjs",
