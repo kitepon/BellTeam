@@ -12,6 +12,10 @@ Apple内部の機能図は未作成（担当ベルの2026-11-02回答）。現�
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
 
+## Apple QA sign-in
+
+[F26 AutoFill provider](autofill-provider.md) defines the target extension boundary for macOS and iOS Simulator, including B5 Device Hub Safari and Join OAuth. The operator seat owns the MCP call. The extension uses the private HTTPS ingress.
+
 ## Apple内部の調査図への索引
 
 上の「未作成」は従来の記録として保ち、固定HEAD `4e01fadcb5edcaa74c010436a47be9cb26eabeec` の実装調査を以下へ追加する。調査範囲・未調査は各文書の末尾を参照。
