@@ -1,8 +1,10 @@
 # Durable updater jobs and child readiness
 
-Runtime owner: Epinel. Root contract: module-job-ledger-contract-20261107 (2026-11-07). This is the exact runtime public contract, written before source. Shape remains child-process modules and existing updater services; no deployment or privilege change.
+Runtime owner: Molly. Root contract: module-job-ledger-contract-20261107 (2026-11-07). This is the exact runtime public contract, written before source. Shape remains child-process modules and existing updater services; no deployment or privilege change.
 
 ## Functions and ownership
+
+For updateJob, the installer reports dispatch failures and reply write errors separately. The operator correlates these events with the job transitions and the [parent failure code](../integration/update-jobs.md). A committed transition does not prove receipt. A request that never reaches the host cannot produce a host log. The existing failed job reason remains durable through set_job. Logs exclude raw paths, exception messages and request bodies.
 
 | Function | Input -> output | Owner / persistence |
 | --- | --- | --- |
@@ -38,7 +40,10 @@ flowchart TD
   Container --> End[ready or failed with reason]
   Verify --> Module[installation complete / job remains verifying]
   Module --> Swap[Molly updateJob swapping before controller exchange]
-  Swap --> Probe[runtime candidate public request / 30 second deadline]
+  Swap -->|matching ACK| Intent[Parent persists applyIssued]
+  Swap -->|dispatch failure or reply write error| Log[Installer stderr / job UUID, requested state, stage, fixed reason]
+  Log -.->|no replay or ledger mutation by logger| Inspect[Operator correlates with durable transitions]
+  Intent --> Probe[runtime candidate public request / 30 second deadline]
   Probe --> Report[Molly updateJob ready or failed READY_TIMEOUT/READY_PROBE_FAILED]
   Report --> End
   Durable --> Read[getJob + listJobs / HTTP GET jobs]

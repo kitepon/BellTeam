@@ -97,6 +97,35 @@ class DurableJobs(unittest.TestCase):
         with self.assertRaises(host.Failure) as caught: self.updater.job(active['jobId'])
         self.assertEqual(caught.exception.code, 'UNREADABLE'); self.assertEqual(caught.exception.path, str(path))
 
+    def test_job_failure_logs_distinguish_dispatch_and_reply(self):
+        import io
+        from unittest.mock import Mock
+        job = self.updater.admit_job(self.admission())
+        params = dict(jobId=job['jobId'], state='swapping', reason=None)
+        frame = dict(operation='updateJob', params=params)
+        handler = object.__new__(host.Handler)
+        handler.server = Mock(updater=self.updater)
+        handler.request = Mock()
+        handler.rfile = io.BytesIO(json.dumps(frame).encode() + b'\n')
+        handler.wfile = Mock()
+        handler.wfile.write.side_effect = BrokenPipeError('private message')
+        with patch.object(host.struct, 'unpack', return_value=(1, 1001, 1)), patch.object(host.sys, 'stderr', io.StringIO()) as log:
+            handler.handle()
+        base = dict(code='HOST_UPDATE_JOB_FAILED', jobId=job['jobId'], state='swapping')
+        self.assertEqual([json.loads(line) for line in log.getvalue().splitlines()], [
+            dict(base, stage='dispatch', reason='HOST_UPDATE_JOB_CONFLICT'),
+            dict(base, stage='reply', reason='BrokenPipeError')])
+        for state in ['downloading', 'verifying']:
+            self.updater.update_job(dict(params, state=state))
+        handler.rfile.seek(0)
+        with patch.object(host.struct, 'unpack', return_value=(1, 1001, 1)), patch.object(host.sys, 'stderr', io.StringIO()) as log:
+            handler.handle()
+        self.assertEqual(json.loads(log.getvalue()), dict(base, stage='reply', reason='BrokenPipeError'))
+        self.assertEqual(self.updater.read_job(job['jobId'])['state'], 'swapping')
+        reason = dict(code='UNREADABLE_SWAPPING_SOCKET_ETIMEDOUT', message='Activation failed')
+        self.updater.update_job(dict(params, state='failed', reason=reason))
+        self.assertEqual(self.updater.read_job(job['jobId'])['reason'], reason)
+
     def test_http_get_job_uses_the_same_record_and_peer_contract(self):
         job=self.updater.admit_job(self.admission())
         path=str(self.prefix/'socket')
