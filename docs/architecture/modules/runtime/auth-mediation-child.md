@@ -156,3 +156,17 @@ flowchart LR
 States: the endpoint listens from body start (`start()` does not wait). The relay is `Starting -> Ready` (its "auth-mediation relay ready" line, 15 s) `-> Backoff` on exit (1, 2, 4, 8, 16, 30 s, no attempt limit) `-> Closed` (SIGTERM; the relay removes its sockets; SIGKILL after 5 s). While the relay is down the client's socket is missing and the client answers "The authentication module is not running."; no client reads 1Password itself. Without a seat runtime (dev, tests) no relay is started.
 
 Stated limits: the endpoint socket is 0666 so any seat-uid process can speak to it and claim a peer cwd, which is as strong as "cd into another Bot's folder and run auth" today; `host.sock` 0600 does not keep seats out either (seats are uid 1000 too). Both are the known same-uid bypass the Owner put on hold.
+
+## F26 seat transport (design for review)
+
+[Integration seat sessions](../integration/README.md) → shared MCP dispatch in `src/mcp-tools.mjs` → Rai's [F1 and F26 direct-entry contract](https://github.com/kitepon/BellTeam/pull/4120) → same authenticated session. Today the handler receives only `authExec`. The target registers Rai's `auth_direct_entry` schema on that same seat list with a separate, operation-specific facade call. No exec fallback, socket, new daemon or reusable grant. Existing auth_exec behavior stays unchanged.
+
+| Request state | Transition and public result |
+| --- | --- |
+| Session | Existing MCP authentication rejects unauthenticated or changed sessions before dispatch. Bind the resolved seat Bot ID (`from`) and fork flag from trusted session context. Unknown principal or fork at dispatch → `denied` before handler or facade access. This protects credential custody and read-only seats. A fresh authenticated non-fork call is independently evaluated. |
+| Validate | Rai's schema accepts exactly the three opaque registered IDs `{device, account, field}`. Reject missing, malformed or additional input including identity overrides with `denied`. Capture the principal separately in the call binding. Only the tuple crosses as caller data. |
+| Dispatch once | Missing capability, stopped child or proven failure before dispatch → `unavailable`. Otherwise send the bound principal and tuple once to F26. Rai owns registration matching, one-use authorization, destination validation, credential custody, receiver release and status decisions. Integration stores no decision, credential or target state. |
+| In flight | Cancellation or disconnect ends the request and signals release to F26. Lost reply, malformed result, unknown status or uncertain delivery → `indeterminate` if still connected. Never retry on reconnect or child restart. No queued response to a later session. |
+| Terminal | Construct only `{status}` from the F26 enumeration: `denied`, `unavailable`, `target_mismatch`, `indeterminate`, `human_required`, `entered`, `verified`. Hand human steps back immediately. Entry implies neither submission nor verification. Discard request-local state on every exit. No raw arguments, provider text, exceptions or extra fields in responses, diagnostics or logs. |
+
+Review with synthetic requests: a fork or spoofed principal causes zero child calls. An absent capability never invokes exec. A lost reply after one dispatch causes no second call. Check that extra provider data cannot escape. A new attempt requires fresh authorization. The trusted same-field Mac receiver remains a separate design dependency.
