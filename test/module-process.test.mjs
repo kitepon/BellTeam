@@ -181,6 +181,19 @@ test('a refused quiesce cannot veto: the old child is stopped and the candidate 
   assert.equal(f.process.snapshot().available, true); assert.equal(f.process.snapshot().currentVersionId, sha)
 })
 
+test('a drain stuck on an in-flight call names that call, without params, in one log line', async t => {
+  const pending = deferred(); const f = await fixture(t, { request: () => pending.promise }); await f.process.start()
+  const lines = []; t.mock.method(console, 'error', line => lines.push(String(line)))
+  const call = f.process.request('ownerTask', { secret: 'x' }); await turn()
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const replacing = f.process.replace(sha); await turn()
+  t.mock.timers.tick(60001); await turn()
+  pending.resolve('late'); t.mock.timers.reset(); await replacing; await call
+  const line = lines.map(item => JSON.parse(item)).find(item => item.code === 'MODULE_EXCHANGE_DRAIN_FAILED')
+  assert.equal(line.component, 'diagnostics'); assert.equal(line.active[0].call, 'request:ownerTask')
+  assert.equal(JSON.stringify(line).includes('secret'), false)
+})
+
 test('a quiesce past its outer deadline cannot veto: the exchange continues without handoff', async t => {
   const f = await fixture(t); await f.process.start()
   t.mock.timers.enable({ apis: ['setTimeout'] })
