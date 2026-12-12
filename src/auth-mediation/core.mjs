@@ -254,5 +254,5 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     try { return await entry.request({ device: request.device, account: request.account, field: request.field }, { kind: 'bot', id: request.botId }, (await roots())[request.botId], effect, options) } catch { return { status: 'unavailable' } }
   }
   void reconcileRuns()
-  return { resolve, admin, keyuse, http, mail, gmail, run, reconcileRuns, 'direct-entry': directEntry, openProviderSession: send => entry?.openSession(send) ?? null }
+  return { resolve, admin, keyuse, http, mail, gmail, run, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
 }
