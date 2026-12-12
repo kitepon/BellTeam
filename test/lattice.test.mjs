@@ -824,6 +824,9 @@ test('cli: allowlist and input conflict', async t => {
   }
   await assert.rejects(cli.run({ id: 'alpha', args: ['plan', 'create', '--input', 'x'], input: {} }), { code: 'LATTICE_INPUT_CONFLICT' })
   // SEC-173 (d): a seat never names a file of the server; inline input and plain flags still pass.
+  assert.throws(() => checkSeatArgs(['todo', 'block']), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE' })
+  checkSeatArgs(['todo', 'unblock'])
+  checkSeatArgs(['todo', 'blockers'])
   const ok = (args, input = null) => assert.doesNotThrow(() => checkSeatArgs(args, input))
   const refusedFile = (args, input = null) => assert.throws(() => checkSeatArgs(args, input), error => error.code === 'LATTICE_COMMAND_NOT_SEAT_SURFACE' && error.status === 400 && /file flag/u.test(error.detail))
   ok(['session-context']); ok(['todo', 'note', '--plan', 'p', '--task', 't', '--message', 'text']); ok(['plan', 'backchain', '--json'], { steps: [] })
@@ -1113,6 +1116,8 @@ test('mcp: one tool with a strict schema; the handler runs the chart for the cal
   for (const word of ['session-context', 'plan', 'todo', 'next_action', '--input', 'bellteam']) assert.ok(description.includes(word), word)
   const calls = []
   const lattice = { run: async params => { calls.push(params); return { exitCode: 0 } } }
+  await assert.rejects(latticeToolHandlers.lattice({ lattice, from: 'bot-a', args: { project: 'p', args: ['todo', 'block'] } }),
+    /cross-chart task.*approval-box.*exactly one.*request_decision.*schedule.*no card/u)
   await latticeToolHandlers.lattice({ lattice, from: 'bot-a', args: { project: 'p', args: ['status'] } })
   await latticeToolHandlers.lattice({ lattice, from: 'bot-a', args: { project: 'p', args: ['plan', 'create'], input: { a: 1 } } })
   await latticeToolHandlers.lattice({ lattice, from: 'bot-a', args: { project: 'p', name: '工程', args: [] } })
