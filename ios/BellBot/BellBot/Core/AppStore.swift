@@ -249,7 +249,8 @@ final class AppStore: ObservableObject {
             Task { await self?.openPendingUpdateNotification() }
         }
         // 共有拡張はこの端末の購読確認の期限をKeychainから読む。変わるたびに書き直す。
-        paidObserver = localAccount.$paid.dropFirst().sink { [weak self] _ in self?.publishShareCredentials() }
+        // @Published delivers the new value before localAccount.paid changes.
+        paidObserver = localAccount.$paid.dropFirst().sink { [weak self] paid in self?.publishShareCredentials(paid: paid) }
     }
 
     /// 消した後に届いた古い応答を保存しないよう、取得を始めた時の世代と比べる。
@@ -1299,6 +1300,10 @@ final class AppStore: ObservableObject {
     /// 共有拡張が使う接続先・クッキー・セッショントークンを、共有Keychainへ書く（拡張は自分でログインしない）。
     /// 接続先が無い・ログアウト後は消す。書けなければ診断へ出す（拡張は「アプリを開いてログインし直してください」と案内する）。
     func publishShareCredentials() {
+        publishShareCredentials(paid: localAccount.paid)
+    }
+
+    private func publishShareCredentials(paid: LocalAccount.Paid?) {
         do {
             guard let url = serverURL else { try ShareCredentials.clear(); return }
             let cookies = api.cookieStorage.cookies(for: url)?.filter { $0.name == "CF_Authorization" && !$0.isExpired } ?? []
@@ -1307,7 +1312,7 @@ final class AppStore: ObservableObject {
                 cookieHeader: cookies.isEmpty ? nil : HTTPCookie.requestHeaderFields(with: cookies)["Cookie"],
                 cookieExpiresAt: cookies.compactMap(\.expiresDate).min(),
                 sessionToken: api.sessionToken,
-                paidUntil: localAccount.paid.map { $0.until ?? .distantFuture })
+                paidUntil: paid.map { $0.until ?? .distantFuture })
             // 同じ内容は書き直さない（書き直しは消してから足すので、読む側に一瞬の空白ができる）。
             if try ShareCredentials.load() == snapshot { return }
             try ShareCredentials.save(snapshot)
