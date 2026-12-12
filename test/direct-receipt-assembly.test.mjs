@@ -484,6 +484,29 @@ test('direct receipts hand the work-summary worker who sent them, and a bridge c
     bridge: null })
 })
 
+test('accepted status projects closed execution codes before callback normalization', async t => {
+  const detail = { step: 'wait', waitOutcome: 'error', turnCode: 'AITERM_TURN_ERROR', errorCode: 'AITERM_WAIT_INVALID', waitFailureCode: 'AITERM_WAIT_FAILED' }
+  const reports = []
+  const f = await fixture(t, { onError: (error, context) => reports.push(directFailureReport(error, context)),
+    createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+      async notify(_bot, _envelope, options) {
+        await options.onStatus('running')
+        await options.onStatus('failed', { code: 'BOT_DELIVERY_FAILED', delivery_error: { code: 'BOT_DELIVERY_FAILED' },
+          execution_failure: { ...detail, message: 'PRIVATE' } }, { admission: 'accepted', completion: 'unknown' })
+        return { delivery: 'running' }
+      } }) })
+  f.direct.start(); f.aiControl.enable()
+  await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'test' }))
+  await settled(() => reports.length > 0)
+  assert.equal(reports[0].code, 'SERVER_TURN_TRACKING_FAILED')
+  assert.deepEqual(JSON.parse(reports[0].diagnostic_log).execution_failure, detail)
+  assert.doesNotMatch(reports[0].diagnostic_log, /PRIVATE/)
+  for (const execution_failure of [undefined, { step: 'PRIVATE' }]) {
+    const report = directFailureReport({ execution_failure }, { stage: 'status', accepted: true })
+    assert.equal(Object.hasOwn(JSON.parse(report.diagnostic_log), 'execution_failure'), false)
+  }
+})
+
 test('each failed-delivery stage files under its own code and fingerprint; accepted-then-lost keeps SERVER_TURN_TRACKING_FAILED (BugHub 95f155b7)', async t => {
   const root = await mkdtemp(join(tmpdir(), 'stage-code-')); t.after(() => rm(root, { recursive: true, force: true }))
   const base = { delivery_id: '11111111-2222-3333-4444-555555555555', target: 'bot-quincy' }
