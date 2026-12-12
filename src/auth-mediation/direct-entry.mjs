@@ -9,6 +9,18 @@ const LABEL = 'bt-f26-v1'
 const b64 = value => Buffer.from(value, 'base64')
 const bad = () => Object.assign(new Error('ENTRY_SESSION'), { code: 'ENTRY_SESSION' })
 
+const id = /^[a-z0-9][a-z0-9._-]{0,63}$/u, plain = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max && !/[\x00-\x1f\x7f]/u.test(v)
+// A registration from the operator: the three IDs, the exact https origin, the sign-in name, a nonsecret label and the enrolled device's Ed25519 public key (PEM). null = refuse.
+export function validEntry(a) {
+  if (![a?.device, a?.account, a?.field].every(v => typeof v === 'string' && id.test(v)) || !plain(a.user, 254) || !plain(a.label, 100) || !plain(a.origin, 2048)) return null
+  try {
+    const origin = new URL(a.origin)
+    const key = createPublicKey(a.device_key)
+    if (origin.protocol !== 'https:' || origin.origin !== a.origin || key.asymmetricKeyType !== 'ed25519') return null
+    return { key: entryKey(a), value: { origin: a.origin, user: a.user, label: a.label, device_key: key.export({ type: 'spki', format: 'pem' }) } }
+  } catch { return null }
+}
+
 // Exact HTTPS origin from Apple URL service identifiers: one unambiguous origin or nothing. Domain-only identifiers carry no scheme and prove nothing here.
 export function serviceOrigin(services) {
   if (!Array.isArray(services) || services.length === 0 || services.length > 16) return null

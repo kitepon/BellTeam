@@ -24,6 +24,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("show")
+    sub.add_parser("entry-pubkey", help="print the F26 server public key the provider extension pins (spki and raw, base64)")
     s = sub.add_parser("entry-set", help="register the grant entry program: its path and the sha256 of its content (grant and revoke are refused from any other program)")
     s.add_argument("path")
     for name in ("stop", "resume", "flush"):
@@ -49,6 +50,9 @@ def main():
             print(json.dumps({"entry": policy["entry"]}))
         for c in policy["stopped"]:
             print(json.dumps({"stopped": c}))
+    elif a.cmd == "entry-pubkey":
+        for line in ask("entry.pubkey")["lines"]:
+            print(line)
     elif a.cmd == "entry-set":
         path = os.path.realpath(a.path)
         with open(path, "rb") as f:
