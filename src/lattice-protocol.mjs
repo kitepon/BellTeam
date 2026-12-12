@@ -142,8 +142,9 @@ const connection = value => latticeObject(value, ['kind', 'state', 'reason', 'si
 // A card the others wait on (README L27): `ref` names an externals[] entry.
 const waiter = value => latticeObject(value, ['ref', 'reason', 'since']) && str(value.ref) && strOrNull(value.reason) && strOrNull(value.since)
 const card = value => latticeObject(value, ['id', 'plan', 'taskId', 'title', 'doneCondition', 'designMemo', 'state', 'lane', 'producer',
-  'startedAt', 'changedAt', 'blockedReason', 'depth'], ['phase', 'parent', 'doneAt', 'archived', 'counted', 'connections', 'waiters', 'addedBy']) && (value.connections === undefined || list(value.connections, connection))
-  && (value.waiters === undefined || list(value.waiters, waiter)) && (value.addedBy === undefined || str(value.addedBy)) && ['id', 'plan', 'taskId', 'title'].every(key => str(value[key]))
+  'startedAt', 'changedAt', 'blockedReason', 'depth'], ['phase', 'parent', 'doneAt', 'archived', 'counted', 'connections', 'waiters', 'addedBy', 'kind']) && (value.connections === undefined || list(value.connections, connection))
+  && (value.waiters === undefined || list(value.waiters, waiter)) && (value.addedBy === undefined || str(value.addedBy))
+  && (value.kind === undefined || ['task', 'bug'].includes(value.kind)) && ['id', 'plan', 'taskId', 'title'].every(key => str(value[key]))
   && [value.phase, value.parent, value.doneAt].every(item => item === undefined || strOrNull(item))
   && [value.archived, value.counted].every(item => item === undefined || typeof item === 'boolean')
   && ['doneCondition', 'designMemo', 'lane', 'producer', 'startedAt', 'changedAt', 'blockedReason'].every(key => strOrNull(value[key]))

@@ -1167,3 +1167,35 @@ test('stopping list refresh cancels its active read and drops pending charts', a
   assert.deepEqual(reads, ['alpha'])
   assert.deepEqual(x.logs, [], 'cancellation does not degrade the chart or emit a failure')
 })
+
+test('projection & IPC protocol: task.kind === "bug" projects card.kind === "bug" in open charts and closed history while leaving normal cards untouched', () => {
+  const chart = projectChart({
+    read: readOf([planMember({
+      tasks: [{ task_id: 't1', title: 'Normal' }, { task_id: 't2', title: 'Bug fix', kind: 'bug' }],
+      states: [['t1', 'pending'], ['t2', 'in_progress']],
+    })]),
+    members: [],
+  })
+  const cards = byId(chart)
+  assert.equal(Object.hasOwn(cards['p1/t1'], 'kind'), false)
+  assert.equal(cards['p1/t2'].kind, 'bug')
+  validateLatticeResult('chart', {
+    schema: 'bellteam.lattice-chart.v1', epoch: 'e1', version: 1, at: at(1), projectId: 'p1', name: 'P1',
+    createdBy: null, coordinator: false, state: 'verified', verifiedAt: at(1), degraded: [],
+    members: [], cards: chart.cards, edges: [], waits: [], phases: [], externals: [], history: { closed: 0 },
+  })
+
+  const page = projectHistory({
+    result: {
+      state: 'verified', closed: { trees: 1, tasks: 2 }, next_cursor: null,
+      tasks: [
+        { plan_key: 'p1', task_id: 'a', title: 'Normal', status: 'done', done_at: at(2), finished_at: at(2), activity: { changed_at: at(2), started: null } },
+        { plan_key: 'p1', task_id: 'b', title: 'Bug', kind: 'bug', status: 'done', done_at: at(1), finished_at: at(1), activity: { changed_at: at(1), started: null } },
+      ],
+    },
+    members: [],
+  })
+  assert.equal(Object.hasOwn(page.cards[0], 'kind'), false)
+  assert.equal(page.cards[1].kind, 'bug')
+  validateLatticeResult('history', { schema: 'bellteam.lattice-history.v1', projectId: 'p1', at: at(2), state: page.state, closed: page.closed, members: [], cards: page.cards, next: page.next })
+})
