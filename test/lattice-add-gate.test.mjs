@@ -11,10 +11,13 @@ const registry = new Map([
   ['bot-c', { id: 'bot-c', name: 'C', position: '試験', role: '試験担当' }],
   ['bot-r', { id: 'bot-r', name: 'R', terminalId: 'mac', projectRoot: '/Users/q/BellTeam/bots/bot-r' }],
 ])
-const setup = (answer = { exitCode: 0, result: {} }) => {
+const setup = (answer = { exitCode: 0, result: {} }, cards = null) => {
   const runs = []
   const addGate = createAddGate()
-  const lattice = { run: async params => { runs.push(params.args); return typeof answer === 'function' ? answer(params) : answer } }
+  const lattice = {
+    ...(cards !== null && { chart: async () => ({ state: 'verified', cards }) }),
+    run: async params => { runs.push(params.args); return typeof answer === 'function' ? answer(params) : answer },
+  }
   const call = (args, input, from = 'bot-a', project = 'p') => latticeToolHandlers.lattice({ lattice, from, registry, addGate, args: { project, args, ...(input && { input }) } })
   return { runs, call }
 }
@@ -115,11 +118,13 @@ test('a plan write Lattice refuses keeps the pass, and LATTICE_WRITE_PENDING spe
   await assert.rejects(call(['plan', 'create', '--json'], planInput('bot-b')), { code: ADD_CHECK_CODE })
 })
 
-test('the tool description names the two-step owner checks and the bug-fix done root-cause gate', () => {
+test('the tool description names the two-step owner checks, task kind: "bug", and the two-way root-cause gate without 種別: 非バグ', () => {
   assert.match(latticeTools[0].description, /plan create \/ plan revise \/ plan backchain/u)
+  assert.match(latticeTools[0].description, /kind: "bug"/u)
   assert.match(latticeTools[0].description, /TODO_ADD_OWNER_CHECK_REQUIRED/u)
   assert.match(latticeTools[0].description, /TODO_START_OWNER_CHECK_REQUIRED/u)
   assert.match(latticeTools[0].description, /TODO_DONE_ROOT_CAUSE_REQUIRED/u)
+  assert.doesNotMatch(latticeTools[0].description, /種別: 非バグ/u)
 })
 
 test('both refusals name the skill path valid on the caller seat: container path, remote <workspaceRoot> path, container fallback for an unknown caller', async () => {
@@ -163,79 +168,78 @@ test('accepted rollout/catalog plan create or revise emits a non-blocking 1-line
   assert.equal(standalone.advisory, undefined)
 })
 
-test('bug-fix todo done refuses missing/unknown root cause statelessly (no blind second-call pass) and accepts proven cause', async () => {
-  const { runs, call } = setup()
-  const badNoCause = ['todo', 'done', '--plan', 'bug-1945911dc8cb-r3', '--task', 't00-kiro-fix', '--message', 'nullガード追加でクラッシュ解消 PR #4056']
+test('kind: "bug" todo done refuses missing/unknown root cause and 種別: 非バグ self-escape statelessly, and accepts proven cause regardless of task naming', async () => {
+  const cards = [
+    { plan: 'plan-create-manifest-cap', taskId: 't01', kind: 'bug', title: 'manifest member 上限撤廃', state: 'in-progress', lane: 'bot-b' },
+    { plan: 'sec-214', taskId: 's2', kind: 'bug', title: 'Session rotation', state: 'in-progress', lane: 'bot-b' },
+  ]
+  const { runs, call } = setup({ exitCode: 0, result: {} }, cards)
+  const badNoCause = ['todo', 'done', '--plan', 'plan-create-manifest-cap', '--task', 't01', '--message', 'nullガード追加で解消 PR #355']
   await assert.rejects(call(badNoCause), { code: DONE_ROOT_CAUSE_CODE })
   // Retrying the exact same symptom-only message stays refused (stateless exit gate, not a two-step arm).
   await assert.rejects(call(badNoCause), { code: DONE_ROOT_CAUSE_CODE })
   assert.equal(runs.length, 0)
 
-  for (const unknownMsg of [
-    '原因: 不明 / 修正: try-catchで保護 PR #4056',
+  for (const invalidMsg of [
+    '原因: 不明 / 修正: try-catchで保護 PR #355',
     '原因: 未特定だが一旦リトライ追加',
     'cause: unknown, added fallback default',
     '原因: 再現せず原因は不明のためtimeoutを60sに延長',
-    '原因: ok / 修正: https://github.com/kitepon/BellTeam/pull/4056',
+    '原因: ok / 修正: https://github.com/kitepon/Lattice/pull/355',
+    '種別: 非バグ (自己脱出は廃止済み) / PR #355',
+    'scope: non-bug (removed escape hatch)',
   ]) {
     await assert.rejects(
-      call(['todo', 'done', '--plan', 'bug-1945911dc8cb-r3', '--task', 't00-kiro-fix', '--message', unknownMsg]),
+      call(['todo', 'done', '--plan', 'plan-create-manifest-cap', '--task', 't01', '--message', invalidMsg]),
       { code: DONE_ROOT_CAUSE_CODE },
     )
   }
   assert.equal(runs.length, 0)
 
   await call([
-    'todo', 'done', '--plan', 'bug-1945911dc8cb-r3', '--task', 't00-kiro-fix',
-    '--message', '原因: swap時のquiesce後に旧generationのsessionIdでresumeを呼びAGENT_RESUME_FAILEDが発生 (server.log L412) / 修正: PR #4056 (sha 1234abcd)',
+    'todo', 'done', '--plan', 'plan-create-manifest-cap', '--task', 't01',
+    '--message', '原因: closed planもmanifestに残る仕様に対してvalidateTodoManifestが256上限を持っていた / 修正: PR #355',
   ])
   await call([
-    'todo', 'done', '--plan=hotfix-auth', '--task=t1',
-    '--message=cause: token refresh raced with concurrent logout clearing session key in auth.mjs#refresh / fix: PR #92',
+    'todo', 'done', '--plan=sec-214', '--task=s2',
+    '--message=cause: token refresh raced with concurrent logout clearing session key in auth.mjs#refresh / fix: PR #63',
   ])
   assert.equal(runs.length, 2)
 })
 
-test('emergency first-aid (止血 / mitigation) requires an existing open follow-up root-cause task on the chart', async () => {
+test('emergency first-aid (止血 / mitigation) on kind: "bug" requires an existing open kind: "bug" follow-up root-cause task', async () => {
   const cards = [
-    { plan: 'bug-900', taskId: 't01-fix', title: '本番クラッシュ止血', state: 'in-progress', lane: 'bot-b' },
-    { plan: 'bug-900', taskId: 't02-root', title: '根本原因特定と止血ガード撤去', state: 'pending', lane: 'bot-b' },
-    { plan: 'bug-900', taskId: 't03-closed', title: '旧調査', state: 'done', lane: 'bot-b' },
+    { plan: 'inc-900', taskId: 't01', kind: 'bug', title: '本番クラッシュ止血', state: 'in-progress', lane: 'bot-b' },
+    { plan: 'inc-900', taskId: 't02-root', kind: 'bug', title: '根本原因特定と止血ガード撤去', state: 'pending', lane: 'bot-b' },
+    { plan: 'inc-900', taskId: 't03-closed', kind: 'bug', title: '旧調査', state: 'done', lane: 'bot-b' },
+    { plan: 'inc-900', taskId: 't04-normal', title: '非バグ検収タスク', state: 'pending', lane: 'bot-c' },
   ]
-  const runs = []
-  const addGate = createAddGate()
-  const lattice = {
-    chart: async () => ({ state: 'verified', cards }),
-    run: async params => { runs.push(params.args); return { exitCode: 0, result: {} } },
-  }
-  const call = message => latticeToolHandlers.lattice({
-    lattice, from: 'bot-b', registry, addGate,
-    args: { project: 'yui', args: ['todo', 'done', '--plan', 'bug-900', '--task', 't01-fix', '--message', message] },
-  })
+  const { runs, call } = setup({ exitCode: 0, result: {} }, cards)
+  const done = message => call(['todo', 'done', '--plan', 'inc-900', '--task', 't01', '--message', message], null, 'bot-b', 'yui')
 
   // Missing follow-up task label -> refused
-  await assert.rejects(call('止血: nullチェックで本番500を即時停止 PR #49'), { code: DONE_ROOT_CAUSE_CODE })
+  await assert.rejects(done('止血: nullチェックで本番500を即時停止 PR #49'), { code: DONE_ROOT_CAUSE_CODE })
   // Self-referencing follow-up -> refused
-  await assert.rejects(call('止血: nullチェックで本番500を即時停止 / 根治工程: bug-900/t01-fix'), { code: DONE_ROOT_CAUSE_CODE })
+  await assert.rejects(done('止血: nullチェックで本番500を即時停止 / 根治工程: inc-900/t01'), { code: DONE_ROOT_CAUSE_CODE })
   // Non-existent follow-up task on chart -> refused
-  await assert.rejects(call('止血: nullチェックで本番500を即時停止 / 根治工程: bug-900/t99-missing'), { code: DONE_ROOT_CAUSE_CODE })
+  await assert.rejects(done('止血: nullチェックで本番500を即時停止 / 根治工程: inc-900/t99-missing'), { code: DONE_ROOT_CAUSE_CODE })
   // Already-closed follow-up task on chart -> refused
-  await assert.rejects(call('止血: nullチェックで本番500を即時停止 / 根治工程: bug-900/t03-closed'), { code: DONE_ROOT_CAUSE_CODE })
+  await assert.rejects(done('止血: nullチェックで本番500を即時停止 / 根治工程: inc-900/t03-closed'), { code: DONE_ROOT_CAUSE_CODE })
+  // Follow-up task without kind: "bug" -> refused (cannot launder a bug into a normal task)
+  await assert.rejects(done('止血: nullチェックで本番500を即時停止 / 根治工程: inc-900/t04-normal'), { code: DONE_ROOT_CAUSE_CODE })
   assert.equal(runs.length, 0)
 
-  // Open follow-up task on chart (even when root cause is currently unknown) -> accepted!
-  await call('止血: nullチェックで本番500を即時停止（現時点で原因不明） PR #49 / 根治工程: bug-900/t02-root')
-  // Single-segment task ref within the same plan also resolves to open t02-root
-  await call('mitigation: temporary guard on nil payload / followup: t02-root')
+  // Open kind: "bug" follow-up task on chart -> accepted
+  await done('止血: nullチェックで本番500を即時停止（現時点で原因不明） PR #49 / 根治工程: inc-900/t02-root')
+  await done('mitigation: temporary guard on nil payload / followup: t02-root')
   assert.equal(runs.length, 2)
 })
 
-test('card-title bug detection, non-fix step exemptions, non-bug self-exit, degraded chart fallback, and openAddGate work cleanly', async () => {
+test('tasks without kind: "bug" pass cleanly regardless of fix/bug words in IDs or titles, degraded chart read never blocks, and openAddGate bypasses', async () => {
   const cards = [
-    { plan: 'yui-106', taskId: 't02', title: '子アカウント削除時の親ホーム消失バグの修正', state: 'in-progress', lane: 'bot-b' },
-    { plan: 'yui-106', taskId: 't03', title: '設定画面の文言整理', state: 'in-progress', lane: 'bot-b' },
-    { plan: 'bug-900', taskId: 't04', title: 'アンカー成果確認', state: 'in-progress', lane: 'bot-c' },
-    { plan: 'bug-900', taskId: 't05', title: '公開決裁', state: 'in-progress', lane: 'approval-box' },
+    { plan: 'docs-20261212', taskId: 'fix-typo', title: 'エラー文言の誤字修正', state: 'in-progress', lane: 'bot-b' },
+    { plan: 'bug-900', taskId: 't01-triage', title: '担当特定', state: 'in-progress', lane: 'bot-b' },
+    { plan: 'bug-900', taskId: 't02', kind: 'bug', title: '本体修正', state: 'in-progress', lane: 'bot-b' },
   ]
   const runs = []
   let failChart = false
@@ -249,29 +253,18 @@ test('card-title bug detection, non-fix step exemptions, non-bug self-exit, degr
     args: { project: 'yui', args: ['todo', 'done', '--plan', plan, '--task', task, '-m', message] },
   })
 
-  // Japanese card title naming a bug fix inside a release plan is caught even without bug/fix in ASCII IDs.
-  await assert.rejects(call('yui-106', 't02', 'PR #48 マージ完了'), { code: DONE_ROOT_CAUSE_CODE })
-  await call('yui-106', 't02', '原因: deleteAccountが共有homeIdの残存親メンバー数を確認せずcascade削除していた / 修正: PR #48')
-
-  // Ordinary feature/UI task in the same plan is untouched.
-  await call('yui-106', 't03', 'PR #50 マージ完了')
-
-  // Verification/triage/owner-lane tasks inside a bug-* plan are exempt.
+  // Normal tasks (no kind: 'bug') close directly without 種別: 非バグ even if named fix-typo or inside bug-900.
+  await call('docs-20261212', 'fix-typo', 'READMEの誤字修正 PR #51')
   await call('bug-900', 't01-triage', '担当を特定して引渡し')
-  await call('bug-900', 't04', '本番で再現しないことを確認')
-  await call('bug-900', 't05', '承認済み')
-  await call('approval-k-x57wwk', 'decide', '案Aで承認')
 
-  // Non-bug self-exit (`種別: 非バグ` / `scope: non-bug`) passes when a non-bug task ID contains `fix`.
-  await assert.rejects(call('docs-20261211', 'fix-typo', 'READMEの誤字修正'), { code: DONE_ROOT_CAUSE_CODE })
-  await call('docs-20261211', 'fix-typo', '種別: 非バグ (README誤字修正) / PR #51')
+  // Structured kind: 'bug' task in the same plan is gated.
+  await assert.rejects(call('bug-900', 't02', 'PR #52'), { code: DONE_ROOT_CAUSE_CODE })
+  await call('bug-900', 't02', '原因: 競合ロック解放漏れで再試行時にデッドロックしていた / 修正: PR #52')
 
-  // Chart read error falls back to ID matching without crashing non-bug tasks.
+  // Degraded chart read falls back to cards = null without blocking seat operations; openAddGate bypasses all gates.
   failChart = true
-  await call('yui-106', 't03', 'PR #52')
-  await assert.rejects(call('bug-900', 't01-fix', 'PR #53'), { code: DONE_ROOT_CAUSE_CODE })
-
-  // openAddGate bypasses all gates for test harnesses that opt out.
-  await call('bug-900', 't01-fix', 'PR #53', openAddGate)
-  assert.equal(runs.length, 9)
+  await call('docs-20261212', 'fix-typo', 'PR #53')
+  failChart = false
+  await call('bug-900', 't02', 'PR #54', openAddGate)
+  assert.equal(runs.length, 5)
 })
