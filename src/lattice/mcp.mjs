@@ -1,5 +1,5 @@
 import { objectSchema } from '../mcp-schema.mjs'
-import { addGate as defaultAddGate, draftLaneBots, releaseAcceptanceAdvisory, todoStartTarget } from './add-gate.mjs'
+import { addGate as defaultAddGate, draftLaneBots, releaseAcceptanceAdvisory, todoDoneTarget, todoStartTarget } from './add-gate.mjs'
 
 export const latticeTools = [
   {
@@ -16,7 +16,7 @@ export const latticeTools = [
       '作業がぶつからないかの確かめ（witness の計画）で自分の工程が触るコードを、関数で申告する: ["todo","independence","witness","declare","--plan","p1","--task","t23","--owns","src/a.mjs#fn,src/a.mjs#Cls.method","--reads","src/b.mjs#g"]（自分の行だけ書く。全員がそろうと自動で判定し、そろうまでは waiting_for に未申告の工程が出る）。ファイルだけ（#なし）の申告はそのファイル全体を押さえるので、関数のないファイルと新しいファイルにだけ使う。まだ main に無い関数も名前で申告でき、新しい関数として残る（結果の declaration.new_names に近い名前が出るので、書き間違いがないか見る）。' +
       '前工程（同じ工程表の工程の完了を待つ）: ["todo","predecessor","add","--plan","p1","--task","t23","--after","p1/t10","--reason","..."]。他の工程表の工程を待つ時は 他条件に接続: ["todo","connect","condition","add","--plan","p1","--task","t23","--to","task:<工程表ID>/<plan>/<task>","--reason","..."]。CI・PRのマージ・npm公開・URL開通など外部で自律進行するものは set_schedule に template（until必須）と connect {project, plan, task} を渡し、指定時刻待ちは kind="once"・at・command="true" と connect を渡す（自由記述 command による反復 connect は不可。誰かの作業や席の起動待ちは予定に逃がさず、その担当の lane に前工程を足す。終了コード0で接続解消・予定停止、75は次回再確認、非0や期限切れは担当レーンのBotへ一回だけ通知して予定停止）。接続は自分で ["todo","connect","condition","add","--to","schedule:<予定ID>"] と足さない（set_schedule が足す）。待っている相手の工程が既にあるならそれにつなぐ。無い時だけ、その人の lane に工程を足す。ブロックは最後の手段（誰にも動かせない外の待ちだけ）: ["todo","block","--plan","p1","--task","t23","--reason","..."]。' +
       '優先接続: ["todo","connect","priority","--plan","p1","--task","t23","--reason","..."]。着手できたらすぐ動きたいという意思表示で、付けると、着手できるようになった時に作業中でも割り込んで知らせが届く。割り込まれて構わない時だけ付ける。付けなくても、手が空いていれば1分ごとの見回りが着手を促す（もう着手できる時は startable_now が返る。やめる時は --cancel）。' +
-      '迷ったら ["help"] を呼ぶ。着手（todo start）も工程ごとの最初の一回は TODO_START_OWNER_CHECK_REQUIRED が返るので、スキル assign-owner で自分の担当範囲か・対象設計図（SECTION diagrams）が揃っているか確認し、問題なければ同じ todo start をもう一度呼んで着手する（担当外や図の欠落は着手せず差し戻す）。' +
+      '迷ったら ["help"] を呼ぶ。着手（todo start）も工程ごとの最初の一回は TODO_START_OWNER_CHECK_REQUIRED が返るので、スキル assign-owner で自分の担当範囲か・対象設計図（SECTION diagrams）が揃っているか・バグ修正なら上流原因を一次根拠で特定してから編集するか確認し、問題なければ同じ todo start をもう一度呼んで着手する（担当外や図の欠落は着手せず差し戻す）。バグ・障害修正工程の完了（todo done）は --message に「原因: <発生メカニズムと一次根拠>」（緊急止血のみ先行時は先に未完の根治工程を追加した上で「止血: <暫定措置> / 根治工程: <plan/task>」、バグ外の通常工程は「種別: 非バグ (<理由>)」）が無いと TODO_DONE_ROOT_CAUSE_REQUIRED で拒否される。' +
       'input は JSON ファイルを受け取るコマンド（plan create / plan revise / plan backchain）に渡す JSON オブジェクト。args に --input を書かない（自動で付く）。工程の lane は担当で、メンバーのBot ID（例: bot-09e6225c）を書くと画面に顔と名前が出る。オーナーの決裁待ちは lane approval-box（決裁箱）の工程にする（lane owner の工程は足さない）。lane は英数字と . _ - だけで、日本語の名前は Lattice に断られる（identifier_invalid）。それ以外の英数字はそのまま担当として出る。' +
       '結果は {exitCode, result, stdout, stderr}。result は Lattice 自身の JSON で、断られた時も通常の結果として code と next_action（次にすること。detail.next_action のこともある）が入るので、その指示に従って呼び直す。result が null の時は stdout の文章を読む。' +
       '書き込みは数十秒かかることがある。result.code が LATTICE_WRITE_PENDING なら書き込みは受け付けられていて、実行中か他の書き込みの順番待ちなので、再送せず、todo show や todo note list で確かめにも行かない（大きな計画では1回20秒・1.6GBかかる）。終わると、その結果（成功か、断られた理由）が1通のメッセージで届く。',
@@ -33,8 +33,13 @@ export const latticeToolHandlers = {
   async lattice({ lattice, from, args, registry, addGate = defaultAddGate }) {
     const bots = draftLaneBots(args.args, args.input, registry)
     const start = bots.length ? null : todoStartTarget(args.project, args.args)
+    const done = bots.length || start ? null : todoDoneTarget(args.project, args.args)
     const sender = registry?.get(from) ?? null
     const settle = bots.length ? addGate.admit(from, bots, sender) : start ? addGate.admitStart(from, start, sender) : null
+    if (done && typeof addGate.admitDone === 'function') {
+      const snapshot = typeof lattice.chart === 'function' ? await Promise.resolve(lattice.chart(args.project)).catch(() => null) : null
+      addGate.admitDone(done, Array.isArray(snapshot?.cards) ? snapshot.cards : null)
+    }
     const result = await lattice.run({ from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }) })
     // A refused or failed write/start keeps the pass, so fixing and retrying is not refused twice.
     const accepted = result?.exitCode === 0 || result?.result?.code === 'LATTICE_WRITE_PENDING'

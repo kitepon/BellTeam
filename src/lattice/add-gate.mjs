@@ -1,11 +1,13 @@
-// lattice/README.md (Two-step owner gates): in the BellTeam MCP seat wrapper only (standalone Lattice CLI unchanged),
+// lattice/README.md (Two-step owner gates and bug-fix root-cause done gate): in the BellTeam MCP seat wrapper only (standalone Lattice CLI unchanged),
 // (1) the first publishing `plan create` / `plan revise` / `plan backchain` naming a Bot lane for a (caller Bot, lane Bot) pair is refused, the next one runs;
-// (2) the first `todo start` for a (caller Bot, project, plan, task) tuple is refused so the receiver checks `assign-owner` and `SECTION diagrams`, the next one runs.
-// shortcut: memory only, so a body restart arms every key again; two parallel first calls to one key let the second pass (same limit as send-gate.mjs).
+// (2) the first `todo start` for a (caller Bot, project, plan, task) tuple is refused so the receiver checks `assign-owner`, `SECTION diagrams`, and `RULE completion.root-cause`, the next one runs;
+// (3) bug/incident fix `todo done` is checked statelessly so symptom-only band-aids cannot close a bug without a proven `原因:` (`cause:`) or an emergency `止血:` (`mitigation:`) linked to an open root-cause task.
+// shortcut: armed start/plan keys live in memory only, so a body restart arms every key again; two parallel first calls to one key let the second pass (same limit as send-gate.mjs).
 import { OWNER_SKILL, ownerSkillPath } from '../conversation/send-gate.mjs'
 
 export const ADD_CHECK_CODE = 'TODO_ADD_OWNER_CHECK_REQUIRED'
 export const START_CHECK_CODE = 'TODO_START_OWNER_CHECK_REQUIRED'
+export const DONE_ROOT_CAUSE_CODE = 'TODO_DONE_ROOT_CAUSE_REQUIRED'
 
 // sender: the seat that reads the refusal, so the skill path is valid on its host (send-gate.md, Skill path per seat).
 export function addCheckRefusal(bots, sender = null) {
@@ -19,8 +21,21 @@ export function addCheckRefusal(bots, sender = null) {
 }
 
 export function startCheckRefusal({ projectId, plan, task }, sender = null) {
-  const error = new Error(`${START_CHECK_CODE}: まだ着手していません（${projectId}/${plan}/${task}）。取りかかる前に、スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs でこの工程が自分の担当範囲か判定し、あわせて対象範囲の設計図（機能図・データフロー図・状態遷移図）が存在し前工程の変更まで反映されているか確認してください（共通規範 SECTION diagrams）。自分の担当範囲で設計図も揃っていれば、同じ引数でもう一度 todo start を呼ぶと着手されます。自分の担当外、または設計図の未整備・更新漏れがある場合は、着手せずに統括または起票者へ差し戻してください。`)
+  const error = new Error(`${START_CHECK_CODE}: まだ着手していません（${projectId}/${plan}/${task}）。取りかかる前に、スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs でこの工程が自分の担当範囲か判定し、対象範囲の設計図（機能図・データフロー図・状態遷移図）が存在し前工程の変更まで反映されているか確認してください（共通規範 SECTION diagrams）。バグ・障害修正はコードを触る前に上流の発生原因を一次根拠で特定してください（原因不明の絆創膏修正は禁止、完了時に原因または緊急止血＋未完の根治工程の指定が必要です：RULE completion.root-cause）。自分の担当範囲で設計図も揃っていれば、同じ引数でもう一度 todo start を呼ぶと着手されます。自分の担当外、または設計図の未整備・更新漏れがある場合は、着手せずに統括または起票者へ差し戻してください。`)
   error.code = START_CHECK_CODE
+  return error
+}
+
+export function doneRootCauseRefusal({ projectId, plan, task }, detail = null) {
+  const why = detail ? `（${detail}）` : ''
+  const error = new Error(
+    `${DONE_ROOT_CAUSE_CODE}: バグ・障害修正工程（${projectId}/${plan}/${task}）を原因特定の一次根拠なしで完了することはできません${why}。` +
+    '原因不明のまま症状だけ消す絆創膏修正（null/例外の握り潰し、無根拠な fallback・リトライ・timeout 延長、事後掃除のみ）は禁止です（共通規範 RULE completion.root-cause）。' +
+    '①根治した場合: どの入力・順序・状態遷移で前提が壊れたかの一次根拠を特定し、--message に「原因: <発生メカニズムと一次根拠> / 修正: <PR・検証結果>」（または cause: ...）を含めて再度 todo done を呼んでください（「原因: 不明」は不可）。' +
+    '②本番停止・データ/金銭毀損・セキュリティ緊急時で止血のみ先行した場合: 先に plan backchain で未完の根治工程（原因特定＋止血コード撤去）を追加した上で、--message に「止血: <暫定措置> / 根治工程: <plan/task>」（または mitigation: ... / followup: <plan/task>）を明記して呼んでください。' +
+    '③バグ修正ではない通常工程の場合: --message に「種別: 非バグ (<理由>)」（または scope: non-bug (<reason>)）を明記して呼んでください。'
+  )
+  error.code = DONE_ROOT_CAUSE_CODE
   return error
 }
 
@@ -75,7 +90,87 @@ export function todoStartTarget(projectId, args) {
   return { projectId, plan: String(plan), task: String(task) }
 }
 
-// admit(from, bots, sender) gates plan writes by (caller, laneBot); admitStart(from, target, sender) gates todo start by (caller, projectId, plan, task); sender = registry.get(from).
+// The target `{projectId, plan, task, message}` of a `todo done` call (not --help, not --dry-run); null when another command or incomplete --plan/--task.
+export function todoDoneTarget(projectId, args) {
+  if (!Array.isArray(args) || args[0] !== 'todo' || args[1] !== 'done'
+    || args.some(arg => ['--help', '-h', '--dry-run'].includes(arg))) return null
+  let plan = null, task = null, message = ''
+  for (let i = 2; i < args.length; i++) {
+    const arg = args[i]
+    if (arg === '--plan' && i + 1 < args.length && !String(args[i + 1]).startsWith('--')) plan = args[++i]
+    else if (typeof arg === 'string' && arg.startsWith('--plan=')) plan = arg.slice('--plan='.length)
+    else if (arg === '--task' && i + 1 < args.length && !String(args[i + 1]).startsWith('--')) task = args[++i]
+    else if (typeof arg === 'string' && arg.startsWith('--task=')) task = arg.slice('--task='.length)
+    else if ((arg === '--message' || arg === '-m') && i + 1 < args.length) message = String(args[++i])
+    else if (typeof arg === 'string' && arg.startsWith('--message=')) message = arg.slice('--message='.length)
+    else if (typeof arg === 'string' && arg.startsWith('-m=')) message = arg.slice('-m='.length)
+  }
+  if (!plan || !task || typeof projectId !== 'string' || !projectId) return null
+  return { projectId, plan: String(plan), task: String(task), message }
+}
+
+const OWNER_DECISION_PLAN = /^(?:approval-box|approval-k-)/iu
+const OWNER_LANES = new Set(['approval-box', 'owner', '指揮官'])
+const NON_FIX_STEP_ID = /(?:^|[-_/.])(?:triage|assign|route|decide|owner|audit|review|verify|check|accept|inspect|retest|approval|deploy-check)(?:$|[-_/.0-9])/iu
+const BUG_FIX_TOKEN_ID = /(?:^|[-_/.])(?:bug|bugs|bugfix|fix|hotfix|repair|incident|outage|regression|defect|crash)(?:$|[-_/.0-9])/iu
+const NON_FIX_ONLY_TITLE = /(?:監査|成果確認|受入確認|事前受入|検収|決裁|担当特定|トリアージ|周知|通知のみ|掃除のみ|\b(?:verify|verification|audit|review|triage|approval|accept|acceptance)\b)/iu
+const REPAIR_WORD_TITLE = /(?:修正|修理|是正|復旧|止血|\b(?:fix|bugfix|hotfix|repair)\b)/iu
+const BUG_FIX_TITLE = /(?:(?:不具合|バグ|障害|クラッシュ|デグレ|リグレッション|エラー|異常|故障|破損|脆弱性).*(?:修正|修理|是正|解消|復旧|対策|対応)|バグ修正|不具合修正|エラー修正|障害対応|障害復旧|\bbug\s*fix\b|\bbugfix\b|\bhotfix\b|\bcrash\s*fix\b|\bfix\s+(?:bug|crash|error|race|leak|defect|regression|outage)\b)/iu
+
+export function isBugFixTask({ plan, task, card = null }) {
+  if (OWNER_DECISION_PLAN.test(plan) || (card && OWNER_LANES.has(card.lane))) return false
+  if (NON_FIX_STEP_ID.test(task)) return false
+  const title = typeof card?.title === 'string' ? card.title : ''
+  if (title && NON_FIX_ONLY_TITLE.test(title) && !REPAIR_WORD_TITLE.test(title)) return false
+  return BUG_FIX_TOKEN_ID.test(task) || BUG_FIX_TOKEN_ID.test(plan) || (Boolean(title) && BUG_FIX_TITLE.test(title))
+}
+
+const NON_BUG_SCOPE = /(?:^|[\n;/｜|、。])\s*(?:種別|区分|scope|kind)\s*[:：]\s*(?:(?:非バグ|バグ外)(?=$|[\s(/（、。;/|｜-])|(?:non-bug|not-a-bug)\b)/iu
+const MITIGATION_CLAUSE = /(?:^|[\n;/｜|、。])\s*(?:暫定止血|緊急止血|止血|mitigation|first[\s_-]*aid)\s*[:：]\s*([^\n;|｜]+)/iu
+const FOLLOWUP_CLAUSE = /(?:^|[\n;/｜|、。])\s*(?:根治工程|根治タスク|後続工程|後続|followup|follow[\s_-]*up|root[\s_-]*cause[\s_-]*task)\s*[:：]\s*(?:task:)?([a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*){0,2})/iu
+const CAUSE_CLAUSE = /(?:^|[\n;/｜|、。])\s*(?:根本原因|発生原因|原因|root[\s_-]*cause|cause)\s*[:：]\s*([^\n;|｜]+)/iu
+const TRAILING_FIELD = /\s*(?:\/|、|。)\s*(?:修正|対応|検証|証跡|根治工程|根治タスク|後続工程|後続|fix|pr|commit|verified|evidence|followup|follow[\s_-]*up|root[\s_-]*cause[\s_-]*task)\s*[:：].*$/iu
+const PLACEHOLDER_CAUSE = /^(?:不明|未特定|未判明|調査中|未調査|様子見|暫定|止血|対症療法|絆創膏|再現せず|(?:なし|特になし|unknown|unclear|unconfirmed|undetermined|tbd|todo|n\/a|none|first[\s_-]*aid|mitigation|band[\s_-]*aid|workaround)(?:[\s、。.,/;:：)-]|$))/iu
+const UNKNOWN_CAUSE_ADMISSION = /(?:原因(?:は|が|も)?(?:不明|未特定|未判明|わから|分から)|cause\s+is\s+(?:unknown|unclear)|root\s+cause\s+(?:is\s+)?(?:unknown|unclear|unconfirmed|not\s+found))/iu
+
+export function assertBugFixDone(target, cards = null) {
+  const card = Array.isArray(cards) ? cards.find(item => item?.plan === target.plan && item?.taskId === target.task) ?? null : null
+  if (!isBugFixTask({ plan: target.plan, task: target.task, card })) return
+  const msg = String(target.message ?? '').trim()
+  if (NON_BUG_SCOPE.test(msg)) return
+
+  const mitMatch = msg.match(MITIGATION_CLAUSE)
+  if (mitMatch) {
+    const mitigationText = mitMatch[1].replace(TRAILING_FIELD, '').trim()
+    if (mitigationText.length < 4) throw doneRootCauseRefusal(target, '止血内容の記載が不足しています')
+    const followMatch = msg.match(FOLLOWUP_CLAUSE)
+    if (!followMatch) throw doneRootCauseRefusal(target, '止血のみで完了する場合は未完の「根治工程: <plan/task>」（followup: <plan/task>）の指定が必須です')
+    const parts = followMatch[1].split('/')
+    const ref = parts.length === 1 ? { projectId: target.projectId, plan: target.plan, task: parts[0] }
+      : parts.length === 2 ? { projectId: target.projectId, plan: parts[0], task: parts[1] }
+        : { projectId: parts[0], plan: parts[1], task: parts[2] }
+    if (ref.projectId === target.projectId && ref.plan === target.plan && ref.task === target.task)
+      throw doneRootCauseRefusal(target, `止血の後続根治工程に自分自身（${target.plan}/${target.task}）は指定できません`)
+    if (Array.isArray(cards) && ref.projectId === target.projectId) {
+      const followCard = cards.find(item => item?.plan === ref.plan && item?.taskId === ref.task)
+      if (!followCard)
+        throw doneRootCauseRefusal(target, `指定された根治工程 ${ref.plan}/${ref.task} が工程表 ${target.projectId} の未完ツリーに存在しません。先に plan backchain で根治工程を追加してください`)
+      if (followCard.state === 'done' || followCard.state === 'retired')
+        throw doneRootCauseRefusal(target, `指定された根治工程 ${ref.plan}/${ref.task} は既に終了（${followCard.state}）しています`)
+    }
+    return
+  }
+
+  const causeMatch = msg.match(CAUSE_CLAUSE)
+  const causeText = causeMatch ? causeMatch[1].replace(TRAILING_FIELD, '').trim() : ''
+  if (!causeMatch) throw doneRootCauseRefusal(target, '--message に「原因: <発生メカニズムと一次根拠>」が記載されていません')
+  if (PLACEHOLDER_CAUSE.test(causeText) || UNKNOWN_CAUSE_ADMISSION.test(msg))
+    throw doneRootCauseRefusal(target, '原因未特定・不明のまま根治完了にすることはできません')
+  if (causeText.length < 8)
+    throw doneRootCauseRefusal(target, '原因欄にはどの入力・順序・状態遷移で前提が壊れたかを具体的に記載してください')
+}
+
+// admit(from, bots, sender) gates plan writes by (caller, laneBot); admitStart(from, target, sender) gates todo start by (caller, projectId, plan, task); admitDone(target, cards) statelessly checks bug-fix todo done.
 export function createAddGate() {
   const armed = new Set()
   return {
@@ -89,8 +184,11 @@ export function createAddGate() {
       if (!armed.has(key)) { armed.add(key); throw startCheckRefusal(target, sender) }
       return () => armed.delete(key)
     },
+    admitDone(target, cards = null) {
+      assertBugFixDone(target, cards)
+    },
   }
 }
 
 export const addGate = createAddGate()
-export const openAddGate = Object.freeze({ admit: () => () => {}, admitStart: () => () => {} })
+export const openAddGate = Object.freeze({ admit: () => () => {}, admitStart: () => () => {}, admitDone: () => {} })
