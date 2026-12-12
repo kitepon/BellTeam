@@ -397,6 +397,22 @@ test('messages.send runs the messenger in the actor scope named by from, outside
   await assert.rejects(createLatticeEffects({ bots: {}, messenger })('messages.send', { from: 'scheduler', target: 'p', message: 'm' }), /CONVERSATION_CONTEXT_REQUIRED/)
 })
 
+test('L20: ownerTask passes the operation/invocation pair; ownerTaskReceipt and ownerLinkState are reads beside a held ownerTask', async () => {
+  const f = fixture()
+  const release = f.hold()
+  const operationId = '123e4567-e89b-42d3-a456-426614174000'
+  const write = f.facade.ownerTask({ projectId: 'alpha', args: ['todo', 'add'], input: null, operationId, invocationId: 'inv-1' })
+  await tick()
+  const reads = [f.facade.ownerTaskReceipt({ projectId: 'alpha', operationId }), f.facade.ownerLinkState({ projectId: 'alpha', plan: 'p', taskId: 't' })]
+  await tick()
+  assert.deepEqual(f.calls.map(([method]) => method), ['ownerTask', 'ownerTaskReceipt', 'ownerLinkState'], 'reads were sent beside the ownerTask in flight')
+  release()
+  await Promise.all([write, ...reads])
+  assert.deepEqual(f.calls[0], ['ownerTask', { projectId: 'alpha', args: ['todo', 'add'], input: null, operationId, invocationId: 'inv-1' }])
+  assert.deepEqual(f.calls[1], ['ownerTaskReceipt', { projectId: 'alpha', operationId }])
+  assert.deepEqual(f.calls[2], ['ownerLinkState', { projectId: 'alpha', plan: 'p', taskId: 't' }])
+})
+
 // a156 (Flora R3, Approval Box extension): ownerTask and link are seat-queue writes; ownerTask refreshes its chart's subscribers like run;
 // the child's LATTICE_OWNER_TASK_REFUSED keeps its code (403 path); an old child's LATTICE_INVALID_METHOD-like failure is 503.
 test('a156: ownerTask (its project lane) and link (the shared lane) queue as writes; ownerTask refreshes its subscribers; the refusal code passes', async () => {
