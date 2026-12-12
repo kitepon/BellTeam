@@ -62,6 +62,7 @@ struct FirstApprovalView: View {
                         .buttonStyle(.borderedProminent).controlSize(.large)
                         .disabled(account.busy).accessibilityIdentifier("first-screen-start")
                     Text(LocalAccount.freePeriodNotice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
+                        .lineLimit(1).minimumScaleFactor(0.6)
                         .accessibilityIdentifier("first-screen-free-period")
                     Button { joining = true } label: { Text("他の端末から参加する").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).controlSize(.large)

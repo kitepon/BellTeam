@@ -64,7 +64,9 @@ final class FirstScreenEvidenceUITests: XCTestCase {
         XCTAssertTrue(app.buttons["first-screen-join"].waitForExistence(timeout: 30))
         let join = app.buttons["first-screen-join"].frame
         XCTAssertGreaterThan(app.descendants(matching: .any)["first-screen-footnote"].firstMatch.frame.minY, join.maxY)
-        XCTAssertLessThan(app.descendants(matching: .any)["first-screen-free-period"].firstMatch.frame.minY, join.minY)
+        let free = app.descendants(matching: .any)["first-screen-free-period"].firstMatch.frame
+        XCTAssertLessThan(free.minY, join.minY)
+        XCTAssertLessThan(free.height, 28, "the price/trial line is one line, never wrapped between the buttons (contract 1.75 11.12)")
     }
 
     private func openBilling(_ app: XCUIApplication) {
