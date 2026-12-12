@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T10:12:38Z",
-  "expiresAt": "2026-12-19T10:12:38Z",
+  "publishedAt": "2026-12-12T10:30:34Z",
+  "expiresAt": "2026-12-19T10:30:34Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "07c8d06787011a2dcd000af0d8fa76ce05936f1c",
-      "versionId": "sha256:59fd0945d41e24b074394a294c2318057bf9b7fae8a23b0e19f60a62a7fa9ae2",
+      "sourceCommit": "34b76d011d55eea1d98357d9ef237c18733b9077",
+      "versionId": "sha256:dc1484bb947cabb965fb9dc1f1f25d508b141a72192bf17c995b99f61f8b570c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:59fd0945d41e24b074394a294c2318057bf9b7fae8a23b0e19f60a62a7fa9ae2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc1484bb947cabb965fb9dc1f1f25d508b141a72192bf17c995b99f61f8b570c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体に同梱する aiterm-mcp を 0.70.170 に更新します。"
+        "本体に同梱する aiterm-mcp を 0.70.170 に更新します。",
+        "機能の切り替え要求が受理された後に実行予定を記録し、失敗した工程と理由を残します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "07c8d06787011a2dcd000af0d8fa76ce05936f1c",
-      "versionId": "sha256:59fd0945d41e24b074394a294c2318057bf9b7fae8a23b0e19f60a62a7fa9ae2",
+      "sourceCommit": "34b76d011d55eea1d98357d9ef237c18733b9077",
+      "versionId": "sha256:dc1484bb947cabb965fb9dc1f1f25d508b141a72192bf17c995b99f61f8b570c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:59fd0945d41e24b074394a294c2318057bf9b7fae8a23b0e19f60a62a7fa9ae2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc1484bb947cabb965fb9dc1f1f25d508b141a72192bf17c995b99f61f8b570c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体に同梱する aiterm-mcp を 0.70.170 に更新します。"
+        "本体に同梱する aiterm-mcp を 0.70.170 に更新します。",
+        "機能の切り替え要求が受理された後に実行予定を記録し、失敗した工程と理由を残します。"
       ]
     },
     {
