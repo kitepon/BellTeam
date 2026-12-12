@@ -43,6 +43,9 @@ public sealed class PhoneSettingsPage : ScrollViewer
             Children = { new AccountCard(token), AccountStore.CreateRoleCard(workspace.Management.Api.Origin, access, tokens, token) },
         }));
 
+        // Contract 1.75 11.12: the devices of the user's server and ending one (only a server that keeps home sessions has the list).
+        if (workspace.SessionLoginRequired && workspace.Connected) column.Children.Add(Card(new HomeSessionsCard(workspace, signOut, token)));
+
         var billing = new StackPanel();
         billing.Children.Add(CardTitle(SettingsIcons.Card, AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_6, 17));
         billing.Children.Add(Text(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_7, 14, Muted, null, new Thickness(0, 14, 0, 6)));

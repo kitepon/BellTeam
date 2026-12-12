@@ -22,6 +22,7 @@ public sealed class ApprovePanel : StackPanel
     private bool busy;
     private string? result, failure, pasted, returnLink, returnCause;   // returnLink/returnCause: 1.60 a code the LAN did not take, and why (1.61)
     private TaskCompletionSource<bool>? asking;
+    private TaskCompletionSource<string?>? choosing;   // contract 1.75 11.12: the person picks Apple or Google for the first sign-in
     private string? askedRole;   // 1.54: the role the wanting device asks for; "parent" = a hand-over, this phone steps down
 
     public ApprovePanel(CancellationToken token)
@@ -30,8 +31,32 @@ public sealed class ApprovePanel : StackPanel
         Render();
     }
     // The phone's own camera opened this app with the QR's link (1.49): answer it as if the scanner had read it. The card keeps this panel across its re-renders, so it listens while attached.
-    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e) { base.OnAttachedToVisualTree(e); JoinLink.Changed += TakeLink; TakeLink(); }
-    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e) { JoinLink.Changed -= TakeLink; base.OnDetachedFromVisualTree(e); }
+    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e) { base.OnAttachedToVisualTree(e); JoinLink.Changed += TakeLink; Picker = PickAsync; TakeLink(); }
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e) { JoinLink.Changed -= TakeLink; if (Picker == (Func<Task<string?>>)PickAsync) Picker = null; base.OnDetachedFromVisualTree(e); }
+
+    // The visible panel asks the person which provider signs this phone in the first time; the role card's replacement-code answer asks through it too (AccountStore). null = the person closed the question.
+    internal static Func<Task<string?>>? Picker;
+    internal static async Task<string> ProviderAsync(string? kept) => kept ?? await (Picker?.Invoke() ?? Task.FromResult<string?>(null)) ?? throw new LoginBillingException("signin_cancelled", 0, null);
+    private async Task<string?> PickAsync()
+    {
+        var pick = choosing = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously); Dispatcher.UIThread.Post(Render);
+        try { return await pick.Task; } finally { choosing = null; Dispatcher.UIThread.Post(Render); }
+    }
+
+    private void RenderChoosing(TaskCompletionSource<string?> pick)
+    {
+        Children.Add(Text(LocalFormText.FirstSignIn, 13, Secondary, null, new Thickness(0, 8, 0, 8)));
+        Children.Add(Provider(SignInText.Apple, "apple", Brushes.Black, Brushes.White, pick)); Children.Add(Provider(SignInText.Google, "google", Brushes.White, Ink, pick));
+        Children.Add(Button(LocalFormText.Cancel, () => { pick.TrySetResult(null); return Task.CompletedTask; }, false));
+    }
+
+    private Button Provider(string label, string provider, IBrush background, IBrush foreground, TaskCompletionSource<string?> pick)
+    {
+        var button = Capsule(label, background, foreground, 12, 14, new Thickness(16, 10)); button.FontWeight = FontWeight.SemiBold; button.HorizontalAlignment = HorizontalAlignment.Stretch; button.HorizontalContentAlignment = HorizontalAlignment.Center; button.Margin = new Thickness(0, 12, 0, 0);
+        if (background == Brushes.White) { button.BorderBrush = Hairline; button.BorderThickness = new Thickness(1); }
+        button.Click += (_, _) => pick.TrySetResult(provider);
+        return button;
+    }
     private void TakeLink() => Dispatcher.UIThread.Post(() => { if (!busy && JoinLink.Take() is { } link) _ = ApproveAsync(link); });
 
     private void Render()
@@ -40,6 +65,7 @@ public sealed class ApprovePanel : StackPanel
         Children.Add(new Border { Height = 1, Background = Hairline, Margin = new Thickness(0, 16, 0, 4) });
         Children.Add(Text(StoreAccountText.ApproveTitle, 16, Ink, FontWeight.Bold, new Thickness(0, 8, 0, 0)));
         if (asking is { } answer) { RenderAsking(answer); return; }
+        if (choosing is { } pick) { RenderChoosing(pick); return; }
         Children.Add(Text(LocalFormText.ApproveLead, 13, Muted, null, new Thickness(0, 6, 0, 0)));
         Children.Add(Button(StoreAccountText.ApproveScan, ScanAsync, true));
         // 1.60: the wanting device's code, pasted, goes the way a scanned text goes.
@@ -129,7 +155,7 @@ public sealed class ApprovePanel : StackPanel
         try { answered = await local.AnswerAsync(MainActivity.Current, qr, Confirm); }
         catch (LoginBillingException error) when (error.Code == "signin_required")
         {
-            await local.SignInLocalAsync(MainActivity.Current);
+            await local.SignInLocalAsync(MainActivity.Current, await PickAsync() ?? throw new LoginBillingException("signin_cancelled", 0, null));
             answered = await local.AnswerAsync(MainActivity.Current, qr, Confirm);
         }
         if (answered.Answered == LocalAnswered.Taken) DeviceRoleCard.NoteRoleChanged();   // a hand-over answered: this phone may now be a child
@@ -151,7 +177,7 @@ public sealed class ApprovePanel : StackPanel
     private Button Button(string label, Func<Task> click, bool primary)
     {
         var button = Capsule(label, primary ? BellTheme.ProminentFill : Fill, primary ? Brushes.White : Ink, 12, 14, new Thickness(16, 10));
-        button.FontWeight = primary ? FontWeight.SemiBold : FontWeight.Normal; button.HorizontalAlignment = HorizontalAlignment.Left; button.Margin = new Thickness(0, 12, 0, 0); button.IsEnabled = !busy || asking is not null;
+        button.FontWeight = primary ? FontWeight.SemiBold : FontWeight.Normal; button.HorizontalAlignment = HorizontalAlignment.Left; button.Margin = new Thickness(0, 12, 0, 0); button.IsEnabled = !busy || asking is not null || choosing is not null;
         button.Click += async (_, _) => await click();
         return button;
     }

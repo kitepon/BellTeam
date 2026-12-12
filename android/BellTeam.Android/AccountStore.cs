@@ -86,7 +86,7 @@ public static class AccountStore
             {
                 try { return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }
                 catch (LoginBillingException error) when (error.Code == "signin_required")
-                { await form.SignInLocalAsync(activity, form.KeptSignIn()?.Provider ?? "google").WaitAsync(token); return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }   // the provider this phone signed in with; Google only when none is kept
+                { await form.SignInLocalAsync(activity, await ApprovePanel.ProviderAsync(form.KeptSignIn()?.Provider)).WaitAsync(token); return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }   // the provider this phone signed in with; none kept = the person chooses Apple or Google (contract 1.75 11.12)
             },
             // Contract 1.75 11.12: a child asks the working old parent to hand the parent role over: one makeRequest(provider, handOver: true), the QR and the join code for the old parent, then the wait for its answer.
             async (provider, show, attempt) =>
