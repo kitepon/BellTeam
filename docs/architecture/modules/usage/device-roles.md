@@ -1,6 +1,6 @@
 # BellTeam device roles
 
-BellTeam's public body serves login-billing 0.31.1, wire 1.66 §11, at `/api/device-roles` on the selected body's origin. The native client uses this as the `KeyholeClient` base with app ID `dev.kitepon.bellbot`. Supported routes are `POST /api/device-roles/keys/{me,start,accept,recovery,recover,leave}`. The library verifies `Login-Billing-Key` over the original method, path, body and origin.
+BellTeam's public body serves login-billing 0.31.1, wire 1.66 §11, at `/api/device-roles` on the selected body's origin. The native client uses this as the `KeyholeClient` base with app ID `dev.kitepon.bellbot`. Supported routes are `POST /api/device-roles/keys/{me,start,accept,recovery,recover,leave,others}`. The library verifies `Login-Billing-Key` over the original method, path, body and origin.
 
 ```mermaid
 flowchart LR
@@ -18,6 +18,7 @@ The parent process owns this handler and its database across Usage module exchan
 
 - A user explicitly starts a new entry with `keys/start`. A second device submits a parent-signed add using `keys/accept`.
 - A registered child reads `keys/recovery`, verifies a fresh same-account provider sign-in on the device and calls `keys/recover` with the original key. Success keeps the entry and other children and returns role `parent`. Existing parent keys are removed.
+- `keys/others` is the §11 "sign out my other devices" action (contract 1.75, client `signOutOthers()`): a parent's signed request makes the library remove every other keyhole of its entry and keep its own; a child is refused with `not_parent`. It is mounted with the same origin check, 4 KiB body limit, per-peer budget and serialized transaction as the other routes, and needs no operator setting.
 - The recovered parent can approve another child using a keyed bound code and sealed return link, followed by the child's `keys/accept`. The library accepts this role-only response independently of payment.
 - Older keyless installations have no registered child key. Library 0.31.1 cannot promote or migrate that installation. The body retains their existing application data and connection.
 

@@ -151,3 +151,26 @@ test('SEC-174: bad signatures spend no budget and new keyhole rows are capped pe
   assert.equal((await api('me', parent, {}, peerOf(5001))).status, 200)
   assert.deepEqual(await api('me', late, {}, peerOf(5002)), { status: 401, body: { error: 'not_signed_in' } })
 })
+
+test('keys/others: a parent removes the other keyholes and keeps its own; a child is refused', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-device-roles-'))
+  const server = createBellTeamServer({ ...options, deviceRoles: createDeviceRoleApi({ root, publicUrl: () => 'https://bellteam.example' }) })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(async () => { await close(server); await rm(root, { recursive: true, force: true }) })
+  const origin = `http://127.0.0.1:${server.address().port}`
+  const api = async (device, name, value) => {
+    const response = await fetch(`${origin}${BASE}/keys/${name}`, signed(device, origin, `${BASE}/keys/${name}`, value))
+    return { status: response.status, body: await response.json() }
+  }
+  const parent = device(), child = device(), other = device()
+  const { body: { entry } } = await api(parent, 'start', { role: 'parent' })
+  assert.equal((await api(child, 'accept', { add: addChild(parent, child) })).status, 200)
+  assert.equal((await api(other, 'accept', { add: addChild(parent, other) })).status, 200)
+  assert.deepEqual(await api(child, 'others', {}), { status: 403, body: { error: 'not_parent' } })
+  assert.equal((await api(other, 'me', {})).status, 200)
+  assert.deepEqual(await api(parent, 'others', {}), { status: 200, body: { removed: 2 } })
+  assert.deepEqual(await api(parent, 'me', {}), { status: 200, body: { entry, role: 'parent' } })
+  assert.equal((await api(child, 'me', {})).status, 401)
+  assert.equal((await api(other, 'me', {})).status, 401)
+})
