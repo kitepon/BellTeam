@@ -124,7 +124,7 @@ What is stored where (the answer to "does the extension copy decisions": no):
 
 ## 5. Link rules (the chart side of the Owner's requirement)
 
-Trigger source: F1's event stream (`decision.created | updated | deleted`) plus one catch-up read at start and every reconnect (a list of pending, held and answered decisions), so a missed event heals itself. Every rule is idempotent: the plan key is derived from the decision id (`approval-<lowercased decision id>`, one task `decide`; Lattice 0.119.0, Snow White 2026-12-05; older `approval-box/dec-*` tasks keep working by their stored plan and task), so a replay finds the same plan (`final_on_existing_plan` reads as already made).
+Trigger source: F1's event stream (`decision.created | updated | deleted`) plus one catch-up read at start and every reconnect (a list of pending, held and answered decisions), so a missed event heals itself. Only plan naming is deterministic here. The plan key is derived from the decision id (`approval-<lowercased decision id>`, one task `decide`; Lattice 0.119.0, Snow White 2026-12-05; older `approval-box/dec-*` tasks keep working by their stored plan and task), so a replay finds the same plan (`final_on_existing_plan` reads as already made).
 
 | # | When (Approval Box says) | Chart action (through the Lattice port, actor = the Owner seat, lane `approval-box`; lane `owner` is no longer used for new tasks) | Link record |
 | --- | --- | --- | --- |
@@ -171,7 +171,7 @@ Telling is bounded: at most 5 messages per scan, in chart order; the same card a
 
 ## 6. State it owns
 
-`/srv/bellteam/state/approval-box-extension/` (server uid, same family as `lattice-module/`; BellTeam state dir, not a Bot project). One file `links.json`, written atomically (temp + rename) before the effect it records, so a crash replays the effect. Row: `{decisionId, projectId, plan, taskId, state: linked|answered|closed|diverged, attached: bool, filed?: true (written by the first Owner-lane version; withdrawn by O4), sessionLabelRef, handledVersion, updatedAt}`. No titles, no contexts, no answers. Terminal rows expire after 30 days. An attached answered row for an open task is kept across restarts, and expires after 30 days once a verified chart read confirms the task has ended or disappeared. If the chart read fails, keep its previously recorded links and reminder times and retry the chart on the next scan (`shortcut: fixed age, when the Owner wants an audit trail, keep in the chart evidence instead`).
+`/srv/bellteam/state/approval-box-extension/` (server uid, same family as `lattice-module/`; BellTeam state dir, not a Bot project). One file `links.json`, written atomically (temp + rename) after the action list completes in `core.mjs#link_`. A crash can lose progress. See [L20 recovery](#l20-recovery) for the target contract. Row: `{decisionId, projectId, plan, taskId, state: linked|answered|closed|diverged, attached: bool, filed?: true (written by the first Owner-lane version; withdrawn by O4), sessionLabelRef, handledVersion, updatedAt}`. No titles, no contexts, no answers. Terminal rows expire after 30 days. An attached answered row for an open task is kept across restarts, and expires after 30 days once a verified chart read confirms the task has ended or disappeared. If the chart read fails, keep its previously recorded links and reminder times and retry the chart on the next scan (`shortcut: fixed age, when the Owner wants an audit trail, keep in the chart evidence instead`).
 
 A second file `owner-told.json` (same folder, same atomic write) keeps the Owner-lane telling (section 5b O1): `{version: 1, items: {"<project>/<plan>/<task>": {toldAt, count, to}}}`, ids and times only; an O1 item is dropped when its card is gone, ended, can no longer start, or has a link row; an O6 item (`withdraw:` key) when the card is startable again, ended, or its link row is gone.
 
@@ -191,7 +191,7 @@ stateDiagram-v2
   Answered --> Answered: chart read fails (keep attachment and retry the scan)
   Answered --> [*]: after 30 days, a verified read confirms the attached task ended or disappeared
   Closed --> [*]: row removed after 30 days
-  Answered --> Answered: done failed → retry next tick (decision stays answered)
+  Linked --> Linked: done uncertain, reconcile while the decision stays answered
   Linked --> [*]: filed: true rows are cancelled and dropped (O4)
   Linked --> Closed: attached request cancelled by its filer after O6 (the task is not retired)
 ```
@@ -293,3 +293,41 @@ stateDiagram-v2
   Gone --> [*]
   Skipped --> [*]
 ```
+
+### L20 recovery
+
+Design only. [Parent dispatch at #4110](https://github.com/kitepon/BellTeam/blob/3ecc95f395af38c57f5c585a8cc832ed9e5ef9f6/docs/architecture/modules/runtime/lattice-child.md#l20-admission-and-recovery) · [effects 3–5](../runtime/approval-box-extension-child.md) · [L20 scope](../lattice/README.md).
+
+Today `core.mjs#execute` runs the entire list before `link_` saves the row. A crash after a committed note leaves the old handledVersion and possibly identical cards. Replanning from that row can duplicate the note. A crash between edge changes can also change the successor list seen by `link-plan.mjs#planLink`.
+
+| Function and flow | Owner and durable facts |
+| --- | --- |
+| Authorized refresh → read decision → F8 relay first → F3 plan from verified chart + committed row | Delta. Independent answers.json and relay eligibility remain unchanged. Neither success proves the other. A failed relay still allows linkage. A pending link never suppresses a newer answer. |
+| F3 → F4 durable prepare → one effect at a time → parent → scoped child | Delta freezes the ordered list and intended row transition before any effect, including when no row exists. Molly orders project writes and fences dispatch. Flora checks the existing Owner scope and owns L18 association. Lattice owns mutation proof. |
+| Restart or tick → F4 outstanding IDs → parent observation → verified fresh chart → F4 checkpoint | Delta scans durable work independently of dirty IDs and listing pages. Reconcile before planning more writes for that decision. Keep other decisions moving. |
+
+#### Identity and ports
+
+Delta alone assigns one opaque UUID operationId per immutable tuple within the authenticated account. Persist the mapping with the batch. Never derive it from content, an invocation, a timer or the position in a recomputed list.
+
+- Tuple = (decisionId, decisionVersion, action, target, after, occurrence). Preserve exact source IDs and version. target = {projectId,plan,taskId}. For predecessor.add and predecessor.remove, target is the successor and after is the full predecessor target. Otherwise after is null. occurrence counts identical preceding tuples from zero in this batch.
+- Other actions are link, backchain (target the final decide task), start, done, note and retire. Example order for two successors A and B is link N, backchain N, add A←N, remove A←old, add B←N, remove B←old. Each gets its own ID, as do start and done. Never remove an old edge before confirming its replacement.
+- Keep only IDs, version, action descriptors, ordering, intended state/attachment and progress in recovery metadata. No decision text, command payload, session label, answer or content digest in identities, fences, receipts or logs. Rebuild an unissued command only from the exact authorized version and verified target.
+- Extension-only ownerTask({projectId,operationId,args,input}) → parent fences (projectId,operationId) durably before send and adds a separate invocationId outside CLI args. Preserve direct CLI results. Repeated observations join the pending operation or read evidence. No new seat or HTTP surface. Keep existing entitlement, actor, allowlist, locks, 120 s refresh and 60 s effect, IPC and dispatched child budgets.
+- Read-only ownerTaskReceipt({projectId,operationId}) → {projectId,operationId,invocationId,outcome} under the same scope. invocationId is null without a receipt. Require exact binding to the fenced invocation for proof. Outcomes below.
+- Existing link({projectId,plan,taskId}) → extension-only read ownerLinkState({projectId,plan,taskId}) under link scope → same target plus state linked, absent or unknown. Only exact L18 linked proves association for non-decision cards. Retained legacy states remain unknown even after linked:true. Absence cannot prove zero sends. Association proves no chart mutation. F9 reminders without a decision keep their existing path.
+
+#### Durable transitions
+
+| Observation | Transition |
+| --- | --- |
+| Prepared, never issued | Persist observing before handing off. On restart issue only genuinely untouched steps after revalidating the same version, target and prerequisites. A crash between marking and handoff requires observation. |
+| Queued or in flight | Join by operationId. Queue age alone must not discard admitted work. Only a positive parent not_dispatched (including actual pre-send queue expiry) proves zero sends for that invocation. An outer timeout proves nothing. Never convert expiry into another submission. |
+| applied | Require atomic proof of the complete mutation. Invalidate cached reads and verify the exact plan/task, lane, expected state and affected directed edges as applicable. A note needs its receipt even when the card is unchanged. For link use exact association. Checkpoint the step durably before the next one. |
+| refused or proven not_dispatched | No progress. Record the cause and re-evaluate prerequisites on change. Resolve any other outstanding invocation first. No automatic resubmission. Refused requires definitive non-mutation. |
+| unknown | Missing, inaccessible or mismatched evidence, an interrupted send, partial backchain or successful no-op cannot prove a complete mutation. Preserve distinct direct CLI results. Observe again on subsequent ticks, never replay or infer success from already-exists, card state or diagnostics. Unavailable or degraded projections cannot prove absence. |
+| All steps verified, or verified rule needs no effect | Atomically publish the intended row and handledVersion with completion of the batch before updating memory. On save failure retain the prior durable checkpoint. A crash before publication resumes observation, after publication skips completed actions. |
+
+Keep unresolved batches out of terminal cleanup. Never rebind an old operation to a newer decision. Reconcile issued steps first. If the exact source version is gone or prerequisites drift, preserve the proven prefix and report the discrepancy without issuing stale steps. Process later versions from the last verified transition. Never switch accounts to complete a batch.
+
+Implementation dependencies: Lattice 0.125.0 lacks a public atomic receipt (Flora / Snow White). Require complete-action evidence including backchain follow-ups, parent durable dispatch and lookup, scoped child observation and compatible extension storage before enabling writes under this contract. Define retention through reconciliation, migration of legacy rows without IDs, and resolution of permanently missing evidence or superseded partial batches before rollout. No exactly-once guarantee for historical writes.
