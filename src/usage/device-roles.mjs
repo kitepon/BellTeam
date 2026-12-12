@@ -7,7 +7,7 @@ import { createKeyholes } from './vendor/login-billing-0.31.1/dist/server/index.
 
 export const DEVICE_ROLE_BASE = '/api/device-roles'
 const APP_ID = 'dev.kitepon.bellbot'
-const ROUTES = new Set(['me', 'start', 'accept', 'recovery', 'recover', 'leave'].map(name => `${DEVICE_ROLE_BASE}/keys/${name}`))
+const ROUTES = new Set(['me', 'start', 'accept', 'recovery', 'recover', 'leave', 'others'].map(name => `${DEVICE_ROLE_BASE}/keys/${name}`))
 const BODY_LIMIT = 4 * 1024
 const REQUESTS_PER_MINUTE = 120
 // SEC-174: new keyhole rows are capped per day (the window resets by time, so a full day never locks new devices out for good).
