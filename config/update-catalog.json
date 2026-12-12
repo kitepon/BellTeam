@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T10:30:34Z",
-  "expiresAt": "2026-12-19T10:30:34Z",
+  "publishedAt": "2026-12-12T10:46:28Z",
+  "expiresAt": "2026-12-19T10:46:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "34b76d011d55eea1d98357d9ef237c18733b9077",
-      "versionId": "sha256:dc1484bb947cabb965fb9dc1f1f25d508b141a72192bf17c995b99f61f8b570c",
+      "sourceCommit": "b9cd71cac9d3db1a6052827fb14e9d336222a7c5",
+      "versionId": "sha256:f5827ef39f01e5c69e1ff7e891a84df8331bb91aba732fdc793c74dbc72d4269",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc1484bb947cabb965fb9dc1f1f25d508b141a72192bf17c995b99f61f8b570c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f5827ef39f01e5c69e1ff7e891a84df8331bb91aba732fdc793c74dbc72d4269"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体に同梱する aiterm-mcp を 0.70.170 に更新します。",
-        "機能の切り替え要求が受理された後に実行予定を記録し、失敗した工程と理由を残します。"
+        "未完了の計画を一覧で取得する操作を追加します。",
+        "aiterm-mcp 0.70.170 と機能切り替え時の失敗記録を含みます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "34b76d011d55eea1d98357d9ef237c18733b9077",
-      "versionId": "sha256:dc1484bb947cabb965fb9dc1f1f25d508b141a72192bf17c995b99f61f8b570c",
+      "sourceCommit": "b9cd71cac9d3db1a6052827fb14e9d336222a7c5",
+      "versionId": "sha256:f5827ef39f01e5c69e1ff7e891a84df8331bb91aba732fdc793c74dbc72d4269",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc1484bb947cabb965fb9dc1f1f25d508b141a72192bf17c995b99f61f8b570c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f5827ef39f01e5c69e1ff7e891a84df8331bb91aba732fdc793c74dbc72d4269"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,14 +745,14 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体に同梱する aiterm-mcp を 0.70.170 に更新します。",
-        "機能の切り替え要求が受理された後に実行予定を記録し、失敗した工程と理由を残します。"
+        "未完了の計画を一覧で取得する操作を追加します。",
+        "aiterm-mcp 0.70.170 と機能切り替え時の失敗記録を含みます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "7e5b45f3004a73a4a8264f44a11aea6fc803b36a",
-      "versionId": "c318e9742914ac75a71f1f6b9d03e988b4a5039cda8ce05388455c27bc123220",
+      "sourceCommit": "b9cd71cac9d3db1a6052827fb14e9d336222a7c5",
+      "versionId": "e9bccc02c3014a53b9ac3852bd5a42c3e166f18874d30d28c22ffa2d8e2c1162",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -760,16 +760,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T091853Z/lattice-7e5b45f3004a73a4a8264f44a11aea6fc803b36a-linux-amd64.tar.gz",
-          "bytes": 15445709,
-          "sha256": "c318e9742914ac75a71f1f6b9d03e988b4a5039cda8ce05388455c27bc123220"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T104557Z/lattice-b9cd71cac9d3db1a6052827fb14e9d336222a7c5-linux-amd64.tar.gz",
+          "bytes": 15446003,
+          "sha256": "e9bccc02c3014a53b9ac3852bd5a42c3e166f18874d30d28c22ffa2d8e2c1162"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T091853Z/lattice-7e5b45f3004a73a4a8264f44a11aea6fc803b36a-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10853,
-          "sha256": "dfc0e7b5d055663155f56c69e40b4213aa6761dda639aaaccc631cdf5f8def7b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T104557Z/lattice-b9cd71cac9d3db1a6052827fb14e9d336222a7c5-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10990,
+          "sha256": "43d9c9e2b683445a01552315dbdbe78c4bd93b0c1d6904ba908c4ac580275833"
         },
-        "signerCommit": "7e5b45f3004a73a4a8264f44a11aea6fc803b36a"
+        "signerCommit": "b9cd71cac9d3db1a6052827fb14e9d336222a7c5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -781,13 +781,13 @@
         }
       },
       "changes": [
-        "新しい工程種別を読み取れるLattice 0.125.0を導入します。"
+        "未完了の計画を一覧で取得できるようにします。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "7e5b45f3004a73a4a8264f44a11aea6fc803b36a",
-      "versionId": "fa9c7ed00aacd89374aba8488196a21a5909aee27bdbd119a5f3ab2118c96d3a",
+      "sourceCommit": "b9cd71cac9d3db1a6052827fb14e9d336222a7c5",
+      "versionId": "de497746a86deb7a8a514869e56aed59e2a4c38de2423139c6aaad8666ca8085",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -795,16 +795,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T091853Z/lattice-7e5b45f3004a73a4a8264f44a11aea6fc803b36a-linux-arm64.tar.gz",
-          "bytes": 15445701,
-          "sha256": "fa9c7ed00aacd89374aba8488196a21a5909aee27bdbd119a5f3ab2118c96d3a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T104557Z/lattice-b9cd71cac9d3db1a6052827fb14e9d336222a7c5-linux-arm64.tar.gz",
+          "bytes": 15445994,
+          "sha256": "de497746a86deb7a8a514869e56aed59e2a4c38de2423139c6aaad8666ca8085"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T091853Z/lattice-7e5b45f3004a73a4a8264f44a11aea6fc803b36a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10904,
-          "sha256": "4bc96772855ccb1f0c4b5ecb970254c07340fbe05fec48d4a5eb5990a5f477be"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T104557Z/lattice-b9cd71cac9d3db1a6052827fb14e9d336222a7c5-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10896,
+          "sha256": "7963be822e5910a5d5eddf3d042b88d6a5e636c4cdff4948ed862f4b60047cb6"
         },
-        "signerCommit": "7e5b45f3004a73a4a8264f44a11aea6fc803b36a"
+        "signerCommit": "b9cd71cac9d3db1a6052827fb14e9d336222a7c5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -816,7 +816,7 @@
         }
       },
       "changes": [
-        "新しい工程種別を読み取れるLattice 0.125.0を導入します。"
+        "未完了の計画を一覧で取得できるようにします。"
       ]
     },
     {
