@@ -5,7 +5,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>BellTeam</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.9.34</Version>
+    <Version>0.9.35</Version>
     <ApplicationIcon>Assets/BellTeam.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
@@ -29,7 +29,7 @@
     <!-- The native engine of the package's peer adapter (libdatachannel, library name "datachannel"): the host ships it (windows/native/README.md). -->
     <None Include="../native/prebuilt/win-x64/datachannel.dll" Condition="'$(RuntimeIdentifier)' != 'win-arm64'" Link="datachannel.dll" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Markdig" Version="1.4.0" />
-    <PackageReference Include="Kitepon.LoginBilling.Desktop" Version="0.31.1" />
+    <PackageReference Include="Kitepon.LoginBilling.Desktop" Version="0.31.2" />
     <PackageReference Include="QRCoder" Version="1.8.1" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
   </ItemGroup>
