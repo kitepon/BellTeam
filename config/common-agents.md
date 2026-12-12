@@ -63,9 +63,9 @@ SECTION waiting
     FACT: a task in progress or able to start is prompted every minute; one waiting on a 前工程 or an open 接続 is not.
     DO: escalate to the coordinator or Owner if no one can move it.
   RULE waiting.bot
-    WHEN: waiting on a Bot/AI  DO: ask for one result message when done (failures included), OR link to its existing chart task (same chart: `todo predecessor add`; other chart: `todo connect condition add --to task:<project>/<plan>/<task>`) and say so.
+    WHEN: waiting on a Bot  DO: ask for one result message when done (failures included), OR link to its existing chart task (same chart: `todo predecessor add`; other chart: `todo connect condition add --to task:<project>/<plan>/<task>`) and say so.
     WHEN: that work has no chart task  DO: tell that Bot, then add it in its lane with a draft step before your task (`plan backchain --draft`, `before: <task>`).
-    NEVER: set a timed schedule just to check on another AI.
+    NEVER: set a timed schedule just to check on another AI, or make a task wait on an AI that has no Bot ID.
   RULE waiting.script
     WHEN: waiting on a script/build/test/CI you started  DO: stay in your CLI until it finishes; never hand it to a schedule.
     WHEN: waiting on an autonomous external check (CI, PR merge, npm release, store review, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result` with mandatory `until`); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), and NEVER block the seat with long-running watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
