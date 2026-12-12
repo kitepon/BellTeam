@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """The one way to lend or take back a broker key. The module accepts grant and revoke only from this program (its path and sha256 are registered),
 and keeps the decision record in its audit. Sakura's seat-side checks (docs/grant-decision.md) run here before anything is sent.
-usage: grant grant  (--bot ID [--cwd DIR] | --unit DIR) --role TEXT --record TEXT --need standing|one-off --reason TEXT [--until ISO] COMMAND
+usage: grant entry-register --device ID --account ID --field ID --origin https://host --user NAME --label TEXT --device-key-file PEM --reason TEXT
+       grant entry-remove --device ID --account ID --field ID --reason TEXT   (F26 direct entry: Sakura's registration, same decision record)
+       grant grant  (--bot ID [--cwd DIR] | --unit DIR) --role TEXT --record TEXT --need standing|one-off --reason TEXT [--until ISO] COMMAND
        grant revoke (--bot ID [--cwd DIR] | --unit DIR) --reason TEXT COMMAND"""
 import argparse, json, os, socket, sys, uuid
 
 SOCK = os.environ.get("AUTH_SOCK") or "/srv/bellteam/shared/tools/auth-mediation/container.sock"
 p = argparse.ArgumentParser()
-p.add_argument("action", choices=["grant", "revoke"])
-w = p.add_mutually_exclusive_group(required=True)
+p.add_argument("action", choices=["grant", "revoke", "entry-register", "entry-remove"])
+for name in ("device", "account", "field", "origin", "user", "label", "device-key-file"):
+    p.add_argument("--" + name)
+w = p.add_mutually_exclusive_group()
 w.add_argument("--bot")
 w.add_argument("--unit")
 p.add_argument("--cwd")
@@ -17,8 +21,15 @@ p.add_argument("--role", help="requester's role as read with get_bot (or the uni
 p.add_argument("--record", help="chart tasks / audit lines showing how often they use it")
 p.add_argument("--need", choices=["standing", "one-off"])
 p.add_argument("--reason", required=True)
-p.add_argument("command", help='the item name = the command as typed, one quoted string')
+p.add_argument("command", nargs="?", help='the item name = the command as typed, one quoted string')
 a = p.parse_args()
+entry = a.action.startswith("entry-")
+if entry:
+    need = ["device", "account", "field"] + (["origin", "user", "label", "device_key_file"] if a.action == "entry-register" else [])
+    if a.bot or a.unit or a.command or [f for f in need if not getattr(a, f)]:
+        sys.exit("grant-decision: " + a.action + " takes --" + " --".join(n.replace("_", "-") for n in need) + " and --reason only")
+elif not a.command or not (a.bot or a.unit):
+    sys.exit("grant-decision: a command and --bot or --unit are required")
 if not a.reason.strip():
     sys.exit("grant-decision: --reason is empty")
 if a.action == "grant":
@@ -29,8 +40,14 @@ if a.action == "grant":
         sys.exit("grant-decision: a standing need gets no expiry")
     if a.need == "one-off" and not a.until:
         sys.exit("grant-decision: a one-off grant needs --until (end of its task, or 30 days)")
+if entry:
+    fields = {k: getattr(a, k) for k in ("device", "account", "field")}
+    if a.action == "entry-register":
+        with open(a.device_key_file) as f:
+            fields.update(origin=a.origin, user=a.user, label=a.label, device_key=f.read())
+    a.command = None
 decision = {"id": str(uuid.uuid4()), "reason": a.reason, **({k: getattr(a, k) for k in ("role", "record", "need")} if a.action == "grant" else {})}
-args = {"command": a.command, "decision": decision, **({"bot": a.bot} if a.bot else {"unit": a.unit}), **({"cwd": a.cwd} if a.cwd else {}),
+args = {"device": fields["device"], "account": fields["account"], "field": fields["field"], "decision": decision, **fields} if entry else {"command": a.command, "decision": decision, **({"bot": a.bot} if a.bot else {"unit": a.unit}), **({"cwd": a.cwd} if a.cwd else {}),
         **({"expires": a.until} if a.until and a.action == "grant" else {})}
 s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)  # this process is the peer the module identifies, so it talks to the socket itself
 s.settimeout(60)
@@ -38,8 +55,8 @@ try:
     s.connect(SOCK)
 except OSError:
     sys.exit("The authentication module is not running.")
-s.sendall((json.dumps({"op": "admin", "verb": a.action, "args": args}) + "\n").encode())
+s.sendall((json.dumps({"op": "admin", "verb": a.action.replace("entry-", "entry."), "args": args}) + "\n").encode())
 resp = json.loads(s.makefile().readline())
 if resp.get("outcome") != "ok":
     sys.exit(resp.get("error", "Refused."))
-print(json.dumps({"change": a.action, "command": a.command, "decision": decision["id"]}))
+print(json.dumps({"change": a.action, "command": a.command, **({"entry": " ".join(fields[k] for k in ("device", "account", "field"))} if entry else {}), "decision": decision["id"]}))
