@@ -1,6 +1,7 @@
+import { ENTRY_STATUSES } from './auth-mediation/direct-entry.mjs'
 export const AUTH_MEDIATION_PROTOCOL_VERSION = 1
 export const AUTH_MEDIATION_STATE_COMPATIBILITY = Object.freeze({ state: 'policy-v2' })
-export const AUTH_MEDIATION_METHODS = Object.freeze(['resolve', 'admin', 'keyuse', 'http', 'mail', 'gmail', 'run', 'status'])
+export const AUTH_MEDIATION_METHODS = Object.freeze(['resolve', 'admin', 'keyuse', 'http', 'mail', 'gmail', 'run', 'direct-entry', 'status'])
 export const AUTH_MEDIATION_EFFECTS = Object.freeze(['members.roots', 'secret.get', 'secret.put', 'secret.erase', 'seat.run'])
 export const authMediationError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const authMediationObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
@@ -56,6 +57,7 @@ export function validateAuthMediationRequest(method, params, context) {
     && (params.args === undefined || words(params.args, 256, 8192)) && (params.botId === undefined || botId(params.botId))
     && (params.unit === undefined || path(params.unit)) && (params.timeoutSec === undefined || Number.isInteger(params.timeoutSec) && params.timeoutSec >= 1 && params.timeoutSec <= 3600)
     && (params.via === 'mcp' ? params.botId !== undefined : true))
+  else if (method === 'direct-entry') check(authMediationObject(params, ['device', 'account', 'field', 'botId', 'via']) && ['device', 'account', 'field'].every(k => str(params[k]) && /^[a-z0-9][a-z0-9._-]{0,63}$/u.test(params[k])) && botId(params.botId) && params.via === 'mcp')
   else if (method === 'admin') check(authMediationObject(params, ['verb'], ['args', 'botId', 'cwd', 'program']) && (params.botId === undefined) !== (params.cwd === undefined)
     && (params.botId === undefined || botId(params.botId)) && (params.cwd === undefined || path(params.cwd)) && str(params.verb) && /^[a-z][a-z.-]{0,31}$/u.test(params.verb)
     && (params.args === undefined || params.args && typeof params.args === 'object' && !Array.isArray(params.args))
@@ -158,6 +160,7 @@ export function validateAuthMediationResult(method, value) {
     && (value.truncated === undefined || typeof value.truncated === 'boolean') && JSON.stringify(value).length <= 4 * 1024 * 1024)
   else if (method === 'gmail') need(authMediationObject(value, ['outcome'], ['error', 'detail', 'status', 'body', 'truncated']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error)) && (value.detail === undefined || text(value.detail, 64))
     && (value.status === undefined || Number.isInteger(value.status) && value.status >= 100 && value.status <= 599) && (value.body === undefined || str(value.body) && value.body.length <= 1200000) && (value.truncated === undefined || typeof value.truncated === 'boolean'))
+  else if (method === 'direct-entry') need(authMediationObject(value, ['status']) && ENTRY_STATUSES.includes(value.status))
   else if (method === 'run') need(authMediationObject(value, ['outcome'], ['error']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error)))
   else if (method === 'http') need(authMediationObject(value, ['outcome'], ['error', 'status', 'headers', 'body', 'truncated']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error))
     && (value.status === undefined || Number.isInteger(value.status) && value.status >= 100 && value.status <= 599) && (value.truncated === undefined || typeof value.truncated === 'boolean')

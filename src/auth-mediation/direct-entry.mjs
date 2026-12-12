@@ -1,0 +1,146 @@
+import { createCipheriv, createDecipheriv, createPrivateKey, createPublicKey, diffieHellman, generateKeyPairSync, hkdfSync, randomBytes, sign, verify } from 'node:crypto'
+
+// Direct entry (F26, docs/architecture/modules/auth-mediation/README.md "Direct entry"): one seat request {device, account, field} waits for the Apple credential provider
+// extension of that device to claim it over a private session. The module answers the seat with one status and nothing else. Nothing here reads custody before the one-use approval is spent.
+export const ENTRY_STATUSES = Object.freeze(['denied', 'unavailable', 'target_mismatch', 'indeterminate', 'human_required', 'entered', 'verified'])
+export const entryKey = ({ device, account, field }) => device + ' ' + account + ' ' + field
+export const ENTRY_ITEM = key => 'direct-entry ' + key // the grant command and the custody item; the item's lower-case field entry_secret never leaves except inside the session
+const LABEL = 'bt-f26-v1'
+const b64 = value => Buffer.from(value, 'base64')
+const bad = () => Object.assign(new Error('ENTRY_SESSION'), { code: 'ENTRY_SESSION' })
+
+// Exact HTTPS origin from Apple URL service identifiers: one unambiguous origin or nothing. Domain-only identifiers carry no scheme and prove nothing here.
+export function serviceOrigin(services) {
+  if (!Array.isArray(services) || services.length === 0 || services.length > 16) return null
+  const origins = new Set()
+  for (const service of services) {
+    if (service?.type !== 'url' || typeof service.identifier !== 'string' || service.identifier.length > 2048) continue
+    let url
+    try { url = new URL(service.identifier) } catch { continue }
+    if (url.protocol !== 'https:' || url.username || url.password || !url.hostname) continue
+    origins.add(url.origin) // canonical scheme, host and effective port (the default 443 drops out)
+  }
+  return origins.size === 1 ? [...origins][0] : null
+}
+
+const transcript = (serverEph, clientEph, nonce, device, origin) => Buffer.from(JSON.stringify([LABEL, serverEph, clientEph, nonce, device, origin]))
+const keysOf = (shared, nonce) => { const k = Buffer.from(hkdfSync('sha256', shared, b64(nonce), LABEL, 64)); return { c2s: k.subarray(0, 32), s2c: k.subarray(32) } }
+const seal = (key, counter, label, value) => {
+  const iv = Buffer.alloc(12); iv.writeBigUInt64BE(BigInt(counter), 4)
+  const cipher = createCipheriv('aes-256-gcm', key, iv); cipher.setAAD(Buffer.from(label))
+  return Buffer.concat([cipher.update(JSON.stringify(value)), cipher.final(), cipher.getAuthTag()])
+}
+const open = (key, counter, label, frame) => {
+  if (!Buffer.isBuffer(frame) || frame.length < 17 || frame.length > 16384) throw bad()
+  const iv = Buffer.alloc(12); iv.writeBigUInt64BE(BigInt(counter), 4)
+  const decipher = createDecipheriv('aes-256-gcm', key, iv); decipher.setAAD(Buffer.from(label)); decipher.setAuthTag(frame.subarray(-16))
+  try { return JSON.parse(Buffer.concat([decipher.update(frame.subarray(0, -16)), decipher.final()]).toString()) } catch { throw bad() }
+}
+
+// deps: store {read, write} (policy; registrations under policy.direct_entries, approvals as grants of ENTRY_ITEM), items (custody), serverKey (Ed25519 private key the extension pins),
+// observe (independent evidence of entry: async ({tuple}) => 'entered'|'verified'|'human_required'|null; none means the answer stays indeterminate), expirySeconds.
+export function createDirectEntry({ store, items, serverKey, authorize, audit, now = () => new Date(), observe = async () => null, expirySeconds = 120, record = () => {}, serial = null, within = (_effect, work) => work() }) {
+  const pending = new Map() // tuple key -> reservation; one per tuple
+  let gate = Promise.resolve() // the approval spend is one change at a time
+  const exclusive = serial ?? (task => { const run = gate.then(task, task); gate = run.catch(() => {}); return run }) // the service passes its policy lock so a spend never races an admin write
+
+  // Seat side: opens the reservation and waits for its terminal status.
+  async function request(tuple, caller, cwd, effect, { signal } = {}) {
+    const key = entryKey(tuple), at = now()
+    const finish = (status, extra) => { record(caller, ENTRY_ITEM(key), status, extra); return { status } }
+    const policy = await store.read(), registration = policy.direct_entries?.[key]
+    if (authorize(policy, caller, ENTRY_ITEM(key), cwd, at.getTime()) !== 'granted' || !registration || pending.has(key)) return finish('denied')
+    if (typeof registration.origin !== 'string' || !registration.device_key || !registration.label || !registration.user) return finish('unavailable')
+    const reservation = { key, tuple, caller, cwd, effect, registration, session: null, challenge: null, spent: false, expires: at.getTime() + expirySeconds * 1000 }
+    pending.set(key, reservation)
+    const terminal = await new Promise(resolve => {
+      reservation.end = status => { if (reservation.over) return; reservation.over = true; clearTimeout(reservation.timer); resolve(status) }
+      reservation.timer = setTimeout(() => reservation.end(reservation.spent ? 'indeterminate' : 'denied'), expirySeconds * 1000)
+      signal?.addEventListener('abort', () => reservation.end(reservation.spent ? 'indeterminate' : 'unavailable'), { once: true })
+      if (signal?.aborted) reservation.end('unavailable')
+    })
+    pending.delete(key); reservation.session?.close()
+    // After a possible transfer only independent evidence can improve on indeterminate; it never replaces a failure that happened before transfer.
+    const seen = terminal === 'indeterminate' && reservation.spent ? await Promise.resolve(observe({ tuple })).catch(() => null) : null
+    return finish(['entered', 'verified', 'human_required'].includes(seen) ? seen : terminal)
+  }
+
+  // Provider side: one extension invocation = one session. send(buffer) writes a frame to the connection; receive(buffer) takes one. Only this session may claim, and only once.
+  function openSession(send) {
+    const eph = generateKeyPairSync('x25519'), ephPub = eph.publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('base64')
+    const nonce = randomBytes(32).toString('base64')
+    let state = 'hello', reservation = null, keys = null, inCount = 0, outCount = 0, closed = false
+    const out = value => send(seal(keys.s2c, outCount++, 's2c', value))
+    const session = {
+      close() { if (closed) return; closed = true; if (reservation && reservation.session === session) { reservation.session = null; reservation.end(reservation.spent ? 'indeterminate' : 'unavailable') } },
+      async receive(frame) {
+        if (closed) return
+        try {
+          if (state === 'hello') {
+            if (!Buffer.isBuffer(frame) || frame.length > 8192) throw bad()
+            const m = JSON.parse(frame.toString())
+            if (m?.t !== 'proof' || typeof m.eph !== 'string' || typeof m.device !== 'string' || typeof m.sig !== 'string') throw bad()
+            const origin = serviceOrigin(m.services)
+            const found = [...pending.values()].filter(r => r.tuple.device === m.device && !r.session)
+            const reserved = found.length === 1 ? found[0] : null
+            // The device key must sign the whole transcript (fresh nonce, both ephemerals, the origin evidence): a wrong device or a replayed proof fails here before any label is shown.
+            if (!reserved || !verify(null, transcript(ephPub, m.eph, nonce, m.device, origin), createPublicKey(reserved.registration.device_key), b64(m.sig))) { session.close(); return }
+            if (origin === null) { reserved.end('unavailable'); return }
+            if (origin !== reserved.registration.origin) { reserved.end('target_mismatch'); return }
+            const shared = diffieHellman({ privateKey: eph.privateKey, publicKey: createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b656e032100', 'hex'), b64(m.eph)]), format: 'der', type: 'spki' }) })
+            keys = keysOf(shared, nonce); reservation = reserved; reserved.session = session
+            reserved.challenge = randomBytes(24).toString('base64'); state = 'listed'
+            out({ t: 'list', label: reserved.registration.label, challenge: reserved.challenge })
+          } else {
+            const m = open(keys.c2s, inCount++, 'c2s', frame)
+            if (reservation.session !== session || reservation.over) throw bad()
+            if (m.t === 'human' && state === 'listed') { reservation.end('human_required'); return }
+            if (m.t !== 'select' || state !== 'listed' || m.challenge !== reservation.challenge) { reservation.end('target_mismatch'); return }
+            state = 'claimed'; reservation.challenge = null // one claim per challenge
+            await release()
+          }
+        } catch { if (reservation && !reservation.over) reservation.end(reservation.spent ? 'indeterminate' : 'unavailable'); session.close() }
+      },
+    }
+    // Recheck, spend the approval atomically, then (and only then) read custody and send the credential inside the session.
+    async function release() {
+      const r = reservation, spent = await exclusive(async () => {
+        const policy = await store.read(), current = policy.direct_entries?.[r.key]
+        const grants = (r.caller.kind === 'bot' ? policy.bots[r.caller.id] : policy.units[r.caller.folder])?.grants ?? []
+        const index = grants.findIndex(g => g.command === ENTRY_ITEM(r.key) && (!g.cwd || g.cwd === r.cwd) && (!g.expires || now().getTime() < Date.parse(g.expires)))
+        if (policy.stopped.includes(ENTRY_ITEM(r.key)) || index < 0 || JSON.stringify(current) !== JSON.stringify(r.registration) || r.over || r.session !== session) return false
+        grants.splice(index, 1); await store.write(policy); return true
+      }).catch(() => false)
+      if (!spent) { r.end('denied'); return }
+      r.spent = true // from here on a spent decision stays spent
+      let secret
+      try { secret = (await within(r.effect, async () => items.get(ENTRY_ITEM(r.key), (await store.read()).vault, 0)))?.fields?.entry_secret } catch {}
+      if (!secret || r.over) { r.end(r.over ? 'indeterminate' : 'unavailable'); return }
+      try { out({ t: 'credential', user: r.registration.user, password: secret }) } catch { r.end('indeterminate'); return }
+      secret = null
+      // Completion of the extension alone proves nothing: wait for its close or the reservation's expiry, then only independent evidence can say more.
+      r.end('indeterminate')
+    }
+    send(Buffer.from(JSON.stringify({ t: 'hello', eph: ephPub, nonce, sig: sign(null, Buffer.from(JSON.stringify([LABEL, 'server', ephPub, nonce])), serverKey).toString('base64') })))
+    return session
+  }
+  return { request, openSession }
+}
+
+// The client half, used by tests and as the reference for Rapi's extension: the same frames, keys and checks.
+export function createProviderClient({ device, deviceKey, serverPublicKey, services }) {
+  const eph = generateKeyPairSync('x25519'), ephPub = eph.publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('base64')
+  let keys = null, inCount = 0, outCount = 0, nonce = null
+  return {
+    hello(frame) {
+      const m = JSON.parse(frame.toString())
+      if (!verify(null, Buffer.from(JSON.stringify([LABEL, 'server', m.eph, m.nonce])), serverPublicKey, b64(m.sig))) throw bad() // pin F26
+      nonce = m.nonce
+      const origin = serviceOrigin(services)
+      keys = keysOf(diffieHellman({ privateKey: eph.privateKey, publicKey: createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b656e032100', 'hex'), b64(m.eph)]), format: 'der', type: 'spki' }) }), nonce)
+      return Buffer.from(JSON.stringify({ t: 'proof', eph: ephPub, device, services, sig: sign(null, transcript(m.eph, ephPub, nonce, device, origin), deviceKey).toString('base64') }))
+    },
+    open: frame => open(keys.s2c, inCount++, 's2c', frame),
+    seal: value => seal(keys.c2s, outCount++, 'c2s', value),
+  }
+}

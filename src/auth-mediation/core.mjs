@@ -11,6 +11,7 @@ import { planRun, startRun, stopRuns } from './run.mjs'
 import { HTTP_STREAM_MAX_SECONDS, pipeHttpStream } from './httpstream.mjs'
 import { sshIdentity, sshSign } from './sshkey.mjs'
 import { sendMail } from './mail.mjs'
+import { createDirectEntry } from './direct-entry.mjs'
 import { LIMITS, listFolders, openImap, readFolder, sortMessage } from './imap.mjs'
 
 const NOT_REGISTERED = 'This command is not registered.'
@@ -21,7 +22,7 @@ const ENTRY_ONLY = ['grant', 'revoke', 'import'], DECISION_KEYS = ['id', 'role',
 const REFUSALS = { stopped: 'This command is stopped by the operator.', denied: 'This command is not permitted.' }
 
 // store: {read, write}; items: createItemCache; audit: line => Promise; roots: () => {botId: absoluteRoot}.
-export function createAuthCore({ store, items: itemCache, tokenState = null, runner = startRun, runHost = null, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, mailConnect, imapConnect }) {
+export function createAuthCore({ directEntry: entryDeps = null, store, items: itemCache, tokenState = null, runner = startRun, runHost = null, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, mailConnect, imapConnect }) {
   // A flush (stop, revoke, flush, a new token) also drops the OAuth tokens the http op keeps in memory: the key is a hash of the item, so all of them go (cost: one new token).
   const items = { ...itemCache, get: (...a) => itemCache.get(...a), flush: name => { itemCache.flush(name); forgetTokens(); stopRuns(name); void runHost?.stop(name).catch(() => {}) } }
   // An audit failure never refuses a request (the diagnostic is the caller's); it is swallowed here by design.
@@ -236,6 +237,12 @@ export function createAuthCore({ store, items: itemCache, tokenState = null, run
       return { outcome: 'granted', ...result }
     } catch (error) { const code = error?.code?.startsWith?.('GMAIL_') ? error.code : 'GMAIL_FAILED'; record(rec, 'error', { cache: found.hit ? 'hit' : 'miss', class: code, why: error?.why }); return { outcome: 'error', error: code, ...(SAFE_DETAIL.test(error?.why ?? '') ? { detail: error.why } : {}) } }
   }
+  // Direct entry (F26): the seat request waits for the provider's claim; only {status} leaves. Not configured (no server key) = unavailable.
+  const entry = entryDeps && createDirectEntry({ store, items, authorize, now, record: (caller, item, status) => record({ time: now().toISOString(), request_id: randomUUID(), caller: callerKey(caller), item, via: 'direct-entry' }, status), ...entryDeps })
+  const directEntry = async (request, effect, options) => {
+    if (!entry) return { status: 'unavailable' }
+    try { return await entry.request({ device: request.device, account: request.account, field: request.field }, { kind: 'bot', id: request.botId }, (await roots())[request.botId], effect, options) } catch { return { status: 'unavailable' } }
+  }
   void reconcileRuns()
-  return { resolve, admin, keyuse, http, mail, gmail, run, reconcileRuns }
+  return { resolve, admin, keyuse, http, mail, gmail, run, reconcileRuns, 'direct-entry': directEntry, openProviderSession: send => entry?.openSession(send) ?? null }
 }
