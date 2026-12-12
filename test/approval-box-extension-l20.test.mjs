@@ -11,23 +11,23 @@ const decision = { id: 'K-L20AAA', title: '決めてください', context: '', 
   resume_phrase: 'x', history: [], source: { client: 'claude-code', session_label: 'ブレッディ / billing', requester: 'ブレッディ', requester_bot_id: 'bot-823b56e9', via: 'connector' } }
 
 // A fake Approval Box and a fake parent whose Lattice side is the L20 stand-in. send(params, mem) may throw after or instead of the write.
-function rig({ send = null, now = Date.now } = {}) {
-  const calls = [], files = new Map(), mem = { ops: new Map(), writes: [], fail: () => false }, fake = l20Fake(mem)
+function rig({ send = null, now = Date.now, charts = null, chartDelay = 0, scanBudgetMs } = {}) {
+  const calls = [], reads = [], files = new Map(), mem = { ops: new Map(), writes: [], fail: () => false }, fake = l20Fake(mem)
   const client = { async call(_t, _m, path) { return path === '/v1/me' ? { status: 200, json: ME } : path.startsWith('/v1/decisions?') ? { status: 200, json: { items: [decision], next_cursor: null } } : { status: 200, json: decision } }, async *events() { await new Promise(() => {}) } }
   const effect = async (method, params) => {
     calls.push([method, params])
     if (method === 'session.get') return { value: JSON.stringify({ token: 'kss_x', expiresAt: null }) }
     if (method === 'members.list') return [{ id: 'bot-823b56e9', name: 'ブレッディ' }]
-    if (method === 'lattice.charts') return [{ projectId: 'lattice', name: 'Lattice', createdBy: 'bot-823b56e9', coordinator: true }]
-    if (method === 'lattice.chart') return { cards: [], edges: [] }
+    if (method === 'lattice.charts') return charts ?? [{ projectId: 'lattice', name: 'Lattice', createdBy: 'bot-823b56e9', coordinator: true }]
+    if (method === 'lattice.chart') { if (chartDelay) await new Promise(resolve => setTimeout(resolve, chartDelay)); reads.push(params.projectId); return { cards: [], edges: [] } }
     if (method === 'lattice.link') return { schema: 'bellteam.lattice-link.v1', ...params, linked: true }
     if (method === 'seat.message') return { delivery: 'delivered', deliveryId: 'd' }
     if (method === 'lattice.ownerTask' && send) { const out = await send(params, mem, fake); if (out) return out }
     return fake(method, params)
   }
-  const core = createApprovalBoxExtensionCore({ client, effectTimeoutMs: 50, now, files: { read: async path => files.get(path.split('/').pop()) ?? null, write: async (path, text) => { files.set(path.split('/').pop(), text) } }, streamBackoffMs: 5, stateDir: '/x' })
+  const core = createApprovalBoxExtensionCore({ client, effectTimeoutMs: 500, scanBudgetMs, now, files: { read: async path => files.get(path.split('/').pop()) ?? null, write: async (path, text) => { files.set(path.split('/').pop(), text) } }, streamBackoffMs: 5, stateDir: '/x' })
   const tick = () => core.refresh({ since: 0 }, effect).catch(() => {})
-  return { tick, calls, files, mem, rows: () => JSON.parse(files.get('links.json') ?? '{"rows":[]}').rows, batch: () => JSON.parse(files.get('ops.json') ?? '{"batches":{}}').batches[decision.id] }
+  return { tick, calls, reads, files, mem, rows: () => JSON.parse(files.get('links.json') ?? '{"rows":[]}').rows, batch: () => JSON.parse(files.get('ops.json') ?? '{"batches":{}}').batches[decision.id] }
 }
 
 test('L20 identity: one operationId per action, a fresh invocationId per attempt, the receipt proves each step, then the row is published and the batch removed', async () => {
@@ -69,6 +69,22 @@ test('L20 not dispatched: a parent that proves zero sends lets the same operatio
   assert.equal(h.batch().steps[0].invocations.length, 0)
   await h.tick()
   assert.equal(h.mem.writes.length, 1); assert.equal(h.mem.writes[0].operationId, ids[0][0]); assert.notEqual(h.mem.writes[0].invocationId, ids[0][1])
+})
+
+test('F9 scan: a cold chart cache is read over several ticks, so the decisions in the queue are not held for minutes (2026-12-12, 14 min after a child start)', async () => {
+  const charts = Array.from({ length: 12 }, (_, i) => ({ projectId: `c${i}`, name: `C${i}`, createdBy: null, coordinator: i === 0, epoch: 'e', version: 1 }))
+  const h = rig({ charts, chartDelay: 30, scanBudgetMs: 50 })
+  const began = Date.now()
+  await h.tick()
+  const first = Date.now() - began
+  assert.ok(h.rows().some(row => row.decisionId === decision.id), 'the decision of this tick is linked before the scan')
+  assert.ok(first < 12 * 30, `the first tick read only part of the charts (${first} ms)`)
+  const afterFirst = new Set(h.reads.filter(id => id.startsWith('c'))).size
+  assert.ok(afterFirst > 0 && afterFirst < 12, `read ${afterFirst} of 12 charts`)
+  for (let i = 0; i < 8; i++) await h.tick()
+  assert.equal(new Set(h.reads.filter(id => id.startsWith('c'))).size, 12, 'every chart is read within a few ticks')
+  const rows = JSON.parse(h.files.get('diag.json')).rows
+  assert.ok(rows.some(row => row.type === 'owner_scan' && row.deferred > 0), 'the deferral is recorded in diag.json (ids, counts, times only)')
 })
 
 test('L20 keys: identical tuples are told apart by occurrence; the receipt must match the action, targets, project, operation and an issued invocation', () => {

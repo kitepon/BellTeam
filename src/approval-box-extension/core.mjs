@@ -24,13 +24,19 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const JST = 9 * 3_600_000
 const sameJstDay = (iso, now) => typeof iso === 'string' && Math.floor((Date.parse(iso) + JST) / 86_400_000) === Math.floor((now + JST) / 86_400_000)
 
-export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000 } = {}) {
+export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000, scanBudgetMs = 20_000 } = {}) {
   let session, unsaved = false, rows = null, pairing = null, connectState = 'not_connected', entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
   let lastOwnerScan = -Infinity
   let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, stream = null, sessionInvalid = false, lastEventId = null
   const rowsPath = join(stateDir, 'links.json'), bookPath = join(stateDir, 'answers.json'), opsPath = join(stateDir, 'ops.json')
   let book = null
   const recoveryOnly = new Set()
+  // diag.json: the last 100 notable engine facts (ids, codes, times; no text), because the child's stderr does not reach the Body log (2026-12-12: 14 min of silence left no trace).
+  const diagPath = join(stateDir, 'diag.json'), diagSeen = new Map()
+  let diagRows = [], diagWrittenAt = -Infinity, diagDirty = false, lastEntitled = null
+  const diag = (type, detail = {}) => { diagRows.push({ at: new Date(now()).toISOString(), type, ...detail }); if (diagRows.length > 100) diagRows.shift(); diagDirty = true }
+  const diagOnce = (key, type, detail) => { if (now() - (diagSeen.get(key) ?? -Infinity) < 5 * 60_000) return; diagSeen.set(key, now()); diag(type, detail) } // a failing id says so once per 5 min
+  const flushDiag = async () => { if (!diagDirty || now() - diagWrittenAt < 10_000) return; diagWrittenAt = now(); diagDirty = false; await files.write(diagPath, `${JSON.stringify({ version: 1, rows: diagRows })}\n`).catch(() => {}) }
 
   const loadRows = async () => {
     if (rows) return rows
@@ -189,6 +195,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     void (async () => {
       let backoff = streamBackoffMs
       while (!controller.signal.aborted) {
+        diag('stream_open', { lastEventId })
         try {
           for await (const item of client.events({ token, lastEventId, signal: controller.signal })) {
             backoff = streamBackoffMs
@@ -198,7 +205,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
             ring.push({ seq: ++seq, type: item.event, id: data.decision_id, version: data.version ?? 0 })
             if (ring.length > RING) ring.shift()
           }
-        } catch (error) { if (error?.status === 401) { sessionInvalid = true; stream = null; return } }
+          diag('stream_end', {})
+        } catch (error) { diag('stream_error', { code: error?.code ?? null, status: error?.status ?? null }); if (error?.status === 401) { sessionInvalid = true; stream = null; return } }
         if (controller.signal.aborted) return
         caughtUp = false // a gap: read the list once more
         await sleep(backoff); backoff = Math.min(backoff * 2, 30_000)
@@ -357,13 +365,20 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const record = await loadTold(), roster = new Set((await members(effect)).map(member => member.id)), seen = new Set(), seenWithdraw = new Set()
     let sent = 0
     const charts = await effect('lattice.charts', {})
+    const scanStart = now()
+    let readCount = 0, deferred = 0
     const expired = new Set(rows.filter(row => row.state === 'answered' && row.attached && now() - Date.parse(row.updatedAt) >= ROW_KEEP_MS))
     const unread = new Set()
     for (const id of cardCache.keys()) if (!charts.some(chart => chart.projectId === id)) cardCache.delete(id)
     for (const chart of charts) { // O1
       const stamp = chart.epoch === undefined ? null : `${chart.epoch}:${chart.version}`, kept = stamp && cardCache.get(chart.projectId)
       let cards = !memo.has(chart.projectId) && kept?.stamp === stamp ? kept.cards : null
+      if (!cards && readCount > 0 && now() - scanStart > scanBudgetMs) { // a cold cache (after a child start) must not hold the engine tick for minutes: the rest waits for the next tick, its records are kept as unread
+        unread.add(chart.projectId); deferred++
+        continue
+      }
       if (!cards) {
+        readCount++
         const read = await readChart(effect, chart.projectId, memo).catch(() => null)
         if (!read) {
           unread.add(chart.projectId)
@@ -408,6 +423,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         } catch (error) { warn('tell', key, error) }
       }
     }
+    if (deferred) lastOwnerScan = now() - OWNER_SCAN_MS // continue on the next tick, after the decisions in the queue have been served
+    if (deferred || now() - scanStart > 5_000) diag('owner_scan', { charts: charts.length, read: readCount, deferred, ms: now() - scanStart })
     // O2/O3: a told record whose card is no longer an open startable Owner card, or that has a link row, is dropped
     const keptRows = rows.filter(row => !expired.has(row) || unread.has(row.projectId))
     if (keptRows.length !== rows.length) {
@@ -543,20 +560,23 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       await loadBook() // the ledger starts at the first tick after install, never at the first entitled tick (A2)
       const idle = { seq, events: [], summary: null }
       if (!session) return idle
-      if (!(await readEntitlement(effect)).entitled) return idle
+      const gateNow = await readEntitlement(effect)
+      if (gateNow.entitled !== lastEntitled) { diag('gate', { entitled: gateNow.entitled, state: gateNow.state }); lastEntitled = gateNow.entitled }
+      if (!gateNow.entitled) return idle
       ensureStream()
       const fresh = ring.filter(event => event.seq > since)
       fresh.forEach(event => { recoveryOnly.delete(event.id); dirty.add(event.id) })
       const catching = !caughtUp || now() - lastCatchUp > CATCH_UP_MS
-      if (catching) await catchUp(effect)
+      if (catching) { const began = now(); await catchUp(effect); diag('catch_up', { dirty: dirty.size, ms: now() - began }) }
       const memo = new Map()
       for (const id of [...dirty].slice(0, PER_TICK)) {
-        try { await process_(effect, id, memo); dirty.delete(id); recoveryOnly.delete(id) } catch (error) { if (error?.code === 'APPROVALS_NOT_CONNECTED') return idle; dirty.delete(id); dirty.add(id) } // a failing id goes to the back so five stuck ones cannot starve the rest
+        const began = now()
+        try { await process_(effect, id, memo); dirty.delete(id); recoveryOnly.delete(id) } catch (error) { if (error?.code === 'APPROVALS_NOT_CONNECTED') return idle; diagOnce(`${id}|${error?.code}`, 'id_failed', { id, code: error?.code ?? null, ms: now() - began }); dirty.delete(id); dirty.add(id) } // a failing id goes to the back so five stuck ones cannot starve the rest
       }
       // F9 runs once every decision Approval Box lists has been linked (an AI's own request with the card's label is attached by L8 first: no second request); an id that keeps failing holds it for 2 minutes after a catch-up at most.
       if (!dirty.size || now() - lastCatchUp > 2 * 60_000) await ownerScan(effect, memo).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; process.stderr.write(`approval-box-extension owner-lane ${error?.code ?? 'FAILED'}\n`) })
       return { seq, events: fresh.map(({ type, id, version }) => ({ type, id, version })), summary: fresh.length || since === 0 ? await summaryOf(effect).catch(() => null) : null }
-     } catch (error) { warnRefresh(error); throw error } // the parent's tick swallows every error: this line is the only trace of a wedged engine (2026-12-05, no link for 65 min)
+     } catch (error) { diagOnce(`refresh|${error?.code}`, 'refresh_failed', { code: error?.code ?? null }); warnRefresh(error); throw error } finally { await flushDiag() } // the parent's tick swallows every error: this line is the only trace of a wedged engine (2026-12-05, no link for 65 min)
     },
   }
   async function hold(effect, id, verb) {
