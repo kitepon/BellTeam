@@ -83,7 +83,8 @@ function capRig({ load, turns = {} }) {
 test('nudge cap: at or above the cap no Claude seat is prompted; below it at most cap - working, the one prompted longest ago first', async () => {
   const full = capRig({ load: { cap: 2, claude: ['bot-a', 'bot-b', 'bot-c', 'bot-x'], working: ['bot-x', 'bot-y'] } })
   assert.deepEqual(await full.go(), { charts: 1, prompted: 0, skipped: 3, failed: 0 })
-  assert.deepEqual([full.sent, full.logs], [[], ['lattice-nudge-cap 2/2']], 'nothing is sent; the tick says why')
+  assert.deepEqual(full.sent, [])
+  assert.deepEqual(full.logs, ['lattice-nudge-skip bot-a cap', 'lattice-nudge-skip bot-b cap', 'lattice-nudge-skip bot-c cap', 'lattice-nudge-cap 2/2'])
   const some = capRig({ load: { cap: 3, claude: ['bot-a', 'bot-b', 'bot-c', 'bot-x'], working: ['bot-x', 'bot-y'] } })
   some.promptedAt.set('bot-a', 5); some.promptedAt.set('bot-b', 1)
   assert.deepEqual(await some.go(), { charts: 1, prompted: 1, skipped: 2, failed: 0 })
@@ -101,7 +102,7 @@ test('nudge cap: a seat that is not Claude, a seat already working and a failed 
   assert.deepEqual(other.sent, ['bot-b', 'bot-c'], 'bot-a (Claude, cap full) is held; the others go')
   const failed = capRig({ load: new Error('old body') })
   assert.deepEqual(await failed.go(), { charts: 1, prompted: 3, skipped: 0, failed: 0 })
-  assert.deepEqual(failed.logs, [], 'an unknown load is no cap and no noise')
+  assert.deepEqual(failed.logs, failed.sent.map(bot => `lattice-nudge-send ${bot} prompted running`))
 })
 
 test('nudge: a Bot that started a turn after the batch read is not prompted (a481)', async () => {
@@ -117,7 +118,7 @@ test('nudge: a failed turns read prompts every Bot; a send not accepted counts f
   const x = rig({ charts: [{ projectId: 'alpha', cards: [card('t1', 'ready', 'bot-a'), card('t2', 'ready', 'bot-b')] }], turnsFail: true, deliveries: { 'bot-b': 'refused' } })
   assert.deepEqual(await x.go(), { charts: 1, prompted: 1, skipped: 0, failed: 1 })
   assert.deepEqual(x.sent.map(item => item.target), ['bot-a', 'bot-b'])
-  assert.deepEqual(x.logs, ['lattice-nudge-send bot-b not accepted'])
+  assert.deepEqual(x.logs, ['lattice-nudge-send bot-a prompted running', `lattice-nudge-send bot-b not accepted refused code=none length=${x.sent[1].message.length}`])
   const quiet = rig({ charts: [{ projectId: 'alpha', cards: [card('t1', 'done', 'bot-a')] }] })
   assert.deepEqual(await quiet.go(), { charts: 1, prompted: 0, skipped: 0, failed: 0 })
   assert.deepEqual(quiet.reads, [], 'nothing actionable: no turn read')
@@ -135,7 +136,25 @@ test('nudge: a task list over 4000 chars is ONE send per Bot, bounded, the rest 
   const shown = text.split('「').length - 1
   assert.ok(shown > 0 && shown < 40)
   assert.ok(text.endsWith(`... and ${40 - shown} more of your tasks are in progress or can start: see \`lattice status\` on each chart.`))
+  const mixed = nudgeMessage([...cards.map(card => ({ projectId: 'a', card })), { projectId: 'b', card: cards[0], reassign: true }])
+  validateLatticeEffect('messages.send', { from: 'scheduler', target: 'bot-a', message: mixed })
+  assert.match(mixed, /on charts you created/)
   assert.equal(nudgeMessage(cards.slice(0, 2).map(c => ({ projectId: 'a', card: c }))).includes('more of your tasks'), false, 'a short list has no tail')
+})
+
+test('nudge: distinguish memory refusal from IPC failure without logging exception text', async () => {
+  const logs = [], charts = [{ projectId: 'alpha', cards: [card('t1', 'ready', 'bot-a')] }]
+  for (const code of ['BOT_MEMORY_PRESSURE', 'LATTICE_EFFECT_FAILED']) {
+    const effect = async method => {
+      if (method === 'turns.read') return { turns: {} }
+      if (method === 'claude.load') return {}
+      if (code === 'BOT_MEMORY_PRESSURE') return { delivery: 'failed', code }
+      throw Object.assign(new Error('private'), { code })
+    }
+    await nudgeSweep(charts, { laneOf: laneResolver(members), log: line => logs.push(line), effect })
+  }
+  assert.match(logs[0], /not accepted failed code=BOT_MEMORY_PRESSURE length=\d+$/)
+  assert.match(logs[1], /not accepted error code=LATTICE_EFFECT_FAILED length=\d+$/)
 })
 
 test('nudge a145: a card whose lane is no Bot and not the Owner goes to the chart creator in its ONE message; no creator is logged once per chart', async () => {
@@ -157,7 +176,7 @@ test('nudge a145: a card whose lane is no Bot and not the Owner goes to the char
   const both = x.sent[1].message
   assert.ok(both.startsWith('Lattice: you are not running') && both.indexOf('Lattice: on charts you created') > both.indexOf('p1/t4'), 'own tasks first, then reassignments, one message')
   assert.ok(both.endsWith('\nChart gamma (bellteam MCP tool lattice, project gamma; never shell lattice):\n- p1/t1 「T1」: lane "ghost" is not a Bot'))
-  assert.deepEqual(x.logs, ['lattice-nudge-lane beta no-creator'])
+  assert.deepEqual(x.logs, ['lattice-nudge-lane beta no-creator', 'lattice-nudge-send bot-b prompted running', 'lattice-nudge-send bot-a prompted running'])
   assert.deepEqual(out, { charts: 3, prompted: 2, skipped: 0, failed: 0 })
 })
 
@@ -215,7 +234,8 @@ test('real Lattice: a predecessor on another chart holds the prompt until it is 
   await run('bot-a', 'alpha', ['todo', 'done', '--plan', 'p1', '--task', 't1', '--message', 'ok'])
   sent.length = 0
   await core.nudge({ projectIds: ['alpha', 'beta'] }, effect)
-  assert.deepEqual(sent.map(item => item.target), ['bot-b'], 'prompted once the other chart\'s task is done')
+  assert.deepEqual(sent.map(item => item.target), ['bot-b', 'bot-a'], 'beta can start and alpha awaits phase closure')
+  assert.match(sent[1].message, /audit_pending[\s\S]*p1\/a/u)
   assert.match(sent[0].message, /beta[\s\S]*p1\/t1 「p1 one」: can start/u)
 })
 
