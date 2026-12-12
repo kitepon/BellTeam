@@ -24,7 +24,7 @@ public sealed class DpapiSessionTokenStore(string directory) : ISessionTokenStor
         Directory.CreateDirectory(directory);
         File.WriteAllBytes(FileOf(origin), ProtectedData.Protect(Encoding.UTF8.GetBytes(token), null, DataProtectionScope.CurrentUser));
     }
-    public void Clear(Uri origin) => File.Delete(FileOf(origin));
+    public void Clear(Uri origin) { var file = FileOf(origin); if (File.Exists(file)) File.Delete(file); }   // File.Delete throws when the folder itself is missing (a fresh install that never saved a token)
     // Account deletion: the token of every server goes (nothing to remove is not an error).
     public void DeleteAll() { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
 }
