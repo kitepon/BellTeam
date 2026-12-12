@@ -6,6 +6,7 @@
   "external": false,
   "provides": [
     "auth-exec (MCP auth_exec; container socket; main-server host socket)",
+    "direct-entry (auth_direct_entry on authenticated seats, status only)",
     "auth-admin (stop, resume, show, flush, audit, token, entry-set)",
     "grant entry (grant, revoke only from the registered entry program, with the decision record)",
     "key use (wrap, unwrap inside the module on a caller socket per container product; the key is never returned)",
