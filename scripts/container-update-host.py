@@ -1004,10 +1004,25 @@ def execute_module_installer(updater, plan, directory):
     return {'execution': 'succeeded', 'verification': 'succeeded', 'cleanup': cleanup, 'rollback': 'not_needed',
             'observed': observed, 'error': error}
 
+def log_job_failure(frame, stage, reason):
+    if not isinstance(frame, dict) or frame.get('operation') != 'updateJob':
+        return
+    params = frame.get('params')
+    if not isinstance(params, dict) or params.get('state') not in JOB_STATES:
+        return
+    try:
+        identifier = request_id(params.get('jobId'))
+    except Failure:
+        return
+    # Only host-generated codes or exception class names, never paths or request reasons.
+    print(json.dumps(dict(code='HOST_UPDATE_JOB_FAILED', jobId=identifier, state=params['state'],
+                          stage=stage, reason=reason)), file=sys.stderr, flush=True)
+
 class Handler(socketserver.StreamRequestHandler):
     def handle(self):
         self.request.settimeout(5)
         http = False
+        frame = None
         try:
             _pid, uid, _gid = struct.unpack('3i', self.request.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
             check(uid == 1001, 'HOST_UPDATE_PEER_REJECTED', 403)
@@ -1025,7 +1040,8 @@ class Handler(socketserver.StreamRequestHandler):
                 path = match[1].decode()
                 value = self.server.updater.jobs() if path == '/jobs' else self.server.updater.job(path.rsplit('/', 1)[1])
             else:
-                value = self.server.updater.dispatch(decode(raw))
+                frame = decode(raw)
+                value = self.server.updater.dispatch(frame)
             result = {'ok': True, 'value': value}
         except Failure as error:
             result = {'ok': False, 'error': {'code': error.code, 'status': error.status, 'outcome': error.outcome}}
@@ -1039,13 +1055,17 @@ class Handler(socketserver.StreamRequestHandler):
             result = {'ok': False, 'error': {'code': 'UNREADABLE', 'status': 503, 'outcome': 'not_accepted',
                                           'path': str(self.server.updater.state), 'reason': 'RESPONSE_LIMIT'}}
             raw = (json.dumps(result) + '\n').encode()
+        if not result['ok']:
+            error = result['error']
+            log_job_failure(frame, 'dispatch', error.get('reason') or error['code'])
         try:
             if http:
                 status = 200 if result['ok'] else result['error']['status']
                 body = (json.dumps(result['value'] if result['ok'] else result) + '\n').encode()
                 self.wfile.write(f'HTTP/1.1 {status} Result\r\nContent-Type: application/json\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n'.encode() + body)
             else: self.wfile.write(raw)
-        except OSError: pass
+        except OSError as error:
+            log_job_failure(frame, 'reply', type(error).__name__)
 
 class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
     daemon_threads = True

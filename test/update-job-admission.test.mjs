@@ -56,7 +56,7 @@ async function fixture(t, { ids = ['web-gateway', 'notifications'], container = 
     publication: { catalog: { sha256: 'c'.repeat(64) } }, comparison: { state: 'update_available' }, capability: { supported: true } }] } : null)
   const input = { planId: plan.planId, requestId: randomUUID(), confirmContainerRestart: container, idempotencyKey: 'one-operation' }
   const reload = () => createModuleUpdateExecutor({ root, adapters, catalog, moduleHost: host, ...(container ? { host: containerHost } : {}) })
-  return { root, executor, reload, jobs, calls, changes, applied, input, containerStarts: () => containerStarts, failReady: (times = Infinity) => { failReady = times }, allowReady: () => { failReady = 0 }, gate: value => { admitGate = value }, fail: value => { failSecond = value }, jobsDown: value => { jobsDown = value } }
+  return { root, host, executor, reload, jobs, calls, changes, applied, input, containerStarts: () => containerStarts, failReady: (times = Infinity) => { failReady = times }, allowReady: () => { failReady = 0 }, gate: value => { admitGate = value }, fail: value => { failSecond = value }, jobsDown: value => { jobsDown = value } }
 }
 
 test('all durable step receipts precede acceptance; same key/new request UUID reuses jobs and actual ready transitions', async t => {
@@ -176,4 +176,37 @@ test('an unreachable Host hides only the job rows: the inventory still answers w
   f.jobsDown(false)
   const up = await f.executor.snapshot(inventory())
   assert.equal(up.operation.jobs[0].state, 'ready'); assert.notEqual(up.notice.code, 'UPDATE_RESULT_UNAVAILABLE')
+})
+
+test('swapping needs a matching ACK before apply intent and preserves only sanitized job evidence', async t => {
+  for (const [mode, code] of [
+    ['lost', 'UNREADABLE_SWAPPING_SOCKET_ETIMEDOUT'],
+    ['rejected', 'UNREADABLE_SWAPPING_JOB_UNKNOWN'],
+    ['mismatch', 'UPDATE_JOB_BINDING_INVALID'],
+    ['accepted', undefined],
+  ]) {
+    const f = await fixture(t)
+    const step = async () => JSON.parse(await readFile(join(f.root, 'state/update-ledger/ledger.json'))).operations[0].steps[0]
+    const update = f.host.updateJob
+    let intentAtRpc
+    f.host.updateJob = async input => {
+      if (input.state !== 'swapping' || intentAtRpc !== undefined) return update(input)
+      intentAtRpc = (await step()).applyIssued
+      if (mode === 'rejected') throw Object.assign(new Error(), { code: 'UNREADABLE', path: '/private/jobs/id.json', reason: 'PRIVATE_DATA' })
+      const ack = await update(input)
+      if (mode === 'lost') throw Object.assign(new Error(), { code: 'UNREADABLE', path: '/run/updater/update.sock', reason: 'ETIMEDOUT' })
+      return mode === 'mismatch' ? { ...ack, jobId: randomUUID() } : ack
+    }
+    await f.executor.start(f.input)
+    await f.executor.close()
+    assert.equal(intentAtRpc, false)
+    assert.equal((await step()).applyIssued, mode === 'accepted')
+    const result = await f.executor.operation(f.input.requestId)
+    assert.equal(result.jobs[0].reason?.code, code)
+    assert.equal(f.applied.length, mode === 'accepted' ? 2 : 0)
+    if (mode === 'lost') {
+      assert.equal(result.jobs[1].reason.code, 'UPDATE_MODULE_ABORTED')
+      assert.equal(result.error.code, 'UNREADABLE')
+    }
+  }
 })
