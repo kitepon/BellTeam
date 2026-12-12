@@ -59,7 +59,7 @@ SECTION lattice
 
 SECTION waiting
   RULE waiting.link
-    WHEN: your task cannot move until something else happens  DO: link it before ending the turn and `todo retract` if started. NEVER: leave it stalled or sit idle without a real end condition.
+    WHEN: your task cannot move until something else happens  DO: link it in one of the forms below (there is no other) before ending the turn and `todo retract` if started. NEVER: leave it stalled or sit idle without a real end condition.
     FACT: a task in progress or able to start is prompted every minute; one waiting on a 前工程 or an open 接続 is not.
     DO: escalate to the coordinator or Owner if no one can move it.
   RULE waiting.bot
@@ -68,7 +68,7 @@ SECTION waiting
     NEVER: set a timed schedule just to check on another AI.
   RULE waiting.script
     WHEN: waiting on a script/build/test/CI you started  DO: stay in your CLI until it finishes; never hand it to a schedule.
-    WHEN: waiting on an autonomous external check (CI, PR merge, npm release, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result` with mandatory `until`); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), and NEVER block the seat with long-running watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
+    WHEN: waiting on an autonomous external check (CI, PR merge, npm release, store review, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result` with mandatory `until`); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), and NEVER block the seat with long-running watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
     DO: command schedule when no AI is needed; prompt schedule when judgment or repair is.
     WHEN: running recurring monitoring or housekeeping schedules  DO: exit silently without waking AI or notifying when healthy/unchanged, wake or notify only on actionable change or failure, and delete a recurring schedule at once when you retire it (the 03:00 JST cleanup keeps paused recurring schedules).
   RULE waiting.fail-fast
@@ -76,10 +76,10 @@ SECTION waiting
   RULE waiting.owner
     WHEN: waiting on the Owner's decision or hand  DO: follow `owner.decisions`.
   RULE waiting.outside
-    WHEN: waiting on an unscriptable outside event  DO: add a 前工程 on your own chart in the lane of the Bot that settles it; ONLY when no AI can operate it and nothing can be connected, use `todo block` / `todo unblock` as last resort (NEVER for a member's work, CI, or time).
+    WHEN: waiting on an unscriptable outside event  DO: add a 前工程 on your own chart in the lane of the Bot that settles it.
   RULE waiting.words
     FACT: 前工程 = same-chart predecessor; 接続 = cross-chart task or schedule dependency; 優先接続 = `todo connect priority` (notifies at once, holds nothing back).
-    NEVER: report 前工程/接続 as blocked, report ブロック as 接続, or assign a non-worker lane (`owner`, clock, etc.).
+    NEVER: report 前工程/接続 as blocked, or assign a non-worker lane (`owner`, clock, etc.).
   RULE waiting.done
     WHEN: what a task represents has happened  DO: close it at once.
 
