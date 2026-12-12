@@ -403,19 +403,35 @@ export class AitermClient {
       if (executionError) error.executionError = executionError
       // Aiterm >= 0.70.43 carries pty_send's typed refusals in _meta; earlier releases in structuredContent.
       const resume = result._meta?.['aiterm/resume_error'] ?? result.structuredContent
+      const pending = result._meta?.['aiterm/resume_pending']
+      // Aiterm 0.70.169+ (native-identity-typed, Elegg 2026-12-12): input is 'not_sent' (before the first input effect) or 'unknown' (after it); reason names what was proven.
+      const resumeKeys = Object.keys(resume ?? {}).sort().join(',')
       if (name === 'pty_send' && !executionError && resume?.schema === 'aiterm.agent-resume-error.v1'
-        && Object.keys(resume).sort().join(',') === 'code,input,launch_id,recovery,schema,session_id'
+        && (resumeKeys === 'code,input,launch_id,recovery,schema,session_id' || resumeKeys === 'code,input,launch_id,reason,recovery,schema,session_id')
         && ['AGENT_RESUME_UNCONFIRMED', 'AGENT_RESUME_FAILED'].includes(resume.code)
         && /^[A-Za-z0-9_-]{1,64}$/u.test(resume.session_id ?? '') && resume.session_id === args.session_id
         && typeof resume.launch_id === 'string' && /^[a-f0-9]{32}$/u.test(resume.launch_id)
-        && resume.input === 'not_sent' && resume.recovery === 'inspect_session') {
+        && ['not_sent', 'unknown'].includes(resume.input) && resume.recovery === 'inspect_session'
+        && (resume.reason === undefined || ['native_replaced', 'identity_unknown'].includes(resume.reason))) {
         error.agentResumeResult = structuredClone(resume)
-        error.code = 'BOT_INPUT_NOT_READY'
-        error.status = 409
-        error.publicMessage = 'このBotの復帰状態を確認できないため、今回のメッセージは送信されませんでした。再送せず、席の状態を確認してください。'
+        if (resume.input === 'unknown') {
+          // The words may already be in the CLI: never replay, never close a seat that may be healthy.
+          error.code = 'BOT_SEND_OUTCOME_UNKNOWN'
+          error.effect = 'possible'
+          error.publicMessage = 'メッセージを受け付けたか確認できません。重複送信を避けるため、会話を確認してから再送してください。'
+        } else {
+          error.code = 'BOT_INPUT_NOT_READY'
+          error.status = 409
+          error.publicMessage = 'このBotの復帰状態を確認できないため、今回のメッセージは送信されませんでした。再送せず、席の状態を確認してください。'
+        }
+      } else if (name === 'pty_send' && !executionError && !pending && /^aiterm: AGENT_RESUME_UNCONFIRMED: /u.test(message) && !message.includes('送信していません')) {
+        // Older Aiterm: a native-identity refusal with no typed receipt (also an unreadable tmux listing reported as "replaced", BugHub 7681ba25).
+        // It says neither sent nor not sent: unknown, so no replay and no close of the seat.
+        error.code = 'BOT_SEND_OUTCOME_UNKNOWN'
+        error.effect = 'possible'
+        error.publicMessage = 'メッセージを受け付けたか確認できません。重複送信を避けるため、会話を確認してから再送してください。'
       }
       // A resume still pending (Aiterm 0.70.168): nothing typed; the seat finishes it by itself, so it is neither closed nor relaunched.
-      const pending = result._meta?.['aiterm/resume_pending']
       if (name === 'pty_send' && pending?.schema === 'aiterm.agent-resume-pending.v1' && pending.code === 'AGENT_RESUME_PENDING'
         && pending.input === 'not_sent' && pending.session_id === args.session_id) {
         Object.assign(error, { code: 'AGENT_RESUME_PENDING', status: 409, effect: 'not_started' })

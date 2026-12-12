@@ -204,6 +204,7 @@
     "test/accounts-model-change.test.mjs",
     "test/accounts-resume-login.test.mjs",
     "test/agent-resume-error.test.mjs",
+    "test/native-identity-refusal.test.mjs",
     "test/ai-control-integration.test.mjs",
     "test/ai-control-state-transfer.test.mjs",
     "test/ai-control.test.mjs",
