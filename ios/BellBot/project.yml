@@ -52,7 +52,7 @@ targets:
       properties:
         CFBundleDisplayName: BellTeam
         CFBundleName: BellTeam
-        CFBundleShortVersionString: '1.0.10'
+        CFBundleShortVersionString: '1.0.11'
         CFBundleVersion: '267'
         UIUserInterfaceStyle: Light
         ITSAppUsesNonExemptEncryption: false
@@ -166,7 +166,7 @@ targets:
       path: NotificationService/Info.plist
       properties:
         CFBundleDisplayName: BellTeam
-        CFBundleShortVersionString: '1.0.10'
+        CFBundleShortVersionString: '1.0.11'
         CFBundleVersion: '267'
         BellTeamAppGroupIdentifier: group.$(BELLTEAM_APP_BUNDLE_IDENTIFIER)
         NSExtension:
@@ -210,7 +210,7 @@ targets:
       path: ShareExtension/Info.plist
       properties:
         CFBundleDisplayName: BellTeam
-        CFBundleShortVersionString: '1.0.10'
+        CFBundleShortVersionString: '1.0.11'
         CFBundleVersion: '267'
         BellTeamKeychainGroup: $(AppIdentifierPrefix)$(BELLTEAM_APP_BUNDLE_IDENTIFIER).share
         NSExtension:
