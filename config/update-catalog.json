@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T09:43:23Z",
-  "expiresAt": "2026-12-19T09:43:23Z",
+  "publishedAt": "2026-12-12T10:12:38Z",
+  "expiresAt": "2026-12-19T10:12:38Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "de010fbb5407f0463a900d975ffdde29565ac844",
-      "versionId": "sha256:37a31ac30134aa9416692a9170d14a8e99b7b112c62c4f3344597dbc8c764aca",
+      "sourceCommit": "07c8d06787011a2dcd000af0d8fa76ce05936f1c",
+      "versionId": "sha256:59fd0945d41e24b074394a294c2318057bf9b7fae8a23b0e19f60a62a7fa9ae2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:37a31ac30134aa9416692a9170d14a8e99b7b112c62c4f3344597dbc8c764aca"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:59fd0945d41e24b074394a294c2318057bf9b7fae8a23b0e19f60a62a7fa9ae2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "バグ修正の工程を種別で指定する手順を、共通規則とMCPの操作説明に反映します。"
+        "本体に同梱する aiterm-mcp を 0.70.170 に更新します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "de010fbb5407f0463a900d975ffdde29565ac844",
-      "versionId": "sha256:37a31ac30134aa9416692a9170d14a8e99b7b112c62c4f3344597dbc8c764aca",
+      "sourceCommit": "07c8d06787011a2dcd000af0d8fa76ce05936f1c",
+      "versionId": "sha256:59fd0945d41e24b074394a294c2318057bf9b7fae8a23b0e19f60a62a7fa9ae2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:37a31ac30134aa9416692a9170d14a8e99b7b112c62c4f3344597dbc8c764aca"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:59fd0945d41e24b074394a294c2318057bf9b7fae8a23b0e19f60a62a7fa9ae2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "バグ修正の工程を種別で指定する手順を、共通規則とMCPの操作説明に反映します。"
+        "本体に同梱する aiterm-mcp を 0.70.170 に更新します。"
       ]
     },
     {
