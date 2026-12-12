@@ -1,6 +1,7 @@
 // Parent side of the auth-mediation child (docs/architecture/modules/runtime/auth-mediation-child.md).
 // One root call per request. The facade fills the seat's project root and keeps the established client fallback on controller errors.
 const NOT_RUNNING = 'the authentication module is not running'
+const DIRECT_ENTRY_STATUS = new Set(['denied', 'unavailable', 'target_mismatch', 'indeterminate', 'human_required', 'entered', 'verified'])
 const clean = value => Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined))
 
 export function createAuthMediationFacade({ controller, bots }) {
@@ -39,6 +40,10 @@ export function createAuthMediationFacade({ controller, bots }) {
     providerOpen: ({ handle }) => call('provider-open', { handle }),
     providerData: ({ handle, bytes }) => call('provider-data', { handle, bytes }),
     providerClose: ({ handle }) => call('provider-close', { handle }),
+    // F26 direct entry (status only): a failure before the child accepted the call is unavailable; after dispatch a lost reply is indeterminate (the credential may have been released). Never retried.
+    directEntry: ({ botId, device, account, field }) => call('direct-entry', { device, account, field, botId, via: 'mcp' }).then(
+      result => ({ status: DIRECT_ENTRY_STATUS.has(result?.status) ? result.status : 'indeterminate' }),
+      error => ({ status: error?.outcome === 'not_accepted' ? 'unavailable' : 'indeterminate' })),
     status: () => call('status', {}).catch(() => ({ state: 'unavailable' })),
   }
 }

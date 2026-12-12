@@ -122,3 +122,14 @@ test('auth_exec is a seat MCP tool: listed, the Bot ID is the caller (never an a
   assert.equal(seen.length, 1)
   assert.deepEqual(await callBellTeamTool({ registry, name: 'auth_exec', arguments: { command: ['gh'] }, from: 'bot-aaa', fork: false }), { outcome: 'error', error: 'the authentication module is not running' })
 })
+
+test('directEntry: sends only the tuple, the seat Bot ID and via mcp; answers status only; never retries', async () => {
+  const seen = []
+  const mk = request => createAuthMediationFacade({ controller: { request: async (m, p) => (seen.push([m, p]), request()) }, bots })
+  assert.deepEqual(await mk(async () => ({ status: 'entered', secret: 'x' })).directEntry({ botId: 'bot-aaa', device: 'd', account: 'a', field: 'f' }), { status: 'entered' })
+  assert.deepEqual(seen, [['direct-entry', { device: 'd', account: 'a', field: 'f', botId: 'bot-aaa', via: 'mcp' }]])
+  assert.deepEqual(await mk(async () => ({ status: 'bogus' })).directEntry({ botId: 'b', device: 'd', account: 'a', field: 'f' }), { status: 'indeterminate' })
+  assert.deepEqual(await mk(async () => { throw Object.assign(new Error('X'), { code: 'X', outcome: 'not_accepted' }) }).directEntry({ botId: 'b', device: 'd', account: 'a', field: 'f' }), { status: 'unavailable' })
+  assert.deepEqual(await mk(async () => { throw Object.assign(new Error('X'), { code: 'X', outcome: 'unknown' }) }).directEntry({ botId: 'b', device: 'd', account: 'a', field: 'f' }), { status: 'indeterminate' })
+  assert.equal(seen.length, 4)
+})
