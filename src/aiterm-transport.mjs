@@ -2107,7 +2107,10 @@ export class AitermTransport {
       job.waitFailure = error
       const seen = await interim?.stop()
       // BugHub 95f155b7: our own restart/delete close ended the wait before its confirmation reached the job; it ends as the stop it is.
-      if (job.seatClosing === true && [undefined, 'closed'].includes(error?.waitOutcome)) throw stoppedError()
+      if (job.seatClosing === true && [undefined, 'closed'].includes(error?.waitOutcome)) {
+        job.markStopped()
+        throw stoppedError()
+      }
       // 記録にエラーの知らせが無い時（Grok・Cursor、記録に残らない利用上限）は、Aitermが返した理由を代わりに出す。
       if (interim && !seen.error && String(error.message).startsWith('AITERM_TURN_'))
         await onInterim([{ text: turnFailureWords(error.message), kind: 'error' }])
