@@ -183,7 +183,7 @@ async function runBellTeamTool(context) {
     if (context.fork) throw Object.assign(new Error('AUTH_MEDIATION_NOT_ALLOWED'), { code: 'AUTH_MEDIATION_NOT_ALLOWED', status: 403 })
     const facade = context.authMediation?.()
     if (!facade) return { outcome: 'error', error: 'the authentication module is not running' }
-    return authMediationToolHandlers[name]({ args, from, authExec: input => facade.exec(input) })
+    return authMediationToolHandlers[name]({ args, from, authExec: input => facade.exec(input), authDirectEntry: input => facade.directEntry(input) })
   }
   if (runningExclusionTools.some(tool => tool.name === name)) return callRunningExclusionTool({ name, args, from, registry, runningExclusions: context.runningExclusions?.() })
   if (browserTools.some(tool => tool.name === name)) return callBrowserTool({ name, args, from, browser: typeof context.browser === 'function' ? context.browser() : context.browser })

@@ -159,7 +159,7 @@ Stated limits: the endpoint socket is 0666 so any seat-uid process can speak to 
 
 ## F26 seat transport (design for review)
 
-[Integration seat sessions](../integration/README.md) → shared MCP dispatch in `src/mcp-tools.mjs` → Rai's [F1 and F26 direct-entry contract](../auth-mediation/README.md#direct-entry-f26-target-contract) → same authenticated session. Today the handler receives only `authExec`. The target registers Rai's `auth_direct_entry` schema on that same seat list with a separate, operation-specific facade call. No exec fallback, socket, new daemon or reusable grant. Existing auth_exec behavior stays unchanged.
+[Integration seat sessions](../integration/README.md) → shared MCP dispatch in `src/mcp-tools.mjs` → Rai's [F1 and F26 direct-entry contract](../auth-mediation/README.md#direct-entry-f26-target-contract) → same authenticated session. The handler receives `authExec` and `authDirectEntry`; `authDirectEntry` is the separate, operation-specific facade call `facade.directEntry({botId, device, account, field})` -> child `direct-entry {device, account, field, botId, via: 'mcp'}` -> `{status}` only (failure before the child accepted = unavailable; a lost reply after dispatch = indeterminate; never retried; fork seats are refused before the call). No exec fallback, socket, new daemon or reusable grant. Existing auth_exec behavior stays unchanged.
 
 | Request state | Transition and public result |
 | --- | --- |
