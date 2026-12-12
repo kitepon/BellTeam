@@ -19,7 +19,7 @@ const SLICE = 50
 export const NUDGE_MS = 60_000
 import { latticeRunReads, latticeWriteLane } from './lattice-protocol.mjs'
 
-const READS = new Set(['charts', 'chart', 'history', 'refresh', 'blockers'])
+const READS = new Set(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState'])
 const BACKGROUND = new Set(['nudge', 'deliver'])
 // Writes in flight at once; the child takes 8 root calls, reads included.
 export const MAX_WRITES = 4
@@ -167,12 +167,16 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
     },
     // a156 (Flora R3, Approval Box extension): Owner-task writes for the extension's module child only. Neither is on the HTTP API or the seat MCP
     // (a seat must never reach the Owner actor). Both queue as seat writes through `call`; an old child answers LATTICE_INVALID (-> 503).
-    async ownerTask({ projectId, args, input = null }) {
-      const value = await call('ownerTask', { projectId, args, input })
+    // L20 (0.126.0 child): operationId and invocationId travel as a pair; one alone reaches the child validator and is refused LATTICE_INVALID.
+    async ownerTask({ projectId, args, input = null, operationId, invocationId }) {
+      const value = await call('ownerTask', { projectId, args, input, ...(operationId !== undefined && { operationId }), ...(invocationId !== undefined && { invocationId }) })
       if (subscribers.has(projectId)) void call('refresh', { projectIds: [projectId] }).then(result => publish(result?.snapshots), () => {})
       return value
     },
     link: ({ projectId, plan, taskId }) => call('link', { projectId, plan, taskId }),
+    // L20 reads for the extension: no write lane, so they run beside a queued or running ownerTask.
+    ownerTaskReceipt: ({ projectId, operationId }) => call('ownerTaskReceipt', { projectId, operationId }),
+    ownerLinkState: ({ projectId, plan, taskId }) => call('ownerLinkState', { projectId, plan, taskId }),
     subscribe(projectId, send) {
       const first = !subscribers.size
       if (!subscribers.has(projectId)) subscribers.set(projectId, new Set())
