@@ -186,12 +186,12 @@ Design target for [parent dispatch and recovery](../runtime/lattice-child.md#l20
 
 **Commit and recovery.** The product commits identity and an immutable reference atomically with each publication and preserves lookup through recovery and compaction. The authorized child sets both `LATTICE_OPERATION_ID` and `LATTICE_INVOCATION_ID` per mutation process. For read-only `todo operation show --json` in the same project and Owner context, set only `LATTICE_OPERATION_ID` of that pair. Never pass the key in argv. A receipt written by the child after the CLI returns would miss a crash between commit and reply.
 
-Match the frozen action and ordered targets against the [public operation proof paths](https://github.com/kitepon/Lattice/blob/939e76b247d8ec614a659dd2268804edf6ab1076/docs/architecture/dfd-plan-operation.md#L108-L131). Require a committed receipt and matching references for every required effect by ID, including history notes, carried-work rebinds and declarations. A plan version alone cannot prove completion.
+Match the frozen action and ordered targets against the [public operation proof paths](https://github.com/kitepon/Lattice/blob/fa99a0bd6fd0ec540141cf47fa4cad731627ae8f/docs/architecture/dfd-plan-operation.md#L108-L146). Require a committed receipt and matching references for every required effect by ID, including history notes, carried-work rebinds and declarations. A plan version alone cannot prove completion.
 
 | Requested action and publication path | Evidence required by L20 |
 | --- | --- |
 | Predecessor add or remove via ledger, including same-plan fallback | Require the ledger owner's `cross_plan_dependency` or `cross_plan_dependency_removed` event respectively, with sequence and digest. Preserve both ordered endpoints even on removal. |
-| Predecessor add or remove via plan revision | Require the selected plan version and digest with both ordered endpoints on the primary revision, plus the explicit edge history note's own sequence and digest. The note has plan scope (`taskId: null`). The predecessor supplies the source ID only. |
+| Predecessor add or remove via plan revision | Require the selected plan version and digest with both ordered endpoints on the primary revision. The explicit edge history note reference has `scope: "plan"`, `sequence` and `event_digest` and omits `taskId` entirely. Its target with `role: "plan"` carries `taskId: null`. |
 | Start | Require the exact task's `start` event sequence and digest. A split hold publishes a revision and leaves the task pending. Even a complete hold receipt yields `unknown` for the requested start. Keep the step open without replay. |
 | Other lifecycle actions, note, plan creation or backchain | Match the exact task event or note sequence and digest, or the selected plan version and digest with its final target for plan publication. |
 
