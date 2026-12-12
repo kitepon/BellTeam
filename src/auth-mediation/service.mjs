@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { createReadStream } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { createPrivateKey, generateKeyPairSync } from 'node:crypto'
 import { queueStore } from './queue-store.mjs'
 import { appendFile, readFile } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
@@ -31,7 +32,11 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, first
     return withToken(value => JSON.stringify({ fields: [{ label: 'ssh_key', value }] }))
   }
   const items = createItemCache({ runOp: args => (runOp ?? (lab ? labOp : opRunner({ exe: opExe, withToken })))(args) })
-  const core = createAuthCore({ realpath, runHost, store: createPolicyStore(policyPath, firstAdmins, lab), items, tokenState: createTokenState(policyPath.replace(/[^/]*$/u, 'http-tokens.json')), roots: async () => (await current('members.roots', {})).roots,
+  // The key the provider extension pins (F26): made once, kept 0600 next to the policy.
+  const keyPath = policyPath.replace(/[^/]*$/u, 'direct-entry-server.pem')
+  if (!existsSync(keyPath)) writeFileSync(keyPath, generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600, flag: 'wx' })
+  const store = createPolicyStore(policyPath, firstAdmins, lab)
+  const core = createAuthCore({ directEntry: { serverKey: createPrivateKey(readFileSync(keyPath)), serial: work => serial(work), within: (effect, work) => calls.run(effect, work) }, realpath, runHost, store, items, tokenState: createTokenState(policyPath.replace(/[^/]*$/u, 'http-tokens.json')), roots: async () => (await current('members.roots', {})).roots,
     audit: line => appendLine(auditPath, JSON.stringify({ ...line, ...queueStore.getStore() }) + '\n') })
   const within = (effect, work) => calls.run(effect, work)
   // Admin verbs read, change and rewrite policy.json, so they run one after another.
@@ -85,6 +90,8 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, first
     mail: (params, effect) => within(effect, () => core.mail(params)),
     gmail: (params, effect) => within(effect, () => core.gmail(params)),
     run: (params, effect) => within(effect, () => core.run(params)),
+    'direct-entry': (params, effect) => within(effect, () => core['direct-entry'](params, effect)),
+    openProviderSession: core.openProviderSession,
     status: (params, effect) => within(effect, async () => ({ state: (await effect('secret.get', {})).unavailable ? 'no-token' : 'ready' })),
   }
 }
