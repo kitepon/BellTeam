@@ -276,6 +276,7 @@ BUSINESS_FILES = {
         'src/auth-mediation-protocol.mjs',
         'src/auth-mediation-runhost.mjs',
         'src/auth-mediation/core.mjs',
+        'src/auth-mediation/direct-entry.mjs',
         'src/auth-mediation/env.mjs',
         'src/auth-mediation/identity.mjs',
         'src/auth-mediation/gmail.mjs',
