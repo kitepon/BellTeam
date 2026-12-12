@@ -16,7 +16,7 @@
 - **サーバー本体の課金非関与**：BellTeam サーバー（`src/subscriptions.mjs`、`shared/subscription.json`）は初期設定の完了フラグ（`setupComplete`）のみを保持し、レシート・決済状態・メールアドレス・Apple/Google ID などの個人情報や課金記録を一切保持・判定しない。
 - **親端末でのストア検証（iPhone / iPad / Mac / Android）**：購読を購入した親端末は、自端末のストア（Apple StoreKit または Google Play Billing）の署名付き取引を端末内で直接検証して有料操作を解錠する（商品の識別子は [product.json](../services/subscriptions/product.json) および各アプリの `LocalRules` が正本）。
 - **マルチ端末承認（`login-billing` ローカル形式）**：Windows / Linux や購読を持たない別端末（子端末）ではアプリ内課金を行わず、同一 LAN 内で QR コードおよびコピー可能な文字の「参加コード」を表示する。購読済みの親端末がその QR または参加コードを読み取り、同一アカウントと有効なストア購入を確かめたうえで封印した応答を LAN 内で直接返す（LAN 直接通信が届かない場合は封印された戻りリンクで受け渡す）。詳細な画面遷移は [クライアント契約](billing-client-contract.md)・[Apple ログインと購読](architecture/modules/apple/login-billing.md)・[Linux アーキテクチャ](linux-architecture.md)・[Android アーキテクチャ](android-architecture.md)・[Windows アーキテクチャ](windows-architecture.md) を参照。
-- **鍵穴のみの端末役割管理と機種変更（契約 1.69）**：サーバー側のホームセッション（`/api/home/*`）および端末役割（`/api/device-roles`）はランダムな登録 ID・端末公開鍵・親子役割の「鍵穴」のみを保存する。個人情報を一切持たない設計上、登録端末をすべて同時に紛失するとサーバー側から復元できないため、購入直前の免責明示・QR による親引き継ぎ・登録済み子端末からの親昇格（`recoverParent`）を全対応クライアントで提供する。
+- **鍵穴のみの端末役割管理と機種変更（契約 1.69）**：サーバー側のホームセッション（`/api/home/*`）および端末役割（`/api/device-roles`）はランダムな登録 ID・端末公開鍵・親子役割の「鍵穴」のみを保存する。QR による親引き継ぎと、登録済み子端末からの親昇格（`recoverParent`）を全対応クライアントで提供する。
 
 ## サーバー API と後方互換契約
 
