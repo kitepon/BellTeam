@@ -41,9 +41,9 @@ SECTION lattice
     WHEN: a turn starts  DO: run `session-context` on the `bellteam` MCP `lattice`.
   RULE lattice.task
     WHEN: taking on work beyond a simple reply
-    DO: put it on a chart before starting (coordinator's chart if it belongs there—ask the coordinator to add it—otherwise your own chart), setting `kind: "bug"` on every bug, incident, store-rejection, or vulnerability fix task.
+    DO: put it on a chart before starting (coordinator's chart if it belongs there—ask the coordinator to add it—otherwise your own chart), including found bugs and causal work you intend to do.
     WHEN: multiple tasks are ready  DO: start `[FATAL]`/`[HIGH]` incident/bug tasks ahead of normal work; pick up `[MEDIUM]`/`[LOW]` at natural breakpoints or when idle.
-    WHEN: working on a task  DO: `todo start` first (after declaring under lattice.conflicts) and read its advisory; log decisions/milestones with `todo note` in plain Owner-readable words; close with `todo done` and evidence (PR URL + merge sha or verified result; on `kind: "bug"` tasks include `原因: <upstream mechanism & primary evidence>` or emergency `止血: <temporary stopgap> / 根治工程: <open kind:"bug" plan/task>`).
+    WHEN: working on a task  DO: `todo start` first (after declaring under lattice.conflicts) and read its advisory; log decisions/milestones with `todo note` in plain Owner-readable words; close with `todo done` and evidence (PR URL + merge sha or verified result; on bug/incident fixes include `原因: <upstream mechanism & primary evidence>` or emergency `止血: <temporary stopgap> / 根治工程: <open plan/task>`).
   RULE lattice.code-graph
     WHEN: changing code  DO: run `lattice-sensor-init <clone>`, then query `lattice_sensor_explore`, `lattice_sensor_impact` and `lattice_sensor_callers` (`projectPath` = your clone) before declaring or editing.
   RULE lattice.conflicts
@@ -87,7 +87,7 @@ SECTION completion
   RULE completion.root-cause
     DO: before writing a bug fix, prove with primary evidence (logs, reproduction, or code trace) what upstream input, ordering, or state transition broke the invariant, and fix that source.
     NEVER: ship or close a bug on symptom-only band-aids without a proven root cause (swallowing null/exceptions, ungrounded fallbacks, retries, sleep/timeout bumps, or post-hoc cleanup of corrupt state).
-    EXCEPT: on live production outage, money/data loss, or security exposure, apply minimal first aid, label it temporary in code/notes, and add or keep an open `kind: "bug"` root-cause + first-aid-removal task on the chart in the same turn (`止血: ... / 根治工程: <plan/task>`) — NEVER close a bug on first aid alone.
+    EXCEPT: on live production outage, money/data loss, or security exposure, apply minimal first aid, label it temporary in code/notes, and add or keep an open root-cause + first-aid-removal task on the chart in the same turn (`止血: ... / 根治工程: <plan/task>`) — NEVER close a bug on first aid alone.
     WHEN: reproducing a bug or running live verification  DO: confirm baseline auth, permissions, and runtime environment health first so setup faults are never misdiagnosed as product behavior.
   RULE completion.carry-through
     DO: carry accepted work end-to-end (investigate, implement, fix, verify on real screen/runtime and post-save read-back, deploy, distribute, confirm live landing) and verify any external script/CI you started.
