@@ -405,9 +405,13 @@ export class AitermClient {
       const resume = result._meta?.['aiterm/resume_error'] ?? result.structuredContent
       const pending = result._meta?.['aiterm/resume_pending']
       // Aiterm 0.70.169+ (native-identity-typed, Elegg 2026-12-12): input is 'not_sent' (before the first input effect) or 'unknown' (after it); reason names what was proven.
-      const resumeKeys = Object.keys(resume ?? {}).sort().join(',')
+      // Keys: the six always sent, plus what AgentResumeError carries (phase, readiness, vendor_reason; Aiterm >= 0.70.161) and the optional reason. Any other key = untyped.
+      const RESUME_KEYS = ['code', 'input', 'launch_id', 'recovery', 'schema', 'session_id']
+      const RESUME_OPTIONAL = ['phase', 'readiness', 'vendor_reason', 'reason']
+      const resumeKeysOk = resume && typeof resume === 'object' && RESUME_KEYS.every(key => Object.hasOwn(resume, key))
+        && Object.keys(resume).every(key => RESUME_KEYS.includes(key) || RESUME_OPTIONAL.includes(key))
       if (name === 'pty_send' && !executionError && resume?.schema === 'aiterm.agent-resume-error.v1'
-        && (resumeKeys === 'code,input,launch_id,recovery,schema,session_id' || resumeKeys === 'code,input,launch_id,reason,recovery,schema,session_id')
+        && resumeKeysOk
         && ['AGENT_RESUME_UNCONFIRMED', 'AGENT_RESUME_FAILED'].includes(resume.code)
         && /^[A-Za-z0-9_-]{1,64}$/u.test(resume.session_id ?? '') && resume.session_id === args.session_id
         && typeof resume.launch_id === 'string' && /^[a-f0-9]{32}$/u.test(resume.launch_id)
