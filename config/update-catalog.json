@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T15:59:42Z",
-  "expiresAt": "2026-12-19T15:59:42Z",
+  "publishedAt": "2026-12-12T17:02:20Z",
+  "expiresAt": "2026-12-19T17:02:20Z",
   "releases": [
     {
       "componentId": "usage",
@@ -821,8 +821,8 @@
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "4e3bd59f15ce3a0869c744e85dd3d726b15978eb",
-      "versionId": "e37047391289ae03421e10373fb9aaf4e00a7e47e593f8d6ce4c5b5682d1be98",
+      "sourceCommit": "74ea8143fb270c3a7b0c20c7ace4cd7edc7cd00c",
+      "versionId": "fbc563a135b3b2eedba2e88ad0c851961c16065121e6acf66ab76daedfb5dbf8",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -830,16 +830,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T150502Z/approval-box-extension-4e3bd59f15ce3a0869c744e85dd3d726b15978eb-linux-amd64.tar.gz",
-          "bytes": 3726705,
-          "sha256": "e37047391289ae03421e10373fb9aaf4e00a7e47e593f8d6ce4c5b5682d1be98"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T170157Z/approval-box-extension-74ea8143fb270c3a7b0c20c7ace4cd7edc7cd00c-linux-amd64.tar.gz",
+          "bytes": 3727415,
+          "sha256": "fbc563a135b3b2eedba2e88ad0c851961c16065121e6acf66ab76daedfb5dbf8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T150502Z/approval-box-extension-4e3bd59f15ce3a0869c744e85dd3d726b15978eb-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10945,
-          "sha256": "9ca1ec2b3c500982b72277bb89327d881daf2649fcfe58dd3cd81d9c830363a6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T170157Z/approval-box-extension-74ea8143fb270c3a7b0c20c7ace4cd7edc7cd00c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11086,
+          "sha256": "be8b84c825f5e534c3b870e1fc8e0ea958130932434a88bb89e86f76c3074265"
         },
-        "signerCommit": "4e3bd59f15ce3a0869c744e85dd3d726b15978eb"
+        "signerCommit": "74ea8143fb270c3a7b0c20c7ace4cd7edc7cd00c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -851,13 +851,13 @@
         }
       },
       "changes": [
-        "承認の操作を保存してから送り、再起動後も同じ操作の結果を確認できるようにします。"
+        "承認箱の拡張が、最初のチャート走査を1回ごとに決まった量ずつ進め、状態を診断ファイルに残すようにします。"
       ]
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "4e3bd59f15ce3a0869c744e85dd3d726b15978eb",
-      "versionId": "3aa6729ae2b96659523fa4e75f43c896b5f439da887b9c6c9f9e7394e8fd26dc",
+      "sourceCommit": "74ea8143fb270c3a7b0c20c7ace4cd7edc7cd00c",
+      "versionId": "bb603754bc2f6f0ba3684c48ea37da4d39a79df9f53e8fe137c03cfc13fa10d2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -865,16 +865,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T150502Z/approval-box-extension-4e3bd59f15ce3a0869c744e85dd3d726b15978eb-linux-arm64.tar.gz",
-          "bytes": 3726705,
-          "sha256": "3aa6729ae2b96659523fa4e75f43c896b5f439da887b9c6c9f9e7394e8fd26dc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T170157Z/approval-box-extension-74ea8143fb270c3a7b0c20c7ace4cd7edc7cd00c-linux-arm64.tar.gz",
+          "bytes": 3727415,
+          "sha256": "bb603754bc2f6f0ba3684c48ea37da4d39a79df9f53e8fe137c03cfc13fa10d2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T150502Z/approval-box-extension-4e3bd59f15ce3a0869c744e85dd3d726b15978eb-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10945,
-          "sha256": "d459097bd6076b3fbcc129385bf4a64d6709716aa577711f1126ccf3454f51f9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T170157Z/approval-box-extension-74ea8143fb270c3a7b0c20c7ace4cd7edc7cd00c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11133,
+          "sha256": "419b29eb02db514bb82a4fc5ad6783c1ab39812b32f36b4f042645a5fbf85c59"
         },
-        "signerCommit": "4e3bd59f15ce3a0869c744e85dd3d726b15978eb"
+        "signerCommit": "74ea8143fb270c3a7b0c20c7ace4cd7edc7cd00c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -886,7 +886,7 @@
         }
       },
       "changes": [
-        "承認の操作を保存してから送り、再起動後も同じ操作の結果を確認できるようにします。"
+        "承認箱の拡張が、最初のチャート走査を1回ごとに決まった量ずつ進め、状態を診断ファイルに残すようにします。"
       ]
     },
     {
