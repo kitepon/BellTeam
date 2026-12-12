@@ -17,9 +17,9 @@ const PASS = new Set(['LATTICE_CHART_NOT_FOUND', 'LATTICE_PROJECT_INVALID', 'LAT
 const SLICE = 50
 // Owner 2026-11-12: 「では、1分で。」 (README L13).
 export const NUDGE_MS = 60_000
-import { latticeRunReads, latticeWriteLane } from './lattice-protocol.mjs'
+import { latticeRunReads, latticeWriteLane, LATTICE_READ_METHODS } from './lattice-protocol.mjs'
 
-const READS = new Set(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState'])
+const READS = new Set(LATTICE_READ_METHODS)
 const BACKGROUND = new Set(['nudge', 'deliver'])
 // Writes in flight at once; the child takes 8 root calls, reads included.
 export const MAX_WRITES = 4
