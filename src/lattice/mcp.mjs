@@ -1,3 +1,4 @@
+import { latticeError } from '../lattice-protocol.mjs'
 import { objectSchema } from '../mcp-schema.mjs'
 import { addGate as defaultAddGate, draftLaneBots, releaseAcceptanceAdvisory, todoDoneTarget, todoStartTarget } from './add-gate.mjs'
 
@@ -37,8 +38,13 @@ export const latticeToolHandlers = {
     const sender = registry?.get(from) ?? null
     const settle = bots.length ? addGate.admit(from, bots, sender) : start ? addGate.admitStart(from, start, sender) : null
     if (done && typeof addGate.admitDone === 'function') {
-      const snapshot = typeof lattice.chart === 'function' ? await Promise.resolve(lattice.chart(args.project)).catch(() => null) : null
-      addGate.admitDone(done, Array.isArray(snapshot?.cards) ? snapshot.cards : null)
+      await addGate.admitDone(done, async projectId => {
+        const snapshot = await lattice.chart?.(projectId)
+        if (snapshot?.projectId !== projectId || snapshot.state !== 'verified'
+          || snapshot.degraded?.includes('lattice-read') || !Array.isArray(snapshot.cards))
+          throw latticeError('LATTICE_UNAVAILABLE', 503)
+        return snapshot.cards
+      })
     }
     const result = await lattice.run({ from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }) })
     // A refused or failed write/start keeps the pass, so fixing and retrying is not refused twice.

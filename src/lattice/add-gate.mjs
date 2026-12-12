@@ -3,6 +3,7 @@
 // (2) the first `todo start` for a (caller Bot, project, plan, task) tuple is refused so the receiver checks `assign-owner`, `SECTION diagrams`, and `RULE completion.root-cause`, the next one runs;
 // (3) `kind: 'bug'` `todo done` is checked statelessly so symptom-only band-aids cannot close a bug without a proven `原因:` (`cause:`) or an emergency `止血:` (`mitigation:`) linked to an open `kind: 'bug'` root-cause task.
 // shortcut: armed start/plan keys live in memory only, so a body restart arms every key again; two parallel first calls to one key let the second pass (same limit as send-gate.mjs).
+import { latticeError } from '../lattice-protocol.mjs'
 import { OWNER_SKILL, ownerSkillPath } from '../conversation/send-gate.mjs'
 
 export const ADD_CHECK_CODE = 'TODO_ADD_OWNER_CHECK_REQUIRED'
@@ -119,8 +120,10 @@ const TRAILING_FIELD = /\s*(?:\/|、|。)\s*(?:修正|対応|検証|証跡|根�
 const PLACEHOLDER_CAUSE = /^(?:不明|未特定|未判明|調査中|未調査|様子見|暫定|止血|対症療法|絆創膏|再現せず|(?:なし|特になし|unknown|unclear|unconfirmed|undetermined|tbd|todo|n\/a|none|first[\s_-]*aid|mitigation|band[\s_-]*aid|workaround)(?:[\s、。.,/;:：)-]|$))/iu
 const UNKNOWN_CAUSE_ADMISSION = /(?:原因(?:は|が|も)?(?:不明|未特定|未判明|わから|分から)|cause\s+is\s+(?:unknown|unclear)|root\s+cause\s+(?:is\s+)?(?:unknown|unclear|unconfirmed|not\s+found))/iu
 
-export function assertBugFixDone(target, cards = null) {
-  const card = Array.isArray(cards) ? cards.find(item => item?.plan === target.plan && item?.taskId === target.task) ?? null : null
+export async function assertBugFixDone(target, readCards) {
+  const cards = await readCards(target.projectId)
+  const card = cards.find(item => item.plan === target.plan && item.taskId === target.task)
+  if (!card) throw latticeError('LATTICE_UNAVAILABLE', 503)
   if (!isBugFixTask(card)) return
   const msg = String(target.message ?? '').trim()
 
@@ -136,15 +139,10 @@ export function assertBugFixDone(target, cards = null) {
         : { projectId: parts[0], plan: parts[1], task: parts[2] }
     if (ref.projectId === target.projectId && ref.plan === target.plan && ref.task === target.task)
       throw doneRootCauseRefusal(target, `止血の後続根治工程に自分自身（${target.plan}/${target.task}）は指定できません`)
-    if (Array.isArray(cards) && ref.projectId === target.projectId) {
-      const followCard = cards.find(item => item?.plan === ref.plan && item?.taskId === ref.task)
-      if (!followCard)
-        throw doneRootCauseRefusal(target, `指定された根治工程 ${ref.plan}/${ref.task} が工程表 ${target.projectId} の未完ツリーに存在しません。先に plan backchain で kind: "bug" の根治工程を追加してください`)
-      if (followCard.state === 'done' || followCard.state === 'retired')
-        throw doneRootCauseRefusal(target, `指定された根治工程 ${ref.plan}/${ref.task} は既に終了（${followCard.state}）しています`)
-      if (!isBugFixTask(followCard))
-        throw doneRootCauseRefusal(target, `指定された根治工程 ${ref.plan}/${ref.task} には kind: "bug" の指定が必要です`)
-    }
+    const followCards = ref.projectId === target.projectId ? cards : await readCards(ref.projectId)
+    const followCard = followCards.find(item => item.plan === ref.plan && item.taskId === ref.task)
+    if (!isBugFixTask(followCard) || !['pending', 'ready', 'in-progress', 'blocked'].includes(followCard.state))
+      throw doneRootCauseRefusal(target, `根治工程 ${ref.projectId}/${ref.plan}/${ref.task} には未完の kind: "bug" 工程を指定してください`)
     return
   }
 
@@ -157,7 +155,7 @@ export function assertBugFixDone(target, cards = null) {
     throw doneRootCauseRefusal(target, '原因欄にはどの入力・順序・状態遷移で前提が壊れたかを具体的に記載してください')
 }
 
-// admit(from, bots, sender) gates plan writes by (caller, laneBot); admitStart(from, target, sender) gates todo start by (caller, projectId, plan, task); admitDone(target, cards) statelessly checks `kind: 'bug'` todo done.
+// admit(from, bots, sender) gates plan writes by (caller, laneBot); admitStart(from, target, sender) gates todo start by (caller, projectId, plan, task); admitDone(target, readCards) statelessly checks `kind: 'bug'` todo done.
 export function createAddGate() {
   const armed = new Set()
   return {
@@ -171,9 +169,7 @@ export function createAddGate() {
       if (!armed.has(key)) { armed.add(key); throw startCheckRefusal(target, sender) }
       return () => armed.delete(key)
     },
-    admitDone(target, cards = null) {
-      assertBugFixDone(target, cards)
-    },
+    admitDone: assertBugFixDone,
   }
 }
 

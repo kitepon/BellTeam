@@ -15,7 +15,7 @@ const setup = (answer = { exitCode: 0, result: {} }, cards = null) => {
   const runs = []
   const addGate = createAddGate()
   const lattice = {
-    ...(cards !== null && { chart: async () => ({ state: 'verified', cards }) }),
+    ...(cards !== null && { chart: async projectId => ({ projectId, state: 'verified', cards }) }),
     run: async params => { runs.push(params.args); return typeof answer === 'function' ? answer(params) : answer },
   }
   const call = (args, input, from = 'bot-a', project = 'p') => latticeToolHandlers.lattice({ lattice, from, registry, addGate, args: { project, args, ...(input && { input }) } })
@@ -235,7 +235,7 @@ test('emergency first-aid (止血 / mitigation) on kind: "bug" requires an exist
   assert.equal(runs.length, 2)
 })
 
-test('tasks without kind: "bug" pass cleanly regardless of fix/bug words in IDs or titles, degraded chart read never blocks, and openAddGate bypasses', async () => {
+test('tasks without kind: "bug" pass cleanly regardless of fix/bug words in IDs or titles, failed reads preserve the open task, and openAddGate bypasses', async () => {
   const cards = [
     { plan: 'docs-20261212', taskId: 'fix-typo', title: 'エラー文言の誤字修正', state: 'in-progress', lane: 'bot-b' },
     { plan: 'bug-900', taskId: 't01-triage', title: '担当特定', state: 'in-progress', lane: 'bot-b' },
@@ -245,7 +245,7 @@ test('tasks without kind: "bug" pass cleanly regardless of fix/bug words in IDs 
   let failChart = false
   const addGate = createAddGate()
   const lattice = {
-    chart: async () => { if (failChart) throw new Error('LATTICE_UNAVAILABLE'); return { state: 'verified', cards } },
+    chart: async projectId => { if (failChart) throw new Error('LATTICE_UNAVAILABLE'); return { projectId, state: 'verified', cards } },
     run: async params => { runs.push(params.args); return { exitCode: 0, result: {} } },
   }
   const call = (plan, task, message, gate = addGate) => latticeToolHandlers.lattice({
@@ -261,10 +261,30 @@ test('tasks without kind: "bug" pass cleanly regardless of fix/bug words in IDs 
   await assert.rejects(call('bug-900', 't02', 'PR #52'), { code: DONE_ROOT_CAUSE_CODE })
   await call('bug-900', 't02', '原因: 競合ロック解放漏れで再試行時にデッドロックしていた / 修正: PR #52')
 
-  // Degraded chart read falls back to cards = null without blocking seat operations; openAddGate bypasses all gates.
+  await assert.rejects(call('bug-900', 'missing', 'PR #53'), { code: 'LATTICE_UNAVAILABLE' })
   failChart = true
-  await call('docs-20261212', 'fix-typo', 'PR #53')
-  failChart = false
+  await assert.rejects(call('bug-900', 't02', 'PR #53'), /LATTICE_UNAVAILABLE/)
   await call('bug-900', 't02', 'PR #54', openAddGate)
-  assert.equal(runs.length, 5)
+  assert.equal(runs.length, 4)
+})
+
+test('first aid verifies the named chart even when a local bug has the same ID', async () => {
+  const card = { plan: 'p', taskId: 'root', kind: 'bug', state: 'pending' }
+  const local = { projectId: 'a', state: 'verified', cards: [card, { ...card, taskId: 'fix' }] }
+  const remote = { projectId: 'b', state: 'verified', cards: [card] }
+  let runs = 0
+  const done = snapshot => latticeToolHandlers.lattice({
+    lattice: { chart: async id => id === 'a' ? local : snapshot, run: async () => { runs++; return { exitCode: 0 } } },
+    from: 'bot-a', registry, addGate: createAddGate(),
+    args: { project: 'a', args: ['todo', 'done', '--plan', 'p', '--task', 'fix', '-m', 'mitigation: restored backup / followup: b/p/root'] },
+  })
+  for (const cards of [[], [{ ...card, kind: 'task' }], [{ ...card, state: 'done' }], [{ ...card, state: 'retired' }]]) {
+    await assert.rejects(done({ ...remote, cards }), { code: DONE_ROOT_CAUSE_CODE })
+  }
+  for (const snapshot of [null, local, { ...remote, state: 'last_verified' }, { ...remote, degraded: ['lattice-read'] }]) {
+    await assert.rejects(done(snapshot), { code: 'LATTICE_UNAVAILABLE' })
+  }
+  assert.equal(runs, 0)
+  await done(remote)
+  assert.equal(runs, 1)
 })
