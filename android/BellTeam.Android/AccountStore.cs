@@ -21,7 +21,7 @@ public static class AccountStore
 #endif
     internal static string? Product(string key) { using var product = JsonDocument.Parse(EmbeddedAsset.Text("product.json")); return product.RootElement.TryGetProperty(key, out var value) ? value.GetString() : null; }
     public static LbLocalForm? Local => local ??= !LocalFormIds.AndroidReady ? null : new LbLocalForm(MainActivity.Current, ServerClientId,
-        Config(), RoleStorage, AppleReturnLine, new LocalKeyholes("child"));   // 1.73 (11.2): the same store as the device-roles key, so the first sign-in (a QR answer) binds that unbound key in place
+        Config(), RoleStorage, AppleReturnLine, new LocalKeyholes(LocalFormIds.AppleBundleId));   // 1.73 (11.2): the same store as the device-roles key, so the first sign-in (a QR answer) binds that unbound key in place
 
     private static LocalConfig Config() => new([.. LocalFormIds.GoogleClientIds, LocalFormIds.AppleBundleId, LocalFormIds.AppleServicesId],
         Apple: new LocalAppleRules([LocalFormIds.AppleBundleId], [LocalFormIds.ProductId], LocalFormIds.AppleAcceptsSandbox),
@@ -63,7 +63,7 @@ public static class AccountStore
             authorization: _ => tokens.Load(origin) is { Length: > 0 } bearer ? new AuthenticationHeaderValue("Bearer", bearer) : null);
         if (keys.PublicKey() is null) return null;
         async Task FlushPendingAddAsync() { if (PendingAdd is { } add) { await keys.SendAddAsync(add).WaitAsync(token); PendingAdd = null; } }
-        var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes("child"));
+        var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes(LocalFormIds.AppleBundleId));
         return new DeviceRoleOperations(
             async () =>
             {

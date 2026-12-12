@@ -22,7 +22,7 @@ internal sealed class AndroidChildJoinForm : IChildJoinForm
         local = new Kitepon.LoginBilling.LocalForm(context, AccountStore.ServerClientId,
             new LocalConfig([.. LocalFormIds.GoogleClientIds, LocalFormIds.AppleBundleId, LocalFormIds.AppleServicesId], Apple: new LocalAppleRules([AppId], [Product]), Play: new LocalPlayRules(AppId, [Product], PlayPublicKey),
                 AppleWeb: new LocalAppleWeb(LocalFormIds.AppleServicesId, LocalFormIds.AppleReturnUrl), AppId: AppId),
-            Storage, log: null, new LocalKeyholes("child"));
+            Storage, log: null, new LocalKeyholes(AppId));
     }
 
     /// <summary>A product duty of the library: call in the activity's OnCreate, before it starts.</summary>
