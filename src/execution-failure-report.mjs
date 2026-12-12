@@ -1,14 +1,19 @@
 import { constants } from 'node:os'
-import { returnedExecutionError } from './execution-error.mjs'
+import { isProcessCode, isWaitOutcome, returnedExecutionFailure, returnedExecutionError } from './execution-error.mjs'
 import { diagnosticFailureDetails } from './diagnostic-report-context.mjs'
 import { mcpRequestContext } from './mcp-request-context.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { configurationBinding, configurationRequestFailure } from './configuration-request.mjs'
 
-const processCodes = new Set(['ABORT_ERR', 'SEAT_PROCESS_FAILED', 'SEAT_PROCESS_START_FAILED',
-  'SEAT_BUFFER_EXCEEDED', 'SEAT_INPUT_FAILED', 'AITERM_WAIT_INVALID', 'AITERM_FAST_UNAVAILABLE'])
-const waitOutcomes = new Set(['done', 'running', 'timeout', 'closed', 'error', 'rate_limited', 'not_taken', 'unsettled'])
 const configurationCodes = new Set(['CONFIGURATION_INTENT_SAVE_UNCONFIRMED', 'CONFIGURATION_STORAGE_INVALID'])
+
+export function statusExecutionFailure(step, error) {
+  return returnedExecutionFailure({
+    step, waitOutcome: error?.waitOutcome, waitFailureCode: error?.waitFailureCode,
+    errorCode: returnedExecutionError(error?.executionError)?.code ?? error?.code,
+    turnCode: typeof error?.message === 'string' ? /^(AITERM_TURN_[A-Z_]{1,40})\b/u.exec(error.message)?.[1] : undefined,
+  })
+}
 
 export function executionFailureReport(botId, phase, error, context = {}) {
   if (!['configuration', 'delivery_wait', 'seat_watch', 'delivery_completion'].includes(phase)) return null
@@ -24,12 +29,12 @@ export function executionFailureReport(botId, phase, error, context = {}) {
   const detail = { schema: 'bellteam.execution-failure.v1',
     botId: typeof botId === 'string' && /^bot-[a-z0-9-]{1,100}$/u.test(botId) ? botId : null, phase }
   const code = returnedExecutionError(error?.executionError)?.code ?? error?.code
-  if (processCodes.has(code) || Object.hasOwn(constants.errno, code ?? '') || returnedExecutionError(error?.executionError)) detail.errorCode = code
+  if (isProcessCode(code) || returnedExecutionError(error?.executionError)) detail.errorCode = code
   else if (String(error?.message).startsWith('AITERM_WAIT_INVALID')) detail.errorCode = 'AITERM_WAIT_INVALID'
   if (detail.errorCode === 'AITERM_WAIT_INVALID' && ['seat_command', 'ssh', 'waiter', 'empty'].includes(error?.waitLayer)) detail.waitLayer = error.waitLayer
   if (Object.hasOwn(error ?? {}, 'exitCode') && (error.exitCode === null || Number.isSafeInteger(error.exitCode))) detail.exitCode = error.exitCode
   if (Object.hasOwn(error ?? {}, 'signal') && (error.signal === null || Object.hasOwn(constants.signals, error.signal))) detail.signal = error.signal
-  if (Object.hasOwn(error ?? {}, 'waitOutcome')) detail.waitOutcome = waitOutcomes.has(error.waitOutcome) ? error.waitOutcome : 'unknown'
+  if (Object.hasOwn(error ?? {}, 'waitOutcome')) detail.waitOutcome = isWaitOutcome(error.waitOutcome) ? error.waitOutcome : 'unknown'
   // BugHub 7681ba25: 'unknown' hid which wait failure it was. Our own AITERM_TURN_* message head and the wait envelope's code token say it.
   if (phase === 'delivery_wait') {
     const turn = /^(AITERM_TURN_[A-Z_]{1,40})\b/u.exec(String(error?.message ?? ''))?.[1]
