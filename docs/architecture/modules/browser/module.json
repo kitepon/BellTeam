@@ -7,7 +7,7 @@
   "provides": [
     "browser-mcp",
     "browser-live-ws",
-    "browser-settings"
+    "browser-settings", "ws-binary-upgrade"
   ],
   "uses": [
     {

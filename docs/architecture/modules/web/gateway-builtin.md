@@ -56,6 +56,7 @@ flowchart LR
 | 経路 | 扱い | 使うクライアント |
 | --- | --- | --- |
 | `/api/*`（一覧・会話・SSE `/api/events`・アバター `/api/bots/:id/avatar`・添付・`/api/session`・設定・更新ほか） | 変えない（そのまま業務processへ転送） | 全ネイティブアプリ。Apple/Windows/Androidのログイン表示は`/api/session`を開き、`/`は開かない（`LoginView.swift`、`AccessLogin.cs`で確認） |
+| `/api/auth-mediation/provider`（WebSocket upgradeのみ。リテラル一致、クエリなし、Cookieも座席の資格情報もなし） | そのまま業務processへ転送。認証は端から端まで子のF26が行い、受付も業務processのこの経路も判断しない。クエリ付き・別パスは410 | Rapiの拡張（プライベートなプロバイダ入口） |
 | `/healthz` | 変えない | 配布・監視 |
 | それ以外（`/`、`/index.html`、`/app.js`、`/sw.js`…） | 画面を返さず、410と終了のお知らせだけ。セッション確認もファイル読みもしない。`x-bellteam-gateway-version`に受付の版を載せ、列車の反映を外から確かめられる | なし |
 

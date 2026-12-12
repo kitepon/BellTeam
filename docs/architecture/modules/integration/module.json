@@ -125,6 +125,10 @@
     },
     {
       "module": "browser",
+      "port": "ws-binary-upgrade"
+    },
+    {
+      "module": "browser",
       "port": "browser-live-ws"
     },
     {
