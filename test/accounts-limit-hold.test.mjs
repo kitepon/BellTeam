@@ -308,7 +308,11 @@ test('accepted input via #notify: the turn\'s own limit end, even before a slow 
   } })
   await transport.notify(bot, 'work that hits the limit')
   await transport.idle(bot.id)
-  await accounts.writing
+  // The input write's change event starts an account review, whose recovery writes the resume intent: wait for both until neither moves (else the temp dir is removed mid-write).
+  for (let write, review; write !== accounts.writing || review !== transport.accountReview;) {
+    write = accounts.writing; review = transport.accountReview
+    await Promise.all([write, review])
+  }
   const end = listed.get('bot-elegg-1st-later').limit_end
   assert.ok(Date.parse(accounts.inputAt('bot-elegg')) < Date.parse(end.at), 'the recorded input began before its own limit end')
   assert.equal(transport.continuationDue('bot-elegg', end), true)
