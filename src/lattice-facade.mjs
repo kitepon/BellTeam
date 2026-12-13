@@ -21,6 +21,7 @@ const SLICE = 50
 // Owner 2026-11-12: 「では、1分で。」 (README L13).
 export const NUDGE_MS = 60_000
 import { latticeRunReads, latticeWriteLane, LATTICE_READ_METHODS } from './lattice-protocol.mjs'
+import { readSchedules } from './lattice/schedules-read.mjs'
 
 const READS = new Set(LATTICE_READ_METHODS)
 const BACKGROUND = new Set(['nudge', 'deliver'])
@@ -244,6 +245,7 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
       const { default: on, charts } = await reminders.read()
       return { default: on, charts }
     }
+    if (method === 'schedules.read') return readSchedules(bots) // README L28; logic in the lattice module
     if (method === 'decisions.file' || method === 'decisions.read' || method === 'decisions.cancel') {
       if (!decisions) throw Object.assign(new Error('LATTICE_DECISIONS_UNAVAILABLE'), { code: 'LATTICE_DECISIONS_UNAVAILABLE', status: 503 })
       return decisions[method.slice('decisions.'.length)](params)

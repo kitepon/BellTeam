@@ -3,7 +3,7 @@ export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
 export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
 export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState'])
-export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'claude.load', 'reminders.read', 'decisions.file', 'decisions.read', 'decisions.cancel'])
+export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel'])
 // An Approval Box decision id (README L18-L19).
 export const LATTICE_DECISION_ID = /^K-[A-Z0-9]{4,16}$/u
 export const LATTICE_PROJECT_ID = /^[a-z0-9][a-z0-9-]{0,62}$/u
@@ -80,7 +80,7 @@ export function validateLatticeRequest(method, params, context) {
 const sendText = (value, max) => str(value) && value.length >= 1 && value.length <= max
 export function validateLatticeEffect(method, params) {
   if (!LATTICE_EFFECTS.includes(method)) throw latticeError('LATTICE_INVALID')
-  if (method === 'members.list' || method === 'claude.load' || method === 'reminders.read' ? !latticeObject(params, [])
+  if (method === 'members.list' || method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' ? !latticeObject(params, [])
     : method === 'decisions.file' ? !latticeObject(params, ['title', 'context', 'options', 'requester', 'session_label']) || !sendText(params.title, 120)
       || !sendText(params.context, 20000) || !sendText(params.requester, 60) || !sendText(params.session_label, 200)
       || !Array.isArray(params.options) || params.options.length < 2 || params.options.length > 6
@@ -106,6 +106,9 @@ export function validateLatticeEffectResult(method, value) {
   // The body's reminder switches (README L25): the global default and the explicit per-chart values; a chart with no value follows the default.
   else if (method === 'reminders.read') need(latticeObject(value, ['default', 'charts']) && typeof value.default === 'boolean' && plain(value.charts)
     && Object.values(value.charts).every(on => typeof on === 'boolean'))
+  // Every Bot's schedules (README L28, dead schedule 接続): id, display name, switch and next run; never the command.
+  else if (method === 'schedules.read') need(latticeObject(value, ['schedules']) && list(value.schedules, item => latticeObject(item, ['id', 'name', 'enabled', 'nextRunAt'])
+    && sendText(item.id, 128) && typeof item.name === 'string' && typeof item.enabled === 'boolean' && strOrNull(item.nextRunAt)))
   else if (method === 'claude.load') need(latticeObject(value, ['cap', 'claude', 'working']) && Number.isInteger(value.cap) && value.cap >= 1
     && list(value.claude, id => sendText(id, 128)) && list(value.working, id => sendText(id, 128)))
   else if (method === 'decisions.file') need(latticeObject(value, ['decisionId', 'existing']) && str(value.decisionId)
