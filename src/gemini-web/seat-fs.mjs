@@ -2,6 +2,8 @@
 // (the seat user, uid 1000, the seat's own environment); the body process (uid 1001) never reads a project file or runs a seat command itself.
 import { isAbsolute, resolve } from 'node:path'
 
+export const BASH_TIMEOUT_SEC = 180
+export const BASH_TIMEOUT_MAX_SEC = 1800
 const obj = (properties, required = []) => ({ type: 'object', properties, required })
 const str = description => ({ type: 'string', description })
 export const SEAT_FS_SCHEMAS = {
@@ -10,7 +12,7 @@ export const SEAT_FS_SCHEMAS = {
   grep: { description: '内容の検索（ripgrep、行番号付き）', inputSchema: obj({ pattern: str('正規表現'), path: str('探す場所') }, ['pattern']) },
   read_file: { description: '行番号付きでファイルを読む', inputSchema: obj({ path: str('ファイル'), start: { type: 'number' }, end: { type: 'number' } }, ['path']) },
   read_image: { description: '画像を読み、次の送信で実画像として貼る', inputSchema: obj({ path: str('画像ファイル') }, ['path']) },
-  bash: { description: 'シェルコマンドを実行（fork 席では使えない。書き込み前に Ratchet が確認する）', inputSchema: obj({ command: str('実行するコマンド') }, ['command']) },
+  bash: { description: 'シェルコマンドを実行（fork 席では使えない。書き込み前に Ratchet が確認する）', inputSchema: obj({ command: str('実行するコマンド'), timeout_sec: { type: 'number', description: `制限時間（秒）。既定 ${BASH_TIMEOUT_SEC}、上限 ${BASH_TIMEOUT_MAX_SEC}` } }, ['command']) },
 }
 const READ_TOOLS = ['list_dir', 'find_files', 'grep', 'read_file', 'read_image']
 export const seatFsToolNames = mode => (mode === 'fork' ? READ_TOOLS : [...READ_TOOLS, 'bash'])
@@ -30,13 +32,21 @@ export function createSeatFs({ cwd, mode = 'normal', run, diagramIssue = () => n
       return lines.slice(start - 1, end ?? lines.length).map((line, i) => `${start + i}\t${line}`).join('\n')
     },
     async read_image({ path: p }) { return { image: (await must('base64', ['-w0', '--', path(p)])).trim(), path: path(p) } },
-    async bash({ command }) {
+    async bash({ command, timeout_sec: requested }) {
       if (mode === 'fork') throw new Error('SEATFS_FORK_READ_ONLY')
       // Write targets after > >> tee sed -i; a relative target is resolved against the seat's cwd (a relative path must not skip diagram-first).
       const targets = [...String(command).matchAll(/(?:>>?|tee(?:\s+-a)?|sed\s+-i\S*(?:\s+'[^']*')?)\s+([^\s;|&'"<>]+)/gu)].map(m => m[1]).filter(t => !t.startsWith('&') && t !== '/dev/null')
       for (const target of targets) { const why = diagramIssue(path(target)); if (why) return `bellteam: [diagram-first] ${why}` }
       const denied = commandIssue(String(command), cwd); if (denied) return denied
-      const { code, stdout, stderr } = await run('bash', ['-c', String(command)])
+      const sec = Number.isFinite(Number(requested)) && Number(requested) > 0 ? Math.min(Number(requested), BASH_TIMEOUT_MAX_SEC) : BASH_TIMEOUT_SEC
+      const timer = AbortSignal.timeout(sec * 1000)
+      let result
+      try { result = await run('bash', ['-c', String(command)], { signal: timer }) } catch (error) {
+        if (!timer.aborted) throw error // a stop of the turn aborts the runner too and must still end the turn
+        noteCommand(String(command))
+        return `timed out after ${sec}s (pass timeout_sec up to ${BASH_TIMEOUT_MAX_SEC} for long builds)`
+      }
+      const { code, stdout, stderr } = result
       noteCommand(String(command))
       const out = stdout + (stderr ? (stdout ? '\n' : '') + stderr : '')
       return code === 0 ? out : `${out}\n[exit ${code}]`
