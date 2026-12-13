@@ -97,11 +97,9 @@ const README = /docs\/architecture\/modules\/([^\/\s"']+)\/README\.md/gi
 const LEDGER = join(tmpdir(), 'bellteam-ratchet-reads')
 const ledgerFile = (sid) => join(LEDGER, String(sid).replace(/[^\w.-]/g, '_').slice(0, 100))
 const readmeIds = (text) => [...String(text).replace(/\\+/g, '/').matchAll(README)].map((m) => m[1].toLowerCase())
-export function noteReads(sid, text) {
-  const ids = readmeIds(text)
-  if (sid && ids.length) { try { mkdirSync(LEDGER, { recursive: true }); appendFileSync(ledgerFile(sid), ids.join('\n') + '\n') } catch {} }
-}
-const readNoted = (sid, id) => { try { return readFileSync(ledgerFile(sid), 'utf8').split('\n').includes(id.toLowerCase()) } catch { return false } }
+const ledgerAdd = (sid, ids) => { if (sid && ids.length) { try { mkdirSync(LEDGER, { recursive: true }); appendFileSync(ledgerFile(sid), ids.join('\n') + '\n') } catch {} } }
+export function noteReads(sid, text) { ledgerAdd(sid, readmeIds(text)) }
+export const readNoted = (sid, id) => { try { return readFileSync(ledgerFile(sid), 'utf8').split('\n').includes(id.toLowerCase()) } catch { return false } }
 // every file an edit call touches: a file_path-like arg, or the headers of a Codex apply_patch
 export function editTargets(tool, args) {
   if (tool === 'apply_patch') return [...String(args.command ?? '').matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm)].map((m) => m[1].trim())
@@ -135,6 +133,73 @@ const transcriptHas = (transcript, readme) => {
   return text.split('\n').some((l) => norm(l).includes(norm(readme)) && /"name":"(Read|Edit|Write|MultiEdit)"/.test(l))
 }
 
+// Mechanical command gates (no network, no AI; a deny is a decision on the command text and local files only).
+// commandIssue(command, cwd, prListSeen, io) -> the full deny message, or null. prListSeen(): whether this session already ran gh pr list.
+const MAIN = /^(main|master)$/
+const RELEASE_TAG = /^(?:refs\/tags\/)?v\d+(?:\.\d+)*/
+const words = (s) => (s.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((w) => w.replace(/^(["'])(.*)\1$/, '$2'))
+const segments = (command) => prose(unwrap(command)).split(/[;&|\n()`]+/).map((s) => s.trim()).filter(Boolean)
+const PREFIX = /^(?:(?:\w+=\S*|sudo|nohup|time|command|exec|env)\s+)+/
+export function noteCommand(sid, command) { // a gh pr list run counts as the open-PR sweep for this session
+  if (typeof command === 'string' && segments(command).some((s) => /^gh\s+(?:(?:-R|--repo)\s+\S+\s+)?pr\s+list(?=\s|$)/.test(s.replace(PREFIX, '')))) ledgerAdd(sid, ['gh-pr-list'])
+}
+// current branch from local .git/HEAD (worktree .git files followed); null when detached or not a repo
+function currentBranch(dir, io) {
+  const { existsSync, readFileSync } = io
+  const win = /^[A-Za-z]:[\\/]/.test(dir), { dirname, join, resolve } = win ? win32 : posix
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    const g = join(d, '.git')
+    if (existsSync(g)) {
+      try {
+        let t = null; try { t = readFileSync(g, 'utf8') } catch {} // a worktree's .git is a file naming the real git dir; otherwise .git is a directory
+        const m = t?.match(/^gitdir:\s*(.+)\s*$/m)
+        t = readFileSync(join(m ? resolve(d, m[1].trim()) : g, 'HEAD'), 'utf8')
+        return t.match(/^ref:\s*refs\/heads\/(\S+)/)?.[1] ?? null
+      } catch { return null }
+    }
+    if (dirname(d) === d) return null
+  }
+}
+export function commandIssue(command, cwd, prListSeen = () => false, io = { existsSync, readFileSync }) {
+  if (typeof command !== 'string' || !command.trim()) return null
+  const deny = (id, why) => `bellteam: [${id}] ${why}`
+  const PUSH = (why) => deny('no-direct-push-main', `${why}. Push to a work branch and open a PR with gh pr create instead (no force push, no push to main/master).`)
+  const SWEEP = deny('release-pr-sweep', 'No gh pr list was run in this session before a release. Run gh pr list --state open to check open PRs and CI status, then retry (it passes once the list has been run, even if intentional WIP PRs remain).')
+  const win = typeof cwd === 'string' && /^[A-Za-z]:[\\/]/.test(cwd), pth = win ? win32 : posix
+  let where = cwd || '.'
+  for (const seg of segments(command)) {
+    const w = words(seg.replace(PREFIX, '')), exe = (w[0] ?? '').replace(/^.*[\\/]/, '').replace(/\.exe$/i, '')
+    if (exe === 'cd' && w[1]) { where = pth.resolve(where, w[1]); continue }
+    if (exe === 'gh' && /^gh\s+(?:(?:-R|--repo)\s+\S+\s+)?release\s+create(?=\s|$)/.test(seg.replace(PREFIX, '')) && !prListSeen()) return SWEEP
+    if (exe === 'npm' && /^npm\s+publish(?=\s|$)/.test(seg.replace(PREFIX, '')) && !prListSeen()) return SWEEP
+    if (exe !== 'git') continue
+    let j = 1, repo = where
+    while (w[j]?.startsWith('-')) { if (w[j] === '-C' && w[j + 1]) repo = pth.resolve(repo, w[j + 1]); j += (w[j] === '-C' || w[j] === '-c') ? 2 : 1 }
+    if (w[j] !== 'push') continue
+    let force = false, tags = false; let pos = []
+    for (let k = j + 1; k < w.length; k++) {
+      const t = w[k]
+      if (t === '--') { pos = pos.concat(w.slice(k + 1)); break }
+      if (/^--force(-with-lease|-if-includes)?(=|$)/.test(t) || /^-[a-zA-Z]*f[a-zA-Z]*$/.test(t)) force = true
+      else if (t === '--tags') tags = true
+      else if (['--repo', '-o', '--push-option', '--receive-pack', '--exec'].includes(t)) k++
+      else if (!t.startsWith('-')) pos.push(t)
+    }
+    if (force) return PUSH('Force push')
+    let refs = pos.slice(1); if (refs[0] === 'tag' && refs[1]) refs = ['refs/tags/' + refs[1]]
+    let release = tags
+    for (const r of refs) {
+      if (r.startsWith('+')) return PUSH('Force push (+refspec)')
+      const dst = r.includes(':') ? r.slice(r.indexOf(':') + 1) : r
+      if (RELEASE_TAG.test(dst)) release = true
+      else if (dst === 'HEAD' ? MAIN.test(currentBranch(repo, io) ?? '') : MAIN.test(dst.replace(/^refs\/heads\//, ''))) return PUSH(`Push to ${dst === 'HEAD' ? 'the current branch' : dst}`)
+    }
+    if (!refs.length && !tags && MAIN.test(currentBranch(repo, io) ?? '')) return PUSH('git push from main/master')
+    if (release && !prListSeen()) return SWEEP
+  }
+  return null
+}
+
 export function pollLoop(command) {
   if (typeof command !== 'string') return false
   const m = prose(unwrap(command)).match(/(?:^|[;&|(\n]|\bdo\b|\bthen\b)\s*(for|while|until)\b([\s\S]*?)\bdone\b/)
@@ -165,6 +230,7 @@ function main() {
       return
     }
     noteReads(sid, JSON.stringify(args)) // a read tool or a shell command that names a module README
+    noteCommand(sid, args.command ?? args.CommandLine) // gh pr list feeds the release-pr-sweep gate
     if (/^(Read|read_file|View|view_file|view_file_outline|view_code_item)$/.test(tool)) return
   } catch {}
   let native = ''
@@ -175,9 +241,12 @@ function main() {
   } catch {}
   let out = native.trim() // any native response (warning or decision) is forwarded unchanged
   const bareAllow = (s) => { try { const o = JSON.parse(s); return Object.keys(o).join() === 'permission' && o.permission === 'allow' } catch { return false } } // Cursor's silent allow
-  if (!out || bareAllow(out)) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
-    let cmd = null, tool = ''
-    try { const i = JSON.parse(raw.toString()); cmd = i.tool_input?.command ?? i.command ?? i.toolCall?.args?.CommandLine; tool = i.tool_name ?? i.toolCall?.name ?? '' } catch {}
+  let cmd = null, tool = '', sid, cwd
+  try { const i = JSON.parse(raw.toString()); cmd = i.tool_input?.command ?? i.command ?? i.toolCall?.args?.CommandLine; tool = i.tool_name ?? i.toolCall?.name ?? ''; sid = i.session_id ?? i.sessionId ?? i.conversation_id ?? i.conversationId; cwd = i.cwd ?? i.workspace_roots?.[0] ?? i.workspacePaths?.[0] } catch {}
+  const nativeDeny = (() => { try { const o = JSON.parse(out); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' } catch { return false } })()
+  const gate = nativeDeny ? null : commandIssue(cmd, cwd ?? process.cwd(), () => !sid || readNoted(sid, 'gh-pr-list')) // no session id: nothing to judge the sweep by
+  if (gate) out = denyJson(harness, gate) // a gate denial beats a native warning; a native denial is kept
+  else if (!out || bareAllow(out)) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
     if (shellSyntaxIssue(cmd, tool)) out = denyJson(harness, SYNTAX_DENY)
     else if (pollLoop(cmd)) out = JSON.stringify(harness === 'cursor' ? { permission: 'allow', user_message: WARNING } : { systemMessage: WARNING })
   }
