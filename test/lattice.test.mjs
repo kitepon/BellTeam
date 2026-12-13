@@ -850,6 +850,8 @@ function fakeSpawn(behave) {
 }
 
 // A real chart dir for spawn-only tests: run() refuses a missing or linked chart dir before it spawns.
+// Every CLI under test gets its own temp home and state dir: the defaults are /srv/bellteam paths a bare runner cannot create.
+const tempDirs = async t => { const root = await mkdtemp(join(tmpdir(), 'lattice-dirs-')); t.after(() => rm(root, { recursive: true, force: true })); return { home: join(root, 'home'), stateDir: join(root, 'state') } }
 const chartsWithAlpha = async t => { const root = await mkdtemp(join(tmpdir(), 'lattice-charts-')); t.after(() => rm(root, { recursive: true, force: true })); await mkdir(join(root, 'alpha')); return root }
 
 test('cli: a hung process is killed at the timeout and the next call runs', async t => {
@@ -860,7 +862,7 @@ test('cli: a hung process is killed at the timeout and the next call runs', asyn
   assert.deepEqual(await cli.run({ id: 'alpha', args: ['status'] }), { exitCode: null, stdout: 'partial', stderr: 'LATTICE_CLI_TIMEOUT' })
   assert.deepEqual([hung.calls[0].child.killed, hung.calls[0].command, hung.calls[0].args, hung.calls[0].options.cwd], [['SIGKILL'], process.execPath, ['/x/lattice.mjs', 'status'], home])
   const fine = fakeSpawn(child => child.emit('close', 3))
-  assert.deepEqual((await createLatticeCli({ bin: '/x', chartsRoot, spawnImpl: fine.impl }).run({ id: 'alpha', args: ['status'] })).exitCode, 3)
+  assert.deepEqual((await createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: fine.impl }).run({ id: 'alpha', args: ['status'] })).exitCode, 3)
 })
 
 test('cli: at most maxChildren CLI children run at once, the rest wait, and a slot frees on exit, kill or spawn error (a466f)', async t => {
@@ -868,7 +870,7 @@ test('cli: at most maxChildren CLI children run at once, the rest wait, and a sl
   const open = []
   let live = 0, peak = 0
   const gated = fakeSpawn(child => { live++; peak = Math.max(peak, live); open.push(child) })
-  const cli = createLatticeCli({ bin: '/x', chartsRoot, spawnImpl: gated.impl, maxChildren: 2, timeoutMs: 40 })
+  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: gated.impl, maxChildren: 2, timeoutMs: 40 })
   const finished = []
   const calls = [1, 2, 3, 4, 5].map(n => cli.run({ id: 'alpha', args: ['status', String(n)] }).then(result => finished.push([n, result.stderr])))
   await new Promise(resolve => setTimeout(resolve, 10))
@@ -882,7 +884,7 @@ test('cli: at most maxChildren CLI children run at once, the rest wait, and a sl
   for (const child of open.slice(3)) child.emit('close', 0)
   await Promise.all(calls)
   const broken = fakeSpawn(child => child.emit('error', new Error('ENOENT')))
-  const one = createLatticeCli({ bin: '/x', chartsRoot, spawnImpl: broken.impl, maxChildren: 1 })
+  const one = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: broken.impl, maxChildren: 1 })
   assert.deepEqual((await Promise.all([1, 2, 3].map(() => one.run({ id: 'alpha', args: ['status'] })))).map(result => result.stderr), Array(3).fill('LATTICE_CLI_SPAWN_FAILED'))
 })
 
@@ -939,14 +941,14 @@ test('cli: stdout keeps the first 64 MiB (a453: a 17.5 MB display read must pass
     child.stderr.emit('data', Buffer.from('x'.repeat(70000))); child.stderr.emit('data', Buffer.from('tail'))
     child.emit('close', 0)
   })
-  const result = await createLatticeCli({ bin: '/x', chartsRoot, spawnImpl: big.impl }).run({ id: 'alpha', args: ['status'] })
+  const result = await createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: big.impl }).run({ id: 'alpha', args: ['status'] })
   assert.deepEqual([result.stdout.length, result.stderr.length, result.stderr.endsWith('tail')], [64 * 1024 * 1024, 64 * 1024, true])
   const broken = fakeSpawn(child => child.emit('error', new Error('ENOENT')))
-  assert.deepEqual(await createLatticeCli({ bin: '/x', chartsRoot, spawnImpl: broken.impl }).run({ id: 'alpha', args: ['status'] }), { exitCode: null, stdout: '', stderr: 'LATTICE_CLI_SPAWN_FAILED' })
+  assert.deepEqual(await createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: broken.impl }).run({ id: 'alpha', args: ['status'] }), { exitCode: null, stdout: '', stderr: 'LATTICE_CLI_SPAWN_FAILED' })
 })
 
-test('cli: the bundled package is resolved at first use, not at creation', async () => {
-  const cli = createLatticeCli({ spawnImpl: () => assert.fail('must not spawn') })
+test('cli: the bundled package is resolved at first use, not at creation', async t => {
+  const cli = createLatticeCli({ chartsRoot: await chartsWithAlpha(t), ...await tempDirs(t), spawnImpl: () => assert.fail('must not spawn') })
   let installed = true
   try { createRequire(import.meta.url).resolve('@quolu/lattice/bin/lattice.mjs') } catch { installed = false }
   if (!installed) await assert.rejects(cli.run({ id: 'alpha', args: ['status'] }), { code: 'LATTICE_BIN_MISSING', status: 503 })
