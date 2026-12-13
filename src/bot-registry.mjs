@@ -18,7 +18,7 @@ import { mutateSchedules, nextScheduleRevision, scheduleRevision } from './sched
 import { legacyJobTitleId } from './members/job-titles.mjs'
 import { renderBotInstructions } from './members/instructions.mjs'
 import { JobTitles } from './members/job-titles.mjs'
-import { MEMBER_HARNESSES } from './members/harnesses.mjs'
+import { ALL_MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { createProjectPort } from './members/project-port.mjs'
 
 const BOT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
@@ -29,7 +29,7 @@ async function readNamed(path) {
 }
 const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,199}$/u
 const COLORS = new Set(['rose', 'indigo', 'violet'])
-const HARNESSES = new Set(MEMBER_HARNESSES)
+const HARNESSES = new Set(ALL_MEMBER_HARNESSES)
 const INTERACTION_MODES = new Set(['default', 'plan'])
 const RUNTIME_MODES = new Set(['turbo', 'supervised'])
 const PROFILE_FIELDS = new Set(['name', 'harness', 'model', 'reasoningEffort', 'fastMode', 'interactionMode', 'runtimeMode', 'configurationLocked', 'pinned', 'profileText', 'personality', 'speechStyle', 'assignment', 'position', 'role', 'avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource', 'avatarCrop', 'avatarLargeCrop', 'color', 'terminalId', 'projectRoot'])

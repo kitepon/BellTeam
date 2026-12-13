@@ -189,11 +189,12 @@ stateDiagram-v2
 | 入口 | 商用（`false`）での動き |
 | --- | --- |
 | `src/members/protocol.mjs:21` の検証 | 一覧から作る。`gemini-web` は `BOT_HARNESS_INVALID` |
-| `src/bots.mjs:12`（seed 読み込み）と `src/bot-registry.mjs:31`（登録・復元） | 同じ一覧（`src/members/harnesses.mjs` の `MEMBER_HARNESSES`）を読む。`gemini-web` は `BOT_HARNESS_INVALID` |
+| `src/bots.mjs:12`（seed 読み込み）と `src/bot-registry.mjs:31`（登録・復元） | 構造の検証だけ（`ALL_MEMBER_HARNESSES`）。入力のゲートは下の「members 子の問い合わせ」 |
+| members 子（公開された members archive）の create・preview・update | 子は自分の `distribution-profile`（公開版は `false`）を信用しない。入力が自分の一覧に無い `gemini-web` の時だけ、親へ private effect `harnesses.read {}` → `{ harnesses: [...] }` を 1 回問い、成功だけを子の世代の間キャッシュする。親の答えに無ければ `MEMBERS_INPUT_INVALID`（400）。問い合わせの失敗はキャッシュせず、その要求だけを失敗させる。親が先に新しくなる順（Body → members）を前提にし、親へ新しい bootstrap/initialize の key は送らない |
 | `src/members/profiles-mcp.mjs` の enum（create_bot, update_self, update_bot） | 同じ一覧から作る。`gemini-web` は選択肢に出ない |
 | `src/bots.mjs:12`（`config/bots.json` 読み込み時の harness 一覧） | 同じ一覧から作る。商用の `config/bots.json` に `gemini-web` の席があれば `BOT_HARNESS_INVALID` |
 | `list_models`・`/api/models`・`/api/harness-auth`・`/api/accounts` | 同じ一覧を読み、`gemini-web` を返さない |
-| 保存済み状態の復元・取り込み | 同じ一覧で検証する。`gemini-web` の席を含むデータは他のハーネスと同じ検証エラー |
+| 保存済み状態の復元・取り込み | 構造の検証だけ（既知の全 id）。ゲートは入力（create・update）にだけ掛け、保存済みの `gemini-web` 席が原因で members 子が起動できなくなる経路を作らない |
 | クライアント（Apple / Windows / Linux / Android） | サーバーが返した時だけ `Gemini Web` を出す |
 
 ## 7. 既存の `gemini` id の消費者（G3）

@@ -2,7 +2,7 @@ import { validateAvatar } from '../avatar-value.mjs'
 import { validRemoteProjectRoot } from '../bot-registry.mjs'
 import { normalizeSchedule, validateScheduleTurn, validConnect } from '../schedule-definition.mjs'
 import { normalizeMembersError } from './errors.mjs'
-import { MEMBER_HARNESSES } from './harnesses.mjs'
+import { ALL_MEMBER_HARNESSES } from './harnesses.mjs'
 
 const fail = () => { throw Object.assign(new Error('MEMBERS_INPUT_INVALID'), { code: 'MEMBERS_INPUT_INVALID', outcome: 'not_accepted', status: 400 }) }
 const string = (value, max = 16 * 1024 * 1024) => { if (typeof value !== 'string' || value.length > max || value.includes('\0')) fail() }
@@ -19,7 +19,7 @@ const empty = value => object(value, {})
 const text = value => string(value)
 const body = value => { string(value); if (Buffer.byteLength(value) > 16 * 1024 * 1024) fail() }
 const ids = value => { if (!Array.isArray(value)) fail(); value.forEach(id) }
-const harness = value => { if (!MEMBER_HARNESSES.includes(value)) fail() }
+const harness = value => { if (!ALL_MEMBER_HARNESSES.includes(value)) fail() }
 const crop = value => {
   if (value === null) return
   object(value, Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, number => { if (!Number.isFinite(number)) fail() }])))
@@ -148,6 +148,7 @@ const effects = {
   'cli.configure': value => object(value, { botIds: ids }),
   'schedules.currentTurn': value => object(value, { botId: id }),
   'models.read': value => object(value, { harness }),
+  'harnesses.read': value => empty(value),
   'terminals.read': value => object(value, { terminalId: value => string(value, 128) }),
   'terminals.workspaceRoot': value => object(value, { terminalId: value => string(value, 128) }),
   'terminals.docs.sync': value => {
@@ -254,6 +255,10 @@ function checkMembersEffectResult(method, value) {
   if (method === 'project.docs.list') { docFiles(value); return }
   if (method === 'project.docs.read') { object(value, { path: docPath, content: docContent, modifiedAt: time }); return }
   if (method === 'project.docs.write') { docFile(value); return }
+  if (method === 'harnesses.read') {
+    object(value, { harnesses: list => { if (!Array.isArray(list) || new Set(list).size !== list.length || list.some(id => !ALL_MEMBER_HARNESSES.includes(id))) fail() } })
+    return
+  }
   if (method === 'models.read') {
     if (!value || typeof value !== 'object' || !Array.isArray(value.efforts) || value.efforts.some(item => typeof item !== 'string')
       || value.models !== undefined && !Array.isArray(value.models)) fail()
