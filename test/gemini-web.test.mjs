@@ -287,7 +287,8 @@ test('assembly: seat-mcp gets the seat header, login wait ends by itself when th
   const made = []
   const mcpBackend = opts => { made.push(opts); return { init: async () => {}, names: () => ['sendmessage'], call: async (t, a) => 'sent ' + JSON.stringify(a), close: async () => { opts.closed = true } } }
   let host = 'accounts.google.com'
-  const cdp = { send: async (method, p) => ({ result: { value: p?.expression === 'location.hostname' ? host : 'complete' } }) }
+  const probe = () => ({ off: host === 'accounts.google.com', input: host !== 'accounts.google.com', n: 0, href: 'https://' + host + '/app' }) // the open() readiness probe answers an object
+  const cdp = { send: async (method, p) => ({ result: { value: p?.expression === 'location.hostname' ? host : p?.expression?.includes('input:') ? probe() : 'complete' } }) }
   const tab = { acquire: async () => ({ cdp }), requestOwnerLogin: async () => ({ ok: true }) }
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))
   const userTools = () => [{ init: async () => { throw new Error('start failed') }, names: () => [] }, { init: async () => {}, names: () => ['github.get_pr'], call: async () => 'pr', close: async () => {} }]
