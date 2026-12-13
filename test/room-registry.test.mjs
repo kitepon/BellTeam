@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
-import { access, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { access, appendFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
 import { RoomRegistry } from '../src/room-registry.mjs'
-import { roomEntry } from '../src/room-timeline.mjs'
+import { RoomTimeline, ROOM_TIMELINE_SCHEMA, roomEntry } from '../src/room-timeline.mjs'
 
 test('ルーム設定と予定をルーム別ファイルへ保存し、退室した代表を未設定にする', async () => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-rooms-'))
@@ -143,4 +143,21 @@ test('clearing the avatar with "" is saved, listed as unset and read back from r
   assert.equal(JSON.parse(await readFile(join(root, 'rooms/room-work/room.json'), 'utf8')).avatar, '')
   assert.equal((await new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots }).refresh()).get('room-work').avatar, '')
   assert.equal((await rooms.update('room-work', { name: '改名' })).avatar, '', 'a later update keeps it unset')
+})
+
+// ERR_STRING_TOO_LONG on GET /api/rooms (2026-12-13): the first read turned the whole log into one string. Pieces must give the same view for any piece size.
+test('部屋のログは小さな区切りで読んでも同じ行になり、区切りより長い行と書込み中の末尾も扱う', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'room-timeline-chunks-')); t.after(() => rm(dir, { recursive: true, force: true }))
+  const path = join(dir, 'timeline.jsonl')
+  const line = (n, text = 'x') => JSON.stringify({ schema: ROOM_TIMELINE_SCHEMA, item: { id: `bot-a:${n}`, botId: 'bot-a', bot: { id: 'bot-a', name: 'A' }, kind: 'message', direction: 'incoming', at: '2026-12-13T00:00:00.000Z', message: text } }) + '\n'
+  const ids = timeline => timeline.messages().then(items => items.map(item => item.id))
+  await writeFile(path, line(1) + line(2, 'あ'.repeat(500)) + line(3) + line(4, 'long '.repeat(400)) + line(5))
+  const expected = ['bot-a:1', 'bot-a:2', 'bot-a:3', 'bot-a:4', 'bot-a:5']
+  for (const chunkBytes of [1, 64, 300, 1 << 20]) assert.deepEqual(await ids(new RoomTimeline(path, { chunkBytes })), expected, 'chunkBytes=' + chunkBytes)
+  const small = new RoomTimeline(path, { chunkBytes: 64 })
+  assert.deepEqual(await ids(small), expected)
+  await appendFile(path, line(6) + line(7).slice(0, 20)) // a line still being written
+  assert.deepEqual(await ids(small), [...expected, 'bot-a:6'])
+  await appendFile(path, line(7).slice(20))
+  assert.deepEqual(await ids(small), [...expected, 'bot-a:6', 'bot-a:7'])
 })

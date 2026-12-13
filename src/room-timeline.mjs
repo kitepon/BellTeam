@@ -5,6 +5,7 @@ import { TimelineIndex } from './timeline-index.mjs'
 // room-v2 (rooms.md "Unified room log"): one append-only log per room, written when a member's normal chat row appears or changes.
 // Reading a room reads only this file (no per-member fan-out). A later entry with the same row id replaces the earlier one (status, answer).
 export const ROOM_TIMELINE_SCHEMA = 'bellteam.room-timeline.v1'
+const ROOM_TIMELINE_CHUNK_BYTES = 8 * 1024 * 1024
 
 // A member's chat row, carried into the room log under a room-unique id and with the member's identity.
 export function roomEntry(bot, item) {
@@ -24,7 +25,7 @@ export function withSender(item) {
 }
 
 export class RoomTimeline {
-  constructor(path) { this.path = path; this.state = empty(); this.queue = Promise.resolve() }
+  constructor(path, { chunkBytes = ROOM_TIMELINE_CHUNK_BYTES } = {}) { this.path = path; this.chunkBytes = chunkBytes; this.state = empty(); this.queue = Promise.resolve() }
 
   snapshot() {
     const run = this.queue.then(() => this.readAppended())
@@ -52,17 +53,25 @@ export class RoomTimeline {
       if (ino !== state.ino || size < state.offset || (size === state.offset && signature !== state.signature)) this.state = empty()
       Object.assign(this.state, { ino })
       if (size === this.state.offset) { this.state.signature = signature; return this.state }
-      const buffer = Buffer.alloc(size - this.state.offset)
-      const { bytesRead } = await file.read(buffer, 0, buffer.length, this.state.offset)
-      const complete = bytesRead ? buffer.lastIndexOf(0x0a, bytesRead - 1) + 1 : 0
-      const records = buffer.toString('utf8', 0, complete).split('\n').filter(Boolean).map(line => JSON.parse(line))
-      for (const record of records) if (record?.schema !== ROOM_TIMELINE_SCHEMA || typeof record.item?.id !== 'string') throw new TypeError('ROOM_TIMELINE_INVALID')
-      this.state.index.setMany(records.map(({ item }) => {
-        const key = this.state.keys.get(item.id) ?? Symbol(item.id)
-        this.state.keys.set(item.id, key)
-        return [key, withSender(item)]
-      }))
-      this.state.offset += complete; this.state.signature = signature
+      // Bounded pieces, never the whole file as one string: a log over 512 MiB (V8's string limit) made the first read throw ERR_STRING_TOO_LONG (rooms.md).
+      for (let piece = this.chunkBytes; this.state.offset < size;) {
+        const buffer = Buffer.alloc(Math.min(piece, size - this.state.offset))
+        const { bytesRead } = await file.read(buffer, 0, buffer.length, this.state.offset)
+        const complete = bytesRead ? buffer.lastIndexOf(0x0a, bytesRead - 1) + 1 : 0
+        if (complete === 0) {
+          if (bytesRead < piece) break // the last line is still being written: the next read takes it
+          piece *= 2; continue // one line longer than the piece
+        }
+        const records = buffer.toString('utf8', 0, complete).split('\n').filter(Boolean).map(line => JSON.parse(line))
+        for (const record of records) if (record?.schema !== ROOM_TIMELINE_SCHEMA || typeof record.item?.id !== 'string') throw new TypeError('ROOM_TIMELINE_INVALID')
+        this.state.index.setMany(records.map(({ item }) => {
+          const key = this.state.keys.get(item.id) ?? Symbol(item.id)
+          this.state.keys.set(item.id, key)
+          return [key, withSender(item)]
+        }))
+        this.state.offset += complete; piece = this.chunkBytes
+      }
+      this.state.signature = signature
       return this.state
     } finally { await file.close() }
   }
