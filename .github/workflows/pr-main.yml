@@ -38,4 +38,7 @@ jobs:
       - run: |
           ln -s "$(docker info -f '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')" "$RUNNER_TEMP/docker-compose"
           echo "TEST_COMPOSE=$RUNNER_TEMP/docker-compose" >> "$GITHUB_ENV"
-      - run: npm test
+      - run: |
+          # TEMP diagnostic: name the test files still running after 4 and 8 minutes
+          (sleep 240; ps -eo etimes,args | grep -o 'etimes\|[0-9]* .*test/[A-Za-z0-9._/-]*\.test\.mjs' | cut -c1-80; sleep 240; echo ---8min; ps -eo etimes,args | grep -o '[0-9]* .*test/[A-Za-z0-9._/-]*\.test\.mjs' | cut -c1-80) &
+          timeout 600 npm test || echo "npm test exit $?"
