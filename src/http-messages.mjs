@@ -1,5 +1,6 @@
 import { TimelineIndex, timelinePage, fullTimeline, cardWindow, pageLimit } from './timeline-index.mjs'
 import { plainQuoteText } from './reply-reference.mjs'
+import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 
 export function createMessageViews({ rooms, store, secretRequests, ownerQuestions, machineStream = null, ownerSecretGuide = null }) {
   // withMachine: the machine rows of the window; messagePage asks machineStream.page instead, which also reaches below the window.
@@ -88,8 +89,8 @@ function imageMessage(item) {
   return { ...visible, image: true, image_url: urls[0], image_urls: urls }
 }
 
-// 画像を何枚も付けた送信を受ける。Cloudflareの無料プランが受ける本文の上限（100MB）に収める。
-export const MESSAGE_MAX_BYTES = 96 * 1024 * 1024
+// README.md "画像の上限": 100 MiBの画像1枚をbase64で付けた本文が届く大きさ。外部のCloudflare無料プランの100MB上限はBellTeamの外で、ここでは見ない。
+export { MESSAGE_MAX_BYTES }
 
 // 送信の画像は `images`（複数）で受ける。1枚の `image` しか送らない古いアプリの送信も受ける。
 export function messageImages(body) {

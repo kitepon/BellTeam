@@ -1,5 +1,6 @@
 import { createConversationStreams, encodeConversationJson, readConversationJson } from './conversation-streams.mjs'
 import { createConversationInputBudget } from './conversation-input.mjs'
+import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 import { MODULE_CONCURRENCY } from './module-ipc.mjs'
 import { conversationCallbackFailureFields, normalizeConversationCallbackError } from './conversation/callbacks.mjs'
 
@@ -176,6 +177,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     } finally { finishEntry(entry) }
   }
   streams = createConversationStreams(endpoint, {
+    maxBody: MESSAGE_MAX_BYTES + 64 * 1024, // README.md "画像の上限": the root body of a 100 MiB data image
     onFailure: fail,
     onControl: frame => trackIncoming(async () => {
       channelCheck(!dead)

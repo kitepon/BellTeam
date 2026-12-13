@@ -6,6 +6,7 @@ import { PassThrough, Readable, Writable } from 'node:stream'
 import { syncBuiltinESMExports } from 'node:module'
 import { createConversationParentEffects } from '../src/conversation-parent-effects.mjs'
 import { createConversationObserverParentEffects } from '../src/conversation/observer-parent.mjs'
+import { MAX_IMAGE_BYTES } from '../src/message-assets.mjs'
 
 const tick = () => new Promise(resolve => setImmediate(resolve))
 const context = () => ({ generation: 'generation-a', operationId: 'operation-a', actor: { kind: 'observer' },
@@ -58,7 +59,7 @@ test('save handles retain their original parent gate/runtime and track real root
   for (const other of [{ ...ctx }, { ...ctx, generation: 'generation-b' }, { ...ctx, operationId: 'operation-b' }])
     await assert.rejects(adapter('runtime.image.read', { leaseId: handle.leaseId, image: { path: '/captured/image' } }, other), { code: 'IMAGE_SAVE_LEASE_INVALID' })
   const reading = adapter('runtime.image.read', { leaseId: handle.leaseId, image: { path: '/captured/image' } }, ctx)
-  await tick(); assert.deepEqual(readCalls, [{ image: { path: '/captured/image' }, maxBytes: 25 * 1024 * 1024 }])
+  await tick(); assert.deepEqual(readCalls, [{ image: { path: '/captured/image' }, maxBytes: MAX_IMAGE_BYTES }])
   assert.deepEqual(await adapter('assets.endSave', handle, ctx), { requested: true })
   assert.equal(endCalls, 1)
   await assert.rejects(adapter('runtime.image.read', { ...handle, image: { path: '/captured/image' } }, ctx), { code: 'IMAGE_SAVE_LEASE_INVALID' })
@@ -148,7 +149,7 @@ test('a remote seat path image is read on its terminal through transport.readSea
   const read = async path => adapter('runtime.image.read', { leaseId: (await adapter('assets.beginSave', { owner: bot.id }, ctx)).leaseId, image: { path } }, ctx)
   assert.deepEqual(await read('/tmp/x.png'), { data: Buffer.from('shot').toString('base64') })
   await assert.rejects(read('/etc/x.txt'), { message: 'IMAGE_PATH_NOT_ALLOWED' })
-  assert.deepEqual(asked, [[bot, '/tmp/x.png', 25 * 1024 * 1024], [bot, '/etc/x.txt', 25 * 1024 * 1024]])
+  assert.deepEqual(asked, [[bot, '/tmp/x.png', MAX_IMAGE_BYTES], [bot, '/etc/x.txt', MAX_IMAGE_BYTES]])
 })
 
 test('members.profiles.read uses readCached when the facade has it, else refresh; the result shape is unchanged', async () => {

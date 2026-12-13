@@ -26,7 +26,8 @@ test('parent FD keeps old content through writer/path exchange and closes on EOF
     await symlink(path, join(directory, 'link.png'))
     await assert.rejects(open('bot-a', 'link.png'), { code: 'IMAGE_ASSET_INVALID' })
     await truncate(path, 25 * 1024 * 1024 + 1)
-    assert.equal((await open('bot-a', 'image.png')).size, 25 * 1024 * 1024 + 1) // a saved image over the old 25 MiB cap opens
+    const big = await open('bot-a', 'image.png'); big.stream.destroy()
+    assert.equal(big.size, 25 * 1024 * 1024 + 1) // a saved image over the old 25 MiB cap opens
     await truncate(path, MAX_IMAGE_BYTES + 1)
     await assert.rejects(open('bot-a', 'image.png'), { code: 'IMAGE_ASSET_INVALID' })
   } finally { await rm(root, { recursive: true, force: true }) }

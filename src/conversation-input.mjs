@@ -1,6 +1,7 @@
 import { readConversationJson, conversationStreamError } from './conversation-streams.mjs'
+import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 
-const SMALL = 64 * 1024, MAX = 96 * 1024 * 1024 + SMALL
+const SMALL = 64 * 1024, MAX = MESSAGE_MAX_BYTES + SMALL
 
 // One root body over 64 KiB is rebuilt at a time (memory). A second one WAITS for the slot, never refused: the page read of a long
 // machine stream is over 64 KiB, and refusing it showed the Owner CONVERSATION_INPUT_BUSY (a471-read-busy-503).

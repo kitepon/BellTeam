@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { MAX_IMAGE_BYTES, MessageAssets } from '../src/message-assets.mjs'
+import { Readable } from 'node:stream'
+import { MAX_IMAGE_BYTES, MESSAGE_MAX_BYTES, MessageAssets } from '../src/message-assets.mjs'
+import { readJson } from '../src/http-response.mjs'
 
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00])
 
@@ -61,8 +63,19 @@ test('画像は100 MiBちょうどまで受け付け、1 byte超えは保存せ�
   await assert.rejects(assets.save({ owner: 'bot-a', id: 'big-path', image: { path: over } }), /IMAGE_FILE_TOO_LARGE/u)
   await assert.rejects(assets.save({ owner: 'bot-a', id: 'big-data', image: { data: image(MAX_IMAGE_BYTES + 1).toString('base64') } }), /IMAGE_FILE_TOO_LARGE/u)
   await assert.rejects(assets.open('bot-a', 'big-path.png'), /IMAGE_ASSET_NOT_FOUND/u)
-  assert.equal((await assets.open('bot-a', 'ok-path.png')).size, MAX_IMAGE_BYTES)
+  const opened = await assets.open('bot-a', 'ok-path.png')
+  opened.stream.destroy()
+  assert.equal(opened.size, MAX_IMAGE_BYTES)
   // 受け付け済みの大きい保存画像は読める（読取りも同じ100 MiB）
   const forwarded = new MessageAssets({ root, readAsset: async () => image(MAX_IMAGE_BYTES + 1) })
   await assert.rejects(forwarded.copyAll({ owner: 'bot-a', id: 'fwd', sources: [{ owner: 'bot-a', file: 'x.png' }] }), /IMAGE_FILE_TOO_LARGE/u)
+})
+
+test('100 MiBの画像をbase64で付けた本文はHTTP本文の予算に収まり、1 byte超えも本文の大きさでは断られない', async () => {
+  const body = size => Buffer.from(JSON.stringify({ message: 'x', images: [{ mime: 'image/png', data: Buffer.alloc(size).toString('base64') }] }))
+  const atLimit = body(MAX_IMAGE_BYTES), over = body(MAX_IMAGE_BYTES + 1)
+  assert.ok(atLimit.length < MESSAGE_MAX_BYTES && over.length < MESSAGE_MAX_BYTES)
+  const parsed = await readJson(Readable.from([atLimit]), MESSAGE_MAX_BYTES)
+  assert.equal(Buffer.from(parsed.images[0].data, 'base64').length, MAX_IMAGE_BYTES)
+  await assert.rejects(readJson(Readable.from([Buffer.alloc(MESSAGE_MAX_BYTES + 1)]), MESSAGE_MAX_BYTES), /REQUEST_TOO_LARGE/u)
 })

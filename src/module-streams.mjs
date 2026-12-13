@@ -15,7 +15,7 @@ const frameShape = frame => {
 }
 
 // Private conversation transport: the production channel supplies the closed method/authority validators.
-export function createConversationStreams(endpoint, { onStream, onOpen = () => true, onControl, onFailure, idleMs = 60000, rpcFrames = false }) {
+export function createConversationStreams(endpoint, { onStream, onOpen = () => true, onControl, onFailure, idleMs = 60000, rpcFrames = false, maxBody = MAX_BODY }) {
   const sending = new Map(), receiving = new Map(), slotWaiters = new Set()
   let nextId = 0, dead = null, controlBytes = 0, receivedControlBytes = 0
   const wakeSlots = () => { for (const wake of slotWaiters) wake(); slotWaiters.clear() }
@@ -61,7 +61,7 @@ export function createConversationStreams(endpoint, { onStream, onOpen = () => t
   }
   const write = async (chunks, { lane, operation, length = null }) => {
     check(lanes.has(lane) && validId(operation) && (length === null || Number.isSafeInteger(length) && length >= 0)
-      && (lane === 'history' || length === null || length <= MAX_BODY))
+      && (lane === 'history' || length === null || length <= maxBody))
     const stream = { lane, credit: 0, seq: 0, bytes: 0, error: null }
     const id = await openSlot(lane, stream)
     const closed = new Promise((resolve, reject) => { stream.resolve = resolve; stream.reject = reject })
@@ -76,7 +76,7 @@ export function createConversationStreams(endpoint, { onStream, onOpen = () => t
           if (stream.error) throw stream.error
           const data = input.subarray(start, start + CHUNK)
           stream.credit--; stream.bytes += data.length
-          check(lane === 'history' || stream.bytes <= MAX_BODY)
+          check(lane === 'history' || stream.bytes <= maxBody)
           await send({ type: 'data', stream: id, seq: stream.seq++, data })
           touch(stream)
         }
@@ -130,7 +130,7 @@ export function createConversationStreams(endpoint, { onStream, onOpen = () => t
       if (frame.type === 'open') {
         check(exact(frame, 'type,stream,lane,operation,length') && lanes.has(frame.lane) && validId(frame.operation), 'open_shape')
         check(frame.length === null || Number.isSafeInteger(frame.length) && frame.length >= 0, 'open_length')
-        check(frame.lane === 'history' || frame.length === null || frame.length <= MAX_BODY, 'open_length')
+        check(frame.lane === 'history' || frame.length === null || frame.length <= maxBody, 'open_length')
         check(!receiving.has(frame.stream), 'open_dup')
         check(frame.stream > lastReceived, 'open_order')
         lastReceived = frame.stream
@@ -154,7 +154,7 @@ export function createConversationStreams(endpoint, { onStream, onOpen = () => t
         check(exact(frame, 'type,stream,seq,data') && stream && !stream.ended && frame.seq === stream.seq
           && Buffer.isBuffer(frame.data) && frame.data.length > 0 && frame.data.length <= CHUNK && stream.credit > 0)
         stream.seq++; stream.credit--; stream.bytes += frame.data.length
-        check(stream.lane === 'history' || stream.bytes <= MAX_BODY)
+        check(stream.lane === 'history' || stream.bytes <= maxBody)
         stream.queue.push(frame.data); stream.wake?.(); touch(stream)
       } else if (frame.type === 'rejected') {
         const stream = sending.get(frame.stream)
