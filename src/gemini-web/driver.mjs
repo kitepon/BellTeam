@@ -6,7 +6,20 @@ import { NEW_CHAT } from './tool-hub.mjs'
 import { chatIdOf } from './gemini-page.mjs'
 
 export const MAX_CHARS = 600_000 // shortcut: guessed chat size limit, measure on the live service and replace
+export const MAX_PASTE_CHARS = 15_000 // shortcut: guessed composer paste limit (a 37,817-char paste lost its end live), measure on the live service and replace
 export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
+
+// Parts of at most max chars, cut at a line break when one lies in the second half of the window.
+export function splitMessage(text, max = MAX_PASTE_CHARS) {
+  const parts = []
+  for (let rest = text; rest.length; ) {
+    if (rest.length <= max) { parts.push(rest); break }
+    const cut = rest.lastIndexOf('\n', max)
+    const at = cut > max / 2 ? cut + 1 : max
+    parts.push(rest.slice(0, at)); rest = rest.slice(at)
+  }
+  return parts
+}
 
 const NEW = /(^|\n)\/new(?=\s|$)[ \t]*/u
 const output = result => (typeof result === 'string' ? result : result?.text ?? JSON.stringify(result))
@@ -47,7 +60,14 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
             prompt = `${await preamble()}\n\n${prompt}`
             session.chars = 0
           }
-          await page.send(prompt, sendImages)
+          const parts = splitMessage(prompt)
+          // A message longer than one paste goes in parts on the same chat; Gemini answers OK to every part but the last (README §4).
+          for (const [i, part] of parts.slice(0, -1).entries()) {
+            await page.send(`[Part ${i + 1} of ${parts.length} of one long message. Do not answer yet; reply only "OK".]\n${part}`)
+            await page.awaitReply()
+            if (stop.stopped) return { state: 'stopped' }
+          }
+          await page.send(parts.length > 1 ? `[Part ${parts.length} of ${parts.length}, the end. The message is complete: answer it now.]\n${parts.at(-1)}` : prompt, sendImages)
           const reply = await page.awaitReply()
           if (stop.stopped) return { state: 'stopped' }
           if (await page.loginRequired()) return { state: 'awaiting_login' }
