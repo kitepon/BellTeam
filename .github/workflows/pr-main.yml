@@ -30,18 +30,40 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0 # mixed-version-start runs `git archive` of an older commit
+          fetch-depth: 0 # testgate --base needs the merge base; mixed-version-start runs `git archive` of an older commit
+      # Always start (a path filter would deadlock required checks); a docs/assets-only pull request skips install and tests and ends green.
+      - name: Does the pull request change code?
+        id: diff
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+            if ! printf '%s\n' "$CHANGED" | grep -qvE '\.(md|txt|png|jpe?g|gif|svg|webp)$|^LICENSE$|^$'; then
+              echo "code=false" >> "$GITHUB_OUTPUT"; echo "docs/assets only: install and tests skipped"; exit 0
+            fi
+          fi
+          echo "code=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.diff.outputs.code == 'true'
         with:
           node-version: '26'
-      - run: npm ci --ignore-scripts
+      - if: steps.diff.outputs.code == 'true'
+        run: npm ci --ignore-scripts
+      # testgate (kitepon/testgate v0.3.37), pinned to its commit; it picks the tests that relate to the pull request's changes.
+      - name: testgate (pinned)
+        if: steps.diff.outputs.code == 'true' && github.event_name == 'pull_request'
+        run: |
+          git clone --quiet https://github.com/kitepon/testgate "$RUNNER_TEMP/testgate"
+          git -C "$RUNNER_TEMP/testgate" checkout --quiet a847b74301bb1324c9c64739795113c3f3637a1d
       # Compose tests spawn a standalone `docker-compose`; the runner only ships the plugin binary.
-      - run: |
+      - if: steps.diff.outputs.code == 'true'
+        run: |
           ln -s "$(docker info -f '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')" "$RUNNER_TEMP/docker-compose"
           echo "TEST_COMPOSE=$RUNNER_TEMP/docker-compose" >> "$GITHUB_ENV"
       # mv --exchange (server-state transfer) needs GNU coreutils >= 9.5; ubuntu-24.04 ships 9.4, the Body image 9.7.
       # Stand in with the same kernel call (renameat2 RENAME_EXCHANGE) for exactly that invocation; every other mv call goes to the real one.
-      - run: |
+      - if: steps.diff.outputs.code == 'true'
+        run: |
           sudo mv /usr/bin/mv /usr/bin/mv.real
           sudo tee /usr/bin/mv > /dev/null <<'SHIM'
           #!/usr/bin/python3
@@ -53,4 +75,19 @@ jobs:
           os.execv('/usr/bin/mv.real', ['mv'] + sys.argv[1:])
           SHIM
           sudo chmod 0755 /usr/bin/mv
-      - run: npm test
+      # Pull request: only the tests testgate relates to the change. Push to main: the whole suite.
+      - name: Tests related to the change
+        if: steps.diff.outputs.code == 'true' && github.event_name == 'pull_request'
+        env:
+          TESTGATE_BIN: ${{ runner.temp }}/testgate/bin/testgate.mjs
+          TESTGATE_BASE: origin/${{ github.base_ref }}
+        run: npm test
+      - name: Whole suite on main
+        if: steps.diff.outputs.code == 'true' && github.event_name == 'push'
+        env:
+          TESTGATE_FULL: '1'
+        run: npm test
+      # Token parity of every Strings.*.resx stays on every code change, whatever testgate selected.
+      - name: resx parity
+        if: steps.diff.outputs.code == 'true'
+        run: node --test test/resx-locale-parity.test.mjs

@@ -27,6 +27,7 @@
   ],
   "source": [
     "scripts/package-server.mjs",
+    "scripts/test.mjs",
     "scripts/promote-server-image.mjs",
     "distribution/server/compose.yaml",
     ".github/workflows/pr-main.yml",

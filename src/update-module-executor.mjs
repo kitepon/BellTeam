@@ -394,7 +394,7 @@ export async function createModuleUpdateExecutor({ root, catalog, adapters, host
         requireValue(adapter.available() && matches(adapter.current(), step.target), 'UPDATE_VERIFICATION_FAILED')
         stage = 'READY'
         if (binding) await reportJob(entry, index, 'ready', null)
-        progress.phase = 'succeeded'; entry.operation.execution = 'pending'; await save()
+        progress.phase = 'succeeded'; if (!terminal(entry.operation)) entry.operation.execution = 'pending'; await save() // reportJob may already have completed the operation; never walk a terminal one back
       }
       await finish(entry)
     } catch (error) {
