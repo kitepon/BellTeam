@@ -240,6 +240,7 @@ BUSINESS_FILES = {
         'src/lattice/owner-decisions.mjs',
         'src/lattice/owner-task.mjs',
         'src/lattice/projection.mjs',
+        'src/lattice/wait-alerts.mjs',
         'src/module-ipc.mjs',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
