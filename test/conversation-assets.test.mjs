@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, writeFile, rename, rm, symlink, truncate } from 'node:f
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { finished } from 'node:stream/promises'
+import { MAX_IMAGE_BYTES } from '../src/message-assets.mjs'
 import { createConversationAssetReader, createConversationAssetGate } from '../src/conversation-assets.mjs'
 
 const deferred = () => { let resolve; const promise = new Promise(value => { resolve = value }); return { promise, resolve } }
@@ -25,6 +26,8 @@ test('parent FD keeps old content through writer/path exchange and closes on EOF
     await symlink(path, join(directory, 'link.png'))
     await assert.rejects(open('bot-a', 'link.png'), { code: 'IMAGE_ASSET_INVALID' })
     await truncate(path, 25 * 1024 * 1024 + 1)
+    assert.equal((await open('bot-a', 'image.png')).size, 25 * 1024 * 1024 + 1) // a saved image over the old 25 MiB cap opens
+    await truncate(path, MAX_IMAGE_BYTES + 1)
     await assert.rejects(open('bot-a', 'image.png'), { code: 'IMAGE_ASSET_INVALID' })
   } finally { await rm(root, { recursive: true, force: true }) }
 })

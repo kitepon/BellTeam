@@ -2,6 +2,7 @@ import { constants } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { MAX_IMAGE_BYTES } from './message-assets.mjs'
 
 const ID = /^[a-z0-9][a-z0-9-]{0,127}$/u
 const FILE = /^[a-z0-9][a-z0-9-]{0,127}\.(png|jpg|webp|gif|dat)$/u
@@ -20,7 +21,7 @@ export function createConversationAssetReader({ root }) {
     try {
       handle = await open(join(directory, file), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
       const info = await handle.stat()
-      if (!info.isFile() || info.size > 25 * 1024 * 1024) fail('IMAGE_ASSET_INVALID')
+      if (!info.isFile() || info.size > MAX_IMAGE_BYTES) fail('IMAGE_ASSET_INVALID')
       // Auto-close on EOF, error or stream.destroy() after HTTP disconnect.
       const stream = handle.createReadStream({ autoClose: true })
       return { mime: MIME[file.slice(file.lastIndexOf('.') + 1)], size: info.size, stream }
