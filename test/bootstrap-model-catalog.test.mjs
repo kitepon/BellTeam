@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import * as aitermClient from '../src/aiterm-client.mjs'
 import { createControlApi } from '../src/http-application-api.mjs'
+import { MEMBER_HARNESSES } from '../src/members/harnesses.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
 import { createMembersAssembly } from '../src/members-assembly.mjs'
 
@@ -18,6 +19,7 @@ test('the bootstrap catalog shares live Usage CLI facts with HTTP and Members', 
     else process.env.BELLTEAM_ROOT = previousRoot
     await rm(root, { recursive: true, force: true })
   })
+  await mkdir(join(root, 'bots')) // the Members project port creates it in production
   const registration = { command: 'seat-aiterm', args: ['mcp'] }
   const calls = []
   const usage = { facade: { settings: { configuration() {} } }, async initializeSettings() {} }
@@ -29,6 +31,7 @@ test('the bootstrap catalog shares live Usage CLI facts with HTTP and Members', 
       async aitermRegistration() { return registration }
       async removeClaudeCopies() {}
       async configureHarnesses() {}
+      async membersProject() { return {} }
     },
   } })
   t.mock.module(new URL('../src/usage-assembly.mjs', import.meta.url).href, {
@@ -49,6 +52,7 @@ test('the bootstrap catalog shares live Usage CLI facts with HTTP and Members', 
   } })
   const { models, bots } = await import('../src/bootstrap.mjs')
   assert.equal(bots.models, models)
+  assert.equal(models.servesGeminiWeb(), MEMBER_HARNESSES.includes('gemini-web'), 'the catalog serves gemini-web exactly when Members lists it')
   const api = createControlApi({ models })
   async function readHttp() {
     let payload

@@ -178,7 +178,14 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
   // Remote seat C1/C6: compose home and project instructions, after any pending docs copy for this cwd.
   async function launchContext({ botId, shortTermMemory, forkCwd, writeStatic }) {
     const profile = await withWorkspace(await currentBot(botId))
-    if (!profile.terminalId) throw Object.assign(new Error('BOT_REMOTE_BINDING_MISSING'), { code: 'BOT_REMOTE_BINDING_MISSING', status: 409 })
+    if (!profile.terminalId) {
+      if (profile.harness !== 'gemini-web') throw Object.assign(new Error('BOT_REMOTE_BINDING_MISSING'), { code: 'BOT_REMOTE_BINDING_MISSING', status: 409 })
+      // gw10c: a local gemini-web seat has no terminal, so no binding revision, remote note, docs copy or static write; the browser seat gets the layers as one text.
+      const member = await composeMember(profile, shortTermMemory.trim())
+      const staticText = await staticOf(member), rules = rulesHash(staticText)
+      const dynamicText = member.slice(member.lastIndexOf(MEMORY_HEADING))
+      return { text: `${staticText}\n\n${dynamicText}`, staticText, dynamicText, revision: rules, rulesRevision: rules }
+    }
     if (!profile.projectRoot && forkCwd === undefined) throw new Error('TERMINAL_NOT_FOUND')
     const serverDocs = forkCwd !== undefined && forkCwd !== profile.projectRoot
     if (!serverDocs) await bots.retryPendingDocs(botId, profile.terminalId)

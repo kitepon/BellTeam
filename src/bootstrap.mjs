@@ -16,6 +16,7 @@ import { defaultCallBridgeMcpUrl } from './distribution-profile.mjs'
 import { SeatRuntime } from './seat-runtime.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
 import { AitermClient } from './aiterm-client.mjs'
+import { MEMBER_HARNESSES } from './members/harnesses.mjs'
 export { createExecutionAssembly } from './execution-assembly.mjs'
 export { createDiagnosticsProcess } from './diagnostics-process.mjs'
 export { createWorkGraphProcess } from './work-graph-process.mjs'
@@ -58,6 +59,7 @@ export const models = new LiveModelCatalog({
   cwd: root,
   client: () => new AitermClient({ ...aiterm, seatProject: root }),
   harnessCli: () => usageAssembly.harnessCli,
+  harnesses: MEMBER_HARNESSES,
 })
 export const settings = usageAssembly.facade.settings
 const configure = bots => seatRuntime.configureHarnesses(bots, aiterm, settings.configuration('callBridge'))
