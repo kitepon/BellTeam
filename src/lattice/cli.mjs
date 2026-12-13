@@ -3,6 +3,7 @@ import { lstat, mkdir, mkdtemp, open, readFile, rename, rm, writeFile } from 'no
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { parseWaitAlerts } from './wait-alerts.mjs'
 import { LATTICE_PROJECT_ID, latticeCliCode, latticeError, validLatticeName } from '../lattice-protocol.mjs'
 
 const SEAT_COMMANDS = ['plan', 'todo', 'status', 'session-context', 'help', '--help', '--version']
@@ -58,7 +59,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     } catch (error) { await rm(temp, { force: true }); throw error }
   }
   // BellTeam's own record (README L18), in BellTeam's own state dir, never inside Lattice's charts root (a102).
-  const recordFile = join(stateDir, 'owner-decisions.json'), newsFile = join(stateDir, 'connection-news.json') // README L26
+  const recordFile = join(stateDir, 'owner-decisions.json'), newsFile = join(stateDir, 'connection-news.json'), waitAlertFile = join(stateDir, 'wait-alerts.json') // README L26, L28
   // Only a missing path means "nothing yet"; any other I/O error is LATTICE_UNAVAILABLE and nothing is cached.
   const failed = (error, missing = ['ENOENT', 'ENOTDIR']) => { if (missing.includes(error?.code)) return null; throw Object.assign(latticeError(/^[A-Z0-9]{1,16}$/u.test(error?.code) ? `LATTICE_IO_${error.code}` : 'LATTICE_IO_FAILED', 503), { detail: error?.code ?? 'EIO' }) }
 
@@ -157,6 +158,11 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     // Connection news record (README L26): {<project>/<plan>/<task>/<ref>: {state, content}}, same file rules.
     readNewsRecord: () => readRecord(newsFile),
     writeNewsRecord: value => writeRecord(newsFile, value),
+    // README L28: Lattice's wait alerts (K1 charts list, 0.128.0), the whole chain (todo waits), and the told record {<id>: {to: [Bot ids]}}.
+    waitAlerts: async () => parseWaitAlerts(await host(null, ['charts', 'list', '--json'])),
+    waits: id => host(id, ['todo', 'waits', '--all-charts', '--json']),
+    readWaitAlertRecord: () => readRecord(waitAlertFile),
+    writeWaitAlertRecord: value => writeRecord(waitAlertFile, value),
     // shortcut: one-time move of what BellTeam kept inside Lattice's charts root before a102 (names, creators, the filing record); remove after the release that ran it everywhere.
     async migrateLegacy(rows) {
       const moved = { names: 0, record: false }
