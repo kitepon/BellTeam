@@ -361,6 +361,20 @@ test('concurrent reads share the queued snapshot instead of queueing one full sn
   assert.equal(f.records.filter(item => item.record.type === 'profile' && item.record.revision === after.revision).at(-1).record.bot.name, 'Joined')
 })
 
+test('a local gemini-web seat launches without a terminal; any other local seat keeps the binding refusal', async t => {
+  const effect = async (method, params) => method === 'project.composeInstructions' ? params.body : method === 'models.read' ? { efforts: [] } : method === 'project.readPreviousSession' ? '' : undefined
+  const f = await fixture(t, effect)
+  const launch = { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: 'MEM', writeStatic: true }
+  await assert.rejects(f.request('profile.launchContext', launch), { code: 'BOT_REMOTE_BINDING_MISSING' })
+  await f.request('profile.update', { botId: 'bot-a', changes: { harness: 'gemini-web' } })
+  const { launchContext: result } = await f.request('profile.launchContext', launch)
+  assert.equal(result.text, result.staticText + '\n\n' + result.dynamicText)
+  assert.ok(result.dynamicText.startsWith('\n# 前セッションの短期記憶\n') && result.dynamicText.includes('MEM'))
+  assert.ok(!result.dynamicText.includes('リモート') && result.staticWritten === undefined)
+  assert.equal(result.revision, result.rulesRevision)
+  assert.match(result.rulesRevision, /^[a-f0-9]{16}$/u)
+})
+
 test('a refused static write carries the terminal reason into the launch error', async t => {
   const effect = async (method, params) => {
     if (method === 'terminals.workspaceRoot') return '/home/fixture/BellTeam'
