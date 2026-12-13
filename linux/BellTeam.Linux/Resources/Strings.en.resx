@@ -549,7 +549,6 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Make Large Match Small</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI Default</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Other</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Connection lost.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Fast Mode</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Locked</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Home</value></data>

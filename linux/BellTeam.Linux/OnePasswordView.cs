@@ -171,11 +171,4 @@ internal sealed class OnePasswordView
         return badge;
     }
 
-    // Render seam (checking and success need a PATCH, which the GET-only mock never serves): the line and busy state the PATCH would have produced.
-    public void ShowForRender(string scene)
-    {
-        if (scene == "checking") { saving = true; result = OnePasswordResult.Checking; }
-        else if (scene == "success") result = OnePasswordResult.Saved(current);
-        Refresh();
-    }
 }

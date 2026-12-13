@@ -173,7 +173,7 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Deconectează alte dispozitive</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>S-au deconectat alte {0} dispozitive.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Preia de pe un dispozitiv părinte disponibil</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>La schimbarea dispozitivului, rolul de părinte va fi mutat de pe dispozitivul actual pe acesta. Pe care vă autentificați?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>La schimbarea dispozitivului, rolul de părinte va fi mutat de pe dispozitivul actual pe acesta. Cu ce cont vă autentificați?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Pe dispozitivul părinte actual, scanați acest QR sau lipiți codul de alăturare pentru aprobare.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Dispozitivul care a afișat codul de alăturare va fi înregistrat ca noul dispozitiv părinte.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>După aprobare, acest dispozitiv nu va mai fi principal, ci secundar.</value></data>
@@ -549,7 +549,6 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Fă-o ca imaginea mică</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>Implicit CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Altele</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Conexiunea s-a întrerupt.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Mod rapid</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Fixat</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Acasă</value></data>
@@ -1140,8 +1139,8 @@ Vreau să configurez asta</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Arată și editează comanda</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Spațiu de lucru</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Spațiul de lucru nu a putut fi deschis: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Doar citirea și exportul conversațiilor</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Acest server nu solicită autentificare Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Autentificarea Cloudflare Access necesită o adresă de server "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Autentificarea nu s-a finalizat. Încercați din nou.</value></data>
 </root>

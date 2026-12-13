@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>अन्य डिवाइसों से साइन आउट</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>अन्य {0} डिवाइसों से साइन आउट किया।</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>मौजूदा पैरेंट डिवाइस से ट्रांसफ़र करें</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>डिवाइस बदलते समय, मौजूदा पैरेंट डिवाइस की भूमिका इस डिवाइस को दें। किससे साइन इन करेंगे?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>डिवाइस बदलते समय, मौजूदा पैरेंट डिवाइस की भूमिका इस डिवाइस को दें। किस खाते से साइन इन करेंगे?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>मौजूदा पैरेंट डिवाइस पर यह QR स्कैन करें या जॉइन कोड पेस्ट करके मंज़ूरी दें।</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>जॉइन कोड देने वाले डिवाइस को नया पैरेंट डिवाइस बनाएँ।</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>मंज़ूरी पर यह डिवाइस पैरेंट नहीं, चाइल्ड बन जाएगा।</value></data>
@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>बड़ी इमेज छोटी जैसी करें</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI का डिफ़ॉल्ट</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>अन्य</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>कनेक्शन टूट गया।</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>फ़ास्ट मोड</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>फ़िक्स्ड</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>होम</value></data>
@@ -1140,8 +1139,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>कमांड दिखाएँ और संपादित करें</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>वर्कस्पेस</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>वर्कस्पेस नहीं खुला: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>सिर्फ़ बातचीत पढ़ें और एक्सपोर्ट करें</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>यह सर्वर Cloudflare Access साइन-इन नहीं माँगता।</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access साइन-इन के लिए https:// सर्वर पता ज़रूरी है।</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>साइन-इन पूरा नहीं हुआ। फिर से कोशिश करें।</value></data>
 </root>

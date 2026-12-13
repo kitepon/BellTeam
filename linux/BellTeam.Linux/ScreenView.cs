@@ -51,11 +51,6 @@ public sealed class ScreenView : Grid
         if (Dispatcher.UIThread.CheckAccess()) Refresh(); else Dispatcher.UIThread.Post(Refresh);
     }
 
-    // Render seam: the digits row opened (Mac ScreenKeyBar(digitsOpen:)).
-    public void OpenDigitsForRender() { showDigits = true; RenderBar(); }
-    // Render seam: a state a GET-only mock cannot reach (a key just sent: the check mark).
-    public void ShowSentForRender(string key) { if (input is not null) { input.MarkSentForRender(key); Refresh(); } }
-    public void FollowBottomForRender() { scroller.UpdateLayout(); scroller.ScrollToEnd(); }
 
     private void Refresh()
     {

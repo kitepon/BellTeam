@@ -301,8 +301,6 @@ public sealed class GoalPill : StackPanel
         var view = new GoalEditorView(new GoalEditorModel(snapshot, action, harness ?? ""), goals, host.CloseSheet);
         host.OpenSheet(LinuxStrings.GoalViews_Build_9(name), view); return view;
     }
-    // Render seam: the editor sheet for the snapshot already read.
-    public GoalEditorView? OpenEditorForRender(string action) => botId is not null && goals?.CurrentSnapshot(botId) is { } snapshot ? Edit(snapshot, action) : null;
 }
 
 // Mac GoalEditor: the sheet content. 保存 lives in the sheet header (ISheetSave).
@@ -319,8 +317,6 @@ public sealed class GoalEditorView : ScrollViewer, ISheetSave
     public bool CanSave { get; private set; }
     public event Action? CanSaveChanged;
     public GoalEditorModel Editor => editor;
-    // Render seam: what a person would have typed.
-    public void SetForRender(string? objectiveText, string? budgetText) { if (objectiveText is not null) objective.Text = objectiveText; if (budgetText is not null) budget.Text = budgetText; }
     public string ErrorText => errorText.Text ?? "";
 
     private static TextBox Boxed(TextBox box) { box.Background = Brushes.White; box.BorderBrush = BellTheme.Line; box.BorderThickness = new Thickness(1); box.CornerRadius = new CornerRadius(10); box.Padding = new Thickness(12, 10); box.FontSize = 16; return box; }

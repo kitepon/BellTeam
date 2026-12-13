@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>മറ്റ് ഉപകരണങ്ങളിൽ നിന്ന് സൈൻ ഔട്ട്</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>മറ്റ് {0} ഉപകരണങ്ങളിൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്തു.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>പ്രവർത്തിക്കുന്ന മുഖ്യ ഉപകരണത്തിൽ നിന്ന് കൈമാറുക</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ഉപകരണം മാറ്റുമ്പോൾ, ഇപ്പോഴത്തെ മുഖ്യ ഉപകരണത്തിൽ നിന്ന് ഇതിലേക്ക് മുഖ്യപദവി മാറ്റും. ഏത് ഉപകരണത്തിൽ സൈൻ ഇൻ ചെയ്യും?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ഉപകരണം മാറ്റുമ്പോൾ, ഇപ്പോഴത്തെ മുഖ്യ ഉപകരണത്തിൽ നിന്ന് ഇതിലേക്ക് മുഖ്യപദവി മാറ്റും. ഏത് അക്കൗണ്ട് ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യും?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>ഇപ്പോഴത്തെ മുഖ്യ ഉപകരണത്തിൽ ഈ QR സ്കാൻ ചെയ്യുക, അല്ലെങ്കിൽ ചേരൽ കോഡ് ഒട്ടിച്ച് അംഗീകരിക്കുക.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>ചേരൽ കോഡ് നൽകിയ ഉപകരണം പുതിയ മുഖ്യ ഉപകരണമായി രജിസ്റ്റർ ചെയ്യും.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>അംഗീകരിച്ചാൽ, ഈ ഉപകരണം ഇനി പാരന്റ് ആയിരിക്കില്ല; ചൈൽഡ് ആകും.</value></data>
@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>വലിയ ചിത്രം ചെറിയ ചിത്രത്തിലേക്ക് മടക്കുക</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI ഡിഫോൾട്ട്</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>മറ്റുള്ളവ</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>കണക്ഷൻ വിച്ഛേദിച്ചു.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>ഫാസ്റ്റ് മോഡ്</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>ലോക്ക്</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>ഹോം</value></data>
@@ -1140,8 +1139,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>കമാൻഡ് കാണിച്ച് തിരുത്തുക</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Workspace</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Workspace തുറക്കാനായില്ല: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>സംഭാഷണങ്ങൾ വായിക്കാനും എക്സ്പോർട്ട് ചെയ്യാനും മാത്രം</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>ഈ സെർവർ Cloudflare Access സൈൻ ഇൻ ആവശ്യപ്പെടുന്നില്ല.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access സൈൻ ഇന്നിന് https:// സെർവർ വിലാസം വേണം.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>സൈൻ ഇൻ പൂർത്തിയായില്ല. വീണ്ടും ശ്രമിക്കുക.</value></data>
 </root>

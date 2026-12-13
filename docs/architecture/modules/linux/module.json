@@ -23,10 +23,7 @@
   ],
   "source": [
     ".github/workflows/publish-linux-app.yml",
-    "docs/assets/screenshots/linux/linux-account-gate-bd273fc66.png",
-    "docs/assets/screenshots/linux/linux-cold-start-bd273fc66.png",
     "docs/linux-architecture.md",
-    "docs/linux-lattice-list-nudge.png",
     "linux/",
     "scripts/install-linux.sh",
     "scripts/package-linux-app.sh"

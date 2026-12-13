@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Αποσύνδεση άλλων συσκευών</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Αποσυνδέθηκαν {0} άλλες συσκευές.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Μεταφορά από διαθέσιμη γονική συσκευή</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Κατά την αλλαγή συσκευής, ο ρόλος γονέα μεταφέρεται από την τωρινή γονική συσκευή σε αυτή. Σε ποια θα συνδεθείτε;</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Κατά την αλλαγή συσκευής, ο ρόλος γονέα μεταφέρεται από την τωρινή γονική συσκευή σε αυτή. Με ποιον λογαριασμό θα συνδεθείτε;</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Στην τωρινή γονική συσκευή, σαρώστε αυτό το QR ή επικολλήστε τον κωδικό συμμετοχής για έγκριση.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Η συσκευή που εμφάνισε τον κωδικό συμμετοχής θα καταχωριστεί ως νέα γονική συσκευή.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Με την έγκριση, η συσκευή παύει να είναι γονική και γίνεται θυγατρική.</value></data>
@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Επαναφορά μεγάλης εικόνας στη μικρή</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>Προεπιλογή CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Άλλο</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Η σύνδεση διακόπηκε.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Γρήγορη λειτουργία</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Κλειδωμένο</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Αρχική</value></data>
@@ -1140,8 +1139,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Εμφάνιση και επεξεργασία εντολής</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Χώρος εργασίας</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Δεν άνοιξε ο Χώρος εργασίας: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Μόνο ανάγνωση και εξαγωγή συνομιλιών</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Αυτός ο διακομιστής δεν ζητά σύνδεση μέσω Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Η σύνδεση μέσω Cloudflare Access απαιτεί διεύθυνση διακομιστή "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Η σύνδεση δεν ολοκληρώθηκε. Δοκιμάστε ξανά.</value></data>
 </root>

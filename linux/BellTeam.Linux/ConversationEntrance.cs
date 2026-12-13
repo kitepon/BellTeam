@@ -16,11 +16,9 @@ internal static class DisplayPreference { public static ConversationOpening Curr
 // Only opacity and a render transform are animated, so layout, scrolling and older-page restoration are unaffected.
 internal static class MessageEntrance
 {
-    public static bool Enabled { get; set; } = true;
     private const int StaggeredCards = 12;
     public static void Play(Control card, int orderFromBottom, bool opening)
     {
-        if (!Enabled) return;
         var rise = DisplayPreference.Current == ConversationOpening.Rise;
         if (opening && orderFromBottom >= StaggeredCards) return; // cards above the first screenful appear at once
         if (!opening && orderFromBottom >= 4) return; // an older page loaded above the viewport

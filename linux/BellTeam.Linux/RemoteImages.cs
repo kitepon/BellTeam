@@ -155,7 +155,6 @@ public sealed class ImageGallery : Grid
     }
     private void Show(int index) { Selected = index; content.Content = new ZoomPane(workspace, paths[index]); position.Text = $"{index + 1} / {paths.Length}"; Say(null); }
 
-    internal void SayForRender(string text, bool error) => Say(text, error);
     private void Say(string? text, bool error = false) { notice.Text = text; notice.Foreground = error ? new SolidColorBrush(Color.Parse("#FF9C9C")) : Brushes.White; noticeBack.IsVisible = !string.IsNullOrEmpty(text); }
     private async Task RunAsync(Func<ZoomPane, Task<string?>> action)
     {

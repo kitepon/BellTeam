@@ -173,7 +173,7 @@ Proses penghentian notifikasi juga gagal diselesaikan. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Logout dari perangkat lain</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Berhasil logout dari {0} perangkat lain.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Alihkan dari perangkat induk aktif</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Saat ganti perangkat, pindahkan peran induk dari perangkat saat ini ke perangkat ini. Anda akan masuk di perangkat mana?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Saat ganti perangkat, pindahkan peran induk dari perangkat saat ini ke perangkat ini. Anda akan masuk dengan akun apa?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Di perangkat induk saat ini, pindai QR ini atau tempel Kode Bergabung lalu setujui.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Perangkat yang menerbitkan Kode Bergabung akan didaftarkan sebagai induk baru.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Jika disetujui, perangkat ini bukan lagi induk, tetapi menjadi anak.</value></data>
@@ -549,7 +549,6 @@ Proses penghentian notifikasi juga gagal diselesaikan. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Samakan gambar besar dengan gambar kecil</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>Bawaan CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Lainnya</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Koneksi terputus.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Mode cepat</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Terkunci</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Beranda</value></data>
@@ -1140,8 +1139,8 @@ Saya ingin menyiapkan ini</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Tampilkan dan edit perintah</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Ruang Kerja</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Ruang Kerja tidak dapat dibuka: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Hanya baca dan ekspor percakapan</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Server ini tidak meminta login Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Login Cloudflare Access memerlukan alamat server "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Login tidak selesai. Coba lagi.</value></data>
 </root>

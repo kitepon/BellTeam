@@ -539,13 +539,6 @@ public sealed partial class SettingsWindow
         if (OwnerWindow.Of(pane) is { } host) { EventHandler clear = (_, _) => view.ClearToken(); host.Deactivated += clear; token.Register(() => host.Deactivated -= clear); }
         await view.Ready;
     }
-    // Render seam: opens the page of the mock's onePassword item in a named state ("checking" and "success" need a PATCH the mock never serves).
-    internal async Task OpenOnePasswordForRender(string scene)
-    {
-        await SelectAsync(SettingsPage.Integrations);
-        var feature = (await workspace.Planning.FeaturesAsync(Token)).Single(item => item.Id == OnePasswordItem.Id);
-        await OpenOnePasswordAsync(feature); onePassword!.ShowForRender(scene);
-    }
 
     // ---- 通知 ----
     private async Task NotificationsPageAsync(CancellationToken token)

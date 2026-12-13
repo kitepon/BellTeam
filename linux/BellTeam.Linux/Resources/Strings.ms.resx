@@ -173,7 +173,7 @@ Proses menutup pemberitahuan juga gagal. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Log keluar peranti lain</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>{0} peranti lain telah dilog keluar.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Ambil alih daripada peranti induk semasa</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Apabila menukar peranti, pindahkan peranan induk daripada peranti semasa ke peranti ini. Log masuk dengan yang mana?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Apabila menukar peranti, pindahkan peranan induk daripada peranti semasa ke peranti ini. Log masuk dengan akaun yang mana?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Pada peranti induk semasa, imbas QR ini atau tampal Kod Penyertaan untuk meluluskan.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Daftarkan peranti yang mengeluarkan Kod Penyertaan sebagai peranti induk baharu.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Setelah diluluskan, peranti ini bukan lagi induk dan akan menjadi anak.</value></data>
@@ -549,7 +549,6 @@ Proses menutup pemberitahuan juga gagal. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Samakan imej besar dengan imej kecil</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>Lalai CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Lain-lain</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Sambungan terputus.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Mod pantas</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Dikunci</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Laman utama</value></data>
@@ -1140,8 +1139,8 @@ Saya mahu menyediakan ini</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Tunjuk dan edit perintah</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Ruang Kerja</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Ruang Kerja tidak dapat dibuka: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Baca dan eksport perbualan sahaja</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Pelayan ini tidak meminta log masuk Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Log masuk Cloudflare Access memerlukan alamat pelayan "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Log masuk tidak selesai. Cuba lagi.</value></data>
 </root>

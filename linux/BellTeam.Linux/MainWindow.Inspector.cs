@@ -56,8 +56,6 @@ public sealed partial class MainWindow
         if (!inspectorVisible) model.ReturnToProfile();
         ProfileLayout();
     }
-    public void HideInspectorForRender() { inspectorVisible = false; ProfileLayout(); }
-    public AvatarActionsView? ShowAvatarSheetForRender(AvatarVariant variant) => ProfilePanel.OpenActionsForRender(variant);
 
     // ---- sheet header: the Mac sheet's two pills, 閉じる / キャンセル on the left and 保存 on the right ----
     internal static Button SheetPill(string text) => SheetButtons.Pill(text);
@@ -129,8 +127,6 @@ public sealed partial class MainWindow
     public void EditRoom(string id) => ShowRoomSheet(id);
     public void OpenChart(string projectId) => ShowLattice()?.OpenChart(projectId);
     private void CloseMemberWindows() { foreach (var window in memberWindows.Values.ToArray()) window.Close(); }
-    // Render seam: the member editor window, built but never shown.
-    public MemberEditorWindow CreateMemberWindowForRender(string id) => new(model, id, ShowTerminalSettings);
 
     // ---- the crop sheet: one request at a time. 使用する hands the result back to whoever asked; anything else gives null ----
     private Grid? cropSheetField;
@@ -161,10 +157,5 @@ public sealed partial class MainWindow
     {
         var request = cropRequest; cropRequest = null; cropView = null; cropHost.Content = null; cropSheet.IsVisible = false;
         request?.TrySetResult(outcome);
-    }
-    // Render seam: the crop sheet over the main window.
-    public AvatarCropView ShowCropForRender(Bitmap image, AvatarVariant variant)
-    {
-        _ = CropAsync(image, variant, null, false); return cropView!;
     }
 }

@@ -3,7 +3,7 @@ using Kitepon.ApprovalBox.Client;
 
 namespace BellTeam.Linux;
 
-/// <summary>A stand-in for the component's child join (render scenes and tests; nothing is sent anywhere): the device session behind the port plus a settable joinState and the calls the screen made.</summary>
+/// <summary>A stand-in for the component's child join (tests; nothing is sent anywhere): the device session behind the port plus a settable joinState and the calls the screen made.</summary>
 internal sealed class JoinFixtureSource(IApprovalSource inner, ChildJoinState join) : IApprovalSource
 {
     public ChildJoinState Current { get; set; } = join;

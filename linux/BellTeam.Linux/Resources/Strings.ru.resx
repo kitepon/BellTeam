@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Выйти на других устройствах</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Выполнен выход на других устройствах: {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Перенести с доступного главного устройства</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>При смене устройства роль главного будет перенесена с текущего устройства на это. Где войти?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>При смене устройства роль главного будет перенесена с текущего устройства на это. С каким аккаунтом вы войдёте?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>На текущем главном устройстве отсканируйте этот QR или вставьте код подключения и подтвердите.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Устройство, выдавшее код подключения, будет зарегистрировано как новое главное.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>После подтверждения это устройство перестанет быть главным и станет дочерним.</value></data>
@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Сделать большое как малое</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>По умолчанию CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Другое</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Соединение прервано.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Быстрый режим</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Закреплено</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Домой</value></data>
@@ -1140,8 +1139,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Показать и изменить команду</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Рабочая область</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Не удалось открыть рабочую область: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Только чтение и экспорт переписок</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Этот сервер не запрашивает вход через Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Для входа через Cloudflare Access нужен адрес сервера с "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Вход не завершён. Повторите попытку.</value></data>
 </root>

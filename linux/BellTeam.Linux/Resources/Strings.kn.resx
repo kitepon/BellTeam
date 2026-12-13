@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>ಇತರ ಸಾಧನಗಳನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಿ</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>ಇತರ {0} ಸಾಧನಗಳನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಲಾಗಿದೆ.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>ಬಳಕೆಯಲ್ಲಿರುವ ಪೋಷಕ ಸಾಧನದಿಂದ ವರ್ಗಾಯಿಸಿ</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ಸಾಧನ ಬದಲಿಸುವಾಗ, ಈಗಿನ ಪೋಷಕ ಸಾಧನದಿಂದ ಈ ಸಾಧನಕ್ಕೆ ಪೋಷಕ ಪಾತ್ರವನ್ನು ವರ್ಗಾಯಿಸಲಾಗುತ್ತದೆ. ಯಾವುದರಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡುತ್ತೀರಿ?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ಸಾಧನ ಬದಲಿಸುವಾಗ, ಈಗಿನ ಪೋಷಕ ಸಾಧನದಿಂದ ಈ ಸಾಧನಕ್ಕೆ ಪೋಷಕ ಪಾತ್ರವನ್ನು ವರ್ಗಾಯಿಸಲಾಗುತ್ತದೆ. ಯಾವ ಖಾತೆಯಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡುತ್ತೀರಿ?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>ಈಗಿನ ಪೋಷಕ ಸಾಧನದಲ್ಲಿ ಈ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಅಥವಾ ಸೇರ್ಪಡೆ ಕೋಡ್ ಅಂಟಿಸಿ ಅನುಮೋದಿಸಿ.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>ಸೇರ್ಪಡೆ ಕೋಡ್ ನೀಡಿದ ಸಾಧನವನ್ನು ಹೊಸ ಪೋಷಕ ಸಾಧನವಾಗಿ ನೋಂದಾಯಿಸಲಾಗುತ್ತದೆ.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>ಅನುಮೋದಿಸಿದರೆ, ಈ ಸಾಧನ ಪೋಷಕದಿಂದ ಉಪ ಸಾಧನವಾಗುತ್ತದೆ.</value></data>
@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>ದೊಡ್ಡ ಚಿತ್ರವನ್ನು ಸಣ್ಣ ಚಿತ್ರದಂತೆಯೇ ಮಾಡಿ</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI ಡೀಫಾಲ್ಟ್</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>ಇತರೆ</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>ವೇಗ ಮೋಡ್</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>ಲಾಕ್</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>ಮುಖಪುಟ</value></data>
@@ -1140,8 +1139,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>ಕಮಾಂಡ್ ತೋರಿಸಿ ಸಂಪಾದಿಸಿ</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>ವರ್ಕ್‌ಸ್ಪೇಸ್</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>ವರ್ಕ್‌ಸ್ಪೇಸ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>ಸಂಭಾಷಣೆಗಳನ್ನು ಓದಲು ಮತ್ತು ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಮಾಡಲು ಮಾತ್ರ</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>ಈ ಸರ್ವರ್ Cloudflare Access ಸೈನ್ ಇನ್ ಕೇಳುವುದಿಲ್ಲ.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access ಸೈನ್ ಇನ್‌ಗೆ https:// ಸರ್ವರ್ ವಿಳಾಸ ಬೇಕು.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
 </root>

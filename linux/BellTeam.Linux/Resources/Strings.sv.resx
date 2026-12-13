@@ -173,7 +173,7 @@ Aviseringarna kunde inte heller avslutas. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Logga ut andra enheter</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Loggade ut {0} andra enheter.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Överför från en tillgänglig huvudenhet</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Vid enhetsbyte flyttas huvudrollen från den nuvarande huvudenheten till den här. På vilken enhet vill du logga in?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Vid enhetsbyte flyttas huvudrollen från den nuvarande huvudenheten till den här. Med vilket konto vill du logga in?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Skanna denna QR-kod på den nuvarande huvudenheten eller klistra in anslutningskoden och godkänn.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Enheten som visade anslutningskoden registreras som ny huvudenhet.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Om du godkänner blir enheten underordnad i stället för överordnad.</value></data>
@@ -549,7 +549,6 @@ Aviseringarna kunde inte heller avslutas. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Gör stor bild likadan som liten</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI-standard</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Övrigt</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Anslutningen bröts.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Snabbläge</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Låst</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Hem</value></data>
@@ -1140,8 +1139,8 @@ Jag vill konfigurera det här</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Visa och redigera kommando</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Arbetsyta</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Det gick inte att öppna arbetsytan: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Endast läsa och exportera konversationer</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Den här servern kräver ingen inloggning via Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Inloggning via Cloudflare Access kräver en serveradress med "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Inloggningen slutfördes inte. Försök igen.</value></data>
 </root>

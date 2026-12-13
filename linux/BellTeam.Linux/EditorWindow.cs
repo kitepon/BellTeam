@@ -27,7 +27,6 @@ public class EditorWindow : Window
     public virtual bool CanNavigateAway => !Busy || closeWhileReading;
     private readonly ScrollViewer scroller = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     public Task ReadyTask => Task.WhenAll(InitialLoads);
-    public virtual void ScrollToEndForRender() { scroller.UpdateLayout(); scroller.ScrollToEnd(); scroller.UpdateLayout(); }
     // Raised when the page host drops a hosted page (a window that was never shown gets no Closed event).
     public event Action? PageClosed;
     public EditorWindow(string title, CancellationToken parent = default)

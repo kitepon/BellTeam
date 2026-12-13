@@ -382,8 +382,6 @@ public sealed class MemberEditorView : EditorFormView
         catch (Exception error) { errorText = EditorText.DeleteReadFailed(error); }
         RenderDelete(); RenderNotices(); Lock();
     });
-    // Render seam: the state a lost DELETE answer leaves.
-    internal void ShowDeletionUnconfirmedForRender() { deletionUnconfirmed = true; errorText = EditorText.Failure(new BellApiException(LinuxStrings.MemberEditors_ShowDeletionUnconfirmedForRender_1)); RenderDelete(); RenderNotices(); Lock(); }
 
     // ---- 保存 ----
     public override async Task SaveAsync()
@@ -473,7 +471,6 @@ public sealed class MemberEditorView : EditorFormView
         var holder = new StackPanel { Margin = new Thickness(0, 14, 0, 0) }; holder.Children.Add(group); notices.Children.Add(holder);
     }
 
-    internal void ShowTerminalSectionForRender() => ScrollToForRender((Control)terminal.Card.Parent!);
     internal void ChooseTerminalForRender(string nameText, string terminalId) { name.Text = nameText; terminal.Picker.SelectId(terminalId); }
 }
 

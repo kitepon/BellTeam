@@ -173,7 +173,7 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Đăng xuất thiết bị khác</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Đã đăng xuất {0} thiết bị khác.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Chuyển từ thiết bị chính đang dùng</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Khi đổi máy, hãy chuyển vai trò thiết bị chính từ thiết bị hiện tại sang thiết bị này. Bạn sẽ đăng nhập trên thiết bị nào?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Khi đổi máy, hãy chuyển vai trò thiết bị chính từ thiết bị hiện tại sang thiết bị này. Bạn sẽ đăng nhập bằng tài khoản nào?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Trên thiết bị chính hiện tại, hãy quét mã QR này hoặc dán Mã tham gia để phê duyệt.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Đăng ký thiết bị đã tạo Mã tham gia làm thiết bị chính mới.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Sau khi phê duyệt, thiết bị này sẽ không còn là máy chính mà trở thành máy phụ.</value></data>
@@ -549,7 +549,6 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Đặt ảnh lớn giống lại ảnh nhỏ</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>Mặc định CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Khác</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Đã mất kết nối.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Chế độ nhanh</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Cố định</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Trang chủ</value></data>
@@ -1140,8 +1139,8 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Hiện lệnh để sửa</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Không gian làm việc</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Không thể mở không gian làm việc: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Chỉ đọc và xuất cuộc trò chuyện</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Máy chủ này không yêu cầu đăng nhập Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Đăng nhập Cloudflare Access cần địa chỉ máy chủ "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Đăng nhập chưa hoàn tất. Hãy thử lại.</value></data>
 </root>
