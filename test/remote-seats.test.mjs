@@ -62,6 +62,32 @@ test('prepare: the same agent_launch args plus terminal target, folder, context 
   assert.deepEqual(theirs.privateEnv.names, ['BELLTEAM_MCP_TOKEN', ...GIT_NAMES])
 })
 
+test('prepare writes the project-scoped Ratchet hook for a Claude seat only, and a failed write never stops the launch', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'ratchet-e1-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const e1 = join(dir, 'harness-entries.json')
+  await writeFile(e1, JSON.stringify({ hooks: { claude: { PreToolUse: [{ matcher: 'Bash|Edit|Write|MultiEdit', hooks: [{ type: 'command', command: 'node /srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs hook claude' }] }] } } }))
+  const written = []
+  const run = async (args, { reason = null, ratchetEntries = e1 } = {}) => {
+    const { seats } = fixture()
+    seats.ratchetEntries = ratchetEntries
+    seats.terminals.connection.workspace = async () => ({ reason: null, workspaceRevision: '1'.repeat(16), botDir: { path: String.raw`C:\Users\quo\BellTeam\bots\bot-aaaa1111`, shared: String.raw`C:\Users\quo\BellTeam\shared`, ready: true } })
+    seats.terminals.connection.writeClaudeHooks = async request => { written.push(request); return { reason } }
+    return seats.prepare(bot, args, { harness: args.harness })
+  }
+  await run(launchArgs)
+  assert.equal(written.length, 1)
+  assert.deepEqual(written[0].terminalId, bot.terminalId)
+  assert.equal(written[0].hooks.PreToolUse[0].matcher, 'Bash|Edit|Write|MultiEdit')
+  assert.equal(written[0].hooks.PreToolUse[0].hooks[0].command, 'node "C:/Users/quo/BellTeam/shared/tools/ratchet-hook/bin/bellteam-ratchet.mjs" hook claude')
+  await run({ ...launchArgs, harness: 'codex-cli' })
+  await run(launchArgs, { ratchetEntries: join(dir, 'missing.json') })
+  assert.equal(written.length, 1, 'no hook write for Codex or without an E1 file')
+  const prepared = await run(launchArgs, { reason: 'TERMINAL_UNAVAILABLE' })
+  assert.equal(written.length, 2)
+  assert.ok(prepared.args.terminal, 'the launch inputs are still prepared')
+})
+
 test('remote Codex launch recomposes oversize context within the byte budget without changing the rules', async () => {
   const heading = '# Remote seat\n# Rules\n'
   const suffix = '\n# Member rules'
