@@ -311,7 +311,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     workspace: request => connection.workspace(request),
     docs: { sync: request => connection.docsSync(request) },
     tools: { mirror: request => connection.toolsMirror(request) },
-    project: { writeInstructions: request => connection.writeInstructions(request) },
+    project: { writeInstructions: request => connection.writeInstructions(request), writeClaudeHooks: request => connection.writeClaudeHooks(request) },
     folders: request => connection.folders(request),
     trust: { attest },
     connection,
