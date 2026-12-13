@@ -39,6 +39,6 @@ jobs:
       # Compose tests spawn a standalone `docker-compose`; the runner only ships the plugin binary, so it is mounted in.
       - run: |
           compose="$(docker info -f '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')"
-          docker run --rm --user 0 --entrypoint sh -e CI=true -e TEST_COMPOSE=/usr/local/bin/docker-compose \
+          docker run --rm --user 0 --entrypoint sh -e CI=true -e HOME=/tmp -e TEST_COMPOSE=/usr/local/bin/docker-compose \
             -v "$compose":/usr/local/bin/docker-compose:ro -v "$PWD":/work -w /work \
             ghcr.io/kitepon/bellteam-server:latest -c 'git config --global --add safe.directory /work && npm test'
