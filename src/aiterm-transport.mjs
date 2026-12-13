@@ -711,8 +711,8 @@ export class AitermTransport {
     } } }
   }
 
-  async wakeNow(bot, { setupTest = false, execution = null, membersLease, admissionCheck, sessionName = null, job = null, allowFreshAcp = true, priorObservation = undefined } = {}) {
-    if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job, allowFreshAcp, priorObservation }))
+  async wakeNow(bot, { setupTest = false, execution = null, membersLease, admissionCheck, sessionName = null, job = null, allowFreshAcp = true, priorObservation = undefined, afterPlainClose = false } = {}) {
+    if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job, allowFreshAcp, priorObservation, afterPlainClose }))
     this.membersAdmission.assertLease(membersLease)
     // a505d (memory-budget.md): the one place every cold launch and resume passes; a Lattice sweep prompt is refused here while memory is full.
     if (job) await this.refuseSweepUnderPressure(job)
@@ -819,7 +819,8 @@ export class AitermTransport {
       let codeModeSkipped = null, machineSkipped = null, baseCallerContext = null
       // delivery-details.md (BugHub 3beb1932-r11): a local hibernated record is resumed with its saved env names, so no env_vars are sent.
       let resumeSavedEnv = false
-      if (!isRemoteBot(bot) && !execution && !setupTest) {
+      // afterPlainClose: this delivery just closed the record without hibernating, so there is nothing to resume or observe.
+      if (!isRemoteBot(bot) && !execution && !setupTest && !afterPlainClose) {
         const seen = priorObservation !== undefined ? priorObservation : sharedObservation ?? await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version))
         resumeSavedEnv = seen?.exists === true && seen.state === 'hibernated' && seen.session_id === launchArgs.session_name
           && baseHarness(seen.harness) === baseHarness(launchArgs.harness)
@@ -2880,6 +2881,7 @@ export class AitermTransport {
               check()
               return this.wake(bot, { setupTest, membersLease: lease, admissionCheck: check, job: executionJob, priorObservation: observed })
             }
+            let plainClosed = false
             if (close) {
               process.stderr.write(`BellTeam Aiterm agent registration unavailable, restarting: ${bot.id}\n`)
               // delivery-details.md (kiro-launch-fail-rapi): a live CLI is hibernated so a failed launch never costs its conversation.
@@ -2894,11 +2896,11 @@ export class AitermTransport {
                   process.stderr.write(`BellTeam Aiterm: seat not hibernated, closing: ${bot.id}: ${aitermFailureCause(error).cause ?? 'unknown'}\n`)
                 }
               }
-              if (!hibernated) await this.changeSession(bot, 'pty_close', { session_id: session })
+              if (!hibernated) { await this.changeSession(bot, 'pty_close', { session_id: session }); plainClosed = true }
               await this.removeRetainedImages(bot.id)
             }
             check()
-            return this.wake(bot, { setupTest, membersLease: lease, admissionCheck: check, job: executionJob, ...(!close ? { priorObservation: observed } : {}) })
+            return this.wake(bot, { setupTest, membersLease: lease, admissionCheck: check, job: executionJob, ...(!close ? { priorObservation: observed } : plainClosed ? { afterPlainClose: true } : {}) })
           }, { membersLease })
           check()
           if (executionJob) executionJob.nativeSession = session
