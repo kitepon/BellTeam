@@ -1,5 +1,5 @@
 // Gemini page adapter over browser-gemini-tab's tab-scoped CDP handle (README §3).
-// shortcut: the selectors below are unverified against the live service (needs a logged-in owner profile); each is one constant, GEMINI_WEB_SELECTOR_BROKEN names the one that missed. Verify at gw10.
+// The selectors below are each one constant; GEMINI_WEB_SELECTOR_BROKEN names the one that missed. Input, send button and reply nodes were seen on the live service (gw10 probe).
 export const SEL = {
   input: 'rich-textarea .ql-editor, div[contenteditable="true"][role="textbox"]',
   send: 'button.send-button, button[aria-label*="送信"], button[aria-label*="Send"]',
@@ -71,7 +71,7 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
           for (const send of document.querySelectorAll(${q(SEL.send)})) {
             const r = send.getBoundingClientRect()
             if (send.offsetParent !== null && r.width > 0 && r.height > 0 && !send.disabled && send.getAttribute('aria-disabled') !== 'true' && !/disabled/u.test(String(send.className)))
-              return { x: r.left + r.width / 2, y: r.top + r.height / 2, inputLenBefore: len(), sendAria: send.getAttribute('aria-label'), sendClass: String(send.className) }
+              { const e = input.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, ex: e.left + e.width / 2, ey: e.top + e.height / 2, inputLenBefore: len(), sendAria: send.getAttribute('aria-label'), sendClass: String(send.className) } }
           }
           await new Promise(r => setTimeout(r, 200))
         }
@@ -85,15 +85,23 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
           await new Promise(r => setTimeout(r, 200))
         }
         return { inputLenBefore: ${prep.inputLenBefore}, inputLenAfter: len(), sendAria: ${q(prep.sendAria)}, sendClass: ${q(prep.sendClass)} } })()`) : null
-      // A synthetic click() is isTrusted:false and Gemini ignored it on turn 2 (gw10o): click and key with real input events from CDP.
-      const trusted = async () => { for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x: prep.x, y: prep.y, button: 'left', clickCount: 1 }) }
+      // Live CDP probe on turn 2 (gw10p): the pasted text and the send button are there, but even real CDP mouse input on the button does not submit.
+      // Clicking the composer and sending Enter (keyDown with text + keyUp, native code 13) does. So Enter is the main path and the button the second try.
+      const errs = {}
       const failed = d => d && typeof d === 'object' // the verify script answers null (or anything non-object) when submitted
+      const press = (x, y) => (async () => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 }) })()
       let diag
-      try { await trusted() } catch { await evaluate(`document.querySelector(${q(SEL.send)})?.click()`) } // shortcut: a CDP handle without Input.* falls back to the page click
+      try {
+        await cdp.send('Page.bringToFront') // a background tab ignores input
+        await press(prep.ex, prep.ey) // focus the composer with a real click
+        for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
+      } catch (e) { errs.keyErr = String(e?.message ?? e); await evaluate(`document.querySelector(${q(SEL.send)})?.click()`) } // shortcut: a handle without Input.* can only click from the page (isTrusted false, ignored on turn 2); no such handle exists today
       if (!failed(diag = await verify())) return
-      await evaluate(`document.querySelector(${q(SEL.input)})?.focus()`)
-      try { for (const type of ['rawKeyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }) } catch {}
+      try { await press(prep.x, prep.y) } catch (e) { errs.mouseErr = String(e?.message ?? e) }
       if (!failed(diag = await verify())) return
+      // One untruncated line for docker logs: the CDP errors and what the page shows at the button (gw10p).
+      const dom = await evaluate(`(() => { const c = document.querySelector(${q(SEL.input)}); return { topEl: document.elementFromPoint(${prep.x}, ${prep.y})?.outerHTML?.slice(0, 160), inputText: c?.innerText?.slice(0, 100), bodyTail: document.body?.innerText?.slice(-300) } })()`).catch(() => ({}))
+      console.warn('gemini-web: send not submitted', JSON.stringify({ ...errs, prep, ...dom }))
       throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'send not submitted ' + JSON.stringify(diag))
     },
     // Done when the stop button is gone and the last reply text has not changed for settleMs.
@@ -106,7 +114,7 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
         state = await read()
         if (state.login) return ''
         lastUrl = chatUrlOf(state.href) // send() moves the SPA to /app/<chatId>: remember it so the next turn reopens this chat
-        // A running stop button is a new reply too: a long chat can drop old reply nodes, so the count alone may never pass the baseline.
+        // A running stop button is a new reply too, whatever the node count (live: stop appears right after a submit).
         if (state.count <= baseline && !seenBusy && !state.busy) {
           if (!warned && Date.now() - start >= warnAfterMs) { warned = true; console.warn('gemini-web: no new reply yet ' + trace()) }
           await sleep(pollMs); continue // the new reply has not appeared yet
