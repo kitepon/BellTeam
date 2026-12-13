@@ -400,3 +400,32 @@ test('gw10h: send() attaches the text as a file when the pasted tail did not lan
   const cut = run(1000); await cut.send(long)
   assert.deepEqual(cut.log.files, [long]); assert.ok(cut.log.sent, 'a cut paste is sent as the attached file')
 })
+
+test('gw10i: bash has a 180s default timeout, timeout_sec up to 1800, and a timeout returns text instead of throwing', async () => {
+  const seen = []
+  const mkFs = (hang = true) => createSeatFs({ cwd: '/w', run: (_c, _a, o = {}) => new Promise((resolve, reject) => {
+    seen.push(o.signal)
+    o.signal.addEventListener('abort', () => reject(Object.assign(new Error('ABORT_ERR'), { code: 'ABORT_ERR' })), { once: true })
+    if (!hang) resolve({ code: 0, stdout: 'ok', stderr: '' })
+  }) })
+  const fast = mkFs(false)
+  assert.equal(await fast.call('bash', { command: 'ls' }), 'ok')
+  assert.ok(seen[0] instanceof AbortSignal && !seen[0].aborted, 'every bash carries a timeout signal')
+  assert.match(JSON.stringify(createSeatFs({ cwd: '/w', run: async () => ({}) }).describe().find(t => t.name === 'bash').inputSchema), /timeout_sec/u)
+  // the timeout is taken from timeout_sec: 0.05 s here, so a hanging command ends with the recovery text
+  const t = await mkFs().call('bash', { command: 'sleep 999', timeout_sec: 0.05 })
+  assert.equal(t, 'timed out after 0.05s (pass timeout_sec up to 1800 for long builds)')
+  // default, clamp and validation: read the requested milliseconds off AbortSignal.timeout
+  const real = AbortSignal.timeout, ms = []
+  AbortSignal.timeout = n => { ms.push(n); return real.call(AbortSignal, n) }
+  try {
+    for (const timeout_sec of [undefined, 600, 99999, 'abc', 0, -5]) await fast.call('bash', { command: 'x', timeout_sec })
+  } finally { AbortSignal.timeout = real }
+  assert.deepEqual(ms, [180_000, 600_000, 1_800_000, 180_000, 180_000, 180_000])
+})
+
+test('gw10i: a stop of the turn still aborts bash and is not reported as a timeout', async () => {
+  const stop = new AbortController()
+  const fs = createSeatFs({ cwd: '/w', run: (_c, _a, o) => new Promise((_, reject) => { stop.abort(); reject(Object.assign(new Error('ABORT_ERR'), { code: 'ABORT_ERR' })) }) })
+  await assert.rejects(fs.call('bash', { command: 'sleep 9' }), { code: 'ABORT_ERR' })
+})

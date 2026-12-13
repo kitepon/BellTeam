@@ -180,6 +180,7 @@ stateDiagram-v2
 
 `SeatFs` の二つの制限：
 - **Ratchet diagram-first**：CLI のフックに頼れないので、書き込みになり得る `bash` の前に `bellteam-ratchet.mjs` の `diagramIssue()` を直接呼び、指摘があれば実行せずその文面を返す。
+- **bash の時間切れ**：`bash` は任意の `timeout_sec`（既定 180、上限 1800。数でない・0 以下は 180、1800 超は 1800）を取る。`SeatFs` が `AbortSignal.timeout` を作り、turn の停止信号と合成して seat-process に渡す（プロセスグループごと終了）。時間切れで終わったら例外にせず `timed out after <N>s (pass timeout_sec up to 1800 for long builds)` を結果として返し、AI が続けられるようにする。停止ボタンによる中止は従来どおり turn を止める。
 - **fork 席**：turn の `mode: 'fork'` では `bash` を目録に載せず、読み取りツール（list_dir, find_files, grep, read_file, read_image）だけを出す。
 
 ## 6. 開発者環境限定（G2）：実行時ゲート
