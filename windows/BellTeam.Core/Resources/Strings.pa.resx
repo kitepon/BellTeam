@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>ਸਾਈਨ-ਇਨ ਨਤੀਜਾ ਵਾਪਸ ਨਹੀਂ ਆਇਆ।ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>ਸਾਈਨ ਇਨ ਨਹੀਂ ਹੋ ਸਕਿਆ ({0})।</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows ਫਾਇਰਵਾਲ ਪੁਸ਼ਟੀ ਮੰਗੇ ਤਾਂ ਮਨਜ਼ੂਰ ਕਰੋ।</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>ਇਹ ਐਪ ਵਰਤਣ ਲਈ ਕਿਸੇ ਗਾਹਕੀ ਵਾਲੇ iPhone, iPad, Mac ਜਾਂ Android ਡਿਵਾਈਸ ’ਤੇ ਸਾਈਨ ਇਨ ਮਗਰੋਂ ਦਿਖਿਆ QR ਕੋਡ ਸਕੈਨ ਕਰਨਾ ਲਾਜ਼ਮੀ ਹੈ।</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>ਇਸ ਐਪ ਦੀ ਵਰਤੋਂ ਲਈ, ਗਾਹਕੀ ਵਾਲੇ iPhone, iPad ਜਾਂ Android ਡਿਵਾਈਸ ’ਤੇ ਸਾਈਨ ਇਨ ਕਰਨ ਮਗਰੋਂ ਦਿਸਣ ਵਾਲਾ QR ਕੋਡ ਸਕੈਨ ਕਰੋ ਜਾਂ Mac ’ਤੇ ਗਾਹਕੀ ਵਾਲੀ ਐਪ ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨ ਮਗਰੋਂ ਦਿਸਣ ਵਾਲਾ ਸ਼ਾਮਲ ਹੋਣ ਦਾ ਕੋਡ ਪੇਸਟ ਕਰੋ ਅਤੇ ਮਨਜ਼ੂਰੀ ਦਿਓ।</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>ਜੇ ਤੁਸੀਂ ਪਹਿਲਾਂ ਹੀ ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ’ਤੇ ਵਰਤ ਰਹੇ ਹੋ, ਉਸੇ ਖਾਤੇ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ ਅਤੇ ਅਗਲਾ QR ਵਰਤ ਰਹੇ ਡਿਵਾਈਸ ਦੇ ਕੈਮਰੇ ਨਾਲ ਸਕੈਨ ਕਰੋ।</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>ਡਿਵਾਈਸ ਬਦਲਦਿਆਂ ਇਸਨੂੰ ਨਵਾਂ ਮੁੱਖ ਬਣਾਓ (ਜਦੋਂ ਮੌਜੂਦਾ ਮੁੱਖ ਡਿਵਾਈਸ ਹਾਲੇ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>ਵਾਪਸ</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ਅਗਲਾ ਨਵੀਨੀਕਰਨ ਨਹੀਂ ਹੋਵੇਗਾ। {0} ਤੱਕ ਵਰਤ ਸਕਦੇ ਹੋ।</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>ਇਸ ਐਪ ਲਈ ਗਾਹਕੀ ਲਾਜ਼ਮੀ ਹੈ। ਮੁਫ਼ਤ ਵਰਤਣ ਲਈ ਜਨਤਕ ਸਰੋਤ ਕੋਡ ਤੋਂ ਖੁਦ ਬਣਾਇਆ ਸੰਸਕਰਣ ਵਰਤੋ।</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>ਮਹੀਨਾ 980 ਯੇਨ (ਟੈਕਸ ਸਮੇਤ)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>ਖਰੀਦੋ</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>ਮੁਫ਼ਤ ਮਿਆਦ ਚੱਲ ਰਹੀ ਹੈ।</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਖਰੀਦ ਨਹੀਂ ਸਕਦੇ। {0} ਤੋਂ ਖਰੀਦੀ ਗਾਹਕੀ ਵੀ ਇਸੇ ਸਰਵਰ ਨਾਲ ਇਸ ਐਪ ਵਿੱਚ ਵਰਤੀ ਜਾ ਸਕਦੀ ਹੈ।</value></data>

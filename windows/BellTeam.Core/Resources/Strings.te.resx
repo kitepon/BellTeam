@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>సైన్-ఇన్ ఫలితం రాలేదు. మళ్లీ ప్రయత్నించండి.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>సైన్ ఇన్ కాలేదు ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows ఫైర్‌వాల్ నిర్ధారణ కనిపిస్తే అనుమతించండి.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>ఈ యాప్‌ను ఉపయోగించాలంటే, సబ్‌స్క్రిప్షన్ ఉన్న iPhone, iPad, Mac లేదా Android పరికరంలో సైన్ ఇన్ తర్వాత కనిపించే QR కోడ్‌ను స్కాన్ చేయాలి.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>ఈ యాప్‌ను ఉపయోగించడానికి, సబ్‌స్క్రిప్షన్ ఉన్న iPhone, iPad లేదా Android పరికరంలో సైన్ ఇన్ చేసిన తర్వాత కనిపించే QR కోడ్‌ను స్కాన్ చేయండి లేదా సబ్‌స్క్రిప్షన్ ఉన్న Mac యాప్‌లో సైన్ ఇన్ చేసిన తర్వాత కనిపించే చేరిక కోడ్‌ను అతికించి ఆమోదించండి.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>ఇప్పటికే మరో పరికరంలో ఉపయోగిస్తుంటే, అదే ఖాతాతో సైన్ ఇన్ చేసి, తర్వాత కనిపించే QR కోడ్‌ను వాడుతున్న పరికరం కెమెరాతో స్కాన్ చేయండి.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>పరికరం మార్చేటప్పుడు, దీన్ని కొత్త ప్రధాన పరికరంగా చేయి (ప్రస్తుత ప్రధాన పరికరం అందుబాటులో ఉన్నప్పుడే)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>వెనక్కి</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>తదుపరి పునరుద్ధరణ లేదు. {0} వరకు వాడవచ్చు.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>ఈ యాప్‌కు సబ్‌స్క్రిప్షన్ అవసరం. ఉచితంగా వాడాలంటే, ప్రచురించిన సోర్స్ కోడ్ నుంచి మీరే బిల్డ్ చేసినదాన్ని వాడండి.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>నెలకు 980 యెన్ (పన్నుతో)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>కొనుగోలు</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>ఉచిత ట్రయల్‌లో ఉంది.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>ఈ పరికరంలో కొనలేరు. {0}లో కొన్న సబ్‌స్క్రిప్షన్‌ను కూడా ఇదే సర్వర్‌లో ఈ యాప్‌కు వాడవచ్చు.</value></data>

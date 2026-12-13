@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>ไม่ได้รับผลการลงชื่อเข้าใช้ โปรดลองอีกครั้ง</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>ลงชื่อเข้าใช้ไม่ได้ ({0})</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>หาก Windows ถามเรื่องไฟร์วอลล์ โปรดอนุญาต</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>หากต้องการใช้แอปนี้ ต้องสแกนรหัส QR ที่แสดงหลังลงชื่อเข้าใช้บนอุปกรณ์ที่สมัครใช้บริการแล้ว เช่น iPhone, iPad, Mac หรือ Android</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>หากต้องการใช้แอปนี้ ให้สแกนรหัส QR ที่แสดงหลังลงชื่อเข้าใช้บน iPhone, iPad หรือ Android ที่สมัครสมาชิกแล้ว หรือวางรหัสเข้าร่วมที่แสดงหลังลงชื่อเข้าใช้แอปบน Mac ที่สมัครสมาชิกแล้ว จากนั้นกดอนุมัติ</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>หากใช้งานบนอุปกรณ์อื่นอยู่แล้ว ให้ลงชื่อเข้าใช้ด้วยบัญชีเดียวกัน แล้วใช้กล้องของอุปกรณ์ที่ใช้อยู่สแกนรหัส QR ที่จะแสดงถัดไป</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>เมื่อเปลี่ยนเครื่อง ให้เครื่องนี้เป็นอุปกรณ์หลักเครื่องใหม่ (ขณะที่อุปกรณ์หลักปัจจุบันยังใช้ได้)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>กลับ</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>จะไม่ต่ออายุ ใช้ได้ถึง {0}</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>แอปนี้ต้องสมัครสมาชิก หากต้องการใช้ฟรี โปรดใช้เวอร์ชันที่คุณบิลด์เองจากซอร์สโค้ดสาธารณะ</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 เยน/เดือน (รวมภาษี)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>ซื้อ</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>อยู่ในช่วงทดลองใช้ฟรี</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>ซื้อบนอุปกรณ์นี้ไม่ได้ การสมัครสมาชิกที่ซื้อผ่าน {0} ก็ใช้กับแอปนี้บนเซิร์ฟเวอร์เดียวกันได้</value></data>

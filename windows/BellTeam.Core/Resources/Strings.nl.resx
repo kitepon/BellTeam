@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Er kwam geen aanmeldresultaat terug. Probeer opnieuw.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Aanmelden mislukt ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Als Windows om firewalltoegang vraagt, sta die dan toe.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Om deze app te gebruiken, moet je de QR-code die na het aanmelden verschijnt, scannen met een geabonneerde iPhone, iPad, Mac, Android enz.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Om deze app te gebruiken, scan je de QR-code die na het inloggen op een iPhone, iPad of Android-apparaat met abonnement verschijnt, of plak je de deelnamecode die na het inloggen in de Mac-app met abonnement verschijnt. Bevestig daarna.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Gebruik je BellTeam al op een ander apparaat, meld je dan aan met hetzelfde account en scan de volgende QR-code met de camera van dat apparaat.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Bij overstap dit apparaat als nieuw hoofdapparaat instellen (zolang het huidige nog werkt)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Terug</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Wordt niet verlengd. Te gebruiken tot {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Voor deze app is een abonnement nodig. Bouw de app zelf vanuit de openbare broncode om hem gratis te gebruiken.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>¥ 980/maand (incl. btw)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Kopen</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Gratis periode actief.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Kopen kan niet op dit apparaat. Een via {0} gekocht abonnement werkt ook met deze app op dezelfde server.</value></data>

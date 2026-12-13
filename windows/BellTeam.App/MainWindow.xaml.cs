@@ -674,7 +674,7 @@ public partial class MainWindow : Window, IInspectorHost
             StartupPhase.Checking => new StartupOpeningView(),
             // A manual retry keeps this page (the automatic path) so 「接続しています…」 shows instead of the opening view.
             StartupPhase.Failure => new StartupFailureView(message, Uri.TryCreate(lastAddress ?? model.Server, UriKind.Absolute, out var server) ? server.Host : null, () => ConnectAsync(lastAddress ?? model.Server, true, true), OpenConnectionSettings, () => (ConfirmServerChange ?? AskServerChange)()),
-            StartupPhase.Account => new AccountGateView(AccountStore.Local, ConnectFromAccount),
+            StartupPhase.Account => new AccountGateView(AccountStore.Local, ConnectFromAccount, () => _ = DeleteAccountAsync()),
             StartupPhase.Setup => new ServerSetupView(ConnectToAddress, ShowServerGuide, model.Server),
                         StartupPhase.SignIn => model.SessionLoginRequired ? new ServerCodeView(SubmitCodeAsync, OpenConnectionSettings) : new LoginView(OpenLoginSheet),
             _ => new OnboardingView(new SetupApi(model.Management.Api), setup!, CompleteOnboardingAsync, OpenConnectionSettings, model.ConnectionToken)
@@ -711,10 +711,17 @@ public partial class MainWindow : Window, IInspectorHost
         try
         {
             await model.ConnectAsync(address);
+            if (generation == connectGeneration && model.Connected && await RevokedAsync(address)) { ShowAccount(); return; }
             await EnterAsync(generation, openLogin, null);
         }
         catch (ArgumentException error) { if (generation == connectGeneration) ShowStartup(StartupPhase.Failure, UserError.Text(error)); }
         finally { if (generation == connectGeneration) connecting = false; }
+    }
+    // F9: the parent's 「ほかの端末をサインアウト」 reaches this PC through the server's key registry; a failed read here says nothing about the pass (traced, not acted on).
+    private async Task<bool> RevokedAsync(string address)
+    {
+        try { return await DeviceRegistration.SyncAsync(AccountStore.Local, new Uri(address), new System.Net.Http.HttpClientHandler { AllowAutoRedirect = false, CookieContainer = access?.Cookies ?? new System.Net.CookieContainer() }, CancellationToken.None); }
+        catch (Exception error) when (error is System.Net.Http.HttpRequestException or Kitepon.LoginBilling.Desktop.LoginBillingException or TaskCanceledException or System.IO.IOException) { System.Diagnostics.Trace.TraceWarning("device registry sync failed: " + error.Message); return false; }
     }
     private async Task EnterAsync(int generation, bool openLogin, SetupState? known)
     {

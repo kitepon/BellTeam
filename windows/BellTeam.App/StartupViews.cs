@@ -35,7 +35,7 @@ internal static class EmbeddedAsset
 internal static class MacUi
 {
     private static SolidColorBrush Solid(string hex) { var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); brush.Freeze(); return brush; }
-    public static readonly Brush Ink = Solid("#21293D"), Muted = Solid("#787D91"), Secondary = Solid("#8A8A8E"), Violet = Solid("#6147D4"), ProminentFill = Solid("#5642C9"), Red = Solid("#FF3B30"), Line = Solid("#E5E3F0"), ButtonFill = Solid("#E4E3E8");
+    public static readonly Brush Ink = Solid("#21293D"), Muted = Solid("#5F6479"), Secondary = Solid("#636366"), Violet = Solid("#6147D4"), ProminentFill = Solid("#5642C9"), Red = Solid("#D70015"), Line = Solid("#E5E3F0"), ButtonFill = Solid("#E4E3E8");
     public static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
     private const string Namespaces = "xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"";
     // A template belongs to the thread that parsed it, so each UI thread keeps its own.
@@ -122,7 +122,7 @@ internal sealed class StartupOpeningView : StartupBackdrop
     {
         var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         stack.Children.Add(new Spinner { Width = 20, Height = 20, Stroke = MacUi.Secondary, HorizontalAlignment = HorizontalAlignment.Center });
-        stack.Children.Add(MacUi.Text(AppStrings.StartupViews_StartupOpeningView_1, 11, MacUi.Secondary, margin: new Thickness(0, 8, 0, 0)));
+        stack.Children.Add(MacUi.Text(AppStrings.StartupViews_StartupOpeningView_1, 12, MacUi.Secondary, margin: new Thickness(0, 8, 0, 0)));
         Children.Add(stack);
     }
 }
@@ -178,7 +178,7 @@ internal sealed class ServerSetupView : StartupBackdrop
     private readonly Action<string> connect;
     private readonly Func<CancellationToken, Task<bool>> probeLocalServer;
     private readonly TextBox address = new() { Style = null, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center };
-    private readonly TextBlock error = MacUi.Text("", 10, MacUi.Red, margin: new Thickness(0, 22, 0, 0));
+    private readonly TextBlock error = MacUi.Text("", 12, MacUi.Red, margin: new Thickness(0, 22, 0, 0));
     private readonly Border localCard;
     private CancellationTokenSource? probeCts;
     public string Address { get => address.Text; set => address.Text = value; }
@@ -195,14 +195,14 @@ internal sealed class ServerSetupView : StartupBackdrop
         column.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_2, 13, MacUi.Muted, margin: new Thickness(0, 22, 0, 0)));
         var guide = new Grid(); guide.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); guide.ColumnDefinitions.Add(new ColumnDefinition()); guide.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var box = MacUi.Glyph("", 17); box.Margin = new Thickness(0, 0, 16, 0); guide.Children.Add(box);
-        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; words.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_3, 13, MacUi.Ink, FontWeights.Bold)); words.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_4, 11, MacUi.Ink, margin: new Thickness(0, 6, 0, 0)));
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; words.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_3, 13, MacUi.Ink, FontWeights.Bold)); words.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_4, 12, MacUi.Ink, margin: new Thickness(0, 6, 0, 0)));
         Grid.SetColumn(words, 1); guide.Children.Add(words);
         var chevron = MacUi.Glyph("", 12); Grid.SetColumn(chevron, 2); guide.Children.Add(chevron);
         var guideButton = MacUi.Bare(MacUi.Card(guide, new Thickness(20)), openGuide, AppStrings.StartupViews_ServerSetupView_3); guideButton.Margin = new Thickness(0, 22, 0, 0);
         System.Windows.Automation.AutomationProperties.SetAutomationId(guideButton, "server-installation-guide"); column.Children.Add(guideButton);
         var localContent = new StackPanel();
         localContent.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_LocalFound, 13, MacUi.Ink, FontWeights.Bold));
-        localContent.Children.Add(MacUi.Text(LocalDefaultUrl, 11, MacUi.Muted, margin: new Thickness(0, 4, 0, 12)));
+        localContent.Children.Add(MacUi.Text(LocalDefaultUrl, 12, MacUi.Muted, margin: new Thickness(0, 4, 0, 12)));
         var localBtn = MacUi.Prominent(AppStrings.StartupViews_ServerSetupView_LocalConnect, () => { address.Text = LocalDefaultUrl; Continue(); });
         System.Windows.Automation.AutomationProperties.SetAutomationId(localBtn, "server-local-connect");
         localContent.Children.Add(localBtn);
@@ -261,7 +261,7 @@ internal sealed class ServerCodeView : StartupBackdrop
 {
     private readonly Func<string, Task<string?>> submit;
     private readonly TextBox code = new() { Style = null, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center };
-    private readonly TextBlock error = MacUi.Text("", 10, MacUi.Red, margin: new Thickness(0, 22, 0, 0));
+    private readonly TextBlock error = MacUi.Text("", 12, MacUi.Red, margin: new Thickness(0, 22, 0, 0));
     private bool busy;
     public string Code { get => code.Text; set => code.Text = value; }
     public string? ErrorText => error.Visibility == Visibility.Visible ? error.Text : null;
@@ -303,7 +303,7 @@ internal sealed class ServerGuideView : ScrollViewer
     private readonly Action<Uri> open;
     private readonly Button copyRequest;
     private readonly Button copyGuide;
-    private readonly TextBlock failure = MacUi.Text("", 10, MacUi.Red, margin: new Thickness(0, 8, 0, 0));
+    private readonly TextBlock failure = MacUi.Text("", 12, MacUi.Red, margin: new Thickness(0, 8, 0, 0));
     public string CopyRequestLabel => (string)System.Windows.Automation.AutomationProperties.GetName(copyRequest);
     public ServerGuideView(Action<string>? copy = null, Action<Uri>? open = null)
     {
@@ -344,7 +344,7 @@ internal sealed class ServerGuideView : ScrollViewer
 // Mac LoginView.
 internal sealed class LoginView : StartupBackdrop
 {
-    private readonly TextBlock error = MacUi.Text("", 10, MacUi.Red, margin: new Thickness(0, 8, 0, 0));
+    private readonly TextBlock error = MacUi.Text("", 12, MacUi.Red, margin: new Thickness(0, 8, 0, 0));
     public LoginView(Action openLogin)
     {
         error.Visibility = Visibility.Collapsed; error.TextAlignment = TextAlignment.Center;
@@ -365,7 +365,7 @@ internal sealed class LoginView : StartupBackdrop
         var arrow = MacUi.Glyph("", 15, Brushes.White); arrow.HorizontalAlignment = HorizontalAlignment.Right; row.Children.Add(lockIcon); row.Children.Add(text); row.Children.Add(arrow);
         var fill = new Border { Child = row, Background = MacUi.ProminentFill, CornerRadius = new CornerRadius(20), Padding = new Thickness(23, 0, 23, 0), Effect = new DropShadowEffect { Color = Color.FromRgb(0x61, 0x47, 0xD4), Opacity = 0.22, BlurRadius = 16, ShadowDepth = 8, Direction = 270 } };
         bottom.Children.Add(MacUi.Bare(fill, openLogin, AppStrings.StartupViews_LoginView_2));
-        var caption = MacUi.Text(AppStrings.StartupViews_LoginView_4, 10, MacUi.Muted, margin: new Thickness(0, 18, 0, 0)); caption.TextAlignment = TextAlignment.Center; bottom.Children.Add(caption);
+        var caption = MacUi.Text(AppStrings.StartupViews_LoginView_4, 12, MacUi.Muted, margin: new Thickness(0, 18, 0, 0)); caption.TextAlignment = TextAlignment.Center; bottom.Children.Add(caption);
         bottom.Children.Add(error); frame.Children.Add(bottom); Children.Add(frame);
     }
     public void ShowError(string message) { error.Text = message; error.Visibility = Visibility.Visible; }

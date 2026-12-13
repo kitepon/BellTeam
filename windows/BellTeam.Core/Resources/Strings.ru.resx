@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Результат входа не получен. Повторите попытку.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Не удалось войти ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Если Windows запросит доступ через брандмауэр, разрешите его.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Чтобы использовать приложение, отсканируйте QR-код, появившийся после входа на устройстве с подпиской: iPhone, iPad, Mac, Android и т. п.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Чтобы использовать приложение, отсканируйте QR-код, который появится после входа на iPhone, iPad или устройстве Android с активной подпиской, либо вставьте код присоединения, который появится после входа в приложение с активной подпиской на Mac, и подтвердите действие.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Если вы уже используете BellTeam на другом устройстве, войдите в ту же учётную запись, затем отсканируйте появившийся QR-код камерой используемого устройства.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>При смене устройства сделать это устройство новым родительским (пока доступно текущее родительское)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Назад</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Продления не будет. Доступно до {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Для этого приложения нужна подписка. Чтобы пользоваться бесплатно, самостоятельно соберите его из открытого исходного кода.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 иен в месяц, с налогом</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Купить</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Идёт бесплатный период.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Покупка на этом устройстве недоступна. Подписку, купленную в {0}, можно использовать с этим приложением на том же сервере.</value></data>

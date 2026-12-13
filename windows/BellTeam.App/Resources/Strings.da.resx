@@ -1115,6 +1115,10 @@ Jeg vil gerne sætte det op</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Den planlagte opgave »{0}« slettes. Tidligere resultater bevares. Opgaven kan ikke gendannes.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Brugsvilkår</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Drift: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Fortsæt uden abonnement (chat med guiden, visning og eksport er gratis)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Brugsvilkår</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Privatlivspolitik</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam kræver din egen Docker-server og en AI-konto, f.eks. hos Claude eller Codex. Tjek det, før du tilmelder dig.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Køb foretages i App Store eller Google Play. Du kan se automatisk fornyelse og opsige abonnementet under abonnementer i den butik, hvor du købte det.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Indsæt linket fra forælderens enhed her</value></data>

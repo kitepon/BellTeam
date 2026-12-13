@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Inget svar kom från inloggningen. Försök igen.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Kunde inte logga in ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Tillåt åtkomst om Windows-brandväggen frågar.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>För att använda appen måste du skanna QR-koden som visas efter inloggning på en prenumererad enhet, t.ex. iPhone, iPad, Mac eller Android.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>För att använda appen ska du skanna QR-koden som visas efter inloggning på en iPhone, iPad eller Android-enhet med aktiv prenumeration, eller klistra in anslutningskoden som visas efter inloggning i Mac-appen med aktiv prenumeration och sedan godkänna.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Om du redan använder BellTeam på en annan enhet, logga in med samma konto och skanna nästa QR-kod med kameran på enheten du redan använder.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Gör den här enheten till ny huvudenhet vid enhetsbyte (medan den nuvarande huvudenheten fungerar)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Tillbaka</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Förnyas inte. Kan användas till {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Den här appen kräver en prenumeration. Använd den gratis genom att själv bygga den från den publicerade källkoden.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 yen/mån. (inkl. moms)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Köp</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Gratisperioden pågår.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Köp kan inte göras på den här enheten. En prenumeration köpt via {0} kan också användas i appen med samma server.</value></data>

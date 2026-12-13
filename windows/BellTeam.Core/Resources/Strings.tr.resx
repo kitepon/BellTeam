@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Oturum açma sonucu alınamadı. Yeniden deneyin.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Oturum açılamadı ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows güvenlik duvarı sorarsa izin verin.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Bu uygulamayı kullanmak için aboneliği olan iPhone, iPad, Mac veya Android cihazda oturum açtıktan sonra gösterilen QR kodunu taramanız gerekir.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Bu uygulamayı kullanmak için aboneliğinizin olduğu iPhone, iPad veya Android cihazda oturum açınca görünen QR kodunu tarayın ya da aboneliğinizin olduğu Mac uygulamasında oturum açınca görünen katılım kodunu yapıştırın ve onaylayın.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Başka bir cihazda zaten kullanıyorsanız aynı hesapla oturum açın, ardından gösterilen QR kodunu kullandığınız cihazın kamerasıyla tarayın.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Cihaz değiştirirken bunu yeni ana cihaz yap (mevcut ana cihaz kullanılabilirken)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Geri</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Yenilenmeyecek. {0} tarihine kadar kullanılabilir.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Bu uygulama abonelik gerektirir. Ücretsiz kullanmak için yayımlanan kaynak koddan kendiniz derleyin.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>Aylık 980 yen (vergi dâhil)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Satın al</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Ücretsiz deneme sürüyor.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Bu cihazda satın alınamaz. {0} üzerinden alınan abonelik de aynı sunucuda bu uygulamayla kullanılabilir.</value></data>

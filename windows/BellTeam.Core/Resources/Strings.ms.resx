@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Hasil log masuk tidak diterima. Cuba lagi.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Tidak dapat log masuk ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Jika pengesahan Windows Firewall muncul, benarkannya.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Untuk menggunakan aplikasi ini, imbas kod QR yang dipaparkan selepas log masuk pada peranti yang sudah melanggan, seperti iPhone, iPad, Mac atau Android.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Untuk menggunakan aplikasi ini, imbas kod QR yang dipaparkan selepas log masuk pada iPhone, iPad atau Android dengan langganan aktif, atau tampal kod penyertaan yang dipaparkan selepas log masuk ke aplikasi Mac dengan langganan aktif, kemudian beri kelulusan.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Jika anda sudah menggunakannya pada peranti lain, log masuk dengan akaun yang sama, kemudian imbas kod QR seterusnya menggunakan kamera peranti tersebut.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Jadikan peranti ini induk baharu semasa menukar peranti (selagi peranti induk semasa masih boleh digunakan)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Kembali</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Tiada pembaharuan seterusnya. Boleh digunakan hingga {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Aplikasi ini memerlukan langganan. Untuk menggunakannya secara percuma, bina sendiri daripada kod sumber awam.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>¥980/bulan (termasuk cukai)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Beli</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Dalam tempoh percuma.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Pembelian tidak tersedia pada peranti ini. Langganan yang dibeli melalui {0} juga boleh digunakan dalam aplikasi ini pada pelayan yang sama.</value></data>

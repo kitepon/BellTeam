@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>No s'ha rebut el resultat de l'inici de sessió. Torneu-ho a provar.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>No s'ha pogut iniciar sessió ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Si el tallafoc de Windows demana confirmació, permeteu-ho.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Per utilitzar aquesta aplicació, heu d'escanejar el codi QR que es mostra després d'iniciar sessió en un dispositiu amb subscripció, com ara un iPhone, iPad, Mac o Android.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Per utilitzar aquesta aplicació, escaneja el codi QR que apareix en iniciar sessió en un iPhone, iPad o dispositiu Android amb subscripció, o enganxa el codi d’accés que apareix en iniciar sessió a l’aplicació de Mac amb subscripció, i aprova la sol·licitud.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Si ja el feu servir en un altre dispositiu, inicieu sessió amb el mateix compte i escanegeu el codi QR següent amb la càmera del dispositiu que ja feu servir.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Fer d'aquest dispositiu el nou pare en canviar de dispositiu (mentre el pare actual encara funcioni)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Enrere</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>No es renovarà. La podeu usar fins al {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Aquesta aplicació requereix una subscripció. Per usar-la de franc, compileu-la des del codi font públic.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/mes (impostos inclosos)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Compra</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Període gratuït actiu.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>No podeu comprar des d'aquest dispositiu. També podeu usar en aquesta aplicació una subscripció comprada a {0} amb el mateix servidor.</value></data>

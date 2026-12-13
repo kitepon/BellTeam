@@ -1115,6 +1115,10 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>அட்டவணை «{0}» நீக்கப்படும். ஏற்கெனவே கிடைத்த முடிவுகள் அப்படியே இருக்கும். இந்த அட்டவணையை மீட்க முடியாது.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>பயன்பாட்டு விதிமுறைகள்</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>நிர்வாகம்: kitepon.dev　தொடர்பு: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>சந்தா இல்லாமல் தொடரவும் (வழிகாட்டியுடன் உரையாடல், பார்வையிடல், ஏற்றுமதி இலவசம்)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>பயன்பாட்டு விதிமுறைகள்</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>தனியுரிமைக் கொள்கை</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>ஆதரவு</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam பயன்படுத்த, நீங்களே அமைத்த Docker சேவையகமும் உங்கள் சொந்த AI கணக்கும் (Claude, Codex போன்றவை) தேவை. பதிவுசெய்யும் முன் இவை உள்ளதா எனச் சரிபார்க்கவும்.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>App Store அல்லது Google Play வழியாக வாங்கலாம். தானியங்குப் புதுப்பிப்பைப் பார்க்கவும் சந்தாவை ரத்துசெய்யவும், வாங்கிய ஸ்டோரில் சந்தா மேலாண்மையைத் திறக்கவும்.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>பெற்றோரின் சாதனத்தில் கிடைத்த இணைப்பை இங்கே ஒட்டவும்</value></data>

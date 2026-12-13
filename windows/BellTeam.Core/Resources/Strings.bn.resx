@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>সাইন-ইনের ফল পাওয়া যায়নি।আবার চেষ্টা করুন।</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>সাইন ইন করা যায়নি ({0})।</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows ফায়ারওয়ালের অনুমতি চাইলে অনুমোদন করুন।</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>এই অ্যাপ ব্যবহার করতে iPhone, iPad, Mac বা Android-এর মতো সাবস্ক্রিপশনযুক্ত ডিভাইসে সাইন ইন করার পর দেখানো QR কোড স্ক্যান করতে হবে।</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>এই অ্যাপটি ব্যবহার করতে, সক্রিয় সাবস্ক্রিপশনসহ iPhone, iPad বা Android ডিভাইসে সাইন ইন করার পর দেখানো QR কোড স্ক্যান করুন অথবা Mac-এ সক্রিয় সাবস্ক্রিপশনসহ অ্যাপে সাইন ইন করার পর দেখানো যোগদানের কোড পেস্ট করে অনুমোদন দিন।</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>অন্য ডিভাইসে আগে থেকেই ব্যবহার করলে, একই অ্যাকাউন্টে সাইন ইন করুন।তারপর দেখানো QR কোডটি ব্যবহৃত ডিভাইসের ক্যামেরা দিয়ে স্ক্যান করুন।</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>ডিভাইস বদলে এটিকে নতুন প্যারেন্ট করুন (বর্তমান প্যারেন্টটি সচল থাকতেই)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>ফিরুন</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>আর নবায়ন হবে না। {0} পর্যন্ত ব্যবহার করা যাবে।</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>এই অ্যাপের জন্য সাবস্ক্রিপশন প্রয়োজন। বিনামূল্যে ব্যবহার করতে প্রকাশিত সোর্স কোড থেকে নিজে বিল্ড করুন।</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>মাসে 980 ইয়েন (করসহ)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>কিনুন</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>বিনামূল্যের মেয়াদ চলছে।</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>এই ডিভাইসে কেনা যাবে না। {0}-এ কেনা সাবস্ক্রিপশনও একই সার্ভারে এই অ্যাপে ব্যবহার করা যাবে।</value></data>

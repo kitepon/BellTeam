@@ -22,7 +22,7 @@ $taskCsproj = (& git -C $taskRepository show "${taskSha}:windows/BellTeam.App/Be
 $taskVersion = [regex]::Match($taskCsproj, '<Version>(.*?)</Version>').Groups[1].Value
 if (!$taskVersion) { throw 'csprojの版を読めませんでした。' }
 $taskRepo = 'kitepon/BellTeam'
-$taskNotes = "BellTeam Windows app $taskVersion from $taskSha. Install or update (PowerShell 7): Invoke-WebRequest https://github.com/$taskRepo/releases/download/windows-app/install-windows.ps1 -OutFile $env:TEMP\install-bellteam.ps1; pwsh -NoProfile -File $env:TEMP\install-bellteam.ps1"
+$taskNotes = "BellTeam Windows app $taskVersion from $taskSha. Install or update (PowerShell 7): Invoke-WebRequest https://github.com/$taskRepo/releases/download/windows-app/install-windows.ps1 -OutFile `$env:TEMP\install-bellteam.ps1; pwsh -NoProfile -File `$env:TEMP\install-bellteam.ps1"
 & gh release view windows-app --repo $taskRepo *> $null
 if ($LASTEXITCODE -eq 0) {
     & gh api -X PATCH "repos/$taskRepo/git/refs/tags/windows-app" -f sha=$taskSha -F force=true | Out-Null

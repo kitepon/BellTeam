@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>O resultado do login não retornou. Tente novamente.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Não foi possível entrar ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Se o Firewall do Windows pedir confirmação, permita.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Para usar este app, leia o código QR exibido após entrar em um dispositivo com assinatura, como iPhone, iPad, Mac ou Android.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Para usar este aplicativo, escaneie o código QR exibido após entrar em um iPhone, iPad ou Android com assinatura ativa ou cole o código de participação exibido após entrar no app do Mac com assinatura ativa e confirme.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Se já usa em outro dispositivo, entre com a mesma conta e leia o próximo código QR com a câmera do dispositivo em uso.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Ao trocar de aparelho, tornar este o novo principal (enquanto o principal atual estiver disponível)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Voltar</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Não haverá renovação. Você pode usar até {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Este app exige uma assinatura. Para usá-lo grátis, compile sua própria versão com o código-fonte público.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>¥980/mês (impostos inclusos)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Comprar</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Período grátis ativo.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Não é possível comprar neste dispositivo. Uma assinatura comprada em {0} também pode ser usada neste app com o mesmo servidor.</value></data>

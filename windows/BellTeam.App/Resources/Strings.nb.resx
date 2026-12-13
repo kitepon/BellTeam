@@ -1115,6 +1115,10 @@ Jeg vil sette opp dette</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Planen «{0}» slettes. Tidligere resultater beholdes, men slettingen kan ikke angres.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Bruksvilkår</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Drift: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Fortsett uten abonnement (chat med veilederen, visning og eksport er gratis)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Bruksvilkår</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Personvernerklæring</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Brukerstøtte</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>For å bruke BellTeam trenger du en Docker-server du har satt opp selv, og en egen AI-konto, for eksempel hos Claude eller Codex. Sjekk dette før du registrerer deg.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Kjøp skjer i App Store eller Google Play. Du kan sjekke automatisk fornyelse og si opp abonnementet i abonnementsinnstillingene i butikken der du kjøpte det.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Lim inn lenken du mottok på foreldreenheten.</value></data>

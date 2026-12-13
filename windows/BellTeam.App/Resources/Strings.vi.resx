@@ -1115,6 +1115,10 @@ Muốn cài cái này</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Lịch «{0}» sẽ bị xóa vĩnh viễn. Các kết quả đã có vẫn được giữ.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Điều khoản sử dụng</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Vận hành: kitepon.dev　Liên hệ: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Tiếp tục không đăng ký (miễn phí trò chuyện với trợ lý hướng dẫn, xem và xuất dữ liệu)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Điều khoản sử dụng</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Chính sách quyền riêng tư</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Hỗ trợ</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Để dùng BellTeam, bạn cần có máy chủ Docker do bạn tự chuẩn bị và tài khoản AI của mình (như Claude hoặc Codex). Hãy kiểm tra trước khi đăng ký.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Bạn có thể mua qua App Store hoặc Google Play. Để kiểm tra gia hạn tự động hoặc hủy gói đăng ký, hãy vào mục quản lý gói đăng ký ở cửa hàng đã mua.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Dán vào đây liên kết nhận được trên thiết bị chính</value></data>

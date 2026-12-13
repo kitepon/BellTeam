@@ -1115,6 +1115,10 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Raspored „{0}” bit će izbrisan. Dosadašnji rezultati ostaju. Brisanje je nepovratno.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Uvjeti korištenja</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Pružatelj usluge: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Nastavi bez pretplate (razgovor s vodičem, pregled i izvoz su besplatni)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Uvjeti korištenja</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Pravila privatnosti</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Podrška</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Za BellTeam trebate vlastiti Docker poslužitelj i račun za AI (npr. Claude ili Codex). Provjerite to prije registracije.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Kupnja se obavlja u trgovini App Store ili Google Play. Automatsku obnovu možete provjeriti, a pretplatu otkazati u postavkama pretplate u trgovini u kojoj ste kupili.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Ovdje zalijepite poveznicu primljenu na nadređenom uređaju</value></data>

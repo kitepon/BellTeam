@@ -58,7 +58,6 @@ public static class SubscriptionText
     // a485/a486 7e (Owner 2026-11-22): shown instead of the native app when the server's entitlement is "none"; there is no browser version.
     public static string Paywall  => CoreStrings.Subscription_Paywall_1;
     public static string Start  => CoreStrings.Subscription_Start_1;
-    public static string Price  => CoreStrings.Subscription_Price_1;
     public static string FreeMonth  => CoreStrings.Subscription_FreeMonth_1;
     public static string Unavailable(string store) => CoreStrings.Subscription_Unavailable_1(store);
     public static string Active(string store) => CoreStrings.Subscription_Active_1(store);

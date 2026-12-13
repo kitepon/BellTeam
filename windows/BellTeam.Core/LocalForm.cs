@@ -63,6 +63,8 @@ public static class LocalFormText
     // BellTeam's own guidance (the Owner, contract 1.50: 0.22.1 removed the library's LocalGuidance), word for word on every client. FirstSignIn: on the first sign-in screen, before the Apple / Google buttons. Qr: beside the local form's QR.
     // The first screen (the Owner 2026-11-24: the parent-approval process on the first screen, 決裁箱 0.2.2 as the model): the app's name, one line of purpose, then the sign-in; after sign-in on a device not yet approved, this title over the QR with its validity.
     public const string AppName = "BellTeam";
+    // services/subscriptions/product.json is the source of these public pages.
+    public const string TermsUrl = "https://kitepon.dev/apps/bellteam/terms/", PrivacyUrl = "https://kitepon.dev/apps/bellteam/privacy/", SupportUrl = "https://kitepon.dev/support/";
             public static string Purpose  => CoreStrings.LocalForm_Purpose_1;
             public static string WaitingTitle  => CoreStrings.LocalForm_WaitingTitle_1;
     public static string ValidUntil(DateTimeOffset expiry) => CoreStrings.LocalForm_ValidUntil_1(expiry.ToLocalTime().ToString(CoreStrings.Pattern_Time));

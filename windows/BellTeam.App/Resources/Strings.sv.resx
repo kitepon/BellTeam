@@ -1115,6 +1115,10 @@ Jag vill sätta upp det här</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Schemat ”{0}” tas bort. Resultat från tidigare körningar finns kvar, men schemat kan inte återställas.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Användarvillkor</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Drift: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Fortsätt utan abonnemang (chatta med guiden, läsa och exportera gratis)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Användarvillkor</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Integritetspolicy</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>För att använda BellTeam behöver du en egen Docker-server och ett eget AI-konto, till exempel för Claude eller Codex. Kontrollera detta innan du registrerar dig.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Köp görs i App Store eller Google Play. Hantera prenumerationen i butiken där du köpte den för att se om den förnyas automatiskt eller säga upp den.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Klistra in länken du fick på huvudenheten här</value></data>

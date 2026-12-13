@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Δεν ελήφθη αποτέλεσμα σύνδεσης. Δοκιμάστε ξανά.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Η σύνδεση απέτυχε ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Αν εμφανιστεί έλεγχος του τείχους προστασίας των Windows, επιτρέψτε την πρόσβαση.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Για να χρησιμοποιήσετε την εφαρμογή, σαρώστε το QR που εμφανίζεται μετά τη σύνδεση σε συσκευή με συνδρομή, όπως iPhone, iPad, Mac ή Android.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Για να χρησιμοποιήσετε την εφαρμογή, σαρώστε τον κωδικό QR που εμφανίζεται μετά τη σύνδεση σε iPhone, iPad ή Android με ενεργή συνδρομή ή επικολλήστε τον κωδικό συμμετοχής που εμφανίζεται μετά τη σύνδεση στην εφαρμογή Mac με ενεργή συνδρομή και εγκρίνετε την πρόσβαση.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Αν χρησιμοποιείτε ήδη το BellTeam σε άλλη συσκευή, συνδεθείτε με τον ίδιο λογαριασμό και σαρώστε το επόμενο QR με την κάμερα της συσκευής που ήδη χρησιμοποιείτε.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Με αλλαγή συσκευής, ορισμός αυτής ως νέας γονικής (όσο είναι διαθέσιμη η τωρινή)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Πίσω</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Δεν θα ανανεωθεί. Ισχύει έως {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Αυτή η εφαρμογή απαιτεί συνδρομή. Για δωρεάν χρήση, δημιουργήστε τη δική σας έκδοση από τον δημόσιο πηγαίο κώδικα.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/μήνα (με φόρο)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Αγορά</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Η δωρεάν περίοδος είναι ενεργή.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Δεν μπορείτε να αγοράσετε από αυτήν τη συσκευή. Μια συνδρομή από {0} μπορεί επίσης να χρησιμοποιηθεί σε αυτήν την εφαρμογή με τον ίδιο διακομιστή.</value></data>

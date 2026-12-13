@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>साइन-इन का परिणाम नहीं मिला।फिर कोशिश करें।</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>साइन इन नहीं हुआ（{0}）。</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows फ़ायरवॉल की पुष्टि दिखे तो अनुमति दें।</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>इस ऐप के उपयोग के लिए iPhone、iPad、Mac、Android आदि के सदस्यता वाले डिवाइस पर साइन इन के बाद दिखने वाला QR कोड स्कैन करें।</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>इस ऐप का उपयोग करने के लिए, सदस्यता वाले iPhone, iPad या Android पर साइन इन करने के बाद दिखने वाला QR कोड स्कैन करें या सदस्यता वाले Mac ऐप में साइन इन करने के बाद दिखने वाला जॉइन कोड पेस्ट करें और मंज़ूरी दें।</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>अगर दूसरे डिवाइस पर पहले से उपयोग कर रहे हैं, तो उसी खाते से साइन इन करें और फिर दिखने वाला QR उपयोगरत डिवाइस के कैमरे से स्कैन करें।</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>डिवाइस बदलते समय इसे नया पैरेंट बनाएँ（जब मौजूदा पैरेंट उपलब्ध हो）</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>वापस</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>अगला नवीनीकरण नहीं होगा। {0} तक उपयोग कर सकते हैं।</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>इस ऐप के लिए सदस्यता चाहिए। मुफ़्त उपयोग हेतु सार्वजनिक सोर्स कोड से इसे खुद बिल्ड करें।</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>माह के 980 येन (कर सहित)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>खरीदें</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>मुफ़्त अवधि सक्रिय है।</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>इस डिवाइस पर खरीदारी नहीं हो सकती। {0} पर खरीदी सदस्यता भी इसी सर्वर पर इस ऐप में चलेगी।</value></data>

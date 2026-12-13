@@ -1115,6 +1115,10 @@ Chci to nastavit</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Plán „{0}“ se smaže. Dosavadní výsledky zůstanou. Plán nelze obnovit.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Podmínky použití</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Provozovatel: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Pokračovat bez předplatného (chat s průvodcem, prohlížení a export zdarma)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Podmínky použití</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Zásady ochrany osobních údajů</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Podpora</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Pro BellTeam potřebujete vlastní server s Docker a účet u služby AI (např. Claude nebo Codex). Ověřte si to před registrací.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Nákup probíhá v App Store nebo Google Play. Automatické obnovení můžete ověřit nebo zrušit ve správě předplatného v obchodě, kde jste nakoupili.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Sem vložte odkaz z hlavního zařízení</value></data>

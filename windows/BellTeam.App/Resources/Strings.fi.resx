@@ -1115,6 +1115,10 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Ajastus ”{0}” poistetaan. Aiemmat tulokset säilyvät, mutta ajastusta ei voi palauttaa.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Käyttöehdot</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Ylläpitäjä: kitepon.dev　Yhteys: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Jatka ilman tilausta (keskustelu oppaan kanssa, katselu ja vienti ovat ilmaisia)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Käyttöehdot</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Tietosuojakäytäntö</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Tuki</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam edellyttää omaa Docker-palvelinta ja tekoälypalvelun tiliä (esim. Claude tai Codex). Varmista nämä ennen rekisteröitymistä.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Osta tilaus App Store- tai Google Play -kaupasta. Voit tarkistaa automaattisen uusinnan ja perua tilauksen ostopaikan tilausasetuksissa.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Liitä tähän päälaitteella saamasi linkki</value></data>

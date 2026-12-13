@@ -213,6 +213,10 @@ internal static class AppStrings
     public static string FeatureEditor_InitializeAsync_7 => Get("FeatureEditor_InitializeAsync_7");
     public static string FeatureEditor_InitializeAsync_8 => Get("FeatureEditor_InitializeAsync_8");
     public static string FeatureEditor_InitializeAsync_9 => Get("FeatureEditor_InitializeAsync_9");
+    public static string FirstScreen_ContinueFree => Get("FirstScreen_ContinueFree");
+    public static string FirstScreen_Privacy => Get("FirstScreen_Privacy");
+    public static string FirstScreen_Support => Get("FirstScreen_Support");
+    public static string FirstScreen_Terms => Get("FirstScreen_Terms");
     public static string ForwardView_ForwardView_1 => Get("ForwardView_ForwardView_1");
     public static string ForwardView_ForwardView_2 => Get("ForwardView_ForwardView_2");
     public static string ForwardView_ForwardView_3 => Get("ForwardView_ForwardView_3");

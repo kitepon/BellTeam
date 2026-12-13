@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Das Anmeldeergebnis ist nicht eingetroffen. Bitte versuchen Sie es erneut.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Anmeldung fehlgeschlagen ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Wenn die Windows-Firewall nachfragt, erlauben Sie den Zugriff.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Um diese App zu nutzen, müssen Sie den QR-Code scannen, der nach der Anmeldung auf einem Gerät mit Abonnement wie iPhone, iPad, Mac oder Android angezeigt wird.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Um diese App zu nutzen, scannen Sie den QR-Code, der nach der Anmeldung auf einem iPhone, iPad oder Android-Gerät mit aktivem Abo erscheint, oder fügen Sie den Beitrittscode ein, der nach der Anmeldung in der Mac-App mit aktivem Abo erscheint, und bestätigen Sie.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Wenn Sie BellTeam bereits auf einem anderen Gerät nutzen, melden Sie sich mit demselben Konto an und scannen Sie den nächsten QR-Code mit der Kamera dieses Geräts.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Bei Gerätewechsel dieses Gerät zum neuen Hauptgerät machen (solange das aktuelle Hauptgerät verfügbar ist)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Zurück</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Keine weitere Verlängerung. Nutzbar bis {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Diese App erfordert ein Abo. Zur kostenlosen Nutzung können Sie sie selbst aus dem veröffentlichten Quellcode bauen.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 Yen/Monat (inkl. MwSt.)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Kaufen</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Kostenloser Zeitraum aktiv.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Auf diesem Gerät sind keine Käufe möglich. Ein über {0} gekauftes Abo gilt in dieser App auch für denselben Server.</value></data>

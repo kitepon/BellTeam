@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>未收到登录结果。请重试。</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>登录失败（{0}）。</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>出现Windows防火墙提示时，请允许访问。</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>要使用本应用，需要用已订阅的iPhone、iPad、Mac、Android等设备扫描登录后显示的QR码。</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>要使用本应用，请扫描在已订阅的 iPhone、iPad 或 Android 设备上登录后显示的 QR 码，或粘贴在 Mac 上登录已订阅的应用后显示的加入码，完成授权。</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>如果已在其他设备上使用，请先用同一账号登录，再用当前设备的相机扫描接下来显示的QR码。</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>更换设备，将此设备设为新的主设备（当前主设备仍可用时）</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>返回</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>不会续订。可使用至{0}。</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>yyyy年M月d日 H:mm</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>此应用需要订阅。若要免费使用，请自行使用公开的源代码构建。</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>每月980日元（含税）</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>购买</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>当前处于免费期。</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>此设备无法购买。在{0}购买的订阅也可在同一服务器上用于此应用。</value></data>

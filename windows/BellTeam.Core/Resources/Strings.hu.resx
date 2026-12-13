@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Nem érkezett vissza a bejelentkezés eredménye. Próbálja újra.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Nem sikerült bejelentkezni ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Ha megjelenik a Windows tűzfalának kérdése, engedélyezze a kapcsolatot.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Az alkalmazás használatához be kell olvasnia egy előfizetett iPhone, iPad, Mac, Android stb. eszközön bejelentkezés után megjelenő QR-kódot.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Az alkalmazás használatához olvassa be az előfizetéssel rendelkező iPhone, iPad vagy Android készüléken bejelentkezés után megjelenő QR-kódot, vagy illessze be az előfizetéssel rendelkező Mac alkalmazásban bejelentkezés után megjelenő csatlakozási kódot, majd hagyja jóvá.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Ha már használja másik eszközön, jelentkezzen be ugyanazzal a fiókkal, majd olvassa be a következő QR-kódot a használatban lévő eszköz kamerájával.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Eszközcserekor ez legyen az új szülő (amíg a jelenlegi szülőeszköz használható)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Vissza</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Nem újul meg. Eddig használható: {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Az alkalmazáshoz előfizetés szükséges. Ingyenes használathoz építse meg saját maga a nyilvános forráskódból.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/hó (áfával)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Vásárlás</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Ingyenes próbaidőszak.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Ezen az eszközön nem vásárolhat. A(z) {0} rendszerben vásárolt előfizetés is használható ezzel az alkalmazással ugyanazon a szerveren.</value></data>

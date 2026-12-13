@@ -83,7 +83,7 @@ internal sealed class AccountView : StackPanel, IDisposable
             var made = await local.MakeRequestAsync(provider, AccountStore.OpenBrowser, mine.Token);
             if (mine.IsCancellationRequested) { made.Dispose(); return; }
             Take = text => TakeAsync(text, mine); request = made; signingIn = false; requestView.ShowRequest(made.Qr, made.ExpiresAt, made.Code, Take); Render();
-            Paid = await made.AwaitPaidAsync(mine.Token); justPaid = true;
+            var outcome = await made.AwaitOutcomeAsync(mine.Token); DeviceRegistration.SavePending(outcome.Add); Paid = outcome.Paid; justPaid = Paid is not null;
         }
         catch (OperationCanceledException) { Sentence = null; requestView.ShowIdle(); }
         catch (LoginBillingException error) { Sentence = SentenceOf(error); requestView.ShowIdle(Sentence); }
@@ -97,6 +97,7 @@ internal sealed class AccountView : StackPanel, IDisposable
         try
         {
             var outcome = await local.TakeAsync(text);
+            DeviceRegistration.SavePending(outcome.Add);
             if (outcome.Paid is { } paid) { Paid = paid; justPaid = true; mine.Cancel(); return null; }
             return LocalFormText.Failure(outcome.Refused ?? "qr_invalid", 0, null);
         }
@@ -107,10 +108,13 @@ internal sealed class AccountView : StackPanel, IDisposable
 
     private void CancelAttempt() { attempt?.Cancel(); }
 
+    internal Action? Delete => deleteAccount;
+    internal void SignOutNow() => SignOut();
+
     private void SignOut()
     {
         CancelAttempt(); Failure = null;
-        try { local.SignOutLocal(); } catch (LoginBillingException error) { Failure = Describe(error); }
+        try { local.SignOutLocal(); DeviceRegistration.ClearPending(); } catch (LoginBillingException error) { Failure = Describe(error); }
         Paid = null; _ = ReloadAsync();
     }
 
@@ -183,9 +187,9 @@ internal sealed class AccountGateView : StartupBackdrop, IDisposable
     private readonly ScrollViewer scroll;
     private readonly Border paid;
 
-    public AccountGateView(DesktopLocal local, Action connect)
+    public AccountGateView(DesktopLocal local, Action connect, Action? deleteAccount = null)
     {
-        account = new AccountView(local); first = new FirstScreenView(account);
+        account = new AccountView(local, deleteAccount); first = new FirstScreenView(account, connect);
         next = Capsule(StoreAccountText.GateNext, MacUi.ProminentFill, System.Windows.Media.Brushes.White, 12, 15, new Thickness(18, 12, 18, 12));
         next.HorizontalAlignment = HorizontalAlignment.Stretch; next.Margin = new Thickness(0, 18, 0, 0); next.Click += (_, _) => connect();
         System.Windows.Automation.AutomationProperties.SetName(next, StoreAccountText.GateNext);

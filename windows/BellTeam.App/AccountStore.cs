@@ -17,13 +17,13 @@ internal static class AccountStore
         try { lock (AppleReturnLogGate) { System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(AppleReturnLogPath)!); System.IO.File.AppendAllText(AppleReturnLogPath, line + Environment.NewLine); } }
         catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException) { System.Diagnostics.Trace.TraceWarning("the Apple-return line was not written: " + error.Message); }
     }
-    internal static DesktopLocal Create(IPassStore store) => new(LocalFormConfig.Build(), store) { Log = WriteAppleReturnLine };
+    internal static DesktopLocal Create(IPassStore store, bool keyholes = false) => new(LocalFormConfig.Build(), store) { Log = WriteAppleReturnLine, KeyholeSetup = keyholes ? DeviceRegistration.Setup() : null };
     public static Func<Uri, Task>? OpenBrowser { get; set; } = TestBrowser.Open;
     private static DesktopLocal? local;
     // Test and render seam: the window under check gets a DesktopLocal with a memory store.
     public static DesktopLocal Local
     {
-        get => local ??= Create(LocalStore.ForApp("BellTeam"));
+        get => local ??= Create(LocalStore.ForApp("BellTeam"), keyholes: true);
         set => local = value;
     }
     // First-run routing and every opening: the accepted period that has not ended on this device's clock (the library re-checks the kept reply against now), else null. A store that cannot be read is no period: the account screen says why.

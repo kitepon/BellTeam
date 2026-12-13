@@ -300,7 +300,7 @@ public sealed class AccessSetupTests
     // a487, app-sessions.md 7d: sign-in and the account come first; a signed-in app with a saved server checks it.
     [Theory]
     [InlineData(null, false, StartupPhase.Account)]
-    [InlineData("https://bell.example.com/", false, StartupPhase.Account)]
+    [InlineData("https://bell.example.com/", false, StartupPhase.Checking)]
     [InlineData(null, true, StartupPhase.Account)]
     [InlineData("", true, StartupPhase.Account)]
     [InlineData("https://bell.example.com/", true, StartupPhase.Checking)]

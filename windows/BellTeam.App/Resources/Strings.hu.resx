@@ -1115,6 +1115,10 @@ Szeretném ezt beállítani.</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>A(z) „{0}” ütemezés törlődik. A korábbi futások eredményei megmaradnak. A törlés végleges.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Felhasználási feltételek</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Üzemeltető: kitepon.dev　Kapcsolat: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Folytatás előfizetés nélkül (a beszélgetés az útmutatóval, a megtekintés és az exportálás ingyenes)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Felhasználási feltételek</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Adatvédelmi szabályzat</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Támogatás</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>A BellTeam használatához saját Docker-szerver és AI-fiók (például Claude vagy Codex) kell. Regisztráció előtt ellenőrizze, hogy mindkettő rendelkezésre áll.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Az előfizetést az App Store vagy a Google Play áruházban vásárolhatja meg. Az automatikus megújítást a vásárlás helyén, az előfizetések kezelésénél ellenőrizheti, és ott mondhatja le az előfizetést.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Illessze ide a szülőeszközön kapott linket</value></data>

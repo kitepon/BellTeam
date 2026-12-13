@@ -1115,6 +1115,10 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Заплановане завдання «{0}» буде видалено. Результати попередніх запусків збережуться. Видалення незворотне.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Умови використання</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Оператор: kitepon.dev　Контакт: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Продовжити без підписки (чат із помічником, перегляд і експорт безкоштовні)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Умови використання</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Політика конфіденційності</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Підтримка</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Для BellTeam потрібні власний сервер Docker і обліковий запис ШІ (Claude, Codex тощо). Перевірте їх наявність перед реєстрацією.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Покупки здійснюються в App Store або Google Play. Перевірити автопоновлення й скасувати підписку можна в розділі підписок магазину, де її придбано.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Вставте сюди посилання, отримане на пристрої одного з батьків</value></data>

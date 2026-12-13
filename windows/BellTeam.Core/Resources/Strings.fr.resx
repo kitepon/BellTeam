@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Aucun résultat de connexion reçu. Réessayez.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Connexion impossible ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Si Windows demande l’autorisation du pare-feu, acceptez.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Pour utiliser cette application, scannez le QR affiché après connexion sur un appareil abonné tel qu’un iPhone, iPad, Mac ou appareil Android.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Pour utiliser cette application, scannez le code QR affiché après connexion sur un iPhone, iPad ou appareil Android avec un abonnement actif, ou collez le code d’invitation affiché après connexion à l’application Mac avec un abonnement actif, puis validez.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Si vous utilisez déjà BellTeam sur un autre appareil, connectez-vous avec le même compte, puis scannez le QR suivant avec la caméra de cet appareil.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Faire de cet appareil le nouveau parent lors du changement d’appareil (tant que l’actuel reste disponible)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Retour</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Aucun renouvellement. Utilisable jusqu’au {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Cette application nécessite un abonnement. Pour l’utiliser gratuitement, compilez-la vous-même à partir du code source public.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/mois (TTC)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Acheter</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Période gratuite en cours.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Achat indisponible sur cet appareil. L’abonnement acheté via {0} est aussi utilisable dans cette application avec le même serveur.</value></data>

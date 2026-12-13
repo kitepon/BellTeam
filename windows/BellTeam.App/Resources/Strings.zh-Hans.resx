@@ -1115,6 +1115,10 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>将删除计划「{0}」。已执行的结果会保留，此计划无法恢复。</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>使用条款</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>运营方：kitepon.dev　联系邮箱：contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>不订阅，继续使用（与向导对话、浏览和导出均免费）</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>使用条款</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>隐私政策</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>支持</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>使用 BellTeam 需要自行准备 Docker 服务器和 AI 账号（如 Claude、Codex）。请在注册前确认。</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>请通过 App Store 或 Google Play 购买。可在购买所用商店的订阅管理中查看自动续订状态或取消订阅。</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>请将家长设备上收到的链接粘贴到这里</value></data>

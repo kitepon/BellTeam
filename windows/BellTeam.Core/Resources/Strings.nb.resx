@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Fikk ikke svar fra innloggingen. Prøv igjen.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Kunne ikke logge inn ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Tillat tilgangen hvis Windows-brannmuren spør.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>For å bruke appen må du skanne QR-koden som vises etter innlogging på en abonnert iPhone, iPad, Mac, Android-enhet e.l.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>For å bruke appen må du skanne QR-koden som vises etter innlogging på en iPhone, iPad eller Android-enhet med aktivt abonnement, eller lime inn deltakerkoden som vises etter innlogging i Mac-appen med aktivt abonnement, og godkjenne.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Bruker du allerede en annen enhet, logger du inn med samme konto og skanner den neste QR-koden med kameraet på enheten du bruker.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Gjør denne enheten til ny hovedenhet ved bytte (mens den nåværende virker)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Tilbake</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Fornyes ikke. Kan brukes til {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Denne appen krever abonnement. For gratis bruk må du bygge den selv fra den offentlige kildekoden.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 yen/mnd. (inkl. mva.)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Kjøp</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Gratisperioden er aktiv.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Kan ikke kjøpes på denne enheten. Et abonnement kjøpt via {0} kan brukes med denne appen på samme server.</value></data>
