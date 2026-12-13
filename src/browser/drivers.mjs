@@ -338,6 +338,24 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
       }
     },
 
+    // browser-gemini-tab only: raw CDP limited to one tab (its flat session). Target.* is refused so the holder cannot reach other tabs; dispose() only detaches the listeners.
+    async cdpForTarget(targetId) {
+      const sid = await ensureAttached(targetId)
+      const listeners = new Set()
+      return {
+        send(method, params = {}) {
+          if (typeof method !== 'string' || method.startsWith('Target.')) return Promise.reject(browserError('BROWSER_CDP_FORBIDDEN', 403, 'Target.* is not available on a single-tab CDP handle'))
+          return sendCdp(method, params, sid)
+        },
+        onEvent(fn) {
+          const listener = msg => { if (msg.sessionId === sid || msg.method === '__closed') fn(msg) }
+          eventListeners.add(listener); listeners.add(listener)
+          return () => { eventListeners.delete(listener); listeners.delete(listener) }
+        },
+        dispose() { for (const l of listeners) eventListeners.delete(l); listeners.clear() },
+      }
+    },
+
     async closeTab(targetId) {
       targetSessions.delete(targetId)
       await sendCdp('Target.closeTarget', { targetId }).catch(() => {})

@@ -333,6 +333,53 @@ export function createBrowserService({
     return true
   }
 
+  // Shared by openSession and adoptOwnerSession (browser-gemini-tab login handoff): builds, registers and announces one session for a driver tab.
+  function registerSession({ ownerBotId, engine, profileMode, slot, driverKey, driver, created, safeUrl, handoffReason = null }) {
+    const sessionId = randomUUID()
+    const session = {
+      sessionId,
+      ownerBotId,
+      engine,
+      profileMode,
+      profileSlot: slot,
+      driverKey,
+      driver,
+      activeTargetId: created.targetId,
+      currentUrl: created.url || safeUrl,
+      handoffReason,
+      allowedTargets: new Map([[created.targetId, {
+        targetId: created.targetId,
+        openerId: null,
+        url: created.url || safeUrl,
+        title: created.title || safeUrl,
+        isPopup: false,
+      }]]),
+      subscribers: new Set(),
+      lastFrame: null,
+      createdAt: now(),
+      pinned: 'auto',
+      viewport: { width: 1280, height: 800 },
+      viewportSet: false, viewportTimer: null, viewportWanted: null,
+      peers: new Map(),
+      screencasting: false,
+      frameSeq: 0,
+      renderMode: typeof driver.domSnapshot === 'function' ? 'dom' : 'video',
+      renderReason: typeof driver.domSnapshot === 'function' ? 'default' : 'dom_unsupported',
+      lastSnapshot: null, domSeq: 0, domTimer: null, domBusy: false, domDirty: false, fallbackUrl: null,
+      lastActiveAt: now(),
+    }
+    const countFor = id => [...sessions.values()].filter(s => s.ownerBotId === id).length
+    const previousCountForBot = countFor(session.ownerBotId)
+    const previousTotalCount = sessions.size
+    sessions.set(sessionId, session)
+    // Additive owner-stream hint (0 -> 1 per Bot lets clients auto-open once); a listener failure must not fail the open.
+    try {
+      onSessionOpened?.({ sessionId, ownerBotId: session.ownerBotId, currentUrl: session.currentUrl,
+        previousCountForBot, activeCountForBot: previousCountForBot + 1, previousTotalCount, activeTotalCount: previousTotalCount + 1 })
+    } catch {}
+    return session
+  }
+
   async function enforceCapacity(maxConcurrentSessions) {
     const idleTimeoutMs = settingsStore.configuration().settings.idleTimeoutSec * 1000
     const current = now()
@@ -393,48 +440,8 @@ export function createBrowserService({
       const driverKey = resolved.engine === 'external' ? `external:${resolved.externalTerminalId || 'local'}` : `builtin:${slot}`
       const driver = await getDriver(resolved.engine, slot, resolved.externalTerminalId)
       const created = await driver.createTab(safeUrl)
-      const sessionId = randomUUID()
-      const session = {
-        sessionId,
-        ownerBotId: actorKind === 'bot' ? botId : null,
-        engine: resolved.engine,
-        profileMode: resolved.profileMode,
-        profileSlot: slot,
-        driverKey,
-        driver,
-        activeTargetId: created.targetId,
-        currentUrl: created.url || safeUrl,
-        handoffReason: null,
-        allowedTargets: new Map([[created.targetId, {
-          targetId: created.targetId,
-          openerId: null,
-          url: created.url || safeUrl,
-          title: created.title || safeUrl,
-          isPopup: false,
-        }]]),
-        subscribers: new Set(),
-        lastFrame: null,
-        createdAt: now(),
-        pinned: 'auto',
-        viewport: { width: 1280, height: 800 },
-        viewportSet: false, viewportTimer: null, viewportWanted: null,
-        peers: new Map(),
-        screencasting: false,
-        frameSeq: 0,
-        renderMode: typeof driver.domSnapshot === 'function' ? 'dom' : 'video',
-        renderReason: typeof driver.domSnapshot === 'function' ? 'default' : 'dom_unsupported',
-        lastSnapshot: null, domSeq: 0, domTimer: null, domBusy: false, domDirty: false, fallbackUrl: null,
-        lastActiveAt: now(),
-      }
-      const countFor = id => [...sessions.values()].filter(s => s.ownerBotId === id).length
-      const previousCountForBot = countFor(session.ownerBotId)
-      const previousTotalCount = sessions.size
-      sessions.set(sessionId, session)
-      // Additive owner-stream hint (0 -> 1 per Bot lets clients auto-open once); a listener failure must not fail the open.
-      try {
-        onSessionOpened?.({ sessionId, ownerBotId: session.ownerBotId, currentUrl: session.currentUrl,
-          previousCountForBot, activeCountForBot: previousCountForBot + 1, previousTotalCount, activeTotalCount: previousTotalCount + 1 })
-      } catch {}
+      const session = registerSession({ ownerBotId: actorKind === 'bot' ? botId : null, engine: resolved.engine, profileMode: resolved.profileMode, slot, driverKey, driver, created, safeUrl })
+      const { sessionId } = session
       return {
         sessionId,
         engine: session.engine,
@@ -443,6 +450,16 @@ export function createBrowserService({
         currentUrl: session.currentUrl,
         activeTargetId: session.activeTargetId,
       }
+    },
+
+    // browser-gemini-tab only (src/browser/gemini-tab.mjs): the owner-profile driver, and a Gemini tab shown to the Owner as an Owner session (ownerBotId null, so no Bot can name it).
+    ownerProfileDriver: () => getDriver('builtin', 'owner'),
+
+    async adoptOwnerSession({ targetId, url, reason }) {
+      const driver = await getDriver('builtin', 'owner')
+      for (const s of sessions.values()) if (s.ownerBotId === null && s.driver === driver && s.allowedTargets.has(targetId)) return { sessionId: s.sessionId }
+      const session = registerSession({ ownerBotId: null, engine: 'builtin', profileMode: 'owner', slot: 'owner', driverKey: 'builtin:owner', driver, created: { targetId, url, title: url }, safeUrl: url, handoffReason: String(reason).slice(0, 500) })
+      return { sessionId: session.sessionId }
     },
 
     async navigate({ actorKind, botId = null, sessionId, url }) {
