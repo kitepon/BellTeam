@@ -16,7 +16,7 @@ export const USER_TOOL_FILES = Object.freeze({
   grok: { path: '.grok/config.toml', format: 'toml' },
   cursor: { path: '.cursor/mcp.json', format: 'json' },
 })
-const HARNESS_ALIASES = { 'claude-code': 'claude', 'codex-cli': 'codex', 'grok-cli': 'grok', 'cursor-cli': 'cursor' }
+const HARNESS_ALIASES = { 'claude-code': 'claude', 'codex-cli': 'codex', 'grok-cli': 'grok', 'cursor-cli': 'cursor', 'gemini-web': 'claude' }
 export const userToolHarness = harness => HARNESS_ALIASES[harness] ?? (Object.hasOwn(USER_TOOL_FILES, harness) ? harness : null)
 
 const failure = code => Object.assign(new Error(code), { code })

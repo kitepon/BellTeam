@@ -86,6 +86,11 @@ import { attachOlrwOwnerQuestion } from './olrw-management-caller.mjs'
 import { createRemoteSeatListener, remoteSeatPort } from './remote-seat-port.mjs'
 import { createWorkspaceService } from './workspace/http-api.mjs'
 import { createBrowserService } from './browser/engine.mjs'
+import { createGeminiTab } from './browser/gemini-tab.mjs'
+import { createGeminiWebSeat } from './gemini-web/assemble.mjs'
+import { geminiWebPort } from './gemini-web-mount.mjs'
+import { MEMBER_HARNESSES } from './members/harnesses.mjs'
+import { developerAccessAllowed } from './distribution-profile.mjs'
 import { createChromeOpsMcpClientFactory } from './browser/drivers.mjs'
 import { prepareOlrwManagement } from './olrw-management-loader.mjs'
 import { roomForwardSource } from './origin-reference.mjs'
@@ -435,6 +440,12 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const localSeatMcp = Number.isInteger(internalPort) && internalPort > 0 && internalPort <= 65535
     ? { internalPort, callBridgeEnabled: () => settings.configuration('callBridge').enabled === true }
     : null
+  // gw05b: one gemini-web seat for every execution generation, built on first mount. The browser service is created later in this function, so its two calls go through the variable.
+  let geminiWebSeat = null
+  const geminiSeat = () => geminiWebSeat ??= createGeminiWebSeat({
+    geminiTab: createGeminiTab({ developerAccessAllowed, browser: { ownerProfileDriver: () => browser.ownerProfileDriver(), adoptOwnerSession: input => browser.adoptOwnerSession(input) } }),
+    launchContext: botId => bots.launchContext(botId, { sessionName: `gemini-web:${botId}`, shortTermMemory: '' }, {}),
+    projectRoot: botId => join(root, 'bots', botId), internalPort, callBridgeEnabled: settings.configuration('callBridge').enabled === true })
   if (executionFactory) {
     const selection = adoptionFactory({ root }), selected = await selection.read()
     const queueListeners = new Set()
@@ -472,6 +483,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       const harnessPort = factory.supportsHarnessCli === true && cli && typeof cli.installed === 'function' && typeof cli.watch === 'function'
         ? { harnessCli: { installed: () => cli.installed(), watch: listener => cli.watch(listener), ...(typeof cli.recheck === 'function' ? { recheck: harness => cli.recheck(harness) } : {}) } } : {}
       const streamPort = createExecutionSeatStreamPort(factory, machineStream)
+      const geminiWebMount = geminiWebPort({ factory, harnesses: MEMBER_HARNESSES, seat: geminiSeat })
       const localMcpPort = factory.supportsLocalSeatMcp === true && localSeatMcp ? { localSeatMcp } : {}
       const fallbackSettings = usage?.settings
       // memory-budget.md: execution reads this on every check; unavailable settings (older usage module, state error) read as null = today's defaults.
@@ -493,7 +505,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           ...(factory.supportsSeatMcpSeen === true ? { seatMcp: { seen: name => seatMcpSeen(name) } } : {}),
           ...(factory.supportsRemoteUserTools === true ? { userTools: { list: listUserToolsFor, callerReplace: aitermCallerReplaceSupported() } } : {}) } } : {}
       return Object.freeze({ ...factory, createExecutionDispatcher: input => {
-        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...streamPort, ...localMcpPort, ...(memoryBudget ? { memoryBudget } : {}) } }
+        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...streamPort, ...localMcpPort, ...(memoryBudget ? { memoryBudget } : {}) } }
         if (rateLimitFallback) input.ports.continuation = { ...input.ports.continuation, rateLimitFallback }
         if (factory.supportsRemoteSeats !== true) input.ports.native = refuseRemoteSeatLaunch({ native: input.ports.native, bots,
           botsRoot: join(root, 'bots'), versionId: factory.versionId, record: report => diagnostics.record(report) })

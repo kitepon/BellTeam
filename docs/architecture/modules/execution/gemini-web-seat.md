@@ -69,4 +69,4 @@ Each `emit` becomes one line shaped like Claude stream-json (`{"type":"assistant
 
 ## Not in this task
 
-Mounting the port in `application-services` and the loader flag `supportsGeminiWebSeat` (`execution-loader.mjs`, runtime/Molly, after gemini-web exists), the harness list gate (members), the model list and AI-auth display (usage), client pickers, fork seats (refused above until the gemini-web module serves them), and live verification (gw10).
+The harness list gate (members; the parent mounts the port in `application-services` through the loader flag `supportsGeminiWebSeat`, see runtime/execution-loader.md), the model list and AI-auth display (usage), client pickers, fork seats (refused above until the gemini-web module serves them), and live verification (gw10).
