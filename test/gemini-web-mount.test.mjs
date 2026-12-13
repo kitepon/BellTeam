@@ -22,13 +22,15 @@ test('the start context given to gemini-web is the text of members\' launchConte
   assert.deepEqual(seen, [['bot-a', { sessionName: 'gemini-web:bot-a', shortTermMemory: '' }, {}]])
 })
 
-test('geminiWebReady: null unmounted; any login_required wins; none or no gemini-web member is ready (gw06e)', () => {
+test('geminiWebReady: listed needs the harness and the mounted port; any login_required wins; none is ready (gw06f)', () => {
   const bots = new Map([['a', { id: 'a', harness: 'gemini-web' }], ['b', { id: 'b', harness: 'gemini-web' }], ['c', { id: 'c', harness: 'claude' }]])
   const answers = { a: { state: 'ready', notice: null }, b: { state: 'login_required', notice: 'log in' } }
   const seat = () => ({ ready: id => answers[id] })
-  assert.equal(geminiWebReady({ bots, seat, mounted: () => false })(), null)
-  assert.deepEqual(geminiWebReady({ bots, seat, mounted: () => true })(), answers.b)
+  const ask = (mounted, harnesses = ['claude', 'gemini-web'], map = bots) => geminiWebReady({ bots: map, seat, mounted: () => mounted, harnesses })()
+  assert.deepEqual(ask(false), { listed: false, login: null })
+  assert.deepEqual(ask(true, ['claude']), { listed: false, login: null })
+  assert.deepEqual(ask(true), { listed: true, login: answers.b })
   answers.b = { state: 'ready', notice: null }
-  assert.deepEqual(geminiWebReady({ bots, seat, mounted: () => true })(), { state: 'ready', notice: null })
-  assert.deepEqual(geminiWebReady({ bots: new Map(), seat, mounted: () => true })(), { state: 'ready', notice: null })
+  assert.deepEqual(ask(true), { listed: true, login: { state: 'ready', notice: null } })
+  assert.deepEqual(ask(true, undefined, new Map()), { listed: true, login: { state: 'ready', notice: null } })
 })
