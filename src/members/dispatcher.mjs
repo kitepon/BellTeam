@@ -12,6 +12,7 @@ import { MEMBERS_STATE_COMPATIBILITY } from './state-compatibility.mjs'
 import { JobTitles, describeJobTitleChanges, legacyJobTitleId } from './job-titles.mjs'
 import { normalizeMembersError } from './errors.mjs'
 import { createProjectPort } from './project-port.mjs'
+import { createHarnessGate } from './harnesses.mjs'
 import { validateMembersRequest, validateMembersCallback, validateMembersControl, validateMembersContext,
   validateMembersResult, validateMembersEffect, validateMembersEffectResult, validateMembersProjection } from './protocol.mjs'
 
@@ -39,6 +40,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     validateMembersEffectResult(method, value)
     return value
   }
+  const harnessGate = createHarnessGate({ ask: () => call('harnesses.read', {}) })
   const ownerProfile = new OwnerProfile({ root }), userRules = new UserRules({ root })
   const jobTitles = new JobTitles({ directory: userRules.directory })
   const projectFiles = createProjectPort({ botsRoot: join(root, 'bots'), call })
@@ -258,10 +260,11 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
         const profile = await titled(await withWorkspace(bot))
         return { bot: params.summary ? withoutImageBodies(profile) : profile }
       }
-      case 'profile.preview': return { bot: await titled(await withWorkspace(await bots.previewUpdate(params.botId, params.changes))) }
+      case 'profile.preview': await harnessGate(params.changes.harness); return { bot: await titled(await withWorkspace(await bots.previewUpdate(params.botId, params.changes))) }
       case 'profile.remove': return bots.remove(params.botId)
-      case 'profile.update': { const saved = {}; const bot = await bots.update(params.botId, params.changes, saved); return { bot: await titled(await withWorkspace(bot)), ...saved } }
+      case 'profile.update': { await harnessGate(params.changes.harness); const saved = {}; const bot = await bots.update(params.botId, params.changes, saved); return { bot: await titled(await withWorkspace(bot)), ...saved } }
       case 'profile.create': {
+        await harnessGate(params.input.harness)
         const saved = {}
         const bot = await bots.create(params.input, params.id === undefined ? { saved } : { id: params.id, saved })
         return { bot: await titled(await withWorkspace(bot)), ...saved }

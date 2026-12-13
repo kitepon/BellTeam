@@ -5,6 +5,7 @@ import { createMembersFacade } from './members-facade.mjs'
 import { createMembersProjection } from './members-projection.mjs'
 import { createMembersRuntimeEffects, MEMBERS_RUNTIME_EFFECT_METHODS } from './members-runtime-effects.mjs'
 import { validateMembersEffect, validateMembersEffectResult } from './members/protocol.mjs'
+import { MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { TERMINALS_UNAVAILABLE } from './http-terminals-api.mjs'
 
 export async function syncMembersDocs(terminals, { botId, from, to }) {
@@ -53,6 +54,8 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
         // a164: the child removed a connected schedule; only the parent calls Lattice (lattice README L21). Idempotent in Lattice.
         case 'schedules.connectionRemoved': await dependencies().scheduler.releaseConnection(params.botId, params.schedule, context.operationContext); break
         case 'models.read': value = await models.forHarness(params.harness); break
+        // gw10a: a published members child cannot see this Body's developer profile; it asks only for a gemini-web input.
+        case 'harnesses.read': value = { harnesses: [...MEMBER_HARNESSES] }; break
         // S5 (remote-seat.md): no terminals core, or a core without folder, answers null = not checked.
         // os only when not macos: an older members child still reads macOS terminals; Windows/Linux need the members OS rule LIVE first.
         case 'terminals.read': { const terminal = await dependencies().terminals?.registry.get(params.terminalId); value = terminal ? { user: terminal.user, ...(terminal.os && terminal.os !== 'macos' ? { os: terminal.os } : {}) } : null; break }
