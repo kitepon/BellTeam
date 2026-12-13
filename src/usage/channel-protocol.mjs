@@ -25,7 +25,8 @@ export const marker = value => exact(value, 'streamed,collection,count') && valu
   && Number.isSafeInteger(value.count) && value.count >= 0 && (value.collection || value.count === 1)
 export const publicationValid = value => exact(value, 'phase,row') && ['seed', 'snapshot', 'update'].includes(value.phase) && usageProjectionRecordValid(value.row)
 // a399 (module-ipc.md): effect results are data the other half only reads; a field a newer body adds is not refused.
-const metadata = value => object(value) && Object.hasOwn(value, 'harness') && typeof value.id === 'string' && typeof value.name === 'string' && (value.harness === null || Object.hasOwn(HARNESS, value.harness) || value.harness === 'antigravity')
+export const usageKnownHarness = harness => harness === null || Object.hasOwn(HARNESS, harness) || harness === 'antigravity'
+const metadata = value => object(value) && Object.hasOwn(value, 'harness') && typeof value.id === 'string' && typeof value.name === 'string' && usageKnownHarness(value.harness)
 const text = value => typeof value === 'string'
 const named = (value, required, optional = []) => object(value) && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => [...required, ...optional].includes(key))
 const authActions = {

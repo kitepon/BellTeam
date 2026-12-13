@@ -4,7 +4,7 @@ import guide from '../config/setup-guide.json' with { type: 'json' }
 import { HARNESS, GUIDE_BOT_ID } from './onboarding.mjs'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { usageError } from './usage/process-schema.mjs'
-import { usageEffectResultValid } from './usage/channel-protocol.mjs'
+import { usageEffectResultValid, usageKnownHarness } from './usage/channel-protocol.mjs'
 import { createCliEffects } from './usage-cli-effects.mjs'
 
 const metadata = ({ id, name, harness }) => ({ id, name, harness: harness ?? null })
@@ -176,7 +176,8 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
       }
       case 'members.read':
         await complete(bots.refresh(context))
-        result = [...bots.values()].map(metadata)
+        // A row of a harness usage does not know (gemini-web) would invalidate the whole answer and fail every launch; an older usage archive rejects it too, so the parent drops it. Usage never lists it here.
+        result = [...bots.values()].map(metadata).filter(row => usageKnownHarness(row.harness))
         break
       case 'rooms.read':
         await complete(rooms.refresh(context))
