@@ -119,6 +119,7 @@ function scripted({ sends, observed = observation('idle_timeout'), launches = []
       const next = sends.length ? sends.shift() : null
       if (next instanceof Error) throw next
       if (typeof next === 'string' && next !== 'untracked') return { isError: true, content: [{ type: 'text', text: next }] }
+      if (next?.meta) return { isError: true, content: [{ type: 'text', text: next.text }], _meta: { 'aiterm/resume_error': next.meta } }
       return { structuredContent: next === 'untracked' ? { mode: 'agent_dispatch' }
         : { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
     }
@@ -147,7 +148,8 @@ async function deliver(t, script, harness = 'codex', reportError = undefined) {
 }
 
 // 2026-11-08 本体入れ替え：端末は消えたがAitermが前の起動記録を残し、Claude席への送信が型の無い文で断られ続けた。
-const replacedNative = 'aiterm: AGENT_RESUME_UNCONFIRMED: 作成したnative端末が置き換わっています。'
+// Aiterm 0.70.169 typed refusal: the untyped form is an unknown outcome and is never replayed or closed on (#4091, native-identity-refusal.test.mjs).
+const replacedNative = { text: 'aiterm: AGENT_RESUME_UNCONFIRMED: 作成したnative端末が置き換わっています。', meta: { schema: 'aiterm.agent-resume-error.v1', code: 'AGENT_RESUME_UNCONFIRMED', session_id: 'bot-a', launch_id: 'a'.repeat(32), input: 'not_sent', recovery: 'inspect_session', phase: null, readiness: null, vendor_reason: null, reason: 'native_replaced' } }
 const absent = { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: false, harness: null, launch_id: null, state: 'missing', reason: 'session_missing' }
 
 test('元から居る席が入力受付の確認に通らない時は、まず同じ端末へ送り直す', async t => {
@@ -178,14 +180,15 @@ test('端末があり型の無い断りでも、動いているターンが無�
 const unconfirmed = 'aiterm: AGENT_LAUNCH_UNCONFIRMED: 新規起動の結果を確認できません。native端末の本人性を確認できません。native_reason=native_condition_refused'
 
 test('生きている席の回復は休止で閉じ、同じ席名で起こし直して届ける（会話を捨てない）', async t => {
-  const run = await deliver(t, { sends: [replacedNative, null], hibernate: 'ok' })
+  // A live seat that never takes input (not a typed native refusal, which closes directly): hibernate, relaunch under the same name.
+  const run = await deliver(t, { sends: [notReady, notReady, notReady, notReady, null], hibernate: 'ok' })
   await run.delivered
-  assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'pty_close', 'pty_observe', 'agent_launch', 'pty_send', 'pty_read'])
-  assert.deepEqual(run.calls[2][1], { session_id: 'bot-a', hibernate: true })
+  assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'pty_send', 'pty_send', 'pty_send', 'pty_close', 'pty_observe', 'agent_launch', 'pty_send', 'pty_read'])
+  assert.deepEqual(run.calls[5][1], { session_id: 'bot-a', hibernate: true })
 })
 
 test('休止をAitermが断った席だけ、従来どおり閉じて新しく起こす', async t => {
-  const run = await deliver(t, { sends: [replacedNative, null], hibernate: 'aiterm: AGENT_HIBERNATE_UNAVAILABLE: 再開情報がありません。' })
+  const run = await deliver(t, { sends: [notReady, notReady, notReady, notReady, null], hibernate: 'aiterm: AGENT_HIBERNATE_UNAVAILABLE: 再開情報がありません。' })
   await run.delivered
   assert.deepEqual(run.calls.filter(([name]) => name === 'pty_close').map(([, args]) => args),
     [{ session_id: 'bot-a', hibernate: true }, { session_id: 'bot-a' }])
@@ -193,7 +196,7 @@ test('休止をAitermが断った席だけ、従来どおり閉じて新しく�
 
 test('休止の後の起動が失敗しても記録は休止のまま残り、失敗の符号と理由を診断に残す', async t => {
   const reports = []
-  const run = await deliver(t, { sends: [replacedNative], hibernate: 'ok', launches: [unconfirmed] }, 'codex', async report => { reports.push(report) })
+  const run = await deliver(t, { sends: [notReady, notReady, notReady, notReady], hibernate: 'ok', launches: [unconfirmed] }, 'codex', async report => { reports.push(report) })
   await assert.rejects(run.delivered)
   assert.deepEqual(run.calls.filter(([name]) => name === 'pty_close').map(([, args]) => args), [{ session_id: 'bot-a', hibernate: true }])
   const logged = reports.filter(report => report.code === 'SERVER_TURN_TRACKING_FAILED').map(report => JSON.parse(report.diagnostic_log))
