@@ -2,6 +2,7 @@ import { validateAvatar } from '../avatar-value.mjs'
 import { validRemoteProjectRoot } from '../bot-registry.mjs'
 import { normalizeSchedule, validateScheduleTurn, validConnect } from '../schedule-definition.mjs'
 import { normalizeMembersError } from './errors.mjs'
+import { MEMBER_HARNESSES } from './harnesses.mjs'
 
 const fail = () => { throw Object.assign(new Error('MEMBERS_INPUT_INVALID'), { code: 'MEMBERS_INPUT_INVALID', outcome: 'not_accepted', status: 400 }) }
 const string = (value, max = 16 * 1024 * 1024) => { if (typeof value !== 'string' || value.length > max || value.includes('\0')) fail() }
@@ -18,7 +19,7 @@ const empty = value => object(value, {})
 const text = value => string(value)
 const body = value => { string(value); if (Buffer.byteLength(value) > 16 * 1024 * 1024) fail() }
 const ids = value => { if (!Array.isArray(value)) fail(); value.forEach(id) }
-const harness = value => { if (!['claude', 'codex', 'grok', 'cursor', 'antigravity'].includes(value)) fail() }
+const harness = value => { if (!MEMBER_HARNESSES.includes(value)) fail() }
 const crop = value => {
   if (value === null) return
   object(value, Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, number => { if (!Number.isFinite(number)) fail() }])))

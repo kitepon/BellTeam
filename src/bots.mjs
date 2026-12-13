@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { MEMBER_HARNESSES } from './members/harnesses.mjs'
 
 export async function loadBots(path) {
   const parsed = JSON.parse(await readFile(path, 'utf8'))
@@ -9,7 +10,7 @@ export async function loadBots(path) {
   for (const bot of parsed.bots) {
     if (!bot || typeof bot.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(bot.id))
       throw new Error('BOT_ID_INVALID')
-    if (!['claude', 'codex', 'grok', 'cursor', 'antigravity'].includes(bot.harness))
+    if (!MEMBER_HARNESSES.includes(bot.harness))
       throw new Error(`BOT_HARNESS_INVALID: ${bot.id}`)
     if (typeof bot.session !== 'string' || typeof bot.project !== 'string')
       throw new Error(`BOT_DEFINITION_INVALID: ${bot.id}`)
