@@ -167,7 +167,7 @@ stateDiagram-v2
 | 区分 | 出どころ（port） | 操作 |
 | --- | --- | --- |
 | 本体 MCP | integration `HTTP/MCP`（`seat-mcp`、`X-Bellteam-Seat`） | sendmessage、会話・ルーム、文書、記憶・RAG、BugHub、予定 |
-| 通話ブリッジ | bridge `MCP /mcp`（`X-Call-Bridge-Caller-Id`） | call_* |
+| 通話ブリッジ | bridge `MCP /mcp/call-bridge`（`X-Call-Bridge-Caller-Id` + `X-Bellteam-Seat`） | call_* |
 | Lattice | lattice `lattice-seat` | 工程表・todo |
 | Throughline | throughline `context CLI` | 引き継ぎ参照・Rollover の要約 |
 | Approval Box | approval-box `connector /v1 (HTTP)` | 決裁の申請・参照 |
