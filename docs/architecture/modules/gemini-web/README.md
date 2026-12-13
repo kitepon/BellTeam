@@ -143,7 +143,7 @@ stateDiagram-v2
   Sending --> Stopping: stop
   Waiting --> Stopping: stop
   ToolRun --> Stopping: stop
-  Stopping --> Idle: 停止ボタン + 未開始ツール破棄 + 実行中ツール完了待ち
+  Stopping --> Idle: 停止ボタン + 未開始ツール破棄 + 実行中の SeatFs コマンドを中止（MCP ツールは完了待ち）
   Done --> Idle
   Failed --> Idle
 ```
@@ -153,7 +153,7 @@ stateDiagram-v2
   2. execution は N2 と同じく `BOT_AWAITING_USER`（reason `GEMINI_WEB_LOGIN`）で turn を永続レシートに残す。
   3. オーナーがログインすると、ドライバがタブの URL 変化を見て `watch` を `ready` で発火し、execution が既存の queue edge で turn を流し直す。待ち続ける期限は設けない。
 - **サイドカー・本体の再起動（ループ途中）**：タブ表は消えるが chat URL は `SessionStore` に残る。turn は execution の永続レシートが未完了のまま残るので、再起動後に流し直す。ドライバは `acquire` → chat URL を開き直し、同じ turn を再送する。`shortcut: 再起動前に実行済みのツール（sendmessage 等）は再実行され得る、実害が出たら tool call id の記録を足す`。
-- **停止ボタン（ループ途中）**：`stop` を受けたら Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中のツールは完了を待つ。結果は返信せず Idle へ。
+- **停止ボタン（ループ途中）**：`stop` を受けたら Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中の SeatFs のコマンド（bash など）は seat-process の中止の合図で止める。実行中の MCP ツール呼び出しは完了を待つ。結果は返信せず Idle へ。
 - **長すぎるチャット**：`SessionStore` の使用量が上限を超えるか、Gemini が長さを理由に応答を拒んだら Rollover。新しいチャットを開き、起動文脈と Throughline の引き継ぎ要約（`context CLI`）を最初のプロンプトに付けて続行し、新しい URL を保存する。上限値は実装時に実測して決める。
 - **UI 変更（`GEMINI_WEB_SELECTOR_BROKEN`）**：空応答や無限待機にせず Failed とし、BugHub 提出と execution への失敗返却（既存の失敗経路）にする。
 

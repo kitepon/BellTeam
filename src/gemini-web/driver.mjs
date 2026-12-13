@@ -79,7 +79,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
         }
       } finally { release(); stops.delete(botId); await stop.close?.() }
     },
-    // Stop: press Gemini's stop button; tool calls not yet started are dropped, running ones finish (README §4).
+    // Stop: press Gemini's stop button; tool calls not yet started are dropped, running SeatFs commands are aborted, running MCP calls finish (README §4).
     async stop(botId) { const s = stops.get(botId); if (s) { s.stopped = true; s.abort.abort(); await s.page?.stop() } },
   }
 }
