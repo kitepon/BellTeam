@@ -31,9 +31,8 @@ public sealed class ModelPicker : Border
     public ModelPicker(BotSettings initial)
     {
         selection = new(initial.Harness, initial.Model, initial.ReasoningEffort);
-        var harnesses = SeatControlApi.AllHarnesses.Select(h => new FormOption(h.Id, h.Label)).ToList();
-        if (!harnesses.Any(option => option.Id == initial.Harness)) harnesses.Add(new(initial.Harness, LinuxStrings.MemberEditors_ModelPicker_1(initial.Harness)));
-        harness = Combo("CLI", harnesses); model = Combo(LinuxStrings.MemberEditors_ModelPicker_2, []); effort = Combo(LinuxStrings.MemberEditors_ModelPicker_3, []);
+        savedHarness = initial.Harness;
+        harness = Combo("CLI", HarnessOptions()); model = Combo(LinuxStrings.MemberEditors_ModelPicker_2, []); effort = Combo(LinuxStrings.MemberEditors_ModelPicker_3, []);
         var customField = Field(LinuxStrings.MemberEditors_ModelPicker_4, ""); custom = customField.Box;
         var spinner = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 }; spinner.Children.Add(new Spinner(Muted, 16)); spinner.Children.Add(Text(EditorText.LoadingModels, 13, Secondary));
         cliRow = Labeled("CLI", harness); modelRow = Labeled(LinuxStrings.MemberEditors_ModelPicker_2, model); customRow = Row(customField.Element); effortRow = Labeled(LinuxStrings.MemberEditors_ModelPicker_3, effort); loadingRow = Row(spinner);
@@ -60,11 +59,22 @@ public sealed class ModelPicker : Border
         effort.SelectionChanged += (_, _) => { if (updating || effort.SelectedId() is not { } id) return; selection.Effort = id; Edited?.Invoke(); };
         Render();
     }
+    // gemini-web is developer-only: the server lists it in /api/models only when it allows it (gemini-web README §7), so the picker offers it only then (or while the seat already uses it).
+    private const string GeminiWeb = "gemini-web";
+    private readonly string savedHarness;
+    private List<FormOption> HarnessOptions()
+    {
+        var options = SeatControlApi.AllHarnesses.Select(h => new FormOption(h.Id, h.Label)).ToList();
+        if (selection.Catalog.ContainsKey(GeminiWeb) || savedHarness == GeminiWeb) options.Add(new(GeminiWeb, "Gemini Web"));
+        if (!options.Any(option => option.Id == savedHarness)) options.Add(new(savedHarness, LinuxStrings.MemberEditors_ModelPicker_1(savedHarness)));
+        return options;
+    }
+    internal void ApplyCatalog(Dictionary<string, HarnessModels> catalog) { selection.SetCatalog(catalog); Render(); }
     private bool CustomSelected => model.SelectedId() == Custom;
     private static ComboBox Combo(string label, IEnumerable<FormOption> options) => Popup(label, options, null);
     public async Task LoadAsync(ManagementApi api, CancellationToken token)
     {
-        try { selection.SetCatalog((await api.Api.GetAsync<ModelsResponse>("/api/models", token)).Models); }
+        try { ApplyCatalog((await api.Api.GetAsync<ModelsResponse>("/api/models", token)).Models); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
         catch (Exception exception) { loadError = exception.Message; }
         // a451: the server's own words for an AI that is not installed; a failed read shows nothing here (the client never judges), the AI page says why.
@@ -89,7 +99,7 @@ public sealed class ModelPicker : Border
     private void Render()
     {
         updating = true;
-        harness.SelectId(selection.Harness);
+        harness.SetOptions(HarnessOptions()); harness.SelectId(selection.Harness);
         var catalog = selection.Catalog.GetValueOrDefault(selection.Harness);
         var options = new List<FormOption> { new("", LinuxStrings.MemberEditors_Render_1) };
         options.AddRange((catalog?.Models ?? []).Select(choice => new FormOption(choice.Id, choice.Label))); options.Add(new(Custom, LinuxStrings.MemberEditors_Render_2));
