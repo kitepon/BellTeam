@@ -59,6 +59,7 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
   if (method === 'auth.prepareAccount') return (exact(params, 'harness,slot') || exact(params, 'harness,slot,tokenFile') && params.tokenFile === true) && params.harness === 'claude'
     && ['1st', '2nd'].includes(params.slot) && params.harness === rootParams.harness && params.slot === (rootParams.slot ?? '1st')
     && ['auth.start', 'auth.status', 'auth.input', 'auth.cancel'].includes(context.method) && !Object.hasOwn(rootParams, 'terminalId')
+  if (method === 'auth.geminiWebReady') return exact(params, '') && context.method === 'auth.geminiWebLogin'
   if (method === 'auth.listAccounts') return exact(params, '')
     && ['auth.start', 'auth.status', 'auth.input'].includes(context.method) && rootParams.harness === 'claude' && !Object.hasOwn(rootParams, 'terminalId')
   if (method === 'auth.call') return named(params, ['harness', 'action'], ['session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId'])
@@ -105,6 +106,7 @@ export function usageEffectResultValid(method, value) {
   if (method === 'rooms.read') return Array.isArray(value) && value.every(room => object(room) && text(room.id) && Array.isArray(room.memberIds) && room.memberIds.every(text))
   if (method === 'auth.prepareAccount') return named(value, ['configurationRoot'], ['tokenFile'])
     && [value.configurationRoot, value.tokenFile ?? '/'].every(path => typeof path === 'string' && isAbsolute(path) && !path.includes('\0'))
+  if (method === 'auth.geminiWebReady') return exact(value, 'login') && (value.login === null || exact(value.login, 'state,notice') && ['ready', 'login_required'].includes(value.login.state) && (value.login.notice === null || typeof value.login.notice === 'string'))
   if (method === 'auth.listAccounts') return exact(value, 'harnesses') && Array.isArray(value.harnesses) && value.harnesses.length <= 1
     && value.harnesses.every(row => exact(row, 'harness,slots') && row.harness === 'claude' && Array.isArray(row.slots) && row.slots.length <= 2
       && row.slots.every(slot => exact(slot, 'slot,loggedIn,label') && ['1st', '2nd'].includes(slot.slot)

@@ -89,6 +89,13 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         result = { configurationRoot: prepared?.configurationRoot, ...(params.tokenFile === true && prepared?.tokenFile !== undefined ? { tokenFile: prepared.tokenFile } : {}) }
         break
       }
+      case 'auth.geminiWebReady': {
+        if (context.kind !== 'root' || context.method !== 'auth.geminiWebLogin') throw usageError('USAGE_EFFECT_INVALID')
+        // The parent answers from geminiWebSeat.ready (gw06d); without it there is no login to show.
+        const login = services.geminiWebReady ? await complete(services.geminiWebReady()) : null
+        result = { login: login ? { state: login.state, notice: login.notice ?? null } : null }
+        break
+      }
       case 'auth.listAccounts': {
         if (context.kind !== 'root' || !['auth.start', 'auth.status', 'auth.input'].includes(context.method)) throw usageError('USAGE_EFFECT_INVALID')
         if (!services.accounts?.list) { result = { harnesses: [] }; break }
