@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T00:01:20Z",
-  "expiresAt": "2026-12-20T00:01:20Z",
+  "publishedAt": "2026-12-13T00:16:57Z",
+  "expiresAt": "2026-12-20T00:16:57Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d0d39168f4c1c99ba17ed5e316a7ddd5e5959b6c",
-      "versionId": "sha256:b8299c1437837583fbef284c74bd7acd41a18cea21b9baadade5a64f2a8a76d0",
+      "sourceCommit": "8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce",
+      "versionId": "sha256:43d0e3a9aff1d89616687b984b1881219d041ed376276c1e9cef4779f214540a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b8299c1437837583fbef284c74bd7acd41a18cea21b9baadade5a64f2a8a76d0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:43d0e3a9aff1d89616687b984b1881219d041ed376276c1e9cef4779f214540a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "共通規範の待ち方（相手にBot IDが無い場合の書き方）を更新します。",
-        "権限付与の入口プログラムに、直接入力の登録と削除（entry-register、entry-remove）を追加します。"
+        "Botの席から、端末の直接入力を依頼する道具（auth_direct_entry）を追加します。",
+        "認証仲介の席の呼び出しを、直接入力の入口に結びます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d0d39168f4c1c99ba17ed5e316a7ddd5e5959b6c",
-      "versionId": "sha256:b8299c1437837583fbef284c74bd7acd41a18cea21b9baadade5a64f2a8a76d0",
+      "sourceCommit": "8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce",
+      "versionId": "sha256:43d0e3a9aff1d89616687b984b1881219d041ed376276c1e9cef4779f214540a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b8299c1437837583fbef284c74bd7acd41a18cea21b9baadade5a64f2a8a76d0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:43d0e3a9aff1d89616687b984b1881219d041ed376276c1e9cef4779f214540a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "共通規範の待ち方（相手にBot IDが無い場合の書き方）を更新します。",
-        "権限付与の入口プログラムに、直接入力の登録と削除（entry-register、entry-remove）を追加します。"
+        "Botの席から、端末の直接入力を依頼する道具（auth_direct_entry）を追加します。",
+        "認証仲介の席の呼び出しを、直接入力の入口に結びます。"
       ]
     },
     {
