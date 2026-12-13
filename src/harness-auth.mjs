@@ -53,8 +53,9 @@ const identity = (harness, slot, accountLabel) => slot.startsWith('@') ? { termi
   : harness === 'claude' ? { slot, account_label: accountLabel } : {}
 
 export class HarnessAuth {
-  constructor({ bots, client, accounts, cli = null }) {
+  constructor({ bots, client, accounts, cli = null, developerAccessAllowed = false }) {
     this.bots = bots
+    this.developerAccessAllowed = developerAccessAllowed === true
     this.cli = cli
     this.client = client
     this.accounts = accounts
@@ -68,10 +69,11 @@ export class HarnessAuth {
 
   list({ antigravityRelogin = false } = {}) {
     const members = id => [...this.bots.values()].filter(bot => bot.harness === id).length
-    return { harnesses: SETTINGS_HARNESSES.flatMap(({ id, name }) => {
+    // gemini-web (gemini-web README §6/§7): developer builds only; no CLI, so no install, relogin or start/input (require() refuses it).
+    return { harnesses: [...SETTINGS_HARNESSES, ...(this.developerAccessAllowed ? [{ id: 'gemini-web', name: 'Gemini Web' }] : [])].flatMap(({ id, name }) => {
       const install = this.cli?.view(id)
       if (id === 'antigravity' && !install) return []
-      return [{ id, name, members: members(id), startWarning: START_WARNING[id] ?? null, reloginSupported: id !== 'antigravity' || antigravityRelogin,
+      return [{ id, name, members: members(id), startWarning: START_WARNING[id] ?? null, reloginSupported: id === 'gemini-web' ? false : id !== 'antigravity' || antigravityRelogin,
         ...(install ? { install } : {}) }]
     }) }
   }
