@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { isRemoteBot } from './remote-seats.mjs'
 import { seatImageReader } from './bot-image-path.mjs'
+import { IMAGE_INTAKE_MAX_BYTES } from './message-assets.mjs'
 import { validateConversationEffect, validateConversationEffectResult } from './conversation/effects.mjs'
 
 const fail = code => { throw Object.assign(new Error(code), { code, status: 503, outcome: 'unknown' }) }
@@ -85,7 +86,7 @@ export function createConversationParentEffects({ getServices, observerEffects, 
         const remote = typeof params.image.path === 'string' ? services.bots?.get?.(entry.owner) : null
         if (!isRemoteBot(remote) && typeof entry.seatRuntime?.readImage !== 'function') unavailable()
         const read = Promise.resolve().then(() => seatImageReader({ bots: services.bots, transport: services.transport,
-          local: (image, maxBytes) => entry.seatRuntime.readImage(image, maxBytes) })(params.image, 25 * 1024 * 1024, null, entry.owner))
+          local: (image, maxBytes) => entry.seatRuntime.readImage(image, maxBytes) })(params.image, IMAGE_INTAKE_MAX_BYTES, null, entry.owner))
         entry.gate.trackCompletion(entry.lease, read)
         result = { data: (await read).toString('base64') }
         break

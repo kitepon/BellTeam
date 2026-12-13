@@ -5,7 +5,9 @@ import { join } from 'node:path'
 
 const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,127}$/u
 const ASSET_FILE = /^([a-z0-9][a-z0-9-]{0,127})\.(png|jpg|webp|gif|dat)$/u
-const MAX_IMAGE_BYTES = 25 * 1024 * 1024
+const MAX_IMAGE_BYTES = 25 * 1024 * 1024 // read cap for images already saved
+// Intake cap for a new image: Aiterm pty_send refuses a larger one and drops the whole message (README.md "画像の受付上限").
+export const IMAGE_INTAKE_MAX_BYTES = 4 * 1024 * 1024
 // forward.md "Files": 20 MiB per file; the parent holds the bytes in memory (INC-OOM 2026-11-10).
 export const MAX_FILE_BYTES = 20 * 1024 * 1024
 
@@ -23,11 +25,12 @@ export class MessageAssets {
   #ready
   #restored
 
-  constructor({ root, maxBytes = MAX_IMAGE_BYTES, botsAssetsRoot = join(root, 'bots'), readImage = readImageBytes, readAsset = null, readRemovalStates = null, saveAdmission = null }) {
+  constructor({ root, maxBytes = MAX_IMAGE_BYTES, intakeMaxBytes = IMAGE_INTAKE_MAX_BYTES, botsAssetsRoot = join(root, 'bots'), readImage = readImageBytes, readAsset = null, readRemovalStates = null, saveAdmission = null }) {
     if (saveAdmission && (readRemovalStates !== null || typeof saveAdmission.beginSave !== 'function'
       || typeof saveAdmission.endSave !== 'function')) throw new Error('IMAGE_ASSET_ADMISSION_INVALID')
     this.root = root
     this.maxBytes = maxBytes
+    this.intakeMaxBytes = intakeMaxBytes
     this.botsAssetsRoot = botsAssetsRoot
     this.readImage = readImage
     // forward.md "Forwarded images": the module child reads an existing saved image through the parent effect assets.read.
@@ -66,12 +69,13 @@ export class MessageAssets {
   }
 
   async #save({ owner, id, image, lease }) {
-    return this.#write({ owner, id, bytes: await this.readImage(image, this.maxBytes, lease, owner) })
+    return this.#write({ owner, id, bytes: await this.readImage(image, this.intakeMaxBytes, lease, owner) })
   }
 
   async #write({ owner, id, bytes }) {
     const mime = detectMime(bytes)
     if (!mime) throw new Error('IMAGE_FILE_INVALID')
+    if (bytes.length > this.intakeMaxBytes) throw new Error('IMAGE_FILE_TOO_LARGE')
     const extension = MIME_EXTENSION.get(mime)
     const file = `${id}.${extension}`
     const directory = this.directory(owner)

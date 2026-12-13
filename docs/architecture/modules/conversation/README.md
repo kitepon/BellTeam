@@ -42,6 +42,8 @@ membership-cleanupの対象Bot画像prepare/drain/opaque lease/cancelと初回re
 
 HTTPの機能固有handlerは`http-conversation-api.mjs`（Bot履歴/投稿/queue、export、SSE/保存画像）。queueの`running`行へ作業中の言葉`workingWord`を付ける契約は[working-word.md](working-word.md)が正本、`http-room-api.mjs`、`http-delivery-api.mjs`に置く。MCPの会話/部屋toolは`mcp-conversation-tools.mjs`のconversationTools/callConversationToolにschema・説明・処理をまとめる。部屋予定のMCP schema/handlerはmembersが持ち、room-accessを使う。
 
+**画像の受付上限（4 MiB）**: 新しく保存する画像（`image`/`images`の path・data、リモート席の path、転送で複製する画像）は1枚4 MiB（4,194,304 bytes）まで。Aiterm `pty_send`の画像上限と同じで、超える画像は保存前に`IMAGE_FILE_TOO_LARGE`で呼び手へ返し、何も保存・配送しない（受付後にAitermが拒否して発言ごと落ちるのを防ぐ。BugHub 7681ba25-r14 / b740c850-r3）。画像でないファイルは従来どおり1つ20 MiB（[forward.md](forward.md)）。上限の実装は`MessageAssets`の受付だけで、保存済み画像の読取り上限（25 MiB）は変えない。
+
 保存画像GETの関数接続・DFD・FileHandleの所有と終端は[保存画像GETの読取り寿命](delivery.md#保存画像getの読取り寿命)を正本とする。
 
 `createMessageViews`は任意`ownerSecretGuide({requestId,botId,roomId}) -> Promise<null|{url:string}>`を受け、選択済みBot/roomページの秘密カードだけへ`secret_request.ownerGuide.url`を複製して付ける。RootがOwner向けHTTPにだけusageの同一getterを渡し、internalはnullとする。URL取得失敗はカードを保持。索引/元row/本文/一般export/recent/receipt/通知/SSE payloadは変えない。usageのrun・許可/停止/期限・公式origin検証とWebの固定文言/URL再検証は各担当。具体順序は[履歴表示図](flow.md#履歴を画面へ戻す)を正本とする。

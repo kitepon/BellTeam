@@ -88,7 +88,7 @@ assets.openは公開facade上の親FD helper専用で、child root集合とは�
 
 `src/conversation/requests.mjs`がprivate正規化後の全root payloadとcontrol/callback contextを閉検証する。root contextは親捕捉exact `{generation,operationId,actor,continuation}`、callbackはKiro登録exact `{generation,operationId,deliveryId,target,callbackKind}`、controlは`{generation,operationId:null}`。continuationは親assertLease後のepoch差からだけ作り、型検証をlive leaseの証明へ代用しない。initializeはgeneration一致/mode/bootstrap又はrestore/表示snapshotのid一意を確認し、台帳未供給nullやproject/資格等の余剰fieldを拒否する。ready effect0。
 
-root payloadは各methodの固定キーだけ。public MCP/HTTPのimage/images、room/roomId、任意target名/default/recordUser等の既公開表現は親facadeで明示的に射影し、private DTOをそのまま外部APIの新引数制限として使わない。Room/scheduleの意味検証は同既writer、添付の実25MiB/MIME検出は同既reader、body予算はchannel/既入口が保持する。閉DTOで履歴件数/添付枚数/文字列サイズの新しい任意上限を足さない。payload validatorは作用や本文I/Oをせず、result/effect/dispatcherの後続結合と区別する。
+root payloadは各methodの固定キーだけ。public MCP/HTTPのimage/images、room/roomId、任意target名/default/recordUser等の既公開表現は親facadeで明示的に射影し、private DTOをそのまま外部APIの新引数制限として使わない。Room/scheduleの意味検証は同既writer、画像の受付4MiB・ファイル20MiB/MIME検出は同既reader、body予算はchannel/既入口が保持する。閉DTOで履歴件数/添付枚数/文字列サイズの新しい任意上限を足さない。payload validatorは作用や本文I/Oをせず、result/effect/dispatcherの後続結合と区別する。
 
 ## read-only restore
 
@@ -122,7 +122,7 @@ execution.forkはroot `fork.ask`（bot actorのみ）からだけ出るdelivery 
 
 子の`ConversationBackground.start(source,context,operation)`はPromiseと同期`.started`を返す。source取得もpending登録後に始め、親begin ACK→channel track登録→実check/report開始の順。dispatcherは同operationの`awaitStarted(context)`だけ待ってから元root/user.complete保存ACKを返し、他operationや報告の実完走待ちへ広げない。child drainは実Promiseを、channel drainは別のcompletion ACKを追う。checkとfinally end両失敗はAggregateErrorで保持する。親observer sourceのfinishは親register callerがbegin参照取得後又は未使用sourceのroot実終端で一回だけ行い、native deliveryのtransport finishを重ねない。
 
-runtime.image.readはimage/wireleaseIdから親の同operation gateを照合し既SeatRuntime.readImage固定25MiB、任意maxBytes0。runtime.room.contextは親固定roomsRootを補い既room-contextを呼ぶ。observerは正式同配布採用main a960の公開check/readへ結合し旧signature/changedを戻さない。子表示snapshotへprojectを渡さず、pollの親snapshotはbotId/不透明scope/実projectのJSON byte幅だけを返す。同pollの親context identityへ実Botのid/projectを捕捉し、check/readの前後で現在Botのid/projectを値で照合する（名簿投影は読むたびに複製を返すので、object identityは比べない）。wire返値は既consumerが読むstatus/cursor/page/turn本文だけへ正規化し、全文/opaque cursor/既statusを保つ。
+runtime.image.readはimage/wireleaseIdから親の同operation gateを照合し既SeatRuntime.readImage固定4MiB（画像の受付上限）、任意maxBytes0。runtime.room.contextは親固定roomsRootを補い既room-contextを呼ぶ。observerは正式同配布採用main a960の公開check/readへ結合し旧signature/changedを戻さない。子表示snapshotへprojectを渡さず、pollの親snapshotはbotId/不透明scope/実projectのJSON byte幅だけを返す。同pollの親context identityへ実Botのid/projectを捕捉し、check/readの前後で現在Botのid/projectを値で照合する（名簿投影は読むたびに複製を返すので、object identityは比べない）。wire返値は既consumerが読むstatus/cursor/page/turn本文だけへ正規化し、全文/opaque cursor/既statusを保つ。
 
 history.listMessages/listRoomMessagesは同snapshotのAsyncIterable JSON値そのものを返し、runtimeだけが専用history streamへencodeする。export/full timeline窓口は保持する。history.recentは指定Botの末尾1件を`{message: 行|null}`で返す。history.recentBatchは`{botIds}`を受け、既Store.timelineViewsの一snapshotから入力順（重複も保持）の`{botId,message: 行|null}`列をhistory streamへ返す。親は専用recentViewsで既TimelineIndexへ戻し、timelineViews全件の契約を縮退しない。元Promiseの実completionと同actor/optionsを待つ。history.recentRoomsは`{roomIds}`（Room id列、各idは呼び出しactorのmember認可を通す）を受け、各Roomの一覧表示行（最新の通常行。畳まれたmachine_event行は飛ばす。`roomPreviewRow`）だけを入力順の`{roomId,message: 行|null}`列としてhistory streamへ返す。親は`rooms.recentViews`で既TimelineIndex（0〜1行）へ戻す。GET /api/roomsだけがこの窓口を使い、Room全件行は親へ渡らない。history.listRoomMessages・history.pageの契約は変えない。
 
@@ -249,7 +249,7 @@ flowchart TD
   Adapter --> Begin[既asset gate.beginSave / opaque lease]
   RPC --> Track[begin ACK前にgate.trackCompletion]
   Begin --> Track
-  Track --> Read[同gate・同RPC handle / 既SeatRuntime.readImage 25MiB]
+  Track --> Read[同gate・同RPC handle / 既SeatRuntime.readImage 4MiB]
   Track --> ReadAsset[NEW assets.read / 同gate・同RPC handle / 親の既conversationAssetReader 25MiB]
   Read --> End[endSaveはrequestedだけを返す]
   ReadAsset --> End
