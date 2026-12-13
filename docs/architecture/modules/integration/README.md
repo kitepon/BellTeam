@@ -850,7 +850,7 @@ Assembly --> Bootstrap[developerのみsubscription.developerAccessAllowed / priv
 Bootstrap --> Usage[usage閉dispatcher / service factory / Subscriptions]
 ```
 
-developerモードでは親の配布profileが持つ固定boolを初回・交換後のsubscription bootstrapへ渡す。envやHTTP入力を許可根拠にせず、public親のdeveloper指定は親自身のprofileで拒否する。通常subscriptionは旧archiveとの交換・戻しを保つため従来の2fieldだけを渡す。usage側の閉field検証・constructorへの内部受渡しと同じ版で採用し、未指定の既callerは各moduleの既profileを使う。業務側の認可契約は[usage単体更新](../usage/usage-process.md)を正本とする。
+developerモードでは親の配布profileが持つ固定boolを初回・交換後のsubscription bootstrapへ渡す。envやHTTP入力を許可根拠にせず、public親のdeveloper指定は親自身のprofileで拒否する。通常subscriptionは旧archiveとの交換・戻しを保つため従来の2fieldだけを渡す。members harness一覧（`MEMBER_HARNESSES`）は`gemini-web`を含む時だけ`bootstrap.harnesses`としてusageへ渡し、含まない商用親は従来のkey集合のままにする（gw06d、旧usage archiveは未知keyを拒否するため）。usage側の閉field検証・constructorへの内部受渡しと同じ版で採用し、未指定の既callerは各moduleの既profileを使う。業務側の認可契約は[usage単体更新](../usage/usage-process.md)を正本とする。
 
 `usage-assembly.mjs`は同controller・private ACK投影・method限定親authorityを一組だけ生成する。settings seed→subscriptions seed→既graph構築→services snapshot/activateの順で初回を結ぶ。親の認証済みHTTP/席入口だけがactorをcaptureし、bodyのbotIdは権限へ転用しない。呼出元のPromise期限後も実completionまでauthorityとleaseを保持する。設定applyのsystem callbackはAsyncLocalStorage内の元usageLease/usageEffectを同identityで渡し、別rootへ作り直さない。
 
