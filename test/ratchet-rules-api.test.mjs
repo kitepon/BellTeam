@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import baseTest from 'node:test'
+import { existsSync } from 'node:fs'
 import { mkdtemp, rm, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -8,6 +9,9 @@ import { createRatchetRulesApi } from '../src/http-ratchet-rules-api.mjs'
 import { createRatchetRulesPort } from '../src/ratchet-rules-port.mjs'
 
 const cli = new URL('../integrations/ratchet/bin/bellteam-ratchet-rules.mjs', import.meta.url).pathname
+const bin = new URL('../integrations/ratchet/bin/ratchet', import.meta.url).pathname
+// The lint needs the pinned binary from integrations/ratchet/install.sh --in-tree (not in git); same skip as the sibling ratchet tests.
+const test = (name, fn) => existsSync(bin) ? baseTest(name, fn) : baseTest(name, { skip: 'run integrations/ratchet/install.sh --in-tree first' }, fn)
 const good = '## my-rule\n\n```rule\nlevel: warn\nwhen: run\nsay: no\npattern: \\bfoo-bar-baz\\b\nbad: foo-bar-baz\nok: ls\n```\n'
 
 async function call(api, method, path, body, { internal = false } = {}) {
@@ -22,7 +26,7 @@ test('owner reads, validates and saves custom rules through the port; stale hash
   const dir = await mkdtemp(join(tmpdir(), 'ratchet-api-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   process.env.BELLTEAM_RATCHET_CUSTOM_RULES = join(dir, 'custom-rules.md')
-  process.env.BELLTEAM_RATCHET_BIN ||= '/srv/bellteam/shared/tools/ratchet/current/bin/ratchet' // the pinned upstream the port's lint needs (install.sh --in-tree places it in the repo)
+  process.env.BELLTEAM_RATCHET_BIN = bin
   const ratchetRules = createRatchetRulesPort({ cli })
   const api = createRatchetRulesApi({ ratchetRules, internal: false })
 
