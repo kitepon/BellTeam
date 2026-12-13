@@ -234,7 +234,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
           <button id="upDirBtn" title="${t('tree.up')}">←</button>
           <span id="curDirName" class="cur-dir"></span>
           <button id="refreshTreeBtn" title="${t('tree.refresh')}">↻</button>
-          <details class="more" id="sideMore"><summary aria-label="${t('profile.label')}">…</summary><div>
+          <details class="more" id="sideMore"><summary aria-label="${t('tree.newFile')} / ${t('tree.newFolder')} / ${t('tree.quickOpen')}">…</summary><div>
             <button id="newFileBtn">${t('tree.newFile')}</button>
             <button id="newFolderBtn">${t('tree.newFolder')}</button>
             <button id="quickOpenBtn" title="Cmd/Ctrl+P">${t('tree.quickOpen')}</button>
@@ -320,10 +320,10 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <button id="navBackBtn" title="${t('browser.back')}" aria-label="${t('browser.back')}">←</button>
             <button id="navForwardBtn" title="${t('browser.forward')}" aria-label="${t('browser.forward')}">→</button>
             <button id="navReloadBtn" title="${t('browser.reload')}" aria-label="${t('browser.reload')}">↻</button>
-            <input id="browserUrlInput" type="url" inputmode="url" placeholder="https://..." aria-label="URL" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" />
+            <input id="browserUrlInput" type="url" inputmode="url" placeholder="https://..." aria-label="${t('browser.urlLabel')}" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" />
             <button id="browserGoBtn" title="${t('browser.go')}" aria-label="${t('browser.go')}">⏎</button>
             <button id="handoffDoneBtn" class="primary" title="${t('browser.handoffTitle')}" style="display:none">${t('browser.handoffDone')}</button>
-            <details class="more"><summary aria-label="${t('profile.label')}">…</summary><div>
+            <details class="more"><summary aria-label="${t('browser.open')} / ${t('profile.label')}">…</summary><div>
               <label class="menu-row">${t('profile.label')}<select class="profile-select" title="${t('profile.selectTitle')}"></select></label>
               <span class="profile-note"></span>
               <button id="openOwnerBrowserBtn" data-open="url" title="${t('browser.openWithProfileTitle')}">${t('browser.open')}</button>

@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'ముందుకు',
   'browser.reload': 'రీలోడ్',
   'browser.go': 'వెళ్ళు',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'పని పూర్తయినట్లు Botకు తెలియజేయండి',
   'browser.handoffDone': 'హ్యాండ్‌బ్యాక్ పూర్తి',
   'profile.label': 'లాగిన్ పద్ధతి',

@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'മുന്നോട്ട്',
   'browser.reload': 'റീലോഡ്',
   'browser.go': 'പോകുക',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'ജോലി തീർന്നത് Bot-നെ അറിയിക്കുക',
   'browser.handoffDone': 'ഹാൻഡ്-ബാക്ക് പൂർത്തി',
   'profile.label': 'ലോഗിൻ രീതി',

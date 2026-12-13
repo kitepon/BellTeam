@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Avançar',
   'browser.reload': 'Recarregar',
   'browser.go': 'Ir',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Avisar o Bot de que terminou',
   'browser.handoffDone': 'Devolvido',
   'profile.label': 'Início de sessão',

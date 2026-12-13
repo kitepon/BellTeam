@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Μπροστά',
   'browser.reload': 'Ανανέωση',
   'browser.go': 'Μετάβαση',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Ειδοποίηση του Bot ότι τελειώσατε',
   'browser.handoffDone': 'Επιστροφή ελέγχου',
   'profile.label': 'Σύνδεση',

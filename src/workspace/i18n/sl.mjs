@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Naprej',
   'browser.reload': 'Znova naloži',
   'browser.go': 'Pojdi',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Obvesti Bot, da ste končali',
   'browser.handoffDone': 'Predano',
   'profile.label': 'Način prijave',

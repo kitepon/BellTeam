@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Eteen',
   'browser.reload': 'Lataa uudelleen',
   'browser.go': 'Siirry',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Ilmoita Botille, että olet valmis',
   'browser.handoffDone': 'Palauta ohjaus',
   'profile.label': 'Kirjautuminen',

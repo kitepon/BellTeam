@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'முன்',
   'browser.reload': 'மீண்டும் ஏற்று',
   'browser.go': 'செல்',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'பணி முடிந்ததை Bot-க்குத் தெரிவி',
   'browser.handoffDone': 'திருப்பிக் கொடு',
   'profile.label': 'உள்நுழைவு முறை',
