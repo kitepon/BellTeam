@@ -60,7 +60,7 @@ test('素のmodel IDごとに、完成形があるエフォートだけを選べ
 
 test('config/models.json は全CLIで、モデルのエフォートがCLI全体の範囲に収まる', async () => {
   const catalog = JSON.parse(await readFile(new URL('../config/models.json', import.meta.url), 'utf8'))
-  assert.deepEqual(Object.keys(catalog).sort(), ['claude', 'codex', 'cursor', 'grok'])
+  assert.deepEqual(Object.keys(catalog).sort(), ['claude', 'codex', 'cursor', 'gemini-web', 'grok'])
   for (const [harness, entry] of Object.entries(catalog)) {
     assert.ok(entry.models.length > 0, harness)
     for (const model of entry.models)
