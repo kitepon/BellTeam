@@ -270,7 +270,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
 }
 
 // Patch only what the product owns: an existing item is the product's when its command equals an E1 command or contains an `owns` substring.
-// The i-th existing item is replaced in place by the i-th E1 item (E1's declared fields win, the rest of the item and the group stay); E1 items beyond that are appended.
+// The i-th existing item is replaced in place by the i-th E1 item (E1's declared fields win, the rest of the item stays; the group stays, except that a group holding only this product's items takes E1's matcher); E1 items beyond that are appended.
 // More existing items than E1 items is a double registration: an error, the file stays as it was.
 const owned = (item, wanted, owns) => typeof item?.command === 'string' && (wanted.some(entry => entry.command === item.command) || owns.some(part => item.command.includes(part)))
 
@@ -280,6 +280,8 @@ function patchGroups(groups, wanted, owns) {
   if (found.length > items.length) throw new Error(`既存の登録が${found.length}件あり、E1の${items.length}件に対応しません`)
   const next = groups.map(group => Array.isArray(group?.hooks) ? { ...group, hooks: [...group.hooks] } : group)
   found.forEach(({ at, index, item }, i) => { next[at].hooks[index] = { ...item, ...items[i].item } })
+  // A group holding only this product's items takes E1's `matcher` (a changed E1 matcher must reach a seat that already has the hook); a group shared with user hooks keeps its own.
+  found.forEach(({ at }, i) => { if (items[i].group.matcher !== undefined && found.filter(entry => entry.at === at).length === next[at].hooks.length) next[at].matcher = items[i].group.matcher })
   const added = new Map()
   for (const { group, item } of items.slice(found.length)) added.set(group, [...(added.get(group) ?? []), item])
   return [...next, ...[...added].map(([group, hooks]) => ({ ...group, hooks }))]
