@@ -13,6 +13,8 @@
 | `ws-binary-upgrade` | `acceptWebSocketUpgrade(request, socket, head, { binary, maxPayload })` in `src/browser/ws-protocol.mjs` (Integration uses it for the private auth-mediation provider route) | With `binary: true` the endpoint is binary-only: text frames close the socket, records over `maxPayload` close it, `message` events carry Buffers, `send()` writes opcode 0x02. Without it the text behavior the live viewer uses is unchanged |
 | `browser-settings` | `GET/PATCH /api/settings/browser` および Bot 個別 `browser` 上書き設定 | 共通ブラウザ設定（既定 `builtin` × `shared`）と Bot 単位の上書きスキーマ・検証 |
 
+開発者専用の `Gemini` 席ハーネス（`developerAccessAllowed === true` 限定）が `owner` プロファイルの CDP 中継を使う設計と責任境界は [execution/gemini-web-seat.md](../execution/gemini-web-seat.md) を参照（サイドカーの `entrypoint.sh` SSRF 防御は変更しない）。
+
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
 
 ## DOM ミラー（Phase 1、既定の表示方式）
