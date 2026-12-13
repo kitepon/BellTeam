@@ -12,7 +12,7 @@ internal static class LinuxAccountStore
     public static DesktopLocal? Local => local ??= !LocalFormIds.DesktopReady ? null : new DesktopLocal(
         Config(), LocalStore.ForApp("BellTeam")) { Log = AppleReturnLine, KeyholeSetup = new LocalKeyholes(LocalFormIds.AppleBundleId, DeviceKeys.ForApp(RoleStorage), LeaveAsync) };
     private const string RoleStorage = "BellTeam.DeviceRoles";
-    private static Uri? connected;   // the body's origin once an authenticated connection is up (https only: the keyholes' own rule)
+    private static Uri? connected;   // the body's origin once an authenticated connection is up
 
     private static LocalConfig Config() => new([.. LocalFormIds.GoogleClientIds, LocalFormIds.AppleBundleId, LocalFormIds.AppleServicesId], LocalFormIds.GoogleDesktopClientId,
             GoogleClientSecret: DesktopSecret, Apple: new AppleRules([LocalFormIds.AppleBundleId], [LocalFormIds.ProductId], Sandbox: LocalFormIds.AppleAcceptsSandbox), Play: new PlayRules(LocalFormIds.PlayPackage, [LocalFormIds.ProductId], LocalFormIds.PlayPublicKey),
@@ -30,14 +30,14 @@ internal static class LinuxAccountStore
             catch (JsonException) { File.Delete(PendingAddPath); return null; }   // a file this app wrote and cannot read back is no add
         }
     }
-    private static KeyholeClient? Client(Uri origin) => origin.Scheme == Uri.UriSchemeHttps && DeviceKeys.ForApp(RoleStorage) is { Pub: not null } keys ? new KeyholeClient(new Uri(origin, "/api/device-roles"), LocalFormIds.AppleBundleId, keys, null) : null;
+    private static KeyholeClient? Client(Uri origin) => DeviceKeys.ForApp(RoleStorage) is { Pub: not null } keys ? new KeyholeClient(new Uri(origin, "/api/device-roles"), LocalFormIds.AppleBundleId, keys, null) : null;
     private static Task LeaveAsync() => connected is { } origin && Client(origin) is { } client ? client.LeaveAsync(CancellationToken.None) : Task.CompletedTask;
     // Raised when the server no longer knows this device's key (the parent's 「ほかの端末をサインアウト」): the local proof is gone and the first screen must return.
     internal static event Action? Revoked;
     // On every authenticated body connection (MainWindow.EnterAsync): send the kept add, then read this device's entry. 401 not_signed_in = revoked (Apple's signOutLocal on the same answer).
     internal static async Task SyncAsync(Uri origin, CancellationToken token)
     {
-        connected = origin.Scheme == Uri.UriSchemeHttps ? origin : null;
+        connected = origin;
         if (Local is not { } local || Client(origin) is not { } client) return;
         if (PendingAdd is not null) { await client.SendAddAsync(PendingAdd, token); File.Delete(PendingAddPath); }
         try { await client.MeAsync(token); }
@@ -47,7 +47,7 @@ internal static class LinuxAccountStore
     internal static DeviceRoleCard CreateRoleCard(Uri origin, CancellationToken token,
         string storage = "BellTeam.DeviceRoles", HttpMessageHandler? transport = null) => new(() =>
     {
-        if (origin.Scheme != Uri.UriSchemeHttps) return null;
+        // login-billing 0.31.4 (contract 1.76 11.8): https, or plain http on loopback and private-LAN hosts; the library refuses any other http origin as bad_request (F8).
         var keys = DeviceKeys.ForApp(storage);
         if (keys.Pub is null) return null;
         var client = new KeyholeClient(new Uri(origin, "/api/device-roles"), LocalFormIds.AppleBundleId, keys, transport);

@@ -56,7 +56,7 @@ public static class AccountStore
 
     private static DeviceRoleOperations? RoleOperations(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token)
     {
-        if (origin.Scheme != Uri.UriSchemeHttps) return null;
+        // login-billing 0.31.4 (contract 1.76 11.8): the keyholes take https and plain http on loopback and private-LAN hosts; any other http origin is refused by the library as bad_request (F8).
         const string storage = RoleStorage;
         var activity = MainActivity.Current;
         var keys = new Keyholes(activity, new Uri(origin, "/api/device-roles").AbsoluteUri, LocalFormIds.AppleBundleId, storage, access.Cookies,
