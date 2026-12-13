@@ -21,15 +21,14 @@ public sealed class LinuxAccountCard : StackPanel
     private DateTimeOffset expiry;     // when the QR stops being taken
     private bool busy, confirmingDelete;
     private readonly bool firstScreen;   // the gate of the first run (Approval Box's first screen is the model); the card in the settings keeps its own layout
-    private readonly string? preview;    // render scenes only: a QR to show without a live request
 
     // The account gate (first run) waits for this: true while an accepted period holds.
     public bool Entitled => paid is not null;
     public event Action? EntitledChanged;
 
-    public LinuxAccountCard(CancellationToken token, bool firstScreen = false, string? preview = null)
+    public LinuxAccountCard(CancellationToken token, bool firstScreen = false)
     {
-        this.token = token; this.firstScreen = firstScreen; this.preview = preview; Spacing = 0;
+        this.token = token; this.firstScreen = firstScreen; Spacing = 0;
         Reload(); Render();
         LinuxAccountStore.Foreground += OnForeground; token.Register(() => LinuxAccountStore.Foreground -= OnForeground);
     }
@@ -75,7 +74,7 @@ public sealed class LinuxAccountCard : StackPanel
     // The first screen while this device is not yet approved: before sign-in the name, the one line and the Owner's sentence with the two ways in; once a request is open the screen that waits for the parent device.
     private void RenderFirstScreen()
     {
-        if ((request?.Qr ?? preview) is { } qr) { Children.Add(QrScreen(qr, request?.Code ?? (preview is not null ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbj1:render-only-sample-not-a-real-code" : null))); return; }   // preview: render scenes only
+        if (request?.Qr is { } qr) { Children.Add(QrScreen(qr, request.Code)); return; }
         // The app's own portrait above the name, 88 px with rounded corners (Windows' first screen has the same tile).
         var icon = Round.Clip(new Image { Source = EmbeddedAsset.Icon(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; icon.Margin = new Thickness(0, 16, 0, 0);
         var name = Text(LocalFormText.AppName, 34, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)); name.HorizontalAlignment = HorizontalAlignment.Center;

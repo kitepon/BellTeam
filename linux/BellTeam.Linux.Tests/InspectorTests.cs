@@ -14,7 +14,7 @@ public sealed class InspectorTests
     private static async Task<(MainWindow Window, LinuxWorkspace Workspace)> OpenAsync()
     {
         var workspace = new LinuxWorkspace(origin => new BellApi(origin, new FakeServer()));
-        var window = new MainWindow(workspace, persistPlacement: false) { AutoRetry = false };
+        var window = new MainWindow(workspace, persistPlacement: false) { AutoRetry = false, AccountCheck = () => false };
         window.Show();
         await window.ConnectAsync("http://localhost:1/");
         await workspace.SelectAsync(workspace.Entries.Single());

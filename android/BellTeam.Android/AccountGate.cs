@@ -13,9 +13,9 @@ public sealed class AccountGate : ScrollViewer
 {
     private readonly AccountCard card;
     public bool GoBack() => card.GoBack();   // F24
-    public AccountGate(Action onContinue, CancellationToken token, string? preview = null, Action? onReadOnly = null)
+    public AccountGate(Action onContinue, CancellationToken token, Action? onReadOnly = null)
     {
-        card = new AccountCard(token, firstScreen: true, preview);
+        card = new AccountCard(token, firstScreen: true);
         var next = Capsule(StoreAccountText.GateNext, BellTheme.ProminentFill, Brushes.White, 12, 15, new Thickness(18, 12));
         next.HorizontalAlignment = HorizontalAlignment.Stretch; next.HorizontalContentAlignment = HorizontalAlignment.Center; next.Margin = new Thickness(0, 18, 0, 0); next.IsVisible = card.Entitled;
         next.Click += (_, _) => onContinue();

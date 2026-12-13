@@ -18,14 +18,12 @@ public sealed partial class MainWindow
 
     // Expired or never subscribed: sign in or buy, or read and export conversations without sending (readOnly).
     private bool readOnly;
+    internal Func<bool> AccountCheck { get; set; } = NeedsAccount;   // a test that connects straight to Ready stands in for an entitled device
     private void ShowAccountGate(string? savedServer)
     {
         (startupHost.Child as IDisposable)?.Dispose();
-        startupHost.Child = new LinuxAccountGate(() => { readOnly = false; _ = Begin(savedServer); }, null, () => { readOnly = true; _ = Begin(savedServer); }); startupHost.IsVisible = true;
+        startupHost.Child = new LinuxAccountGate(() => { readOnly = false; _ = Begin(savedServer); }, () => { readOnly = true; _ = Begin(savedServer); }); startupHost.IsVisible = true;
     }
-
-    // Render seam: the first screen (qr null) and the screen that waits for the parent device (qr given), with no live request.
-    public void ShowAccountForRender(string? qr) { startupHost.Child = new LinuxAccountGate(() => { }, qr); startupHost.IsVisible = true; }
 
     // 「アカウントを削除」 (a540; Rapi's final table, Poli approved; docs/architecture/modules/apple/account-deletion.md): BellTeam holds nothing on any server, so the deletion is a local sign-out plus Approval Box's sign-out.
     // Order: both sign-outs first (each is tried; one that passed stays passed); if either fails nothing else is touched and the failure alone is shown; only when both passed the connection goes (tokens, window state, saved address)

@@ -242,23 +242,6 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private bool readOnly;
     private async Task BeginAfterAccountAsync(bool forceGate = false)
     {
-#if DEBUG
-        // Render seam (a debug build only): adb shell am start ... --es bellteam.gate first|qr shows the first screen or the waiting screen with no Play and no request.
-        // adb ... --es bellteam.gate join: the 決裁箱's waiting screen of a child join with a sample code (the real control, no server).
-        if (MainActivity.Current.Intent?.GetStringExtra("bellteam.gate") == "join")
-        {
-            var column = new StackPanel { Margin = new Thickness(16, 40, 16, 24), Spacing = 10 };
-            ApprovalsWindow.AddWaiting(column, new ChildJoinState(JoinPhase.Waiting, "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbq4:render-only-sample-not-a-real-request", DateTimeOffset.Now.AddMinutes(5), JoinCode: "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbj1:render-only-sample-not-a-real-code"), "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbq4:render-only-sample-not-a-real-request", () => { });
-            startupHost.Child = new ScrollViewer { Content = column, Background = SettingsUi.Canvas }; startupHost.IsVisible = true; return;
-        }
-        // adb ... --es bellteam.gate settings|settings-parent: the Settings card of a child (or of the old parent) over a local keyhole server (DebugRoleHarness); no Google, no Play.
-        if (MainActivity.Current.Intent?.GetStringExtra("bellteam.gate") is ("settings" or "settings-parent") and { } settingsScene)
-        {
-            var harness = new DebugRoleHarness(settingsScene == "settings" ? "child" : "parent");
-            startupHost.Child = new ScrollViewer { Content = new StackPanel { Margin = new Thickness(16, 40, 16, 24), Children = { harness.Card() } }, Background = SettingsUi.Canvas }; startupHost.IsVisible = true; return;
-        }
-        if (MainActivity.Current.Intent?.GetStringExtra("bellteam.gate") is { } scene) { startupHost.Child = new AccountGate(() => Begin(), CancellationToken.None, scene == "qr" ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:render-only-sample-not-a-real-request" : ""); startupHost.IsVisible = true; return; }
-#endif
         // F10 (Mint's ruling): the account gate no longer stands before the server screen and the free guide-Bot onboarding; it comes when the app is ready for full use (EnterAsync) or when the parent revoked this device.
         if (!forceGate || await EntitledAsync()) { Begin(); return; }
         ShowAccountGate();
@@ -275,7 +258,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     // Expired or never subscribed: sign in or buy, or read and export conversations without sending (readOnly).
     private void ShowAccountGate()
     {
-        startupHost.Child = new AccountGate(() => { readOnly = false; _ = ConnectAsync(model.Server); }, CancellationToken.None, null, () => { readOnly = true; _ = ConnectAsync(model.Server); }); startupHost.IsVisible = true;
+        startupHost.Child = new AccountGate(() => { readOnly = false; _ = ConnectAsync(model.Server); }, CancellationToken.None, () => { readOnly = true; _ = ConnectAsync(model.Server); }); startupHost.IsVisible = true;
     }
 
     // 「アカウントを削除」 (a540; Rapi's final table, Poli approved; docs/architecture/modules/apple/account-deletion.md): BellTeam holds nothing on any server, so the deletion is a local sign-out plus Approval Box's sign-out.

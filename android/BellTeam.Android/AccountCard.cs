@@ -26,7 +26,6 @@ public sealed class AccountCard : StackPanel
     private DateTimeOffset expiry;     // when the QR stops being taken
     private bool busy, confirmingDelete;
     private readonly bool firstScreen;   // the gate of the first run (Approval Box's first screen is the model); the card in the settings keeps its own layout
-    private readonly string? preview;    // debug render only: "" = the first screen, a QR = the waiting screen, both without asking Play or opening a request
 
     private ApprovePanel? approve;
 
@@ -34,11 +33,11 @@ public sealed class AccountCard : StackPanel
     public bool Entitled => owned || paid is not null;
     public event Action? EntitledChanged;
 
-    public AccountCard(CancellationToken token, bool firstScreen = false, string? preview = null)
+    public AccountCard(CancellationToken token, bool firstScreen = false)
     {
-        this.token = token; this.firstScreen = firstScreen; this.preview = preview; Spacing = 0;
+        this.token = token; this.firstScreen = firstScreen; Spacing = 0;
         Render();
-        if (preview is null) _ = ReloadAsync();
+        _ = ReloadAsync();
         AccountStore.Foreground += OnForeground; token.Register(() => AccountStore.Foreground -= OnForeground);
     }
 
@@ -127,7 +126,7 @@ public sealed class AccountCard : StackPanel
     // The first screen while this phone is not yet approved: before sign-in the name, the one line and the Owner's sentence with the two ways in (and the purchase, which only a phone can make); once a request is open the screen that waits for the parent device.
     private void RenderFirstScreen()
     {
-        if ((request?.Qr ?? (preview is { Length: > 0 } ? preview : null)) is { } qr) { Children.Add(QrScreen(qr, request is { } open ? Bound(open) : _ => Task.FromResult("https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbc1:render-only-sample-not-a-real-code"))); return; }   // preview: render scenes only
+        if (request is { Qr: { } qr } open) { Children.Add(QrScreen(qr, Bound(open))); return; }
         // The app's own portrait above the name, 88 px with rounded corners (Windows' first screen has the same tile).
         var icon = Round.Clip(new Image { Source = EmbeddedAsset.Icon(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; icon.Margin = new Thickness(0, 16, 0, 0);
         var name = Text(LocalFormText.AppName, 34, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)); name.HorizontalAlignment = HorizontalAlignment.Center;

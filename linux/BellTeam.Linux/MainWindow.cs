@@ -819,7 +819,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         if (route != StartupPhase.Failure) startupAttempt = 0;
         switch (route)
         {
-            case StartupPhase.Ready when !readOnly && NeedsAccount(): ShowAccountGate(model.Server); break;
+            case StartupPhase.Ready when !readOnly && AccountCheck(): ShowAccountGate(model.Server); break;
             case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); composer.IsReadOnly = readOnly; _ = SyncRoleAsync(); await FinishEntryAsync(setup!); break;
             case StartupPhase.Onboarding: ShowStartup(StartupPhase.Onboarding, setup: setup); break;
             case StartupPhase.SignIn: ShowStartup(StartupPhase.SignIn); break;

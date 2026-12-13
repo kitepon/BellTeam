@@ -12,9 +12,9 @@ internal sealed class LinuxAccountGate : StartupBackdrop, IDisposable
     private readonly CancellationTokenSource life = new();
     public LinuxAccountCard Card { get; }
 
-    public LinuxAccountGate(Action onContinue, string? previewQr = null, Action? onReadOnly = null)
+    public LinuxAccountGate(Action onContinue, Action? onReadOnly = null)
     {
-        Card = new LinuxAccountCard(life.Token, firstScreen: true, previewQr);
+        Card = new LinuxAccountCard(life.Token, firstScreen: true);
         var next = MacUi.Prominent(StoreAccountText.GateNext, onContinue); next.HorizontalAlignment = HorizontalAlignment.Center; next.Margin = new Thickness(0, 18, 0, 0); next.IsVisible = Card.Entitled;
         Card.EntitledChanged += () => next.IsVisible = Card.Entitled;
         // F8: before any sign-in or purchase, say what the app needs (a server of one's own and one's own AI accounts).
