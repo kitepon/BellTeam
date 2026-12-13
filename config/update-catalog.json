@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T21:50:25Z",
-  "expiresAt": "2026-12-20T21:50:25Z",
+  "publishedAt": "2026-12-13T22:16:15Z",
+  "expiresAt": "2026-12-20T22:16:15Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8",
-      "versionId": "sha256:817e6d8dc157a72ebeab54c8a6f63d485df3f796260ee79d455d469a16aa1903",
+      "sourceCommit": "651280116b3fa2290004bb642688a8c18ac52238",
+      "versionId": "sha256:cbd5e4d373576650944983194b5ca8262ed9daa4ef968a6795ecefbc0f93c57a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:817e6d8dc157a72ebeab54c8a6f63d485df3f796260ee79d455d469a16aa1903"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cbd5e4d373576650944983194b5ca8262ed9daa4ef968a6795ecefbc0f93c57a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "止まった予定の通知に使う、予定の読み取りの効果が入ります。Gemini Web の送信が、入力欄に文字が入ったことと、送信されたことを確かめるようになります（開発者向けの本体）。"
+        "Gemini Web の送信が、見えていて押せる送信ボタンを信頼できる入力で押すようになり、押せない時は Enter で送るようになります（開発者向けの本体）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8",
-      "versionId": "sha256:817e6d8dc157a72ebeab54c8a6f63d485df3f796260ee79d455d469a16aa1903",
+      "sourceCommit": "651280116b3fa2290004bb642688a8c18ac52238",
+      "versionId": "sha256:cbd5e4d373576650944983194b5ca8262ed9daa4ef968a6795ecefbc0f93c57a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:817e6d8dc157a72ebeab54c8a6f63d485df3f796260ee79d455d469a16aa1903"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cbd5e4d373576650944983194b5ca8262ed9daa4ef968a6795ecefbc0f93c57a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "止まった予定の通知に使う、予定の読み取りの効果が入ります。Gemini Web の送信が、入力欄に文字が入ったことと、送信されたことを確かめるようになります（開発者向けの本体）。"
+        "Gemini Web の送信が、見えていて押せる送信ボタンを信頼できる入力で押すようになり、押せない時は Enter で送るようになります（開発者向けの本体）。"
       ]
     },
     {
