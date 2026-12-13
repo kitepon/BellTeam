@@ -72,7 +72,7 @@ flowchart TD
   Open --> Rep["LayoutWatch.report&lt;br/&gt;未完 / 連続 / 多すぎる / 遅い配置の時だけ数値の行を作る"]
   Rep --> Conf["BellDiagnostics.configure が1起動1回 send(IOS_HANG, app)"]
   Conf --> Srv["POST /api/diagnostics（既存のcode。サーバーの変更なし）"]
-  MK["MetricKit MXDiagnosticPayload（既存）&lt;br/&gt;次の起動後〜約24時間・コールスタック木24KBで切る"] --> Srv
+  MK["MetricKit MXDiagnosticPayload（既存）&lt;br/&gt;次の起動後〜約24時間・スレッドごとに1フレーム1行へ平らにして24KBで切る（BellDiagnostics.stackLog）"] --> Srv
 ```
 
 | 項目 | 契約 |
@@ -87,3 +87,11 @@ flowchart TD
 | 限界 | 配置が入れ子で再入すると内側のexitで外側の進行中が閉じる（計測では再入は無かった）。端末が電源断・OS更新で記録が消えた時は送れない |
 
 試験：[LayoutWatchTests.swift](../../../../ios/BellBot/BellBotTests/LayoutWatchTests.swift)（合成入力）、[ConversationScrollUITests.testKilledStalledLayoutIsReportedNumericOnlyAtTheNextLaunch](../../../../ios/BellBot/BellBotUITests/ConversationScrollUITests.swift)（Debug専用の起動引数 `-bellbot-preview-layout-hang` で配置を止め、アプリを終了させ、再起動で送信を確認）。
+
+### MetricKit のコールスタックの記録形（IOS_CRASH / IOS_HANG）
+
+`BellDiagnostics.stackLog`が`MXCallStackTree.jsonRepresentation()`を、1スレッド1見出し＋1フレーム1行の`call_stacks=`へ平らにする。見出しは`thread <番号> attributed`（原因のスレッド）か`thread <番号>`。フレーム行は`<深さ> <binaryUUID>+<offsetIntoBinaryTextSegment> x<sampleCount>`。原因のスレッドを先に出し、全体を24KBで切る（切れた時は末尾に`[truncated]`）。JSONが読めない時は`call_stacks=unreadable`と生JSONの先頭を残す（黙って空にしない）。
+
+- 理由（build 271・0x8BADF00D・scene-update の記録）: 整形済みJSONでは24KBがロックで止まった1スレッドの41フレームで尽き、ロックを握っている側の別スレッドと根元側が記録に残らなかった。平らにすると同じ24KBに全スレッドが入る。
+- 契約: 記録の他の行（termination_reason・meta）と`send`の経路は変えない。サーバー（`/api/diagnostics`）はログを不透明な文字列として保存するので変更なし。以前の保存分（`call_stack_tree=`のJSON）は読み替えない。
+- 試験: `BellDiagnosticsTests.testStackLogKeepsEveryThreadWithinTheLimit`。
