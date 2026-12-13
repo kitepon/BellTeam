@@ -216,7 +216,7 @@ test('Aitermの短命MCP接続は環境値を個別に持ち、ツール引数�
     assert.equal(JSON.stringify(data.args).includes(marker), false)
   }
   assert.equal(client.client, null)
-  // A resume of a hibernated record names no env: Aiterm keeps the saved names, and this launcher's env still gives their values.
+  // A resume of a hibernated record names no env: Aiterm keeps the saved names.
   const resumed = JSON.parse((await client.call('agent_launch', { harness: 'grok-cli' },
     { env: { ...runtimeEnvironment(), ENV_TEST_MARKER: 'resume value' }, resumeSavedEnv: true })).content[0].text)
   assert.equal(resumed.marker, 'resume value')

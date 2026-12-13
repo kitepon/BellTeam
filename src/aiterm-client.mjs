@@ -227,7 +227,7 @@ export class AitermClient {
         // A terminal gets only its named private env and login, never this server's environment.
         const env_vars = privateEnv ? [...new Set([...privateEnv.names, ...Object.keys(login)])]
           : [...Object.keys(env).filter(key => runtimeEnvironmentKeys.includes(key) || env[key] !== process.env[key]), ...Object.keys(login)]
-        // A resume of a hibernated record keeps the record's saved env names: Aiterm refuses any other name set (AGENT_RESUME_CONFLICT) and takes the values from this launcher's env.
+        // A resume of a hibernated record keeps the record's saved env names: Aiterm refuses any other name set (AGENT_RESUME_CONFLICT); secret values still come from this launcher's env.
         if (resumeSavedEnv === true && !privateEnv) return await launcher.call(name, args, { meta })
         // The env names are one of the inputs Aiterm compares with the saved recipe on a resume (AGENT_RESUME_CONFLICT); the caller logs them.
         return await launcher.call(name, { ...args, env_vars }, { meta }).catch(error => { throw Object.assign(error, { launchEnvNames: env_vars }) })
