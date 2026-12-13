@@ -46,7 +46,7 @@ export const usageMethods = {
   'onboarding.start': spec(none),
   'onboarding.complete': spec(none),
   'onboarding.prepareStartup': spec(shape({ botId: id }), kinds.system),
-  'auth.geminiWebLogin': spec(none, kinds.owner),
+  'auth.geminiWebRow': spec(none, kinds.owner),
   'auth.list': spec(shape({}, { antigravityRelogin: value => value === true })), 'auth.status': spec(authTarget({ harness: settingsHarness })),
   'auth.start': spec(value => authTarget({ harness: settingsHarness }, { antigravityRelogin: enabled => enabled === true })(value)
     && (!value.antigravityRelogin || value.harness === 'antigravity'), kinds.owner),
