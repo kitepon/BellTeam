@@ -88,7 +88,7 @@ import { createWorkspaceService } from './workspace/http-api.mjs'
 import { createBrowserService } from './browser/engine.mjs'
 import { createGeminiTab } from './browser/gemini-tab.mjs'
 import { createGeminiWebSeat } from './gemini-web/assemble.mjs'
-import { geminiLaunchText, geminiWebPort } from './gemini-web-mount.mjs'
+import { geminiLaunchText, geminiWebPort, geminiWebReady } from './gemini-web-mount.mjs'
 import { MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { developerAccessAllowed } from './distribution-profile.mjs'
 import { createChromeOpsMcpClientFactory } from './browser/drivers.mjs'
@@ -441,7 +441,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     ? { internalPort, callBridgeEnabled: () => settings.configuration('callBridge').enabled === true }
     : null
   // gw05b: one gemini-web seat for every execution generation, built on first mount. The browser service is created later in this function, so its two calls go through the variable.
-  let geminiWebSeat = null
+  let geminiWebSeat = null, geminiWebMounted = false
   const geminiSeat = () => geminiWebSeat ??= createGeminiWebSeat({
     geminiTab: createGeminiTab({ developerAccessAllowed, browser: { ownerProfileDriver: () => browser.ownerProfileDriver(), adoptOwnerSession: input => browser.adoptOwnerSession(input) } }),
     launchContext: botId => geminiLaunchText(bots)(botId),
@@ -484,6 +484,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
         ? { harnessCli: { installed: () => cli.installed(), watch: listener => cli.watch(listener), ...(typeof cli.recheck === 'function' ? { recheck: harness => cli.recheck(harness) } : {}) } } : {}
       const streamPort = createExecutionSeatStreamPort(factory, machineStream)
       const geminiWebMount = geminiWebPort({ factory, harnesses: MEMBER_HARNESSES, seat: geminiSeat })
+      geminiWebMounted = 'geminiWebSeat' in geminiWebMount
       const localMcpPort = factory.supportsLocalSeatMcp === true && localSeatMcp ? { localSeatMcp } : {}
       const fallbackSettings = usage?.settings
       // memory-budget.md: execution reads this on every check; unavailable settings (older usage module, state error) read as null = today's defaults.
@@ -727,7 +728,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       prepareDiagnostics, workGraph: workGraphModule, prepareWorkGraph, lattice: latticeModule, prepareLattice, approvals: approvalsModule, prepareApprovals, authMediation: authMediationModule, prepareAuthMediation, usage: usageAssembly?.controller, prepareUsage, conversation: conversationAssembly?.controller, prepareConversation: (versionId, options) => prepareModuleRelease('conversation', versionId, options), execution: execution?.controller, prepareExecution }), notify: change => updateCenter?.notify(change) })
   updateCenter = createUpdateCenter({ gateway, builtinSourceCommit, notifications, members, host: hostUpdate, moduleCatalog, moduleExecutor,
     onCatalogCheckError: error => { void Promise.resolve(diagnostics.record({ code: 'UPDATE_CATALOG_CHECK_FAILED', module: 'update', diagnostic_log: /^[A-Z][A-Z0-9_]{0,99}$/.test(error?.code ?? '') ? error.code : 'UNKNOWN' })).catch(() => {}) }, jobReader: createUpdateJobReader(updateClients), problemReader: async () => moduleRestartLimitProblems(await diagnostics.list('all', 1000)), memory: seatRuntime?.memoryModule, diagnostics: diagnosticsModule, workGraph: workGraphModule, lattice: latticeModule, approvals: approvalsModule, authMediation: authMediationModule, usage: usageAssembly?.controller, conversation: conversationAssembly?.controller, execution: execution?.controller, captureRuntime })
-  Object.assign(usageServices, { bots, rooms, transport, messenger, notifications, settings, updateCenter, conversationAssembly, backgroundSummary, accounts, terminals })
+  Object.assign(usageServices, { bots, rooms, transport, messenger, notifications, settings, updateCenter, conversationAssembly, backgroundSummary, accounts, terminals, geminiWebReady: geminiWebReady({ bots, seat: geminiSeat, mounted: () => geminiWebMounted }) })
   if (usageAssembly) await usageAssembly.initializeServices()
   // Missing or corrupt summary settings must not prevent the main application from starting.
   try { backgroundSummary.configure(await settings.backgroundAgentConfiguration()) } catch {}
