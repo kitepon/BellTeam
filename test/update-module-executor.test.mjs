@@ -27,8 +27,9 @@ function selection(id) {
       compatibility: { nodeMajor: 26, parentProtocol: id === 'notifications' ? 2 : 1, stateSchema: id === 'members' ? null : id === 'notifications' ? 2 : 1,
         containerUpdate: null, ...(id === 'members' ? { stateCompatibility: MEMBERS_STATE_COMPATIBILITY } : {}) } } }
 }
-async function fixture(t, { ids = ['notifications'], apply = null, prepare = null, host = null, notify } = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'bellteam-module-ledger-')); t.after(() => rm(root, { recursive: true, force: true }))
+async function fixture(t, { ids = ['notifications'], apply = null, prepare = null, host = null, notify, stop = null } = {}) {
+  // t.after hooks run in registration order, so `stop` must run inside this first hook, before the root is removed.
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-module-ledger-')); t.after(async () => { await stop?.(); await rm(root, { recursive: true, force: true }) })
   const calls = [], current = Object.fromEntries(ids.map(id => [id, structuredClone(builtin)]))
   const catalog = createModuleUpdateCatalog({ client: { catalog: async id => selection(id) } })
   const adapters = Object.fromEntries(ids.map(id => [id, { current: () => structuredClone(current[id]), available: () => true,
@@ -230,13 +231,15 @@ test('writer or journal corruption is rejected rather than fabricating a fresh h
 
 test('real Owner HTTP sends 202 only after durable admission, retains action, and never waits for its own worker', async t => {
   const { createBellTeamServer } = await import('../src/http-server.mjs')
-  const waiting = Promise.withResolvers(), f = await fixture(t, { apply: () => waiting.promise })
-  t.after(() => waiting.resolve())
-  const center = createUpdateCenter({ moduleCatalog: f.catalog, moduleExecutor: f.executor,
+  const waiting = Promise.withResolvers(); let center, server
+  const f = await fixture(t, { apply: () => waiting.promise, stop: async () => {
+    waiting.resolve(); await center?.close()
+    if (server?.listening) { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)) }
+  } })
+  center = createUpdateCenter({ moduleCatalog: f.catalog, moduleExecutor: f.executor,
     notifications: { controller: { snapshot: () => ({ builtinSourceCommit: source, available: true, currentVersionId: null, status: { configured: true } }) } } })
-  const server = createBellTeamServer({ bots: Object.assign(new Map(), { refresh: async () => {} }), store: { watch: async () => () => {} }, transport: {}, updateCenter: center, authorize: async () => true, writeLog() {} })
+  server = createBellTeamServer({ bots: Object.assign(new Map(), { refresh: async () => {} }), store: { watch: async () => () => {} }, transport: {}, updateCenter: center, authorize: async () => true, writeLog() {} })
   server.listen(0, '127.0.0.1'); await once(server, 'listening')
-  t.after(async () => { waiting.resolve(); await center.close(); await new Promise(resolve => server.close(resolve)) })
   const request = (path, body) => fetch(`http://127.0.0.1:${server.address().port}/api/updates${path}`, body ? { method: 'POST', body: JSON.stringify(body) } : {})
   const planReply = await request('/plans', { scope: 'component', componentId: 'notifications' })
   assert.equal(planReply.status, 200)

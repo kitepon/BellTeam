@@ -25,6 +25,7 @@ jobs:
   unit-tests:
     name: Unit tests and resx parity
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,4 +34,8 @@ jobs:
         with:
           node-version: '26'
       - run: npm ci --ignore-scripts
+      # Compose tests spawn a standalone `docker-compose`; the runner only ships the plugin binary.
+      - run: |
+          ln -s "$(docker info -f '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')" "$RUNNER_TEMP/docker-compose"
+          echo "TEST_COMPOSE=$RUNNER_TEMP/docker-compose" >> "$GITHUB_ENV"
       - run: npm test
