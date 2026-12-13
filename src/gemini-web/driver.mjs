@@ -19,13 +19,13 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
     async run({ botId, text, launchContext = '', images = [], mode = 'main', emit = () => {} }) {
-      const stop = { stopped: false, page: null, close: null }
+      const stop = { stopped: false, page: null, close: null, abort: new AbortController() } // abort ends a running tool (a bash that never ends) when the turn is stopped
       stops.set(botId, stop)
       await slot()
       try {
         if (stop.stopped) return { state: 'stopped' } // stopped while queued
         const session = await store.load(botId)
-        const { hub, close = async () => {} } = await hubFor(botId, mode)
+        const { hub, close = async () => {} } = await hubFor(botId, mode, stop.abort.signal)
         stop.close = close
         const page = stop.page = await acquire(botId)
         // A /new at the start of a line starts a blank chat (README §3). A Bot DM arrives under an envelope line, so the first line is not the message.
@@ -80,6 +80,6 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
       } finally { release(); stops.delete(botId); await stop.close?.() }
     },
     // Stop: press Gemini's stop button; tool calls not yet started are dropped, running ones finish (README §4).
-    async stop(botId) { const s = stops.get(botId); if (s) { s.stopped = true; await s.page?.stop() } },
+    async stop(botId) { const s = stops.get(botId); if (s) { s.stopped = true; s.abort.abort(); await s.page?.stop() } },
   }
 }

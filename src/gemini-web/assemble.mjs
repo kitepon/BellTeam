@@ -33,14 +33,14 @@ export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, int
     return runners.get(botId)
   }
   const store = createSessionStore(projectRoot, runFor)
-  const hubFor = async (botId, mode) => {
+  const hubFor = async (botId, mode, signal) => {
     const base = `http://127.0.0.1:${internalPort}`
     const mcps = [mcpBackend({ url: `${base}/mcp`, headers: { 'X-Bellteam-Seat': botId } }),
       ...(callBridgeEnabled ? [mcpBackend({ url: `${base}/mcp/call-bridge`, headers: { 'X-Call-Bridge-Caller-Id': botId } })] : [])]
     await Promise.all(mcps.map(backend => backend.init()))
     // A user tool that cannot start is left out; the seat keeps every other tool.
     const users = (await Promise.all((await Promise.resolve().then(() => userTools({ run: runFor(botId), project: projectRoot(botId) })).catch(() => [])).map(backend => backend.init().then(() => backend, () => null)))).filter(Boolean)
-    const fs = createSeatFs({ cwd: projectRoot(botId), mode, run: runFor(botId), ...bindRatchet({ ...(await ratchet()), ...(diagramIssue ? { diagramIssue: (file, check) => diagramIssue(file, check) } : {}) }, botId) })
+    const fs = createSeatFs({ cwd: projectRoot(botId), mode, run: (command, args, options) => runFor(botId)(command, args, { ...options, signal }), ...bindRatchet({ ...(await ratchet()), ...(diagramIssue ? { diagramIssue: (file, check) => diagramIssue(file, check) } : {}) }, botId) })
     return { hub: createToolHub([...mcps, ...users, fsBackend(fs)]), close: async () => { await Promise.all([...mcps, ...users].map(backend => backend.close?.())) } }
   }
   const driver = createDriver({

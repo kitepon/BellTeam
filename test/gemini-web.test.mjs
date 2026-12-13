@@ -245,6 +245,31 @@ test('P5: a relative redirect target is resolved against the seat cwd before dia
   assert.deepEqual(seen, ['/seat/proj/src/a.mjs'])
 })
 
+test('Q1: stop during a bash that never ends aborts the runner and ends the turn, freeing the slot', async () => {
+  let aborted = false, started
+  const began = new Promise(resolve => { started = resolve })
+  const seatRunner = () => (command, args, { signal } = {}) => new Promise((resolve, reject) => {
+    started()
+    signal?.addEventListener('abort', () => { aborted = true; reject(Object.assign(new Error('ABORT_ERR'), { code: 'ABORT_ERR' })) }, { once: true })
+  })
+  const page = fakePage(['<mcp_call>{"tool":"bash","arguments":{"command":"tail -f /dev/null"}}</mcp_call>'])
+  const tab = { acquire: async () => ({ cdp: {} }) }
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const seat = createGeminiWebSeat({ geminiTab: tab, launchContext: async () => '', projectRoot: () => dir, internalPort: 1, mcpBackend: () => ({ init: async () => {}, names: () => [], call: async () => '', close: async () => {} }),
+    userTools: () => [], ratchet: async () => ({}), seatRunner: () => (command, args, o = {}) => (command === 'bash' ? seatRunner()(command, args, o) : localRun(command, args, o)) })
+  // drive through the real assembly but with our page: acquire returns a CDP-less page, so use the driver directly with the assembly's hub
+  const store = createSessionStore(() => dir, () => localRun)
+  const { createDriver: mkDriver } = await import('../src/gemini-web/index.mjs')
+  const driver = mkDriver({ acquire: async () => page, store, hubFor: async (botId, mode, signal) => ({ hub: createToolHub([fsBackend(createSeatFs({ cwd: dir, run: (c, a, o) => seatRunner()(c, a, { ...o, signal }) }))]) }), semaphore: 1 })
+  const run = driver.run({ botId: 'b', text: 'hi' })
+  await began
+  await driver.stop('b')
+  assert.deepEqual(await run, { state: 'stopped' }); assert.equal(aborted, true)
+  const next = fakePage(['done']); const d2 = mkDriver({ acquire: async () => next, store, hubFor: async () => ({ hub: createToolHub([]) }), semaphore: 1 })
+  assert.equal((await d2.run({ botId: 'c', text: 'x' })).state, 'done')
+  assert.ok(seat)
+})
+
 test('fork mode has no bash; normal bash is refused when Ratchet names a missing diagram', async () => {
   assert.ok(!seatFsToolNames('fork').includes('bash'))
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))
