@@ -44,6 +44,10 @@ flowchart LR
   Runtime -->|PreToolUse 登録（Antigravity は hooks.json の ratchet グループ、Grok は Claude 登録を読む）| Harness[Claude / Codex / Grok / Cursor / Antigravity]
   Harness -->|hook stdin| Hook
   Hook -->|出力は最大1件（構文/バッククォート拒否または警告）| Harness
+  Harness -->|Edit/Write のhook stdin（file_path, transcript_path）| Hook
+  Manifests[(リポの docs/architecture/modules/*/module.json と README.md)] -->|read-only| Hook
+  Transcript[(席の会話記録 transcript_path)] -->|read-only| Hook
+  Hook -->|README未読または持ち主なしのコードは deny| Harness
 ```
 
 ## データフロー（1回の呼び出し）
@@ -54,15 +58,20 @@ flowchart LR
 4. 上流が無警告の時だけ、ラッパーが同じコマンド全体を調べる。まず壊れたシェル構文（`bash -n` 終了値2: 閉じ忘れた引用符や `$(...)` 等）または単一引用符・引用付きヒアドキュメント外の未エスケープのバッククォートコマンド置換（`` `...` ``）があれば、無人席での対話許可ダイアログ停止や意図しないコマンド実行を防ぐため、専用ツール・単一引用符・`xargs` への書き直し手順を添えて各ハーネスの PreToolUse 拒否形式で即時ブロックする。それに該当しない場合のみ、`for/while/until` のループが明らかに外部の照会と10秒以上の `sleep` を同じループ内に持つ場合に警告を1件足す。外部の照会: `npm view|info|show`、`pnpm view|info`、`yarn info`、`pip index`、`docker manifest|pull`、`gh run|pr|release|api|workflow`、公開ホスト名（ドットを含み、`localhost`・私的アドレス・`.local`/`.internal`/`.svc` 等でない）への `curl`/`wget`。宛先が曖昧（URL無し、変数、ドット無しのホスト名、私的名・アドレス）なら警告しない。`sh -c` は1段展開し、`echo`/`printf`/`grep`/コミットメッセージの文章は無視する。ネットワーク照会はしない。
 5. 出力は最大1件。警告は既存の形のまま: Claude/Codex は `systemMessage`、Cursor は `permission: allow` + `user_message`（ツール呼び出しは止まらない）。手順4の構文/バッククォート拒否だけ、ラッパー自身が各ハーネスの PreToolUse 拒否形で出す: Claude/Codex/Grok は `hookSpecificOutput.permissionDecision: deny` + 理由、Cursor は `permission: deny` + `user_message`/`agent_message`、Antigravity は `{decision: deny, reason}`。理由の文は `[shell-syntax-or-backtick]` で、書き直し手順を含む。判定は `bash -n`（1秒で打ち切り、`bash` が無い・時間切れ・終了値2以外は拒否しない）と引用符を追う走査で、ツール名が `powershell`/`pwsh`/`cmd` の時は見ない。
 6. Antigravity（`~/.gemini/config/hooks.json` の `ratchet` グループ、`PreToolUse`、matcher `run_command`）も同じラッパーを `hook antigravity` で呼ぶ（入力は `toolCall.args.CommandLine`、拒否は上流の `{decision, reason}` をそのまま返す）。Grok は専用の登録を持たない: Grok は `~/.claude/settings.json` の Claude 登録（matcher `Bash`）を読んで同じラッパーを `hook claude` で呼び、シェルのツール名 `run_terminal_command` は上流の Claude 用が知らないので、ラッパーが `Bash` に直してから上流へ渡す。いずれも同じルールファイルを使う。
-7. 上流が使えない時（バイナリなし、失敗、4秒超過）は上流の出力なしとして扱い、ラッパーの判定だけを出す。通常コマンドは無出力で実行される。何も保存しない。
+7. 図先行の検査（`Edit`/`Write`/`MultiEdit`。上流には渡さない）: hook の入力の `tool_name` が3つのどれかなら、ラッパーだけが判定する。(a) `tool_input.file_path` から親ディレクトリを上へたどり、`docs/architecture/modules/` を持つ最初のディレクトリをリポの根とする（見つからなければ通す＝BellTeam以外）。(b) 根からの相対パスが `docs/architecture/modules/` 配下、またはコード拡張子（`.mjs .cjs .js .jsx .ts .tsx .py .go .rs .java .kt .swift .sh .cs .c .h .cpp .rb .php .dart .sql`）でなければ通す（文書・設定・データは対象外）。(c) 各 `module.json` の `source`/`parentSource`（完全一致またはディレクトリ前置）が持ち主を決める。持ち主なしのコードは deny（回復: そのファイルをどれかの `module.json` の `source` へ足す。`module.json` は対象外なので直せる）。(d) 持ち主の `README.md` を、この席の会話記録（`transcript_path`、Claude/Grok の入力にある）の中で `Read` または `Edit`/`Write`/`MultiEdit` 済みでなければ deny（回復: その README を `Read` してから再実行）。`transcript_path` が無い・読めない時は通す（判定できない）。何も保存しない。
+8. 上流が使えない時（バイナリなし、失敗、4秒超過）は上流の出力なしとして扱い、ラッパーの判定だけを出す。通常コマンドは無出力で実行される。何も保存しない。
 
-## ルール（助言は警告、`no-abx-receive-in-seat`・`no-ci-watch-in-seat` とラッパーの `shell-syntax-or-backtick` だけ拒否）
+## ルール（助言は警告、`no-abx-receive-in-seat`・`no-ci-watch-in-seat` とラッパーの `shell-syntax-or-backtick`・`diagram-first` だけ拒否）
+
+diagram-first（ラッパーの止める判定。守る対象: 図のないコード変更（共通規範 diagrams）。持ち主の README 未読、または持ち主なしのコードへの `Edit`/`Write` を拒否し、回復は README を `Read`／`source` へ登録、のどちらか。文書・設定は止めない）。
 
 shell-syntax-or-backtick（ラッパーの止める判定。守る対象: 無人席が対話の許可ダイアログで止まること、意図しないコマンド実行。壊れたシェル構文と、単一引用符・引用付きヒアドキュメント外の未エスケープのバッククォート置換を拒否し、回復は引用符/括弧を直す、リテラルは単一引用符かエスケープ、専用の検索/ファイルツールか `xargs` を使う、のいずれか。直したコマンドは次の呼び出しでそのまま通る）。
 
 no-abx-receive-in-seat（止めるルール。守る対象: 席の停止と返信の消失。`approval-box-receive.mjs` の起動を拒否し、回復は `request_decision` → Owner へ通知 → ターンを終える。読むだけの操作は通る）、no-ci-watch-in-seat（止めるルール。Owner の規範 `waiting.no-watch-blocking` の機械的な実施。守る対象: 席の停止と返信の消失。コマンド先頭（`nohup`・`bash -c`・`-R repo` 付きも）の `gh run watch`、`gh workflow watch`、`gh run|pr|release|workflow … --watch` を拒否し、回復は `set_schedule`（一回きりの確認コマンドか待つ工程へ接続）→ ターンを終える。`--watch=false`、`gh pr checks 9`、引用文中の文字列は通る。複合コマンドは上流が単純コマンドごとに見るので `cd x && gh run watch` や `while …; do gh run watch; done` も拒否される）、wait-ci-in-foreground（警告のまま。`watch gh|curl` の形。`set_schedule` か自分のCLIセッションへ誘導）、no-sudo-git-in-user-repo、no-recursive-chown、no-os-package-install。止めるルールを足す時は、守る対象と回復手順を先に示す。
 
 ## 上流の制限（初回の範囲）
+
+- **図先行の検査の範囲**: 登録は Claude（Grok が読む登録を含む）の matcher `Bash|Edit|Write|MultiEdit` だけ。Codex の `apply_patch`、Cursor、Antigravity のファイル編集は対象外（入力に会話記録の場所が無い、または未確認）。拒否の理由は `[diagram-first]`。持ち主は `module.json` の `source` だけを見るので、図の内容の正しさは検査しない（それは完了時の図確認）。
 
 - **Git外の作業場**: 上流の標準ルール（`gh run watch` 等、sudo git、再帰 chown、OSパッケージ導入）はGit外では評価されない。ラッパーのループ警告はGitの内外を問わず働く。
 - **ループ形の待機**: 上流 v0.2.0 は単純コマンドを1つずつ照合し、同じ行のコマンドを結ぶルール項目が無い。そのためループ全体の検出は BellTeam 側のラッパーが持つ（上の手順4）。文字列の目安で、シェルの解析ではない。見えないもの: `sleep $n` のような変数、呼ばれたスクリプトや関数の中の照会、複数回のツール呼び出しに分かれたループ。宛先が曖昧な待ち（社内サービス名など）は警告しない。
