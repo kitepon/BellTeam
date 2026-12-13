@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { callBellTeamTool, bellTeamTools, resolveBotImagePath } from '../src/mcp-tools.mjs'
-import { MEMBER_HARNESSES } from '../src/members/harnesses.mjs'
 import { openSendGate } from '../src/conversation/send-gate.mjs'
+import { MEMBER_HARNESSES } from '../src/members/harnesses.mjs'
 
 test('Grokが返す相対画像パスを現在のprojectに対応する最新sessionから解決する', async () => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-grok-image-'))
@@ -132,7 +132,7 @@ test('MCPから自分のプロフィールと予定を変更できる', async ()
   assert.equal('id' in bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties, false)
   assert.deepEqual(
     bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties.harness.enum,
-    [...MEMBER_HARNESSES],
+    [...MEMBER_HARNESSES], // the tool schema lists the profile's own CLIs (gemini-web only on a developer profile)
   )
   assert.equal(bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties.position.maxLength, 100)
   assert.equal('title' in bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties, false)
