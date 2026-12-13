@@ -217,6 +217,9 @@ const testgatePath = (io) => [process.env.BELLTEAM_TESTGATE, '/srv/bellteam/shar
 const defaultRun = (file, args, opts) => { const r = spawnSync(file, args, { encoding: 'utf8', ...opts }); return { status: r.status, stdout: r.stdout ?? '', error: r.error } }
 const prIo = { existsSync, run: defaultRun, now: () => Date.now() }
 const GREEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED'])
+// a draft cannot be merged (mergeIssue denies it), so creating one skips the local test evidence that cross-OS CI still has to produce
+const CREATE_VALUE = new Set(['-t', '--title', '-b', '--body', '-F', '--body-file', '-B', '--base', '-H', '--head', '-a', '--assignee', '-l', '--label', '-m', '--milestone', '-p', '--project', '-r', '--reviewer', '-T', '--template', '-R', '--repo'])
+const isDraftCreate = (rest) => { for (let k = 0; k < rest.length; k++) { if (CREATE_VALUE.has(rest[k])) k++; else if (rest[k] === '--draft' || rest[k] === '-d' || /^--draft=(true|1)$/.test(rest[k])) return true } return false }
 const VALUE_FLAGS = new Set(['-R', '--repo', '-b', '--body', '-F', '--body-file', '-t', '--subject', '-A', '--author-email', '--match-head-commit'])
 function verifyTree(dir, io) {
   const tg = testgatePath(io)
@@ -230,9 +233,10 @@ function verifyTree(dir, io) {
 function mergeIssue(repo, num, dir, io) {
   if (!testgatePath(io)) return null
   const fail = (why) => 'bellteam: [pr-merge-green-ci] ' + why + ' Wait for green CI with set_schedule (template.kind="ci", or a command schedule with notify="result") and end the turn; gh pr merge --auto also waits for checks.'
-  const r = io.run('gh', ['pr', 'view', ...(num ? [String(num)] : []), ...(repo ? ['-R', repo] : []), '--json', 'statusCheckRollup,createdAt,commits'], { cwd: dir, timeout: 3000 })
+  const r = io.run('gh', ['pr', 'view', ...(num ? [String(num)] : []), ...(repo ? ['-R', repo] : []), '--json', 'statusCheckRollup,createdAt,commits,isDraft'], { cwd: dir, timeout: 3000 })
   let j = null; try { j = JSON.parse(r.stdout) } catch {}
   if (r.error || r.status !== 0 || !j) return fail('The CI state could not be read in 3 s (' + (r.error?.code ?? 'gh exit ' + r.status) + '), so the merge is held.')
+  if (j.isDraft === true) return 'bellteam: [pr-merge-draft] This PR is a draft, and a draft is not merged. Mark it ready with gh pr ready once the cross-OS CI is green, then retry the merge.'
   const checks = j.statusCheckRollup ?? []
   const head = Math.max(Date.parse(j.createdAt) || 0, ...(j.commits ?? []).map((c) => Date.parse(c.committedDate) || 0))
   if (!checks.length && io.now() - head < 15000) return fail('This PR or its head is under 15 s old and shows no checks yet (they may not have registered).')
@@ -249,7 +253,7 @@ export function prCommandIssue(command, cwd, io = prIo) {
     if (w[0] === 'cd' && w[1]) { where = pth.resolve(where, w[1]); continue }
     if (w[0] !== 'gh') continue
     let j = 1, repo; while (w[j]?.startsWith('-')) { if ((w[j] === '-R' || w[j] === '--repo') && w[j + 1]) repo = w[j + 1]; j += 2 }
-    if (w[j] === 'pr' && w[j + 1] === 'create') { const why = verifyTree(where, io); if (why) return why }
+    if (w[j] === 'pr' && w[j + 1] === 'create') { if (isDraftCreate(w.slice(j + 2))) continue; const why = verifyTree(where, io); if (why) return why }
     else if (w[j] === 'pr' && w[j + 1] === 'merge') {
       let num; const rest = w.slice(j + 2)
       for (let k = 0; k < rest.length; k++) {
@@ -273,7 +277,7 @@ export function mcpPrIssue(tool, args, cwd, io = prIo) {
   const kind = /(?:^|[_.:\/-])(create|merge)_pull_request$/i.exec(String(tool ?? ''))?.[1]?.toLowerCase()
   if (!kind) return null
   // shortcut: create verifies the hook's cwd tree, not the MCP call's owner/repo; upgrade if an MCP create is ever aimed at a different clone
-  if (kind === 'create') return verifyTree(cwd || '.', io)
+  if (kind === 'create') return args?.draft === true ? null : verifyTree(cwd || '.', io)
   const num = args?.pullNumber ?? args?.pull_number ?? args?.number
   return mergeIssue(args?.owner && args?.repo ? args.owner + '/' + args.repo : undefined, num, cwd || '.', io)
 }
