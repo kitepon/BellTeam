@@ -108,6 +108,26 @@ final class BellDiagnosticsTests: XCTestCase {
         add(attachment)
     }
 
+    func testStackLogKeepsEveryThreadWithinTheLimit() throws {
+        func chain(_ uuid: String, _ depth: Int) -> [String: Any] {
+            var frame: [String: Any] = ["binaryUUID": uuid, "offsetIntoBinaryTextSegment": 100 + depth, "sampleCount": 1]
+            if depth > 0 { frame["subFrames"] = [chain(uuid, depth - 1)] }
+            return frame
+        }
+        let tree: [String: Any] = ["callStacks": [
+            ["threadAttributed": false, "callStackRootFrames": [chain("OTHER-UUID", 5)]],
+            ["threadAttributed": true, "callStackRootFrames": [chain("LOCK-UUID", 120)]],
+        ]]
+        let log = BellDiagnostics.stackLog(json: try JSONSerialization.data(withJSONObject: tree, options: [.prettyPrinted]))
+        let lines = log.split(separator: "\n").map(String.init)
+        XCTAssertEqual(lines[1], "thread 1 attributed")
+        XCTAssertTrue(lines.contains("thread 0"))
+        XCTAssertTrue(lines.contains("120 LOCK-UUID+100 x1"))
+        XCTAssertTrue(lines.contains("5 OTHER-UUID+100 x1"))
+        XCTAssertFalse(log.contains("[truncated]"))
+        XCTAssertTrue(BellDiagnostics.stackLog(json: Data("nope".utf8)).hasPrefix("call_stacks=unreadable"))
+    }
+
     @MainActor func testDiagnosticsBearerStaysOnTheConfiguredOrigin() throws {
         let a = URL(string: "https://a.test.invalid")!, b = URL(string: "https://b.test.invalid")!
         let request = BellDiagnostics.request(baseURL: a, token: "tokA")

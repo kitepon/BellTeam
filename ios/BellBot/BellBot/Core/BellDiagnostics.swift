@@ -587,10 +587,26 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
             + "\nos_version=\(meta.osVersion)\ndevice_type=\(meta.deviceType)"
     }
 
-    private static func stackLog(_ tree: MXCallStackTree) -> String {
-        let data = tree.jsonRepresentation()
-        let head = String(decoding: data.prefix(24_000), as: UTF8.self)
-        return "call_stack_tree=\(head)\(data.count > 24_000 ? "\n[truncated]" : "")"
+    private static func stackLog(_ tree: MXCallStackTree) -> String { stackLog(json: tree.jsonRepresentation()) }
+
+    /// One line per frame, attributed thread first: the pretty JSON spent the whole 24 KB on one thread (IOS_CRASH 05541b84, build 271: no lock holder, no other thread).
+    static func stackLog(json data: Data) -> String {
+        guard let stacks = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["callStacks"] as? [[String: Any]] else {
+            return "call_stacks=unreadable\n" + String(decoding: data.prefix(2_000), as: UTF8.self)
+        }
+        func frames(_ list: [[String: Any]], depth: Int) -> [String] {
+            list.flatMap { frame -> [String] in
+                let uuid = frame["binaryUUID"] as? String ?? "?"
+                let offset = (frame["offsetIntoBinaryTextSegment"] as? NSNumber)?.stringValue ?? "?"
+                let samples = (frame["sampleCount"] as? NSNumber)?.stringValue ?? "1"
+                return ["\(depth) \(uuid)+\(offset) x\(samples)"] + frames(frame["subFrames"] as? [[String: Any]] ?? [], depth: depth + 1)
+            }
+        }
+        let threads = stacks.enumerated().map { ($0.offset, $0.element["threadAttributed"] as? Bool == true, frames($0.element["callStackRootFrames"] as? [[String: Any]] ?? [], depth: 0)) }
+        let text = (threads.filter { $0.1 } + threads.filter { !$0.1 })
+            .map { "thread \($0.0)\($0.1 ? " attributed" : "")\n" + $0.2.joined(separator: "\n") }.joined(separator: "\n")
+        let head = String(decoding: Array(text.utf8.prefix(24_000)), as: UTF8.self)
+        return "call_stacks=\n\(head)\(text.utf8.count > 24_000 ? "\n[truncated]" : "")"
     }
 
     private static var currentVersion: String {
