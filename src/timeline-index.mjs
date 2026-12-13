@@ -22,10 +22,19 @@ export class TimelineIndex {
   value(node) {
     if (node && !node.item && this.load) {
       node.item = this.load(node.key)
-      this.recent.add(node)
-      if (this.recent.size > RECENT) { const old = this.recent.values().next().value; this.recent.delete(old); old.item = null }
+      this.remember(node)
     }
     return node?.item
+  }
+  remember(node) {
+    this.recent.add(node)
+    if (this.recent.size > RECENT) { const old = this.recent.values().next().value; this.recent.delete(old); old.item = null }
+  }
+  // A lazy row whose item the caller has just parsed: keep it as drawn, so the next read does not parse it again.
+  prime(key, item) {
+    const node = this.load && this.nodes[this.positions.get(key)]
+    if (!node) return
+    this.recent.delete(node); node.item = item; this.remember(node)
   }
   get(key) { const index = this.positions.get(key); return index === undefined ? undefined : this.value(this.nodes[index]) }
   at(index) { return this.value(this.nodes.at(index)) }
@@ -42,10 +51,11 @@ export class TimelineIndex {
     const previous = this.positions.get(key)
     if (previous !== undefined) {
       const node = this.nodes[previous]
-      if (this.load) return this.touch(key)
+      if (this.load && node.id === item.id && !compareTime(node, item)) return this.touch(key)
       if (node.item === item) return
       if (node.id !== item.id || compareTime(node, item)) {
-        Object.assign(node, { item, at: item.at, id: item.id })
+        Object.assign(node, { item: this.load ? null : item, at: item.at, id: item.id })
+        this.recent.delete(node)
         this.nodes.sort((a, b) => compareTime(a, b) || a.order - b.order)
         this.positions.clear(); this.ids.clear()
         this.nodes.forEach((value, index) => {
@@ -80,17 +90,16 @@ export class TimelineIndex {
     this.cached = null
   }
   // Many rows at once (a log's first read): same result as set() in order, but ordered and numbered once instead of after every row.
-  // shortcut: eager index only; a lazy index keeps its own load path through set().
   setMany(entries) {
     // A small batch (the usual append) keeps set()'s cheap tail path.
-    if (this.load || entries.length < 32) { for (const [key, item] of entries) this.set(key, item); return }
+    if (entries.length < 32) { for (const [key, item] of entries) this.set(key, item); return }
     for (const [key, item] of entries) {
       const previous = this.positions.get(key)
       const node = previous === undefined ? null : this.nodes[previous]
-      if (node) Object.assign(node, { item, at: item.at, id: item.id })
+      if (node) { Object.assign(node, { item: this.load ? null : item, at: item.at, id: item.id }); this.recent.delete(node) }
       else {
         this.positions.set(key, this.nodes.length)
-        this.nodes.push({ key, item, at: item.at, id: item.id, order: this.nextOrder++ })
+        this.nodes.push({ key, item: this.load ? null : item, at: item.at, id: item.id, order: this.nextOrder++ })
       }
     }
     this.nodes.sort((a, b) => compareTime(a, b) || a.order - b.order)
