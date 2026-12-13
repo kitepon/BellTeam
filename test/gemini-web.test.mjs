@@ -465,3 +465,28 @@ test('gw10i: a stop of the turn still aborts bash and is not reported as a timeo
   const fs = createSeatFs({ cwd: '/w', run: (_c, _a, o) => new Promise((_, reject) => { stop.abort(); reject(Object.assign(new Error('ABORT_ERR'), { code: 'ABORT_ERR' })) }) })
   await assert.rejects(fs.call('bash', { command: 'sleep 9' }), { code: 'ABORT_ERR' })
 })
+
+test('gw10m: awaitReply sees a new reply by the stop button when the node count never passes the baseline, and traces a silent wait', async () => {
+  const mk = (frames, opts = {}) => {
+    const cdp = { send: async (_m, p) => {
+      const e = p.expression
+      if (e.includes('const input')) return { result: { value: 'ok' } }
+      if (e.includes('querySelectorAll') && e.trim().endsWith('.length')) return { result: { value: 3 } } // three nodes before send
+      if (e.includes('querySelectorAll')) return { result: { value: frames.length > 1 ? frames.shift() : frames[0] } }
+      return { result: { value: 'complete' } }
+    } }
+    return createGeminiPage({ cdp, pollMs: 1, settleMs: 5, ...opts })
+  }
+  // the count stays 3 (old nodes recycled), but generation starts and the last node's text becomes the new reply
+  const frames = [{ count: 3, text: 'old', busy: false, href: 'h' }, { count: 3, text: 'new', busy: true, href: 'h' }, { count: 3, text: 'new reply', busy: true, href: 'h' }, { count: 3, text: 'new reply', busy: false, href: 'h' }]
+  const page = mk(frames); await page.send('x')
+  assert.equal(await page.awaitReply(), 'new reply')
+  // nothing ever changes: one console.warn with the state, then the timeout error carries it too
+  const warns = [], realWarn = console.warn
+  console.warn = (...a) => warns.push(a.join(' '))
+  try {
+    const silent = mk([{ count: 3, text: 'old', busy: false, href: 'https://gemini.google.com/app/abc' }], { replyTimeoutMs: 60, warnAfterMs: 20 }); await silent.send('x')
+    await assert.rejects(silent.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout .*"count":3,"baseline":3,"busy":false.*"lastTextLen":3/u.test(err.message))
+  } finally { console.warn = realWarn }
+  assert.equal(warns.length, 1); assert.match(warns[0], /no new reply yet .*"baseline":3/u)
+})
