@@ -63,13 +63,26 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
         for (const b64 of ${q(images)}) { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); data.items.add(new File([bin], 'image.png', { type: 'image/png' })) }
         input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
         await new Promise(r => setTimeout(r, 800))
+        const len = () => (input.innerText || '').trim().length
+        // Turn 2 on a reused tab: the synthetic paste can leave the composer empty (gw10n); type the text in instead.
+        if (${q(text)} && !len()) { input.focus(); document.execCommand('insertText', false, ${q(text)}); await new Promise(r => setTimeout(r, 300)) }
+        const inputLenBefore = len()
         // The send button appears (and enables) after Angular has seen the input: poll for it instead of one fixed wait.
         for (let i = 0; i < 50; i++) {
           const send = document.querySelector(${q(SEL.send)})
-          if (send && !send.disabled && send.getAttribute('aria-disabled') !== 'true') { send.click(); return 'ok' }
+          if (send && !send.disabled && send.getAttribute('aria-disabled') !== 'true') {
+            send.click()
+            // Submitted = the composer emptied or generation started; a click on an empty or dead composer must not count as sent.
+            for (let j = 0; j < 25 && inputLenBefore; j++) {
+              if (!len() || document.querySelector(${q(SEL.stop)})) return 'ok'
+              await new Promise(r => setTimeout(r, 200))
+            }
+            return inputLenBefore ? 'submit:' + JSON.stringify({ inputLenBefore, inputLenAfter: len(), sendAria: send.getAttribute('aria-label'), sendClass: String(send.className) }) : 'ok'
+          }
           await new Promise(r => setTimeout(r, 200))
         }
         return 'send' })()`)
+      if (typeof ok === 'string' && ok.startsWith('submit:')) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'send not submitted ' + ok.slice(7))
       if (ok !== 'ok') throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[ok])
     },
     // Done when the stop button is gone and the last reply text has not changed for settleMs.

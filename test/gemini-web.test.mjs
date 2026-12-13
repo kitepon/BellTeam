@@ -381,23 +381,29 @@ test('gw10h: a saved chat that opens as a blank /app is started like a new chat,
   assert.equal(page.sent[1].text, 'again', 'the saved chat itself is resumed without the preamble')
 })
 
-test('gw10k: send() pastes once however long the text is and polls for the send button', async () => {
+test('gw10k/gw10n: send() pastes once, polls for the send button, types the text if the paste left the composer empty, and fails when the click submits nothing', async () => {
   const { runInNewContext } = await import('node:vm')
-  const run = ({ sendAfter = 0 } = {}) => {
-    const log = { pastes: [], sent: false, polls: 0 }
-    const input = { innerText: '', focus() {}, dispatchEvent(ev) { log.pastes.push(ev.clipboardData.files.length); input.innerText += ev.clipboardData.text; return true } }
-    const sandbox = { document: { querySelector: s => { if (!s.includes('send')) return input; return ++log.polls > sendAfter && input.innerText ? { disabled: false, getAttribute: () => null, click() { log.sent = true } } : null } },
+  const run = ({ sendAfter = 0, paste = true, submits = true } = {}) => {
+    const log = { pastes: 0, typed: [], sent: false, polls: 0 }
+    const input = { innerText: '', focus() {}, dispatchEvent(ev) { log.pastes++; if (paste) input.innerText += ev.clipboardData.text; return true } }
+    const button = { disabled: false, getAttribute: k => (k === 'aria-label' ? 'Send message' : null), className: 'send-button', click() { log.sent = true; if (submits) input.innerText = '' } }
+    const sandbox = { document: { execCommand: (cmd, _ui, v) => { log.typed.push(v); input.innerText = v; return true },
+      querySelector: s => { if (s.includes('stop')) return null; if (!s.includes('send')) return input; return ++log.polls > sendAfter && input.innerText ? button : null } },
       atob, setTimeout: f => f(), DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
       File: class {}, ClipboardEvent: class { constructor(type, o) { this.type = type; this.clipboardData = o.clipboardData } } }
     const cdp = { send: async (_m, p) => ({ result: { value: p.expression.includes('const input') ? await runInNewContext(p.expression, sandbox) : 0 } }) }
     return { log, send: text => createGeminiPage({ cdp }).send(text) }
   }
   const late = run({ sendAfter: 3 }); await late.send('hello')
-  assert.deepEqual(late.log.pastes, [0], 'one text paste, no file')
+  assert.equal(late.log.pastes, 1); assert.deepEqual(late.log.typed, [], 'a paste that landed is not typed again')
   assert.ok(late.log.polls > 3 && late.log.sent, 'the send button appeared after a few polls and was clicked: ' + late.log.polls)
   const never = run({ sendAfter: 1e9 })
   await assert.rejects(never.send('hello'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
   assert.equal(never.log.polls, 50)
+  const empty = run({ paste: false }); await empty.send('hello again')
+  assert.deepEqual(empty.log.typed, ['hello again'], 'an empty composer after the paste is filled by insertText'); assert.ok(empty.log.sent)
+  const dead = run({ submits: false })
+  await assert.rejects(dead.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /send not submitted \{"inputLenBefore":5,"inputLenAfter":5,"sendAria":"Send message","sendClass":"send-button"\}/u.test(err.message))
 })
 
 test('gw10l: splitMessage cuts at line breaks within the limit and loses nothing', () => {
