@@ -49,12 +49,12 @@ jobs:
           node-version: '26'
       - if: steps.diff.outputs.code == 'true'
         run: npm ci --ignore-scripts
-      # testgate (kitepon/testgate v0.3.37), pinned to its commit; it picks the tests that relate to the pull request's changes.
+      # testgate (kitepon/testgate v0.3.40), pinned to its commit; it picks the tests that relate to the pull request's changes.
       - name: testgate (pinned)
         if: steps.diff.outputs.code == 'true' && github.event_name == 'pull_request'
         run: |
           git clone --quiet https://github.com/kitepon/testgate "$RUNNER_TEMP/testgate"
-          git -C "$RUNNER_TEMP/testgate" checkout --quiet a847b74301bb1324c9c64739795113c3f3637a1d
+          git -C "$RUNNER_TEMP/testgate" checkout --quiet 71cc82a9d6e8962ec810772368f41e5c2ef5cfc4
       # Compose tests spawn a standalone `docker-compose`; the runner only ships the plugin binary.
       - if: steps.diff.outputs.code == 'true'
         run: |
