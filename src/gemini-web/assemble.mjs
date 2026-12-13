@@ -9,7 +9,21 @@ import { createToolHub, fsBackend } from './tool-hub.mjs'
 import { createUserToolBackends } from './user-tools.mjs'
 
 // geminiTab = browser-gemini-tab facade; launchContext(botId) = members' 4-layer start text; projectRoot(botId) = /srv/bellteam/bots/<id>.
-export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, semaphore, mcpBackend = createMcpBackend, loginPollMs = 3000, userTools = createUserToolBackends }) {
+// The installed Ratchet hook module; missing or older than the gates -> the matching check is simply absent (not a guard that stops the seat).
+const RATCHET = '/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs'
+const loadRatchet = () => import(RATCHET).catch(() => ({}))
+
+// Binds the Ratchet hook functions to one seat: its session id is the botId, so the read and `gh pr list` ledger is per seat.
+export function bindRatchet(r, botId) {
+  return {
+    diagramIssue: r.diagramIssue ? file => r.diagramIssue(file, id => (r.readNoted ? r.readNoted(botId, id) : true)) : undefined,
+    commandIssue: r.commandIssue ? (command, cwd) => r.commandIssue(command, cwd, () => r.readNoted?.(botId, 'gh-pr-list') ?? false) : undefined,
+    noteCommand: r.noteCommand ? command => r.noteCommand(botId, command) : undefined,
+    noteRead: r.noteReads ? text => r.noteReads(botId, text) : undefined,
+  }
+}
+
+export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, semaphore, mcpBackend = createMcpBackend, loginPollMs = 3000, userTools = createUserToolBackends, ratchet = loadRatchet }) {
   let port
   const store = createSessionStore(projectRoot)
   const hubFor = async (botId, mode) => {
@@ -19,7 +33,7 @@ export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, int
     await Promise.all(mcps.map(backend => backend.init()))
     // A user tool that cannot start is left out; the seat keeps every other tool.
     const users = (await Promise.all(userTools().map(backend => backend.init().then(() => backend, () => null)))).filter(Boolean)
-    const fs = createSeatFs({ cwd: projectRoot(botId), mode, diagramIssue })
+    const fs = createSeatFs({ cwd: projectRoot(botId), mode, ...bindRatchet({ ...(await ratchet()), ...(diagramIssue ? { diagramIssue: (file, check) => diagramIssue(file, check) } : {}) }, botId) })
     return { hub: createToolHub([...mcps, ...users, fsBackend(fs)]), close: async () => { await Promise.all([...mcps, ...users].map(backend => backend.close?.())) } }
   }
   const driver = createDriver({

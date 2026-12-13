@@ -15,8 +15,9 @@ const run = (command, args, { cwd, timeout = 60000 }) => new Promise(resolveRun 
   child.on('close', code => { clearTimeout(timer); resolveRun({ code, out }) })
 })
 
-// `diagramIssue(file)` is injected (bellteam-ratchet.mjs diagramIssue with the seat's read ledger); `exec` is injectable for tests.
-export function createSeatFs({ cwd, mode = 'normal', diagramIssue = () => null, exec = run }) {
+// Ratchet functions are injected (assemble.mjs binds bellteam-ratchet.mjs to the seat's session ledger): diagramIssue(file), commandIssue(command, cwd) -> deny text or null,
+// noteCommand(command) after a bash ran (a `gh pr list` counts as the release sweep), noteRead(text) for every tool call (README reads feed diagram-first). `exec` is injectable for tests.
+export function createSeatFs({ cwd, mode = 'normal', diagramIssue = () => null, commandIssue = () => null, noteCommand = () => {}, noteRead = () => {}, exec = run }) {
   const path = value => { if (typeof value !== 'string' || !value) throw new Error('SEATFS_PATH_REQUIRED'); return isAbsolute(value) ? value : resolve(cwd, value) }
   const tools = {
     async list_dir({ path: p = '.' }) { return (await readdir(path(p), { withFileTypes: true })).map(e => e.name + (e.isDirectory() ? '/' : '')).join('\n') },
@@ -31,12 +32,15 @@ export function createSeatFs({ cwd, mode = 'normal', diagramIssue = () => null, 
       if (mode === 'fork') throw new Error('SEATFS_FORK_READ_ONLY')
       const files = [...String(command).matchAll(/(?:>>?|tee(?:\s+-a)?|sed\s+-i\S*(?:\s+'[^']*')?)\s+(\/[^\s;|&'"]+)/gu)].map(m => m[1])
       for (const file of files) { const why = diagramIssue(file); if (why) return `bellteam: [diagram-first] ${why}` }
+      const denied = commandIssue(String(command), cwd); if (denied) return denied
       const { code, out } = await exec('bash', ['-c', String(command)], { cwd })
+      noteCommand(String(command))
       return code === 0 ? out : `${out}\n[exit ${code}]`
     },
   }
   return { names: seatFsToolNames(mode), call: async (tool, args = {}) => {
     if (!seatFsToolNames(mode).includes(tool)) throw new Error('SEATFS_TOOL_UNAVAILABLE')
+    noteRead(JSON.stringify(args))
     return tools[tool](args)
   } }
 }

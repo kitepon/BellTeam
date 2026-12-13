@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 
 const fakePage = (replies, { login = false } = {}) => {
   const sent = []
@@ -97,6 +98,33 @@ test('gemini page: send reports the missing selector; awaitReply waits until the
   assert.equal(await page.awaitReply(), 'ab')
   assert.equal(await page.loginRequired(), false); assert.equal(done, 1)
   seq.host = 'accounts.google.com'; assert.equal(await page.loginRequired(), true)
+})
+
+test('seat fs bash: command-denial check runs before exec, noteCommand after, reads are noted', async () => {
+  const ran = [], noted = [], reads = []
+  const fs = createSeatFs({ cwd: '/tmp', exec: async (_c, a) => { ran.push(a[1]); return { code: 0, out: 'ok' } },
+    commandIssue: command => (/push origin main/u.test(command) ? 'bellteam: [no-direct-push-main] no' : null),
+    noteCommand: c => noted.push(c), noteRead: t => reads.push(t) })
+  assert.equal(await fs.call('bash', { command: 'git push origin main' }), 'bellteam: [no-direct-push-main] no')
+  assert.deepEqual(ran, []); assert.deepEqual(noted, [])
+  assert.equal(await fs.call('bash', { command: 'gh pr list' }), 'ok')
+  assert.deepEqual(ran, ['gh pr list']); assert.deepEqual(noted, ['gh pr list']); assert.equal(reads.length, 2)
+})
+
+test('bindRatchet: the seat id is the Ratchet session; release is denied until gh pr list was noted for that seat', async () => {
+  const ledger = new Set()
+  const r = {
+    commandIssue: (command, _cwd, seen) => (/release create/u.test(command) && !seen() ? 'bellteam: [release-pr-sweep] run gh pr list' : null),
+    noteCommand: (sid, command) => { if (/pr list/u.test(command)) ledger.add(sid + ':gh-pr-list') },
+    readNoted: (sid, id) => ledger.has(sid + ':' + id), noteReads: (sid, text) => ledger.add(sid + ':read:' + text), diagramIssue: (_f, check) => (check('m') ? null : 'read the README first'),
+  }
+  const a = bindRatchet(r, 'bot-a'), b = bindRatchet(r, 'bot-b')
+  assert.match(a.commandIssue('gh release create v1', '/x'), /release-pr-sweep/u)
+  a.noteCommand('gh pr list --state open')
+  assert.equal(a.commandIssue('gh release create v1', '/x'), null)
+  assert.match(b.commandIssue('gh release create v1', '/x'), /release-pr-sweep/u)
+  assert.match(a.diagramIssue('/x/src/a.mjs'), /README/u)
+  assert.deepEqual(bindRatchet({}, 'x'), { diagramIssue: undefined, commandIssue: undefined, noteCommand: undefined, noteRead: undefined })
 })
 
 test('fork mode has no bash; normal bash is refused when Ratchet names a missing diagram', async () => {
