@@ -273,7 +273,10 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     // Every minute (README L13-L15): the facade passes enabled project IDs.
     async nudge({ projectIds }, effect) {
       const empty = { charts: 0, prompted: 0, skipped: 0, failed: 0, filed: 0, routed: 0 }
-      if (!projectIds.length || now() - startedAt < firstNudgeMs) return empty
+      if (now() - startedAt < firstNudgeMs) return empty
+      // README L12: charts the generation's deliver ran out of time for; a failed read or send ends this part of the tick, the next tick retries.
+      if (notices.hasUnvisited()) try { await rosterReader(effect)(); await notices.deliverUnvisited({ roster, effect, lock: locked }) } catch (error) { log(`lattice-deliver-resume ${error?.code ?? 'FAILED'}`) }
+      if (!projectIds.length) return empty
       const { rows } = await listed()
       const ids = projectIds.filter(projectId => rows.has(projectId))
       if (!ids.length) return empty

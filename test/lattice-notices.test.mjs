@@ -163,6 +163,23 @@ test('notices: deliverAll lists every chart under its lock and sends at most NOT
   assert.ok(noticeMessage('alpha', notice('n', 'bot-b', { title: 'x'.repeat(5000) })).length <= 4000)
 })
 
+test('notices: deliverAll stops listing after its time limit; the next tick(s) list the rest, each bounded the same way, then nothing is left', async () => {
+  const x = rig({ listed: [] })
+  let clock = 0
+  const ctx = { roster: roster(['bot-b']), effect: x.effect, now: () => clock, limitMs: 15 }
+  const seen = []
+  const run = x.delivery.deliverAll.bind(x.delivery)
+  const ids = ['a', 'b', 'c', 'd', 'e']
+  const list = (id, fn) => { seen.push(id); clock += 10; return fn() }
+  await run(ids, { ...ctx, lock: list })
+  assert.deepEqual(seen, ['a', 'b'], 'the second chart used up the limit')
+  clock = 0; await x.delivery.deliverUnvisited({ ...ctx, lock: list })
+  assert.deepEqual(seen, ['a', 'b', 'c', 'd'])
+  clock = 0; await x.delivery.deliverUnvisited({ ...ctx, lock: list })
+  clock = 0; await x.delivery.deliverUnvisited({ ...ctx, lock: list })
+  assert.deepEqual(seen, ['a', 'b', 'c', 'd', 'e'], 'every chart is listed once, none twice')
+})
+
 test('protocol: deliver root and messages.send effect', () => {
   const bad = fn => assert.throws(fn)
   validateLatticeRequest('deliver', {}, { generation: 'g' })

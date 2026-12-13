@@ -1,6 +1,8 @@
 // Audit finding notices (Lattice i2, 2026-12-05) go to the task's lane Bot through the same relay (README L10); startable notices (Lattice 0.90.0; waiting marks 0.92.0, Lattice docs/architecture/dfd-done-notice.md) to every waiting Bot only
 // (plain lane notices abolished 2026-11-13: the 1-minute sweep in nudge.mjs prompts the idle lane) through the public send path (effect messages.send -> messenger.sendmessage; waking a sleeping seat stays the messenger's). README L10-L12.
 export const NOTICE_SLICE = 50
+// One deliver call may hold the module exchange drain (60 s) closed to seat reads: it stops listing charts after this long (live 2026-12-13 14:46Z: 204 charts took over 97 s).
+export const DELIVER_MS = 15_000
 // Messenger results that confirm the message was accepted; anything else (refused, unknown, failed, stopped, thrown) is retried later.
 const ACCEPTED = new Set(['running', 'steered', 'queued', 'delivered', 'answered'])
 
@@ -34,6 +36,8 @@ const CONNECTION = new Set(['connection_settled', 'connection_removed'])
 export function createNoticeDelivery({ run, log }) {
   // Charts whose notices may still be unacked (failed send, notices:null, slice exhausted): re-listed at their next run and at deliver.
   const pending = new Set()
+  // Charts a deliver call stopped before reaching (out of time): listed by the next nudge tick(s), never lost.
+  const unvisited = new Set()
   // Recipients already covered per unacked (chart, notice_id, waiting_digest), so a retry wakes nobody twice; dropped on ack.
   const covered = new Map()
 
@@ -120,14 +124,19 @@ export function createNoticeDelivery({ run, log }) {
       if (earlier || (carries && !Array.isArray(result.notices))) await recover(projectId, context)
     },
     // Root deliver (each new child generation): every chart, at most NOTICE_SLICE sends per call; the rest wait for the next run or deliver.
-    async deliverAll(ids, { roster, effect, lock = (id, fn) => fn() }) {
-      const budget = { left: NOTICE_SLICE }, total = { delivered: 0, failed: 0 }
+    async deliverAll(ids, { roster, effect, lock = (id, fn) => fn(), now = Date.now, limitMs = DELIVER_MS }) {
+      const budget = { left: NOTICE_SLICE }, total = { delivered: 0, failed: 0 }, stop = now() + limitMs
       for (const id of ids) {
         if (budget.left <= 0) { pending.add(id); continue }
+        if (now() >= stop) { unvisited.add(id); continue }
+        unvisited.delete(id)
         const out = await lock(id, () => recover(id, { roster, effect, budget }))
         total.delivered += out.delivered; total.failed += out.failed
       }
       return total
     },
+    // Every nudge tick: the charts the last deliver ran out of time for, in the same bounded way.
+    hasUnvisited: () => unvisited.size > 0,
+    deliverUnvisited(ctx) { return ctx.roster.length && unvisited.size ? this.deliverAll([...unvisited], ctx) : { delivered: 0, failed: 0 } },
   }
 }
