@@ -364,6 +364,30 @@ public sealed class EditorTests
     }
 
     [Fact]
+    public void GeminiWebAppearsInThePickerOnlyWhenTheServerCatalogReturnsIt()
+    {
+        RunSta(() =>
+        {
+            ModelsResponse Listing(bool geminiWeb)
+            {
+                var empty = new HarnessModels { Models = [], Efforts = [] };
+                return new() { Models = geminiWeb ? new() { ["codex"] = empty, ["gemini-web"] = empty } : new() { ["codex"] = empty } };
+            }
+            string[] Ids(bool geminiWeb)
+            {
+                var picker = new ModelPicker(new() { Name = "ベル", Harness = "codex" });
+                using var api = new BellApi(new("http://localhost/"), new StubHandler((_, _) => Task.FromResult(StubHandler.Json(JsonSerializer.Serialize(Listing(geminiWeb), BellApi.Json)))));
+                Await(picker.LoadAsync(new(api), CancellationToken.None));
+                return LogicalTree.Find<ComboBox>(picker).First().ItemsSource.Cast<FormOption>().Select(option => option.Id).ToArray();
+            }
+            Assert.DoesNotContain("gemini-web", Ids(false));
+            Assert.Equal("gemini-web", Ids(true).Last());
+            Assert.Equal("Gemini Web", BotProfileText.HarnessName("gemini-web"));
+            Assert.Equal("gemini", BotProfileText.HarnessName("gemini"));
+        });
+    }
+
+    [Fact]
     public void FastModeReasonsFollowTheMacOrder()
     {
         var selection = new ModelSelection("codex", "", "");
