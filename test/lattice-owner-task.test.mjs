@@ -16,7 +16,7 @@ const ok = (args, input = null, linked = () => false) => assert.doesNotThrow(() 
 const dec = 'dec-k-abc123'
 
 test('owner task check: a decision draft (0.119.0) is one final-only plan approval-k-<id> with the task decide', () => {
-  const draft = { schema: 'lattice.plan_draft.v1', project_id: 'bellteam', plan_key: 'approval-k-rh2nqh', goal: { purpose: 'p', outcome: 'o', acceptance: 'a' }, final: { task: { task_id: 'decide', title: 't', lane: 'approval-box', design_memo: 'm', done: 'd' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
+  const draft = { schema: 'lattice.plan_draft.v1', project_id: 'bellteam', plan_key: 'approval-k-rh2nqh', goal: { purpose: 'p', outcome: 'o', acceptance: 'a' }, final: { task: { kind: 'task', task_id: 'decide', title: 't', lane: 'approval-box', design_memo: 'm', done: 'd' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
   ok(['plan', 'backchain', '--json'], draft)
   ok(['plan', 'backchain', '--dry-run', '--json'], draft)
   refused(['plan', 'backchain', '--json'], { ...draft, plan_key: 'approval-box' })
@@ -112,7 +112,7 @@ test('real Lattice: the Owner actor drives decision tasks only; link registers a
   const seat = (args, input = null) => core.run({ from: 'bot-a', projectId: 'alpha', args, input }, effect)
   const owner = (args, input = null) => core.ownerTask({ projectId: 'alpha', args, input }, effect)
   const planInput = { schema: 'lattice.plan_create_input.v5', plan_key: 'p1', phases: [{ phase_id: 'a', title: 'A' }], hard_dependencies: [],
-    tasks: [{ task_id: 't1', title: 'owner one', phase_id: 'a', design_memo: 'm', lane: 'owner' }, { task_id: 's1', title: 'successor', phase_id: 'a', design_memo: 'm', lane: 'bot-a' }] }
+    tasks: [{ task_id: 't1', kind: 'task', title: 'owner one', phase_id: 'a', design_memo: 'm', lane: 'owner' }, { task_id: 's1', kind: 'task', title: 'successor', phase_id: 'a', design_memo: 'm', lane: 'bot-a' }] }
   assert.equal((await seat(['plan', 'create', '--json'], planInput)).exitCode, 0)
   // link: a decision task needs no card; an existing card must be lane owner.
   assert.equal((await core.link({ projectId: 'alpha', plan: 'approval-box', taskId: dec }, effect)).linked, true)
@@ -123,7 +123,7 @@ test('real Lattice: the Owner actor drives decision tasks only; link registers a
   // The Owner actor (0.119.0+): a decision is its own plan approval-k-<id> made by a final-only backchain draft, then the edge to the waiting task, then the answer.
   const decPlan = 'approval-k-first'
   const draft = { schema: 'lattice.plan_draft.v1', project_id: 'alpha', plan_key: decPlan, goal: { purpose: 'p', outcome: 'o', acceptance: 'a' },
-    final: { task: { task_id: 'decide', title: 'decide', lane: 'approval-box', design_memo: 'the decision', done: 'answered' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
+    final: { task: { kind: 'task', task_id: 'decide', title: 'decide', lane: 'approval-box', design_memo: 'the decision', done: 'answered' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
   const made = await owner(['plan', 'backchain', '--json'], draft)
   assert.equal(made.exitCode, 0, made.stderr)
   const edge = await owner(['todo', 'predecessor', 'add', '--plan', 'p1', '--task', 's1', '--after', `${decPlan}/decide`, '--reason', 'waits for the answer'])
@@ -184,14 +184,14 @@ test('L20 child: identity goes to the CLI only as environment; receipt lookup se
 })
 
 const bin126 = process.env.LATTICE_TEST_BIN ?? bin
-test('real Lattice 0.126.0: an operation replays without a second write, a changed input collides, lookup reports it', { skip: !existsSync(bin126) && 'lattice not installed' }, async t => {
+test('real Lattice 0.127.0: an operation replays without a second write, a changed input collides, lookup reports it', { skip: !existsSync(bin126) && 'lattice not installed' }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'lattice-l20-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const cli = createLatticeCli({ bin: bin126, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') })
   const core = createLatticeCore({ cli, log: () => {} })
   const effect = async method => method === 'members.list' ? { members: [] } : { turns: {} }
   const draft = { schema: 'lattice.plan_draft.v1', project_id: 'alpha', plan_key: 'approval-k-abc123', goal: { purpose: 'p', outcome: 'o', acceptance: 'a' },
-    final: { task: { task_id: 'decide', title: 'decide', lane: 'approval-box', design_memo: 'm', done: 'd' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
+    final: { task: { kind: 'task', task_id: 'decide', title: 'decide', lane: 'approval-box', design_memo: 'm', done: 'd' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
   const ask = (input, ids) => core.ownerTask({ projectId: 'alpha', args: ['plan', 'backchain', '--json'], input, ...ids }, effect)
   const ids = { operationId: OP, invocationId: 'inv-1' }
   const lookup = () => core.ownerTaskReceipt({ projectId: 'alpha', operationId: OP })
