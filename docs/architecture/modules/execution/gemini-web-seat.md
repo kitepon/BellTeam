@@ -26,7 +26,8 @@ flowchart LR
   Gate -->|ready| Run[port.run: one whole turn]
   Run -->|emit text, tool_use, tool_result| Proj[envelope to seatStream.ingest]
   Run -->|answer text| Cb[onStatus running -> onAnswer -> delivered, onTurnEnd]
-  Run -->|GEMINI_WEB_AUTH_REQUIRED| Wait
+  Run -->|"GEMINI_WEB_AUTH_REQUIRED before the first event or 3 s"| Wait
+  Run -->|"GEMINI_WEB_AUTH_REQUIRED after it: the typed text is in the chat, so no resend"| Fail
   Run -->|other error| Fail[failed status + BugHub filing path as any delivery]
   Watch[port.watch ready] --> Clear[clear notice + emitQueue botId] --> Conv
   StopReq[AitermTransport.stop] -->|gemini-web| PStop[port.stop + abort run] --> Stopped[onStatus stopped]
@@ -48,12 +49,24 @@ Each `emit` becomes one line shaped like Claude stream-json (`{"type":"assistant
 
 ## Models (config/models.json, model-catalog; Tronie 2026-12-13)
 
-`config/models.json` gains a `gemini-web` entry (`efforts: []`, one default model until Freesia names the picker's choices). `LiveModelCatalog.forHarness('gemini-web')` answers it from that file (source `config`, no Aiterm call, no CLI-install wait) and only when `developerAccessAllowed` (`src/distribution-profile.mjs`, replaced in a commercial build) is true; otherwise it refuses `MODEL_HARNESS_INVALID` like any unknown harness. `list()` without a harness leaves `gemini-web` out when the flag is false. Members (gw06a) and the clients read the same list.
+`config/models.json` gains a `gemini-web` entry (`efforts: []`, one default model until Freesia names the picker's choices). `LiveModelCatalog.forHarness('gemini-web')` answers it from that file (source `config`, no Aiterm call, no CLI-install wait) only when the harness list handed to the catalog contains `gemini-web`; otherwise it refuses `MODEL_HARNESS_INVALID` like any unknown harness, and `list()` without a harness leaves it out. The list is **members'** harness list (`MEMBER_HARNESSES`, which alone holds the `developerAccessAllowed` gate, gemini-web README section 6); execution imports no distribution file and the catalog option defaults to no list, so nothing is served until the parent passes members' list (Tronie's ruling 2026-12-13, Endless K1).
 
 ## Acceptance of a running turn
 
-`submit` resolves `accepted` at the turn's first event or after 3 s, whichever is first. A `GEMINI_WEB_AUTH_REQUIRED` before that is not counted as sent and the receipt queues the same ID (the login wait above); after it the delivery fails visibly (the chat already holds the typed text).
+`submit` resolves `accepted` at the turn's first event or after 3 s, whichever is first. A `GEMINI_WEB_AUTH_REQUIRED` before that is not counted as sent and the receipt queues the same ID (the login wait above). After it the delivery **fails visibly** and is never queued again: tools may already have run (a resend would run `sendmessage` twice and put the prompt in the chat twice). The login notice is still shown, so the Owner logs in before the next message. This is the same as gemini-web README section 4 (`AwaitingLogin` is reachable only from `Acquiring`).
+
+## Entry points other than a delivery (Endless K4)
+
+| Entry point | For a `gemini-web` seat |
+| --- | --- |
+| Delivery (`submit`: turn, notify) | `port.run` (above) |
+| `wakeNow` (cold launch, explicit restart, resume, model-change restart) | No Aiterm launch and no session; it returns the seat's name. Readiness (login) is judged per turn by the gate |
+| `reconfigureNow`, model / effort / fast change on a `gemini-web` seat | No Aiterm `agent_configure`; nothing to apply to a process, the saved settings are read by the driver at its next turn. Answers `mode: 'configure'` with no call. A change of harness into `gemini-web` takes the restart path, whose `wakeNow` does not launch |
+| `interruptMany` (owner stop) | `port.stop`; the running turns end as stopped |
+| `stop` (explicit close) and member deletion (`allSessions`) | `port.stop`, the login notice and seatStream state of the Bot are dropped; no Aiterm `pty_close` (there is no session) |
+| `forkInquiry` | Refused `FORK_UNAVAILABLE` reason `unsupported_harness` (409, not_started), the existing fork refusal; the gemini-web module serves no fork yet |
+| `observe`, `runningBots` | A `gemini-web` seat has no Aiterm row, so it reads as not running; unchanged |
 
 ## Not in this task
 
-Mounting the port in `application-services` and the loader flag `supportsGeminiWebSeat` (`execution-loader.mjs`, runtime/Molly, after gemini-web exists), the harness list gate (members), the model list and AI-auth display (usage), client pickers, fork seats (`mode: 'fork'` is refused as `GEMINI_WEB_UNAVAILABLE` until the gemini-web module serves it), and live verification (gw10).
+Mounting the port in `application-services` and the loader flag `supportsGeminiWebSeat` (`execution-loader.mjs`, runtime/Molly, after gemini-web exists), the harness list gate (members), the model list and AI-auth display (usage), client pickers, fork seats (refused above until the gemini-web module serves them), and live verification (gw10).

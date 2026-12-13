@@ -90,11 +90,57 @@ test('stop reaches the driver and ends the running turn as stopped; no Aiterm st
   release?.({ text: '' })
 })
 
-test('model catalog: gemini-web comes from config/models.json, no Aiterm call, and is in the full list (developer build)', async () => {
+test('model catalog: gemini-web is served only when members\' harness list contains it (allowed and not allowed), never from a distribution flag', async () => {
   const { LiveModelCatalog } = await import('../src/model-catalog.mjs')
-  const catalog = new LiveModelCatalog({ client: () => { throw new Error('no Aiterm for gemini-web') } })
-  const one = await catalog.forHarness('gemini-web')
+  const client = () => { throw new Error('no Aiterm for gemini-web') }
+  const allowed = new LiveModelCatalog({ client, harnesses: () => ['claude', 'gemini-web'] })
+  const one = await allowed.forHarness('gemini-web')
   assert.equal(one.source, 'config')
   assert.ok(one.models.length > 0 && one.defaultModel === one.models[0].id)
-  await assert.rejects(catalog.list('nonsense'), { code: 'MODEL_HARNESS_INVALID' })
+  for (const harnesses of [null, ['claude', 'codex']]) {
+    const denied = new LiveModelCatalog({ client, harnesses })
+    await assert.rejects(denied.forHarness('gemini-web'), { code: 'MODEL_HARNESS_INVALID' })
+    await assert.rejects(denied.list('gemini-web'), { code: 'MODEL_HARNESS_INVALID' })
+  }
+  await assert.rejects(allowed.list('nonsense'), { code: 'MODEL_HARNESS_INVALID' })
+})
+
+test('login lost AFTER the first event: the turn fails visibly (never queued, never sent twice); the login notice is shown', async () => {
+  const f = fixture({ run: async ({ emit }) => {
+    emit({ kind: 'tool_use', id: 't1', name: 'sendmessage', input: {} }); emit({ kind: 'tool_result', id: 't1', output: 'sent' })
+    throw Object.assign(new Error('logged out'), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  } })
+  const statuses = []
+  await f.transport.notify(bot, 'go', { onStatus: s => statuses.push(s) })
+  await f.transport.idle(bot.id).catch(() => {})
+  assert.equal(statuses.at(-1), 'failed')
+  assert.equal(f.calls.length, 1)
+  assert.equal(f.queued.length, 0, 'not requeued')
+  assert.equal(f.transport.seatLaunch(bot.id).code, 'GEMINI_WEB_LOGIN')
+})
+
+test('fork inquiry to a gemini-web seat is refused FORK_UNAVAILABLE (existing contract), nothing started', async () => {
+  const f = fixture()
+  await assert.rejects(f.transport.forkInquiry(bot, 'question', { forkId: 'f1' }), { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started' })
+  assert.deepEqual(f.calls, [])
+  assert.deepEqual(f.aiterm, [])
+})
+
+test('model / effort / fast change of a gemini-web seat configures nothing in Aiterm; a wake launches nothing', async () => {
+  const f = fixture()
+  const result = await f.transport.reconfigureNow(bot, { ...bot, model: 'gemini-web', reasoningEffort: null, fastMode: true }, { reapply: true }, false)
+  assert.equal(result.mode, 'configure')
+  assert.equal(await f.transport.wakeNow(bot, {}), f.transport.session(bot))
+  assert.deepEqual(f.aiterm, [])
+})
+
+test('member deletion: the driver is stopped, the login notice is dropped, and no Aiterm session is closed', async () => {
+  const stopped = []
+  const f = fixture({ ready: { state: 'login_required', notice: 'x' }, stop: async botId => { stopped.push(botId) } })
+  await assert.rejects(f.transport.notify(bot, 'hi', {}), { code: 'BOT_AWAITING_USER' })
+  assert.ok(f.transport.seatLaunch(bot.id))
+  await f.transport.stop(bot, undefined, { allSessions: true })
+  assert.deepEqual(stopped, [bot.id])
+  assert.equal(f.transport.seatLaunch(bot.id), null)
+  assert.deepEqual(f.aiterm, [])
 })

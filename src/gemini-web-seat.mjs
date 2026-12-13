@@ -69,8 +69,9 @@ export class GeminiWebSeats {
       const stream = this.stream(bot.id)
       // Accepted at the first event or after 3 s: a login lost before that is not counted as sent and the receipt queues it (README section 4).
       await onStatus?.('running')
-      let timer = setTimeout(accepted, 3000)
-      const accept = () => { clearTimeout(timer); accepted() }
+      let started = false
+      let timer = setTimeout(() => { started = true; accepted() }, 3000)
+      const accept = () => { started = true; clearTimeout(timer); accepted() }
       let result
       try {
         result = await this.port.run({ botId: bot.id, projectRoot: bot.projectRoot, text: sendText(message, temporary),
@@ -79,8 +80,11 @@ export class GeminiWebSeats {
           mode: 'main', signal: job.controller.signal, emit: event => { accept(); this.project(stream, event) } })
       } catch (error) {
         if (error?.code === 'ABORT_ERR' || job.stopped) throw stoppedError()
-        // Logged out in the middle: the same turn is sent again after the login (README section 4), so nothing counts as sent.
-        if (error?.code === 'GEMINI_WEB_AUTH_REQUIRED') { job.inputMayHaveStarted = false; this.waits.set(bot.id, { code: GEMINI_WEB_LOGIN, action: NOTICE, terminalId: null, at: this.now() }); this.emitChange(); throw loginRefusal() }
+        if (error?.code === 'GEMINI_WEB_AUTH_REQUIRED') {
+          this.waits.set(bot.id, { code: GEMINI_WEB_LOGIN, action: NOTICE, terminalId: null, at: this.now() }); this.emitChange()
+          // Before the first event or 3 s nothing counts as sent and the receipt queues it. After that tools may have run: it fails visibly, never sent twice.
+          if (!started) { job.inputMayHaveStarted = false; throw loginRefusal() }
+        }
         throw error
       } finally { clearTimeout(timer); this.project(stream, null) }
       accept()
@@ -123,6 +127,9 @@ export class GeminiWebSeats {
       stream.cursor = answer?.status === 'resync' && typeof answer.cursor === 'string' ? answer.cursor : after
     }).catch(error => process.stderr.write(`BellTeam gemini-web seatStream: ${stream.botId}: ${error?.code ?? error?.message}\n`))
   }
+
+  // Deletion or an explicit close: the Bot's login notice and stream state go with it.
+  forget(botId) { this.clear(botId); this.streams.delete(botId) }
 
   close() { this.unwatch?.() }
 }

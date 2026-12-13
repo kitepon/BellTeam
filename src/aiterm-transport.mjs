@@ -720,6 +720,8 @@ export class AitermTransport {
   async wakeNow(bot, { setupTest = false, execution = null, membersLease, admissionCheck, sessionName = null, job = null, allowFreshAcp = true, priorObservation = undefined } = {}) {
     if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job, allowFreshAcp, priorObservation }))
     this.membersAdmission.assertLease(membersLease)
+    // gw05: no Aiterm session to launch; the login and the driver are judged per turn (gemini-web-seat.md "Entry points").
+    if (this.geminiWebSeats.owns(bot)) return this.session(bot)
     // a505d (memory-budget.md): the one place every cold launch and resume passes; a Lattice sweep prompt is refused here while memory is full.
     if (job) await this.refuseSweepUnderPressure(job)
     const version = this.captureStopVersion(bot)
@@ -1294,6 +1296,8 @@ export class AitermTransport {
     return this.memberOperation(current, async membersLease => {
       admissionCheck?.()
       this.requireStopVersion(current.id, version)
+      // gw05: a model / effort / fast change of a gemini-web seat has no Aiterm process to configure (gemini-web-seat.md "Entry points").
+      if (this.geminiWebSeats.owns(current) && this.geminiWebSeats.owns(next)) return { botId: next.id, session: this.session(next), mode: 'configure' }
       const requiresRestart = this.needsRestart(current, next, reapply)
       if (requiresRestart) {
         const session = await this.restartNow(next, version, undefined, membersLease, admissionCheck)
@@ -1350,7 +1354,7 @@ export class AitermTransport {
   async stop(bot, version = this.captureStopVersion(bot), { membersLease, expected = this.membersAdmission.capture(), allSessions = false } = {}) {
     // harness-accounts.md "Member DELETE": deletion does not wait for the running turn; it closes like an explicit restart.
     // gw05: no Aiterm session to close; the driver stops a running turn.
-    if (this.geminiWebSeats.owns(bot)) { await this.geminiWebSeats.stop(bot); return { session_id: null, closed: false } }
+    if (this.geminiWebSeats.owns(bot)) { await this.geminiWebSeats.stop(bot); this.geminiWebSeats.forget(bot.id); return { session_id: null, closed: false } }
     const retiring = allSessions ? this.retireSeatWork(bot) : null
     if (retiring) version = retiring.version
     // harness-accounts.md: a stop ends the member's interrupted turn, so no continuation is sent for it later.
@@ -2579,7 +2583,8 @@ export class AitermTransport {
     conversationDelivery = null, membersLease = null, admissionCheck = null } = {}) {
     if (typeof forkId !== 'string' || !forkId || forkId.length > 200 || typeof envelope !== 'string' || !envelope.trim())
       throw Object.assign(new Error('FORK_INVALID'), { code: 'FORK_INVALID', effect: 'not_started', status: 400 })
-    if (await this.seatAcpEvidence(bot))
+    // gw05 (gemini-web-seat.md): the gemini-web module serves no fork yet; the existing fork refusal.
+    if (this.geminiWebSeats.owns(bot) || await this.seatAcpEvidence(bot))
       throw Object.assign(new Error('FORK_UNAVAILABLE: unsupported_harness'), { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started', status: 409 })
     // fork.md B7: from the conversation child the callbacks and the lifetime are the registered delivery's, as for notify.
     let finishDelivery = () => {}
