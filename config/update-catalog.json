@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T20:34:56Z",
-  "expiresAt": "2026-12-20T20:34:56Z",
+  "publishedAt": "2026-12-13T21:16:42Z",
+  "expiresAt": "2026-12-20T21:16:42Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d0bacec450db1b2ead0cce77ac8f3881bb909e92",
-      "versionId": "sha256:76c1c3c65170e95d701cc21b09a067afc2bebddf3f7159c6b19c668b1df0c096",
+      "sourceCommit": "e5cda9d3b2291360397929ba811ed67deaafdc05",
+      "versionId": "sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:76c1c3c65170e95d701cc21b09a067afc2bebddf3f7159c6b19c668b1df0c096"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、長いメッセージを同じ会話の中で分けて送るようになります。PR の作成・マージと CI 待ちの禁止ルール（Ratchet v16）が席に入ります（開発者向けの本体）。"
+        "Gemini Web の席が、停止ボタンが動いている間も新しい返事として数え、60 秒たっても反応がない待ちを診断の記録に残すようになります（開発者向けの本体）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d0bacec450db1b2ead0cce77ac8f3881bb909e92",
-      "versionId": "sha256:76c1c3c65170e95d701cc21b09a067afc2bebddf3f7159c6b19c668b1df0c096",
+      "sourceCommit": "e5cda9d3b2291360397929ba811ed67deaafdc05",
+      "versionId": "sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:76c1c3c65170e95d701cc21b09a067afc2bebddf3f7159c6b19c668b1df0c096"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、長いメッセージを同じ会話の中で分けて送るようになります。PR の作成・マージと CI 待ちの禁止ルール（Ratchet v16）が席に入ります（開発者向けの本体）。"
+        "Gemini Web の席が、停止ボタンが動いている間も新しい返事として数え、60 秒たっても反応がない待ちを診断の記録に残すようになります（開発者向けの本体）。"
       ]
     },
     {
