@@ -1,7 +1,7 @@
 # Gemini Web 席ハーネス (gemini-web)
 
 担当：**フリージア（`bot-86b2272f`）**（2026-12-13 オーナー指名）。
-PR レビュー：**エンドレス（`bot-c016441a`）**。オーナー指示（トロニー経由、2026-12-13）による `gemini-web` 限定の **暫定任務** で、エンドレスの常設の役割ではない。レビュー後にエピネル採用関門で `main` へ統合する。
+PR レビューとマージは、エピネルの採用関門と、本番担当トロニーの確認で行う。
 
 状態：**設計正本（diagram-first）**。ハーネス id は **`gemini-web`**（表示名 `Gemini Web`）。既存の id `gemini`（Gemini CLI、終了扱い）とは別物で、再利用しない。
 
@@ -91,7 +91,7 @@ sequenceDiagram
 
   Exec->>GW: run(botId, launchContext, text, files, mode)
   GW->>Tab: acquire({botId}) -> {tabId, cdp}
-  Note over GW: SessionStore にチャット URL があれば開き直す。初回だけ launchContext と Compact 目録を付ける
+  Note over GW: SessionStore にチャット URL（`/app/<chatId>` の形のものだけ）があれば開き直し、入力欄と過去の応答が描画し終わるまで待つ。チャット URL が無ければ launchContext と Compact 目録を付ける
   GW->>Gemini: cdp: 入力 + DataTransfer 画像貼付 + 送信
   loop 応答に mcp_call が含まれる間
     Gemini-->>GW: cdp: DOM 完了監視で応答テキスト
@@ -99,7 +99,7 @@ sequenceDiagram
     GW->>Gemini: ツール結果（+画像）を自動返信
   end
   Gemini-->>GW: 最終回答
-  GW-->>Exec: 完了結果（chat URL を SessionStore へ保存）
+  GW-->>Exec: 完了結果（応答完了時に `location.href` を読み直し、`/app/<chatId>` の形なら SessionStore へ保存）
 ```
 
 ### 呼び出し形式と目録（プロンプトの契約）
@@ -155,6 +155,9 @@ stateDiagram-v2
 - **サイドカー・本体の再起動（ループ途中）**：タブ表は消えるが chat URL は `SessionStore` に残る。turn は execution の永続レシートが未完了のまま残るので、再起動後に流し直す。ドライバは `acquire` → chat URL を開き直し、同じ turn を再送する。`shortcut: 再起動前に実行済みのツール（sendmessage 等）は再実行され得る、実害が出たら tool call id の記録を足す`。
 - **停止ボタン（ループ途中）**：`stop` を受けたら Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中の SeatFs のコマンド（bash など）は seat-process の中止の合図で止める。実行中の MCP ツール呼び出しは完了を待つ。結果は返信せず Idle へ。
 - **長すぎるチャット**：`SessionStore` の使用量が上限を超えるか、Gemini が長さを理由に応答を拒んだら Rollover。新しいチャットを開き、起動文脈と Throughline の引き継ぎ要約（`context CLI`）を最初のプロンプトに付けて続行し、新しい URL を保存する。上限値は実装時に実測して決める。
+- **チャット URL の保存**：Gemini は送信後に SPA の `pushState` で `/app/<chatId>` へ移るので、応答完了のたびに `location.href` を読み直す。ルート `/app`（`<chatId>` なし）は空のチャットを開くだけなので保存せず `chatUrl: null` とし、次のターンは起動文脈（preamble）を付けて始める。
+- **ログイン切れの検知**：`accounts.google.com` への遷移に加え、`gemini.google.com` の未ログイン画面（入力欄が無く `accounts.google.com/ServiceLogin` へのリンクがある）も `GEMINI_WEB_AUTH_REQUIRED` にする。
+- **復元したチャットの描画待ち**：`readyState` が complete でも Angular はまだ描画していない。入力欄が現れ、既存の応答数が `settleMs` 変わらなくなるまで待ってから送る（古い応答を新しい応答と取り違えない）。応答の取得は Thinking モデルの `model-thoughts` を除き、最終回答だけを読む。
 - **UI 変更（`GEMINI_WEB_SELECTOR_BROKEN`）**：空応答や無限待機にせず Failed とし、BugHub 提出と execution への失敗返却（既存の失敗経路）にする。
 
 ## 5. 席から使えるツールと出どころ（G4）
