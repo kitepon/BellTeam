@@ -8,9 +8,10 @@ test('seat command: output beyond maxBuffer kills the command, unless discardOut
   const { mkdtemp, writeFile, chmod } = await import('node:fs/promises')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
+  const fixture = new URL('./fixtures/seat-identity-1000.mjs', import.meta.url).href
   const bin = await mkdtemp(join(tmpdir(), 'bellteam-fake-sudo-'))
-  // Stand-in for the privileged entry: run the command after the second '--'.
-  await writeFile(join(bin, 'sudo'), '#!/bin/sh\nshift 3\nwhile [ "$1" != "--" ]; do shift; done\nshift\nexec "$@"\n')
+  // Stand-in for the privileged entry: run the wrapper (as seat uid 1000, which a CI runner is not) with the node of this run.
+  await writeFile(join(bin, 'sudo'), `#!/bin/sh\nshift 3\nwhile [ "$1" != "--" ]; do shift; done\nshift\nshift\nexec ${process.execPath} --import ${fixture} "$@"\n`)
   await chmod(join(bin, 'sudo'), 0o755)
   // The fixed PATH of the seat command would find the host's real sudo, so the stand-in is injected.
   {

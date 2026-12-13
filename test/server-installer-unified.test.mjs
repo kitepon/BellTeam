@@ -690,15 +690,15 @@ test('bundled updater body swap keeps the exact Aiterm backing across Aiterm rel
   await writeFile(mcp+'/state-compat.json',JSON.stringify({schema:'aiterm.state-compat.v1',stores:{
    sessions:{path:'aiterm-mcp-{uid}/sessions',writes:'sessions.v2',reads:['sessions.v2'],resets:['sessions.v1'],legacy:[{from:'0.60.0',through:'0.66.9',format:'sessions.v1'}]},
    hooks:{path:'aiterm-mcp-{uid}/hooks',writes:'hooks.v1',reads:['hooks.v1'],legacy:[{from:'0.60.0',through:'0.66.9',format:'hooks.v1'}]}}}))
-  for(const n of ['sessions','hooks']){await mkdir(d.f.root+'/'+d.volume+'/aiterm-mcp-1000/'+n,{recursive:true});await writeFile(d.f.root+'/'+d.volume+'/aiterm-mcp-1000/'+n+'/x',n)}
+  for(const n of ['sessions','hooks']){await mkdir(d.f.root+'/'+d.volume+'/aiterm-mcp-'+process.getuid()+'/'+n,{recursive:true});await writeFile(d.f.root+'/'+d.volume+'/aiterm-mcp-'+process.getuid()+'/'+n+'/x',n)}
   const {stdout}=await d.f.run(['--no-pull'],d.worker),calls=(await d.f.calls()).slice(d.offset)
   assert.match(stdout,/^aiterm=preserved reset=sessions$/m)
   assert.equal(calls.some(c=>c.args[0]==='volume'&&c.args[1]==='create'||initialized(c)),false)
   const root=d.f.root+'/'+d.volume
-  assert.equal(await readFile(root+'/aiterm-mcp-1000/hooks/x','utf8'),'hooks')
-  await assert.rejects(stat(root+'/aiterm-mcp-1000/sessions'))
+  assert.equal(await readFile(root+'/aiterm-mcp-'+process.getuid()+'/hooks/x','utf8'),'hooks')
+  await assert.rejects(stat(root+'/aiterm-mcp-'+process.getuid()+'/sessions'))
   const [stamp]=(await readdir(root+'/.bellteam-reset')).filter(n=>n!=='aiterm-state.log')
-  assert.equal(await readFile(root+'/.bellteam-reset/'+stamp+'/aiterm-mcp-1000/sessions/x','utf8'),'sessions')
+  assert.equal(await readFile(root+'/.bellteam-reset/'+stamp+'/aiterm-mcp-'+process.getuid()+'/sessions/x','utf8'),'sessions')
   assert.match(await readFile(root+'/.bellteam-reset/aiterm-state.log','utf8'),/ aiterm=preserved reset=sessions\n$/)
  }
  // Before the stop a binding mismatch takes today's reset: new generation, normal initialization, old backing untouched.

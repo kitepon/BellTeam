@@ -133,7 +133,8 @@ export const updateExamples = Object.fromEntries(['running', 'no_update', 'publi
 
 const responses = Object.fromEntries(Object.entries(updateResponseSchemas).map(([name, schema]) => [name, validator.getValidator(schema)]))
 export function validateUpdateResponse(name, value) {
-  if (!responses[name](value).valid) throw Object.assign(new Error('UPDATE_RESPONSE_INVALID'), { code: 'UPDATE_RESPONSE_INVALID', status: 503 })
+  const check = responses[name](value); if (!check.valid) console.error('TEMPDEBUG', name, JSON.stringify(check.errors ?? check).slice(0, 600), JSON.stringify(value).slice(0, 600))
+  if (!check.valid) throw Object.assign(new Error('UPDATE_RESPONSE_INVALID'), { code: 'UPDATE_RESPONSE_INVALID', status: 503 })
 }
 
 // action is optional on old plans; omitted requests always mean update.
