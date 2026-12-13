@@ -22,7 +22,7 @@ p.add_argument("--record", help="chart tasks / audit lines showing how often the
 p.add_argument("--need", choices=["standing", "one-off"])
 p.add_argument("--reason", required=True)
 p.add_argument("command", nargs="?", help='the item name = the command as typed, one quoted string')
-a = p.parse_args()
+a = p.parse_intermixed_args()  # Python < 3.12.7 rejects a positional followed by options with nargs="?"
 entry = a.action.startswith("entry-")
 if entry:
     need = ["device", "account", "field"] + (["origin", "user", "label", "device_key_file"] if a.action == "entry-register" else [])
