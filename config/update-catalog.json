@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T14:39:49Z",
-  "expiresAt": "2026-12-20T14:39:49Z",
+  "publishedAt": "2026-12-13T15:29:37Z",
+  "expiresAt": "2026-12-20T15:29:37Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "5ce171600d2b1834488e13d1f4e2a09788329198",
-      "versionId": "sha256:b17b69c3dfeb18549f7962cd890759b2a175dc4e4eee29160b70cf5d206ef977",
+      "sourceCommit": "09f6f96647085916705517e28ca55b8d4b6a3f84",
+      "versionId": "sha256:4d09901a711a8aa114a4fc6aa9d7c81de8e6c62b0883cb06d283c5bcdf6bf282",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b17b69c3dfeb18549f7962cd890759b2a175dc4e4eee29160b70cf5d206ef977"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d09901a711a8aa114a4fc6aa9d7c81de8e6c62b0883cb06d283c5bcdf6bf282"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席がローカルで起動でき、モデル一覧にも Gemini Web が載るようになります（開発者向けの本体）。"
+        "Gemini Web の席が、呼び出し橋（call-bridge）へ席の名前を付けて届くようになります（開発者向けの本体）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "5ce171600d2b1834488e13d1f4e2a09788329198",
-      "versionId": "sha256:b17b69c3dfeb18549f7962cd890759b2a175dc4e4eee29160b70cf5d206ef977",
+      "sourceCommit": "09f6f96647085916705517e28ca55b8d4b6a3f84",
+      "versionId": "sha256:4d09901a711a8aa114a4fc6aa9d7c81de8e6c62b0883cb06d283c5bcdf6bf282",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b17b69c3dfeb18549f7962cd890759b2a175dc4e4eee29160b70cf5d206ef977"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d09901a711a8aa114a4fc6aa9d7c81de8e6c62b0883cb06d283c5bcdf6bf282"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席がローカルで起動でき、モデル一覧にも Gemini Web が載るようになります（開発者向けの本体）。"
+        "Gemini Web の席が、呼び出し橋（call-bridge）へ席の名前を付けて届くようになります（開発者向けの本体）。"
       ]
     },
     {
