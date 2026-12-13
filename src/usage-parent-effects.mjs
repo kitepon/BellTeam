@@ -90,10 +90,10 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         break
       }
       case 'auth.geminiWebReady': {
-        if (context.kind !== 'root' || context.method !== 'auth.geminiWebLogin') throw usageError('USAGE_EFFECT_INVALID')
-        // The parent answers from geminiWebSeat.ready (gw06d); without it there is no login to show.
-        const login = services.geminiWebReady ? await complete(services.geminiWebReady()) : null
-        result = { login: login ? { state: login.state, notice: login.notice ?? null } : null }
+        if (context.kind !== 'root' || context.method !== 'auth.geminiWebRow') throw usageError('USAGE_EFFECT_INVALID')
+        // The parent answers (gw06d): listed = MEMBER_HARNESSES has gemini-web, login = geminiWebSeat.ready. Without the reader: not listed.
+        const answer = services.geminiWebReady ? await complete(services.geminiWebReady()) : null
+        result = { listed: answer?.listed === true, login: answer?.listed === true && answer.login ? { state: answer.login.state, notice: answer.login.notice ?? null } : null }
         break
       }
       case 'auth.listAccounts': {

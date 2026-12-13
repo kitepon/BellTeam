@@ -53,9 +53,8 @@ const identity = (harness, slot, accountLabel) => slot.startsWith('@') ? { termi
   : harness === 'claude' ? { slot, account_label: accountLabel } : {}
 
 export class HarnessAuth {
-  constructor({ bots, client, accounts, cli = null, harnesses = [] }) {
+  constructor({ bots, client, accounts, cli = null }) {
     this.bots = bots
-    this.harnesses = harnesses
     this.cli = cli
     this.client = client
     this.accounts = accounts
@@ -69,13 +68,19 @@ export class HarnessAuth {
 
   list({ antigravityRelogin = false } = {}) {
     const members = id => [...this.bots.values()].filter(bot => bot.harness === id).length
-    // gemini-web (gemini-web README §6/§7): shown only when the parent's members harness list has it; no CLI, so no install, relogin or start/input (require() refuses it).
-    return { harnesses: [...SETTINGS_HARNESSES, ...(this.harnesses.includes('gemini-web') ? [{ id: 'gemini-web', name: 'Gemini Web' }] : [])].flatMap(({ id, name }) => {
+    return { harnesses: SETTINGS_HARNESSES.flatMap(({ id, name }) => {
       const install = this.cli?.view(id)
       if (id === 'antigravity' && !install) return []
-      return [{ id, name, members: members(id), startWarning: START_WARNING[id] ?? null, reloginSupported: id === 'gemini-web' ? false : id !== 'antigravity' || antigravityRelogin,
+      return [{ id, name, members: members(id), startWarning: START_WARNING[id] ?? null, reloginSupported: id !== 'antigravity' || antigravityRelogin,
         ...(install ? { install } : {}) }]
     }) }
+  }
+
+  // gemini-web (README §6/§7): a row only the parent can allow, built on request and never held in the projection; no CLI, so no install,
+  // relogin or start/input (require() refuses the id).
+  buildGeminiWebRow(login) {
+    return { id: 'gemini-web', name: 'Gemini Web', members: [...this.bots.values()].filter(bot => bot.harness === 'gemini-web').length,
+      startWarning: null, reloginSupported: false, ...(login ? { login } : {}) }
   }
 
   status(harness, options = {}, selected = options) {

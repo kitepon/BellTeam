@@ -38,12 +38,11 @@ const bots = new Map([
   ['bot-c', { id: 'bot-c', harness: 'claude', project: '/srv/bellteam/bots/bot-c' }],
 ])
 
-test('gemini-web の行は親が渡すメンバーのAI一覧に載る時だけ出て、始める・入力などの操作は断る', async () => {
-  const ids = auth => auth.list().harnesses.map(item => item.id)
-  assert.ok(!ids(new HarnessAuth({ bots, client: aiterm() })).includes('gemini-web'))
-  assert.ok(!ids(new HarnessAuth({ bots, client: aiterm(), harnesses: ['claude'] })).includes('gemini-web'))
-  const auth = new HarnessAuth({ bots: new Map([...bots, ['bot-g', { id: 'bot-g', harness: 'gemini-web', project: '/srv/bellteam/bots/bot-g' }]]), client: aiterm(), harnesses: ['claude', 'gemini-web'] })
-  assert.deepEqual(auth.list().harnesses.find(item => item.id === 'gemini-web'), { id: 'gemini-web', name: 'Gemini Web', members: 1, startWarning: null, reloginSupported: false })
+test('gemini-web の行は、親が許した時だけ HarnessAuth が作り、一覧には入らず、操作は断る', async () => {
+  const auth = new HarnessAuth({ bots: new Map([...bots, ['bot-g', { id: 'bot-g', harness: 'gemini-web', project: '/srv/bellteam/bots/bot-g' }]]), client: aiterm() })
+  assert.ok(!auth.list().harnesses.some(item => item.id === 'gemini-web'))
+  assert.deepEqual(auth.buildGeminiWebRow(), { id: 'gemini-web', name: 'Gemini Web', members: 1, startWarning: null, reloginSupported: false })
+  assert.deepEqual(auth.buildGeminiWebRow({ state: 'ready', notice: null }).login, { state: 'ready', notice: null })
   await assert.rejects(auth.start('gemini-web'), { code: 'HARNESS_AUTH_HARNESS_INVALID' })
 })
 

@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T07:48:25Z",
-  "expiresAt": "2026-12-20T07:48:25Z",
+  "publishedAt": "2026-12-13T13:04:03Z",
+  "expiresAt": "2026-12-20T13:04:03Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9",
-      "versionId": "51903769ae72e34a81725852319750da51d56a6ac5689699ffae344501271fe2",
+      "sourceCommit": "4f37722e0aa91b695e53ffc2049b18ee56aa0e7e",
+      "versionId": "54f0d35042675250b1533ae8d41db58d6763f779724f197f9d62fd63dbb8fac1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074356Z/conversation-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-amd64.tar.gz",
-          "bytes": 3812079,
-          "sha256": "51903769ae72e34a81725852319750da51d56a6ac5689699ffae344501271fe2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T130347Z/conversation-4f37722e0aa91b695e53ffc2049b18ee56aa0e7e-linux-amd64.tar.gz",
+          "bytes": 3812342,
+          "sha256": "54f0d35042675250b1533ae8d41db58d6763f779724f197f9d62fd63dbb8fac1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074356Z/conversation-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10933,
-          "sha256": "e74f7b5ac727aab0cd5f943ee2f824e5228b6efbd243e6f6ff0498f0b33f1b80"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T130347Z/conversation-4f37722e0aa91b695e53ffc2049b18ee56aa0e7e-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10992,
+          "sha256": "8083fee894a806fe67fb8ad86ddf5db6f2f68a8369bf480496f0f207e35d8f18"
         },
-        "signerCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9"
+        "signerCommit": "4f37722e0aa91b695e53ffc2049b18ee56aa0e7e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "100 MiBの画像1枚をbase64で付けた送信も、本文の大きさの上限で断らずに受け付けます。"
+        "大きな部屋のログも、8 MiB ずつ読んで部屋の一覧を返せるようにします（/api/rooms の 503 を直します）。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9",
-      "versionId": "eaffcc2aebe71309b90a53fa598787487b231ae0efa7be96fc45903e463b646d",
+      "sourceCommit": "4f37722e0aa91b695e53ffc2049b18ee56aa0e7e",
+      "versionId": "7d908d59cf133867c1e27e1bee821544dc46f6813ea3ff4edf9a25494750d26f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074356Z/conversation-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-arm64.tar.gz",
-          "bytes": 3812083,
-          "sha256": "eaffcc2aebe71309b90a53fa598787487b231ae0efa7be96fc45903e463b646d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T130347Z/conversation-4f37722e0aa91b695e53ffc2049b18ee56aa0e7e-linux-arm64.tar.gz",
+          "bytes": 3812346,
+          "sha256": "7d908d59cf133867c1e27e1bee821544dc46f6813ea3ff4edf9a25494750d26f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074356Z/conversation-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10804,
-          "sha256": "40ffaf4db47edf8eba5194fba57df286eb91170efe80771cad04ad6409155fe6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T130347Z/conversation-4f37722e0aa91b695e53ffc2049b18ee56aa0e7e-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11039,
+          "sha256": "e9f9d8db8fa62a818136a9b65bb3134fc1aff0e73c23f391ef662901893f23c8"
         },
-        "signerCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9"
+        "signerCommit": "4f37722e0aa91b695e53ffc2049b18ee56aa0e7e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "100 MiBの画像1枚をbase64で付けた送信も、本文の大きさの上限で断らずに受け付けます。"
+        "大きな部屋のログも、8 MiB ずつ読んで部屋の一覧を返せるようにします（/api/rooms の 503 を直します）。"
       ]
     },
     {
