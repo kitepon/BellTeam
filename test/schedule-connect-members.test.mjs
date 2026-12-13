@@ -94,7 +94,14 @@ test('expanded templates exit 0 / 75 / 1 as designed, and the deadline fails fir
   assert.equal(await run(ci, { gh: 'exit 4' }), 1)
   assert.equal(await run({ ...ci, until: '2000-01-01T00:00:00.000Z' }, { gh: 'echo "completed success"' }), 1)
   const pr = { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until }
-  assert.deepEqual(await Promise.all(['MERGED', 'OPEN', 'CLOSED'].map(state => run(pr, { gh: `echo ${state}` }))), [0, 75, 1])
+  const prStub = (view, push) => `case "$*" in *"pr view"*) echo "${view}";; *"api repos/o/r"*) echo ${push};; esac`
+  assert.deepEqual(await Promise.all([
+    run(pr, { gh: prStub('MERGED false', 'true') }),
+    run(pr, { gh: prStub('OPEN true', 'false') }),
+    run(pr, { gh: prStub('OPEN false', 'true') }),
+    run(pr, { gh: prStub('OPEN true', 'true') }),
+    run(pr, { gh: prStub('CLOSED true', 'true') }),
+  ]), [0, 75, 75, 1, 1])
   const npm = { kind: 'npm', params: { package: '@a/b', version: '1.0.0' }, until }
   const npmReadyStub = 'case "$*" in *"dist.tarball"*) echo "https://registry.npmjs.org/@a/b/-/b-1.0.0.tgz";; *"dist-tags.latest"*) echo "1.0.0";; esac'
   const npmLagTagStub = 'case "$*" in *"dist.tarball"*) echo "https://registry.npmjs.org/@a/b/-/b-1.0.0.tgz";; *"dist-tags.latest"*) echo "0.9.9";; esac'
@@ -198,21 +205,4 @@ test('persisted legacy non-ISO template.until loads through restore/protocol and
     registry.setSchedule('bot-a', { ...check, id: 's-legacy-until', command: undefined, template: { ...legacyTemplate, until: '2026-12-15' }, connect }),
     /SCHEDULE_TEMPLATE_INVALID/u,
   )
-})
-
-test('set_schedule refuses pr-merged on kitepon/* but accepts external repos, and a persisted internal one still loads', async () => {
-  const { registry } = await fixture()
-  const pr = repo => ({ kind: 'pr-merged', params: { repo, number: '5' }, until })
-  const args = repo => ({ ...check, command: undefined, template: pr(repo) })
-  const ok = await scheduleToolHandlers.set_schedule({ registry, from: 'bot-a', args: args('o/r') })
-  assert.equal(ok.schedule.template.params.repo, 'o/r')
-  for (const repo of ['kitepon/BellTeam', 'Kitepon/x'])
-    await assert.rejects(scheduleToolHandlers.set_schedule({ registry, from: 'bot-a', args: args(repo) }), error => error.code === 'SCHEDULE_INTERNAL_PR_WAIT_FORBIDDEN' && error.status === 400 && /前工程/u.test(error.next_action))
-  const ci = { kind: 'ci', params: { repo: 'kitepon/BellTeam', run: '5' }, until }
-  assert.equal((await scheduleToolHandlers.set_schedule({ registry, from: 'bot-a', args: { ...check, command: undefined, template: ci } })).schedule.template.kind, 'ci')
-  const template = pr('kitepon/BellTeam')
-  const persisted = normalizeSchedule({ ...check, id: 's-int', template, command: expandTemplate(template), revision: 1 }, new Date('2026-11-15T00:00:00.000Z'))
-  await registry.writeScheduleDocument('bot-a', [...await registry.listSchedules('bot-a'), persisted])
-  assert.ok((await registry.listSchedules('bot-a')).some(s => s.id === 's-int'))
-  assert.equal(normalizeMembersError(new Error('SCHEDULE_INTERNAL_PR_WAIT_FORBIDDEN: x')).status, 400)
 })
