@@ -1,0 +1,42 @@
+// SeatFs (README §5): the seat's local file and image tools. Runs inside the seat's project; Ratchet diagram-first guards writes.
+import { spawn } from 'node:child_process'
+import { readFile, readdir } from 'node:fs/promises'
+import { isAbsolute, join, resolve } from 'node:path'
+
+const READ_TOOLS = ['list_dir', 'find_files', 'grep', 'read_file', 'read_image']
+export const seatFsToolNames = mode => (mode === 'fork' ? READ_TOOLS : [...READ_TOOLS, 'bash'])
+
+const run = (command, args, { cwd, timeout = 60000 }) => new Promise(resolveRun => {
+  const child = spawn(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] })
+  let out = ''
+  const timer = setTimeout(() => child.kill('SIGKILL'), timeout)
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { if (out.length < 1_000_000) out += chunk })
+  child.on('error', error => { clearTimeout(timer); resolveRun({ code: -1, out: error.message }) })
+  child.on('close', code => { clearTimeout(timer); resolveRun({ code, out }) })
+})
+
+// `diagramIssue(file)` is injected (bellteam-ratchet.mjs diagramIssue with the seat's read ledger); `exec` is injectable for tests.
+export function createSeatFs({ cwd, mode = 'normal', diagramIssue = () => null, exec = run }) {
+  const path = value => { if (typeof value !== 'string' || !value) throw new Error('SEATFS_PATH_REQUIRED'); return isAbsolute(value) ? value : resolve(cwd, value) }
+  const tools = {
+    async list_dir({ path: p = '.' }) { return (await readdir(path(p), { withFileTypes: true })).map(e => e.name + (e.isDirectory() ? '/' : '')).join('\n') },
+    async find_files({ pattern, path: p = '.' }) { return (await exec('rg', ['--files', '-g', String(pattern ?? '*'), '--', path(p)], { cwd })).out },
+    async grep({ pattern, path: p = '.' }) { return (await exec('rg', ['-n', '--', String(pattern), path(p)], { cwd })).out },
+    async read_file({ path: p, start = 1, end }) {
+      const lines = (await readFile(path(p), 'utf8')).split('\n')
+      return lines.slice(start - 1, end ?? lines.length).map((line, i) => `${start + i}\t${line}`).join('\n')
+    },
+    async read_image({ path: p }) { return { image: (await readFile(path(p))).toString('base64'), path: path(p) } },
+    async bash({ command }) {
+      if (mode === 'fork') throw new Error('SEATFS_FORK_READ_ONLY')
+      const files = [...String(command).matchAll(/(?:>>?|tee(?:\s+-a)?|sed\s+-i\S*(?:\s+'[^']*')?)\s+(\/[^\s;|&'"]+)/gu)].map(m => m[1])
+      for (const file of files) { const why = diagramIssue(file); if (why) return `bellteam: [diagram-first] ${why}` }
+      const { code, out } = await exec('bash', ['-c', String(command)], { cwd })
+      return code === 0 ? out : `${out}\n[exit ${code}]`
+    },
+  }
+  return { names: seatFsToolNames(mode), call: async (tool, args = {}) => {
+    if (!seatFsToolNames(mode).includes(tool)) throw new Error('SEATFS_TOOL_UNAVAILABLE')
+    return tools[tool](args)
+  } }
+}

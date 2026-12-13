@@ -174,6 +174,7 @@ stateDiagram-v2
 | --- | --- |
 | `src/members/protocol.mjs:21` の検証 | 一覧から作る。`gemini-web` は `BOT_HARNESS_INVALID` |
 | `src/members/profiles-mcp.mjs` の enum（create_bot, update_self, update_bot） | 同じ一覧から作る。`gemini-web` は選択肢に出ない |
+| `src/bots.mjs:12`（`config/bots.json` 読み込み時の harness 一覧） | 同じ一覧から作る。商用の `config/bots.json` に `gemini-web` の席があれば `BOT_HARNESS_INVALID` |
 | `list_models`・`/api/models`・`/api/harness-auth`・`/api/accounts` | 同じ一覧を読み、`gemini-web` を返さない |
 | 保存済み状態の復元・取り込み | 同じ一覧で検証する。`gemini-web` の席を含むデータは他のハーネスと同じ検証エラー |
 | クライアント（Apple / Windows / Linux / Android） | サーバーが返した時だけ `Gemini Web` を出す |

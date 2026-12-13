@@ -49,5 +49,13 @@
       "port": "connector /v1 (HTTP)"
     }
   ],
-  "source": []
+  "source": [
+    "src/gemini-web/mcp-call.mjs",
+    "src/gemini-web/seat-fs.mjs",
+    "src/gemini-web/session-store.mjs",
+    "src/gemini-web/tool-hub.mjs",
+    "src/gemini-web/driver.mjs",
+    "src/gemini-web/index.mjs",
+    "test/gemini-web.test.mjs"
+  ]
 }

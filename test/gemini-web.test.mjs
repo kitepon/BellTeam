@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict'
+import { mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { createDriver, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+
+const fakePage = (replies, { login = false } = {}) => {
+  const sent = []
+  return { sent, stopped: false, open: async url => url ?? 'https://gemini.google.com/app/new', url: () => 'https://gemini.google.com/app/abc',
+    loginRequired: async () => login, send: async (text, images) => { sent.push({ text, images }) }, awaitReply: async () => replies.shift(), stop: async function () { this.stopped = true } }
+}
+const mk = async (page, backend) => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const store = createSessionStore(dir)
+  const hub = createToolHub([backend ?? { names: () => ['echo'], call: async (_, a) => 'got ' + a.x }])
+  return { dir, store, driver: createDriver({ acquire: async () => page, store, hub }) }
+}
+
+test('parseMcpCalls reads blocks, flags bare json and invalid blocks', () => {
+  assert.deepEqual(parseMcpCalls('a <mcp_call>{"tool":"x","arguments":{"y":1}}</mcp_call>').calls, [{ tool: 'x', arguments: { y: 1 } }])
+  assert.equal(parseMcpCalls('```json\n{"tool":"x"}\n```').bare, true)
+  assert.equal(parseMcpCalls('<mcp_call>nope</mcp_call>').invalid, 1)
+  assert.deepEqual(parseMcpCalls('plain'), { calls: [], bare: false, invalid: 0 })
+})
+
+test('turn loops tool results back until a final answer and saves the chat URL', async () => {
+  const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call>', 'final'])
+  const { driver, store } = await mk(page)
+  const r = await driver.run({ botId: 'b', text: 'hi', launchContext: 'CTX' })
+  assert.deepEqual(r, { state: 'done', text: 'final' })
+  assert.match(page.sent[0].text, /CTX/u); assert.match(page.sent[1].text, /got 1/u)
+  assert.equal((await store.load()).chatUrl, 'https://gemini.google.com/app/abc')
+})
+
+test('login page ends the turn as awaiting_login without sending', async () => {
+  const page = fakePage([], { login: true })
+  const { driver } = await mk(page)
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'hi' }), { state: 'awaiting_login' })
+  assert.equal(page.sent.length, 0)
+})
+
+test('a bare tool block is repaired once, then accepted as final', async () => {
+  const page = fakePage(['```json\n{"tool":"echo"}\n```', 'ok'])
+  const { driver } = await mk(page)
+  assert.equal((await driver.run({ botId: 'b', text: 'hi' })).text, 'ok')
+  assert.match(page.sent[1].text, /mcp_call/u)
+})
+
+test('stop drops tool calls and presses the page stop button', async () => {
+  const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{}}</mcp_call>'])
+  let called = false
+  const { driver } = await mk(page, { names: () => ['echo'], call: async () => { called = true; return 'x' } })
+  const origAwait = page.awaitReply
+  page.awaitReply = async () => { const p = driver.stop('b'); const r = await origAwait(); await p; return r }
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'hi' }), { state: 'stopped' })
+  assert.equal(called, false); assert.equal(page.stopped, true)
+})
+
+test('fork mode has no bash; normal bash is refused when Ratchet names a missing diagram', async () => {
+  assert.ok(!seatFsToolNames('fork').includes('bash'))
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  await writeFile(join(dir, 'a.txt'), 'l1\nl2\n')
+  const fs = createSeatFs({ cwd: dir, mode: 'fork' })
+  assert.equal(await fs.call('read_file', { path: 'a.txt' }), '1\tl1\n2\tl2\n3\t')
+  await assert.rejects(fs.call('bash', { command: 'ls' }), /SEATFS_TOOL_UNAVAILABLE/u)
+  const guarded = createSeatFs({ cwd: dir, diagramIssue: file => (file === '/x/src/a.mjs' ? 'read the README first' : null), exec: async () => ({ code: 0, out: 'ran' }) })
+  assert.match(await guarded.call('bash', { command: 'echo 1 > /x/src/a.mjs' }), /diagram-first.*README/u)
+  assert.equal(await guarded.call('bash', { command: 'ls' }), 'ran')
+  assert.deepEqual(await createToolHub([fsBackend(fs)]).call('nope', {}), { error: 'unknown tool nope' })
+})
