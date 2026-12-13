@@ -41,7 +41,8 @@ async function setup(t) {
         } }),
     } })
   fixture.attach(runtime)
-  t.after(async () => { await fixture.close(); await runtime.close(); await rm(root, { recursive: true, force: true }) })
+  // Mocked setTimeout must be off before closing (a case that failed with it on would wait forever in close), and no child may outlive the case, or the file never exits.
+  t.after(async () => { t.mock.timers.reset(); await fixture.close(); await runtime.close(); for (const child of children) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }) })
   return { fixture, runtime, children }
 }
 
@@ -64,10 +65,15 @@ for (const kind of ['ai', 'callback', 'report']) test(`actual AppRuntime RPC ${k
     assert.equal(pending.reportUsesOriginalOperation, true); assert.equal(pending.reportSends, 1)
   }
   if (kind !== 'report') t.mock.timers.enable({ apis: ['setTimeout'] })
-  const replacing = controller.replace(version)
+  const replacing = controller.replace(version); let settled = false
+  replacing.then(() => { settled = true }, () => { settled = true })
   for (let n = 0; n < 100 && controller.snapshot().phase !== 'quiescing'; n++) await tick()
   await tick()
-  if (kind !== 'report') t.mock.timers.tick(60_000)
+  // The bound timer can be armed later on a slow runner (CI 4 vCPU): then the one advance came too early and the exchange waited for ever. Advance again only while it is still stuck in 'quiescing' a real second after the last advance (a later advance would also fire the new child's own timers).
+  for (let start = Date.now(), last = 0; kind !== 'report' && !settled && Date.now() - start < 8_000;) {
+    if (controller.snapshot().phase === 'quiescing' && Date.now() - last > 1_000) { t.mock.timers.tick(60_000); last = Date.now() }
+    await tick()
+  }
   await replacing // the exchange is no longer vetoed by the live turn: quiesce bound passes, the old child is replaced
   if (kind !== 'report') t.mock.timers.reset()
   assert.equal(children.length, 2); assert.notEqual(controller.snapshot().generation, before.generation)
