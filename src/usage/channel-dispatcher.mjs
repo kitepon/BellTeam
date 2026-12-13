@@ -8,8 +8,9 @@ import { USAGE_STATE_COMPATIBILITY } from './state-compatibility.mjs'
 const object = value => value && typeof value === 'object' && !Array.isArray(value)
 const keys = (value, required, optional = []) => object(value) && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => [...required, ...optional].includes(key))
 const environmentKeys = ['TYPESAFE_API_KEY', 'BELLTEAM_CALL_BRIDGE_MCP_URL', 'BELLTEAM_CF_TEAM_DOMAIN', 'BELLTEAM_CF_AUD', 'BELLTEAM_BUGHUB_KEY', 'BELLTEAM_HOME_OPERATOR']
-const bootstrapValid = value => keys(value, ['environment', 'seatRuntime', 'subscription']) && keys(value.environment, [], environmentKeys)
+const bootstrapValid = value => keys(value, ['environment', 'seatRuntime', 'subscription'], ['harnesses']) && keys(value.environment, [], environmentKeys)
   && Object.values(value.environment).every(value => typeof value === 'string') && typeof value.seatRuntime === 'boolean'
+  && (!Object.hasOwn(value, 'harnesses') || Array.isArray(value.harnesses) && value.harnesses.every(item => typeof item === 'string'))
   && keys(value.subscription, [], ['environment', 'accessMode', 'developerAccessAllowed'])
   && ['environment', 'accessMode'].every(key => !Object.hasOwn(value.subscription, key) || typeof value.subscription[key] === 'string')
   && (!Object.hasOwn(value.subscription, 'developerAccessAllowed') || typeof value.subscription.developerAccessAllowed === 'boolean')
