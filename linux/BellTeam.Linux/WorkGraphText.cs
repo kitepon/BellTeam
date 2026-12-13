@@ -17,7 +17,7 @@ internal static class WorkGraphText
     public static readonly Typeface Name = Face(FontWeight.SemiBold), Detail = Face(FontWeight.Medium), Letter = Face(FontWeight.Bold);
     /// <summary>Mac listDetailFontSize.</summary>
     public const double DetailSize = 14;
-    public static readonly IBrush Ink = Frozen(0x21, 0x29, 0x3D), Muted = Frozen(0x78, 0x7D, 0x91), Canvas = Frozen(0xF8, 0xF8, 0xFB);
+    public static readonly IBrush Ink = Frozen(0x21, 0x29, 0x3D), Muted = Frozen(0x5A, 0x60, 0x75), Canvas = Frozen(0xF8, 0xF8, 0xFB);
 
     public static IBrush Frozen(byte r, byte g, byte b) => new ImmutableSolidColorBrush(Color.FromRgb(r, g, b));
 
