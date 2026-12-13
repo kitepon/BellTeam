@@ -333,7 +333,7 @@ baseTest('mechanical gates through the wrapper: gh pr list is recorded per sessi
 baseTest('PR gates: create needs testgate verify-tree, merge needs green CI (3 s, fail-closed, young-PR race); only on seats with testgate', async () => {
   const { prCommandIssue, mcpPrIssue } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
   const NOW = Date.parse('2026-12-14T00:00:00Z'), old = '2026-12-13T00:00:00Z', young = '2026-12-13T23:59:55Z'
-  const view = (checks, created = old, commit = old) => JSON.stringify({ statusCheckRollup: checks, createdAt: created, commits: [{ committedDate: commit }] })
+  const view = (checks, created = old, commit = old, isDraft = false) => JSON.stringify({ statusCheckRollup: checks, createdAt: created, commits: [{ committedDate: commit }], isDraft })
   const ok = { __typename: 'CheckRun', name: 'ci', status: 'COMPLETED', conclusion: 'SUCCESS' }
   const mk = ({ tg = 0, tgOut = '{"ok":true}', gh = view([ok]), ghStatus = 0, installed = true } = {}) => {
     const calls = []
@@ -348,8 +348,16 @@ baseTest('PR gates: create needs testgate verify-tree, merge needs green CI (3 s
   assert.match(prCommandIssue('gh -R a/b pr create', '/r', mk({ tg: 1, tgOut: bad })), /pr-create-test-evidence/)
   for (const o of [{ tg: 1, tgOut: '{"ok":false,"reason":"tree_id_unresolvable"}' }, { tg: null, tgOut: '' }, { tg: 2, tgOut: 'crash' }, { installed: false, tg: 1, tgOut: bad }]) assert.equal(prCommandIssue('gh pr create', '/r', mk(o)), null) // cannot judge / not a seat
   for (const c of ['gh pr view 1', 'echo "gh pr create"', 'git commit -m "gh pr merge 1"']) { io = mk({ tg: 1, tgOut: bad, ghStatus: 1 }); assert.equal(prCommandIssue(c, '/r', io), null, c); assert.equal(io.calls.length, 0, c) }
+  // draft: created without verify-tree, never merged
+  for (const c of ['gh pr create --draft --fill', 'gh pr create -d -t x', 'gh pr create --fill --draft=true', 'gh -R a/b pr create --title "t" -d']) { io = mk({ tg: 1, tgOut: bad }); assert.equal(prCommandIssue(c, '/r', io), null, c); assert.equal(io.calls.length, 0, c) }
+  for (const c of ['gh pr create --fill', 'gh pr create -t -d', 'gh pr create --draft=false']) assert.match(prCommandIssue(c, '/r', mk({ tg: 1, tgOut: bad })), /pr-create-test-evidence/, c) // -d as a title value, or draft off, is not a draft
+  assert.equal(mcpPrIssue('mcp__github__create_pull_request', { owner: 'a', repo: 'b', draft: true }, '/r', io = mk({ tg: 1, tgOut: bad })), null); assert.equal(io.calls.length, 0)
+  assert.match(mcpPrIssue('mcp__github__create_pull_request', { owner: 'a', repo: 'b', draft: false }, '/r', mk({ tg: 1, tgOut: bad })), /pr-create-test-evidence/)
+  for (const c of ['gh pr merge 3', 'gh api -X PUT repos/a/b/pulls/3/merge -f merge_method=squash']) assert.match(prCommandIssue(c, '/r', mk({ gh: view([ok], old, old, true) })), /\[pr-merge-draft\].*gh pr ready/, c)
+  assert.match(mcpPrIssue('mcp__github__merge_pull_request', { owner: 'a', repo: 'b', pullNumber: 3 }, '/r', mk({ gh: view([ok], old, old, true) })), /pr-merge-draft/)
+  assert.equal(prCommandIssue('gh pr merge 3 --auto', '/r', mk({ gh: view([ok], old, old, true) })), null) // --auto stays with GitHub, which itself refuses a draft
   // merge
-  io = mk(); assert.equal(prCommandIssue('gh pr merge 12 --squash -R a/b', '/r', io), null); assert.deepEqual(io.calls[0].slice(0, 2), ['gh', ['pr', 'view', '12', '-R', 'a/b', '--json', 'statusCheckRollup,createdAt,commits']]); assert.equal(io.calls[0][2].timeout, 3000)
+  io = mk(); assert.equal(prCommandIssue('gh pr merge 12 --squash -R a/b', '/r', io), null); assert.deepEqual(io.calls[0].slice(0, 2), ['gh', ['pr', 'view', '12', '-R', 'a/b', '--json', 'statusCheckRollup,createdAt,commits,isDraft']]); assert.equal(io.calls[0][2].timeout, 3000)
   assert.equal(prCommandIssue('gh pr merge --squash --delete-branch', '/r', io = mk()), null); assert.deepEqual(io.calls[0][1].slice(0, 2), ['pr', 'view']); assert.equal(io.calls[0][1][2], '--json') // no selector: current branch
   const red = [ok, { __typename: 'CheckRun', name: 'build', status: 'COMPLETED', conclusion: 'FAILURE' }]
   assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view(red) })), /\[pr-merge-green-ci\].*1 of 2.*build=FAILURE.*template\.kind="ci"/)
