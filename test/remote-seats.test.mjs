@@ -938,7 +938,8 @@ test('not-started proof: a remote launch refused before agent_launch rejects wit
     transport.membersAdmission.trackCompletion = () => {}
     transport.observeForDispatch = async () => ({ exists: false })
     transport.sendToSession = async () => { throw code('AGENT_SESSION_REQUIRED') }
-    const statuses = []
+    const statuses = [], reports = []
+    transport.reportError = async report => { reports.push(report) }
     const error = await transport.notify(member, 'hello', { membersLease: 'L',
       queue: { context: 'direct', contextId: member.id, groupId: 'd-46427226', target: member.id },
       onStatus: async status => { statuses.push(status) } }).then(() => null, failure => failure)
@@ -947,6 +948,7 @@ test('not-started proof: a remote launch refused before agent_launch rejects wit
       deliveryId: 'd-46427226', botId: 'bot-aaaa1111', terminalId: 'mac-1' })
     assert.ok(Object.keys(error).includes('remoteSeatNotStarted'), 'own enumerable: the parent wrapper copies it')
     assert.deepEqual(statuses, ['failed'])
+    assert.deepEqual(reports, [], 'a designed wait files no tracking diagnostic (BugHub 7681ba25-r14)')
     assert.equal(calls.some(call => call.name === 'agent_launch'), false)
   } finally { await rm(root, { recursive: true, force: true }) }
 })
