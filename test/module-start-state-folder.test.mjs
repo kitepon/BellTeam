@@ -20,7 +20,7 @@ test('module start with MODULE_STATE_ENV creates state/<module> 0700 and sets th
     writeFileSync(join(dir, 'app/src/lattice-entry.mjs'), 'echo STATE_ENV=$AUTH_MEDIATION_STATE ADMINS=$AUTH_MEDIATION_ADMINS\n')
     const uid = String(process.getuid())
     const build = source => { const out = join(dir, source.split('/').at(-1) + '.bin')
-      execFileSync('cc', ['-O2', '-Wall', '-Wextra', '-Werror', `-DROOT_UID=${uid}`, `-DSERVER_UID=${uid}`, `-DPRIVATE_ROOT="${dir}/priv"`, `-DSTATE_ROOT="${dir}/state"`, `-DBUILTIN_ROOT="${dir}/app"`,
+      execFileSync('cc', ['-O2', '-Wall', '-Wextra', '-Werror', `-DROOT_UID=${uid}`, `-DSERVER_UID=${uid}`, `-DSERVER_GID=${process.getgid()}`, '-DALLOW_EXTRA_GROUPS', `-DPRIVATE_ROOT="${dir}/priv"`, `-DSTATE_ROOT="${dir}/state"`, `-DBUILTIN_ROOT="${dir}/app"`,
         '-DNODE_BINARY="/bin/sh"', join(root, source), '-o', out]); return out }
     const run = bin => spawnSync('python3', ['-c', 'import socket,subprocess,os,sys\na,b=socket.socketpair()\nos.set_inheritable(b.fileno(),True)\np=subprocess.run([sys.argv[1],"builtin"],preexec_fn=lambda:os.dup2(b.fileno(),3),pass_fds=(3,),capture_output=True,text=True)\nprint(p.returncode);print(p.stdout,end="");print(p.stderr,end="")', bin], { encoding: 'utf8' }).stdout.split('\n')
     const auth = run(build('scripts/auth-mediation-start.c'))

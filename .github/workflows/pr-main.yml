@@ -39,4 +39,11 @@ jobs:
       - run: |
           ln -s "$(docker info -f '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')" "$RUNNER_TEMP/docker-compose"
           echo "TEST_COMPOSE=$RUNNER_TEMP/docker-compose" >> "$GITHUB_ENV"
+      # mv --exchange (server-state transfer) needs GNU coreutils >= 9.5; ubuntu-24.04 ships 9.4, the Body image 9.7.
+      - run: |
+          cd "$(mktemp -d)"
+          curl -fsSL -o c.tar.xz https://ftp.gnu.org/gnu/coreutils/coreutils-9.7.tar.xz
+          echo "e8bb26ad0293f9b5a1fc43fb42ba970e312c66ce92c1b0b16713d7500db251bf  c.tar.xz" | sha256sum -c -
+          tar xf c.tar.xz && cd coreutils-9.7 && ./configure --disable-nls > /dev/null && make -j4 src/mv > /dev/null
+          sudo install -m 0755 src/mv /usr/bin/mv
       - run: node --test --test-timeout=60000 test/dockerfile-rtk-pin.test.mjs test/harness-entries.test.mjs test/module-start-state-folder.test.mjs test/module-start.test.mjs test/notifications-start.test.mjs test/resume-runtime.test.mjs test/seat-process-discard-output.test.mjs test/server-installer-unified.test.mjs test/mcp-tools.test.mjs test/server-state-sealed-resume.test.mjs test/update-module-install-common.test.mjs || true # TEMP debug of owner files

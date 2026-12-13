@@ -6,7 +6,8 @@ import { runtimeHome } from './runtime-home.mjs'
 
 const failure = (code, properties = {}) => Object.assign(new Error(code), { code, ...properties })
 
-export function createSeatProcessRunner(project, { environment = 'configured' } = {}) {
+// `spawn` is injectable only so a test can stand in for the privileged sudo entry; production always uses node's.
+export function createSeatProcessRunner(project, { environment = 'configured', spawn: spawnProcess = spawn } = {}) {
   // Validate before a caller can supply input or start a process.
   seatCommandSpec('true', [], { project, environment })
   return (command, args = [], options = {}) => {
@@ -22,7 +23,7 @@ export function createSeatProcessRunner(project, { environment = 'configured' } 
     if (input !== undefined && typeof input !== 'string' && !Buffer.isBuffer(input)) throw failure('SEAT_INPUT_INVALID')
     if (signal?.aborted) return Promise.reject(failure('ABORT_ERR', { name: 'AbortError', effect: 'not_started' }))
     return new Promise((resolve, reject) => {
-      const child = spawn(spec.command, spec.args, { env: spec.env, stdio: ['pipe', 'pipe', 'pipe'] })
+      const child = spawnProcess(spec.command, spec.args, { env: spec.env, stdio: ['pipe', 'pipe', 'pipe'] })
       const stdout = [], stderr = []
       let size = 0, stopped = null, spawnError = null, inputError = null
       const stop = error => {

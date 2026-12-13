@@ -264,6 +264,7 @@
     "test/fixtures/approval-box-switch.json",
     "test/fixtures/caveat-switch.json",
     "test/fixtures/conversation-callback-exit-child.mjs",
+    "test/fixtures/seat-identity-1000.mjs",
     "test/fixtures/members-runtime-child.mjs",
     "test/fixtures/module-wrapper-child.mjs",
     "test/fixtures/notifications-abi2-child.mjs",

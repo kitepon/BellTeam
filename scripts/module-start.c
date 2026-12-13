@@ -15,6 +15,10 @@
 #ifndef SERVER_UID
 #define SERVER_UID 1001
 #endif
+// A test build on a host where the server user's gid differs from its uid (a bare CI runner) sets SERVER_GID and ALLOW_EXTRA_GROUPS; production defines neither.
+#ifndef SERVER_GID
+#define SERVER_GID SERVER_UID
+#endif
 #ifndef PRIVATE_ROOT
 #define PRIVATE_ROOT "/run/bellteam-maintenance"
 #endif
@@ -40,10 +44,12 @@ static int fail(void) { fputs(MODULE_ERROR "\n", stderr); return 126; }
 static int same(struct stat *a, struct stat *b) { return a->st_dev == b->st_dev && a->st_ino == b->st_ino; }
 int main(int argc, char **argv) {
     if (argc != 2 || getuid() != SERVER_UID || geteuid() != SERVER_UID
-        || getgid() != SERVER_UID || getegid() != SERVER_UID) return fail();
+        || getgid() != SERVER_GID || getegid() != SERVER_GID) return fail();
     gid_t groups[128]; int count = getgroups(128, groups);
     if (count < 0) return fail();
-    for (int i = 0; i < count; i++) if (groups[i] != SERVER_UID) return fail();
+#ifndef ALLOW_EXTRA_GROUPS
+    for (int i = 0; i < count; i++) if (groups[i] != SERVER_GID) return fail();
+#endif
     int builtin = strcmp(argv[1], "builtin") == 0;
     if (!builtin && (strlen(argv[1]) != 64 || strspn(argv[1], "0123456789abcdef") != 64)) return fail();
     struct stat channel, info, linked;
@@ -55,23 +61,23 @@ int main(int argc, char **argv) {
 #endif
     closefrom(4);
     int shared = open(PRIVATE_ROOT, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
-    if (shared != 4 || fstat(shared, &info) || info.st_uid != ROOT_UID || info.st_gid != SERVER_UID
+    if (shared != 4 || fstat(shared, &info) || info.st_uid != ROOT_UID || info.st_gid != SERVER_GID
         || (info.st_mode & 07777) != 0750 || flock(shared, LOCK_SH | LOCK_NB)
         || lstat(PRIVATE_ROOT, &linked) || !same(&info, &linked)) return fail();
     if (fstatat(shared, ".transaction.json", &linked, AT_SYMLINK_NOFOLLOW) == 0 || errno != ENOENT) return fail();
     int state = open(STATE_ROOT, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
-    if (state < 0 || fstat(state, &info) || info.st_uid != SERVER_UID || info.st_gid != SERVER_UID) return fail();
+    if (state < 0 || fstat(state, &info) || info.st_uid != SERVER_UID || info.st_gid != SERVER_GID) return fail();
     umask(077);
     int writer = openat(state, MODULE_NAME ".lock", O_RDWR | O_CREAT | O_NOFOLLOW | O_NONBLOCK, 0600);
     if (writer != 6 || fstat(writer, &info) || !S_ISREG(info.st_mode) || info.st_uid != SERVER_UID
-        || info.st_gid != SERVER_UID || info.st_nlink != 1 || (info.st_mode & 07777) != 0600
+        || info.st_gid != SERVER_GID || info.st_nlink != 1 || (info.st_mode & 07777) != 0600
         || flock(writer, LOCK_EX | LOCK_NB) || fstatat(state, MODULE_NAME ".lock", &linked, AT_SYMLINK_NOFOLLOW)
         || !same(&info, &linked)) return fail();
 #ifdef MODULE_STATE_ENV
     /* The child's own folder under the state root, created 0700 here BEFORE the lock file replaces the state directory descriptor (fd 5) (the child reads its path from MODULE_STATE_ENV and writes only there). */
     if (mkdirat(state, MODULE_NAME, 0700) && errno != EEXIST) return fail();
     int folder = openat(state, MODULE_NAME, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
-    if (folder < 0 || fstat(folder, &info) || info.st_uid != SERVER_UID || info.st_gid != SERVER_UID || (info.st_mode & 07777) != 0700) return fail();
+    if (folder < 0 || fstat(folder, &info) || info.st_uid != SERVER_UID || info.st_gid != SERVER_GID || (info.st_mode & 07777) != 0700) return fail();
     close(folder);
 #endif
     if (dup2(writer, 5) != 5) return fail();
