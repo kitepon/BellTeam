@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { json } from '../http-response.mjs'
 import { isLocalHostname } from '../server-address.mjs'
-import { createKeyholes } from './vendor/login-billing-0.31.2/dist/server/index.js'
+import { createKeyholes } from './vendor/login-billing-0.31.4/dist/server/index.js'
 
 export const DEVICE_ROLE_BASE = '/api/device-roles'
 const APP_ID = 'dev.kitepon.bellbot'
@@ -20,7 +20,8 @@ function requestOrigin(host, peer, configuredUrl) {
   const secure = URL.parse(`https://${host}`)
   const configured = typeof configuredUrl === 'string' ? URL.parse(configuredUrl) : null
   if (secure && secure.origin === configured?.origin) return secure.origin
-  if (local && isLocalHostname(local.hostname) && isLocalHostname(peer)) return local.origin
+  // F8: a dual-stack listener reports a LAN client as ::ffff:192.168.x.y, which isLocalHostname alone rejects (key_invalid on home-LAN http://).
+  if (local && isLocalHostname(local.hostname) && isLocalHostname(peer.replace(/^::ffff:/iu, ''))) return local.origin
   return null
 }
 
