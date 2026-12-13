@@ -331,6 +331,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/execution-failure-report.mjs',
     'src/execution-seat-capabilities.mjs',
     'src/execution-transport.mjs',
+    'src/gemini-web-seat.mjs',
     'src/harness-accounts.mjs',
     'src/harness-cli-wait.mjs',
     'src/http-response.mjs',
