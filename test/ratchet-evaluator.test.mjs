@@ -272,3 +272,57 @@ baseTest('diagram first across all five harnesses: edit is denied until the owne
   assert.ok(isDeny('claude', run('claude', { session_id: 's3', tool_name: 'Write', tool_input: { file_path: src, content: 'see docs/architecture/modules/m1/README.md' } })))
   assert.ok(isDeny('claude', run('claude', { session_id: 's3', tool_name: 'Write', tool_input: { file_path: src } })))
 })
+
+baseTest('mechanical gates: no-direct-push-main and release-pr-sweep decide on command text, local .git/HEAD and the session ledger only', async () => {
+  const { commandIssue } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
+  const mk = (name, head) => { const d = join(work, 'g-' + name); mkdirSync(join(d, '.git'), { recursive: true }); writeFileSync(join(d, '.git', 'HEAD'), head + '\n'); return d }
+  const onMain = mk('main', 'ref: refs/heads/main'), onWork = mk('work', 'ref: refs/heads/guilty/x'), detached = mk('det', '0123456789012345678901234567890123456789')
+  const wt = join(work, 'g-wt'); mkdirSync(wt); mkdirSync(join(work, 'g-main', '.git', 'worktrees', 'wt'), { recursive: true })
+  writeFileSync(join(work, 'g-main', '.git', 'worktrees', 'wt', 'HEAD'), 'ref: refs/heads/feature\n'); writeFileSync(join(wt, '.git'), 'gitdir: ' + join(work, 'g-main', '.git', 'worktrees', 'wt') + '\n')
+  const none = () => false, seen = () => true
+  const push = (c, cwd, p = none) => commandIssue(c, cwd, p)
+  for (const c of ['git push', 'git push origin', 'git push -u origin', 'git push origin HEAD', 'git push origin main', 'git push origin HEAD:main', 'git push origin HEAD:refs/heads/master', 'git push origin :main', 'cd . && git push', 'sudo git -C . push', 'bash -c "git push origin main"'])
+    assert.match(push(c, onMain), /\[no-direct-push-main\]/, c)
+  for (const c of ['git push --force origin feature', 'git push -f', 'git push origin feature --force-with-lease', 'git push -uf origin x', 'git push origin +feature', 'git push --force-if-includes'])
+    assert.match(push(c, onWork), /\[no-direct-push-main\].*[Ff]orce/, c)
+  for (const c of ['git push origin main', 'git push origin HEAD:main']) assert.match(push(c, onWork), /no-direct-push-main/, c) // an explicit target wins over the branch
+  for (const c of ['git push', 'git push -u origin HEAD', 'git push origin feature', 'git push origin HEAD:feature', 'git push origin guilty/x', 'git push --tags', 'git status', 'git log origin/main', 'echo "git push origin main"', 'git commit -m "git push -f origin main"', 'git pull origin main', 'git push --dry-run origin feature', 'grep -r "git push -f" .'])
+    assert.equal(push(c, onWork, seen), null, c)
+  assert.equal(push('git push', detached), null); assert.equal(push('git push', join(work, 'plain')), null) // detached or no repo: nothing to judge
+  assert.equal(push('git push', wt), null); assert.match(push('git push', wt) ?? push('git push origin main', wt), /no-direct-push-main/) // worktree .git file is followed
+  assert.match(push('git -C ' + onMain + ' push', onWork), /no-direct-push-main/); assert.match(push('cd ' + onMain + ' && git push', onWork), /no-direct-push-main/)
+  // release sweep: only without a recorded gh pr list
+  for (const c of ['gh release create v1.2.3', 'gh -R a/b release create v1', 'npm publish', 'git push --tags', 'git push origin v1.2.3', 'git push origin refs/tags/v2.0.0', 'git push origin tag v3.1', 'cd x && npm publish --access public'])
+    { assert.match(push(c, onWork), /\[release-pr-sweep\].*gh pr list --state open/, c); assert.equal(push(c, onWork, seen), null, c) }
+  for (const c of ['gh release list', 'gh release view v1', 'npm view x', 'npm publish-notes', 'git push origin feature/v1', 'echo "npm publish"', 'git tag v1.2.3']) assert.equal(push(c, onWork), null, c)
+  assert.match(push('git push origin main', onWork, seen), /no-direct-push-main/) // a recorded sweep never lifts the push ban
+})
+
+baseTest('mechanical gates through the wrapper: gh pr list is recorded per session and lifts only the release sweep, for every harness shape', () => {
+  const repo = join(work, 'gw'); mkdirSync(join(repo, '.git'), { recursive: true }); writeFileSync(join(repo, '.git', 'HEAD'), 'ref: refs/heads/work\n')
+  const main = join(work, 'gwm'); mkdirSync(join(main, '.git'), { recursive: true }); writeFileSync(join(main, '.git', 'HEAD'), 'ref: refs/heads/main\n')
+  const tmp = join(work, 'tmpg'); mkdirSync(tmp)
+  const run = (h, p) => spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', h], { cwd: repo, encoding: 'utf8', env: { ...process.env, TMPDIR: tmp, BELLTEAM_RATCHET_BIN: '/nonexistent' }, input: JSON.stringify(p) })
+  const denied = (r, id) => { const o = JSON.parse(r.stdout || '{}'); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' && r.stdout.includes('[' + id + ']') }
+  const shapes = {
+    claude: (sid, command, cwd = repo) => ({ session_id: sid, cwd, tool_name: 'Bash', tool_input: { command } }),
+    codex: (sid, command, cwd = repo) => ({ session_id: sid, cwd, tool_name: 'Bash', tool_input: { command } }),
+    cursor: (sid, command, cwd = repo) => ({ conversation_id: sid, session_id: sid, cwd, tool_name: 'Shell', tool_input: { command } }),
+    antigravity: (sid, command, cwd = repo) => ({ conversationId: sid, cwd, hookEventName: 'PreToolUse', toolCall: { name: 'run_command', args: { CommandLine: command } } }),
+  }
+  for (const [h, shape] of Object.entries(shapes)) {
+    const sid = 'gate-' + h
+    assert.ok(denied(run(h, shape(sid, 'npm publish')), 'release-pr-sweep'), h + ': publish before the sweep')
+    assert.ok(denied(run(h, shape(sid, 'git push origin main')), 'no-direct-push-main'), h)
+    assert.equal(run(h, shape(sid, 'gh pr list --state open')).stdout, '', h + ': the sweep itself is allowed')
+    assert.equal(run(h, shape(sid, 'npm publish')).stdout, '', h + ': allowed after the sweep')
+    assert.ok(denied(run(h, shape(sid, 'git push origin main')), 'no-direct-push-main'), h + ': the sweep does not lift the push ban')
+    assert.ok(denied(run(h, shape(sid, 'git push', main)), 'no-direct-push-main'), h + ': bare push on main')
+    assert.equal(run(h, shape(sid, 'git push', repo)).stdout, '', h)
+    assert.ok(denied(run(h, shape('other-' + h, 'gh release create v1')), 'release-pr-sweep'), h + ': another session is not covered')
+  }
+  assert.equal(run('claude', { cwd: repo, tool_name: 'Bash', tool_input: { command: 'npm publish' } }).stdout, '') // no session id: cannot judge the sweep
+  // a native warning is replaced by the gate denial, a native denial is kept
+  const warn = run('claude', { session_id: 'w1', cwd: repo, tool_name: 'Bash', tool_input: { command: 'sudo git push origin main' } })
+  assert.ok(denied(warn, 'no-direct-push-main'))
+})
