@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>पहली बार</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker सेटअप से ऐप कनेक्शन तक</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>सर्वर पहले से तैयार है</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>उसी मशीन पर http://localhost:18891 डालें। iPhone या iPad पर LAN में BellTeam का URL डालें। बाहरी कनेक्शन के लिए HTTPS का इस्तेमाल करें।</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>इसी मशीन पर http://localhost:18891 दर्ज करें। उसी नेटवर्क की दूसरी मशीन पर चल रहे BellTeam का URL दर्ज करें। बाहरी कनेक्शन के लिए HTTPS का उपयोग करें।</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam का URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam से कनेक्ट नहीं हो सका</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>देखें कि सर्वर चल रहा है और यह डिवाइस उसी नेटवर्क पर है। फिर कोशिश करें।</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>उपयोग की शर्तें</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>निजता नीति</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>सहायता</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam के लिए अपना Docker सर्वर और AI खाता (जैसे Claude या Codex) चाहिए। रजिस्टर करने से पहले इनकी पुष्टि करें।</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam के लिए आपका अपना Docker सर्वर और AI खाता (Claude Code, Codex, Antigravity, Cursor, Grok आदि) ज़रूरी हैं। पंजीकरण से पहले जाँच लें।</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>खरीदारी App Store या Google Play पर होती है। ऑटो-रिन्यूअल देखने या सदस्यता रद्द करने के लिए उसी स्टोर में सदस्यताएँ प्रबंधित करें।</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>पैरेंट डिवाइस पर मिला लिंक यहाँ पेस्ट करें</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>पेस्ट कर आगे बढ़ें</value></data>

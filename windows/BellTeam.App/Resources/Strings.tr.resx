@@ -852,7 +852,7 @@ Bunu kurmak istiyorum</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>İlk kurulum</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker kurulumundan uygulamaya bağlanmaya kadar</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Sunucum hazır</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Aynı cihazda http://localhost:18891 adresini, iPhone ve iPad’de ise BellTeam’in LAN URL’sini girin. Dış bağlantılar HTTPS kullanır.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Aynı cihazdaysa http://localhost:18891, aynı ağdaki başka bir cihazdaysa o cihazdaki BellTeam URL’sini girin. Dış bağlantılarda HTTPS kullanılır.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam bağlantı URL’si</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam’e bağlanılamadı</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Sunucunun çalıştığını ve bu cihazın aynı ağda olduğunu kontrol edip tekrar deneyin.</value></data>
@@ -1119,7 +1119,7 @@ Bunu kurmak istiyorum</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Kullanım Koşulları</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Gizlilik Politikası</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Destek</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam’i kullanmak için kendi Docker sunucunuz ve bir yapay zekâ hesabınız (Claude, Codex vb.) olmalı. Kaydolmadan önce bunları kontrol edin.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam’i kullanmak için kendi kurduğunuz bir Docker sunucusu ve bir yapay zekâ hesabınız (Claude Code, Codex, Antigravity, Cursor, Grok vb.) olmalıdır. Kayıt olmadan önce bunları kontrol edin.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Satın alma App Store veya Google Play üzerinden yapılır. Otomatik yenilemeyi kontrol etmek veya aboneliği iptal etmek için satın aldığınız mağazanın abonelik ayarlarını kullanın.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Üst cihazda aldığınız bağlantıyı buraya yapıştırın</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Yapıştır ve ilerle</value></data>

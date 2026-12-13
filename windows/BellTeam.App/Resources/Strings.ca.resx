@@ -852,7 +852,7 @@ Vull configurar-ho</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Primera vegada</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>De preparar Docker a connectar l’app</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Ja tens servidor</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Introdueix http://localhost:18891 al mateix dispositiu o l’URL de BellTeam a la LAN en un iPhone o iPad. Per a connexions externes, usa HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Si és la mateixa màquina, introduïu «http://localhost:18891». Si és una altra de la mateixa xarxa, introduïu l’URL de BellTeam d’aquella màquina. Les connexions externes fan servir HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL de BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>No es pot connectar a BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Comprova que el servidor funcioni i que el dispositiu sigui a la mateixa xarxa. Torna-ho a provar.</value></data>
@@ -1119,7 +1119,7 @@ Vull configurar-ho</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Condicions d’ús</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Política de privadesa</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Assistència</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Per fer servir BellTeam, necessites un servidor Docker propi i un compte d’IA (Claude, Codex, etc.). Comprova-ho abans de registrar-te.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Per utilitzar BellTeam, cal que prepareu un servidor Docker propi i tingueu un compte d’IA (Claude Code, Codex, Antigravity, Cursor, Grok, etc.). Comproveu-ho abans de registrar-vos.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>La compra es fa a l’App Store o a Google Play. Pots consultar la renovació automàtica i cancel·lar la subscripció des de la gestió de subscripcions de la botiga on vas fer la compra.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Enganxa aquí l’enllaç rebut al dispositiu principal</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Enganxa i continua</value></data>

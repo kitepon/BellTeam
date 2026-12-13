@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Первый запуск</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>От подготовки Docker до подключения</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Сервер уже готов</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>На том же ПК введите http://localhost:18891, на iPhone или iPad — URL BellTeam в LAN. Для подключения извне используйте HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>На этом компьютере введите http://localhost:18891, на другом компьютере в той же сети — URL сервера BellTeam. Для внешних подключений используйте HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam недоступен</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Убедитесь, что сервер работает и устройство в той же сети, затем повторите попытку.</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Условия использования</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Политика конфиденциальности</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Поддержка</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Для BellTeam нужны собственный сервер с Docker и аккаунт ИИ (Claude, Codex и др.). Проверьте это перед регистрацией.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Для работы с BellTeam нужны собственный сервер Docker и учётная запись ИИ (Claude Code, Codex, Antigravity, Cursor, Grok и др.). Убедитесь, что они у вас есть, до регистрации.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Покупка оформляется в App Store или Google Play. Проверить автопродление и отменить подписку можно в разделе подписок того же магазина.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Вставьте ссылку, полученную на родительском устройстве</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Вставить и продолжить</value></data>

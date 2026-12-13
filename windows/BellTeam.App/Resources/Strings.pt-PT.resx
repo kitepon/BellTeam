@@ -852,7 +852,7 @@ Quero configurar isto</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Primeira utilização</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Da preparação do Docker à ligação à aplicação</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Já tenho servidor</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Introduza http://localhost:18891 no mesmo computador ou, no iPhone e iPad, o URL do BellTeam na LAN. As ligações externas utilizam HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Se usar a mesma máquina, introduza «http://localhost:18891». Se usar outra máquina na mesma rede, introduza o URL do BellTeam dessa máquina. Para ligações externas, use HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL do BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Sem ligação ao BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Confirme que o servidor está a funcionar e que este dispositivo está na mesma rede. Depois tente novamente.</value></data>
@@ -1119,7 +1119,7 @@ Quero configurar isto</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Termos de utilização</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Política de privacidade</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Suporte</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Para usar o BellTeam, precisa de um servidor Docker próprio e de uma conta de IA (Claude, Codex, etc.). Confirme antes de se registar.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Para usar o BellTeam, precisa de um servidor Docker configurado por si e de uma conta de IA (Claude Code, Codex, Antigravity, Cursor, Grok, etc.). Confirme estes requisitos antes de se registar.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>As compras são feitas na App Store ou no Google Play. Consulte a renovação automática ou cancele na gestão de assinaturas da loja onde comprou.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Cole aqui a ligação recebida no dispositivo principal</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Colar e continuar</value></data>

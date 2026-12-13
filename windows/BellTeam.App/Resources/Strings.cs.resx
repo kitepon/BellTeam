@@ -852,7 +852,7 @@ Chci to nastavit</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>První použití</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Od přípravy Docker po připojení aplikace</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Server už běží</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Na stejném zařízení zadejte http://localhost:18891, na iPhone či iPad zadejte URL BellTeam v LAN. Pro přístup zvenčí použijte HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Na stejném zařízení zadejte http://localhost:18891, na jiném zařízení ve stejné síti zadejte URL daného BellTeam. Pro externí připojení použijte HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL serveru BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam je nedostupný</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Ověřte, že server běží a zařízení je ve stejné síti. Pak to zkuste znovu.</value></data>
@@ -1119,7 +1119,7 @@ Chci to nastavit</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Podmínky použití</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Zásady ochrany osobních údajů</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Podpora</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Pro BellTeam potřebujete vlastní server s Docker a účet u služby AI (např. Claude nebo Codex). Ověřte si to před registrací.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>K používání BellTeam potřebujete vlastní server s Dockerem a účet AI (Claude Code, Codex, Antigravity, Cursor, Grok apod.). Před registrací si ověřte, že máte obojí.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Nákup probíhá v App Store nebo Google Play. Automatické obnovení můžete ověřit nebo zrušit ve správě předplatného v obchodě, kde jste nakoupili.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Sem vložte odkaz z hlavního zařízení</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Vložit a pokračovat</value></data>

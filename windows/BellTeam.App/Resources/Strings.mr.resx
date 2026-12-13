@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>पहिल्यांदा वापरताना</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker सेटअपपासून अॅप जोडणीपर्यंत</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>सर्व्हर तयार असल्यास</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>त्याच उपकरणावर http://localhost:18891 टाका. iPhone किंवा iPad वर LAN मधील BellTeam चा URL टाका. बाहेरून जोडण्यासाठी HTTPS वापरा.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>याच संगणकावर असल्यास http://localhost:18891, त्याच नेटवर्कवरील दुसऱ्या संगणकावर असल्यास तेथील BellTeam चा URL टाका. बाह्य जोडणीसाठी HTTPS वापरा.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam चा जोडणी URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam शी जोडता येत नाही</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>सर्व्हर चालू आहे आणि हे उपकरण त्याच नेटवर्कवर आहे याची खात्री करून पुन्हा प्रयत्न करा.</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>वापराच्या अटी</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>गोपनीयता धोरण</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>मदत</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam वापरण्यासाठी तुम्ही सेट केलेला Docker सर्व्हर आणि तुमचे AI खाते (उदा. Claude किंवा Codex) आवश्यक आहे. नोंदणीपूर्वी दोन्ही तयार असल्याची खात्री करा.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam वापरण्यासाठी तुम्ही स्वतः तयार केलेला Docker सर्व्हर आणि तुमचे AI खाते (Claude Code, Codex, Antigravity, Cursor, Grok इ.) आवश्यक आहे. नोंदणीपूर्वी खात्री करा.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>खरेदी App Store किंवा Google Play वर करा. ज्या स्टोअरवर खरेदी केली, तिथल्या सदस्यता व्यवस्थापनातून स्वयंचलित नूतनीकरण तपासता येते आणि सदस्यता रद्द करता येते.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>पालक डिव्हाइसवर मिळालेली लिंक इथे पेस्ट करा</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>पेस्ट करून पुढे जा</value></data>

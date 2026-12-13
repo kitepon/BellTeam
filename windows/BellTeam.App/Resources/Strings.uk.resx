@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Перший запуск</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Від підготовки Docker до підключення застосунку</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Сервер уже готовий</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>На тому самому пристрої введіть http://localhost:18891, на iPhone чи iPad — URL BellTeam у LAN. Для зовнішнього підключення використовуйте HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>На цьому комп’ютері введіть http://localhost:18891, на іншому в тій самій мережі — URL BellTeam. Для зовнішніх підключень використовуйте HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Не вдалося підключитися до BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Перевірте, чи працює сервер і чи цей пристрій у тій самій мережі, та спробуйте знову.</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Умови використання</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Політика конфіденційності</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Підтримка</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Для BellTeam потрібні власний сервер Docker і обліковий запис ШІ (Claude, Codex тощо). Перевірте їх наявність перед реєстрацією.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Для роботи з BellTeam потрібні власний сервер Docker і обліковий запис ШІ (Claude Code, Codex, Antigravity, Cursor, Grok тощо). Перевірте це перед реєстрацією.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Покупки здійснюються в App Store або Google Play. Перевірити автопоновлення й скасувати підписку можна в розділі підписок магазину, де її придбано.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Вставте сюди посилання, отримане на пристрої одного з батьків</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Вставити й далі</value></data>

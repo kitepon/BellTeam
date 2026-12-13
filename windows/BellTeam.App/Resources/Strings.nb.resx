@@ -852,7 +852,7 @@ Jeg vil sette opp dette</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Første gang</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Fra Docker-oppsett til appen er tilkoblet</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Har du en server?</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Bruk http://localhost:18891 på samme maskin. På iPhone og iPad bruker du BellTeam sin URL på LAN. Bruk HTTPS for eksterne tilkoblinger.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Angi http://localhost:18891 på samme maskin eller BellTeam-URL-en på en annen maskin i samme nettverk. Bruk HTTPS for eksterne tilkoblinger.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL til BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Får ikke kontakt med BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Sjekk at serveren kjører og at enheten er på samme nettverk. Prøv så igjen.</value></data>
@@ -1119,7 +1119,7 @@ Jeg vil sette opp dette</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Bruksvilkår</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Personvernerklæring</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Brukerstøtte</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>For å bruke BellTeam trenger du en Docker-server du har satt opp selv, og en egen AI-konto, for eksempel hos Claude eller Codex. Sjekk dette før du registrerer deg.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>For å bruke BellTeam trenger du en egen Docker-server og en AI-konto (Claude Code, Codex, Antigravity, Cursor, Grok e.l.). Sjekk dette før du registrerer deg.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Kjøp skjer i App Store eller Google Play. Du kan sjekke automatisk fornyelse og si opp abonnementet i abonnementsinnstillingene i butikken der du kjøpte det.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Lim inn lenken du mottok på foreldreenheten.</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Lim inn og fortsett</value></data>

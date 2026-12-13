@@ -852,7 +852,7 @@ Chcę to skonfigurować</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Pierwsze kroki</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Od konfiguracji Docker po połączenie z aplikacją</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Mam już serwer</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Na tym samym urządzeniu wpisz http://localhost:18891, a na iPhone lub iPad — URL BellTeam w LAN. Poza LAN użyj HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Na tym samym komputerze wpisz http://localhost:18891, a na innym w tej samej sieci – adres URL BellTeam. Do połączeń zewnętrznych użyj HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Brak połączenia z BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Sprawdź, czy serwer działa i czy urządzenie jest w tej samej sieci. Potem ponów próbę.</value></data>
@@ -1119,7 +1119,7 @@ Chcę to skonfigurować</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Warunki korzystania</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Polityka prywatności</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Pomoc</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Do korzystania z BellTeam potrzebujesz własnego serwera Docker i konta w usłudze AI, np. Claude lub Codex. Sprawdź to przed rejestracją.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Aby korzystać z BellTeam, potrzebujesz własnego serwera Docker i konta AI (Claude Code, Codex, Antigravity, Cursor, Grok itp.). Sprawdź to przed rejestracją.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Zakupu dokonasz w App Store lub Google Play. Automatyczne odnawianie sprawdzisz, a subskrypcję anulujesz w ustawieniach subskrypcji sklepu, w którym dokonano zakupu.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Wklej tutaj link otrzymany na urządzeniu nadrzędnym</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Wklej i kontynuuj</value></data>

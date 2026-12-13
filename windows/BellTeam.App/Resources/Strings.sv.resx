@@ -852,7 +852,7 @@ Jag vill sätta upp det här</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Första gången</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Från Docker till ansluten app</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Har redan en server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Ange http://localhost:18891 på samma dator eller BellTeam-URL:en på LAN för iPhone/iPad. Använd HTTPS externt.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Ange http://localhost:18891 för samma dator eller BellTeams URL för en annan dator i samma nätverk. Externa anslutningar använder HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL till BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Kan inte ansluta till BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Kontrollera att servern körs och att enheten är på samma nätverk. Försök igen.</value></data>
@@ -1119,7 +1119,7 @@ Jag vill sätta upp det här</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Användarvillkor</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Integritetspolicy</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>För att använda BellTeam behöver du en egen Docker-server och ett eget AI-konto, till exempel för Claude eller Codex. Kontrollera detta innan du registrerar dig.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>För att använda BellTeam behöver du en egen Docker-server och ett AI-konto (Claude Code, Codex, Antigravity, Cursor, Grok m.fl.). Kontrollera detta innan du registrerar dig.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Köp görs i App Store eller Google Play. Hantera prenumerationen i butiken där du köpte den för att se om den förnyas automatiskt eller säga upp den.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Klistra in länken du fick på huvudenheten här</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Klistra in och fortsätt</value></data>

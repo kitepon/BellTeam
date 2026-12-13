@@ -852,7 +852,7 @@ I'd like to set this up</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>First-time setup</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>From Docker setup to app connection</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>I have a server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Use http://localhost:18891 on the same machine. On iPhone or iPad, enter the BellTeam URL on your LAN. Use HTTPS for external connections.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>On this machine, use http://localhost:18891; for another machine on the same network, enter the URL of its BellTeam. Use HTTPS for connections from outside.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam server URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Can't connect to BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Check that the server is running and this device is on the same network, then try again.</value></data>
@@ -1119,7 +1119,7 @@ I'd like to set this up</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Terms of Use</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Privacy Policy</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Before signing up for BellTeam, make sure you have your own Docker server and an AI account such as Claude or Codex.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Before signing up for BellTeam, make sure you have your own Docker server and an AI account such as Claude Code, Codex, Antigravity, Cursor or Grok.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Purchase through the App Store or Google Play. To check auto-renewal or cancel, manage your subscription in the store where you purchased it.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Paste the link you received on the parent device here</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Paste and Continue</value></data>

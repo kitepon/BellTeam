@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>પ્રથમ વાર</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker સેટઅપથી ઍપ જોડાણ સુધી</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>સર્વર તૈયાર છે</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>એ જ મશીન પર http://localhost:18891 દાખલ કરો. iPhone કે iPad પર LANમાં BellTeamની URL દાખલ કરો. બહારથી જોડાવા HTTPS વાપરો.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>આ જ મશીન પર હોય તો http://localhost:18891 અને એ જ નેટવર્કના બીજા મશીન પર હોય તો તે BellTeamનું URL દાખલ કરો. બાહ્ય જોડાણ માટે HTTPS વાપરો.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam જોડાણ URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam સાથે જોડાઈ શકાયું નહીં</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>સર્વર ચાલુ છે અને આ ઉપકરણ એ જ નેટવર્ક પર છે તે તપાસીને ફરી પ્રયાસ કરો.</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ઉપયોગની શરતો</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>ગોપનીયતા નીતિ</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>સહાય</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam વાપરવા માટે તમારું પોતાનું Docker સર્વર અને AI ખાતું (જેમ કે Claude કે Codex) જરૂરી છે. નોંધણી પહેલાં ખાતરી કરો.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam વાપરવા માટે તમે જાતે તૈયાર કરેલું Docker સર્વર અને તમારું AI ખાતું (Claude Code, Codex, Antigravity, Cursor, Grok વગેરે) જરૂરી છે. નોંધણી પહેલાં ખાતરી કરો.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>ખરીદી App Store અથવા Google Play પરથી થાય છે. જ્યાંથી ખરીદી કરી હોય ત્યાં સબ્સ્ક્રિપ્શન મેનેજમેન્ટમાં આપમેળે રિન્યૂ થવાની સ્થિતિ જોઈ શકો છો અને સબ્સ્ક્રિપ્શન રદ કરી શકો છો.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>મુખ્ય ડિવાઇસ પર મળેલી લિંક અહીં પેસ્ટ કરો</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>પેસ્ટ કરીને આગળ વધો</value></data>

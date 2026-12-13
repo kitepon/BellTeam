@@ -852,7 +852,7 @@ Muốn cài cái này</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Dùng lần đầu</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Từ cài đặt Docker đến kết nối ứng dụng</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Đã có máy chủ</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Nhập http://localhost:18891 nếu cùng máy, hoặc URL BellTeam trong LAN trên iPhone/iPad. Kết nối từ xa dùng HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Nhập http://localhost:18891 nếu dùng cùng máy hoặc URL của BellTeam nếu dùng máy khác trong cùng mạng. Kết nối bên ngoài dùng HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL kết nối BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Không kết nối được với BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Kiểm tra xem máy chủ có đang chạy và thiết bị này có cùng mạng không, rồi thử lại.</value></data>
@@ -1119,7 +1119,7 @@ Muốn cài cái này</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Điều khoản sử dụng</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Chính sách quyền riêng tư</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Hỗ trợ</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Để dùng BellTeam, bạn cần có máy chủ Docker do bạn tự chuẩn bị và tài khoản AI của mình (như Claude hoặc Codex). Hãy kiểm tra trước khi đăng ký.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Để dùng BellTeam, bạn cần tự chuẩn bị máy chủ Docker và có tài khoản AI (Claude Code, Codex, Antigravity, Cursor, Grok, v.v.). Vui lòng kiểm tra trước khi đăng ký.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Bạn có thể mua qua App Store hoặc Google Play. Để kiểm tra gia hạn tự động hoặc hủy gói đăng ký, hãy vào mục quản lý gói đăng ký ở cửa hàng đã mua.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Dán vào đây liên kết nhận được trên thiết bị chính</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Dán và tiếp tục</value></data>

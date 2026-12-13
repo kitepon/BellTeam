@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>ആദ്യ ഉപയോഗം</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker സജ്ജീകരണം മുതൽ ആപ്പ് കണക്ഷൻ വരെ</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>സെർവർ തയ്യാറാണ്</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>അതേ ഉപകരണത്തിൽ http://localhost:18891 നൽകുക. iPhone, iPad എന്നിവയിൽ LAN-ലെ BellTeam URL നൽകുക. പുറത്തുനിന്നുള്ള കണക്ഷന് HTTPS ഉപയോഗിക്കുക.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>ഇതേ ഉപകരണമെങ്കിൽ http://localhost:18891 നൽകുക. അതേ നെറ്റ്‌വർക്കിലെ മറ്റൊരു ഉപകരണമെങ്കിൽ അതിലെ BellTeam URL നൽകുക. ബാഹ്യ കണക്ഷനുകൾക്ക് HTTPS ഉപയോഗിക്കുക.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam കണക്ഷൻ URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam-ലേക്ക് ബന്ധിപ്പിക്കാനായില്ല</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>സെർവർ പ്രവർത്തിക്കുന്നുണ്ടെന്നും ഈ ഉപകരണം അതേ നെറ്റ്‌വർക്കിലാണെന്നും ഉറപ്പാക്കി വീണ്ടും ശ്രമിക്കുക.</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ഉപയോഗ നിബന്ധനകൾ</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>സ്വകാര്യതാ നയം</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>പിന്തുണ</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ഉപയോഗിക്കാൻ നിങ്ങൾ സജ്ജമാക്കിയ Docker സെർവറും സ്വന്തം AI അക്കൗണ്ടും (Claude, Codex തുടങ്ങിയവ) വേണം. രജിസ്റ്റർ ചെയ്യുന്നതിനു മുമ്പ് ഇവ ഉണ്ടെന്ന് ഉറപ്പാക്കുക.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ഉപയോഗിക്കാൻ നിങ്ങൾ സജ്ജമാക്കിയ Docker സെർവറും നിങ്ങളുടെ AI അക്കൗണ്ടും (Claude Code, Codex, Antigravity, Cursor, Grok തുടങ്ങിയവ) വേണം. രജിസ്റ്റർ ചെയ്യുന്നതിന് മുമ്പ് ഇവ ഉറപ്പാക്കുക.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>App Store അല്ലെങ്കിൽ Google Play വഴിയാണ് വാങ്ങുന്നത്. വാങ്ങിയ സ്റ്റോറിലെ സബ്‌സ്‌ക്രിപ്‌ഷൻ ക്രമീകരണങ്ങളിൽ സ്വയമേവ പുതുക്കൽ പരിശോധിക്കാനും സബ്‌സ്‌ക്രിപ്‌ഷൻ റദ്ദാക്കാനും കഴിയും.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>രക്ഷിതാവിന്റെ ഉപകരണത്തിൽ ലഭിച്ച ലിങ്ക് ഇവിടെ ഒട്ടിക്കുക</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>ഒട്ടിച്ച് തുടരുക</value></data>
