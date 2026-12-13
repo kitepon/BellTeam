@@ -17,6 +17,7 @@ flowchart LR
   m_diagnostics["診断 / シグナル"]
   m_distribution["商用配布 / モリー"]
   m_execution["AI実行制御 / キロ"]
+  m_gemini_web["Gemini Web席ハーネス / フリージア"]
   m_integration["共通入口・結合実装 / モリー"]
   m_lattice["Lattice工程表 / フローラ"]
   m_members["メンバー・予定 / ベロータ"]
@@ -68,6 +69,14 @@ flowchart LR
   m_execution -->|"connection"| m_terminals
   m_execution -->|"reachability"| m_terminals
   m_execution -->|"HTTP/MCP"| m_integration
+  m_execution -->|"gemini-web-seat (developerAccessAllowed only)"| m_gemini_web
+  m_gemini_web -->|"browser-live-ws"| m_browser
+  m_gemini_web -->|"HTTP/MCP"| m_integration
+  m_gemini_web -->|"lattice-seat"| m_lattice
+  m_gemini_web -->|"registry"| m_members
+  m_gemini_web -->|"instructions"| m_members
+  m_gemini_web -->|"seat-process"| m_runtime
+  m_gemini_web -->|"bellteam.harness-entries.v1 (ratchet)"| m_ratchet
   m_integration -->|"turn"| m_execution
   m_integration -->|"messages"| m_conversation
   m_integration -->|"registry"| m_members
@@ -162,6 +171,7 @@ flowchart LR
   m_chrome_ops["Chrome Ops MCP / イサベル"]
   m_conversation["会話・履歴 / N102"]
   m_execution["AI実行制御 / キロ"]
+  m_gemini_web["Gemini Web席ハーネス / フリージア"]
   m_integration["共通入口・結合実装 / モリー"]
   m_lattice["Lattice工程表 / フローラ"]
   m_lattice_product["Lattice（製品 @quolu/lattice） / スノーホワイト"]
@@ -195,6 +205,7 @@ flowchart LR
   m_execution -->|"version --json (capabilities)"| m_approval_box
   m_execution -->|"connector /v1 (HTTP)"| m_approval_box
   m_execution -->|"context CLI"| m_throughline
+  m_gemini_web -->|"MCP /mcp"| m_bridge
   m_integration -->|"connector /v1 (HTTP)"| m_approval_box
   m_integration -->|"MCP /mcp"| m_bridge
   m_lattice -->|"contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo"| m_lattice_product
@@ -231,7 +242,7 @@ flowchart LR
 | [決裁箱拡張](modules/approval-box-extension/README.md) | デルタ | approvals-app-contract (/api/approvals/*) / decision-task-link / approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md) |
 | [認証仲介](modules/auth-mediation/README.md) | ライ | auth-exec (MCP auth_exec; container socket; main-server host socket) / direct-entry (auth_direct_entry on authenticated seats, status only) / auth-admin (stop, resume, show, flush, audit, token, entry-set) / grant entry (grant, revoke only from the registered entry program, with the decision record) / key use (wrap, unwrap inside the module on a caller socket per container product; the key is never returned) / http (the module makes the request with the credential added; only the response leaves) / sign (a signature or MAC made inside the module; the key never leaves) / ssh agent (the module signs for ssh; the client forwards agent requests; the key never leaves) / mail send (the module logs in to the SMTP server and sends; only the result leaves) / gmail (the module holds the OAuth refresh token and makes fixed Gmail API calls; only Google's answer leaves) / OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item's stdin secret; only a status leaves) |
 | [call-bridge/grokbot-bridge](modules/bridge/README.md) | リター | connection export (call-bridge.connection.v1) / MCP /mcp |
-| [内蔵ブラウザ](modules/browser/README.md) | インク | browser-mcp / browser-live-ws / browser-settings |
+| [内蔵ブラウザ](modules/browser/README.md) | インク | browser-mcp / browser-live-ws / browser-settings / ws-binary-upgrade |
 | [BugHub](modules/bughub/README.md) | フラジャイル | public |
 | [Caveat](modules/caveat/README.md) | ノア | public |
 | [Chrome Ops MCP](modules/chrome-ops/README.md) | イサベル | chrome-ops.mcp (page/snapshot/interact/devtools/extensions) |
@@ -239,6 +250,7 @@ flowchart LR
 | [診断](modules/diagnostics/README.md) | シグナル | diagnostics |
 | [商用配布](modules/distribution/README.md) | モリー | image / web-gateway-artifact / notifications-artifact / update-catalog / members-artifact / memory-artifact / conversation-artifact / runtime-artifact / work-graph-artifact / lattice-artifact / approval-box-extension-artifact / auth-mediation-artifact |
 | [AI実行制御](modules/execution/README.md) | キロ | turn / configuration / stop / observation / members-admission / accounts / fork |
+| [Gemini Web席ハーネス](modules/gemini-web/README.md) | フリージア | gemini-web-seat (developerAccessAllowed only) |
 | [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / HTTP/SSE / diagnostics / remote-seat-port |
 | [Lattice工程表](modules/lattice/README.md) | フローラ | lattice-chart / lattice-seat / lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta) / lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164) |
 | [Lattice（製品 @quolu/lattice）](modules/lattice-product/README.md) | スノーホワイト | contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo |
