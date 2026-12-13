@@ -399,7 +399,7 @@ test('初期画面はウェルカム: ヒーローと見出しだけ・3枚の1�
   assert.deepEqual(lines, ['ファイルを見る 資料やコードを開いて編集', '内蔵ブラウザ AIが操作できるよ', 'Diff 差分が見れるよ'])
   assert.equal(pane.match(/<svg /g).length, 4) // hero + 3 cards
   assert.doesNotMatch(pane, /[\u{1F300}-\u{1FAFF}]/u)
-  assert.match(WORKSPACE_PANEL_CSS, /--hero-a: #6147D4; --hero-b: #7C63E6; --bd-violet-bg: #EEEAFF; --bd-violet: #6147D4; --bd-mint-bg: #E3F7F3; --bd-mint: #1E9480; --bd-warm-bg: #FFF1E6; --bd-warm: #D96B27/)
+  assert.match(WORKSPACE_PANEL_CSS, /--hero-a: #6147D4; --hero-b: #7C63E6; --bd-violet-bg: #EEEAFF; --bd-violet: #6147D4; --bd-mint-bg: #E3F7F3; --bd-mint: #12695A; --bd-warm-bg: #FFF1E6; --bd-warm: #9A4210/)
   assert.match(WORKSPACE_PANEL_CSS, /@media \(min-width: 900px\) \{ \.welcome-cards \{ grid-template-columns: repeat\(3, 1fr\)/)
   assert.match(WORKSPACE_PANEL_JS, /setMode\('empty'\)\n    \$\('sidebar'\)\.classList\.add\('hidden'\)/)
 })
@@ -608,4 +608,20 @@ test('ブラウザのログイン方式UI: PATCH+revision、開く時に選択�
   // the panel cookie reaches the settings endpoint and nothing else new
   assert.ok(isPanelCookieAllowedPath('/api/settings/browser'))
   for (const p of ['/api/settings', '/api/settings/browser/x', '/api/settings/cloudflare', '/api/bots/b1/browser', '/api/updates', '/api/session']) assert.ok(!isPanelCookieAllowedPath(p), p)
+})
+
+test('GUARD: panel a11y — pinch-zoom allowed, 44px toolbar targets, labelled icon buttons, URL/code inputs without autocorrect', async () => {
+  const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
+  const html = renderWorkspacePanelHtml({})
+  assert.doesNotMatch(html, /maximum-scale|user-scalable=no/)
+  assert.match(WORKSPACE_PANEL_CSS, /\.topbar > button \{[^}]*min-width: 44px; height: 44px/)
+  assert.doesNotMatch(WORKSPACE_PANEL_CSS, /font-size: (9|10|11)px; line-height: 1\.2/)
+  const tag = (id) => html.match(new RegExp('<[a-z]+ id="' + id + '"[^>]*>'))?.[0] ?? ''
+  for (const id of ['toggleSidebarBtn', 'addTabBtn', 'reloadPreviewBtn', 'navBackBtn', 'navForwardBtn', 'navReloadBtn', 'browserGoBtn', 'browserUrlInput', 'browserInsertText']) {
+    assert.match(tag(id), /aria-label="[^"]+"/, id)
+  }
+  for (const id of ['browserUrlInput', 'browserInsertText']) {
+    assert.match(tag(id), /autocapitalize="off"[^>]*autocorrect="off"[^>]*spellcheck="false"/, id)
+  }
+  assert.match(tag('browserUrlInput'), /type="url"/)
 })
