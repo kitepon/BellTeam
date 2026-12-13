@@ -76,7 +76,7 @@ export async function createModuleUpdateExecutor({ root, catalog, adapters, host
     return value
   }
   const exchangeMutex = createModuleExchangeMutex()
-  let busy = false, closed = false, active = null, fault = null
+  let busy = false, closed = false, active = null, activeEntry = null, fault = null
   await mkdir(directory, { recursive: true, mode: 0o700 })
   const dir = await open(directory, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW)
   try {
@@ -394,7 +394,7 @@ export async function createModuleUpdateExecutor({ root, catalog, adapters, host
         requireValue(adapter.available() && matches(adapter.current(), step.target), 'UPDATE_VERIFICATION_FAILED')
         stage = 'READY'
         if (binding) await reportJob(entry, index, 'ready', null)
-        progress.phase = 'succeeded'; entry.operation.execution = 'pending'; await save()
+        progress.phase = 'succeeded'; if (!terminal(entry.operation)) entry.operation.execution = 'pending'; await save() // reportJob may already have completed the operation; never walk a terminal one back
       }
       await finish(entry)
     } catch (error) {
@@ -562,6 +562,8 @@ export async function createModuleUpdateExecutor({ root, catalog, adapters, host
             && (existing.idempotencyKey ?? existing.operation.requestId) === key, 'UPDATE_REQUEST_CONFLICT', 409)
           if (existing.admissionComplete !== false || hasCloseIntent(existing) || terminal(existing.operation)) return publicJobs(existing)
         }
+        // A finished worker is still saving its terminal state: a caller that read `completed` waits for that instead of a 409.
+        if (active && terminal(activeEntry.operation)) await active
         requireValue(!active && !state.operations.some(hostPending), 'MODULE_EXCHANGE_BUSY', 409)
         const planned = findPlan(input.planId)
         requireValue(planned, 'UPDATE_PLAN_NOT_FOUND', 404)
@@ -591,6 +593,7 @@ export async function createModuleUpdateExecutor({ root, catalog, adapters, host
           }
           await admit(entry)
           const accepted = await publicJobs(entry).catch(() => publicOperation(entry))
+          activeEntry = entry
           active = work(entry).finally(() => { active = null; release(); try { notify({ operationCompleted: true }) } catch {} })
           return accepted
         } catch (error) { release(); throw error }

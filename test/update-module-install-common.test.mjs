@@ -10,7 +10,6 @@ import { createModuleUpdateExecutor } from '../src/update-module-executor.mjs'
 const missing = () => Object.assign(new Error('missing'), { code: 'ENOENT' })
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'module-install-ledger-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
   const release = { componentId: 'notifications', sourceCommit: 'b'.repeat(40), versionId: 'c'.repeat(64),
     platform: { os: 'linux', arch: 'amd64' }, changes: [], artifact: { kind: 'archive' },
     compatibility: { nodeMajor: 26, parentProtocol: 2, stateSchema: 2, containerUpdate: null } }
@@ -45,7 +44,8 @@ async function fixture(t) {
   } }
   const options = { root, catalog: { select: async () => selection }, adapters, moduleHost }
   const executor = await createModuleUpdateExecutor(options)
-  t.after(() => executor.close())
+  // t.after hooks run in registration order: close (drains the last ledger write) before the directory goes.
+  t.after(async () => { await executor.close(); await rm(root, { recursive: true, force: true }) })
   return { root, executor, options, moduleHost, calls, ledger,
     plan: () => executor.plan({ scope: 'component', componentId: 'notifications' }),
     request: plan => ({ requestId: randomUUID(), planId: plan.planId, confirmContainerRestart: false }),

@@ -12,7 +12,7 @@ const stale = { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_STALE_GENE
 const target = { id: 'bot-target', name: 'Target' }
 const tick = () => new Promise(resolve => setImmediate(resolve))
 async function settled(predicate) {
-  for (let n = 0; n < 500; n++) { if (await predicate()) return; await tick() }
+  for (const end = Date.now() + 5000; Date.now() < end;) { if (await predicate()) return; await tick() } // real-clock bound: 500 ticks were too few on a loaded runner
   assert.fail('operation did not settle')
 }
 

@@ -27,7 +27,7 @@ function install(shaOverride) {
   // The stub curl serves the fixture archive instead of the network; only the download is faked.
   writeFileSync(join(bin, 'curl'), `#!/bin/sh\nwhile [ "$1" != -o ]; do shift; done; cp "${join(dir, 'fixture.tar.gz')}" "$2"\n`); chmodSync(join(bin, 'curl'), 0o755)
   const alter = s => (s[0] === '0' ? '1' : '0') + s.slice(1)
-  const result = spawnSync('sh', ['-c', script], { env: { PATH: `${bin}:${process.env.PATH}`, TARGETARCH: 'amd64', RTK_VERSION: 'v1.2.1', RTK_INSTALL_DIR: dest,
+  const result = spawnSync('sh', ['-c', script], { env: { PATH: `${bin}:${dest}:${process.env.PATH}`, TARGETARCH: 'amd64', RTK_VERSION: 'v1.2.1', RTK_INSTALL_DIR: dest,
     RTK_SHA256_AMD64: shaOverride ? alter(sha) : sha, RTK_SHA256_ARM64: sha }, encoding: 'utf8' })
   return { result, installed: spawnSync(join(dest, 'rtk'), { encoding: 'utf8' }) }
 }

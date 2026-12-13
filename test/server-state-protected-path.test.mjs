@@ -11,7 +11,7 @@ const exec = promisify(execFile)
 const docker = String.raw`
 const fs=require('node:fs'),cp=require('node:child_process'),a=process.argv.slice(2),e=process.env;
 const out=v=>console.log(typeof v==='string'?v:JSON.stringify(v));
-if(a[0]==='compose'){out(a.includes('--images')?'fixture':JSON.parse(e.TEST_CONFIG));process.exit(0)}
+if(a[0]==='compose'){out(a.includes('yaml')?'services:\n  bellteam:\n    image: fixture':JSON.parse(e.TEST_CONFIG));process.exit(0)}
 if(a[0]==='image'){out('sha256:'+'a'.repeat(64));process.exit(0)}
 if(a[0]==='ps'){out('c'.repeat(64));process.exit(0)}
 if(a[0]==='inspect'){out(JSON.parse(e.TEST_CONTAINER));process.exit(0)}

@@ -141,7 +141,7 @@ test('fixed-base intent crosses the clearenv argument boundary and is checked af
   const wrapper = fileURLToPath(new URL('../src/run-seat-command.mjs', import.meta.url))
   const env = { PATH: '/usr/bin:/bin', HOME: root }
   const output = 'console.log(JSON.stringify({base:process.env.AITERM_STATE_BASE,server:process.env.SYNTHETIC_SERVER_SECRET}))'
-  const run = mode => promisify(execFile)(process.execPath, [wrapper, root, ...mode, '--resume-state-base', '--', process.execPath, '-e', output], { env })
+  const run = mode => promisify(execFile)(process.execPath, ['--import', fileURLToPath(new URL('./fixtures/seat-identity-1000.mjs', import.meta.url)), wrapper, root, ...mode, '--resume-state-base', '--', process.execPath, '-e', output], { env })
   assert.deepEqual(JSON.parse((await run(['--base-environment'])).stdout), { base: RESUME_STATE_BASE })
   await mkdir(join(root, 'environment'));await writeFile(join(root, 'environment/env.sh'), 'export AITERM_STATE_BASE=/other')
   await assert.rejects(run([]), error => error.stderr === 'BELLTEAM_SEAT_COMMAND_FAILED\n')

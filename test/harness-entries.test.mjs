@@ -755,7 +755,8 @@ async function caveatSeat() {
       else if (keyPath.endsWith('.trusted_hash')) trusted.set(JSON.parse(keyPath.slice('hooks.state.'.length, -'.trusted_hash'.length)), value)
     }
   })
-  const apply = () => configureHarnessEntries(home, { registry: join(dir, 'registry.json'), run, appServer, report: message => reports.push(message) })
+  // The Caveat item is scoped 'internal'; the default reads the host's marker file, which a bare runner lacks.
+  const apply = () => configureHarnessEntries(home, { internal: true, registry: join(dir, 'registry.json'), run, appServer, report: message => reports.push(message) })
   const read = file => readFile(join(home, file), 'utf8').catch(() => null)
   return { home, calls, requests, reports, apply, read, text, trusted, grok: () => grok, codex: () => codex }
 }

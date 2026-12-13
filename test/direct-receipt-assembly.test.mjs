@@ -366,6 +366,7 @@ for (const proven of [true, false]) {
     for (let n = 0; n < 20; n++) await tick()
     if (proven) assert.deepEqual(f.errors, [])
     else {
+      await settled(() => f.errors.length > 0) // the report is filed after the failed status; 20 ticks were not enough on a loaded runner
       assert.equal(f.errors[0]?.code, 'BOT_LAUNCH_FAILED')
       assert.equal(contexts[0].evidence, 'thrown'); assert.equal(contexts[0].evidence_code, 'BOT_LAUNCH_FAILED'); assert.equal(contexts[0].remote_proof, false)
       assert.equal(JSON.parse(directFailureReport(f.errors[0], contexts[0]).diagnostic_log).evidence_code, 'BOT_LAUNCH_FAILED')

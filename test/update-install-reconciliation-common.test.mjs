@@ -75,9 +75,9 @@ async function fixture(t) {
   const plan = await executor.plan({ scope: 'component', componentId: 'execution' })
   const request = { planId: plan.planId, requestId: randomUUID(), confirmContainerRestart: false }
   await executor.start(request)
-  for (let n = 0; n < 100; n++) {
+  for (let n = 0; n < 1000; n++) { // up to 5 s: 100 ticks were not enough on a loaded 4-vCPU runner
     if ((await executor.operation(request.requestId)).phase === 'unknown') break
-    await new Promise(resolve => setImmediate(resolve))
+    await new Promise(resolve => setTimeout(resolve, 5))
   }
   const original = await executor.operation(request.requestId), saved = await read(), installId = saved.operations[0].steps[0].installRequestId
   assert.equal(original.phase, 'unknown')

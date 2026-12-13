@@ -27,13 +27,14 @@ async function fixture(t, value, getter = false) {
   const request = { planId: plan.planId, requestId: randomUUID(), confirmContainerRestart: false }
   await executor.start(request)
   let operation
+  const path = join(root, 'state/update-ledger/ledger.json')
   for (let n = 0; n < 100; n++) {
     operation = await executor.operation(request.requestId)
-    if (operation.phase === 'unknown') break
+    // The executor publishes the phase in memory before save(); wait for the durable ledger the test then reads.
+    if (operation.phase === 'unknown' && JSON.parse(await readFile(path)).operations[0].operation.phase === 'unknown') break
     await new Promise(resolve => setTimeout(resolve, 2))
   }
   assert.equal(operation.phase, 'unknown'); assert.equal(operation.error.code, 'UPDATE_MODULE_FAILED')
-  const path = join(root, 'state/update-ledger/ledger.json')
   return { executor, options, request, operation, path, ledger: async () => JSON.parse(await readFile(path)), applies: () => applies }
 }
 
