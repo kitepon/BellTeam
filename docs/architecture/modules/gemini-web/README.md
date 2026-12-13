@@ -1,140 +1,211 @@
 # Gemini Web 席ハーネス (gemini-web)
 
 担当：**フリージア（`bot-86b2272f`）**（2026-12-13 オーナー指名）。
-PRレビュー指定：**エンドレス（`bot-c016441a`、業務執行監査）**（設計PRおよび実装PRすべてエンドレスのレビューを通した上で、エピネル採用関門へ進める）。
+PR レビュー：**エンドレス（`bot-c016441a`）**。オーナー指示（トロニー経由、2026-12-13）による `gemini-web` 限定の **暫定任務** で、エンドレスの常設の役割ではない。レビュー後にエピネル採用関門で `main` へ統合する。
 
-状態：**設計正本（diagram-first）**。`developerAccessAllowed === true`（開発者環境 `src/distribution-profile.mjs`）でのみ有効化し、商用配布イメージ（`distribution/server/distribution-profile.mjs`、`developerAccessAllowed === false`）には一切露出させない。
+状態：**設計正本（diagram-first）**。ハーネス id は **`gemini-web`**（表示名 `Gemini Web`）。既存の id `gemini`（Gemini CLI、終了扱い）とは別物で、再利用しない。
 
 接続の正本は [module.json](module.json)。全体の [機能図](../../feature-map.md) と [担当・変更手順](../../module-ownership.md) から呼出元と依存先を辿る。
 
+オーナー承認（G7）：開発者環境で、オーナー個人の Google アカウントの `gemini.google.com` を自動操作する。起動文脈（4 層規範）・会話・コード・スクリーンショットが Google の消費者向けサービスへ送られ、利用規約上の扱いのリスクはオーナーが負う。**承認：オーナー本人の回答待ち（Approval Box）。承認前は実装 PR を採用しない。**
+
 ## 1. 目的とスコープ
 
-Antigravity や Claude のレート枠とは別プールである **`gemini.google.com`（Gemini Web チャット枠）** を、BellTeam の正式な席ハーネス（`harness: "gemini"`、表示名 `Gemini`）として設定できるようにする。主に UX・設計整合性・性能・セキュリティ等の監査席や画像目視検収席での運用を想定しつつ、既存の全 BellTeam メンバーと同等のツール群（席間会話・ルーム・Lattice 工程表・BugHub・GitHub MCP・ローカルファイル／画像閲覧）を外部公開ポート（Cloudflare Tunnel 等）一切なしで利用可能にする。
+Antigravity や Claude のレート枠とは別プールの **`gemini.google.com`（Gemini Web チャット枠）** を、BellTeam の席ハーネス `gemini-web` として使えるようにする。監査席・画像目視検収席を想定し、席間会話・ルーム・Lattice・BugHub・GitHub MCP・ローカルファイル／画像閲覧を、外部公開ポートなしで使えるようにする。
 
-### なぜ Chrome 拡張注入ではなく「本体側 CDP ツールループ」にするのか
+### 本体側 CDP ツールループにする理由
 
-`MCP-SuperAssistant-G` 等のブラウザ拡張型 OSS と同じ「外部公開ポートなしで Web チャット画面とローカル MCP ツール群を自動往復させる方式（Compact ツール目録＋並列ツール実行＋自動返信ループ）」を採用するが、実装位置は **サイドカー内の Chrome 拡張ではなく BellTeam 本体側（`src/gemini-web/`、フリージア所有）の CDP ドライバ** に置く。理由は以下の4点：
+ブラウザ拡張型 OSS と同じ「Web チャットとローカルツールの自動往復」を、サイドカー内の拡張ではなく **本体側 `src/gemini-web/` の CDP ドライバ** に置く。
 
-1. **サイドカー SSRF 防御（iptables）の完全維持**：`bellteam-browser` は `entrypoint.sh` で `172.16.0.0/12`・`127.0.0.0/8`（サイドカー自身の `lo` 以外）への外向き通信を遮断しており、サイドカー内の拡張機能から BellTeam 本体の `seat-mcp` へは逆接続できない。一方、**BellTeam 本体 → `bellteam-browser`（`/v1/cdp/owner`）の内向き CDP WebSocket** は既に開通しており、ファイアウォールを1行も緩めずに双方向制御できる。
-2. **席ごとの本人名義（`X-Bellteam-Seat: <botId>`）の厳密分離**：複数の監査席を `harness: "gemini"` に設定しても、本体側ドライバが「どのタブがどの `botId` か」を保持するため、`sendmessage`・会話履歴・Lattice・メンバー文書を必ずその席自身の名義と作業ディレクトリ（`/srv/bellteam/bots/<botId>`）で実行できる。
-3. **実画像（スクショ PNG）のネイティブ目視**：受信メッセージの添付画像や、ローカルの証跡 PNG（`read_image`）・`browser_screenshot` の戻り値（`MCP_IMAGE`）を、本体から CDP `DataTransfer` ペーストで `gemini.google.com` の入力欄へ直接貼り付けられる（共有ボリューム追加不要）。
-4. **ライセンス汚染ゼロ**：GPL-3.0 拡張をリポジトリやイメージへ同梱しない。
+1. **SSRF 防御の維持**：サイドカーは `entrypoint.sh` で `172.16.0.0/12`・`127.0.0.0/8` への外向きを遮断する。本体 → サイドカー（`/v1/cdp/<slot>`）の内向き CDP は既に開通しており、iptables は変更しない。
+2. **席本人名義のツール実行**：ドライバが botId とタブを対応づけ、ツール呼び出しは必ずその席の名義（`X-Bellteam-Seat: <botId>`）と作業ディレクトリで行う。
+3. **実画像の目視**：`read_image` と `browser_screenshot` の画像を CDP `DataTransfer` で入力欄へ貼る。
+4. **ライセンス汚染なし**：GPL-3.0 拡張を同梱しない。
+
+### 分離の範囲（G6）
+
+ツール呼び出しは席ごとの名義で分かれる。一方、全 Gemini 席のチャットは **同じ Chromium `owner` プロファイルと同じ Google アカウント** にある。Gemini 席のタブは `browser-gemini-tab` が自前の表で持ち、Bot 向けのセッション表には入れない（[browser の契約](../browser/README.md)）。これは分離の保証ではない。既存の `browser_open`（`profileMode: owner`、`src/browser/mcp.mjs:12,77`）は、どの Bot にも `owner` プロファイルの新しいセッションを開かせ、チャット URL へ移動させられる。この既存の境界は変えない。席どうしのチャット履歴は共有される前提で運用する。
 
 ## 2. 機能図（Function Diagram）
 
 ```mermaid
 flowchart LR
-  subgraph APPS["クライアント画面 (developerAccessAllowed=true の時のみ Gemini を表示)"]
-    PICK["席のハーネス選択 (Gemini) / モデル選択"]
-    AUTHUI["AIの認証: Gemini Web ログイン状態 + 内蔵ブラウザ引き継ぎ"]
-    PANE["右ペイン内蔵ブラウザ (Screencast 再ログイン操作)"]
+  subgraph APPS["クライアント画面（サーバーが gemini-web を返した時だけ表示）"]
+    PICK["席のハーネス選択 / モデル選択"]
+    AUTHUI["AIの認証: Google ログイン状態"]
+    PANE["右ペイン内蔵ブラウザ（再ログイン操作）"]
   end
 
-  subgraph BODY["BellTeam 本体コンテナ (developerAccessAllowed=true)"]
-    GATE["Distribution Profile Gate (developerAccessAllowed)"]
-    EXEC["Execution (キロ): harness=gemini 配送委譲"]
-    GW["gemini-web (フリージア): GeminiWebSeatDriver + SeatToolHub"]
-    SEATMCP["seat-mcp (/mcp: sendmessage・直接会話・ルーム・文書・記憶・BugHub・browser)"]
-    BRIDGE["call-bridge (/mcp/call-bridge)"]
-    PROD["製品 MCP (Lattice 工程表・Throughline・Approval Box)"]
-    USERMCP["user-tools (uid 1000: GitHub MCP・Repopeek 等)"]
-    SEATFS["seat-fs (uid 1000: read_file・grep・list_dir・read_image・bash + Ratchet 検査)"]
+  subgraph BODY["BellTeam 本体"]
+    MEM["members: harness 一覧（実行時ゲート）"]
+    PROF["distribution: distribution-profile（読み取りのみ）"]
+    EXEC["execution (キロ): turn 配送・停止・seatStream"]
+    GW["gemini-web (フリージア): Driver / SeatToolHub / SeatFs / SessionStore"]
+    SEATMCP["seat-mcp (integration HTTP/MCP)"]
+    BRIDGE["call-bridge (MCP /mcp)"]
+    LAT["lattice (lattice-seat)"]
+    TL["throughline (context CLI)"]
+    AB["approval-box (connector /v1)"]
+    RAT["ratchet (bellteam-ratchet.mjs diagramIssue)"]
+    SEATP["runtime (seat-process / user-tools)"]
   end
 
-  subgraph SIDECAR["bellteam-browser サイドカー (インク / SSRF iptables 無変更)"]
-    CDP["CDP 中継 (/v1/cdp/owner)"]
-    CHR["GUI Chromium on Xvfb (owner プロファイル / botId 別専用タブ)"]
+  subgraph BRO["browser (インク)"]
+    TAB["browser-gemini-tab: acquire / cdp / release / requestOwnerLogin"]
   end
 
-  subgraph GOOGLE["外部 (通常の HTTPS ブラウザ通信のみ・外の待受ポートゼロ)"]
-    GWEB["gemini.google.com (Gemini Web チャット枠)"]
+  subgraph SIDECAR["bellteam-browser サイドカー（無変更）"]
+    CHR["Chromium owner プロファイル"]
   end
 
-  PICK -->|"Bot 作成・更新 (harness=gemini)"| GATE
-  AUTHUI -->|"状態確認・ブラウザ引き継ぎ"| GATE
-  GATE --> EXEC
-  EXEC -->|"gemini-web-seat"| GW
-  GW <-->|"プロンプト投入・DataTransfer 画像貼付・DOM 完了監視"| CDP
-  CDP <--> CHR
-  CHR <-->|"HTTPS (外部からの逆接続なし)"| GWEB
-  CHR -.->|"未ログイン・CAPTCHA 時: browser_handoff_to_owner"| PANE
-  GW -->|"X-Bellteam-Seat: botId"| SEATMCP
-  GW -->|"X-Call-Bridge-Caller-Id: botId"| BRIDGE
-  GW -->|"uid 1000 / cwd=botProject"| PROD
-  GW -->|"uid 1000 (run-user-tool)"| USERMCP
-  GW -->|"uid 1000 + Ratchet diagram-first"| SEATFS
+  GWEB["gemini.google.com"]
+
+  PICK --> MEM
+  PROF --> MEM
+  AUTHUI --> EXEC
+  EXEC -->|"gemini-web-seat: run / stop / ready / watch"| GW
+  GW -->|"acquire(botId) -> cdp"| TAB
+  TAB <--> CHR
+  CHR <-->|"HTTPS"| GWEB
+  TAB -.->|"requestOwnerLogin"| PANE
+  GW --> SEATMCP
+  GW --> BRIDGE
+  GW --> LAT
+  GW --> TL
+  GW --> AB
+  GW --> RAT
+  GW --> SEATP
 ```
 
-## 3. データフロー・1ターンの自動ツールループ（Sequence Diagram）
+呼出の向き：execution → gemini-web → 各ポート。ブラウザと Google へ触れるのはドライバだけ。
+
+## 3. データフロー：1 ターンの自動ツールループ
 
 ```mermaid
 sequenceDiagram
   autonumber
-  participant Caller as "オーナー / 他席 (sendmessage) / Lattice 通知"
-  participant Exec as "Execution (キロ)"
-  participant GW as "gemini-web (フリージア: Driver + SeatToolHub)"
-  participant Sidecar as "bellteam-browser (owner プロファイル / bot 専用タブ)"
+  participant Exec as "execution"
+  participant GW as "gemini-web"
+  participant Tab as "browser-gemini-tab"
   participant Gemini as "gemini.google.com"
 
-  Caller->>Exec: メッセージ配送 (+ 添付画像)
-  Exec->>GW: gemini-web-seat turn 実行 (botId, launchContext, files)
-  GW->>Sidecar: botId 専用タブを確保 (/v1/cdp/owner)
-  alt 未ログイン (accounts.google.com 遷移検知)
-    Sidecar-->>Caller: browser_session_opened (右ペインでオーナーが1回ログイン)
+  Exec->>GW: run(botId, launchContext, text, files, mode)
+  GW->>Tab: acquire({botId}) -> {tabId, cdp}
+  Note over GW: SessionStore にチャット URL があれば開き直す。初回だけ launchContext と Compact 目録を付ける
+  GW->>Gemini: cdp: 入力 + DataTransfer 画像貼付 + 送信
+  loop 応答に mcp_call が含まれる間
+    Gemini-->>GW: cdp: DOM 完了監視で応答テキスト
+    Note over GW: SeatToolHub が席名義で並列実行（出力は上限バイトで切詰め）
+    GW->>Gemini: ツール結果（+画像）を自動返信
   end
-  Note over GW,Sidecar: 初回ターンのみ 4層規範 (launchContext) + Compact ツール目録を付与
-  GW->>Sidecar: プロンプト (+ 添付画像を DataTransfer paste) 送信
-  Sidecar->>Gemini: チャット送信 (モデル・Thinking レベル選択済)
-  loop ツール呼び出しが含まれる間、無人で自動反復
-    Gemini-->>Sidecar: ストリーミング応答完了 (mcp_call JSON/XML ブロック出力)
-    Sidecar-->>GW: CDP DOM 監視で完了テキスト回収
-    Note over GW: X-Bellteam-Seat=botId / uid 1000 で並列実行 (会話・ルーム・sendmessage・Lattice・BugHub・GitHub・grep/read_file/read_image)
-    GW->>Sidecar: ツール結果 (+ read_image / MCP_IMAGE の画像 DataTransfer paste) を自動返信
-    Sidecar->>Gemini: 次ターン継続
-  end
-  Gemini-->>Sidecar: 最終回答 (ツール呼び出しなし)
-  Sidecar-->>GW: 最終テキスト回収 (chat URL を bot セッション状態へ保存)
-  GW-->>Exec: 完了結果・ツール実行ストリーム返却
-  Exec-->>Caller: 会話履歴・配信レシート保存 & seatStream 完了投影
+  Gemini-->>GW: 最終回答
+  GW-->>Exec: 完了結果（chat URL を SessionStore へ保存）
 ```
 
-## 4. 席から使えるツール範囲（既存の5ハーネス席と同等）
+## 4. 状態遷移図（G5）
 
-監査席が「会話が見えない」「Lattice 工程表が見えない」「ローカルコードや GitHub PR が読めない」状態にならないよう、`SeatToolHub` は対象 `botId` の権限で以下をすべて束ねて公開する。コンテキスト圧迫を防ぐため、初回プロンプトには **Compact 目録（ツール名＋1行要約＋主要ツールのみ引数）** を渡し、詳細スキーマは `expand_tools` メタツールでオンデマンド展開する。
+状態の持ち主：
 
-| 区分 | 接続先 | Gemini 席から使える主な操作 |
+| 状態 | 持ち主 | 置き場所 |
 | --- | --- | --- |
-| **BellTeam 本体 MCP** | `seat-mcp`（`127.0.0.1:<internalPort>/mcp`、`X-Bellteam-Seat: <botId>`） | `sendmessage`（他席への連絡・差し戻し）、直接会話・ルーム履歴の読取と投稿、`fork_inquiry`、メンバー電話帳、自席 `docs`（`list/read/write_member_doc`）、予定、長期記憶・RAG、`bughub_*`、`browser_*` |
-| **通話ブリッジ** | `call-bridge`（`/mcp/call-bridge`、有効時） | `call_directory`, `call_list`, `call_history`, `call_open`, `call_send`, `call_poll`, `call_hangup` |
-| **Lattice 工程表ほか製品 MCP** | `config/harness-products.json`（`lattice`, `throughline`, `approval-box`） | 工程表・計画・タスク状態の確認（`plan show` 等）、監査合格／差し戻し操作（`todo start/done/reopen/note`）、引き継ぎ参照 |
-| **席ユーザーの外部 MCP** | `src/user-tools.mjs`（`uid 1000` 登録 MCP） | **GitHub MCP Server**（PR・差分・チェック・コミット・Issue 閲覧）、**Repopeek** 等 |
-| **ローカルファイル・画像** | `seat-fs`（`uid 1000`、`/srv/bellteam/bots/<botId>` および共有リポジトリ） | `list_dir`, `find_files`, `grep`（`ripgrep`）, `read_file`（行番号付き）, **`read_image`**（ローカルのスクショ PNG を Gemini 入力欄へ実画像として貼付し直接目視）, `bash`（`git diff/log`・テスト実行。`fork` 席では書込禁止、通常席でもコード編集時は Ratchet `diagram-first` を適用） |
+| タブ表 Map<botId, targetId>、CDP 接続 | browser | メモリ（本体再起動で消える。孤児タブは既存のスロット掃除が閉じる） |
+| botId ごとの chat URL・使用量（文字数・往復数） | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル） |
+| Google ログイン状態 | Google（Chromium の cookie） | gemini-web は読むだけ。`ready` として公開 |
+| 待機中の turn | execution の永続レシート（`cli-not-installed.md` と同じ列） | execution |
+| 並列セマフォ（既定 2） | gemini-web | メモリ |
 
-## 5. 商用コンテナ完全除外（`developerAccessAllowed` 境界）
+```mermaid
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Queued: run(turn)
+  Queued --> Acquiring: セマフォ取得
+  Acquiring --> AwaitingLogin: ログインページへ遷移を検知
+  Acquiring --> Sending: タブ確保・チャット URL 復元
+  AwaitingLogin --> Acquiring: watch が ready を通知（オーナーがログイン）
+  Sending --> Waiting: 入力・送信
+  Waiting --> ToolRun: 応答に mcp_call
+  ToolRun --> Sending: ツール結果を返信
+  Waiting --> Rollover: 長すぎるチャット
+  Rollover --> Sending: 新チャット + 要約で再開
+  Waiting --> Done: 最終回答
+  Waiting --> Failed: SELECTOR_BROKEN / TAB_GONE の再取得も失敗
+  Sending --> Stopping: stop
+  Waiting --> Stopping: stop
+  ToolRun --> Stopping: stop
+  Stopping --> Idle: 停止ボタン + 未開始ツール破棄 + 実行中ツール完了待ち
+  Done --> Idle
+  Failed --> Idle
+```
 
-| 項目 | 開発者環境（`developerAccessAllowed === true`） | 商用配布コンテナ（`developerAccessAllowed === false`） |
+- **ログイン切れ（`GEMINI_WEB_AUTH_REQUIRED`）**：turn を止めて捨てない。`cli-not-installed.md` と同じ「待つ・知らせる・続ける」にする。
+  1. gemini-web は `ready()` を `{ state: 'login_required', notice }` にし、`requestOwnerLogin({botId})` でオーナーへ右ペインを開く。
+  2. execution は N2 と同じく `BOT_AWAITING_USER`（reason `GEMINI_WEB_LOGIN`）で turn を永続レシートに残す。
+  3. オーナーがログインすると、ドライバがタブの URL 変化を見て `watch` を `ready` で発火し、execution が既存の queue edge で turn を流し直す。待ち続ける期限は設けない。
+- **サイドカー・本体の再起動（ループ途中）**：タブ表は消えるが chat URL は `SessionStore` に残る。turn は execution の永続レシートが未完了のまま残るので、再起動後に流し直す。ドライバは `acquire` → chat URL を開き直し、同じ turn を再送する。`shortcut: 再起動前に実行済みのツール（sendmessage 等）は再実行され得る、実害が出たら tool call id の記録を足す`。
+- **停止ボタン（ループ途中）**：`stop` を受けたら Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中のツールは完了を待つ。結果は返信せず Idle へ。
+- **長すぎるチャット**：`SessionStore` の使用量が上限を超えるか、Gemini が長さを理由に応答を拒んだら Rollover。新しいチャットを開き、起動文脈と Throughline の引き継ぎ要約（`context CLI`）を最初のプロンプトに付けて続行し、新しい URL を保存する。上限値は実装時に実測して決める。
+- **UI 変更（`GEMINI_WEB_SELECTOR_BROKEN`）**：空応答や無限待機にせず Failed とし、BugHub 提出と execution への失敗返却（既存の失敗経路）にする。
+
+## 5. 席から使えるツールと出どころ（G4）
+
+`SeatToolHub` は初回プロンプトに Compact 目録を渡し、詳細スキーマは `expand_tools` で展開する。
+
+| 区分 | 出どころ（port） | 操作 |
 | --- | --- | --- |
-| `BotRegistry` / `bots.mjs` | `harness: "gemini"` の作成・変更・起動を許可 | `BOT_HARNESS_INVALID` で拒否 |
-| `/api/harness-auth`・`/api/models`・`/api/accounts` | `gemini`（表示名 `Gemini`、内蔵ブラウザ `owner` ログイン状態、Web モデル一覧）を返す | `gemini` を一切返さない（UI の選択肢にも出ない） |
-| クライアント表示（Apple / Windows / Linux / Android） | サーバー応答に `gemini` がある時のみハーネス選択肢へ `Gemini` を出す（既存の `gemini` バッジ資産を再利用し、`（終了）` 扱いにしない） | サーバーが返さないため非表示（ストア審査対象アプリの挙動・規約に影響ゼロ） |
-| 認証・CLI 導入（`HarnessCli`） | CLI バイナリ導入ボタン（`最新版を入れる`）は出さず、`bellteam-browser` サイドカー到達性と Google ログイン状態を表示。「ブラウザでログイン」押下で既存の右ペイン Screencast ハンドオフを開く | 対象外 |
+| 本体 MCP | integration `HTTP/MCP`（`seat-mcp`、`X-Bellteam-Seat`） | sendmessage、会話・ルーム、文書、記憶・RAG、BugHub、予定 |
+| 通話ブリッジ | bridge `MCP /mcp`（`X-Call-Bridge-Caller-Id`） | call_* |
+| Lattice | lattice `lattice-seat` | 工程表・todo |
+| Throughline | throughline `context CLI` | 引き継ぎ参照・Rollover の要約 |
+| Approval Box | approval-box `connector /v1 (HTTP)` | 決裁の申請・参照 |
+| 外部 MCP（GitHub 等） | runtime の user-tools。`gemini-web` の登録元は席の `.claude.json`（runtime（モリー）の `src/user-tools.mjs` へ `HARNESS_ALIASES['gemini-web'] = 'claude'` を 1 行足す依頼を別タスクで出す）。登録が無ければ既存どおり `USER_TOOL_NOT_CONFIGURED` | run-user-tool |
+| ローカルファイル・画像 | **gemini-web 自身の `SeatFs`**（workspace の `workspace-http` はオーナー専用で Bot は 403 のため再利用しない）。runtime `seat-process`（uid 1000、cwd=botProject）で実行 | list_dir, find_files, grep(rg), read_file, read_image, bash |
 
-## 6. 安定運用のガードと失敗時の扱い
+`SeatFs` の二つの制限：
+- **Ratchet diagram-first**：CLI のフックに頼れないので、書き込みになり得る `bash` の前に `bellteam-ratchet.mjs` の `diagramIssue()` を直接呼び、指摘があれば実行せずその文面を返す。
+- **fork 席**：turn の `mode: 'fork'` では `bash` を目録に載せず、読み取りツール（list_dir, find_files, grep, read_file, read_image）だけを出す。
 
-1. **同一 Google アカウント上の並列タブ制御**：各 `botId` は `owner` プロファイル内の専用タブ（`https://gemini.google.com/app/<id>`）を保持して文脈を継続する一方、同時にストリーミング生成を走らせるタブ数はセマフォ（既定 1〜2 並列）で直列化・制限し、Web 側の異常検知や DOM 競合を防ぐ。
-2. **ログイン切れ・CAPTCHA・UI 変更の明示失敗**：サイレントな空応答や無限待機を禁止する。`accounts.google.com` へのリダイレクトや入力欄未検出時は即座に `GEMINI_WEB_AUTH_REQUIRED` / `GEMINI_WEB_SELECTOR_BROKEN` として停止し、ログイン要求時は `browser_handoff_to_owner` でオーナーへ通知する。
-3. **出力圧縮とフォーマット自己修復**：長い `bash` / `grep` 出力は上限バイトで切り詰めてコンテキスト溢れを防ぎ、Gemini が裸の `{"tool":...}` コードブロックを出した場合は 1 回だけ正規 `<mcp_call>` 形式を案内して自動修復する。
+## 6. 開発者環境限定（G2）：実行時ゲート
 
-## 7. モジュール別の実装分担とレビュー体制
+`src/gemini-web/` と `config/models.json` の `gemini-web` 項目は共有の `src/`・`config/` ツリーにあり、商用配布物にも入る。商用で出さない仕組みは、実行時の `developerAccessAllowed === false`（配布物では `distribution-profile.mjs` が置き換わる）だけである。この境界は「コードが無い」ことではなく「全入口で隠し、拒否する」ことで成り立つ。profile ファイルを書き換えたホストでは有効になる。配布物からの除外やその検査は作らない。
 
-- **レビュー体制（オーナー指示）**：本機能に関わる全 PR は **エンドレス（`bot-c016441a`）** のレビューを受け、合格後にエピネル採用関門で `main` へ統合する。
+`developerAccessAllowed` は distribution の公開窓口 `distribution-profile`（定数の読み取りのみ）から members が読み、members の harness 一覧だけがゲートを持つ。下の入口は同じ一覧を読む。
 
-| モジュール | 担当 | 実装スライス |
+| 入口 | 商用（`false`）での動き |
+| --- | --- |
+| `src/members/protocol.mjs:21` の検証 | 一覧から作る。`gemini-web` は `BOT_HARNESS_INVALID` |
+| `src/members/profiles-mcp.mjs` の enum（create_bot, update_self, update_bot） | 同じ一覧から作る。`gemini-web` は選択肢に出ない |
+| `list_models`・`/api/models`・`/api/harness-auth`・`/api/accounts` | 同じ一覧を読み、`gemini-web` を返さない |
+| 保存済み状態の復元・取り込み | 同じ一覧で検証する。`gemini-web` の席を含むデータは他のハーネスと同じ検証エラー |
+| クライアント（Apple / Windows / Linux / Android） | サーバーが返した時だけ `Gemini Web` を出す |
+
+## 7. 既存の `gemini` id の消費者（G3）
+
+`gemini-web` は新しい id なので、`gemini`（CLI）の消費者は変えない。
+
+| 消費者 | `gemini-web` での扱い |
+| --- | --- |
+| `src/harness-entries.mjs` `HARNESSES`、`config/lattice-harness-entries.json` | 載せない（席のツールは `SeatToolHub` が束ねるので設定ファイルへの同期が要らない） |
+| `config/models.json` | 既存項目は触らず、`gemini-web` 項目を足す |
+| usage `harnessCli`（AIの認証） | CLI 導入ボタンは出さない。`ready()`（サイドカー到達性と Google ログイン）を表示 |
+| クライアントの `gemini` バッジ / 「（終了）」 | `gemini` のまま。`gemini-web` は別 id として `Gemini Web` を出す |
+
+## 8. 失敗時の扱い
+
+- `GEMINI_WEB_AUTH_REQUIRED`：第 4 章の待つ・知らせる・続ける。
+- `GEMINI_WEB_SELECTOR_BROKEN`：Failed（第 4 章）。
+- 並列：同時に生成するタブ数はセマフォ（既定 2）で制限する。
+- 出力の整形：長い `bash` / `grep` の出力は上限バイトで切り詰める。裸の `{"tool":...}` は 1 回だけ正規形式を案内して自己修復する。
+
+## 9. 実装分担
+
+| モジュール | 担当 | 内容 |
 | --- | --- | --- |
-| **`gemini-web`（本モジュール）** | **フリージア（`bot-86b2272f`）** | `src/gemini-web/`（`GeminiWebSeatDriver`、`SeatToolHub`、`expand_tools` Compact 目録、`<mcp_call>` 解析・自己修復、`DataTransfer` 画像貼付、セマフォ制御、単体・結合試験）を所有 |
-| `browser` | インク | `owner` プロファイル上の CDP タブ確保・認証リダイレクト時の `handoff` 接続口を提供（サイドカー `entrypoint.sh` は変更しない） |
-| `execution` | キロ | `developerAccessAllowed && bot.harness === 'gemini'` のターン実行・停止・`seatStream` 投影を `gemini-web` の公開窓口へ接続 |
-| `members` / `usage` | ベロータ / ミカ | `developerAccessAllowed` 時の `harness: 'gemini'` 許可、`config/models.json` の `gemini` Web モデル定義、`HarnessAuth` での内蔵ブラウザログイン状態・ハンドオフ導線公開 |
-| `apple` / `windows` / `linux` / `android` | ラピ / アニス / ネオン | サーバーが `gemini` を返した時に席編集ピッカーと設定画面で `Gemini` を選択・表示（iOS/Mac の `\(harness)（終了）` フォールバック除外、Windows/Linux の既存 `gemini` バッジ接続） |
+| `gemini-web` | フリージア | `src/gemini-web/`（Driver、SeatToolHub、SeatFs、SessionStore、`<mcp_call>` 解析、試験） |
+| `browser` | インク | `browser-gemini-tab`（`src/browser/gemini-tab.mjs`、本 PR のマージ後） |
+| `execution` | キロ | `harness === 'gemini-web'` の turn・停止・待機（`BOT_AWAITING_USER`）・`seatStream` を `gemini-web-seat` へ接続 |
+| `members` | ベロータ | harness 一覧（ゲート）と `distribution-profile` の読み取り |
+| `distribution` | モリー | `distribution-profile` 窓口（読み取りのみ） |
+| `runtime` | モリー | user-tools の `gemini-web` 別名 1 行 |
+| 各クライアント | ラピ / アニス / ネオン | サーバーが `gemini-web` を返した時の選択・表示 |
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)

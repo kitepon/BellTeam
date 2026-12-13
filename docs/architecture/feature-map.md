@@ -70,13 +70,13 @@ flowchart LR
   m_execution -->|"reachability"| m_terminals
   m_execution -->|"HTTP/MCP"| m_integration
   m_execution -->|"gemini-web-seat (developerAccessAllowed only)"| m_gemini_web
-  m_gemini_web -->|"browser-live-ws"| m_browser
+  m_gemini_web -->|"browser-gemini-tab"| m_browser
   m_gemini_web -->|"HTTP/MCP"| m_integration
   m_gemini_web -->|"lattice-seat"| m_lattice
   m_gemini_web -->|"registry"| m_members
   m_gemini_web -->|"instructions"| m_members
   m_gemini_web -->|"seat-process"| m_runtime
-  m_gemini_web -->|"bellteam.harness-entries.v1 (ratchet)"| m_ratchet
+  m_gemini_web -->|"bellteam.ratchet-rules.v1 (ratchet)"| m_ratchet
   m_integration -->|"turn"| m_execution
   m_integration -->|"messages"| m_conversation
   m_integration -->|"registry"| m_members
@@ -103,6 +103,7 @@ flowchart LR
   m_integration -->|"workspace-panel"| m_workspace
   m_integration -->|"workspace-html-preview"| m_workspace
   m_integration -->|"browser-mcp"| m_browser
+  m_integration -->|"ws-binary-upgrade"| m_browser
   m_integration -->|"browser-live-ws"| m_browser
   m_integration -->|"browser-settings"| m_browser
   m_lattice -->|"registry"| m_members
@@ -121,6 +122,7 @@ flowchart LR
   m_members -->|"turn"| m_execution
   m_members -->|"registry"| m_terminals
   m_members -->|"folder"| m_terminals
+  m_members -->|"distribution-profile"| m_distribution
   m_memory -->|"seat-process"| m_runtime
   m_runtime -->|"registry"| m_members
   m_runtime -->|"image"| m_distribution
@@ -206,6 +208,8 @@ flowchart LR
   m_execution -->|"connector /v1 (HTTP)"| m_approval_box
   m_execution -->|"context CLI"| m_throughline
   m_gemini_web -->|"MCP /mcp"| m_bridge
+  m_gemini_web -->|"context CLI"| m_throughline
+  m_gemini_web -->|"connector /v1 (HTTP)"| m_approval_box
   m_integration -->|"connector /v1 (HTTP)"| m_approval_box
   m_integration -->|"MCP /mcp"| m_bridge
   m_lattice -->|"contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo"| m_lattice_product
@@ -242,13 +246,13 @@ flowchart LR
 | [決裁箱拡張](modules/approval-box-extension/README.md) | デルタ | approvals-app-contract (/api/approvals/*) / decision-task-link / approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md) |
 | [認証仲介](modules/auth-mediation/README.md) | ライ | auth-exec (MCP auth_exec; container socket; main-server host socket) / direct-entry (auth_direct_entry on authenticated seats, status only) / auth-admin (stop, resume, show, flush, audit, token, entry-set) / grant entry (grant, revoke only from the registered entry program, with the decision record) / key use (wrap, unwrap inside the module on a caller socket per container product; the key is never returned) / http (the module makes the request with the credential added; only the response leaves) / sign (a signature or MAC made inside the module; the key never leaves) / ssh agent (the module signs for ssh; the client forwards agent requests; the key never leaves) / mail send (the module logs in to the SMTP server and sends; only the result leaves) / gmail (the module holds the OAuth refresh token and makes fixed Gmail API calls; only Google's answer leaves) / OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item's stdin secret; only a status leaves) |
 | [call-bridge/grokbot-bridge](modules/bridge/README.md) | リター | connection export (call-bridge.connection.v1) / MCP /mcp |
-| [内蔵ブラウザ](modules/browser/README.md) | インク | browser-mcp / browser-live-ws / browser-settings / ws-binary-upgrade |
+| [内蔵ブラウザ](modules/browser/README.md) | インク | browser-mcp / browser-live-ws / browser-settings / ws-binary-upgrade / browser-gemini-tab |
 | [BugHub](modules/bughub/README.md) | フラジャイル | public |
 | [Caveat](modules/caveat/README.md) | ノア | public |
 | [Chrome Ops MCP](modules/chrome-ops/README.md) | イサベル | chrome-ops.mcp (page/snapshot/interact/devtools/extensions) |
 | [会話・履歴](modules/conversation/README.md) | N102 | messages / history / membership-cleanup / room-access / durable-messages / fork-inquiry / reply-reference / seatStream (cursor, ingest) / call-bridge delivery (/v0/directory, /v0/deliver) |
 | [診断](modules/diagnostics/README.md) | シグナル | diagnostics |
-| [商用配布](modules/distribution/README.md) | モリー | image / web-gateway-artifact / notifications-artifact / update-catalog / members-artifact / memory-artifact / conversation-artifact / runtime-artifact / work-graph-artifact / lattice-artifact / approval-box-extension-artifact / auth-mediation-artifact |
+| [商用配布](modules/distribution/README.md) | モリー | image / web-gateway-artifact / notifications-artifact / update-catalog / members-artifact / memory-artifact / conversation-artifact / runtime-artifact / work-graph-artifact / lattice-artifact / approval-box-extension-artifact / auth-mediation-artifact / distribution-profile |
 | [AI実行制御](modules/execution/README.md) | キロ | turn / configuration / stop / observation / members-admission / accounts / fork |
 | [Gemini Web席ハーネス](modules/gemini-web/README.md) | フリージア | gemini-web-seat (developerAccessAllowed only) |
 | [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / HTTP/SSE / diagnostics / remote-seat-port |

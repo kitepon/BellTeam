@@ -7,7 +7,9 @@
   "provides": [
     "browser-mcp",
     "browser-live-ws",
-    "browser-settings", "ws-binary-upgrade"
+    "browser-settings",
+    "ws-binary-upgrade",
+    "browser-gemini-tab"
   ],
   "uses": [
     {

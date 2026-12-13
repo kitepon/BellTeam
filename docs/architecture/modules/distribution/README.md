@@ -85,3 +85,7 @@ src/distribution-profile.mjs は開発者の環境用の profile で、このモ
 ## Main branch check
 
 GitHub pull request targeting main or push to main → read-only checkout → Node 26 runs `test/feature-map.test.mjs` → GitHub check `Feature map and ownership`. GitHub owns queued, running and terminal status. The job checks graph rendering, tracked-file ownership and manifest paths. A failed test fails the check. Tronie owns branch protection. No deployment or product state changes.
+
+## distribution-profile（読み取り窓口）
+
+公開窓口 `distribution-profile`：配布 profile（`src/distribution-profile.mjs`、配布物では `distribution/server/distribution-profile.mjs` に置き換わる）の定数 `developerAccessAllowed` の **読み取りのみ**。呼び出し元は members の harness 一覧（`gemini-web` を一覧へ含めるかのゲート）。profile の中身と置き換えは distribution が持つ。
