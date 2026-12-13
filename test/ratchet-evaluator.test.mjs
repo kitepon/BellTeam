@@ -205,3 +205,23 @@ baseTest('wrapper pre-blocks broken shell syntax and unescaped backtick command 
     }
   }
 })
+
+baseTest('diagram first: Edit/Write of code needs the owner README Read in the transcript; non-code and non-BellTeam files pass', () => {
+  const repo = join(work, 'dg'); const mdir = join(repo, 'docs', 'architecture', 'modules', 'm1'); mkdirSync(mdir, { recursive: true }); mkdirSync(join(repo, 'src'), { recursive: true })
+  writeFileSync(join(mdir, 'module.json'), JSON.stringify({ source: ['src/'] })); writeFileSync(join(mdir, 'README.md'), '# m1')
+  const readme = join(mdir, 'README.md')
+  const tr = (...lines) => { const p = join(work, 'tr' + Math.random() + '.jsonl'); writeFileSync(p, lines.join('\n')); return p }
+  const use = (name, file_path) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input: { file_path } }] } })
+  const run = (tool, file_path, transcript_path) => spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', 'claude'], { encoding: 'utf8', env: { ...process.env, BELLTEAM_RATCHET_BIN: '/nonexistent' },
+    input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { file_path }, transcript_path }) })
+  const denied = (r) => { assert.equal(r.status, 0); const o = JSON.parse(r.stdout); assert.equal(o.hookSpecificOutput.permissionDecision, 'deny'); return o.hookSpecificOutput.permissionDecisionReason }
+  assert.match(denied(run('Edit', join(repo, 'src/a.mjs'), tr())), /diagram-first.*README\.md/)
+  assert.match(denied(run('Write', join(repo, 'src/a.mjs'), tr(use('Read', join(mdir, 'other.md'))))), /diagram-first/)
+  assert.match(denied(run('Edit', join(repo, 'lib/orphan.mjs'), tr(use('Read', readme)))), /no module\.json source/)
+  for (const t of ['Read', 'Edit', 'Write']) assert.equal(run('Edit', join(repo, 'src/a.mjs'), tr(use(t, readme))).stdout, '')
+  assert.equal(run('MultiEdit', join(repo, 'src/new/b.ts'), tr(use('Read', readme))).stdout, '')
+  for (const f of ['src/notes.md', 'lib/x.json', 'docs/architecture/modules/m1/README.md']) assert.equal(run('Edit', join(repo, f), tr()).stdout, '', f)
+  assert.equal(run('Edit', join(work, 'plain', 'x.mjs'), tr()).stdout, '') // no manifests above: not a BellTeam repo
+  assert.equal(run('Edit', join(repo, 'src/a.mjs'), undefined).stdout, '') // no transcript: cannot judge
+  assert.equal(run('Read', join(repo, 'src/a.mjs'), tr()).stdout, '')
+})

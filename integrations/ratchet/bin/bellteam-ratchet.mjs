@@ -3,10 +3,11 @@
 // Stock Ratchet gets the original stdin bytes and cwd; any native response is forwarded unchanged. When upstream is silent, broken shell
 // syntax (bash -n) or unescaped backtick (`) command substitution is denied before an interactive permission dialog can stall an unattended seat,
 // and otherwise one BellTeam warning is returned for a loop (for/while/until) that repeats a clearly external lookup with sleep of 10 s or more.
+// Edit/Write/MultiEdit (Claude, Grok) of a code file is denied unless its owner module's README was Read in this session's transcript or the file has no owner.
 // Exit 0 always; nothing is stored. See docs/architecture/modules/ratchet/README.md.
 import { spawnSync } from 'node:child_process'
-import { readFileSync, realpathSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -86,6 +87,26 @@ const denyJson = (harness, reason) => JSON.stringify(
       : { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } },
 )
 
+// Diagram first: Edit/Write of a code file needs its owner module's README Read (or edited) in this session's transcript, and an owner at all.
+const MODS = 'docs/architecture/modules'
+const CODE = /\.(mjs|cjs|js|jsx|ts|tsx|py|go|rs|java|kt|swift|sh|cs|c|h|cpp|rb|php|dart|sql)$/
+export function diagramIssue(file, transcript) {
+  if (typeof file !== 'string' || !file.startsWith('/')) return null
+  let root = dirname(file)
+  while (!existsSync(join(root, MODS))) { const up = dirname(root); if (up === root) return null; root = up } // not a BellTeam-style repo: no diagrams to demand
+  const rel = relative(root, resolve(file))
+  if (rel.startsWith(MODS + '/') || !CODE.test(rel)) return null
+  const owners = []
+  for (const id of readdirSync(join(root, MODS))) {
+    let m; try { m = JSON.parse(readFileSync(join(root, MODS, id, 'module.json'), 'utf8')) } catch { continue }
+    if ([...(m.source ?? []), ...(m.parentSource ?? [])].some((s) => rel === s || rel.startsWith(s.replace(/\/$/, '') + '/'))) owners.push(id)
+  }
+  if (!owners.length) return `${rel} is listed in no module.json source`
+  let text; try { text = readFileSync(transcript, 'utf8') } catch { return null } // no readable transcript: cannot judge, let it through
+  const missing = owners.map((id) => join(root, MODS, id, 'README.md')).filter((r) => !text.split('\n').some((l) => l.includes(r) && /"name":"(Read|Edit|Write|MultiEdit)"/.test(l)))
+  return missing.length ? `read ${missing.join(' and ')} first` : null
+}
+
 export function pollLoop(command) {
   if (typeof command !== 'string') return false
   const m = prose(unwrap(command)).match(/(?:^|[;&|(\n]|\bdo\b|\bthen\b)\s*(for|while|until)\b([\s\S]*?)\bdone\b/)
@@ -98,6 +119,14 @@ function main() {
   let raw = readFileSync(0)
   // Grok runs ~/.claude/settings.json hooks but names its shell tool run_terminal_command, which upstream's claude adapter ignores: say Bash.
   try { const i = JSON.parse(raw.toString()); if (i.tool_name === 'run_terminal_command') raw = Buffer.from(JSON.stringify({ ...i, tool_name: 'Bash' })) } catch {}
+  try { // diagram first: decided here alone, upstream knows nothing about it
+    const i = JSON.parse(raw.toString())
+    if (/^(Edit|Write|MultiEdit)$/.test(i.tool_name ?? '')) {
+      const why = diagramIssue(i.tool_input?.file_path, i.transcript_path)
+      if (why) process.stdout.write(denyJson(harness, `bellteam: [diagram-first] ${why}. Read the owner module's docs/architecture/modules/<id>/README.md (or list the file in a module.json source) before editing code.`))
+      return
+    }
+  } catch {}
   let native = ''
   try {
     const r = spawnSync(bin, ['hook', 'PreToolUse', '--harness', harness], { input: raw, encoding: 'utf8', timeout: 4000,
