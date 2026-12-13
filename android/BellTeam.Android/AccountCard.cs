@@ -172,7 +172,7 @@ public sealed class AccountCard : StackPanel
     private static Control Links()
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
-        foreach (var (label, url) in new[] { (AndroidStrings.PhoneSettingsPage_About_Terms, SettingsWindow.TermsUrl), (AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl) })
+        foreach (var (label, url) in new[] { (AndroidStrings.PhoneSettingsPage_About_Terms, SettingsWindow.TermsUrl), (AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl), (LinuxStrings.SettingsPages_BillingPage_4, SettingsWindow.SupportUrl) })
         {
             var link = Capsule(label, Brushes.Transparent, Muted, 8, 12, new Thickness(0, 6)); link.FontWeight = FontWeight.Normal; link.Click += (_, _) => ExternalLink.Launch(new Uri(url)); row.Children.Add(link);
         }
