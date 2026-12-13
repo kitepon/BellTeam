@@ -86,14 +86,19 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
         }
         return { inputLenBefore: ${prep.inputLenBefore}, inputLenAfter: len(), sendAria: ${q(prep.sendAria)}, sendClass: ${q(prep.sendClass)} } })()`) : null
       // A synthetic click() is isTrusted:false and Gemini ignored it on turn 2 (gw10o): click and key with real input events from CDP.
-      const trusted = async () => { for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x: prep.x, y: prep.y, button: 'left', clickCount: 1 }) }
+      // A background tab ignores input events (gw10p): bring it to the front first.
+      const errs = {}
+      const trusted = async () => { await cdp.send('Page.bringToFront'); for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x: prep.x, y: prep.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 }) }
       const failed = d => d && typeof d === 'object' // the verify script answers null (or anything non-object) when submitted
       let diag
-      try { await trusted() } catch { await evaluate(`document.querySelector(${q(SEL.send)})?.click()`) } // shortcut: a CDP handle without Input.* falls back to the page click
+      try { await trusted() } catch (e) { errs.mouseErr = String(e?.message ?? e); await evaluate(`document.querySelector(${q(SEL.send)})?.click()`) } // shortcut: a CDP handle without Input.* falls back to the page click
       if (!failed(diag = await verify())) return
       await evaluate(`document.querySelector(${q(SEL.input)})?.focus()`)
-      try { for (const type of ['rawKeyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }) } catch {}
+      try { for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) }) } catch (e) { errs.keyErr = String(e?.message ?? e) }
       if (!failed(diag = await verify())) return
+      // One untruncated line for docker logs: the CDP errors and what the page shows at the button (gw10p).
+      const dom = await evaluate(`(() => { const c = document.querySelector(${q(SEL.input)}); return { topEl: document.elementFromPoint(${prep.x}, ${prep.y})?.outerHTML?.slice(0, 160), inputText: c?.innerText?.slice(0, 100), bodyTail: document.body?.innerText?.slice(-300) } })()`).catch(() => ({}))
+      console.warn('gemini-web: send not submitted', JSON.stringify({ ...errs, prep, ...dom }))
       throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'send not submitted ' + JSON.stringify(diag))
     },
     // Done when the stop button is gone and the last reply text has not changed for settleMs.

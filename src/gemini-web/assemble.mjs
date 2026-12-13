@@ -18,7 +18,7 @@ const loadRatchet = () => import(RATCHET).catch(() => ({}))
 export function bindRatchet(r, botId) {
   return {
     diagramIssue: r.diagramIssue ? file => r.diagramIssue(file, id => (r.readNoted ? r.readNoted(botId, id) : true)) : undefined,
-    commandIssue: r.commandIssue ? (command, cwd) => r.commandIssue(command, cwd, () => r.readNoted?.(botId, 'gh-pr-list') ?? false) : undefined,
+    commandIssue: r.commandIssue || r.prCommandIssue ? (command, cwd) => r.commandIssue?.(command, cwd, () => r.readNoted?.(botId, 'gh-pr-list') ?? false) ?? r.prCommandIssue?.(command, cwd) ?? null : undefined,
     noteCommand: r.noteCommand ? command => r.noteCommand(botId, command) : undefined,
     noteRead: r.noteReads ? text => r.noteReads(botId, text) : undefined,
   }

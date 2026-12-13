@@ -136,6 +136,12 @@ test('bindRatchet: the seat id is the Ratchet session; release is denied until g
   assert.match(b.commandIssue('gh release create v1', '/x'), /release-pr-sweep/u)
   assert.match(a.diagramIssue('/x/src/a.mjs'), /README/u)
   assert.deepEqual(bindRatchet({}, 'x'), { diagramIssue: undefined, commandIssue: undefined, noteCommand: undefined, noteRead: undefined })
+  // gw10p: the gh pr create / merge gates (prCommandIssue) are chained after commandIssue, and work alone
+  const both = bindRatchet({ commandIssue: () => null, prCommandIssue: (c, cwd) => (/pr create/u.test(c) ? 'bellteam: [pr-create-test-evidence] ' + cwd : null) }, 'bot-a')
+  assert.match(both.commandIssue('gh pr create --fill', '/w'), /pr-create-test-evidence\] \/w/u); assert.equal(both.commandIssue('ls', '/w'), null)
+  const first = bindRatchet({ commandIssue: () => 'bellteam: [no-direct-push-main] x', prCommandIssue: () => 'bellteam: [pr] y' }, 'bot-a')
+  assert.match(first.commandIssue('git push origin main', '/w'), /no-direct-push-main/u)
+  assert.match(bindRatchet({ prCommandIssue: () => 'bellteam: [pr-only] z' }, 'bot-a').commandIssue('gh pr merge 1', '/w'), /pr-only/u)
 })
 
 test('emit keys match execution: tool_use {id,name,input} and tool_result {id,output}, one unique id per call', async () => {
@@ -386,11 +392,11 @@ test('gw10h: a saved chat that opens as a blank /app is started like a new chat,
 test('gw10k/gw10n/gw10o: send() pastes once, picks a visible enabled send button, clicks it with trusted CDP input (Enter as the second try), and fails with a diagnostic when nothing submits', async () => {
   const { runInNewContext } = await import('node:vm')
   const run = ({ sendAfter = 0, paste = true, mouse = true, enter = false, inputThrows = false, buttons } = {}) => {
-    const log = { pastes: 0, typed: [], polls: 0, mouse: [], keys: [], synthClicks: 0 }
+    const log = { pastes: 0, typed: [], polls: 0, mouse: [], keys: [], front: 0, synthClicks: 0 }
     const input = { innerText: '', focus() {}, dispatchEvent(ev) { log.pastes++; if (paste) input.innerText += ev.clipboardData.text; return true } }
     const mk = (over = {}) => ({ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: k => (k === 'aria-label' ? 'Send message' : null), getBoundingClientRect: () => ({ left: 90, top: 40, width: 20, height: 20 }), click() { log.synthClicks++ }, ...over })
     const list = buttons ?? [mk()]
-    const sandbox = { document: { execCommand: (_c, _u, v) => { log.typed.push(v); input.innerText = v; return true },
+    const sandbox = { document: { execCommand: (_c, _u, v) => { log.typed.push(v); input.innerText = v; return true }, elementFromPoint: () => ({ outerHTML: '<div class="overlay">covering</div>' }), body: { innerText: 'page text tail' },
       querySelectorAll: s => (s.includes('send-button') ? (++log.polls > sendAfter && input.innerText ? list : []) : []),
       querySelector: s => (s.includes('ql-editor') ? input : s.includes('send-button') ? (log.polls > sendAfter && input.innerText ? list[0] : null) : null) },
       atob, setTimeout: f => f(), DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
@@ -398,8 +404,9 @@ test('gw10k/gw10n/gw10o: send() pastes once, picks a visible enabled send button
     const cdp = { send: async (m, p) => {
       if (m === 'Runtime.evaluate') return { result: { value: await runInNewContext(p.expression, sandbox) } }
       if (inputThrows) throw new Error('no Input domain')
+      if (m === 'Page.bringToFront') log.front++
       if (m === 'Input.dispatchMouseEvent') { log.mouse.push([p.type, p.x, p.y]); if (mouse && p.type === 'mouseReleased') input.innerText = '' }
-      if (m === 'Input.dispatchKeyEvent') { log.keys.push([p.type, p.key]); if (enter && p.type === 'rawKeyDown') input.innerText = '' }
+      if (m === 'Input.dispatchKeyEvent') { log.keys.push([p.type, p.key, p.text, p.windowsVirtualKeyCode, p.nativeVirtualKeyCode]); if (enter && p.type === 'keyDown') input.innerText = '' }
       return {}
     } }
     return { log, send: text => createGeminiPage({ cdp }).send(text) }
@@ -407,14 +414,15 @@ test('gw10k/gw10n/gw10o: send() pastes once, picks a visible enabled send button
   const late = run({ sendAfter: 3 }); await late.send('hello')
   assert.equal(late.log.pastes, 1); assert.deepEqual(late.log.typed, [], 'a paste that landed is not typed again')
   assert.ok(late.log.polls > 3, 'the send button appeared after a few polls: ' + late.log.polls)
-  assert.deepEqual(late.log.mouse, [['mousePressed', 100, 50], ['mouseReleased', 100, 50]], 'a trusted press and release at the button centre')
+  assert.equal(late.log.front, 1, 'the tab is brought to the front before the input')
+  assert.deepEqual(late.log.mouse, [['mouseMoved', 100, 50], ['mousePressed', 100, 50], ['mouseReleased', 100, 50]], 'a trusted move, press and release at the button centre')
   assert.equal(late.log.synthClicks, 0, 'the synthetic click() is not used (isTrusted false: gw10o)')
   // a hidden or disabled match is not the button
   const hidden = run({ buttons: [{ disabled: false, className: 'send-button', offsetParent: null, getAttribute: () => null, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), click() {} }, { disabled: true, className: 'send-button', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 1, top: 1, width: 9, height: 9 }), click() {} }, { disabled: false, className: 'send-button mat-mdc-button-disabled', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 2, top: 2, width: 9, height: 9 }), click() {} }, { disabled: false, className: 'send-button', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 300, top: 100, width: 40, height: 20 }), click() {} }] })
-  await hidden.send('hello'); assert.deepEqual(hidden.log.mouse[0], ['mousePressed', 320, 110])
+  await hidden.send('hello'); assert.deepEqual(hidden.log.mouse[1], ['mousePressed', 320, 110])
   // the mouse is ignored: Enter submits
   const enter = run({ mouse: false, enter: true }); await enter.send('hello')
-  assert.deepEqual(enter.log.keys, [['rawKeyDown', 'Enter'], ['keyUp', 'Enter']])
+  assert.deepEqual(enter.log.keys, [['keyDown', 'Enter', '\r', 13, 13], ['keyUp', 'Enter', undefined, 13, 13]])
   // no Input domain on the handle: fall back to the page click, which here does nothing, so it fails with the diagnostic
   const noInput = run({ inputThrows: true })
   await assert.rejects(noInput.send('hello'), /send not submitted/u)
@@ -424,7 +432,13 @@ test('gw10k/gw10n/gw10o: send() pastes once, picks a visible enabled send button
   const empty = run({ paste: false }); await empty.send('hello again')
   assert.deepEqual(empty.log.typed, ['hello again'], 'an empty composer after the paste is filled by insertText')
   const dead = run({ mouse: false })
-  await assert.rejects(dead.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /send not submitted \{"inputLenBefore":5,"inputLenAfter":5,"sendAria":"Send message","sendClass":"send-button"\}/u.test(err.message))
+  const warns = [], realWarn = console.warn; console.warn = (...a) => warns.push(a.join(' '))
+  try { await assert.rejects(dead.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /send not submitted \{"inputLenBefore":5,"inputLenAfter":5,"sendAria":"Send message","sendClass":"send-button"\}/u.test(err.message)) } finally { console.warn = realWarn }
+  assert.equal(warns.length, 1, 'one warn line for docker logs')
+  assert.match(warns[0], /gemini-web: send not submitted .*"prep":\{"x":100,"y":50.*"topEl":"<div class=\\"overlay\\">covering<\/div>".*"inputText":"hello".*"bodyTail":"page text tail"/u)
+  const gone = run({ inputThrows: true }), w2 = []; console.warn = (...a) => w2.push(a.join(' '))
+  try { await assert.rejects(gone.send('hello'), /send not submitted/u) } finally { console.warn = realWarn }
+  assert.match(w2[0], /"mouseErr":"no Input domain".*"keyErr":"no Input domain"/u, 'the CDP errors are in the warn line')
 })
 
 test('gw10l: splitMessage cuts at line breaks within the limit and loses nothing', () => {
