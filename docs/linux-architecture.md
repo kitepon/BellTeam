@@ -16,13 +16,21 @@ flowchart LR
   Desktop -->|Signed role read and recovery| Body[Selected BellTeam body · /api/device-roles]
   Desktop -->|Sealed return link| Child[Device that issued the bound participation code]
   Settings --> Billing[Existing purchase and receipt form]
+  Gate[LinuxAccountGate · first screen] --> Local[DesktopLocal with KeyholeSetup · DeviceKeys BellTeam.DeviceRoles]
+  Local -->|Parent's signed add from the QR or the pasted return link| Pending[pending-add.json in the app's data folder]
+  Enter[MainWindow.EnterAsync · Ready] --> Sync[LinuxAccountStore.SyncAsync]
+  Pending --> Sync
+  Sync -->|keys/accept, then keys/me| Body
+  Sync -->|401 not_signed_in = removed by Sign Out Other Devices| Revoked[SignOutLocal, Revoked event, first screen returns]
 ```
 
 The settings page fixes the selected body origin for this card's lifetime. A stored device key is enough to read its registered role even when the role form has no saved sign-in. A registered child confirms promotion and picks Apple or Google. The library verifies that fresh sign-in against the account bound to the original key. The body retains the entry and its remaining children, and removes the previous parent key. A parent can verify a bound code, confirm adding the child, and copy or show the sealed return link. Key and role sign-in storage are separate from the existing purchase and receipt form. A keyless installation keeps its current access and purchase state. [Body contract](architecture/modules/usage/device-roles.md).
 
 The role card's parent branch also holds one "sign out other devices" button (`DeviceRoleOperations.SignOutOthers`, the library's `Keyholes.SignOutOthersAsync` → `POST /api/device-roles/keys/others`; a parent only, a child is refused 403 `not_parent`). It is supplied by Android only; Linux never holds the parent role, so the operation is null there and no button shows.
 
-BellTeam device roles use the selected HTTPS body. Existing LAN HTTP connections continue to use their ordinary account and purchase flow.
+The first screen registers this PC's device key at sign-in (`KeyholeSetup`, storage `BellTeam.DeviceRoles`), keeps the parent's signed add that arrives with the reply (`AwaitOutcomeAsync` or the pasted return link) in `pending-add.json`, and on every authenticated body connection `LinuxAccountStore.SyncAsync` sends it (`keys/accept`) and reads the entry (`keys/me`). A `not_signed_in` answer means the parent removed this device: the local proof is cleared and the account gate returns (state owner: `LinuxAccountStore`; failure: other errors are shown by the Settings role card). The first screen also shows Terms, Privacy and Support links, and Sign Out and Delete Account while a sign-in is kept but not entitled. The hand-over screen asks which account (Apple or Google) to sign in with, shows the QR's 10-minute expiry, and shows no "Checking" line while it waits for the person's own scan or tap.
+
+BellTeam device roles use the selected HTTPS body. Existing LAN HTTP connections continue to use their ordinary account and purchase flow (open: LAN keyholes wait for login-billing v0.31.4; Linux Cloudflare Access browser sign-in is not available yet).
 The shared role card reads user-facing text and accessibility labels from the Linux resource catalog, which Android also links.
 
 ```mermaid
