@@ -81,11 +81,13 @@ jobs:
         env:
           TESTGATE_BIN: ${{ runner.temp }}/testgate/bin/testgate.mjs
           TESTGATE_BASE: origin/${{ github.base_ref }}
+          TESTGATE_FULL_LIMIT_SEC: '1500' # a change testgate cannot narrow (package.json, test infrastructure) runs everything; the 180 s default would cut it
         run: npm test
       - name: Whole suite on main
         if: steps.diff.outputs.code == 'true' && github.event_name == 'push'
         env:
           TESTGATE_FULL: '1'
+          TESTGATE_FULL_LIMIT_SEC: '1500'
         run: npm test
       # Token parity of every Strings.*.resx stays on every code change, whatever testgate selected.
       - name: resx parity
