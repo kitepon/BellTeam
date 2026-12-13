@@ -8,10 +8,13 @@ import test from 'node:test'
 import { SeatRuntime } from '../src/seat-runtime.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 
+// The seat entry insists on UID 1000; a runner user has another UID, so its child sees 1000 while files stay owned by the real user.
+const seatUid = `data:text/javascript,${encodeURIComponent("if (process.getuid() !== 1000) for (const name of ['getuid', 'geteuid', 'getgid']) process[name] = () => 1000")}`
+
 function runtime(root, requests) {
   return new SeatRuntime({ root, home: root, run: (command, args, options) => new Promise((resolve, reject) => {
     requests.push(JSON.parse(options.input))
-    const child = execFile(command, args, { cwd: root }, (error, stdout) => error ? reject(error) : resolve({ stdout }))
+    const child = execFile(command, ['--import', seatUid, ...args], { cwd: root }, (error, stdout) => error ? reject(error) : resolve({ stdout }))
     child.stdin.end(options.input)
   }) })
 }
@@ -31,7 +34,7 @@ test('添付の作成と完了後の削除を席UIDへ渡し、600の同じbytes
         path = args.image[0]
         assert.deepEqual(await readFile(path), bytes)
         const info = await stat(path)
-        assert.equal(info.uid, 1000)
+        assert.equal(info.uid, process.getuid())
         assert.equal(info.mode & 0o777, 0o600)
         return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: 'synthetic', args: [] } } }
       }
@@ -89,7 +92,7 @@ test('files: 0600 temporary copy by the seat UID, path in the text, no image fie
         path = /: (\/\S+bellteam-file-\S+)$/mu.exec(args.text)[1]
         assert.deepEqual(await readFile(path), bytes)
         const info = await stat(path)
-        assert.equal(info.uid, 1000)
+        assert.equal(info.uid, process.getuid())
         assert.equal(info.mode & 0o777, 0o600)
         return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: 'synthetic', args: [] } } }
       }

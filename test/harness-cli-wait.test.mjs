@@ -49,7 +49,7 @@ test('N2-N4: a local seat waits queued with a notice, no launch and no filing, a
   const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: root }
   const bots = new Map([[bot.id, bot]])
   const cli = window('not_installed')
-  const transport = new AitermTransport({ client, harnessCli: cli, resolveBot: id => bots.get(id) })
+  const transport = new AitermTransport({ client, handoffContext: async () => '', harnessCli: cli, resolveBot: id => bots.get(id) })
   const edges = []
   transport.watchQueue(change => edges.push(change))
   const messenger = new BellTeamMessenger({ bots, transport, logPath: join(root, 'messages.jsonl') })
@@ -104,7 +104,7 @@ test('N5: not started with no cause while usage says installed: one recheck, the
   const cli = window('installed')
   let rechecked = 0
   cli.recheck = async () => { rechecked++; cli.state('not_installed') }
-  const transport = new AitermTransport({ client, harnessCli: cli, resolveBot: () => bot })
+  const transport = new AitermTransport({ client, handoffContext: async () => '', harnessCli: cli, resolveBot: () => bot })
   await assert.rejects(transport.wake(bot), error => error.code === 'BOT_AWAITING_USER' && error.awaitingReason === 'HARNESS_NOT_INSTALLED')
   assert.equal(rechecked, 1)
   assert.match(transport.seatLaunch('bot-a').action, /Claudeがまだ入っていません/u)
