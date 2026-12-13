@@ -181,7 +181,7 @@ internal sealed class ServerSetupView : StartupBackdrop
         guideButton.Name = "server-installation-guide"; column.Children.Add(guideButton);
         column.Children.Add(MacUi.Text(LinuxStrings.StartupViews_ServerSetupView_6, 13, BellTheme.Ink, FontWeight.Bold, new Thickness(0, 30, 0, 0)));
         column.Children.Add(MacUi.Text(OperatingSystem.IsAndroid() ? LinuxStrings.StartupViews_ServerSetupView_Android : LinuxStrings.StartupViews_ServerSetupView_7, 13, BellTheme.Muted, margin: new Thickness(0, 22, 0, 0)));
-        AutomationProperties.SetName(address, LinuxStrings.StartupViews_address_1); address.Name = "server-address";
+        AutomationProperties.SetName(address, LinuxStrings.StartupViews_address_1); address.Name = "server-address"; Avalonia.Input.TextInput.TextInputOptions.SetContentType(address, Avalonia.Input.TextInput.TextInputContentType.Url); Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(address, false);
         address.KeyDown += (_, args) => { if (args.Key == Key.Enter) { args.Handled = true; Continue(); } };
         var card = MacUi.Card(address, new Thickness(18)); card.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(card);
         column.Children.Add(error);

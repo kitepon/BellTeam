@@ -44,7 +44,7 @@ public sealed class ApprovePanel : StackPanel
         Children.Add(Button(StoreAccountText.ApproveScan, ScanAsync, true));
         // 1.60: the wanting device's code, pasted, goes the way a scanned text goes.
         var paste = new TextBox { Text = pasted, Watermark = LocalFormText.PasteLabel, FontSize = 14, Margin = new Thickness(0, 14, 0, 0) };
-        Avalonia.Automation.AutomationProperties.SetName(paste, LocalFormText.PasteLabel);
+        Avalonia.Automation.AutomationProperties.SetName(paste, LocalFormText.PasteLabel); Avalonia.Input.TextInput.TextInputOptions.SetContentType(paste, Avalonia.Input.TextInput.TextInputContentType.Url); Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(paste, false);
         paste.TextChanged += (_, _) => pasted = paste.Text;
         Children.Add(paste);
         Children.Add(Button(LocalFormText.PasteUse, UsePastedAsync, false));
