@@ -42,10 +42,11 @@ export class TimelineIndex {
     const previous = this.positions.get(key)
     if (previous !== undefined) {
       const node = this.nodes[previous]
-      if (this.load) return this.touch(key)
+      if (this.load && node.id === item.id && !compareTime(node, item)) return this.touch(key)
       if (node.item === item) return
       if (node.id !== item.id || compareTime(node, item)) {
-        Object.assign(node, { item, at: item.at, id: item.id })
+        Object.assign(node, { item: this.load ? null : item, at: item.at, id: item.id })
+        this.recent.delete(node)
         this.nodes.sort((a, b) => compareTime(a, b) || a.order - b.order)
         this.positions.clear(); this.ids.clear()
         this.nodes.forEach((value, index) => {
@@ -80,17 +81,16 @@ export class TimelineIndex {
     this.cached = null
   }
   // Many rows at once (a log's first read): same result as set() in order, but ordered and numbered once instead of after every row.
-  // shortcut: eager index only; a lazy index keeps its own load path through set().
   setMany(entries) {
     // A small batch (the usual append) keeps set()'s cheap tail path.
-    if (this.load || entries.length < 32) { for (const [key, item] of entries) this.set(key, item); return }
+    if (entries.length < 32) { for (const [key, item] of entries) this.set(key, item); return }
     for (const [key, item] of entries) {
       const previous = this.positions.get(key)
       const node = previous === undefined ? null : this.nodes[previous]
-      if (node) Object.assign(node, { item, at: item.at, id: item.id })
+      if (node) { Object.assign(node, { item: this.load ? null : item, at: item.at, id: item.id }); this.recent.delete(node) }
       else {
         this.positions.set(key, this.nodes.length)
-        this.nodes.push({ key, item, at: item.at, id: item.id, order: this.nextOrder++ })
+        this.nodes.push({ key, item: this.load ? null : item, at: item.at, id: item.id, order: this.nextOrder++ })
       }
     }
     this.nodes.sort((a, b) => compareTime(a, b) || a.order - b.order)

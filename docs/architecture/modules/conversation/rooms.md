@@ -31,6 +31,8 @@ Botの発言の行（`message`/`interim`/`machine_event`で`direction: incoming`
 
 読みは追記分を**最大8 MiBずつ**に区切り、各区切りは最後の改行までを行ごとに読んで索引へ入れ、offsetを進める（`RoomTimeline.readAppended`）。1回で全体を1つの文字列にしない：ログが512 MiB（V8の文字列上限）を超えた部屋は、初回の読み（offset 0）で`ERR_STRING_TOO_LONG`になり、`GET /api/rooms`全体が503になった（2026-12-13、room-6d9a1bb0のtimeline.jsonlが584 MiB）。1行が区切りより長い時は、その行が収まるまで区切りを倍にする。末尾の改行の無い行（書込み中）は次の読みへ残す。
 
+索引は行の本文を持たない（`history-store.md`の`Ref`と同じ作り）：`RoomTimeline`の`TimelineIndex`は行ごとに`key`（ファイル内の`off`/`len`を持つ小さなRef）・`at`・`id`だけを持ち、表示する行は読まれた時にファイルから読んで作る（直近256行だけ残す）。読んだ本文のidがRefと違えば`ROOM_TIMELINE_INVALID`（ログが動いた）。同じ行IDの後の行は、そのRefの`off`/`len`を新しい行へ向けて表示行を捨てる（`at`が変わる時は並べ直す）。これで612 MBのログ（301,304行、うち`machine_event`が247,635行）を持つ部屋も、索引は行数分の小さな項目だけで済む。同じ形の631 MBのログ（30万行）で、読んで最新行を引くまでのheapは約1055 MBから約384 MB、RSSは約1277 MBから約575 MBへ下がった（計測: 2026-12-13、Node単体）。ログを増やす行の種類や流れは変えない。`messages()`（全行の配列）を求める呼び手だけが、全行を一時的に作る。
+
 部屋一覧の副題（`GET /api/rooms`の各部屋の`summary: {text, botId, at} | null`、Owner 2026-12-04）は、部屋のメンバーの作業要約（Bot一覧の`currentWork.summary`と同じ文）のうち、`summaryStatus: current`で`summaryUpdatedAt`が最も新しいものを`roomSummary`（`http-room-api.mjs`）が選ぶ。誰も持たない時は`null`で、クライアントは従来の最新行・目的を出す。要約が変わるたび、本体は`bots`と同時に`rooms`のtopicを通知する（`application-services`の`TeamBackgroundSummary` notify）ので、メンバー一覧と同じに生きて更新される。`currentWork`は`execution`の公開の窓（`transport.currentWork`）から読み、内部は読まない。
 
 部屋一覧の最新行（`GET /api/rooms`の`recent`）は、部屋の統合ログの最後の行のうち畳まれた機械の行（`machine_event`で`display`が`show`でないもの）を飛ばして選ぶ。表示する席の行は、Bot一覧と同じ`listRecent`でメッセージの形にする（`recentTimeline(sources, keep)`）。
