@@ -476,8 +476,11 @@ final class BellAPI {
                 let retryStartedTick = DispatchTime.now().uptimeNanoseconds
                 let retryStartedContinuousTick = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
                 let retryState = diagnostics.requestAppStateSnapshot()
+                // A swapped-out server leaves several dead idle connections in the shared pool (52b5ec54: the retry was a reused connection too); a session of its own has an empty pool.
+                let retrySession = URLSession(configuration: session.configuration, delegate: session.delegate, delegateQueue: nil)
+                defer { retrySession.finishTasksAndInvalidate() }
                 do {
-                    (data, response) = try await session.data(for: request, delegate: metrics)
+                    (data, response) = try await retrySession.data(for: request, delegate: metrics)
                     attemptDetails.append(recordedAttempt(startedAt: retryStartedAt, startedTick: retryStartedTick,
                         startedContinuousTick: retryStartedContinuousTick, startedState: retryState,
                         returnedResponse: true, errorCode: nil, metrics: metrics.snapshot()))
