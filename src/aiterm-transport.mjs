@@ -410,6 +410,8 @@ export class AitermTransport {
     this.seatViewShadow = new SeatViewShadow()
     this.workState = new CurrentWork({ now, activityPath, reportActivity: () => this.reportError({ code: 'RESTART_ACTIVITY_UNAVAILABLE', module: 'execution' }), notify: id => this.activity.emit({ bot: { id } }), observed: () => this.retireSettledUnconfirmed() })
     this.restarts = new Map()
+    // Bots whose record this transport closed without hibernating; wakeNow need not observe them (see changeSession).
+    this.plainClosed = new Set()
     this.sessionState = new BotSessionState({
       assertWorkAllowed: () => this.assertWorkAllowed(),
       call: (name, args, options) => this.client.call(name, args, options),
@@ -740,7 +742,8 @@ export class AitermTransport {
     const startupRules = await this.prepareStartup(bot, shortTermMemory, { membersLease })
     this.membersAdmission.assertLease(membersLease)
     // Owner 2026-11-28 (fresh-wake-after-cache): a hibernated Claude seat idle past its 1-hour prompt cache with a long conversation starts fresh from Throughline memory.
-    if (!boundSession && !crossedProvider && harness === 'claude-code') await this.discardStaleHibernated(bot, version)
+    // Its observation is reused below so one wake observes once.
+    const staleSeen = !boundSession && !crossedProvider && harness === 'claude-code' ? await this.discardStaleHibernated(bot, version) : undefined
     const runtime = await this.captureLaunchRuntime()
     // Protects the wrong target: a terminal-bound member never starts in the server folder. Exit: an engine with the
     // terminals ports (next body start) drains the same queued ID.
@@ -755,9 +758,10 @@ export class AitermTransport {
       && !Object.hasOwn(activeRecord, 'launchId')
     const firstWake = allowFreshAcp && !setupTest && (!boundSession || boundSession === currentSession)
       && (reservedFallback || !activeRecord && currentSession === bot.id && !isRemoteBot(bot))
-    const sharedObservation = (acp || (harness === 'codex-cli' && !legacyResume))
+    const observeShared = (acp || (harness === 'codex-cli' && !legacyResume))
       && (!activeRecord || reservedFallback) && !setupTest && allowFreshAcp
       && (!boundSession || boundSession === currentSession) && (!isRemoteBot(bot) || reservedFallback)
+    const sharedObservation = observeShared
       ? (priorObservation !== undefined ? priorObservation : await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version)))
       : null
     const observed = acp ? sharedObservation : null
@@ -819,8 +823,9 @@ export class AitermTransport {
       let codeModeSkipped = null, machineSkipped = null, baseCallerContext = null
       // delivery-details.md (BugHub 3beb1932-r11): a local hibernated record is resumed with its saved env names, so no env_vars are sent.
       let resumeSavedEnv = false
-      if (!isRemoteBot(bot) && !execution && !setupTest) {
-        const seen = priorObservation !== undefined ? priorObservation : sharedObservation ?? await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version))
+      // A record this transport just closed (no hibernate) is gone: nothing to resume, so no extra pty_observe.
+      if (!isRemoteBot(bot) && !execution && !setupTest && !this.plainClosed.has(bot.id)) {
+        const seen = priorObservation !== undefined ? priorObservation : observeShared ? sharedObservation : staleSeen ?? await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version))
         resumeSavedEnv = seen?.exists === true && seen.state === 'hibernated' && seen.session_id === launchArgs.session_name
           && baseHarness(seen.harness) === baseHarness(launchArgs.harness)
       }
@@ -1002,12 +1007,13 @@ export class AitermTransport {
   // Throughline, no time) leaves the record for the ordinary resume: nothing here can keep a seat from waking.
   async discardStaleHibernated(bot, version) {
     if (isRemoteBot(bot) || !this.seatActivity) return
-    let stale = false
+    let stale = false, seen
     try {
-      stale = (await this.observe(bot))?.state === 'hibernated' && await this.seatActivity(bot.project).then(({ turns, lastCompletedAt }) =>
+      seen = await this.observe(bot)
+      stale = seen?.state === 'hibernated' && await this.seatActivity(bot.project).then(({ turns, lastCompletedAt }) =>
         turns >= NIGHTLY_RESTART_TURNS && Number.isFinite(lastCompletedAt) && Date.parse(this.now()) - lastCompletedAt > PROMPT_CACHE_MS)
     } catch {}
-    if (!stale) return
+    if (!stale) return seen
     this.requireStopVersion(bot.id, version)
     process.stderr.write(`BellTeam Aiterm: hibernated seat past its prompt cache, starting fresh: ${bot.id}\n`)
     await this.changeSession(bot, 'pty_close', { session_id: this.session(bot) })
@@ -1432,7 +1438,10 @@ export class AitermTransport {
   }
 
   changeSession(bot, name, args, options) {
-    return this.sessionState.changeSession(bot, name, args, options)
+    const changed = this.sessionState.changeSession(bot, name, args, options)
+    if (name === 'agent_launch') changed.finally(() => this.plainClosed.delete(bot.id)).catch(() => {})
+    else if (name === 'pty_close') args?.hibernate ? this.plainClosed.delete(bot.id) : this.plainClosed.add(bot.id)
+    return changed
   }
 
   reconcileLaunch(bot, request, target) {

@@ -88,11 +88,13 @@ test('recorded Codex machine wake falls back only on a no-seat refusal and prese
     transport.runtimeLaunches = { [bot.session]: { machine: true, harness: 'codex-cli' } }
     if (mode === 'fail') await assert.rejects(transport.wake(bot), failure => failure === error)
     else await transport.wake(bot)
+    // A wake with no observation yet observes once (a hibernated record resumes without env_vars; delivery-details.md).
+    const observe = ['pty_observe', undefined, undefined]
     const expected = mode === 'fallback'
-      ? [['agent_launch', 'codex-machine', bot.session], ['agent_launch', 'codex-cli', bot.session]]
+      ? [observe, ['agent_launch', 'codex-machine', bot.session], ['agent_launch', 'codex-cli', bot.session]]
       : mode === 'fresh'
-        ? [['agent_launch', 'codex-machine', bot.session], ['pty_close', undefined, undefined], ['agent_launch', 'codex-machine', bot.session]]
-        : [['agent_launch', 'codex-machine', bot.session]]
+        ? [observe, ['agent_launch', 'codex-machine', bot.session], ['pty_close', undefined, undefined], ['agent_launch', 'codex-machine', bot.session]]
+        : [observe, ['agent_launch', 'codex-machine', bot.session]]
     assert.deepEqual(calls, expected)
     await transport.close()
   }
@@ -327,7 +329,7 @@ test('Grok and Cursor use ACP only for a proved fresh seat or a matching saved m
     await assert.rejects(transport.forkInquiry(bot, 'fork', { forkId: 'one' }), { code: 'FORK_UNAVAILABLE', effect: 'not_started', status: 409 })
     refusal = Object.assign(new Error('saved conversation missing'), { code: 'AGENT_RESUME_CONFLICT', effect: 'not_started' })
     await assert.rejects(transport.wakeNow(bot), refusal)
-    assert.deepEqual(calls.map(([tool, args]) => [tool, args.harness]), [['agent_launch', machine]], 'no TUI or close/retry after failed saved wake')
+    assert.deepEqual(calls.map(([tool, args]) => [tool, args.harness]), [['pty_observe', undefined], ['agent_launch', machine]], 'no TUI or close/retry after failed saved wake')
   })
 })
 
