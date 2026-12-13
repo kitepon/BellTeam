@@ -105,10 +105,10 @@ test('起こした席でも上限まで断られたら、起こし直さずそ�
 // pty_sendの返りを順に指定する偽Aiterm。文字列は断りの本文、nullは受理、'untracked'は追う手がかりの無い受理。
 // launchesはagent_launchの返りを順に指定する（文字列は断り、Errorは答えが届かない、無ければ起動できた）。
 function scripted({ sends, observed = observation('idle_timeout'), launches = [], hibernate = null }) {
-  const calls = []
+  const calls = [], launchOptions = []
   const classifier = new AitermClient()
   // Like AitermClient, run the admission check right before issuing pty_send.
-  const client = { call: async (name, args, options) => { if (name === 'pty_send') options?.admissionCheck?.(); return classifier.call(name, args) } }
+  const client = { call: async (name, args, options) => { if (name === 'pty_send') options?.admissionCheck?.(); if (name === 'agent_launch') launchOptions.push(options); return classifier.call(name, args) } }
   classifier.client = {
   // hibernate: null = an Aiterm without pty_close.hibernate; 'ok' = hibernates; other string = its refusal text.
   async request() { return { tools: hibernate ? [{ name: 'pty_close', inputSchema: { type: 'object', properties: { hibernate: { type: 'boolean' } } } }] : [] } },
@@ -133,17 +133,17 @@ function scripted({ sends, observed = observation('idle_timeout'), launches = []
     if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '了解' } }
     throw new Error(`unexpected tool: ${name}`)
   } }
-  return { client, calls }
+  return { client, calls, launchOptions }
 }
 
 async function deliver(t, script, harness = 'codex', reportError = undefined) {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-failed-record-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  const { client, calls } = scripted(script)
+  const { client, calls, launchOptions } = scripted(script)
   const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }), ...(reportError ? { reportError } : {}) })
   t.mock.method(process.stderr, 'write', () => true)
   const delivered = transport.turn({ id: 'bot-a', session: 'bot-a', harness, project: root }, '再現用の本文')
-  return { delivered, calls, names: () => calls.map(([name]) => name) }
+  return { delivered, calls, launchOptions, names: () => calls.map(([name]) => name) }
 }
 
 // 2026-11-08 本体入れ替え：端末は消えたがAitermが前の起動記録を残し、Claude席への送信が型の無い文で断られ続けた。
@@ -238,6 +238,15 @@ test('休止中の席は、断りの型によらず、閉じずに起こして�
   const run = await deliver(t, { sends: [secretsRequired, null], observed: hibernated }, 'claude')
   await run.delivered
   assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'agent_launch', 'pty_send', 'pty_read'])
+})
+
+// BugHub 3beb1932-r11: Aiterm refuses a resume whose env name set differs from the saved one; a hibernated record is resumed without env names.
+test('休止中の席の再開はenv名を送らず、断られて閉じた後の新規起動は送る', async t => {
+  const run = await deliver(t, { sends: [secretsRequired, null], observed: hibernated,
+    launches: ['aiterm: AGENT_RESUME_CONFLICT: 同名の休止席は保存したharness・設定・project・明示envで再開します。'] }, 'claude')
+  await run.delivered
+  const sent = run.launchOptions.map(options => options.resumeSavedEnv === true) // the machine launch may retry once, so compare the ends
+  assert.deepEqual([sent[0], sent.at(-1)], [true, false])
 })
 
 test('休止中の席の再開をAitermが断った時は、記録を閉じて新しく起こしてから届ける', async t => {
