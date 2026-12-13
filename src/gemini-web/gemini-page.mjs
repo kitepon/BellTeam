@@ -15,7 +15,7 @@ export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? nul
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500 }) {
+export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000 }) {
   let lastUrl = null
   let baseline = 0 // reply nodes present before the last send: awaitReply waits for a node beyond it, so an older reply is never taken for the new one
   const count = () => evaluate(`document.querySelectorAll(${JSON.stringify(SEL.reply)}).length`)
@@ -76,18 +76,23 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
     async awaitReply() {
       const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(SEL.reply)}); return { count: n.length, text: n.length ? n[n.length - 1].innerText : '', busy: !!document.querySelector(${q(SEL.stop)}), login: location.hostname === 'accounts.google.com', href: location.href } })()`)
       const start = Date.now()
-      let last = null, since = Date.now(), seenBusy = false
+      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}
+      const trace = () => JSON.stringify({ count: state.count, baseline, busy: state.busy, href: state.href, lastTextLen: state.text?.length })
       while (Date.now() - start < replyTimeoutMs) {
-        const state = await read()
+        state = await read()
         if (state.login) return ''
         lastUrl = chatUrlOf(state.href) // send() moves the SPA to /app/<chatId>: remember it so the next turn reopens this chat
-        if (state.count <= baseline) { await sleep(pollMs); continue } // the new reply has not appeared yet
+        // A running stop button is a new reply too: a long chat can drop old reply nodes, so the count alone may never pass the baseline.
+        if (state.count <= baseline && !seenBusy && !state.busy) {
+          if (!warned && Date.now() - start >= warnAfterMs) { warned = true; console.warn('gemini-web: no new reply yet ' + trace()) }
+          await sleep(pollMs); continue // the new reply has not appeared yet
+        }
         seenBusy ||= state.busy
         if (state.text !== last || state.busy) { last = state.text; since = Date.now() }
         else if (seenBusy || state.text) { if (Date.now() - since >= settleMs) return state.text }
         await sleep(pollMs)
       }
-      throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'reply timeout')
+      throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'reply timeout ' + trace())
     },
     async stop() { await evaluate(`document.querySelector(${q(SEL.stop)})?.click()`) },
   }
