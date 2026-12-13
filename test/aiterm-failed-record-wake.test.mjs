@@ -142,9 +142,10 @@ async function deliver(t, script, harness = 'codex', reportError = undefined) {
   t.after(() => rm(root, { recursive: true, force: true }))
   const { client, calls, launchOptions } = scripted(script)
   const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }), ...(reportError ? { reportError } : {}) })
-  t.mock.method(process.stderr, 'write', () => true)
+  const stderr = []
+  t.mock.method(process.stderr, 'write', text => { stderr.push(String(text)); return true })
   const delivered = transport.turn({ id: 'bot-a', session: 'bot-a', harness, project: root }, '再現用の本文')
-  return { delivered, calls, launchOptions, names: () => calls.map(([name]) => name) }
+  return { delivered, calls, launchOptions, stderr, names: () => calls.map(([name]) => name) }
 }
 
 // 2026-11-08 本体入れ替え：端末は消えたがAitermが前の起動記録を残し、Claude席への送信が型の無い文で断られ続けた。
@@ -236,6 +237,12 @@ test('答えが届かない時は、休止中の席でも観測も起動もせ�
 
 // 2026-11-13 a49：休止中の席を閉じてから起こしたので、新しい会話で戻った。閉じなければAitermが同じ会話を再開する。
 const secretsRequired = 'aiterm: AGENT_RESUME_SECRETS_REQUIRED: 休止席の再開にはこの起動の値が要ります。文字列は送信していません。'
+
+test('送信の断りからの回復は、出た出口を1行のログで名指す', async t => {
+  const run = await deliver(t, { sends: [secretsRequired, null], observed: hibernated }, 'claude')
+  await run.delivered
+  assert.equal(run.stderr.filter(line => /^BellTeam Aiterm send recovery: bot-a exit=wake_hibernated refusal=\S+ seat=live\/hibernated\n$/u.test(line)).length, 1)
+})
 
 test('休止中の席は、断りの型によらず、閉じずに起こして同じ文を届ける', async t => {
   const run = await deliver(t, { sends: [secretsRequired, null], observed: hibernated }, 'claude')

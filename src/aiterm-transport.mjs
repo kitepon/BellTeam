@@ -248,6 +248,8 @@ const SWEEP_PROMPT = /^Lattice: (?:you are not running|on charts you created)\b/
 // The words may already be in the CLI: Aiterm or the RPC could not tell, or Aiterm says not to resend.
 const outcomeUnknown = error => error.effect === 'possible' || error.executionError?.effect === 'possible' || error.code === 'BOT_SEND_OUTCOME_UNKNOWN' || mcpRequestContext(error)?.outcome === 'unknown'
   || String(error.message).includes('再送しないでください')
+// One stderr line per exit of the send-refusal recovery in dispatch, so a failed delivery names the branch it left by (BugHub b740c850, delivery-details.md).
+const recoveryExit = (bot, exit, refusal, observed) => process.stderr.write(`BellTeam Aiterm send recovery: ${bot.id} exit=${exit} refusal=${refusal?.aitermErrorCode ?? refusal?.code ?? 'unknown'} seat=${observed ? `${observed.exists === true ? 'live' : 'absent'}/${observed.state ?? 'none'}` : 'unobserved'}\n`)
 const explicitlyUnsent = error => !outcomeUnknown(error)
   && (['AGENT_SESSION_REQUIRED', 'BOT_AWAITING_USER', 'BOT_IMAGE_UNSUPPORTED', 'AGENT_RESUME_PENDING', ...RESENDABLE].includes(error.code) || String(error.message).includes('送信していません'))
 // A conversation lease or an execution generation closed under the job (module swap).
@@ -2881,14 +2883,14 @@ export class AitermTransport {
         // A missing pane after a lost reply cannot prove the message was never accepted, so unknown outcomes never replay.
         // Typed resume refusals (AGENT_RESUME_FAILED / AGENT_RESUME_UNCONFIRMED) explicitly report input=not_sent,
         // so they never lock a bot out of dispatch (Owner rule 2026-11-07).
-        if (outcomeUnknown(error)) throw error
+        if (outcomeUnknown(error)) { recoveryExit(bot, 'outcome_unknown', error); throw error }
         const observed = await this.observeForDispatch(bot, check)
         const live = observed?.exists === true
         const turnRunning = live && (observed.state === 'busy' || observed.pending_child_deliveries > 0)
         let refusal = error
         // A live seat that is only slow or still taking the previous input gets the same words again first.
         if (error.agentResumeResult?.reason === 'identity_unknown') {
-          if (!live || observed.reason === 'agent_failed' || error.agentResumeResult.input !== 'not_sent') throw error
+          if (!live || observed.reason === 'agent_failed' || error.agentResumeResult.input !== 'not_sent') { recoveryExit(bot, 'identity_unknown_not_retried', error, observed); throw error }
           result = await this.sendToSession(session, message, imageFiles, check, executionJob?.native?.client, executionJob)
         } else if (live && observed.reason !== 'agent_failed' && RESENDABLE.includes(error.code) && !error.agentResumeResult) {
           try { result = await this.sendToWokenSession(bot, session, message, imageFiles, check, executionJob?.native?.client, executionJob) }
@@ -2897,13 +2899,14 @@ export class AitermTransport {
         if (!result) {
           // Never close a terminal whose turn is running; that turn ends and the next delivery is taken.
           // An unreadable native identity (Aiterm reason identity_unknown) is not a replaced seat: nothing typed, so it is neither closed nor relaunched.
-          if (turnRunning || refusal.agentResumeResult?.reason === 'identity_unknown') throw refusal
+          if (turnRunning || refusal.agentResumeResult?.reason === 'identity_unknown') { recoveryExit(bot, turnRunning ? 'turn_running' : 'identity_unknown_kept', refusal, observed); throw refusal }
           // a443: a live seat of a terminal that is not answering is kept (RemoteSeats.holdLiveSeat); its turn may only be frozen by the host.
           const held = live && isRemoteBot(bot) ? this.remoteSeats?.holdLiveSeat(bot, refusal) : null
-          if (held) throw held
+          if (held) { recoveryExit(bot, 'remote_seat_held', refusal, observed); throw held }
           // Close what Aiterm still holds: a live terminal, or a launch record kept after its terminal vanished
           // (2026-11-08 body swap). An unreadable observation closes nothing; agent_launch refuses a live seat.
           const close = live || (observed && refusal.code !== 'AGENT_SESSION_REQUIRED')
+          recoveryExit(bot, live && observed.state === 'hibernated' ? 'wake_hibernated' : close ? 'close_and_wake' : 'wake', refusal, observed)
           if (executionJob) executionJob.deliveryStage = 'BOT_LAUNCH_FAILED'
           session = await this.memberOperation(bot, async lease => {
             // delivery-details.md (a49 / a67): a hibernated record holds the conversation; wakeNow resumes it and only
