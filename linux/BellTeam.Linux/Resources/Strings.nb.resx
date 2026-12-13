@@ -1113,7 +1113,7 @@ Jeg vil sette opp dette</value></data>
   <data name="Confirm_Restart" xml:space="preserve"><value>Trykk igjen for å stoppe pågående arbeid og starte på nytt</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Samtaler og innstillinger på denne serveren slettes ikke. Du må logge inn for å bruke den igjen.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Slette «{0}»?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam er en app du bruker med din egen Docker-server og egne AI-kontoer (som Claude og Codex). Serveren og AI-tjenestene faktureres i henhold til hvert abonnement.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam er en app du bruker med din egen Docker-server og egne AI-kontoer (som Claude Code, Codex, Antigravity, Cursor, Grok). Serveren og AI-tjenestene faktureres i henhold til hvert abonnement.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Skriv inn URL-en til BellTeam på LAN-et. Ekstern tilkobling bruker HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Noe gikk galt. Kontroller tilkoblingen, vent litt og prøv igjen.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blokkeringer</value></data>

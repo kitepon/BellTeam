@@ -140,7 +140,7 @@ internal sealed class ServerSetupView : StartupBackdrop
 {
     internal const string DefaultLocalServerUrl = "http://localhost:18891";
     private readonly Action<string> connect;
-    private readonly TextBox address = new() { Classes = { "bare" }, FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center, PlaceholderText = LinuxStrings.StartupViews_address_1 };
+    private readonly TextBox address = new() { Classes = { "bare" }, FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center, PlaceholderText = LinuxStrings.StartupViews_address_1, PlaceholderForeground = BellTheme.Muted };
     private readonly TextBlock error = MacUi.Text("", 10, BellTheme.Red, margin: new Thickness(0, 22, 0, 0));
     private readonly Border localOfferCard;
     private readonly Button localConnectButton;
@@ -157,9 +157,10 @@ internal sealed class ServerSetupView : StartupBackdrop
     {
         this.connect = connect; address.Text = initial; error.IsVisible = false;
         var column = new StackPanel();
-        var portrait = Portrait(106, 30); portrait.HorizontalAlignment = HorizontalAlignment.Left; portrait.Width = portrait.Height = 106; column.Children.Add(portrait);
-        column.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Render_1, 37, BellTheme.Ink, FontWeight.Bold, new Thickness(0, 22, 0, 0)));
-        column.Children.Add(MacUi.Text(LinuxStrings.StartupViews_ServerSetupView_2, 13, BellTheme.Muted, margin: new Thickness(0, 22, 0, 0)));
+        // The same brand tile, size and centre axis as the account screen that follows.
+        var icon = Round.Clip(new Image { Source = EmbeddedAsset.Icon(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; column.Children.Add(icon);
+        var title = MacUi.Text(LinuxStrings.OnboardingView_Render_1, 34, BellTheme.Ink, FontWeight.Bold, new Thickness(0, 18, 0, 0)); title.HorizontalAlignment = HorizontalAlignment.Center; title.TextAlignment = TextAlignment.Center; column.Children.Add(title);
+        var intro = MacUi.Text(LinuxStrings.StartupViews_ServerSetupView_2, 13, BellTheme.Muted, margin: new Thickness(0, 14, 0, 0)); intro.HorizontalAlignment = HorizontalAlignment.Center; intro.TextAlignment = TextAlignment.Center; column.Children.Add(intro);
 
         var localBox = new StackPanel { Spacing = 10 };
         localBox.Children.Add(MacUi.Text(LinuxStrings.StartupViews_LocalServerDetected, 13, BellTheme.Ink, FontWeight.Bold));
@@ -188,9 +189,8 @@ internal sealed class ServerSetupView : StartupBackdrop
         var go = new Grid { Height = 60 }; var arrow = Icons.Draw(Icons.ChevronRight, 18, Brushes.White); arrow.HorizontalAlignment = HorizontalAlignment.Right;
         var label = MacUi.Text(LinuxStrings.StartupViews_ServerSetupView_9, 17, Brushes.White, FontWeight.SemiBold); label.VerticalAlignment = VerticalAlignment.Center; go.Children.Add(label); go.Children.Add(arrow);
         var fill = new Border { Child = go, Background = BellTheme.ProminentFill, CornerRadius = new CornerRadius(20), Padding = new Thickness(23, 0) };
-        // The Mac screenshot shows the default button's grey plate behind the custom label.
-        var plate = new Border { Child = MacUi.Bare(fill, Continue, LinuxStrings.StartupViews_ServerSetupView_9), Background = BellTheme.ButtonFill, CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 4), Margin = new Thickness(0, 22, 0, 0) };
-        column.Children.Add(plate);
+var next = MacUi.Bare(fill, Continue, LinuxStrings.StartupViews_ServerSetupView_9); next.Margin = new Thickness(0, 22, 0, 0);   // only the rounded pill, no grey plate around it
+        column.Children.Add(next);
         Children.Add(Scroll(column, 460, new Thickness(30, 68, 30, 40)));
 
         DetachedFromVisualTree += (_, _) => probeLife.Cancel();

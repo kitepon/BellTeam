@@ -1113,7 +1113,7 @@
   <data name="Confirm_Restart" xml:space="preserve"><value>กดอีกครั้งเพื่อหยุดงานที่กำลังทำและรีสตาร์ท</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>การสนทนาและการตั้งค่าบนเซิร์ฟเวอร์นี้จะไม่ถูกลบ หากต้องการใช้อีกครั้ง คุณต้องเข้าสู่ระบบ</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>ลบ “{0}” หรือไม่?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam เป็นแอปที่ใช้เซิร์ฟเวอร์ Docker ของคุณเองและเชื่อมต่อ AI ของคุณ (บัญชี Claude, Codex ฯลฯ) ค่าเซิร์ฟเวอร์และ AI เป็นไปตามสัญญาของแต่ละบริการ</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam เป็นแอปที่ใช้เซิร์ฟเวอร์ Docker ของคุณเองและเชื่อมต่อ AI ของคุณ (บัญชี Claude Code, Codex, Antigravity, Cursor, Grok ฯลฯ) ค่าเซิร์ฟเวอร์และ AI เป็นไปตามสัญญาของแต่ละบริการ</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>ป้อน URL ของ BellTeam บน LAN การเชื่อมต่อภายนอกใช้ HTTPS</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>เกิดข้อผิดพลาด โปรดตรวจสอบการเชื่อมต่อ รอสักครู่แล้วลองอีกครั้ง</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>รายการบล็อก</value></data>
