@@ -11,8 +11,6 @@ iPhoneと同じアプリをiPadでも使える。画面はMacと同じ`ios/BellB
 
 仕様の正本は [現行設計](current-design.md)、配布と検証の結果は [配布記録](subscription-setup.json) に置く。実機のiPadでの動作は未確認。
 
-![iPad miniの横向き表示](assets/ipad/landscape.png)
-
 ## 試験
 
 `TabletWorkspaceUITests`で、一覧・会話・詳細の位置、縦横の回転、会話ごとの下書き、共通の編集シートとルーム削除の確認を試験する。画像の貼り付けと送信拒否時の復元、通知から別の会話を開く操作は、iPhoneと同じ画面試験を使う。

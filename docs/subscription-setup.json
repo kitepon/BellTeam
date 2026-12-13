@@ -398,10 +398,6 @@
         "imageDropUIVerified": false,
         "physicalDeviceVerified": false,
         "jevDeviceHubObservation": "APP_NOT_FOUND",
-        "screenshots": [
-          "docs/assets/ipad/landscape.png",
-          "docs/assets/ipad/portrait.png"
-        ],
         "iPhoneCompatibility": {
           "systemKeyboardCommands": "passed",
           "imagePasteAndRejectedSendRestoration": "passed"
@@ -530,11 +526,7 @@
           "roundCloseButton": true,
           "centeredThumbnails": true,
           "iPadScreenshotsReviewed": true,
-          "iPhoneScreenshotsReviewed": true,
-          "screenshots": [
-            "docs/assets/conversation-images/iphone-stack.png",
-            "docs/assets/conversation-images/iphone-gallery.png"
-          ]
+          "iPhoneScreenshotsReviewed": true
         },
         "build23Distribution": "AppleへアップロードしVALIDを確認。参考写真に合わせた24を配るため、Ownerグループへの追加と審査用ビルドの差し替えは行わない。",
         "latestServerDeployment": {
