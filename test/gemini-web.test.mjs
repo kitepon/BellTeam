@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
 import test from 'node:test'
-import { SEL, chatUrlOf, createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+import { SEL, chatUrlOf, createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 
 // A stand-in for the seat runner: runs the command locally (the real one is runtime seat-process, as the seat user).
@@ -381,34 +381,60 @@ test('gw10h: a saved chat that opens as a blank /app is started like a new chat,
   assert.equal(page.sent[1].text, 'again', 'the saved chat itself is resumed without the preamble')
 })
 
-test('gw10k: the file fallback pastes the file and the note separately, and send() polls for the send button', async () => {
+test('gw10k: send() pastes once however long the text is and polls for the send button', async () => {
   const { runInNewContext } = await import('node:vm')
-  const run = ({ limit = Infinity, sendAfter = 0 } = {}) => {
-    const log = { pastes: [], sent: false, polls: 0, typed: [] }
-    const input = { innerText: '', focus() {}, dispatchEvent(ev) {
-      const d = ev.clipboardData
-      log.pastes.push({ files: d.files.map(f => f.text), text: d.text ?? '' })
-      // a paste carrying a file makes Quill drop the text (what the live defect looked like)
-      if (!d.files.length) input.innerText += d.text.slice(0, limit)
-      return true } }
-    const sandbox = { document: { execCommand: (cmd, _ui, v) => { if (cmd === 'delete') input.innerText = ''; if (cmd === 'insertText') { input.innerText += v; log.typed.push(v) } return true },
-      querySelector: s => { if (!s.includes('send')) return input; return ++log.polls > sendAfter && input.innerText ? { disabled: false, getAttribute: () => null, click() { log.sent = true } } : null } },
-      atob, setTimeout: f => f(), Event: class {}, DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
-      File: class { constructor([t]) { this.text = t } }, ClipboardEvent: class { constructor(type, o) { this.type = type; this.clipboardData = o.clipboardData } } }
+  const run = ({ sendAfter = 0 } = {}) => {
+    const log = { pastes: [], sent: false, polls: 0 }
+    const input = { innerText: '', focus() {}, dispatchEvent(ev) { log.pastes.push(ev.clipboardData.files.length); input.innerText += ev.clipboardData.text; return true } }
+    const sandbox = { document: { querySelector: s => { if (!s.includes('send')) return input; return ++log.polls > sendAfter && input.innerText ? { disabled: false, getAttribute: () => null, click() { log.sent = true } } : null } },
+      atob, setTimeout: f => f(), DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
+      File: class {}, ClipboardEvent: class { constructor(type, o) { this.type = type; this.clipboardData = o.clipboardData } } }
     const cdp = { send: async (_m, p) => ({ result: { value: p.expression.includes('const input') ? await runInNewContext(p.expression, sandbox) : 0 } }) }
     return { log, send: text => createGeminiPage({ cdp }).send(text) }
   }
-  const long = 'x'.repeat(5000) + ' THE END OF THE MESSAGE'
-  const ok = run(); await ok.send(long)
-  assert.equal(ok.log.pastes.length, 1); assert.ok(ok.log.sent, 'a paste that lands whole is sent as typed')
-  const cut = run({ limit: 1000, sendAfter: 3 }); await cut.send(long)
-  assert.deepEqual(cut.log.pastes.map(p => [p.files.length, p.text !== '']), [[0, true], [1, false]], 'the file paste carries no text')
-  assert.equal(cut.log.pastes[1].files[0], long)
-  assert.match(cut.log.typed[0], /message\.txt/u, 'the note is typed after the file')
-  assert.ok(cut.log.polls > 3 && cut.log.sent, 'the send button appeared after a few polls and was clicked: ' + cut.log.polls)
+  const late = run({ sendAfter: 3 }); await late.send('hello')
+  assert.deepEqual(late.log.pastes, [0], 'one text paste, no file')
+  assert.ok(late.log.polls > 3 && late.log.sent, 'the send button appeared after a few polls and was clicked: ' + late.log.polls)
   const never = run({ sendAfter: 1e9 })
-  await assert.rejects(never.send(long), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
+  await assert.rejects(never.send('hello'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
   assert.equal(never.log.polls, 50)
+})
+
+test('gw10l: splitMessage cuts at line breaks within the limit and loses nothing', () => {
+  const text = Array.from({ length: 50 }, (_, i) => 'line ' + i + ' ' + 'x'.repeat(90)).join('\n')
+  const parts = splitMessage(text, 1000)
+  assert.ok(parts.length > 4 && parts.every(p => p.length <= 1000))
+  assert.ok(parts.slice(0, -1).every(p => p.endsWith('\n')), 'cut at a line break')
+  assert.equal(parts.join(''), text)
+  assert.deepEqual(splitMessage('short', 1000), ['short'])
+  assert.deepEqual(splitMessage('a'.repeat(2500), 1000).map(p => p.length), [1000, 1000, 500], 'no line break: cut at the limit')
+  assert.deepEqual(splitMessage(''), [])
+})
+
+test('gw10l: a prompt longer than one paste goes in parts on the same chat, only the last reply is the answer', async () => {
+  const page = fakePage([])
+  page.awaitReply = async () => (/^\[Part \d+ of \d+, the end/u.test(page.sent.at(-1).text) ? 'final' : 'OK')
+  const { driver } = await mk(page)
+  const big = ('A line of the rule text.\n').repeat(1800) + 'THE USER PROMPT AZX-7741'
+  assert.ok(big.length > 2 * MAX_PASTE_CHARS)
+  const r = await driver.run({ botId: 'b', text: big })
+  assert.deepEqual(r, { state: 'done', text: 'final' })
+  const n = page.sent.length
+  assert.ok(n >= 3)
+  assert.match(page.sent[0].text, new RegExp('^\\[Part 1 of ' + n + ' .*"OK"', 'u')); assert.match(page.sent[n - 1].text, new RegExp('^\\[Part ' + n + ' of ' + n + ', the end', 'u'))
+  assert.ok(page.sent.every(s => s.text.length < MAX_PASTE_CHARS + 200), 'every send fits one paste')
+  assert.ok(page.sent[n - 1].text.endsWith('AZX-7741'), 'the user prompt at the end is delivered')
+  const body = page.sent.map(s => s.text.replace(/^\[Part [^\n]*\n/u, '')).join('')
+  assert.ok(body.endsWith(big), 'nothing was lost: the parts rejoin to the whole prompt')
+})
+
+test('gw10l: a stop between parts sends no more parts', async () => {
+  const page = fakePage(['OK', 'OK', 'final'])
+  const { driver } = await mk(page)
+  const awaited = page.awaitReply
+  page.awaitReply = async () => { await driver.stop('b'); return awaited() }
+  const r = await driver.run({ botId: 'b', text: 'x'.repeat(2.5 * MAX_PASTE_CHARS) })
+  assert.deepEqual(r, { state: 'stopped' }); assert.equal(page.sent.length, 1)
 })
 
 test('gw10i: bash has a 180s default timeout, timeout_sec up to 1800, and a timeout returns text instead of throwing', async () => {

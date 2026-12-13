@@ -61,23 +61,8 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
         input.focus()
         const data = new DataTransfer(); data.setData('text/plain', ${q(text)})
         for (const b64 of ${q(images)}) { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); data.items.add(new File([bin], 'image.png', { type: 'image/png' })) }
-        const paste = d => input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }))
-        paste(data)
+        input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
         await new Promise(r => setTimeout(r, 800))
-        // A long paste can lose its end (the composer limit): if the tail is missing, send the whole text as an attached file instead.
-        // File and note are separate steps: one DataTransfer with both made Quill drop the text, so no send button appeared.
-        const squash = s => s.replace(/\\s+/g, '')
-        const tail = squash(${q(text)}).slice(-30)
-        if (tail && !squash(input.innerText || '').includes(tail)) {
-          input.focus(); document.execCommand('selectAll'); document.execCommand('delete') // Quill clears its own model, a bare textContent = '' leaves it stale
-          const file = new DataTransfer(); file.items.add(new File([${q(text)}], 'message.txt', { type: 'text/plain' }))
-          for (const b64 of ${q(images)}) { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); file.items.add(new File([bin], 'image.png', { type: 'image/png' })) }
-          paste(file)
-          await new Promise(r => setTimeout(r, 800))
-          input.focus()
-          const note = 'My full message is the attached message.txt. Read all of it, especially the end, and answer it.'
-          if (!document.execCommand('insertText', false, note)) { const typed = new DataTransfer(); typed.setData('text/plain', note); paste(typed) }
-        }
         // The send button appears (and enables) after Angular has seen the input: poll for it instead of one fixed wait.
         for (let i = 0; i < 50; i++) {
           const send = document.querySelector(${q(SEL.send)})
