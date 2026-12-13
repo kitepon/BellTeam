@@ -290,7 +290,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     let projectId = row?.projectId
     if (!projectId) {
       if (d.status === 'answered') {
-        const target = answeredAttachTarget(d.origin.sessionLabel, d.answer?.optionId, d.answer?.text)
+        const target = answeredAttachTarget(d.origin.sessionLabel, d.answer?.optionId, d.answer?.text, !recoveryOnly.has(id))
         if (!target || !(await effect('lattice.charts', {})).some(chart => chart.projectId === target.projectId)) return
         projectId = target.projectId
       } else {
@@ -300,7 +300,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       }
     }
     const chart = { projectId, ...await readChart(effect, projectId, memo) }
-    const plan = planLink({ d, row, rows: list, chart })
+    const plan = planLink({ d, row, rows: list, chart, fresh: !recoveryOnly.has(id) })
     if (!plan.actions.length && !plan.row) return
     try { await execute(effect, d, plan) } catch (error) { if (error?.code === 'APPROVALS_EFFECT_REFUSED') { process.stderr.write(`approval-box-extension link ${id} refused\n`); return } throw error }
     memo.delete(projectId) // the chart changed
