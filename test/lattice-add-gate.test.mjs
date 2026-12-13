@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createAddGate, openAddGate, ADD_CHECK_CODE, START_CHECK_CODE, DONE_ROOT_CAUSE_CODE } from '../src/lattice/add-gate.mjs'
+import { createAddGate, openAddGate, ADD_CHECK_CODE, START_CHECK_CODE, DONE_ROOT_CAUSE_CODE, TASK_KIND_CODE } from '../src/lattice/add-gate.mjs'
 import { latticeToolHandlers, latticeTools } from '../src/lattice/mcp.mjs'
 import { OWNER_SKILL, OWNER_SKILL_PATH } from '../src/conversation/send-gate.mjs'
 
@@ -22,8 +22,21 @@ const setup = (answer = { exitCode: 0, result: {} }, cards = null) => {
   return { runs, call }
 }
 const publish = ['plan', 'backchain', '--json']
-const draft = (...lanes) => ({ schema: 'lattice.plan_draft.v1', steps: lanes.map((lane, i) => ({ before: 't0', task: { task_id: `t${i + 1}`, lane } })) })
-const planInput = (...lanes) => ({ schema: 'lattice.plan_create_input.v5', plan_key: 'p1', tasks: lanes.map((lane, i) => ({ task_id: `t${i + 1}`, lane })) })
+const draft = (...lanes) => ({ schema: 'lattice.plan_draft.v1', steps: lanes.map((lane, i) => ({ before: 't0', task: { task_id: `t${i + 1}`, kind: 'task', lane } })) })
+const planInput = (...lanes) => ({ schema: 'lattice.plan_create_input.v5', plan_key: 'p1', tasks: lanes.map((lane, i) => ({ task_id: `t${i + 1}`, kind: 'task', lane })) })
+
+test('plan create / revise / backchain refuse a task without kind "task" | "bug" before anything runs, and spend no owner pass', async () => {
+  const { runs, call } = setup()
+  const noKind = { ...planInput('bot-b'), tasks: [{ task_id: 't1', lane: 'bot-b' }, { task_id: 't2', kind: '', lane: 'bot-b' }, { task_id: 't3', kind: 'bug' }] }
+  await assert.rejects(call(['plan', 'create', '--json'], noKind), error => error.code === TASK_KIND_CODE && error.message.includes('tasks[0] (t1)') && error.message.includes('tasks[1] (t2)') && !error.message.includes('t3'))
+  await assert.rejects(call(['plan', 'revise', '--dry-run', '--json'], { tasks: [{ task_id: 't1', kind: 'epic' }] }), { code: TASK_KIND_CODE })
+  await assert.rejects(call(publish, { final: { task: { task_id: 'f' } }, steps: [{ task: { task_id: 's1', kind: 'task' } }, { task: { task_id: 's2' } }] }), error => error.code === TASK_KIND_CODE && error.message.includes('final.task (f)') && error.message.includes('steps[1].task (s2)'))
+  assert.equal(runs.length, 0)
+  await assert.rejects(call(publish, draft('bot-b')), { code: ADD_CHECK_CODE })
+  await call(['plan', 'backchain', '--template', '--json'])
+  await call(['plan', 'create', '--json'], { tasks: [{ task_id: 'a', kind: 'bug' }, { task_id: 'b', kind: 'task' }] })
+  assert.equal(runs.length, 2)
+})
 
 test('first plan backchain publish naming a lane Bot is refused and runs nothing, the next one runs, the pass is spent', async () => {
   const { runs, call } = setup()
@@ -50,7 +63,7 @@ test('plan create, plan revise, and plan backchain final.task.lane are gated ide
   await call(['plan', 'revise', '--plan', 'p1', '--json'], planInput('bot-c'))
   assert.equal(runs.length, 2)
 
-  const finalOnly = { schema: 'lattice.plan_draft.v1', final: { task: { task_id: 't0', lane: 'bot-b' } }, steps: [] }
+  const finalOnly = { schema: 'lattice.plan_draft.v1', final: { task: { task_id: 't0', kind: 'task', lane: 'bot-b' } }, steps: [] }
   await assert.rejects(call(publish, finalOnly), { code: ADD_CHECK_CODE })
   await call(publish, finalOnly)
   assert.equal(runs.length, 3)
@@ -100,7 +113,7 @@ test('dry-run, template, non-Bot lanes, incomplete start args, and other command
   await call(['plan', 'backchain', '--template', '--plan', 'p', '--json'])
   await call(publish, draft('approval-box', 'owner'))
   await call(['plan', 'create', '--json'], planInput('approval-box'))
-  await call(publish, { schema: 'lattice.plan_draft.v1', steps: [{ before: 't0', task: { task_id: 't1' } }] })
+  await call(publish, { schema: 'lattice.plan_draft.v1', steps: [{ before: 't0', task: { task_id: 't1', kind: 'task' } }] })
   await call(['todo', 'start', '--help'])
   await call(['todo', 'start', '--plan', 'p1']) // missing --task falls through to Lattice CLI arg check
   await call(['todo', 'note', '--plan', 'p1', '--task', 't01', '--message', 'ok'])
@@ -149,7 +162,7 @@ test('accepted rollout/catalog plan create or revise emits a non-blocking 1-line
     schema: 'lattice.plan_create_input.v5',
     plan_key: 'body-rollout-20261211',
     title: '本番スワップ展開',
-    tasks: [{ task_id: 't1', title: 'update catalog', lane: 'bot-b', owns: ['config/update-catalog.json'] }],
+    tasks: [{ task_id: 't1', kind: 'task', title: 'update catalog', lane: 'bot-b', owns: ['config/update-catalog.json'] }],
   }
   await assert.rejects(runCall(withQa, ['plan', 'create', '--json'], missingQaPlan), { code: ADD_CHECK_CODE })
   const warned = await runCall(withQa, ['plan', 'create', '--json'], missingQaPlan)
@@ -157,7 +170,7 @@ test('accepted rollout/catalog plan create or revise emits a non-blocking 1-line
   assert.match(warned.advisory, /製品試験・受入担当「QA」（bot-qa）/u)
 
   // Including the QA lane suppresses the advisory.
-  const withQaLane = { ...missingQaPlan, tasks: [...missingQaPlan.tasks, { task_id: 't2', title: '受入試験', lane: 'bot-qa' }] }
+  const withQaLane = { ...missingQaPlan, tasks: [...missingQaPlan.tasks, { task_id: 't2', kind: 'task', title: '受入試験', lane: 'bot-qa' }] }
   await assert.rejects(runCall(withQa, ['plan', 'create', '--json'], withQaLane), { code: ADD_CHECK_CODE })
   const clean = await runCall(withQa, ['plan', 'create', '--json'], withQaLane)
   assert.equal(clean.advisory, undefined)

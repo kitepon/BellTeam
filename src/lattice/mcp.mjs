@@ -1,6 +1,6 @@
 import { latticeError } from '../lattice-protocol.mjs'
 import { objectSchema } from '../mcp-schema.mjs'
-import { addGate as defaultAddGate, draftLaneBots, releaseAcceptanceAdvisory, todoDoneTarget, todoStartTarget } from './add-gate.mjs'
+import { addGate as defaultAddGate, draftLaneBots, missingTaskKinds, taskKindRefusal, releaseAcceptanceAdvisory, todoDoneTarget, todoStartTarget } from './add-gate.mjs'
 
 const WAIT_FORMS = 'Other AI work needs a 前工程 or cross-chart task 接続. Owner judgment, device action or input needs an approval-box 前工程 and exactly one Approval Box card (request_decision). External review or a fixed time needs a schedule 接続 and no card.'
 
@@ -14,7 +14,7 @@ export const latticeTools = [
       '未完了の計画を全件読むには ["plan","list"]（BellTeam専用、name・inputなし）。result.plans に plan_key、未完了数 open_task_count、着手可能な startable_task_ids、作業中の in_progress_task_ids を返す。' +
       '例: ["session-context"]、["status"]、["plan","create","--template","--json"]（plan create の input のひな形。--json が要る）、["todo","start","--plan","p1","--task","t01"]、' +
       '["todo","note","--plan","p1","--task","t01","--message","..."]。' +
-      '工程を足す（todo add は廃止。Lattice が断る）: 下書きで足す。まず ["plan","backchain","--template","--plan","p1","--json"] でひな形を取り、input に下書き（steps[]）を入れて ["plan","backchain","--dry-run","--json"] で試す（書かない。--plan が付くのは --template だけで、公開と --dry-run では plan_key を下書きに書く）。指摘（draft_findings）を見て直し、--dry-run を外して公開する。step は {before: その結果を必要とする工程, task: {task_id, title, kind, design_memo, lane, phase_id, done, reason, owns, reads}, result, after, unlink}。バグ・障害・差し戻し・脆弱性修正の工程は kind: "bug"（通常工程は省略または "task"）を指定する。lane・phase・設計メモ・完了条件・触るコードは todo add と同じく残る。' +
+      '工程を足す（todo add は廃止。Lattice が断る）: 下書きで足す。まず ["plan","backchain","--template","--plan","p1","--json"] でひな形を取り、input に下書き（steps[]）を入れて ["plan","backchain","--dry-run","--json"] で試す（書かない。--plan が付くのは --template だけで、公開と --dry-run では plan_key を下書きに書く）。指摘（draft_findings）を見て直し、--dry-run を外して公開する。step は {before: その結果を必要とする工程, task: {task_id, title, kind, design_memo, lane, phase_id, done, reason, owns, reads}, result, after, unlink}。バグ・障害・差し戻し・脆弱性修正の工程は kind: "bug"（通常工程は "task"）を、plan create / revise / backchain のすべての工程に必ず明示する（省略は TASK_KIND_REQUIRED で拒否される）。lane・phase・設計メモ・完了条件・触るコードは todo add と同じく残る。' +
       '担当が Bot の工程を含む計画書き込み（plan create / plan revise / plan backchain。--dry-run と --template は対象外）の最初の一回は、書き込まずに TODO_ADD_OWNER_CHECK_REQUIRED が返る（担当Botごと、sendmessage と同じ二段構え）。担当の名前・担当・役割が出るので、スキル assign-owner で正しい担当か判定し、正しければ同じ入力でもう一度呼ぶと書き込まれる。' +
       '工程には必ず設計メモ（plan の input では各 task の design_memo、下書きでは steps[].task.design_memo）を書く。空だと DESIGN_MEMO_REQUIRED で断られる。--template のひな形は設計メモが空なので、そのまま送らない。本当に計画が無い時だけ自分で NO_PLAN と書く。1件取り下げる: ["todo","retire","--plan","p1","--task","t23","--reason","..."]。' +
       '作業がぶつからないかの確かめ（witness の計画）で自分の工程が触るコードを、関数で申告する: ["todo","independence","witness","declare","--plan","p1","--task","t23","--owns","src/a.mjs#fn,src/a.mjs#Cls.method","--reads","src/b.mjs#g"]（自分の行だけ書く。全員がそろうと自動で判定し、そろうまでは waiting_for に未申告の工程が出る）。ファイルだけ（#なし）の申告はそのファイル全体を押さえるので、関数のないファイルと新しいファイルにだけ使う。まだ main に無い関数も名前で申告でき、新しい関数として残る（結果の declaration.new_names に近い名前が出るので、書き間違いがないか見る）。' +
@@ -37,6 +37,8 @@ export const latticeToolHandlers = {
   async lattice({ lattice, from, args, registry, addGate = defaultAddGate }) {
     if (args.args?.[0] === 'todo' && args.args[1] === 'block')
       throw Object.assign(new Error(`todo block is retired. ${WAIT_FORMS}`), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE', status: 400 })
+    const noKind = missingTaskKinds(args.args, args.input)
+    if (noKind.length) throw taskKindRefusal(noKind)
     const bots = draftLaneBots(args.args, args.input, registry)
     const start = bots.length ? null : todoStartTarget(args.project, args.args)
     const done = bots.length || start ? null : todoDoneTarget(args.project, args.args)
