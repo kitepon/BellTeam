@@ -11,13 +11,19 @@ public sealed partial class MainWindow
     public async Task StartAfterAccountAsync(string? savedServer, bool forceGate = false)
     {
         AccountDeletion.Run = DeleteAccountAsync;
-        if (!forceGate && !NeedsAccount()) { await Begin(savedServer); return; }
-        (startupHost.Child as IDisposable)?.Dispose();
-        startupHost.Child = new LinuxAccountGate(() => _ = Begin(savedServer)); startupHost.IsVisible = true;
+        // F10 (Mint's ruling): the account gate no longer stands before the server screen and the free guide-Bot onboarding; it comes when the app is ready for full use (EnterAsync) or when the parent revoked this device.
+        if (!forceGate) { await Begin(savedServer); return; }
+        ShowAccountGate(savedServer);
     }
 
-    // Render seam: the first screen (qr null) and the screen that waits for the parent device (qr given), with no live request.
-    public void ShowAccountForRender(string? qr) { startupHost.Child = new LinuxAccountGate(() => { }, qr); startupHost.IsVisible = true; }
+    // Expired or never subscribed: sign in or buy, or read and export conversations without sending (readOnly).
+    private bool readOnly;
+    internal Func<bool> AccountCheck { get; set; } = NeedsAccount;   // a test that connects straight to Ready stands in for an entitled device
+    private void ShowAccountGate(string? savedServer)
+    {
+        (startupHost.Child as IDisposable)?.Dispose();
+        startupHost.Child = new LinuxAccountGate(() => { readOnly = false; _ = Begin(savedServer); }, () => { readOnly = true; _ = Begin(savedServer); }); startupHost.IsVisible = true;
+    }
 
     // 「アカウントを削除」 (a540; Rapi's final table, Poli approved; docs/architecture/modules/apple/account-deletion.md): BellTeam holds nothing on any server, so the deletion is a local sign-out plus Approval Box's sign-out.
     // Order: both sign-outs first (each is tried; one that passed stays passed); if either fails nothing else is touched and the failure alone is shown; only when both passed the connection goes (tokens, window state, saved address)
@@ -30,6 +36,7 @@ public sealed partial class MainWindow
         if (failed.Any) { ShowDeletionResult(AccountDeletionText.FailedTitle, failed.Text); return; }
         if (model.Server is { Length: > 0 } server && Uri.TryCreate(server, UriKind.Absolute, out _)) tokens.Clear(ServerOrigin.Parse(server));
         FileSessionTokenStore.DeleteAll(SettingsStore.UserDirectory);
+        access?.SignOut();
         model.SignOut();
         settingsStore.Save(settingsStore.Load() with { ServerUrl = null });
         if (settingsPage is not null) ShowConversation();

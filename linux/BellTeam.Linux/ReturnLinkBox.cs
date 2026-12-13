@@ -16,7 +16,7 @@ internal static class ReturnLinkBox
         var column = new StackPanel { Spacing = 6, Margin = new Thickness(0, 12, 0, 0) };
         column.Children.Add(Text(LinuxStrings.ReturnLinkBox_Label, 13, Ink));
         var box = new TextBox { PlaceholderText = LinuxStrings.ReturnLinkBox_Hint, FontSize = 14, TextWrapping = TextWrapping.NoWrap };
-        Avalonia.Automation.AutomationProperties.SetName(box, LinuxStrings.ReturnLinkBox_Hint);
+        Avalonia.Automation.AutomationProperties.SetName(box, LinuxStrings.ReturnLinkBox_Hint); Avalonia.Input.TextInput.TextInputOptions.SetContentType(box, Avalonia.Input.TextInput.TextInputContentType.Url); Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(box, false);
         var go = Capsule(LinuxStrings.ReturnLinkBox_Take, Fill, Ink, 12, 14, new Thickness(16, 10)); go.HorizontalAlignment = HorizontalAlignment.Left;
         var result = new StackPanel();
         go.Click += async (_, _) =>

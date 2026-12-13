@@ -27,6 +27,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
     private bool busy, confirmRecovery, choosingHandOver;
     private HandOverView? handOverView;
     private int? signedOut;
+    private DateTimeOffset handOverExpiry;
     private CancellationTokenSource? handOverAttempt;
     private TaskCompletionSource<bool>? confirmAddition;
 
@@ -62,7 +63,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         handOverAttempt = CancellationTokenSource.CreateLinkedTokenSource(token);
         return RunAsync(async () =>
         {
-            try { role = await operations!.HandOver!(provider, view => Dispatcher.UIThread.Post(() => { handOverView = view; Render(); }), handOverAttempt.Token); }
+            try { role = await operations!.HandOver!(provider, view => Dispatcher.UIThread.Post(() => { handOverView = view; handOverExpiry = DateTimeOffset.Now.AddMinutes(LocalForm.ListenMinutes); Render(); }), handOverAttempt.Token); }
             finally { handOverView = null; handOverAttempt.Dispose(); handOverAttempt = null; }
         });
     }
@@ -129,6 +130,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
             var qr = new QrView(view.Qr, 220) { HorizontalAlignment = HorizontalAlignment.Left };
             Avalonia.Automation.AutomationProperties.SetName(qr, LinuxStrings.DeviceRoleCard_Render_10);
             Children.Add(qr);
+            Children.Add(Text(LocalFormText.ValidUntil(handOverExpiry), 13, Muted));   // the same 10-minute line as the sign-in QR
             if (view.BoundCode is { } bound) Children.Add(ApprovalsWindow.BoundJoinCode(bound, ""));
             Children.Add(ReturnLinkBox.Create(view.Take));
             Children.Add(ActionButton(LinuxStrings.ApprovalsDetail_Answering_5, () => { handOverAttempt?.Cancel(); return Task.CompletedTask; }));
@@ -151,7 +153,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         {
             Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_13, 14, Ink));
             var input = new TextBox { PlaceholderText = LinuxStrings.DeviceRoleCard_Render_14, Text = code };
-            Avalonia.Automation.AutomationProperties.SetName(input, LinuxStrings.DeviceRoleCard_Render_14);
+            Avalonia.Automation.AutomationProperties.SetName(input, LinuxStrings.DeviceRoleCard_Render_14); Avalonia.Input.TextInput.TextInputOptions.SetContentType(input, Avalonia.Input.TextInput.TextInputContentType.Url); Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(input, false);
             input.TextChanged += (_, _) => code = input.Text ?? "";
             Children.Add(input);
             Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_16, () => RunAsync(async () =>
@@ -167,7 +169,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
                 if (signedOut is { } removed) Children.Add(Text(string.Format(LinuxStrings.DeviceRoleCard_SignedOutOthers, removed), 14, Muted));
             }
         }
-        if (busy) Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_17, 14, Muted));
+        if (busy && handOverView is null && confirmAddition is null) Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_17, 14, Muted));   // a wait for the person's own scan or tap is not a check
         if (error is not null) Children.Add(Banner(error));
     }
 

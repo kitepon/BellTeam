@@ -9,7 +9,7 @@ public sealed class StartupFlowTests
     private static MainWindow Open(FakeServer server, out LinuxWorkspace workspace)
     {
         workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
-        var window = new MainWindow(workspace, persistPlacement: false) { AutoRetry = false };
+        var window = new MainWindow(workspace, persistPlacement: false) { AutoRetry = false, AccountCheck = () => false };
         window.Show();
         return window;
     }

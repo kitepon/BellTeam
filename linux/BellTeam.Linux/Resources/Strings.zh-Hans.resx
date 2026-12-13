@@ -901,7 +901,6 @@
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>随时与你的团队相伴。</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>登录并开始</value></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>通过 Cloudflare Access 安全连接</value></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Linux 版暂不支持浏览器登录。</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>无法打开浏览器。{0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>找不到内置资料 {0}。</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>重新检查</value></data>
@@ -1141,4 +1140,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>显示并编辑命令</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>工作区</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>无法打开工作区: {0}</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
 </root>

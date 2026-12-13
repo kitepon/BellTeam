@@ -18,13 +18,13 @@ public sealed class ConversationRow : Button
     private readonly AvatarTile avatar = new() { Width = 57.6, Height = 57.6 };
     private readonly Ellipse presence = new() { Width = 9, Height = 9, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Stroke = Brushes.White, StrokeThickness = 2 };
     private readonly Run name = new() { FontSize = 16, FontWeight = FontWeight.SemiBold };
-    private readonly Run badge = new() { FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Violet };
+    private readonly Run badge = new() { FontSize = 12, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Violet };
     private readonly Run pinMark = new() { FontSize = 12 };
     private readonly MenuItem pin = new();
     private readonly ContextMenu menu = new();
-    private readonly TextBlock summary = new() { Foreground = BellTheme.Muted, FontSize = 11, LineHeight = 15, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
-    private readonly TextBlock seatLaunch = new() { Foreground = BellTheme.Red, FontSize = 11, LineHeight = 15, MaxLines = 2, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
-    private readonly TextBlock seatApproval = new() { Foreground = new SolidColorBrush(Color.FromRgb(184, 106, 0)), FontSize = 11, FontWeight = FontWeight.SemiBold, LineHeight = 15, Margin = new Thickness(0, 3, 0, 0) };
+    private readonly TextBlock summary = new() { Foreground = BellTheme.Muted, FontSize = 12, LineHeight = 15, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock seatLaunch = new() { Foreground = BellTheme.Red, FontSize = 12, LineHeight = 15, MaxLines = 2, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock seatApproval = new() { Foreground = new SolidColorBrush(Color.FromRgb(184, 106, 0)), FontSize = 12, FontWeight = FontWeight.SemiBold, LineHeight = 15, Margin = new Thickness(0, 3, 0, 0) };
     private CancellationTokenSource? pulse;
     public ConversationEntry Entry { get; private set; }
 

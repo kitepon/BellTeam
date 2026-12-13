@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>ほかの端末をサインアウト</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>ほかの端末 {0} 台をサインアウトしました。</value><comment>{0}: how many other devices the server removed (0 or more). Shown under the parent's sign-out-others button in the role card (DeviceRoleCard.Render). About 20 characters.</comment></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>使える親端末から引き継ぐ</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>機種変更で、今使っている親端末からこの端末へ親を移します。どちらでサインインしますか。</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>機種変更で、今使っている親端末からこの端末へ親を移します。どちらのアカウントでサインインしますか。</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>今の親端末で、このQRを読むか、参加コードを貼り付けて承認してください。</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>参加コードを出した端末を新しい親として登録します。</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>承認すると、この端末は親ではなくなり、子になります。</value></data>
@@ -901,7 +901,6 @@
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>いつでも、あなたのチームと。</value><comment> | sites: StartupViews.cs:232 LoginView: Text(17) | ja chars: 14</comment></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>ログインして始める</value><comment> | sites: StartupViews.cs:237 LoginView: Text(17) ; StartupViews.cs:240 LoginView: Bare() | ja chars: 9</comment></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Cloudflare Accessで安全に接続します</value><comment> | sites: StartupViews.cs:241 LoginView: Text(10) | ja chars: 26</comment></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>ブラウザーでのログインはLinux版ではまだ使えません。</value><comment> | sites: StartupViews.cs:221 NotAvailableText: - | ja chars: 28</comment></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>ブラウザーを開けませんでした。{0}</value><comment>{0} = error.Message;  | sites: StartupViews.cs:69 OpenUrl: failed() | ja chars: 18</comment></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>組み込みの資料 {0} が見つかりません。</value><comment>{0} = name;  | sites: StartupViews.cs:19 Open: new InvalidOperationException() | ja chars: 21</comment></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>再確認</value><comment> | sites: StartupViews.cs:129 PaywallView: Prominent() | ja chars: 3</comment></data>
@@ -1141,4 +1140,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>コマンドを表示して編集</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 11</comment></data>
   <data name="Workspace_Title" xml:space="preserve"><value>ワークスペース</value><comment> | sites: WorkspacePanel.cs / MainWindow (workspace-panel frame) | ja chars: 7</comment></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>ワークスペースを開けませんでした: {0}</value><comment>{0} = error text | sites: WorkspacePanel.cs OpenAsync | ja chars: 17</comment></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>読み取り専用で会話を見る・書き出す</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>このサーバーはCloudflare Accessのログインを求めていません。</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Accessのログインには https:// のサーバーアドレスが必要です。</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>ログインが完了しませんでした。もう一度お試しください。</value></data>
 </root>

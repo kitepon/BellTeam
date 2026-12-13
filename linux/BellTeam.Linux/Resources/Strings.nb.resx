@@ -901,7 +901,6 @@ Jeg vil sette opp dette</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Alltid sammen med teamet ditt.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Logg inn og kom i gang</value></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Kobler sikkert til med Cloudflare Access</value></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Nettleserpålogging er ennå ikke tilgjengelig i Linux-versjonen.</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Kunne ikke åpne nettleseren. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Fant ikke den innebygde ressursen {0}.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Sjekk igjen</value></data>
@@ -1141,4 +1140,8 @@ Jeg vil sette opp dette</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Vis og rediger kommando</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Arbeidsområde</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Kunne ikke åpne arbeidsområdet: {0}</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
 </root>

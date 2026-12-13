@@ -17,8 +17,8 @@ namespace BellTeam.Linux;
 /// <summary>Colors, shapes and small parts of the 工程表 window (screen-spec.md "Colors", "Card states"). Light only, like the rest of this app.</summary>
 internal static class LatticeLook
 {
-    public static readonly Color Ink = Color.FromRgb(0x21, 0x29, 0x3D), Muted = Color.FromRgb(0x78, 0x7D, 0x91), Line = Color.FromRgb(0xE5, 0xE3, 0xF0),
-        Violet = Color.FromRgb(0x61, 0x47, 0xD4), Red = Color.FromRgb(0xE0, 0x53, 0x3D), Done = Color.FromRgb(0x5E, 0x8F, 0x7E), Amber = Color.FromRgb(0xB8, 0x6E, 0x00), Slate = Color.FromRgb(0x4A, 0x5B, 0x70);
+    public static readonly Color Ink = Color.FromRgb(0x21, 0x29, 0x3D), Muted = Color.FromRgb(0x5A, 0x60, 0x75), Line = Color.FromRgb(0xE5, 0xE3, 0xF0),
+        Violet = Color.FromRgb(0x61, 0x47, 0xD4), Red = Color.FromRgb(0xC0, 0x43, 0x2E), Done = Color.FromRgb(0x4F, 0x7F, 0x6E), Amber = Color.FromRgb(0x9A, 0x5A, 0x00), Slate = Color.FromRgb(0x4A, 0x5B, 0x70);
     public static IBrush Brush(Color color, byte alpha = 255) => new ImmutableSolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B));
     public static Color Accent(string? color) => BellColors.Accent(color);
     // Linux has no system-wide "animations off" setting to read, so motion is on except for the render modes (screenshots are taken at a fixed clock).

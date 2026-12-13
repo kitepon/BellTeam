@@ -21,15 +21,14 @@ public sealed class LinuxAccountCard : StackPanel
     private DateTimeOffset expiry;     // when the QR stops being taken
     private bool busy, confirmingDelete;
     private readonly bool firstScreen;   // the gate of the first run (Approval Box's first screen is the model); the card in the settings keeps its own layout
-    private readonly string? preview;    // render scenes only: a QR to show without a live request
 
     // The account gate (first run) waits for this: true while an accepted period holds.
     public bool Entitled => paid is not null;
     public event Action? EntitledChanged;
 
-    public LinuxAccountCard(CancellationToken token, bool firstScreen = false, string? preview = null)
+    public LinuxAccountCard(CancellationToken token, bool firstScreen = false)
     {
-        this.token = token; this.firstScreen = firstScreen; this.preview = preview; Spacing = 0;
+        this.token = token; this.firstScreen = firstScreen; Spacing = 0;
         Reload(); Render();
         LinuxAccountStore.Foreground += OnForeground; token.Register(() => LinuxAccountStore.Foreground -= OnForeground);
     }
@@ -54,7 +53,7 @@ public sealed class LinuxAccountCard : StackPanel
         try
         {
             request = await local.MakeRequestAsync(provider, ct: attempt.Token, parentAppId: "dev.kitepon.bellbot"); expiry = DateTimeOffset.Now.AddMinutes(LocalForm.ListenMinutes); Render();
-            paid = await request.AwaitPaidAsync(attempt.Token); notice = LocalFormText.PaidOk;
+            var outcome = await request.AwaitOutcomeAsync(attempt.Token); LinuxAccountStore.KeepAdd(outcome); paid = outcome.Paid; notice = LocalFormText.PaidOk;
         }
         catch (OperationCanceledException) { }   // the person pressed やめる, or the screen closed
         catch (LoginBillingException error) when (error.Code == "signin_cancelled") { }   // the person's own choice says nothing
@@ -75,7 +74,7 @@ public sealed class LinuxAccountCard : StackPanel
     // The first screen while this device is not yet approved: before sign-in the name, the one line and the Owner's sentence with the two ways in; once a request is open the screen that waits for the parent device.
     private void RenderFirstScreen()
     {
-        if ((request?.Qr ?? preview) is { } qr) { Children.Add(QrScreen(qr, request?.Code ?? (preview is not null ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbj1:render-only-sample-not-a-real-code" : null))); return; }   // preview: render scenes only
+        if (request?.Qr is { } qr) { Children.Add(QrScreen(qr, request.Code)); return; }
         // The app's own portrait above the name, 88 px with rounded corners (Windows' first screen has the same tile).
         var icon = Round.Clip(new Image { Source = EmbeddedAsset.Icon(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; icon.Margin = new Thickness(0, 16, 0, 0);
         var name = Text(LocalFormText.AppName, 34, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)); name.HorizontalAlignment = HorizontalAlignment.Center;
@@ -90,6 +89,17 @@ public sealed class LinuxAccountCard : StackPanel
         if (busy && request is null && attempt is { } signing) { inner.Children.Add(Waiting(SignInText.Waiting)); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); inner.Children.Add(stop); }
         if (failure is not null) inner.Children.Add(Banner(failure));
         Children.Add(SettingsUi.Card(inner));
+        // F10: a device that still holds a sign-in (its period ended, or the parent signed it out) can leave: sign out, or delete the account (5.1.1(v)).
+        if (!busy && Local?.KeptSignIn() is not null)
+        {
+            Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); Reload(); Render(); return Task.CompletedTask; }, Look.Secondary));
+            RenderDelete();
+        }
+        // F5: Terms, Privacy and Support are readable before sign-in (Apple's first screen and Android's have them).
+        var links = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0) };
+        foreach (var (label, url) in new[] { (LinuxStrings.SettingsPages_About_Terms, SettingsWindow.TermsUrl), (LinuxStrings.SettingsPages_BillingPage_3, SettingsWindow.PrivacyPolicyUrl), (LinuxStrings.SettingsPages_BillingPage_4, SettingsWindow.SupportUrl) })
+        { var link = Capsule(label, Brushes.Transparent, Muted, 8, 13, new Thickness(0, 6)); link.FontWeight = FontWeight.Normal; link.Click += (_, _) => SettingsUi.OpenExternal(url, message => failure = message); links.Children.Add(link); }
+        Children.Add(links);
     }
 
     // The waiting screen: the title, the QR, how long it holds, the Owner's sentence, the way out (Approval Box 0.2.2's qr-screen; BellTeam has no 「この端末を親にする」).
@@ -102,7 +112,7 @@ public sealed class LinuxAccountCard : StackPanel
         column.Children.Add(Waiting(LocalFormText.ValidUntil(request is null ? DateTimeOffset.Now.AddMinutes(LocalForm.ListenMinutes) : expiry)));
         column.Children.Add(Text(LocalFormText.Qr, 14, Ink, null, new Thickness(0, 6, 0, 0)));
         if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) column.Children.Add(join);
-        if (Local is { } taking) column.Children.Add(ReturnLinkBox.Create(async text => { try { return (await taking.TakeAsync(text)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
+        if (Local is { } taking) column.Children.Add(ReturnLinkBox.Create(async text => { try { var taken = await taking.TakeAsync(text); LinuxAccountStore.KeepAdd(taken); return taken.Refused; } catch (LoginBillingException error) { return error.Code; } }));
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         column.Children.Add(stop);
         return column;
@@ -148,7 +158,7 @@ public sealed class LinuxAccountCard : StackPanel
         var guidance = Text(LocalFormText.Qr, 14, Ink); guidance.TextAlignment = TextAlignment.Center; block.Children.Add(guidance);
         if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) block.Children.Add(join);
         block.Children.Add(Waiting(LocalFormText.WaitingUntil(expiry)));
-        if (Local is { } taking) block.Children.Add(ReturnLinkBox.Create(async text => { try { return (await taking.TakeAsync(text)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
+        if (Local is { } taking) block.Children.Add(ReturnLinkBox.Create(async text => { try { var taken = await taking.TakeAsync(text); LinuxAccountStore.KeepAdd(taken); return taken.Refused; } catch (LoginBillingException error) { return error.Code; } }));
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10));
         stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         block.Children.Add(stop);

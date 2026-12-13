@@ -901,7 +901,6 @@ Das möchte ich einrichten</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Immer mit Ihrem Team.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Anmelden und loslegen</value></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Mit Cloudflare Access sicher verbinden</value></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Browser-Anmeldung ist unter Linux noch nicht verfügbar.</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Browser konnte nicht geöffnet werden. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Die integrierte Ressource {0} wurde nicht gefunden.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Erneut prüfen</value></data>
@@ -1141,4 +1140,8 @@ Das möchte ich einrichten</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Befehl anzeigen und bearbeiten</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Workspace</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Workspace konnte nicht geöffnet werden: {0}</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
 </root>

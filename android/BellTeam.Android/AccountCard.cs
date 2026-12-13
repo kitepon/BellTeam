@@ -26,7 +26,6 @@ public sealed class AccountCard : StackPanel
     private DateTimeOffset expiry;     // when the QR stops being taken
     private bool busy, confirmingDelete;
     private readonly bool firstScreen;   // the gate of the first run (Approval Box's first screen is the model); the card in the settings keeps its own layout
-    private readonly string? preview;    // debug render only: "" = the first screen, a QR = the waiting screen, both without asking Play or opening a request
 
     private ApprovePanel? approve;
 
@@ -34,11 +33,11 @@ public sealed class AccountCard : StackPanel
     public bool Entitled => owned || paid is not null;
     public event Action? EntitledChanged;
 
-    public AccountCard(CancellationToken token, bool firstScreen = false, string? preview = null)
+    public AccountCard(CancellationToken token, bool firstScreen = false)
     {
-        this.token = token; this.firstScreen = firstScreen; this.preview = preview; Spacing = 0;
+        this.token = token; this.firstScreen = firstScreen; Spacing = 0;
         Render();
-        if (preview is null) _ = ReloadAsync();
+        _ = ReloadAsync();
         AccountStore.Foreground += OnForeground; token.Register(() => AccountStore.Foreground -= OnForeground);
     }
 
@@ -127,7 +126,7 @@ public sealed class AccountCard : StackPanel
     // The first screen while this phone is not yet approved: before sign-in the name, the one line and the Owner's sentence with the two ways in (and the purchase, which only a phone can make); once a request is open the screen that waits for the parent device.
     private void RenderFirstScreen()
     {
-        if ((request?.Qr ?? (preview is { Length: > 0 } ? preview : null)) is { } qr) { Children.Add(QrScreen(qr, request is { } open ? Bound(open) : _ => Task.FromResult("https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbc1:render-only-sample-not-a-real-code"))); return; }   // preview: render scenes only
+        if (request is { Qr: { } qr } open) { Children.Add(QrScreen(qr, Bound(open))); return; }
         // The app's own portrait above the name, 88 px with rounded corners (Windows' first screen has the same tile).
         var icon = Round.Clip(new Image { Source = EmbeddedAsset.Icon(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; icon.Margin = new Thickness(0, 16, 0, 0);
         var name = Text(LocalFormText.AppName, 34, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)); name.HorizontalAlignment = HorizontalAlignment.Center;
@@ -140,6 +139,12 @@ public sealed class AccountCard : StackPanel
         if (busy && attempt is { } signing) { var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); inner.Children.Add(stop); }
         if (failure is not null) inner.Children.Add(Banner(failure));   // 1.73: the error stays in the card, under the buttons
         Children.Add(SettingsUi.Card(inner));
+        // F10: a device that still holds a sign-in (its period ended, or the parent signed it out) can leave: sign out, or delete the account (5.1.1(v)).
+        if (!busy && Local?.KeptSignIn() is not null)
+        {
+            Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); Render(); return Task.CompletedTask; }, Look.Secondary));
+            RenderDelete();
+        }
     }
 
     private static Control Progress(string words)
@@ -157,7 +162,9 @@ public sealed class AccountCard : StackPanel
         {
             yield return Way(LocalFormText.StartHere, ParentAsync, Look.Primary, stretch);   // contract 1.74: the two choices only; the purchase opens Play's own sheet in one tap
             if (product is { } shown && shown.Offers.SelectMany(offer => offer.Phases).FirstOrDefault(phase => phase.PriceMicros == 0) is { } free && StoreAccountText.FreeFirst(free.BillingPeriod) is { } freeLine)
-                yield return Text(freeLine, 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 0));   // contract 1.75 layer 1: the free-period line sits between button 1 and button 2; one line from the Play offer's own free phase
+                yield return Text(freeLine, 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 0));
+            else if (product?.Offers.FirstOrDefault()?.Phases.LastOrDefault(phase => phase.PriceMicros > 0) is { } paid)
+                yield return Text(StoreAccountText.Buy(paid.FormattedPrice, paid.BillingPeriod), 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 0));   // F12: no free phase (a returning subscriber): the price and period still show before Play's sheet   // contract 1.75 layer 1: the free-period line sits between button 1 and button 2; one line from the Play offer's own free phase
             yield return Way(LocalFormText.JoinFromOther, () => { joining = true; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
             yield return Text(AndroidStrings.AccountCard_Footnote, 12, Muted, null, new Thickness(0, 12, 0, 0));   // contract 1.74: two lines at most, then the terms and the privacy policy
             yield return Links();
@@ -172,7 +179,7 @@ public sealed class AccountCard : StackPanel
     private static Control Links()
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
-        foreach (var (label, url) in new[] { (AndroidStrings.PhoneSettingsPage_About_Terms, SettingsWindow.TermsUrl), (AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl) })
+        foreach (var (label, url) in new[] { (AndroidStrings.PhoneSettingsPage_About_Terms, SettingsWindow.TermsUrl), (AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl), (LinuxStrings.SettingsPages_BillingPage_4, SettingsWindow.SupportUrl) })
         {
             var link = Capsule(label, Brushes.Transparent, Muted, 8, 12, new Thickness(0, 6)); link.FontWeight = FontWeight.Normal; link.Click += (_, _) => ExternalLink.Launch(new Uri(url)); row.Children.Add(link);
         }

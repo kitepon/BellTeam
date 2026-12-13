@@ -901,7 +901,6 @@
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>언제나, 당신의 팀과 함께.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>로그인하여 시작</value></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Cloudflare Access로 안전하게 연결합니다</value></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>브라우저 로그인은 Linux 버전에서 아직 사용할 수 없습니다.</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>브라우저를 열지 못했습니다. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>내장 자료 {0}을(를) 찾을 수 없습니다.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>다시 확인</value></data>
@@ -1141,4 +1140,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>명령어를 표시하고 편집</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>워크스페이스</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>워크스페이스를 열지 못했습니다: {0}</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
 </root>

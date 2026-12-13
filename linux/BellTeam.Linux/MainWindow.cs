@@ -19,6 +19,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private readonly LinuxWorkspace model;
     private readonly SettingsStore settingsStore;
     private readonly ISessionTokenStore tokens;
+    private readonly DesktopAccessSession? access;
     private readonly DesktopNotifications? notifications;
     private StartupPhase startup = StartupPhase.Ready;
     private int connectGeneration;
@@ -89,8 +90,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
 
     // ---- status band, startup, overlays ----
     private readonly Border errorStrip = new() { Background = BellTheme.BandFill, Padding = new Thickness(8), IsVisible = false };
-    private readonly TextBlock connectionError = new() { TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = BellTheme.Red, TextWrapping = TextWrapping.Wrap, FontSize = 10 };
-    private readonly TextBlock actionError = new() { TextAlignment = TextAlignment.Center, Foreground = BellTheme.Red, TextWrapping = TextWrapping.Wrap, FontSize = 10 };
+    private readonly TextBlock connectionError = new() { TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = BellTheme.Red, TextWrapping = TextWrapping.Wrap, FontSize = 12 };
+    private readonly TextBlock actionError = new() { TextAlignment = TextAlignment.Center, Foreground = BellTheme.Red, TextWrapping = TextWrapping.Wrap, FontSize = 12 };
     private readonly Button reconnect, changeServer;
     private readonly Border startupHost = new() { IsVisible = false };
     private readonly Grid deletedLayer = new() { Background = new SolidColorBrush(Color.Parse("#66000000")), IsVisible = false };
@@ -106,9 +107,9 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     // The open settings page (hosted content of a never-shown EditorWindow) and its notification switch; the notification delivery port supplies its own switch.
     private SettingsWindow? settingsPage;
 
-    public MainWindow(LinuxWorkspace model, bool persistPlacement = true, SettingsStore? settings = null, DesktopNotifications? notifications = null, ISessionTokenStore? tokens = null)
+    public MainWindow(LinuxWorkspace model, bool persistPlacement = true, SettingsStore? settings = null, DesktopNotifications? notifications = null, ISessionTokenStore? tokens = null, DesktopAccessSession? access = null)
     {
-        this.tokens = tokens ?? new MemorySessionTokenStore(); this.model = model; settingsStore = settings ?? new SettingsStore(SettingsStore.UserDirectory); this.notifications = notifications;
+        this.access = access; this.tokens = tokens ?? new MemorySessionTokenStore(); this.model = model; settingsStore = settings ?? new SettingsStore(SettingsStore.UserDirectory); this.notifications = notifications;
         model.ThisPc = new NoThisPc(); // 16c reads the Windows OpenSSH host-key path
         Title = "BellTeam"; Width = 1280; Height = 820; MinWidth = 900; MinHeight = 640;
         Icon = new WindowIcon(EmbeddedAsset.Open("BellTeam.png"));
@@ -122,7 +123,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         attach = CircleOrFlat(Icons.Paperclip, 22, BellTheme.Violet, LinuxStrings.MainWindow_MainWindow_2, AttachAsync, LinuxStrings.MainWindow_MainWindow_3);
         stopCurrent = Circle(BellTheme.Red, LinuxStrings.MainWindow_MainWindow_4, () => _ = model.StopCurrentAsync(), LinuxStrings.MainWindow_MainWindow_4);
         stopCurrent.Content = new Border { Width = 13, Height = 13, CornerRadius = new CornerRadius(2.5), Background = Brushes.White };
-        send = Circle(BellTheme.Violet, LinuxStrings.MainWindow_MainWindow_6, () => _ = model.SendAsync(), LinuxStrings.MainWindow_MainWindow_7); send.Content = Icons.Draw(Icons.Send, 20, Brushes.White, thickness: 2.4);
+        send = Circle(BellTheme.Violet, LinuxStrings.MainWindow_MainWindow_6, () => { if (!readOnly) _ = model.SendAsync(); }, LinuxStrings.MainWindow_MainWindow_7); send.Content = Icons.Draw(Icons.Send, 20, Brushes.White, thickness: 2.4);
         replyTarget = new ReplyTargetButton(model);
         reconnect = StripButton(LinuxStrings.MainWindow_MainWindow_8, () => { if (model.Server.Length != 0) { ShowConversation(); _ = ConnectAsync(model.Server); } });
         changeServer = StripButton(LinuxStrings.MainWindow_MainWindow_9, OpenConnectionSettings);
@@ -136,6 +137,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         // The separate windows read through this workspace, so they end with the main window.
         Closed += (_, _) => { _ = approvalBox?.DisposeAsync(); CancelStartupRetry(); CloseGallery(); CloseSheet(); CloseMemberWindows(); LatticeWindow.Current?.Close(); WorkGraphWindow.Current?.Close(); ApprovalsWindow.Current?.Close(); approvals.Dispose(); (startupHost.Child as IDisposable)?.Dispose(); };
         // Mac scenePhase .active: coming back to the window reads the goals again.
+        LinuxAccountStore.Revoked += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = StartAfterAccountAsync(model.Server, forceGate: true));
         Activated += (_, _) => { goalPill.Reload(); (pageArea.Child as GoalsPage)?.Reload(); LinuxAccountStore.NoteForeground(); };
         if (persistPlacement) RestorePlacement();
     }
@@ -158,7 +160,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     }
     private static Button StripButton(string text, Action click)
     {
-        var button = new Button { Classes = { "plain" }, Content = text, Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(10, 2), FontSize = 11, FontWeight = FontWeight.Normal, Background = Brushes.White, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), Foreground = BellTheme.Violet, IsVisible = false };
+        var button = new Button { Classes = { "plain" }, Content = text, Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(10, 2), FontSize = 12, FontWeight = FontWeight.Normal, Background = Brushes.White, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), Foreground = BellTheme.Violet, IsVisible = false };
         AutomationProperties.SetName(button, text); button.Click += (_, _) => click(); return button;
     }
 
@@ -601,7 +603,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private void ComposerKeyDown(object? sender, KeyEventArgs e)
     {
         // Enter alone sends; Shift+Enter keeps the new line. A conversion confirmed in the IME never reaches this key handler.
-        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None) { e.Handled = true; _ = model.SendAsync(); }
+        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None) { e.Handled = true; if (!readOnly) _ = model.SendAsync(); }
         else if (e.Key == Key.V && e.KeyModifiers == KeyModifiers.Control) { e.Handled = true; _ = PasteAsync(); }
     }
     // A pasted image or image file becomes an attachment; anything else pastes as text.
@@ -712,7 +714,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     {
         if (!model.Connected || !LeavePage()) return;
         INotificationSwitch toggle = (INotificationSwitch?)notifications ?? new StoredNotificationSwitch(settingsStore);
-        var editor = new SettingsWindow(model, OpenConnectionSettings, toggle, async () => { var end = HomeSessionEnd.Begin(model, tokens); ShowConversation(); if (await end.EndAsync()) model.SignOut(); });
+        var editor = new SettingsWindow(model, OpenConnectionSettings, toggle, async () => { var end = HomeSessionEnd.Begin(model, tokens); ShowConversation(); if (await end.EndAsync()) { access?.SignOut(); model.SignOut(); } });
         model.ReturnToProfile();
         settingsPage = editor; pageArea.Child = editor.AsPage(ShowConversation); pageArea.IsVisible = true; conversationArea.IsVisible = false; UpdateCorner();
         PageReady = editor.InitializeAsync(page);
@@ -752,9 +754,17 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     // a485: a server that enforces app sessions is answered by its own login (the code screen); a server without them keeps today's view. A refused stored token is gone for good.
     private Control SignInView()
     {
-        if (!model.SessionLoginRequired) return new LoginView(OpenConnectionSettings);
+        if (!model.SessionLoginRequired) return new LoginView(OpenConnectionSettings, SignInAccessAsync);
         var origin = ServerOrigin.Parse(model.Server); tokens.Clear(origin);
         return new ConnectView(new BellApi(origin), origin, tokens, () => _ = ConnectAsync(model.Server), OpenConnectionSettings);
+    }
+    // F11: Cloudflare Access sign-in in the system browser; a failure comes back as the sentence for the login screen, success connects again.
+    private async Task<string?> SignInAccessAsync()
+    {
+        if (access is null) return LinuxStrings.AccessLogin_Failed;
+        try { await access.LoginAsync(ServerOrigin.Parse(model.Server), url => { ExternalLink.Launch(url); return Task.CompletedTask; }, CancellationToken.None); }
+        catch (Exception error) { return error.Message; }
+        _ = ConnectAsync(model.Server); return null;
     }
     private void RouteToLogin()
     {
@@ -809,7 +819,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         if (route != StartupPhase.Failure) startupAttempt = 0;
         switch (route)
         {
-            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); await FinishEntryAsync(setup!); break;
+            case StartupPhase.Ready when !readOnly && AccountCheck(): ShowAccountGate(model.Server); break;
+            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); composer.IsReadOnly = readOnly; _ = SyncRoleAsync(); await FinishEntryAsync(setup!); break;
             case StartupPhase.Onboarding: ShowStartup(StartupPhase.Onboarding, setup: setup); break;
             case StartupPhase.SignIn: ShowStartup(StartupPhase.SignIn); break;
             case StartupPhase.Paywall: ShowStartup(StartupPhase.Paywall); break;
@@ -839,6 +850,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         try { await model.ReconnectAsync(); await EnterAsync(generation, ready); }
         finally { if (generation == connectGeneration) connecting = false; }
     }
+    // Contract 1.75 11.12: the kept add and the revocation check go out on the authenticated connection; a failure is shown by the Settings role card, which runs the same read.
+    private async Task SyncRoleAsync() { try { await LinuxAccountStore.SyncAsync(model.Management.Api.Origin, CancellationToken.None); } catch (Exception) { } }
     private async Task FinishEntryAsync(SetupState setup)
     {
         try

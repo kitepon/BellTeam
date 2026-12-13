@@ -44,9 +44,9 @@ public sealed class QrGuidanceTests
         Assert.Equal(BellTeam.Core.LocalFormText.FirstSignInChildOnly, ((TextBlock)inner.Children[0]).Text);
         Assert.Equal([BellTeam.Core.SignInText.Apple, BellTeam.Core.SignInText.Google], inner.Children.OfType<Button>().Select(button => (string)button.Content!).ToList());
 
-        var screen = (StackPanel)new LinuxAccountCard(CancellationToken.None, firstScreen: true, "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:test").Children.Single();
+        var screen = (StackPanel)new LinuxAccountCard(CancellationToken.None, firstScreen: true).QrScreen("https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:test", "test-join-code");
         var parts = screen.Children.Select(child => child switch { TextBlock text => text.Text, QrView => "qr", Button => "button", _ => "row" }).ToList();
-        Assert.Equal([BellTeam.Core.LocalFormText.WaitingTitle, "qr", "row", BellTeam.Core.LocalFormText.Qr, "row", "row", "button"], parts);   // the rows: the render scene's sample join code, then the paste box (F11)
+        Assert.Equal([BellTeam.Core.LocalFormText.WaitingTitle, "qr", "row", BellTeam.Core.LocalFormText.Qr, "row", "row", "button"], parts);   // the rows: the join code, then the paste box (F11)
         return Task.CompletedTask;
     });
 

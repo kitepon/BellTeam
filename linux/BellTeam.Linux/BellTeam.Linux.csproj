@@ -15,6 +15,7 @@
     <EmbeddedResource Include="../../docs/server-installation.en.md" LogicalName="server-installation.en.md" />
     <EmbeddedResource Include="../../services/subscriptions/product.json" LogicalName="product.json" />
     <InternalsVisibleTo Include="BellTeam.Linux.Tests" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <ProjectReference Include="../../windows/BellTeam.Core/BellTeam.Core.csproj" />
     <!-- The 決裁箱 reads through the Approval Box client component (client-v0.5; .NET form, Indivilia): /v1 and the peer channel behind one object. Its native engine (libdatachannel) is the host's: linux/native/README.md (x64 only). -->
     <PackageReference Include="Kitepon.ApprovalBox.Client" Version="0.9.0" />
@@ -25,7 +26,7 @@
     <PackageReference Include="Avalonia.Headless" Version="12.1.6" />
     <PackageReference Include="Markdig" Version="1.4.0" />
     <!-- a540 (contract 1.36, the local form): Google sign-in on this PC, the request QR and the check of the phone's reply, through the library's desktop part. 0.21.1 (contract 1.48, with Apple's web sign-in) is accepted by Mint. -->
-    <PackageReference Include="Kitepon.LoginBilling.Desktop" Version="0.31.2" />
+    <PackageReference Include="Kitepon.LoginBilling.Desktop" Version="0.31.4" />
     <!-- The library gives the QR text only (LocalRequest.Qr); this pure managed encoder (MIT) draws it. Android uses the same one. -->
     <PackageReference Include="QRCoder" Version="1.6.0" />
     <!-- Avalonia brings the same version; it is referenced explicitly because the notification sink uses it directly. -->

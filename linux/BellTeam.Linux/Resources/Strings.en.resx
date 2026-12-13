@@ -173,7 +173,7 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Sign Out Other Devices</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Signed out {0} other devices.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Transfer from current parent device</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Move the parent role from your current device to this one. Which device will you sign in on?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Move the parent role from your current device to this one. Which account will you sign in with?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>On your current parent device, scan this QR or paste the Join Code to approve.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Register the device that generated the Join Code as the new parent device.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Once approved, this device will become a child instead of the parent.</value></data>
@@ -901,7 +901,6 @@ I want to set this up</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Your team, always with you.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Sign In to Start</value></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Connect securely with Cloudflare Access</value></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Browser sign-in is not yet available on Linux.</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Could not open the browser. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Built-in resource {0} was not found.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Check Again</value></data>
@@ -1141,4 +1140,8 @@ I want to set this up</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Show and Edit Command</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Workspace</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Could not open Workspace: {0}</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
 </root>

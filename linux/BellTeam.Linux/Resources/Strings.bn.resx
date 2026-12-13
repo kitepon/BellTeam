@@ -901,7 +901,6 @@
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>সব সময়, আপনার টিমের সঙ্গে।</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>লগইন করে শুরু করুন</value></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Cloudflare Access দিয়ে নিরাপদে সংযোগ করুন</value></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>ব্রাউজার লগইন এখনও Linux সংস্করণে নেই।</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>ব্রাউজার খোলা যায়নি।{0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>অন্তর্ভুক্ত রিসোর্স {0} পাওয়া যায়নি।</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>আবার যাচাই</value></data>
@@ -1141,4 +1140,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>কমান্ড দেখুন ও সম্পাদনা করুন</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>ওয়ার্কস্পেস</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>ওয়ার্কস্পেস খোলা যায়নি: {0}</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
 </root>

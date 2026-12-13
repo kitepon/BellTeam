@@ -901,7 +901,6 @@ To želim nastaviti</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Vedno z vašo ekipo.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Prijava za začetek</value></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Varna povezava prek Cloudflare Access</value></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Prijava v brskalniku v različici za Linux še ni na voljo.</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Brskalnika ni bilo mogoče odpreti. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Vgrajenega gradiva {0} ni mogoče najti.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Preveri znova</value></data>
@@ -1141,4 +1140,8 @@ To želim nastaviti</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Prikaži in uredi ukaz</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Delovni prostor</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Delovnega prostora ni bilo mogoče odpreti: {0}</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
 </root>
