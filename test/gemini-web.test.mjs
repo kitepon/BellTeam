@@ -1,0 +1,305 @@
+import assert from 'node:assert/strict'
+import { mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { spawn } from 'node:child_process'
+import test from 'node:test'
+import { createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+import { bindRatchet } from '../src/gemini-web/assemble.mjs'
+
+// A stand-in for the seat runner: runs the command locally (the real one is runtime seat-process, as the seat user).
+const localRun = (command, args = [], { input } = {}) => new Promise(resolve => {
+  const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] })
+  let stdout = '', stderr = ''
+  child.stdout.on('data', c => { stdout += c }); child.stderr.on('data', c => { stderr += c })
+  child.on('error', e => resolve({ stdout, stderr: e.message, code: -1 }))
+  child.on('close', code => resolve({ stdout, stderr, code }))
+  child.stdin.on('error', () => {}); child.stdin.end(input)
+})
+const fakePage = (replies, { login = false } = {}) => {
+  const sent = []
+  return { sent, stopped: false, open: async url => url ?? 'https://gemini.google.com/app/new', url: () => 'https://gemini.google.com/app/abc',
+    loginRequired: async () => login, send: async (text, images) => { sent.push({ text, images }) }, awaitReply: async () => replies.shift(), stop: async function () { this.stopped = true } }
+}
+const mk = async (page, backend) => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const store = createSessionStore(() => dir, () => localRun)
+  const hub = createToolHub([backend ?? { names: () => ['echo'], call: async (_, a) => 'got ' + a.x }])
+  return { dir, store, driver: createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub }) }) }
+}
+
+test('parseMcpCalls reads blocks, flags bare json and invalid blocks', () => {
+  assert.deepEqual(parseMcpCalls('a <mcp_call>{"tool":"x","arguments":{"y":1}}</mcp_call>').calls, [{ tool: 'x', arguments: { y: 1 } }])
+  assert.equal(parseMcpCalls('```json\n{"tool":"x"}\n```').bare, true)
+  assert.equal(parseMcpCalls('<mcp_call>nope</mcp_call>').invalid, 1)
+  assert.deepEqual(parseMcpCalls('plain'), { calls: [], bare: false, invalid: 0 })
+})
+
+test('turn loops tool results back until a final answer and saves the chat URL', async () => {
+  const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call>', 'final'])
+  const { driver, store } = await mk(page)
+  const r = await driver.run({ botId: 'b', text: 'hi', launchContext: 'CTX' })
+  assert.deepEqual(r, { state: 'done', text: 'final' })
+  assert.match(page.sent[0].text, /CTX/u); assert.match(page.sent[1].text, /got 1/u)
+  assert.equal((await store.load('b')).chatUrl, 'https://gemini.google.com/app/abc')
+})
+
+test('login page ends the turn as awaiting_login without sending', async () => {
+  const page = fakePage([], { login: true })
+  const { driver } = await mk(page)
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'hi' }), { state: 'awaiting_login' })
+  assert.equal(page.sent.length, 0)
+})
+
+test('a bare tool block is repaired once, then accepted as final', async () => {
+  const page = fakePage(['```json\n{"tool":"echo"}\n```', 'ok'])
+  const { driver } = await mk(page)
+  assert.equal((await driver.run({ botId: 'b', text: 'hi' })).text, 'ok')
+  assert.match(page.sent[1].text, /mcp_call/u)
+})
+
+test('stop drops tool calls and presses the page stop button', async () => {
+  const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{}}</mcp_call>'])
+  let called = false
+  const { driver } = await mk(page, { names: () => ['echo'], call: async () => { called = true; return 'x' } })
+  const origAwait = page.awaitReply
+  page.awaitReply = async () => { const p = driver.stop('b'); const r = await origAwait(); await p; return r }
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'hi' }), { state: 'stopped' })
+  assert.equal(called, false); assert.equal(page.stopped, true)
+})
+
+test('seat port: ready/watch, login wait, abort and success map to execution codes', async () => {
+  const events = []
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const run = async (driverResult, opts = {}) => {
+    const port = createGeminiWebSeatPort({ driver: { run: async () => driverResult, stop: async () => { stopped = true } }, instructions: async () => 'CTX' })
+    port.watch(e => events.push(e))
+    return { port, result: await port.run({ botId: 'b', text: 'hi', projectRoot: dir, ...opts }).catch(e => e.code ?? e) }
+  }
+  let stopped = false
+  const a = await run({ state: 'awaiting_login' })
+  assert.equal(a.result, 'GEMINI_WEB_AUTH_REQUIRED'); assert.equal(a.port.ready('b').state, 'login_required')
+  a.port.loginDone('b'); assert.deepEqual(events.map(e => e.state), ['login_required', 'ready']); assert.equal(a.port.ready('b').notice, null)
+  assert.equal((await run({ state: 'stopped' })).result, 'ABORT_ERR')
+  const e2 = []
+  const ok = createGeminiWebSeatPort({ driver: { run: async () => ({ state: 'done', text: 'T' }), stop: async () => {} }, instructions: async () => 'CTX' })
+  assert.deepEqual(await ok.run({ botId: 'b', text: 'x', emit: e => e2.push(e) }), { text: 'T' }); assert.deepEqual(e2, [{ kind: 'text', text: 'T' }])
+  const ac = new AbortController(); ac.abort()
+  await assert.rejects(ok.run({ botId: 'b', text: 'x', signal: ac.signal }), { code: 'ABORT_ERR' })
+})
+
+test('gemini page: send reports the missing selector; awaitReply waits until the text settles; login host is detected', async () => {
+  const seq = []
+  const cdp = { send: async (method, p) => {
+    if (method !== 'Runtime.evaluate') return {}
+    const e = p.expression
+    if (e === 'location.hostname') return { result: { value: seq.host ?? 'gemini.google.com' } }
+    if (e.includes('const input')) return { result: { value: seq.send ?? 'ok' } }
+    if (e.includes('querySelectorAll') && e.trim().endsWith('.length')) return { result: { value: seq.base ?? 0 } }
+    if (e.includes('querySelectorAll')) { const n = seq.shift(); return { result: { value: n } } }
+    return { result: { value: 'complete' } }
+  } }
+  let done = 0
+  const page = createGeminiPage({ cdp, onLoginDone: () => done++, pollMs: 1, settleMs: 5 })
+  seq.send = 'send'
+  await assert.rejects(page.send('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
+  seq.send = 'ok'; await page.send('x', ['aGk='])
+  seq.push({ count: 1, text: 'a', busy: true }, { count: 1, text: 'ab', busy: true }, { count: 1, text: 'ab', busy: false })
+  seq.push(...Array(20).fill({ count: 1, text: 'ab', busy: false }))
+  assert.equal(await page.awaitReply(), 'ab')
+  assert.equal(await page.loginRequired(), false); assert.equal(done, 1)
+  seq.host = 'accounts.google.com'; assert.equal(await page.loginRequired(), true)
+})
+
+test('seat fs bash: command-denial check runs before exec, noteCommand after, reads are noted', async () => {
+  const ran = [], noted = [], reads = []
+  const fs = createSeatFs({ cwd: '/tmp', run: async (_c, a) => { ran.push(a[1]); return { code: 0, stdout: 'ok', stderr: '' } },
+    commandIssue: command => (/push origin main/u.test(command) ? 'bellteam: [no-direct-push-main] no' : null),
+    noteCommand: c => noted.push(c), noteRead: t => reads.push(t) })
+  assert.equal(await fs.call('bash', { command: 'git push origin main' }), 'bellteam: [no-direct-push-main] no')
+  assert.deepEqual(ran, []); assert.deepEqual(noted, [])
+  assert.equal(await fs.call('bash', { command: 'gh pr list' }), 'ok')
+  assert.deepEqual(ran, ['gh pr list']); assert.deepEqual(noted, ['gh pr list']); assert.equal(reads.length, 2)
+})
+
+test('bindRatchet: the seat id is the Ratchet session; release is denied until gh pr list was noted for that seat', async () => {
+  const ledger = new Set()
+  const r = {
+    commandIssue: (command, _cwd, seen) => (/release create/u.test(command) && !seen() ? 'bellteam: [release-pr-sweep] run gh pr list' : null),
+    noteCommand: (sid, command) => { if (/pr list/u.test(command)) ledger.add(sid + ':gh-pr-list') },
+    readNoted: (sid, id) => ledger.has(sid + ':' + id), noteReads: (sid, text) => ledger.add(sid + ':read:' + text), diagramIssue: (_f, check) => (check('m') ? null : 'read the README first'),
+  }
+  const a = bindRatchet(r, 'bot-a'), b = bindRatchet(r, 'bot-b')
+  assert.match(a.commandIssue('gh release create v1', '/x'), /release-pr-sweep/u)
+  a.noteCommand('gh pr list --state open')
+  assert.equal(a.commandIssue('gh release create v1', '/x'), null)
+  assert.match(b.commandIssue('gh release create v1', '/x'), /release-pr-sweep/u)
+  assert.match(a.diagramIssue('/x/src/a.mjs'), /README/u)
+  assert.deepEqual(bindRatchet({}, 'x'), { diagramIssue: undefined, commandIssue: undefined, noteCommand: undefined, noteRead: undefined })
+})
+
+test('emit keys match execution: tool_use {id,name,input} and tool_result {id,output}, one unique id per call', async () => {
+  const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call><mcp_call>{"tool":"echo","arguments":{"x":"2"}}</mcp_call>', 'final'])
+  const { driver } = await mk(page)
+  const events = []
+  await driver.run({ botId: 'b', text: 'hi', emit: e => events.push(e) })
+  const uses = events.filter(e => e.kind === 'tool_use'), results = events.filter(e => e.kind === 'tool_result')
+  assert.deepEqual(uses.map(e => Object.keys(e).sort()), [['id', 'input', 'kind', 'name'], ['id', 'input', 'kind', 'name']])
+  assert.deepEqual(results.map(e => Object.keys(e).sort()), [['id', 'kind', 'output'], ['id', 'kind', 'output']])
+  assert.equal(new Set(uses.map(e => e.id)).size, 2)
+  assert.deepEqual(results.map(e => e.id).sort(), uses.map(e => e.id).sort())
+  assert.equal(uses[0].name, 'echo'); assert.deepEqual(uses[0].input, { x: '1' }); assert.equal(results[0].output, 'got 1')
+})
+
+test('first prompt carries the mcp_call format and expand_tools; expand_tools returns description and schema from backends and SeatFs', async () => {
+  const fs = createSeatFs({ cwd: '/tmp', run: localRun })
+  const mcp = { names: () => ['sendmessage'], describe: () => [{ name: 'sendmessage', description: 'send', inputSchema: { type: 'object' } }], call: async () => 'x' }
+  const hub = createToolHub([mcp, fsBackend(fs)])
+  const page = fakePage(['<mcp_call>{"tool":"expand_tools","arguments":{"names":["sendmessage","read_file","nope"]}}</mcp_call>', 'final'])
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const driver = createDriver({ acquire: async () => page, store: createSessionStore(() => dir, () => localRun), hubFor: async () => ({ hub }) })
+  await driver.run({ botId: 'b', text: 'hi', launchContext: 'CTX' })
+  assert.match(page.sent[0].text, /<mcp_call>\{"tool":"名前","arguments":\{\.\.\.\}\}<\/mcp_call>/u)
+  assert.match(page.sent[0].text, /expand_tools/u); assert.match(page.sent[0].text, /sendmessage, .*expand_tools, new_chat/u)
+  const out = await hub.call('expand_tools', { names: ['sendmessage', 'read_file', 'nope'] })
+  assert.deepEqual(out[0], { name: 'sendmessage', description: 'send', inputSchema: { type: 'object' } })
+  assert.equal(out[1].name, 'read_file'); assert.equal(out[1].inputSchema.required[0], 'path'); assert.match(out[1].description, /行番号/u)
+  assert.equal(out[2].error, 'unknown tool')
+  assert.match(page.sent[1].text, /read_file/u)
+})
+
+test('an image from read_image is pasted on the next send only, not on later iterations', async () => {
+  const page = fakePage(['<mcp_call>{"tool":"pic","arguments":{}}</mcp_call>', '<mcp_call>{"tool":"echo","arguments":{"x":"2"}}</mcp_call>', '<mcp_call>{"tool":"echo","arguments":{"x":"3"}}</mcp_call>', 'final'])
+  const { driver } = await mk(page, { names: () => ['pic', 'echo'], call: async (tool, a) => (tool === 'pic' ? { image: 'IMG1', path: '/p.png' } : 'got ' + a.x) })
+  await driver.run({ botId: 'b', text: 'hi', images: ['USER'] })
+  assert.deepEqual(page.sent.map(s => s.images), [['USER'], ['IMG1'], [], []])
+})
+
+test('new_chat tool and a leading /new clear the chat URL and continue in a blank chat', async () => {
+  const opened = []
+  const page = fakePage(['<mcp_call>{"tool":"new_chat","arguments":{}}</mcp_call>', 'final'])
+  const open = page.open; page.open = async url => { opened.push(url); return open(url) }
+  const { driver, store } = await mk(page)
+  await store.save('b', { chatUrl: 'https://gemini.google.com/app/old', chars: 5, turns: 1 })
+  await driver.run({ botId: 'b', text: 'follow up' })
+  assert.deepEqual(opened, ['https://gemini.google.com/app/old', null])
+  assert.match(page.sent[1].text, /Tools: /u) // the blank chat starts with the preamble again
+  assert.equal((await store.load('b')).chatUrl, 'https://gemini.google.com/app/abc')
+  const page2 = fakePage(['ok']); const opened2 = []; const o2 = page2.open; page2.open = async url => { opened2.push(url); return o2(url) }
+  const m = await mk(page2)
+  await m.store.save('b', { chatUrl: 'https://gemini.google.com/app/old', chars: 5, turns: 1 })
+  await m.driver.run({ botId: 'b', text: '/new audit everything' })
+  assert.deepEqual(opened2, [null]); assert.match(page2.sent[0].text, /audit everything$/u); assert.doesNotMatch(page2.sent[0].text, /\/new/u)
+})
+
+test('P2: awaitReply ignores the previous reply and waits for a node beyond the baseline taken at send', async () => {
+  const seq = []
+  const cdp = { send: async (method, p) => {
+    const e = p.expression
+    if (e.includes('const input')) return { result: { value: 'ok' } }
+    if (e.includes('querySelectorAll') && e.trim().endsWith('.length')) return { result: { value: 1 } } // one old reply before send
+    if (e.includes('querySelectorAll')) return { result: { value: seq.shift() ?? { count: 2, text: 'NEW', busy: false } } }
+    return { result: { value: 'complete' } }
+  } }
+  const page = createGeminiPage({ cdp, pollMs: 1, settleMs: 5 })
+  await page.send('x')
+  // the old reply (count 1, holds a tool call) stays on the page for many polls before the new node appears
+  seq.push(...Array(30).fill({ count: 1, text: '<mcp_call>{"tool":"old","arguments":{}}</mcp_call>', busy: false }))
+  assert.equal(await page.awaitReply(), 'NEW')
+})
+
+test('P3: a third turn waits for a free slot instead of failing, and a stop while queued ends it', async () => {
+  const release = []
+  const mkPage = () => ({ ...fakePage(['done']), awaitReply: () => new Promise(resolve => release.push(() => resolve('done'))) })
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const driver = createDriver({ acquire: async () => mkPage(), store: createSessionStore(botId => join(dir, botId), () => localRun), hubFor: async () => ({ hub: createToolHub([]) }), semaphore: 2 })
+  const runs = ['a', 'b', 'c'].map(botId => driver.run({ botId, text: 'x' }))
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.equal(release.length, 2) // c is queued, not failed
+  release.shift()()
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.equal(release.length, 2) // c took the freed slot
+  release.shift()(); release.shift()()
+  assert.deepEqual((await Promise.all(runs)).map(r => r.state), ['done', 'done', 'done'])
+  const q = ['a', 'b', 'c'].map(botId => driver.run({ botId, text: 'x' }))
+  await new Promise(resolve => setTimeout(resolve, 30))
+  await driver.stop('c')
+  release.splice(0).forEach(r => r()); await new Promise(resolve => setTimeout(resolve, 30)); release.splice(0).forEach(r => r())
+  assert.equal((await Promise.all(q))[2].state, 'stopped')
+})
+
+test('P4: a /new on its own line works under a Bot DM envelope', async () => {
+  const opened = []
+  const page = fakePage(['ok']); const o = page.open; page.open = async url => { opened.push(url); return o(url) }
+  const { driver, store } = await mk(page)
+  await store.save('b', { chatUrl: 'https://gemini.google.com/app/old', chars: 9, turns: 1 })
+  await driver.run({ botId: 'b', text: '「トロニー」からあなたへ次のメッセージが届いています。\n\n/new 監査をやり直して' })
+  assert.deepEqual(opened, [null]); assert.doesNotMatch(page.sent[0].text, /\/new/u); assert.match(page.sent[0].text, /監査をやり直して/u)
+})
+
+test('P5: a relative redirect target is resolved against the seat cwd before diagram-first', async () => {
+  const seen = []
+  const fs = createSeatFs({ cwd: '/seat/proj', diagramIssue: file => { seen.push(file); return file === '/seat/proj/src/a.mjs' ? 'read the README first' : null }, run: async () => ({ code: 0, stdout: 'ran', stderr: '' }) })
+  assert.match(await fs.call('bash', { command: 'echo x > src/a.mjs' }), /diagram-first.*README/u)
+  assert.equal(await fs.call('bash', { command: 'ls > /dev/null' }), 'ran')
+  assert.deepEqual(seen, ['/seat/proj/src/a.mjs'])
+})
+
+test('Q1: stop during a bash that never ends aborts the runner and ends the turn, freeing the slot', async () => {
+  let aborted = false, started
+  const began = new Promise(resolve => { started = resolve })
+  const seatRunner = () => (command, args, { signal } = {}) => new Promise((resolve, reject) => {
+    started()
+    signal?.addEventListener('abort', () => { aborted = true; reject(Object.assign(new Error('ABORT_ERR'), { code: 'ABORT_ERR' })) }, { once: true })
+  })
+  const page = fakePage(['<mcp_call>{"tool":"bash","arguments":{"command":"tail -f /dev/null"}}</mcp_call>'])
+  const tab = { acquire: async () => ({ cdp: {} }) }
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const seat = createGeminiWebSeat({ geminiTab: tab, launchContext: async () => '', projectRoot: () => dir, internalPort: 1, mcpBackend: () => ({ init: async () => {}, names: () => [], call: async () => '', close: async () => {} }),
+    userTools: () => [], ratchet: async () => ({}), seatRunner: () => (command, args, o = {}) => (command === 'bash' ? seatRunner()(command, args, o) : localRun(command, args, o)) })
+  // drive through the real assembly but with our page: acquire returns a CDP-less page, so use the driver directly with the assembly's hub
+  const store = createSessionStore(() => dir, () => localRun)
+  const { createDriver: mkDriver } = await import('../src/gemini-web/index.mjs')
+  const driver = mkDriver({ acquire: async () => page, store, hubFor: async (botId, mode, signal) => ({ hub: createToolHub([fsBackend(createSeatFs({ cwd: dir, run: (c, a, o) => seatRunner()(c, a, { ...o, signal }) }))]) }), semaphore: 1 })
+  const run = driver.run({ botId: 'b', text: 'hi' })
+  await began
+  await driver.stop('b')
+  assert.deepEqual(await run, { state: 'stopped' }); assert.equal(aborted, true)
+  const next = fakePage(['done']); const d2 = mkDriver({ acquire: async () => next, store, hubFor: async () => ({ hub: createToolHub([]) }), semaphore: 1 })
+  assert.equal((await d2.run({ botId: 'c', text: 'x' })).state, 'done')
+  assert.ok(seat)
+})
+
+test('fork mode has no bash; normal bash is refused when Ratchet names a missing diagram', async () => {
+  assert.ok(!seatFsToolNames('fork').includes('bash'))
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  await writeFile(join(dir, 'a.txt'), 'l1\nl2\n')
+  const fs = createSeatFs({ cwd: dir, mode: 'fork', run: localRun })
+  assert.equal(await fs.call('read_file', { path: 'a.txt' }), '1\tl1\n2\tl2\n3\t')
+  await assert.rejects(fs.call('bash', { command: 'ls' }), /SEATFS_TOOL_UNAVAILABLE/u)
+  const guarded = createSeatFs({ cwd: dir, diagramIssue: file => (file === '/x/src/a.mjs' ? 'read the README first' : null), run: async () => ({ code: 0, stdout: 'ran', stderr: '' }) })
+  assert.match(await guarded.call('bash', { command: 'echo 1 > /x/src/a.mjs' }), /diagram-first.*README/u)
+  assert.equal(await guarded.call('bash', { command: 'ls' }), 'ran')
+  assert.deepEqual(await createToolHub([fsBackend(fs)]).call('nope', {}), { error: 'unknown tool nope' })
+})
+
+test('assembly: seat-mcp gets the seat header, login wait ends by itself when the Owner logs in', async () => {
+  const made = []
+  const mcpBackend = opts => { made.push(opts); return { init: async () => {}, names: () => ['sendmessage'], call: async (t, a) => 'sent ' + JSON.stringify(a), close: async () => { opts.closed = true } } }
+  let host = 'accounts.google.com'
+  const cdp = { send: async (method, p) => ({ result: { value: p?.expression === 'location.hostname' ? host : 'complete' } }) }
+  const tab = { acquire: async () => ({ cdp }), requestOwnerLogin: async () => ({ ok: true }) }
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const userTools = () => [{ init: async () => { throw new Error('start failed') }, names: () => [] }, { init: async () => {}, names: () => ['github.get_pr'], call: async () => 'pr', close: async () => {} }]
+  const seat = createGeminiWebSeat({ userTools, geminiTab: tab, launchContext: async () => 'CTX', projectRoot: () => dir, internalPort: 4181, callBridgeEnabled: true, mcpBackend, loginPollMs: 5, seatRunner: () => localRun })
+  const events = []
+  seat.watch(e => events.push(e.state))
+  await assert.rejects(seat.run({ botId: 'b', text: 'hi' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  assert.equal(seat.ready('b').state, 'login_required')
+  assert.deepEqual(made.map(m => m.url), ['http://127.0.0.1:4181/mcp', 'http://127.0.0.1:4181/mcp/call-bridge'])
+  assert.deepEqual(made.map(m => Object.keys(m.headers)[0]), ['X-Bellteam-Seat', 'X-Call-Bridge-Caller-Id'])
+  assert.ok(made.every(m => m.closed))
+  host = 'gemini.google.com'
+  await new Promise(resolve => setTimeout(resolve, 60))
+  assert.deepEqual(events, ['login_required', 'ready'])
+})

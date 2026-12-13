@@ -1,0 +1,50 @@
+// SeatFs (README §5): the seat's local file and image tools. Every file read and command runs through the runtime `seat-process` runner
+// (the seat user, uid 1000, the seat's own environment); the body process (uid 1001) never reads a project file or runs a seat command itself.
+import { isAbsolute, resolve } from 'node:path'
+
+const obj = (properties, required = []) => ({ type: 'object', properties, required })
+const str = description => ({ type: 'string', description })
+export const SEAT_FS_SCHEMAS = {
+  list_dir: { description: 'ディレクトリの一覧', inputSchema: obj({ path: str('省略時は席の作業ディレクトリ') }) },
+  find_files: { description: 'ファイル名の glob で探す（ripgrep）', inputSchema: obj({ pattern: str('glob'), path: str('探す場所') }, ['pattern']) },
+  grep: { description: '内容の検索（ripgrep、行番号付き）', inputSchema: obj({ pattern: str('正規表現'), path: str('探す場所') }, ['pattern']) },
+  read_file: { description: '行番号付きでファイルを読む', inputSchema: obj({ path: str('ファイル'), start: { type: 'number' }, end: { type: 'number' } }, ['path']) },
+  read_image: { description: '画像を読み、次の送信で実画像として貼る', inputSchema: obj({ path: str('画像ファイル') }, ['path']) },
+  bash: { description: 'シェルコマンドを実行（fork 席では使えない。書き込み前に Ratchet が確認する）', inputSchema: obj({ command: str('実行するコマンド') }, ['command']) },
+}
+const READ_TOOLS = ['list_dir', 'find_files', 'grep', 'read_file', 'read_image']
+export const seatFsToolNames = mode => (mode === 'fork' ? READ_TOOLS : [...READ_TOOLS, 'bash'])
+
+// run(command, args, { input? }) -> { stdout, stderr, code } : createSeatProcessRunner(project)-compatible with acceptNonzero (the caller wraps it, see assemble.mjs).
+// Ratchet functions are injected (assemble.mjs binds bellteam-ratchet.mjs to the seat's session ledger): diagramIssue(file), commandIssue(command, cwd) -> deny text or null,
+// noteCommand(command) after a bash ran (a `gh pr list` counts as the release sweep), noteRead(text) for every tool call (README reads feed diagram-first).
+export function createSeatFs({ cwd, mode = 'normal', run, diagramIssue = () => null, commandIssue = () => null, noteCommand = () => {}, noteRead = () => {} }) {
+  const path = value => { if (typeof value !== 'string' || !value) throw new Error('SEATFS_PATH_REQUIRED'); return isAbsolute(value) ? value : resolve(cwd, value) }
+  const must = async (command, args) => { const r = await run(command, args); if (r.code !== 0) throw new Error((r.stderr || r.stdout || `exit ${r.code}`).trim()); return r.stdout }
+  const tools = {
+    async list_dir({ path: p = '.' }) { return (await must('ls', ['-1Ap', '--', path(p)])).trimEnd() },
+    async find_files({ pattern, path: p = '.' }) { return (await run('rg', ['--files', '-g', String(pattern ?? '*'), '--', path(p)])).stdout },
+    async grep({ pattern, path: p = '.' }) { return (await run('rg', ['-n', '--', String(pattern), path(p)])).stdout },
+    async read_file({ path: p, start = 1, end }) {
+      const lines = (await must('cat', ['--', path(p)])).split('\n')
+      return lines.slice(start - 1, end ?? lines.length).map((line, i) => `${start + i}\t${line}`).join('\n')
+    },
+    async read_image({ path: p }) { return { image: (await must('base64', ['-w0', '--', path(p)])).trim(), path: path(p) } },
+    async bash({ command }) {
+      if (mode === 'fork') throw new Error('SEATFS_FORK_READ_ONLY')
+      // Write targets after > >> tee sed -i; a relative target is resolved against the seat's cwd (a relative path must not skip diagram-first).
+      const targets = [...String(command).matchAll(/(?:>>?|tee(?:\s+-a)?|sed\s+-i\S*(?:\s+'[^']*')?)\s+([^\s;|&'"<>]+)/gu)].map(m => m[1]).filter(t => !t.startsWith('&') && t !== '/dev/null')
+      for (const target of targets) { const why = diagramIssue(path(target)); if (why) return `bellteam: [diagram-first] ${why}` }
+      const denied = commandIssue(String(command), cwd); if (denied) return denied
+      const { code, stdout, stderr } = await run('bash', ['-c', String(command)])
+      noteCommand(String(command))
+      const out = stdout + (stderr ? (stdout ? '\n' : '') + stderr : '')
+      return code === 0 ? out : `${out}\n[exit ${code}]`
+    },
+  }
+  return { names: seatFsToolNames(mode), describe: () => seatFsToolNames(mode).map(name => ({ name, ...SEAT_FS_SCHEMAS[name] })), call: async (tool, args = {}) => {
+    if (!seatFsToolNames(mode).includes(tool)) throw new Error('SEATFS_TOOL_UNAVAILABLE')
+    noteRead(JSON.stringify(args))
+    return tools[tool](args)
+  } }
+}
