@@ -174,3 +174,18 @@ test('keys/others: a parent removes the other keyholes and keeps its own; a chil
   assert.equal((await api(child, 'me', {})).status, 401)
   assert.equal((await api(other, 'me', {})).status, 401)
 })
+
+test('F8: a private-LAN http origin is accepted from an IPv4-mapped LAN peer and a public peer is refused', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-device-roles-'))
+  const server = createBellTeamServer({ ...options, deviceRoles: createDeviceRoleApi({ root, publicUrl: () => 'https://bellteam.example' }) })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(async () => { await close(server); await rm(root, { recursive: true, force: true }) })
+  const origin = `http://127.0.0.1:${server.address().port}`
+  const status = async peer => {
+    const request = signed(device(), origin, `${BASE}/keys/start`, { role: 'parent' })
+    return (await fetch(`${origin}${BASE}/keys/start`, { ...request, headers: { ...request.headers, 'x-bellteam-peer': peer } })).status
+  }
+  for (const peer of ['192.168.1.5', '::ffff:192.168.1.5', '::ffff:10.0.0.2', '::ffff:172.16.3.4', '::ffff:169.254.1.1', 'fe80::1', 'fd00::1']) assert.equal(await status(peer), 200, peer)
+  for (const peer of ['203.0.113.5', '::ffff:8.8.8.8']) assert.equal(await status(peer), 401, peer)
+})
