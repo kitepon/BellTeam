@@ -11,7 +11,7 @@ A `gemini-web` seat has no Aiterm session: its turn runs in a browser tab driven
 | `ready(botId)` | -> `{state: 'ready' \| 'login_required', notice: string \| null}`, synchronous | Cached answer of the driver; no I/O in execution |
 | `watch(listener)` | listener({botId \| null, state}) -> unsubscribe | Fires when a login finished (`ready`) or is needed again |
 | `run({botId, projectRoot, text, images, files, mode, signal, emit})` | -> Promise<{text}> | One whole turn including the tool loop. `images`/`files` are local file paths execution already wrote (same temporary list as Aiterm seats). `mode` is `main` (fork seats are not routed here yet). `emit({kind, ...})` is called per event, in order: `text` {text}, `tool_use` {id, name, input}, `tool_result` {id, output}. Rejects with `code` `GEMINI_WEB_AUTH_REQUIRED`, `GEMINI_WEB_SELECTOR_BROKEN`, or `ABORT_ERR` after `stop` |
-| `stop(botId)` | -> Promise<void> | Presses Gemini's stop button, drops tool calls not started, waits for the running tool; `run` then rejects `ABORT_ERR` |
+| `stop(botId)` | -> Promise<void> | Presses Gemini's stop button, drops tool calls not started, aborts running SeatFs commands (bash etc.) and lets running MCP calls finish; `run` then rejects `ABORT_ERR` |
 
 An absent port (older parent, or developerAccessAllowed false so nothing is mounted) answers every `gemini-web` turn with `GEMINI_WEB_UNAVAILABLE` (503, `effect: not_started`, a visible failure; nothing queues forever). The parent mounts the port only for an engine that exports `EXECUTION_GEMINI_WEB_SEAT`.
 
