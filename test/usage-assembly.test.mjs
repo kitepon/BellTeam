@@ -78,15 +78,11 @@ test('public parent bootstrap retains the legacy subscription fields and no long
   assert.deepEqual(bootstrap.subscription, { environment: 'Production', accessMode: 'developer', developerAccessAllowed: false }) // the public profile's own value, never the environment's
 })
 
-test('bootstrap carries the members harness list only when it names gemini-web (gw06d)', () => {
-  const sent = []
-  const make = harnesses => createUsageAssembly({ root: '/unused', harnesses, getServices: () => ({ bots: new Map() }), createProcess: value => { sent.push(value.bootstrap); return {} } })
-  make(['claude', 'gemini-web'])
-  make(['claude'])
-  make()
-  assert.deepEqual(sent[0].harnesses, ['claude', 'gemini-web'])
-  assert.equal(Object.hasOwn(sent[1], 'harnesses'), false)
-  assert.equal(Object.hasOwn(sent[2], 'harnesses'), false)
+test('developer parent bootstrap keeps the key set every older usage archive accepts (2026-12-13 Body-first swap backoff)', () => {
+  let bootstrap
+  createUsageAssembly({ root: '/unused', environment: { BELLTEAM_SUBSCRIPTION_ACCESS_MODE: 'developer' }, getServices: () => ({ bots: new Map() }), createProcess: value => { bootstrap = value.bootstrap; return {} } })
+  assert.deepEqual(Object.keys(bootstrap).sort(), ['environment', 'seatRuntime', 'subscription'])
+  assert.deepEqual(Object.keys(bootstrap.subscription).sort(), ['accessMode', 'developerAccessAllowed', 'environment'])
 })
 
 test('C5 credentials facade captures system authority and routes native capabilities without exposing their source', async t => {
