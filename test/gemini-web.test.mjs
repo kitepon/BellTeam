@@ -350,3 +350,53 @@ test('gw04f: open() of a saved chat waits for the input and for the old replies 
   assert.ok(polls >= 5, 'open waited past the first rendered input until the reply count settled at 3: ' + polls)
   assert.ok(SEL.reply.includes('model-thoughts'), 'the reply selector excludes Thinking-model thoughts')
 })
+
+test('gw10h: open() keeps the live chat when the tab is already on it, and navigates when it is not', async () => {
+  const href = 'https://gemini.google.com/app/abc123'
+  const nav = []
+  const mkCdp = here => ({ send: async (m, p) => {
+    if (m === 'Page.navigate') { nav.push(p.url); return {} }
+    const e = p.expression ?? ''
+    if (e.includes('has:')) return { result: { value: { href: here, has: true } } }
+    if (e.includes('input:')) return { result: { value: { off: false, input: true, n: 1, href } } }
+    if (e === 'location.href') return { result: { value: href } }
+    return { result: { value: 'complete' } }
+  } })
+  assert.equal(await createGeminiPage({ cdp: mkCdp(href + '?hl=ja'), pollMs: 1, settleMs: 5 }).open(href), href)
+  assert.deepEqual(nav, [], 'same chat id: no reload')
+  await createGeminiPage({ cdp: mkCdp('https://gemini.google.com/app'), pollMs: 1, settleMs: 5 }).open(href)
+  assert.deepEqual(nav, [href], 'blank /app: navigate to the saved chat')
+})
+
+test('gw10h: a saved chat that opens as a blank /app is started like a new chat, with the preamble', async () => {
+  const page = fakePage(['final', 'final'])
+  const { driver, store, dir } = await mk(page)
+  await store.save('b', { chatUrl: 'https://gemini.google.com/app/old', chars: 5, turns: 1 })
+  page.open = async () => null // Gemini fell back to the blank chat
+  await driver.run({ botId: 'b', text: 'hi', launchContext: 'CTX' })
+  assert.match(page.sent[0].text, /CTX/u)
+  page.open = async url => url
+  await store.save('b', { chatUrl: 'https://gemini.google.com/app/old', chars: 5, turns: 1 })
+  await driver.run({ botId: 'b', text: 'again', launchContext: 'CTX' })
+  assert.equal(page.sent[1].text, 'again', 'the saved chat itself is resumed without the preamble')
+})
+
+test('gw10h: send() attaches the text as a file when the pasted tail did not land', async () => {
+  const { runInNewContext } = await import('node:vm')
+  const run = limit => {
+    const log = { files: [], sent: false }
+    const input = { innerText: '', textContent: '', focus() {}, dispatchEvent(ev) {
+      if (ev.type === 'paste') { const d = ev.clipboardData; if (d.files.length) log.files.push(...d.files.map(f => f.text)); else input.innerText = d.text.slice(0, limit) }
+      return true } }
+    const sandbox = { document: { querySelector: s => (s.includes('send') ? { click() { log.sent = true } } : input) }, atob, setTimeout: (f) => f(), Event: class { constructor(type) { this.type = type } },
+      DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
+      File: class { constructor([t]) { this.text = t } }, ClipboardEvent: class { constructor(type, o) { this.type = type; this.clipboardData = o.clipboardData } } }
+    const cdp = { send: async (_m, p) => ({ result: { value: p.expression.includes('const input') ? await runInNewContext(p.expression, sandbox) : 0 } }) }
+    return { log, send: text => createGeminiPage({ cdp }).send(text) }
+  }
+  const long = 'x'.repeat(5000) + ' THE END OF THE MESSAGE'
+  const ok = run(Infinity); await ok.send(long)
+  assert.deepEqual(ok.log.files, []); assert.ok(ok.log.sent, 'a paste that lands whole is sent as typed')
+  const cut = run(1000); await cut.send(long)
+  assert.deepEqual(cut.log.files, [long]); assert.ok(cut.log.sent, 'a cut paste is sent as the attached file')
+})

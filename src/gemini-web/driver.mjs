@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto'
 import { REPAIR_HINT, buildPreamble, formatResult, parseMcpCalls } from './mcp-call.mjs'
 import { NEW_CHAT } from './tool-hub.mjs'
+import { chatIdOf } from './gemini-page.mjs'
 
 export const MAX_CHARS = 600_000 // shortcut: guessed chat size limit, measure on the live service and replace
 export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
@@ -33,6 +34,8 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
         if (fresh) { text = text.replace(NEW, '$1'); session.chatUrl = null; session.chars = 0 }
         let url = await page.open(session.chatUrl)
         if (await page.loginRequired()) return { state: 'awaiting_login' }
+        // Only the saved chat itself counts as resumed: a blank /app (redirect, expired chat) has no preamble or history, so start it like a new chat.
+        if (session.chatUrl && chatIdOf(url) !== chatIdOf(session.chatUrl)) { session.chatUrl = null; session.chars = 0 }
         const preamble = async () => buildPreamble({ launchContext, catalog: hub.catalog(), summary: fresh ? '' : await summary(botId) })
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
         let sendImages = images

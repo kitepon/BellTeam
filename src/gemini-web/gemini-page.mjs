@@ -11,6 +11,7 @@ export const SEL = {
 }
 // A saved chat URL must name the chat (/app/<chatId>): the root /app opens a blank chat, so it is never a resumable URL.
 export const chatUrlOf = href => (/^https:\/\/gemini\.google\.com\/(?:u\/\d+\/)?app\/[^/?#]+/u.test(href ?? '') ? href : null)
+export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? null
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -26,8 +27,12 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
   const q = JSON.stringify
   const page = {
     async open(url) {
-      await cdp.send('Page.navigate', { url: url ?? 'https://gemini.google.com/app' })
-      for (let i = 0; i < 60 && (await evaluate('document.readyState')) !== 'complete'; i++) await sleep(pollMs)
+      // Already on this chat with the input rendered: a reload can drop /app/<id> to a blank /app, so keep the live DOM.
+      const here = url && chatIdOf(url) ? await evaluate(`({ href: location.href, has: !!document.querySelector(${q(SEL.input)}) })`) : null
+      if (!(here?.has && chatIdOf(here.href) === chatIdOf(url))) {
+        await cdp.send('Page.navigate', { url: url ?? 'https://gemini.google.com/app' })
+        for (let i = 0; i < 60 && (await evaluate('document.readyState')) !== 'complete'; i++) await sleep(pollMs)
+      }
       // readyState is complete before Angular renders: wait for the input and, in a restored chat, for the old replies to stop appearing.
       let seen = -1, since = Date.now()
       for (let i = 0; i < 120; i++) {
@@ -56,8 +61,19 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
         input.focus()
         const data = new DataTransfer(); data.setData('text/plain', ${q(text)})
         for (const b64 of ${q(images)}) { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); data.items.add(new File([bin], 'image.png', { type: 'image/png' })) }
-        input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+        const paste = d => input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }))
+        paste(data)
         await new Promise(r => setTimeout(r, 800))
+        // A long paste can lose its end (the composer limit): if the tail is missing, send the whole text as an attached file instead.
+        const squash = s => s.replace(/\\s+/g, '')
+        const tail = squash(${q(text)}).slice(-30)
+        if (tail && !squash(input.innerText || '').includes(tail)) {
+          input.textContent = ''; input.dispatchEvent(new Event('input', { bubbles: true }))
+          const file = new DataTransfer(); file.items.add(new File([${q(text)}], 'message.txt', { type: 'text/plain' }))
+          file.setData('text/plain', 'My full message is the attached message.txt. Read all of it, especially the end, and answer it.')
+          paste(file)
+          await new Promise(r => setTimeout(r, 1500))
+        }
         const send = document.querySelector(${q(SEL.send)}); if (!send) return 'send'
         send.click(); return 'ok' })()`)
       if (ok !== 'ok') throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[ok])
