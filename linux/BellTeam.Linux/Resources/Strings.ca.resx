@@ -173,7 +173,7 @@ Tampoc no s'ha pogut completar el tancament de les notificacions. {0}</value></d
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Tanca la sessió dels altres dispositius</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>S'ha tancat la sessió en {0} altres dispositius.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Transferir des del dispositiu principal</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>En canviar de dispositiu, el rol principal passarà del dispositiu actual a aquest. En quin voleu iniciar sessió?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>En canviar de dispositiu, el rol principal passarà del dispositiu actual a aquest. Amb quin compte voleu iniciar sessió?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Al dispositiu principal actual, escanegeu aquest QR o enganxeu el codi d’unió per aprovar-ho.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>El dispositiu que ha generat el codi d’unió es registrarà com a nou dispositiu principal.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>En aprovar-ho, aquest dispositiu deixarà de ser pare i passarà a ser fill.</value></data>
@@ -549,7 +549,6 @@ Tampoc no s'ha pogut completar el tancament de les notificacions. {0}</value></d
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Iguala la imatge gran a la petita</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>Per defecte del CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Altres</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>S'ha perdut la connexió.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Mode ràpid</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Fixat</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Inici</value></data>
@@ -1140,8 +1139,8 @@ Vull configurar-ho</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Mostra i edita l’ordre</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Espai de treball</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>No s’ha pogut obrir l’espai de treball: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Només lectura i exportació de converses</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Aquest servidor no demana inici de sessió amb Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>L’inici de sessió amb Cloudflare Access requereix una adreça de servidor "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>No s’ha completat l’inici de sessió. Torneu-ho a provar.</value></data>
 </root>

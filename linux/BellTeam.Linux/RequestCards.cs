@@ -280,8 +280,6 @@ public sealed class SecretInputWindow : Window
         completed(result); Close();
     }
 
-    // Render seam: the text typed into the search box.
-    internal void SearchForRender(string text) => Search.Text = text;
 
     // A selectable row of a grouped list (used by the terminal editor's owner choice too).
     internal static RadioButton ChoiceButton() => new ChoiceRow();

@@ -7,7 +7,7 @@ using System.Text.Json;
 namespace BellTeam.Linux;
 
 /// <summary>
-/// Render seam for the 工程表 window (--render-lattice): an in-process server in the lattice module's app contract shape, with the same charts as the Apple fixture
+/// Test fixture for the 工程表 window: an in-process server in the lattice module's app contract shape, with the same charts as the Apple fixture
 /// (test/helpers/lattice-ui-server.mjs on Rapi's branch). Times are relative to now. Scenes pick the state, the list, the stream, an unknown producer and
 /// authored lanes (「authored」: cards nobody started carry the plan's lane text and no producer, as production plans write kiro / anis / root).
 /// Every scene carries phases (one untitled) and one nested card (t05 under t04) for the tree; t11 has no phase and hangs from the chart.

@@ -173,7 +173,7 @@ Afslutning af notifikationer kunne heller ikke fuldføres. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Log andre enheder ud</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Loggede {0} andre enheder ud.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Overfør fra den nuværende hovedenhed</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ved enhedsskift flyttes hovedenheden fra din nuværende enhed til denne. Hvor vil du logge ind?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ved enhedsskift flyttes hovedenheden fra din nuværende enhed til denne. Hvilken konto vil du logge ind med?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Scan denne QR på den nuværende hovedenhed, eller indsæt deltagelseskoden for at godkende.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Enheden, der viste deltagelseskoden, registreres som ny hovedenhed.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Efter godkendelse bliver denne enhed en underenhed i stedet for en overordnet enhed.</value></data>
@@ -549,7 +549,6 @@ Afslutning af notifikationer kunne heller ikke fuldføres. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Brug lille billede som stort igen</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI-standard</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Andet</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Forbindelsen blev afbrudt.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Hurtigtilstand</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Låst</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Hjem</value></data>
@@ -1140,8 +1139,8 @@ Jeg vil konfigurere dette</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Vis og rediger kommando</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Workspace</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Workspace kunne ikke åbnes: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Kun læs og eksportér samtaler</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Denne server kræver ikke login via Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Login via Cloudflare Access kræver en serveradresse med "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Login blev ikke gennemført. Prøv igen.</value></data>
 </root>

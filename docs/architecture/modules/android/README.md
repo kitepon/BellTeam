@@ -17,6 +17,7 @@
 - **鍵穴の接続先（F8）：** login-billing 0.31.4（契約1.76 §11.8）で、https と、loopback・私設LAN（RFC1918・リンクローカル・`.local`）の http。ほかの http はライブラリが `bad_request` で拒む。
 - **Cloudflare Accessのログイン：** 従来どおりシステムのWebViewのCookie（`AccessSession`）。Linux版の転送方式（F11）はAndroidでは使わない。
 - **端末ごとの文言：** 引き継ぎ画面は「どちらのアカウントでサインインしますか」（AppleまたはGoogle）、QRの有効期限を出し、待つ間は「確認しています」を出さない（F4）。最初の画面に規約・プライバシー・サポートのリンクを置く（F5）。入力欄はURL用の `TextInputOptions`（F13）。
-- **描画だけの見本は置かない：** `#lbj1:render-only-sample` と、描画専用の見本画面・見本コードは製品コードに持たない。画面の証拠は実機の実バイナリで撮る。
+- **描画だけの見本は置かない：** `#lbj1:render-only-sample` と、描画専用の見本画面・見本コードは製品コードに持たない。起動引数は `--configure <URL>` だけで、`--render-*`・`*Render.cs`・`Launcher.Inspector.cs`・描画専用の入口（`ForRender`）は無い（トロニー裁定 2026-12-13）。試験用の模擬サーバー（`LatticeFixture`・`ApprovalsFixture`）は試験プロジェクトにだけある。画像はgitに置かず、画面の証拠は実機の実バイナリで撮って席の作業場に残す。
+- **文言：** 英語・日本語以外の41言語も、関門の「読み取り専用…」・Accessのログインの3文・引き継ぎの問い（F4）を訳してある。
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)

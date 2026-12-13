@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Вийти на інших пристроях</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Виконано вихід на інших пристроях: {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Перенести з доступного головного пристрою</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Під час заміни роль головного пристрою буде перенесено з поточного на цей. На якому пристрої ввійти?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Під час заміни роль головного пристрою буде перенесено з поточного на цей. Яким обліковим записом ввійти?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>На поточному головному пристрої відскануйте цей QR або вставте код приєднання й підтвердьте.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Пристрій, що створив код приєднання, буде зареєстровано як новий головний.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Після схвалення цей пристрій стане дочірнім, а не батьківським.</value></data>
@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Зробити велике як мале</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>Типово для CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Інше</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>З’єднання втрачено.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Швидкий режим</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Фіксовано</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Домівка</value></data>
@@ -1140,8 +1139,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Показати й редагувати команду</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Робочий простір</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Не вдалося відкрити робочий простір: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Лише читання й експорт розмов</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Цей сервер не запитує вхід через Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Для входу через Cloudflare Access потрібна адреса сервера з "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Вхід не завершено. Спробуйте ще раз.</value></data>
 </root>

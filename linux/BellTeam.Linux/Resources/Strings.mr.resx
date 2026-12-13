@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>इतर डिव्हाइस साइन आउट करा</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>इतर {0} डिव्हाइस साइन आउट केली.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>पालक डिव्हाइसवरून हस्तांतरित करा</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>डिव्हाइस बदलताना, सध्याच्या पालक डिव्हाइसवरून पालक भूमिका या डिव्हाइसवर हस्तांतरित होईल. कुठून साइन इन कराल?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>डिव्हाइस बदलताना, सध्याच्या पालक डिव्हाइसवरून पालक भूमिका या डिव्हाइसवर हस्तांतरित होईल. कोणत्या खात्याने साइन इन कराल?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>सध्याच्या पालक डिव्हाइसवर हा QR स्कॅन करा किंवा सहभाग कोड पेस्ट करून मंजूर करा.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>सहभाग कोड दाखवलेले डिव्हाइस नवीन पालक म्हणून नोंदवले जाईल.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>मंजुरीनंतर, हे डिव्हाइस पॅरेंट राहणार नाही आणि चाइल्ड बनेल.</value></data>
@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>मोठी प्रतिमा लहान प्रतिमेसारखी करा</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI डीफॉल्ट</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>इतर</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>कनेक्शन तुटले.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>फास्ट मोड</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>स्थिर</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>होम</value></data>
@@ -1140,8 +1139,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>कमांड दाखवा व संपादित करा</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>वर्कस्पेस</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>वर्कस्पेस उघडता आले नाही: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>फक्त संभाषणे वाचा आणि एक्सपोर्ट करा</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>हा सर्व्हर Cloudflare Access साइन-इन मागत नाही.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access साइन-इनसाठी https:// सर्व्हर पत्ता लागतो.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>साइन-इन पूर्ण झाले नाही. पुन्हा प्रयत्न करा.</value></data>
 </root>

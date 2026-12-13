@@ -173,7 +173,7 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Andere apparaten afmelden</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>{0} andere apparaten afgemeld.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Overnemen van huidig hoofdapparaat</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Bij een toestelwissel zet u de ouderrol van uw huidige hoofdapparaat over naar dit apparaat. Waar wilt u inloggen?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Bij een toestelwissel zet u de ouderrol van uw huidige hoofdapparaat over naar dit apparaat. Met welk account wilt u inloggen?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Scan deze QR met het huidige hoofdapparaat of plak de deelnamecode om goed te keuren.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Het apparaat dat de deelnamecode heeft getoond, wordt als nieuw hoofdapparaat geregistreerd.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Na goedkeuring is dit apparaat geen ouderapparaat meer, maar een kindapparaat.</value></data>
@@ -549,7 +549,6 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Grote afbeelding gelijkmaken aan kleine</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI-standaard</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Overig</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Verbinding verbroken.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Snelle modus</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Vast</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Home</value></data>
@@ -1140,8 +1139,8 @@ Ik wil dit instellen</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Opdracht tonen en bewerken</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Werkruimte</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Werkruimte kon niet worden geopend: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Alleen gesprekken lezen en exporteren</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Deze server vraagt niet om inloggen via Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Inloggen via Cloudflare Access vereist een serveradres met "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Het inloggen is niet voltooid. Probeer het opnieuw.</value></data>
 </root>

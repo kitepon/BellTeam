@@ -74,10 +74,6 @@ public abstract partial class EditorFormView : Grid, ISheetSave, IDisposable
         finally { busy = false; scroller.IsEnabled = true; Notify(); }
     }
 
-    // Render seam: the bottom of the form (the 削除 section and the result lines).
-    public void ScrollToEndForRender() { scroller.UpdateLayout(); scroller.ScrollToEnd(); scroller.UpdateLayout(); }
-    // Render seam: a part of the form at the top of the view.
-    public void ScrollToForRender(Control target) { scroller.UpdateLayout(); scroller.Offset = new Vector(0, Math.Max(0, (target.TranslatePoint(new Point(0, 0), Form) ?? default).Y - 8)); scroller.UpdateLayout(); }
     public virtual bool DismissPopup()
     {
         if (!AlertOpen) return false;

@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>অন্য ডিভাইস সাইন আউট করুন</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>অন্য {0}টি ডিভাইস সাইন আউট করা হয়েছে।</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>সচল প্রধান ডিভাইস থেকে স্থানান্তর</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ডিভাইস বদলালে, বর্তমান প্রধান ডিভাইস থেকে এই ডিভাইসে প্রধানের ভূমিকা সরবে। কোনটিতে সাইন ইন করবেন?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ডিভাইস বদলালে, বর্তমান প্রধান ডিভাইস থেকে এই ডিভাইসে প্রধানের ভূমিকা সরবে। কোন অ্যাকাউন্টে সাইন ইন করবেন?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>বর্তমান প্রধান ডিভাইসে এই QR স্ক্যান করুন অথবা যোগদান কোড পেস্ট করে অনুমোদন দিন।</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>যোগদান কোড দেওয়া ডিভাইসটি নতুন প্রধান ডিভাইস হিসেবে নিবন্ধিত হবে।</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>অনুমোদন করলে, এই ডিভাইসটি আর প্যারেন্ট থাকবে না, চাইল্ড হবে।</value></data>
@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>বড় ছবিটি ছোট ছবির মতো করুন</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI-এর ডিফল্ট</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>অন্যান্য</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>সংযোগ বিচ্ছিন্ন হয়েছে।</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>দ্রুত মোড</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>স্থির</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>হোম</value></data>
@@ -1140,8 +1139,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>কমান্ড দেখুন ও সম্পাদনা করুন</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>ওয়ার্কস্পেস</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>ওয়ার্কস্পেস খোলা যায়নি: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>শুধু কথোপকথন পড়ুন ও এক্সপোর্ট করুন</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>এই সার্ভার Cloudflare Access সাইন-ইন চায় না।</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access সাইন-ইনের জন্য https:// সার্ভার ঠিকানা লাগবে।</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>সাইন-ইন সম্পূর্ণ হয়নি। আবার চেষ্টা করুন।</value></data>
 </root>

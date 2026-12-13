@@ -223,8 +223,6 @@ public sealed class ProfileView : StackPanel
         Host.OpenSheet(variant.Label(), view);
         return view;
     }
-    // Render seam: opens the image sheet like a tap on the hero image would.
-    internal AvatarActionsView? OpenActionsForRender(AvatarVariant variant) => OpenActions(variant);
 
     private Control AiCard(ConversationEntry entry, Bot bot)
     {
@@ -281,8 +279,6 @@ public sealed class ProfileView : StackPanel
         restartNote!.Text = state?.Note ?? ""; restartNote.IsVisible = state?.Note is not null;
         restartError!.Text = state?.Error ?? ""; restartError.IsVisible = state?.Error is not null;
     }
-    // Render seam: the in-progress and success states of the restart, which would need a POST the mock never answers.
-    internal void SetRestartForRender(string id, bool busy) { restart = busy ? new(id, Busy: true) : new(id, Note: LinuxStrings.ProfileView_RestartAsync_1); RenderRestart(id); }
 
     private Control EditButton(ConversationEntry entry)
     {

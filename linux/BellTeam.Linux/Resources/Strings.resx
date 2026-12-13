@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>大画像を小画像と同じに戻す</value><comment> | sites: MemberEditors.cs:289 RenderImages: LinkButton() | ja chars: 13</comment></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLIの既定</value><comment> | sites: MemberEditors.cs:94 Render: new List&lt;FormOption&gt; {} ; MemberEditors.cs:107 RenderEffort: new List&lt;FormOption&gt; {} | ja chars: 6</comment></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>その他</value><comment> | sites: MemberEditors.cs:95 Render: Add() | ja chars: 3</comment></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>接続が切れました。</value><comment> | sites: MemberEditors.cs:370 ShowDeletionUnconfirmedForRender: new BellApiException() | ja chars: 9</comment></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>ファストモード</value><comment> | sites: MemberEditors.cs:21 fast: Content = ...; {FontSize = 13} ; MemberEditors.cs:51 ModelPicker: SetName() | ja chars: 7</comment></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>固定</value><comment> | sites: MemberEditors.cs:22 locked: Content = ...; {FontSize = 13} | ja chars: 2</comment></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>ホーム</value><comment> | sites: MemberFolderView.cs:185 Listed: Text(12) | ja chars: 3</comment></data>

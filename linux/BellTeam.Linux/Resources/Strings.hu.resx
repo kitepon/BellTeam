@@ -173,7 +173,7 @@ Az értesítések leállítása sem fejeződött be. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Kijelentkezés más eszközökről</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Kijelentkezett {0} másik eszközről.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Átvétel elérhető szülőeszközről</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Készülékváltáskor a szülői szerep átkerül a jelenlegi szülőeszközről erre az eszközre. Melyikkel jelentkezik be?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Készülékváltáskor a szülői szerep átkerül a jelenlegi szülőeszközről erre az eszközre. Melyik fiókkal jelentkezik be?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>A jelenlegi szülőeszközön olvassa be ezt a QR-t, vagy illessze be a csatlakozási kódot, majd hagyja jóvá.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>A csatlakozási kódot kiadó eszközt új szülőeszközként regisztráljuk.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Jóváhagyás után ez az eszköz már nem szülő, hanem gyermek lesz.</value></data>
@@ -549,7 +549,6 @@ Az értesítések leállítása sem fejeződött be. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Nagy kép egyeztetése a kicsivel</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI alapértéke</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Egyéb</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Megszakadt a kapcsolat.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Gyors mód</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Rögzített</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Kezdőlap</value></data>
@@ -1140,8 +1139,8 @@ Ezt szeretném beállítani</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Parancs megjelenítése és szerkesztése</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Munkaterület</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>A munkaterület nem nyitható meg: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Csak a beszélgetések olvasása és exportálása</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Ez a kiszolgáló nem kér Cloudflare Access-bejelentkezést.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>A Cloudflare Access-bejelentkezéshez https:// kiszolgálócím szükséges.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>A bejelentkezés nem fejeződött be. Próbálja újra.</value></data>
 </root>

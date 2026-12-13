@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>登出其他裝置</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>已登出其他 {0} 部裝置。</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>從可用的主裝置移轉</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>更換機型時，會將主裝置從目前使用的裝置移轉至此裝置。您要在哪一台裝置登入？</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>更換機型時，會將主裝置從目前使用的裝置移轉至此裝置。您要使用哪個帳號登入？</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>請在目前的主裝置掃描此 QR，或貼上參加代碼並核准。</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>將顯示參加代碼的裝置註冊為新的主裝置。</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>核准後，此裝置將不再是父裝置，而會成為子裝置。</value></data>
@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>將大圖還原為小圖</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI 預設值</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>其他</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>連線已中斷。</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>快速模式</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>固定</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>首頁</value></data>
@@ -1140,8 +1139,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>顯示並編輯命令</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>工作區</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>無法開啟工作區：{0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>僅可讀取及匯出對話</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>此伺服器不要求 Cloudflare Access 登入。</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access 登入需要 https:// 伺服器位址。</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>登入未完成。請再試一次。</value></data>
 </root>

@@ -742,8 +742,6 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         startupHost.IsVisible = phase != StartupPhase.Ready;
     }
     public void ShowServerSetup() => ShowStartup(StartupPhase.Setup);
-    // Render seams: the screens that need no server.
-    public void ShowStartupForRender(StartupPhase phase, string? message = null) => ShowStartup(phase, message);
     public void ShowServerGuide() { CloseSheet(); OpenSheet(LinuxStrings.MainWindow_ShowServerGuide_1, new ServerGuideView()); }
     // Settings needs a live connection, so an unreachable saved server is changed from the connection strip.
     public void OpenConnectionSettings()
@@ -976,17 +974,4 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         };
     }
 
-    // Waits for the avatars and images that were just asked for, then lays the screen out.
-    public async Task PrepareRenderAsync(bool bottomOfPage = false, bool readingOlder = false)
-    {
-        for (var round = 0; round < 3; round++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            var loads = this.GetVisualDescendants().SelectMany(item => item switch { AvatarTile tile => [tile.LoadTask], RemoteImage image => [image.LoadTask], ProfileView profile => [profile.LoadTask], _ => Array.Empty<Task>() }).ToArray();
-            await Task.WhenAll(loads); await Task.Yield();
-        }
-        UpdateLayout();
-        if (conversationArea.IsVisible && !readingOlder) { messageColumn.FollowNewest(); UpdateLayout(); } // images that finished loading changed the height
-        if (bottomOfPage && settingsPage is { } open) { open.ScrollToEndForRender(); UpdateLayout(); }
-    }
 }

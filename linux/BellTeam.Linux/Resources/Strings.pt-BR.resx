@@ -173,7 +173,7 @@ Também não foi possível encerrar as notificações. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Desconectar outros dispositivos</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Dispositivos desconectados: {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Transferir do dispositivo principal atual</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ao trocar de aparelho, transfira a função principal do dispositivo atual para este. Em qual deseja iniciar sessão?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ao trocar de aparelho, transfira a função principal do dispositivo atual para este. Com qual conta deseja iniciar sessão?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>No dispositivo principal atual, leia este QR ou cole o código de ingresso para aprovar.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>O dispositivo que exibiu o código de ingresso será registrado como novo dispositivo principal.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Ao aprovar, este dispositivo deixa de ser pai e passa a ser filho.</value></data>
@@ -549,7 +549,6 @@ Também não foi possível encerrar as notificações. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Igualar à imagem pequena</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>Padrão da CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Outro</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>A conexão caiu.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Modo rápido</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Fixo</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Início</value></data>
@@ -1140,8 +1139,8 @@ Quero configurar isto</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Exibir e editar comando</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Espaço de trabalho</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Não foi possível abrir o espaço de trabalho: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Somente ler e exportar conversas</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Este servidor não pede login do Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>O login do Cloudflare Access exige um endereço de servidor "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>O login não foi concluído. Tente novamente.</value></data>
 </root>

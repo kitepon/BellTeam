@@ -173,7 +173,7 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Odjavi druge naprave</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Odjavljenih je {0} drugih naprav.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Prevzemi iz razpoložljive glavne naprave</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ob menjavi naprave prenesite vlogo glavne naprave s trenutne na to napravo. Kje se želite prijaviti?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ob menjavi naprave prenesite vlogo glavne naprave s trenutne na to napravo. S katerim računom se želite prijaviti?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Na trenutni glavni napravi preberite ta QR ali prilepite kodo za pridružitev in odobrite.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Naprava, ki je izdala kodo za pridružitev, bo registrirana kot nova glavna naprava.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Po odobritvi ta naprava ne bo več nadrejena, ampak podrejena.</value></data>
@@ -549,7 +549,6 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Ponastavi veliko sliko na majhno</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>Privzeto za CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Drugo</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Povezava je prekinjena.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Hitri način</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Zaklenjeno</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Domov</value></data>
@@ -1140,8 +1139,8 @@ To želim nastaviti</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Prikaži in uredi ukaz</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Delovni prostor</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Delovnega prostora ni bilo mogoče odpreti: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Samo branje in izvoz pogovorov</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Ta strežnik ne zahteva prijave prek Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Prijava prek Cloudflare Access zahteva naslov strežnika z "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Prijava ni bila dokončana. Poskusite znova.</value></data>
 </root>

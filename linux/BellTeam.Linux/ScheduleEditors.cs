@@ -166,7 +166,6 @@ public sealed class SchedulesPage : ListPage
     }
     // Render seams: the sheet and the delete confirmation without a click.
     internal ScheduleEditorView OpenEditorForRender(string? id = null) { OpenEditor(id is null ? null : Entries.First(entry => entry.Schedule.Id == id)); return Editor!; }
-    internal void AskDeleteForRender() => AskDelete(Entries[0]);
 }
 
 // Mac ScheduleEditor: 担当, 実行内容 and タイミング as a grouped form in the sheet. The same schedule is written back whole (PUT); a new one is a POST. 保存 sends once and never again by itself.

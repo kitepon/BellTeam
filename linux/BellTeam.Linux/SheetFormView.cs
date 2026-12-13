@@ -70,8 +70,6 @@ public abstract class SheetFormView : Grid, ISheetSave, IDisposable
         finally { busy = false; scroller.IsEnabled = true; Notify(); }
     }
 
-    // Render seam: the bottom of the form (the result lines).
-    public void ScrollToEndForRender() { scroller.UpdateLayout(); scroller.ScrollToEnd(); scroller.UpdateLayout(); }
     public bool DismissPopup()
     {
         if (!AlertOpen) return false;

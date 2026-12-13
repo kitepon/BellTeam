@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>અન્ય ઉપકરણોને સાઇન આઉટ કરો</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>અન્ય {0} ઉપકરણો સાઇન આઉટ થયાં.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>ઉપલબ્ધ મુખ્ય ઉપકરણમાંથી સ્થાનાંતર કરો</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ઉપકરણ બદલતી વખતે, હાલના મુખ્ય ઉપકરણની ભૂમિકા આ ઉપકરણમાં ખસેડાશે. તમે કઈ રીતે સાઇન ઇન કરશો?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>ઉપકરણ બદલતી વખતે, હાલના મુખ્ય ઉપકરણની ભૂમિકા આ ઉપકરણમાં ખસેડાશે. તમે કયા એકાઉન્ટથી સાઇન ઇન કરશો?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>હાલના મુખ્ય ઉપકરણથી આ QR સ્કૅન કરો અથવા જોડાવાનો કોડ પેસ્ટ કરીને મંજૂરી આપો.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>જોડાવાનો કોડ આપનાર ઉપકરણને નવા મુખ્ય ઉપકરણ તરીકે નોંધવામાં આવશે.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>મંજૂર કરતાં, આ ઉપકરણ હવે પેરેન્ટ નહીં રહે અને ચાઇલ્ડ બનશે.</value></data>
@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>મોટી છબી નાની જેવી કરો</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI ડિફૉલ્ટ</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>અન્ય</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>કનેક્શન તૂટી ગયું.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>ફાસ્ટ મોડ</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>સ્થિર</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>હોમ</value></data>
@@ -1140,8 +1139,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>કમાન્ડ બતાવીને સંપાદિત કરો</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>વર્કસ્પેસ</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>વર્કસ્પેસ ખૂલી શક્યું નહીં: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>ફક્ત વાતચીત વાંચો અને નિકાસ કરો</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>આ સર્વર Cloudflare Access સાઇન-ઇન માટે કહેતું નથી.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access સાઇન-ઇન માટે https:// સર્વર સરનામું જરૂરી છે.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>સાઇન-ઇન પૂર્ણ થયું નથી. ફરી પ્રયાસ કરો.</value></data>
 </root>

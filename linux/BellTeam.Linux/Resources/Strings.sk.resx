@@ -173,7 +173,7 @@ Nepodarilo sa dokončiť ani ukončenie oznámení. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Odhlásiť ostatné zariadenia</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Odhlásené ostatné zariadenia: {0}.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Preniesť z dostupného rodičovského zariadenia</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Pri zmene zariadenia prenesiete rolu rodiča z aktuálneho rodičovského zariadenia sem. Na ktorom sa prihlásite?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Pri zmene zariadenia prenesiete rolu rodiča z aktuálneho rodičovského zariadenia sem. S akým účtom sa prihlásite?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Na aktuálnom rodičovskom zariadení naskenujte tento QR kód alebo vložte kód pripojenia a schváľte.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Zariadenie, ktoré zobrazilo kód pripojenia, zaregistrujeme ako nové rodičovské zariadenie.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Po schválení už toto zariadenie nebude nadradené, ale podradené.</value></data>
@@ -549,7 +549,6 @@ Nepodarilo sa dokončiť ani ukončenie oznámení. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Nastaviť veľký obrázok ako malý</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>Predvolené CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Iné</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Spojenie bolo prerušené.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Rýchly režim</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Zamknuté</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Domov</value></data>
@@ -1140,8 +1139,8 @@ Chcem to nastaviť</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Zobraziť a upraviť príkaz</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Pracovný priestor</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Pracovný priestor sa nepodarilo otvoriť: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Iba čítanie a export konverzácií</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Tento server nevyžaduje prihlásenie cez Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Prihlásenie cez Cloudflare Access vyžaduje adresu servera s "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Prihlásenie sa nedokončilo. Skúste to znova.</value></data>
 </root>

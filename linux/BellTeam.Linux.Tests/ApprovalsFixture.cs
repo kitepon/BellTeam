@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace BellTeam.Linux;
 
 /// <summary>
-/// Render and test seam for the 決裁箱 window: an in-process BellTeam server for the only things the window still asks it since the /v1 close (the list is the device's book): the boot routes, the id-level chart
+/// Test seam for the 決裁箱 window: an in-process BellTeam server for the only things the window still asks it since the /v1 close (the list is the device's book): the boot routes, the id-level chart
 /// link (GET /api/approvals/by-decision: D-1 is linked, D-3 answered, everything else 404) and the 工程表との連携 connection (GET and DELETE /api/approvals/connection, POST and DELETE /api/approvals/connect).
 /// Scenes: "main" (not connected), "connected", "waiting", "gone" (every /api/approvals route answers 404: a removed route must show no failure).
 /// </summary>

@@ -173,7 +173,7 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Déconnecter les autres appareils</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>{0} autre(s) appareil(s) déconnecté(s).</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Transférer depuis l’appareil parent actuel</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Lors d’un changement d’appareil, transférez le rôle de parent de l’appareil actuel vers celui-ci. Sur lequel vous connecter ?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Lors d’un changement d’appareil, transférez le rôle de parent de l’appareil actuel vers celui-ci. Avec quel compte vous connecter ?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Sur l’appareil parent actuel, scannez ce QR ou collez le code de participation pour approuver.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>L’appareil ayant généré le code de participation sera enregistré comme nouvel appareil parent.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Après approbation, cet appareil ne sera plus parent et deviendra enfant.</value></data>
@@ -549,7 +549,6 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Reprendre la petite image</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>Défaut CLI</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Autre</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Connexion interrompue.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Mode rapide</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Verrouillé</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Accueil</value></data>
@@ -1140,8 +1139,8 @@ Je veux configurer ceci</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Afficher et modifier la commande</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Espace de travail</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Impossible d’ouvrir l’espace de travail : {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Lecture et export des conversations uniquement</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Ce serveur ne demande pas de connexion via Cloudflare Access.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>La connexion via Cloudflare Access nécessite une adresse de serveur en "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>La connexion n’a pas abouti. Réessayez.</value></data>
 </root>

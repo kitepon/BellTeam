@@ -16,8 +16,6 @@ internal static class JobTitleText
 
 public sealed partial class SettingsWindow
 {
-    // Render seam (--render-page settings-JobTitles-edit): opens the edit form once the page has read.
-    internal static bool RenderJobTitleForm;
     // 役職: pending requests (the server's diff and affected members; approve / reject / all at once) and the master list (human direct edit, baseVersion on every write).
     private async Task JobTitlesPageAsync(CancellationToken token)
     {
@@ -66,7 +64,6 @@ public sealed partial class SettingsWindow
         void Render(JobTitleList list, JobTitleRequest[] requests)
         {
             content.Children.Clear();
-            if (RenderJobTitleForm) { RenderJobTitleForm = false; editing = list.Titles.FirstOrDefault()?.Id; creating = editing is null; }
             if (notice is not null) content.Children.Add(Banner(notice));
             var api = workspace.Management.Api;
             content.Children.Add(Text(LinuxStrings.JobTitles_Requests, 13, Secondary, FontWeight.SemiBold, new Thickness(0, 14, 0, 0)));

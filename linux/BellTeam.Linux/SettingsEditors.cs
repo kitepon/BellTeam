@@ -81,7 +81,6 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
 
     // Leaving the page is blocked while a save here is still in progress.
     public override bool CanNavigateAway => base.CanNavigateAway && embedded?.CanNavigateAway != false && updateContent?.Busy != true;
-    public override void ScrollToEndForRender() { if (pane.Content is TerminalDetailView detail) { detail.Scroller.UpdateLayout(); detail.Scroller.ScrollToEnd(); detail.Scroller.UpdateLayout(); } else if (pane.Content is ScrollViewer scroller) { scroller.UpdateLayout(); scroller.ScrollToEnd(); scroller.UpdateLayout(); } }
     public SettingsPage Selected => selected;
 
     // The phone shape: only the page list, or only the chosen page.

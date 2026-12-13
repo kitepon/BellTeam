@@ -173,7 +173,7 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Logg av andre enheter</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Logget av {0} andre enheter.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Overfør fra en aktiv hovedenhet</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ved enhetsbytte flyttes hovedrollen fra enheten du bruker nå, til denne. Hvor vil du logge på?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Ved enhetsbytte flyttes hovedrollen fra enheten du bruker nå, til denne. Hvilken konto vil du logge på med?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Skann denne QR-koden på hovedenheten, eller lim inn deltakelseskoden for å godkjenne.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Enheten som viste deltakelseskoden, registreres som ny hovedenhet.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Ved godkjenning blir denne enheten en underenhet og er ikke lenger overordnet.</value></data>
@@ -549,7 +549,6 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Gjør stort bilde likt det lille</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI-standard</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Annet</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Tilkoblingen ble brutt.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Hurtigmodus</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Låst</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Hjem</value></data>
@@ -1140,8 +1139,8 @@ Jeg vil sette opp dette</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Vis og rediger kommando</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Arbeidsområde</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Kunne ikke åpne arbeidsområdet: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Kun lese og eksportere samtaler</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Denne serveren ber ikke om Cloudflare Access-pålogging.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access-pålogging krever en serveradresse med "https://".</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Påloggingen ble ikke fullført. Prøv igjen.</value></data>
 </root>

@@ -173,7 +173,7 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>Diğer cihazlardan çıkış yap</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>Diğer {0} cihazdan çıkış yapıldı.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>Kullanılabilir ana cihazdan aktar</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Cihaz değiştirirken ana cihaz rolünü mevcut cihazdan buna aktarın. Hangisinde oturum açacaksınız?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>Cihaz değiştirirken ana cihaz rolünü mevcut cihazdan buna aktarın. Hangi hesapla oturum açacaksınız?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>Mevcut ana cihazda bu QR’ı tarayın veya Katılım Kodunu yapıştırıp onaylayın.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>Katılım Kodunu oluşturan cihazı yeni ana cihaz olarak kaydedin.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>Onaylayınca bu cihaz ana olmaktan çıkar ve alt cihaz olur.</value></data>
@@ -549,7 +549,6 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Büyük görseli küçükle eşleştir</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI varsayılanı</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>Diğer</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Bağlantı kesildi.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>Hızlı mod</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>Kilitli</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Ana sayfa</value></data>
@@ -1140,8 +1139,8 @@ Bunu kurmak istiyorum</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Komutu göster ve düzenle</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Çalışma Alanı</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Çalışma Alanı açılamadı: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Yalnızca konuşmaları okuyun ve dışa aktarın</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Bu sunucu Cloudflare Access ile oturum açmayı istemiyor.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access ile oturum açmak için https:// ile başlayan bir sunucu adresi gerekir.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>Oturum açma tamamlanmadı. Tekrar deneyin.</value></data>
 </root>

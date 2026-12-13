@@ -173,7 +173,7 @@
   <data name="DeviceRoleCard_SignOutOthers" xml:space="preserve"><value>ఇతర పరికరాల నుంచి సైన్ అవుట్</value></data>
   <data name="DeviceRoleCard_SignedOutOthers" xml:space="preserve"><value>ఇతర {0} పరికరాల నుంచి సైన్ అవుట్ చేశారు.</value></data>
   <data name="DeviceRoleCard_HandOverStart" xml:space="preserve"><value>వాడగల పేరెంట్ పరికరం నుంచి బదిలీ చేయండి</value></data>
-  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>పరికరం మారుస్తున్నప్పుడు, ప్రస్తుత పేరెంట్ పరికరం నుంచి దీనికి పేరెంట్ హోదాను బదిలీ చేస్తారు. దేనితో సైన్ ఇన్ చేస్తారు?</value></data>
+  <data name="DeviceRoleCard_HandOverLead" xml:space="preserve"><value>పరికరం మారుస్తున్నప్పుడు, ప్రస్తుత పేరెంట్ పరికరం నుంచి దీనికి పేరెంట్ హోదాను బదిలీ చేస్తారు. ఏ ఖాతాతో సైన్ ఇన్ చేస్తారు?</value></data>
   <data name="DeviceRoleCard_HandOverWaiting" xml:space="preserve"><value>ప్రస్తుత పేరెంట్ పరికరంలో ఈ QRను స్కాన్ చేయండి లేదా చేరిక కోడ్‌ను అతికించి ఆమోదించండి.</value></data>
   <data name="DeviceRoleCard_ConfirmParent" xml:space="preserve"><value>చేరిక కోడ్‌ను ఇచ్చిన పరికరాన్ని కొత్త పేరెంట్‌గా నమోదు చేస్తారు.</value></data>
   <data name="DeviceRoleCard_StepDown" xml:space="preserve"><value>ఆమోదిస్తే, ఈ పరికరం పేరెంట్ నుంచి చైల్డ్‌గా మారుతుంది.</value></data>
@@ -549,7 +549,6 @@
   <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>పెద్ద చిత్రాన్ని చిన్న చిత్రంతో సరిపోల్చు</value></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI డిఫాల్ట్</value></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>ఇతర</value></data>
-  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>కనెక్షన్ తెగింది.</value></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>ఫాస్ట్ మోడ్</value></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>లాక్</value></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>హోమ్</value></data>
@@ -1140,8 +1139,8 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>కమాండ్‌ను చూపి సవరించండి</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>వర్క్‌స్పేస్</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>వర్క్‌స్పేస్‌ను తెరవలేకపోయింది: {0}</value></data>
-  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
-  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
-  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
-  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>సంభాషణలను చదవడం, ఎగుమతి చేయడం మాత్రమే</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>ఈ సర్వర్ Cloudflare Access సైన్ ఇన్ అడగదు.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access సైన్ ఇన్‌కు https:// సర్వర్ చిరునామా అవసరం.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>సైన్ ఇన్ పూర్తికాలేదు. మళ్లీ ప్రయత్నించండి.</value></data>
 </root>

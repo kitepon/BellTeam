@@ -551,7 +551,6 @@ internal static class LinuxStrings
     public static string MemberEditors_RenderImages_5 => Get("MemberEditors_RenderImages_5");
     public static string MemberEditors_Render_1 => Get("MemberEditors_Render_1");
     public static string MemberEditors_Render_2 => Get("MemberEditors_Render_2");
-    public static string MemberEditors_ShowDeletionUnconfirmedForRender_1 => Get("MemberEditors_ShowDeletionUnconfirmedForRender_1");
     public static string MemberEditors_fast_1 => Get("MemberEditors_fast_1");
     public static string MemberEditors_locked_1 => Get("MemberEditors_locked_1");
     public static string MemberFolderView_Listed_1 => Get("MemberFolderView_Listed_1");
