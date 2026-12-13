@@ -119,7 +119,8 @@ test('assembly: seat-mcp gets the seat header, login wait ends by itself when th
   const cdp = { send: async (method, p) => ({ result: { value: p?.expression === 'location.hostname' ? host : 'complete' } }) }
   const tab = { acquire: async () => ({ cdp }), requestOwnerLogin: async () => ({ ok: true }) }
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))
-  const seat = createGeminiWebSeat({ geminiTab: tab, launchContext: async () => 'CTX', projectRoot: () => dir, internalPort: 4181, callBridgeEnabled: true, mcpBackend, loginPollMs: 5 })
+  const userTools = () => [{ init: async () => { throw new Error('start failed') }, names: () => [] }, { init: async () => {}, names: () => ['github.get_pr'], call: async () => 'pr', close: async () => {} }]
+  const seat = createGeminiWebSeat({ userTools, geminiTab: tab, launchContext: async () => 'CTX', projectRoot: () => dir, internalPort: 4181, callBridgeEnabled: true, mcpBackend, loginPollMs: 5 })
   const events = []
   seat.watch(e => events.push(e.state))
   await assert.rejects(seat.run({ botId: 'b', text: 'hi' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })

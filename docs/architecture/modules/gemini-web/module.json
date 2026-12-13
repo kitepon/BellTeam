@@ -60,6 +60,7 @@
     "src/gemini-web/mcp-backend.mjs",
     "src/gemini-web/gemini-page.mjs",
     "src/gemini-web/assemble.mjs",
+    "src/gemini-web/user-tools.mjs",
     "test/gemini-web.test.mjs"
   ]
 }
