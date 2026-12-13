@@ -20,7 +20,7 @@ export function createConversationAssetReader({ root }) {
     try {
       handle = await open(join(directory, file), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
       const info = await handle.stat()
-      if (!info.isFile() || info.size > 25 * 1024 * 1024) fail('IMAGE_ASSET_INVALID')
+      if (!info.isFile() || info.size > 100 * 1024 * 1024) fail('IMAGE_ASSET_INVALID')
       // Auto-close on EOF, error or stream.destroy() after HTTP disconnect.
       const stream = handle.createReadStream({ autoClose: true })
       return { mime: MIME[file.slice(file.lastIndexOf('.') + 1)], size: info.size, stream }
