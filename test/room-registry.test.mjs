@@ -170,7 +170,10 @@ test('部屋の索引は本文を持たず、同じIDの後の行と時刻の変
   await writeFile(path, line(1, '2026-12-13T00:00:01.000Z', 'one') + line(2, '2026-12-13T00:00:02.000Z', 'two') + line(3, '2026-12-13T00:00:03.000Z', 'three'))
   const timeline = new RoomTimeline(path, { chunkBytes: 64 })
   const view = await timeline.view()
-  assert.ok(view.nodes.every(node => node.item === null), 'no row is kept before it is drawn')
+  assert.ok(view.nodes.every(node => node.item !== null), 'a small first batch stays drawn (not parsed again)')
+  const bulkPath = join(dir, 'bulk.jsonl')
+  await writeFile(bulkPath, Array.from({ length: 40 }, (_, n) => line(100 + n, `2026-12-13T01:00:${String(n).padStart(2, '0')}.000Z`, 'bulk')).join(''))
+  assert.ok((await new RoomTimeline(bulkPath).view()).nodes.every(node => node.item === null), 'a bulk first read keeps no body')
   assert.deepEqual((await timeline.messages()).map(row => row.message), ['one', 'two', 'three'])
   assert.equal((await timeline.messages())[1].sender.id, 'bot-a') // withSender still applies when a row is drawn
   await appendFile(path, line(2, '2026-12-13T00:00:02.000Z', 'two again')) // same id, later line: replaces

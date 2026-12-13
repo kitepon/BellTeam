@@ -22,10 +22,19 @@ export class TimelineIndex {
   value(node) {
     if (node && !node.item && this.load) {
       node.item = this.load(node.key)
-      this.recent.add(node)
-      if (this.recent.size > RECENT) { const old = this.recent.values().next().value; this.recent.delete(old); old.item = null }
+      this.remember(node)
     }
     return node?.item
+  }
+  remember(node) {
+    this.recent.add(node)
+    if (this.recent.size > RECENT) { const old = this.recent.values().next().value; this.recent.delete(old); old.item = null }
+  }
+  // A lazy row whose item the caller has just parsed: keep it as drawn, so the next read does not parse it again.
+  prime(key, item) {
+    const node = this.load && this.nodes[this.positions.get(key)]
+    if (!node) return
+    this.recent.delete(node); node.item = item; this.remember(node)
   }
   get(key) { const index = this.positions.get(key); return index === undefined ? undefined : this.value(this.nodes[index]) }
   at(index) { return this.value(this.nodes.at(index)) }
