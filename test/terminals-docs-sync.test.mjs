@@ -84,6 +84,25 @@ test('writeInstructions: the terminal script replaces one file atomically, refus
   assert.equal((await writeFileLocal(fs, path, crypto, join(dir, 'local.md'), Buffer.from('ok'))).bytes, 2)
 })
 
+test('hooks: merges only the hooks key, keeps other keys, never overwrites a non-object file, stays cmd-safe', async t => {
+  const dir = await temp(t), file = join(dir, '.claude/settings.json')
+  const hooks = { PreToolUse: [{ matcher: 'Edit', hooks: [{ type: 'command', command: 'node x.mjs' }] }] }
+  assert.equal(onTerminal('hooks', file, JSON.stringify(hooks)).ok.bytes > 0, true, 'a missing file and folder are created')
+  assert.deepEqual(JSON.parse(await readFile(file, 'utf8')), { hooks })
+  await writeFile(file, JSON.stringify({ model: 'x', hooks: { Old: [] }, permissions: { allow: ['a'] } }))
+  onTerminal('hooks', file, JSON.stringify(hooks))
+  assert.deepEqual(JSON.parse(await readFile(file, 'utf8')), { model: 'x', hooks, permissions: { allow: ['a'] } }, 'other keys stay, hooks replaced whole')
+  assert.deepEqual(onTerminal('hooks', file, '[1]'), { error: 'DOCS_BUNDLE_INVALID' })
+  assert.deepEqual(onTerminal('hooks', file, 'nope'), { error: 'DOCS_BUNDLE_INVALID' })
+  for (const bad of ['not json', '[1]']) {
+    await writeFile(file, bad)
+    assert.deepEqual(onTerminal('hooks', file, '{}'), { error: 'DOCS_SETTINGS_INVALID' })
+    assert.equal(await readFile(file, 'utf8'), bad, 'an unreadable settings file is left as it is')
+  }
+  assert.deepEqual((await readdir(join(dir, '.claude'))).filter(name => name.startsWith('.bellteam-tmp-')), [])
+  assert.ok(remoteCommand('hooks', '/x').args[1].length < 7000 && !/["%^&|<>!]/.test(remoteCommand('hooks', '/x').args[1]), 'one cmd-safe argument under the cmd line limit')
+})
+
 test('codex-home: mirrors ~/.codex without AGENTS.md/AGENTS.override.md, shares sessions/, and stays under Windows cmd limit', async t => {
   const root = await temp(t), fakeHome = join(root, 'home'), hostCodex = join(fakeHome, '.codex'), target = join(root, 'workspace', 'codex-home')
   await mkdir(join(hostCodex, 'sessions'), { recursive: true })

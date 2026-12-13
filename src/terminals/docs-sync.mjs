@@ -73,6 +73,20 @@ function writeFileAtomic(fs, path, crypto, file, data, limits) {
   return { bytes: data.length }
 }
 
+// Project-scoped Claude settings (terminals.project.writeClaudeHooks): sets ONLY the top-level `hooks` key of one settings.json, every other key stays; the same function runs on the terminal.
+// A file that is not a JSON object is never overwritten. `data` = the hooks object as JSON bytes. Needs writeFileAtomic beside it.
+function mergeHooksFile(fs, path, crypto, file, data, limits) {
+  const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+  let hooks
+  try { hooks = JSON.parse(data.toString()) } catch { hooks = null }
+  if (!plain(hooks)) throw Object.assign(new Error('DOCS_BUNDLE_INVALID'), { code: 'DOCS_BUNDLE_INVALID' })
+  let settings = {}
+  try { settings = JSON.parse(fs.readFileSync(file, 'utf8')) } catch (error) { if (error.code !== 'ENOENT') settings = null }
+  if (!plain(settings)) throw Object.assign(new Error('DOCS_SETTINGS_INVALID'), { code: 'DOCS_SETTINGS_INVALID' })
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  return writeFileAtomic(fs, path, crypto, file, Buffer.from(JSON.stringify({ ...settings, hooks }, null, 2) + '\n'), limits)
+}
+
 // Isolated CODEX_HOME (terminals/README.md): mirrors ~/.codex into <workspaceRoot>/codex-home without AGENTS.md or AGENTS.override.md
 // so host personal rules never leak into BellTeam seats or eat Codex's 32 KiB project_doc_max_bytes budget. The same function runs on the terminal.
 function prepareCodexHome(fs, path, os, targetDir) {
@@ -152,24 +166,25 @@ function prepareCodexHome(fs, path, os, targetDir) {
 }
 
 export const writeFileLocal = async (fs, path, crypto, file, data) => writeFileAtomic(fs, path, crypto, file, data, LIMITS)
+export const mergeHooksLocal = async (fs, path, crypto, file, data) => mergeHooksFile(fs, path, crypto, file, data, LIMITS)
 export const exportLocal = async (fs, path, crypto, dir) => exportDir(fs, path, crypto, dir, LIMITS)
 export const importLocal = async (fs, path, crypto, dir, bundle) => importBundle(fs, path, crypto, dir, bundle, LIMITS)
 export const prepareCodexHomeLocal = async (fs, path, os, dir) => prepareCodexHome(fs, path, os, dir)
 
-// The terminal's program: argv = <export|import|mirror|write|codex-home> <dir>; the bundle comes in on stdin (import/mirror/write) or out on stdout (export/codex-home), one JSON line, exit 0.
+// The terminal's program: argv = <export|import|mirror|write|hooks|codex-home> <dir>; the bundle comes in on stdin (import/mirror/write/hooks) or out on stdout (export/codex-home), one JSON line, exit 0.
 // A failure is {"error":CODE} on stdout with exit 0, so ssh's own failure (255) stays distinguishable.
-const REMOTE_FNS = { export: ['exportDir', exportDir], import: ['importBundle', importBundle], mirror: ['importBundle', importBundle], write: ['writeFileAtomic', writeFileAtomic], 'codex-home': ['prepareCodexHome', prepareCodexHome] }
+const REMOTE_FNS = { export: ['exportDir', exportDir], import: ['importBundle', importBundle], mirror: ['importBundle', importBundle], write: ['writeFileAtomic', writeFileAtomic], hooks: ['mergeHooksFile', mergeHooksFile], 'codex-home': ['prepareCodexHome', prepareCodexHome] }
 export const remoteScript = mode => {
   const [fnName, fn] = REMOTE_FNS[mode]
   // only the function this mode runs: the Windows cmd line is short. 'mirror' is import that may replace a differing file, so it also carries writeFileAtomic.
   return `const fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require('os'),L=${JSON.stringify(LIMITS)};`
     + `const ${fnName}=${fn.toString()};`
-    + (mode === 'mirror' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '')
+    + (mode === 'mirror' || mode === 'hooks' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '')
     + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^DOCS_/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
     + `const dir=process.argv[2],out=r=>process.stdout.write(JSON.stringify({ok:r})+'\\n');`
     + (mode === 'export' ? `try{out(exportDir(fs,path,crypto,dir,L))}catch(e){fail(e)}`
       : mode === 'codex-home' ? `try{out(prepareCodexHome(fs,path,os,dir))}catch(e){fail(e)}`
-        : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
+        : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : mode === 'hooks' ? 'mergeHooksFile(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
 }
 
 // The one command line the terminal runs; the script travels base64 so no shell (sh, cmd) has anything to interpret.

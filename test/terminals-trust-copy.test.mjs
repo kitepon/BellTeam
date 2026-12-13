@@ -516,6 +516,44 @@ test('toolsMirror: the container tool folder replaces differing files on the ter
   assert.equal((await connection.toolsMirror({ terminalId: 'owner-macbook', toolId: 'assign-owner' })).reason, 'FOLDER_INSIDE_GIT_REPO')
 })
 
+test('writeClaudeHooks: only the hooks key of <botDir>/.claude/settings.json changes; bad input, Git root and a moved target give reasons; thrown codes keep their name', async t => {
+  const { spawnSync } = await import('node:child_process')
+  const { mkdtemp: mk, readFile, mkdir, writeFile } = await import('node:fs/promises')
+  const terminalRoot = await mk(join(tmpdir(), 'project-hooks-')), shared = await mk(join(tmpdir(), 'project-hooks-shared-'))
+  t.after(() => Promise.all([rm(terminalRoot, { recursive: true, force: true }), rm(shared, { recursive: true, force: true })]))
+  const native = switched({ async runRemote(request) {
+    const ran = spawnSync(request.command, request.args, { input: request.input, encoding: 'utf8' })
+    return { exitCode: ran.status, stdout: ran.stdout, stderr: ran.stderr }
+  } })
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
+  const { connection } = await switchedSetup(t, { native, workspaceRoot: terminalRoot, sharedRoot: shared })
+  const file = join(terminalRoot, 'bots/bot-1/.claude/settings.json'), hooks = { Stop: [{ hooks: [{ type: 'command', command: 'echo' }] }] }
+  await mkdir(join(terminalRoot, 'bots/bot-1/.claude'), { recursive: true })
+  await writeFile(file, JSON.stringify({ model: 'm', hooks: { Old: [] } }))
+  const done = await connection.writeClaudeHooks({ terminalId: 'owner-macbook', botId: 'bot-1', hooks })
+  assert.deepEqual([done.reason, done.bytes > 0], [null, true])
+  assert.deepEqual(JSON.parse(await readFile(file, 'utf8')), { model: 'm', hooks })
+  for (const bad of [{ terminalId: 'owner-macbook', botId: '../x', hooks }, { terminalId: 'a/b', botId: 'bot-1', hooks }, { terminalId: 'owner-macbook', botId: 'bot-1', hooks: [] }, { terminalId: 'owner-macbook', botId: 'bot-1' }, {}])
+    await assert.rejects(connection.writeClaudeHooks(bad), { code: 'INVALID_PROJECT_HOOKS' })
+  await writeFile(file, '[]')
+  assert.equal((await connection.writeClaudeHooks({ terminalId: 'owner-macbook', botId: 'bot-1', hooks })).reason, 'DOCS_SETTINGS_INVALID')
+  assert.equal((await connection.writeClaudeHooks({ terminalId: 'nope', botId: 'bot-1', hooks })).reason, 'TERMINAL_NOT_FOUND')
+  native.pathResult = (op, { path }) => ({ exists: path === '/.git' || !path.endsWith('.git'), directory: true, writable: true })
+  assert.equal((await connection.writeClaudeHooks({ terminalId: 'owner-macbook', botId: 'bot-1', hooks })).reason, 'FOLDER_INSIDE_GIT_REPO')
+})
+
+test('toolsMirror keeps the real code of a thrown transfer error (an oversize tool folder is DOCS_TOO_LARGE, not TERMINAL_UNAVAILABLE)', async t => {
+  const { mkdtemp: mk, mkdir, writeFile } = await import('node:fs/promises')
+  const terminalRoot = await mk(join(tmpdir(), 'mirror-code-')), shared = await mk(join(tmpdir(), 'mirror-code-shared-'))
+  t.after(() => Promise.all([rm(terminalRoot, { recursive: true, force: true }), rm(shared, { recursive: true, force: true })]))
+  await mkdir(join(shared, 'tools/big'), { recursive: true })
+  await writeFile(join(shared, 'tools/big/a.bin'), Buffer.alloc(4 * 1024 * 1024 + 1))
+  const native = switched({})
+  native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
+  const { connection } = await switchedSetup(t, { native, workspaceRoot: terminalRoot, sharedRoot: shared })
+  assert.equal((await connection.toolsMirror({ terminalId: 'owner-macbook', toolId: 'big' })).reason, 'DOCS_TOO_LARGE')
+})
+
 test('docsSync binds the checked workspace and the native target to one terminal state (Molly review of #3867)', async t => {
   const { mkdtemp: mk, mkdir, writeFile } = await import('node:fs/promises')
   const bots = await mk(join(tmpdir(), 'docs-pin-bots-')), terminalRoot = await mk(join(tmpdir(), 'docs-pin-terminal-'))
