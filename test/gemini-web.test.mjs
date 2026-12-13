@@ -298,7 +298,7 @@ test('assembly: seat-mcp gets the seat header, login wait ends by itself when th
   await assert.rejects(seat.run({ botId: 'b', text: 'hi' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
   assert.equal(seat.ready('b').state, 'login_required')
   assert.deepEqual(made.map(m => m.url), ['http://127.0.0.1:4181/mcp', 'http://127.0.0.1:4181/mcp/call-bridge'])
-  assert.deepEqual(made.map(m => Object.keys(m.headers)[0]), ['X-Bellteam-Seat', 'X-Call-Bridge-Caller-Id'])
+  assert.deepEqual(made.map(m => m.headers), [{ 'X-Bellteam-Seat': 'b' }, { 'X-Call-Bridge-Caller-Id': 'b', 'X-Bellteam-Seat': 'b' }]) // seat-mcp refuses /mcp/call-bridge without the seat header (BELLTEAM_SEAT_UNRESOLVED)
   assert.ok(made.every(m => m.closed))
   host = 'gemini.google.com'
   await new Promise(resolve => setTimeout(resolve, 60))
