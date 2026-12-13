@@ -840,8 +840,8 @@ export class AitermTransport {
       try { launch = await launchWith(launchArgs) } catch (error) {
         // BugHub 3beb1932-r11: Aiterm names no field of a resume refusal, so the inputs it compared are logged (names and settings only, no values of env).
         if (resumeRefusal(error)) {
-          const { harness: h, model, reasoning_effort, fast, cwd, session_name } = launchArgs
-          process.stderr.write(`BellTeam Aiterm: resume refused ${resumeRefusal(error)}: ${bot.id} ${JSON.stringify({ h, model, reasoning_effort, fast, cwd, session_name, fallback: Boolean(fallback), env: error.launchEnvNames })}\n`)
+          const { harness, model, reasoning_effort, fast, cwd, session_name } = launchArgs
+          process.stderr.write(`BellTeam Aiterm: resume refused ${resumeRefusal(error)}: ${bot.id} ${JSON.stringify({ harness, model, reasoning_effort, fast, cwd, session_name, fallback: Boolean(fallback), env: error.launchEnvNames })}\n`)
         }
         if (remote && refusalName(error, ['SESSION_EXISTS'])) {
           issuedLaunch = false
