@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
 import test from 'node:test'
-import { SEL, chatUrlOf, createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+import { SEL, chatUrlOf, createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 
 // A stand-in for the seat runner: runs the command locally (the real one is runtime seat-process, as the seat user).
@@ -349,4 +349,144 @@ test('gw04f: open() of a saved chat waits for the input and for the old replies 
   assert.equal(await page.open(href), href)
   assert.ok(polls >= 5, 'open waited past the first rendered input until the reply count settled at 3: ' + polls)
   assert.ok(SEL.reply.includes('model-thoughts'), 'the reply selector excludes Thinking-model thoughts')
+})
+
+test('gw10h: open() keeps the live chat when the tab is already on it, and navigates when it is not', async () => {
+  const href = 'https://gemini.google.com/app/abc123'
+  const nav = []
+  const mkCdp = here => ({ send: async (m, p) => {
+    if (m === 'Page.navigate') { nav.push(p.url); return {} }
+    const e = p.expression ?? ''
+    if (e.includes('has:')) return { result: { value: { href: here, has: true } } }
+    if (e.includes('input:')) return { result: { value: { off: false, input: true, n: 1, href } } }
+    if (e === 'location.href') return { result: { value: href } }
+    return { result: { value: 'complete' } }
+  } })
+  assert.equal(await createGeminiPage({ cdp: mkCdp(href + '?hl=ja'), pollMs: 1, settleMs: 5 }).open(href), href)
+  assert.deepEqual(nav, [], 'same chat id: no reload')
+  await createGeminiPage({ cdp: mkCdp('https://gemini.google.com/app'), pollMs: 1, settleMs: 5 }).open(href)
+  assert.deepEqual(nav, [href], 'blank /app: navigate to the saved chat')
+})
+
+test('gw10h: a saved chat that opens as a blank /app is started like a new chat, with the preamble', async () => {
+  const page = fakePage(['final', 'final'])
+  const { driver, store, dir } = await mk(page)
+  await store.save('b', { chatUrl: 'https://gemini.google.com/app/old', chars: 5, turns: 1 })
+  page.open = async () => null // Gemini fell back to the blank chat
+  await driver.run({ botId: 'b', text: 'hi', launchContext: 'CTX' })
+  assert.match(page.sent[0].text, /CTX/u)
+  page.open = async url => url
+  await store.save('b', { chatUrl: 'https://gemini.google.com/app/old', chars: 5, turns: 1 })
+  await driver.run({ botId: 'b', text: 'again', launchContext: 'CTX' })
+  assert.equal(page.sent[1].text, 'again', 'the saved chat itself is resumed without the preamble')
+})
+
+test('gw10k: send() pastes once however long the text is and polls for the send button', async () => {
+  const { runInNewContext } = await import('node:vm')
+  const run = ({ sendAfter = 0 } = {}) => {
+    const log = { pastes: [], sent: false, polls: 0 }
+    const input = { innerText: '', focus() {}, dispatchEvent(ev) { log.pastes.push(ev.clipboardData.files.length); input.innerText += ev.clipboardData.text; return true } }
+    const sandbox = { document: { querySelector: s => { if (!s.includes('send')) return input; return ++log.polls > sendAfter && input.innerText ? { disabled: false, getAttribute: () => null, click() { log.sent = true } } : null } },
+      atob, setTimeout: f => f(), DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
+      File: class {}, ClipboardEvent: class { constructor(type, o) { this.type = type; this.clipboardData = o.clipboardData } } }
+    const cdp = { send: async (_m, p) => ({ result: { value: p.expression.includes('const input') ? await runInNewContext(p.expression, sandbox) : 0 } }) }
+    return { log, send: text => createGeminiPage({ cdp }).send(text) }
+  }
+  const late = run({ sendAfter: 3 }); await late.send('hello')
+  assert.deepEqual(late.log.pastes, [0], 'one text paste, no file')
+  assert.ok(late.log.polls > 3 && late.log.sent, 'the send button appeared after a few polls and was clicked: ' + late.log.polls)
+  const never = run({ sendAfter: 1e9 })
+  await assert.rejects(never.send('hello'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
+  assert.equal(never.log.polls, 50)
+})
+
+test('gw10l: splitMessage cuts at line breaks within the limit and loses nothing', () => {
+  const text = Array.from({ length: 50 }, (_, i) => 'line ' + i + ' ' + 'x'.repeat(90)).join('\n')
+  const parts = splitMessage(text, 1000)
+  assert.ok(parts.length > 4 && parts.every(p => p.length <= 1000))
+  assert.ok(parts.slice(0, -1).every(p => p.endsWith('\n')), 'cut at a line break')
+  assert.equal(parts.join(''), text)
+  assert.deepEqual(splitMessage('short', 1000), ['short'])
+  assert.deepEqual(splitMessage('a'.repeat(2500), 1000).map(p => p.length), [1000, 1000, 500], 'no line break: cut at the limit')
+  assert.deepEqual(splitMessage(''), [])
+})
+
+test('gw10l: a prompt longer than one paste goes in parts on the same chat, only the last reply is the answer', async () => {
+  const page = fakePage([])
+  page.awaitReply = async () => (/^\[Part \d+ of \d+, the end/u.test(page.sent.at(-1).text) ? 'final' : 'OK')
+  const { driver } = await mk(page)
+  const big = ('A line of the rule text.\n').repeat(1800) + 'THE USER PROMPT AZX-7741'
+  assert.ok(big.length > 2 * MAX_PASTE_CHARS)
+  const r = await driver.run({ botId: 'b', text: big })
+  assert.deepEqual(r, { state: 'done', text: 'final' })
+  const n = page.sent.length
+  assert.ok(n >= 3)
+  assert.match(page.sent[0].text, new RegExp('^\\[Part 1 of ' + n + ' .*"OK"', 'u')); assert.match(page.sent[n - 1].text, new RegExp('^\\[Part ' + n + ' of ' + n + ', the end', 'u'))
+  assert.ok(page.sent.every(s => s.text.length < MAX_PASTE_CHARS + 200), 'every send fits one paste')
+  assert.ok(page.sent[n - 1].text.endsWith('AZX-7741'), 'the user prompt at the end is delivered')
+  const body = page.sent.map(s => s.text.replace(/^\[Part [^\n]*\n/u, '')).join('')
+  assert.ok(body.endsWith(big), 'nothing was lost: the parts rejoin to the whole prompt')
+})
+
+test('gw10l: a stop between parts sends no more parts', async () => {
+  const page = fakePage(['OK', 'OK', 'final'])
+  const { driver } = await mk(page)
+  const awaited = page.awaitReply
+  page.awaitReply = async () => { await driver.stop('b'); return awaited() }
+  const r = await driver.run({ botId: 'b', text: 'x'.repeat(2.5 * MAX_PASTE_CHARS) })
+  assert.deepEqual(r, { state: 'stopped' }); assert.equal(page.sent.length, 1)
+})
+
+test('gw10i: bash has a 180s default timeout, timeout_sec up to 1800, and a timeout returns text instead of throwing', async () => {
+  const seen = []
+  const mkFs = (hang = true) => createSeatFs({ cwd: '/w', run: (_c, _a, o = {}) => new Promise((resolve, reject) => {
+    seen.push(o.signal)
+    o.signal.addEventListener('abort', () => reject(Object.assign(new Error('ABORT_ERR'), { code: 'ABORT_ERR' })), { once: true })
+    if (!hang) resolve({ code: 0, stdout: 'ok', stderr: '' })
+  }) })
+  const fast = mkFs(false)
+  assert.equal(await fast.call('bash', { command: 'ls' }), 'ok')
+  assert.ok(seen[0] instanceof AbortSignal && !seen[0].aborted, 'every bash carries a timeout signal')
+  assert.match(JSON.stringify(createSeatFs({ cwd: '/w', run: async () => ({}) }).describe().find(t => t.name === 'bash').inputSchema), /timeout_sec/u)
+  // the timeout is taken from timeout_sec: 0.05 s here, so a hanging command ends with the recovery text
+  const t = await mkFs().call('bash', { command: 'sleep 999', timeout_sec: 0.05 })
+  assert.equal(t, 'timed out after 0.05s (pass timeout_sec up to 1800 for long builds)')
+  // default, clamp and validation: read the requested milliseconds off AbortSignal.timeout
+  const real = AbortSignal.timeout, ms = []
+  AbortSignal.timeout = n => { ms.push(n); return real.call(AbortSignal, n) }
+  try {
+    for (const timeout_sec of [undefined, 600, 99999, 'abc', 0, -5]) await fast.call('bash', { command: 'x', timeout_sec })
+  } finally { AbortSignal.timeout = real }
+  assert.deepEqual(ms, [180_000, 600_000, 1_800_000, 180_000, 180_000, 180_000])
+})
+
+test('gw10i: a stop of the turn still aborts bash and is not reported as a timeout', async () => {
+  const stop = new AbortController()
+  const fs = createSeatFs({ cwd: '/w', run: (_c, _a, o) => new Promise((_, reject) => { stop.abort(); reject(Object.assign(new Error('ABORT_ERR'), { code: 'ABORT_ERR' })) }) })
+  await assert.rejects(fs.call('bash', { command: 'sleep 9' }), { code: 'ABORT_ERR' })
+})
+
+test('gw10m: awaitReply sees a new reply by the stop button when the node count never passes the baseline, and traces a silent wait', async () => {
+  const mk = (frames, opts = {}) => {
+    const cdp = { send: async (_m, p) => {
+      const e = p.expression
+      if (e.includes('const input')) return { result: { value: 'ok' } }
+      if (e.includes('querySelectorAll') && e.trim().endsWith('.length')) return { result: { value: 3 } } // three nodes before send
+      if (e.includes('querySelectorAll')) return { result: { value: frames.length > 1 ? frames.shift() : frames[0] } }
+      return { result: { value: 'complete' } }
+    } }
+    return createGeminiPage({ cdp, pollMs: 1, settleMs: 5, ...opts })
+  }
+  // the count stays 3 (old nodes recycled), but generation starts and the last node's text becomes the new reply
+  const frames = [{ count: 3, text: 'old', busy: false, href: 'h' }, { count: 3, text: 'new', busy: true, href: 'h' }, { count: 3, text: 'new reply', busy: true, href: 'h' }, { count: 3, text: 'new reply', busy: false, href: 'h' }]
+  const page = mk(frames); await page.send('x')
+  assert.equal(await page.awaitReply(), 'new reply')
+  // nothing ever changes: one console.warn with the state, then the timeout error carries it too
+  const warns = [], realWarn = console.warn
+  console.warn = (...a) => warns.push(a.join(' '))
+  try {
+    const silent = mk([{ count: 3, text: 'old', busy: false, href: 'https://gemini.google.com/app/abc' }], { replyTimeoutMs: 60, warnAfterMs: 20 }); await silent.send('x')
+    await assert.rejects(silent.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout .*"count":3,"baseline":3,"busy":false.*"lastTextLen":3/u.test(err.message))
+  } finally { console.warn = realWarn }
+  assert.equal(warns.length, 1); assert.match(warns[0], /no new reply yet .*"baseline":3/u)
 })

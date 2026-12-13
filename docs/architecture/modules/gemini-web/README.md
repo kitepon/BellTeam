@@ -155,7 +155,11 @@ stateDiagram-v2
 - **サイドカー・本体の再起動（ループ途中）**：タブ表は消えるが chat URL は `SessionStore` に残る。turn は execution の永続レシートが未完了のまま残るので、再起動後に流し直す。ドライバは `acquire` → chat URL を開き直し、同じ turn を再送する。`shortcut: 再起動前に実行済みのツール（sendmessage 等）は再実行され得る、実害が出たら tool call id の記録を足す`。
 - **停止ボタン（ループ途中）**：`stop` を受けたら Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中の SeatFs のコマンド（bash など）は seat-process の中止の合図で止める。実行中の MCP ツール呼び出しは完了を待つ。結果は返信せず Idle へ。
 - **長すぎるチャット**：`SessionStore` の使用量が上限を超えるか、Gemini が長さを理由に応答を拒んだら Rollover。新しいチャットを開き、起動文脈と Throughline の引き継ぎ要約（`context CLI`）を最初のプロンプトに付けて続行し、新しい URL を保存する。上限値は実装時に実測して決める。
+- **新しい応答の見分け**：応答ノード数が送信前より増えたときだけでなく、停止ボタンが現れた（生成が始まった）ときも「新しい応答が始まった」と見る。長いチャットで Gemini が古い `model-response` を描画から外してノード数が増えなくなっても、応答待ちが 600 秒回り続けないため（gw10m の仮説：2 ターン目の無言の停止）。新しい応答が見えないまま 60 秒たつと、`console.warn` で `{ count, baseline, busy, href, lastTextLen }` を 1 回出し、timeout のエラーにも同じ状態を入れる（実機の原因が `docker logs` で分かるように）。`shortcut: 原因は仮説で実機未確認`。
 - **チャット URL の保存**：Gemini は送信後に SPA の `pushState` で `/app/<chatId>` へ移るので、応答完了のたびに `location.href` を読み直す。ルート `/app`（`<chatId>` なし）は空のチャットを開くだけなので保存せず `chatUrl: null` とし、次のターンは起動文脈（preamble）を付けて始める。
+- **保存したチャットを開く（`open(url)`）**：タブがすでに同じ `/app/<chatId>` にあり入力欄があるときは `Page.navigate` しない（再読込は描画中のチャットを空の `/app` に落とすことがある）。開いた結果の URL の `<chatId>` が保存した URL と同じときだけ「再開」とし、違う（空の `/app` に落ちた）ときは保存した `chatUrl` を捨てて新規扱いにするので、起動文脈（preamble）を付け直して送る。
+- **長いメッセージ（分割送信）**：Gemini の入力欄は長い貼り付けの末尾を落とし、合成した貼り付けでは `.txt` ファイルも受け取らない（gw10 実機：37,817 字の初回プロンプトが届かなかった）。そこでドライバは、1 回の送信が `MAX_PASTE_CHARS`（15,000 字）を超えるとき、行の切れ目で分けた複数のパートを**同じチャットに順に**送る。最後以外のパートには「これは何パート中の何番目。まだ答えず `OK` とだけ返す」旨の見出しを付け、応答（`OK`）を待って捨てる。最後のパートに「最後のパート。ここまでを 1 つのメッセージとして答える」旨の見出しを付け、その応答を通常の応答として扱う（ツール呼び出しの解析もこの応答に対して行う）。画像は最後のパートに付ける。途中で停止されたら残りのパートは送らない。`shortcut: 15,000 字は推定、gw10 の実機で上限を測って置き換える`。
+- **送信ボタンのポーリング**：`SEL.send` は固定待ちではなく、現れて有効になるまで最大 10 秒ポーリングし、現れなければ `GEMINI_WEB_SELECTOR_BROKEN`。
 - **ログイン切れの検知**：`accounts.google.com` への遷移に加え、`gemini.google.com` の未ログイン画面（入力欄が無く `accounts.google.com/ServiceLogin` へのリンクがある）も `GEMINI_WEB_AUTH_REQUIRED` にする。
 - **復元したチャットの描画待ち**：`readyState` が complete でも Angular はまだ描画していない。入力欄が現れ、既存の応答数が `settleMs` 変わらなくなるまで待ってから送る（古い応答を新しい応答と取り違えない）。応答の取得は Thinking モデルの `model-thoughts` を除き、最終回答だけを読む。
 - **UI 変更（`GEMINI_WEB_SELECTOR_BROKEN`）**：空応答や無限待機にせず Failed とし、BugHub 提出と execution への失敗返却（既存の失敗経路）にする。
@@ -178,6 +182,7 @@ stateDiagram-v2
 
 `SeatFs` の二つの制限：
 - **Ratchet diagram-first**：CLI のフックに頼れないので、書き込みになり得る `bash` の前に `bellteam-ratchet.mjs` の `diagramIssue()` を直接呼び、指摘があれば実行せずその文面を返す。
+- **bash の時間切れ**：`bash` は任意の `timeout_sec`（既定 180、上限 1800。数でない・0 以下は 180、1800 超は 1800）を取る。`SeatFs` が `AbortSignal.timeout` を作り、turn の停止信号と合成して seat-process に渡す（プロセスグループごと終了）。時間切れで終わったら例外にせず `timed out after <N>s (pass timeout_sec up to 1800 for long builds)` を結果として返し、AI が続けられるようにする。停止ボタンによる中止は従来どおり turn を止める。
 - **fork 席**：turn の `mode: 'fork'` では `bash` を目録に載せず、読み取りツール（list_dir, find_files, grep, read_file, read_image）だけを出す。
 
 ## 6. 開発者環境限定（G2）：実行時ゲート

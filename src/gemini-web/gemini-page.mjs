@@ -11,10 +11,11 @@ export const SEL = {
 }
 // A saved chat URL must name the chat (/app/<chatId>): the root /app opens a blank chat, so it is never a resumable URL.
 export const chatUrlOf = href => (/^https:\/\/gemini\.google\.com\/(?:u\/\d+\/)?app\/[^/?#]+/u.test(href ?? '') ? href : null)
+export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? null
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500 }) {
+export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000 }) {
   let lastUrl = null
   let baseline = 0 // reply nodes present before the last send: awaitReply waits for a node beyond it, so an older reply is never taken for the new one
   const count = () => evaluate(`document.querySelectorAll(${JSON.stringify(SEL.reply)}).length`)
@@ -26,8 +27,12 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
   const q = JSON.stringify
   const page = {
     async open(url) {
-      await cdp.send('Page.navigate', { url: url ?? 'https://gemini.google.com/app' })
-      for (let i = 0; i < 60 && (await evaluate('document.readyState')) !== 'complete'; i++) await sleep(pollMs)
+      // Already on this chat with the input rendered: a reload can drop /app/<id> to a blank /app, so keep the live DOM.
+      const here = url && chatIdOf(url) ? await evaluate(`({ href: location.href, has: !!document.querySelector(${q(SEL.input)}) })`) : null
+      if (!(here?.has && chatIdOf(here.href) === chatIdOf(url))) {
+        await cdp.send('Page.navigate', { url: url ?? 'https://gemini.google.com/app' })
+        for (let i = 0; i < 60 && (await evaluate('document.readyState')) !== 'complete'; i++) await sleep(pollMs)
+      }
       // readyState is complete before Angular renders: wait for the input and, in a restored chat, for the old replies to stop appearing.
       let seen = -1, since = Date.now()
       for (let i = 0; i < 120; i++) {
@@ -58,26 +63,36 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
         for (const b64 of ${q(images)}) { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); data.items.add(new File([bin], 'image.png', { type: 'image/png' })) }
         input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
         await new Promise(r => setTimeout(r, 800))
-        const send = document.querySelector(${q(SEL.send)}); if (!send) return 'send'
-        send.click(); return 'ok' })()`)
+        // The send button appears (and enables) after Angular has seen the input: poll for it instead of one fixed wait.
+        for (let i = 0; i < 50; i++) {
+          const send = document.querySelector(${q(SEL.send)})
+          if (send && !send.disabled && send.getAttribute('aria-disabled') !== 'true') { send.click(); return 'ok' }
+          await new Promise(r => setTimeout(r, 200))
+        }
+        return 'send' })()`)
       if (ok !== 'ok') throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[ok])
     },
     // Done when the stop button is gone and the last reply text has not changed for settleMs.
     async awaitReply() {
       const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(SEL.reply)}); return { count: n.length, text: n.length ? n[n.length - 1].innerText : '', busy: !!document.querySelector(${q(SEL.stop)}), login: location.hostname === 'accounts.google.com', href: location.href } })()`)
       const start = Date.now()
-      let last = null, since = Date.now(), seenBusy = false
+      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}
+      const trace = () => JSON.stringify({ count: state.count, baseline, busy: state.busy, href: state.href, lastTextLen: state.text?.length })
       while (Date.now() - start < replyTimeoutMs) {
-        const state = await read()
+        state = await read()
         if (state.login) return ''
         lastUrl = chatUrlOf(state.href) // send() moves the SPA to /app/<chatId>: remember it so the next turn reopens this chat
-        if (state.count <= baseline) { await sleep(pollMs); continue } // the new reply has not appeared yet
+        // A running stop button is a new reply too: a long chat can drop old reply nodes, so the count alone may never pass the baseline.
+        if (state.count <= baseline && !seenBusy && !state.busy) {
+          if (!warned && Date.now() - start >= warnAfterMs) { warned = true; console.warn('gemini-web: no new reply yet ' + trace()) }
+          await sleep(pollMs); continue // the new reply has not appeared yet
+        }
         seenBusy ||= state.busy
         if (state.text !== last || state.busy) { last = state.text; since = Date.now() }
         else if (seenBusy || state.text) { if (Date.now() - since >= settleMs) return state.text }
         await sleep(pollMs)
       }
-      throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'reply timeout')
+      throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'reply timeout ' + trace())
     },
     async stop() { await evaluate(`document.querySelector(${q(SEL.stop)})?.click()`) },
   }

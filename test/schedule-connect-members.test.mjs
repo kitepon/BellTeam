@@ -94,7 +94,14 @@ test('expanded templates exit 0 / 75 / 1 as designed, and the deadline fails fir
   assert.equal(await run(ci, { gh: 'exit 4' }), 1)
   assert.equal(await run({ ...ci, until: '2000-01-01T00:00:00.000Z' }, { gh: 'echo "completed success"' }), 1)
   const pr = { kind: 'pr-merged', params: { repo: 'o/r', number: '5' }, until }
-  assert.deepEqual(await Promise.all(['MERGED', 'OPEN', 'CLOSED'].map(state => run(pr, { gh: `echo ${state}` }))), [0, 75, 1])
+  const prStub = (view, push) => `case "$*" in *"pr view"*) echo "${view}";; *"api repos/o/r"*) echo ${push};; esac`
+  assert.deepEqual(await Promise.all([
+    run(pr, { gh: prStub('MERGED false', 'true') }),
+    run(pr, { gh: prStub('OPEN true', 'false') }),
+    run(pr, { gh: prStub('OPEN false', 'true') }),
+    run(pr, { gh: prStub('OPEN true', 'true') }),
+    run(pr, { gh: prStub('CLOSED true', 'true') }),
+  ]), [0, 75, 75, 1, 1])
   const npm = { kind: 'npm', params: { package: '@a/b', version: '1.0.0' }, until }
   const npmReadyStub = 'case "$*" in *"dist.tarball"*) echo "https://registry.npmjs.org/@a/b/-/b-1.0.0.tgz";; *"dist-tags.latest"*) echo "1.0.0";; esac'
   const npmLagTagStub = 'case "$*" in *"dist.tarball"*) echo "https://registry.npmjs.org/@a/b/-/b-1.0.0.tgz";; *"dist-tags.latest"*) echo "0.9.9";; esac'

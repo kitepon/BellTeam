@@ -58,6 +58,7 @@ on:
       - config/common-agents.md
       - config/harness-products.json
       - config/ponytail-LICENSE
+      - config/ssh/90-bellteam-timeout.conf
       - config/setup-guide.json
       - docs/bot-environment.md
       - docs/onboarding.md

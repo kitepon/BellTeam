@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T16:35:28Z",
-  "expiresAt": "2026-12-20T16:35:28Z",
+  "publishedAt": "2026-12-13T21:16:42Z",
+  "expiresAt": "2026-12-20T21:16:42Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "5ce171600d2b1834488e13d1f4e2a09788329198",
-      "versionId": "8e6bc7ead9cc6b95e9036f90b3c52cbe603f9356e423544dc942112b099d3b7a",
+      "sourceCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719",
+      "versionId": "a76b9b8858a7494c498f2cd6315c42e66a3e85df8a202fad9a34fdf407271123",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T142921Z/members-5ce171600d2b1834488e13d1f4e2a09788329198-linux-amd64.tar.gz",
-          "bytes": 5290850,
-          "sha256": "8e6bc7ead9cc6b95e9036f90b3c52cbe603f9356e423544dc942112b099d3b7a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171403Z/members-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-amd64.tar.gz",
+          "bytes": 5295419,
+          "sha256": "a76b9b8858a7494c498f2cd6315c42e66a3e85df8a202fad9a34fdf407271123"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T142921Z/members-5ce171600d2b1834488e13d1f4e2a09788329198-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10857,
-          "sha256": "9f9e2ca373fa21fc4635f47dc7d95408089aa81144b5dda3adf56a1401e0befd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171403Z/members-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10708,
+          "sha256": "37b78cce30f3f0efac8c2e5b08432a61c04cccd99e8af45d2d3219c99ba4619e"
         },
-        "signerCommit": "5ce171600d2b1834488e13d1f4e2a09788329198"
+        "signerCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "Gemini Web の席を、端末なしのローカル席として起動できるようにします。"
+        "PR のマージを待つ予定は、マージする人がいない時に、すぐ失敗として知らせます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "5ce171600d2b1834488e13d1f4e2a09788329198",
-      "versionId": "6a0cc1b3844f3d80faa3a5be68fd80d0f9fe95c96683cf9502a43a3d0b10fad3",
+      "sourceCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719",
+      "versionId": "b8272136d03c889c849d3396cbd7c3140f58a9fdfcb2ed103283a854d1f07786",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T142921Z/members-5ce171600d2b1834488e13d1f4e2a09788329198-linux-arm64.tar.gz",
-          "bytes": 5290850,
-          "sha256": "6a0cc1b3844f3d80faa3a5be68fd80d0f9fe95c96683cf9502a43a3d0b10fad3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171403Z/members-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-arm64.tar.gz",
+          "bytes": 5295419,
+          "sha256": "b8272136d03c889c849d3396cbd7c3140f58a9fdfcb2ed103283a854d1f07786"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T142921Z/members-5ce171600d2b1834488e13d1f4e2a09788329198-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10900,
-          "sha256": "49616b82fff0a7c989488486933045d58a440b346ebbd131075f3179b8212e67"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171403Z/members-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10692,
+          "sha256": "420631f18ed8b54727fe0e35ea0610b75dd89838539e9a84e583077d07587119"
         },
-        "signerCommit": "5ce171600d2b1834488e13d1f4e2a09788329198"
+        "signerCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "Gemini Web の席を、端末なしのローカル席として起動できるようにします。"
+        "PR のマージを待つ予定は、マージする人がいない時に、すぐ失敗として知らせます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "09f6f96647085916705517e28ca55b8d4b6a3f84",
-      "versionId": "sha256:4d09901a711a8aa114a4fc6aa9d7c81de8e6c62b0883cb06d283c5bcdf6bf282",
+      "sourceCommit": "e5cda9d3b2291360397929ba811ed67deaafdc05",
+      "versionId": "sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d09901a711a8aa114a4fc6aa9d7c81de8e6c62b0883cb06d283c5bcdf6bf282"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、呼び出し橋（call-bridge）へ席の名前を付けて届くようになります（開発者向けの本体）。"
+        "Gemini Web の席が、停止ボタンが動いている間も新しい返事として数え、60 秒たっても反応がない待ちを診断の記録に残すようになります（開発者向けの本体）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "09f6f96647085916705517e28ca55b8d4b6a3f84",
-      "versionId": "sha256:4d09901a711a8aa114a4fc6aa9d7c81de8e6c62b0883cb06d283c5bcdf6bf282",
+      "sourceCommit": "e5cda9d3b2291360397929ba811ed67deaafdc05",
+      "versionId": "sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d09901a711a8aa114a4fc6aa9d7c81de8e6c62b0883cb06d283c5bcdf6bf282"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、呼び出し橋（call-bridge）へ席の名前を付けて届くようになります（開発者向けの本体）。"
+        "Gemini Web の席が、停止ボタンが動いている間も新しい返事として数え、60 秒たっても反応がない待ちを診断の記録に残すようになります（開発者向けの本体）。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "1e3f5a92cf841d33b174b5bf6b0287542a2bb60c",
-      "versionId": "710ae885005755c2bb4863f00c1c29e62f0a73af9f9a55a8d833f268bd0d35ef",
+      "sourceCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719",
+      "versionId": "c53dfbc666a877afdb287c38be485b0364805dbc36d80551065746cc2c969109",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T163459Z/lattice-1e3f5a92cf841d33b174b5bf6b0287542a2bb60c-linux-amd64.tar.gz",
-          "bytes": 15507457,
-          "sha256": "710ae885005755c2bb4863f00c1c29e62f0a73af9f9a55a8d833f268bd0d35ef"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171349Z/lattice-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-amd64.tar.gz",
+          "bytes": 15507397,
+          "sha256": "c53dfbc666a877afdb287c38be485b0364805dbc36d80551065746cc2c969109"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T163459Z/lattice-1e3f5a92cf841d33b174b5bf6b0287542a2bb60c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10712,
-          "sha256": "a492eb3e2f4cfc85f13c3c6ad86784c2bdb299021de1c659c57547c720e17220"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171349Z/lattice-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10759,
+          "sha256": "359474dc1dc79e71a45547b548ca5a78be1e16f4c8712ab66bd51f34fcff40de"
         },
-        "signerCommit": "1e3f5a92cf841d33b174b5bf6b0287542a2bb60c"
+        "signerCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "工程表の待ちが行き詰まった時や、待ちが壊れた時に、担当へ知らせます。工程表の一覧取得は15秒で打ち切ります。"
+        "Lattice MCP の待ちの書き方の説明を、外部の待ちと自動マージの待ちに合わせて直します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "1e3f5a92cf841d33b174b5bf6b0287542a2bb60c",
-      "versionId": "b652de450905cd232d422f10dcdcf4f6993bad4a704c11217b649f55c690232e",
+      "sourceCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719",
+      "versionId": "079a0dedb3081e9470f80b7367eec3498d790eecdcc46ba997d096649f9b06c1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T163459Z/lattice-1e3f5a92cf841d33b174b5bf6b0287542a2bb60c-linux-arm64.tar.gz",
-          "bytes": 15507450,
-          "sha256": "b652de450905cd232d422f10dcdcf4f6993bad4a704c11217b649f55c690232e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171349Z/lattice-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-arm64.tar.gz",
+          "bytes": 15507411,
+          "sha256": "079a0dedb3081e9470f80b7367eec3498d790eecdcc46ba997d096649f9b06c1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T163459Z/lattice-1e3f5a92cf841d33b174b5bf6b0287542a2bb60c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10802,
-          "sha256": "f434487d6031a989229ce732f81343c5baa7ad9ea80a39bf4906e26a6bc06e4f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171349Z/lattice-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10665,
+          "sha256": "4850c22713e24f665a24f86d61bd95e0a88582b995e305b7815c7c6eed7d893a"
         },
-        "signerCommit": "1e3f5a92cf841d33b174b5bf6b0287542a2bb60c"
+        "signerCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "工程表の待ちが行き詰まった時や、待ちが壊れた時に、担当へ知らせます。工程表の一覧取得は15秒で打ち切ります。"
+        "Lattice MCP の待ちの書き方の説明を、外部の待ちと自動マージの待ちに合わせて直します。"
       ]
     },
     {

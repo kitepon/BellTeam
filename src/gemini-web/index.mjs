@@ -1,4 +1,4 @@
-export { createDriver, GEMINI_WEB_AUTH_REQUIRED } from './driver.mjs'
+export { createDriver, splitMessage, MAX_PASTE_CHARS, GEMINI_WEB_AUTH_REQUIRED } from './driver.mjs'
 export { createSeatFs, seatFsToolNames } from './seat-fs.mjs'
 export { createSessionStore } from './session-store.mjs'
 export { createToolHub, fsBackend } from './tool-hub.mjs'

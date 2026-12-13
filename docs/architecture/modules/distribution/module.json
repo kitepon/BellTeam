@@ -38,6 +38,8 @@
     "distribution/server/bridge/compose.yaml",
     "distribution/server/bridge/compose.bellteam.yaml",
     "Dockerfile",
+    "config/ssh/90-bellteam-timeout.conf",
+    "test/dockerfile-ssh-timeouts.test.mjs",
     ".github/workflows/verify-h1-runtime-image.yml",
     "scripts/package-web-gateway.py",
     "scripts/verify-web-gateway.py",
