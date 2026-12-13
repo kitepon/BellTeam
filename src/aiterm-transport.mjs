@@ -824,7 +824,9 @@ export class AitermTransport {
       // delivery-details.md (BugHub 3beb1932-r11): a local hibernated record is resumed with its saved env names, so no env_vars are sent.
       let resumeSavedEnv = false
       // A record this transport just closed (no hibernate) is gone: nothing to resume, so no extra pty_observe.
-      if (!isRemoteBot(bot) && !execution && !setupTest && !this.plainClosed.has(bot.id)) {
+      // Read once: a wake that never reached agent_launch must not leave the skip behind.
+      const closedHere = this.plainClosed.delete(bot.id)
+      if (!isRemoteBot(bot) && !execution && !setupTest && !closedHere) {
         const seen = priorObservation !== undefined ? priorObservation : observeShared ? sharedObservation : staleSeen ?? await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version))
         resumeSavedEnv = seen?.exists === true && seen.state === 'hibernated' && seen.session_id === launchArgs.session_name
           && baseHarness(seen.harness) === baseHarness(launchArgs.harness)
@@ -1991,7 +1993,7 @@ export class AitermTransport {
         try {
           await (limited ? onStatus?.('delivered') : onStatus?.(job.stopped ? 'stopped' : 'failed', statusFailure, ...tracking))
           failureStatusSaved = true
-          if (!acknowledged && !job.stopped && !awaitingUser && !swapped && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE') await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, aitermFailureCause(error))
+          if (!acknowledged && !job.stopped && !awaitingUser && !swapped && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE' && !remoteProof) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, aitermFailureCause(error))
         } catch (callbackError) { if (!conversationDelivery) throw callbackError }
         finally { if (!acknowledged) rejectAcceptance(error) }
         throw error
