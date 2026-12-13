@@ -19,9 +19,15 @@ exit 75`,
   },
   'pr-merged': {
     fields: { repo: value => REPO.test(value), number: value => NUMBER.test(value) },
-    check: ({ repo, number }) => `state=$(gh pr view ${number} -R ${quote(repo)} --json state --jq .state) || exit 1
-case "$state" in MERGED) echo "PR ${number}: merged"; exit 0;; OPEN) exit 75;; esac
-echo "PR ${number}: $state" >&2; exit 1`,
+    check: ({ repo, number }) => `out=$(gh pr view ${number} -R ${quote(repo)} --json state,autoMergeRequest --jq '.state + " " + (.autoMergeRequest == null | tostring)') || exit 1
+case "$out" in
+  "MERGED "*) echo "PR ${number}: merged"; exit 0;;
+  "OPEN false") exit 75;;
+  "OPEN true") push=$(gh api repos/${quote(repo)} --jq .permissions.push) || exit 1
+    [ "$push" = true ] || exit 75
+    echo 'PR #${number} (${repo}) is on a writable repository without GitHub auto-merge enabled; it will not merge unattended. Add a Lattice predecessor/task connection in the merging Bot lane, use template.kind="ci" to wait on CI before merging yourself, or enable GitHub auto-merge.' >&2; exit 1;;
+esac
+echo "PR ${number}: $out" >&2; exit 1`,
   },
   npm: {
     fields: { package: value => PACKAGE.test(value), version: value => VERSION.test(value) },
