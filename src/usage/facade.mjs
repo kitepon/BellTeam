@@ -64,6 +64,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
         }
       },
       list: () => projection.auth(),
+      geminiWebLogin: context => call('auth.geminiWebLogin', {}, context),
       listWithAntigravityRelogin: context => call('auth.list', { antigravityRelogin: true }, context),
       status: (harness, context, options = {}) => call('auth.status', authTarget(harness, options), context),
       start: (harness, context, options = {}) => call('auth.start', {

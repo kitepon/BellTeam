@@ -227,3 +227,25 @@ test('tokenFile crosses the private effect only when the child asks, and an olde
     await service.quiesce(); service.close(); await rm(root, { recursive: true, force: true })
   }
 })
+
+test('gemini-web login state: owner-only usage method, one private effect, the parent answers from its own reader', async () => {
+  const ctx = { ...context, method: 'auth.geminiWebLogin' }, login = { state: 'login_required', notice: 'Sign in to Google' }
+  validateUsageRequest('auth.geminiWebLogin', {}, owner)
+  assert.throws(() => validateUsageRequest('auth.geminiWebLogin', {}, { kind: 'bot', botId: 'bot-a' }), { code: 'USAGE_ACTOR_FORBIDDEN' })
+  assert.throws(() => validateUsageRequest('auth.geminiWebLogin', { x: 1 }, owner), { code: 'USAGE_INPUT_INVALID' })
+  assert.equal(usageResultValid('auth.geminiWebLogin', login, {}), true)
+  assert.equal(usageResultValid('auth.geminiWebLogin', null, {}), true)
+  assert.equal(usageResultValid('auth.geminiWebLogin', { state: 'waiting', notice: null }, {}), false)
+  assert.equal(usageEffectValid('auth.geminiWebReady', {}, ctx, {}), true)
+  assert.equal(usageEffectValid('auth.geminiWebReady', {}, context, {}), false)
+  assert.equal(usageEffectValid('auth.geminiWebReady', { botId: 'x' }, ctx, {}), false)
+  assert.equal(usageEffectResultValid('auth.geminiWebReady', { login }), true)
+  assert.equal(usageEffectResultValid('auth.geminiWebReady', { login: null }), true)
+  assert.equal(usageEffectResultValid('auth.geminiWebReady', { login: { state: 'ready', notice: null, extra: 1 } }), false)
+  const services = { geminiWebReady: () => ({ state: 'ready', secret: 'drop-me' }) }
+  const effect = createUsageParentEffects({ getServices: () => services })
+  assert.deepEqual(await effect('auth.geminiWebReady', {}, ctx), { login: { state: 'ready', notice: null } })
+  delete services.geminiWebReady
+  assert.deepEqual(await effect('auth.geminiWebReady', {}, ctx), { login: null })
+  await assert.rejects(effect('auth.geminiWebReady', {}, context), { code: 'USAGE_EFFECT_INVALID' })
+})
