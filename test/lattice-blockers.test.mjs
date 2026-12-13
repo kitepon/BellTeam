@@ -98,7 +98,7 @@ test('real Lattice: list across charts, Owner unblock recorded as owner, re-send
   const effect = async (method, params) => method === 'members.list' ? { members: ['bot-a', 'bot-b'].map(id => ({ id, name: id, color: 'c', avatarVersion: 'v', deleting: false })) }
     : (sent.push(params), { delivery: 'queued', deliveryId: 'd' })
   const plan = { schema: 'lattice.plan_create_input.v5', plan_key: 'p1', phases: [{ phase_id: 'a', title: 'A' }],
-    tasks: [{ task_id: 't1', title: 'One', phase_id: 'a', design_memo: 'm', lane: 'bot-a' }, { task_id: 't2', title: 'Two', phase_id: 'a', design_memo: 'm', lane: 'bot-b' }],
+    tasks: [{ task_id: 't1', kind: 'task', title: 'One', phase_id: 'a', design_memo: 'm', lane: 'bot-a' }, { task_id: 't2', kind: 'task', title: 'Two', phase_id: 'a', design_memo: 'm', lane: 'bot-b' }],
     hard_dependencies: [{ from: { task_id: 't1' }, to: { task_id: 't2' } }] }
   const run = (projectId, args, input = null) => core.run({ from: 'bot-a', projectId, args, input }, effect)
   assert.equal((await run('alpha', ['plan', 'create', '--json'], plan)).exitCode, 0)
