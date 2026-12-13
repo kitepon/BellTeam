@@ -88,7 +88,7 @@ import { createWorkspaceService } from './workspace/http-api.mjs'
 import { createBrowserService } from './browser/engine.mjs'
 import { createGeminiTab } from './browser/gemini-tab.mjs'
 import { createGeminiWebSeat } from './gemini-web/assemble.mjs'
-import { geminiWebPort } from './gemini-web-mount.mjs'
+import { geminiLaunchText, geminiWebPort } from './gemini-web-mount.mjs'
 import { MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { developerAccessAllowed } from './distribution-profile.mjs'
 import { createChromeOpsMcpClientFactory } from './browser/drivers.mjs'
@@ -444,7 +444,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   let geminiWebSeat = null
   const geminiSeat = () => geminiWebSeat ??= createGeminiWebSeat({
     geminiTab: createGeminiTab({ developerAccessAllowed, browser: { ownerProfileDriver: () => browser.ownerProfileDriver(), adoptOwnerSession: input => browser.adoptOwnerSession(input) } }),
-    launchContext: botId => bots.launchContext(botId, { sessionName: `gemini-web:${botId}`, shortTermMemory: '' }, {}),
+    launchContext: botId => geminiLaunchText(bots)(botId),
     projectRoot: botId => join(root, 'bots', botId), internalPort, callBridgeEnabled: settings.configuration('callBridge').enabled === true })
   if (executionFactory) {
     const selection = adoptionFactory({ root }), selected = await selection.read()
