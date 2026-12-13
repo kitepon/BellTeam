@@ -7,6 +7,8 @@ const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,127}$/u
 const ASSET_FILE = /^([a-z0-9][a-z0-9-]{0,127})\.(png|jpg|webp|gif|dat)$/u
 // README.md "画像の上限": Owner ruling 2026-12-13, 100 MiB for saving and reading an image.
 export const MAX_IMAGE_BYTES = 100 * 1024 * 1024
+// The largest request body: one MAX_IMAGE_BYTES image as base64 plus 4 MiB of JSON around it, so a larger image is refused as IMAGE_FILE_TOO_LARGE, never as a too-large body.
+export const MESSAGE_MAX_BYTES = Math.ceil(MAX_IMAGE_BYTES / 3) * 4 + 4 * 1024 * 1024
 // forward.md "Files": 20 MiB per file; the parent holds the bytes in memory (INC-OOM 2026-11-10).
 export const MAX_FILE_BYTES = 20 * 1024 * 1024
 
