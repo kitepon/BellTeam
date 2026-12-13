@@ -30,12 +30,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # mixed-version-start runs `git archive` of an older commit
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
       - run: npm ci --ignore-scripts
-      # Compose tests spawn a standalone `docker-compose`; the runner only ships the plugin binary.
+      # The suite assumes the Body box (rtk, throughline, /srv/bellteam, seat users), so it runs in the stable Body image with this checkout mounted.
+      # Compose tests spawn a standalone `docker-compose`; the runner only ships the plugin binary, so it is mounted in.
       - run: |
-          ln -s "$(docker info -f '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')" "$RUNNER_TEMP/docker-compose"
-          echo "TEST_COMPOSE=$RUNNER_TEMP/docker-compose" >> "$GITHUB_ENV"
-      - run: npm test
+          compose="$(docker info -f '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')"
+          docker run --rm --user 0 --entrypoint sh -e CI=true -e TEST_COMPOSE=/usr/local/bin/docker-compose \
+            -v "$compose":/usr/local/bin/docker-compose:ro -v "$PWD":/work -w /work \
+            ghcr.io/kitepon/bellteam-server:latest -c 'git config --global --add safe.directory /work && npm test'
