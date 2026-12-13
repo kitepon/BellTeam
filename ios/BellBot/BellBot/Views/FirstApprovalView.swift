@@ -14,7 +14,8 @@ struct ReadyGate<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        if billing.requiresPurchase { FirstApprovalView() }
+        // F10: a configured server (expired subscriber: read and export) or the explicit free start passes the gate; AI use stays behind BillingStore.requirePaidAccess.
+        if billing.requiresPurchase && store.serverURL == nil && !store.continuesWithoutSubscription { FirstApprovalView() }
         else { content.task(id: store.serverURL) { await store.localAccount.resumePendingEntry(for: store) } }
     }
 }
@@ -27,6 +28,7 @@ struct FirstApprovalView: View {
     private struct Content: View {
         @ObservedObject var account: LocalAccount
         @EnvironmentObject private var store: AppStore
+        @ObservedObject private var offer = MonthlyOffer.shared
         @State private var joining = false
 
         var body: some View {
@@ -61,9 +63,11 @@ struct FirstApprovalView: View {
                     Button { Task { await account.startHere { try await account.openEntry(for: store) } } } label: { Text("この端末で始める・再開").frame(maxWidth: .infinity) }
                         .buttonStyle(.borderedProminent).controlSize(.large)
                         .disabled(account.busy).accessibilityIdentifier("first-screen-start")
-                    Text(LocalAccount.freePeriodNotice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                        .accessibilityIdentifier("first-screen-free-period")
+                    if let notice = offer.notice {
+                        Text(notice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                            .accessibilityIdentifier("first-screen-free-period")
+                    }
                     Button { joining = true } label: { Text("他の端末から参加する").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).controlSize(.large)
                         .disabled(account.busy).accessibilityIdentifier("first-screen-join")
@@ -75,6 +79,9 @@ struct FirstApprovalView: View {
                     .font(.footnote).foregroundStyle(BellTheme.muted).accessibilityIdentifier("first-screen-footnote")
                     status
                     legalLinks
+                    Button("購読せずに始める") { store.continuesWithoutSubscription = true }
+                        .font(.footnote).accessibilityIdentifier("first-screen-free-start")
+                    if account.hasSignIn { AccountExitButtons(account: account).controlSize(.small) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(20).bellCard()
             }

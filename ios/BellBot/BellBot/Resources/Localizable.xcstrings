@@ -53046,262 +53046,6 @@
         }
       }
     },
-    "BellTeamの購読は、この端末のApple Accountで確かめます。月980円（税込）で、最初の1か月は無料です。サーバーとAIはご自身の契約で利用します。購入は上の「BellTeamの購読」から行います。購読していない端末は、購読しているスマホのBellTeamにQRを読み取ってもらって確かめられます。" : {
-      "localizations" : {
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam সাবস্ক্রিপশন এই ডিভাইসের Apple Account দিয়ে যাচাই হয়। মাসে ৯৮০ ইয়েন (কর সহ), প্রথম ১ মাস বিনামূল্যে। সার্ভার ও AI আপনার নিজের চুক্তিতে ব্যবহার করুন। ক্রয় উপরের “BellTeam সাবস্ক্রিপশন” থেকে করতে হয়। সাবস্ক্রাইব না করা ডিভাইস, সাবস্ক্রাইব করা ফোনের BellTeam-এ QR স্ক্যান করিয়ে যাচাই করতে পারে।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La subscripció a BellTeam es comprova amb l'Apple Account d'aquest dispositiu. Costa 980 iens al mes (impostos inclosos) i el primer mes és gratuït. El servidor i la IA s'usen amb els teus propis contractes. La compra es fa des de «Subscripció a BellTeam», a dalt. Un dispositiu sense subscripció es pot comprovar fent que el BellTeam d'un mòbil subscrit llegeixi el QR."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Předplatné BellTeam se ověřuje přes Apple Account na tomto zařízení. Stojí 980 jenů měsíčně (včetně daně) a první měsíc je zdarma. Server a AI používáte na vlastní smlouvu. Nákup provedete výše přes „Předplatné BellTeam“. Zařízení bez předplatného se může ověřit tak, že QR kód naskenuje BellTeam na telefonu s předplatným."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam-abonnementet bekræftes med Apple-kontoen på denne enhed. Det koster 980 yen pr. måned (inkl. skat), og første måned er gratis. Server og AI bruges med dine egne aftaler. Køb sker via \"BellTeam-abonnement\" ovenfor. En enhed uden abonnement kan bekræftes ved, at en telefon med abonnement scanner QR i BellTeam."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das BellTeam-Abo wird mit dem Apple-Account dieses Geräts geprüft. 980 Yen pro Monat (inkl. Steuer), der erste Monat ist gratis. Server und KI nutzen Sie mit Ihren eigenen Verträgen. Kaufen Sie oben unter „BellTeam-Abo“. Ein Gerät ohne Abo kann sich prüfen lassen, indem ein Smartphone mit Abo den QR-Code in BellTeam scannt."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Η συνδρομή BellTeam ελέγχεται με τον λογαριασμό Apple αυτής της συσκευής. 980 ¥ τον μήνα (με φόρο), με δωρεάν τον πρώτο μήνα. Ο διακομιστής και το AI χρησιμοποιούνται με τις δικές σας συμβάσεις. Η αγορά γίνεται από το «Συνδρομή BellTeam» παραπάνω. Μια συσκευή χωρίς συνδρομή μπορεί να ελεγχθεί αν το BellTeam στο κινητό με συνδρομή σαρώσει ένα QR."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your BellTeam subscription is verified with this device's Apple Account. It costs ¥980 per month (tax included), with the first month free. The server and AI use your own contracts. Buy from “BellTeam Subscription” above. A device without a subscription can be verified by having BellTeam on a subscribed phone scan its QR."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La suscripción a BellTeam se comprueba con el Apple Account de este dispositivo. Cuesta 980 yenes al mes (impuestos incluidos) y el primer mes es gratis. El servidor y la IA se usan con tus propios contratos. La compra se hace en “Suscripción a BellTeam”, arriba. Un dispositivo sin suscripción puede comprobarla haciendo que el BellTeam de un móvil suscrito lea un QR."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La suscripción a BellTeam se verifica con el Apple Account de este dispositivo. Cuesta ¥980 al mes (impuestos incluidos) y el primer mes es gratis. El servidor y la IA se usan con tus propios contratos. Compra desde «Suscripción a BellTeam», arriba. Un dispositivo sin suscripción puede verificarse haciendo que BellTeam en un celular suscrito lea el QR."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam-tilaus tarkistetaan tämän laitteen Apple Accountilla. Hinta on 980 jeniä kuukaudessa (verot sis.), ja ensimmäinen kuukausi on ilmainen. Palvelin ja AI käytetään omalla sopimuksellasi. Osta tilaus ylhäältä kohdasta ”BellTeam-tilaus”. Laite ilman tilausta voidaan tarkistaa niin, että tilaajan puhelimen BellTeam lukee QR-koodin."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'abonnement BellTeam est vérifié avec l'Apple Account de cet appareil. 980 yens par mois (TTC), premier mois offert. Le serveur et l'IA relèvent de vos propres contrats. Achetez via « Abonnement BellTeam » ci-dessus. Un appareil sans abonnement peut être vérifié en faisant scanner un QR par BellTeam sur un téléphone abonné."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’abonnement BellTeam est vérifié avec le compte Apple de cet appareil. 980 ¥ par mois (taxes incluses), premier mois gratuit. Le serveur et l’IA relèvent de vos propres contrats. Achetez via « Abonnement BellTeam » ci-dessus. Un appareil sans abonnement peut être vérifié en faisant lire un code QR par BellTeam sur un téléphone abonné."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam સબ્સ્ક્રિપ્શન આ ડિવાઇસના Apple Account વડે તપાસાય છે. માસિક ¥980 (કર સહિત), પહેલો મહિનો મફત. સર્વર અને AI તમારા પોતાના કરારથી વપરાય છે. ખરીદી ઉપરના “BellTeam સબ્સ્ક્રિપ્શન” માંથી કરો. સબ્સ્ક્રાઇબ ન કરેલા ડિવાઇસ પર, સબ્સ્ક્રાઇબ કરેલા ફોનના BellTeam વડે QR સ્કેન કરાવીને ચકાસી શકાય."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam की सदस्यता इस डिवाइस के Apple Account से जाँची जाती है। कीमत 980 येन प्रति माह (कर सहित) है, पहला महीना मुफ़्त। सर्वर और AI आपके अपने अनुबंध से चलते हैं। खरीद ऊपर \"BellTeam की सदस्यता\" से करें। जिस डिवाइस पर सदस्यता नहीं है, उसे सदस्यता वाले फ़ोन के BellTeam से QR स्कैन करवाकर जाँचा जा सकता है।"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pretplata na BellTeam provjerava se Apple računom ovog uređaja. Cijena je 980 jena mjesečno (s porezom), prvi mjesec je besplatan. Poslužitelj i AI koristite prema vlastitim ugovorima. Kupnja se obavlja gore pod „Pretplata na BellTeam”. Uređaj bez pretplate može se provjeriti tako da BellTeam na telefonu s pretplatom skenira QR."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A BellTeam előfizetést az eszköz Apple-fiókja alapján ellenőrizzük. Havi 980 jen (adóval), az első hónap ingyenes. A szervert és az AI-t a saját szerződéseddel használod. A vásárlás fent, a „BellTeam előfizetés” pontnál történik. Előfizetés nélküli eszközön úgy ellenőrizhetsz, hogy egy előfizetéssel rendelkező telefon BellTeamje beolvassa a QR-kódot."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langganan BellTeam diperiksa dengan Apple Account di perangkat ini. ¥980 per bulan (termasuk pajak), bulan pertama gratis. Server dan AI memakai kontrak Anda sendiri. Pembelian dilakukan lewat \"Langganan BellTeam\" di atas. Perangkat tanpa langganan dapat diperiksa dengan meminta BellTeam di ponsel yang berlangganan memindai QR."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'abbonamento BellTeam si verifica con l'Apple Account di questo dispositivo. ¥980 al mese (tasse incluse), primo mese gratis. Server e IA si usano con i tuoi contratti. L'acquisto si fa da «Abbonamento BellTeam» qui sopra. Un dispositivo non abbonato può essere verificato facendo leggere un QR da BellTeam su un telefono abbonato."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam ಚಂದಾದಾರಿಕೆಯನ್ನು ಈ ಸಾಧನದ Apple Account ಮೂಲಕ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ. ತಿಂಗಳಿಗೆ 980 ಯೆನ್ (ತೆರಿಗೆ ಸಹಿತ), ಮೊದಲ 1 ತಿಂಗಳು ಉಚಿತ. ಸರ್ವರ್ ಮತ್ತು AI ನಿಮ್ಮ ಸ್ವಂತ ಒಪ್ಪಂದದಲ್ಲಿ ಬಳಸಿ. ಖರೀದಿಯನ್ನು ಮೇಲಿನ \"BellTeam ಚಂದಾದಾರಿಕೆ\" ಯಿಂದ ಮಾಡಿ. ಚಂದಾದಾರರಲ್ಲದ ಸಾಧನವು ಚಂದಾದಾರರ ಫೋನ್‌ನ BellTeam ಮೂಲಕ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿಸಿ ಪರಿಶೀಲಿಸಬಹುದು."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam 구독은 이 기기의 Apple 계정으로 확인합니다. 월 980엔(세금 포함)이며, 첫 1개월은 무료입니다. 서버와 AI는 본인의 계약으로 이용합니다. 구매는 위의 「BellTeam 구독」에서 합니다. 구독하지 않은 기기는 구독 중인 스마트폰의 BellTeam에서 QR을 읽어 확인할 수 있습니다."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam സബ്സ്ക്രിപ്ഷൻ ഈ ഉപകരണത്തിലെ Apple Account ഉപയോഗിച്ച് പരിശോധിക്കും. പ്രതിമാസം 980 യെൻ (നികുതി ഉൾപ്പെടെ), ആദ്യ 1 മാസം സൗജന്യം. സെർവറും AI-യും നിങ്ങളുടെ സ്വന്തം കരാറിലാണ്. വാങ്ങൽ മുകളിലെ “BellTeam സബ്സ്ക്രിപ്ഷൻ” വഴി ചെയ്യുക. സബ്സ്ക്രൈബ് ചെയ്യാത്ത ഉപകരണം, സബ്സ്ക്രൈബ് ചെയ്ത ഫോണിലെ BellTeam-ൽ QR സ്കാൻ ചെയ്യിച്ച് പരിശോധിക്കാം."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam सबस्क्रिप्शन या डिव्हाइसच्या Apple Account वरून तपासले जाते. दरमहा 980 येन (करांसह), पहिला महिना विनामूल्य. सर्व्हर आणि AI तुमच्या स्वतःच्या कराराने वापरले जातात. खरेदी वरील \"BellTeam सबस्क्रिप्शन\" मधून करा. सबस्क्रिप्शन नसलेले डिव्हाइस, सबस्क्राइब केलेल्या फोनवरील BellTeam ला QR वाचायला लावून तपासता येते."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langganan BellTeam disemak dengan Apple Account pada peranti ini. Harganya ¥980 sebulan (termasuk cukai), dengan bulan pertama percuma. Pelayan dan AI digunakan dengan kontrak anda sendiri. Beli melalui “Langganan BellTeam” di atas. Peranti yang tidak melanggan boleh membuat semakan dengan meminta BellTeam pada telefon yang melanggan mengimbas QR."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam-abonnementet sjekkes med Apple-kontoen på denne enheten. Det koster 980 yen i måneden (inkl. skatt), og første måned er gratis. Server og AI bruker du med dine egne avtaler. Kjøp gjøres fra «BellTeam-abonnement» ovenfor. En enhet uten abonnement kan sjekkes ved at en mobil med abonnement skanner QR-koden i BellTeam."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je BellTeam-abonnement wordt gecontroleerd met het Apple Account van dit apparaat. Per maand ¥980 (incl. belasting); de eerste maand is gratis. Server en AI gebruik je met je eigen abonnementen. Kopen doe je via \"BellTeam-abonnement\" hierboven. Een apparaat zonder abonnement kan zich laten controleren door de QR-code te laten scannen in BellTeam op een telefoon met abonnement."
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam ਦੀ ਗਾਹਕੀ ਦੀ ਜਾਂਚ ਇਸ ਡਿਵਾਈਸ ਦੇ Apple Account ਨਾਲ ਹੁੰਦੀ ਹੈ। ਕੀਮਤ ਮਹੀਨੇ ਦੇ 980 ਯੇਨ (ਟੈਕਸ ਸਮੇਤ) ਹੈ, ਪਹਿਲਾ ਮਹੀਨਾ ਮੁਫ਼ਤ। ਸਰਵਰ ਅਤੇ AI ਤੁਹਾਡੇ ਆਪਣੇ ਇਕਰਾਰਨਾਮੇ ਨਾਲ ਵਰਤੇ ਜਾਂਦੇ ਹਨ। ਖਰੀਦ ਉੱਪਰਲੀ \"BellTeam ਗਾਹਕੀ\" ਤੋਂ ਹੁੰਦੀ ਹੈ। ਜਿਸ ਡਿਵਾਈਸ ਤੇ ਗਾਹਕੀ ਨਹੀਂ, ਉਹ ਗਾਹਕੀ ਵਾਲੇ ਫ਼ੋਨ ਦੇ BellTeam ਤੋਂ QR ਪੜ੍ਹਵਾ ਕੇ ਜਾਂਚ ਕਰਵਾ ਸਕਦਾ ਹੈ।"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subskrypcję BellTeam sprawdzamy na koncie Apple tego urządzenia. Kosztuje 980 jenów miesięcznie (z podatkiem), pierwszy miesiąc jest bezpłatny. Serwera i AI używasz na własnych umowach. Zakupu dokonasz w „Subskrypcja BellTeam” powyżej. Urządzenie bez subskrypcji można zweryfikować, skanując kod QR w BellTeam na subskrybowanym telefonie."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A assinatura do BellTeam é verificada pela Conta Apple deste dispositivo. ¥980 por mês (impostos incluídos), com o primeiro mês grátis. O servidor e a IA usam os seus próprios contratos. Compre em \"Assinatura do BellTeam\", acima. Um dispositivo sem assinatura pode ser verificado pedindo que o BellTeam de um celular assinante leia o QR."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A subscrição BellTeam é verificada com a Apple Account deste dispositivo. Custa 980 ienes por mês (impostos incluídos), com o primeiro mês grátis. O servidor e a IA usam os seus próprios contratos. Compre em «Subscrição BellTeam», acima. Um dispositivo sem subscrição pode ser verificado se o BellTeam de um telemóvel subscrito ler o QR."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonamentul BellTeam se verifică cu Apple Account de pe acest dispozitiv. 980 JPY pe lună (taxe incluse), prima lună gratuită. Serverul și AI-ul se folosesc cu contractele dvs. Cumpărați de la „Abonament BellTeam” de mai sus. Un dispozitiv fără abonament se poate verifica scanând un QR cu BellTeam de pe un telefon abonat."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подписка BellTeam проверяется по Apple Account на этом устройстве. 980 иен в месяц (с налогом), первый месяц бесплатно. Сервер и ИИ вы используете по собственным договорам. Оформить подписку можно выше, в «Подписка BellTeam». Устройство без подписки можно проверить, попросив BellTeam на телефоне с подпиской отсканировать QR."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Predplatné BellTeam sa overuje cez Apple Account na tomto zariadení. Stojí 980 JPY mesačne (vrátane dane), prvý mesiac je zadarmo. Server a AI používate vo vlastných zmluvách. Nákup sa robí cez „Predplatné BellTeam“ vyššie. Zariadenie bez predplatného môže overiť telefón s predplatným, ktorý naskenuje QR kód v BellTeam."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Naročnino BellTeam preverimo z Apple Account na tej napravi. 980 JPY na mesec (z davkom), prvi mesec brezplačno. Strežnik in AI uporabljate prek lastnih pogodb. Nakup opravite zgoraj pod »Naročnina BellTeam«. Naprava brez naročnine se lahko preveri tako, da BellTeam na telefonu z naročnino prebere QR."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam-prenumerationen kontrolleras med Apple-kontot på den här enheten. Den kostar 980 yen per månad (inkl. skatt) och första månaden är gratis. Server och AI använder du via dina egna avtal. Köp sker via \"BellTeam-prenumeration\" ovan. En enhet utan prenumeration kan kontrolleras genom att BellTeam på en prenumererande mobil läser av en QR-kod."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam சந்தா இந்தச் சாதனத்தின் Apple Account மூலம் சரிபார்க்கப்படும். மாதம் 980 யென் (வரி உட்பட); முதல் 1 மாதம் இலவசம். சர்வரும் AI-யும் உங்கள் சொந்த ஒப்பந்தத்தில் பயன்படுத்தப்படும். வாங்குதல் மேலே உள்ள \"BellTeam சந்தா\" மூலம். சந்தா இல்லாத சாதனத்தை, சந்தா உள்ள ஃபோனின் BellTeam QR-ஐ ஸ்கேன் செய்து சரிபார்க்கலாம்."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam సబ్‌స్క్రిప్షన్‌ను ఈ పరికరంలోని Apple Accountతో తనిఖీ చేస్తుంది. నెలకు 980 యెన్ (పన్నుతో), మొదటి 1 నెల ఉచితం. సర్వర్, AI మీ స్వంత ఒప్పందాలతో వాడతారు. కొనుగోలు పైన ఉన్న \"BellTeam సబ్‌స్క్రిప్షన్\" నుంచి చేయండి. సబ్‌స్క్రిప్షన్ లేని పరికరం, సబ్‌స్క్రైబ్ చేసిన ఫోన్‌లోని BellTeamతో QR స్కాన్ చేయించి తనిఖీ చేయవచ్చు."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การสมัครสมาชิก BellTeam ตรวจสอบด้วย Apple Account ของอุปกรณ์เครื่องนี้ ราคา 980 เยนต่อเดือน (รวมภาษี) ฟรีเดือนแรก เซิร์ฟเวอร์และ AI ใช้ตามสัญญาของคุณเอง ซื้อได้จาก \"การสมัครสมาชิก BellTeam\" ด้านบน อุปกรณ์ที่ไม่ได้สมัครสามารถยืนยันได้โดยให้ BellTeam บนมือถือที่สมัครแล้วสแกน QR"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam aboneliği bu cihazdaki Apple Account ile doğrulanır. Aylık 980 yen (vergi dahil), ilk ay ücretsizdir. Sunucu ve yapay zekâ kendi sözleşmelerinizle kullanılır. Satın alma yukarıdaki \"BellTeam aboneliği\" üzerinden yapılır. Abone olmayan cihaz, abone olan telefondaki BellTeam'e QR okutarak doğrulanabilir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Підписка BellTeam перевіряється через Apple Account на цьому пристрої: 980 ієн на місяць (з податком), перший місяць безкоштовно. Сервер і ШІ використовуються за вашими власними договорами. Придбати можна в розділі «Підписка BellTeam» вище. Пристрій без підписки можна підтвердити, давши смартфону з підпискою відсканувати QR у BellTeam."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đăng ký BellTeam được kiểm tra bằng Apple Account của thiết bị này. Giá 980 yên/tháng (đã gồm thuế), miễn phí tháng đầu. Máy chủ và AI dùng theo hợp đồng của riêng bạn. Hãy mua ở \"Đăng ký BellTeam\" phía trên. Thiết bị chưa đăng ký có thể được kiểm tra bằng cách để BellTeam trên điện thoại đã đăng ký quét QR."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam 订阅通过此设备的 Apple Account 确认。每月 980 日元（含税），首月免费。服务器和 AI 使用你自己的合约。购买请通过上方的“BellTeam 订阅”进行。未订阅的设备，可让已订阅手机上的 BellTeam 扫描二维码来确认。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BellTeam 的訂閱會以此裝置的 Apple Account 確認。月費 980 日圓（含稅），首月免費。伺服器與 AI 請使用您自己的合約。購買請從上方的「BellTeam 訂閱」進行。未訂閱的裝置，可請已訂閱的手機上的 BellTeam 掃描 QR 來確認。"
-          }
-        }
-      }
-    },
     "BellTeamは全体停止中です。設定でOFFにしてから操作してください。" : {
       "localizations" : {
         "bn" : {
@@ -397766,262 +397510,6 @@
         }
       }
     },
-    "購読する（月980円・最初の1か月無料）" : {
-      "localizations" : {
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "সাবস্ক্রাইব করুন (মাসে ৯৮০ ইয়েন, প্রথম ১ মাস বিনামূল্যে)"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subscriu-te (980 iens/mes · primer mes gratis)"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Předplatit (980 jenů měsíčně, první měsíc zdarma)"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonnér (980 yen/md. · første måned gratis)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonnieren (980 Yen/Monat, erster Monat gratis)"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Συνδρομή (980 ¥/μήνα · πρώτος μήνας δωρεάν)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subscribe (¥980/month, first month free)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suscribirse (980 yenes/mes, primer mes gratis)"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suscribirse (¥980 al mes, primer mes gratis)"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tilaa (980 jeniä/kk · ensimmäinen kuukausi ilmaiseksi)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S'abonner (980 yens/mois · 1er mois offert)"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S’abonner (980 ¥ par mois, premier mois gratuit)"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "સબ્સ્ક્રાઇબ કરો (માસિક ¥980 · પહેલો મહિનો મફત)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सदस्यता लें (980 येन/माह · पहला महीना मुफ़्त)"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pretplati se (980 jena mjesečno, prvi mjesec besplatno)"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Előfizetés (havi 980 jen · az első hónap ingyenes)"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Berlangganan (¥980/bulan · bulan pertama gratis)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abbonati (¥980 al mese · primo mese gratis)"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಚಂದಾದಾರರಾಗಿ (ತಿಂಗಳಿಗೆ 980 ಯೆನ್ · ಮೊದಲ 1 ತಿಂಗಳು ಉಚಿತ)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구독(월 980엔·첫 1개월 무료)"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "സബ്സ്ക്രൈബ് ചെയ്യുക (പ്രതിമാസം 980 യെൻ · ആദ്യ 1 മാസം സൗജന്യം)"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सबस्क्राइब करा (दरमहा 980 येन · पहिला महिना मोफत)"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langgan (¥980 sebulan · bulan pertama percuma)"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonner (980 yen/mnd · første måned gratis)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonneren (¥980 per maand · eerste maand gratis)"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਗਾਹਕੀ ਲਓ (980 ਯੇਨ/ਮਹੀਨਾ · ਪਹਿਲਾ ਮਹੀਨਾ ਮੁਫ਼ਤ)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subskrybuj (980 jenów/mies., pierwszy miesiąc bezpłatnie)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assinar (¥980/mês, primeiro mês grátis)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subscrever (980 ienes/mês · 1.º mês grátis)"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonează-te (980 JPY/lună · prima lună gratuită)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подписаться (980 иен/мес, первый месяц бесплатно)"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Predplatiť (980 JPY/mes., prvý mesiac zadarmo)"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Naroči se (980 JPY/mesec, prvi mesec brezplačno)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prenumerera (980 yen/mån · första månaden gratis)"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "சந்தா பெறு (மாதம் 980 யென், முதல் 1 மாதம் இலவசம்)"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "సబ్‌స్క్రైబ్ (నెలకు 980 యెన్ · మొదటి 1 నెల ఉచితం)"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "สมัครสมาชิก (980 เยน/เดือน · ฟรีเดือนแรก)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abone ol (aylık 980 yen · ilk ay ücretsiz)"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Підписатися (980 ієн/міс, перший місяць безкоштовно)"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đăng ký (980 yên/tháng · miễn phí tháng đầu)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "订阅（每月 980 日元 · 首月免费）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "訂閱（每月 980 日圓 · 首月免費）"
-          }
-        }
-      }
-    },
     "購読の期間が終わっています。新しいQRを出してください。" : {
       "localizations" : {
         "bn" : {
@@ -489711,262 +489199,6 @@
         }
       }
     },
-    "最初の1か月無料、その後月980円（税込）" : {
-      "localizations" : {
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "প্রথম ১ মাস বিনামূল্যে, তারপর মাসে ৯৮০ ইয়েন (কর সহ)"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Primer mes gratuït, després 980 iens al mes (impostos inclosos)"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "První měsíc zdarma, poté 980 jenů měsíčně (včetně daně)"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Første måned gratis, derefter 980 yen om måneden (inkl. moms)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erster Monat gratis, danach 980 Yen pro Monat (inkl. Steuern)"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Δωρεάν τον πρώτο μήνα, μετά 980 γεν τον μήνα (με φόρους)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "First month free, then ¥980/month (tax included)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Primer mes gratis, después 980 yenes al mes (impuestos incluidos)"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Primer mes gratis, luego 980 yenes al mes (impuestos incluidos)"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ensimmäinen kuukausi ilmainen, sen jälkeen 980 jeniä kuussa (sis. verot)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Premier mois offert, puis 980 yens par mois (taxes comprises)"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Premier mois gratuit, puis 980 yens par mois (taxes incluses)"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "પહેલો મહિનો મફત, પછી દર મહિને ૯૮૦ યેન (કર સહિત)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पहला महीना मुफ़्त, फिर 980 येन प्रति माह (कर सहित)"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prvi mjesec besplatno, zatim 980 jena mjesečno (porez uključen)"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Az első hónap ingyenes, utána havi 980 jen (adóval)"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bulan pertama gratis, lalu 980 yen per bulan (sudah termasuk pajak)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Primo mese gratis, poi 980 yen al mese (tasse incluse)"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಮೊದಲ ತಿಂಗಳು ಉಚಿತ, ನಂತರ ತಿಂಗಳಿಗೆ ೯೮೦ ಯೆನ್ (ತೆರಿಗೆ ಸೇರಿ)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 1개월 무료, 이후 월 980엔(세금 포함)"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ആദ്യ മാസം സൗജന്യം, പിന്നെ പ്രതിമാസം ൯൮൦ യെൻ (നികുതി ഉൾപ്പെടെ)"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पहिला महिना मोफत, नंतर दरमहा ९८० येन (करासह)"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bulan pertama percuma, kemudian 980 yen sebulan (termasuk cukai)"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Første måned gratis, deretter 980 yen i måneden (inkl. mva.)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eerste maand gratis, daarna 980 yen per maand (incl. btw)"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਪਹਿਲਾ ਮਹੀਨਾ ਮੁਫ਼ਤ, ਫਿਰ ਹਰ ਮਹੀਨੇ ੯੮੦ ਯੇਨ (ਟੈਕਸ ਸਮੇਤ)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pierwszy miesiąc za darmo, potem 980 jenów miesięcznie (z podatkiem)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Primeiro mês grátis, depois 980 ienes por mês (impostos incluídos)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Primeiro mês grátis, depois 980 ienes por mês (impostos incluídos)"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prima lună gratuită, apoi 980 de yeni pe lună (taxe incluse)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Первый месяц бесплатно, затем 980 иен в месяц (с налогом)"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prvý mesiac zadarmo, potom 980 jenov mesačne (vrátane dane)"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prvi mesec brezplačno, nato 980 jenov na mesec (z davkom)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Första månaden gratis, sedan 980 yen i månaden (inkl. moms)"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "முதல் மாதம் இலவசம், பின்னர் மாதம் ௯௮௦ யென் (வரி உட்பட)"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "మొదటి నెల ఉచితం, తర్వాత నెలకు ౯౮౦ యెన్ (పన్నుతో కలిపి)"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ฟรีเดือนแรก จากนั้น 980 เยนต่อเดือน (รวมภาษี)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk ay ücretsiz, sonra aylık 980 yen (vergiler dahil)"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перший місяць безкоштовно, далі 980 єн на місяць (з податком)"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Miễn phí tháng đầu, sau đó 980 yên/tháng (đã gồm thuế)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "首月免费，之后每月980日元（含税）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "首月免費，之後每月980日圓（含稅）"
-          }
-        }
-      }
-    },
     "ほかの端末をサインアウト" : {
       "localizations" : {
         "en" : {
@@ -491243,6 +490475,1286 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有需要登出的其他裝置。"
+          }
+        }
+      }
+    },
+    "最初の1か月無料、その後月%@（税込）" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রথম ১ মাস বিনামূল্যে, তারপর মাসে %@ (কর সহ)"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer mes gratuït, després %@ al mes (impostos inclosos)"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "První měsíc zdarma, poté %@ měsíčně (včetně daně)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Første måned gratis, derefter %@ om måneden (inkl. moms)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erster Monat gratis, danach %@ pro Monat (inkl. Steuern)"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δωρεάν τον πρώτο μήνα, μετά %@ τον μήνα (με φόρους)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First month free, then %@/month (tax included)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer mes gratis, después %@ al mes (impuestos incluidos)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer mes gratis, luego %@ al mes (impuestos incluidos)"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensimmäinen kuukausi ilmainen, sen jälkeen %@ kuussa (sis. verot)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premier mois offert, puis %@ par mois (taxes comprises)"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premier mois gratuit, puis %@ par mois (taxes incluses)"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "પહેલો મહિનો મફત, પછી દર મહિને %@ (કર સહિત)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहला महीना मुफ़्त, फिर %@ प्रति माह (कर सहित)"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prvi mjesec besplatno, zatim %@ mjesečno (porez uključen)"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az első hónap ingyenes, utána havi %@ (adóval)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulan pertama gratis, lalu %@ per bulan (sudah termasuk pajak)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primo mese gratis, poi %@ al mese (tasse incluse)"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಮೊದಲ ತಿಂಗಳು ಉಚಿತ, ನಂತರ ತಿಂಗಳಿಗೆ %@ (ತೆರಿಗೆ ಸೇರಿ)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 1개월 무료, 이후 월 %@(세금 포함)"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ആദ്യ മാസം സൗജന്യം, പിന്നെ പ്രതിമാസം %@ (നികുതി ഉൾപ്പെടെ)"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहिला महिना मोफत, नंतर दरमहा %@ (करासह)"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulan pertama percuma, kemudian %@ sebulan (termasuk cukai)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Første måned gratis, deretter %@ i måneden (inkl. mva.)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerste maand gratis, daarna %@ per maand (incl. btw)"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਪਹਿਲਾ ਮਹੀਨਾ ਮੁਫ਼ਤ, ਫਿਰ ਹਰ ਮਹੀਨੇ %@ (ਟੈਕਸ ਸਮੇਤ)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwszy miesiąc za darmo, potem %@ miesięcznie (z podatkiem)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro mês grátis, depois %@ por mês (impostos incluídos)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro mês grátis, depois %@ por mês (impostos incluídos)"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima lună gratuită, apoi %@ pe lună (taxe incluse)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первый месяц бесплатно, затем %@ в месяц (с налогом)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prvý mesiac zadarmo, potom %@ mesačne (vrátane dane)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prvi mesec brezplačno, nato %@ na mesec (z davkom)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Första månaden gratis, sedan %@ i månaden (inkl. moms)"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "முதல் மாதம் இலவசம், பின்னர் மாதம் %@ (வரி உட்பட)"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మొదటి నెల ఉచితం, తర్వాత నెలకు %@ (పన్నుతో కలిపి)"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฟรีเดือนแรก จากนั้น %@ต่อเดือน (รวมภาษี)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk ay ücretsiz, sonra aylık %@ (vergiler dahil)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перший місяць безкоштовно, далі %@ на місяць (з податком)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miễn phí tháng đầu, sau đó %@/tháng (đã gồm thuế)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首月免费，之后每月%@（含税）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首月免費，之後每月%@（含稅）"
+          }
+        }
+      }
+    },
+    "購読する（月%@・最初の1か月無料）" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সাবস্ক্রাইব করুন (মাসে %@, প্রথম ১ মাস বিনামূল্যে)"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscriu-te (%@/mes · primer mes gratis)"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předplatit (%@ měsíčně, první měsíc zdarma)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnér (%@/md. · første måned gratis)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnieren (%@/Monat, erster Monat gratis)"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνδρομή (%@/μήνα · πρώτος μήνας δωρεάν)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe (%@/month, first month free)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscribirse (%@/mes, primer mes gratis)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscribirse (%@ al mes, primer mes gratis)"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilaa (%@/kk · ensimmäinen kuukausi ilmaiseksi)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'abonner (%@/mois · 1er mois offert)"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’abonner (%@ par mois, premier mois gratuit)"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સબ્સ્ક્રાઇબ કરો (માસિક %@ · પહેલો મહિનો મફત)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सदस्यता लें (%@/माह · पहला महीना मुफ़्त)"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretplati se (%@ mjesečno, prvi mjesec besplatno)"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Előfizetés (havi %@ · az első hónap ingyenes)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berlangganan (%@/bulan · bulan pertama gratis)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbonati (%@ al mese · primo mese gratis)"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಚಂದಾದಾರರಾಗಿ (ತಿಂಗಳಿಗೆ %@ · ಮೊದಲ 1 ತಿಂಗಳು ಉಚಿತ)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독(월 %@·첫 1개월 무료)"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സബ്സ്ക്രൈബ് ചെയ്യുക (പ്രതിമാസം %@ · ആദ്യ 1 മാസം സൗജന്യം)"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबस्क्राइब करा (दरमहा %@ · पहिला महिना मोफत)"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langgan (%@ sebulan · bulan pertama percuma)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonner (%@/mnd · første måned gratis)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonneren (%@ per maand · eerste maand gratis)"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਗਾਹਕੀ ਲਓ (%@/ਮਹੀਨਾ · ਪਹਿਲਾ ਮਹੀਨਾ ਮੁਫ਼ਤ)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subskrybuj (%@/mies., pierwszy miesiąc bezpłatnie)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assinar (%@/mês, primeiro mês grátis)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscrever (%@/mês · 1.º mês grátis)"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonează-te (%@/lună · prima lună gratuită)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписаться (%@/мес, первый месяц бесплатно)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predplatiť (%@/mes., prvý mesiac zadarmo)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naroči se (%@/mesec, prvi mesec brezplačno)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenumerera (%@/mån · första månaden gratis)"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சந்தா பெறு (மாதம் %@, முதல் 1 மாதம் இலவசம்)"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సబ్‌స్క్రైబ్ (నెలకు %@ · మొదటి 1 నెల ఉచితం)"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สมัครสมาชิก (%@/เดือน · ฟรีเดือนแรก)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abone ol (aylık %@ · ilk ay ücretsiz)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підписатися (%@/міс, перший місяць безкоштовно)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đăng ký (%@/tháng · miễn phí tháng đầu)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅（每月 %@ · 首月免费）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱（每月 %@ · 首月免費）"
+          }
+        }
+      }
+    },
+    "BellTeamの購読は、この端末のApple Accountで確かめます。サーバーとAIはご自身の契約で利用します。購入は上の「BellTeamの購読」から行います。購読していない端末は、購読しているスマホのBellTeamにQRを読み取ってもらって確かめられます。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam সাবস্ক্রিপশন এই ডিভাইসের Apple Account দিয়ে যাচাই হয়। সার্ভার ও AI আপনার নিজের চুক্তিতে ব্যবহার করুন। ক্রয় উপরের “BellTeam সাবস্ক্রিপশন” থেকে করতে হয়। সাবস্ক্রাইব না করা ডিভাইস, সাবস্ক্রাইব করা ফোনের BellTeam-এ QR স্ক্যান করিয়ে যাচাই করতে পারে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La subscripció a BellTeam es comprova amb l'Apple Account d'aquest dispositiu. El servidor i la IA s'usen amb els teus propis contractes. La compra es fa des de «Subscripció a BellTeam», a dalt. Un dispositiu sense subscripció es pot comprovar fent que el BellTeam d'un mòbil subscrit llegeixi el QR."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předplatné BellTeam se ověřuje přes Apple Account na tomto zařízení. Server a AI používáte na vlastní smlouvu. Nákup provedete výše přes „Předplatné BellTeam“. Zařízení bez předplatného se může ověřit tak, že QR kód naskenuje BellTeam na telefonu s předplatným."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam-abonnementet bekræftes med Apple-kontoen på denne enhed. Server og AI bruges med dine egne aftaler. Køb sker via \"BellTeam-abonnement\" ovenfor. En enhed uden abonnement kan bekræftes ved, at en telefon med abonnement scanner QR i BellTeam."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das BellTeam-Abo wird mit dem Apple-Account dieses Geräts geprüft. Server und KI nutzen Sie mit Ihren eigenen Verträgen. Kaufen Sie oben unter „BellTeam-Abo“. Ein Gerät ohne Abo kann sich prüfen lassen, indem ein Smartphone mit Abo den QR-Code in BellTeam scannt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συνδρομή BellTeam ελέγχεται με τον λογαριασμό Apple αυτής της συσκευής. Ο διακομιστής και το AI χρησιμοποιούνται με τις δικές σας συμβάσεις. Η αγορά γίνεται από το «Συνδρομή BellTeam» παραπάνω. Μια συσκευή χωρίς συνδρομή μπορεί να ελεγχθεί αν το BellTeam στο κινητό με συνδρομή σαρώσει ένα QR."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your BellTeam subscription is verified with this device's Apple Account. The server and AI use your own contracts. Buy from “BellTeam Subscription” above. A device without a subscription can be verified by having BellTeam on a subscribed phone scan its QR."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La suscripción a BellTeam se comprueba con el Apple Account de este dispositivo. El servidor y la IA se usan con tus propios contratos. La compra se hace en “Suscripción a BellTeam”, arriba. Un dispositivo sin suscripción puede comprobarla haciendo que el BellTeam de un móvil suscrito lea un QR."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La suscripción a BellTeam se verifica con el Apple Account de este dispositivo. El servidor y la IA se usan con tus propios contratos. Compra desde «Suscripción a BellTeam», arriba. Un dispositivo sin suscripción puede verificarse haciendo que BellTeam en un celular suscrito lea el QR."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam-tilaus tarkistetaan tämän laitteen Apple Accountilla. Palvelin ja AI käytetään omalla sopimuksellasi. Osta tilaus ylhäältä kohdasta ”BellTeam-tilaus”. Laite ilman tilausta voidaan tarkistaa niin, että tilaajan puhelimen BellTeam lukee QR-koodin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'abonnement BellTeam est vérifié avec l'Apple Account de cet appareil. Le serveur et l'IA relèvent de vos propres contrats. Achetez via « Abonnement BellTeam » ci-dessus. Un appareil sans abonnement peut être vérifié en faisant scanner un QR par BellTeam sur un téléphone abonné."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’abonnement BellTeam est vérifié avec le compte Apple de cet appareil. Le serveur et l’IA relèvent de vos propres contrats. Achetez via « Abonnement BellTeam » ci-dessus. Un appareil sans abonnement peut être vérifié en faisant lire un code QR par BellTeam sur un téléphone abonné."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam સબ્સ્ક્રિપ્શન આ ડિવાઇસના Apple Account વડે તપાસાય છે. સર્વર અને AI તમારા પોતાના કરારથી વપરાય છે. ખરીદી ઉપરના “BellTeam સબ્સ્ક્રિપ્શન” માંથી કરો. સબ્સ્ક્રાઇબ ન કરેલા ડિવાઇસ પર, સબ્સ્ક્રાઇબ કરેલા ફોનના BellTeam વડે QR સ્કેન કરાવીને ચકાસી શકાય."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam की सदस्यता इस डिवाइस के Apple Account से जाँची जाती है। सर्वर और AI आपके अपने अनुबंध से चलते हैं। खरीद ऊपर \"BellTeam की सदस्यता\" से करें। जिस डिवाइस पर सदस्यता नहीं है, उसे सदस्यता वाले फ़ोन के BellTeam से QR स्कैन करवाकर जाँचा जा सकता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretplata na BellTeam provjerava se Apple računom ovog uređaja. Poslužitelj i AI koristite prema vlastitim ugovorima. Kupnja se obavlja gore pod „Pretplata na BellTeam”. Uređaj bez pretplate može se provjeriti tako da BellTeam na telefonu s pretplatom skenira QR."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A BellTeam előfizetést az eszköz Apple-fiókja alapján ellenőrizzük. A szervert és az AI-t a saját szerződéseddel használod. A vásárlás fent, a „BellTeam előfizetés” pontnál történik. Előfizetés nélküli eszközön úgy ellenőrizhetsz, hogy egy előfizetéssel rendelkező telefon BellTeamje beolvassa a QR-kódot."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langganan BellTeam diperiksa dengan Apple Account di perangkat ini. Server dan AI memakai kontrak Anda sendiri. Pembelian dilakukan lewat \"Langganan BellTeam\" di atas. Perangkat tanpa langganan dapat diperiksa dengan meminta BellTeam di ponsel yang berlangganan memindai QR."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'abbonamento BellTeam si verifica con l'Apple Account di questo dispositivo. Server e IA si usano con i tuoi contratti. L'acquisto si fa da «Abbonamento BellTeam» qui sopra. Un dispositivo non abbonato può essere verificato facendo leggere un QR da BellTeam su un telefono abbonato."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam ಚಂದಾದಾರಿಕೆಯನ್ನು ಈ ಸಾಧನದ Apple Account ಮೂಲಕ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ. ಸರ್ವರ್ ಮತ್ತು AI ನಿಮ್ಮ ಸ್ವಂತ ಒಪ್ಪಂದದಲ್ಲಿ ಬಳಸಿ. ಖರೀದಿಯನ್ನು ಮೇಲಿನ \"BellTeam ಚಂದಾದಾರಿಕೆ\" ಯಿಂದ ಮಾಡಿ. ಚಂದಾದಾರರಲ್ಲದ ಸಾಧನವು ಚಂದಾದಾರರ ಫೋನ್‌ನ BellTeam ಮೂಲಕ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿಸಿ ಪರಿಶೀಲಿಸಬಹುದು."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam 구독은 이 기기의 Apple 계정으로 확인합니다. 서버와 AI는 본인의 계약으로 이용합니다. 구매는 위의 「BellTeam 구독」에서 합니다. 구독하지 않은 기기는 구독 중인 스마트폰의 BellTeam에서 QR을 읽어 확인할 수 있습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam സബ്സ്ക്രിപ്ഷൻ ഈ ഉപകരണത്തിലെ Apple Account ഉപയോഗിച്ച് പരിശോധിക്കും. സെർവറും AI-യും നിങ്ങളുടെ സ്വന്തം കരാറിലാണ്. വാങ്ങൽ മുകളിലെ “BellTeam സബ്സ്ക്രിപ്ഷൻ” വഴി ചെയ്യുക. സബ്സ്ക്രൈബ് ചെയ്യാത്ത ഉപകരണം, സബ്സ്ക്രൈബ് ചെയ്ത ഫോണിലെ BellTeam-ൽ QR സ്കാൻ ചെയ്യിച്ച് പരിശോധിക്കാം."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam सबस्क्रिप्शन या डिव्हाइसच्या Apple Account वरून तपासले जाते. सर्व्हर आणि AI तुमच्या स्वतःच्या कराराने वापरले जातात. खरेदी वरील \"BellTeam सबस्क्रिप्शन\" मधून करा. सबस्क्रिप्शन नसलेले डिव्हाइस, सबस्क्राइब केलेल्या फोनवरील BellTeam ला QR वाचायला लावून तपासता येते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langganan BellTeam disemak dengan Apple Account pada peranti ini. Pelayan dan AI digunakan dengan kontrak anda sendiri. Beli melalui “Langganan BellTeam” di atas. Peranti yang tidak melanggan boleh membuat semakan dengan meminta BellTeam pada telefon yang melanggan mengimbas QR."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam-abonnementet sjekkes med Apple-kontoen på denne enheten. Server og AI bruker du med dine egne avtaler. Kjøp gjøres fra «BellTeam-abonnement» ovenfor. En enhet uten abonnement kan sjekkes ved at en mobil med abonnement skanner QR-koden i BellTeam."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je BellTeam-abonnement wordt gecontroleerd met het Apple Account van dit apparaat. Server en AI gebruik je met je eigen abonnementen. Kopen doe je via \"BellTeam-abonnement\" hierboven. Een apparaat zonder abonnement kan zich laten controleren door de QR-code te laten scannen in BellTeam op een telefoon met abonnement."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam ਦੀ ਗਾਹਕੀ ਦੀ ਜਾਂਚ ਇਸ ਡਿਵਾਈਸ ਦੇ Apple Account ਨਾਲ ਹੁੰਦੀ ਹੈ। ਸਰਵਰ ਅਤੇ AI ਤੁਹਾਡੇ ਆਪਣੇ ਇਕਰਾਰਨਾਮੇ ਨਾਲ ਵਰਤੇ ਜਾਂਦੇ ਹਨ। ਖਰੀਦ ਉੱਪਰਲੀ \"BellTeam ਗਾਹਕੀ\" ਤੋਂ ਹੁੰਦੀ ਹੈ। ਜਿਸ ਡਿਵਾਈਸ ਤੇ ਗਾਹਕੀ ਨਹੀਂ, ਉਹ ਗਾਹਕੀ ਵਾਲੇ ਫ਼ੋਨ ਦੇ BellTeam ਤੋਂ QR ਪੜ੍ਹਵਾ ਕੇ ਜਾਂਚ ਕਰਵਾ ਸਕਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subskrypcję BellTeam sprawdzamy na koncie Apple tego urządzenia. Serwera i AI używasz na własnych umowach. Zakupu dokonasz w „Subskrypcja BellTeam” powyżej. Urządzenie bez subskrypcji można zweryfikować, skanując kod QR w BellTeam na subskrybowanym telefonie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A assinatura do BellTeam é verificada pela Conta Apple deste dispositivo. O servidor e a IA usam os seus próprios contratos. Compre em \"Assinatura do BellTeam\", acima. Um dispositivo sem assinatura pode ser verificado pedindo que o BellTeam de um celular assinante leia o QR."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A subscrição BellTeam é verificada com a Apple Account deste dispositivo. O servidor e a IA usam os seus próprios contratos. Compre em «Subscrição BellTeam», acima. Um dispositivo sem subscrição pode ser verificado se o BellTeam de um telemóvel subscrito ler o QR."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonamentul BellTeam se verifică cu Apple Account de pe acest dispozitiv. Serverul și AI-ul se folosesc cu contractele dvs. Cumpărați de la „Abonament BellTeam” de mai sus. Un dispozitiv fără abonament se poate verifica scanând un QR cu BellTeam de pe un telefon abonat."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка BellTeam проверяется по Apple Account на этом устройстве. Сервер и ИИ вы используете по собственным договорам. Оформить подписку можно выше, в «Подписка BellTeam». Устройство без подписки можно проверить, попросив BellTeam на телефоне с подпиской отсканировать QR."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predplatné BellTeam sa overuje cez Apple Account na tomto zariadení. Server a AI používate vo vlastných zmluvách. Nákup sa robí cez „Predplatné BellTeam“ vyššie. Zariadenie bez predplatného môže overiť telefón s predplatným, ktorý naskenuje QR kód v BellTeam."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naročnino BellTeam preverimo z Apple Account na tej napravi. Strežnik in AI uporabljate prek lastnih pogodb. Nakup opravite zgoraj pod »Naročnina BellTeam«. Naprava brez naročnine se lahko preveri tako, da BellTeam na telefonu z naročnino prebere QR."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam-prenumerationen kontrolleras med Apple-kontot på den här enheten. Server och AI använder du via dina egna avtal. Köp sker via \"BellTeam-prenumeration\" ovan. En enhet utan prenumeration kan kontrolleras genom att BellTeam på en prenumererande mobil läser av en QR-kod."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam சந்தா இந்தச் சாதனத்தின் Apple Account மூலம் சரிபார்க்கப்படும். சர்வரும் AI-யும் உங்கள் சொந்த ஒப்பந்தத்தில் பயன்படுத்தப்படும். வாங்குதல் மேலே உள்ள \"BellTeam சந்தா\" மூலம். சந்தா இல்லாத சாதனத்தை, சந்தா உள்ள ஃபோனின் BellTeam QR-ஐ ஸ்கேன் செய்து சரிபார்க்கலாம்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam సబ్‌స్క్రిప్షన్‌ను ఈ పరికరంలోని Apple Accountతో తనిఖీ చేస్తుంది. సర్వర్, AI మీ స్వంత ఒప్పందాలతో వాడతారు. కొనుగోలు పైన ఉన్న \"BellTeam సబ్‌స్క్రిప్షన్\" నుంచి చేయండి. సబ్‌స్క్రిప్షన్ లేని పరికరం, సబ్‌స్క్రైబ్ చేసిన ఫోన్‌లోని BellTeamతో QR స్కాన్ చేయించి తనిఖీ చేయవచ్చు."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การสมัครสมาชิก BellTeam ตรวจสอบด้วย Apple Account ของอุปกรณ์เครื่องนี้ เซิร์ฟเวอร์และ AI ใช้ตามสัญญาของคุณเอง ซื้อได้จาก \"การสมัครสมาชิก BellTeam\" ด้านบน อุปกรณ์ที่ไม่ได้สมัครสามารถยืนยันได้โดยให้ BellTeam บนมือถือที่สมัครแล้วสแกน QR"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam aboneliği bu cihazdaki Apple Account ile doğrulanır. Sunucu ve yapay zekâ kendi sözleşmelerinizle kullanılır. Satın alma yukarıdaki \"BellTeam aboneliği\" üzerinden yapılır. Abone olmayan cihaz, abone olan telefondaki BellTeam'e QR okutarak doğrulanabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підписка BellTeam перевіряється через Apple Account на цьому пристрої. Сервер і ШІ використовуються за вашими власними договорами. Придбати можна в розділі «Підписка BellTeam» вище. Пристрій без підписки можна підтвердити, давши смартфону з підпискою відсканувати QR у BellTeam."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đăng ký BellTeam được kiểm tra bằng Apple Account của thiết bị này. Máy chủ và AI dùng theo hợp đồng của riêng bạn. Hãy mua ở \"Đăng ký BellTeam\" phía trên. Thiết bị chưa đăng ký có thể được kiểm tra bằng cách để BellTeam trên điện thoại đã đăng ký quét QR."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam 订阅通过此设备的 Apple Account 确认。服务器和 AI 使用你自己的合约。购买请通过上方的“BellTeam 订阅”进行。未订阅的设备，可让已订阅手机上的 BellTeam 扫描二维码来确认。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam 的訂閱會以此裝置的 Apple Account 確認。伺服器與 AI 請使用您自己的合約。購買請從上方的「BellTeam 訂閱」進行。未訂閱的裝置，可請已訂閱的手機上的 BellTeam 掃描 QR 來確認。"
+          }
+        }
+      }
+    },
+    "購読する" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সাবস্ক্রাইব করুন"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscriu-te"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předplatit"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnér"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνδρομή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscribirse"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscribirse"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilaa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'abonner"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’abonner"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સબ્સ્ક્રાઇબ કરો"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सदस्यता लें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretplati se"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Előfizetés"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berlangganan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbonati"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಚಂದಾದಾರರಾಗಿ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സബ്സ്ക്രൈബ് ചെയ്യുക"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबस्क्राइब करा"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langgan"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonneren"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਗਾਹਕੀ ਲਓ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subskrybuj"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assinar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscrever"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonează-te"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписаться"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predplatiť"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naroči se"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenumerera"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சந்தா பெறு"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సబ్‌స్క్రైబ్"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สมัครสมาชิก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abone ol"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підписатися"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đăng ký"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱"
+          }
+        }
+      }
+    },
+    "購読せずに始める" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সাবস্ক্রাইব না করেই শুরু করুন"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comença sense subscriure't"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začít bez předplatného"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start uden abonnement"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Abo starten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έναρξη χωρίς συνδρομή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start without subscribing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar sin suscribirse"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar sin suscribirse"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aloita ilman tilausta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer sans s'abonner"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer sans s’abonner"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સબ્સ્ક્રાઇબ કર્યા વિના શરૂ કરો"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सदस्यता लिए बिना शुरू करें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Započni bez pretplate"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indítás előfizetés nélkül"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai tanpa berlangganan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia senza abbonarti"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಚಂದಾದಾರರಾಗದೆ ಪ್ರಾರಂಭಿಸಿ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독 없이 시작"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സബ്സ്ക്രൈബ് ചെയ്യാതെ തുടങ്ങുക"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबस्क्राइब न करता सुरू करा"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mula tanpa melanggan"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start uten abonnement"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginnen zonder abonnement"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਗਾਹਕੀ ਲਏ ਬਿਨਾਂ ਸ਼ੁਰੂ ਕਰੋ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij bez subskrypcji"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar sem assinar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar sem subscrever"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Începe fără abonament"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать без подписки"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začať bez predplatného"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začni brez naročnine"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja utan prenumeration"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சந்தா இல்லாமல் தொடங்கு"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సబ్‌స్క్రైబ్ చేయకుండా ప్రారంభించండి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เริ่มโดยไม่สมัครสมาชิก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abone olmadan başla"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почати без підписки"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu mà không đăng ký"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不订阅，直接开始"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不訂閱，直接開始"
           }
         }
       }

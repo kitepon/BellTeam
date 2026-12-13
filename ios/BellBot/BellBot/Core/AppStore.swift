@@ -79,6 +79,8 @@ final class AppStore: ObservableObject {
     /// 終えられなかった時の本文（どの部分が・なぜ）。設定の画面に残り、押し直しで続きから終える。
     @Published var accountDeletionFailure: String?
     @Published private(set) var serverURL: URL?
+    /// F10: the free parts (guide-Bot setup, reading and JSON export) need no subscription; this lets a new device past the first screen for this launch.
+    @Published var continuesWithoutSubscription = false
     /// 本体のログイン契約の探査結果（GET /api/session）。古い本体はnilで、従来のAccess経路を使う。
     private(set) var loginProbe: SessionResponse.Login?
     private(set) var sessionID: String?

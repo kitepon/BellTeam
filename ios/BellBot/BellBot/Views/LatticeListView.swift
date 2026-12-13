@@ -8,7 +8,7 @@ import SwiftUI
 /// 工程表の色。ライトとダークの両方を持つ（アプリ全体は今はライト固定。README「表示はライトモードに固定」）。
 enum LatticePalette {
     static let ink = dynamic(light: (0.13, 0.16, 0.24), dark: (0.93, 0.93, 0.97))
-    static let muted = dynamic(light: (0.47, 0.49, 0.57), dark: (0.62, 0.63, 0.71))
+    static let muted = dynamic(light: (0.36, 0.38, 0.46), dark: (0.62, 0.63, 0.71))
     static let canvas = dynamic(light: (0.969, 0.965, 0.984), dark: (0.075, 0.071, 0.102))
     static let surface = dynamic(light: (1, 1, 1), dark: (0.125, 0.12, 0.165))
     static let lane = dynamic(light: (0.94, 0.93, 0.98), dark: (0.15, 0.145, 0.2))

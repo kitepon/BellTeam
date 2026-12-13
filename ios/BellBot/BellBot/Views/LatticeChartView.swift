@@ -436,7 +436,7 @@ struct LatticeChartScreen: View {
                             Color.clear.contentShape(Rectangle())
                                 .onTapGesture { focus = nil; select(nil) }
                             ForEach(0..<layout.columns, id: \.self) { depth in
-                                Text("\(depth + 1)段目").font(.system(size: 11, weight: .medium)).foregroundStyle(LatticePalette.muted)
+                                Text("\(depth + 1)段目").font(.system(size: 12, weight: .medium)).foregroundStyle(LatticePalette.muted)
                                     .position(x: layout.columnCenter(depth), y: 16)
                             }
                             ForEach(layout.lanes) { lane in
@@ -939,7 +939,7 @@ struct LatticeCardView: View {
             .overlay(alignment: .bottomTrailing) {
                 // 接続 is never a line: it is this chip (hung on the card's lower edge so the title and note keep their width) and the 接続 area (a161).
                 if let chip = LatticeText.connectionChip(card) {
-                    Label(chip, systemImage: "link").font(.system(size: 10.5, weight: .semibold)).lineLimit(1).fixedSize()
+                    Label(chip, systemImage: "link").font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize()
                         .foregroundStyle(LatticePalette.muted)
                         .padding(.horizontal, 7).padding(.vertical, 3)
                         .background(LatticePalette.surface, in: Capsule())
