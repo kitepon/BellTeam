@@ -102,6 +102,14 @@ sequenceDiagram
   GW-->>Exec: 完了結果（chat URL を SessionStore へ保存）
 ```
 
+### 呼び出し形式と目録（プロンプトの契約）
+
+- 初回と Rollover・新チャットの最初のプロンプトには、起動文脈と Compact 目録（ツール名のみ）に加えて、**呼び出し形式** `<mcp_call>{"tool":"名前","arguments":{...}}</mcp_call>`（1 回の返答に複数可）と、`expand_tools` の使い方を必ず付ける。
+- `expand_tools({ names: ["tool", ...] })`：SeatToolHub の組み込みツール。指定したツールの `description` と `inputSchema` を返す。スキーマは MCP バックエンド（`tools/list` の `description`・`inputSchema`）と SeatFs が保持する。
+- `new_chat()`：SeatToolHub の組み込みツール。`SessionStore` の chat URL を消し、空の新しいチャットで続ける。同じ効果を、席への入力の先頭 `/new` でも起こせる（オーナーや他席が監査を白紙から始めるため）。
+- execution へ出す `emit` の形：`{ kind: 'tool_use', id, name, input }` と `{ kind: 'tool_result', id, output }`。`id` は 1 回の呼び出しごとに一意で、use と result で同じ値。`output` は文字列（画像は貼付した旨の文だけで、画像本体は載せない）。
+- 画像：`read_image` などが返した画像は、**その次の 1 回の送信にだけ**貼る。以降のループでは貼り直さない。
+
 ## 4. 状態遷移図（G5）
 
 状態の持ち主：

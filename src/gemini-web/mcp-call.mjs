@@ -31,3 +31,12 @@ export const formatResult = (tool, result, limit = 20000) => {
   const cut = Buffer.byteLength(text) > limit ? Buffer.from(text).subarray(0, limit).toString('utf8') + '\n…(出力を切り詰めました)' : text
   return `<mcp_result tool="${tool}">\n${cut}\n</mcp_result>`
 }
+
+// First prompt of a chat (also after Rollover or a new chat): context, the call format, the compact catalog, and how to expand a tool (README §3).
+export const buildPreamble = ({ launchContext = '', catalog = '', summary = '' }) => [
+  launchContext,
+  'ツールを呼ぶ時は、必ず次の形式で出力してください（1 回の返答に複数並べてよい）: <mcp_call>{"tool":"名前","arguments":{...}}</mcp_call>',
+  '引数が分からないツールは、先に <mcp_call>{"tool":"expand_tools","arguments":{"names":["名前"]}}</mcp_call> で説明とスキーマを確かめてください。白紙のチャットで始め直す時は new_chat を呼びます。',
+  `Tools: ${catalog}`,
+  summary,
+].filter(Boolean).join('\n\n')

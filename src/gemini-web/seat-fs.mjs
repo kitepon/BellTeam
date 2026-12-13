@@ -4,6 +4,16 @@ import { readFile, readdir } from 'node:fs/promises'
 import { isAbsolute, join, resolve } from 'node:path'
 
 const READ_TOOLS = ['list_dir', 'find_files', 'grep', 'read_file', 'read_image']
+const obj = (properties, required = []) => ({ type: 'object', properties, required })
+const str = description => ({ type: 'string', description })
+export const SEAT_FS_SCHEMAS = {
+  list_dir: { description: 'ディレクトリの一覧', inputSchema: obj({ path: str('省略時は席の作業ディレクトリ') }) },
+  find_files: { description: 'ファイル名の glob で探す（ripgrep）', inputSchema: obj({ pattern: str('glob'), path: str('探す場所') }, ['pattern']) },
+  grep: { description: '内容の検索（ripgrep、行番号付き）', inputSchema: obj({ pattern: str('正規表現'), path: str('探す場所') }, ['pattern']) },
+  read_file: { description: '行番号付きでファイルを読む', inputSchema: obj({ path: str('ファイル'), start: { type: 'number' }, end: { type: 'number' } }, ['path']) },
+  read_image: { description: '画像を読み、次の送信で実画像として貼る', inputSchema: obj({ path: str('画像ファイル') }, ['path']) },
+  bash: { description: 'シェルコマンドを実行（fork 席では使えない。書き込み前に Ratchet が確認する）', inputSchema: obj({ command: str('実行するコマンド') }, ['command']) },
+}
 export const seatFsToolNames = mode => (mode === 'fork' ? READ_TOOLS : [...READ_TOOLS, 'bash'])
 
 const run = (command, args, { cwd, timeout = 60000 }) => new Promise(resolveRun => {
@@ -38,7 +48,7 @@ export function createSeatFs({ cwd, mode = 'normal', diagramIssue = () => null, 
       return code === 0 ? out : `${out}\n[exit ${code}]`
     },
   }
-  return { names: seatFsToolNames(mode), call: async (tool, args = {}) => {
+  return { names: seatFsToolNames(mode), describe: () => seatFsToolNames(mode).map(name => ({ name, ...SEAT_FS_SCHEMAS[name] })), call: async (tool, args = {}) => {
     if (!seatFsToolNames(mode).includes(tool)) throw new Error('SEATFS_TOOL_UNAVAILABLE')
     noteRead(JSON.stringify(args))
     return tools[tool](args)

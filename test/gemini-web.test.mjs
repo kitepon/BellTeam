@@ -127,6 +127,60 @@ test('bindRatchet: the seat id is the Ratchet session; release is denied until g
   assert.deepEqual(bindRatchet({}, 'x'), { diagramIssue: undefined, commandIssue: undefined, noteCommand: undefined, noteRead: undefined })
 })
 
+test('emit keys match execution: tool_use {id,name,input} and tool_result {id,output}, one unique id per call', async () => {
+  const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call><mcp_call>{"tool":"echo","arguments":{"x":"2"}}</mcp_call>', 'final'])
+  const { driver } = await mk(page)
+  const events = []
+  await driver.run({ botId: 'b', text: 'hi', emit: e => events.push(e) })
+  const uses = events.filter(e => e.kind === 'tool_use'), results = events.filter(e => e.kind === 'tool_result')
+  assert.deepEqual(uses.map(e => Object.keys(e).sort()), [['id', 'input', 'kind', 'name'], ['id', 'input', 'kind', 'name']])
+  assert.deepEqual(results.map(e => Object.keys(e).sort()), [['id', 'kind', 'output'], ['id', 'kind', 'output']])
+  assert.equal(new Set(uses.map(e => e.id)).size, 2)
+  assert.deepEqual(results.map(e => e.id).sort(), uses.map(e => e.id).sort())
+  assert.equal(uses[0].name, 'echo'); assert.deepEqual(uses[0].input, { x: '1' }); assert.equal(results[0].output, 'got 1')
+})
+
+test('first prompt carries the mcp_call format and expand_tools; expand_tools returns description and schema from backends and SeatFs', async () => {
+  const fs = createSeatFs({ cwd: '/tmp' })
+  const mcp = { names: () => ['sendmessage'], describe: () => [{ name: 'sendmessage', description: 'send', inputSchema: { type: 'object' } }], call: async () => 'x' }
+  const hub = createToolHub([mcp, fsBackend(fs)])
+  const page = fakePage(['<mcp_call>{"tool":"expand_tools","arguments":{"names":["sendmessage","read_file","nope"]}}</mcp_call>', 'final'])
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const driver = createDriver({ acquire: async () => page, store: createSessionStore(() => dir), hubFor: async () => ({ hub }) })
+  await driver.run({ botId: 'b', text: 'hi', launchContext: 'CTX' })
+  assert.match(page.sent[0].text, /<mcp_call>\{"tool":"名前","arguments":\{\.\.\.\}\}<\/mcp_call>/u)
+  assert.match(page.sent[0].text, /expand_tools/u); assert.match(page.sent[0].text, /sendmessage, .*expand_tools, new_chat/u)
+  const out = await hub.call('expand_tools', { names: ['sendmessage', 'read_file', 'nope'] })
+  assert.deepEqual(out[0], { name: 'sendmessage', description: 'send', inputSchema: { type: 'object' } })
+  assert.equal(out[1].name, 'read_file'); assert.equal(out[1].inputSchema.required[0], 'path'); assert.match(out[1].description, /行番号/u)
+  assert.equal(out[2].error, 'unknown tool')
+  assert.match(page.sent[1].text, /read_file/u)
+})
+
+test('an image from read_image is pasted on the next send only, not on later iterations', async () => {
+  const page = fakePage(['<mcp_call>{"tool":"pic","arguments":{}}</mcp_call>', '<mcp_call>{"tool":"echo","arguments":{"x":"2"}}</mcp_call>', '<mcp_call>{"tool":"echo","arguments":{"x":"3"}}</mcp_call>', 'final'])
+  const { driver } = await mk(page, { names: () => ['pic', 'echo'], call: async (tool, a) => (tool === 'pic' ? { image: 'IMG1', path: '/p.png' } : 'got ' + a.x) })
+  await driver.run({ botId: 'b', text: 'hi', images: ['USER'] })
+  assert.deepEqual(page.sent.map(s => s.images), [['USER'], ['IMG1'], [], []])
+})
+
+test('new_chat tool and a leading /new clear the chat URL and continue in a blank chat', async () => {
+  const opened = []
+  const page = fakePage(['<mcp_call>{"tool":"new_chat","arguments":{}}</mcp_call>', 'final'])
+  const open = page.open; page.open = async url => { opened.push(url); return open(url) }
+  const { driver, store } = await mk(page)
+  await store.save('b', { chatUrl: 'https://gemini.google.com/app/old', chars: 5, turns: 1 })
+  await driver.run({ botId: 'b', text: 'follow up' })
+  assert.deepEqual(opened, ['https://gemini.google.com/app/old', null])
+  assert.match(page.sent[1].text, /Tools: /u) // the blank chat starts with the preamble again
+  assert.equal((await store.load('b')).chatUrl, 'https://gemini.google.com/app/abc')
+  const page2 = fakePage(['ok']); const opened2 = []; const o2 = page2.open; page2.open = async url => { opened2.push(url); return o2(url) }
+  const m = await mk(page2)
+  await m.store.save('b', { chatUrl: 'https://gemini.google.com/app/old', chars: 5, turns: 1 })
+  await m.driver.run({ botId: 'b', text: '/new audit everything' })
+  assert.deepEqual(opened2, [null]); assert.match(page2.sent[0].text, /audit everything$/u); assert.doesNotMatch(page2.sent[0].text, /\/new/u)
+})
+
 test('fork mode has no bash; normal bash is refused when Ratchet names a missing diagram', async () => {
   assert.ok(!seatFsToolNames('fork').includes('bash'))
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))
