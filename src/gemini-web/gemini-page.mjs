@@ -4,8 +4,13 @@ export const SEL = {
   input: 'rich-textarea .ql-editor, div[contenteditable="true"][role="textbox"]',
   send: 'button.send-button, button[aria-label*="送信"], button[aria-label*="Send"]',
   stop: 'button.stop, button[aria-label*="停止"], button[aria-label*="Stop"]',
-  reply: 'model-response .markdown, message-content .markdown',
+  // Thinking models render their reasoning in model-thoughts (also a .markdown): only the final answer counts.
+  reply: 'model-response .markdown:not(model-thoughts *), message-content .markdown:not(model-thoughts *)',
+  // The signed-out gemini.google.com landing page carries a sign-in link instead of the input.
+  signin: 'a[href*="accounts.google.com/ServiceLogin"]',
 }
+// A saved chat URL must name the chat (/app/<chatId>): the root /app opens a blank chat, so it is never a resumable URL.
+export const chatUrlOf = href => (/^https:\/\/gemini\.google\.com\/(?:u\/\d+\/)?app\/[^/?#]+/u.test(href ?? '') ? href : null)
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -23,13 +28,24 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
     async open(url) {
       await cdp.send('Page.navigate', { url: url ?? 'https://gemini.google.com/app' })
       for (let i = 0; i < 60 && (await evaluate('document.readyState')) !== 'complete'; i++) await sleep(pollMs)
+      // readyState is complete before Angular renders: wait for the input and, in a restored chat, for the old replies to stop appearing.
+      let seen = -1, since = Date.now()
+      for (let i = 0; i < 120; i++) {
+        const s = await evaluate(`({ off: location.hostname === 'accounts.google.com' || !!document.querySelector(${q(SEL.signin)}), input: !!document.querySelector(${q(SEL.input)}), n: document.querySelectorAll(${q(SEL.reply)}).length, href: location.href })`)
+        if (s.off) break // login page: loginRequired() reports it
+        if (s.input) {
+          if (!chatUrlOf(s.href)) break
+          if (s.n !== seen) { seen = s.n; since = Date.now() } else if (Date.now() - since >= settleMs) break
+        }
+        await sleep(pollMs)
+      }
       baseline = 0 // a freshly opened chat starts from its own nodes (a restored chat is counted at send)
-      return (lastUrl = await evaluate('location.href'))
+      return (lastUrl = chatUrlOf(await evaluate('location.href')))
     },
     url: () => lastUrl,
     async loginRequired() {
       const host = await evaluate('location.hostname')
-      const needed = host === 'accounts.google.com'
+      const needed = host === 'accounts.google.com' || (await evaluate(`!document.querySelector(${q(SEL.input)}) && !!document.querySelector(${q(SEL.signin)})`)) === true
       if (!needed) onLoginDone()
       return needed
     },
@@ -48,12 +64,13 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
     },
     // Done when the stop button is gone and the last reply text has not changed for settleMs.
     async awaitReply() {
-      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(SEL.reply)}); return { count: n.length, text: n.length ? n[n.length - 1].innerText : '', busy: !!document.querySelector(${q(SEL.stop)}), login: location.hostname === 'accounts.google.com' } })()`)
+      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(SEL.reply)}); return { count: n.length, text: n.length ? n[n.length - 1].innerText : '', busy: !!document.querySelector(${q(SEL.stop)}), login: location.hostname === 'accounts.google.com', href: location.href } })()`)
       const start = Date.now()
       let last = null, since = Date.now(), seenBusy = false
       while (Date.now() - start < replyTimeoutMs) {
         const state = await read()
         if (state.login) return ''
+        lastUrl = chatUrlOf(state.href) // send() moves the SPA to /app/<chatId>: remember it so the next turn reopens this chat
         if (state.count <= baseline) { await sleep(pollMs); continue } // the new reply has not appeared yet
         seenBusy ||= state.busy
         if (state.text !== last || state.busy) { last = state.text; since = Date.now() }

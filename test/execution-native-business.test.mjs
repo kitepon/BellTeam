@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { createExecutionNativeFixture } from './helpers/execution-native-business.mjs'
 import { createExecutionAdoptionStore } from '../src/execution-adoption.mjs'
+import { loadExecutionFactory } from '../src/execution-loader.mjs'
 async function rootFor(t) {
   const root = await mkdtemp(join(tmpdir(), 'execution-native-business-'))
   await mkdir(join(root, 'state'), { mode: 0o700 })
@@ -40,7 +41,8 @@ test('native fixture uses actual fixed builtin loader and never substitutes a fa
   t.after(() => f.close().catch(() => {}))
   try { await access('/app/src/execution-dispatcher.mjs') } catch (error) { assert.equal(error.code, 'ENOENT'); present = false }
   if (!present) {
-    await assert.rejects(f.start(), { code: 'ERR_MODULE_NOT_FOUND' })
+    // Not f.start(): the controller retries a missing builtin with backoff and never rejects, so only the loader itself answers.
+    await assert.rejects(loadExecutionFactory(null), { code: 'ERR_MODULE_NOT_FOUND' })
     assert.equal(f.snapshot().started, false); assert.equal(f.snapshot().syntheticLaunches, 0)
   } else {
     const state = await f.start()

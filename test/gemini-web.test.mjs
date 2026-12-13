@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
 import test from 'node:test'
-import { createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+import { SEL, chatUrlOf, createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 
 // A stand-in for the seat runner: runs the command locally (the real one is runtime seat-process, as the seat user).
@@ -287,7 +287,8 @@ test('assembly: seat-mcp gets the seat header, login wait ends by itself when th
   const made = []
   const mcpBackend = opts => { made.push(opts); return { init: async () => {}, names: () => ['sendmessage'], call: async (t, a) => 'sent ' + JSON.stringify(a), close: async () => { opts.closed = true } } }
   let host = 'accounts.google.com'
-  const cdp = { send: async (method, p) => ({ result: { value: p?.expression === 'location.hostname' ? host : 'complete' } }) }
+  const probe = () => ({ off: host === 'accounts.google.com', input: host !== 'accounts.google.com', n: 0, href: 'https://' + host + '/app' }) // the open() readiness probe answers an object
+  const cdp = { send: async (method, p) => ({ result: { value: p?.expression === 'location.hostname' ? host : p?.expression?.includes('input:') ? probe() : 'complete' } }) }
   const tab = { acquire: async () => ({ cdp }), requestOwnerLogin: async () => ({ ok: true }) }
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))
   const userTools = () => [{ init: async () => { throw new Error('start failed') }, names: () => [] }, { init: async () => {}, names: () => ['github.get_pr'], call: async () => 'pr', close: async () => {} }]
@@ -302,4 +303,50 @@ test('assembly: seat-mcp gets the seat header, login wait ends by itself when th
   host = 'gemini.google.com'
   await new Promise(resolve => setTimeout(resolve, 60))
   assert.deepEqual(events, ['login_required', 'ready'])
+})
+
+test('gw04f: chatUrlOf keeps only /app/<chatId>; awaitReply re-reads the SPA url so the root /app is never saved', async () => {
+  assert.equal(chatUrlOf('https://gemini.google.com/app'), null)
+  assert.equal(chatUrlOf('https://gemini.google.com/app?hl=ja'), null)
+  assert.equal(chatUrlOf('https://gemini.google.com/app/abc123'), 'https://gemini.google.com/app/abc123')
+  const st = { href: 'https://gemini.google.com/app' }
+  const cdp = { send: async (_m, p) => {
+    const e = p.expression
+    if (e.includes('const input')) { st.href = 'https://gemini.google.com/app/abc123'; return { result: { value: 'ok' } } } // send() pushes the chat URL
+    if (e.includes('busy:')) return { result: { value: { count: 1, text: 'hi', busy: false, href: st.href } } }
+    if (e.includes('querySelectorAll') && e.trim().endsWith('.length')) return { result: { value: 0 } }
+    return { result: { value: 'complete' } }
+  } }
+  const page = createGeminiPage({ cdp, pollMs: 1, settleMs: 5 })
+  assert.equal(page.url(), null)
+  await page.send('x'); assert.equal(await page.awaitReply(), 'hi')
+  assert.equal(page.url(), 'https://gemini.google.com/app/abc123')
+})
+
+test('gw04f: loginRequired also detects the signed-out gemini.google.com landing page', async () => {
+  const st = { signin: true }
+  const cdp = { send: async (_m, p) => {
+    if (p.expression === 'location.hostname') return { result: { value: 'gemini.google.com' } }
+    return { result: { value: st.signin } }
+  } }
+  let done = 0
+  const page = createGeminiPage({ cdp, onLoginDone: () => done++ })
+  assert.equal(await page.loginRequired(), true); assert.equal(done, 0)
+  st.signin = false; assert.equal(await page.loginRequired(), false); assert.equal(done, 1)
+})
+
+test('gw04f: open() of a saved chat waits for the input and for the old replies to stop appearing before returning', async () => {
+  const href = 'https://gemini.google.com/app/abc123'
+  const states = [{ input: false, n: 0 }, { input: true, n: 0 }, { input: true, n: 1 }, { input: true, n: 3 }]
+  let polls = 0
+  const cdp = { send: async (_m, p) => {
+    const e = p.expression ?? ''
+    if (e.includes('input:')) { polls++; return { result: { value: { off: false, ...(states.shift() ?? { input: true, n: 3 }), href } } } }
+    if (e === 'location.href') return { result: { value: href } }
+    return { result: { value: 'complete' } }
+  } }
+  const page = createGeminiPage({ cdp, pollMs: 1, settleMs: 10 })
+  assert.equal(await page.open(href), href)
+  assert.ok(polls >= 5, 'open waited past the first rendered input until the reply count settled at 3: ' + polls)
+  assert.ok(SEL.reply.includes('model-thoughts'), 'the reply selector excludes Thinking-model thoughts')
 })

@@ -48,7 +48,7 @@ for (const [label, failure, status, code, { sends, relaunch }] of [
     } }
     const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: root }
     const bots = new Map([[bot.id, bot]])
-    const transport = new AitermTransport({ client })
+    const transport = new AitermTransport({ client, handoffContext: async () => '' })
     const messenger = new BellTeamMessenger({ bots, transport, logPath: join(root, 'messages.jsonl') })
     const diagnostics = []
     const server = createBellTeamServer({
@@ -375,7 +375,7 @@ for (const code of ['STEER_NOT_QUEUED', 'STEER_STILL_QUEUED']) {
       if (name === 'pty_list') return { content: [{ type: 'text', text: '(セッション無し)' }] }
       throw new Error(`unexpected tool: ${name}`)
     } }
-    const transport = new AitermTransport({ client })
+    const transport = new AitermTransport({ client, handoffContext: async () => '' })
     const bot = { id: 'bot-a', session: 'bot-a', harness: 'grok', project: root }
     await assert.rejects(transport.dispatch(bot, '本文を再送しない', []), error => {
       assert.equal(error.code, 'BOT_SEND_OUTCOME_UNKNOWN')

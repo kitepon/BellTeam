@@ -179,7 +179,9 @@ test('automatic recovery restarts the same gateway version and port', async t =>
   t.after(() => gateway.close())
   const address = await gateway.start(), oldPid = gateway.pid
   process.kill(oldPid, 'SIGKILL')
-  await new Promise(resolve => setTimeout(resolve, 1400))
+  // The restart waits its 1000 ms backoff, then spawns and binds; wait for the new serving child, bounded, not a fixed sleep.
+  const deadline = Date.now() + 15000
+  while ((!gateway.pid || gateway.pid === oldPid || !gateway.address) && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 25))
   assert.notEqual(gateway.pid, oldPid)
   assert.ok(gateway.pid)
   assert.equal(gateway.address.port, address.port)

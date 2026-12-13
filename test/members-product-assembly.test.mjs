@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { BotRegistry } from '../src/bot-registry.mjs'
@@ -57,7 +57,9 @@ test('product services replace bootstrap writers, preserve the shared gate/asset
       async close() { const ticket = options.membersAdmission.close(); await options.membersAdmission.drain(ticket); await dispatcher.control('quiesce', {}); await dispatcher.control('exit', {}); closed++ },
     }
   }
-  services = await createApplicationServices({ root, bots, ownerProfile, userRules, settings, seatRuntime,
+  // The seat runner is the sudo entry of the Body container; a bare host has none, so the test supplies a local mkdir.
+  const seatRunner = () => async (command, args) => { assert.equal(command, '/usr/bin/mkdir'); await mkdir(args.at(-1), { recursive: true }); return { stdout: '', stderr: '' } }
+  services = await createApplicationServices({ root, bots, ownerProfile, userRules, settings, seatRuntime, seatRunner,
     aiterm: { command: 'synthetic', args: [] }, client: { async close() {} },
     createMembersProcess, createNotificationsProcess: createSyntheticNotificationsProcess, olrwManagement: null, models: { forHarness: async () => { throw new Error('UNEXPECTED_MODEL_EFFECT') } }, 
   })
