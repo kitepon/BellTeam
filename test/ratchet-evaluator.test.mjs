@@ -25,6 +25,7 @@ const agy = (cwd, CommandLine, env = {}) => spawnSync('bash', ['-c', agyCommand.
 const call = (h, cwd, command, env = {}) => spawnSync('bash', ['-c', hookCommand[h].replace(CUR, mod).replace('/bin/', '/bin/')], { cwd, encoding: 'utf8',
   env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg, ...env },
   input: JSON.stringify({ session_id: 's', cwd, hook_event_name: 'PreToolUse', tool_name: h === 'cursor' ? 'Shell' : 'Bash', tool_input: { command }, command, tool_use_id: 'u' }) })
+const CIW = /set_schedule.*template\.kind=\\?"ci\\?"/ // the gate and the upstream watch rule give the same recovery
 const msg = (r) => { if (!r.stdout) return ''; const o = JSON.parse(r.stdout); return o.systemMessage ?? o.user_message ?? '' } // one JSON object or nothing
 const HARNESS = ['claude', 'codex', 'cursor']
 
@@ -44,6 +45,9 @@ const WARN = [
   "bash -c 'for i in 1 2 3; do npm view x version; sleep 17; done'",
   'while ! gh release view v1.2.3; do sleep 60; done',
 ]
+const CI_DENY = ['gh run watch 1', 'gh workflow watch ci.yml', 'gh pr checks 9 --watch', 'gh pr checks 9 --watch --interval 5', 'watch -n 30 gh run list', 'watch curl -s https://api.github.com/x',
+  'while true; do gh run list --limit 1; sleep 30; done', 'sleep 30 && gh pr checks 123', 'sleep 5; gh run view 1', 'sleep 1m && gh -R a/b pr view 3', 'sleep 10 && echo waiting && gh release view v1']
+const CI_OK = ['gh pr checks 123', 'gh run view 1', 'gh run list --limit 1', 'gh pr checks 9 --watch=false', 'sleep 5 && npm test', 'sleep 3 && gh pr checks 1', 'gh pr checks 1 && sleep 30', 'sleep 30 && gh pr create --fill', 'echo "sleep 30 && gh pr checks 1"']
 const QUIET = [
   'npm view @scope/pkg version', 'sleep 2 && npm test', 'sleep 5', 'sleep 30 && ./deploy-check.sh',
   'while kill -0 4242; do sleep 5; done',
@@ -59,12 +63,15 @@ const QUIET = [
 ]
 for (const [kind, cwd] of [['Git', gitDir], ['non-Git', plainDir]])
   for (const h of HARNESS) {
-    test(`${kind}, ${h}: polling loops warn once with the wait route; the call is not blocked`, () => {
-      for (const c of WARN) {
+    test(`${kind}, ${h}: polling loops, watches and sleep-then-gh are denied with the set_schedule route`, () => {
+      for (const c of [...WARN, ...CI_DENY]) {
         const r = call(h, cwd, c); assert.equal(r.status, 0)
-        const o = JSON.parse(r.stdout); assert.match(msg(r), /poll-loop-in-foreground.*set_schedule/); assert.equal(msg(r).split('poll-loop-in-foreground').length, 2, c)
-        if (h === 'cursor') assert.equal(o.permission, 'allow')
+        const o = JSON.parse(r.stdout); assert.match(r.stdout, CIW, c)
+        assert.equal(o.permission ?? o.hookSpecificOutput.permissionDecision, 'deny')
       }
+    })
+    test(`${kind}, ${h}: single-shot gh lookups and --watch=false stay allowed`, () => {
+      for (const c of CI_OK) { const r = call(h, cwd, c); assert.equal(r.status, 0); assert.doesNotMatch(r.stdout, /ci-wait-in-seat/, c) }
     })
     test(`${kind}, ${h}: ordinary, local, quoted and ambiguous commands stay silent`, () => {
       for (const c of QUIET) { const r = call(h, cwd, c); assert.equal(r.status, 0); assert.doesNotMatch(msg(r), /ratchet:|bellteam:/, c) }
@@ -72,10 +79,8 @@ for (const [kind, cwd] of [['Git', gitDir], ['non-Git', plainDir]])
   }
 
 for (const h of HARNESS) test(`native warning preserved and not doubled, ${h}`, () => {
-  assert.match(msg(call(h, gitDir, 'watch -n 30 gh run list')), /ratchet: \[wait-ci-in-foreground\]/)
-  const both = msg(call(h, gitDir, 'while true; do watch -n 30 gh run list; sleep 30; done'))
-  assert.match(both, /ratchet: \[wait-ci-in-foreground\]/); assert.doesNotMatch(both, /bellteam:/)
-  assert.doesNotMatch(msg(call(h, plainDir, 'watch -n 30 gh run list')), /ratchet:/) // upstream is silent outside Git (documented)
+  assert.match(msg(call(h, gitDir, 'sudo git pull')), /ratchet: \[no-sudo-git-in-user-repo\]/) // other advice stays a warning
+  for (const d of [gitDir, plainDir]) assert.match(call(h, d, 'watch -n 30 gh run list').stdout, /ci-wait-in-seat/) // the gate denies in and outside Git, over the native warning
 })
 
 const WATCH = ['gh run watch 123', 'gh pr checks 9 --watch', 'cd x && gh run watch 1', 'while true; do gh run watch 1; sleep 30; done', 'gh -R a/b run watch 1', 'nohup gh run watch 1', 'bash -c "gh run watch 1"']
@@ -90,16 +95,13 @@ test('Antigravity and Grok: CI watch is denied too', () => {
 })
 
 const OVERLAP = 'sudo git pull; for i in 1 2 3; do v=$(npm view @example/dummy version); sleep 17; done'
-for (const h of HARNESS) test(`overlap: a native warning is forwarded unchanged and nothing is appended, ${h}`, () => {
-  const native = msg(call(h, gitDir, 'sudo git pull'))
+for (const h of HARNESS) test(`overlap: the gate denial replaces a native warning, ci-wait once, ${h}`, () => {
   const both = call(h, gitDir, OVERLAP)
-  assert.match(native, /no-sudo-git-in-user-repo/)
-  assert.equal(msg(both), native); assert.doesNotMatch(both.stdout, /bellteam:|poll-loop/)
-  assert.equal(JSON.stringify(JSON.parse(both.stdout)), JSON.stringify(JSON.parse(call(h, gitDir, 'sudo git pull').stdout))) // same object, same fields
+  assert.match(both.stdout, /ci-wait-in-seat/); assert.doesNotMatch(both.stdout, /no-sudo-git/)
 })
 
-test('overlap outside Git: upstream is silent, so the one loop warning is returned', () => {
-  for (const h of HARNESS) assert.equal(msg(call(h, plainDir, OVERLAP)).split('poll-loop-in-foreground').length, 2)
+test('overlap outside Git: upstream is silent, so the gate denial is the one output', () => {
+  for (const h of HARNESS) assert.match(call(h, plainDir, OVERLAP).stdout, CIW)
 })
 
 test('a native denial is forwarded as is and nothing is appended', () => {
@@ -121,13 +123,14 @@ test('Antigravity: the same rules through the wrapper: receiver denied, ordinary
   assert.equal(agy(plainDir, RECEIVE[0]).stdout, '') // upstream evaluates only inside Git work trees (documented)
 })
 
-test('Antigravity: the loop warning is added once, the call is not blocked', () => {
-  const r = agy(gitDir, WARN[0]); assert.equal(r.status, 0); assert.match(JSON.parse(r.stdout).systemMessage, /poll-loop-in-foreground/)
+test('Antigravity: the polling loop is denied with the set_schedule route', () => {
+  const r = agy(gitDir, WARN[0]); assert.equal(r.status, 0); assert.equal(JSON.parse(r.stdout).decision, 'deny'); assert.match(JSON.parse(r.stdout).reason, CIW)
+  assert.match(agy(plainDir, CI_DENY[7]).stdout, CIW); assert.equal(agy(gitDir, CI_OK[0]).stdout, '')
 })
 test('Grok (claude entry, tool run_terminal_command): same denial, advice and loop warning as Bash', () => {
   const grok = (command) => spawnSync('bash', ['-c', hookCommand.claude.replace(CUR, mod)], { cwd: gitDir, encoding: 'utf8', env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg },
     input: JSON.stringify({ hook_event_name: 'PreToolUse', cwd: gitDir, tool_name: 'run_terminal_command', tool_input: { command }, toolName: 'run_terminal_command', toolInput: { command } }) })
-  assert.match(grok(RECEIVE[0]).stdout, /deny/); assert.match(msg(grok('sudo git pull')), /repo owner/); assert.match(msg(grok(WARN[0])), /poll-loop-in-foreground/)
+  assert.match(grok(RECEIVE[0]).stdout, /deny/); assert.match(msg(grok('sudo git pull')), /repo owner/); assert.match(grok(WARN[0]).stdout, CIW)
   assert.equal(grok('sleep 5 && npm test').stdout, '')
 })
 
@@ -145,21 +148,21 @@ test('upstream gets the original bytes and cwd; the wrapper stores nothing', () 
   const sent = JSON.stringify({ session_id: 's', cwd: gitDir, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: loop }, command: loop, tool_use_id: 'u' })
   assert.equal(readFileSync(join(out, 'in'), 'utf8'), sent)
   assert.equal(readFileSync(join(out, 'cwd'), 'utf8').trim(), gitDir)
-  assert.match(msg(r), /poll-loop-in-foreground/) // upstream said nothing: the BellTeam warning is the one output
+  assert.match(r.stdout, CIW) // upstream said nothing: the BellTeam denial is the one output
 })
 
 test('works when started through a symlinked directory (the registered current/ path)', () => {
   const link = join(work, 'current'); spawnSync('ln', ['-sfn', mod, link])
   const r = spawnSync('node', [join(link, 'bin', 'bellteam-ratchet.mjs'), 'hook', 'claude'], { encoding: 'utf8', env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg },
     input: JSON.stringify({ session_id: 's', cwd: plainDir, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: WARN[0] }, tool_use_id: 'u' }) })
-  assert.match(r.stdout, /poll-loop-in-foreground/)
+  assert.match(r.stdout, CIW)
 })
 
-test('upstream unavailable: ordinary commands run silently, the loop warning still appears once', () => {
+test('upstream unavailable: ordinary commands run silently, the loop is still denied', () => {
   const dead = { BELLTEAM_RATCHET_BIN: '/nonexistent' }
   for (const h of HARNESS) {
     const q = call(h, gitDir, 'sleep 5 && npm test', dead); assert.equal(q.status, 0); assert.doesNotMatch(msg(q), /ratchet:|bellteam:/)
-    assert.match(msg(call(h, gitDir, WARN[0], dead)), /poll-loop-in-foreground/)
+    assert.match(call(h, gitDir, WARN[0], dead).stdout, CIW)
   }
   const bad = spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', 'claude'], { input: 'not json', encoding: 'utf8' }); assert.equal(bad.status, 0); assert.equal(bad.stdout, '')
 })
@@ -325,4 +328,63 @@ baseTest('mechanical gates through the wrapper: gh pr list is recorded per sessi
   // a native warning is replaced by the gate denial, a native denial is kept
   const warn = run('claude', { session_id: 'w1', cwd: repo, tool_name: 'Bash', tool_input: { command: 'sudo git push origin main' } })
   assert.ok(denied(warn, 'no-direct-push-main'))
+})
+
+baseTest('PR gates: create needs testgate verify-tree, merge needs green CI (3 s, fail-closed, young-PR race); only on seats with testgate', async () => {
+  const { prCommandIssue, mcpPrIssue } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
+  const NOW = Date.parse('2026-12-14T00:00:00Z'), old = '2026-12-13T00:00:00Z', young = '2026-12-13T23:59:55Z'
+  const view = (checks, created = old, commit = old) => JSON.stringify({ statusCheckRollup: checks, createdAt: created, commits: [{ committedDate: commit }] })
+  const ok = { __typename: 'CheckRun', name: 'ci', status: 'COMPLETED', conclusion: 'SUCCESS' }
+  const mk = ({ tg = 0, tgOut = '{"ok":true}', gh = view([ok]), ghStatus = 0, installed = true } = {}) => {
+    const calls = []
+    return { calls, existsSync: () => installed, now: () => NOW, run: (file, args, opts) => { calls.push([file, args, opts])
+      return file === 'node' ? { status: tg, stdout: tgOut } : { status: ghStatus, stdout: gh, error: ghStatus === null ? { code: 'ETIMEDOUT' } : undefined } } }
+  }
+  const bad = '{"ok":false,"reason":"no_matching_tree_evidence"}'
+  // create
+  let io = mk(); assert.equal(prCommandIssue('gh pr create --fill', '/r', io), null); assert.deepEqual(io.calls[0][1].slice(1), ['verify-tree', '--cwd', '/r'])
+  assert.equal(prCommandIssue('cd /x && gh pr create', '/r', mk()), null); io = mk({ tg: 1, tgOut: bad })
+  assert.match(prCommandIssue('cd /x && gh pr create --fill', '/r', io), /\[pr-create-test-evidence\].*no_matching_tree_evidence.*testgate run/); assert.equal(io.calls[0][1][3], '/x')
+  assert.match(prCommandIssue('gh -R a/b pr create', '/r', mk({ tg: 1, tgOut: bad })), /pr-create-test-evidence/)
+  for (const o of [{ tg: 1, tgOut: '{"ok":false,"reason":"tree_id_unresolvable"}' }, { tg: null, tgOut: '' }, { tg: 2, tgOut: 'crash' }, { installed: false, tg: 1, tgOut: bad }]) assert.equal(prCommandIssue('gh pr create', '/r', mk(o)), null) // cannot judge / not a seat
+  for (const c of ['gh pr view 1', 'echo "gh pr create"', 'git commit -m "gh pr merge 1"']) { io = mk({ tg: 1, tgOut: bad, ghStatus: 1 }); assert.equal(prCommandIssue(c, '/r', io), null, c); assert.equal(io.calls.length, 0, c) }
+  // merge
+  io = mk(); assert.equal(prCommandIssue('gh pr merge 12 --squash -R a/b', '/r', io), null); assert.deepEqual(io.calls[0].slice(0, 2), ['gh', ['pr', 'view', '12', '-R', 'a/b', '--json', 'statusCheckRollup,createdAt,commits']]); assert.equal(io.calls[0][2].timeout, 3000)
+  assert.equal(prCommandIssue('gh pr merge --squash --delete-branch', '/r', io = mk()), null); assert.deepEqual(io.calls[0][1].slice(0, 2), ['pr', 'view']); assert.equal(io.calls[0][1][2], '--json') // no selector: current branch
+  const red = [ok, { __typename: 'CheckRun', name: 'build', status: 'COMPLETED', conclusion: 'FAILURE' }]
+  assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view(red) })), /\[pr-merge-green-ci\].*1 of 2.*build=FAILURE.*template\.kind="ci"/)
+  assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view([{ __typename: 'CheckRun', name: 'x', status: 'IN_PROGRESS', conclusion: '' }]) })), /not green/)
+  assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view([{ __typename: 'StatusContext', context: 'ext', state: 'PENDING' }]) })), /ext=PENDING/)
+  assert.equal(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view([{ __typename: 'StatusContext', context: 'ext', state: 'SUCCESS' }, { __typename: 'CheckRun', name: 's', status: 'COMPLETED', conclusion: 'SKIPPED' }]) })), null)
+  assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ ghStatus: null, gh: '' })), /could not be read.*ETIMEDOUT/) // timeout: fail-closed
+  assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ ghStatus: 1, gh: '' })), /could not be read/); assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: 'not json' })), /could not be read/)
+  assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view([], young, young) })), /under 15 s old/) // 0-checks race
+  assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view([], old, young) })), /under 15 s old/) // a fresh push on an old PR
+  assert.equal(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view([]) })), null) // no CI at all and not young
+  assert.equal(prCommandIssue('gh pr merge 1 --auto', '/r', io = mk({ gh: view(red) })), null); assert.equal(io.calls.length, 0) // GitHub waits for checks itself
+  assert.equal(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view(red), installed: false })), null)
+  // gh api
+  assert.match(prCommandIssue('gh api -X PUT repos/a/b/pulls/7/merge -f merge_method=squash', '/r', io = mk({ gh: view(red) })), /pr-merge-green-ci/); assert.deepEqual(io.calls[0][1].slice(0, 4), ['pr', 'view', '7', '-R'])
+  assert.match(prCommandIssue('gh api repos/a/b/pulls/7/merge -f merge_method=merge', '/r', mk({ gh: view(red) })), /pr-merge-green-ci/)
+  for (const c of ['gh api repos/a/b/pulls/7/merge', 'gh api -X GET repos/a/b/pulls/7/merge', 'gh api repos/a/b/pulls/7']) assert.equal(prCommandIssue(c, '/r', mk({ gh: view(red) })), null, c)
+  // GitHub MCP
+  for (const t of ['mcp__github__merge_pull_request', 'merge_pull_request', 'mcp__github-server__merge_pull_request']) assert.match(mcpPrIssue(t, { owner: 'a', repo: 'b', pullNumber: 3 }, '/r', mk({ gh: view(red) })), /pr-merge-green-ci/, t)
+  assert.equal(mcpPrIssue('mcp__github__merge_pull_request', { owner: 'a', repo: 'b', pullNumber: 3 }, '/r', mk()), null)
+  assert.match(mcpPrIssue('mcp__github__create_pull_request', { owner: 'a', repo: 'b' }, '/r', mk({ tg: 1, tgOut: bad })), /pr-create-test-evidence/)
+  assert.equal(mcpPrIssue('mcp__github__create_pull_request', {}, '/r', mk()), null); assert.equal(mcpPrIssue('mcp__github__get_pull_request', {}, '/r', mk({ tg: 1, tgOut: bad })), null)
+})
+
+baseTest('PR gates through the wrapper: stub testgate and gh deny create/merge for claude and the GitHub MCP tool; nothing changes without testgate', () => {
+  const bin = join(work, 'stubbin'); mkdirSync(bin, { recursive: true })
+  const tg = join(work, 'testgate-stub.mjs'); writeFileSync(tg, 'console.log(JSON.stringify({ok:false,reason:"no_matching_tree_evidence"})); process.exit(1)\n')
+  const gh = join(bin, 'gh'); writeFileSync(gh, '#!/bin/bash\necho \'{"statusCheckRollup":[{"__typename":"CheckRun","name":"ci","status":"COMPLETED","conclusion":"FAILURE"}],"createdAt":"2020-01-01T00:00:00Z","commits":[]}\'\n'); chmodSync(gh, 0o755)
+  const run = (p, env) => spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', 'claude'], { cwd: gitDir, encoding: 'utf8', input: JSON.stringify({ session_id: 'pg', cwd: gitDir, ...p }),
+    env: { ...process.env, BELLTEAM_RATCHET_BIN: '/nonexistent', PATH: bin + ':' + process.env.PATH, ...env } })
+  const on = { BELLTEAM_TESTGATE: tg }
+  assert.match(run({ tool_name: 'Bash', tool_input: { command: 'gh pr create --fill' } }, on).stdout, /deny.*pr-create-test-evidence/)
+  assert.match(run({ tool_name: 'Bash', tool_input: { command: 'gh pr merge 5' } }, on).stdout, /deny.*pr-merge-green-ci/)
+  assert.match(run({ tool_name: 'mcp__github__merge_pull_request', tool_input: { owner: 'a', repo: 'b', pullNumber: 5 } }, on).stdout, /deny.*pr-merge-green-ci/)
+  assert.match(run({ tool_name: 'mcp__github__create_pull_request', tool_input: { owner: 'a', repo: 'b' } }, on).stdout, /deny.*pr-create-test-evidence/)
+  assert.equal(run({ tool_name: 'Bash', tool_input: { command: 'gh pr list' } }, on).stdout, '')
+  if (!existsSync('/srv/bellteam/shared/tools/testgate/current/bin/testgate.mjs')) assert.equal(run({ tool_name: 'Bash', tool_input: { command: 'gh pr merge 5' } }, {}).stdout, '') // no testgate: no gate
 })

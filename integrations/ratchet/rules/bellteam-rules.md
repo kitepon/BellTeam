@@ -25,8 +25,8 @@ Never run a blocking CI, PR or release watch (gh run watch, gh pr checks --watch
 when: run
 level: enforce
 pattern: ^(?:(?:nohup|setsid|exec|time|timeout\s+\S+|env\s+\S+=\S+)\s+)*(?:(?:ba|z)?sh\s+-c\s+['"])?gh\s+(?:(?:-R|--repo)\s+\S+\s+)?(?:(?:run|workflow)\s+watch\b|(?:run|pr|release|workflow)\s+.*--watch(?:=(?:true|1))?(?:\s|$|['"]))
-say: A blocking CI watch holds this seat until the run ends: wait with set_schedule (a repeating one-shot check command, or connect the waiting task) and end the turn.
-fix: set_schedule (command check, notify=result, or connect to the waiting task), then end the turn
+say: A blocking CI watch holds this seat until the run ends: register set_schedule (template.kind="ci", or a command schedule with notify="result"; connect the waiting task) and end the turn.
+fix: set_schedule (template.kind="ci", or a command check with notify="result"; connect the waiting task), then end the turn
 ok: gh pr checks 123
 ok: gh pr checks 123 --watch=false
 ok: gh run list --limit 1

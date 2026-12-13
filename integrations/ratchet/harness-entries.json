@@ -7,7 +7,7 @@
     "claude": {
       "PreToolUse": [
         {
-          "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|read_file|search_replace|write",
+          "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|read_file|search_replace|write|mcp__.*_pull_request",
           "hooks": [
             {
               "type": "command",
@@ -20,7 +20,7 @@
     "codex": {
       "PreToolUse": [
         {
-          "matcher": "Bash|apply_patch|Write|Edit|MultiEdit|NotebookEdit",
+          "matcher": "Bash|apply_patch|Write|Edit|MultiEdit|NotebookEdit|mcp__.*_pull_request",
           "hooks": [
             {
               "type": "command",
@@ -47,7 +47,7 @@
               {
                 "type": "command",
                 "command": "node /srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs hook antigravity",
-                "timeout": 5
+                "timeout": 10
               }
             ]
           }

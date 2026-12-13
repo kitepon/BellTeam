@@ -2,7 +2,8 @@
 // BellTeam wrapper on the existing single hook: node bellteam-ratchet.mjs hook <claude|codex|cursor|antigravity>
 // Stock Ratchet gets the original stdin bytes and cwd; any native response is forwarded unchanged. When upstream is silent, broken shell
 // syntax (bash -n) or unescaped backtick (`) command substitution is denied before an interactive permission dialog can stall an unattended seat,
-// and otherwise one BellTeam warning is returned for a loop (for/while/until) that repeats a clearly external lookup with sleep of 10 s or more.
+// and a foreground CI/release wait (watch, a polling loop with sleep >= 10 s, sleep >= 5 s then a gh lookup) is denied with the set_schedule route.
+// gh pr create / gh pr merge (and the GitHub MCP create_pull_request / merge_pull_request) are gated on testgate verify-tree and green CI (see PR gates below).
 // An edit of a code file (Claude, Grok, Codex, Cursor, Antigravity) is denied unless its owner module's README was read in this session (per-session ledger in the OS temp dir) or the file has no owner.
 // Exit 0 always; the only thing stored is the tiny per-session read ledger above. See docs/architecture/modules/ratchet/README.md.
 import { spawnSync } from 'node:child_process'
@@ -13,7 +14,6 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const bin = process.env.BELLTEAM_RATCHET_BIN || join(here, 'ratchet')
-const WARNING = 'bellteam: [poll-loop-in-foreground] A foreground loop polling an external release or CI holds this seat: use set_schedule (connect a waiting task, or a repeating command schedule with notify=result); for a script you started, stay in its CLI session. Not blocking.'
 const SYNTAX_DENY = 'bellteam: [shell-syntax-or-backtick] Broken shell syntax or unescaped backtick (`) command substitution stalls unattended seats on permission prompts or runs unintended commands: fix quotes/parentheses, single-quote or escape literal backticks, or use dedicated search/file tools or xargs instead.'
 
 const REGISTRY = /^(npm\s+(view|info|show)|pnpm\s+(view|info)|yarn\s+info|pip\s+index|docker\s+(manifest|pull)|gh\s+(run|pr|release|api|workflow))\b/
@@ -139,6 +139,11 @@ const MAIN = /^(main|master)$/
 const RELEASE_TAG = /^(?:refs\/tags\/)?v\d+(?:\.\d+)*/
 const words = (s) => (s.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((w) => w.replace(/^(["'])(.*)\1$/, '$2'))
 const segments = (command) => prose(unwrap(command)).split(/[;&|\n()`]+/).map((s) => s.trim()).filter(Boolean)
+const LEAD = /^(?:(?:do|then|while|until|if|elif|else|!)\s+)+/
+const GH = String.raw`^gh\s+(?:(?:-R|--repo)\s+\S+\s+)?`
+const CI_WATCH = new RegExp(GH + String.raw`(?:(?:run|workflow)\s+watch\b|(?:run|pr|release|workflow)\s+.*--watch(?:=(?:true|1))?(?:\s|$))`)
+const GH_LOOKUP = new RegExp(GH + String.raw`(?:pr|run|workflow|release)\s+(?:checks|view|list|status|diff)\b`)
+const sleepSeconds = (t) => { const m = /^(\d+(?:\.\d+)?)([smhd]?)$/.exec(t ?? ''); return m ? Number(m[1]) * { '': 1, s: 1, m: 60, h: 3600, d: 86400 }[m[2]] : 0 }
 const PREFIX = /^(?:(?:\w+=\S*|sudo|nohup|time|command|exec|env)\s+)+/
 export function noteCommand(sid, command) { // a gh pr list run counts as the open-PR sweep for this session
   if (typeof command === 'string' && segments(command).some((s) => /^gh\s+(?:(?:-R|--repo)\s+\S+\s+)?pr\s+list(?=\s|$)/.test(s.replace(PREFIX, '')))) ledgerAdd(sid, ['gh-pr-list'])
@@ -165,11 +170,17 @@ export function commandIssue(command, cwd, prListSeen = () => false, io = { exis
   const deny = (id, why) => `bellteam: [${id}] ${why}`
   const PUSH = (why) => deny('no-direct-push-main', `${why}. Push to a work branch and open a PR with gh pr create instead (no force push, no push to main/master).`)
   const SWEEP = deny('release-pr-sweep', 'No gh pr list was run in this session before a release. Run gh pr list --state open to check open PRs and CI status, then retry (it passes once the list has been run, even if intentional WIP PRs remain).')
+  const WAIT = deny('ci-wait-in-seat', 'Waiting on CI or a release in the foreground (watch, a sleep-and-poll loop, or sleep then a gh lookup) holds this seat until the external event ends. Register set_schedule instead (template.kind="ci", or a command schedule with notify="result" and until; connect the waiting task) and end the turn. A single gh pr checks 123, gh run view or gh run list stays allowed.')
+  if (pollLoop(command)) return WAIT
   const win = typeof cwd === 'string' && /^[A-Za-z]:[\\/]/.test(cwd), pth = win ? win32 : posix
-  let where = cwd || '.'
+  let where = cwd || '.', slept = false
   for (const seg of segments(command)) {
-    const w = words(seg.replace(PREFIX, '')), exe = (w[0] ?? '').replace(/^.*[\\/]/, '').replace(/\.exe$/i, '')
+    const bare = seg.replace(PREFIX, '').replace(LEAD, '')
+    const w = words(bare), exe = (w[0] ?? '').replace(/^.*[\\/]/, '').replace(/\.exe$/i, '')
     if (exe === 'cd' && w[1]) { where = pth.resolve(where, w[1]); continue }
+    if (CI_WATCH.test(bare) || (exe === 'watch' && /\b(gh|curl)\b/.test(bare))) return WAIT
+    if (exe === 'sleep' && sleepSeconds(w[1]) >= 5) slept = true
+    else if (slept && GH_LOOKUP.test(bare)) return WAIT // shortcut: any later read-only gh lookup after a sleep counts, even if unrelated to CI; upgrade if it blocks real work
     if (exe === 'gh' && /^gh\s+(?:(?:-R|--repo)\s+\S+\s+)?release\s+create(?=\s|$)/.test(seg.replace(PREFIX, '')) && !prListSeen()) return SWEEP
     if (exe === 'npm' && /^npm\s+publish(?=\s|$)/.test(seg.replace(PREFIX, '')) && !prListSeen()) return SWEEP
     if (exe !== 'git') continue
@@ -198,6 +209,73 @@ export function commandIssue(command, cwd, prListSeen = () => false, io = { exis
     if (release && !prListSeen()) return SWEEP
   }
   return null
+}
+
+// PR gates. Only these two checks leave the machine: testgate verify-tree is local, and the merge check runs one gh pr view (3 s, fail-closed) right before an explicit
+// external gh pr merge / gh api .../merge / merge_pull_request; every other gate stays offline. Active only where testgate is installed (a BellTeam seat), so other machines are untouched.
+const testgatePath = (io) => [process.env.BELLTEAM_TESTGATE, '/srv/bellteam/shared/tools/testgate/current/bin/testgate.mjs', join(here, '..', '..', 'testgate', 'current', 'bin', 'testgate.mjs'), join(here, '..', '..', '..', 'testgate', 'current', 'bin', 'testgate.mjs')].find((p) => p && io.existsSync(p))
+const defaultRun = (file, args, opts) => { const r = spawnSync(file, args, { encoding: 'utf8', ...opts }); return { status: r.status, stdout: r.stdout ?? '', error: r.error } }
+const prIo = { existsSync, run: defaultRun, now: () => Date.now() }
+const GREEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED'])
+const VALUE_FLAGS = new Set(['-R', '--repo', '-b', '--body', '-F', '--body-file', '-t', '--subject', '-A', '--author-email', '--match-head-commit'])
+function verifyTree(dir, io) {
+  const tg = testgatePath(io)
+  if (!tg) return null // not a BellTeam seat
+  const r = io.run('node', [tg, 'verify-tree', '--cwd', dir], { timeout: 8000 })
+  if (r.status === 0 || r.status !== 1) return null // timeouts and crashes cannot judge the tree: let it through
+  let j = null; try { j = JSON.parse(r.stdout) } catch {}
+  if (!j || j.ok !== false || j.reason === 'tree_id_unresolvable') return null // not a git tree: gh itself will fail
+  return 'bellteam: [pr-create-test-evidence] testgate verify-tree rejects this tree (' + (j.reason ?? 'no reason') + '). Run the project tests on this exact tree through testgate (testgate run -- <test command>), commit nothing after them, then retry the PR create.'
+}
+function mergeIssue(repo, num, dir, io) {
+  if (!testgatePath(io)) return null
+  const fail = (why) => 'bellteam: [pr-merge-green-ci] ' + why + ' Wait for green CI with set_schedule (template.kind="ci", or a command schedule with notify="result") and end the turn; gh pr merge --auto also waits for checks.'
+  const r = io.run('gh', ['pr', 'view', ...(num ? [String(num)] : []), ...(repo ? ['-R', repo] : []), '--json', 'statusCheckRollup,createdAt,commits'], { cwd: dir, timeout: 3000 })
+  let j = null; try { j = JSON.parse(r.stdout) } catch {}
+  if (r.error || r.status !== 0 || !j) return fail('The CI state could not be read in 3 s (' + (r.error?.code ?? 'gh exit ' + r.status) + '), so the merge is held.')
+  const checks = j.statusCheckRollup ?? []
+  const head = Math.max(Date.parse(j.createdAt) || 0, ...(j.commits ?? []).map((c) => Date.parse(c.committedDate) || 0))
+  if (!checks.length && io.now() - head < 15000) return fail('This PR or its head is under 15 s old and shows no checks yet (they may not have registered).')
+  const bad = checks.filter((c) => (c.__typename === 'StatusContext' ? c.state !== 'SUCCESS' : c.status !== 'COMPLETED' || !GREEN.has(c.conclusion)))
+  return bad.length ? fail(bad.length + ' of ' + checks.length + ' checks are not green: ' + bad.slice(0, 5).map((c) => (c.name ?? c.context) + '=' + (c.conclusion || c.state || c.status)).join(', ') + '.') : null
+}
+// prCommandIssue(command, cwd, io) -> deny message or null; callable from other seats (gemini-web SeatFs.bash) next to commandIssue
+export function prCommandIssue(command, cwd, io = prIo) {
+  if (typeof command !== 'string' || !/\b(pr\s+(create|merge)|merge)\b/.test(command)) return null
+  const win = typeof cwd === 'string' && /^[A-Za-z]:[\\/]/.test(cwd), pth = win ? win32 : posix
+  let where = cwd || '.'
+  for (const seg of segments(command)) {
+    const bare = seg.replace(PREFIX, '').replace(LEAD, ''), w = words(bare)
+    if (w[0] === 'cd' && w[1]) { where = pth.resolve(where, w[1]); continue }
+    if (w[0] !== 'gh') continue
+    let j = 1, repo; while (w[j]?.startsWith('-')) { if ((w[j] === '-R' || w[j] === '--repo') && w[j + 1]) repo = w[j + 1]; j += 2 }
+    if (w[j] === 'pr' && w[j + 1] === 'create') { const why = verifyTree(where, io); if (why) return why }
+    else if (w[j] === 'pr' && w[j + 1] === 'merge') {
+      let num; const rest = w.slice(j + 2)
+      for (let k = 0; k < rest.length; k++) {
+        if (rest[k] === '--auto' || rest[k] === '--disable-auto') { num = null; break }
+        if (VALUE_FLAGS.has(rest[k])) { if (rest[k] === '-R' || rest[k] === '--repo') repo = rest[k + 1]; k++ } else if (!rest[k].startsWith('-') && num === undefined) num = rest[k]
+        else if (/^--repo=/.test(rest[k])) repo = rest[k].slice(7)
+      }
+      if (num === null) continue
+      const why = mergeIssue(repo, num, where, io); if (why) return why
+    } else if (w[j] === 'api') {
+      const m = bare.match(/repos\/([^\/\s'"]+)\/([^\/\s'"]+)\/pulls\/(\d+)\/merge\b/); if (!m) continue
+      const method = (bare.match(/(?:-X|--method)[=\s]+(\w+)/i)?.[1] ?? (/\s(-f|-F|--field|--raw-field|--input)\b/.test(bare) ? 'POST' : 'GET')).toUpperCase()
+      if (method === 'GET') continue
+      const why = mergeIssue(m[1] + '/' + m[2], m[3], where, io); if (why) return why
+    }
+  }
+  return null
+}
+// the GitHub MCP tools (tool name ends in create_pull_request / merge_pull_request)
+export function mcpPrIssue(tool, args, cwd, io = prIo) {
+  const kind = /(?:^|[_.:\/-])(create|merge)_pull_request$/i.exec(String(tool ?? ''))?.[1]?.toLowerCase()
+  if (!kind) return null
+  // shortcut: create verifies the hook's cwd tree, not the MCP call's owner/repo; upgrade if an MCP create is ever aimed at a different clone
+  if (kind === 'create') return verifyTree(cwd || '.', io)
+  const num = args?.pullNumber ?? args?.pull_number ?? args?.number
+  return mergeIssue(args?.owner && args?.repo ? args.owner + '/' + args.repo : undefined, num, cwd || '.', io)
 }
 
 export function pollLoop(command) {
@@ -241,14 +319,15 @@ function main() {
   } catch {}
   let out = native.trim() // any native response (warning or decision) is forwarded unchanged
   const bareAllow = (s) => { try { const o = JSON.parse(s); return Object.keys(o).join() === 'permission' && o.permission === 'allow' } catch { return false } } // Cursor's silent allow
-  let cmd = null, tool = '', sid, cwd
-  try { const i = JSON.parse(raw.toString()); cmd = i.tool_input?.command ?? i.command ?? i.toolCall?.args?.CommandLine; tool = i.tool_name ?? i.toolCall?.name ?? ''; sid = i.session_id ?? i.sessionId ?? i.conversation_id ?? i.conversationId; cwd = i.cwd ?? i.workspace_roots?.[0] ?? i.workspacePaths?.[0] } catch {}
+  let cmd = null, tool = '', sid, cwd, margs
+  try { const i = JSON.parse(raw.toString()); cmd = i.tool_input?.command ?? i.command ?? i.toolCall?.args?.CommandLine; tool = i.tool_name ?? i.toolCall?.name ?? ''; margs = i.tool_input ?? i.toolInput ?? i.toolCall?.args; sid = i.session_id ?? i.sessionId ?? i.conversation_id ?? i.conversationId; cwd = i.cwd ?? i.workspace_roots?.[0] ?? i.workspacePaths?.[0] } catch {}
   const nativeDeny = (() => { try { const o = JSON.parse(out); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' } catch { return false } })()
-  const gate = nativeDeny ? null : commandIssue(cmd, cwd ?? process.cwd(), () => !sid || readNoted(sid, 'gh-pr-list')) // no session id: nothing to judge the sweep by
+  const here0 = cwd ?? process.cwd()
+  const gate = nativeDeny ? null : (commandIssue(cmd, here0, () => !sid || readNoted(sid, 'gh-pr-list')) // no session id: nothing to judge the sweep by
+    ?? (cmd ? prCommandIssue(cmd, here0) : mcpPrIssue(tool, margs, here0)))
   if (gate) out = denyJson(harness, gate) // a gate denial beats a native warning; a native denial is kept
   else if (!out || bareAllow(out)) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
     if (shellSyntaxIssue(cmd, tool)) out = denyJson(harness, SYNTAX_DENY)
-    else if (pollLoop(cmd)) out = JSON.stringify(harness === 'cursor' ? { permission: 'allow', user_message: WARNING } : { systemMessage: WARNING })
   }
   if (out) process.stdout.write(out)
 }
