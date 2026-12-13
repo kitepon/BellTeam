@@ -18,8 +18,9 @@ export const owner = (projectId, args, input) => ({ op: 'ownerTask', projectId, 
 export const attachTarget = sessionLabel => { const m = CHART_LABEL.exec(sessionLabel ?? ''); return m ? { projectId: m[1], plan: m[2], taskId: m[3] } : null }
 
 // Rule T: which chart a BellTeam decision's task goes on. charts: [{projectId, createdBy, coordinator}].
-export function answeredAttachTarget(sessionLabel, optionId, text) {
-  if (!keepsWaiting(optionId, text)) return null
+// fresh: the answer arrived through the live path (event or first read), not the history recovery. Only recovery limits itself to answers that keep the wait open (README L8).
+export function answeredAttachTarget(sessionLabel, optionId, text, fresh = false) {
+  if (!fresh && !keepsWaiting(optionId, text)) return null
   const named = attachTarget(sessionLabel)
   return named && sessionLabel === `Lattice ${named.projectId} ${named.plan}/${named.taskId}` ? named : null
 }
@@ -32,19 +33,22 @@ export function targetChart(d, charts) {
 
 // d: ViewDecision; row: this decision's link row or null; rows: every link row; chart: {projectId, cards:[{id:'<plan>/<task>', plan, taskId, state, lane, title}], edges:[{from, to}]}.
 // -> {actions: [{op:'link', projectId, plan, taskId} | {op:'ownerTask', projectId, args, input?}], row: next link row or null}
-export function planLink({ d, row, rows = [], chart }) {
+export function planLink({ d, row, rows = [], chart, fresh = false }) {
   const live = d.status === 'pending' || d.status === 'held'
   const cardOf = r => chart.cards.find(card => card.id === `${r.plan}/${r.taskId}`)
   if (!row) {
     const named = live ? attachTarget(d.origin.sessionLabel)
-      : d.status === 'answered' ? answeredAttachTarget(d.origin.sessionLabel, d.answer?.optionId, d.answer?.text) : null
+      : d.status === 'answered' ? answeredAttachTarget(d.origin.sessionLabel, d.answer?.optionId, d.answer?.text, fresh) : null
     if (!named && (!live || d.origin.kind !== 'bellteam')) return { actions: [], row: null } // L9: outside BellTeam, no chart action at all
     const base = { decisionId: d.id, projectId: chart.projectId, sessionLabel: d.origin.sessionLabel, handledVersion: d.version }
     if (named) { // L8/L10: attach to the existing approval-box-lane task
       const card = chart.cards.find(c => c.id === `${named.plan}/${named.taskId}`)
       if (!card || !isOwnerLane(card.lane) || (!live && (named.projectId !== chart.projectId || ended(card)))) return { actions: [], row: null }
-      const state = live ? 'linked' : 'answered'
-      return { actions: [{ op: 'link', projectId: chart.projectId, plan: named.plan, taskId: named.taskId }], row: { ...base, plan: named.plan, taskId: named.taskId, state, attached: true } }
+      const linkAction = { op: 'link', projectId: chart.projectId, plan: named.plan, taskId: named.taskId }
+      const attached = { ...base, plan: named.plan, taskId: named.taskId, state: live ? 'linked' : 'answered', attached: true }
+      // Answered before the first look and the answer resolves: close the task now through L2, or no later tick would (the row would already be answered).
+      if (!live && !keepsWaiting(d.answer?.optionId, d.answer?.text)) { const closed = planLink({ d, row: { ...attached, state: 'linked' }, rows, chart }); return { actions: [linkAction, ...closed.actions], row: closed.row } }
+      return { actions: [linkAction], row: attached }
     }
     const taskId = DECIDE_TASK, planKey = planKeyOf(d.id)
     const actions = [{ op: 'link', projectId: chart.projectId, plan: planKey, taskId }] // link BEFORE the plan exists so the hand-over cannot take the card in between

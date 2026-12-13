@@ -152,6 +152,18 @@ test('L8: recovery requires an exact label, an unresolved answer and the named o
   assert.deepEqual(planLink({ d: wait, row: null, chart }), { actions: [], row: null })
 })
 
+test('L8: an answer that resolves, found before any link row (answered within one scan), closes the named task on the live path only', () => {
+  const card = state => ({ projectId: 'bellteam', cards: [{ id: 'p1/t1', plan: 'p1', taskId: 't1', state, lane: 'approval-box' }], edges: [] })
+  const d = view({ status: 'answered', answer: { option_id: 'approve', answered_at: '2026-12-13T14:04:46Z' } }, { client: 'codex', session_label: 'Lattice bellteam p1/t1' })
+  const live = planLink({ d, row: null, chart: card('ready'), fresh: true })
+  assert.deepEqual(kinds(live), ['link', 'todo start', 'todo done']); assert.equal(live.row.state, 'answered'); assert.equal(live.row.attached, true)
+  assert.deepEqual(kinds(planLink({ d, row: null, chart: card('in-progress'), fresh: true })), ['link', 'todo done'])
+  assert.deepEqual(kinds(planLink({ d, row: null, chart: card('pending'), fresh: true })), ['link', 'todo note']) // cannot start: a predecessor is open
+  assert.deepEqual(planLink({ d, row: null, chart: card('done'), fresh: true }), { actions: [], row: null })
+  assert.deepEqual(planLink({ d, row: null, chart: card('ready') }), { actions: [], row: null }) // history recovery never replays a resolving answer
+  assert.deepEqual(planLink({ d: view({ status: 'answered', answer: { option_id: 'wait' } }, { client: 'codex', session_label: 'Lattice bellteam p1/t1' }), row: null, chart: card('ready'), fresh: true }).actions.map(a => a.op), ['link'])
+})
+
 test('rule T: the named chart, else the requester Bot chart, else the coordinator chart', () => {
   const charts = [{ projectId: 'bellteam', createdBy: 'bot-7b140b27', coordinator: true }, { projectId: 'billing', createdBy: 'bot-823b56e9', coordinator: false }]
   assert.equal(targetChart(view(), charts), 'billing')
