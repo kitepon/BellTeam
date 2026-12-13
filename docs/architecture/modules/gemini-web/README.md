@@ -157,7 +157,7 @@ stateDiagram-v2
 - **長すぎるチャット**：`SessionStore` の使用量が上限を超えるか、Gemini が長さを理由に応答を拒んだら Rollover。新しいチャットを開き、起動文脈と Throughline の引き継ぎ要約（`context CLI`）を最初のプロンプトに付けて続行し、新しい URL を保存する。上限値は実装時に実測して決める。
 - **チャット URL の保存**：Gemini は送信後に SPA の `pushState` で `/app/<chatId>` へ移るので、応答完了のたびに `location.href` を読み直す。ルート `/app`（`<chatId>` なし）は空のチャットを開くだけなので保存せず `chatUrl: null` とし、次のターンは起動文脈（preamble）を付けて始める。
 - **保存したチャットを開く（`open(url)`）**：タブがすでに同じ `/app/<chatId>` にあり入力欄があるときは `Page.navigate` しない（再読込は描画中のチャットを空の `/app` に落とすことがある）。開いた結果の URL の `<chatId>` が保存した URL と同じときだけ「再開」とし、違う（空の `/app` に落ちた）ときは保存した `chatUrl` を捨てて新規扱いにするので、起動文脈（preamble）を付け直して送る。
-- **長い貼り付け（`send`）**：貼り付け後に入力欄の末尾が送った文の末尾と一致するか読む。欠けていたら入力欄を空にし、全文をテキストファイル（`message.txt`）として添付し、短い本文（添付ファイルの全文、特に末尾に答える）だけを入力して送る。`shortcut: 実画面で未検証、gw10 の実機で確認`。
+- **長い貼り付け（`send`）**：貼り付け後に入力欄の末尾が送った文の末尾と一致するか読む。欠けていたら入力欄を（Quill 自身の `selectAll` + `delete` で）空にし、全文をテキストファイル（`message.txt`）だけの貼り付けとして添付し、少し間を置いてから短い本文（添付ファイルの全文、特に末尾に答える）を別に入力する（`insertText`、効かなければテキストだけの貼り付け）。ファイルとテキストを 1 つの貼り付けにまとめない（Quill がテキストを捨てて入力欄が空のまま送信ボタンが出ないことがあった）。送信ボタン `SEL.send` は固定待ちではなく、現れて有効になるまで最大 10 秒ポーリングし、現れなければ `GEMINI_WEB_SELECTOR_BROKEN`。`shortcut: 実画面で未検証（insertText が Quill の内部状態を更新して送信ボタンを有効にするか）、gw10 の実機で確認`。
 - **ログイン切れの検知**：`accounts.google.com` への遷移に加え、`gemini.google.com` の未ログイン画面（入力欄が無く `accounts.google.com/ServiceLogin` へのリンクがある）も `GEMINI_WEB_AUTH_REQUIRED` にする。
 - **復元したチャットの描画待ち**：`readyState` が complete でも Angular はまだ描画していない。入力欄が現れ、既存の応答数が `settleMs` 変わらなくなるまで待ってから送る（古い応答を新しい応答と取り違えない）。応答の取得は Thinking モデルの `model-thoughts` を除き、最終回答だけを読む。
 - **UI 変更（`GEMINI_WEB_SELECTOR_BROKEN`）**：空応答や無限待機にせず Failed とし、BugHub 提出と execution への失敗返却（既存の失敗経路）にする。
