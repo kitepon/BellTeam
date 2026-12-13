@@ -24,6 +24,7 @@ BellTeam リポジトリ内ドキュメントの正本マップ。**現行仕様
 | 課金・購読 | [subscription.md](subscription.md)、[billing-client-contract.md](billing-client-contract.md)、[subscription-setup.json](subscription-setup.json) |
 | 機能別契約 | [ai-control.md](ai-control.md)、[secret-input.md](secret-input.md)、[push-notifications.md](push-notifications.md)、[communication-notifications.md](communication-notifications.md)、[bot-environment.md](bot-environment.md)、[delivery-recovery.md](delivery-recovery.md)、[memory-boundary.md](memory-boundary.md)、[profile-avatars.md](profile-avatars.md)、[terminal-history.md](terminal-history.md) |
 | 診断・セキュリティ | [bughub-report-context.md](bughub-report-context.md)、[diagnostic-operation-context.md](diagnostic-operation-context.md)、[sec-014-stage2.md](sec-014-stage2.md)、[sec014-offline-caller.md](sec014-offline-caller.md) |
+| 監査・機械ゲート構想 | [architecture/modules/gemini-web/audit-and-gates-plan.md](architecture/modules/gemini-web/audit-and-gates-plan.md)（Gemini Web 監査席による総合監査置換と、見落とし防止の軽量機械ゲート計画） |
 
 ## 3. クライアント別設計書
 
