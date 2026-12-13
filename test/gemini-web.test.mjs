@@ -135,7 +135,7 @@ test('bindRatchet: the seat id is the Ratchet session; release is denied until g
   assert.equal(a.commandIssue('gh release create v1', '/x'), null)
   assert.match(b.commandIssue('gh release create v1', '/x'), /release-pr-sweep/u)
   assert.match(a.diagramIssue('/x/src/a.mjs'), /README/u)
-  assert.deepEqual(bindRatchet({}, 'x'), { diagramIssue: undefined, commandIssue: undefined, noteCommand: undefined, noteRead: undefined })
+  assert.deepEqual(bindRatchet({}, 'x', '/p'), { bugLockIssue: undefined, diagramIssue: undefined, commandIssue: undefined, noteCommand: undefined, noteRead: undefined })
   // gw10p: the gh pr create / merge gates (prCommandIssue) are chained after commandIssue, and work alone
   const both = bindRatchet({ commandIssue: () => null, prCommandIssue: (c, cwd) => (/pr create/u.test(c) ? 'bellteam: [pr-create-test-evidence] ' + cwd : null) }, 'bot-a')
   assert.match(both.commandIssue('gh pr create --fill', '/w'), /pr-create-test-evidence\] \/w/u); assert.equal(both.commandIssue('ls', '/w'), null)
@@ -242,6 +242,21 @@ test('P4: a /new on its own line works under a Bot DM envelope', async () => {
   await store.save('b', { chatUrl: 'https://gemini.google.com/app/old', chars: 9, turns: 1 })
   await driver.run({ botId: 'b', text: '「トロニー」からあなたへ次のメッセージが届いています。\n\n/new 監査をやり直して' })
   assert.deepEqual(opened, [null]); assert.doesNotMatch(page.sent[0].text, /\/new/u); assert.match(page.sent[0].text, /監査をやり直して/u)
+})
+
+test('gw11: bug-cause lock is read from the seat project and gates bash write targets and commands', async () => {
+  const seen = []
+  const r = { bugLockIssue: (file, io) => { seen.push([file, io.env.BELLTEAM_PROJECT]); return file.endsWith('.mjs') ? 'bellteam: [bug-cause-lock] p/t' : null }, bugLockCommandIssue: (c, io) => (/sed -i/u.test(c) ? 'bellteam: [bug-cause-lock] cmd ' + io.env.BELLTEAM_PROJECT : null), commandIssue: () => 'bellteam: [other]' }
+  const a = bindRatchet(r, 'bot-a', '/srv/p/bot-a')
+  assert.match(a.bugLockIssue('/srv/p/bot-a/src/x.mjs'), /bug-cause-lock/u); assert.equal(a.bugLockIssue('/srv/p/bot-a/README.md'), null)
+  assert.deepEqual(seen[0], ['/srv/p/bot-a/src/x.mjs', '/srv/p/bot-a'])
+  assert.match(a.commandIssue('sed -i s/a/b/ x.mjs', '/w'), /cmd \/srv\/p\/bot-a/u); assert.match(a.commandIssue('ls', '/w'), /\[other\]/u)
+  assert.equal(bindRatchet({ bugLockIssue: () => 'x' }, 'bot-a').bugLockIssue, undefined) // no project -> no lock read
+  assert.equal(bindRatchet({ bugLockCommandIssue: () => 'x' }, 'bot-a', '/p').commandIssue('echo > a.mjs', '/w'), 'x')
+  const ran = []
+  const fs = createSeatFs({ cwd: '/seat/proj', bugLockIssue: file => (file === '/seat/proj/src/a.mjs' ? 'bellteam: [bug-cause-lock] p/t' : null), run: async (_c, args) => { ran.push(args[1]); return { code: 0, stdout: 'ran', stderr: '' } } })
+  assert.match(await fs.call('bash', { command: 'echo x > src/a.mjs' }), /bug-cause-lock/u)
+  assert.equal(await fs.call('bash', { command: 'echo x > docs/a.md' }), 'ran'); assert.deepEqual(ran, ['echo x > docs/a.md'])
 })
 
 test('P5: a relative redirect target is resolved against the seat cwd before diagram-first', async () => {

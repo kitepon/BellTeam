@@ -46,7 +46,7 @@ flowchart LR
     LAT["lattice (lattice-seat)"]
     TL["throughline (context CLI)"]
     AB["approval-box (connector /v1)"]
-    RAT["ratchet (bellteam-ratchet.mjs diagramIssue)"]
+    RAT["ratchet (bellteam-ratchet.mjs diagramIssue / bugLockIssue / bugLockCommandIssue / prCommandIssue)"]
     SEATP["runtime (seat-process / user-tools)"]
   end
 
@@ -184,6 +184,7 @@ stateDiagram-v2
 `SeatFs` のファイル読取・コマンド・画像読取は、すべて runtime `seat-process`（席ユーザー、uid 1000、席自身の環境）で実行する。本体プロセス（uid 1001）は席の project のファイルを読み書きせず、シェルも起動しない。席ユーザーの外部 MCP サーバー（user-tools）も同じ特権入口（`bellteam-seat-exec`）から席ユーザーとして起動する。
 
 `SeatFs` の二つの制限：
+- **Ratchet kind:"bug" 事前ロック**：Lattice が `<席の project>/.bellteam/bug-cause-lock.json` に書く未記録原因のロックを、`SeatFs` の `bash` が書き込む先（`>` `>>` `tee` `sed -i`）ごとに `bugLockIssue(file)`、コマンド全体に `bugLockCommandIssue(command)` で確かめ、ロック中の製品コードなら実行せずその文面を返す。`bindRatchet` が席の project を第3引数で受け、読む場所をその席のものにする（本体プロセスの `BELLTEAM_PROJECT` は使わない）。関数が入っていない Ratchet では無いものとして素通りし、ファイルが無い・壊れている・別席のものならロック無し（Ratchet 側の規則どおり）。`commandIssue()` の判定より前に確かめる。
 - **Ratchet diagram-first**：CLI のフックに頼れないので、書き込みになり得る `bash` の前に `bellteam-ratchet.mjs` の `diagramIssue()` を直接呼び、指摘があれば実行せずその文面を返す。`bash` のコマンドは `commandIssue()` と `prCommandIssue()`（`gh pr create` / `gh pr merge` の検証。どちらか入っていれば、先に指摘したほうの文面を返す）の順に確かめる（`bindRatchet`、`ratchet` の設計図に合わせる）。
 - **bash の時間切れ**：`bash` は任意の `timeout_sec`（既定 180、上限 1800。数でない・0 以下は 180、1800 超は 1800）を取る。`SeatFs` が `AbortSignal.timeout` を作り、turn の停止信号と合成して seat-process に渡す（プロセスグループごと終了）。時間切れで終わったら例外にせず `timed out after <N>s (pass timeout_sec up to 1800 for long builds)` を結果として返し、AI が続けられるようにする。停止ボタンによる中止は従来どおり turn を止める。
 - **fork 席**：turn の `mode: 'fork'` では `bash` を目録に載せず、読み取りツール（list_dir, find_files, grep, read_file, read_image）だけを出す。
