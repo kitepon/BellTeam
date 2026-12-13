@@ -347,6 +347,19 @@ test('a67: 受付が開いたままなら、回復の起こし直しで断られ
   assert.ok(names.indexOf('pty_close', first) > first && names.indexOf('pty_close', first) < names.lastIndexOf('agent_launch'))
 })
 
+// BugHub 3beb1932-r11: Aiterm names no field of a resume refusal, so Execution logs the inputs it sent.
+test('再開が断られたら、送った設定の名前だけを一行に残す', async t => {
+  const lines = []
+  const write = process.stderr.write
+  process.stderr.write = chunk => { lines.push(String(chunk)); return true }
+  try {
+    const run = await swapDuring(t, { sends: ["aiterm: AGENT_SESSION_REQUIRED: session 'bot-a' のagent登録がありません。文字列は送信していません。", null],
+      closeAt: 'never', launches: ['aiterm: AGENT_RESUME_CONFLICT: 同名の休止席は保存したharness・設定・project・明示envで再開します。'] })
+    await run.delivered.catch(() => {})
+  } finally { process.stderr.write = write }
+  assert.equal(lines.filter(line => /resume refused AGENT_RESUME_CONFLICT: bot-a \{.*"session_name":"bot-a"/u.test(line)).length, 1)
+})
+
 test('診断へ残す理由は、Aitermが返した断りの既知の記号だけで、他の文からは読まない', () => {
   assert.deepEqual(aitermFailureCause(new Error('native_reason=privatevalue123')), { cause: null, native_reason: null })
   assert.deepEqual(aitermFailureCause(Object.assign(new Error('aiterm: AGENT_LAUNCH_UNCONFIRMED: x native_reason=privatevalue123'), { aitermResponseReturned: true })),
