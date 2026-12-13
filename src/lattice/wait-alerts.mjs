@@ -1,4 +1,4 @@
-// Deadlock notification (README L28; Owner direction 2026-12-13, Lattice 0.128.0 `wait_alerts` host pull port): the whole chain goes once to the owner of every chart in the cycle.
+// Deadlock and broken-wait notification (README L28; Owner direction 2026-12-13, Lattice 0.128.0 `wait_alerts` host pull port): the whole chain goes once to the owner of every chart in the cycle; a broken wait goes to the owner of its task's chart.
 // Pure parts (parse, message) and one sweep over injected reads and sends; the child core wires the CLI, the record and the effect.
 const LIMIT = 4000
 const ID = /^[A-Za-z0-9:_-]{8,128}$/u
@@ -26,6 +26,14 @@ const edgeLine = edge => {
     + (call ? 'remove it with the bellteam MCP tool lattice: ' + call : 'cannot be removed by one command' + (edge?.resolve_hint ? ': ' + clean(edge.resolve_hint) : ''))
 }
 
+// One broken wait of `todo waits --json` -> one message: the wait as one edge line (its remove_command is null today, then the resolve hint stands).
+export function brokenWaitMessage(entry) {
+  return 'Lattice: a wait of a task in a chart you own is broken: as it stands it can never be satisfied. Advice, not an order: fix or remove the wait (the owner of the chart decides how).\n'
+    + 'Broken wait ' + clean(entry.id, 128) + '; kind: ' + clean(entry.kind, 64) + '\nEdge:\n'
+    + edgeLine({ from: entry.task_ref, to: entry.target_ref, kind: entry.kind, reason: entry.reason, remove_command: entry.remove_command, resolve_hint: entry.resolve_hint })
+    + '\nNext: lattice todo waits --all-charts --json (the bellteam MCP tool lattice, any chart).'
+}
+
 // One deadlock of `todo waits --json` (schema lattice.todo_waits_result.v1) -> one message, within LIMIT; edges that do not fit are counted in the last line.
 export function waitAlertMessage(deadlock) {
   const head = 'Lattice: charts you own are in a deadlock: these tasks wait for each other, so none of them can ever start. Advice, not an order: remove one wait in the cycle (the owner of the chart that holds it decides which).\n'
@@ -41,13 +49,15 @@ export function waitAlertMessage(deadlock) {
   return head + '\nEdges:' + text + (left ? '\n... and ' + left + ' more edges: see todo waits.' : '') + tail
 }
 
-// alerts: parseWaitAlerts result; ownerOf(projectId) -> roster Bot id | null; fetchChain(alert) -> the `todo waits` deadlock entry or null.
+// alerts: parseWaitAlerts result; ownerOf(projectId) -> roster Bot id | null; fetchChain(alert) -> the `todo waits` entry (deadlocks[] or, for kind 'broken', broken_waits[]) or null.
+const projectOf = ref => /^[a-z]+:([^/]+)\//u.exec(ref)?.[1]
 // record: {<id>: {to: [Bot ids already told]}}, changed in place; save() persists it. A recipient enters `to` only after an accepted send.
 export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, record, save, log }) {
-  const current = new Set(alerts.deadlocks.map(alert => alert.id)), told = []
+  const list = [...alerts.deadlocks.map(alert => ({ ...alert, kind: 'deadlock' })), ...alerts.brokenWaits.map(alert => ({ ...alert, kind: 'broken', charts_involved: [projectOf(alert.task_ref)].filter(Boolean) }))]
+  const current = new Set(list.map(alert => alert.id)), told = []
   let dirty = false
   for (const id of Object.keys(record)) if (!current.has(id)) { delete record[id]; dirty = true }
-  for (const alert of alerts.deadlocks) {
+  for (const alert of list) {
     const tag = 'lattice-wait-alert ' + alert.id.slice(0, 12)
     const targets = [...new Set(alert.charts_involved.map(ownerOf).filter(Boolean))], seen = new Set(record[alert.id]?.to ?? [])
     if (!targets.length) { log(tag + ' no-owner'); continue }
@@ -56,7 +66,7 @@ export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, reco
     let chain = null
     try { chain = await fetchChain(alert) } catch (error) { log(tag + ' chain ' + (error?.code ?? 'FAILED')); continue }
     if (!chain) { log(tag + ' chain-gone'); continue }
-    const message = waitAlertMessage({ ...chain, id: alert.id })
+    const message = (alert.kind === 'broken' ? brokenWaitMessage : waitAlertMessage)({ ...chain, id: alert.id })
     for (const target of open) {
       const value = await effect('messages.send', { from: 'scheduler', target, message }).catch(error => ({ delivery: 'error', code: error?.code }))
       if (ACCEPTED.includes(value?.delivery)) {

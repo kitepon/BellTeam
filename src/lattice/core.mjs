@@ -304,15 +304,15 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
         owner = await ownerDecisions(charts, { laneOf, names: new Map(live.map(member => [member.id, member.name])), bots: new Set(live.map(member => member.id)),
           records: { read: () => cli.readOwnerRecord(), write: value => cli.writeOwnerRecord(value) }, effect, log })
       } catch (error) { log(`lattice-owner-record ${error?.code ?? 'FAILED'}`) }
-      // Deadlock chain to every chart owner (L28); a failed read or record ends this part of the tick, the next tick retries.
+      // Deadlock chain to every chart owner, broken wait to its task's chart owner (L28); a failed read or record ends this part of the tick, the next tick retries.
       try {
         const alerts = await cli.waitAlerts()
         const record = await cli.readWaitAlertRecord()
-        if (alerts.deadlocks.length || Object.keys(record).length) {
+        if (alerts.deadlocks.length || alerts.brokenWaits.length || Object.keys(record).length) {
           await waitAlertSweep(alerts, { effect, log, record, save: () => cli.writeWaitAlertRecord(record),
             ownerOf: projectId => { const bot = laneOf(rows.get(projectId)?.createdBy); return bot === 'owner' ? null : bot }, fetchChain: async alert => {
               const waits = await cli.waits(alert.charts_involved.find(projectId => rows.has(projectId)) ?? alert.charts_involved[0])
-              return (waits.deadlocks ?? []).find(item => item?.id === alert.id) ?? null
+              return ((alert.kind === 'broken' ? waits.broken_waits : waits.deadlocks) ?? []).find(item => item?.id === alert.id) ?? null
             } })
         }
       } catch (error) { log(`lattice-wait-alert ${error?.code ?? 'FAILED'}`) }
