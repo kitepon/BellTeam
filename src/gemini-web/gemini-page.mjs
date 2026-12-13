@@ -65,17 +65,26 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
         paste(data)
         await new Promise(r => setTimeout(r, 800))
         // A long paste can lose its end (the composer limit): if the tail is missing, send the whole text as an attached file instead.
+        // File and note are separate steps: one DataTransfer with both made Quill drop the text, so no send button appeared.
         const squash = s => s.replace(/\\s+/g, '')
         const tail = squash(${q(text)}).slice(-30)
         if (tail && !squash(input.innerText || '').includes(tail)) {
-          input.textContent = ''; input.dispatchEvent(new Event('input', { bubbles: true }))
+          input.focus(); document.execCommand('selectAll'); document.execCommand('delete') // Quill clears its own model, a bare textContent = '' leaves it stale
           const file = new DataTransfer(); file.items.add(new File([${q(text)}], 'message.txt', { type: 'text/plain' }))
-          file.setData('text/plain', 'My full message is the attached message.txt. Read all of it, especially the end, and answer it.')
+          for (const b64 of ${q(images)}) { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); file.items.add(new File([bin], 'image.png', { type: 'image/png' })) }
           paste(file)
-          await new Promise(r => setTimeout(r, 1500))
+          await new Promise(r => setTimeout(r, 800))
+          input.focus()
+          const note = 'My full message is the attached message.txt. Read all of it, especially the end, and answer it.'
+          if (!document.execCommand('insertText', false, note)) { const typed = new DataTransfer(); typed.setData('text/plain', note); paste(typed) }
         }
-        const send = document.querySelector(${q(SEL.send)}); if (!send) return 'send'
-        send.click(); return 'ok' })()`)
+        // The send button appears (and enables) after Angular has seen the input: poll for it instead of one fixed wait.
+        for (let i = 0; i < 50; i++) {
+          const send = document.querySelector(${q(SEL.send)})
+          if (send && !send.disabled && send.getAttribute('aria-disabled') !== 'true') { send.click(); return 'ok' }
+          await new Promise(r => setTimeout(r, 200))
+        }
+        return 'send' })()`)
       if (ok !== 'ok') throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[ok])
     },
     // Done when the stop button is gone and the last reply text has not changed for settleMs.

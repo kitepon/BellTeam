@@ -381,22 +381,32 @@ test('gw10h: a saved chat that opens as a blank /app is started like a new chat,
   assert.equal(page.sent[1].text, 'again', 'the saved chat itself is resumed without the preamble')
 })
 
-test('gw10h: send() attaches the text as a file when the pasted tail did not land', async () => {
+test('gw10k: the file fallback pastes the file and the note separately, and send() polls for the send button', async () => {
   const { runInNewContext } = await import('node:vm')
-  const run = limit => {
-    const log = { files: [], sent: false }
-    const input = { innerText: '', textContent: '', focus() {}, dispatchEvent(ev) {
-      if (ev.type === 'paste') { const d = ev.clipboardData; if (d.files.length) log.files.push(...d.files.map(f => f.text)); else input.innerText = d.text.slice(0, limit) }
+  const run = ({ limit = Infinity, sendAfter = 0 } = {}) => {
+    const log = { pastes: [], sent: false, polls: 0, typed: [] }
+    const input = { innerText: '', focus() {}, dispatchEvent(ev) {
+      const d = ev.clipboardData
+      log.pastes.push({ files: d.files.map(f => f.text), text: d.text ?? '' })
+      // a paste carrying a file makes Quill drop the text (what the live defect looked like)
+      if (!d.files.length) input.innerText += d.text.slice(0, limit)
       return true } }
-    const sandbox = { document: { querySelector: s => (s.includes('send') ? { click() { log.sent = true } } : input) }, atob, setTimeout: (f) => f(), Event: class { constructor(type) { this.type = type } },
-      DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
+    const sandbox = { document: { execCommand: (cmd, _ui, v) => { if (cmd === 'delete') input.innerText = ''; if (cmd === 'insertText') { input.innerText += v; log.typed.push(v) } return true },
+      querySelector: s => { if (!s.includes('send')) return input; return ++log.polls > sendAfter && input.innerText ? { disabled: false, getAttribute: () => null, click() { log.sent = true } } : null } },
+      atob, setTimeout: f => f(), Event: class {}, DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
       File: class { constructor([t]) { this.text = t } }, ClipboardEvent: class { constructor(type, o) { this.type = type; this.clipboardData = o.clipboardData } } }
     const cdp = { send: async (_m, p) => ({ result: { value: p.expression.includes('const input') ? await runInNewContext(p.expression, sandbox) : 0 } }) }
     return { log, send: text => createGeminiPage({ cdp }).send(text) }
   }
   const long = 'x'.repeat(5000) + ' THE END OF THE MESSAGE'
-  const ok = run(Infinity); await ok.send(long)
-  assert.deepEqual(ok.log.files, []); assert.ok(ok.log.sent, 'a paste that lands whole is sent as typed')
-  const cut = run(1000); await cut.send(long)
-  assert.deepEqual(cut.log.files, [long]); assert.ok(cut.log.sent, 'a cut paste is sent as the attached file')
+  const ok = run(); await ok.send(long)
+  assert.equal(ok.log.pastes.length, 1); assert.ok(ok.log.sent, 'a paste that lands whole is sent as typed')
+  const cut = run({ limit: 1000, sendAfter: 3 }); await cut.send(long)
+  assert.deepEqual(cut.log.pastes.map(p => [p.files.length, p.text !== '']), [[0, true], [1, false]], 'the file paste carries no text')
+  assert.equal(cut.log.pastes[1].files[0], long)
+  assert.match(cut.log.typed[0], /message\.txt/u, 'the note is typed after the file')
+  assert.ok(cut.log.polls > 3 && cut.log.sent, 'the send button appeared after a few polls and was clicked: ' + cut.log.polls)
+  const never = run({ sendAfter: 1e9 })
+  await assert.rejects(never.send(long), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
+  assert.equal(never.log.polls, 50)
 })
