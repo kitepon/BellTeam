@@ -198,8 +198,9 @@ test('a supporting body can query Antigravity without breaking the list on a leg
   } })
   const api = createUsageApi({ harnessAuth: facade.harnessAuth, captureUsageContext: (_request, method) => ({ method }) })
   assert.deepEqual((await http(api, 'GET', '/api/harness-auth')).body, list)
-  assert.deepEqual(received, CLI_HARNESSES.includes(harness)
-    ? [['harnessCli.recheck', params, 'harnessCli.recheck']] : [])
+  // The list read also asks usage for the gemini-web row (pull); a legacy child refuses it and the list stays as is.
+  assert.deepEqual(received, [...(CLI_HARNESSES.includes(harness) ? [['harnessCli.recheck', params, 'harnessCli.recheck']] : []),
+    ['auth.geminiWebRow', {}, 'auth.geminiWebRow']])
   await assert.rejects(http(api, 'GET', '/api/harness-auth/antigravity/install'), { code: 'CLI_INSTALL_UNSUPPORTED' })
 })
 
@@ -237,4 +238,18 @@ test('an Antigravity relogin uses the checked Aiterm connection and sends nothin
   assert.equal(supported.requests.length, 1)
   assert.deepEqual(replacement.requests, [])
   assert.equal(generation.references()[0].references, 0)
+})
+
+test('the list read appends the gemini-web row only when usage returns one', async () => {
+  const list = new HarnessAuth({ bots: new Map(), client: {} }).list()
+  const row = { id: 'gemini-web', name: 'Gemini Web', members: 0, startWarning: null, reloginSupported: false, login: { state: 'ready', notice: null } }
+  for (const answer of [row, null]) {
+    const facade = createUsageFacade({ projection: { auth: () => list }, request: async method => {
+      if (method === 'auth.geminiWebRow') return answer
+      throw Object.assign(new Error(), { code: 'USAGE_INPUT_INVALID', outcome: 'not_accepted' })
+    } })
+    const api = createUsageApi({ harnessAuth: facade.harnessAuth, captureUsageContext: (_request, method) => ({ method }) })
+    const body = (await http(api, 'GET', '/api/harness-auth')).body
+    assert.deepEqual(body, answer ? { harnesses: [...list.harnesses, row] } : list)
+  }
 })

@@ -51,7 +51,10 @@ export function usageResultValid(method, value, params = {}) {
   if (method === 'harnessCli.install') return exact(value, ['state', 'version', 'source', 'busy', 'lastError', 'message', 'action', 'label']) && typeof value.message === 'string'
   if (method === 'harnessCli.recheck') return exact(value, ['harness', 'state', 'version', 'source', 'busy']) && value.harness === params.harness && typeof value.busy === 'boolean'
   if (method.startsWith('onboarding.')) return record('onboarding', value)
-  if (method === 'auth.geminiWebLogin') return value === null || exact(value, ['state', 'notice']) && ['ready', 'login_required'].includes(value.state) && (value.notice === null || typeof value.notice === 'string')
+  if (method === 'auth.geminiWebRow') return value === null || object(value) && ['id', 'name', 'members', 'startWarning', 'reloginSupported'].every(key => Object.hasOwn(value, key))
+    && Object.keys(value).every(key => ['id', 'name', 'members', 'startWarning', 'reloginSupported', 'login'].includes(key))
+    && value.id === 'gemini-web' && value.name === 'Gemini Web' && Number.isInteger(value.members) && value.startWarning === null && value.reloginSupported === false
+    && (!Object.hasOwn(value, 'login') || exact(value.login, ['state', 'notice']) && ['ready', 'login_required'].includes(value.login.state) && (value.login.notice === null || typeof value.login.notice === 'string'))
   if (method === 'auth.list') return record('auth', value)
   if (method.startsWith('auth.')) {
     const slot = params.slot ?? '1st'

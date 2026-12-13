@@ -53,7 +53,7 @@ function volatileState(value) {
 
 // Runtime owns the process/lock and supplies only fixed parent effects and registry ports.
 export function createUsageServices({ root, bots, rooms, effect, onProjection = () => {}, secretProviders,
-  environment = {}, seatRuntime = false, subscription = {}, harnesses = [] }) {
+  environment = {}, seatRuntime = false, subscription = {} }) {
   // a485: mounted only when the operator is configured; without it every home call is unavailable and the body stays Legacy.
   // Home's document lives in state/ (the Usage UID's writable volume; shared/ is not writable in the signed layout). A copy left in shared/ by a dev server moves once, never overwriting.
   const homePath = join(root, 'state/login-home.json')
@@ -157,7 +157,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
       if (!bot) throw usageError('BOT_NOT_FOUND', 404)
       return onboarding.prepareStartup(bot)
     },
-    'auth.geminiWebLogin': async () => (await callEffect('auth.geminiWebReady', {})).login,
+    'auth.geminiWebRow': async () => { const { listed, login } = await callEffect('auth.geminiWebReady', {}); return listed ? harnessAuth.buildGeminiWebRow(login) : null },
     'auth.list': options => harnessAuth.list(options), 'auth.status': ({ harness, slot, terminalId }) => harnessAuth.status(harness, { slot, terminalId }),
     'auth.start': ({ harness, ...options }) => harnessAuth.start(harness, options), 'auth.input': ({ harness, input, slot, terminalId }) => harnessAuth.input(harness, input, { slot, terminalId }),
     'auth.cancel': ({ harness, slot, terminalId }) => harnessAuth.cancel(harness, { slot, terminalId }),
@@ -191,7 +191,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     'subscriptions.completeSetup': ({ botId }) => subscriptions.completeSetup(botId),
     'subscriptions.runSetupTest': ({ botId }) => subscriptions.runSetupTest(botId, () => callEffect('subscription.setupTest', { botId })),
   }
-  const harnessAuth = new HarnessAuth({ bots, client, cli, harnesses, accounts: { prepare: async (harness, slot) => {
+  const harnessAuth = new HarnessAuth({ bots, client, cli, accounts: { prepare: async (harness, slot) => {
     try { return await callEffect('auth.prepareAccount', { harness, slot, tokenFile: true }) }
     // A body older than one-login-per-slot refuses the flag before running it; the root alone keeps that body's login.
     catch (error) { if (error?.code !== 'USAGE_IPC_INVALID' || error.outcome !== 'not_accepted') throw error }
