@@ -1,6 +1,7 @@
 import { readFile, realpath } from 'node:fs/promises'
 import { extname, sep } from 'node:path'
 import { objectSchema } from '../mcp-schema.mjs'
+import { MEMBER_HARNESSES } from './harnesses.mjs'
 import { resolveBotImagePath } from '../bot-image-path.mjs'
 import { normalizeUserRules, userRulesDiff } from '../user-rules.mjs'
 
@@ -83,7 +84,7 @@ export const memberWriteTools = [
       role: { type: 'string', maxLength: 8000 },
       avatar: { type: 'string', maxLength: 3000000 },
       color: { type: 'string', enum: ['rose', 'indigo', 'violet'] },
-      harness: { type: 'string', enum: ['claude', 'codex', 'grok', 'cursor', 'antigravity'], description: 'CLI種別。Antigravityは機械モードで動く。' },
+      harness: { type: 'string', enum: [...MEMBER_HARNESSES], description: 'CLI種別。Antigravityは機械モードで動く。' },
       model: { type: 'string', maxLength: 200, description: 'モデルID。空文字でそのCLIの既定へ戻す。' },
       reasoningEffort: { type: 'string', description: 'エフォート。空文字でそのCLIの既定へ戻す。最新の候補はlist_modelsで取得する。保存時もCLIの現在の一覧で確認する。' },
     }),
@@ -102,7 +103,7 @@ export const memberWriteTools = [
       role: { type: 'string', maxLength: 8000 },
       avatar: { type: 'string', maxLength: 3000000, description: '画像のdata URL。画像URLは指定しない。' },
       color: { type: 'string', enum: ['rose', 'indigo', 'violet'] },
-      harness: { type: 'string', enum: ['claude', 'codex', 'grok', 'cursor', 'antigravity'], description: 'CLI種別。Antigravityは機械モードで動く。' },
+      harness: { type: 'string', enum: [...MEMBER_HARNESSES], description: 'CLI種別。Antigravityは機械モードで動く。' },
       model: { type: 'string', maxLength: 200, description: 'モデルID。空文字でそのCLIの既定へ戻す。' },
       reasoningEffort: { type: 'string', description: 'エフォート。空文字でそのCLIの既定へ戻す。最新の候補はlist_modelsで取得する。保存時もCLIの現在の一覧で確認する。' },
       terminalId: { type: 'string', maxLength: 128, description: 'リモート席を動かす登録済み端末のID。list_terminalsのIDを使う。保存時に端末のworkspaceRootからbots/<bot-id>を準備する。空文字でBellTeam内の席へ戻す。' },
@@ -124,7 +125,7 @@ export const memberWriteTools = [
     description: 'BellTeamへ新しいBotを追加し、専用プロジェクトフォルダを作る。',
     inputSchema: objectSchema({
       name: { type: 'string', minLength: 1, maxLength: 100 },
-      harness: { type: 'string', enum: ['claude', 'codex', 'grok', 'cursor', 'antigravity'], description: 'CLI種別。Antigravityは機械モードで動く。' },
+      harness: { type: 'string', enum: [...MEMBER_HARNESSES], description: 'CLI種別。Antigravityは機械モードで動く。' },
       profileText: { type: 'string', maxLength: 8000, description: 'プロフィール。背景・見た目・関係性。表現の見本にはしない。' },
       personality: { type: 'string', maxLength: 8000, description: '性格（考え方）。気持ち・判断・接し方に反映し、表現の見本にはしない。' },
       speechStyle: { type: 'string', maxLength: 8000, description: '口調。一人称・語尾・話し方。表現の見本にするのはこの欄だけ。' },
