@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { MessageAssets } from '../src/message-assets.mjs'
+import { MAX_IMAGE_BYTES, MessageAssets } from '../src/message-assets.mjs'
 
 test('parallel child saves bind each runtime image read to its own admitted wire lease', async t => {
   const root = await mkdtemp(join(tmpdir(), 'conversation-asset-read-lease-'))
@@ -12,7 +12,7 @@ test('parallel child saves bind each runtime image read to its own admitted wire
   const assets = new MessageAssets({ root, saveAdmission: {
     async beginSave(owner) { return `wire-${owner}` }, async endSave(lease) { calls.push(['end', lease]) },
   }, readImage: async (image, maxBytes, lease) => {
-    assert.equal(maxBytes, 25 * 1024 * 1024)
+    assert.equal(maxBytes, MAX_IMAGE_BYTES)
     assert.equal(lease, `wire-${image.owner}`)
     calls.push(['read', lease])
     if (calls.length === 2) bothRead.resolve()
