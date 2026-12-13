@@ -97,3 +97,24 @@ jobs:
       - name: resx parity
         if: steps.diff.outputs.code == 'true'
         run: node --test test/resx-locale-parity.test.mjs
+
+  # Own job so the validation jobs above keep the read-only token. Owner-approved 2026-12-13.
+  prune-absorbed-branches:
+    name: prune-absorbed-branches
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    concurrency:
+      group: prune-absorbed-branches
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # merge-tree needs the merge base of every branch
+      - run: bash scripts/prune-absorbed-branches.sh
