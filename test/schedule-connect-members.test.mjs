@@ -199,3 +199,20 @@ test('persisted legacy non-ISO template.until loads through restore/protocol and
     /SCHEDULE_TEMPLATE_INVALID/u,
   )
 })
+
+test('set_schedule refuses pr-merged on kitepon/* but accepts external repos, and a persisted internal one still loads', async () => {
+  const { registry } = await fixture()
+  const pr = repo => ({ kind: 'pr-merged', params: { repo, number: '5' }, until })
+  const args = repo => ({ ...check, command: undefined, template: pr(repo) })
+  const ok = await scheduleToolHandlers.set_schedule({ registry, from: 'bot-a', args: args('o/r') })
+  assert.equal(ok.schedule.template.params.repo, 'o/r')
+  for (const repo of ['kitepon/BellTeam', 'Kitepon/x'])
+    await assert.rejects(scheduleToolHandlers.set_schedule({ registry, from: 'bot-a', args: args(repo) }), error => error.code === 'SCHEDULE_INTERNAL_PR_WAIT_FORBIDDEN' && error.status === 400 && /前工程/u.test(error.next_action))
+  const ci = { kind: 'ci', params: { repo: 'kitepon/BellTeam', run: '5' }, until }
+  assert.equal((await scheduleToolHandlers.set_schedule({ registry, from: 'bot-a', args: { ...check, command: undefined, template: ci } })).schedule.template.kind, 'ci')
+  const template = pr('kitepon/BellTeam')
+  const persisted = normalizeSchedule({ ...check, id: 's-int', template, command: expandTemplate(template), revision: 1 }, new Date('2026-11-15T00:00:00.000Z'))
+  await registry.writeScheduleDocument('bot-a', [...await registry.listSchedules('bot-a'), persisted])
+  assert.ok((await registry.listSchedules('bot-a')).some(s => s.id === 's-int'))
+  assert.equal(normalizeMembersError(new Error('SCHEDULE_INTERNAL_PR_WAIT_FORBIDDEN: x')).status, 400)
+})
