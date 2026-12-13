@@ -6,10 +6,12 @@ const exactPort = port => ({ ready: botId => port.ready(botId), watch: listener 
 export const geminiLaunchText = bots => async botId => (await bots.launchContext(botId, { sessionName: `gemini-web:${botId}`, shortTermMemory: '' }, {})).text
 export const geminiWebPort = ({ factory, harnesses, seat }) =>
   factory.supportsGeminiWebSeat === true && harnesses.includes('gemini-web') ? { geminiWebSeat: exactPort(seat()) } : {}
-// gw06e: usage's gemini-web row asks the parent (services.geminiWebReady). Any gemini-web member needing login wins; none -> ready.
-// null (nothing guessed) while the port is not mounted, e.g. an engine without EXECUTION_GEMINI_WEB_SEAT.
-export const geminiWebReady = ({ bots, seat, mounted }) => () => {
-  if (!mounted()) return null
+// gw06f: usage's gemini-web row asks the parent (services.geminiWebReady, usage/harness-accounts.md): listed = this build lists gemini-web
+// (MEMBER_HARNESSES holds the developer gate) and the port is mounted; login = ready(botId) over the gemini-web members, any login_required wins,
+// none -> ready; null (nothing guessed) while the port is not mounted.
+export const geminiWebReady = ({ bots, seat, mounted, harnesses }) => () => {
+  const listed = harnesses.includes('gemini-web') && mounted()
+  if (!listed) return { listed: false, login: null }
   const rows = [...bots.values()].filter(bot => bot.harness === 'gemini-web').map(bot => seat().ready(bot.id))
-  return rows.find(row => row.state === 'login_required') ?? { state: 'ready', notice: null }
+  return { listed, login: rows.find(row => row.state === 'login_required') ?? { state: 'ready', notice: null } }
 }
