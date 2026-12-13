@@ -3,7 +3,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { createDriver, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+import { createDriver, createGeminiWebSeatPort, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 
 const fakePage = (replies, { login = false } = {}) => {
   const sent = []
@@ -55,6 +55,26 @@ test('stop drops tool calls and presses the page stop button', async () => {
   page.awaitReply = async () => { const p = driver.stop('b'); const r = await origAwait(); await p; return r }
   assert.deepEqual(await driver.run({ botId: 'b', text: 'hi' }), { state: 'stopped' })
   assert.equal(called, false); assert.equal(page.stopped, true)
+})
+
+test('seat port: ready/watch, login wait, abort and success map to execution codes', async () => {
+  const events = []
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const run = async (driverResult, opts = {}) => {
+    const port = createGeminiWebSeatPort({ driver: { run: async () => driverResult, stop: async () => { stopped = true } }, instructions: async () => 'CTX' })
+    port.watch(e => events.push(e))
+    return { port, result: await port.run({ botId: 'b', text: 'hi', projectRoot: dir, ...opts }).catch(e => e.code ?? e) }
+  }
+  let stopped = false
+  const a = await run({ state: 'awaiting_login' })
+  assert.equal(a.result, 'GEMINI_WEB_AUTH_REQUIRED'); assert.equal(a.port.ready('b').state, 'login_required')
+  a.port.loginDone('b'); assert.deepEqual(events.map(e => e.state), ['login_required', 'ready']); assert.equal(a.port.ready('b').notice, null)
+  assert.equal((await run({ state: 'stopped' })).result, 'ABORT_ERR')
+  const e2 = []
+  const ok = createGeminiWebSeatPort({ driver: { run: async () => ({ state: 'done', text: 'T' }), stop: async () => {} }, instructions: async () => 'CTX' })
+  assert.deepEqual(await ok.run({ botId: 'b', text: 'x', emit: e => e2.push(e) }), { text: 'T' }); assert.deepEqual(e2, [{ kind: 'text', text: 'T' }])
+  const ac = new AbortController(); ac.abort()
+  await assert.rejects(ok.run({ botId: 'b', text: 'x', signal: ac.signal }), { code: 'ABORT_ERR' })
 })
 
 test('fork mode has no bash; normal bash is refused when Ratchet names a missing diagram', async () => {

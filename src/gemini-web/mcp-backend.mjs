@@ -1,0 +1,24 @@
+// MCP backends for SeatToolHub (README §5): seat-mcp, call-bridge and user tools are all MCP servers reached over streamable HTTP.
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+
+const textOf = result => (result.content ?? []).map(part => (part.type === 'text' ? part.text : '')).join('\n')
+
+// -> backend { names(), call(), init() }. `headers` carry the seat name (X-Bellteam-Seat) or caller id (X-Call-Bridge-Caller-Id).
+export function createMcpBackend({ url, headers, prefix = '', connect = async () => {
+  const client = new Client({ name: 'gemini-web', version: '1' })
+  await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers } }))
+  return client
+} }) {
+  let client = null
+  let tools = []
+  return {
+    async init() { client = await connect(); tools = (await client.listTools()).tools.map(tool => tool.name) },
+    names: () => tools.map(name => prefix + name),
+    async call(name, args) {
+      const result = await client.callTool({ name: name.slice(prefix.length), arguments: args })
+      if (result.isError) throw new Error(textOf(result) || 'MCP_TOOL_ERROR')
+      return textOf(result)
+    },
+  }
+}

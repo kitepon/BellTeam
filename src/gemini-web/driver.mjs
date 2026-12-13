@@ -10,7 +10,7 @@ export function createDriver({ acquire, store, hub, summary = async () => '', se
   const stops = new Map()
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
-    async run({ botId, text, launchContext = '', images = [] }) {
+    async run({ botId, text, launchContext = '', images = [], emit = () => {} }) {
       if (running >= semaphore) throw Object.assign(new Error('GEMINI_WEB_BUSY'), { code: 'GEMINI_WEB_BUSY' })
       running++
       const stop = { stopped: false, page: null }
@@ -43,7 +43,9 @@ export function createDriver({ acquire, store, hub, summary = async () => '', se
           }
           const results = await Promise.all(calls.map(async ({ tool, arguments: args }) => {
             if (stop.stopped) return null
+            emit({ kind: 'tool_use', tool, arguments: args })
             const result = await hub.call(tool, args)
+            emit({ kind: 'tool_result', tool, result })
             if (result?.image) { images_ = [...images_, result.image]; return formatResult(tool, `(image attached: ${result.path})`) }
             return formatResult(tool, result)
           }))
