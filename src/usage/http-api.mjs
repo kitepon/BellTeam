@@ -95,8 +95,12 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       if (request.method === 'GET' && !action) {
         if (harness) return json(response, 200, await plain(async () => harnessAuth.status(harness, await context('auth.status'), options)))
         const list = harnessAuth.list()
-        return json(response, 200, await withRelogin(!internal && harnessAuth.listWithAntigravityRelogin && list.harnesses.some(row => row.id === 'antigravity'),
-          async () => harnessAuth.listWithAntigravityRelogin(await context('auth.list')), () => list))
+        const listed = await withRelogin(!internal && harnessAuth.listWithAntigravityRelogin && list.harnesses.some(row => row.id === 'antigravity'),
+          async () => harnessAuth.listWithAntigravityRelogin(await context('auth.list')), () => list)
+        // gw06c: the gemini-web row carries the Google login state; an older usage or a failed read leaves it out (nothing is guessed).
+        if (internal || !harnessAuth.geminiWebLogin || !listed.harnesses.some(row => row.id === 'gemini-web')) return json(response, 200, listed)
+        const login = await harnessAuth.geminiWebLogin(await context('auth.geminiWebLogin')).catch(() => null)
+        return json(response, 200, login ? { ...listed, harnesses: listed.harnesses.map(row => row.id === 'gemini-web' ? { ...row, login } : row) } : listed)
       }
       // A terminal's Aiterm decides relogin support itself (the parent checks its version and answers 409 HARNESS_AUTH_RELOGIN_UNSUPPORTED).
       if (terminalIds.length && request.method === 'POST' && action === 'start' && harness === 'antigravity')

@@ -157,6 +157,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
       if (!bot) throw usageError('BOT_NOT_FOUND', 404)
       return onboarding.prepareStartup(bot)
     },
+    'auth.geminiWebLogin': async () => (await callEffect('auth.geminiWebReady', {})).login,
     'auth.list': options => harnessAuth.list(options), 'auth.status': ({ harness, slot, terminalId }) => harnessAuth.status(harness, { slot, terminalId }),
     'auth.start': ({ harness, ...options }) => harnessAuth.start(harness, options), 'auth.input': ({ harness, input, slot, terminalId }) => harnessAuth.input(harness, input, { slot, terminalId }),
     'auth.cancel': ({ harness, slot, terminalId }) => harnessAuth.cancel(harness, { slot, terminalId }),
