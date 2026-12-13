@@ -33,6 +33,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
+      # scripts/auth-mediation/grant needs the argparse of the Body image's Python 3.13 (3.12 on the runner rejects a positional after options).
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
       - run: npm ci --ignore-scripts
       # Compose tests spawn a standalone `docker-compose`; the runner only ships the plugin binary.
       - run: |
@@ -41,4 +45,4 @@ jobs:
       - run: |
           # TEMP diagnostic: name the test files still running after 4 and 8 minutes
           (sleep 180; ps -eo etimes,args | grep 'test-timeout' | sed -E 's/^ *([0-9]+) .* (test\/[^ ]*)$/\1 \2/'; sleep 120; echo ---6min; ps -eo etimes,args | grep 'test-timeout' | sed -E 's/^ *([0-9]+) .* (test\/[^ ]*)$/\1 \2/') &
-          timeout 600 npm test || echo "npm test exit $?"
+          npm test
