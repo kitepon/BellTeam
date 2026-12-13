@@ -3,7 +3,7 @@
 file:linux/BellTeam.Linux/*Fixture.cs|fake-server sample data for the render hooks and tests
 file:linux/BellTeam.Linux/*Render.cs|screenshot render hooks (--render-*): sample content and CLI usage, not app UI
 file:linux/BellTeam.Linux/Launcher*.cs|command-line render hooks: usage text and the sample names they draw
-file:windows/BellTeam.App/*Fixture.cs|fake-server sample data for the --render-* hooks and tests
+file:windows/BellTeam.App/*Fixture.cs|fake-server sample data for tests
 linux/BellTeam.Linux/ApprovalsDetail.cs|https?://[^\s)）」』]+
 linux/BellTeam.Linux/ApprovalsHub.cs|今日
 linux/BellTeam.Linux/AvatarEditor.cs|写真を変更

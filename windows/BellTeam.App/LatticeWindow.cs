@@ -74,7 +74,7 @@ public sealed class LatticeWindow : Window
     internal LatticePerson? Roster(string botId)
         => workspace.Bots.FirstOrDefault(bot => bot.Id == botId) is { } bot ? new LatticePerson(bot.Id, bot.DisplayName, bot.Color, bot.AvatarVersion, true) : null;
     internal string? CoordinatorBotId => list is null ? null : LatticeChart.CoordinatorBotId(list);
-    // Render seam: --render-lattice reads without showing the window.
+    // Test seam: reads without showing the window.
     internal bool Rendering { get; set; }
     internal bool ListSettled => list is not null || listProblem is not null;
     private bool Wanted => (Rendering || IsVisible) && WindowState != WindowState.Minimized && workspace.Connected;

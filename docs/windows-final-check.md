@@ -4,8 +4,8 @@ Mac版のログアウトと認証操作へ合わせ、このPCの通知、未選
 
 | 画面 | 人工データの非表示描画 |
 | --- | --- |
-| Cloudflare接続のログアウト | [logout.png](assets/windows-notifications-ui/logout.png) |
-| このPCの通知 | [notifications.png](assets/windows-notifications-ui/notifications.png) |
+| Cloudflare接続のログアウト | logout.png |
+| このPCの通知 | notifications.png |
 
 ## 通知
 

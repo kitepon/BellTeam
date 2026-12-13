@@ -8,4 +8,6 @@
 
 アカウント画面と端末登録：アカウント画面は購読前でも無料の入口（購読なしで続ける）・サインアウト・アカウント削除・規約リンクを持ち、親のサインアウト失効は`DeviceRegistration`がサーバーの`api/device-roles`鍵穴で受けて最初の画面へ戻す（状態遷移と範囲は[製品図](../../../windows-architecture.md)の「起動経路と端末登録」）。Windowsは親になれない子の端末で、`login-billing`の公開API（`DesktopLocal.KeyholeSetup`・`KeyholeClient`）だけを使う。
 
+画面の証拠は実機の実バイナリで撮り、画像はrepoに置かない（`docs/assets/windows-*`は廃止。`--render-*`の模擬描画も無い）。引数は`--install-shortcut`・`--smoke-test`・`--configure`だけ。
+
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)

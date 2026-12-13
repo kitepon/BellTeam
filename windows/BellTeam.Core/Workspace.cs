@@ -870,8 +870,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         all = [new(new("preview", false), CoreStrings.Workspace_LoadPreview_1, CoreStrings.Workspace_LoadPreview_2, DateTimeOffset.Now,
             new Bot { Id = "preview", Name = CoreStrings.Workspace_LoadPreview_1, DisplayName = CoreStrings.Workspace_LoadPreview_1, Online = true, Position = CoreStrings.Workspace_LoadPreview_5, ProfileText = CoreStrings.Workspace_LoadPreview_6, Role = CoreStrings.Workspace_LoadPreview_7 }, null,
             SeatApproval: new SeatApproval { Id = "sa-preview-0000000000000000-1", BotId = "preview", BotName = CoreStrings.Workspace_LoadPreview_1, Harness = "codex", Tool = "Bash", Command = "git push --force origin main", Reason = CoreStrings.Workspace_LoadPreview_9, Since = DateTimeOffset.Now })];
-        seatApprovals = all.Select(entry => entry.SeatApproval).OfType<SeatApproval>().ToArray(); SeatApprovalsChanged?.Invoke();   // the seat-approval entry of the preview (--render-preview)
-        Filter(); ConnectionStatus = CoreStrings.Workspace_LoadPreview_10;
+        seatApprovals = all.Select(entry => entry.SeatApproval).OfType<SeatApproval>().ToArray(); SeatApprovalsChanged?.Invoke();        Filter(); ConnectionStatus = CoreStrings.Workspace_LoadPreview_10;
     }
     private static TimelineMessage[] PreviewMessages() => [
         new() { Id = "preview1", At = DateTimeOffset.Now, Direction = "outgoing", Message = CoreStrings.Workspace_PreviewMessages_1 },
