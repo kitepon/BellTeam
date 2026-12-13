@@ -7,10 +7,13 @@ import test from 'node:test'
 import { SeatRuntime, SEAT_MEMORY_METHODS } from '../src/seat-runtime.mjs'
 import { MEMORY_STATE_COMPATIBILITY } from '../src/memory/state-compatibility.mjs'
 
+// The memory child accepts only the container seat identity (1000); a bare CI runner has another uid, the child exited and the parent waited out the test timeout.
+const SEAT_IDENTITY = 'data:text/javascript,' + encodeURIComponent("for (const name of ['getuid', 'geteuid', 'getgid', 'getegid']) process[name] = () => 1000")
+
 function memoryRuntime(root, requests = []) {
   return new SeatRuntime({ root, home: root, run: (command, args, options) => new Promise((resolve, reject) => {
     requests.push(JSON.parse(options.input))
-    const child = execFile(command, args, { cwd: root }, (error, stdout, stderr) => error ? reject(error) : resolve({ stdout, stderr }))
+    const child = execFile(command, ['--import', SEAT_IDENTITY, ...args], { cwd: root }, (error, stdout, stderr) => error ? reject(error) : resolve({ stdout, stderr }))
     child.stdin.end(options.input)
   }) })
 }
