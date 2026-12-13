@@ -46,8 +46,8 @@ export const imagePaths = files => files.filter(file => !file.attachment).map(fi
 // a521: Aiterm refuses an image for a remote seat before typing (REMOTE_IMAGE_UNSUPPORTED). The same text goes once more without the image and says so.
 // shortcut: retire this and its caller when Aiterm accepts images for remote seats (Elegg a521-aiterm-remote-image).
 export const IMAGE_NOT_DELIVERED_LINE = '（画像が添付されましたが、この席は別の端末にあるため、まだ画像を届けられません。）'
-// i02: Aiterm refuses an image file over its 4194304-byte limit before typing (the 2026-12-13 delivery 5708731f lost its whole text).
-export const IMAGE_TOO_LARGE_LINE = '（画像が上限の4MiBを超えているため、届けられませんでした。）'
+// i02: Aiterm refuses an image file over its image size limit before typing (the 2026-12-13 delivery 5708731f lost its whole text).
+export const IMAGE_TOO_LARGE_LINE = '（画像が大きさの上限を超えているため、届けられませんでした。）'
 export const withoutImageText = (text, refusal) => `${text}\n\n${refusal === 'too-large' ? IMAGE_TOO_LARGE_LINE : IMAGE_NOT_DELIVERED_LINE}`
 export const plainLine = (value, max) => String(value ?? '').replace(/[\u0000-\u001f\u007f]/gu, ' ').slice(0, max)
 export function sendText(message, files) {
