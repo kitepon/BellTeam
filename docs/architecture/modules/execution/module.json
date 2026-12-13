@@ -77,6 +77,10 @@
     {
       "module": "throughline",
       "port": "context CLI"
+    },
+    {
+      "module": "gemini-web",
+      "port": "gemini-web-seat (developerAccessAllowed only)"
     }
   ],
   "source": [

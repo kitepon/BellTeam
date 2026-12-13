@@ -1,0 +1,53 @@
+{
+  "title": "Gemini Web席ハーネス",
+  "owner": "フリージア",
+  "botId": "bot-86b2272f",
+  "scope": "開発者環境限定（実行時ゲート developerAccessAllowed=true）のGemini Webチャット枠席ハーネス(gemini-web)。browser-gemini-tab経由のCDPタブ駆動、席本人名義(X-Bellteam-Seat)での全BellTeamツール・Lattice・GitHub MCP・SeatFs(ローカルファイル/画像)の自動ツールループ、状態遷移(待機・自動再開・停止・長チャット)を所有する",
+  "external": false,
+  "provides": [
+    "gemini-web-seat (developerAccessAllowed only)"
+  ],
+  "uses": [
+    {
+      "module": "browser",
+      "port": "browser-gemini-tab"
+    },
+    {
+      "module": "integration",
+      "port": "HTTP/MCP"
+    },
+    {
+      "module": "lattice",
+      "port": "lattice-seat"
+    },
+    {
+      "module": "members",
+      "port": "registry"
+    },
+    {
+      "module": "members",
+      "port": "instructions"
+    },
+    {
+      "module": "runtime",
+      "port": "seat-process"
+    },
+    {
+      "module": "ratchet",
+      "port": "bellteam.ratchet-rules.v1 (ratchet)"
+    },
+    {
+      "module": "bridge",
+      "port": "MCP /mcp"
+    },
+    {
+      "module": "throughline",
+      "port": "context CLI"
+    },
+    {
+      "module": "approval-box",
+      "port": "connector /v1 (HTTP)"
+    }
+  ],
+  "source": []
+}

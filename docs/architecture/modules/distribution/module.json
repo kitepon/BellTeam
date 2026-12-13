@@ -16,7 +16,8 @@
     "work-graph-artifact",
     "lattice-artifact",
     "approval-box-extension-artifact",
-    "auth-mediation-artifact"
+    "auth-mediation-artifact",
+    "distribution-profile"
   ],
   "uses": [
     {
