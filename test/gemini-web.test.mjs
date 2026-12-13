@@ -94,7 +94,7 @@ test('gemini page: send reports the missing selector; awaitReply waits until the
     if (method !== 'Runtime.evaluate') return {}
     const e = p.expression
     if (e === 'location.hostname') return { result: { value: seq.host ?? 'gemini.google.com' } }
-    if (e.includes('const input')) return { result: { value: seq.send ?? 'ok' } }
+    if (e.includes('const input')) return { result: { value: seq.send ?? { x: 5, y: 5, inputLenBefore: 1, sendAria: 'Send', sendClass: 'b' } } }
     if (e.includes('querySelectorAll') && e.trim().endsWith('.length')) return { result: { value: seq.base ?? 0 } }
     if (e.includes('querySelectorAll')) { const n = seq.shift(); return { result: { value: n } } }
     return { result: { value: 'complete' } }
@@ -103,7 +103,7 @@ test('gemini page: send reports the missing selector; awaitReply waits until the
   const page = createGeminiPage({ cdp, onLoginDone: () => done++, pollMs: 1, settleMs: 5 })
   seq.send = 'send'
   await assert.rejects(page.send('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
-  seq.send = 'ok'; await page.send('x', ['aGk='])
+  seq.send = undefined; await page.send('x', ['aGk='])
   seq.push({ count: 1, text: 'a', busy: true }, { count: 1, text: 'ab', busy: true }, { count: 1, text: 'ab', busy: false })
   seq.push(...Array(20).fill({ count: 1, text: 'ab', busy: false }))
   assert.equal(await page.awaitReply(), 'ab')
@@ -195,8 +195,9 @@ test('new_chat tool and a leading /new clear the chat URL and continue in a blan
 test('P2: awaitReply ignores the previous reply and waits for a node beyond the baseline taken at send', async () => {
   const seq = []
   const cdp = { send: async (method, p) => {
+    if (method !== 'Runtime.evaluate') return {}
     const e = p.expression
-    if (e.includes('const input')) return { result: { value: 'ok' } }
+    if (e.includes('const input')) return { result: { value: { x: 5, y: 5, inputLenBefore: 1, sendAria: 'Send', sendClass: 'b' } } }
     if (e.includes('querySelectorAll') && e.trim().endsWith('.length')) return { result: { value: 1 } } // one old reply before send
     if (e.includes('querySelectorAll')) return { result: { value: seq.shift() ?? { count: 2, text: 'NEW', busy: false } } }
     return { result: { value: 'complete' } }
@@ -310,9 +311,10 @@ test('gw04f: chatUrlOf keeps only /app/<chatId>; awaitReply re-reads the SPA url
   assert.equal(chatUrlOf('https://gemini.google.com/app?hl=ja'), null)
   assert.equal(chatUrlOf('https://gemini.google.com/app/abc123'), 'https://gemini.google.com/app/abc123')
   const st = { href: 'https://gemini.google.com/app' }
-  const cdp = { send: async (_m, p) => {
+  const cdp = { send: async (m, p) => {
+    if (m !== 'Runtime.evaluate') return {}
     const e = p.expression
-    if (e.includes('const input')) { st.href = 'https://gemini.google.com/app/abc123'; return { result: { value: 'ok' } } } // send() pushes the chat URL
+    if (e.includes('const input')) { st.href = 'https://gemini.google.com/app/abc123'; return { result: { value: { x: 5, y: 5, inputLenBefore: 1, sendAria: 'Send', sendClass: 'b' } } } } // send() pushes the chat URL
     if (e.includes('busy:')) return { result: { value: { count: 1, text: 'hi', busy: false, href: st.href } } }
     if (e.includes('querySelectorAll') && e.trim().endsWith('.length')) return { result: { value: 0 } }
     return { result: { value: 'complete' } }
@@ -381,28 +383,47 @@ test('gw10h: a saved chat that opens as a blank /app is started like a new chat,
   assert.equal(page.sent[1].text, 'again', 'the saved chat itself is resumed without the preamble')
 })
 
-test('gw10k/gw10n: send() pastes once, polls for the send button, types the text if the paste left the composer empty, and fails when the click submits nothing', async () => {
+test('gw10k/gw10n/gw10o: send() pastes once, picks a visible enabled send button, clicks it with trusted CDP input (Enter as the second try), and fails with a diagnostic when nothing submits', async () => {
   const { runInNewContext } = await import('node:vm')
-  const run = ({ sendAfter = 0, paste = true, submits = true } = {}) => {
-    const log = { pastes: 0, typed: [], sent: false, polls: 0 }
+  const run = ({ sendAfter = 0, paste = true, mouse = true, enter = false, inputThrows = false, buttons } = {}) => {
+    const log = { pastes: 0, typed: [], polls: 0, mouse: [], keys: [], synthClicks: 0 }
     const input = { innerText: '', focus() {}, dispatchEvent(ev) { log.pastes++; if (paste) input.innerText += ev.clipboardData.text; return true } }
-    const button = { disabled: false, getAttribute: k => (k === 'aria-label' ? 'Send message' : null), className: 'send-button', click() { log.sent = true; if (submits) input.innerText = '' } }
-    const sandbox = { document: { execCommand: (cmd, _ui, v) => { log.typed.push(v); input.innerText = v; return true },
-      querySelector: s => { if (s.includes('stop')) return null; if (!s.includes('send')) return input; return ++log.polls > sendAfter && input.innerText ? button : null } },
+    const mk = (over = {}) => ({ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: k => (k === 'aria-label' ? 'Send message' : null), getBoundingClientRect: () => ({ left: 90, top: 40, width: 20, height: 20 }), click() { log.synthClicks++ }, ...over })
+    const list = buttons ?? [mk()]
+    const sandbox = { document: { execCommand: (_c, _u, v) => { log.typed.push(v); input.innerText = v; return true },
+      querySelectorAll: s => (s.includes('send-button') ? (++log.polls > sendAfter && input.innerText ? list : []) : []),
+      querySelector: s => (s.includes('ql-editor') ? input : s.includes('send-button') ? (log.polls > sendAfter && input.innerText ? list[0] : null) : null) },
       atob, setTimeout: f => f(), DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
       File: class {}, ClipboardEvent: class { constructor(type, o) { this.type = type; this.clipboardData = o.clipboardData } } }
-    const cdp = { send: async (_m, p) => ({ result: { value: p.expression.includes('const input') ? await runInNewContext(p.expression, sandbox) : 0 } }) }
+    const cdp = { send: async (m, p) => {
+      if (m === 'Runtime.evaluate') return { result: { value: await runInNewContext(p.expression, sandbox) } }
+      if (inputThrows) throw new Error('no Input domain')
+      if (m === 'Input.dispatchMouseEvent') { log.mouse.push([p.type, p.x, p.y]); if (mouse && p.type === 'mouseReleased') input.innerText = '' }
+      if (m === 'Input.dispatchKeyEvent') { log.keys.push([p.type, p.key]); if (enter && p.type === 'rawKeyDown') input.innerText = '' }
+      return {}
+    } }
     return { log, send: text => createGeminiPage({ cdp }).send(text) }
   }
   const late = run({ sendAfter: 3 }); await late.send('hello')
   assert.equal(late.log.pastes, 1); assert.deepEqual(late.log.typed, [], 'a paste that landed is not typed again')
-  assert.ok(late.log.polls > 3 && late.log.sent, 'the send button appeared after a few polls and was clicked: ' + late.log.polls)
+  assert.ok(late.log.polls > 3, 'the send button appeared after a few polls: ' + late.log.polls)
+  assert.deepEqual(late.log.mouse, [['mousePressed', 100, 50], ['mouseReleased', 100, 50]], 'a trusted press and release at the button centre')
+  assert.equal(late.log.synthClicks, 0, 'the synthetic click() is not used (isTrusted false: gw10o)')
+  // a hidden or disabled match is not the button
+  const hidden = run({ buttons: [{ disabled: false, className: 'send-button', offsetParent: null, getAttribute: () => null, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), click() {} }, { disabled: true, className: 'send-button', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 1, top: 1, width: 9, height: 9 }), click() {} }, { disabled: false, className: 'send-button mat-mdc-button-disabled', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 2, top: 2, width: 9, height: 9 }), click() {} }, { disabled: false, className: 'send-button', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 300, top: 100, width: 40, height: 20 }), click() {} }] })
+  await hidden.send('hello'); assert.deepEqual(hidden.log.mouse[0], ['mousePressed', 320, 110])
+  // the mouse is ignored: Enter submits
+  const enter = run({ mouse: false, enter: true }); await enter.send('hello')
+  assert.deepEqual(enter.log.keys, [['rawKeyDown', 'Enter'], ['keyUp', 'Enter']])
+  // no Input domain on the handle: fall back to the page click, which here does nothing, so it fails with the diagnostic
+  const noInput = run({ inputThrows: true })
+  await assert.rejects(noInput.send('hello'), /send not submitted/u)
   const never = run({ sendAfter: 1e9 })
   await assert.rejects(never.send('hello'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
   assert.equal(never.log.polls, 50)
   const empty = run({ paste: false }); await empty.send('hello again')
-  assert.deepEqual(empty.log.typed, ['hello again'], 'an empty composer after the paste is filled by insertText'); assert.ok(empty.log.sent)
-  const dead = run({ submits: false })
+  assert.deepEqual(empty.log.typed, ['hello again'], 'an empty composer after the paste is filled by insertText')
+  const dead = run({ mouse: false })
   await assert.rejects(dead.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /send not submitted \{"inputLenBefore":5,"inputLenAfter":5,"sendAria":"Send message","sendClass":"send-button"\}/u.test(err.message))
 })
 
@@ -474,9 +495,10 @@ test('gw10i: a stop of the turn still aborts bash and is not reported as a timeo
 
 test('gw10m: awaitReply sees a new reply by the stop button when the node count never passes the baseline, and traces a silent wait', async () => {
   const mk = (frames, opts = {}) => {
-    const cdp = { send: async (_m, p) => {
+    const cdp = { send: async (m, p) => {
+      if (m !== 'Runtime.evaluate') return {}
       const e = p.expression
-      if (e.includes('const input')) return { result: { value: 'ok' } }
+      if (e.includes('const input')) return { result: { value: { x: 5, y: 5, inputLenBefore: 1, sendAria: 'Send', sendClass: 'b' } } }
       if (e.includes('querySelectorAll') && e.trim().endsWith('.length')) return { result: { value: 3 } } // three nodes before send
       if (e.includes('querySelectorAll')) return { result: { value: frames.length > 1 ? frames.shift() : frames[0] } }
       return { result: { value: 'complete' } }

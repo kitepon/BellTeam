@@ -56,7 +56,7 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
     },
     async send(text, images = []) {
       baseline = Number(await count()) || 0
-      const ok = await evaluate(`(async () => {
+      const prep = await evaluate(`(async () => {
         const input = document.querySelector(${q(SEL.input)}); if (!input) return 'input'
         input.focus()
         const data = new DataTransfer(); data.setData('text/plain', ${q(text)})
@@ -66,24 +66,35 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
         const len = () => (input.innerText || '').trim().length
         // Turn 2 on a reused tab: the synthetic paste can leave the composer empty (gw10n); type the text in instead.
         if (${q(text)} && !len()) { input.focus(); document.execCommand('insertText', false, ${q(text)}); await new Promise(r => setTimeout(r, 300)) }
-        const inputLenBefore = len()
-        // The send button appears (and enables) after Angular has seen the input: poll for it instead of one fixed wait.
+        // The send button appears (and enables) after Angular has seen the input: poll for a visible, enabled one (gw10o: a hidden or stale match is not the button).
         for (let i = 0; i < 50; i++) {
-          const send = document.querySelector(${q(SEL.send)})
-          if (send && !send.disabled && send.getAttribute('aria-disabled') !== 'true') {
-            send.click()
-            // Submitted = the composer emptied or generation started; a click on an empty or dead composer must not count as sent.
-            for (let j = 0; j < 25 && inputLenBefore; j++) {
-              if (!len() || document.querySelector(${q(SEL.stop)})) return 'ok'
-              await new Promise(r => setTimeout(r, 200))
-            }
-            return inputLenBefore ? 'submit:' + JSON.stringify({ inputLenBefore, inputLenAfter: len(), sendAria: send.getAttribute('aria-label'), sendClass: String(send.className) }) : 'ok'
+          for (const send of document.querySelectorAll(${q(SEL.send)})) {
+            const r = send.getBoundingClientRect()
+            if (send.offsetParent !== null && r.width > 0 && r.height > 0 && !send.disabled && send.getAttribute('aria-disabled') !== 'true' && !/disabled/u.test(String(send.className)))
+              return { x: r.left + r.width / 2, y: r.top + r.height / 2, inputLenBefore: len(), sendAria: send.getAttribute('aria-label'), sendClass: String(send.className) }
           }
           await new Promise(r => setTimeout(r, 200))
         }
         return 'send' })()`)
-      if (typeof ok === 'string' && ok.startsWith('submit:')) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'send not submitted ' + ok.slice(7))
-      if (ok !== 'ok') throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[ok])
+      if (typeof prep === 'string' || !prep) throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[prep] ?? String(prep))
+      // Submitted = the composer emptied or generation started; a click on a dead composer must not count as sent. Null when submitted, else the diagnostic.
+      const verify = () => prep.inputLenBefore ? evaluate(`(async () => {
+        const composer = document.querySelector(${q(SEL.input)}); const len = () => ((composer && composer.innerText) || '').trim().length
+        for (let j = 0; j < 25; j++) {
+          if (!len() || document.querySelector(${q(SEL.stop)})) return null
+          await new Promise(r => setTimeout(r, 200))
+        }
+        return { inputLenBefore: ${prep.inputLenBefore}, inputLenAfter: len(), sendAria: ${q(prep.sendAria)}, sendClass: ${q(prep.sendClass)} } })()`) : null
+      // A synthetic click() is isTrusted:false and Gemini ignored it on turn 2 (gw10o): click and key with real input events from CDP.
+      const trusted = async () => { for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x: prep.x, y: prep.y, button: 'left', clickCount: 1 }) }
+      const failed = d => d && typeof d === 'object' // the verify script answers null (or anything non-object) when submitted
+      let diag
+      try { await trusted() } catch { await evaluate(`document.querySelector(${q(SEL.send)})?.click()`) } // shortcut: a CDP handle without Input.* falls back to the page click
+      if (!failed(diag = await verify())) return
+      await evaluate(`document.querySelector(${q(SEL.input)})?.focus()`)
+      try { for (const type of ['rawKeyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }) } catch {}
+      if (!failed(diag = await verify())) return
+      throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'send not submitted ' + JSON.stringify(diag))
     },
     // Done when the stop button is gone and the last reply text has not changed for settleMs.
     async awaitReply() {
