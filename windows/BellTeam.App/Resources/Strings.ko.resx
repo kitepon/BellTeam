@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>처음 사용</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker 준비부터 앱 연결까지</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>서버가 준비된 경우</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>같은 기기라면 http://localhost:18891을, 같은 네트워크의 다른 기기라면 해당 BellTeam의 URL을 입력하세요. 외부 연결에는 HTTPS를 사용합니다.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>같은 기기라면 ‘http://localhost:18891’을, 같은 네트워크의 다른 기기라면 해당 BellTeam의 URL을 입력하세요. 외부 연결에는 HTTPS를 사용합니다.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam 연결 URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam에 연결할 수 없습니다</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>서버가 실행 중이고 이 기기가 같은 네트워크에 연결되어 있는지 확인한 뒤 다시 시도하세요.</value></data>
