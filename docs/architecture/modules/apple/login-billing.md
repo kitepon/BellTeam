@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | LocalForm（ライブラリ、そのまま） | この端末のサインイン（provider・subject）と受け取った返事（Keychainの専用サービス） | `makeRequest`（QRを出して待つ）、`accept`、`paidUntil`、`answer`（QRを読んで返す）、`ownPurchases`、`purchaseLocal`、`signOutLocal`。Apple署名の検証・トークンの検証・封印・LAN通信 | Purika（変更しない） |
 | LocalAccount（アプリ、`Core/LocalAccount.swift`） | `paid`（この端末のStoreの購入、または受け取った返事の期間）、`checked`、QR表示中の要求、確認シートの継続 | `start`（前面復帰・起動：自分のStoreを`verifyAppleTransaction`で確かめ、なければ`paidUntil`）、購入・復元、QRを出す／読む、`removeLocal`。ライブラリの規則（`LocalRules`）を設定する：Appleのbundle id・商品ID・Sandbox許可、Playの公開鍵（Sielo、a540-play-license-key）、Googleのクライアントid（Pinocchio、a540-google-clients） | Rapi |
-| BillingStore / AppAccess | 本体の`GET /api/subscription`の`setupComplete`だけ | AI利用はこの端末の確認（`LocalAccount.paid`）か初期案内だけで開く。サーバーの`accessMode`・`entitlementState`は読まない（本体は課金を判断しない、a540-server）。壁（`ReadyGate`）は、この端末のStoreを読み終えて何も払われていない時だけ | Rapi |
+| BillingStore / AppAccess | 本体の`GET /api/subscription`の`setupComplete`だけ | AI利用はこの端末の確認（`LocalAccount.paid`）か初期案内だけで開く。サーバーの`accessMode`・`entitlementState`は読まない（本体は課金を判断しない、a540-server）。壁（`ReadyGate`）は、この端末のStoreを読み終えて何も払われていない時で、かつサーバー未設定・「購読せずに始める」未選択の時だけ（F10。サーバー設定済みの期限切れ端末と無料の初期案内は壁を通り、AI利用だけ`requirePaidAccess`が止める。詳細は[ready-gate.md](ready-gate.md)） | Rapi |
 | 共有拡張 | 共有Keychainの`paidUntil` | アプリが`LocalAccount.paid`の変化ごとに書いた期限が今より先の時だけ送信を許す（サーバーに聞かない） | Rapi |
 | AppStore / ServerLogin | Same-body URL and server session credentials | The installed body selects the connection path. Trusted local connections use the authenticated session directly. Cloudflare Access uses the web sign-in for the same origin. Show console codes only for a body that advertises Home or legacy console login. Store verification and QR authorization use the separate LocalAccount flow. | Rapi |
 

@@ -212,6 +212,9 @@ final class LocalAccount: ObservableObject {
     let productId: String
     /// 「サインアウト」で立てる。立っている間は、この端末のStoreの購入を読まない（購入そのものは消えない）。購読する・購入を復元・スマホの返事で下ろす。
     static let signedOutKey = "bellbot.localSignedOut"
+    /// F10: this device has signed in on Layer 2 (a request was made); the first screen then offers Sign Out and Delete Account.
+    static let signInKey = "bellbot.localSignedIn"
+    var hasSignIn: Bool { UserDefaults.standard.bool(forKey: Self.signInKey) }
 
     /// このアプリのGoogleクライアントID（Info.plistの`BellTeamGoogleClientID`）。無ければGoogleは出さない。
     static var googleClientId: String? {
@@ -243,9 +246,6 @@ final class LocalAccount: ObservableObject {
     static var qrGuidance: String { String(localized: "親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。") }
     /// 1.75 hand-over: the reader is the parent this device replaces, not a new parent.
     static var handOverQRGuidance: String { String(localized: "今の親端末（機種変更前の端末）のカメラでQRコードを読んでください。") }
-
-    /// Layer 1 (contract 1.68/1.69 11.12, Owner addendum 2026-12-03): the App Store introductory offer, announced on the main screen as ONE line directly under Button 1 (contract 1.75 §11.12; cancellation is in the footnote). Matches the store: ASC 6816773787 has one FREE_TRIAL, ONE_MONTH, JPN, no end date.
-    static var freePeriodNotice: String { String(localized: "最初の1か月無料、その後月980円（税込）") }
 
     /// Layer 1 footnote (contract 1.74 11.13): at most two lines under the buttons. Never says what happens when every device is lost.
     static var dataNotice: String { String(localized: "BellTeamのデータは、ご自身のサーバーに保存されます。") }
@@ -455,6 +455,7 @@ final class LocalAccount: ObservableObject {
         errorText = nil
         do {
             let made = try await form.makeRequest(provider: provider, handOver: handOver)
+            UserDefaults.standard.set(true, forKey: Self.signInKey)
             open = made
             request = Request(qr: made.qr, expiresAt: made.expiresAt, code: made.code)
             busy = false
@@ -556,6 +557,7 @@ final class LocalAccount: ObservableObject {
         returnLink = nil
         await run {
             try await self.form.signOutLocal()
+            UserDefaults.standard.removeObject(forKey: Self.signInKey)
             UserDefaults.standard.set(true, forKey: Self.signedOutKey)
         }
     }
@@ -563,6 +565,7 @@ final class LocalAccount: ObservableObject {
     /// 「アカウントを削除」の1段目: この端末のサインインと、受け取った返事を消す。Storeの購入は消えない。失敗は握りつぶさず投げる。
     func removeLocal() async throws {
         try await form.signOutLocal()
+        UserDefaults.standard.removeObject(forKey: Self.signInKey)
         await start()
     }
 

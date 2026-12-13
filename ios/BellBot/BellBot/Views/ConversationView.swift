@@ -1553,7 +1553,7 @@ private struct MessageRow: View, Equatable {
                 .accessibilityIdentifier("origin-mark-\(message.id)")
             if origin.isForward, let name = origin.fromName {
                 Text(origin.at.map { String(localized: "\(name)・\(BellDate.short($0))") } ?? name)
-                    .font(.system(size: 11)).foregroundStyle(BellTheme.muted)
+                    .font(.system(size: 12)).foregroundStyle(BellTheme.muted)
             }
             if !parts.comment.isEmpty {
                 MessageText(source: parts.comment, accessibilityIdentifier: "message-comment-\(message.id)",
@@ -1627,7 +1627,7 @@ private struct ReplyQuote: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Text("元のメッセージを表示できません")
-                    .font(.system(size: 11))
+                    .font(.system(size: 12))
                     .foregroundStyle(BellTheme.muted)
             }
             .accessibilityElement(children: .combine)

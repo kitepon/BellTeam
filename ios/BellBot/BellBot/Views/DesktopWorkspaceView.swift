@@ -597,7 +597,7 @@ private struct SidebarTileLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: 4) {
             configuration.icon.font(.system(size: 17, weight: .medium))
-            configuration.title.font(.system(size: 11, weight: .medium)).lineLimit(1).fixedSize()
+            configuration.title.font(.system(size: 12, weight: .medium)).lineLimit(1).fixedSize()
         }
         .frame(maxWidth: .infinity, minHeight: 40)
         .contentShape(Rectangle())

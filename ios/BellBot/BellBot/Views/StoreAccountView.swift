@@ -154,6 +154,7 @@ struct StoreAccountCard: View {
         @State private var pendingPayload: String?
         @State private var pasted = ""
         @EnvironmentObject private var appStore: AppStore
+        @ObservedObject private var offer = MonthlyOffer.shared
 
         var body: some View {
             VStack(alignment: .leading, spacing: 14) {
@@ -191,7 +192,7 @@ struct StoreAccountCard: View {
 
         /// 払っていない端末: この端末のStoreで買うか、購読しているスマホにQRを読んでもらう。
         @ViewBuilder private var unpaid: some View {
-            Button { Task { await account.startHere { try await account.openEntry(for: appStore) } } } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
+            Button { Task { await account.startHere { try await account.openEntry(for: appStore) } } } label: { Text(offer.purchaseTitle).frame(maxWidth: .infinity) }
                 .buttonStyle(.bellPrimary).controlSize(.large).disabled(account.busy)
                 .accessibilityIdentifier("store-purchase")
             Divider()

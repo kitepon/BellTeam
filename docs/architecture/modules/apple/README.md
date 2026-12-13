@@ -37,6 +37,7 @@ The public BellTeam Apple app carries no AutoFill Credential Provider extension 
 - [UI text resources（string catalogs）](strings.md)：多言語化の第1段。文言はstring catalogにあり、日本語が原文。検査と配置情報のscript。
 - [決裁箱（Approval Box拡張）](approvals.md)：決裁箱の入口（左メニューの先頭の固定行）・一覧・詳細・答える・工程とのつながり・つなぐ。iPhoneは押し込む画面、iPadは詳細の列、Macは別窓。
 - [工程表（Lattice）](lattice-chart.md)：工程表の一覧・ブロック一覧と1枚の工程表のネイティブ描画（iPhoneは相関図タブの切り替え、iPadはサイドバー、Macは別窓）。
+- [初回画面の関所・無料で始める・価格・サインアウト出口（F10/F12）](ready-gate.md)：ReadyGate、MonthlyOffer、AccountExitButtonsの機能・データの流れ・状態遷移。
 - [セッション一覧の画面（a529a。Apple/Macが他OSの基準）](sessions-screen.md)：置き場所・文言・規則。
 - [ログインと購読：ローカルの形への切替（a540）](login-billing.md)：課金はこの端末のStoreとQR（同じLANで購読しているiPhoneの返事）だけで確かめる（ライブラリ0.21.1、契約1.48）、本体へはコンソールのコードで入る。
 - [背景復帰・通知・購読・platform配置](lifecycle-and-platform.md)：SSE再接続と背景復帰、push拡張、購読と復元、端末保存とlogout、iPhone・iPad・Macの差。
