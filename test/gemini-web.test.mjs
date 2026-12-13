@@ -3,7 +3,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { createDriver, createGeminiWebSeatPort, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+import { createDriver, createGeminiPage, createGeminiWebSeatPort, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 
 const fakePage = (replies, { login = false } = {}) => {
   const sent = []
@@ -75,6 +75,28 @@ test('seat port: ready/watch, login wait, abort and success map to execution cod
   assert.deepEqual(await ok.run({ botId: 'b', text: 'x', emit: e => e2.push(e) }), { text: 'T' }); assert.deepEqual(e2, [{ kind: 'text', text: 'T' }])
   const ac = new AbortController(); ac.abort()
   await assert.rejects(ok.run({ botId: 'b', text: 'x', signal: ac.signal }), { code: 'ABORT_ERR' })
+})
+
+test('gemini page: send reports the missing selector; awaitReply waits until the text settles; login host is detected', async () => {
+  const seq = []
+  const cdp = { send: async (method, p) => {
+    if (method !== 'Runtime.evaluate') return {}
+    const e = p.expression
+    if (e === 'location.hostname') return { result: { value: seq.host ?? 'gemini.google.com' } }
+    if (e.includes('const input')) return { result: { value: seq.send ?? 'ok' } }
+    if (e.includes('querySelectorAll')) { const n = seq.shift(); return { result: { value: n } } }
+    return { result: { value: 'complete' } }
+  } }
+  let done = 0
+  const page = createGeminiPage({ cdp, onLoginDone: () => done++, pollMs: 1, settleMs: 5 })
+  seq.send = 'send'
+  await assert.rejects(page.send('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
+  seq.send = 'ok'; await page.send('x', ['aGk='])
+  seq.push({ text: 'a', busy: true }, { text: 'ab', busy: true }, { text: 'ab', busy: false })
+  seq.push(...Array(20).fill({ text: 'ab', busy: false }))
+  assert.equal(await page.awaitReply(), 'ab')
+  assert.equal(await page.loginRequired(), false); assert.equal(done, 1)
+  seq.host = 'accounts.google.com'; assert.equal(await page.loginRequired(), true)
 })
 
 test('fork mode has no bash; normal bash is refused when Ratchet names a missing diagram', async () => {
