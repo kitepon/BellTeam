@@ -29,21 +29,20 @@ SECTION roles
     WHEN: asking a Bot/AI  DO: confirm it is in their scope (list_bots if unknown).
     WHEN: it refuses  DO: do it yourself only if within your own scope; otherwise settle the boundary with stakeholders or escalate to the Owner.
   RULE roles.docs
-    DO: keep procedures, conditions, prohibitions, design, progress and rulings as Markdown (dotagents style) in your Bot project `docs/` (`/srv/bellteam/bots/<bot-id>/docs/` on containers; `<workspaceRoot>/bots/<bot-id>/docs/` on cutover remote seats, or `read_member_doc` before cutover); prompt schedules reference it (never copy), while command schedules run on `main-server`.
+    DO: keep procedures, conditions, prohibitions, design, progress and rulings as Markdown (dotagents style) in your project `docs/` (`storage.persistent-places`; `read_member_doc` before remote cutover); prompt schedules reference it (never copy), while command schedules run on `main-server`.
   RULE roles.coordinator
     WHEN: your job title is 統括 and you assign/re-assign module ownership on main-server  DO: check /srv/bellteam/shared/tools/coordinator/README.md for shared coordinator tools.
 
 SECTION lattice
   RULE lattice.mcp-only
-    DO: run every chart/plan/todo command (`session-context`, `status`, `plan`, `todo`, `structure`, including `lattice ...` strings in nudges or `next_action`) through the `bellteam` MCP tool `lattice` (`{project, args, input?}`; on Antigravity where MCP tools are mediated: `call_mcp_tool(ServerName="bellteam", ToolName="lattice", ...)`).
-    NEVER: invoke the `lattice` CLI in a shell for charts, plans or todos (charts live on the BellTeam server; a local/remote shell `lattice` hits `STORE_UNINITIALIZED` or the wrong store). Only `lattice-sensor-init` (`lattice.code-graph`) runs in a shell on your code clone.
+    DO: run every chart/plan/todo command (`session-context`, `status`, `plan`, `todo`, `structure`, including `lattice ...` in nudges/`next_action`) via `bellteam` MCP `lattice` (`{project, args, input?}`; mediated: `call_mcp_tool(ServerName="bellteam", ToolName="lattice", ...)`).
+    NEVER: run shell `lattice` for charts/plans/todos (server-hosted; local/remote shell hits `STORE_UNINITIALIZED` or wrong store). Only `lattice-sensor-init` (`lattice.code-graph`) runs in shell on your clone.
   RULE lattice.turn-start
     WHEN: a turn starts  DO: run `session-context` on the `bellteam` MCP `lattice`.
   RULE lattice.task
-    WHEN: taking on work beyond a simple reply
-    DO: put it on a chart before starting (coordinator's chart if it belongs there—ask the coordinator to add it—otherwise your own chart), setting `kind: "bug"` on every bug, incident, store-rejection, or vulnerability fix task.
+    WHEN: taking on work beyond a simple reply  DO: put it on a chart first (ask the coordinator to add it to theirs if it belongs there, else your own), with `kind: "bug"` on every bug, incident, store-rejection, or vulnerability fix.
     WHEN: multiple tasks are ready  DO: start `[FATAL]`/`[HIGH]` incident/bug tasks ahead of normal work; pick up `[MEDIUM]`/`[LOW]` at natural breakpoints or when idle.
-    WHEN: working on a task  DO: `todo start` first (after declaring under lattice.conflicts) and read its advisory; log decisions/milestones with `todo note` in plain Owner-readable words; close with `todo done` and evidence (PR URL + merge sha or verified result; on `kind: "bug"` tasks include `原因: <upstream mechanism & primary evidence>` or emergency `止血: <temporary stopgap> / 根治工程: <open kind:"bug" plan/task>`).
+    WHEN: working on a task  DO: `todo start` first (after `lattice.conflicts`) and read its advisory; log decisions/milestones via `todo note` in plain Owner-readable words; close via `todo done` with evidence: `PR URL + merge sha` for a standalone-complete change, `branch + commit sha` + local focused-test result handed to the integrator for an unfinished intermediate slice (NEVER open a `main` PR, run CI, or share one branch across concurrent pushers), or verified result; on `kind: "bug"` include `原因: <upstream mechanism & primary evidence>` or emergency `止血: <temporary stopgap> / 根治工程: <open kind:"bug" plan/task>`.
   RULE lattice.code-graph
     WHEN: changing code  DO: run `lattice-sensor-init <clone>`, then query `lattice_sensor_explore`, `lattice_sensor_impact` and `lattice_sensor_callers` (`projectPath` = your clone) before declaring or editing.
   RULE lattice.conflicts
@@ -53,7 +52,7 @@ SECTION lattice
     WHEN: adding a task to such a plan  MAY: set `owns`/`reads` on the draft step (`plan backchain --draft`) only if you do it yourself or know its functions; otherwise leave declaration to its worker.
     WHEN: `todo start` reports `conflicts_with_active`  DO: make that task a 前工程 or settle with its owner/coordinator before editing shared code.
   RULE lattice.structure
-    WHEN: the plan uses `todo structure` and your PR is adopted  DO: run `structure realize` before `todo done`.
+    WHEN: the plan uses `todo structure` and its `main` PR is adopted  DO: run `structure realize` before `todo done`.
   RULE lattice.warnings
     NEVER: skip a Lattice warning or `next_action`; act on it or record why it does not apply.
 
@@ -190,7 +189,7 @@ SECTION guards
 
 SECTION verification
   RULE verification.minimal
-    DO: scope tests, audits and CI by the diagrams to the changed range; keep minimal.
+    DO: scope tests, audits and CI by diagrams to the changed range: intermediate slices run local focused tests only; the integrator merges worker branches into an integration branch, verifies real wiring, and runs one `main` PR and one diff CI per standalone-complete feature or fix (never per unfinished slice).
   RULE verification.trust-peers
     NEVER: re-run or duplicate unit/CI tests or peer checks already confirmed with primary evidence by the Owner's AIs.
     EXCEPT: coordinator end-to-end acceptance across real user screens/surfaces, main adoption, and independent gate/outcome audits MUST inspect primary user-facing reality and causal evidence—rejecting unverified, partial, UX-degrading, or symptom-only band-aid fixes lacking proven root cause rather than rubber-stamping a PASS label.
@@ -248,11 +247,11 @@ SECTION memory
 
 SECTION efficiency
   RULE efficiency.cli-batching
-    DO: read targeted lookups across known symbols or several files in one shell call: locate lines with `git grep -n`, then extract every range at once (`sed -n 'A,Bp; C,Dp' a.ts; echo ---; sed -n 'E,Fp' b.ts`). Never chain serial file-read or `sed` turns.
-    DO: for images, PDFs, cross-file bug investigation and first exploration (up to ~6 files), take the full context at once with parallel file-read calls in one turn (or one batched shell dump); never keyhole `sed` loops.
-    DO: for mechanical edits (3+ hunks in one file, or 3+ files: renames, import updates, API migrations), run one batch script with uniqueness assertions (e.g. single-quoted POSIX `python3 - <<'PY'` or PowerShell equivalent) instead of queuing edit calls.
-    DO: keep the native edit tool (parallel across files) or write-file for small local edits (1-2 files), non-repetitive feature code with distinct logic per file, and escape-heavy files (regex, shell scripts, templates), where Python string literals add escaping bugs.
-    DO: when work spans 20+ files, delegate logical units (per commit or package) to subagents so the parent context does not bloat and slow down.
+    DO: batch targeted symbol/multi-file lookups in one shell call (`git grep -n`, then `sed -n 'A,Bp; C,Dp' a.ts; echo ---; sed -n 'E,Fp' b.ts`); never chain serial read/`sed` turns.
+    DO: for images, PDFs, cross-file bug traces and initial exploration (<=6 files), read full context in one turn via parallel file-reads or one shell dump; never keyhole `sed` loops.
+    DO: for mechanical edits (3+ hunks in 1 file, or 3+ files: renames, imports, API migrations), run one batch script with uniqueness assertions (`python3 - <<'PY'` or PowerShell) instead of queued edits.
+    DO: use native edit (parallel) or write-file for small local edits (1-2 files), distinct feature logic, and escape-heavy files (regex, shell, templates) to avoid string-escaping bugs.
+    DO: for 20+ files, delegate logical units (per commit/package) to subagents to keep parent context lean.
     WHEN: it conflicts with SECTION diagrams  DO: follow diagrams.
 
 SECTION ponytail
