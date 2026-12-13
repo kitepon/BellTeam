@@ -3,10 +3,11 @@
 // Stock Ratchet gets the original stdin bytes and cwd; any native response is forwarded unchanged. When upstream is silent, broken shell
 // syntax (bash -n) or unescaped backtick (`) command substitution is denied before an interactive permission dialog can stall an unattended seat,
 // and otherwise one BellTeam warning is returned for a loop (for/while/until) that repeats a clearly external lookup with sleep of 10 s or more.
-// Edit/Write/MultiEdit (Claude, Grok) of a code file is denied unless its owner module's README was Read in this session's transcript or the file has no owner.
-// Exit 0 always; nothing is stored. See docs/architecture/modules/ratchet/README.md.
+// An edit of a code file (Claude, Grok, Codex, Cursor, Antigravity) is denied unless its owner module's README was read in this session (per-session ledger in the OS temp dir) or the file has no owner.
+// Exit 0 always; the only thing stored is the tiny per-session read ledger above. See docs/architecture/modules/ratchet/README.md.
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, posix, win32 } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -87,10 +88,28 @@ const denyJson = (harness, reason) => JSON.stringify(
       : { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } },
 )
 
-// Diagram first: Edit/Write of a code file needs its owner module's README Read (or edited) in this session's transcript, and an owner at all.
+// Diagram first: an edit of a code file needs its owner module's README read (or edited) in this session, and an owner at all.
+// "Read" is a tiny per-session ledger in the OS temp dir (any hook call that names a module README adds it), so it works the same for every harness and OS.
 const MODS = 'docs/architecture/modules'
 const CODE = /\.(mjs|cjs|js|jsx|ts|tsx|py|go|rs|java|kt|swift|sh|cs|c|h|cpp|rb|php|dart|sql)$/
-export function diagramIssue(file, transcript, io = { existsSync, readdirSync, readFileSync }) { // io: injectable so tests can fake a Windows tree on Linux
+const EDIT = /^(Edit|Write|MultiEdit|NotebookEdit|StrReplace|Delete|write|search_replace|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|sed_file|apply_patch)$/
+const README = /docs\/architecture\/modules\/([^\/\s"']+)\/README\.md/gi
+const LEDGER = join(tmpdir(), 'bellteam-ratchet-reads')
+const ledgerFile = (sid) => join(LEDGER, String(sid).replace(/[^\w.-]/g, '_').slice(0, 100))
+const readmeIds = (text) => [...String(text).replace(/\\+/g, '/').matchAll(README)].map((m) => m[1].toLowerCase())
+export function noteReads(sid, text) {
+  const ids = readmeIds(text)
+  if (sid && ids.length) { try { mkdirSync(LEDGER, { recursive: true }); appendFileSync(ledgerFile(sid), ids.join('\n') + '\n') } catch {} }
+}
+const readNoted = (sid, id) => { try { return readFileSync(ledgerFile(sid), 'utf8').split('\n').includes(id.toLowerCase()) } catch { return false } }
+// every file an edit call touches: a file_path-like arg, or the headers of a Codex apply_patch
+export function editTargets(tool, args) {
+  if (tool === 'apply_patch') return [...String(args.command ?? '').matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm)].map((m) => m[1].trim())
+  const p = args.file_path ?? args.target_file ?? args.path ?? args.Path ?? args.TargetFile ?? args.AbsolutePath ?? args.FilePath
+  return typeof p === 'string' ? [p] : []
+}
+// readCheck(id, readmePath) says whether that module's README was read in this session
+export function diagramIssue(file, readCheck, io = { existsSync, readdirSync, readFileSync }) { // io: injectable so tests can fake a Windows tree on Linux
   const { existsSync, readdirSync, readFileSync } = io
   const win = typeof file === 'string' && /^[A-Za-z]:[\\/]/.test(file) // remote Windows seats send C:\... paths
   if (typeof file !== 'string' || !(win || file.startsWith('/'))) return null
@@ -105,10 +124,15 @@ export function diagramIssue(file, transcript, io = { existsSync, readdirSync, r
     if ([...(m.source ?? []), ...(m.parentSource ?? [])].some((s) => rel === s || rel.startsWith(s.replace(/\/$/, '') + '/'))) owners.push(id)
   }
   if (!owners.length) return `${rel} is listed in no module.json source`
-  let text; try { text = readFileSync(transcript, 'utf8') } catch { return null } // no readable transcript: cannot judge, let it through
-  const norm = (s) => (win ? s.toLowerCase() : s).replace(/\\\\|\\/g, '/') // JSON transcripts double the backslashes
-  const missing = owners.map((id) => join(root, MODS, id, 'README.md')).filter((r) => !text.split('\n').some((l) => norm(l).includes(norm(r)) && /"name":"(Read|Edit|Write|MultiEdit)"/.test(l)))
-  return missing.length ? `read ${missing.join(' and ')} first` : null
+  const missing = owners.filter((id) => !readCheck(id, join(root, MODS, id, 'README.md')))
+  return missing.length ? `read ${missing.map((id) => join(root, MODS, id, 'README.md')).join(' and ')} first` : null
+}
+
+// Claude's transcript names its tool calls; other harnesses rely on the ledger alone.
+const transcriptHas = (transcript, readme) => {
+  let text; try { text = readFileSync(transcript, 'utf8') } catch { return false }
+  const norm = (s) => s.toLowerCase().replace(/\\+/g, '/')
+  return text.split('\n').some((l) => norm(l).includes(norm(readme)) && /"name":"(Read|Edit|Write|MultiEdit)"/.test(l))
 }
 
 export function pollLoop(command) {
@@ -123,13 +147,25 @@ function main() {
   let raw = readFileSync(0)
   // Grok runs ~/.claude/settings.json hooks but names its shell tool run_terminal_command, which upstream's claude adapter ignores: say Bash.
   try { const i = JSON.parse(raw.toString()); if (i.tool_name === 'run_terminal_command') raw = Buffer.from(JSON.stringify({ ...i, tool_name: 'Bash' })) } catch {}
-  try { // diagram first: decided here alone, upstream knows nothing about it
+  try { // diagram first: decided here alone, upstream knows nothing about it; every call also feeds the read ledger
     const i = JSON.parse(raw.toString())
-    if (/^(Edit|Write|MultiEdit)$/.test(i.tool_name ?? '')) {
-      const why = diagramIssue(i.tool_input?.file_path, i.transcript_path)
-      if (why) process.stdout.write(denyJson(harness, `bellteam: [diagram-first] ${why}. Read the owner module's docs/architecture/modules/<id>/README.md (or list the file in a module.json source) before editing code.`))
+    const tool = i.tool_name ?? i.toolName ?? i.toolCall?.name ?? ''
+    const args = i.tool_input ?? i.toolInput ?? i.toolCall?.args ?? {}
+    const sid = i.session_id ?? i.sessionId ?? i.conversation_id ?? i.conversationId
+    const transcript = i.transcript_path ?? i.transcriptPath
+    if (EDIT.test(tool)) {
+      const files = editTargets(tool, args).map((f) => (/^([A-Za-z]:[\\/]|\/)/.test(f) || !i.cwd ? f : (/^[A-Za-z]:[\\/]/.test(i.cwd) ? win32 : posix).join(i.cwd, f)))
+      noteReads(sid, files.join('\n')) // editing a README counts as reading it
+      let readable = false; try { readable = !!transcript && readFileSync(transcript, 'utf8') !== null } catch {}
+      const readCheck = (id, readme) => (!sid && !readable) || readNoted(sid, id) || (!!transcript && transcriptHas(transcript, readme)) // nothing to judge by: let it through
+      for (const f of files) {
+        const why = diagramIssue(f, readCheck)
+        if (why) { process.stdout.write(denyJson(harness, `bellteam: [diagram-first] ${why}. Read the owner module's docs/architecture/modules/<id>/README.md (or list the file in a module.json source) before editing code.`)); break }
+      }
       return
     }
+    noteReads(sid, JSON.stringify(args)) // a read tool or a shell command that names a module README
+    if (/^(Read|read_file|View|view_file|view_file_outline|view_code_item)$/.test(tool)) return
   } catch {}
   let native = ''
   try {

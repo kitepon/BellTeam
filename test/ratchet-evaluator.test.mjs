@@ -34,7 +34,7 @@ test('entries: the one wrapper for claude/codex/cursor and the Antigravity group
   assert.deepEqual(Object.keys(entries.hooks).sort(), ['antigravity', 'claude', 'codex', 'cursor'])
   assert.deepEqual(Object.keys(entries.hooks.antigravity), ['ratchet']) // Runtime accepts only the group named by the product id
   const g = entries.hooks.antigravity.ratchet.PreToolUse[0]
-  assert.equal(g.matcher, 'run_command'); assert.equal(g.hooks[0].command, agyCommand)
+  assert.match(g.matcher, /^run_command\|read_file\|.*edit_file/); assert.equal(g.hooks[0].command, agyCommand)
 })
 
 const WARN = [
@@ -226,18 +226,49 @@ baseTest('diagram first: Edit/Write of code needs the owner README Read in the t
   assert.equal(run('Read', join(repo, 'src/a.mjs'), tr()).stdout, '')
 })
 
-baseTest('diagram first on Windows paths: drive-letter file_path is judged, backslash/slash and case differences in the transcript do not matter', async () => {
+baseTest('diagram first on Windows paths: a drive-letter file_path is judged and the owner README is looked up by id', async () => {
   const { diagramIssue } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
   const M = 'C:\\w\\repo\\docs\\architecture\\modules'
   const files = { [M + '\\m1\\module.json']: JSON.stringify({ source: ['src/'] }), [M + '\\m1\\README.md']: '#' }
   const io = { existsSync: (p) => p === M || p in files, readdirSync: () => ['m1'], readFileSync: (p) => { if (p in files) return files[p]; throw new Error('ENOENT') } }
-  const tr = (path) => JSON.stringify({ message: { content: [{ type: 'tool_use', name: 'Read', input: { file_path: path } }] } })
-  const withTr = (line) => (p) => (p === 'T' ? line : io.readFileSync(p))
-  const run = (f, line) => diagramIssue(f, 'T', { ...io, readFileSync: withTr(line) })
-  assert.match(run('C:\\w\\repo\\src\\a.mjs', ''), /read .*README\.md first/)
-  assert.match(run('C:/w/repo/lib/x.mjs', tr('C:\\w\\repo\\docs\\architecture\\modules\\m1\\README.md')), /no module\.json source/)
-  assert.equal(run('C:\\w\\repo\\src\\a.mjs', tr('C:\\w\\repo\\docs\\architecture\\modules\\m1\\README.md')), null)
-  assert.equal(run('C:\\w\\repo\\src\\a.mjs', tr('c:/W/Repo/docs/architecture/modules/m1/README.md')), null)
-  assert.equal(run('C:\\w\\repo\\src\\notes.md', ''), null)
-  assert.equal(run('relative\\a.mjs', ''), null)
+  const seen = []
+  const run = (f, read) => diagramIssue(f, (id, readme) => { seen.push(readme); return read }, io)
+  assert.match(run('C:\\w\\repo\\src\\a.mjs', false), /read C:\\w\\repo\\docs\\architecture\\modules\\m1\\README\.md first/)
+  assert.match(run('C:/w/repo/lib/x.mjs', true), /no module\.json source/)
+  assert.equal(run('C:\\w\\repo\\src\\a.mjs', true), null)
+  assert.equal(run('C:\\w\\repo\\src\\notes.md', false), null)
+  assert.equal(run('relative\\a.mjs', false), null)
+})
+
+// Real PreToolUse payload shapes captured from each harness CLI on 2026-12-13 (codex 0.177.3, cursor-agent 2026.12.10, agy 1.5.30, grok); only the paths are replaced.
+baseTest('diagram first across all five harnesses: edit is denied until the owner README is read through that harness\'s own read or shell tool', () => {
+  const repo = join(work, 'five'); const mdir = join(repo, 'docs', 'architecture', 'modules', 'm1'); mkdirSync(mdir, { recursive: true }); mkdirSync(join(repo, 'src'), { recursive: true })
+  writeFileSync(join(mdir, 'module.json'), JSON.stringify({ source: ['src/'] })); writeFileSync(join(mdir, 'README.md'), '# m1')
+  const tmp = join(work, 'tmp5'); mkdirSync(tmp)
+  const run = (h, payload) => spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', h], { cwd: repo, encoding: 'utf8', env: { ...process.env, TMPDIR: tmp, BELLTEAM_RATCHET_BIN: '/nonexistent' }, input: JSON.stringify(payload) })
+  const src = join(repo, 'src', 'a.mjs'), readme = join(mdir, 'README.md')
+  const isDeny = (h, r) => { const o = JSON.parse(r.stdout || '{}'); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' && /diagram-first/.test(r.stdout) }
+  const cases = {
+    claude: { edit: { session_id: 'c1', cwd: repo, tool_name: 'Edit', tool_input: { file_path: src } }, read: { session_id: 'c1', cwd: repo, tool_name: 'Read', tool_input: { file_path: readme } } },
+    grok: { h: 'claude', edit: { session_id: 'g1', cwd: repo, tool_name: 'search_replace', tool_input: { file_path: src, old_string: 'a', new_string: 'b' } }, read: { session_id: 'g1', cwd: repo, tool_name: 'read_file', tool_input: { target_file: readme } } },
+    codex: { edit: { session_id: 'x1', cwd: repo, tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Update File: src/a.mjs\n@@\n a\n+b\n*** End Patch' } }, read: { session_id: 'x1', cwd: repo, tool_name: 'Bash', tool_input: { command: 'cat docs/architecture/modules/m1/README.md' } } },
+    cursor: { edit: { conversation_id: 'u1', session_id: 'u1', tool_name: 'Write', tool_input: { file_path: src, content: 'x' }, transcript_path: null }, read: { conversation_id: 'u1', session_id: 'u1', tool_name: 'Read', tool_input: { file_path: readme } } },
+    antigravity: { edit: { conversationId: 'a1', cwd: repo, hookEventName: 'PreToolUse', toolCall: { name: 'edit_file', args: { Path: src, Target: 'a', Replacement: 'b' } } }, read: { conversationId: 'a1', cwd: repo, hookEventName: 'PreToolUse', toolCall: { name: 'read_file', args: { Path: readme } } } },
+  }
+  for (const [name, c] of Object.entries(cases)) {
+    const h = c.h ?? name
+    assert.ok(isDeny(h, run(h, c.edit)), name + ': denied before the README is read')
+    assert.equal(run(h, c.read).stdout, '', name + ': reading is silent')
+    assert.equal(run(h, c.edit).stdout, '', name + ': allowed after the README was read')
+  }
+  // a different session is not covered by someone else's read; non-code files and files outside any module repo never ask
+  assert.ok(isDeny('claude', run('claude', { session_id: 'other', cwd: repo, tool_name: 'Write', tool_input: { file_path: src } })))
+  assert.ok(isDeny('claude', run('claude', { session_id: 'other', cwd: repo, tool_name: 'Write', tool_input: { file_path: join(repo, 'lib', 'orphan.mjs') } })))
+  assert.equal(run('claude', { session_id: 'other', cwd: repo, tool_name: 'Write', tool_input: { file_path: join(repo, 'src', 'x.md') } }).stdout, '')
+  assert.equal(run('claude', { session_id: 'other', cwd: repo, tool_name: 'Write', tool_input: { file_path: join(work, 'plain', 'y.mjs') } }).stdout, '')
+  // editing the README itself counts as reading it; code mentioning the README path does not
+  assert.equal(run('claude', { session_id: 's2', tool_name: 'Edit', tool_input: { file_path: readme } }).stdout, '')
+  assert.equal(run('claude', { session_id: 's2', tool_name: 'Edit', tool_input: { file_path: src } }).stdout, '')
+  assert.ok(isDeny('claude', run('claude', { session_id: 's3', tool_name: 'Write', tool_input: { file_path: src, content: 'see docs/architecture/modules/m1/README.md' } })))
+  assert.ok(isDeny('claude', run('claude', { session_id: 's3', tool_name: 'Write', tool_input: { file_path: src } })))
 })
