@@ -9,6 +9,25 @@ import { OWNER_SKILL, ownerSkillPath } from '../conversation/send-gate.mjs'
 export const ADD_CHECK_CODE = 'TODO_ADD_OWNER_CHECK_REQUIRED'
 export const START_CHECK_CODE = 'TODO_START_OWNER_CHECK_REQUIRED'
 export const DONE_ROOT_CAUSE_CODE = 'TODO_DONE_ROOT_CAUSE_REQUIRED'
+export const TASK_KIND_CODE = 'TASK_KIND_REQUIRED'
+
+// Tasks of a plan create/revise/backchain call (--dry-run included, not --template/--help) whose `kind` is not "task" | "bug"; [] for any other command.
+export function missingTaskKinds(args, input) {
+  if (!Array.isArray(args) || args[0] !== 'plan' || !['create', 'revise', 'backchain'].includes(args[1])
+    || args.some(arg => ['--template', '--help', '-h'].includes(arg))) return []
+  const tasks = [
+    ...(Array.isArray(input?.tasks) ? input.tasks.map((task, i) => [`tasks[${i}]`, task]) : []),
+    ...(input?.final?.task ? [['final.task', input.final.task]] : []),
+    ...(Array.isArray(input?.steps) ? input.steps.map((step, i) => [`steps[${i}].task`, step?.task]).filter(([, task]) => task) : []),
+  ]
+  return tasks.filter(([, task]) => !['task', 'bug'].includes(task?.kind)).map(([path, task]) => task?.task_id ? `${path} (${task.task_id})` : path)
+}
+
+export function taskKindRefusal(paths) {
+  const error = new Error(`${TASK_KIND_CODE}: まだ計画・工程を書き込んでいません。次の工程に kind がありません: ${paths.join('、')}。すべての工程に kind: "task"（通常）か kind: "bug"（バグ・障害・差し戻し・脆弱性の修正）を明示して呼び直してください。省略時の既定値はありません。`)
+  error.code = TASK_KIND_CODE
+  return error
+}
 
 // sender: the seat that reads the refusal, so the skill path is valid on its host (send-gate.md, Skill path per seat).
 export function addCheckRefusal(bots, sender = null) {
