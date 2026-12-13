@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Không nhận được kết quả đăng nhập. Vui lòng thử lại.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Không thể đăng nhập ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Nếu Windows hỏi về tường lửa, hãy cho phép.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Để dùng ứng dụng này, bạn cần quét mã QR xuất hiện sau khi đăng nhập trên một thiết bị đã đăng ký như iPhone, iPad, Mac hoặc Android.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Để dùng ứng dụng này, hãy quét mã QR hiển thị sau khi đăng nhập trên iPhone, iPad hoặc Android đã đăng ký gói, hoặc dán mã tham gia hiển thị sau khi đăng nhập vào ứng dụng đã đăng ký gói trên Mac, rồi phê duyệt.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Nếu đã dùng trên thiết bị khác, hãy đăng nhập bằng cùng tài khoản rồi dùng camera của thiết bị đang dùng để quét mã QR tiếp theo.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Đặt thiết bị này làm thiết bị cha mới khi đổi máy (trong khi thiết bị cha hiện tại còn dùng được)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Quay lại</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Sẽ không gia hạn. Dùng được đến {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Ứng dụng này cần đăng ký. Để dùng miễn phí, hãy tự dựng từ mã nguồn công khai.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 yên/tháng (đã gồm thuế)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Mua</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Đang dùng thử miễn phí.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Không thể mua trên thiết bị này. Gói đăng ký mua qua {0} cũng dùng được trong ứng dụng này với cùng máy chủ.</value></data>

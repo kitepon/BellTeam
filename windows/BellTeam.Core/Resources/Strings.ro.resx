@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Nu s-a primit rezultatul conectării. Încercați din nou.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Conectarea a eșuat ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Dacă Windows cere confirmarea firewallului, permiteți accesul.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Pentru a folosi această aplicație, trebuie să scanați codul QR afișat după conectare cu un dispozitiv abonat, precum iPhone, iPad, Mac sau Android.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Pentru a folosi aplicația, scanați codul QR afișat după autentificarea pe un iPhone, iPad sau dispozitiv Android cu abonament activ ori lipiți codul de conectare afișat după autentificarea în aplicația pentru Mac cu abonament activ, apoi confirmați.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Dacă folosiți deja BellTeam pe alt dispozitiv, conectați-vă cu același cont, apoi scanați următorul cod QR cu camera dispozitivului folosit deja.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>La schimbarea dispozitivului, acesta devine noul părinte (cât timp părintele actual este utilizabil)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Înapoi</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Nu se va reînnoi. Îl puteți folosi până la {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Această aplicație necesită abonament. Pentru utilizare gratuită, folosiți o versiune compilată de dvs. din codul sursă public.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/lună (taxe incluse)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Cumpără</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Perioadă gratuită activă.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Nu puteți cumpăra pe acest dispozitiv. Abonamentul cumpărat prin {0} poate fi folosit în această aplicație pe același server.</value></data>

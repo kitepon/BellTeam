@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>உள்நுழைவு முடிவு திரும்பவில்லை. மீண்டும் முயலுங்கள்.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>உள்நுழைய முடியவில்லை ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows ஃபயர்வால் அனுமதி கேட்டால், அனுமதிக்கவும்.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>இந்தப் பயன்பாட்டைப் பயன்படுத்த, iPhone, iPad, Mac அல்லது Android போன்ற சந்தாவுள்ள சாதனத்தில் உள்நுழைந்த பின் காட்டப்படும் QR குறியீட்டை ஸ்கேன் செய்ய வேண்டும்.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>இந்தச் செயலியைப் பயன்படுத்த, சந்தா உள்ள iPhone, iPad அல்லது Android சாதனத்தில் உள்நுழைந்த பின் தோன்றும் QR குறியீட்டை ஸ்கேன் செய்யவும் அல்லது சந்தா உள்ள Mac செயலியில் உள்நுழைந்த பின் தோன்றும் சேர்க்கைக் குறியீட்டை ஒட்டி அங்கீகரிக்கவும்.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>வேறு சாதனத்தில் ஏற்கெனவே பயன்படுத்தினால், அதே கணக்கில் உள்நுழைந்து அடுத்து வரும் QR குறியீட்டை பயன்பாட்டிலுள்ள சாதனத்தின் கேமராவால் ஸ்கேன் செய்யவும்.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>சாதனம் மாற்றும்போது, இதைப் புதிய முதன்மைச் சாதனமாக்கு (தற்போதைய முதன்மைச் சாதனம் செயலிலிருக்கும்போது)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>பின்</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>அடுத்த புதுப்பிப்பு இல்லை. {0} வரை பயன்படுத்தலாம்.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>இந்தச் செயலிக்கு சந்தா தேவை. இலவசமாகப் பயன்படுத்த, வெளியிடப்பட்ட மூலக் குறியீட்டிலிருந்து நீங்களே உருவாக்கிய பதிப்பைப் பயன்படுத்தவும்.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>மாதம் 980 யென் (வரி உட்பட)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>வாங்கு</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>இலவசக் காலம்.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>இந்தச் சாதனத்தில் வாங்க முடியாது. {0}-இல் வாங்கிய சந்தாவையும் அதே சர்வரில் இந்தச் செயலிக்குப் பயன்படுத்தலாம்.</value></data>

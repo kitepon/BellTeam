@@ -1115,6 +1115,10 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>จะลบกำหนดการ “{0}” ผลการรันก่อนหน้าจะยังอยู่ แต่กู้คืนกำหนดการนี้ไม่ได้</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>ข้อกำหนดการใช้งาน</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>ผู้ให้บริการ: kitepon.dev　ติดต่อ: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>ดำเนินการต่อโดยไม่สมัครสมาชิก (แชทกับผู้แนะนำ ดู และส่งออกได้ฟรี)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>ข้อกำหนดการใช้งาน</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>นโยบายความเป็นส่วนตัว</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>การสนับสนุน</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>ก่อนสมัครใช้ BellTeam โปรดตรวจว่าคุณมีเซิร์ฟเวอร์ Docker ที่จัดเตรียมเองและบัญชี AI ของคุณ (เช่น Claude หรือ Codex)</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>ซื้อผ่าน App Store หรือ Google Play ตรวจสอบการต่ออายุอัตโนมัติและยกเลิกได้ในหน้าจัดการการสมัครสมาชิกของร้านที่ซื้อ</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>วางลิงก์ที่ได้รับบนอุปกรณ์ของผู้ปกครองที่นี่</value></data>

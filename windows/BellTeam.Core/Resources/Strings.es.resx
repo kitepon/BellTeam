@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>No se recibió el resultado del inicio de sesión. Inténtalo de nuevo.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>No se ha podido iniciar sesión ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Si Windows pide confirmar el acceso del cortafuegos, permítelo.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Para usar esta aplicación, escanea el código QR que aparece tras iniciar sesión en un dispositivo con suscripción, como un iPhone, iPad, Mac o Android.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Para usar esta aplicación, escanea el código QR que aparece al iniciar sesión en un iPhone, iPad o dispositivo Android con una suscripción activa, o pega el código de acceso que aparece al iniciar sesión en la aplicación para Mac con una suscripción activa y confirma el acceso.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Si ya usas BellTeam en otro dispositivo, inicia sesión con la misma cuenta y escanea el siguiente QR con la cámara del dispositivo que ya utilizas.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Al cambiar de dispositivo, convertir este en el nuevo principal (mientras funcione el principal actual)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Volver</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>No se renovará. Puedes usarlo hasta {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Esta aplicación requiere una suscripción. Para usarla gratis, compílala tú mismo desde el código fuente público.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥ al mes (impuestos incl.)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Comprar</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Estás en el periodo gratuito.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>No puedes comprar desde este dispositivo. También puedes usar aquí una suscripción comprada en {0} si usa el mismo servidor.</value></data>

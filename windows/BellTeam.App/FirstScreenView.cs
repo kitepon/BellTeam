@@ -14,12 +14,13 @@ namespace BellTeam.App;
 internal sealed class FirstScreenView : StackPanel
 {
     private readonly AccountView account;
-    public FirstScreenView(AccountView account) { this.account = account; HorizontalAlignment = HorizontalAlignment.Center; MaxWidth = 520; Margin = new Thickness(24); account.Changed += Render; Render(); }
+    private readonly Action? continueFree;
+    public FirstScreenView(AccountView account, Action? continueFree = null) { this.account = account; this.continueFree = continueFree; HorizontalAlignment = HorizontalAlignment.Center; MaxWidth = 520; Margin = new Thickness(24); account.Changed += Render; Render(); }
 
     private void Render()
     {
         Children.Clear();
-        if (account.Request is { } request) { Approval(request.Qr, request.ExpiresAt, request.Code, account.Take); return; }
+        if (account.Request is { } request) { Approval(request.Qr, request.ExpiresAt, request.Code, account.Take); Footer(true); return; }
         var hero = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 20, 0, 22) };
         // The BellTeam app icon, the same image as Apple's, with rounded corners.
         var icon = new Image { Source = EmbeddedAsset.Icon(176), Width = 88, Height = 88, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, SnapsToDevicePixels = true };
@@ -46,6 +47,31 @@ internal sealed class FirstScreenView : StackPanel
             if (account.Sentence is { } sentence) { var failed = Text(sentence, 13, Red, null, new Thickness(0, 12, 0, 0)); System.Windows.Automation.AutomationProperties.SetAutomationId(failed, "first-screen-error"); card.Children.Add(failed); }
         }
         var holder = Card(card); holder.Padding = new Thickness(20); Children.Add(holder);
+        Footer(false);
+    }
+
+    // F10/F5: the free way in (guide chat, reading and export need no subscription), a compact way out once signed in, and the legal links of the store listing.
+    private void Footer(bool signedIn)
+    {
+        if (continueFree is not null) Children.Add(Button(AppStrings.FirstScreen_ContinueFree, Fill, Ink, continueFree, "first-screen-continue-free", bordered: true));
+        if (signedIn)
+        {
+            var exit = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
+            var out_ = Capsule(StoreAccountText.SignOut, Fill, Ink, 12, 13, new Thickness(12, 7, 12, 7)); out_.Margin = new Thickness(4, 0, 4, 0); System.Windows.Automation.AutomationProperties.SetAutomationId(out_, "first-screen-signout");
+            out_.Click += (_, _) => { if (ConfirmationWindow.Ask(AppStrings.Audit_SignOutTitle, AppStrings.Audit_SignOutMessage)) account.SignOutNow(); }; exit.Children.Add(out_);
+            if (account.Delete is { } delete) { var del = Capsule(AccountDeletionText.Button, Fill, Red, 12, 13, new Thickness(12, 7, 12, 7)); del.Margin = new Thickness(4, 0, 4, 0); System.Windows.Automation.AutomationProperties.SetAutomationId(del, "first-screen-delete"); del.Click += (_, _) => delete(); exit.Children.Add(del); }
+            Children.Add(exit);
+        }
+        var legal = new TextBlock { FontSize = 12, Foreground = Ink, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 0) };
+        System.Windows.Automation.AutomationProperties.SetAutomationId(legal, "first-screen-legal");
+        foreach (var (label, url) in new[] { (AppStrings.FirstScreen_Terms, LocalFormText.TermsUrl), (AppStrings.FirstScreen_Privacy, LocalFormText.PrivacyUrl), (AppStrings.FirstScreen_Support, LocalFormText.SupportUrl) })
+        {
+            if (legal.Inlines.Count > 0) legal.Inlines.Add(new System.Windows.Documents.Run("  ·  "));
+            var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(label)) { Foreground = Ink };
+            link.Click += (_, _) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); } catch (Exception) { } };
+            legal.Inlines.Add(link);
+        }
+        Children.Add(legal);
     }
 
     // After sign-in, the device is not approved yet: the QR a parent device reads (the library's join link), how long it is good for, the Owner's words, やめる.
@@ -70,7 +96,7 @@ internal sealed class FirstScreenView : StackPanel
     {
         var button = Capsule(label, background, foreground, 14, 15, new Thickness(18, 13, 18, 13));
         button.FontWeight = FontWeights.SemiBold; button.HorizontalAlignment = HorizontalAlignment.Stretch; button.Margin = new Thickness(0, 14, 0, 0);
-        if (bordered) { button.BorderBrush = Hairline; button.BorderThickness = new Thickness(1); }
+        if (bordered) { button.BorderBrush = Secondary;   /* F1/H1: the white Google button's edge must show on the card */ button.BorderThickness = new Thickness(1); }
         System.Windows.Automation.AutomationProperties.SetName(button, label); System.Windows.Automation.AutomationProperties.SetAutomationId(button, id);
         button.Click += (_, _) => click();
         return button;

@@ -130,7 +130,7 @@ public sealed class LocalFormTests
     [Fact]
     public void TheFirstSignInGuidanceStandsBeforeTheTwoButtons() => RunSta(() =>
     {
-        Assert.Equal("本アプリケーションを使用するには、iPhone、iPad、Mac、Android等の購読済みの端末で、サインイン後に表示されるQRコードを読み取る必要があります。", LocalFormText.FirstSignInChildOnly);   // Windows cannot become a parent: the child-only lead, word for word
+        Assert.Equal("本アプリケーションを使用するには、iPhone、iPad、Androidの購読済みの端末でサインイン後に表示されるQRコードを読み取るか、Macの購読済みのアプリにサインイン後に表示される参加コードを貼り付けて、承認してください。", LocalFormText.FirstSignInChildOnly);   // Windows cannot become a parent: the child-only lead, word for word
         var view = new LocalRequestView(_ => { }, () => { }); view.ShowIdle();
         var texts = Descendants<TextBlock>(view).Select(text => text.Text).ToList();
         Assert.True(texts.IndexOf(LocalFormText.Lead) < texts.IndexOf(LocalFormText.FirstSignInChildOnly), "below the lead");

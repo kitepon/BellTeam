@@ -1115,6 +1115,10 @@ Saya mahu sediakan ini</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Jadual “{0}” akan dipadam. Hasil pelaksanaan terdahulu kekal. Jadual ini tidak boleh dipulihkan.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Syarat Penggunaan</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Pengendali: kitepon.dev　Pertanyaan: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Teruskan tanpa langganan (sembang dengan pemandu, lihat dan eksport percuma)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Terma Penggunaan</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Dasar Privasi</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Sokongan</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam memerlukan pelayan Docker yang anda sediakan sendiri dan akaun AI anda (seperti Claude atau Codex). Semak sebelum mendaftar.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Pembelian dibuat melalui App Store atau Google Play. Semak pembaharuan automatik atau batalkan langganan melalui pengurusan langganan di gedung tempat anda membeli.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Tampal di sini pautan yang diterima pada peranti induk</value></data>

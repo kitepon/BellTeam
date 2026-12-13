@@ -1115,6 +1115,10 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>‘{0}’ সময়সূচি মুছে ফেলা হবে। আগের ফলাফল থাকবে, তবে এই সময়সূচি ফেরানো যাবে না।</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>ব্যবহারের শর্তাবলি</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>পরিচালনা: kitepon.dev　যোগাযোগ: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>সাবস্ক্রিপশন ছাড়াই চালিয়ে যান (গাইডের সঙ্গে চ্যাট, দেখা ও এক্সপোর্ট বিনামূল্যে)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>ব্যবহারের শর্তাবলি</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>গোপনীয়তা নীতি</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>সহায়তা</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ব্যবহার করতে নিজের সেট আপ করা Docker সার্ভার ও একটি AI অ্যাকাউন্ট (যেমন Claude বা Codex) দরকার। নিবন্ধনের আগে নিশ্চিত করুন।</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>কেনাকাটা App Store বা Google Play-তে হয়। যে স্টোরে কিনেছেন, তার সাবস্ক্রিপশন ব্যবস্থাপনা থেকে স্বয়ংক্রিয় নবায়ন দেখতে ও সাবস্ক্রিপশন বাতিল করতে পারবেন।</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>অভিভাবকের ডিভাইসে পাওয়া লিঙ্কটি এখানে পেস্ট করুন</value></data>

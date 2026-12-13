@@ -36,7 +36,7 @@ public static class SettingsPageInfo
 internal static class SettingsUi
 {
     private static SolidColorBrush Solid(string hex) { var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); brush.Freeze(); return brush; }
-    public static readonly Brush Ink = Solid("#21293D"), Muted = Solid("#5F6479"), Secondary = Solid("#636366"), Violet = Solid("#6147D4"), Red = Solid("#FF3B30"), Green = Solid("#34C759"), Orange = Solid("#FF9500");
+    public static readonly Brush Ink = Solid("#21293D"), Muted = Solid("#5F6479"), Secondary = Solid("#636366"), Violet = Solid("#6147D4"), Red = Solid("#D70015"), Green = Solid("#34C759"), Orange = Solid("#FF9500");
     public static readonly Brush Canvas = Solid("#F2F2F7"), Hairline = Solid("#E6E6EB"), Fill = Solid("#F0F0F4"), Selection = Solid("#E3E3E8");
     public static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
 
@@ -150,7 +150,7 @@ internal static class SettingsUi
     public static Button Capsule(string label, Brush background, Brush foreground, double radius = 16, double fontSize = 13, Thickness? padding = null)
     {
         var template = (ControlTemplate)XamlReader.Parse(
-            $"<ControlTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" TargetType=\"Button\"><Border x:Name=\"Chrome\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" Background=\"{{TemplateBinding Background}}\" CornerRadius=\"{radius}\" Padding=\"{{TemplateBinding Padding}}\"><ContentPresenter HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\"/></Border><ControlTemplate.Triggers><Trigger Property=\"IsMouseOver\" Value=\"True\"><Setter TargetName=\"Chrome\" Property=\"Opacity\" Value=\"0.8\"/></Trigger><Trigger Property=\"IsEnabled\" Value=\"False\"><Setter TargetName=\"Chrome\" Property=\"Opacity\" Value=\"0.4\"/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
+            $"<ControlTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" TargetType=\"Button\"><Border x:Name=\"Chrome\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" Background=\"{{TemplateBinding Background}}\" BorderBrush=\"{{TemplateBinding BorderBrush}}\" BorderThickness=\"{{TemplateBinding BorderThickness}}\" CornerRadius=\"{radius}\" Padding=\"{{TemplateBinding Padding}}\"><ContentPresenter HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\"/></Border><ControlTemplate.Triggers><Trigger Property=\"IsMouseOver\" Value=\"True\"><Setter TargetName=\"Chrome\" Property=\"Opacity\" Value=\"0.8\"/></Trigger><Trigger Property=\"IsEnabled\" Value=\"False\"><Setter TargetName=\"Chrome\" Property=\"Opacity\" Value=\"0.4\"/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
         return new Button { Content = label, Template = template, Background = background, Foreground = foreground, FontSize = fontSize, FontWeight = FontWeights.SemiBold, Padding = padding ?? new Thickness(12, 5, 12, 5), Margin = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand };
     }
 

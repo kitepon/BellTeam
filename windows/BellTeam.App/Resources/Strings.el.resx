@@ -1115,6 +1115,10 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Ο προγραμματισμός «{0}» θα διαγραφεί οριστικά. Τα αποτελέσματα προηγούμενων εκτελέσεων θα διατηρηθούν.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Όροι χρήσης</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Διαχείριση: kitepon.dev　Επικοινωνία: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Συνέχεια χωρίς συνδρομή (δωρεάν συνομιλία με τον οδηγό, προβολή και εξαγωγή)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Όροι χρήσης</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Πολιτική απορρήτου</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Υποστήριξη</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Πριν εγγραφείτε, βεβαιωθείτε ότι έχετε δικό σας διακομιστή Docker και λογαριασμό AI (π.χ. Claude ή Codex) για να χρησιμοποιήσετε το BellTeam.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Η αγορά γίνεται μέσω App Store ή Google Play. Μπορείτε να ελέγξετε την αυτόματη ανανέωση ή να ακυρώσετε τη συνδρομή από τη διαχείριση συνδρομών του καταστήματος αγοράς.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Επικολλήστε εδώ τον σύνδεσμο που λάβατε στην κύρια συσκευή</value></data>

@@ -66,7 +66,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
             var menu = MacUi.Bordered(AppStrings.OnboardingView_Render_6, () => { }); menu.IsEnabled = !Locked; menu.Margin = new Thickness(0, 22, 0, 0); ChooseMenu(menu); column.Children.Add(menu);
         }
         if (busy) column.Children.Add(new Spinner { Width = 16, Height = 16, Stroke = MacUi.Secondary, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 22, 0, 0) });
-        if (ErrorText is { } error) column.Children.Add(MacUi.Text(error, 10, MacUi.Red, margin: new Thickness(0, 22, 0, 0)));
+        if (ErrorText is { } error) column.Children.Add(MacUi.Text(error, 12, MacUi.Red, margin: new Thickness(0, 22, 0, 0)));
         var server = MacUi.Bordered(AppStrings.OnboardingView_Render_7, changeServer); server.IsEnabled = !busy; server.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(server);
     }
     private static string Description(AuthenticationState auth) => auth.Status switch
@@ -79,7 +79,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         var row = new DockPanel(); var arrow = MacUi.Glyph("", 14); DockPanel.SetDock(arrow, Dock.Right); row.Children.Add(arrow);
         var names = new StackPanel(); names.Children.Add(MacUi.Text(harness.Name, 13, MacUi.Ink, FontWeights.Bold));
         // The server's sentence for an AI that is not installed yet; choosing it leads to the install step.
-        if (!HarnessCliInstall.Ready(harness.Install)) names.Children.Add(MacUi.Text(harness.Install!.Message, 11, MacUi.Muted, margin: new Thickness(0, 6, 0, 0)));
+        if (!HarnessCliInstall.Ready(harness.Install)) names.Children.Add(MacUi.Text(harness.Install!.Message, 12, MacUi.Muted, margin: new Thickness(0, 6, 0, 0)));
         row.Children.Add(names);
         var button = MacUi.Bare(MacUi.Card(row, new Thickness(22)), () => _ = ChooseAsync(harness.Id), harness.Name); button.IsEnabled = !busy; return button;
     }
@@ -98,16 +98,16 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         if (auth.AuthUi is { } ui)
         {
             panel.Children.Add(MacUi.Text(ui.Title ?? "", 13, MacUi.Ink, FontWeights.Bold));
-            panel.Children.Add(MacUi.Text(ui.Message ?? "", 11, MacUi.Ink, margin: new Thickness(0, 12, 0, 0)));
+            panel.Children.Add(MacUi.Text(ui.Message ?? "", 12, MacUi.Ink, margin: new Thickness(0, 12, 0, 0)));
             if (ui.OfficialUrl is { } address)
             {
                 var link = MacUi.Link(AppStrings.HarnessAuthenticationWindow_Render_17, () => MacUi.OpenUrl(address, message => { writeError = message; Render(); })); link.Margin = new Thickness(0, 12, 0, 0);
                 System.Windows.Automation.AutomationProperties.SetAutomationId(link, "harness-auth-link"); panel.Children.Add(link);
             }
-            else if (ui.Stage is "open_url" or "device_code" or "paste_code") panel.Children.Add(MacUi.Text(AppStrings.HarnessAuthenticationWindow_Render_12, 10, MacUi.Red, margin: new Thickness(0, 12, 0, 0)));
+            else if (ui.Stage is "open_url" or "device_code" or "paste_code") panel.Children.Add(MacUi.Text(AppStrings.HarnessAuthenticationWindow_Render_12, 12, MacUi.Red, margin: new Thickness(0, 12, 0, 0)));
             if (!string.IsNullOrEmpty(ui.UserCode))
             {
-                panel.Children.Add(MacUi.Text(AppStrings.HarnessAuthenticationWindow_Render_19, 10, margin: new Thickness(0, 12, 0, 0)));
+                panel.Children.Add(MacUi.Text(AppStrings.HarnessAuthenticationWindow_Render_19, 12, margin: new Thickness(0, 12, 0, 0)));
                 var shown = new TextBox { Text = ui.UserCode, IsReadOnly = true, Style = null, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Padding = new Thickness(0), FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 15, Foreground = MacUi.Ink, Margin = new Thickness(0, 12, 0, 0) };
                 System.Windows.Automation.AutomationProperties.SetAutomationId(shown, "harness-auth-code"); System.Windows.Automation.AutomationProperties.SetName(shown, AppStrings.HarnessAuthenticationWindow_Render_19); panel.Children.Add(shown);
             }
@@ -132,9 +132,9 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
                         System.Windows.Automation.AutomationProperties.SetAutomationId(option, "harness-auth-choice-" + choice.Id); panel.Children.Add(option);
                     }
             }
-            else if (ui.Input is not null) panel.Children.Add(MacUi.Text(AppStrings.HarnessAuthenticationWindow_Render_13, 10, MacUi.Red, margin: new Thickness(0, 12, 0, 0)));
+            else if (ui.Input is not null) panel.Children.Add(MacUi.Text(AppStrings.HarnessAuthenticationWindow_Render_13, 12, MacUi.Red, margin: new Thickness(0, 12, 0, 0)));
         }
-        else if (!string.IsNullOrEmpty(auth.Message)) panel.Children.Add(MacUi.Text(auth.Message, 11, MacUi.Ink));
+        else if (!string.IsNullOrEmpty(auth.Message)) panel.Children.Add(MacUi.Text(auth.Message, 12, MacUi.Ink));
         return panel;
     }
 

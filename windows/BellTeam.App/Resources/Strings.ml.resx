@@ -1115,6 +1115,10 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>ഷെഡ്യൂൾ «{0}» ഇല്ലാതാക്കും. ഇതുവരെയുള്ള നിർവഹണ ഫലങ്ങൾ നിലനിൽക്കും. ഈ ഷെഡ്യൂൾ വീണ്ടെടുക്കാനാവില്ല.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>ഉപയോഗ നിബന്ധനകൾ</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>നടത്തിപ്പ്: kitepon.dev　ബന്ധപ്പെടുക: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്‌ഷനില്ലാതെ തുടരുക (ഗൈഡുമായുള്ള ചാറ്റ്, കാണൽ, എക്‌സ്‌പോർട്ട് എന്നിവ സൗജന്യം)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>ഉപയോഗ നിബന്ധനകൾ</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>സ്വകാര്യതാ നയം</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>പിന്തുണ</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ഉപയോഗിക്കാൻ നിങ്ങൾ സജ്ജമാക്കിയ Docker സെർവറും സ്വന്തം AI അക്കൗണ്ടും (Claude, Codex തുടങ്ങിയവ) വേണം. രജിസ്റ്റർ ചെയ്യുന്നതിനു മുമ്പ് ഇവ ഉണ്ടെന്ന് ഉറപ്പാക്കുക.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>App Store അല്ലെങ്കിൽ Google Play വഴിയാണ് വാങ്ങുന്നത്. വാങ്ങിയ സ്റ്റോറിലെ സബ്‌സ്‌ക്രിപ്‌ഷൻ ക്രമീകരണങ്ങളിൽ സ്വയമേവ പുതുക്കൽ പരിശോധിക്കാനും സബ്‌സ്‌ക്രിപ്‌ഷൻ റദ്ദാക്കാനും കഴിയും.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>രക്ഷിതാവിന്റെ ഉപകരണത്തിൽ ലഭിച്ച ലിങ്ക് ഇവിടെ ഒട്ടിക്കുക</value></data>

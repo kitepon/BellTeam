@@ -1115,6 +1115,10 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Удалить задачу «{0}» из расписания? Результаты запусков сохранятся. Восстановить задачу нельзя.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Условия использования</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Оператор: kitepon.dev　Связь: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Продолжить без подписки (общение с помощником, просмотр и экспорт бесплатны)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Условия использования</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Политика конфиденциальности</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Поддержка</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Для BellTeam нужны собственный сервер с Docker и аккаунт ИИ (Claude, Codex и др.). Проверьте это перед регистрацией.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Покупка оформляется в App Store или Google Play. Проверить автопродление и отменить подписку можно в разделе подписок того же магазина.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Вставьте ссылку, полученную на родительском устройстве</value></data>

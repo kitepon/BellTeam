@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಫಲಿತಾಂಶ ಮರಳಿ ಬರಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಆಗಲಿಲ್ಲ ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows ಫೈರ್‌ವಾಲ್ ದೃಢೀಕರಣ ಕಾಣಿಸಿದರೆ, ಅನುಮತಿಸಿ.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>ಈ ಆ್ಯಪ್ ಬಳಸಲು, ಚಂದಾದಾರಿಕೆಯಿರುವ iPhone, iPad, Mac ಅಥವಾ Android ಸಾಧನದಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿದ ಬಳಿಕ ಕಾಣುವ QR ಕೋಡ್ ಓದಬೇಕು.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>ಈ ಆ್ಯಪ್ ಬಳಸಲು, ಚಂದಾದಾರಿಕೆಯಿರುವ iPhone, iPad ಅಥವಾ Android ಸಾಧನದಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿದ ಬಳಿಕ ಕಾಣಿಸುವ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ Mac ನಲ್ಲಿ ಚಂದಾದಾರಿಕೆಯಿರುವ ಆ್ಯಪ್‌ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿದ ಬಳಿಕ ಕಾಣಿಸುವ ಸೇರ್ಪಡೆ ಕೋಡ್ ಅಂಟಿಸಿ, ಅನುಮೋದಿಸಿ.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>ಈಗಾಗಲೇ ಮತ್ತೊಂದು ಸಾಧನದಲ್ಲಿ ಬಳಸುತ್ತಿದ್ದರೆ, ಅದೇ ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ, ಬಳಿಕ ಕಾಣುವ QR ಕೋಡ್ ಅನ್ನು ಬಳಕೆಯಲ್ಲಿರುವ ಸಾಧನದ ಕ್ಯಾಮೆರಾದಿಂದ ಓದಿ.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>ಸಾಧನ ಬದಲಿಸುವಾಗ ಇದನ್ನು ಹೊಸ ಪೋಷಕವಾಗಿಸಿ (ಈಗಿನ ಪೋಷಕ ಸಾಧನ ಬಳಸಬಹುದಿರುವಾಗ)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>ಹಿಂದೆ</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ಮುಂದಿನ ನವೀಕರಣವಿಲ್ಲ. {0}ವರೆಗೆ ಬಳಸಬಹುದು.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>ಈ ಆ್ಯಪ್‌ಗೆ ಚಂದಾದಾರಿಕೆ ಅಗತ್ಯ. ಉಚಿತವಾಗಿ ಬಳಸಲು, ಪ್ರಕಟಿತ ಮೂಲ ಕೋಡ್‌ನಿಂದ ನೀವೇ ಬಿಲ್ಡ್ ಮಾಡಿದ ಆವೃತ್ತಿಯನ್ನು ಬಳಸಿ.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>ತಿಂಗಳಿಗೆ 980 ಯೆನ್ (ತೆರಿಗೆ ಸಹಿತ)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>ಖರೀದಿ</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>ಉಚಿತ ಅವಧಿ ಸಕ್ರಿಯವಾಗಿದೆ.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>ಈ ಸಾಧನದಲ್ಲಿ ಖರೀದಿಸಲಾಗುವುದಿಲ್ಲ. {0}ನಲ್ಲಿ ಖರೀದಿಸಿದ ಚಂದಾದಾರಿಕೆಯನ್ನು ಇದೇ ಸರ್ವರ್‌ನ ಈ ಆ್ಯಪ್‌ನಲ್ಲೂ ಬಳಸಬಹುದು.</value></data>

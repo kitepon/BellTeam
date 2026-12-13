@@ -26,7 +26,7 @@
 
 ## 2. 会話 — L
 
-Mac：[1.0.1(48)の3ペイン](assets/mac-ui-reference-48/01-workspace.png)（PR #634での見た目の変更は一覧の行と大きさが中心）／Windows：[現行](assets/windows-mac-gaps/windows/01-workspace.png)
+Mac：1.0.1(48)の3ペイン（PR #634での見た目の変更は一覧の行と大きさが中心）／Windows：[現行](assets/windows-mac-gaps/windows/01-workspace.png)
 
 - 上部の帯：アバター34、名前（18pt）、ファスト、補足（「N人のルーム」または「オンライン」「オフライン」）、書き出しボタン（square.and.arrow.up、「会話を書き出す」）。Windowsは保存アイコンと詳細の切替が並ぶ。
 - 空の状態は「<名前>と話しましょう」「最初のメッセージを送ってみてね。」、読込失敗は「会話を読み込めませんでした」「再読み込み」。Windowsは「チームと、同じデスクで。」系の文言。
@@ -42,7 +42,7 @@ Mac：[1.0.1(48)の3ペイン](assets/mac-ui-reference-48/01-workspace.png)（PR
 
 ## 3. 詳細パネル（メンバー・ルーム） — L
 
-Mac：[48の詳細パネル](assets/mac-ui-reference-48/01-workspace.png)／Windows：[現行](assets/windows-mac-gaps/windows/01-workspace.png)
+Mac：48の詳細パネル／Windows：[現行](assets/windows-mac-gaps/windows/01-workspace.png)
 
 - 上部（BotProfileHero）：正方形の大画像の左上に、白枠付きの小画像（Macでは152pt）を重ねる。どちらも押すと「小画像の操作」「大画像の操作」シートが開く（「画像変更」「画像調整」、保留中の選択の確認・破棄、各状態の文言）。Windowsには大画像が無い。
 - 「AIと操作」カード：「ハーネス」「希望モデル」「希望エフォート」（空なら「CLIの既定」）、「Botの画面を見る」「会話セッションを再起動」。Windowsは同じ機能を持つが、並びと見出しが違う。
@@ -95,7 +95,7 @@ Mac：[48の詳細パネル](assets/mac-ui-reference-48/01-workspace.png)／Wind
 
 | Mac | Windows |
 | --- | --- |
-| [48の予定](assets/mac-ui-reference-48/03-schedules.png) | [現行](assets/windows-mac-gaps/windows/03-schedules.png) |
+| 48の予定 | [現行](assets/windows-mac-gaps/windows/03-schedules.png) |
 
 - 右上は紫の丸い「＋」だけ。Windowsは「再読込」と「予定を追加」の2つ。
 - カードの右上に種類のアイコン（一回なら予定表、繰り返しなら矢印）。日時は「次回 10月14日(水) 9:00」（時計アイコン付き）。Windowsは「10/14 (水) 09:00」。削除はごみ箱アイコン、ボタンは薄い面付き。

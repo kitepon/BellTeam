@@ -148,7 +148,6 @@ public sealed class ImageGallery : Grid
         if (key is Key.D0 or Key.NumPad0) { pane?.ResetZoom(); return true; }
         return false;
     }
-    internal void ZoomForRender(double factor) => pane?.ZoomBy(factor);
     internal void Notify(string text, bool error = false)
     {
         var label = (TextBlock)notice.Child; label.Text = text; label.Foreground = error ? new SolidColorBrush(Color.FromRgb(255, 140, 130)) : Brushes.White; notice.Visibility = Visibility.Visible;

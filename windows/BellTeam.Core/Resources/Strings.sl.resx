@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Rezultat prijave se ni vrnil. Poskusite znova.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Prijava ni uspela ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Če Windows prikaže poziv požarnega zidu, ga dovolite.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Za uporabo te aplikacije morate prebrati QR, ki se po prijavi prikaže v naročeni napravi iPhone, iPad, Mac, Android ali podobni.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Za uporabo aplikacije optično preberite kodo QR, ki se prikaže po prijavi v napravi iPhone, iPad ali Android z aktivno naročnino, ali prilepite kodo za pridružitev, ki se prikaže po prijavi v aplikacijo z aktivno naročnino v računalniku Mac, in potrdite.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Če BellTeam že uporabljate v drugi napravi, se prijavite z istim računom, nato pa naslednji QR preberite s kamero naprave, ki jo že uporabljate.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Ob menjavi naprave naj ta postane nova glavna naprava (dokler je sedanja še na voljo)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Nazaj</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Naročnina se ne bo podaljšala. Uporabljate jo lahko do {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Ta aplikacija zahteva naročnino. Za brezplačno uporabo jo sami zgradite iz javno dostopne izvorne kode.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/mesec (z davkom)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Kupi</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Brezplačno preskusno obdobje je aktivno.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Nakup v tej napravi ni mogoč. Naročnino, kupljeno prek {0}, lahko z istim strežnikom uporabljate tudi v tej aplikaciji.</value></data>

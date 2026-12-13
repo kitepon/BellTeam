@@ -1115,6 +1115,10 @@ Vreau să configurez asta</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Programarea „{0}” va fi ștearsă definitiv. Rezultatele execuțiilor anterioare se păstrează.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Termeni de utilizare</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Operator: kitepon.dev　Contact: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuă fără abonament (conversațiile cu ghidul, vizualizarea și exportul sunt gratuite)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Condiții de utilizare</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Politica de confidențialitate</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Asistență</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Pentru BellTeam ai nevoie de propriul server Docker și de un cont AI (Claude, Codex etc.). Verifică înainte de înregistrare.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Cumperi din App Store sau Google Play. Poți verifica reînnoirea automată sau anula abonamentul din secțiunea de abonamente a magazinului de unde ai cumpărat.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Lipește aici linkul primit pe dispozitivul părinte</value></data>

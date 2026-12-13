@@ -1115,6 +1115,10 @@ Dit wil ik instellen</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Je verwijdert de planning ‘{0}’. Eerdere resultaten blijven bewaard. Je kunt deze planning niet herstellen.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Gebruiksvoorwaarden</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Beheer: kitepon.dev　Contact: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Doorgaan zonder abonnement (chatten met de gids, bekijken en exporteren is gratis)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Gebruiksvoorwaarden</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Privacybeleid</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Ondersteuning</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Voor BellTeam heb je een eigen Docker-server en een AI-account nodig, bijvoorbeeld bij Claude of Codex. Controleer dit voordat je je registreert.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Je koopt via de App Store of Google Play. Automatische verlenging bekijken en opzeggen kan via het abonnementsbeheer van de winkel waar je de aankoop deed.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Plak hier de link die je op het apparaat van je ouder hebt ontvangen</value></data>

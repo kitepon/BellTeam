@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Не отримано результат входу. Спробуйте ще раз.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Не вдалося ввійти ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Якщо Windows запитає про брандмауер, надайте дозвіл.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Щоб користуватися застосунком, відскануйте QR, що з’явиться після входу на пристрої з підпискою: iPhone, iPad, Mac, Android тощо.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Щоб користуватися застосунком, відскануйте QR-код, що з’явиться після входу на iPhone, iPad чи пристрої Android з активною підпискою, або вставте код приєднання, що з’явиться після входу в застосунок на Mac з активною підпискою, і підтвердьте дію.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Якщо BellTeam уже використовується на іншому пристрої, увійдіть у той самий обліковий запис і відскануйте наступний QR камерою пристрою, який уже використовується.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Після зміни пристрою зробити цей пристрій новим батьківським (поки доступний поточний)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Назад</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Підписка не поновиться. Діє до {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Для цієї програми потрібна підписка. Щоб користуватися безплатно, самостійно зберіть її з опублікованого вихідного коду.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 єн/міс. (з податком)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Придбати</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Триває безплатний період.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>На цьому пристрої покупка недоступна. Підписку, придбану в {0}, можна використовувати в цій програмі з тим самим сервером.</value></data>

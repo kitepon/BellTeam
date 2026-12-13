@@ -1115,6 +1115,10 @@ Quero configurar isso</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>O agendamento “{0}” será excluído. Os resultados das execuções anteriores serão mantidos. A exclusão é irreversível.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Termos de uso</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Operado por kitepon.dev. Contato: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuar sem assinatura (conversar com o guia, visualizar e exportar é grátis)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Termos de Uso</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Política de Privacidade</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Suporte</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Para usar o BellTeam, você precisa de um servidor Docker próprio e de uma conta de IA (Claude, Codex etc.). Confira antes de se cadastrar.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Compre pela App Store ou pelo Google Play. Na loja da compra, gerencie suas assinaturas para consultar a renovação automática ou cancelar.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Cole aqui o link recebido no dispositivo principal</value></data>

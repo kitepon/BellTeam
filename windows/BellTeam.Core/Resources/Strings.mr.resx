@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>साइन इनचा परिणाम मिळाला नाही. पुन्हा प्रयत्न करा.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>साइन इन करता आले नाही ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows Firewall ची सूचना आल्यास परवानगी द्या.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>हे अॅप वापरण्यासाठी, सदस्यता असलेल्या iPhone, iPad, Mac किंवा Android डिव्हाइसवर साइन इन केल्यानंतर दिसणारा QR कोड स्कॅन करावा लागेल.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>हे अ‍ॅप वापरण्यासाठी, सक्रिय सदस्यता असलेल्या iPhone, iPad किंवा Android वर साइन इन केल्यावर दिसणारा QR कोड स्कॅन करा किंवा Mac वरील सक्रिय सदस्यता असलेल्या अ‍ॅपमध्ये साइन इन केल्यावर दिसणारा सहभाग कोड पेस्ट करा आणि मंजुरी द्या.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>BellTeam आधीच दुसऱ्या डिव्हाइसवर वापरत असल्यास त्याच खात्याने साइन इन करा आणि पुढे दिसणारा QR कोड वापरात असलेल्या डिव्हाइसच्या कॅमेऱ्याने स्कॅन करा.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>डिव्हाइस बदलताना याला नवीन मुख्य डिव्हाइस करा (सध्याचे मुख्य डिव्हाइस वापरता येत असताना)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>मागे</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>पुढील नूतनीकरण होणार नाही. {0} पर्यंत वापरता येईल.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>या ॲपसाठी सदस्यता आवश्यक आहे. मोफत वापरासाठी, प्रकाशित स्रोत कोडमधून स्वतः बिल्ड केलेली आवृत्ती वापरा.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>दरमहा 980 येन (करासह)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>खरेदी</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>मोफत कालावधी सुरू आहे.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>या डिव्हाइसवर खरेदी करता येत नाही. {0} वर खरेदी केलेली सदस्यताही याच सर्व्हरवरील या ॲपमध्ये वापरता येईल.</value></data>

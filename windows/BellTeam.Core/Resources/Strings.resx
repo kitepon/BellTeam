@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>サインインの結果が戻ってきませんでした。もう一度お試しください。</value><comment> | sites: LocalForm.cs:120 Failure: - ; StoreAccount.cs:88 Failure: - | ja chars: 32</comment></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>サインインできませんでした（{0}）。</value><comment>{0} = why;  | sites: LocalForm.cs:121 Failure: - | ja chars: 19</comment></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windowsのファイアウォールの確認が出たら、許可してください。</value><comment> | sites: LocalForm.cs:59 Firewall: - | ja chars: 33</comment></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>本アプリケーションを使用するには、iPhone、iPad、Mac、Android等の購読済みの端末で、サインイン後に表示されるQRコードを読み取る必要があります。</value><comment> | sites: LocalForm.cs:71 FirstSignInChildOnly: - | ja chars: 81</comment></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>本アプリケーションを使用するには、iPhone、iPad、Androidの購読済みの端末でサインイン後に表示されるQRコードを読み取るか、Macの購読済みのアプリにサインイン後に表示される参加コードを貼り付けて、承認してください。</value><comment> | sites: LocalForm.cs:71 FirstSignInChildOnly: - | ja chars: 81</comment></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。</value><comment> | sites: LocalForm.cs:69 FirstSignIn: - | ja chars: 64</comment></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>機種変更で、この端末を新しい親にする（今の親の端末が使える間）</value><comment>contract 1.69 11.13 (2) hand-over choice; LocalForm.cs HandOverCheck</comment></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>戻る</value><comment>contract 1.68 11.12 layer 2 back; LocalForm.cs JoinBack</comment></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>次回の更新はありません。{0}まで使えます。</value><comment>{0} = until.ToLocalTime();  | sites: Subscription.cs:73 NotRenewingRow: - | ja chars: 37</comment></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>yyyy年M月d日 H:mm</value><comment> | the date format of the until-line; a satellite keeps g (the language's own short date and time)</comment></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>このアプリは購読が必要です。無料で使うには、公開されているソースコードから自分でビルドしたものを使ってください。</value><comment> | sites: Subscription.cs:59 Paywall: - | ja chars: 56</comment></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>月980円（税込）</value><comment> | sites: Subscription.cs:61 Price: - | ja chars: 9</comment></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>購入</value><comment> | sites: Subscription.cs:60 Start: - | ja chars: 2</comment></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>無料期間中です。</value><comment> | sites: Subscription.cs:78 Trial: - | ja chars: 8</comment></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>この端末では購入できません。{0}で購入した購読も、同じサーバーでこのアプリに使えます。</value><comment>{0} = store;  | sites: Subscription.cs:63 Unavailable: - | ja chars: 44</comment></data>

@@ -1115,6 +1115,10 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>將刪除排程「{0}」。已執行的結果會保留，此排程無法復原。</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>使用條款</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>營運：kitepon.dev　聯絡：contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>不訂閱，繼續使用（與導覽助手對話、瀏覽及匯出皆免費）</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>使用條款</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>隱私權政策</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>支援</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>使用 BellTeam 需要自備 Docker 伺服器和 AI 帳號（如 Claude、Codex）。請在註冊前確認。</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>請透過 App Store 或 Google Play 購買。可在原購買商店的訂閱管理中查看自動續訂狀態或取消訂閱。</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>請在此貼上主裝置收到的連結</value></data>

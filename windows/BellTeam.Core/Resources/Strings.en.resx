@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>No sign-in result was returned. Try again.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Couldn’t sign in ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>If Windows asks about the firewall, allow access.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>To use this app, scan the QR code shown after signing in on a subscribed device such as an iPhone, iPad, Mac, or Android device.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>To use this app, sign in here, then approve this PC from a subscribed device: scan the QR code that appears with an iPhone, iPad or Android device, or paste the join code that appears into the app on your subscribed Mac.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>If you already use BellTeam on another device, sign in with the same account, then scan the next QR code using that device’s camera.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Make this the new parent device during a device change (while the current parent is available)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Back</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Will not renew. Available until {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>This app requires a subscription. To use it for free, build it yourself from the public source code.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>¥980/month (tax included)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Purchase</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Free trial active.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Purchases aren’t available on this device. A subscription purchased through {0} can also be used with this app on the same server.</value></data>

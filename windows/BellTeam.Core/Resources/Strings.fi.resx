@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Kirjautumisen tulosta ei saatu. Yritä uudelleen.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Kirjautuminen epäonnistui ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Jos Windowsin palomuuri pyytää lupaa, salli yhteys.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Jotta voit käyttää sovellusta, skannaa QR-koodi, joka näytetään kirjautumisen jälkeen tilatulla iPhone-, iPad-, Mac- tai Android-laitteella.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Hyväksy sovelluksen käyttö skannaamalla QR-koodi, joka näkyy kirjautumisen jälkeen iPhonessa, iPadissa tai Android-laitteessa, jolla on voimassa oleva tilaus, tai liittämällä liittymiskoodi, joka näkyy kirjautumisen jälkeen Mac-sovelluksessa, jossa on voimassa oleva tilaus.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Jos BellTeam on jo käytössä toisella laitteella, kirjaudu samalla tilillä ja skannaa seuraavaksi näkyvä QR-koodi käytössä olevan laitteen kameralla.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Tee tästä uusi päälaite laitevaihdossa (kun nykyinen päälaite on yhä käytettävissä)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Takaisin</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Tilaus ei uusiudu. Käytettävissä {0} asti.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Sovellus vaatii tilauksen. Voit käyttää sitä maksutta rakentamalla sen itse julkaistusta lähdekoodista.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/kk (sis. verot)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Osta</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Maksuton kokeilu on käynnissä.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Tällä laitteella ei voi ostaa. {0}-tilaus toimii tässä sovelluksessa samalla palvelimella.</value></data>

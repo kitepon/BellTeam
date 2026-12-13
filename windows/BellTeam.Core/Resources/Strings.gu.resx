@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>સાઇન ઇનનું પરિણામ મળ્યું નથી. ફરી પ્રયાસ કરો.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>સાઇન ઇન થઈ શક્યું નથી ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows Firewallની મંજૂરી પૂછાય તો મંજૂર કરો.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>આ ઍપ વાપરવા માટે iPhone, iPad, Mac, Android વગેરેના સબ્સ્ક્રાઇબ કરેલા ઉપકરણ પર સાઇન ઇન કર્યા પછી દેખાતો QR કોડ સ્કૅન કરવો જરૂરી છે.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>આ ઍપ વાપરવા માટે, સબ્સ્ક્રિપ્શન ધરાવતા iPhone, iPad કે Android ઉપકરણ પર સાઇન ઇન કર્યા પછી દેખાતો QR કોડ સ્કૅન કરો અથવા Mac પર સબ્સ્ક્રિપ્શન ધરાવતી ઍપમાં સાઇન ઇન કર્યા પછી દેખાતો જોડાણ કોડ પેસ્ટ કરો અને મંજૂરી આપો.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>જો તમે પહેલેથી બીજા ઉપકરણ પર વાપરો છો, તો સમાન એકાઉન્ટથી સાઇન ઇન કરીને આગળ દેખાતો QR કોડ હાલના ઉપકરણના કેમેરાથી સ્કૅન કરો.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>ઉપકરણ બદલતાં આને નવું મુખ્ય ઉપકરણ બનાવો (હાલનું મુખ્ય ઉપકરણ ચાલે ત્યાં સુધી)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>પાછા</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>આગળ નવીકરણ નહીં થાય. {0} સુધી વાપરી શકશો.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>આ એપ માટે સબ્સ્ક્રિપ્શન જરૂરી છે. મફતમાં વાપરવા માટે જાહેર સોર્સ કોડમાંથી જાતે બિલ્ડ કરેલું વર્ઝન વાપરો.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>માસિક 980 યેન (કર સહિત)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>ખરીદો</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>મફત અવધિ ચાલુ છે.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>આ ઉપકરણ પર ખરીદી થઈ શકતી નથી. {0} પરથી ખરીદેલું સબ્સ્ક્રિપ્શન પણ સમાન સર્વર પર આ એપમાં વાપરી શકાશે.</value></data>

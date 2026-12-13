@@ -1115,6 +1115,10 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>«{0}» ವೇಳಾಪಟ್ಟಿಯನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ಈಗಾಗಲೇ ನಡೆಸಿದ ಕಾರ್ಯಗಳ ಫಲಿತಾಂಶಗಳು ಉಳಿಯುತ್ತವೆ. ಅಳಿಸಿದ ವೇಳಾಪಟ್ಟಿಯನ್ನು ಮರಳಿ ಪಡೆಯಲಾಗದು.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>ಬಳಕೆಯ ನಿಯಮಗಳು</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>ನಿರ್ವಹಣೆ: kitepon.dev　ಸಂಪರ್ಕ: contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಇಲ್ಲದೆ ಮುಂದುವರಿಸಿ (ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಚಾಟ್, ವೀಕ್ಷಣೆ ಮತ್ತು ರಫ್ತು ಉಚಿತ)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>ಬಳಕೆಯ ನಿಯಮಗಳು</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>ಗೌಪ್ಯತಾ ನೀತಿ</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>ಬೆಂಬಲ</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ಬಳಸಲು ನೀವು ಸಿದ್ಧಪಡಿಸಿದ Docker ಸರ್ವರ್ ಮತ್ತು ನಿಮ್ಮದೇ AI ಖಾತೆ (Claude, Codex ಇತ್ಯಾದಿ) ಬೇಕು. ನೋಂದಣಿಗೆ ಮುನ್ನ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>ಖರೀದಿಯನ್ನು App Store ಅಥವಾ Google Play ಮೂಲಕ ಮಾಡಿ. ಖರೀದಿಸಿದ ಸ್ಟೋರ್‌ನ ಚಂದಾದಾರಿಕೆ ನಿರ್ವಹಣೆಯಲ್ಲಿ ಸ್ವಯಂ ನವೀಕರಣವನ್ನು ಪರಿಶೀಲಿಸಬಹುದು ಅಥವಾ ಚಂದಾದಾರಿಕೆ ರದ್ದುಗೊಳಿಸಬಹುದು.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>ಪೋಷಕರ ಸಾಧನದಲ್ಲಿ ಸ್ವೀಕರಿಸಿದ ಲಿಂಕ್ ಅನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ</value></data>

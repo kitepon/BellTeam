@@ -1115,6 +1115,10 @@ Je veux installer ça</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>La tâche planifiée « {0} » sera supprimée définitivement. Les résultats déjà produits seront conservés.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Conditions d’utilisation</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Exploitant : kitepon.dev　Contact : contact@kitepon.dev</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuer sans abonnement (échanges avec le guide, consultation et export gratuits)</value></data>
+  <data name="FirstScreen_Terms" xml:space="preserve"><value>Conditions d’utilisation</value></data>
+  <data name="FirstScreen_Privacy" xml:space="preserve"><value>Politique de confidentialité</value></data>
+  <data name="FirstScreen_Support" xml:space="preserve"><value>Assistance</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Avant de vous inscrire, assurez-vous de disposer de votre propre serveur Docker et d’un compte IA (Claude, Codex, etc.) pour utiliser BellTeam.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>L’achat se fait sur l’App Store ou Google Play. Gérez le renouvellement automatique et résiliez l’abonnement dans les paramètres d’abonnement de la boutique d’achat.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Collez ici le lien reçu sur l’appareil parent</value></data>

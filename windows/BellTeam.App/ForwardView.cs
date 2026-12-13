@@ -22,7 +22,6 @@ public sealed class ForwardView : ScrollViewer, ISheetSave
     public string ErrorText => error.Text;
     // Render seam: what a person would have picked and typed.
     public void SetForRender(int destination, string text) { destinations.SelectedIndex = destination; comment.Text = text; }
-    public void FailForRender(string text) { error.Text = text; error.Visibility = Visibility.Visible; }
 
     public ForwardView(Workspace workspace, TimelineMessage message, Action close)
     {

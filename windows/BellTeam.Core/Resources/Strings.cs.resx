@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>Výsledek přihlášení se nevrátil. Zkuste to znovu.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>Přihlášení se nezdařilo ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Pokud se zobrazí dotaz brány firewall Windows, povolte přístup.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Chcete-li tuto aplikaci používat, naskenujte QR zobrazený po přihlášení na zařízení s předplatným, například iPhone, iPad, Mac nebo Android.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Chcete-li aplikaci používat, naskenujte QR kód zobrazený po přihlášení na iPhonu, iPadu nebo zařízení Android s předplatným, nebo vložte kód pro připojení zobrazený po přihlášení do aplikace s předplatným na Macu a potvrďte.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Pokud už BellTeam používáte na jiném zařízení, přihlaste se stejným účtem a následující QR naskenujte fotoaparátem používaného zařízení.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Při změně zařízení nastavit toto jako nové hlavní (dokud je současné hlavní dostupné)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Zpět</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Další obnovení nebude. Lze používat do {0}.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>Tato aplikace vyžaduje předplatné. Bezplatně můžete použít vlastní sestavení z veřejného zdrojového kódu.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥ měsíčně (vč. daně)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>Koupit</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>Běží bezplatné období.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Na tomto zařízení nelze nakupovat. Předplatné koupené přes {0} lze s tímto serverem použít i v této aplikaci.</value></data>

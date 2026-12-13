@@ -165,7 +165,7 @@ public sealed class AppLoginTests
             Until(() => Texts(gate).Contains(LocalFormText.FirstSignInChildOnly)); Assert.Empty(opened);   // nothing opens before the person presses a button
             Assert.Equal(["BellTeam", "AIのチームに、スマホやPCから指示できます。"], Texts(gate).Where(text => text.Length > 1).Take(2));
             var icon = Assert.Single(Descendants<Image>(gate)); Assert.Equal(88, icon.Width); Assert.True(icon.Source.Width > 0);   // the BellTeam app icon (the same image as Apple's), not a glyph   // the name, one line of purpose, then the Owner's text
-            Assert.Equal([SignInText.Apple, SignInText.Google], Descendants<Button>(gate).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)));   // Apple first, shown once
+            Assert.Equal([SignInText.Apple, SignInText.Google, AppStrings.FirstScreen_ContinueFree], Descendants<Button>(gate).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)));   // Apple first, shown once
             Assert.DoesNotContain(Texts(gate), text => text == LocalFormText.CardTitle || text == LocalFormText.StatusUnpaid);   // no billing card on the first screen (the Owner's lead itself says 購読済み)
             Render(gate, "01-initial-child-screen");
             Click(gate, SignInText.Apple); Until(() => opened.Count == 1);
@@ -175,7 +175,7 @@ public sealed class AppLoginTests
             Assert.Contains(SignInText.Waiting, Texts(gate)); Assert.Empty(Descendants<QrView>(gate));
             Assert.Single(Descendants<Spinner>(gate));   // contract 1.73: a spinner while the sign-in runs
             Render(gate, "02-signing-in-spinner");
-            Assert.Equal([SignInText.Cancel], Descendants<Button>(gate).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)));   // the browser step has its one way out
+            Assert.Equal([SignInText.Cancel, AppStrings.FirstScreen_ContinueFree], Descendants<Button>(gate).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)));   // the browser step has its one way out
             Click(gate, SignInText.Cancel); Until(() => Descendants<Button>(gate).Any(b => System.Windows.Automation.AutomationProperties.GetName(b) == SignInText.Google));
             Click(gate, SignInText.Google); Until(() => opened.Count == 2);
             Assert.Contains(SignInText.Waiting, Texts(gate)); Assert.False(gate.Account.Entitled);

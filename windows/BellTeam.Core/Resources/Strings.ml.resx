@@ -386,7 +386,7 @@
   <data name="LocalForm_Failure_8" xml:space="preserve"><value>സൈൻ-ഇൻ ഫലം ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക.</value></data>
   <data name="LocalForm_Failure_9" xml:space="preserve"><value>സൈൻ ഇൻ ചെയ്യാനായില്ല ({0}).</value></data>
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows ഫയർവാൾ അനുമതി ചോദിച്ചാൽ അനുവദിക്കുക.</value></data>
-  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>ഈ ആപ്പ് ഉപയോഗിക്കാൻ, സബ്‌സ്‌ക്രിപ്ഷനുള്ള iPhone, iPad, Mac, Android തുടങ്ങിയ ഉപകരണത്തിൽ സൈൻ ഇൻ ചെയ്‌ത ശേഷം കാണുന്ന QR കോഡ് സ്കാൻ ചെയ്യണം.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>ഈ ആപ്പ് ഉപയോഗിക്കാൻ, സബ്‌സ്‌ക്രിപ്‌ഷനുള്ള iPhone, iPad, Android ഉപകരണത്തിൽ സൈൻ ഇൻ ചെയ്ത ശേഷം കാണുന്ന QR കോഡ് സ്കാൻ ചെയ്യുക, അല്ലെങ്കിൽ Mac-ൽ സബ്‌സ്‌ക്രിപ്‌ഷനുള്ള ആപ്പിൽ സൈൻ ഇൻ ചെയ്ത ശേഷം കാണുന്ന ചേരാനുള്ള കോഡ് ഒട്ടിക്കുക. തുടർന്ന് അംഗീകരിക്കുക.</value></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>മറ്റൊരു ഉപകരണത്തിൽ ഇതിനകം ഉപയോഗിക്കുന്നവർ അതേ അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്‌ത്, അടുത്തതായി കാണുന്ന QR കോഡ് ഉപയോഗത്തിലുള്ള ഉപകരണത്തിന്റെ ക്യാമറയിൽ സ്കാൻ ചെയ്യുക.</value></data>
   <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>ഉപകരണം മാറ്റുമ്പോൾ ഇതിനെ പുതിയ പാരന്റാക്കുക (നിലവിലെ പാരന്റ് ലഭ്യമായിരിക്കുമ്പോൾ)</value></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>മടങ്ങുക</value></data>
@@ -830,7 +830,6 @@
   <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ഇനി പുതുക്കില്ല. {0} വരെ ഉപയോഗിക്കാം.</value></data>
   <data name="Subscription_DateFormat" xml:space="preserve"><value>g</value></data>
   <data name="Subscription_Paywall_1" xml:space="preserve"><value>ഈ ആപ്പിന് സബ്‌സ്‌ക്രിപ്ഷൻ വേണം. സൗജന്യമായി ഉപയോഗിക്കാൻ പ്രസിദ്ധീകരിച്ച സോഴ്‌സ് കോഡിൽ നിന്ന് സ്വയം ബിൽഡ് ചെയ്ത പതിപ്പ് ഉപയോഗിക്കുക.</value></data>
-  <data name="Subscription_Price_1" xml:space="preserve"><value>മാസം 980 യെൻ (നികുതി ഉൾപ്പെടെ)</value></data>
   <data name="Subscription_Start_1" xml:space="preserve"><value>വാങ്ങുക</value></data>
   <data name="Subscription_Trial_1" xml:space="preserve"><value>സൗജന്യ കാലയളവിലാണ്.</value></data>
   <data name="Subscription_Unavailable_1" xml:space="preserve"><value>ഈ ഉപകരണത്തിൽ വാങ്ങാനാവില്ല. {0}-ൽ വാങ്ങിയ സബ്‌സ്‌ക്രിപ്ഷനും ഇതേ സെർവറിൽ ഈ ആപ്പിനായി ഉപയോഗിക്കാം.</value></data>

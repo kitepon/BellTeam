@@ -6,4 +6,6 @@
 
 本体接続はHTTP APIとSSE。連絡はBellTeamの直接会話を使う。更新センターの表示と操作は共通Update APIを使用し、端末は要求IDと結果を保持する。起動中の通知と終了中の受信は製品図に記載する。
 
+アカウント画面と端末登録：アカウント画面は購読前でも無料の入口（購読なしで続ける）・サインアウト・アカウント削除・規約リンクを持ち、親のサインアウト失効は`DeviceRegistration`がサーバーの`api/device-roles`鍵穴で受けて最初の画面へ戻す（状態遷移と範囲は[製品図](../../../windows-architecture.md)の「起動経路と端末登録」）。Windowsは親になれない子の端末で、`login-billing`の公開API（`DesktopLocal.KeyholeSetup`・`KeyholeClient`）だけを使う。
+
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
