@@ -852,7 +852,7 @@ Vreau să configurez asta</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prima utilizare</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>De la instalarea Docker la conectarea aplicației</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Am deja un server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Pe același dispozitiv, introduceți http://localhost:18891, iar pe iPhone sau iPad, URL-ul BellTeam din LAN. Pentru acces extern, folosiți HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Pe același dispozitiv, introduceți „http://localhost:18891”. Pe alt dispozitiv din aceeași rețea, introduceți URL-ul BellTeam. Conexiunile externe folosesc HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Conexiune eșuată cu BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Verifică dacă serverul rulează și dacă dispozitivul e în aceeași rețea, apoi reîncearcă.</value></data>
@@ -1119,7 +1119,7 @@ Vreau să configurez asta</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Condiții de utilizare</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Politica de confidențialitate</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Asistență</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Pentru BellTeam ai nevoie de propriul server Docker și de un cont AI (Claude, Codex etc.). Verifică înainte de înregistrare.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Pentru a folosi BellTeam, aveți nevoie de propriul server Docker și de un cont AI (Claude Code, Codex, Antigravity, Cursor, Grok etc.). Verificați înainte de înregistrare.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Cumperi din App Store sau Google Play. Poți verifica reînnoirea automată sau anula abonamentul din secțiunea de abonamente a magazinului de unde ai cumpărat.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Lipește aici linkul primit pe dispozitivul părinte</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Lipește și continuă</value></data>

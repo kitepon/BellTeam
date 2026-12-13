@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>முதல் பயன்பாடு</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker அமைப்பு முதல் செயலி இணைப்பு வரை</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>சேவையகம் தயாராக உள்ளது</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>அதே சாதனத்தில் http://localhost:18891, iPhone அல்லது iPad இல் LAN வழி BellTeam URLஐ உள்ளிடுங்கள். வெளி இணைப்புக்கு HTTPS பயன்படுத்துங்கள்.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>இதே கணினியில் இருந்தால் http://localhost:18891, இதே நெட்வொர்க்கில் வேறு கணினியில் இருந்தால் அதன் BellTeam URL-ஐ உள்ளிடவும். வெளிப்புற இணைப்புகளுக்கு HTTPS பயன்படுத்தவும்.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam இணைப்பு URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam உடன் இணைய முடியவில்லை</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>சேவையகம் இயங்குவதையும் இந்தச் சாதனம் அதே பிணையத்தில் இருப்பதையும் சரிபார்த்து மீண்டும் முயலுங்கள்.</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>பயன்பாட்டு விதிமுறைகள்</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>தனியுரிமைக் கொள்கை</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>ஆதரவு</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam பயன்படுத்த, நீங்களே அமைத்த Docker சேவையகமும் உங்கள் சொந்த AI கணக்கும் (Claude, Codex போன்றவை) தேவை. பதிவுசெய்யும் முன் இவை உள்ளதா எனச் சரிபார்க்கவும்.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam பயன்படுத்த, நீங்களே அமைத்த Docker சேவையகமும் உங்கள் AI கணக்கும் (Claude Code, Codex, Antigravity, Cursor, Grok போன்றவை) தேவை. பதிவு செய்வதற்கு முன் சரிபார்க்கவும்.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>App Store அல்லது Google Play வழியாக வாங்கலாம். தானியங்குப் புதுப்பிப்பைப் பார்க்கவும் சந்தாவை ரத்துசெய்யவும், வாங்கிய ஸ்டோரில் சந்தா மேலாண்மையைத் திறக்கவும்.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>பெற்றோரின் சாதனத்தில் கிடைத்த இணைப்பை இங்கே ஒட்டவும்</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>ஒட்டித் தொடர்</value></data>

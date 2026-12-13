@@ -852,7 +852,7 @@ Das möchte ich einrichten</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Erste Einrichtung</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Von Docker bis zur App-Verbindung</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Server bereit</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Geben Sie auf demselben Gerät http://localhost:18891 ein, auf iPhone oder iPad die URL von BellTeam im LAN. Nutzen Sie extern HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Auf demselben Gerät http://localhost:18891 eingeben, auf einem anderen Gerät im selben Netzwerk die URL von BellTeam. Für externe Verbindungen HTTPS verwenden.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam-URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam nicht erreichbar</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Prüfen Sie, ob der Server läuft und dieses Gerät im selben Netz ist. Versuchen Sie es dann erneut.</value></data>
@@ -1119,7 +1119,7 @@ Das möchte ich einrichten</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Datenschutzrichtlinie</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Für BellTeam brauchst du einen eigenen Docker-Server und ein KI-Konto (z. B. Claude oder Codex). Prüfe das vor der Registrierung.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Für BellTeam benötigen Sie einen eigenen Docker-Server und ein bestehendes KI-Konto (Claude Code, Codex, Antigravity, Cursor, Grok usw.). Bitte prüfen Sie dies vor der Registrierung.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Der Kauf erfolgt im App Store oder bei Google Play. In der Abo-Verwaltung des jeweiligen Stores kannst du die automatische Verlängerung prüfen und dein Abo kündigen.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Füge hier den Link ein, den du auf dem Hauptgerät erhalten hast</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Einfügen und weiter</value></data>

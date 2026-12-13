@@ -852,7 +852,7 @@ Jeg vil gerne sætte det op</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Ny bruger</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Fra Docker til appforbindelse</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Har allerede en server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Brug http://localhost:18891 på samme maskine. På iPhone og iPad skal du indtaste BellTeam-URL'en på LAN. Brug HTTPS udefra.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Angiv http://localhost:18891 på samme maskine eller BellTeam-serverens URL på en anden maskine på samme netværk. Brug HTTPS til eksterne forbindelser.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam-URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Kan ikke nå BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Tjek, at serveren kører, og at enheden er på samme netværk. Prøv igen.</value></data>
@@ -1119,7 +1119,7 @@ Jeg vil gerne sætte det op</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Brugsvilkår</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Privatlivspolitik</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam kræver din egen Docker-server og en AI-konto, f.eks. hos Claude eller Codex. Tjek det, før du tilmelder dig.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam kræver din egen Docker-server og en AI-konto (Claude Code, Codex, Antigravity, Cursor, Grok m.fl.). Tjek, at du har begge dele, før du tilmelder dig.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Køb foretages i App Store eller Google Play. Du kan se automatisk fornyelse og opsige abonnementet under abonnementer i den butik, hvor du købte det.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Indsæt linket fra forælderens enhed her</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Indsæt og fortsæt</value></data>

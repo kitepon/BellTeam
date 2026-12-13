@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>ใช้ครั้งแรก</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>ตั้งแต่เตรียม Docker จนถึงเชื่อมต่อแอป</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>มีเซิร์ฟเวอร์แล้ว</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>เครื่องเดียวกันให้ใช้ http://localhost:18891 ส่วน iPhone หรือ iPad ให้ใส่ URL ของ BellTeam บน LAN ใช้ HTTPS เมื่อเชื่อมต่อจากภายนอก</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>หากใช้เครื่องเดียวกัน ให้ป้อน http://localhost:18891 หากใช้เครื่องอื่นในเครือข่ายเดียวกัน ให้ป้อน URL ของ BellTeam เครื่องนั้น การเชื่อมต่อจากภายนอกใช้ HTTPS</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL ของ BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>เชื่อมต่อ BellTeam ไม่ได้</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>ตรวจว่าเซิร์ฟเวอร์กำลังทำงานและเครื่องนี้อยู่ในเครือข่ายเดียวกัน แล้วลองอีกครั้ง</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ข้อกำหนดการใช้งาน</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>นโยบายความเป็นส่วนตัว</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>การสนับสนุน</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>ก่อนสมัครใช้ BellTeam โปรดตรวจว่าคุณมีเซิร์ฟเวอร์ Docker ที่จัดเตรียมเองและบัญชี AI ของคุณ (เช่น Claude หรือ Codex)</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>การใช้ BellTeam ต้องมีเซิร์ฟเวอร์ Docker ที่คุณจัดเตรียมเองและบัญชี AI ของคุณ (เช่น Claude Code, Codex, Antigravity, Cursor หรือ Grok) โปรดตรวจสอบก่อนลงทะเบียน</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>ซื้อผ่าน App Store หรือ Google Play ตรวจสอบการต่ออายุอัตโนมัติและยกเลิกได้ในหน้าจัดการการสมัครสมาชิกของร้านที่ซื้อ</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>วางลิงก์ที่ได้รับบนอุปกรณ์ของผู้ปกครองที่นี่</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>วางแล้วไปต่อ</value></data>

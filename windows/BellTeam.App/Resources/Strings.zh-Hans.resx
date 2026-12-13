@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>首次使用</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>从准备 Docker 到连接应用</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>已准备好服务器</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>同一台电脑上请输入 http://localhost:18891，iPhone 或 iPad 上请输入 LAN 内的 BellTeam URL。外部连接请使用 HTTPS。</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>若在同一台机器上，请输入http://localhost:18891；若在同一网络的其他机器上，请输入该机器的BellTeam URL。外部连接请使用HTTPS。</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam 连接 URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>无法连接 BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>请确认服务器正在运行，且此设备与服务器在同一网络中，然后重试。</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>使用条款</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>隐私政策</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>支持</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>使用 BellTeam 需要自行准备 Docker 服务器和 AI 账号（如 Claude、Codex）。请在注册前确认。</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>使用BellTeam需要自备Docker服务器和AI账号（如Claude Code、Codex、Antigravity、Cursor、Grok等）。请在注册前确认。</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>请通过 App Store 或 Google Play 购买。可在购买所用商店的订阅管理中查看自动续订状态或取消订阅。</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>请将家长设备上收到的链接粘贴到这里</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>粘贴并继续</value></data>

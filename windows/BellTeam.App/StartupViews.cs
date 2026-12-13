@@ -25,10 +25,6 @@ internal static class EmbeddedAsset
     {
         var image = new BitmapImage(); image.BeginInit(); image.StreamSource = Open("BellTeamIcon.png"); image.DecodePixelWidth = pixelWidth; image.CacheOption = BitmapCacheOption.OnLoad; image.EndInit(); image.Freeze(); return image;
     }
-    public static BitmapImage Portrait(int pixelWidth)
-    {
-        var image = new BitmapImage(); image.BeginInit(); image.StreamSource = Open("BellPortrait.png"); image.DecodePixelWidth = pixelWidth; image.CacheOption = BitmapCacheOption.OnLoad; image.EndInit(); image.Freeze(); return image;
-    }
 }
 
 // Mac catalyst controls and BellTheme pieces used by the full-window screens.
@@ -108,11 +104,13 @@ internal class StartupBackdrop : Grid
         column.MaxWidth = maxWidth; column.Margin = margin; column.HorizontalAlignment = HorizontalAlignment.Center;
         return new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = column };
     }
-    protected static Image Portrait(double side, double radius)
+    // The BellTeam app icon, centred: the one picture every start-up screen shows (the first screen draws the same image).
+    protected static Image BrandIcon(double side, double radius)
     {
-        var image = new Image { Source = EmbeddedAsset.Portrait((int)(side * 2)), Stretch = Stretch.UniformToFill, Width = side, Height = side, HorizontalAlignment = HorizontalAlignment.Left };
+        var image = new Image { Source = EmbeddedAsset.Icon((int)(side * 2)), Stretch = Stretch.Uniform, Width = side, Height = side, HorizontalAlignment = HorizontalAlignment.Center, SnapsToDevicePixels = true };
         RoundClip.Apply(image, radius); return image;
     }
+    protected static TextBlock Centered(TextBlock text) { text.TextAlignment = TextAlignment.Center; text.HorizontalAlignment = HorizontalAlignment.Center; return text; }
 }
 
 // Mac RootView .checking.
@@ -190,9 +188,9 @@ internal sealed class ServerSetupView : StartupBackdrop
         this.connect = connect; this.probeLocalServer = probeLocalServer ?? DefaultProbeLocalAsync;
         address.Text = initial; error.Visibility = Visibility.Collapsed;
         var column = new StackPanel();
-        column.Children.Add(Portrait(106, 30));
-        column.Children.Add(MacUi.Text(AppStrings.OnboardingView_Render_1, 37, MacUi.Ink, FontWeights.Bold, new Thickness(0, 22, 0, 0)));
-        column.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_2, 13, MacUi.Muted, margin: new Thickness(0, 22, 0, 0)));
+        column.Children.Add(BrandIcon(88, 20));
+        column.Children.Add(Centered(MacUi.Text(AppStrings.OnboardingView_Render_1, 37, MacUi.Ink, FontWeights.Bold, new Thickness(0, 22, 0, 0))));
+        column.Children.Add(Centered(MacUi.Text(AppStrings.StartupViews_ServerSetupView_2, 13, MacUi.Muted, margin: new Thickness(0, 22, 0, 0))));
         var guide = new Grid(); guide.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); guide.ColumnDefinitions.Add(new ColumnDefinition()); guide.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var box = MacUi.Glyph("", 17); box.Margin = new Thickness(0, 0, 16, 0); guide.Children.Add(box);
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; words.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_3, 13, MacUi.Ink, FontWeights.Bold)); words.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_4, 12, MacUi.Ink, margin: new Thickness(0, 6, 0, 0)));
@@ -212,7 +210,7 @@ internal sealed class ServerSetupView : StartupBackdrop
         column.Children.Add(localCard);
         column.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_6, 13, MacUi.Ink, FontWeights.Bold, new Thickness(0, 30, 0, 0)));
         column.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_7, 13, MacUi.Muted, margin: new Thickness(0, 22, 0, 0)));
-        var field = new Grid(); var placeholder = MacUi.Text(AppStrings.StartupViews_ServerSetupView_8, 13, new SolidColorBrush(Color.FromRgb(0xC4, 0xC4, 0xC8))); placeholder.IsHitTestVisible = false; placeholder.VerticalAlignment = VerticalAlignment.Center;
+        var field = new Grid(); var placeholder = MacUi.Text(AppStrings.StartupViews_ServerSetupView_8, 13, MacUi.Muted); placeholder.IsHitTestVisible = false; placeholder.VerticalAlignment = VerticalAlignment.Center;
         field.Children.Add(address); field.Children.Add(placeholder);
         void ShowPlaceholder() => placeholder.Visibility = address.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         address.TextChanged += (_, _) => ShowPlaceholder(); ShowPlaceholder();
@@ -223,8 +221,7 @@ internal sealed class ServerSetupView : StartupBackdrop
         var go = new Grid { Height = 60 }; var arrow = MacUi.Glyph("", 15, Brushes.White); arrow.HorizontalAlignment = HorizontalAlignment.Right;
         var label = MacUi.Text(AppStrings.StartupViews_ServerSetupView_10, 17, Brushes.White, FontWeights.SemiBold); label.VerticalAlignment = VerticalAlignment.Center; go.Children.Add(label); go.Children.Add(arrow);
         var fill = new Border { Child = go, Background = MacUi.ProminentFill, CornerRadius = new CornerRadius(20), Padding = new Thickness(23, 0, 23, 0) };
-        // The Mac screenshot shows the default button's grey plate behind the custom label.
-        var plate = new Border { Child = MacUi.Bare(fill, Continue, AppStrings.StartupViews_ServerSetupView_10), Background = MacUi.ButtonFill, CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 22, 0, 0) };
+        var plate = MacUi.Bare(fill, Continue, AppStrings.StartupViews_ServerSetupView_10); plate.Margin = new Thickness(0, 22, 0, 0);
         column.Children.Add(plate);
         Children.Add(Scroll(column, 460, new Thickness(30, 68, 30, 40)));
         Loaded += (_, _) => _ = ProbeLocalAsync();
@@ -270,10 +267,10 @@ internal sealed class ServerCodeView : StartupBackdrop
     {
         this.submit = submit; error.Visibility = Visibility.Collapsed;
         var column = new StackPanel();
-        column.Children.Add(Portrait(106, 30));
-        column.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerCodeView_1, 37, MacUi.Ink, FontWeights.Bold, new Thickness(0, 22, 0, 0)));
+        column.Children.Add(BrandIcon(88, 20));
+        column.Children.Add(Centered(MacUi.Text(AppStrings.StartupViews_ServerCodeView_1, 37, MacUi.Ink, FontWeights.Bold, new Thickness(0, 22, 0, 0))));
         column.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerCodeView_2, 13, MacUi.Ink, FontWeights.Bold, new Thickness(0, 30, 0, 0)));
-        var field = new Grid(); var placeholder = MacUi.Text(AppStrings.StartupViews_ServerCodeView_3, 13, new SolidColorBrush(Color.FromRgb(0xC4, 0xC4, 0xC8))); placeholder.IsHitTestVisible = false; placeholder.VerticalAlignment = VerticalAlignment.Center;
+        var field = new Grid(); var placeholder = MacUi.Text(AppStrings.StartupViews_ServerCodeView_3, 13, MacUi.Muted); placeholder.IsHitTestVisible = false; placeholder.VerticalAlignment = VerticalAlignment.Center;
         field.Children.Add(code); field.Children.Add(placeholder);
         void ShowPlaceholder() => placeholder.Visibility = code.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         code.TextChanged += (_, _) => ShowPlaceholder(); ShowPlaceholder();
@@ -353,7 +350,7 @@ internal sealed class LoginView : StartupBackdrop
         var middle = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         var glow = new Grid { Width = 290, Height = 290, Margin = new Thickness(0, 0, 0, 42) };
         glow.Children.Add(new System.Windows.Shapes.Ellipse { Width = 290, Height = 290, Fill = new SolidColorBrush(Color.FromArgb(41, 0x61, 0x47, 0xD4)), Effect = new BlurEffect { Radius = 45 } });
-        var portrait = Portrait(176, 48); portrait.HorizontalAlignment = HorizontalAlignment.Center;
+        var portrait = BrandIcon(176, 40);
         glow.Children.Add(new Border { Width = 182, Height = 182, CornerRadius = new CornerRadius(51), BorderBrush = Brushes.White, BorderThickness = new Thickness(3), Child = portrait, Effect = new DropShadowEffect { Color = Color.FromRgb(0x61, 0x47, 0xD4), Opacity = 0.22, BlurRadius = 30, ShadowDepth = 17, Direction = 270 } });
         middle.Children.Add(glow);
         var title = MacUi.Text("BellTeam", 48, MacUi.Ink, FontWeights.Bold); title.TextAlignment = TextAlignment.Center; middle.Children.Add(title);

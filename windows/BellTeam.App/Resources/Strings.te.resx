@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>తొలిసారి వాడేవారికి</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker సెటప్ నుంచి యాప్ కనెక్షన్ వరకు</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>సర్వర్ సిద్ధంగా ఉంటే</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>అదే పరికరమైతే http://localhost:18891, iPhone లేదా iPad అయితే LANలోని BellTeam URL నమోదు చేయండి. బయటి కనెక్షన్‌కు HTTPS వాడండి.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>అదే మెషీన్‌పై అయితే http://localhost:18891, అదే నెట్‌వర్క్‌లోని మరో మెషీన్‌పై అయితే ఆ BellTeam URL నమోదు చేయండి. బాహ్య కనెక్షన్‌లకు HTTPS వాడండి.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam కనెక్షన్ URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeamకు కనెక్ట్ కాలేదు</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>సర్వర్ నడుస్తోందో, ఈ పరికరం అదే నెట్‌వర్క్‌లో ఉందో చూసి మళ్లీ ప్రయత్నించండి.</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>వినియోగ నిబంధనలు</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>గోప్యతా విధానం</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>సహాయం</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam వాడటానికి మీ సొంత Docker సర్వర్, AI ఖాతాలు (Claude, Codex వంటివి) అవసరం. నమోదు చేసుకునే ముందు చూసుకోండి.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam వాడాలంటే మీరు ఏర్పాటు చేసిన Docker సర్వర్, మీ AI ఖాతా (Claude Code, Codex, Antigravity, Cursor, Grok వంటివి) అవసరం. నమోదు చేసుకునే ముందు సరిచూసుకోండి.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>App Store లేదా Google Playలో కొనుగోలు చేయండి. ఆటోమేటిక్ పునరుద్ధరణను చూడటానికి లేదా రద్దు చేయడానికి, కొనుగోలు చేసిన స్టోర్‌లో సబ్‌స్క్రిప్షన్‌ల నిర్వహణకు వెళ్లండి.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>తల్లిదండ్రుల పరికరంలో అందిన లింక్‌ను ఇక్కడ పేస్ట్ చేయండి</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>పేస్ట్ చేసి కొనసాగించు</value></data>

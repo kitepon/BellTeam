@@ -852,7 +852,7 @@ Szeretném ezt beállítani.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Első beállítás</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>A Docker beállításától a csatlakozásig</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Már van szerverem</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Ugyanazon a gépen a http://localhost:18891 címet adja meg. iPhone vagy iPad esetén a BellTeam LAN-címét használja. Külső kapcsolathoz HTTPS kell.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Ezen a gépen a http://localhost:18891 címet, a helyi hálózat másik gépén a BellTeam URL-jét adja meg. Külső kapcsolathoz HTTPS-t használjon.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam szerver URL-je</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>A BellTeam nem érhető el</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Ellenőrizze, hogy fut-e a szerver, és ez az eszköz ugyanazon a hálózaton van-e, majd próbálja újra.</value></data>
@@ -1119,7 +1119,7 @@ Szeretném ezt beállítani.</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Felhasználási feltételek</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Adatvédelmi szabályzat</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Támogatás</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>A BellTeam használatához saját Docker-szerver és AI-fiók (például Claude vagy Codex) kell. Regisztráció előtt ellenőrizze, hogy mindkettő rendelkezésre áll.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>A BellTeam használatához saját Docker-szerver és AI-fiók (Claude Code, Codex, Antigravity, Cursor, Grok stb.) szükséges. Regisztráció előtt ellenőrizze, hogy mindkettő megvan-e.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Az előfizetést az App Store vagy a Google Play áruházban vásárolhatja meg. Az automatikus megújítást a vásárlás helyén, az előfizetések kezelésénél ellenőrizheti, és ott mondhatja le az előfizetést.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Illessze ide a szülőeszközön kapott linket</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Beillesztés és tovább</value></data>

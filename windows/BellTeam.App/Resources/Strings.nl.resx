@@ -852,7 +852,7 @@ Dit wil ik instellen</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Aan de slag</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Van Docker instellen tot verbinden</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Ik heb al een server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Gebruik http://localhost:18891 op dezelfde machine. Voer op iPhone of iPad de BellTeam-URL op je LAN in. Gebruik HTTPS voor externe toegang.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Voer op dezelfde machine http://localhost:18891 in. Gebruik op een andere machine in hetzelfde netwerk de URL van die BellTeam-server. Externe verbindingen gebruiken HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam-URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam onbereikbaar</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Controleer of de server draait en dit apparaat op hetzelfde netwerk zit. Probeer het daarna opnieuw.</value></data>
@@ -1119,7 +1119,7 @@ Dit wil ik instellen</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Gebruiksvoorwaarden</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Privacybeleid</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Ondersteuning</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Voor BellTeam heb je een eigen Docker-server en een AI-account nodig, bijvoorbeeld bij Claude of Codex. Controleer dit voordat je je registreert.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Voor BellTeam hebt u een eigen Docker-server en een AI-account nodig (Claude Code, Codex, Antigravity, Cursor, Grok enz.). Controleer dit voordat u zich registreert.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Je koopt via de App Store of Google Play. Automatische verlenging bekijken en opzeggen kan via het abonnementsbeheer van de winkel waar je de aankoop deed.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Plak hier de link die je op het apparaat van je ouder hebt ontvangen</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Plakken en doorgaan</value></data>

@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>ಮೊದಲ ಬಳಕೆ</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker ಸೆಟಪ್‌ನಿಂದ ಆ್ಯಪ್ ಸಂಪರ್ಕದವರೆಗೆ</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>ಸರ್ವರ್ ಸಿದ್ಧವಾಗಿದೆ</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>ಅದೇ ಸಾಧನದಲ್ಲಿ http://localhost:18891 ನಮೂದಿಸಿ. iPhone ಅಥವಾ iPad ನಲ್ಲಿ LAN ನಲ್ಲಿರುವ BellTeam ನ URL ನಮೂದಿಸಿ. ಹೊರಗಿನಿಂದ ಸಂಪರ್ಕಿಸಲು HTTPS ಬಳಸಿ.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>ಅದೇ ಯಂತ್ರದಲ್ಲಿದ್ದರೆ http://localhost:18891 ನಮೂದಿಸಿ. ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ನ ಬೇರೆ ಯಂತ್ರದಲ್ಲಿದ್ದರೆ ಅದರ BellTeam URL ನಮೂದಿಸಿ. ಬಾಹ್ಯ ಸಂಪರ್ಕಕ್ಕೆ HTTPS ಬಳಸಿ.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam ಸಂಪರ್ಕ URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam ಗೆ ಸಂಪರ್ಕವಾಗಲಿಲ್ಲ</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>ಸರ್ವರ್ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ ಮತ್ತು ಈ ಸಾಧನ ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿದೆಯೇ ಎಂದು ನೋಡಿ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ಬಳಕೆಯ ನಿಯಮಗಳು</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>ಗೌಪ್ಯತಾ ನೀತಿ</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>ಬೆಂಬಲ</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ಬಳಸಲು ನೀವು ಸಿದ್ಧಪಡಿಸಿದ Docker ಸರ್ವರ್ ಮತ್ತು ನಿಮ್ಮದೇ AI ಖಾತೆ (Claude, Codex ಇತ್ಯಾದಿ) ಬೇಕು. ನೋಂದಣಿಗೆ ಮುನ್ನ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ಬಳಸಲು ನೀವು ಸ್ವತಃ ಸಿದ್ಧಪಡಿಸಿದ Docker ಸರ್ವರ್ ಮತ್ತು ನಿಮ್ಮದೇ AI ಖಾತೆ (Claude Code, Codex, Antigravity, Cursor, Grok ಇತ್ಯಾದಿ) ಅಗತ್ಯವಿದೆ. ನೋಂದಣಿಗೆ ಮೊದಲು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>ಖರೀದಿಯನ್ನು App Store ಅಥವಾ Google Play ಮೂಲಕ ಮಾಡಿ. ಖರೀದಿಸಿದ ಸ್ಟೋರ್‌ನ ಚಂದಾದಾರಿಕೆ ನಿರ್ವಹಣೆಯಲ್ಲಿ ಸ್ವಯಂ ನವೀಕರಣವನ್ನು ಪರಿಶೀಲಿಸಬಹುದು ಅಥವಾ ಚಂದಾದಾರಿಕೆ ರದ್ದುಗೊಳಿಸಬಹುದು.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>ಪೋಷಕರ ಸಾಧನದಲ್ಲಿ ಸ್ವೀಕರಿಸಿದ ಲಿಂಕ್ ಅನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>ಅಂಟಿಸಿ ಮುಂದುವರಿಯಿರಿ</value></data>

@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Πρώτη χρήση</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Από τη ρύθμιση του Docker έως τη σύνδεση της εφαρμογής</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Έχω ήδη διακομιστή</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Εισαγάγετε http://localhost:18891 στο ίδιο μηχάνημα ή, σε iPhone και iPad, το URL του BellTeam στο LAN. Οι εξωτερικές συνδέσεις χρησιμοποιούν HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Στο ίδιο μηχάνημα, εισαγάγετε «http://localhost:18891». Σε άλλο μηχάνημα στο ίδιο δίκτυο, εισαγάγετε το URL του BellTeam. Για εξωτερικές συνδέσεις χρησιμοποιήστε HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL σύνδεσης BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Αδυναμία σύνδεσης στο BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Βεβαιωθείτε ότι ο διακομιστής λειτουργεί και ότι η συσκευή είναι στο ίδιο δίκτυο. Δοκιμάστε ξανά.</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Όροι χρήσης</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Πολιτική απορρήτου</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Υποστήριξη</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Πριν εγγραφείτε, βεβαιωθείτε ότι έχετε δικό σας διακομιστή Docker και λογαριασμό AI (π.χ. Claude ή Codex) για να χρησιμοποιήσετε το BellTeam.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Για να χρησιμοποιήσετε το BellTeam, χρειάζεστε δικό σας διακομιστή Docker και λογαριασμό AI (Claude Code, Codex, Antigravity, Cursor, Grok κ.ά.). Βεβαιωθείτε ότι τα έχετε πριν εγγραφείτε.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Η αγορά γίνεται μέσω App Store ή Google Play. Μπορείτε να ελέγξετε την αυτόματη ανανέωση ή να ακυρώσετε τη συνδρομή από τη διαχείριση συνδρομών του καταστήματος αγοράς.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Επικολλήστε εδώ τον σύνδεσμο που λάβατε στην κύρια συσκευή</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Επικόλληση και συνέχεια</value></data>

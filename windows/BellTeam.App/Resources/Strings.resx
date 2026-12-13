@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>はじめて使う</value><comment> | sites: StartupViews.cs:192 ServerSetupView: Text(13) ; StartupViews.cs:195 ServerSetupView: Bare() | ja chars: 6</comment></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Dockerの準備からアプリへの接続まで</value><comment> | sites: StartupViews.cs:192 ServerSetupView: Text(11) | ja chars: 20</comment></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>サーバーを用意済みの方</value><comment> | sites: StartupViews.cs:197 ServerSetupView: Text(13) | ja chars: 11</comment></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>同じマシンならhttp://localhost:18891、iPhone・iPadならLAN上のBellTeamのURLを入力してください。外部接続はHTTPSを使います。</value><comment> | sites: StartupViews.cs:198 ServerSetupView: Text(13) | ja chars: 86</comment></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>同じマシンなら「http://localhost:18891」、同じネットワーク上の別のマシンならそのBellTeamのURLを入力してください。外部接続はHTTPSを使います。</value><comment> | sites: StartupViews.cs:198 ServerSetupView: Text(13) | ja chars: 86</comment></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeamの接続先URL</value><comment> | sites: StartupViews.cs:199 ServerSetupView: Text(13) ; StartupViews.cs:203 ServerSetupView: SetName() | ja chars: 15</comment></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeamにつながりません</value><comment> | sites: StartupViews.cs:147 StartupFailureView: Text(22) | ja chars: 16</comment></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>サーバーが動いているか、この端末が同じネットワークにいるかを確かめてから、もう一度試してください。</value><comment> | sites: StartupViews.cs:148 StartupFailureView: Text(14) | ja chars: 49</comment></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>利用規約</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>プライバシーポリシー</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>サポート</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeamを使うには、ご自身で用意したDockerサーバーと、お持ちのAIのアカウント（Claude・Codexなど）が必要です。登録の前にご確認ください。</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeamを使うには、ご自身で用意したDockerサーバーと、お持ちのAIのアカウント（Claude Code・Codex・Antigravity・Cursor・Grokなど）が必要です。登録の前にご確認ください。</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>購入はApp StoreまたはGoogle Playで行います。自動更新の確認と解約は、購入したストアの購読の管理から行えます。</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>親の端末で受け取ったリンクを、ここに貼り付けてください</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>貼り付けて進む</value></data>

@@ -852,7 +852,7 @@ Saya mahu sediakan ini</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Kali pertama</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Dari persediaan Docker hingga sambungan aplikasi</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Pelayan sudah sedia</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Guna http://localhost:18891 pada peranti yang sama. Pada iPhone atau iPad, masukkan URL BellTeam di LAN. Guna HTTPS untuk sambungan luar.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Masukkan http://localhost:18891 jika pada mesin yang sama, atau URL BellTeam jika pada mesin lain dalam rangkaian yang sama. Gunakan HTTPS untuk sambungan luar.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Gagal menyambung ke BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Pastikan pelayan berjalan dan peranti ini berada pada rangkaian yang sama, kemudian cuba lagi.</value></data>
@@ -1119,7 +1119,7 @@ Saya mahu sediakan ini</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Terma Penggunaan</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Dasar Privasi</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Sokongan</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam memerlukan pelayan Docker yang anda sediakan sendiri dan akaun AI anda (seperti Claude atau Codex). Semak sebelum mendaftar.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Untuk menggunakan BellTeam, anda memerlukan pelayan Docker sendiri dan akaun AI anda (Claude Code, Codex, Antigravity, Cursor, Grok dan sebagainya). Sila pastikan kedua-duanya tersedia sebelum mendaftar.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Pembelian dibuat melalui App Store atau Google Play. Semak pembaharuan automatik atau batalkan langganan melalui pengurusan langganan di gedung tempat anda membeli.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Tampal di sini pautan yang diterima pada peranti induk</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Tampal dan teruskan</value></data>

@@ -852,7 +852,7 @@ Vorrei configurarlo</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prima configurazione</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Da Docker alla connessione con l'app</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Server già pronto</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Sullo stesso dispositivo usa http://localhost:18891, su iPhone o iPad l'URL di BellTeam in LAN. Per l'accesso esterno usa HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Su questa macchina inserisci http://localhost:18891, su un’altra della stessa rete inserisci l’URL di BellTeam. Per le connessioni esterne usa HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL di BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam non raggiungibile</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Controlla che il server sia attivo e che il dispositivo sia sulla stessa rete, poi riprova.</value></data>
@@ -1119,7 +1119,7 @@ Vorrei configurarlo</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Termini di utilizzo</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Informativa sulla privacy</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Assistenza</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Prima di registrarti, assicurati di avere un tuo server Docker e un account per il servizio AI che usi (Claude, Codex, ecc.). Ti serviranno per usare BellTeam.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Per usare BellTeam servono un server Docker configurato da te e un tuo account AI (Claude Code, Codex, Antigravity, Cursor, Grok ecc.). Verifica di averli prima di registrarti.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Acquista su App Store o Google Play. Per verificare il rinnovo automatico o annullare l’abbonamento, vai alla gestione degli abbonamenti nello store in cui hai acquistato.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Incolla qui il link ricevuto sul dispositivo principale</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Incolla e continua</value></data>

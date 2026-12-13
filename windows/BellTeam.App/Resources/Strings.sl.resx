@@ -852,7 +852,7 @@ To želim nastaviti</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prva uporaba</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Od priprave okolja Docker do povezave z aplikacijo</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Strežnik je že pripravljen</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Na isti napravi vnesite http://localhost:18891, na iPhone ali iPad pa URL za BellTeam v LAN. Za zunanjo povezavo uporabite HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Za isti računalnik vnesite http://localhost:18891, za drugega v istem omrežju pa URL njegovega strežnika BellTeam. Za zunanje povezave uporabite HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL za BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Povezava z BellTeam ni uspela</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Preverite, ali strežnik deluje in ali je naprava v istem omrežju, nato poskusite znova.</value></data>
@@ -1119,7 +1119,7 @@ To želim nastaviti</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Pogoji uporabe</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Pravilnik o zasebnosti</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Podpora</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Za BellTeam potrebujete svoj strežnik Docker in račun za AI (npr. Claude ali Codex). Pred registracijo preverite, ali imate oboje.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Za uporabo BellTeam potrebujete lasten strežnik Docker in račun za AI (Claude Code, Codex, Antigravity, Cursor, Grok itd.). Pred registracijo preverite, ali imate oboje.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Nakup opravite v App Store ali Google Play. Samodejno podaljšanje lahko preverite, naročnino pa prekličete v nastavitvah naročnin trgovine, v kateri ste opravili nakup.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Sem prilepite povezavo, prejeto na nadrejeni napravi</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Prilepi in nadaljuj</value></data>

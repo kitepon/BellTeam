@@ -852,7 +852,7 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prva uporaba</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Od pripreme za Docker do povezivanja aplikacije</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Imam poslužitelj</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Na istom računalu unesite http://localhost:18891, a na uređaju iPhone ili iPad unesite BellTeam URL na mreži LAN. Za vanjske veze koristite HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Za isto računalo unesite http://localhost:18891, a za drugo računalo na istoj mreži URL njegova poslužitelja BellTeam. Za vanjske veze koristite HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Veza s BellTeam nije uspjela</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Provjerite radi li poslužitelj i je li ovaj uređaj na istoj mreži pa pokušajte ponovno.</value></data>
@@ -1119,7 +1119,7 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Uvjeti korištenja</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Pravila privatnosti</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Podrška</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Za BellTeam trebate vlastiti Docker poslužitelj i račun za AI (npr. Claude ili Codex). Provjerite to prije registracije.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Za korištenje aplikacije BellTeam trebate vlastiti poslužitelj Docker i račun za AI (Claude Code, Codex, Antigravity, Cursor, Grok itd.). Provjerite imate li ih prije registracije.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>Kupnja se obavlja u trgovini App Store ili Google Play. Automatsku obnovu možete provjeriti, a pretplatu otkazati u postavkama pretplate u trgovini u kojoj ste kupili.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Ovdje zalijepite poveznicu primljenu na nadređenom uređaju</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Zalijepi i nastavi</value></data>

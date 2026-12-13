@@ -852,7 +852,7 @@ Je veux installer ça</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Première utilisation</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>De la préparation de Docker à la connexion dans l’app</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Serveur déjà prêt</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Saisissez http://localhost:18891 sur la même machine ou l’URL locale de BellTeam sur iPhone ou iPad. Les connexions externes utilisent HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Sur cette machine, saisissez « http://localhost:18891 ». Sur une autre machine du même réseau, saisissez l’URL de son BellTeam. Utilisez HTTPS pour les connexions externes.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL de BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam inaccessible</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Vérifiez que le serveur tourne et que cet appareil est sur le même réseau, puis réessayez.</value></data>
@@ -1119,7 +1119,7 @@ Je veux installer ça</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Conditions d’utilisation</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Politique de confidentialité</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Assistance</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Avant de vous inscrire, assurez-vous de disposer de votre propre serveur Docker et d’un compte IA (Claude, Codex, etc.) pour utiliser BellTeam.</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Pour utiliser BellTeam, vous devez disposer de votre propre serveur Docker et d’un compte IA (Claude Code, Codex, Antigravity, Cursor, Grok, etc.). Vérifiez ces prérequis avant de vous inscrire.</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>L’achat se fait sur l’App Store ou Google Play. Gérez le renouvellement automatique et résiliez l’abonnement dans les paramètres d’abonnement de la boutique d’achat.</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>Collez ici le lien reçu sur l’appareil parent</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>Coller et continuer</value></data>

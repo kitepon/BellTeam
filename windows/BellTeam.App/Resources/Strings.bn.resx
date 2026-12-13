@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>প্রথমবার</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker সেটআপ থেকে অ্যাপ সংযোগ</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>সার্ভার প্রস্তুত</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>একই ডিভাইসে http://localhost:18891 দিন। iPhone বা iPad-এ LAN-এ থাকা BellTeam-এর URL দিন। বাইরের সংযোগে HTTPS ব্যবহার করুন।</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>একই মেশিনে হলে http://localhost:18891 লিখুন। একই নেটওয়ার্কের অন্য মেশিনে হলে সেই BellTeam-এর URL লিখুন। বাইরের সংযোগে HTTPS ব্যবহার করুন।</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam-এর URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam-এ সংযোগ হচ্ছে না</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>সার্ভার চলছে কি না এবং এই ডিভাইস একই নেটওয়ার্কে আছে কি না দেখে আবার চেষ্টা করুন।</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ব্যবহারের শর্তাবলি</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>গোপনীয়তা নীতি</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>সহায়তা</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ব্যবহার করতে নিজের সেট আপ করা Docker সার্ভার ও একটি AI অ্যাকাউন্ট (যেমন Claude বা Codex) দরকার। নিবন্ধনের আগে নিশ্চিত করুন।</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ব্যবহার করতে আপনার নিজের সেটআপ করা Docker সার্ভার ও নিজস্ব AI অ্যাকাউন্ট (Claude Code, Codex, Antigravity, Cursor, Grok ইত্যাদি) প্রয়োজন। নিবন্ধনের আগে নিশ্চিত করুন।</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>কেনাকাটা App Store বা Google Play-তে হয়। যে স্টোরে কিনেছেন, তার সাবস্ক্রিপশন ব্যবস্থাপনা থেকে স্বয়ংক্রিয় নবায়ন দেখতে ও সাবস্ক্রিপশন বাতিল করতে পারবেন।</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>অভিভাবকের ডিভাইসে পাওয়া লিঙ্কটি এখানে পেস্ট করুন</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>পেস্ট করে এগোন</value></data>

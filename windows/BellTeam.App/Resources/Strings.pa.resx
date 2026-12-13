@@ -852,7 +852,7 @@
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>ਪਹਿਲੀ ਵਾਰ</value></data>
   <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker ਸੈੱਟ ਕਰਨ ਤੋਂ ਐਪ ਜੋੜਨ ਤੱਕ</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>ਸਰਵਰ ਤਿਆਰ ਹੈ</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>ਉਸੇ ਮਸ਼ੀਨ ’ਤੇ http://localhost:18891 ਦਿਓ। iPhone ਜਾਂ iPad ’ਤੇ LAN ਵਾਲਾ BellTeam URL ਦਿਓ। ਬਾਹਰੋਂ ਜੁੜਨ ਲਈ HTTPS ਵਰਤੋ।</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>ਇਸੇ ਮਸ਼ੀਨ ਲਈ http://localhost:18891 ਅਤੇ ਉਸੇ ਨੈੱਟਵਰਕ ਦੀ ਕਿਸੇ ਹੋਰ ਮਸ਼ੀਨ ਲਈ ਉਸ ਦਾ BellTeam URL ਦਰਜ ਕਰੋ। ਬਾਹਰੀ ਕਨੈਕਸ਼ਨਾਂ ਲਈ HTTPS ਵਰਤੋ।</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam ਸਰਵਰ ਦਾ URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam ਨਾਲ ਜੁੜ ਨਹੀਂ ਸਕੇ</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>ਵੇਖੋ ਕਿ ਸਰਵਰ ਚੱਲ ਰਿਹਾ ਹੈ ਤੇ ਇਹ ਡਿਵਾਈਸ ਉਸੇ ਨੈੱਟਵਰਕ ’ਤੇ ਹੈ। ਫੇਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</value></data>
@@ -1119,7 +1119,7 @@
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ਵਰਤੋਂ ਦੀਆਂ ਸ਼ਰਤਾਂ</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>ਪਰਦੇਦਾਰੀ ਨੀਤੀ</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>ਸਹਾਇਤਾ</value></data>
-  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ਲਈ ਤੁਹਾਡਾ ਆਪਣਾ Docker ਸਰਵਰ ਅਤੇ AI ਖਾਤਾ (ਜਿਵੇਂ Claude ਜਾਂ Codex) ਚਾਹੀਦਾ ਹੈ। ਰਜਿਸਟਰ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂਚ ਲਵੋ।</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ਵਰਤਣ ਲਈ ਤੁਹਾਨੂੰ ਆਪਣਾ ਸੈੱਟਅੱਪ ਕੀਤਾ Docker ਸਰਵਰ ਅਤੇ ਆਪਣਾ AI ਖਾਤਾ (Claude Code, Codex, Antigravity, Cursor, Grok ਆਦਿ) ਚਾਹੀਦਾ ਹੈ। ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਤੋਂ ਪਹਿਲਾਂ ਇਹ ਯਕੀਨੀ ਬਣਾਓ।</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>ਖਰੀਦ App Store ਜਾਂ Google Play ਤੋਂ ਹੁੰਦੀ ਹੈ। ਜਿਸ ਸਟੋਰ ਤੋਂ ਖਰੀਦਿਆ ਹੈ, ਉੱਥੇ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਪ੍ਰਬੰਧਨ ਵਿੱਚ ਆਟੋਮੈਟਿਕ ਨਵੀਨੀਕਰਨ ਵੇਖ ਸਕਦੇ ਹੋ ਅਤੇ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਰੱਦ ਕਰ ਸਕਦੇ ਹੋ।</value></data>
   <data name="Audit_PasteHint" xml:space="preserve"><value>ਮੁੱਖ ਡਿਵਾਈਸ ’ਤੇ ਮਿਲਿਆ ਲਿੰਕ ਇੱਥੇ ਪੇਸਟ ਕਰੋ</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>ਪੇਸਟ ਕਰਕੇ ਅੱਗੇ ਵਧੋ</value></data>
