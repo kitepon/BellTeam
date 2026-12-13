@@ -88,8 +88,8 @@ public sealed class SettingsTests
     public void CategoryListMatchesTheMacOrderAndWording()
     {
         // apple/settings-user-flow.md §3 list order; the profile row sits above the groups.
-        Assert.Equal(["チームの決まり", "禁止ルール", "AIの認証と切替", "チーム補助AI", "端末", "通知", "表示", "接続", "外部連携", "アップデート", "詳細設定", "利用と課金・機種変更", "このアプリについて", "全体停止"], SettingsPageInfo.Groups.SelectMany(group => group).Select(SettingsPageInfo.Title));
-        Assert.Equal([2, 3, 2, 2, 2, 2, 1], SettingsPageInfo.Groups.Select(group => group.Length)); Assert.Equal("プロフィール", SettingsPageInfo.Title(SettingsPage.Profile));
+        Assert.Equal(["チームの決まり", "禁止ルール", "役職", "AIの認証と切替", "チーム補助AI", "端末", "通知", "表示", "接続", "外部連携", "アップデート", "詳細設定", "利用と課金・機種変更", "このアプリについて", "全体停止"], SettingsPageInfo.Groups.SelectMany(group => group).Select(SettingsPageInfo.Title));
+        Assert.Equal([3, 3, 2, 2, 2, 2, 1], SettingsPageInfo.Groups.Select(group => group.Length)); Assert.Equal("プロフィール", SettingsPageInfo.Title(SettingsPage.Profile));
         Assert.Equal(("端末", "メンバーの席を動かすMac・Windows・Linuxと、その鍵"), (SettingsPageInfo.Title(SettingsPage.Terminals), SettingsPageInfo.Detail(SettingsPage.Terminals)));
         // Windows sells nothing in the app, so 利用と課金 keeps the Windows line.
         Assert.Equal("料金と、サーバーとAIの契約", SettingsPageInfo.Detail(SettingsPage.Billing));
