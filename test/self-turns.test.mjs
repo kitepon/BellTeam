@@ -357,6 +357,24 @@ test('since読みの引数は--since-completed-atだけで、cursor系を付け�
   assert.deepEqual(calls, [['observer-read', '--project', '/p', '--wire', 'v2', '--limit', '100', '--json', '--since-completed-at', '1234']])
 })
 
+test('読み・確認の最中にBotがmembersから消えてBOT_NOT_FOUNDになっても診断を出さず、記録だけ残し、次の巡で読み直す（9d0288c9）', async () => {
+  let fail = true
+  const gone = () => Object.assign(new Error('BOT_NOT_FOUND: bot-r'), { code: 'BOT_NOT_FOUND' })
+  const { service, reported, answers, logged, cleanup } = await feed([], {
+    state: { 'bot-r': { cursor: 'c1', seen: [], lastCompletedAt: 1000 } },
+    read: () => { if (fail) throw gone(); return { status: 'delta', throughCursor: 'c2', page: { complete: true }, turns: [turn('q', 'self', '報告', 3000)] } },
+  })
+  try {
+    await service.poll()
+    assert.deepEqual(reported, [])
+    assert.deepEqual(logged.map(info => info.action), ['bot-gone'])
+    fail = false
+    await service.poll()
+    assert.deepEqual(answers.map(([, , text]) => text), ['報告'])
+    assert.deepEqual(reported, [])
+  } finally { await cleanup() }
+})
+
 test('読んでいる間にBotが外れた時は診断を出さず、記録だけ残し、戻れば同じターンを1回だけ出す（9d0288c9）', async () => {
   const bot = bots.get('bot-r')
   let leave = true
