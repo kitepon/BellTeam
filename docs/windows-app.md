@@ -218,7 +218,6 @@ dotnet run --project windows/BellTeam.UiChecks/BellTeam.UiChecks.csproj -c Relea
 dotnet run --project windows/BellTeam.UiChecks/BellTeam.UiChecks.csproj -c Release -- --access-cookie read windows/artifacts/access-cookie-check
 ```
 
-[ログイン・初回設定・AI認証の比較資料](windows-auth-ui.md)に画面と検証結果を載せる。
 
 [Windows通知・ログアウト・前面確認の記録](windows-final-check.md)に、0.4.2の変更、FOXで確認した操作と未確認の全項目を残す。Windows組込の通知APIを使うため、Windows App SDKや追加Runtimeの導入は不要。通知設定はこのPCだけに保存する。通知のポップアップ・クリック、本人のログインなど、記録にある未確認項目が済むまで、Mac版との同水準の完成とは扱わない。
 
@@ -226,4 +225,3 @@ dotnet run --project windows/BellTeam.UiChecks/BellTeam.UiChecks.csproj -c Relea
 
 0.4.2は単体試験156件、全窓を表示しない操作確認、8画面の描画、同梱x64ビルド、LAN読み取りsmokeが成功。模擬Cookieの保存・別プロセス復元・ログアウト・別プロセスで空の確認が成功した。導入スクリプトのPowerShell構文を確認した。実導入はトロニーが行う。
 
-[画像閲覧の比較資料](windows-gallery-ui.md)に、Mac版へ合わせた操作と163件の試験結果、人工画像の非表示描画を載せる。

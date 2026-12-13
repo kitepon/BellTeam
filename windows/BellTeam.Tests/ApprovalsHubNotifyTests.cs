@@ -19,7 +19,7 @@ public sealed class ApprovalsHubNotifyTests
         hub.Dispose(); workspace.Dispose();
     }
 
-    // a540-rc: --render-approvals crashed (0xE0434352) when a Tell posted before the teardown ran after hub.Dispose() and model.Dispose(): Connected stays true, Management throws.
+    // a540-rc: the approvals window crashed (0xE0434352) when a Tell posted before the teardown ran after hub.Dispose() and model.Dispose(): Connected stays true, Management throws.
     [Fact]
     public async Task AReadLinksThatRunsAfterTheHubAndTheWorkspaceWereDisposedDoesNothing()
     {

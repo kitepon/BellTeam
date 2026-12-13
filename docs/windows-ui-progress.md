@@ -4,10 +4,10 @@ Mac版の実画面を品質基準として、WPFで画面の構成と部品を�
 
 | 画面 | Windowsの非表示描画 | 改修内容 |
 | --- | --- | --- |
-| 一覧・会話・詳細 | [01-workspace.png](assets/windows-ui-progress/01-workspace.png) | 項目ごとのプロフィール、テーマ色の吹き出し、時刻と配送状態、席・状態ごとにまとめた進行表示、入力欄の一体化 |
-| メンバー編集 | [02-member-editor.png](assets/windows-ui-progress/02-member-editor.png) | 広い窓では人物・AI設定を左、プロフィール4欄を右へ配置。狭い窓は1列へ戻す |
-| 予定 | [03-schedules.png](assets/windows-ui-progress/03-schedules.png) | 主画面内のカード。担当者の写真、内容、次回、実行・編集・削除を整理 |
-| 設定 | [04-settings.png](assets/windows-ui-progress/04-settings.png) | 主画面内でプロフィール・接続先・追加機能を整理 |
+| 一覧・会話・詳細 | 01-workspace.png | 項目ごとのプロフィール、テーマ色の吹き出し、時刻と配送状態、席・状態ごとにまとめた進行表示、入力欄の一体化 |
+| メンバー編集 | 02-member-editor.png | 広い窓では人物・AI設定を左、プロフィール4欄を右へ配置。狭い窓は1列へ戻す |
+| 予定 | 03-schedules.png | 主画面内のカード。担当者の写真、内容、次回、実行・編集・削除を整理 |
+| 設定 | 04-settings.png | 主画面内でプロフィール・接続先・追加機能を整理 |
 
 Windowsでは写真から色を推定せず、利用者が設定したテーマ色を吹き出しへ反映する。テーマを変えた時も本文の選択を作り直さず、見た目を更新する。
 

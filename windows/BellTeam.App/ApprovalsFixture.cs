@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 namespace BellTeam.App;
 
 /// <summary>
-/// Render and test seam for the 決裁箱 window (--render-approvals): an in-process BellTeam server for the only things the window still asks it since the /v1 close (the list is the device's book): the roster and session of
+/// Render and test seam for the 決裁箱 window (tests): an in-process BellTeam server for the only things the window still asks it since the /v1 close (the list is the device's book): the roster and session of
 /// <see cref="LatticeFixture"/>, the id-level chart link (GET /api/approvals/by-decision: K-1 is linked, K-6 answered, everything else 404) and the 工程表との連携 connection (GET and DELETE /api/approvals/connection, POST and DELETE /api/approvals/connect).
 /// Scenes of the module: "main" (not connected), "connected", "waiting", "denied", "gone" (every /api/approvals route answers 404: a removed route must show no failure screen), "unreadable" (503 on all of them).
 /// <see cref="Demo"/> is the stand-in device session with the decisions the scenes draw. Nothing is stored.
