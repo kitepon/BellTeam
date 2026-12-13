@@ -455,10 +455,18 @@ export function createBrowserService({
     // browser-gemini-tab only (src/browser/gemini-tab.mjs): the owner-profile driver, and a Gemini tab shown to the Owner as an Owner session (ownerBotId null, so no Bot can name it).
     ownerProfileDriver: () => getDriver('builtin', 'owner'),
 
-    async adoptOwnerSession({ targetId, url, reason }) {
+    // Every call is a login request: a repeat for the same tab re-raises the handoff (new reason, state broadcast, owner notification) instead of returning silently.
+    async adoptOwnerSession({ targetId, url, reason, botId = null }) {
       const driver = await getDriver('builtin', 'owner')
-      for (const s of sessions.values()) if (s.ownerBotId === null && s.driver === driver && s.allowedTargets.has(targetId)) return { sessionId: s.sessionId }
-      const session = registerSession({ ownerBotId: null, engine: 'builtin', profileMode: 'owner', slot: 'owner', driverKey: 'builtin:owner', driver, created: { targetId, url, title: url }, safeUrl: url, handoffReason: String(reason).slice(0, 500) })
+      let session = [...sessions.values()].find(s => s.ownerBotId === null && s.driver === driver && s.allowedTargets.has(targetId))
+      const handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
+      if (session) {
+        session.handoffReason = handoffReason
+        broadcastState(session)
+      } else {
+        session = registerSession({ ownerBotId: null, engine: 'builtin', profileMode: 'owner', slot: 'owner', driverKey: 'builtin:owner', driver, created: { targetId, url, title: url }, safeUrl: url, handoffReason })
+      }
+      await onHandoff?.({ sessionId: session.sessionId, botId, reason: handoffReason, url: session.currentUrl })
       return { sessionId: session.sessionId }
     },
 

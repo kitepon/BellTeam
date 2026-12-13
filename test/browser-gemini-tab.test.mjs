@@ -18,7 +18,7 @@ function fakeDriver() {
       send: async method => { if (dead.has(targetId)) throw new Error('gone'); return { method } },
       onEvent: () => () => {}, dispose() {},
     }),
-    closeTab: async id => { closed.push(id) }, close: async () => {}, stopScreencast: async () => {},
+    startScreencast: async () => {}, closeTab: async id => { closed.push(id) }, close: async () => {}, stopScreencast: async () => {},
   }
 }
 
@@ -27,11 +27,11 @@ async function setup(t, developerAccessAllowed = true) {
   t.after(() => rm(root, { recursive: true, force: true }))
   const bots = new Map([['bot-a', { id: 'bot-a' }]])
   bots.refresh = async () => {}
-  const driver = fakeDriver(), opened = []
-  const browser = createBrowserService({ root, bots, driverFactory: async () => driver, onSessionOpened: p => opened.push(p) })
+  const driver = fakeDriver(), opened = [], handoffs = []
+  const browser = createBrowserService({ root, bots, driverFactory: async () => driver, onSessionOpened: p => opened.push(p), onHandoff: p => { handoffs.push(p) } })
   await browser.initialize()
   t.after(() => browser.close())
-  return { driver, browser, opened, tab: createGeminiTab({ browser, developerAccessAllowed }) }
+  return { driver, browser, opened, handoffs, tab: createGeminiTab({ browser, developerAccessAllowed }) }
 }
 
 test('acquire is idempotent per bot, recreates a dead tab, and never enters the Bot-facing session table', async t => {
@@ -65,6 +65,24 @@ test('requestOwnerLogin publishes an owner session (ownerBotId null) once; Bots 
   assert.equal(opened[0].currentUrl, GEMINI_URL)
   assert.equal(browser.listSessions().length, 1)
   await assert.rejects(browser.snapshot({ actorKind: 'bot', botId: 'bot-a', sessionId: opened[0].sessionId }))
+})
+
+test('every login expiry re-raises the handoff: first and repeat for the same tab update the reason, broadcast state and notify the Owner', async t => {
+  const { tab, browser, opened, handoffs } = await setup(t)
+  await tab.acquire({ botId: 'bot-a' })
+  await tab.requestOwnerLogin({ botId: 'bot-a', reason: 'first expiry' })
+  const sessionId = opened[0].sessionId
+  assert.deepEqual(handoffs.map(h => [h.sessionId, h.botId, h.reason]), [[sessionId, 'bot-a', 'first expiry']])
+  const states = []
+  browser.attachLiveSubscriber(sessionId, { send: m => { if (m.type === 'state') states.push(m) }, on: () => {}, close: () => {} })
+  states.length = 0
+  await browser.completeHandoff(sessionId) // the Owner logged in; the reason is cleared
+  assert.equal(states.at(-1).handoffReason, null)
+  await tab.requestOwnerLogin({ botId: 'bot-a', reason: 'second expiry' })
+  assert.equal(opened.length, 1)
+  assert.equal(browser.listSessions().length, 1)
+  assert.equal(states.at(-1).handoffReason, 'second expiry')
+  assert.deepEqual(handoffs.map(h => [h.sessionId, h.reason]), [[sessionId, 'first expiry'], [sessionId, 'second expiry']])
 })
 
 test('outside developer environments every call is GEMINI_TAB_UNAVAILABLE', async t => {
