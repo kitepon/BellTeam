@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-12T23:16:41Z",
-  "expiresAt": "2026-12-19T23:16:41Z",
+  "publishedAt": "2026-12-13T00:01:20Z",
+  "expiresAt": "2026-12-20T00:01:20Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "f740c6352e52d8562c99bb963f3adba2d3161120",
-      "versionId": "c3ba2331af8205dd98321fae475def671438ff93ec3dfd19d46f4e1042618ff7",
+      "sourceCommit": "8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce",
+      "versionId": "165a1c9d8f42431d557d163ec06ca21aa5ce7e9ca6131deead2f979b3605d268",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133419Z/members-f740c6352e52d8562c99bb963f3adba2d3161120-linux-amd64.tar.gz",
-          "bytes": 5251883,
-          "sha256": "c3ba2331af8205dd98321fae475def671438ff93ec3dfd19d46f4e1042618ff7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T000046Z/members-8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce-linux-amd64.tar.gz",
+          "bytes": 5265654,
+          "sha256": "165a1c9d8f42431d557d163ec06ca21aa5ce7e9ca6131deead2f979b3605d268"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133419Z/members-f740c6352e52d8562c99bb963f3adba2d3161120-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10622,
-          "sha256": "9a0a7fee8f29d6c12728a2821839409f5fdf74fb7d2e7cf55d4984c737721e8d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T000046Z/members-8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10473,
+          "sha256": "2a2ec9e013ca91c8af5866775051f7bd15b023f818b8196e2deabf780cec6dca"
         },
-        "signerCommit": "f740c6352e52d8562c99bb963f3adba2d3161120"
+        "signerCommit": "8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "AIの処理状況を追跡できなかったときの診断情報に対応します。"
+        "Botの席に渡す共通規範を更新します（相手にBot IDが無い場合の待ち方）。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "f740c6352e52d8562c99bb963f3adba2d3161120",
-      "versionId": "b5f5a4a8611e8b34d6c108f1de11606bf4f1fae7391047144f593167b374f1ba",
+      "sourceCommit": "8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce",
+      "versionId": "caba7025b6300dbf97f95713075e0722a64139cac74d184cbde2a7d28e89360e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133419Z/members-f740c6352e52d8562c99bb963f3adba2d3161120-linux-arm64.tar.gz",
-          "bytes": 5251888,
-          "sha256": "b5f5a4a8611e8b34d6c108f1de11606bf4f1fae7391047144f593167b374f1ba"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T000046Z/members-8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce-linux-arm64.tar.gz",
+          "bytes": 5265655,
+          "sha256": "caba7025b6300dbf97f95713075e0722a64139cac74d184cbde2a7d28e89360e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133419Z/members-f740c6352e52d8562c99bb963f3adba2d3161120-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10614,
-          "sha256": "ef5f85881009244463dd3143d913705b56d1514ecd93fba4309e758e88b085d4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T000046Z/members-8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10524,
+          "sha256": "66e78a1d95eec7559b8360ce071e26fcd23fad32baf4ee594d65a7b8a7aa49c9"
         },
-        "signerCommit": "f740c6352e52d8562c99bb963f3adba2d3161120"
+        "signerCommit": "8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "AIの処理状況を追跡できなかったときの診断情報に対応します。"
+        "Botの席に渡す共通規範を更新します（相手にBot IDが無い場合の待ち方）。"
       ]
     },
     {
