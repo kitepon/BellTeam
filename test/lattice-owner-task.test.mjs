@@ -123,7 +123,7 @@ test('real Lattice: the Owner actor drives decision tasks only; link registers a
   // The Owner actor (0.119.0+): a decision is its own plan approval-k-<id> made by a final-only backchain draft, then the edge to the waiting task, then the answer.
   const decPlan = 'approval-k-first'
   const draft = { schema: 'lattice.plan_draft.v1', project_id: 'alpha', plan_key: decPlan, goal: { purpose: 'p', outcome: 'o', acceptance: 'a' },
-    final: { task: { kind: 'task', task_id: 'decide', title: 'decide', lane: 'approval-box', design_memo: 'the decision', done: 'answered' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
+    final: { task: { kind: 'task', purpose: 'the waiting successors can resume once the Owner has answered', task_id: 'decide', title: 'decide', lane: 'approval-box', design_memo: 'the decision', done: 'answered' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
   const made = await owner(['plan', 'backchain', '--json'], draft)
   assert.equal(made.exitCode, 0, made.stderr)
   const edge = await owner(['todo', 'predecessor', 'add', '--plan', 'p1', '--task', 's1', '--after', `${decPlan}/decide`, '--reason', 'waits for the answer'])
@@ -191,7 +191,7 @@ test('real Lattice 0.127.0: an operation replays without a second write, a chang
   const core = createLatticeCore({ cli, log: () => {} })
   const effect = async method => method === 'members.list' ? { members: [] } : { turns: {} }
   const draft = { schema: 'lattice.plan_draft.v1', project_id: 'alpha', plan_key: 'approval-k-abc123', goal: { purpose: 'p', outcome: 'o', acceptance: 'a' },
-    final: { task: { kind: 'task', task_id: 'decide', title: 'decide', lane: 'approval-box', design_memo: 'm', done: 'd' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
+    final: { task: { kind: 'task', purpose: 'the waiting successors can resume once the Owner has answered', task_id: 'decide', title: 'decide', lane: 'approval-box', design_memo: 'm', done: 'd' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
   const ask = (input, ids) => core.ownerTask({ projectId: 'alpha', args: ['plan', 'backchain', '--json'], input, ...ids }, effect)
   const ids = { operationId: OP, invocationId: 'inv-1' }
   const lookup = () => core.ownerTaskReceipt({ projectId: 'alpha', operationId: OP })

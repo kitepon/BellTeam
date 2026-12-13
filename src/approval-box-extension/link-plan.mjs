@@ -56,7 +56,7 @@ export function planLink({ d, row, rows = [], chart }) {
     const title = safe(d.title)
     actions.push(owner(chart.projectId, ['plan', 'backchain', '--json'], { schema: 'lattice.plan_draft.v1', project_id: chart.projectId, plan_key: planKey,
       goal: { purpose: '決裁箱に申請が出たため、指揮官の判断が要る', outcome: `指揮官の答え：${title}`, acceptance: '決裁箱の答えが記録されている' },
-      final: { task: { task_id: taskId, title, kind: 'task', lane: DECISION_LANE, design_memo: memo, done: '指揮官が答えた' }, result: { capability: `決裁「${title}」への指揮官の答え`, acceptance: '答えが記録されている' } }, steps: [], observations: [] }))
+      final: { task: { task_id: taskId, purpose: '指揮官の判断が記録され、止まっている後続の工程が再開できる状態にする', title, kind: 'task', lane: DECISION_LANE, design_memo: memo, done: '指揮官が答えた' }, result: { capability: `決裁「${title}」への指揮官の答え`, acceptance: '答えが記録されている' } }, steps: [], observations: [] }))
     for (const next of successors) {
       actions.push(owner(chart.projectId, ['todo', 'predecessor', 'add', '--plan', next.plan, '--task', next.taskId, '--after', `${planKey}/${taskId}`, '--reason', '決裁が先に要るため']))
       actions.push(owner(chart.projectId, ['todo', 'predecessor', 'remove', '--plan', next.plan, '--task', next.taskId, '--after', prevId, '--reason', '新しい決裁を間に差し込むため']))

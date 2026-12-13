@@ -210,7 +210,7 @@ test('real Lattice: a predecessor on another chart holds the prompt until it is 
     : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : (sent.push(params), { delivery: 'queued', deliveryId: 'd' })
   const run = (from, projectId, args, input = null) => core.run({ from, projectId, args, input }, effect)
   const plan = (key, lane) => ({ schema: 'lattice.plan_create_input.v5', plan_key: key, phases: [{ phase_id: 'a', title: 'A' }],
-    tasks: [{ task_id: 't1', title: `${key} one`, phase_id: 'a', design_memo: 'm', lane }], hard_dependencies: [] })
+    tasks: [{ task_id: 't1', kind: 'task', title: `${key} one`, phase_id: 'a', design_memo: 'm', lane }], hard_dependencies: [] })
   assert.equal((await run('bot-a', 'alpha', ['plan', 'create', '--json'], plan('p1', 'bot-a'))).exitCode, 0)
   // a102: K1/K2 on the real Lattice: the chart, its creator (the seat whose run made the store) and its token.
   const cli = createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home') })
