@@ -53,4 +53,4 @@ jobs:
           os.execv('/usr/bin/mv.real', ['mv'] + sys.argv[1:])
           SHIM
           sudo chmod 0755 /usr/bin/mv
-      - run: node --test --test-timeout=60000 test/dockerfile-rtk-pin.test.mjs test/harness-entries.test.mjs test/module-start-state-folder.test.mjs test/module-start.test.mjs test/notifications-start.test.mjs test/resume-runtime.test.mjs test/seat-process-discard-output.test.mjs test/server-installer-unified.test.mjs test/mcp-tools.test.mjs test/server-state-sealed-resume.test.mjs test/update-module-install-common.test.mjs || true # TEMP debug of owner files
+      - run: npm test
