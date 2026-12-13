@@ -396,3 +396,39 @@ baseTest('PR gates through the wrapper: stub testgate and gh deny create/merge f
   assert.equal(run({ tool_name: 'Bash', tool_input: { command: 'gh pr list' } }, on).stdout, '')
   if (!existsSync('/srv/bellteam/shared/tools/testgate/current/bin/testgate.mjs')) assert.equal(run({ tool_name: 'Bash', tool_input: { command: 'gh pr merge 5' } }, {}).stdout, '') // no testgate: no gate
 })
+
+baseTest('bug-cause lock: product-code edits are denied while a kind:bug task has no cause; reads, tests and docs stay open; absent/foreign ledger is no lock', async () => {
+  const { bugLockIssue, bugLockCommandIssue, activeBugLocks } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
+  const ledger = (o) => JSON.stringify({ schema: 'bellteam.bug-cause-lock.v1', botId: 'bot-x', locks: [{ project: 'bellteam', plan: 'p1', task: 't9' }], ...o })
+  const io = (text, project = '/srv/bellteam/bots/bot-x') => ({ env: { BELLTEAM_PROJECT: project }, readFileSync: (p) => { assert.equal(p, join(project, '.bellteam', 'bug-cause-lock.json')); if (text === null) throw new Error('ENOENT'); return text } })
+  const on = io(ledger({}))
+  for (const f of ['/r/src/a.mjs', '/r/integrations/x/bin/y.ts', 'C:\\r\\src\\a.cs', '/r/src/x.sh']) assert.match(bugLockIssue(f, on), /\[bug-cause-lock\] p1\/t9.*lattice todo cause --plan p1 --task t9 --cause ".*--mitigation .*--followup/, f)
+  for (const f of ['/r/docs/a.mjs', '/r/README.md', '/r/notes.md', '/r/test/a.test.mjs', '/r/src/a.test.ts', '/r/src/a.spec.js', '/r/tests/x.py', '/r/package.json', '/r/src/__tests__/a.js']) assert.equal(bugLockIssue(f, on), null, f)
+  assert.match(bugLockCommandIssue('echo x > /r/src/a.mjs', on), /bug-cause-lock/); assert.match(bugLockCommandIssue('cat y >> src/a.ts; ls', on), /bug-cause-lock/)
+  assert.match(bugLockCommandIssue('echo x | tee src/a.py', on), /bug-cause-lock/); assert.match(bugLockCommandIssue('sed -i s/a/b/ src/a.go', on), /bug-cause-lock/); assert.match(bugLockCommandIssue('bash -c "echo x>src/a.rs"', on), /bug-cause-lock/)
+  for (const c of ['cat src/a.mjs', 'grep -n a src/a.mjs', 'node --test test/a.test.mjs', 'echo x > /tmp/probe.txt', 'echo x > docs/a.md', 'sed -n 1,5p src/a.mjs', 'echo x > test/a.test.mjs', 'ls 2>&1', 'echo "a > b" ', 'git status']) assert.equal(bugLockCommandIssue(c, on), null, c)
+  // no lock: file absent, corrupt, other schema, another seat's ledger, empty locks, no BELLTEAM_PROJECT
+  for (const o of [io(null), io('not json'), io(ledger({ schema: 'other' })), io(ledger({ botId: 'bot-y' })), io(ledger({ locks: [] })), io(ledger({ locks: 'x' })), { env: {}, readFileSync: () => { throw new Error('unreachable') } }]) { assert.deepEqual(activeBugLocks(o), []); assert.equal(bugLockIssue('/r/src/a.mjs', o), null); assert.equal(bugLockCommandIssue('echo x > src/a.mjs', o), null) }
+  assert.equal(activeBugLocks(io(ledger({ locks: [{ plan: 'p', task: 't' }, { plan: 1 }] }))).length, 1)
+})
+
+baseTest('bug-cause lock through the wrapper for every harness shape: code edit and shell write denied, docs and reads allowed, cleared ledger lifts it', () => {
+  const proj = join(work, 'bots', 'bot-lock'); mkdirSync(join(proj, '.bellteam'), { recursive: true })
+  const led = join(proj, '.bellteam', 'bug-cause-lock.json')
+  const set = (locks) => writeFileSync(led, JSON.stringify({ schema: 'bellteam.bug-cause-lock.v1', botId: 'bot-lock', locks }))
+  const run = (h, p) => spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', h], { cwd: plainDir, encoding: 'utf8', input: JSON.stringify(p), env: { ...process.env, BELLTEAM_PROJECT: proj, BELLTEAM_RATCHET_BIN: '/nonexistent' } })
+  const denied = (r) => { const o = JSON.parse(r.stdout || '{}'); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' && r.stdout.includes('bug-cause-lock') && r.stdout.includes('lattice todo cause') }
+  const f = '/srv/x/src/a.mjs', d = '/srv/x/docs/a.md'
+  const shapes = {
+    claude: [{ session_id: 'l', cwd: plainDir, tool_name: 'Edit', tool_input: { file_path: f } }, { session_id: 'l', cwd: plainDir, tool_name: 'Write', tool_input: { file_path: d } }, { session_id: 'l', cwd: plainDir, tool_name: 'Bash', tool_input: { command: 'echo x > ' + f } }],
+    codex: [{ session_id: 'l', cwd: plainDir, tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Update File: ' + f + '\n@@\n a\n+b\n*** End Patch' } }, { session_id: 'l', cwd: plainDir, tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Update File: ' + d + '\n@@\n a\n+b\n*** End Patch' } }, { session_id: 'l', cwd: plainDir, tool_name: 'Bash', tool_input: { command: 'sed -i s/a/b/ ' + f } }],
+    cursor: [{ conversation_id: 'l', session_id: 'l', tool_name: 'StrReplace', tool_input: { path: f } }, { conversation_id: 'l', session_id: 'l', tool_name: 'Write', tool_input: { path: d } }, { conversation_id: 'l', session_id: 'l', cwd: plainDir, tool_name: 'Shell', tool_input: { command: 'echo x >> ' + f } }],
+    antigravity: [{ conversationId: 'l', cwd: plainDir, hookEventName: 'PreToolUse', toolCall: { name: 'edit_file', args: { Path: f } } }, { conversationId: 'l', cwd: plainDir, hookEventName: 'PreToolUse', toolCall: { name: 'write_file', args: { Path: d } } }, { conversationId: 'l', cwd: plainDir, hookEventName: 'PreToolUse', toolCall: { name: 'run_command', args: { CommandLine: 'echo x > ' + f } } }],
+  }
+  for (const [h, [edit, doc, sh]] of Object.entries(shapes)) {
+    set([{ project: 'bellteam', plan: 'pl', task: 'tk' }])
+    assert.ok(denied(run(h, edit)), h + ': code edit'); assert.ok(denied(run(h, sh)), h + ': shell write'); assert.doesNotMatch(run(h, doc).stdout, /bug-cause-lock/, h + ': docs')
+    assert.match(run(h, edit).stdout, /--plan pl --task tk/)
+    set([]); assert.doesNotMatch(run(h, edit).stdout, /bug-cause-lock/, h + ': unlocked'); assert.doesNotMatch(run(h, sh).stdout, /bug-cause-lock/, h + ': unlocked shell')
+  }
+})

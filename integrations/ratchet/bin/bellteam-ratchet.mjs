@@ -282,6 +282,39 @@ export function mcpPrIssue(tool, args, cwd, io = prIo) {
   return mergeIssue(args?.owner && args?.repo ? args.owner + '/' + args.repo : undefined, num, cwd || '.', io)
 }
 
+// Bug cause lock: Lattice (src/lattice) writes <BELLTEAM_PROJECT>/.bellteam/bug-cause-lock.json; Ratchet only reads it (no network). Absent, corrupt or foreign means no lock.
+const lockIo = { readFileSync, env: process.env }
+export function activeBugLocks(io = lockIo) {
+  const proj = io.env.BELLTEAM_PROJECT; if (!proj) return []
+  try {
+    const j = JSON.parse(io.readFileSync(join(proj, '.bellteam', 'bug-cause-lock.json'), 'utf8'))
+    if (j.schema !== 'bellteam.bug-cause-lock.v1' || j.botId !== proj.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || !Array.isArray(j.locks)) return []
+    return j.locks.filter((l) => typeof l?.plan === 'string' && typeof l?.task === 'string')
+  } catch { return [] }
+}
+const OPEN_FILE = /(^|[\\/])(docs|tests?|__tests__)[\\/]|\.(test|spec)\.[^\\/.]+$/ // docs, tests and probes stay editable
+const lockDeny = (locks) => 'bellteam: [bug-cause-lock] ' + locks.map((l) => l.plan + '/' + l.task).join(', ') + ' is a kind:"bug" task with no recorded cause, so product code is locked (reads, probes, tests and docs stay open). Record the upstream mechanism with primary evidence, then edit: lattice todo cause --plan ' + locks[0].plan + ' --task ' + locks[0].task + ' --cause "<upstream mechanism & primary evidence>" (emergency: --mitigation "<stopgap>" --followup "<plan/task>"), via the bellteam MCP lattice tool; repeat for each locked task.'
+export function bugLockIssue(file, io = lockIo) {
+  if (typeof file !== 'string' || !CODE.test(file) || OPEN_FILE.test(file)) return null
+  const locks = activeBugLocks(io)
+  return locks.length ? lockDeny(locks) : null
+}
+// shell writes: > / >> targets, tee, sed -i, perl -pi. shortcut: git apply, patch and script-made writes are not seen; upgrade if a locked seat is seen writing code that way.
+export function bugLockCommandIssue(command, io = lockIo) {
+  if (typeof command !== 'string' || !/>|\btee\b|\b(sed|perl)\b/.test(command)) return null
+  const locks = activeBugLocks(io); if (!locks.length) return null
+  for (const seg of unwrap(command).split(/[;&|\n]+/)) {
+    const w = words(seg.trim()), t = []
+    for (let k = 0; k < w.length; k++) {
+      const m = /\s/.test(w[k]) ? null : /^[^>]*>>?(?!&)(.*)$/.exec(w[k]) // a quoted word with spaces is text; 2>&1 is not a file
+      if (m) { const x = m[1] || w[k + 1]; if (x) t.push(x) }
+      else if (w[k] === 'tee' || ((w[k] === 'sed' || w[k] === 'perl') && w.slice(k + 1).some((a) => /^-[a-zA-Z]*i/.test(a)))) t.push(...w.slice(k + 1).filter((a) => !a.startsWith('-')))
+    }
+    if (t.some((f) => CODE.test(f) && !OPEN_FILE.test(f))) return lockDeny(locks)
+  }
+  return null
+}
+
 export function pollLoop(command) {
   if (typeof command !== 'string') return false
   const m = prose(unwrap(command)).match(/(?:^|[;&|(\n]|\bdo\b|\bthen\b)\s*(for|while|until)\b([\s\S]*?)\bdone\b/)
@@ -305,6 +338,7 @@ function main() {
       noteReads(sid, files.join('\n')) // editing a README counts as reading it
       let readable = false; try { readable = !!transcript && readFileSync(transcript, 'utf8') !== null } catch {}
       const readCheck = (id, readme) => (!sid && !readable) || readNoted(sid, id) || (!!transcript && transcriptHas(transcript, readme)) // nothing to judge by: let it through
+      for (const f of files) { const why = bugLockIssue(f); if (why) { process.stdout.write(denyJson(harness, why)); return } }
       for (const f of files) {
         const why = diagramIssue(f, readCheck)
         if (why) { process.stdout.write(denyJson(harness, `bellteam: [diagram-first] ${why}. Read the owner module's docs/architecture/modules/<id>/README.md (or list the file in a module.json source) before editing code.`)); break }
@@ -328,7 +362,7 @@ function main() {
   const nativeDeny = (() => { try { const o = JSON.parse(out); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' } catch { return false } })()
   const here0 = cwd ?? process.cwd()
   const gate = nativeDeny ? null : (commandIssue(cmd, here0, () => !sid || readNoted(sid, 'gh-pr-list')) // no session id: nothing to judge the sweep by
-    ?? (cmd ? prCommandIssue(cmd, here0) : mcpPrIssue(tool, margs, here0)))
+    ?? (cmd ? (bugLockCommandIssue(cmd) ?? prCommandIssue(cmd, here0)) : mcpPrIssue(tool, margs, here0)))
   if (gate) out = denyJson(harness, gate) // a gate denial beats a native warning; a native denial is kept
   else if (!out || bareAllow(out)) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
     if (shellSyntaxIssue(cmd, tool)) out = denyJson(harness, SYNTAX_DENY)
