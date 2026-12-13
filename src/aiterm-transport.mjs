@@ -2967,8 +2967,8 @@ export class AitermTransport {
       const result = await send(sendText(message, imageFiles), image).catch(error => {
         // a521: nothing was typed (a463), the seat is fine: the same text once more without the image, said so in the text (steer or new turn alike).
         if (error?.code !== 'BOT_IMAGE_UNSUPPORTED' || !image.length) throw error
-        process.stderr.write(`BellTeam Aiterm: image not delivered to a remote seat, text sent without it: ${session}\n`)
-        return send(withoutImageText(sendText(message, imageFiles)), [])
+        process.stderr.write(`BellTeam Aiterm: image not delivered (${error.imageRefusal ?? 'remote seat'}), text sent without it: ${session}\n`)
+        return send(withoutImageText(sendText(message, imageFiles), error.imageRefusal), [])
       })
       if (job) job.inputMayHaveStarted = true
       return result

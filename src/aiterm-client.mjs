@@ -480,6 +480,14 @@ export class AitermClient {
         error.executionError = { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_UNSUPPORTED', effect: 'not_started', follow_up: 'none' }
         error.publicMessage = '送り先の席は別の端末にあるため、画像を添付できません。メッセージは送信されませんでした。画像を外して送り直してください。'
       }
+      // i02: an image file over Aiterm's 4194304-byte limit is refused before typing; same handling as a463, the resend line differs.
+      if (name === 'pty_send' && message.startsWith('aiterm: 画像ファイルが上限サイズを超えています')) {
+        error.code = 'BOT_IMAGE_UNSUPPORTED'
+        error.imageRefusal = 'too-large'
+        error.status = 409
+        error.executionError = { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_UNSUPPORTED', effect: 'not_started', follow_up: 'none' }
+        error.publicMessage = '画像が上限の4MiBを超えているため、メッセージは送信されませんでした。画像を小さくして送り直してください。'
+      }
       // 席の登録が無いsessionを、Aitermが打つ前に断った（require_agent、Aiterm 0.52.0）。送っていないので、起こし直して送り直せる。
       if (name === 'pty_send'
         && message.startsWith('aiterm: AGENT_SESSION_REQUIRED:')
