@@ -7,25 +7,30 @@ import { NEW_CHAT } from './tool-hub.mjs'
 export const MAX_CHARS = 600_000 // shortcut: guessed chat size limit, measure on the live service and replace
 export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
 
+const NEW = /(^|\n)\/new(?=\s|$)[ \t]*/u
 const output = result => (typeof result === 'string' ? result : result?.text ?? JSON.stringify(result))
 
 export function createDriver({ acquire, store, hubFor, summary = async () => '', semaphore = 2, maxChars = MAX_CHARS, newId = randomUUID }) {
   let running = 0
+  const queue = [] // turns waiting for a slot (README §4 Queued)
+  const slot = () => (running < semaphore ? (running++, Promise.resolve()) : new Promise(resolve => queue.push(resolve)))
+  const release = () => { const next = queue.shift(); if (next) next(); else running-- } // a freed slot passes straight to the next turn
   const stops = new Map()
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
     async run({ botId, text, launchContext = '', images = [], mode = 'main', emit = () => {} }) {
-      if (running >= semaphore) throw Object.assign(new Error('GEMINI_WEB_BUSY'), { code: 'GEMINI_WEB_BUSY' })
-      running++
       const stop = { stopped: false, page: null, close: null }
       stops.set(botId, stop)
+      await slot()
       try {
+        if (stop.stopped) return { state: 'stopped' } // stopped while queued
         const session = await store.load(botId)
         const { hub, close = async () => {} } = await hubFor(botId, mode)
         stop.close = close
         const page = stop.page = await acquire(botId)
-        const fresh = /^\/new(?:\s|$)/u.test(text) // a leading /new starts a blank chat (README §3)
-        if (fresh) { text = text.replace(/^\/new\s*/u, ''); session.chatUrl = null; session.chars = 0 }
+        // A /new at the start of a line starts a blank chat (README §3). A Bot DM arrives under an envelope line, so the first line is not the message.
+        const fresh = NEW.test(text)
+        if (fresh) { text = text.replace(NEW, '$1'); session.chatUrl = null; session.chars = 0 }
         let url = await page.open(session.chatUrl)
         if (await page.loginRequired()) return { state: 'awaiting_login' }
         const preamble = async () => buildPreamble({ launchContext, catalog: hub.catalog(), summary: fresh ? '' : await summary(botId) })
@@ -72,7 +77,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
           }
           await store.save(botId, { ...session, chatUrl: newChat ? null : page.url?.() ?? url })
         }
-      } finally { running--; stops.delete(botId); await stop.close?.() }
+      } finally { release(); stops.delete(botId); await stop.close?.() }
     },
     // Stop: press Gemini's stop button; tool calls not yet started are dropped, running ones finish (README §4).
     async stop(botId) { const s = stops.get(botId); if (s) { s.stopped = true; await s.page?.stop() } },

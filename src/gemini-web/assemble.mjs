@@ -6,6 +6,7 @@ import { createSeatFs } from './seat-fs.mjs'
 import { createGeminiWebSeatPort } from './seat-port.mjs'
 import { createSessionStore } from './session-store.mjs'
 import { createToolHub, fsBackend } from './tool-hub.mjs'
+import { createSeatProcessRunner } from '../seat-process.mjs'
 import { createUserToolBackends } from './user-tools.mjs'
 
 // geminiTab = browser-gemini-tab facade; launchContext(botId) = members' 4-layer start text; projectRoot(botId) = /srv/bellteam/bots/<id>.
@@ -23,17 +24,23 @@ export function bindRatchet(r, botId) {
   }
 }
 
-export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, semaphore, mcpBackend = createMcpBackend, loginPollMs = 3000, userTools = createUserToolBackends, ratchet = loadRatchet }) {
+export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, semaphore, mcpBackend = createMcpBackend, loginPollMs = 3000, userTools = createUserToolBackends, ratchet = loadRatchet, seatRunner = project => createSeatProcessRunner(project) }) {
   let port
-  const store = createSessionStore(projectRoot)
+  // Every file read and command of a seat runs as the seat user (runtime seat-process); a failed command is a result, not a throw.
+  const runners = new Map()
+  const runFor = botId => {
+    if (!runners.has(botId)) { const run = seatRunner(projectRoot(botId)); runners.set(botId, (command, args = [], options = {}) => run(command, args, { ...options, acceptNonzero: true }).then(r => ({ stdout: r.stdout, stderr: r.stderr, code: r.code ?? 0 }))) }
+    return runners.get(botId)
+  }
+  const store = createSessionStore(projectRoot, runFor)
   const hubFor = async (botId, mode) => {
     const base = `http://127.0.0.1:${internalPort}`
     const mcps = [mcpBackend({ url: `${base}/mcp`, headers: { 'X-Bellteam-Seat': botId } }),
       ...(callBridgeEnabled ? [mcpBackend({ url: `${base}/mcp/call-bridge`, headers: { 'X-Call-Bridge-Caller-Id': botId } })] : [])]
     await Promise.all(mcps.map(backend => backend.init()))
     // A user tool that cannot start is left out; the seat keeps every other tool.
-    const users = (await Promise.all(userTools().map(backend => backend.init().then(() => backend, () => null)))).filter(Boolean)
-    const fs = createSeatFs({ cwd: projectRoot(botId), mode, ...bindRatchet({ ...(await ratchet()), ...(diagramIssue ? { diagramIssue: (file, check) => diagramIssue(file, check) } : {}) }, botId) })
+    const users = (await Promise.all((await Promise.resolve().then(() => userTools({ run: runFor(botId), project: projectRoot(botId) })).catch(() => [])).map(backend => backend.init().then(() => backend, () => null)))).filter(Boolean)
+    const fs = createSeatFs({ cwd: projectRoot(botId), mode, run: runFor(botId), ...bindRatchet({ ...(await ratchet()), ...(diagramIssue ? { diagramIssue: (file, check) => diagramIssue(file, check) } : {}) }, botId) })
     return { hub: createToolHub([...mcps, ...users, fsBackend(fs)]), close: async () => { await Promise.all([...mcps, ...users].map(backend => backend.close?.())) } }
   }
   const driver = createDriver({

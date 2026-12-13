@@ -11,6 +11,8 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500 }) {
   let lastUrl = null
+  let baseline = 0 // reply nodes present before the last send: awaitReply waits for a node beyond it, so an older reply is never taken for the new one
+  const count = () => evaluate(`document.querySelectorAll(${JSON.stringify(SEL.reply)}).length`)
   const evaluate = async expression => {
     const { result, exceptionDetails } = await cdp.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
     if (exceptionDetails) throw fail('GEMINI_WEB_SELECTOR_BROKEN', exceptionDetails.text ?? 'script error')
@@ -21,6 +23,7 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
     async open(url) {
       await cdp.send('Page.navigate', { url: url ?? 'https://gemini.google.com/app' })
       for (let i = 0; i < 60 && (await evaluate('document.readyState')) !== 'complete'; i++) await sleep(pollMs)
+      baseline = 0 // a freshly opened chat starts from its own nodes (a restored chat is counted at send)
       return (lastUrl = await evaluate('location.href'))
     },
     url: () => lastUrl,
@@ -31,6 +34,7 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
       return needed
     },
     async send(text, images = []) {
+      baseline = Number(await count()) || 0
       const ok = await evaluate(`(async () => {
         const input = document.querySelector(${q(SEL.input)}); if (!input) return 'input'
         input.focus()
@@ -44,12 +48,13 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
     },
     // Done when the stop button is gone and the last reply text has not changed for settleMs.
     async awaitReply() {
-      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(SEL.reply)}); return { text: n.length ? n[n.length - 1].innerText : '', busy: !!document.querySelector(${q(SEL.stop)}), login: location.hostname === 'accounts.google.com' } })()`)
+      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(SEL.reply)}); return { count: n.length, text: n.length ? n[n.length - 1].innerText : '', busy: !!document.querySelector(${q(SEL.stop)}), login: location.hostname === 'accounts.google.com' } })()`)
       const start = Date.now()
       let last = null, since = Date.now(), seenBusy = false
       while (Date.now() - start < replyTimeoutMs) {
         const state = await read()
         if (state.login) return ''
+        if (state.count <= baseline) { await sleep(pollMs); continue } // the new reply has not appeared yet
         seenBusy ||= state.busy
         if (state.text !== last || state.busy) { last = state.text; since = Date.now() }
         else if (seenBusy || state.text) { if (Date.now() - since >= settleMs) return state.text }

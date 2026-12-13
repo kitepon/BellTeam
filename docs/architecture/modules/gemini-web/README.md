@@ -106,7 +106,7 @@ sequenceDiagram
 
 - 初回と Rollover・新チャットの最初のプロンプトには、起動文脈と Compact 目録（ツール名のみ）に加えて、**呼び出し形式** `<mcp_call>{"tool":"名前","arguments":{...}}</mcp_call>`（1 回の返答に複数可）と、`expand_tools` の使い方を必ず付ける。
 - `expand_tools({ names: ["tool", ...] })`：SeatToolHub の組み込みツール。指定したツールの `description` と `inputSchema` を返す。スキーマは MCP バックエンド（`tools/list` の `description`・`inputSchema`）と SeatFs が保持する。
-- `new_chat()`：SeatToolHub の組み込みツール。`SessionStore` の chat URL を消し、空の新しいチャットで続ける。同じ効果を、席への入力の先頭 `/new` でも起こせる（オーナーや他席が監査を白紙から始めるため）。
+- `new_chat()`：SeatToolHub の組み込みツール。`SessionStore` の chat URL を消し、空の新しいチャットで続ける。同じ効果を、席への入力のいずれかの行頭の `/new` でも起こせる（オーナーや他席が監査を白紙から始めるため。Bot からの DM は先頭に宛名の行が付くので、先頭ではなく行頭で見る）。
 - execution へ出す `emit` の形：`{ kind: 'tool_use', id, name, input }` と `{ kind: 'tool_result', id, output }`。`id` は 1 回の呼び出しごとに一意で、use と result で同じ値。`output` は文字列（画像は貼付した旨の文だけで、画像本体は載せない）。
 - 画像：`read_image` などが返した画像は、**その次の 1 回の送信にだけ**貼る。以降のループでは貼り直さない。
 
@@ -117,10 +117,10 @@ sequenceDiagram
 | 状態 | 持ち主 | 置き場所 |
 | --- | --- | --- |
 | タブ表 Map<botId, targetId>、CDP 接続 | browser | メモリ（本体再起動で消える。孤児タブは既存のスロット掃除が閉じる） |
-| botId ごとの chat URL・使用量（文字数・往復数） | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル） |
+| botId ごとの chat URL・使用量（文字数・往復数） | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル）。読み書きは runtime `seat-process`（席ユーザー）で行い、本体プロセスは触らない |
 | Google ログイン状態 | Google（Chromium の cookie） | gemini-web は読むだけ。`ready` として公開 |
 | 待機中の turn | execution の永続レシート（`cli-not-installed.md` と同じ列） | execution |
-| 並列セマフォ（既定 2） | gemini-web | メモリ |
+| 並列セマフォ（既定 2） | gemini-web | メモリ。空きが無い turn は Queued で待つ（失敗にしない）。待っている間の stop は Stopped で終わる |
 
 ```mermaid
 stateDiagram-v2
@@ -134,6 +134,9 @@ stateDiagram-v2
   Waiting --> ToolRun: 応答に mcp_call
   ToolRun --> Sending: ツール結果を返信
   Waiting --> Rollover: 長すぎるチャット
+  Waiting --> NewChat: new_chat ツール
+  Idle --> NewChat: 入力の行頭の /new
+  NewChat --> Sending: chat URL を消し、空のチャット + 起動文脈で開始
   Rollover --> Sending: 新チャット + 要約で再開
   Waiting --> Done: 最終回答
   Waiting --> Failed: SELECTOR_BROKEN / TAB_GONE の再取得も失敗
@@ -167,6 +170,8 @@ stateDiagram-v2
 | Approval Box | approval-box `connector /v1 (HTTP)` | 決裁の申請・参照 |
 | 外部 MCP（GitHub 等） | runtime の user-tools。`gemini-web` の登録元は席の `.claude.json`（runtime（モリー）の `src/user-tools.mjs` へ `HARNESS_ALIASES['gemini-web'] = 'claude'` を 1 行足す依頼を別タスクで出す）。登録が無ければ既存どおり `USER_TOOL_NOT_CONFIGURED` | run-user-tool |
 | ローカルファイル・画像 | **gemini-web 自身の `SeatFs`**（workspace の `workspace-http` はオーナー専用で Bot は 403 のため再利用しない）。runtime `seat-process`（uid 1000、cwd=botProject）で実行 | list_dir, find_files, grep(rg), read_file, read_image, bash |
+
+`SeatFs` のファイル読取・コマンド・画像読取は、すべて runtime `seat-process`（席ユーザー、uid 1000、席自身の環境）で実行する。本体プロセス（uid 1001）は席の project のファイルを読み書きせず、シェルも起動しない。席ユーザーの外部 MCP サーバー（user-tools）も同じ特権入口（`bellteam-seat-exec`）から席ユーザーとして起動する。
 
 `SeatFs` の二つの制限：
 - **Ratchet diagram-first**：CLI のフックに頼れないので、書き込みになり得る `bash` の前に `bellteam-ratchet.mjs` の `diagramIssue()` を直接呼び、指摘があれば実行せずその文面を返す。
