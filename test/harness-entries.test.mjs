@@ -332,6 +332,19 @@ test('a hook item the product owns is replaced in place; user hooks, group metad
   assert.deepEqual(JSON.parse(await f.read('.codex/hooks.json')).hooks.PreToolUse, [{ matcher: 'Bash', hooks: [{ type: 'command', command: gate('codex') }] }, { hooks: [{ type: 'command', command: 'later' }] }])
 })
 
+test('a changed E1 matcher reaches an existing group that holds only the product; a group shared with a user hook keeps its matcher', async () => {
+  const wide = 'Bash|Edit|Write|MultiEdit'
+  const e1 = { ...rtkE1, hooks: { claude: { PreToolUse: [{ matcher: wide, hooks: [{ type: 'command', command: gate('claude') }] }] } } }
+  const own = JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: gate('claude') }] }] } })
+  const f = await hookSeat({ '.claude/settings.json': own }, e1)
+  await f.apply()
+  assert.deepEqual(JSON.parse(await f.read('.claude/settings.json')).hooks.PreToolUse, [{ matcher: wide, hooks: [{ type: 'command', command: gate('claude') }] }])
+  const shared = JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: gate('claude') }, { type: 'command', command: 'user-second' }] }] } })
+  const g = await hookSeat({ '.claude/settings.json': shared }, e1)
+  await g.apply()
+  assert.equal(JSON.parse(await g.read('.claude/settings.json')).hooks.PreToolUse[0].matcher, 'Bash')
+})
+
 test('codex trust is re-issued for the changed handler through hooks/list and config/batchWrite', async () => {
   const e1 = { ...rtkE1, hooks: { codex: rtkE1.hooks.codex } }
   const f = await hookSeat({ '.codex/hooks.json': JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'rtk hook codex' }] }] } }) }, e1)
