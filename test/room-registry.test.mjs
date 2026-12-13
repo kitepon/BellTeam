@@ -161,3 +161,26 @@ test('部屋のログは小さな区切りで読んでも同じ行になり、�
   await appendFile(path, line(7).slice(20))
   assert.deepEqual(await ids(small), [...expected, 'bot-a:6', 'bot-a:7'])
 })
+
+// rooms.md "索引は行の本文を持たない": the index keeps a Ref, the time and the id; a row is read from the log when it is drawn.
+test('部屋の索引は本文を持たず、同じIDの後の行と時刻の変更を反映し、動いたログは拒否する', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'room-timeline-lazy-')); t.after(() => rm(dir, { recursive: true, force: true }))
+  const path = join(dir, 'timeline.jsonl')
+  const line = (n, at, text) => JSON.stringify({ schema: ROOM_TIMELINE_SCHEMA, item: { id: `bot-a:${n}`, botId: 'bot-a', bot: { id: 'bot-a', name: 'A' }, kind: 'message', direction: 'incoming', at, message: text } }) + '\n'
+  await writeFile(path, line(1, '2026-12-13T00:00:01.000Z', 'one') + line(2, '2026-12-13T00:00:02.000Z', 'two') + line(3, '2026-12-13T00:00:03.000Z', 'three'))
+  const timeline = new RoomTimeline(path, { chunkBytes: 64 })
+  const view = await timeline.view()
+  assert.ok(view.nodes.every(node => node.item !== null), 'a small first batch stays drawn (not parsed again)')
+  const bulkPath = join(dir, 'bulk.jsonl')
+  await writeFile(bulkPath, Array.from({ length: 40 }, (_, n) => line(100 + n, `2026-12-13T01:00:${String(n).padStart(2, '0')}.000Z`, 'bulk')).join(''))
+  assert.ok((await new RoomTimeline(bulkPath).view()).nodes.every(node => node.item === null), 'a bulk first read keeps no body')
+  assert.deepEqual((await timeline.messages()).map(row => row.message), ['one', 'two', 'three'])
+  assert.equal((await timeline.messages())[1].sender.id, 'bot-a') // withSender still applies when a row is drawn
+  await appendFile(path, line(2, '2026-12-13T00:00:02.000Z', 'two again')) // same id, later line: replaces
+  assert.deepEqual((await timeline.messages()).map(row => row.message), ['one', 'two again', 'three'])
+  await appendFile(path, line(1, '2026-12-13T00:00:09.000Z', 'one moved')) // same id, new time: reordered
+  assert.deepEqual((await timeline.messages()).map(row => row.message), ['two again', 'three', 'one moved'])
+  assert.equal((await timeline.source('bot-a:3')).message, 'three')
+  await writeFile(path, (await readFile(path, 'utf8')).replaceAll('bot-a:3', 'bot-a:9')) // same size, new time: the log is read again from its start
+  assert.deepEqual((await timeline.messages()).map(row => row.id).sort(), ['bot-a:1', 'bot-a:2', 'bot-a:9'])
+})

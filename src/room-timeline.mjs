@@ -1,3 +1,4 @@
+import { closeSync, openSync, readSync } from 'node:fs'
 import { appendFile, open } from 'node:fs/promises'
 import { withMachineStreamWriteLock } from './machine-stream-file.mjs'
 import { TimelineIndex } from './timeline-index.mjs'
@@ -5,7 +6,7 @@ import { TimelineIndex } from './timeline-index.mjs'
 // room-v2 (rooms.md "Unified room log"): one append-only log per room, written when a member's normal chat row appears or changes.
 // Reading a room reads only this file (no per-member fan-out). A later entry with the same row id replaces the earlier one (status, answer).
 export const ROOM_TIMELINE_SCHEMA = 'bellteam.room-timeline.v1'
-const ROOM_TIMELINE_CHUNK_BYTES = 8 * 1024 * 1024
+const ROOM_TIMELINE_CHUNK_BYTES = 8 * 1024 * 1024, ROOM_TIMELINE_PRIME = 32
 
 // A member's chat row, carried into the room log under a room-unique id and with the member's identity.
 export function roomEntry(bot, item) {
@@ -25,7 +26,7 @@ export function withSender(item) {
 }
 
 export class RoomTimeline {
-  constructor(path, { chunkBytes = ROOM_TIMELINE_CHUNK_BYTES } = {}) { this.path = path; this.chunkBytes = chunkBytes; this.state = empty(); this.queue = Promise.resolve() }
+  constructor(path, { chunkBytes = ROOM_TIMELINE_CHUNK_BYTES } = {}) { this.path = path; this.chunkBytes = chunkBytes; this.state = this.#empty(); this.queue = Promise.resolve() }
 
   snapshot() {
     const run = this.queue.then(() => this.readAppended())
@@ -42,15 +43,28 @@ export class RoomTimeline {
     return { sender, at: item.at, message: item.message, image: item.image === true, imageAssets: item.imageAssets ?? [] }
   }
 
+  #empty() { return { ino: null, offset: 0, signature: null, keys: new Map(), fd: null, index: new TimelineIndex([], [], ref => this.#draw(ref)) } }
+  #reset() { this.#closeFd(); return this.state = this.#empty() }
+  #closeFd() { if (this.state.fd !== null) try { closeSync(this.state.fd) } catch { /* already closed */ } }
+  // shortcut: one fd per room log, closed on a reset only; a RoomTimeline dropped with its room leaves it to the process exit.
+  #draw(ref) {
+    this.state.fd ??= openSync(this.path, 'r')
+    const buffer = Buffer.alloc(ref.len)
+    if (readSync(this.state.fd, buffer, 0, ref.len, ref.off) !== ref.len) throw new TypeError('ROOM_TIMELINE_INVALID')
+    const record = JSON.parse(buffer.toString('utf8'))
+    if (record?.schema !== ROOM_TIMELINE_SCHEMA || record.item?.id !== ref.id) throw new TypeError('ROOM_TIMELINE_INVALID')
+    return withSender(record.item)
+  }
+
   async readAppended() {
     let file
     try { file = await open(this.path, 'r') }
-    catch (error) { if (error.code !== 'ENOENT') throw error; return this.state = empty() }
+    catch (error) { if (error.code !== 'ENOENT') throw error; return this.#reset() }
     try {
       const info = await file.stat({ bigint: true }), size = Number(info.size), ino = `${info.dev}:${info.ino}`
       const signature = `${info.mtimeNs}:${info.ctimeNs}`
       const state = this.state
-      if (ino !== state.ino || size < state.offset || (size === state.offset && signature !== state.signature)) this.state = empty()
+      if (ino !== state.ino || size < state.offset || (size === state.offset && signature !== state.signature)) this.#reset()
       Object.assign(this.state, { ino })
       if (size === this.state.offset) { this.state.signature = signature; return this.state }
       // Bounded pieces, never the whole file as one string: a log over 512 MiB (V8's string limit) made the first read throw ERR_STRING_TOO_LONG (rooms.md).
@@ -62,13 +76,20 @@ export class RoomTimeline {
           if (bytesRead < piece) break // the last line is still being written: the next read takes it
           piece *= 2; continue // one line longer than the piece
         }
-        const records = buffer.toString('utf8', 0, complete).split('\n').filter(Boolean).map(line => JSON.parse(line))
-        for (const record of records) if (record?.schema !== ROOM_TIMELINE_SCHEMA || typeof record.item?.id !== 'string') throw new TypeError('ROOM_TIMELINE_INVALID')
-        this.state.index.setMany(records.map(({ item }) => {
-          const key = this.state.keys.get(item.id) ?? Symbol(item.id)
-          this.state.keys.set(item.id, key)
-          return [key, withSender(item)]
-        }))
+        // The index keeps only a Ref (off/len in the file), the time and the id per row; the row is read when it is drawn (rooms.md "索引は行の本文を持たない").
+        const entries = []
+        for (let start = 0, end = buffer.indexOf(0x0a); end !== -1 && start < complete; start = end + 1, end = buffer.indexOf(0x0a, start)) {
+          if (end === start) continue
+          const record = JSON.parse(buffer.toString('utf8', start, end))
+          if (record?.schema !== ROOM_TIMELINE_SCHEMA || typeof record.item?.id !== 'string') throw new TypeError('ROOM_TIMELINE_INVALID')
+          const { id, at } = record.item, off = this.state.offset + start, len = end - start
+          let ref = this.state.keys.get(id)
+          if (ref) Object.assign(ref, { off, len }); else this.state.keys.set(id, ref = { id, off, len })
+          entries.push([ref, { id, at }, record.item])
+        }
+        this.state.index.setMany(entries)
+        // A small batch (a normal append) was just parsed: keep those rows drawn, so reading them next does not parse them again.
+        if (entries.length <= ROOM_TIMELINE_PRIME) for (const [ref, , item] of entries) this.state.index.prime(ref, withSender(item))
         this.state.offset += complete; piece = this.chunkBytes
       }
       this.state.signature = signature
@@ -77,4 +98,3 @@ export class RoomTimeline {
   }
 }
 
-function empty() { return { ino: null, offset: 0, signature: null, keys: new Map(), index: new TimelineIndex() } }
