@@ -28,6 +28,7 @@ public sealed class ModelPicker : Border
     private readonly TextBlock installHint = Text(AppStrings.MemberEditors_installHint_1, 13, Muted);
     private readonly Border installRow;
     private Dictionary<string, HarnessCliInstall> installs = [];
+    private readonly List<FormOption> baseHarnesses;
     private bool updating, loading = true;
     private string? loadError;
     public event Action? Edited;
@@ -38,9 +39,9 @@ public sealed class ModelPicker : Border
     public ModelPicker(BotSettings initial)
     {
         selection = new(initial.Harness, initial.Model, initial.ReasoningEffort);
-        var harnesses = SeatControlApi.AllHarnesses.Select(h => new FormOption(h.Id, h.Label)).ToList();
-        if (!harnesses.Any(option => option.Id == initial.Harness)) harnesses.Add(new(initial.Harness, AppStrings.MemberEditors_ModelPicker_1(initial.Harness)));
-        harness = Combo("CLI", harnesses); model = Combo(AppStrings.MemberEditors_ModelPicker_2, []); effort = Combo(AppStrings.MemberEditors_ModelPicker_3, []);
+        baseHarnesses = SeatControlApi.AllHarnesses.Select(h => new FormOption(h.Id, h.Label)).ToList();
+        if (!baseHarnesses.Any(option => option.Id == initial.Harness)) baseHarnesses.Add(new(initial.Harness, AppStrings.MemberEditors_ModelPicker_1(initial.Harness)));
+        harness = Combo("CLI", baseHarnesses); model = Combo(AppStrings.MemberEditors_ModelPicker_2, []); effort = Combo(AppStrings.MemberEditors_ModelPicker_3, []);
         var customField = Field(AppStrings.MemberEditors_ModelPicker_4, ""); custom = customField.Box; custom.CharacterCasing = CharacterCasing.Normal;
         var spinner = new StackPanel { Orientation = Orientation.Horizontal }; spinner.Children.Add(new Spinner { Width = 16, Height = 16, Stroke = Muted, Margin = new Thickness(0, 0, 8, 0) }); spinner.Children.Add(Text(EditorText.LoadingModels, 13, Secondary));
         cliRow = Labeled("CLI", harness); modelRow = Labeled(AppStrings.MemberEditors_ModelPicker_2, model); customRow = Row(customField.Element); effortRow = Labeled(AppStrings.MemberEditors_ModelPicker_3, effort); loadingRow = Row(spinner);
@@ -88,6 +89,8 @@ public sealed class ModelPicker : Border
     private void Render()
     {
         updating = true;
+        // Gemini Web appears only once the catalog the server returned lists it.
+        if (selection.Catalog.ContainsKey(SeatControlApi.GeminiWebId) && !baseHarnesses.Any(option => option.Id == SeatControlApi.GeminiWebId)) { baseHarnesses.Add(new(SeatControlApi.GeminiWebId, BotProfileText.HarnessName(SeatControlApi.GeminiWebId))); harness.ItemsSource = baseHarnesses.ToList(); }
         harness.SelectedValue = selection.Harness;
         var missing = installs.GetValueOrDefault(selection.Harness) is { } cli && cli.CannotRun ? cli : null;
         installNote.Text = missing?.Message ?? ""; card.SetVisible(installRow, missing is not null);

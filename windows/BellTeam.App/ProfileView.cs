@@ -310,7 +310,7 @@ public sealed class ProfileView : StackPanel
     private static (string Glyph, Color Tint, bool Symbol) HarnessLook(string harness) => harness switch
     {
         "claude" => ("\uE706", Color.FromRgb(0xD9, 0x77, 0x57), false), "codex" => ("\uE943", Color.FromRgb(0x10, 0xA3, 0x7F), false), "grok" => ("\uE945", Color.FromRgb(0x1F, 0x29, 0x37), false),
-        "cursor" => ("\uE962", Color.FromRgb(0x0E, 0xA5, 0xE9), false), "antigravity" => ("\uE74A", Color.FromRgb(0x61, 0x47, 0xD4), false), "gemini" => ("\u25C6", Color.FromRgb(0x3B, 0x82, 0xF6), true),
+        "cursor" => ("\uE962", Color.FromRgb(0x0E, 0xA5, 0xE9), false), "antigravity" => ("\uE74A", Color.FromRgb(0x61, 0x47, 0xD4), false), "gemini" or "gemini-web" => ("\u25C6", Color.FromRgb(0x3B, 0x82, 0xF6), true),
         _ => ("\uE950", Color.FromRgb(0x61, 0x47, 0xD4), false)
     };
 
