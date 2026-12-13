@@ -96,7 +96,7 @@ internal sealed class FirstScreenView : StackPanel
     {
         var button = Capsule(label, background, foreground, 14, 15, new Thickness(18, 13, 18, 13));
         button.FontWeight = FontWeights.SemiBold; button.HorizontalAlignment = HorizontalAlignment.Stretch; button.Margin = new Thickness(0, 14, 0, 0);
-        if (bordered) { button.BorderBrush = Hairline; button.BorderThickness = new Thickness(1); }
+        if (bordered) { button.BorderBrush = Secondary;   /* F1/H1: the white Google button's edge must show on the card */ button.BorderThickness = new Thickness(1); }
         System.Windows.Automation.AutomationProperties.SetName(button, label); System.Windows.Automation.AutomationProperties.SetAutomationId(button, id);
         button.Click += (_, _) => click();
         return button;
