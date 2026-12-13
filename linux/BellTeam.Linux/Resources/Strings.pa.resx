@@ -901,7 +901,6 @@
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>ਹਮੇਸ਼ਾ ਆਪਣੀ ਟੀਮ ਦੇ ਨਾਲ।</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>ਲਾਗਇਨ ਕਰਕੇ ਸ਼ੁਰੂ ਕਰੋ</value></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Cloudflare Access ਰਾਹੀਂ ਸੁਰੱਖਿਅਤ ਕਨੈਕਸ਼ਨ</value></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>ਬ੍ਰਾਊਜ਼ਰ ਲਾਗਇਨ ਹਾਲੇ Linux ਵਰਜਨ ਵਿੱਚ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>ਬ੍ਰਾਊਜ਼ਰ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ।{0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>ਬਿਲਟ-ਇਨ ਸਰੋਤ {0} ਨਹੀਂ ਮਿਲਿਆ।</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>ਮੁੜ ਜਾਂਚੋ</value></data>
@@ -1142,4 +1141,7 @@
   <data name="Workspace_Title" xml:space="preserve"><value>ਵਰਕਸਪੇਸ</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>ਵਰਕਸਪੇਸ ਨਹੀਂ ਖੁੱਲਿਆ: {0}</value></data>
   <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
 </root>

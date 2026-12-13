@@ -19,6 +19,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private readonly LinuxWorkspace model;
     private readonly SettingsStore settingsStore;
     private readonly ISessionTokenStore tokens;
+    private readonly DesktopAccessSession? access;
     private readonly DesktopNotifications? notifications;
     private StartupPhase startup = StartupPhase.Ready;
     private int connectGeneration;
@@ -106,9 +107,9 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     // The open settings page (hosted content of a never-shown EditorWindow) and its notification switch; the notification delivery port supplies its own switch.
     private SettingsWindow? settingsPage;
 
-    public MainWindow(LinuxWorkspace model, bool persistPlacement = true, SettingsStore? settings = null, DesktopNotifications? notifications = null, ISessionTokenStore? tokens = null)
+    public MainWindow(LinuxWorkspace model, bool persistPlacement = true, SettingsStore? settings = null, DesktopNotifications? notifications = null, ISessionTokenStore? tokens = null, DesktopAccessSession? access = null)
     {
-        this.tokens = tokens ?? new MemorySessionTokenStore(); this.model = model; settingsStore = settings ?? new SettingsStore(SettingsStore.UserDirectory); this.notifications = notifications;
+        this.access = access; this.tokens = tokens ?? new MemorySessionTokenStore(); this.model = model; settingsStore = settings ?? new SettingsStore(SettingsStore.UserDirectory); this.notifications = notifications;
         model.ThisPc = new NoThisPc(); // 16c reads the Windows OpenSSH host-key path
         Title = "BellTeam"; Width = 1280; Height = 820; MinWidth = 900; MinHeight = 640;
         Icon = new WindowIcon(EmbeddedAsset.Open("BellTeam.png"));
@@ -713,7 +714,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     {
         if (!model.Connected || !LeavePage()) return;
         INotificationSwitch toggle = (INotificationSwitch?)notifications ?? new StoredNotificationSwitch(settingsStore);
-        var editor = new SettingsWindow(model, OpenConnectionSettings, toggle, async () => { var end = HomeSessionEnd.Begin(model, tokens); ShowConversation(); if (await end.EndAsync()) model.SignOut(); });
+        var editor = new SettingsWindow(model, OpenConnectionSettings, toggle, async () => { var end = HomeSessionEnd.Begin(model, tokens); ShowConversation(); if (await end.EndAsync()) { access?.SignOut(); model.SignOut(); } });
         model.ReturnToProfile();
         settingsPage = editor; pageArea.Child = editor.AsPage(ShowConversation); pageArea.IsVisible = true; conversationArea.IsVisible = false; UpdateCorner();
         PageReady = editor.InitializeAsync(page);
@@ -753,9 +754,17 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     // a485: a server that enforces app sessions is answered by its own login (the code screen); a server without them keeps today's view. A refused stored token is gone for good.
     private Control SignInView()
     {
-        if (!model.SessionLoginRequired) return new LoginView(OpenConnectionSettings);
+        if (!model.SessionLoginRequired) return new LoginView(OpenConnectionSettings, SignInAccessAsync);
         var origin = ServerOrigin.Parse(model.Server); tokens.Clear(origin);
         return new ConnectView(new BellApi(origin), origin, tokens, () => _ = ConnectAsync(model.Server), OpenConnectionSettings);
+    }
+    // F11: Cloudflare Access sign-in in the system browser; a failure comes back as the sentence for the login screen, success connects again.
+    private async Task<string?> SignInAccessAsync()
+    {
+        if (access is null) return LinuxStrings.AccessLogin_Failed;
+        try { await access.LoginAsync(ServerOrigin.Parse(model.Server), url => { ExternalLink.Launch(url); return Task.CompletedTask; }, CancellationToken.None); }
+        catch (Exception error) { return error.Message; }
+        _ = ConnectAsync(model.Server); return null;
     }
     private void RouteToLogin()
     {

@@ -271,11 +271,10 @@ internal sealed class ServerGuideView : ScrollViewer
     }
 }
 
-// Mac LoginView. The Cloudflare Access browser login is not ported yet, so the button is shown disabled with the reason.
+// Mac LoginView. The button runs the Cloudflare Access browser sign-in (CloudflareTransfer); signIn returns the failure sentence, or null when the session is connected again.
 internal sealed class LoginView : StartupBackdrop
 {
-    public static string NotAvailableText  => LinuxStrings.StartupViews_NotAvailableText_1;
-    public LoginView(Action changeServer)
+    public LoginView(Action changeServer, Func<Task<string?>> signIn)
     {
         var frame = new Grid { MaxWidth = 520, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(30, 40), RowDefinitions = new RowDefinitions("*,Auto") };
         var middle = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
@@ -293,9 +292,12 @@ internal sealed class LoginView : StartupBackdrop
         var text = MacUi.Text(LinuxStrings.StartupViews_LoginView_2, 17, Brushes.White, FontWeight.SemiBold); text.Margin = new Thickness(32, 0, 0, 0); text.VerticalAlignment = VerticalAlignment.Center;
         var arrow = Icons.Draw(Icons.ChevronRight, 18, Brushes.White); arrow.HorizontalAlignment = HorizontalAlignment.Right; row.Children.Add(lockIcon); row.Children.Add(text); row.Children.Add(arrow);
         var fill = new Border { Child = row, Background = BellTheme.ProminentFill, CornerRadius = new CornerRadius(20), Padding = new Thickness(23, 0), BoxShadow = BoxShadows.Parse("0 8 16 0 #386147D4") };
-        var login = MacUi.Bare(fill, () => { }, LinuxStrings.StartupViews_LoginView_2); login.IsEnabled = false; bottom.Children.Add(login);
+        var notice = MacUi.Text("", 12, BellTheme.Red, margin: new Thickness(0, 8, 0, 0)); notice.TextAlignment = TextAlignment.Center;
+        Button? login = null;
+        login = MacUi.Bare(fill, () => _ = Run(), LinuxStrings.StartupViews_LoginView_2); bottom.Children.Add(login);
+        async Task Run() { login!.IsEnabled = false; notice.Text = ""; if (await signIn() is { } failure) notice.Text = failure; login.IsEnabled = true; }
         var caption = MacUi.Text(LinuxStrings.StartupViews_LoginView_4, 10, BellTheme.Muted, margin: new Thickness(0, 18, 0, 0)); caption.TextAlignment = TextAlignment.Center; bottom.Children.Add(caption);
-        var notice = MacUi.Text(NotAvailableText, 11, BellTheme.Red, margin: new Thickness(0, 8, 0, 0)); notice.TextAlignment = TextAlignment.Center; bottom.Children.Add(notice);
+        bottom.Children.Add(notice);
         var change = MacUi.Bordered(LinuxStrings.ConnectView_ConnectView_5, changeServer); change.HorizontalAlignment = HorizontalAlignment.Center; change.Margin = new Thickness(0, 14, 0, 0); bottom.Children.Add(change);
         frame.Children.Add(bottom); Children.Add(frame);
     }

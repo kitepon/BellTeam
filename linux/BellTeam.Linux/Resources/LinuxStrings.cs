@@ -899,7 +899,6 @@ internal static class LinuxStrings
     public static string StartupViews_LoginView_1 => Get("StartupViews_LoginView_1");
     public static string StartupViews_LoginView_2 => Get("StartupViews_LoginView_2");
     public static string StartupViews_LoginView_4 => Get("StartupViews_LoginView_4");
-    public static string StartupViews_NotAvailableText_1 => Get("StartupViews_NotAvailableText_1");
     public static string StartupViews_OpenUrl_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("StartupViews_OpenUrl_1"), a0);
     public static string StartupViews_Open_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("StartupViews_Open_1"), a0);
     public static string StartupViews_PaywallView_1 => Get("StartupViews_PaywallView_1");
@@ -1115,6 +1114,9 @@ internal static class LinuxStrings
     public static string Confirm_ScheduleDelete(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Confirm_ScheduleDelete"), a0);
     public static string AccountGate_SelfHost => Get("AccountGate_SelfHost");
     public static string AccountGate_ReadOnly => Get("AccountGate_ReadOnly");
+    public static string AccessLogin_NoApplication => Get("AccessLogin_NoApplication");
+    public static string AccessLogin_HttpsOnly => Get("AccessLogin_HttpsOnly");
+    public static string AccessLogin_Failed => Get("AccessLogin_Failed");
     public static string StartupViews_ServerSetupView_Android => Get("StartupViews_ServerSetupView_Android");
     public static string Audit_GenericError => Get("Audit_GenericError");
     public static string Stops_Title => Get("Stops_Title");

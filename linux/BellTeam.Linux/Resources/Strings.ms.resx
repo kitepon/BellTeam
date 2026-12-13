@@ -901,7 +901,6 @@ Saya mahu menyediakan ini</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Sentiasa bersama pasukan anda.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Log masuk untuk mula</value></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Sambung dengan selamat melalui Cloudflare Access</value></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Log masuk melalui pelayar belum tersedia dalam versi Linux.</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Pelayar tidak dapat dibuka. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Bahan terbina dalam {0} tidak ditemui.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Semak semula</value></data>
@@ -1142,4 +1141,7 @@ Saya mahu menyediakan ini</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Ruang Kerja</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Ruang Kerja tidak dapat dibuka: {0}</value></data>
   <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
 </root>

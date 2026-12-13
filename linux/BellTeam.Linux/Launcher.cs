@@ -74,14 +74,15 @@ internal static partial class Launcher
             Children = { new LinuxAccountCard(token), LinuxAccountStore.CreateRoleCard(origin, token) },
         };
         ISessionTokenStore tokens = new FileSessionTokenStore(SettingsStore.UserDirectory);
+        var access = new DesktopAccessSession(SettingsStore.UserDirectory);   // F11: the Cloudflare Access login kept between launches
         // Desktop notifications: default off, only while the app runs; a click opens the conversation (or the Update sheet) in the window.
         var notifications = new DesktopNotifications(new FreedesktopNotificationSink(), new SettingsStore(SettingsStore.UserDirectory), (server, target) => Dispatcher.UIThread.Post(() => _ = main!.OpenNotificationAsync(server, target)));
         // Every text is built when its screen is built, so a language chosen in Settings (AppLanguage.Apply) opens a new window and workspace (new API clients, so the server answers in the new language) over the old ones, then comes back to the display page.
         var swapping = false;
         MainWindow Open()
         {
-            var workspace = new LinuxWorkspace(origin => new BellApi(origin) { SessionToken = tokens.Load(origin) });
-            var window = new MainWindow(workspace, notifications: notifications, tokens: tokens);
+            var workspace = new LinuxWorkspace(origin => new BellApi(origin, cookies: access.Cookies) { SessionToken = tokens.Load(origin) }, access.PrepareAsync);
+            var window = new MainWindow(workspace, notifications: notifications, tokens: tokens, access: access);
             window.Closed += (_, _) => { workspace.Dispose(); if (!swapping) instance!.Dispose(); };
             main = window; desktop.MainWindow = window;
             return window;

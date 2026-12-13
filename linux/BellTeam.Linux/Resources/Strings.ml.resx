@@ -901,7 +901,6 @@
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>എപ്പോഴും, നിങ്ങളുടെ ടീമിനൊപ്പം.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>ലോഗിൻ ചെയ്ത് തുടങ്ങുക</value></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Cloudflare Access വഴി സുരക്ഷിതമായി ബന്ധിപ്പിക്കുന്നു</value></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>ബ്രൗസർ ലോഗിൻ Linux പതിപ്പിൽ ഇതുവരെ ലഭ്യമല്ല.</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>ബ്രൗസർ തുറക്കാനായില്ല. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>ഉൾപ്പെടുത്തിയ രേഖ {0} കണ്ടെത്തിയില്ല.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>വീണ്ടും പരിശോധിക്കുക</value></data>
@@ -1142,4 +1141,7 @@
   <data name="Workspace_Title" xml:space="preserve"><value>Workspace</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Workspace തുറക്കാനായില്ല: {0}</value></data>
   <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
 </root>

@@ -901,7 +901,6 @@
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>எப்போதும் உங்கள் அணியுடன்.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>உள்நுழைந்து தொடங்கு</value></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Cloudflare Access மூலம் பாதுகாப்பாக இணையும்</value></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>உலாவி உள்நுழைவு Linux பதிப்பில் இன்னும் கிடைக்கவில்லை.</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>உலாவியைத் திறக்க முடியவில்லை. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>உள்ளமைந்த ஆவணம் {0} கிடைக்கவில்லை.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>மீண்டும் சரிபார்</value></data>
@@ -1142,4 +1141,7 @@
   <data name="Workspace_Title" xml:space="preserve"><value>பணியிடம்</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>பணியிடத்தைத் திறக்க முடியவில்லை: {0}</value></data>
   <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>This server does not ask for a Cloudflare Access sign-in.</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access sign-in needs an https:// server address.</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>The sign-in did not finish. Try again.</value></data>
 </root>

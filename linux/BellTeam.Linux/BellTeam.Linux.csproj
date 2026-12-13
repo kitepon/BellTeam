@@ -15,6 +15,7 @@
     <EmbeddedResource Include="../../docs/server-installation.en.md" LogicalName="server-installation.en.md" />
     <EmbeddedResource Include="../../services/subscriptions/product.json" LogicalName="product.json" />
     <InternalsVisibleTo Include="BellTeam.Linux.Tests" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <ProjectReference Include="../../windows/BellTeam.Core/BellTeam.Core.csproj" />
     <!-- The 決裁箱 reads through the Approval Box client component (client-v0.5; .NET form, Indivilia): /v1 and the peer channel behind one object. Its native engine (libdatachannel) is the host's: linux/native/README.md (x64 only). -->
     <PackageReference Include="Kitepon.ApprovalBox.Client" Version="0.9.0" />

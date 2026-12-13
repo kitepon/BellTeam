@@ -901,7 +901,6 @@
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>いつでも、あなたのチームと。</value><comment> | sites: StartupViews.cs:232 LoginView: Text(17) | ja chars: 14</comment></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>ログインして始める</value><comment> | sites: StartupViews.cs:237 LoginView: Text(17) ; StartupViews.cs:240 LoginView: Bare() | ja chars: 9</comment></data>
   <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Cloudflare Accessで安全に接続します</value><comment> | sites: StartupViews.cs:241 LoginView: Text(10) | ja chars: 26</comment></data>
-  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>ブラウザーでのログインはLinux版ではまだ使えません。</value><comment> | sites: StartupViews.cs:221 NotAvailableText: - | ja chars: 28</comment></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>ブラウザーを開けませんでした。{0}</value><comment>{0} = error.Message;  | sites: StartupViews.cs:69 OpenUrl: failed() | ja chars: 18</comment></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>組み込みの資料 {0} が見つかりません。</value><comment>{0} = name;  | sites: StartupViews.cs:19 Open: new InvalidOperationException() | ja chars: 21</comment></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>再確認</value><comment> | sites: StartupViews.cs:129 PaywallView: Prominent() | ja chars: 3</comment></data>
@@ -1142,4 +1141,7 @@
   <data name="Workspace_Title" xml:space="preserve"><value>ワークスペース</value><comment> | sites: WorkspacePanel.cs / MainWindow (workspace-panel frame) | ja chars: 7</comment></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>ワークスペースを開けませんでした: {0}</value><comment>{0} = error text | sites: WorkspacePanel.cs OpenAsync | ja chars: 17</comment></data>
   <data name="AccountGate_ReadOnly" xml:space="preserve"><value>読み取り専用で会話を見る・書き出す</value></data>
+  <data name="AccessLogin_NoApplication" xml:space="preserve"><value>このサーバーはCloudflare Accessのログインを求めていません。</value></data>
+  <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Accessのログインには https:// のサーバーアドレスが必要です。</value></data>
+  <data name="AccessLogin_Failed" xml:space="preserve"><value>ログインが完了しませんでした。もう一度お試しください。</value></data>
 </root>

@@ -38,6 +38,7 @@ public sealed partial class MainWindow
         if (failed.Any) { ShowDeletionResult(AccountDeletionText.FailedTitle, failed.Text); return; }
         if (model.Server is { Length: > 0 } server && Uri.TryCreate(server, UriKind.Absolute, out _)) tokens.Clear(ServerOrigin.Parse(server));
         FileSessionTokenStore.DeleteAll(SettingsStore.UserDirectory);
+        access?.SignOut();
         model.SignOut();
         settingsStore.Save(settingsStore.Load() with { ServerUrl = null });
         if (settingsPage is not null) ShowConversation();
