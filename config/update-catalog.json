@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T00:16:57Z",
-  "expiresAt": "2026-12-20T00:16:57Z",
+  "publishedAt": "2026-12-13T00:45:28Z",
+  "expiresAt": "2026-12-20T00:45:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "f740c6352e52d8562c99bb963f3adba2d3161120",
-      "versionId": "2ecb0abed677f0769b9a3683dc4d21505a6b714421ffaf20fefd169b6796c5e9",
+      "sourceCommit": "a0e8954fc83e98cb33adaa5f80d26374b29aa521",
+      "versionId": "c4e8b31c0b0b9708d4792d47eff986afc14d76027f9d6fba97fe93c0bbea72f6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133405Z/execution-f740c6352e52d8562c99bb963f3adba2d3161120-linux-amd64.tar.gz",
-          "bytes": 4080028,
-          "sha256": "2ecb0abed677f0769b9a3683dc4d21505a6b714421ffaf20fefd169b6796c5e9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T004140Z/execution-a0e8954fc83e98cb33adaa5f80d26374b29aa521-linux-amd64.tar.gz",
+          "bytes": 4080378,
+          "sha256": "c4e8b31c0b0b9708d4792d47eff986afc14d76027f9d6fba97fe93c0bbea72f6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133405Z/execution-f740c6352e52d8562c99bb963f3adba2d3161120-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10936,
-          "sha256": "c00d52f1b040f6108bd868c4371a6a2e9e17366935386e393439b92aa7ac4fde"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T004140Z/execution-a0e8954fc83e98cb33adaa5f80d26374b29aa521-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10607,
+          "sha256": "c59b8b1caa50ee0828a5f8025671776dac4606b57c5a6521187b7341fa46290f"
         },
-        "signerCommit": "f740c6352e52d8562c99bb963f3adba2d3161120"
+        "signerCommit": "a0e8954fc83e98cb33adaa5f80d26374b29aa521"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "AIの処理状況を追跡できなかったときの診断情報に対応します。"
+        "Aiterm が席の再開を断ったとき、送った入力の名前をログに残します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "f740c6352e52d8562c99bb963f3adba2d3161120",
-      "versionId": "c36120587d74ae638fbbdb8b23877a67e588eac9cff1ca5984fe5d4c2f2e25bb",
+      "sourceCommit": "a0e8954fc83e98cb33adaa5f80d26374b29aa521",
+      "versionId": "d8c39ead240a8106e839cac0349f6f475b75846566e672556e569b3df60d6c64",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133405Z/execution-f740c6352e52d8562c99bb963f3adba2d3161120-linux-arm64.tar.gz",
-          "bytes": 4080028,
-          "sha256": "c36120587d74ae638fbbdb8b23877a67e588eac9cff1ca5984fe5d4c2f2e25bb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T004140Z/execution-a0e8954fc83e98cb33adaa5f80d26374b29aa521-linux-arm64.tar.gz",
+          "bytes": 4080378,
+          "sha256": "d8c39ead240a8106e839cac0349f6f475b75846566e672556e569b3df60d6c64"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261212T133405Z/execution-f740c6352e52d8562c99bb963f3adba2d3161120-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10936,
-          "sha256": "971e9fcf4d0e77b632c92336f3b5f0c2a674eaebbbac49859168809a40cef005"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T004140Z/execution-a0e8954fc83e98cb33adaa5f80d26374b29aa521-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10564,
+          "sha256": "5e9354e603e8d59abeb74e27bf5234ba90457d434cc5fd0709de8a7dad9c8470"
         },
-        "signerCommit": "f740c6352e52d8562c99bb963f3adba2d3161120"
+        "signerCommit": "a0e8954fc83e98cb33adaa5f80d26374b29aa521"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "AIの処理状況を追跡できなかったときの診断情報に対応します。"
+        "Aiterm が席の再開を断ったとき、送った入力の名前をログに残します。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce",
-      "versionId": "sha256:43d0e3a9aff1d89616687b984b1881219d041ed376276c1e9cef4779f214540a",
+      "sourceCommit": "a0e8954fc83e98cb33adaa5f80d26374b29aa521",
+      "versionId": "sha256:0ab38645df345fae3eb132ecc244e02290e45fa8f459eac52542aa0babedb692",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:43d0e3a9aff1d89616687b984b1881219d041ed376276c1e9cef4779f214540a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0ab38645df345fae3eb132ecc244e02290e45fa8f459eac52542aa0babedb692"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Botの席から、端末の直接入力を依頼する道具（auth_direct_entry）を追加します。",
-        "認証仲介の席の呼び出しを、直接入力の入口に結びます。"
+        "Aiterm が席の再開を断ったとき、送った入力の名前をログに残します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8e03df934e1ce2ae25eaaad1b750d5527b1fb4ce",
-      "versionId": "sha256:43d0e3a9aff1d89616687b984b1881219d041ed376276c1e9cef4779f214540a",
+      "sourceCommit": "a0e8954fc83e98cb33adaa5f80d26374b29aa521",
+      "versionId": "sha256:0ab38645df345fae3eb132ecc244e02290e45fa8f459eac52542aa0babedb692",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:43d0e3a9aff1d89616687b984b1881219d041ed376276c1e9cef4779f214540a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0ab38645df345fae3eb132ecc244e02290e45fa8f459eac52542aa0babedb692"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Botの席から、端末の直接入力を依頼する道具（auth_direct_entry）を追加します。",
-        "認証仲介の席の呼び出しを、直接入力の入口に結びます。"
+        "Aiterm が席の再開を断ったとき、送った入力の名前をログに残します。"
       ]
     },
     {
