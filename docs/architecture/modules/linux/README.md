@@ -6,4 +6,15 @@
 
 本体接続はHTTP APIとSSE。連絡はBellTeamの直接会話を使う。見た目はMac版、コードはWindows版の共通部品を使う（2026-11-12 オーナー裁定）。
 
+
+## アカウントの関門・子端末の取り消し・鍵穴（2026-12-13 UX修理 u08）
+
+契約の入口と出口（詳細な図は[Linuxアーキテクチャ](../../../linux-architecture.md)）。
+- **起動順（F10、ミント裁定）：** アカウントの関門は、サーバー画面と案内ボットの無料オンボーディングの前に立たない。セットアップ完了後の本格利用に入る時（`EnterAsync` の Ready）、または親に取り消された後に出る。期限切れの端末は「読み取り専用で会話を見る・書き出す」で入れて、送信だけ止まる（`readOnly`）。関門にはサインインが残る間だけサインアウトと「アカウントを削除」を置く。
+- **子端末の取り消し（F9）：** 入口は本体の `/api/device-roles`（`keys/accept`・`keys/me`）。状態の所有者は`LinuxAccountStore`（鍵 `BellTeam.DeviceRoles`、保留の add は `pending-add.json`）。本体接続のたびに保留の add を送り、自分の項目を読む。401 `not_signed_in` は「親にほかの端末としてサインアウトされた」ので、`SignOutLocal` して最初の画面へ戻る。それ以外の失敗は設定の役割カードが見せる。
+- **鍵穴の接続先（F8）：** login-billing 0.31.4（契約1.76 §11.8）で、https と、loopback・私設LAN（RFC1918・リンクローカル・`.local`）の http。ほかの http はライブラリが `bad_request` で拒む。
+- **Cloudflare Accessのログイン（F11）：** システムブラウザと cloudflared 標準の転送サービス（`login.cloudflareaccess.org/transfer/<公開鍵>` のポーリング、NaCl箱の復号）。loopbackの受け口も埋め込みブラウザも使わない。`app_token` を `CF_Authorization` として0600のファイルに保つ（`DesktopAccessSession`）。
+- **端末ごとの文言：** 引き継ぎ画面は「どちらのアカウントでサインインしますか」（AppleまたはGoogle）、QRの有効期限を出し、待つ間は「確認しています」を出さない（F4）。最初の画面に規約・プライバシー・サポートのリンクを置く（F5）。入力欄はURL用の `TextInputOptions`（F13）。
+- **描画だけの見本は置かない：** `#lbj1:render-only-sample` と、描画専用の見本画面・見本コードは製品コードに持たない。画面の証拠は実機の実バイナリで撮る。
+
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
