@@ -183,7 +183,7 @@ test('at most 4 MCP runs at once; the fifth answers at once, a socket caller is 
   assert.equal(releases.length, 4)
   assert.match((await service.resolve(mcp, effect)).error, /Too many runs/u)
   assert.equal((await service.resolve({ ...mcp, via: 'container-socket', botId: undefined }, effect)).outcome, 'granted')
-  releases.shift()(); await runs[0]
+  releases.shift()(); await Promise.race(runs) // releases[] fills in seat.run call order, which need not match runs[] order
   const next = service.resolve(mcp, effect); await new Promise(r => setTimeout(r, 30)); assert.equal(releases.length, 4)
-  releases.splice(0).forEach(r => r()); await Promise.all([...runs.slice(1), next])
+  releases.splice(0).forEach(r => r()); await Promise.all([...runs, next])
 })
