@@ -22,6 +22,7 @@ flowchart LR
   Context -->|"Codex remote seat, every launch (job-titles.md)"| Static["launchContext writeStatic:true: members writes the static layers to the terminal project AGENTS.md; only the dynamic part is sent"]
   Context -->|Context fits or launch has no Codex limit| Prep
   Budget --> Prep
+  Prep -->|Claude seat, not a fork: E1 PreToolUse hook, command pointing at botDir.shared/tools/ratchet-hook| Hooks[connection.writeClaudeHooks: hooks key of botDir/.claude/settings.json; a failure is logged, the launch goes on]
   Prep -->|issue botId, sessionName, terminalId| Ingress[ingress.seatCredential]
   Prep -->|args + terminal, cwd, append_system_prompt, mcp_config; privateEnv names incl. CODEX_HOME when returned; claudeLogin if Owner terminal| Check[existing checkpoint again: lease, stop version, admission]
   Check --> Launch
@@ -49,6 +50,12 @@ flowchart LR
   C7 -->|throughline remote-ingest| TL[Throughline server store]
   TL -->|remote-handoff-context| Wake
 ```
+
+## Ratchet diagram-first hook on a remote Claude seat (rs03, Tronie 2026-12-13)
+
+Container seats get the Ratchet PreToolUse hook from `harness-entries.mjs` (E1, container paths). A remote seat has no such writer, so `RemoteSeats.prepare` does it for every non-fork launch whose `args.harness` is Claude (`claude-code` / `claude-machine`): it reads `hooks.claude` of the internal host's `/srv/bellteam/shared/tools/ratchet/current/harness-entries.json` (absent file = nothing to do, silently), replaces the container path `/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs` in each command with `"<botDir.shared>/tools/ratchet-hook/bin/bellteam-ratchet.mjs"` (backslashes written as `/`, so one quoting works for POSIX and Windows shells; the E1 matcher `Bash|Edit|Write|MultiEdit` is kept) and calls `terminals.connection.writeClaudeHooks({terminalId, botId, hooks})` before `agent_launch`. The file is the seat's project scope (`<workspaceRoot>/bots/<botId>/.claude/settings.json`); the terminal user's `~/.claude` is never touched. The tool folder itself arrives by `mirror_terminal_tool(ratchet-hook)` (rs05); a host without it makes the hook command fail, which never blocks a tool call.
+
+Protects: nothing is blocked by this step. Exit: a failed read or write is one stderr line `BellTeam remote seat: ratchet hook not written: <botId>: <code>`; the seat starts without the hook and the next launch writes it again (idempotent whole-`hooks` replace).
 
 ## Seat binding (execution-owned, existing identity)
 

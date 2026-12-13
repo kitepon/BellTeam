@@ -6,6 +6,11 @@ import { authenticationPreflightCodes, authenticationPreflightFailure, launchRef
 import { mcpRequestContext } from './mcp-request-context.mjs'
 import { RemoteRoutes } from './remote-route.mjs'
 import * as botEnvironment from './bot-environment.mjs'
+import { readFile } from 'node:fs/promises'
+
+// remote-seat.md "Ratchet diagram-first hook": the E1 Ratchet publishes on the internal host, and the container path its commands carry.
+const RATCHET_E1 = '/srv/bellteam/shared/tools/ratchet/current/harness-entries.json'
+const RATCHET_HOOK = '/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs'
 
 // SEC-111: a terminal seat commits as the same noreply identity as a container seat (env beats `git -c user.email`).
 // shortcut: a body without BOT_GIT_IDENTITY (older than #2607) gives {} and the seat keeps its old behaviour; drop the guard once every body has it.
@@ -97,7 +102,8 @@ export const seatTarget = (bot, cwd = bot?.projectRoot ?? '') => isRemoteBot(bot
 export class RemoteSeats {
   // recorded(sessionName) reads the transport's launch record (D5), which keeps a remote seat's target, botId and launchId
   // across a body restart.
-  constructor({ terminals, ingress, launchContext, emitQueue = () => {}, notify = () => {}, seatCommand = null, recorded = async () => null }) {
+  constructor({ terminals, ingress, launchContext, emitQueue = () => {}, notify = () => {}, seatCommand = null, recorded = async () => null, ratchetEntries = RATCHET_E1 }) {
+    this.ratchetEntries = ratchetEntries
     this.seatCommand = seatCommand
     this.recorded = recorded
     this.terminals = terminals
@@ -122,7 +128,8 @@ export class RemoteSeats {
       // A fork on the same terminal still needs its parent's actual cwd during a workspace migration.
       const parent = kind === 'fork' && args.fork_from?.session_id ? await this.seatOf(args.fork_from.session_id) : null
       const forkCwd = parent?.botId === bot.id && parent.terminalId === bot.terminalId ? parent.projectRoot : null
-      const { projectRoot, workspaceRevision } = forkCwd ? { projectRoot: forkCwd } : await this.startupTarget(bot)
+      const { projectRoot, workspaceRevision, shared } = forkCwd ? { projectRoot: forkCwd } : await this.startupTarget(bot)
+      if (!forkCwd && /^claude/.test(args.harness ?? '')) await this.writeRatchetHook(bot, shared)
       const launchTarget = { ...bot, projectRoot }
       const { terminal, remote, forward, cwd, accountOwner, codexHome } = await this.target(launchTarget, harness, workspaceRevision)
       // job-titles.md: writeStatic asks members to put the static layers into the terminal project AGENTS.md and return only the dynamic part.
@@ -219,6 +226,22 @@ export class RemoteSeats {
     }
   }
 
+  // Project-scoped Ratchet hook for a remote Claude seat; any failure is one log line and the seat starts without it.
+  async writeRatchetHook(bot, shared) {
+    try {
+      let e1
+      try { e1 = JSON.parse(await readFile(this.ratchetEntries, 'utf8')) } catch (error) { if (error?.code === 'ENOENT') return; throw error }
+      const claude = e1?.hooks?.claude
+      if (!claude || typeof shared !== 'string' || !shared || typeof this.terminals.connection.writeClaudeHooks !== 'function') return
+      const command = `"${shared.replaceAll('\\', '/')}/tools/ratchet-hook/bin/bellteam-ratchet.mjs"`
+      const hooks = JSON.parse(JSON.stringify(claude, (key, value) => typeof value === 'string' ? value.replaceAll(RATCHET_HOOK, () => command) : value))
+      const { reason } = await this.terminals.connection.writeClaudeHooks({ terminalId: bot.terminalId, botId: bot.id, hooks }) ?? {}
+      if (reason) throw Object.assign(new Error(reason), { code: reason })
+    } catch (error) {
+      process.stderr.write(`BellTeam remote seat: ratchet hook not written: ${bot.id}: ${error?.code ?? 'RATCHET_HOOK_FAILED'}\n`)
+    }
+  }
+
   async startupTarget(bot) {
     const connection = this.terminals.connection
     // An older body still supplies its validated literal cwd through target().
@@ -226,7 +249,7 @@ export class RemoteSeats {
     const { botDir, workspaceRevision, reason, action } = await connection.workspace({ terminalId: bot.terminalId, botId: bot.id }) ?? {}
     if (reason === null && botDir?.ready === true && typeof botDir.path === 'string' && botDir.path
       && typeof workspaceRevision === 'string' && workspaceRevision)
-      return { projectRoot: botDir.path, workspaceRevision }
+      return { projectRoot: botDir.path, workspaceRevision, shared: botDir.shared }
     const code = reason ?? 'TARGET_MISMATCH'
     if (code !== 'TERMINAL_TARGET_CHANGED' && reachability(code)) connection.observe?.(bot.terminalId)
     throw Object.assign(new Error(code), { code, action, effect: 'not_started' })
