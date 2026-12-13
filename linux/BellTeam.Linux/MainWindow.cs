@@ -89,8 +89,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
 
     // ---- status band, startup, overlays ----
     private readonly Border errorStrip = new() { Background = BellTheme.BandFill, Padding = new Thickness(8), IsVisible = false };
-    private readonly TextBlock connectionError = new() { TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = BellTheme.Red, TextWrapping = TextWrapping.Wrap, FontSize = 10 };
-    private readonly TextBlock actionError = new() { TextAlignment = TextAlignment.Center, Foreground = BellTheme.Red, TextWrapping = TextWrapping.Wrap, FontSize = 10 };
+    private readonly TextBlock connectionError = new() { TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = BellTheme.Red, TextWrapping = TextWrapping.Wrap, FontSize = 12 };
+    private readonly TextBlock actionError = new() { TextAlignment = TextAlignment.Center, Foreground = BellTheme.Red, TextWrapping = TextWrapping.Wrap, FontSize = 12 };
     private readonly Button reconnect, changeServer;
     private readonly Border startupHost = new() { IsVisible = false };
     private readonly Grid deletedLayer = new() { Background = new SolidColorBrush(Color.Parse("#66000000")), IsVisible = false };
@@ -158,7 +158,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     }
     private static Button StripButton(string text, Action click)
     {
-        var button = new Button { Classes = { "plain" }, Content = text, Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(10, 2), FontSize = 11, FontWeight = FontWeight.Normal, Background = Brushes.White, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), Foreground = BellTheme.Violet, IsVisible = false };
+        var button = new Button { Classes = { "plain" }, Content = text, Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(10, 2), FontSize = 12, FontWeight = FontWeight.Normal, Background = Brushes.White, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), Foreground = BellTheme.Violet, IsVisible = false };
         AutomationProperties.SetName(button, text); button.Click += (_, _) => click(); return button;
     }
 

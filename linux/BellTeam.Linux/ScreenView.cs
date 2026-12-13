@@ -139,7 +139,7 @@ public sealed class ScreenView : Grid
     {
         var caption = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Opacity = model.SendingKey == id ? 0 : 1 };
         caption.Children.Add(model.SentKey == id ? Symbol(Icons.Check) : icon);
-        caption.Children.Add(new TextBlock { Text = label, FontSize = 11, FontWeight = FontWeight.Medium, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 3, 0, 0) });
+        caption.Children.Add(new TextBlock { Text = label, FontSize = 12, FontWeight = FontWeight.Medium, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 3, 0, 0) });
         var content = new Grid(); content.Children.Add(caption);
         if (model.SendingKey == id) content.Children.Add(new Spinner(Brushes.White, 16) { HorizontalAlignment = HorizontalAlignment.Center });
         var button = Plain(CapOf(content, tint, compact), label); button.IsEnabled = model.SendingKey is null;
@@ -151,7 +151,7 @@ public sealed class ScreenView : Grid
         var content = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         // Mac: "number" while closed, "chevron.down" while the digits row is open.
         content.Children.Add(open ? Symbol(Icons.ChevronDown) : new TextBlock { Text = "#", FontSize = 20, FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, LineHeight = 17 });
-        content.Children.Add(new TextBlock { Text = LinuxStrings.ScreenView_RenderBar_4, FontSize = 11, FontWeight = FontWeight.Medium, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 3, 0, 0) });
+        content.Children.Add(new TextBlock { Text = LinuxStrings.ScreenView_RenderBar_4, FontSize = 12, FontWeight = FontWeight.Medium, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 3, 0, 0) });
         return CapOf(content, KeyTint, true);
     }
     private Button Digit(ScreenInputModel model, string id)

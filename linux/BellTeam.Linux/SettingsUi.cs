@@ -270,7 +270,7 @@ internal static class SettingsUi
     public static Border Badge(string text, BellTeam.Core.SettingsTone tone)
     {
         var color = ((ISolidColorBrush)ToneBrush(tone)).Color;
-        var label = new TextBlock { Text = text, FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = ToneBrush(tone), TextWrapping = TextWrapping.NoWrap };
+        var label = new TextBlock { Text = text, FontSize = 12, FontWeight = FontWeight.SemiBold, Foreground = ToneBrush(tone), TextWrapping = TextWrapping.NoWrap };
         var badge = new Border { Child = label, Background = new SolidColorBrush(Color.FromArgb(0x21, color.R, color.G, color.B)), CornerRadius = new CornerRadius(9), Padding = new Thickness(9, 3), VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(badge, text);
         return badge;
