@@ -21,6 +21,7 @@ struct SeatApproval: Decodable, Identifiable, Equatable {
         case "cursor": "Cursor"
         case "grok": "Grok"
         case "antigravity": "Antigravity"
+        case "gemini-web": "Gemini Web"
         default: harness
         }
         return [tool, name].compactMap { $0 }.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: " · ")

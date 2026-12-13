@@ -519,6 +519,7 @@ struct BotProfileAISection: View {
         case "grok": return ("Grok", "bolt.fill", rgb(0x1F2937), rgb(0x111827))
         case "cursor": return ("Cursor", "cursorarrow.rays", rgb(0x0EA5E9), rgb(0x0284C7))
         case "antigravity": return ("Antigravity", "arrow.up.circle.fill", rgb(0x6147D4), rgb(0x4338CA))
+        case "gemini-web": return ("Gemini Web", "diamond.fill", rgb(0x3B82F6), rgb(0x2563EB))
         default: return (bot.harness, "cpu", rgb(0x6147D4), rgb(0x6147D4))
         }
     }
