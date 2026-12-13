@@ -14,7 +14,7 @@ Apple内部の機能図は未作成（担当ベルの2026-11-02回答）。現�
 
 ## Apple QA sign-in
 
-[F26 AutoFill provider](autofill-provider.md) defines the target extension boundary for macOS and iOS Simulator, including B5 Device Hub Safari and Join OAuth. The operator seat owns the MCP call. The extension uses the private HTTPS ingress.
+The public BellTeam Apple app carries no AutoFill Credential Provider extension and no AutoFill entitlement. The F26 AutoFill client is a standalone OSS developer tool (https://github.com/kitepon/bellteam-direct-entry-apple); its boundary is in [auth-mediation](../auth-mediation/README.md), section "Boundary: standalone OSS AutoFill client".
 
 ## Apple内部の調査図への索引
 
