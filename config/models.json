@@ -600,5 +600,14 @@
         ]
       }
     ]
+  },
+  "gemini-web": {
+    "efforts": [],
+    "models": [
+      {
+        "id": "gemini-web",
+        "efforts": []
+      }
+    ]
   }
 }
