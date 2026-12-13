@@ -37,8 +37,9 @@ export async function respondHttpError(request, response, error, diagnostics, co
     // A request cut by the Body's own stop (closeAllConnections) finishes after its client is gone: no client received this 503 (BugHub ef83d4ee).
     const undelivered = response.destroyed === true || request.socket?.destroyed === true
     // The updater socket is bound again by the module-installer a little after a body swap (update-jobs.md): ENOENT there is that window, not a fault (BugHub ef83d4ee).
-    const swapWindow = unreadable && error.reason === 'ENOENT' && /^\/run\/bellteam(?:-container)?-updater\/update\.sock$/u.test(error.path ?? '')
-    if (swapWindow) process.stderr.write(`BellTeam: 更新用ソケットがまだありません（本体の入れ替え直後）: ${error.path}\n`)
+    // The container-updater restarts itself during a body swap and drops the open connection: CONNECTION_CLOSED on its socket is the same planned window (BugHub ef83d4ee, 12/13 23:09Z).
+    const swapWindow = unreadable && (error.reason === 'ENOENT' && /^\/run\/bellteam(?:-container)?-updater\/update\.sock$/u.test(error.path ?? '') || error.reason === 'CONNECTION_CLOSED' && error.path === '/run/bellteam-container-updater/update.sock')
+    if (swapWindow) process.stderr.write(`BellTeam: 更新用ソケットを使えません（本体の入れ替え直後）: ${error.path}\n`)
     if (error.status === 503 && error.code !== 'BOT_UPDATE_HOLD' && diagnostics && !undelivered && !swapWindow) {
       try {
         const fork = readForkUnavailableDiagnostic(request)
