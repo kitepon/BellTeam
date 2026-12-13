@@ -5,7 +5,7 @@ import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
 import { createNoticeDelivery } from './notices.mjs'
 import { nudgeSweep } from './nudge.mjs'
-import { waitAlertSweep } from './wait-alerts.mjs'
+import { deadScheduleWaits, waitAlertSweep } from './wait-alerts.mjs'
 import { ownerDecisions } from './owner-decisions.mjs'
 import { decisionTask, ownerTaskCheck } from './owner-task.mjs'
 import { stopsOf, unblockOutcome } from './blockers.mjs'
@@ -159,6 +159,22 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   }
   const listed = async options => { const rows = await cli.list(options); return { ids: rows.map(row => row.id), rows: new Map(rows.map(row => [row.id, row])) } }
   const mustExist = async id => { if (!await cli.exists(id)) throw latticeError('LATTICE_CHART_NOT_FOUND', 404) }
+  // Dead schedule 接続 check (README L28): at most every 5 min; a dead wait is told only when two checks in a row saw it, so a schedule created a moment after its 接続 is never reported.
+  // null = not checked (a failed read of either side is never "dead"; the told records stay).
+  const scheduleCheck = { at: -Infinity, seen: new Set() }
+  async function deadScheduleCheck(effect, projectIds) {
+    if (now() - scheduleCheck.at < 300_000 || !projectIds.length) return null
+    let schedules, waits
+    try {
+      schedules = (await effect('schedules.read', {}))?.schedules
+      if (!Array.isArray(schedules)) return null // an older body: no such effect, nothing is judged
+      waits = await cli.waits(projectIds[0])
+    } catch (error) { log(`lattice-schedule-check ${error?.code ?? 'FAILED'}`); return null }
+    scheduleCheck.at = now()
+    const dead = deadScheduleWaits(waits.waiting, schedules), before = scheduleCheck.seen
+    scheduleCheck.seen = new Set(dead.map(item => item.id))
+    return dead.filter(item => before.has(item.id))
+  }
   let listRefresh, pendingList, listPaused = false
   function refreshList(charts, rows, byId, rosterBad) {
     if (listPaused) return
@@ -310,8 +326,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       // Deadlock chain to every chart owner, broken wait to its task's chart owner (L28); a failed read or record ends this part of the tick, the next tick retries.
       try {
         const alerts = await cli.waitAlerts()
+        alerts.deadSchedules = await deadScheduleCheck(effect, [...rows.keys()])
         const record = await cli.readWaitAlertRecord()
-        if (alerts.deadlocks.length || alerts.brokenWaits.length || Object.keys(record).length) {
+        if (alerts.deadlocks.length || alerts.brokenWaits.length || alerts.deadSchedules?.length || Object.keys(record).length) {
           await waitAlertSweep(alerts, { effect, log, record, save: () => cli.writeWaitAlertRecord(record),
             ownerOf: projectId => { const bot = laneOf(rows.get(projectId)?.createdBy); return bot === 'owner' ? null : bot }, fetchChain: async alert => {
               const waits = await cli.waits(alert.charts_involved.find(projectId => rows.has(projectId)) ?? alert.charts_involved[0])

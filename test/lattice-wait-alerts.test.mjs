@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { brokenWaitMessage, parseWaitAlerts, waitAlertMessage, waitAlertSweep } from '../src/lattice/wait-alerts.mjs'
+import { readSchedules } from '../src/lattice/schedules-read.mjs'
+import { validateLatticeEffect, validateLatticeEffectResult } from '../src/lattice-protocol.mjs'
+import { brokenWaitMessage, deadScheduleWaits, parseWaitAlerts, scheduleWaitMessage, waitAlertMessage, waitAlertSweep } from '../src/lattice/wait-alerts.mjs'
 
 const ID = 'a'.repeat(64)
 const edge = (from, to, project) => ({ from, to, kind: 'task_connection', reason: 'needs ' + to, recorded_at: '2026-12-13T00:00:00Z', actor: 'bot-a',
@@ -87,4 +89,41 @@ test('broken wait: sent once to the owner of the task chart only; retry on failu
   assert.deepEqual(await down.run(onlyBroken), [])
   assert.deepEqual(down.record, {})
   assert.equal((await rig({ owners: {}, chainOf: () => broken }).run(onlyBroken)).length, 0)
+})
+
+const waiting = [{ task_ref: 'task:alpha/p/t1', direct_waits: [{ ref: 'schedule:s-gone', kind: 'schedule' }, { ref: 'schedule:s-off', kind: 'schedule' }, { ref: 'schedule:s-live', kind: 'schedule' }, { ref: 'schedule:s-once', kind: 'schedule' }, { ref: 'task:beta/p/t2', kind: 'cross_chart' }] }]
+const schedules = [{ id: 's-off', name: 'old poll', enabled: false, nextRunAt: null }, { id: 's-live', name: 'poll', enabled: true, nextRunAt: '2026-12-14T00:00:00Z' }, { id: 's-once', name: 'once', enabled: false, nextRunAt: '2026-12-14T00:00:00Z' }]
+
+test('dead schedule: missing, or disabled with no next run; a live, a disabled-but-due and a task wait are not dead', () => {
+  const dead = deadScheduleWaits(waiting, schedules)
+  assert.deepEqual(dead.map(item => [item.schedule_id, item.state]), [['s-gone', 'missing (deleted)'], ['s-off', 'disabled, with no next run']])
+  assert.ok(dead.every(item => item.project === 'alpha' && item.plan === 'p' && item.task === 't1' && /^sched:[0-9a-f]{32}$/u.test(item.id)))
+  assert.equal(deadScheduleWaits(waiting, schedules)[0].id, dead[0].id, 'the id is stable')
+  assert.deepEqual(deadScheduleWaits([{ task_ref: 'junk', direct_waits: [{ ref: 'schedule:x' }] }, null], []), [])
+  const text = scheduleWaitMessage(dead[1])
+  assert.match(text, /alpha\/p\/t1 waits for schedule s-off 「old poll」/u)
+  assert.ok(text.includes(JSON.stringify({ project: 'alpha', args: ['todo', 'connect', 'condition', 'remove', '--plan', 'p', '--task', 't1', '--to', 'schedule:s-off', '--reason', 'schedule can never fire again'] })))
+})
+
+test('dead schedule sweep: told once to the chart owner; kept while the check does not run; forgotten when it clears', async () => {
+  const dead = deadScheduleWaits(waiting, schedules)
+  const x = rig({ chainOf: () => { throw new Error('a schedule alert needs no chain read') } })
+  assert.deepEqual(await x.run({ deadlocks: [], brokenWaits: [], deadSchedules: dead }), ['bot-a', 'bot-a'])
+  assert.deepEqual(Object.keys(x.record).sort(), dead.map(item => item.id).sort())
+  assert.deepEqual(await x.run({ deadlocks: [], brokenWaits: [], deadSchedules: dead }), [], 'not told twice')
+  await x.run({ deadlocks: [], brokenWaits: [], deadSchedules: null })
+  assert.equal(Object.keys(x.record).length, 2, 'a tick without the check forgets nothing')
+  await x.run({ deadlocks: [], brokenWaits: [], deadSchedules: [dead[0]] })
+  assert.deepEqual(Object.keys(x.record), [dead[0].id], 'the cleared one is forgotten')
+})
+
+test('schedules.read: every Bot schedule without its command; the effect validators accept it; a failed read throws', async () => {
+  const bots = { listForClient: async () => [{ id: 'bot-a' }, { id: 'bot-b' }], listSchedules: async id => id === 'bot-a' ? [{ id: 's1', name: 'n', enabled: false, nextRunAt: null, command: 'secret' }] : [{ id: 's2', name: 'm', nextRunAt: 'x' }] }
+  const value = await readSchedules(bots)
+  assert.deepEqual(value, { schedules: [{ id: 's1', name: 'n', enabled: false, nextRunAt: null }, { id: 's2', name: 'm', enabled: true, nextRunAt: 'x' }] })
+  validateLatticeEffect('schedules.read', {}); validateLatticeEffectResult('schedules.read', value)
+  assert.throws(() => validateLatticeEffect('schedules.read', { a: 1 }), { code: 'LATTICE_INVALID' })
+  assert.throws(() => validateLatticeEffectResult('schedules.read', { schedules: [{ id: 's', name: 'n', enabled: 'no', nextRunAt: null }] }), { code: 'LATTICE_IPC_INVALID' })
+  await assert.rejects(readSchedules({ ...bots, listSchedules: async () => { throw new Error('BOT_NOT_FOUND') } }))
+  await assert.rejects(readSchedules({}), { code: 'LATTICE_UNAVAILABLE' })
 })
