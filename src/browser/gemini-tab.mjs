@@ -53,7 +53,7 @@ export function createGeminiTab({ browser, developerAccessAllowed }) {
       check(botId)
       const tab = tabs.get(botId)
       if (!tab) throw browserError('GEMINI_TAB_GONE', 409, 'No Gemini tab for this seat: acquire again')
-      await browser.adoptOwnerSession({ targetId: tab.targetId, url: GEMINI_URL, reason })
+      await browser.adoptOwnerSession({ targetId: tab.targetId, url: GEMINI_URL, reason, botId })
       return { ok: true }
     },
   }
