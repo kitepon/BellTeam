@@ -724,7 +724,13 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         }
     }
     // Contract 1.75 11.12: the kept signed add and an unbound parent's start go out on the authenticated connection itself. A failure is not shown here: the Settings role card runs the same read and shows it, and the next connection retries.
-    private async Task SyncRoleAsync() { try { await AccountStore.SyncRoleAsync(model.Management.Api.Origin, access, tokens, CancellationToken.None); } catch (Exception) { } }
+    private async Task SyncRoleAsync()
+    {
+        try { await AccountStore.SyncRoleAsync(model.Management.Api.Origin, access, tokens, CancellationToken.None); }
+        // 401 not_signed_in: the parent's 「ほかの端末をサインアウト」 removed this device's key. It leaves like Apple's client does (signOutLocal): the local proof goes and the first screen returns.
+        catch (Kitepon.LoginBilling.LoginBillingException error) when (error.Code == "not_signed_in") { AccountStore.Local?.SignOutLocal(); await BeginAfterAccountAsync(); }
+        catch (Exception) { }
+    }
     // The failure page leaves by itself with the Core backoff (no attempt limit); a new connection or page cancels it.
     private void ScheduleRetry(int mine)
     {
