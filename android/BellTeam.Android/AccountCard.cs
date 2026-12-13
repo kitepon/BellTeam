@@ -140,6 +140,12 @@ public sealed class AccountCard : StackPanel
         if (busy && attempt is { } signing) { var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); inner.Children.Add(stop); }
         if (failure is not null) inner.Children.Add(Banner(failure));   // 1.73: the error stays in the card, under the buttons
         Children.Add(SettingsUi.Card(inner));
+        // F10: a device that still holds a sign-in (its period ended, or the parent signed it out) can leave: sign out, or delete the account (5.1.1(v)).
+        if (!busy && Local?.KeptSignIn() is not null)
+        {
+            Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); Render(); return Task.CompletedTask; }, Look.Secondary));
+            RenderDelete();
+        }
     }
 
     private static Control Progress(string words)
