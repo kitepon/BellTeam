@@ -178,7 +178,8 @@ export class SelfTurns {
         this.failures.delete('check')
       } catch (error) {
         for (const item of request.projects) this.pending.add(item.id)
-        if (!signal.aborted) this.fail('check', reasonOf(error, 'THROUGHLINE_OBSERVER_CHECK_FAILED'), 'BellTeam self turns: THROUGHLINE_OBSERVER_CHECK_FAILED')
+        if (reasonOf(error) === 'BOT_NOT_FOUND') this.log({ action: 'bot-gone', check: true })
+        else if (!signal.aborted) this.fail('check', reasonOf(error, 'THROUGHLINE_OBSERVER_CHECK_FAILED'), 'BellTeam self turns: THROUGHLINE_OBSERVER_CHECK_FAILED')
         continue
       }
       // F34: each changed Bot is one Throughline read (~165 ms); a few run together, so 10 Bots ending at once are not read one after another.
@@ -212,7 +213,8 @@ export class SelfTurns {
       current.project = project
       // BugHub 9d0288c9: the Bot left the set or changed project mid-read. The cursor is rolled back and `seen` dedups, so while the Bot
       // stays in the set the next poll reads the same turns again: nothing is lost, so it is a log line, not a diagnostic.
-      if (error?.message === 'OBSERVER_PROJECT_CHANGED') {
+      if (reasonOf(error) === 'BOT_NOT_FOUND') this.log({ botId: bot.id, action: 'bot-gone' }) // removed from members mid-poll (BugHub 9d0288c9)
+      else if (error?.message === 'OBSERVER_PROJECT_CHANGED') {
         if (!this.bots.has(bot.id)) this.pending.delete(bot.id)
         this.log({ botId: bot.id, action: 'project-changed' })
       } else if (!signal.aborted) this.fail(bot.id, reasonOf(error, 'OBSERVER_CONSUME_FAILED'), `BellTeam self turns: ${bot.id} OBSERVER_CONSUME_FAILED`)
