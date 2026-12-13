@@ -12,7 +12,7 @@ import { normalizeCredentialScope } from './usage/secret-credentials.mjs'
 import { cliNotice } from './usage/harness-cli-notice.mjs'
 
 // Bootstrap owns this one controller before constructing the remaining service graph.
-export function createUsageAssembly({ root, exchangeMutex, environment = {}, seatRuntime = false, harnesses = [], getServices,
+export function createUsageAssembly({ root, exchangeMutex, environment = {}, seatRuntime = false, getServices,
   onEffect, onState, onModuleChildExit, onModuleRestartLimit, createProcess = createUsageProcess, prepareRelease, spawnProcess }) {
   const accessMode = environment.BELLTEAM_SUBSCRIPTION_ACCESS_MODE ?? 'subscription'
   const admission = new MembersAdmission('usage-parent'), authority = createUsageAuthority()
@@ -169,8 +169,7 @@ export function createUsageAssembly({ root, exchangeMutex, environment = {}, sea
       environment: Object.fromEntries(['TYPESAFE_API_KEY', 'BELLTEAM_CALL_BRIDGE_MCP_URL', 'BELLTEAM_CF_TEAM_DOMAIN', 'BELLTEAM_CF_AUD', 'BELLTEAM_BUGHUB_KEY', 'BELLTEAM_HOME_OPERATOR']
         .filter(key => typeof environment[key] === 'string').map(key => [key, environment[key]])),
       seatRuntime: Boolean(seatRuntime),
-      // gw06d: only a developer parent (its members list holds gemini-web) sends the list; commercial parents keep the old key set so older usage archives still accept it.
-      ...(harnesses.includes('gemini-web') ? { harnesses: [...harnesses] } : {}),
+      // Closed key set: an older usage archive rejects any other bootstrap key and goes to backoff (2026-12-13: bootstrap.harnesses did that on the developer build's Body-first swap).
       // A usage release older than a540 (#2431) refuses developer mode unless the parent passes its profile's permission; the body is
       // swapped before the usage row, so it keeps sending it (z188-swap-common-root). a540 usage reads nothing from it.
       // shortcut: kept for older usage releases, remove when no server can run or roll back to a usage release older than #2431.
