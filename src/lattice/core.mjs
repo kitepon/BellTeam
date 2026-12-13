@@ -5,6 +5,7 @@ import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
 import { createNoticeDelivery } from './notices.mjs'
 import { nudgeSweep } from './nudge.mjs'
+import { waitAlertSweep } from './wait-alerts.mjs'
 import { ownerDecisions } from './owner-decisions.mjs'
 import { decisionTask, ownerTaskCheck } from './owner-task.mjs'
 import { stopsOf, unblockOutcome } from './blockers.mjs'
@@ -303,6 +304,18 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
         owner = await ownerDecisions(charts, { laneOf, names: new Map(live.map(member => [member.id, member.name])), bots: new Set(live.map(member => member.id)),
           records: { read: () => cli.readOwnerRecord(), write: value => cli.writeOwnerRecord(value) }, effect, log })
       } catch (error) { log(`lattice-owner-record ${error?.code ?? 'FAILED'}`) }
+      // Deadlock chain to every chart owner (L28); a failed read or record ends this part of the tick, the next tick retries.
+      try {
+        const alerts = await cli.waitAlerts()
+        const record = await cli.readWaitAlertRecord()
+        if (alerts.deadlocks.length || Object.keys(record).length) {
+          await waitAlertSweep(alerts, { effect, log, record, save: () => cli.writeWaitAlertRecord(record),
+            ownerOf: projectId => { const bot = laneOf(rows.get(projectId)?.createdBy); return bot === 'owner' ? null : bot }, fetchChain: async alert => {
+              const waits = await cli.waits(alert.charts_involved.find(projectId => rows.has(projectId)) ?? alert.charts_involved[0])
+              return (waits.deadlocks ?? []).find(item => item?.id === alert.id) ?? null
+            } })
+        }
+      } catch (error) { log(`lattice-wait-alert ${error?.code ?? 'FAILED'}`) }
       return { ...out, ...owner, failed: out.failed + memos.filter(memo => memo.content.degraded?.includes('lattice-read')).length }
     },
     // Owner stop list (L16): a read, so no chart lock; a chart that fails is named in unreadCharts.
