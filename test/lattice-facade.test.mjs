@@ -454,6 +454,18 @@ test('LATTICE_UNAVAILABLE names the path that fired, to the caller and in one lo
   await assert.rejects(facade.chart('missing'), { code: 'LATTICE_CHART_NOT_FOUND' }); assert.equal(logged.length, before)
 })
 
+test('a seat run over the 16 MiB frame answers 413 LATTICE_RESULT_TOO_LARGE with a next_action and files nothing; other paths still read unavailable (BugHub d0a42588 r5)', async () => {
+  const logged = []
+  const controller = { request: async () => { throw Object.assign(new Error('x'), { code: 'LATTICE_IPC_MESSAGE_LIMIT' }) } }
+  const facade = createLatticeFacade({ controller, nudgeMs: null, onUnavailable: row => logged.push(row) })
+  const refused = await facade.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'display', 'read', '--json'] }).catch(e => e)
+  assert.equal(refused.code, 'LATTICE_RESULT_TOO_LARGE'); assert.equal(refused.status, 413)
+  assert.match(refused.next_action, /--open/); assert.match(refused.message, /^LATTICE_RESULT_TOO_LARGE: /)
+  assert.deepEqual(logged, [], 'no LATTICE_UNAVAILABLE row')
+  await assert.rejects(facade.charts(), { code: 'LATTICE_UNAVAILABLE', cause: 'CHILD_IPC_MESSAGE_LIMIT' })
+  assert.deepEqual(logged, [{ cause: 'CHILD_IPC_MESSAGE_LIMIT', method: 'charts' }])
+})
+
 test('the facade\'s own timers are not filed as a refusal, a caller\'s refusal still is (BugHub d0a42588)', async () => {
   const logged = []
   const controller = { request: async () => { throw Object.assign(new Error('x'), { code: 'LATTICE_NOT_ACCEPTED' }) } }
