@@ -1,4 +1,5 @@
 using BellTeam.Core;
+using System.Text.Json;
 using Kitepon.LoginBilling.Desktop;
 
 namespace BellTeam.Linux;
@@ -9,11 +10,39 @@ internal static class LinuxAccountStore
 {
     private static DesktopLocal? local;
     public static DesktopLocal? Local => local ??= !LocalFormIds.DesktopReady ? null : new DesktopLocal(
-        Config(), LocalStore.ForApp("BellTeam")) { Log = AppleReturnLine };
+        Config(), LocalStore.ForApp("BellTeam")) { Log = AppleReturnLine, KeyholeSetup = new LocalKeyholes(LocalFormIds.AppleBundleId, DeviceKeys.ForApp(RoleStorage), LeaveAsync) };
+    private const string RoleStorage = "BellTeam.DeviceRoles";
+    private static Uri? connected;   // the body's origin once an authenticated connection is up (https only: the keyholes' own rule)
 
     private static LocalConfig Config() => new([.. LocalFormIds.GoogleClientIds, LocalFormIds.AppleBundleId, LocalFormIds.AppleServicesId], LocalFormIds.GoogleDesktopClientId,
             GoogleClientSecret: DesktopSecret, Apple: new AppleRules([LocalFormIds.AppleBundleId], [LocalFormIds.ProductId], Sandbox: LocalFormIds.AppleAcceptsSandbox), Play: new PlayRules(LocalFormIds.PlayPackage, [LocalFormIds.ProductId], LocalFormIds.PlayPublicKey),
             AppleServicesId: LocalFormIds.AppleServicesId, AppleReturnUrl: LocalFormIds.AppleReturnUrl, AppId: LocalFormIds.AppleBundleId);
+
+    // Contract 1.75 11.12 (the Linux twin of Android's PendingAdd): the parent's signed add taken on the first screen (before any server is known) waits in this file until the body's keyholes take it (keys/accept).
+    private static string PendingAddPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BellTeam", "pending-add.json");
+    internal static void KeepAdd(LocalOutcome outcome) { if (outcome.Add is { } add) { Directory.CreateDirectory(Path.GetDirectoryName(PendingAddPath)!); File.WriteAllText(PendingAddPath, JsonSerializer.Serialize(add)); } }
+    private static Add? PendingAdd
+    {
+        get
+        {
+            if (!File.Exists(PendingAddPath)) return null;
+            try { return JsonSerializer.Deserialize<Add>(File.ReadAllText(PendingAddPath)); }
+            catch (JsonException) { File.Delete(PendingAddPath); return null; }   // a file this app wrote and cannot read back is no add
+        }
+    }
+    private static KeyholeClient? Client(Uri origin) => origin.Scheme == Uri.UriSchemeHttps && DeviceKeys.ForApp(RoleStorage) is { Pub: not null } keys ? new KeyholeClient(new Uri(origin, "/api/device-roles"), LocalFormIds.AppleBundleId, keys, null) : null;
+    private static Task LeaveAsync() => connected is { } origin && Client(origin) is { } client ? client.LeaveAsync(CancellationToken.None) : Task.CompletedTask;
+    // Raised when the server no longer knows this device's key (the parent's 「ほかの端末をサインアウト」): the local proof is gone and the first screen must return.
+    internal static event Action? Revoked;
+    // On every authenticated body connection (MainWindow.EnterAsync): send the kept add, then read this device's entry. 401 not_signed_in = revoked (Apple's signOutLocal on the same answer).
+    internal static async Task SyncAsync(Uri origin, CancellationToken token)
+    {
+        connected = origin.Scheme == Uri.UriSchemeHttps ? origin : null;
+        if (Local is not { } local || Client(origin) is not { } client) return;
+        if (PendingAdd is not null) { await client.SendAddAsync(PendingAdd, token); File.Delete(PendingAddPath); }
+        try { await client.MeAsync(token); }
+        catch (LoginBillingException error) when (error.Code == "not_signed_in") { local.SignOutLocal(); Revoked?.Invoke(); }
+    }
 
     internal static DeviceRoleCard CreateRoleCard(Uri origin, CancellationToken token,
         string storage = "BellTeam.DeviceRoles", HttpMessageHandler? transport = null) => new(() =>

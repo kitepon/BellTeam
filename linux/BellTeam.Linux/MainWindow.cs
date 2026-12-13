@@ -136,6 +136,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         // The separate windows read through this workspace, so they end with the main window.
         Closed += (_, _) => { _ = approvalBox?.DisposeAsync(); CancelStartupRetry(); CloseGallery(); CloseSheet(); CloseMemberWindows(); LatticeWindow.Current?.Close(); WorkGraphWindow.Current?.Close(); ApprovalsWindow.Current?.Close(); approvals.Dispose(); (startupHost.Child as IDisposable)?.Dispose(); };
         // Mac scenePhase .active: coming back to the window reads the goals again.
+        LinuxAccountStore.Revoked += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = StartAfterAccountAsync(model.Server, forceGate: true));
         Activated += (_, _) => { goalPill.Reload(); (pageArea.Child as GoalsPage)?.Reload(); LinuxAccountStore.NoteForeground(); };
         if (persistPlacement) RestorePlacement();
     }
@@ -809,7 +810,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         if (route != StartupPhase.Failure) startupAttempt = 0;
         switch (route)
         {
-            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); await FinishEntryAsync(setup!); break;
+            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); _ = SyncRoleAsync(); await FinishEntryAsync(setup!); break;
             case StartupPhase.Onboarding: ShowStartup(StartupPhase.Onboarding, setup: setup); break;
             case StartupPhase.SignIn: ShowStartup(StartupPhase.SignIn); break;
             case StartupPhase.Paywall: ShowStartup(StartupPhase.Paywall); break;
@@ -839,6 +840,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         try { await model.ReconnectAsync(); await EnterAsync(generation, ready); }
         finally { if (generation == connectGeneration) connecting = false; }
     }
+    // Contract 1.75 11.12: the kept add and the revocation check go out on the authenticated connection; a failure is shown by the Settings role card, which runs the same read.
+    private async Task SyncRoleAsync() { try { await LinuxAccountStore.SyncAsync(model.Management.Api.Origin, CancellationToken.None); } catch (Exception) { } }
     private async Task FinishEntryAsync(SetupState setup)
     {
         try

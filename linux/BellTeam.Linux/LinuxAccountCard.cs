@@ -54,7 +54,7 @@ public sealed class LinuxAccountCard : StackPanel
         try
         {
             request = await local.MakeRequestAsync(provider, ct: attempt.Token, parentAppId: "dev.kitepon.bellbot"); expiry = DateTimeOffset.Now.AddMinutes(LocalForm.ListenMinutes); Render();
-            paid = await request.AwaitPaidAsync(attempt.Token); notice = LocalFormText.PaidOk;
+            var outcome = await request.AwaitOutcomeAsync(attempt.Token); LinuxAccountStore.KeepAdd(outcome); paid = outcome.Paid; notice = LocalFormText.PaidOk;
         }
         catch (OperationCanceledException) { }   // the person pressed やめる, or the screen closed
         catch (LoginBillingException error) when (error.Code == "signin_cancelled") { }   // the person's own choice says nothing
@@ -102,7 +102,7 @@ public sealed class LinuxAccountCard : StackPanel
         column.Children.Add(Waiting(LocalFormText.ValidUntil(request is null ? DateTimeOffset.Now.AddMinutes(LocalForm.ListenMinutes) : expiry)));
         column.Children.Add(Text(LocalFormText.Qr, 14, Ink, null, new Thickness(0, 6, 0, 0)));
         if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) column.Children.Add(join);
-        if (Local is { } taking) column.Children.Add(ReturnLinkBox.Create(async text => { try { return (await taking.TakeAsync(text)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
+        if (Local is { } taking) column.Children.Add(ReturnLinkBox.Create(async text => { try { var taken = await taking.TakeAsync(text); LinuxAccountStore.KeepAdd(taken); return taken.Refused; } catch (LoginBillingException error) { return error.Code; } }));
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         column.Children.Add(stop);
         return column;
@@ -148,7 +148,7 @@ public sealed class LinuxAccountCard : StackPanel
         var guidance = Text(LocalFormText.Qr, 14, Ink); guidance.TextAlignment = TextAlignment.Center; block.Children.Add(guidance);
         if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) block.Children.Add(join);
         block.Children.Add(Waiting(LocalFormText.WaitingUntil(expiry)));
-        if (Local is { } taking) block.Children.Add(ReturnLinkBox.Create(async text => { try { return (await taking.TakeAsync(text)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
+        if (Local is { } taking) block.Children.Add(ReturnLinkBox.Create(async text => { try { var taken = await taking.TakeAsync(text); LinuxAccountStore.KeepAdd(taken); return taken.Refused; } catch (LoginBillingException error) { return error.Code; } }));
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10));
         stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         block.Children.Add(stop);
