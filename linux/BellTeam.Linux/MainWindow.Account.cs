@@ -11,9 +11,17 @@ public sealed partial class MainWindow
     public async Task StartAfterAccountAsync(string? savedServer, bool forceGate = false)
     {
         AccountDeletion.Run = DeleteAccountAsync;
-        if (!forceGate && !NeedsAccount()) { await Begin(savedServer); return; }
+        // F10 (Mint's ruling): the account gate no longer stands before the server screen and the free guide-Bot onboarding; it comes when the app is ready for full use (EnterAsync) or when the parent revoked this device.
+        if (!forceGate) { await Begin(savedServer); return; }
+        ShowAccountGate(savedServer);
+    }
+
+    // Expired or never subscribed: sign in or buy, or read and export conversations without sending (readOnly).
+    private bool readOnly;
+    private void ShowAccountGate(string? savedServer)
+    {
         (startupHost.Child as IDisposable)?.Dispose();
-        startupHost.Child = new LinuxAccountGate(() => _ = Begin(savedServer)); startupHost.IsVisible = true;
+        startupHost.Child = new LinuxAccountGate(() => { readOnly = false; _ = Begin(savedServer); }, null, () => { readOnly = true; _ = Begin(savedServer); }); startupHost.IsVisible = true;
     }
 
     // Render seam: the first screen (qr null) and the screen that waits for the parent device (qr given), with no live request.

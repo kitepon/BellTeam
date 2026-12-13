@@ -1141,4 +1141,5 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Näytä ja muokkaa komentoa</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Työtila</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>Työtilaa ei voitu avata: {0}</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
 </root>

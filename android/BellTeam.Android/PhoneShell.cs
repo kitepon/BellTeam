@@ -151,7 +151,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         Grid.SetRow(messageScroll, 1); Grid.SetRow(latest, 1);
         latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; };
         composer.TextChanged += (_, _) => { if (syncingComposer) return; syncingComposer = true; try { model.DraftText = composer.Text ?? ""; } finally { syncingComposer = false; } };
-        send.Click += async (_, _) => { await model.SendAsync(); if (model.DraftText.Length == 0 && model.SendError is null && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox) DismissKeyboard(); };   // the send is asynchronous: a field the user moved on to keeps its focus
+        send.Click += async (_, _) => { if (readOnly) return; await model.SendAsync(); if (model.DraftText.Length == 0 && model.SendError is null && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox) DismissKeyboard(); };   // the send is asynchronous: a field the user moved on to keeps its focus
         // The single-line search field's Done key ends the entry; the multiline composer keeps Enter as a new line.
         search.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; DismissKeyboard(); } };
         Avalonia.Automation.AutomationProperties.SetName(stopCurrent, LinuxStrings.MainWindow_MainWindow_4);
@@ -239,7 +239,8 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
 
     // First run order (app-sessions.md 7e): the account (this phone's own Play purchase, or the QR answered by a paying phone, contract 1.36 s10) comes before any server. A phone whose purchase or kept period holds goes
     // straight on; when the form is not configured (LocalFormIds) or Play cannot be asked, the app goes on too: an unknown state is not a reason to stop.
-    private async Task BeginAfterAccountAsync()
+    private bool readOnly;
+    private async Task BeginAfterAccountAsync(bool forceGate = false)
     {
 #if DEBUG
         // Render seam (a debug build only): adb shell am start ... --es bellteam.gate first|qr shows the first screen or the waiting screen with no Play and no request.
@@ -258,13 +259,23 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         }
         if (MainActivity.Current.Intent?.GetStringExtra("bellteam.gate") is { } scene) { startupHost.Child = new AccountGate(() => Begin(), CancellationToken.None, scene == "qr" ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:render-only-sample-not-a-real-request" : ""); startupHost.IsVisible = true; return; }
 #endif
-        if (AccountStore.Local is not { } local) { Begin(); return; }
-        try
-        {
-            if (local.PaidUntil() is not null || (await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId))) { Begin(); return; }
-        }
-        catch (Kitepon.LoginBilling.LoginBillingException) { Begin(); return; }
-        startupHost.Child = new AccountGate(() => Begin(), CancellationToken.None); startupHost.IsVisible = true;
+        // F10 (Mint's ruling): the account gate no longer stands before the server screen and the free guide-Bot onboarding; it comes when the app is ready for full use (EnterAsync) or when the parent revoked this device.
+        if (!forceGate || await EntitledAsync()) { Begin(); return; }
+        ShowAccountGate();
+    }
+
+    // The kept period holds, or this phone's own Play purchase; a store that cannot be asked is not a reason to stop.
+    private static async Task<bool> EntitledAsync()
+    {
+        if (AccountStore.Local is not { } local) return true;
+        try { return local.PaidUntil() is not null || (await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId)); }
+        catch (Kitepon.LoginBilling.LoginBillingException) { return true; }
+    }
+
+    // Expired or never subscribed: sign in or buy, or read and export conversations without sending (readOnly).
+    private void ShowAccountGate()
+    {
+        startupHost.Child = new AccountGate(() => { readOnly = false; _ = ConnectAsync(model.Server); }, CancellationToken.None, null, () => { readOnly = true; _ = ConnectAsync(model.Server); }); startupHost.IsVisible = true;
     }
 
     // 「アカウントを削除」 (a540; Rapi's final table, Poli approved; docs/architecture/modules/apple/account-deletion.md): BellTeam holds nothing on any server, so the deletion is a local sign-out plus Approval Box's sign-out.
@@ -716,7 +727,8 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         if (route != StartupPhase.Failure) attempt = 0;
         switch (route)
         {
-            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); ShowList(); _ = SyncRoleAsync(); if (reopenSettings) { reopenSettings = false; ShowSettings(); } break;
+            case StartupPhase.Ready when !readOnly && !await EntitledAsync(): ShowAccountGate(); break;
+            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); composer.IsReadOnly = readOnly; ShowList(); _ = SyncRoleAsync(); if (reopenSettings) { reopenSettings = false; ShowSettings(); } break;
             case StartupPhase.Onboarding: ShowStartup(StartupPhase.Onboarding, setup: setup); break;
             case StartupPhase.SignIn: ShowStartup(StartupPhase.SignIn); break;
             case StartupPhase.Paywall: ShowStartup(StartupPhase.Paywall); break;
@@ -728,7 +740,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     {
         try { await AccountStore.SyncRoleAsync(model.Management.Api.Origin, access, tokens, CancellationToken.None); }
         // 401 not_signed_in: the parent's 「ほかの端末をサインアウト」 removed this device's key. It leaves like Apple's client does (signOutLocal): the local proof goes and the first screen returns.
-        catch (Kitepon.LoginBilling.LoginBillingException error) when (error.Code == "not_signed_in") { AccountStore.Local?.SignOutLocal(); await BeginAfterAccountAsync(); }
+        catch (Kitepon.LoginBilling.LoginBillingException error) when (error.Code == "not_signed_in") { AccountStore.Local?.SignOutLocal(); await BeginAfterAccountAsync(forceGate: true); }
         catch (Exception) { }
     }
     // The failure page leaves by itself with the Core backoff (no attempt limit); a new connection or page cancels it.

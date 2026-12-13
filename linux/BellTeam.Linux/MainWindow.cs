@@ -122,7 +122,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         attach = CircleOrFlat(Icons.Paperclip, 22, BellTheme.Violet, LinuxStrings.MainWindow_MainWindow_2, AttachAsync, LinuxStrings.MainWindow_MainWindow_3);
         stopCurrent = Circle(BellTheme.Red, LinuxStrings.MainWindow_MainWindow_4, () => _ = model.StopCurrentAsync(), LinuxStrings.MainWindow_MainWindow_4);
         stopCurrent.Content = new Border { Width = 13, Height = 13, CornerRadius = new CornerRadius(2.5), Background = Brushes.White };
-        send = Circle(BellTheme.Violet, LinuxStrings.MainWindow_MainWindow_6, () => _ = model.SendAsync(), LinuxStrings.MainWindow_MainWindow_7); send.Content = Icons.Draw(Icons.Send, 20, Brushes.White, thickness: 2.4);
+        send = Circle(BellTheme.Violet, LinuxStrings.MainWindow_MainWindow_6, () => { if (!readOnly) _ = model.SendAsync(); }, LinuxStrings.MainWindow_MainWindow_7); send.Content = Icons.Draw(Icons.Send, 20, Brushes.White, thickness: 2.4);
         replyTarget = new ReplyTargetButton(model);
         reconnect = StripButton(LinuxStrings.MainWindow_MainWindow_8, () => { if (model.Server.Length != 0) { ShowConversation(); _ = ConnectAsync(model.Server); } });
         changeServer = StripButton(LinuxStrings.MainWindow_MainWindow_9, OpenConnectionSettings);
@@ -602,7 +602,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private void ComposerKeyDown(object? sender, KeyEventArgs e)
     {
         // Enter alone sends; Shift+Enter keeps the new line. A conversion confirmed in the IME never reaches this key handler.
-        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None) { e.Handled = true; _ = model.SendAsync(); }
+        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None) { e.Handled = true; if (!readOnly) _ = model.SendAsync(); }
         else if (e.Key == Key.V && e.KeyModifiers == KeyModifiers.Control) { e.Handled = true; _ = PasteAsync(); }
     }
     // A pasted image or image file becomes an attachment; anything else pastes as text.
@@ -810,7 +810,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         if (route != StartupPhase.Failure) startupAttempt = 0;
         switch (route)
         {
-            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); _ = SyncRoleAsync(); await FinishEntryAsync(setup!); break;
+            case StartupPhase.Ready when !readOnly && NeedsAccount(): ShowAccountGate(model.Server); break;
+            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); composer.IsReadOnly = readOnly; _ = SyncRoleAsync(); await FinishEntryAsync(setup!); break;
             case StartupPhase.Onboarding: ShowStartup(StartupPhase.Onboarding, setup: setup); break;
             case StartupPhase.SignIn: ShowStartup(StartupPhase.SignIn); break;
             case StartupPhase.Paywall: ShowStartup(StartupPhase.Paywall); break;

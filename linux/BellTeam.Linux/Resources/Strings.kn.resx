@@ -1141,4 +1141,5 @@
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>ಕಮಾಂಡ್ ತೋರಿಸಿ ಸಂಪಾದಿಸಿ</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>ವರ್ಕ್‌ಸ್ಪೇಸ್</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>ವರ್ಕ್‌ಸ್ಪೇಸ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ: {0}</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
 </root>

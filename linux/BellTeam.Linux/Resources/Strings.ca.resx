@@ -1141,4 +1141,5 @@ Vull configurar-ho</value></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Mostra i edita l’ordre</value></data>
   <data name="Workspace_Title" xml:space="preserve"><value>Espai de treball</value></data>
   <data name="Workspace_Failed" xml:space="preserve"><value>No s’ha pogut obrir l’espai de treball: {0}</value></data>
+  <data name="AccountGate_ReadOnly" xml:space="preserve"><value>Read and export conversations only</value></data>
 </root>
