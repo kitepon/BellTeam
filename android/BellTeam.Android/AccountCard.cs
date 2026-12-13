@@ -157,7 +157,9 @@ public sealed class AccountCard : StackPanel
         {
             yield return Way(LocalFormText.StartHere, ParentAsync, Look.Primary, stretch);   // contract 1.74: the two choices only; the purchase opens Play's own sheet in one tap
             if (product is { } shown && shown.Offers.SelectMany(offer => offer.Phases).FirstOrDefault(phase => phase.PriceMicros == 0) is { } free && StoreAccountText.FreeFirst(free.BillingPeriod) is { } freeLine)
-                yield return Text(freeLine, 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 0));   // contract 1.75 layer 1: the free-period line sits between button 1 and button 2; one line from the Play offer's own free phase
+                yield return Text(freeLine, 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 0));
+            else if (product?.Offers.FirstOrDefault()?.Phases.LastOrDefault(phase => phase.PriceMicros > 0) is { } paid)
+                yield return Text(StoreAccountText.Buy(paid.FormattedPrice, paid.BillingPeriod), 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 0));   // F12: no free phase (a returning subscriber): the price and period still show before Play's sheet   // contract 1.75 layer 1: the free-period line sits between button 1 and button 2; one line from the Play offer's own free phase
             yield return Way(LocalFormText.JoinFromOther, () => { joining = true; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
             yield return Text(AndroidStrings.AccountCard_Footnote, 12, Muted, null, new Thickness(0, 12, 0, 0));   // contract 1.74: two lines at most, then the terms and the privacy policy
             yield return Links();
