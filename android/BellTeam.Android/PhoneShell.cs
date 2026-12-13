@@ -291,7 +291,6 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
 
     private void Begin()
     {
-        MainActivity.Current.AskNotificationPermission();   // F18: asked once the account gate is passed, not at launch
         var saved = settings.Load().ServerUrl;
         if (StartupRoute.Initial(saved, signedIn: true) != StartupPhase.Checking) ShowStartup(StartupPhase.Setup); else _ = ConnectAsync(saved!);   // the account gate has run before Begin
     }
@@ -711,7 +710,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         switch (route)
         {
             case StartupPhase.Ready when !readOnly && !await EntitledAsync(): ShowAccountGate(); break;
-            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); composer.IsReadOnly = readOnly; ShowList(); _ = SyncRoleAsync(); if (reopenSettings) { reopenSettings = false; ShowSettings(); } break;
+            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); composer.IsReadOnly = readOnly; MainActivity.Current.AskNotificationPermission(); /* F18: asked once the account gate is passed (or skipped read-only), not at launch */ ShowList(); _ = SyncRoleAsync(); if (reopenSettings) { reopenSettings = false; ShowSettings(); } break;
             case StartupPhase.Onboarding: ShowStartup(StartupPhase.Onboarding, setup: setup); break;
             case StartupPhase.SignIn: ShowStartup(StartupPhase.SignIn); break;
             case StartupPhase.Paywall: ShowStartup(StartupPhase.Paywall); break;
