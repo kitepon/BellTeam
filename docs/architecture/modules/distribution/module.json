@@ -135,6 +135,7 @@
     "scripts/verify-execution.py",
     "scripts/verify-usage.py",
     "test/deploy-cursor-preservation.test.mjs",
+    "test/resx-locale-parity.test.mjs",
     "test/deploy-health-result.test.mjs",
     "test/deploy-image.test.mjs",
     "test/deploy-original-normal.test.mjs",

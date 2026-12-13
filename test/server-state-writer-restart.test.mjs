@@ -61,7 +61,7 @@ test('writer restart: real checker shell passes selected CID and actual policy t
 const fs=require('node:fs'),cp=require('node:child_process'),a=process.argv.slice(2),e=process.env;
 const out=v=>console.log(typeof v==='string'?v:JSON.stringify(v));
 fs.appendFileSync(e.TEST_CALLS,JSON.stringify(a)+'\n');
-if(a[0]==='compose'){out(a.includes('--images')?'fixture':JSON.parse(e.TEST_CONFIG));process.exit(0)}
+if(a[0]==='compose'){out(a.includes('yaml')?'services:\n  bellteam:\n    image: fixture':JSON.parse(e.TEST_CONFIG));process.exit(0)}
 if(a[0]==='image'){out('sha256:'+'a'.repeat(64));process.exit(0)}
 if(a[0]==='ps'){out('c'.repeat(64));process.exit(0)}
 if(a[0]==='inspect'){
