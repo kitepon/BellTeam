@@ -389,11 +389,12 @@ test('gw10h: a saved chat that opens as a blank /app is started like a new chat,
   assert.equal(page.sent[1].text, 'again', 'the saved chat itself is resumed without the preamble')
 })
 
-test('gw10k/gw10n/gw10o: send() pastes once, picks a visible enabled send button, clicks it with trusted CDP input (Enter as the second try), and fails with a diagnostic when nothing submits', async () => {
+test('gw10k/gw10n/gw10p: send() pastes once, submits with Enter in the composer (live-proven), falls back to the send button, and fails with a diagnostic when nothing submits', async () => {
   const { runInNewContext } = await import('node:vm')
-  const run = ({ sendAfter = 0, paste = true, mouse = true, enter = false, inputThrows = false, buttons } = {}) => {
-    const log = { pastes: 0, typed: [], polls: 0, mouse: [], keys: [], front: 0, synthClicks: 0 }
-    const input = { innerText: '', focus() {}, dispatchEvent(ev) { log.pastes++; if (paste) input.innerText += ev.clipboardData.text; return true } }
+  const run = ({ sendAfter = 0, paste = true, enterSubmits = true, buttonSubmits = false, inputThrows = false, buttons } = {}) => {
+    const log = { pastes: 0, typed: [], polls: 0, mouse: [], keys: [], front: 0, synthClicks: 0, order: [] }
+    const state = { focus: null }
+    const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 10, top: 200, width: 200, height: 40 }), dispatchEvent(ev) { log.pastes++; if (paste) input.innerText += ev.clipboardData.text; return true } }
     const mk = (over = {}) => ({ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: k => (k === 'aria-label' ? 'Send message' : null), getBoundingClientRect: () => ({ left: 90, top: 40, width: 20, height: 20 }), click() { log.synthClicks++ }, ...over })
     const list = buttons ?? [mk()]
     const sandbox = { document: { execCommand: (_c, _u, v) => { log.typed.push(v); input.innerText = v; return true }, elementFromPoint: () => ({ outerHTML: '<div class="overlay">covering</div>' }), body: { innerText: 'page text tail' },
@@ -404,9 +405,18 @@ test('gw10k/gw10n/gw10o: send() pastes once, picks a visible enabled send button
     const cdp = { send: async (m, p) => {
       if (m === 'Runtime.evaluate') return { result: { value: await runInNewContext(p.expression, sandbox) } }
       if (inputThrows) throw new Error('no Input domain')
-      if (m === 'Page.bringToFront') log.front++
-      if (m === 'Input.dispatchMouseEvent') { log.mouse.push([p.type, p.x, p.y]); if (mouse && p.type === 'mouseReleased') input.innerText = '' }
-      if (m === 'Input.dispatchKeyEvent') { log.keys.push([p.type, p.key, p.text, p.windowsVirtualKeyCode, p.nativeVirtualKeyCode]); if (enter && p.type === 'keyDown') input.innerText = '' }
+      if (m === 'Page.bringToFront') { log.front++; log.order.push('front') }
+      if (m === 'Input.dispatchMouseEvent') {
+        log.mouse.push([p.type, p.x, p.y]); log.order.push('mouse')
+        if (p.type === 'mousePressed') state.focus = p.x === 110 && p.y === 220 ? 'editor' : 'button'
+        // the live probe: a real click on the send button does not submit; only the optional test switch lets it
+        if (p.type === 'mouseReleased' && buttonSubmits && state.focus === 'button') input.innerText = ''
+      }
+      if (m === 'Input.dispatchKeyEvent') {
+        log.keys.push([p.type, p.key, p.text, p.windowsVirtualKeyCode, p.nativeVirtualKeyCode]); log.order.push('key')
+        // the live probe: Enter submits only when the composer was clicked first and the key carries text and the native code
+        if (p.type === 'keyDown' && enterSubmits && state.focus === 'editor' && p.text === '\r' && p.nativeVirtualKeyCode === 13) input.innerText = ''
+      }
       return {}
     } }
     return { log, send: text => createGeminiPage({ cdp }).send(text) }
@@ -414,31 +424,28 @@ test('gw10k/gw10n/gw10o: send() pastes once, picks a visible enabled send button
   const late = run({ sendAfter: 3 }); await late.send('hello')
   assert.equal(late.log.pastes, 1); assert.deepEqual(late.log.typed, [], 'a paste that landed is not typed again')
   assert.ok(late.log.polls > 3, 'the send button appeared after a few polls: ' + late.log.polls)
-  assert.equal(late.log.front, 1, 'the tab is brought to the front before the input')
-  assert.deepEqual(late.log.mouse, [['mouseMoved', 100, 50], ['mousePressed', 100, 50], ['mouseReleased', 100, 50]], 'a trusted move, press and release at the button centre')
-  assert.equal(late.log.synthClicks, 0, 'the synthetic click() is not used (isTrusted false: gw10o)')
-  // a hidden or disabled match is not the button
-  const hidden = run({ buttons: [{ disabled: false, className: 'send-button', offsetParent: null, getAttribute: () => null, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), click() {} }, { disabled: true, className: 'send-button', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 1, top: 1, width: 9, height: 9 }), click() {} }, { disabled: false, className: 'send-button mat-mdc-button-disabled', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 2, top: 2, width: 9, height: 9 }), click() {} }, { disabled: false, className: 'send-button', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 300, top: 100, width: 40, height: 20 }), click() {} }] })
-  await hidden.send('hello'); assert.deepEqual(hidden.log.mouse[1], ['mousePressed', 320, 110])
-  // the mouse is ignored: Enter submits
-  const enter = run({ mouse: false, enter: true }); await enter.send('hello')
-  assert.deepEqual(enter.log.keys, [['keyDown', 'Enter', '\r', 13, 13], ['keyUp', 'Enter', undefined, 13, 13]])
-  // no Input domain on the handle: fall back to the page click, which here does nothing, so it fails with the diagnostic
-  const noInput = run({ inputThrows: true })
-  await assert.rejects(noInput.send('hello'), /send not submitted/u)
+  assert.deepEqual(late.log.order, ['front', 'mouse', 'mouse', 'mouse', 'key', 'key'], 'front, a real click on the composer, then Enter keyDown + keyUp')
+  assert.deepEqual(late.log.mouse, [['mouseMoved', 110, 220], ['mousePressed', 110, 220], ['mouseReleased', 110, 220]], 'the composer centre, not the button')
+  assert.deepEqual(late.log.keys, [['keyDown', 'Enter', '\r', 13, 13], ['keyUp', 'Enter', undefined, 13, 13]])
+  assert.equal(late.log.synthClicks, 0, 'the synthetic click() is not used (isTrusted false)')
+  // Enter does nothing: a hidden, disabled or disabled-class match is skipped and the visible enabled button is clicked at its centre
+  const bad = [{ disabled: false, className: 'send-button', offsetParent: null, getAttribute: () => null, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), click() {} }, { disabled: true, className: 'send-button', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 1, top: 1, width: 9, height: 9 }), click() {} }, { disabled: false, className: 'send-button mat-mdc-button-disabled', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 2, top: 2, width: 9, height: 9 }), click() {} }, { disabled: false, className: 'send-button', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 300, top: 100, width: 40, height: 20 }), click() {} }]
+  const second = run({ enterSubmits: false, buttonSubmits: true, buttons: bad }); await second.send('hello')
+  assert.deepEqual(second.log.mouse.slice(3), [['mouseMoved', 320, 110], ['mousePressed', 320, 110], ['mouseReleased', 320, 110]], 'the second try clicks the visible enabled button at its centre')
+  // no Input domain on the handle: the page click is all that is left, and here it does nothing, so it fails with the diagnostic
+  const noInput = run({ inputThrows: true }), w0 = [], realWarn = console.warn; console.warn = (...a) => w0.push(a.join(' '))
+  try { await assert.rejects(noInput.send('hello'), /send not submitted/u) } finally { console.warn = realWarn }
   const never = run({ sendAfter: 1e9 })
   await assert.rejects(never.send('hello'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
   assert.equal(never.log.polls, 50)
   const empty = run({ paste: false }); await empty.send('hello again')
   assert.deepEqual(empty.log.typed, ['hello again'], 'an empty composer after the paste is filled by insertText')
-  const dead = run({ mouse: false })
-  const warns = [], realWarn = console.warn; console.warn = (...a) => warns.push(a.join(' '))
-  try { await assert.rejects(dead.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /send not submitted \{"inputLenBefore":5,"inputLenAfter":5,"sendAria":"Send message","sendClass":"send-button"\}/u.test(err.message)) } finally { console.warn = realWarn }
+  const dead = run({ enterSubmits: false })
+  const warns = [], real2 = console.warn; console.warn = (...a) => warns.push(a.join(' '))
+  try { await assert.rejects(dead.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /send not submitted \{"inputLenBefore":5,"inputLenAfter":5,"sendAria":"Send message","sendClass":"send-button"\}/u.test(err.message)) } finally { console.warn = real2 }
   assert.equal(warns.length, 1, 'one warn line for docker logs')
-  assert.match(warns[0], /gemini-web: send not submitted .*"prep":\{"x":100,"y":50.*"topEl":"<div class=\\"overlay\\">covering<\/div>".*"inputText":"hello".*"bodyTail":"page text tail"/u)
-  const gone = run({ inputThrows: true }), w2 = []; console.warn = (...a) => w2.push(a.join(' '))
-  try { await assert.rejects(gone.send('hello'), /send not submitted/u) } finally { console.warn = realWarn }
-  assert.match(w2[0], /"mouseErr":"no Input domain".*"keyErr":"no Input domain"/u, 'the CDP errors are in the warn line')
+  assert.match(warns[0], /gemini-web: send not submitted .*"prep":\{"x":100,"y":50,"ex":110,"ey":220.*"topEl":"<div class=\\"overlay\\">covering<\/div>".*"inputText":"hello".*"bodyTail":"page text tail"/u)
+  assert.match(w0[0], /"keyErr":"no Input domain"/u, 'the CDP error is in the warn line')
 })
 
 test('gw10l: splitMessage cuts at line breaks within the limit and loses nothing', () => {
