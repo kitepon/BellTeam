@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T17:16:19Z",
-  "expiresAt": "2026-12-20T17:16:19Z",
+  "publishedAt": "2026-12-13T18:02:45Z",
+  "expiresAt": "2026-12-20T18:02:45Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719",
-      "versionId": "sha256:b054ceed241951c6d104d204a6d6ef64729ed97d12ffdbb3691fab2e60b8e138",
+      "sourceCommit": "0354efba725921f93b891b7485c5a0950ae5f4c0",
+      "versionId": "sha256:34a73abd3687506534dd332573c4de8c658c0e1a88c611b24ac822eee7c78dcc",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b054ceed241951c6d104d204a6d6ef64729ed97d12ffdbb3691fab2e60b8e138"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:34a73abd3687506534dd332573c4de8c658c0e1a88c611b24ac822eee7c78dcc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、会話をまたいでライブの会話を保ち、貼り付けが切れても続けられるようになります（開発者向けの本体）。"
+        "席の中の ssh が、相手が応答しない時に 30〜40 秒ほどで切れるようになります。Gemini Web の席の bash に 180 秒の既定の上限が付き、送信が失敗した時の代わりの手段が直ります（開発者向けの本体）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719",
-      "versionId": "sha256:b054ceed241951c6d104d204a6d6ef64729ed97d12ffdbb3691fab2e60b8e138",
+      "sourceCommit": "0354efba725921f93b891b7485c5a0950ae5f4c0",
+      "versionId": "sha256:34a73abd3687506534dd332573c4de8c658c0e1a88c611b24ac822eee7c78dcc",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b054ceed241951c6d104d204a6d6ef64729ed97d12ffdbb3691fab2e60b8e138"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:34a73abd3687506534dd332573c4de8c658c0e1a88c611b24ac822eee7c78dcc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、会話をまたいでライブの会話を保ち、貼り付けが切れても続けられるようになります（開発者向けの本体）。"
+        "席の中の ssh が、相手が応答しない時に 30〜40 秒ほどで切れるようになります。Gemini Web の席の bash に 180 秒の既定の上限が付き、送信が失敗した時の代わりの手段が直ります（開発者向けの本体）。"
       ]
     },
     {
