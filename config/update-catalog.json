@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T07:07:27Z",
-  "expiresAt": "2026-12-20T07:07:27Z",
+  "publishedAt": "2026-12-13T07:48:25Z",
+  "expiresAt": "2026-12-20T07:48:25Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "d1e37e07c82b10f894e6c49a4c670f4e9f72bee5",
-      "versionId": "3452d9aedde17349ce5ce26d0135ba531f9341a545db006e84258a22c2e186bf",
+      "sourceCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9",
+      "versionId": "51903769ae72e34a81725852319750da51d56a6ac5689699ffae344501271fe2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T070229Z/conversation-d1e37e07c82b10f894e6c49a4c670f4e9f72bee5-linux-amd64.tar.gz",
-          "bytes": 3811911,
-          "sha256": "3452d9aedde17349ce5ce26d0135ba531f9341a545db006e84258a22c2e186bf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074356Z/conversation-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-amd64.tar.gz",
+          "bytes": 3812079,
+          "sha256": "51903769ae72e34a81725852319750da51d56a6ac5689699ffae344501271fe2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T070229Z/conversation-d1e37e07c82b10f894e6c49a4c670f4e9f72bee5-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10855,
-          "sha256": "5b1b04ee99f7d8414383433bd3e704c50e1bc8f6cb2605f31e3407d221e4e20e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074356Z/conversation-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10933,
+          "sha256": "e74f7b5ac727aab0cd5f943ee2f824e5228b6efbd243e6f6ff0498f0b33f1b80"
         },
-        "signerCommit": "d1e37e07c82b10f894e6c49a4c670f4e9f72bee5"
+        "signerCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "画像の受付上限を100 MiBにし、保存済みの画像も同じ上限で読めるようにします。"
+        "100 MiBの画像1枚をbase64で付けた送信も、本文の大きさの上限で断らずに受け付けます。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "d1e37e07c82b10f894e6c49a4c670f4e9f72bee5",
-      "versionId": "b22b8823e2bea75e26269ba383ec7a32034116786a128c4ef9043a9c6b40724e",
+      "sourceCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9",
+      "versionId": "eaffcc2aebe71309b90a53fa598787487b231ae0efa7be96fc45903e463b646d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T070229Z/conversation-d1e37e07c82b10f894e6c49a4c670f4e9f72bee5-linux-arm64.tar.gz",
-          "bytes": 3811907,
-          "sha256": "b22b8823e2bea75e26269ba383ec7a32034116786a128c4ef9043a9c6b40724e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074356Z/conversation-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-arm64.tar.gz",
+          "bytes": 3812083,
+          "sha256": "eaffcc2aebe71309b90a53fa598787487b231ae0efa7be96fc45903e463b646d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T070229Z/conversation-d1e37e07c82b10f894e6c49a4c670f4e9f72bee5-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10757,
-          "sha256": "c75ac1ec5a4d569d184bb92163058bf6d52d58fa62e14a039ff58b72932aa76a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074356Z/conversation-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10804,
+          "sha256": "40ffaf4db47edf8eba5194fba57df286eb91170efe80771cad04ad6409155fe6"
         },
-        "signerCommit": "d1e37e07c82b10f894e6c49a4c670f4e9f72bee5"
+        "signerCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "画像の受付上限を100 MiBにし、保存済みの画像も同じ上限で読めるようにします。"
+        "100 MiBの画像1枚をbase64で付けた送信も、本文の大きさの上限で断らずに受け付けます。"
       ]
     },
     {
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d1e37e07c82b10f894e6c49a4c670f4e9f72bee5",
-      "versionId": "5daf271efc662be6c379f0b8559b19e09e597ee264fa3e5b098505355c45d777",
+      "sourceCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9",
+      "versionId": "20fd0e18485dee77cb42b46bca49a23ae1701c786e6d88684256540d2a08e153",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T070236Z/execution-d1e37e07c82b10f894e6c49a4c670f4e9f72bee5-linux-amd64.tar.gz",
-          "bytes": 4081502,
-          "sha256": "5daf271efc662be6c379f0b8559b19e09e597ee264fa3e5b098505355c45d777"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074403Z/execution-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-amd64.tar.gz",
+          "bytes": 4081762,
+          "sha256": "20fd0e18485dee77cb42b46bca49a23ae1701c786e6d88684256540d2a08e153"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T070236Z/execution-d1e37e07c82b10f894e6c49a4c670f4e9f72bee5-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10826,
-          "sha256": "24c35b89ee3dea7669bc87b835bd8008b1a3408b36d6a64553a9f9195b423c9b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074403Z/execution-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10936,
+          "sha256": "78552efa18fe48f6cc36db25241aad7149f7126e281a6e4a22b534bdfce2636a"
         },
-        "signerCommit": "d1e37e07c82b10f894e6c49a4c670f4e9f72bee5"
+        "signerCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Aitermが受け付けない大きな画像は、メッセージ全体を捨てずに、サイズの注記つきの文字として届けます。"
+        "再起動の直後にリモート席の資格情報を読めなくても、席の起動失敗として記録しません。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d1e37e07c82b10f894e6c49a4c670f4e9f72bee5",
-      "versionId": "7136be6b773304401561207b11cf26e1994a34f13b19588faf23d8b0f52bf418",
+      "sourceCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9",
+      "versionId": "198f7672a5a1784c72b77e50a8312b2bd60cf5b8a9b2a92c27df5d0adc9e8894",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T070236Z/execution-d1e37e07c82b10f894e6c49a4c670f4e9f72bee5-linux-arm64.tar.gz",
-          "bytes": 4081502,
-          "sha256": "7136be6b773304401561207b11cf26e1994a34f13b19588faf23d8b0f52bf418"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074403Z/execution-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-arm64.tar.gz",
+          "bytes": 4081762,
+          "sha256": "198f7672a5a1784c72b77e50a8312b2bd60cf5b8a9b2a92c27df5d0adc9e8894"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T070236Z/execution-d1e37e07c82b10f894e6c49a4c670f4e9f72bee5-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10889,
-          "sha256": "e1bdcdbd0153edb01dc89485c119f466b13f6c21d2d7de47815851122bcd8a77"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T074403Z/execution-68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10936,
+          "sha256": "e5f628df6e2a407d2f614fc635cb295f1c7a9543d3fd605ad19917366a556f1c"
         },
-        "signerCommit": "d1e37e07c82b10f894e6c49a4c670f4e9f72bee5"
+        "signerCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Aitermが受け付けない大きな画像は、メッセージ全体を捨てずに、サイズの注記つきの文字として届けます。"
+        "再起動の直後にリモート席の資格情報を読めなくても、席の起動失敗として記録しません。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d1e37e07c82b10f894e6c49a4c670f4e9f72bee5",
-      "versionId": "sha256:4b189f79ee6c0fd3e66b71b740922a0f6c157c22d22d7f668e4b607b819f940a",
+      "sourceCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9",
+      "versionId": "sha256:bc0c8e7b025b6260115a87909a4fdaeba2868ffceb969a07880b4d14f2d0c7a3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4b189f79ee6c0fd3e66b71b740922a0f6c157c22d22d7f668e4b607b819f940a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bc0c8e7b025b6260115a87909a4fdaeba2868ffceb969a07880b4d14f2d0c7a3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "画像の上限の変更を本体にも反映します。"
+        "画像の上限をAitermも含めて100 MiBにそろえ、本文の大きさの上限を直します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d1e37e07c82b10f894e6c49a4c670f4e9f72bee5",
-      "versionId": "sha256:4b189f79ee6c0fd3e66b71b740922a0f6c157c22d22d7f668e4b607b819f940a",
+      "sourceCommit": "68c526315ce6f90259fcf3c3dd4f13c48bf7a1f9",
+      "versionId": "sha256:bc0c8e7b025b6260115a87909a4fdaeba2868ffceb969a07880b4d14f2d0c7a3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4b189f79ee6c0fd3e66b71b740922a0f6c157c22d22d7f668e4b607b819f940a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bc0c8e7b025b6260115a87909a4fdaeba2868ffceb969a07880b4d14f2d0c7a3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "画像の上限の変更を本体にも反映します。"
+        "画像の上限をAitermも含めて100 MiBにそろえ、本文の大きさの上限を直します。"
       ]
     },
     {
