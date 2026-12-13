@@ -44,9 +44,10 @@ flowchart LR
   Runtime -->|PreToolUse 登録（Antigravity は hooks.json の ratchet グループ、Grok は Claude 登録を読む）| Harness[Claude / Codex / Grok / Cursor / Antigravity]
   Harness -->|hook stdin| Hook
   Hook -->|出力は最大1件（構文/バッククォート拒否または警告）| Harness
-  Harness -->|Edit/Write のhook stdin（file_path, transcript_path）| Hook
+  Harness -->|編集/読み取りツールのhook stdin（パス、session_id）| Hook
   Manifests[(リポの docs/architecture/modules/*/module.json と README.md)] -->|read-only| Hook
-  Transcript[(席の会話記録 transcript_path)] -->|read-only| Hook
+  Ledger[(OSの一時ディレクトリ bellteam-ratchet-reads/session)] <-->|読んだREADMEのidを足す・引く| Hook
+  Transcript[(Claudeの会話記録 transcript_path)] -->|read-only 補助| Hook
   Hook -->|README未読または持ち主なしのコードは deny| Harness
 ```
 
@@ -58,8 +59,8 @@ flowchart LR
 4. 上流が無警告の時だけ、ラッパーが同じコマンド全体を調べる。まず壊れたシェル構文（`bash -n` 終了値2: 閉じ忘れた引用符や `$(...)` 等）または単一引用符・引用付きヒアドキュメント外の未エスケープのバッククォートコマンド置換（`` `...` ``）があれば、無人席での対話許可ダイアログ停止や意図しないコマンド実行を防ぐため、専用ツール・単一引用符・`xargs` への書き直し手順を添えて各ハーネスの PreToolUse 拒否形式で即時ブロックする。それに該当しない場合のみ、`for/while/until` のループが明らかに外部の照会と10秒以上の `sleep` を同じループ内に持つ場合に警告を1件足す。外部の照会: `npm view|info|show`、`pnpm view|info`、`yarn info`、`pip index`、`docker manifest|pull`、`gh run|pr|release|api|workflow`、公開ホスト名（ドットを含み、`localhost`・私的アドレス・`.local`/`.internal`/`.svc` 等でない）への `curl`/`wget`。宛先が曖昧（URL無し、変数、ドット無しのホスト名、私的名・アドレス）なら警告しない。`sh -c` は1段展開し、`echo`/`printf`/`grep`/コミットメッセージの文章は無視する。ネットワーク照会はしない。
 5. 出力は最大1件。警告は既存の形のまま: Claude/Codex は `systemMessage`、Cursor は `permission: allow` + `user_message`（ツール呼び出しは止まらない）。手順4の構文/バッククォート拒否だけ、ラッパー自身が各ハーネスの PreToolUse 拒否形で出す: Claude/Codex/Grok は `hookSpecificOutput.permissionDecision: deny` + 理由、Cursor は `permission: deny` + `user_message`/`agent_message`、Antigravity は `{decision: deny, reason}`。理由の文は `[shell-syntax-or-backtick]` で、書き直し手順を含む。判定は `bash -n`（1秒で打ち切り、`bash` が無い・時間切れ・終了値2以外は拒否しない）と引用符を追う走査で、ツール名が `powershell`/`pwsh`/`cmd` の時は見ない。
 6. Antigravity（`~/.gemini/config/hooks.json` の `ratchet` グループ、`PreToolUse`、matcher `run_command`）も同じラッパーを `hook antigravity` で呼ぶ（入力は `toolCall.args.CommandLine`、拒否は上流の `{decision, reason}` をそのまま返す）。Grok は専用の登録を持たない: Grok は `~/.claude/settings.json` の Claude 登録（matcher `Bash`）を読んで同じラッパーを `hook claude` で呼び、シェルのツール名 `run_terminal_command` は上流の Claude 用が知らないので、ラッパーが `Bash` に直してから上流へ渡す。いずれも同じルールファイルを使う。
-7. 図先行の検査（`Edit`/`Write`/`MultiEdit`。上流には渡さない）: hook の入力の `tool_name` が3つのどれかなら、ラッパーだけが判定する。(a) `tool_input.file_path` から親ディレクトリを上へたどり、`docs/architecture/modules/` を持つ最初のディレクトリをリポの根とする（見つからなければ通す＝BellTeam以外）。(b) 根からの相対パスが `docs/architecture/modules/` 配下、またはコード拡張子（`.mjs .cjs .js .jsx .ts .tsx .py .go .rs .java .kt .swift .sh .cs .c .h .cpp .rb .php .dart .sql`）でなければ通す（文書・設定・データは対象外）。(c) 各 `module.json` の `source`/`parentSource`（完全一致またはディレクトリ前置）が持ち主を決める。持ち主なしのコードは deny（回復: そのファイルをどれかの `module.json` の `source` へ足す。`module.json` は対象外なので直せる）。(d) 持ち主の `README.md` を、この席の会話記録（`transcript_path`、Claude/Grok の入力にある）の中で `Read` または `Edit`/`Write`/`MultiEdit` 済みでなければ deny（回復: その README を `Read` してから再実行）。`transcript_path` が無い・読めない時は通す（判定できない）。何も保存しない。
-8. 上流が使えない時（バイナリなし、失敗、4秒超過）は上流の出力なしとして扱い、ラッパーの判定だけを出す。通常コマンドは無出力で実行される。何も保存しない。
+7. 図先行の検査（編集系のツール。上流には渡さない）: ラッパーは入力の正規化後、ツール名が編集系なら自分だけで判定し、読み取り系・シェル系なら「読んだ記録」を足すだけにする。実機で取った入力の形（2026-12-13、codex 0.177.3 / cursor-agent 2026.12.10 / agy 1.5.30 / grok）: Claude `tool_name`＝Edit/Write/MultiEdit/NotebookEdit・Read、`tool_input.file_path`、`session_id`、`transcript_path`。Grok（Claude 登録を読む）`tool_name`＝search_replace/write（`file_path`）・read_file（`target_file`）、`session_id`。Codex `tool_name`＝apply_patch（`tool_input.command` に `*** Update File: <cwdからの相対パス>` 等の見出し）、読みはシェルの `Bash`（`cat ...`）、`session_id`。Cursor `tool_name`＝Write・Read（`file_path`）、`session_id`/`conversation_id`（`transcript_path` は null のことがある）。Antigravity `toolCall.name`＝edit_file/read_file ほか、`toolCall.args.Path`、`conversationId`。(a) 編集先の絶対パス（POSIX、または Windows の `^[A-Za-z]:[/\\]`。Windows は `path.win32`、相対パスは `cwd` からつなぐ）から親を上へたどり、`docs/architecture/modules/` を持つ最初のディレクトリをリポの根とする（無ければ通す＝BellTeam以外）。(b) 根からの相対パスが `docs/architecture/modules/` 配下、またはコード拡張子（`.mjs .cjs .js .jsx .ts .tsx .py .go .rs .java .kt .swift .sh .cs .c .h .cpp .rb .php .dart .sql`）でなければ通す。(c) 各 `module.json` の `source`/`parentSource`（完全一致またはディレクトリ前置）が持ち主を決める。持ち主なしのコードは deny（回復: `source` へ足す。`module.json` は対象外）。(d) 持ち主の README を読んだ記録が無ければ deny（回復: その README を読んでから再実行）。読んだ記録: OS の一時ディレクトリの `bellteam-ratchet-reads/<session_id>` に、hook 呼び出しの入力（読み取りツールの引数、シェルのコマンド、READMEそのものへの編集先）が `docs/architecture/modules/<id>/README.md` に触れていたら id を1行足す（`\` と `/` は同一視、大文字小文字は区別しない）。コードの本文に README のパスを書いても記録されない。Claude は `transcript_path` の中の Read/Edit/Write 行も同じ意味で認める（Read の hook が未登録の古い席が詰まらないため）。`session_id` も読める `transcript_path` も無い入力は判定できないので通す。
+8. 上流が使えない時（バイナリなし、失敗、4秒超過）は上流の出力なしとして扱い、ラッパーの判定だけを出す。通常コマンドは無出力で実行される。上流の状態は保存しない（保存するのは手順7の読んだ記録だけ）。
 
 ## ルール（助言は警告、`no-abx-receive-in-seat`・`no-ci-watch-in-seat` とラッパーの `shell-syntax-or-backtick`・`diagram-first` だけ拒否）
 
@@ -71,7 +72,8 @@ no-abx-receive-in-seat（止めるルール。守る対象: 席の停止と返�
 
 ## 上流の制限（初回の範囲）
 
-- **図先行の検査の範囲**: 登録は Claude（Grok が読む登録を含む）の matcher `Bash|Edit|Write|MultiEdit` だけ。Codex の `apply_patch`、Cursor、Antigravity のファイル編集は対象外（入力に会話記録の場所が無い、または未確認）。拒否の理由は `[diagram-first]`。持ち主は `module.json` の `source` だけを見るので、図の内容の正しさは検査しない（それは完了時の図確認）。
+- **リモート席への配布**: `shared/tools/ratchet/` は上流の ELF（4 MiB 超）と `current` シンボリックリンクを持つので、リモートのミラーに載らない。ラッパーは上流なしで動く（手順8）ため、`install.sh` が同じ版から、実ディレクトリだけの軽い `shared/tools/ratchet-hook/`（`bin/*.mjs`、`rules/`、`config/`。ELF・シンボリックリンクなし、約25 KB）を作り直す。ミラーするのはこちら。リモート席では上流の標準ルールは働かず、ラッパーの `shell-syntax-or-backtick`・`diagram-first`・ループ警告が働く。
+- **図先行の検査の範囲**: 5ハーネス（Claude、Grok、Codex、Cursor、Antigravity）× 3 OS（Linux、macOS、Windows）。登録の matcher は `harness-entries.json`（Claude 登録に Grok のネイティブ名 `read_file|search_replace|write` を足し、Codex は `apply_patch`、Cursor は `Read|Write|Edit|StrReplace|Delete|MultiEdit|NotebookEdit`、Antigravity は読み・書きのツール名一覧）。実機で拒否と回復（README を読んで再実行して成功）まで確かめたのは Codex・Cursor・Antigravity・Grok。Claude は同じ拒否形を Codex・Grok で確認済みで、この環境の Claude CLI は認証切れのため実機の再現はできなかった。実機で入力を見ていない編集ツール名（Antigravity の `write_file`・`write_to_file`・`replace_file_content` 等、Cursor の `StrReplace`・`Delete`、Grok の `write` 以外）は、上流 Ratchet 0.2.0 が `ratchet sync` で登録する matcher の名前と引数名（`Path`・`TargetFile`・`file_path`・`target_file`・`path`）に従う。Windows と macOS の実機は無く、Windows は偽の Windows ツリー（`C:\\...`）の試験、一時ディレクトリは `os.tmpdir()` で確かめた。持ち主は `module.json` の `source` だけを見るので、図の内容の正しさは検査しない（それは完了時の図確認）。拒否の理由は `[diagram-first]`。
 
 - **Git外の作業場**: 上流の標準ルール（`gh run watch` 等、sudo git、再帰 chown、OSパッケージ導入）はGit外では評価されない。ラッパーのループ警告はGitの内外を問わず働く。
 - **ループ形の待機**: 上流 v0.2.0 は単純コマンドを1つずつ照合し、同じ行のコマンドを結ぶルール項目が無い。そのためループ全体の検出は BellTeam 側のラッパーが持つ（上の手順4）。文字列の目安で、シェルの解析ではない。見えないもの: `sleep $n` のような変数、呼ばれたスクリプトや関数の中の照会、複数回のツール呼び出しに分かれたループ。宛先が曖昧な待ち（社内サービス名など）は警告しない。
@@ -83,4 +85,4 @@ no-abx-receive-in-seat（止めるルール。守る対象: 席の停止と返�
 
 ## 導入と更新
 
-`integrations/ratchet/install.sh <tools-root>/ratchet <版名>` が、`VERSION` に固定した上流（リリースのsha256）を取得して版別ディレクトリへ置き、`current` を移す。上流の更新は `VERSION` の版とsha256を替えるだけ。試験は `integrations/ratchet/install.sh --in-tree` の後に `node --test test/ratchet-evaluator.test.mjs`。
+`integrations/ratchet/install.sh <tools-root>/ratchet <版名>` が、`<tools-root>/ratchet-hook/`（上の軽いコピー）も同時に置き直し、`VERSION` に固定した上流（リリースのsha256）を取得して版別ディレクトリへ置き、`current` を移す。上流の更新は `VERSION` の版とsha256を替えるだけ。試験は `integrations/ratchet/install.sh --in-tree` の後に `node --test test/ratchet-evaluator.test.mjs`。

@@ -20,3 +20,7 @@ root=$1; ver=$2; dest="$root/$ver"
 mkdir -p "$dest/bin" "$dest/rules" "$dest/config"
 cp "$here"/bin/*.mjs "$dest/bin/"; cp "$here/rules/bellteam-rules.md" "$dest/rules/"; cp "$here/config/user-guidance" "$dest/config/"; cp "$here/harness-entries.json" "$here/VERSION" "$dest/"
 fetch "$dest/bin"; chmod -R a-w "$dest"; ln -sfn "$ver" "$root/current"
+# Light real-directory copy for remote mirrors (no ELF, no symlink): the wrapper runs without upstream.
+hook="$root-hook"; tmp="$hook.new.$$"; rm -rf "$tmp"; mkdir -p "$tmp/bin" "$tmp/rules" "$tmp/config"
+cp "$here"/bin/*.mjs "$tmp/bin/"; cp "$here/rules/bellteam-rules.md" "$tmp/rules/"; cp "$here/config/user-guidance" "$tmp/config/"
+[ -d "$hook" ] && chmod -R u+w "$hook" && rm -rf "$hook"; mv "$tmp" "$hook"
