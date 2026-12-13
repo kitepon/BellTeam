@@ -1,6 +1,7 @@
 // ハーネス固有の取得・モデルID・エフォートの変換はAitermが所有する。
 // BellTeamは編集時と設定変更時に実行環境の一覧を取得し、永続化・再試行はしない。
 import { AitermClient } from './aiterm-client.mjs'
+import { readFile } from 'node:fs/promises'
 import { harnessCliWait, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
 
 const HARNESSES = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', antigravity: 'antigravity-cli' }
@@ -15,13 +16,28 @@ export class ModelCatalogError extends Error {
 
 export class LiveModelCatalog {
   // harnessCli: usage's window or a function returning it (a451, cli-not-installed.md N6); null reads every CLI as installed.
-  constructor({ client = () => new AitermClient(), cwd = process.env.BELLTEAM_ROOT ?? process.cwd(), harnessCli = null } = {}) {
+  // harnesses: members' harness list (array or function returning it), the only holder of the developer gate (gemini-web README section 6); null = no gemini-web.
+  constructor({ client = () => new AitermClient(), cwd = process.env.BELLTEAM_ROOT ?? process.cwd(), harnessCli = null, harnesses = null } = {}) {
+    this.harnesses = harnesses
     this.client = client
     this.harnessCli = harnessCli
     this.cwd = cwd
   }
 
+  // gw05 (gemini-web-seat.md "Models"): the Gemini Web picker is not an Aiterm CLI; its list is config/models.json, developer builds only.
+  servesGeminiWeb() {
+    const list = typeof this.harnesses === 'function' ? this.harnesses() : this.harnesses
+    return Array.isArray(list) && list.includes('gemini-web')
+  }
+
+  async forGeminiWeb() {
+    const entry = JSON.parse(await readFile(new URL('../config/models.json', import.meta.url), 'utf8'))['gemini-web']
+    if (!Array.isArray(entry?.models) || entry.models.length === 0) throw new ModelCatalogError('MODEL_CATALOG_INVALID', 'gemini-web', 'config/models.jsonに項目がありません')
+    return { efforts: entry.efforts ?? [], models: entry.models, source: 'config', harnessVersion: null, defaultModel: entry.models[0].id, fastUnavailable: null }
+  }
+
   async forHarness(harness) {
+    if (harness === 'gemini-web' && this.servesGeminiWeb()) return this.forGeminiWeb()
     const kind = HARNESSES[harness]
     if (!Object.hasOwn(HARNESSES, harness)) throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')
     // a451: 入っていないCLIの一覧は取れない。失敗ではなく、入れる案内を返す（BugHubへ出さない）。
@@ -68,8 +84,8 @@ export class LiveModelCatalog {
   }
 
   async list(harness) {
-    const names = harness ? [harness] : Object.keys(HARNESSES)
-    if (harness && !Object.hasOwn(HARNESSES, harness)) throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')
+    const names = harness ? [harness] : [...Object.keys(HARNESSES), ...(this.servesGeminiWeb() ? ['gemini-web'] : [])]
+    if (harness && !Object.hasOwn(HARNESSES, harness) && !(harness === 'gemini-web' && this.servesGeminiWeb())) throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')
     const results = await Promise.allSettled(names.map(name => this.forHarness(name)))
     return Object.fromEntries(results.map((result, i) => [names[i], result.status === 'fulfilled' ? result.value
       : { efforts: [], models: [], error: { code: result.reason.code, message: result.reason.message } }]))

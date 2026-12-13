@@ -5,15 +5,19 @@ import { access, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import test from 'node:test'
+import test, { after } from 'node:test'
 
 const AUTH = new URL('../scripts/auth-mediation/auth', import.meta.url).pathname
 const ADMIN = new URL('../scripts/auth-mediation/auth-admin', import.meta.url).pathname
 const GRANT = new URL('../scripts/auth-mediation/grant', import.meta.url).pathname
 
+const servers = []
+// A failing test skips its m.close(); an open server would keep the whole file (and CI) from exiting.
+after(() => { for (const s of servers) s.close() })
 async function fakeModule(reply) {
   const dir = await mkdtemp(join(tmpdir(), 'auth-sock-')), path = join(dir, 's.sock'), seen = []
   const server = createServer(c => { let buf = ''; c.on('data', d => { buf += d; if (buf.includes('\n')) { seen.push(JSON.parse(buf)); c.end(JSON.stringify(reply(seen.at(-1))) + '\n') } }) })
+  servers.push(server)
   await new Promise(r => server.listen(path, r))
   return { path, seen, close: () => server.close() }
 }

@@ -20,5 +20,6 @@
 - **描画だけの見本は置かない：** `#lbj1:render-only-sample` と、描画専用の見本画面・見本コードは製品コードに持たない。起動引数は `--configure <URL>` だけで、`--render-*`・`*Render.cs`・`Launcher.Inspector.cs`・描画専用の入口（`ForRender`）は無い（トロニー裁定 2026-12-13）。試験用の模擬サーバー（`LatticeFixture`・`ApprovalsFixture`）は試験プロジェクトにだけある。画像はgitに置かず、画面の証拠は実機の実バイナリで撮って席の作業場に残す。
 - **文言：** 英語・日本語以外の41言語も、関門の「読み取り専用…」・Accessのログインの3文・引き継ぎの問い（F4）を訳してある。
 - **起動画面の見た目（2026-12-13、トロニー差し戻し）：** サーバー画面とアカウントの関門は同じブランドのベルの札（88px・角丸22）を中央軸に置く（キャラ画像・左寄せは使わない）。「続ける」は丸いピルだけで、周りの灰色の板は置かない。URL欄のプレースホルダーは`TextBox.bare`の`PART_Placeholder`の半透明を外し、`Muted`（#5A5F73）で出す（白地で約6.6:1、F14）。関門の自前サーバー文は5つのハーネス（Claude Code・Codex・Antigravity・Cursor・Grok）を挙げ、Androidでは左右に余白を足す。画面の証拠は実バイナリで撮り、gitには置かない。
+- **Gemini Web席（gw07c、2026-12-13）：** 開発者環境限定のハーネス `gemini-web`（[設計](../gemini-web/README.md) §7）。メンバー編集のCLI選択は、サーバーの `/api/models` が `gemini-web` を返した時だけ「Gemini Web」を出す（既にその席なら常に出す）。バッジは `HarnessBadge` の `gemini-web`。設定のAI一覧はサーバーの一覧どおりで、クライアントは出し分けない。Androidは同じLinux画面部品を共用する。表示名の共通部品 `BotProfileText.HarnessName`（Core、アニス所有）は `gemini-web` を知らないので、プロフィールの一行はIDのまま出る。
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)

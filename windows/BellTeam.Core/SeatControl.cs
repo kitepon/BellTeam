@@ -77,6 +77,9 @@ public static class SeatControlApi
         ("antigravity", "Antigravity"),
     ];
 
+    // docs/architecture/modules/gemini-web §6: shown only when the server's model catalog returns it (developer hosts); never part of the fixed list.
+    public const string GeminiWebId = "gemini-web";
+
     public static bool PlanSupported(string? harness) => !string.Equals(harness, "grok", StringComparison.OrdinalIgnoreCase);
 
     public static string[] CapabilityLines(SeatCapabilitiesSnapshot? caps)

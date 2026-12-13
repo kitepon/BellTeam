@@ -1,0 +1,57 @@
+// Assembly: the one place the real backends meet the driver (README §2). execution (Kilo) receives the port this returns.
+import { createDriver } from './driver.mjs'
+import { createGeminiPage } from './gemini-page.mjs'
+import { createMcpBackend } from './mcp-backend.mjs'
+import { createSeatFs } from './seat-fs.mjs'
+import { createGeminiWebSeatPort } from './seat-port.mjs'
+import { createSessionStore } from './session-store.mjs'
+import { createToolHub, fsBackend } from './tool-hub.mjs'
+import { createSeatProcessRunner } from '../seat-process.mjs'
+import { createUserToolBackends } from './user-tools.mjs'
+
+// geminiTab = browser-gemini-tab facade; launchContext(botId) = members' 4-layer start text; projectRoot(botId) = /srv/bellteam/bots/<id>.
+// The installed Ratchet hook module; missing or older than the gates -> the matching check is simply absent (not a guard that stops the seat).
+const RATCHET = '/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs'
+const loadRatchet = () => import(RATCHET).catch(() => ({}))
+
+// Binds the Ratchet hook functions to one seat: its session id is the botId, so the read and `gh pr list` ledger is per seat.
+export function bindRatchet(r, botId) {
+  return {
+    diagramIssue: r.diagramIssue ? file => r.diagramIssue(file, id => (r.readNoted ? r.readNoted(botId, id) : true)) : undefined,
+    commandIssue: r.commandIssue ? (command, cwd) => r.commandIssue(command, cwd, () => r.readNoted?.(botId, 'gh-pr-list') ?? false) : undefined,
+    noteCommand: r.noteCommand ? command => r.noteCommand(botId, command) : undefined,
+    noteRead: r.noteReads ? text => r.noteReads(botId, text) : undefined,
+  }
+}
+
+export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, semaphore, mcpBackend = createMcpBackend, loginPollMs = 3000, userTools = createUserToolBackends, ratchet = loadRatchet, seatRunner = project => createSeatProcessRunner(project) }) {
+  let port
+  // Every file read and command of a seat runs as the seat user (runtime seat-process); a failed command is a result, not a throw.
+  const runners = new Map()
+  const runFor = botId => {
+    if (!runners.has(botId)) { const run = seatRunner(projectRoot(botId)); runners.set(botId, (command, args = [], options = {}) => run(command, args, { ...options, acceptNonzero: true }).then(r => ({ stdout: r.stdout, stderr: r.stderr, code: r.code ?? 0 }))) }
+    return runners.get(botId)
+  }
+  const store = createSessionStore(projectRoot, runFor)
+  const hubFor = async (botId, mode, signal) => {
+    const base = `http://127.0.0.1:${internalPort}`
+    const mcps = [mcpBackend({ url: `${base}/mcp`, headers: { 'X-Bellteam-Seat': botId } }),
+      ...(callBridgeEnabled ? [mcpBackend({ url: `${base}/mcp/call-bridge`, headers: { 'X-Call-Bridge-Caller-Id': botId } })] : [])]
+    await Promise.all(mcps.map(backend => backend.init()))
+    // A user tool that cannot start is left out; the seat keeps every other tool.
+    const users = (await Promise.all((await Promise.resolve().then(() => userTools({ run: runFor(botId), project: projectRoot(botId) })).catch(() => [])).map(backend => backend.init().then(() => backend, () => null)))).filter(Boolean)
+    const fs = createSeatFs({ cwd: projectRoot(botId), mode, run: (command, args, options) => runFor(botId)(command, args, { ...options, signal }), ...bindRatchet({ ...(await ratchet()), ...(diagramIssue ? { diagramIssue: (file, check) => diagramIssue(file, check) } : {}) }, botId) })
+    return { hub: createToolHub([...mcps, ...users, fsBackend(fs)]), close: async () => { await Promise.all([...mcps, ...users].map(backend => backend.close?.())) } }
+  }
+  const driver = createDriver({
+    store, hubFor, summary, semaphore,
+    acquire: async botId => { const { cdp } = await geminiTab.acquire({ botId }); return createGeminiPage({ cdp, onLoginDone: () => port.loginDone(botId) }) },
+  })
+  port = createGeminiWebSeatPort({ driver, instructions: launchContext, requestLogin: ({ botId }) => geminiTab.requestOwnerLogin({ botId }),
+    waitLogin: async botId => {
+      const { cdp } = await geminiTab.acquire({ botId })
+      const page = createGeminiPage({ cdp })
+      while (await page.loginRequired()) await new Promise(resolve => setTimeout(resolve, loginPollMs))
+    } })
+  return port
+}

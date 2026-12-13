@@ -21,6 +21,7 @@ public static class HarnessBadge
         "claude" => ("#D97757", Burst, false),
         "codex" => ("#10A37F", "M9,7 L4,12 L9,17 M15,7 L20,12 L15,17 M13.5,6 L10.5,18", false),
         "gemini" => ("#3B82F6", "M12,3 L20,12 L12,21 L4,12 Z M4,12 H20", false),
+        "gemini-web" => ("#1A73E8", "M12,3 C12,8 16,12 21,12 C16,12 12,16 12,21 C12,16 8,12 3,12 C8,12 12,8 12,3 Z", false),
         "grok" => ("#1F2937", "M13.5,2.5 L5,13.5 H11 L10,21.5 L19,10 H13 Z", true),
         "cursor" => ("#0EA5E9", "M5,3 L19,11 L12,13 L9.5,20 Z", true),
         _ => ("#6147D4", Chip, false),

@@ -1,0 +1,85 @@
+// GeminiWebSeatDriver: one turn = send, then loop (tool calls -> results) until a final answer (README §3, §4).
+// page = { open(url|null) -> url, send(text, images), awaitReply() -> text, stop(), loginRequired() -> boolean }
+import { randomUUID } from 'node:crypto'
+import { REPAIR_HINT, buildPreamble, formatResult, parseMcpCalls } from './mcp-call.mjs'
+import { NEW_CHAT } from './tool-hub.mjs'
+
+export const MAX_CHARS = 600_000 // shortcut: guessed chat size limit, measure on the live service and replace
+export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
+
+const NEW = /(^|\n)\/new(?=\s|$)[ \t]*/u
+const output = result => (typeof result === 'string' ? result : result?.text ?? JSON.stringify(result))
+
+export function createDriver({ acquire, store, hubFor, summary = async () => '', semaphore = 2, maxChars = MAX_CHARS, newId = randomUUID }) {
+  let running = 0
+  const queue = [] // turns waiting for a slot (README §4 Queued)
+  const slot = () => (running < semaphore ? (running++, Promise.resolve()) : new Promise(resolve => queue.push(resolve)))
+  const release = () => { const next = queue.shift(); if (next) next(); else running-- } // a freed slot passes straight to the next turn
+  const stops = new Map()
+  return {
+    // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
+    async run({ botId, text, launchContext = '', images = [], mode = 'main', emit = () => {} }) {
+      const stop = { stopped: false, page: null, close: null, abort: new AbortController() } // abort ends a running tool (a bash that never ends) when the turn is stopped
+      stops.set(botId, stop)
+      await slot()
+      try {
+        if (stop.stopped) return { state: 'stopped' } // stopped while queued
+        const session = await store.load(botId)
+        const { hub, close = async () => {} } = await hubFor(botId, mode, stop.abort.signal)
+        stop.close = close
+        const page = stop.page = await acquire(botId)
+        // A /new at the start of a line starts a blank chat (README §3). A Bot DM arrives under an envelope line, so the first line is not the message.
+        const fresh = NEW.test(text)
+        if (fresh) { text = text.replace(NEW, '$1'); session.chatUrl = null; session.chars = 0 }
+        let url = await page.open(session.chatUrl)
+        if (await page.loginRequired()) return { state: 'awaiting_login' }
+        const preamble = async () => buildPreamble({ launchContext, catalog: hub.catalog(), summary: fresh ? '' : await summary(botId) })
+        let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
+        let sendImages = images
+        let repaired = false
+        for (;;) {
+          if (stop.stopped) return { state: 'stopped' }
+          if (session.chars > maxChars) { // Rollover: a new chat that carries the start context and a Throughline summary
+            url = await page.open(null)
+            prompt = `${await preamble()}\n\n${prompt}`
+            session.chars = 0
+          }
+          await page.send(prompt, sendImages)
+          const reply = await page.awaitReply()
+          if (stop.stopped) return { state: 'stopped' }
+          if (await page.loginRequired()) return { state: 'awaiting_login' }
+          session.chars += prompt.length + reply.length; session.turns++
+          const { calls, bare, invalid } = parseMcpCalls(reply)
+          if (!calls.length && !invalid) {
+            if (bare && !repaired) { repaired = true; prompt = REPAIR_HINT; sendImages = []; continue }
+            await store.save(botId, { ...session, chatUrl: page.url?.() ?? url })
+            return { state: 'done', text: reply }
+          }
+          const nextImages = [] // only this iteration's images go with the next send
+          let newChat = false
+          const results = await Promise.all(calls.map(async ({ tool, arguments: args }) => {
+            if (stop.stopped) return null
+            const id = newId()
+            emit({ kind: 'tool_use', id, name: tool, input: args })
+            const result = await hub.call(tool, args)
+            let shown
+            if (result?.image) { nextImages.push(result.image); shown = `(image attached: ${result.path})` }
+            else { if (result?.[NEW_CHAT]) newChat = true; shown = output(result) }
+            emit({ kind: 'tool_result', id, output: shown })
+            return formatResult(tool, shown)
+          }))
+          prompt = [...results.filter(Boolean), ...(invalid ? [REPAIR_HINT] : [])].join('\n')
+          sendImages = nextImages.slice(-4)
+          if (newChat && !stop.stopped) { // new_chat: forget the chat URL and continue in a blank chat
+            session.chatUrl = null; session.chars = 0
+            url = await page.open(null)
+            prompt = `${await preamble()}\n\n${prompt}`
+          }
+          await store.save(botId, { ...session, chatUrl: newChat ? null : page.url?.() ?? url })
+        }
+      } finally { release(); stops.delete(botId); await stop.close?.() }
+    },
+    // Stop: press Gemini's stop button; tool calls not yet started are dropped, running SeatFs commands are aborted, running MCP calls finish (README §4).
+    async stop(botId) { const s = stops.get(botId); if (s) { s.stopped = true; s.abort.abort(); await s.page?.stop() } },
+  }
+}

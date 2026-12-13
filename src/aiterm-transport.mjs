@@ -28,6 +28,7 @@ import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { aitermFailureCause, baseHarness, isMachineHarness, launchRefusal } from './agent-launch-error.mjs'
 import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
+import { GeminiWebSeats } from './gemini-web-seat.mjs'
 import { captureRuntime as captureSelectedRuntime } from './runtime-selection.mjs'
 import { normalizeSeatCapabilities, OBSERVE_RESULT_SCHEMA } from './execution-seat-capabilities.mjs'
 import { MachineStreamReaders } from './machine-stream-reader.mjs'
@@ -317,7 +318,7 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null } = {}) {
+  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null } = {}) {
     this.launchGate = launchGate
     this.backgroundSummary = backgroundSummary
     this.summaryJobs = new Set()
@@ -374,6 +375,11 @@ export class AitermTransport {
       gone: async session => (await this.client.call('pty_observe', { session_id: session }))?.structuredContent?.exists === false })
     this.machineNotices = new Map() // botId -> {code, action, at}: a471 machine launch that started the old way
     this.cliUnsubscribe = harnessCli?.watch?.(change => this.cliChanged(change)) ?? null
+    // gw05 (gemini-web-seat.md): a gemini-web seat's turn runs in the gemini-web module; null port = every such turn is refused GEMINI_WEB_UNAVAILABLE.
+    this.geminiWebSeats = new GeminiWebSeats({ port: geminiWebSeat, seatStream, emitQueue: item => this.emitQueue(item),
+      emitChange: () => this.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] }),
+      imageFiles: (images, files) => this.imageFiles(images, files), removeImages: files => this.removeTemporaryImages(files),
+      jobsOf: botId => [...this.activity.jobs].filter(job => job.bot.id === botId) })
     // t29 (remote-seat.md "Resume after the route came back"): SM10 last seat-MCP request (ms) and refusals per (session, route).
     this.seatMcpSeen = seatMcpSeen; this.routeResumes = new Map(); this.routeWakes = new Map(); this.routeReported = new Set()
     this.accountMoves = new Map()
@@ -716,6 +722,8 @@ export class AitermTransport {
   async wakeNow(bot, { setupTest = false, execution = null, membersLease, admissionCheck, sessionName = null, job = null, allowFreshAcp = true, priorObservation = undefined } = {}) {
     if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job, allowFreshAcp, priorObservation }))
     this.membersAdmission.assertLease(membersLease)
+    // gw05: no Aiterm session to launch; the login and the driver are judged per turn (gemini-web-seat.md "Entry points").
+    if (this.geminiWebSeats.owns(bot)) return this.session(bot)
     // a505d (memory-budget.md): the one place every cold launch and resume passes; a Lattice sweep prompt is refused here while memory is full.
     if (job) await this.refuseSweepUnderPressure(job)
     const version = this.captureStopVersion(bot)
@@ -1296,6 +1304,8 @@ export class AitermTransport {
     return this.memberOperation(current, async membersLease => {
       admissionCheck?.()
       this.requireStopVersion(current.id, version)
+      // gw05: a model / effort / fast change of a gemini-web seat has no Aiterm process to configure (gemini-web-seat.md "Entry points").
+      if (this.geminiWebSeats.owns(current) && this.geminiWebSeats.owns(next)) return { botId: next.id, session: this.session(next), mode: 'configure' }
       const requiresRestart = this.needsRestart(current, next, reapply)
       if (requiresRestart) {
         const session = await this.restartNow(next, version, undefined, membersLease, admissionCheck)
@@ -1351,6 +1361,8 @@ export class AitermTransport {
 
   async stop(bot, version = this.captureStopVersion(bot), { membersLease, expected = this.membersAdmission.capture(), allSessions = false } = {}) {
     // harness-accounts.md "Member DELETE": deletion does not wait for the running turn; it closes like an explicit restart.
+    // gw05: no Aiterm session to close; the driver stops a running turn.
+    if (this.geminiWebSeats.owns(bot)) { await this.geminiWebSeats.stop(bot); this.geminiWebSeats.forget(bot.id); return { session_id: null, closed: false } }
     const retiring = allSessions ? this.retireSeatWork(bot) : null
     if (retiring) version = retiring.version
     // harness-accounts.md: a stop ends the member's interrupted turn, so no continuation is sent for it later.
@@ -1426,6 +1438,14 @@ export class AitermTransport {
 
   interruptMany(bots, options = {}) {
     for (const bot of bots) this.modelHandoff?.ownerStop(bot.id)
+    // gw05: a gemini-web seat has no Aiterm session; its driver stops the turn (gemini-web-seat.md).
+    const own = bots.filter(bot => this.geminiWebSeats.owns(bot))
+    if (own.length) {
+      const rest = bots.filter(bot => !own.includes(bot))
+      const done = Promise.all(own.map(bot => this.geminiWebSeats.stop(bot).then(() => null, () => bot.id)))
+      const other = rest.length ? (this.requestStop ? sendStopOperations(this.seat, rest, options) : Promise.reject(Object.assign(new Error('STOP_REQUEST_REQUIRED'), { code: 'BOT_STOP_UNCONFIRMED' }))) : Promise.resolve({ requestSent: false, cascade: { status: 'sent', targets: [] }, unconfirmedBotIds: [] })
+      return Promise.all([done, other]).then(([failed, result]) => ({ ...result, requestSent: true, unconfirmedBotIds: [...result.unconfirmedBotIds, ...failed.filter(Boolean)] }))
+    }
     if (!this.requestStop) throw Object.assign(new Error('STOP_REQUEST_REQUIRED'), { code: 'BOT_STOP_UNCONFIRMED' })
     return sendStopOperations(this.seat, bots, options)
   }
@@ -1851,6 +1871,12 @@ export class AitermTransport {
         await this.requireAccess({ setupTest, botId: bot.id })
         check()
         dispatchStarted = true
+        // gw05: no Aiterm session; the callbacks, failure path and release below are the same as for any delivery.
+        if (this.geminiWebSeats.owns(bot)) {
+          const answer = await this.geminiWebSeats.turn(job, message, { check, images, files, onStatus, onAnswer, onTurnEnd, transcript,
+            accepted: () => { acknowledged = true; this.activity.failed.delete(bot.id); accept({ delivery: 'running' }); endAdmission() } })
+          return answer
+        }
         // harness-accounts.md "later turn, durable": taken before the input is typed, so this turn's own limit end is after it.
         const inputFrom = this.claudeAccountBot(bot) ? new Date(this.accounts.now()).toISOString() : null
         delivery = await this.dispatchInOrder(bot, message, images, { setupTest, check, executionJob: job, membersLease, files, accountContinuation })
@@ -2568,7 +2594,8 @@ export class AitermTransport {
     conversationDelivery = null, membersLease = null, admissionCheck = null } = {}) {
     if (typeof forkId !== 'string' || !forkId || forkId.length > 200 || typeof envelope !== 'string' || !envelope.trim())
       throw Object.assign(new Error('FORK_INVALID'), { code: 'FORK_INVALID', effect: 'not_started', status: 400 })
-    if (await this.seatAcpEvidence(bot))
+    // gw05 (gemini-web-seat.md): the gemini-web module serves no fork yet; the existing fork refusal.
+    if (this.geminiWebSeats.owns(bot) || await this.seatAcpEvidence(bot))
       throw Object.assign(new Error('FORK_UNAVAILABLE: unsupported_harness'), { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started', status: 409 })
     // fork.md B7: from the conversation child the callbacks and the lifetime are the registered delivery's, as for notify.
     let finishDelivery = () => {}
@@ -3304,7 +3331,7 @@ export class AitermTransport {
   // remote-seat.md "Launch notice": the latest not-started remote launch of this member, or null.
   seatLaunch(botId) {
     const wait = this.cliWaits.get(botId)
-    return this.remoteSeats?.launchNotice(this.resolveBot?.(botId)) ?? (wait?.action ? { code: wait.code, action: wait.action, terminalId: wait.terminalId, at: wait.at } : null) ?? this.machineNotices.get(botId) ?? null
+    return this.remoteSeats?.launchNotice(this.resolveBot?.(botId)) ?? (wait?.action ? { code: wait.code, action: wait.action, terminalId: wait.terminalId, at: wait.at } : null) ?? this.geminiWebSeats.notice(botId) ?? this.machineNotices.get(botId) ?? null
   }
 
   // remote-seat.md "Claude machine mode": the seat started the old way; the one step is Aiterm's, named plainly. Cleared by the next machine launch.

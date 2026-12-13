@@ -1,0 +1,60 @@
+// browser-gemini-tab: one dedicated owner-profile tab per Gemini seat, driven by gemini-web through a tab-scoped CDP handle.
+// Tabs live only in this table, never in the engine's session map, so browser_navigate/snapshot/... answer BROWSER_SESSION_NOT_FOUND for them.
+import { browserError } from './settings.mjs'
+
+export const GEMINI_URL = 'https://gemini.google.com/app'
+
+export function createGeminiTab({ browser, developerAccessAllowed }) {
+  const tabs = new Map() // botId -> { targetId, driver, cdp, unwatch }
+
+  const forget = botId => {
+    const tab = tabs.get(botId)
+    if (!tab) return
+    tabs.delete(botId)
+    tab.unwatch?.(); tab.cdp.dispose()
+  }
+  const check = botId => {
+    if (developerAccessAllowed !== true) throw browserError('GEMINI_TAB_UNAVAILABLE', 403, 'Gemini Web seat tabs are available only in developer environments')
+    if (typeof botId !== 'string' || !botId) throw browserError('GEMINI_TAB_BAD_REQUEST', 400, 'botId is required')
+  }
+
+  return {
+    async acquire({ botId }) {
+      check(botId)
+      const driver = await browser.ownerProfileDriver()
+      let tab = tabs.get(botId)
+      if (tab && tab.driver !== driver) { forget(botId); tab = null } // the sidecar connection was replaced
+      if (tab) {
+        // A tab Chromium or the Owner closed is recreated here (the destroyed event below usually already dropped it).
+        const alive = await tab.cdp.send('Runtime.evaluate', { expression: '1' }).then(() => true, () => false)
+        if (alive) return { tabId: tab.targetId, cdp: tab.cdp }
+        forget(botId)
+      }
+      const created = await driver.createTab(GEMINI_URL)
+      const entry = { targetId: created.targetId, driver, cdp: await driver.cdpForTarget(created.targetId), unwatch: null }
+      entry.unwatch = driver.onTargetEvent(event => {
+        const gone = event.type === 'closed' || (event.type === 'destroyed' && event.targetId === entry.targetId)
+        if (gone && tabs.get(botId) === entry) forget(botId)
+      })
+      tabs.set(botId, entry)
+      return { tabId: entry.targetId, cdp: entry.cdp }
+    },
+
+    async release({ botId }) {
+      check(botId)
+      const tab = tabs.get(botId)
+      if (!tab) return { ok: true }
+      forget(botId)
+      await tab.driver.closeTab(tab.targetId)
+      return { ok: true }
+    },
+
+    async requestOwnerLogin({ botId, reason = 'Gemini のログインまたは認証操作が必要です' }) {
+      check(botId)
+      const tab = tabs.get(botId)
+      if (!tab) throw browserError('GEMINI_TAB_GONE', 409, 'No Gemini tab for this seat: acquire again')
+      await browser.adoptOwnerSession({ targetId: tab.targetId, url: GEMINI_URL, reason })
+      return { ok: true }
+    },
+  }
+}

@@ -7,7 +7,7 @@ PR レビュー：**エンドレス（`bot-c016441a`）**。オーナー指示�
 
 接続の正本は [module.json](module.json)。全体の [機能図](../../feature-map.md) と [担当・変更手順](../../module-ownership.md) から呼出元と依存先を辿る。
 
-オーナー承認（G7）：開発者環境で、オーナー個人の Google アカウントの `gemini.google.com` を自動操作する。起動文脈（4 層規範）・会話・コード・スクリーンショットが Google の消費者向けサービスへ送られ、利用規約上の扱いのリスクはオーナーが負う。**承認：オーナー本人の回答待ち（Approval Box）。承認前は実装 PR を採用しない。**
+オーナー承認（G7）：開発者環境で、オーナー個人の Google アカウントの `gemini.google.com` を自動操作する。起動文脈（4 層規範）・会話・コード・スクリーンショットが Google の消費者向けサービスへ送られ、利用規約上の扱いのリスクはオーナーが負う。**承認：オーナー本人が 2026-12-13 16:07（JST）に承認済み（Approval Box、開発者環境で個人アカウントを自動操作してよい。危険は本人が負う）。**
 
 ## 1. 目的とスコープ
 
@@ -102,6 +102,14 @@ sequenceDiagram
   GW-->>Exec: 完了結果（chat URL を SessionStore へ保存）
 ```
 
+### 呼び出し形式と目録（プロンプトの契約）
+
+- 初回と Rollover・新チャットの最初のプロンプトには、起動文脈と Compact 目録（ツール名のみ）に加えて、**呼び出し形式** `<mcp_call>{"tool":"名前","arguments":{...}}</mcp_call>`（1 回の返答に複数可）と、`expand_tools` の使い方を必ず付ける。
+- `expand_tools({ names: ["tool", ...] })`：SeatToolHub の組み込みツール。指定したツールの `description` と `inputSchema` を返す。スキーマは MCP バックエンド（`tools/list` の `description`・`inputSchema`）と SeatFs が保持する。
+- `new_chat()`：SeatToolHub の組み込みツール。`SessionStore` の chat URL を消し、空の新しいチャットで続ける。同じ効果を、席への入力のいずれかの行頭の `/new` でも起こせる（オーナーや他席が監査を白紙から始めるため。Bot からの DM は先頭に宛名の行が付くので、先頭ではなく行頭で見る）。
+- execution へ出す `emit` の形：`{ kind: 'tool_use', id, name, input }` と `{ kind: 'tool_result', id, output }`。`id` は 1 回の呼び出しごとに一意で、use と result で同じ値。`output` は文字列（画像は貼付した旨の文だけで、画像本体は載せない）。
+- 画像：`read_image` などが返した画像は、**その次の 1 回の送信にだけ**貼る。以降のループでは貼り直さない。
+
 ## 4. 状態遷移図（G5）
 
 状態の持ち主：
@@ -109,10 +117,10 @@ sequenceDiagram
 | 状態 | 持ち主 | 置き場所 |
 | --- | --- | --- |
 | タブ表 Map<botId, targetId>、CDP 接続 | browser | メモリ（本体再起動で消える。孤児タブは既存のスロット掃除が閉じる） |
-| botId ごとの chat URL・使用量（文字数・往復数） | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル） |
+| botId ごとの chat URL・使用量（文字数・往復数） | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル）。読み書きは runtime `seat-process`（席ユーザー）で行い、本体プロセスは触らない |
 | Google ログイン状態 | Google（Chromium の cookie） | gemini-web は読むだけ。`ready` として公開 |
 | 待機中の turn | execution の永続レシート（`cli-not-installed.md` と同じ列） | execution |
-| 並列セマフォ（既定 2） | gemini-web | メモリ |
+| 並列セマフォ（既定 2） | gemini-web | メモリ。空きが無い turn は Queued で待つ（失敗にしない）。待っている間の stop は Stopped で終わる |
 
 ```mermaid
 stateDiagram-v2
@@ -126,13 +134,16 @@ stateDiagram-v2
   Waiting --> ToolRun: 応答に mcp_call
   ToolRun --> Sending: ツール結果を返信
   Waiting --> Rollover: 長すぎるチャット
+  Waiting --> NewChat: new_chat ツール
+  Idle --> NewChat: 入力の行頭の /new
+  NewChat --> Sending: chat URL を消し、空のチャット + 起動文脈で開始
   Rollover --> Sending: 新チャット + 要約で再開
   Waiting --> Done: 最終回答
   Waiting --> Failed: SELECTOR_BROKEN / TAB_GONE の再取得も失敗
   Sending --> Stopping: stop
   Waiting --> Stopping: stop
   ToolRun --> Stopping: stop
-  Stopping --> Idle: 停止ボタン + 未開始ツール破棄 + 実行中ツール完了待ち
+  Stopping --> Idle: 停止ボタン + 未開始ツール破棄 + 実行中の SeatFs コマンドを中止（MCP ツールは完了待ち）
   Done --> Idle
   Failed --> Idle
 ```
@@ -142,7 +153,7 @@ stateDiagram-v2
   2. execution は N2 と同じく `BOT_AWAITING_USER`（reason `GEMINI_WEB_LOGIN`）で turn を永続レシートに残す。
   3. オーナーがログインすると、ドライバがタブの URL 変化を見て `watch` を `ready` で発火し、execution が既存の queue edge で turn を流し直す。待ち続ける期限は設けない。
 - **サイドカー・本体の再起動（ループ途中）**：タブ表は消えるが chat URL は `SessionStore` に残る。turn は execution の永続レシートが未完了のまま残るので、再起動後に流し直す。ドライバは `acquire` → chat URL を開き直し、同じ turn を再送する。`shortcut: 再起動前に実行済みのツール（sendmessage 等）は再実行され得る、実害が出たら tool call id の記録を足す`。
-- **停止ボタン（ループ途中）**：`stop` を受けたら Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中のツールは完了を待つ。結果は返信せず Idle へ。
+- **停止ボタン（ループ途中）**：`stop` を受けたら Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中の SeatFs のコマンド（bash など）は seat-process の中止の合図で止める。実行中の MCP ツール呼び出しは完了を待つ。結果は返信せず Idle へ。
 - **長すぎるチャット**：`SessionStore` の使用量が上限を超えるか、Gemini が長さを理由に応答を拒んだら Rollover。新しいチャットを開き、起動文脈と Throughline の引き継ぎ要約（`context CLI`）を最初のプロンプトに付けて続行し、新しい URL を保存する。上限値は実装時に実測して決める。
 - **UI 変更（`GEMINI_WEB_SELECTOR_BROKEN`）**：空応答や無限待機にせず Failed とし、BugHub 提出と execution への失敗返却（既存の失敗経路）にする。
 
@@ -160,6 +171,8 @@ stateDiagram-v2
 | 外部 MCP（GitHub 等） | runtime の user-tools。`gemini-web` の登録元は席の `.claude.json`（runtime（モリー）の `src/user-tools.mjs` へ `HARNESS_ALIASES['gemini-web'] = 'claude'` を 1 行足す依頼を別タスクで出す）。登録が無ければ既存どおり `USER_TOOL_NOT_CONFIGURED` | run-user-tool |
 | ローカルファイル・画像 | **gemini-web 自身の `SeatFs`**（workspace の `workspace-http` はオーナー専用で Bot は 403 のため再利用しない）。runtime `seat-process`（uid 1000、cwd=botProject）で実行 | list_dir, find_files, grep(rg), read_file, read_image, bash |
 
+`SeatFs` のファイル読取・コマンド・画像読取は、すべて runtime `seat-process`（席ユーザー、uid 1000、席自身の環境）で実行する。本体プロセス（uid 1001）は席の project のファイルを読み書きせず、シェルも起動しない。席ユーザーの外部 MCP サーバー（user-tools）も同じ特権入口（`bellteam-seat-exec`）から席ユーザーとして起動する。
+
 `SeatFs` の二つの制限：
 - **Ratchet diagram-first**：CLI のフックに頼れないので、書き込みになり得る `bash` の前に `bellteam-ratchet.mjs` の `diagramIssue()` を直接呼び、指摘があれば実行せずその文面を返す。
 - **fork 席**：turn の `mode: 'fork'` では `bash` を目録に載せず、読み取りツール（list_dir, find_files, grep, read_file, read_image）だけを出す。
@@ -173,7 +186,9 @@ stateDiagram-v2
 | 入口 | 商用（`false`）での動き |
 | --- | --- |
 | `src/members/protocol.mjs:21` の検証 | 一覧から作る。`gemini-web` は `BOT_HARNESS_INVALID` |
+| `src/bots.mjs:12`（seed 読み込み）と `src/bot-registry.mjs:31`（登録・復元） | 同じ一覧（`src/members/harnesses.mjs` の `MEMBER_HARNESSES`）を読む。`gemini-web` は `BOT_HARNESS_INVALID` |
 | `src/members/profiles-mcp.mjs` の enum（create_bot, update_self, update_bot） | 同じ一覧から作る。`gemini-web` は選択肢に出ない |
+| `src/bots.mjs:12`（`config/bots.json` 読み込み時の harness 一覧） | 同じ一覧から作る。商用の `config/bots.json` に `gemini-web` の席があれば `BOT_HARNESS_INVALID` |
 | `list_models`・`/api/models`・`/api/harness-auth`・`/api/accounts` | 同じ一覧を読み、`gemini-web` を返さない |
 | 保存済み状態の復元・取り込み | 同じ一覧で検証する。`gemini-web` の席を含むデータは他のハーネスと同じ検証エラー |
 | クライアント（Apple / Windows / Linux / Android） | サーバーが返した時だけ `Gemini Web` を出す |

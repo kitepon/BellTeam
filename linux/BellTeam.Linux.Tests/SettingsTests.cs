@@ -176,6 +176,34 @@ public sealed class SettingsTests
         return Task.CompletedTask;
     });
 
+    // gemini-web is developer-only: offered only when the server's /api/models lists it, or while the seat already uses it.
+    [Fact]
+    public Task GeminiWebIsOfferedOnlyWhenTheServerListsIt() => Ui.Run(() =>
+    {
+        var picker = new ModelPicker(new BotSettings { Name = "Seat", Harness = "codex" });
+        var window = new Window { Content = picker }; window.Show();
+        var combo = picker.GetVisualDescendants().OfType<ComboBox>().First();
+        Assert.DoesNotContain("gemini-web", ((IEnumerable<FormOption>)combo.ItemsSource!).Select(option => option.Id));
+        picker.ApplyCatalog(new() { ["gemini-web"] = new HarnessModels { Models = [], Efforts = [] } });
+        var offered = ((IEnumerable<FormOption>)combo.ItemsSource!).Single(option => option.Id == "gemini-web");
+        Assert.Equal("Gemini Web", offered.Label);
+        FormUi.SelectId(combo, "gemini-web");
+        Assert.Equal("gemini-web", picker.Apply(new BotSettings { Name = "Seat", Harness = "codex" }).Fields()["harness"]);
+        window.Close();
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task ASeatAlreadyOnGeminiWebKeepsItsOptionWithoutTheCatalog() => Ui.Run(() =>
+    {
+        var picker = new ModelPicker(new BotSettings { Name = "Seat", Harness = "gemini-web" });
+        var window = new Window { Content = picker }; window.Show();
+        var combo = picker.GetVisualDescendants().OfType<ComboBox>().First();
+        Assert.Equal("Gemini Web", Assert.IsType<FormOption>(combo.SelectedItem).Label);
+        window.Close();
+        return Task.CompletedTask;
+    });
+
     [Fact]
     public void CanonicalSixSectionsIncludeProhibitionRulesAndStandaloneStop()
     {

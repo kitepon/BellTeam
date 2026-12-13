@@ -1,0 +1,143 @@
+// gw05 (docs/architecture/modules/execution/gemini-web-seat.md): a gemini-web seat has no Aiterm session. Its turn is one call of the
+// gemini-web module's port; execution keeps the delivery callbacks, the stop, the wait for the Owner's Google login and the seatStream relay.
+import { stoppedError } from './bot-execution-errors.mjs'
+import { sendText } from './execution-transport.mjs'
+
+export const GEMINI_WEB = 'gemini-web'
+export const GEMINI_WEB_LOGIN = 'GEMINI_WEB_LOGIN'
+const NOTICE = 'Gemini Webにログインしてください。ログインが済むと続きを送ります'
+
+const unavailable = message => Object.assign(new Error(message), { code: 'GEMINI_WEB_UNAVAILABLE', status: 503, effect: 'not_started' })
+const loginRefusal = notice => Object.assign(new Error(notice ?? NOTICE),
+  { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: GEMINI_WEB_LOGIN })
+
+export class GeminiWebSeats {
+  // port: {ready, watch, run, stop} or null; seatStream: conversation's {ingest} or null; jobsOf(botId): the running DeliveryJobs of that Bot.
+  constructor({ port = null, seatStream = null, emitQueue = () => {}, emitChange = () => {}, imageFiles, removeImages, jobsOf = () => [], now = () => new Date().toISOString() } = {}) {
+    Object.assign(this, { port, seatStream, emitQueue, emitChange, imageFiles, removeImages, jobsOf, now })
+    this.waits = new Map() // botId -> {code, action, terminalId: null, at}: the Owner has not logged in to Gemini yet
+    this.tails = new Map() // botId -> promise of the last queued turn (one turn at a time per Bot)
+    this.streams = new Map() // botId -> {launch, n, cursor, tail}
+    this.unwatch = port?.watch?.(change => this.changed(change)) ?? null
+  }
+
+  owns(bot) { return bot?.harness === GEMINI_WEB }
+
+  notice(botId) {
+    const wait = this.waits.get(botId)
+    return wait ? { code: wait.code, action: wait.action, terminalId: null, at: wait.at } : null
+  }
+
+  // The login wait: BOT_AWAITING_USER, not_started. The durable receipt keeps the same ID queued; `watch` ready drains it.
+  gate(bot) {
+    if (!this.port) throw unavailable('Gemini Webの席はこの本体では使えません')
+    const ready = this.port.ready(bot.id)
+    if (ready?.state !== 'login_required') { this.clear(bot.id); return }
+    const held = this.waits.get(bot.id), action = ready.notice ?? NOTICE
+    this.waits.set(bot.id, { code: GEMINI_WEB_LOGIN, action, terminalId: null, at: held?.action === action ? held.at : this.now() })
+    if (held?.action !== action) this.emitChange()
+    throw loginRefusal(action)
+  }
+
+  clear(botId) { if (this.waits.delete(botId)) this.emitChange() }
+
+  changed(change) {
+    for (const botId of [...this.waits.keys()]) {
+      if (change?.botId && change.botId !== botId) continue
+      if (change?.state !== 'ready') continue
+      this.clear(botId)
+      this.emitQueue({ bot: { id: botId } })
+    }
+  }
+
+  async turn(job, message, { check, images = [], files = [], onStatus, onAnswer, onTurnEnd, transcript, accepted }) {
+    const bot = job.bot
+    if (!this.port) throw unavailable('Gemini Webの席はこの本体では使えません')
+    const previous = this.tails.get(bot.id) ?? Promise.resolve()
+    let release
+    const mine = new Promise(resolve => { release = resolve })
+    const tail = previous.then(() => mine)
+    this.tails.set(bot.id, tail)
+    let temporary = []
+    try {
+      await previous
+      check()
+      this.gate(bot)
+      temporary = await this.imageFiles(images, files)
+      const startedAt = this.now()
+      job.inputMayHaveStarted = true
+      const stream = this.stream(bot.id)
+      // Accepted at the first event or after 3 s: a login lost before that is not counted as sent and the receipt queues it (README section 4).
+      await onStatus?.('running')
+      let started = false
+      let timer = setTimeout(() => { started = true; accepted() }, 3000)
+      const accept = () => { started = true; clearTimeout(timer); accepted() }
+      let result
+      try {
+        result = await this.port.run({ botId: bot.id, projectRoot: bot.projectRoot, text: sendText(message, temporary),
+          images: temporary.filter(file => !file.attachment).map(file => file.path),
+          files: temporary.filter(file => file.attachment).map(file => ({ path: file.path, ...file.attachment })),
+          mode: 'main', signal: job.controller.signal, emit: event => { accept(); this.project(stream, event) } })
+      } catch (error) {
+        if (error?.code === 'ABORT_ERR' || job.stopped) throw stoppedError()
+        if (error?.code === 'GEMINI_WEB_AUTH_REQUIRED') {
+          this.waits.set(bot.id, { code: GEMINI_WEB_LOGIN, action: NOTICE, terminalId: null, at: this.now() }); this.emitChange()
+          // Before the first event or 3 s nothing counts as sent and the receipt queues it. After that tools may have run: it fails visibly, never sent twice.
+          if (!started) { job.inputMayHaveStarted = false; throw loginRefusal() }
+        }
+        throw error
+      } finally { clearTimeout(timer); this.project(stream, null) }
+      accept()
+      const text = typeof result?.text === 'string' ? result.text : ''
+      if (!transcript && onAnswer && text.trim()) await onAnswer(text)
+      await onStatus?.('delivered')
+      onTurnEnd?.({ startedAt, endedAt: this.now() })
+      return transcript ? text : { delivery: 'delivered' }
+    } finally {
+      await this.removeImages(temporary).catch(() => {})
+      release()
+      if (this.tails.get(bot.id) === tail) this.tails.delete(bot.id)
+    }
+  }
+
+  // Stop: the driver presses Gemini's stop button; the running turns end as stopped.
+  async stop(bot) {
+    for (const job of this.jobsOf(bot.id)) job.requestStop(Promise.resolve())
+    try { await this.port?.stop(bot.id) } finally { for (const job of this.jobsOf(bot.id)) job.markStopped() }
+  }
+
+  stream(botId) {
+    let held = this.streams.get(botId)
+    if (!held) this.streams.set(botId, held = { botId, launch: `gw-${Date.parse(this.now()) || 0}`, n: 0, cursor: null, tail: Promise.resolve() })
+    return held
+  }
+
+  // One envelope per event (null = the turn ended: a state-only envelope). Claude stream-json shaped lines, harness identity unknown.
+  project(stream, event) {
+    const port = this.seatStream
+    if (!port?.ingest) return
+    const line = event ? lineOf(event) : null
+    if (event && !line) return
+    stream.tail = stream.tail.then(async () => {
+      const from = stream.cursor
+      if (line) stream.n += 1
+      const after = `${stream.launch}:${stream.n}`
+      const answer = await port.ingest({ botId: stream.botId, session: `gemini-web:${stream.botId}`, launch_id: stream.launch, cursor_from: from, cursor_after: after,
+        lines: line ? [line] : [], state: { state: line ? 'busy' : 'idle', reason: null, pending: [] } })
+      stream.cursor = answer?.status === 'resync' && typeof answer.cursor === 'string' ? answer.cursor : after
+    }).catch(error => process.stderr.write(`BellTeam gemini-web seatStream: ${stream.botId}: ${error?.code ?? error?.message}\n`))
+  }
+
+  // Deletion or an explicit close: the Bot's login notice and stream state go with it.
+  forget(botId) { this.clear(botId); this.streams.delete(botId) }
+
+  close() { this.unwatch?.() }
+}
+
+function lineOf(event) {
+  const block = event.kind === 'text' ? { type: 'text', text: String(event.text ?? '') }
+    : event.kind === 'tool_use' ? { type: 'tool_use', id: event.id, name: event.name, input: event.input ?? {} } : null
+  if (block) return JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [block] } })
+  if (event.kind === 'tool_result') return JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: event.id, content: String(event.output ?? '') }] } })
+  return null
+}

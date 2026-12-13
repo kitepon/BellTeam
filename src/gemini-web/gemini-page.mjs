@@ -1,0 +1,68 @@
+// Gemini page adapter over browser-gemini-tab's tab-scoped CDP handle (README §3).
+// shortcut: the selectors below are unverified against the live service (needs a logged-in owner profile); each is one constant, GEMINI_WEB_SELECTOR_BROKEN names the one that missed. Verify at gw10.
+export const SEL = {
+  input: 'rich-textarea .ql-editor, div[contenteditable="true"][role="textbox"]',
+  send: 'button.send-button, button[aria-label*="送信"], button[aria-label*="Send"]',
+  stop: 'button.stop, button[aria-label*="停止"], button[aria-label*="Stop"]',
+  reply: 'model-response .markdown, message-content .markdown',
+}
+const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500 }) {
+  let lastUrl = null
+  let baseline = 0 // reply nodes present before the last send: awaitReply waits for a node beyond it, so an older reply is never taken for the new one
+  const count = () => evaluate(`document.querySelectorAll(${JSON.stringify(SEL.reply)}).length`)
+  const evaluate = async expression => {
+    const { result, exceptionDetails } = await cdp.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
+    if (exceptionDetails) throw fail('GEMINI_WEB_SELECTOR_BROKEN', exceptionDetails.text ?? 'script error')
+    return result?.value
+  }
+  const q = JSON.stringify
+  const page = {
+    async open(url) {
+      await cdp.send('Page.navigate', { url: url ?? 'https://gemini.google.com/app' })
+      for (let i = 0; i < 60 && (await evaluate('document.readyState')) !== 'complete'; i++) await sleep(pollMs)
+      baseline = 0 // a freshly opened chat starts from its own nodes (a restored chat is counted at send)
+      return (lastUrl = await evaluate('location.href'))
+    },
+    url: () => lastUrl,
+    async loginRequired() {
+      const host = await evaluate('location.hostname')
+      const needed = host === 'accounts.google.com'
+      if (!needed) onLoginDone()
+      return needed
+    },
+    async send(text, images = []) {
+      baseline = Number(await count()) || 0
+      const ok = await evaluate(`(async () => {
+        const input = document.querySelector(${q(SEL.input)}); if (!input) return 'input'
+        input.focus()
+        const data = new DataTransfer(); data.setData('text/plain', ${q(text)})
+        for (const b64 of ${q(images)}) { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); data.items.add(new File([bin], 'image.png', { type: 'image/png' })) }
+        input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+        await new Promise(r => setTimeout(r, 800))
+        const send = document.querySelector(${q(SEL.send)}); if (!send) return 'send'
+        send.click(); return 'ok' })()`)
+      if (ok !== 'ok') throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[ok])
+    },
+    // Done when the stop button is gone and the last reply text has not changed for settleMs.
+    async awaitReply() {
+      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(SEL.reply)}); return { count: n.length, text: n.length ? n[n.length - 1].innerText : '', busy: !!document.querySelector(${q(SEL.stop)}), login: location.hostname === 'accounts.google.com' } })()`)
+      const start = Date.now()
+      let last = null, since = Date.now(), seenBusy = false
+      while (Date.now() - start < replyTimeoutMs) {
+        const state = await read()
+        if (state.login) return ''
+        if (state.count <= baseline) { await sleep(pollMs); continue } // the new reply has not appeared yet
+        seenBusy ||= state.busy
+        if (state.text !== last || state.busy) { last = state.text; since = Date.now() }
+        else if (seenBusy || state.text) { if (Date.now() - since >= settleMs) return state.text }
+        await sleep(pollMs)
+      }
+      throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'reply timeout')
+    },
+    async stop() { await evaluate(`document.querySelector(${q(SEL.stop)})?.click()`) },
+  }
+  return page
+}
