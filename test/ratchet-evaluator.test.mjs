@@ -225,3 +225,19 @@ baseTest('diagram first: Edit/Write of code needs the owner README Read in the t
   assert.equal(run('Edit', join(repo, 'src/a.mjs'), undefined).stdout, '') // no transcript: cannot judge
   assert.equal(run('Read', join(repo, 'src/a.mjs'), tr()).stdout, '')
 })
+
+baseTest('diagram first on Windows paths: drive-letter file_path is judged, backslash/slash and case differences in the transcript do not matter', async () => {
+  const { diagramIssue } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
+  const M = 'C:\\w\\repo\\docs\\architecture\\modules'
+  const files = { [M + '\\m1\\module.json']: JSON.stringify({ source: ['src/'] }), [M + '\\m1\\README.md']: '#' }
+  const io = { existsSync: (p) => p === M || p in files, readdirSync: () => ['m1'], readFileSync: (p) => { if (p in files) return files[p]; throw new Error('ENOENT') } }
+  const tr = (path) => JSON.stringify({ message: { content: [{ type: 'tool_use', name: 'Read', input: { file_path: path } }] } })
+  const withTr = (line) => (p) => (p === 'T' ? line : io.readFileSync(p))
+  const run = (f, line) => diagramIssue(f, 'T', { ...io, readFileSync: withTr(line) })
+  assert.match(run('C:\\w\\repo\\src\\a.mjs', ''), /read .*README\.md first/)
+  assert.match(run('C:/w/repo/lib/x.mjs', tr('C:\\w\\repo\\docs\\architecture\\modules\\m1\\README.md')), /no module\.json source/)
+  assert.equal(run('C:\\w\\repo\\src\\a.mjs', tr('C:\\w\\repo\\docs\\architecture\\modules\\m1\\README.md')), null)
+  assert.equal(run('C:\\w\\repo\\src\\a.mjs', tr('c:/W/Repo/docs/architecture/modules/m1/README.md')), null)
+  assert.equal(run('C:\\w\\repo\\src\\notes.md', ''), null)
+  assert.equal(run('relative\\a.mjs', ''), null)
+})

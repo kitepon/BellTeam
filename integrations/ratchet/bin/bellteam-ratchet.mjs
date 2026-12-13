@@ -7,7 +7,7 @@
 // Exit 0 always; nothing is stored. See docs/architecture/modules/ratchet/README.md.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, posix, win32 } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -90,11 +90,14 @@ const denyJson = (harness, reason) => JSON.stringify(
 // Diagram first: Edit/Write of a code file needs its owner module's README Read (or edited) in this session's transcript, and an owner at all.
 const MODS = 'docs/architecture/modules'
 const CODE = /\.(mjs|cjs|js|jsx|ts|tsx|py|go|rs|java|kt|swift|sh|cs|c|h|cpp|rb|php|dart|sql)$/
-export function diagramIssue(file, transcript) {
-  if (typeof file !== 'string' || !file.startsWith('/')) return null
+export function diagramIssue(file, transcript, io = { existsSync, readdirSync, readFileSync }) { // io: injectable so tests can fake a Windows tree on Linux
+  const { existsSync, readdirSync, readFileSync } = io
+  const win = typeof file === 'string' && /^[A-Za-z]:[\\/]/.test(file) // remote Windows seats send C:\... paths
+  if (typeof file !== 'string' || !(win || file.startsWith('/'))) return null
+  const { dirname, join, relative, resolve } = win ? win32 : posix
   let root = dirname(file)
   while (!existsSync(join(root, MODS))) { const up = dirname(root); if (up === root) return null; root = up } // not a BellTeam-style repo: no diagrams to demand
-  const rel = relative(root, resolve(file))
+  const rel = relative(root, resolve(file)).replaceAll('\\', '/')
   if (rel.startsWith(MODS + '/') || !CODE.test(rel)) return null
   const owners = []
   for (const id of readdirSync(join(root, MODS))) {
@@ -103,7 +106,8 @@ export function diagramIssue(file, transcript) {
   }
   if (!owners.length) return `${rel} is listed in no module.json source`
   let text; try { text = readFileSync(transcript, 'utf8') } catch { return null } // no readable transcript: cannot judge, let it through
-  const missing = owners.map((id) => join(root, MODS, id, 'README.md')).filter((r) => !text.split('\n').some((l) => l.includes(r) && /"name":"(Read|Edit|Write|MultiEdit)"/.test(l)))
+  const norm = (s) => (win ? s.toLowerCase() : s).replace(/\\\\|\\/g, '/') // JSON transcripts double the backslashes
+  const missing = owners.map((id) => join(root, MODS, id, 'README.md')).filter((r) => !text.split('\n').some((l) => norm(l).includes(norm(r)) && /"name":"(Read|Edit|Write|MultiEdit)"/.test(l)))
   return missing.length ? `read ${missing.join(' and ')} first` : null
 }
 
