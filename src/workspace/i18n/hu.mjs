@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Előre',
   'browser.reload': 'Újratöltés',
   'browser.go': 'Ugrás',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Értesítés a Botnak a művelet végéről',
   'browser.handoffDone': 'Átadás kész',
   'profile.label': 'Bejelentkezési mód',

@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Forward',
   'browser.reload': 'Reload',
   'browser.go': 'Go',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Tell the Bot you are done',
   'browser.handoffDone': 'Hand back',
   'profile.label': 'Login mode',

@@ -104,6 +104,7 @@ export const JA = {
   'browser.forward': '進む',
   'browser.reload': '再読込',
   'browser.go': '移動',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Botへ操作完了を通知',
   'browser.handoffDone': '引き継ぎ完了',
   'profile.label': 'ログイン方式',

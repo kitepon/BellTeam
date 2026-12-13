@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Vor',
   'browser.reload': 'Neu laden',
   'browser.go': 'Los',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Bot über Abschluss informieren',
   'browser.handoffDone': 'Zurückgegeben',
   'profile.label': 'Anmeldeart',

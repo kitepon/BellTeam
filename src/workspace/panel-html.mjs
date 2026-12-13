@@ -18,11 +18,11 @@ export const WORKSPACE_PANEL_CSS = `
     --bg: #F8F8FB; --panel: #FFFFFF; --panel-alt: #F1F0F8; --border: #E6E3F0;
     --text: #21293D; --muted: #5C6175; --accent: #6147D4; --accent-bg: #E8E0FF;
     --on-accent: #fff; --inset: #FFFFFF; --stage: #ECEAF5; --caret: #21293D; --scrim: rgba(33,41,61,0.35); --shadow: rgba(33,41,61,0.18);
-    --green: #2EB39E; --red: #C62F3A; --yellow: #A16207;
+    --green: #1C7A69; --red: #C62F3A; --yellow: #A16207;
     --danger-border: rgba(198,47,58,0.4); --warn-bg: rgba(161,98,7,0.12);
     --diff-add: rgba(46,179,158,0.16); --diff-del: rgba(198,47,58,0.12);
-    --hero-a: #6147D4; --hero-b: #7C63E6; --bd-violet-bg: #EEEAFF; --bd-violet: #6147D4; --bd-mint-bg: #E3F7F3; --bd-mint: #1E9480; --bd-warm-bg: #FFF1E6; --bd-warm: #D96B27;
-    --tok-kw: #B4235F; --tok-str: #0B6BB5; --tok-com: #7A7E92; --tok-num: #5B3FD0;
+    --hero-a: #6147D4; --hero-b: #7C63E6; --bd-violet-bg: #EEEAFF; --bd-violet: #6147D4; --bd-mint-bg: #E3F7F3; --bd-mint: #12695A; --bd-warm-bg: #FFF1E6; --bd-warm: #9A4210;
+    --tok-kw: #B4235F; --tok-str: #0B6BB5; --tok-com: #666B80; --tok-num: #5B3FD0;
   }
 }
 * { box-sizing: border-box; }
@@ -57,17 +57,17 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .tree-row:hover { background: var(--panel-alt); }
 .tree-row.active { background: var(--accent-bg); color: var(--accent); }
 .workspace-body { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.topbar { position: relative; display: flex; align-items: center; gap: 4px; height: 40px; padding: 4px 8px; background: var(--bg); border-bottom: 1px solid var(--border); }
-.topbar > button { flex-shrink: 0; min-width: 30px; height: 30px; padding: 0 8px; }
+.topbar { position: relative; display: flex; align-items: center; gap: 4px; height: 52px; padding: 4px 8px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.topbar > button { flex-shrink: 0; min-width: 44px; height: 44px; padding: 0 8px; }
 .tab-strip { flex: 1; display: flex; gap: 4px; overflow-x: auto; min-width: 0; scrollbar-width: none; }
 .tab-strip::-webkit-scrollbar { display: none; }
-.tab-chip { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px 0 10px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--muted); white-space: nowrap; flex-shrink: 0; max-width: 180px; }
+.tab-chip { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 6px 0 10px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--muted); white-space: nowrap; flex-shrink: 0; max-width: 180px; }
 .tab-chip span.t { overflow: hidden; text-overflow: ellipsis; }
 .tab-chip:hover { background: var(--panel-alt); }
 .tab-chip.active { background: var(--panel); border-color: var(--border); color: var(--text); font-weight: 600; }
 .tab-chip .x { padding: 0 4px; border-radius: 4px; }
 .tab-chip .x:hover { background: var(--accent-bg); color: var(--accent); }
-.popover { position: absolute; right: 8px; top: 38px; z-index: 40; display: none; flex-direction: column; min-width: 190px; padding: 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px var(--shadow); }
+.popover { position: absolute; right: 8px; top: 50px; z-index: 40; display: none; flex-direction: column; min-width: 190px; padding: 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px var(--shadow); }
 .popover.open { display: flex; }
 .popover button { text-align: left; border: none; background: transparent; padding: 8px 10px; border-radius: 6px; }
 .popover button:hover { background: var(--accent-bg); }
@@ -80,13 +80,14 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 /* rail=right: the tab strip becomes a 52px column on the right edge; the toggle and + stay pinned, only the tabs scroll */
 .app.rail-right { display: grid; grid-template-columns: minmax(0, 1fr) 52px; grid-template-rows: auto minmax(0, 1fr); }
 .rail-right .topbar { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; width: 52px; height: auto; padding: 6px 4px; border-bottom: none; border-left: 1px solid var(--border); }
-.rail-right .topbar > button { width: 40px; }
+.rail-right .topbar > button { width: 44px; }
+@media (pointer: coarse) { .browser-bar button, .editor-toolbar button, .more summary { min-width: 44px; min-height: 44px; } }
 #homeBtn { display: inline-flex; align-items: center; justify-content: center; }
 #homeBtn.active { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
 .rail-right .tab-strip { flex-direction: column; overflow-x: hidden; overflow-y: auto; width: 100%; align-items: center; }
 .rail-right .tab-chip { position: relative; flex-direction: column; justify-content: center; gap: 0; width: 44px; height: 44px; max-width: none; padding: 2px; border-radius: 10px; }
 .rail-right .tab-chip .ic { display: block; font-size: 16px; line-height: 1; }
-.rail-right .tab-chip span.t { display: block; max-width: 40px; font-size: 9px; line-height: 1.2; }
+.rail-right .tab-chip span.t { display: block; max-width: 40px; font-size: 12px; line-height: 1.2; }
 .rail-right .tab-chip .x { position: absolute; top: 0; right: 0; padding: 0 4px; font-size: 11px; line-height: 14px; }
 .rail-right .popover { right: 56px; top: auto; bottom: 8px; }
 .rail-right .main { grid-column: 1; grid-row: 2; }
@@ -208,18 +209,18 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
 <html lang="${locale}">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BellTeam Workspace</title>
   <link rel="stylesheet" href="/api/workspace/panel/styles.css" />
 </head>
 <body data-boot='${boot}' data-i18n='${i18n}'>
   <div class="app${rail === 'right' ? ' rail-right' : ''}">
     <header class="topbar">
-      <button id="toggleSidebarBtn" title="${t('topbar.fileTree')}">≡</button>
+      <button id="toggleSidebarBtn" title="${t('topbar.fileTree')}" aria-label="${t('topbar.fileTree')}">≡</button>
       <button id="homeBtn" title="${t('topbar.home')}" aria-label="${t('topbar.home')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
       <select id="botSelect" title="${t('topbar.targetBot')}" style="display:none"></select>
       <div class="tab-strip" id="openTabs"></div>
-      <button id="addTabBtn" title="${t('topbar.addTab')}">+</button>
+      <button id="addTabBtn" title="${t('topbar.addTab')}" aria-label="${t('topbar.addTab')}">+</button>
       <div class="popover" id="addMenu">
         <button data-add="pick">${t('add.pick')}</button>
         <button data-add="browser">${t('add.browser')}</button>
@@ -233,7 +234,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
           <button id="upDirBtn" title="${t('tree.up')}">←</button>
           <span id="curDirName" class="cur-dir"></span>
           <button id="refreshTreeBtn" title="${t('tree.refresh')}">↻</button>
-          <details class="more" id="sideMore"><summary>…</summary><div>
+          <details class="more" id="sideMore"><summary aria-label="${t('tree.newFile')} / ${t('tree.newFolder')} / ${t('tree.quickOpen')}">…</summary><div>
             <button id="newFileBtn">${t('tree.newFile')}</button>
             <button id="newFolderBtn">${t('tree.newFolder')}</button>
             <button id="quickOpenBtn" title="Cmd/Ctrl+P">${t('tree.quickOpen')}</button>
@@ -303,7 +304,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <span id="previewTargetLabel" style="font-family:var(--font-mono);color:var(--muted);">${t('preview.noTarget')}</span>
             <div class="spacer"></div>
             <div class="pill" data-htmlpill><button data-view="preview">${t('editor.preview')}</button><button data-view="code">${t('editor.code')}</button></div>
-            <button id="reloadPreviewBtn">↻</button>
+            <button id="reloadPreviewBtn" title="${t('browser.reload')}" aria-label="${t('browser.reload')}">↻</button>
           </div>
           <iframe id="htmlSandboxFrame" class="preview-frame" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>
           <div id="markdownPreviewBox" class="md-preview" style="display:none;"></div>
@@ -316,13 +317,13 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
           <div class="browser-bar">
             <select id="browserSessionSelect" title="${t('browser.sessionTitle')}"></select>
             <div class="pill" id="renderPill" title="${t('browser.renderMode')}"><button data-rm="dom">DOM</button><button data-rm="video" id="rmVideoBtn">${t('browser.video')}</button></div>
-            <button id="navBackBtn" title="${t('browser.back')}">←</button>
-            <button id="navForwardBtn" title="${t('browser.forward')}">→</button>
-            <button id="navReloadBtn" title="${t('browser.reload')}">↻</button>
-            <input id="browserUrlInput" placeholder="https://..." />
-            <button id="browserGoBtn" title="${t('browser.go')}">⏎</button>
+            <button id="navBackBtn" title="${t('browser.back')}" aria-label="${t('browser.back')}">←</button>
+            <button id="navForwardBtn" title="${t('browser.forward')}" aria-label="${t('browser.forward')}">→</button>
+            <button id="navReloadBtn" title="${t('browser.reload')}" aria-label="${t('browser.reload')}">↻</button>
+            <input id="browserUrlInput" type="url" inputmode="url" placeholder="https://..." aria-label="${t('browser.urlLabel')}" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" />
+            <button id="browserGoBtn" title="${t('browser.go')}" aria-label="${t('browser.go')}">⏎</button>
             <button id="handoffDoneBtn" class="primary" title="${t('browser.handoffTitle')}" style="display:none">${t('browser.handoffDone')}</button>
-            <details class="more"><summary>…</summary><div>
+            <details class="more"><summary aria-label="${t('browser.open')} / ${t('profile.label')}">…</summary><div>
               <label class="menu-row">${t('profile.label')}<select class="profile-select" title="${t('profile.selectTitle')}"></select></label>
               <span class="profile-note"></span>
               <button id="openOwnerBrowserBtn" data-open="url" title="${t('browser.openWithProfileTitle')}">${t('browser.open')}</button>
@@ -347,7 +348,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
           </div>
           <div class="instruct-bar">
             <span class="hint-wide" style="font-size:11px;color:var(--muted);">${t('browser.insertLabel')}</span>
-            <input id="browserInsertText" placeholder="${t('browser.insertPlaceholder')}" />
+            <input id="browserInsertText" placeholder="${t('browser.insertPlaceholder')}" aria-label="${t('browser.insertLabel')}" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" />
             <button id="browserSendTextBtn">${t('browser.sendText')}</button>
             <button id="browserEnterKeyBtn">Enter</button>
           </div>

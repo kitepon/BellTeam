@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Dopredu',
   'browser.reload': 'Znova načítať',
   'browser.go': 'Prejsť',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Oznámiť Bot, že ste skončili',
   'browser.handoffDone': 'Odovzdané',
   'profile.label': 'Spôsob prihlásenia',

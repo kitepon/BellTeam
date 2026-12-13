@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Vooruit',
   'browser.reload': 'Herladen',
   'browser.go': 'Ga',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Bot melden dat je klaar bent',
   'browser.handoffDone': 'Overdracht klaar',
   'profile.label': 'Loginmethode',

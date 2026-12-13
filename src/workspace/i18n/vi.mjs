@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Tiến',
   'browser.reload': 'Tải lại',
   'browser.go': 'Đi',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Báo cho Bot đã thao tác xong',
   'browser.handoffDone': 'Bàn giao xong',
   'profile.label': 'Cách đăng nhập',

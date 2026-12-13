@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Dalej',
   'browser.reload': 'Przeładuj',
   'browser.go': 'Przejdź',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Powiadom Bota o zakończeniu',
   'browser.handoffDone': 'Przekazano',
   'profile.label': 'Sposób logowania',

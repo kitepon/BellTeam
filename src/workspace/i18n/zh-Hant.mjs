@@ -103,6 +103,7 @@ export default {
   'browser.forward': '下一頁',
   'browser.reload': '重新載入',
   'browser.go': '前往',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': '通知 Bot 操作已完成',
   'browser.handoffDone': '交還完成',
   'profile.label': '登入方式',

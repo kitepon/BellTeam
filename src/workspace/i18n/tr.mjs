@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'İleri',
   'browser.reload': 'Yeniden yükle',
   'browser.go': 'Aç',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Bota işlemin bittiğini bildir',
   'browser.handoffDone': 'Devir tamamlandı',
   'profile.label': 'Giriş yöntemi',

@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Maju',
   'browser.reload': 'Muat semula',
   'browser.go': 'Pergi',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Maklumkan Bot bahawa tugas selesai',
   'browser.handoffDone': 'Serah semula',
   'profile.label': 'Kaedah log masuk',

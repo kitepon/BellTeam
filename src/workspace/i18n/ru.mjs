@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Вперёд',
   'browser.reload': 'Перезагрузить',
   'browser.go': 'Перейти',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Сообщить Bot о завершении',
   'browser.handoffDone': 'Передача завершена',
   'profile.label': 'Способ входа',

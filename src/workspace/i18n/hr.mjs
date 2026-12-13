@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Naprijed',
   'browser.reload': 'Osvježi',
   'browser.go': 'Idi',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Obavijesti Bota da ste gotovi',
   'browser.handoffDone': 'Vrati upravljanje',
   'profile.label': 'Prijava',

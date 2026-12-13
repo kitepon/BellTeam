@@ -103,6 +103,7 @@ export default {
   'browser.forward': 'Frem',
   'browser.reload': 'Genindlæs',
   'browser.go': 'Gå',
+  'browser.urlLabel': 'URL',
   'browser.handoffTitle': 'Giv Bot besked om, at du er færdig',
   'browser.handoffDone': 'Aflevér tilbage',
   'profile.label': 'Login',
