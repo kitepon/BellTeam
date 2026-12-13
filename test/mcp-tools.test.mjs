@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import { callBellTeamTool, bellTeamTools, resolveBotImagePath } from '../src/mcp-tools.mjs'
 import { openSendGate } from '../src/conversation/send-gate.mjs'
+import { MEMBER_HARNESSES } from '../src/members/harnesses.mjs'
 
 test('Grokが返す相対画像パスを現在のprojectに対応する最新sessionから解決する', async () => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-grok-image-'))
@@ -131,7 +132,7 @@ test('MCPから自分のプロフィールと予定を変更できる', async ()
   assert.equal('id' in bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties, false)
   assert.deepEqual(
     bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties.harness.enum,
-    ['claude', 'codex', 'grok', 'cursor', 'antigravity'],
+    [...MEMBER_HARNESSES], // the tool schema lists the profile's own CLIs (gemini-web only on a developer profile)
   )
   assert.equal(bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties.position.maxLength, 100)
   assert.equal('title' in bellTeamTools.find(tool => tool.name === 'create_bot').inputSchema.properties, false)
@@ -381,7 +382,7 @@ test('update_botのCLI・モデル・エフォート変更は設定画面と同�
     ['update', 'bot-b', { role: '設計' }],
   ])
   const schema = bellTeamTools.find(tool => tool.name === 'update_bot').inputSchema.properties
-  assert.deepEqual(schema.harness.enum, ['claude', 'codex', 'grok', 'cursor', 'antigravity'])
+  assert.deepEqual(schema.harness.enum, [...MEMBER_HARNESSES])
   assert.equal(schema.reasoningEffort.type, 'string')
   assert.equal(schema.reasoningEffort.enum, undefined, '動的な候補をMCP起動時のenumに固定しない')
 })
@@ -403,7 +404,7 @@ test('update_selfのCLI・モデル・エフォート変更は自分の席を設
     ['update', 'bot-a', { role: '整備' }],
   ])
   const schema = bellTeamTools.find(tool => tool.name === 'update_self').inputSchema.properties
-  assert.deepEqual(schema.harness.enum, ['claude', 'codex', 'grok', 'cursor', 'antigravity'])
+  assert.deepEqual(schema.harness.enum, [...MEMBER_HARNESSES])
   assert.equal(schema.reasoningEffort.enum, undefined, '動的な候補をMCP起動時のenumに固定しない')
   assert.equal(Object.hasOwn(schema, 'botId'), false)
 })
