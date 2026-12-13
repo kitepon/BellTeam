@@ -9,7 +9,11 @@ import { moduleRecoveryLog } from '../src/module-exchange-diagnostic.mjs'
 import { ConversationLifetimes } from '../src/conversation-lifetimes.mjs'
 
 // Recovery rereads the adoption file (real fs I/O) before prepare, so one turn is not enough.
-const settle = async () => { for (let i = 0; i < 8; i++) await new Promise(resolve => setImmediate(resolve)) }
+// setTimeout is mocked here, so spin on setImmediate against the real clock: >= 50 ms of ticks, or until done() (max 5 s) on a loaded runner.
+const settle = async done => {
+  const start = Date.now()
+  while (Date.now() - start < (done ? 5000 : 50) && !(done && done())) await new Promise(resolve => setImmediate(resolve))
+}
 
 async function fixture(t, { holdActual = false } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'module-recovery-'))
@@ -54,7 +58,7 @@ test('recovery records each stage once and completes while actual work is pendin
   const native = f.admission.enter()
   await f.controller.request('synthetic', {})
   f.reap(f.children[0]); await settle()
-  t.mock.timers.tick(1000); await settle()
+  t.mock.timers.tick(1000); await settle(() => f.children.length === 2)
   const evidence = logs.filter(value => value.code === 'MODULE_CHILD_RECOVERY')
   assert.equal(f.children.length, 2); assert.equal(f.controller.snapshot().available, true)
   assert.equal(f.requests(), 1)
@@ -86,7 +90,7 @@ test('console failure does not stop the same recovery or create extra work', asy
   // The pre-existing child exit reporter is unchanged; fail only the new evidence sink.
   t.mock.method(console, 'error', line => { if (JSON.parse(line).code === 'MODULE_CHILD_RECOVERY') throw Error('sink unavailable') })
   f.reap(f.children[0]); await settle()
-  t.mock.timers.tick(1000); await settle()
+  t.mock.timers.tick(1000); await settle(() => f.children.length === 2)
   assert.equal(f.children.length, 2); assert.equal(f.controller.snapshot().available, true)
   assert.equal(f.requests(), 0)
 })
