@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { IMAGE_INTAKE_MAX_BYTES, MessageAssets } from '../src/message-assets.mjs'
+import { MAX_IMAGE_BYTES, MessageAssets } from '../src/message-assets.mjs'
 
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00])
 
@@ -48,20 +48,21 @@ test('オーナーの画像はBotのプロジェクトではなくオーナー�
   assert.equal(assets.directory('user'), join(root, 'owner', 'messages', 'assets'))
 })
 
-test('画像は4 MiBちょうどまで受け付け、1 byte超えは保存せず拒否する（Aiterm pty_sendの上限と同じ）', async () => {
-  assert.equal(IMAGE_INTAKE_MAX_BYTES, 4194304)
+test('画像は100 MiBちょうどまで受け付け、1 byte超えは保存せず拒否する（Ownerの裁定）', async () => {
+  assert.equal(MAX_IMAGE_BYTES, 104857600)
   const root = await mkdtemp(join(tmpdir(), 'bellteam-assets-limit-'))
   const assets = new MessageAssets({ root })
   const image = size => Buffer.concat([png, Buffer.alloc(size - png.length)])
   const atLimit = join(root, 'at'), over = join(root, 'over')
-  await writeFile(atLimit, image(IMAGE_INTAKE_MAX_BYTES))
-  await writeFile(over, image(IMAGE_INTAKE_MAX_BYTES + 1))
+  await writeFile(atLimit, image(MAX_IMAGE_BYTES))
+  await writeFile(over, image(MAX_IMAGE_BYTES + 1))
   await assets.save({ owner: 'bot-a', id: 'ok-path', image: { path: atLimit } })
-  await assets.save({ owner: 'bot-a', id: 'ok-data', image: { data: image(IMAGE_INTAKE_MAX_BYTES).toString('base64') } })
+  await assets.save({ owner: 'bot-a', id: 'ok-data', image: { data: image(MAX_IMAGE_BYTES).toString('base64') } })
   await assert.rejects(assets.save({ owner: 'bot-a', id: 'big-path', image: { path: over } }), /IMAGE_FILE_TOO_LARGE/u)
-  await assert.rejects(assets.save({ owner: 'bot-a', id: 'big-data', image: { data: image(IMAGE_INTAKE_MAX_BYTES + 1).toString('base64') } }), /IMAGE_FILE_TOO_LARGE/u)
+  await assert.rejects(assets.save({ owner: 'bot-a', id: 'big-data', image: { data: image(MAX_IMAGE_BYTES + 1).toString('base64') } }), /IMAGE_FILE_TOO_LARGE/u)
   await assert.rejects(assets.open('bot-a', 'big-path.png'), /IMAGE_ASSET_NOT_FOUND/u)
-  // 受け付け済みの大きい保存画像は読める（読取り上限25 MiBは変えない）
-  const forwarded = new MessageAssets({ root, readAsset: async () => image(IMAGE_INTAKE_MAX_BYTES + 1) })
+  assert.equal((await assets.open('bot-a', 'ok-path.png')).size, MAX_IMAGE_BYTES)
+  // 受け付け済みの大きい保存画像は読める（読取りも同じ100 MiB）
+  const forwarded = new MessageAssets({ root, readAsset: async () => image(MAX_IMAGE_BYTES + 1) })
   await assert.rejects(forwarded.copyAll({ owner: 'bot-a', id: 'fwd', sources: [{ owner: 'bot-a', file: 'x.png' }] }), /IMAGE_FILE_TOO_LARGE/u)
 })

@@ -42,7 +42,7 @@ membership-cleanupの対象Bot画像prepare/drain/opaque lease/cancelと初回re
 
 HTTPの機能固有handlerは`http-conversation-api.mjs`（Bot履歴/投稿/queue、export、SSE/保存画像）。queueの`running`行へ作業中の言葉`workingWord`を付ける契約は[working-word.md](working-word.md)が正本、`http-room-api.mjs`、`http-delivery-api.mjs`に置く。MCPの会話/部屋toolは`mcp-conversation-tools.mjs`のconversationTools/callConversationToolにschema・説明・処理をまとめる。部屋予定のMCP schema/handlerはmembersが持ち、room-accessを使う。
 
-**画像の受付上限（4 MiB）**: 新しく保存する画像（`image`/`images`の path・data、リモート席の path、転送で複製する画像）は1枚4 MiB（4,194,304 bytes）まで。Aiterm `pty_send`の画像上限と同じで、超える画像は保存前に`IMAGE_FILE_TOO_LARGE`で呼び手へ返し、何も保存・配送しない（受付後にAitermが拒否して発言ごと落ちるのを防ぐ。BugHub 7681ba25-r14 / b740c850-r3）。画像でないファイルは従来どおり1つ20 MiB（[forward.md](forward.md)）。上限の実装は`MessageAssets`の受付だけで、保存済み画像の読取り上限（25 MiB）は変えない。
+**画像の上限（100 MiB）**: 画像（`image`/`images`の path・data、リモート席の path、転送で複製する画像、保存済み画像の読取り）は1枚100 MiB（104,857,600 bytes）まで。Ownerの裁定（2026-12-13）で、先にあった4 MiBの受付拒否（PR #4205）は取り消した。超える画像は保存前に`IMAGE_FILE_TOO_LARGE`で呼び手へ返し、何も保存・配送しない。画像でないファイルは従来どおり1つ20 MiB（[forward.md](forward.md)）。上限は`MessageAssets`の1つの定数で、受付と読取りで同じ。Aitermの画像上限（`ACP_IMAGE_MAX_BYTES`）は実行担当が同じ100 MiBへ合わせる。web本文の予算`MESSAGE_MAX_BYTES`は96 MiBなので、base64の`data`画像は約72 MiBまで、それより大きい画像は`path`で渡す。
 
 保存画像GETの関数接続・DFD・FileHandleの所有と終端は[保存画像GETの読取り寿命](delivery.md#保存画像getの読取り寿命)を正本とする。
 
