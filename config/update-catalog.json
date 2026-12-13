@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T21:16:42Z",
-  "expiresAt": "2026-12-20T21:16:42Z",
+  "publishedAt": "2026-12-13T21:50:25Z",
+  "expiresAt": "2026-12-20T21:50:25Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e5cda9d3b2291360397929ba811ed67deaafdc05",
-      "versionId": "sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41",
+      "sourceCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8",
+      "versionId": "sha256:817e6d8dc157a72ebeab54c8a6f63d485df3f796260ee79d455d469a16aa1903",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:817e6d8dc157a72ebeab54c8a6f63d485df3f796260ee79d455d469a16aa1903"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、停止ボタンが動いている間も新しい返事として数え、60 秒たっても反応がない待ちを診断の記録に残すようになります（開発者向けの本体）。"
+        "止まった予定の通知に使う、予定の読み取りの効果が入ります。Gemini Web の送信が、入力欄に文字が入ったことと、送信されたことを確かめるようになります（開発者向けの本体）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e5cda9d3b2291360397929ba811ed67deaafdc05",
-      "versionId": "sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41",
+      "sourceCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8",
+      "versionId": "sha256:817e6d8dc157a72ebeab54c8a6f63d485df3f796260ee79d455d469a16aa1903",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:982a90143c5af7ef65df8edafa2d476c1e7b116309ba09c4aeab7994e2a32d41"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:817e6d8dc157a72ebeab54c8a6f63d485df3f796260ee79d455d469a16aa1903"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、停止ボタンが動いている間も新しい返事として数え、60 秒たっても反応がない待ちを診断の記録に残すようになります（開発者向けの本体）。"
+        "止まった予定の通知に使う、予定の読み取りの効果が入ります。Gemini Web の送信が、入力欄に文字が入ったことと、送信されたことを確かめるようになります（開発者向けの本体）。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719",
-      "versionId": "c53dfbc666a877afdb287c38be485b0364805dbc36d80551065746cc2c969109",
+      "sourceCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8",
+      "versionId": "941038baf7aa519c1e6b2ff86eb0376b7da105000ba198ba9c6b25dc9c1b8e46",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171349Z/lattice-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-amd64.tar.gz",
-          "bytes": 15507397,
-          "sha256": "c53dfbc666a877afdb287c38be485b0364805dbc36d80551065746cc2c969109"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T214630Z/lattice-8eb4be037608ad4b6f4ca3912382474e90f7dea8-linux-amd64.tar.gz",
+          "bytes": 15508894,
+          "sha256": "941038baf7aa519c1e6b2ff86eb0376b7da105000ba198ba9c6b25dc9c1b8e46"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171349Z/lattice-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10759,
-          "sha256": "359474dc1dc79e71a45547b548ca5a78be1e16f4c8712ab66bd51f34fcff40de"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T214630Z/lattice-8eb4be037608ad4b6f4ca3912382474e90f7dea8-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10708,
+          "sha256": "aaca1dc7c4f54af99fac097a4b7eeefce6746c3b4d3e01375d169402fb0a4e2a"
         },
-        "signerCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719"
+        "signerCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "Lattice MCP の待ちの書き方の説明を、外部の待ちと自動マージの待ちに合わせて直します。"
+        "Lattice が、止まった予定につながった工程の持ち主へ通知するようになります。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719",
-      "versionId": "079a0dedb3081e9470f80b7367eec3498d790eecdcc46ba997d096649f9b06c1",
+      "sourceCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8",
+      "versionId": "127d118a2d9074915183cc9dd8d00ceacfc2992eea1a12dcbd3cc025e7070353",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171349Z/lattice-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-arm64.tar.gz",
-          "bytes": 15507411,
-          "sha256": "079a0dedb3081e9470f80b7367eec3498d790eecdcc46ba997d096649f9b06c1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T214630Z/lattice-8eb4be037608ad4b6f4ca3912382474e90f7dea8-linux-arm64.tar.gz",
+          "bytes": 15508899,
+          "sha256": "127d118a2d9074915183cc9dd8d00ceacfc2992eea1a12dcbd3cc025e7070353"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171349Z/lattice-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10665,
-          "sha256": "4850c22713e24f665a24f86d61bd95e0a88582b995e305b7815c7c6eed7d893a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T214630Z/lattice-8eb4be037608ad4b6f4ca3912382474e90f7dea8-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10524,
+          "sha256": "b42dbae7e8a156b0f53ed77b86e0ae1beb9e8926f1bedf2ae3b4019d0c067094"
         },
-        "signerCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719"
+        "signerCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "Lattice MCP の待ちの書き方の説明を、外部の待ちと自動マージの待ちに合わせて直します。"
+        "Lattice が、止まった予定につながった工程の持ち主へ通知するようになります。"
       ]
     },
     {
