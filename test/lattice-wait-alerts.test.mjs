@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseWaitAlerts, waitAlertMessage, waitAlertSweep } from '../src/lattice/wait-alerts.mjs'
+import { brokenWaitMessage, parseWaitAlerts, waitAlertMessage, waitAlertSweep } from '../src/lattice/wait-alerts.mjs'
 
 const ID = 'a'.repeat(64)
 const edge = (from, to, project) => ({ from, to, kind: 'task_connection', reason: 'needs ' + to, recorded_at: '2026-12-13T00:00:00Z', actor: 'bot-a',
@@ -62,4 +62,29 @@ test('sweep: no roster owner is logged and skipped; a chain that is gone or fail
   await gone.run(alerts); assert.equal(gone.sent.length, 0); assert.match(gone.logs[0], /chain-gone/u); assert.deepEqual(gone.record, {})
   const bad = rig({ chainOf: () => { throw Object.assign(new Error('x'), { code: 'LATTICE_UNAVAILABLE' }) } })
   await bad.run(alerts); assert.match(bad.logs[0], /chain LATTICE_UNAVAILABLE/u)
+})
+
+const BID = 'c'.repeat(64)
+const broken = { id: BID, task_ref: 'task:alpha/p/t1', kind: 'broken_phase', target_ref: 'phase:beta/p/ph1', reason: 'phase is rejected with open waiters', resolve_hint: 'lattice todo phase reopen then accept, or lattice plan revise', remove_command: null }
+const onlyBroken = { deadlocks: [], brokenWaits: [{ id: BID, task_ref: broken.task_ref, kind: broken.kind }] }
+
+test('broken wait: message names the wait, the reason and the hint (no remove command today) or the exact call when there is one', () => {
+  const text = brokenWaitMessage(broken)
+  assert.match(text, /task:alpha\/p\/t1 waits for phase:beta\/p\/ph1 \(broken_phase: phase is rejected/u)
+  assert.match(text, /cannot be removed by one command: lattice todo phase reopen/u)
+  const call = { project_id: 'alpha', argv: ['todo', 'connect', 'condition', 'remove', '--task', 't1'] }
+  assert.ok(brokenWaitMessage({ ...broken, remove_command: call }).includes(JSON.stringify({ project: 'alpha', args: call.argv })))
+})
+
+test('broken wait: sent once to the owner of the task chart only; retry on failure; cleared id is forgotten', async () => {
+  const x = rig({ chainOf: () => broken })
+  assert.deepEqual(await x.run(onlyBroken), ['bot-a'])
+  assert.deepEqual(x.record, { [BID]: { to: ['bot-a'] } })
+  assert.deepEqual(await x.run(onlyBroken), [])
+  await x.run({ deadlocks: [], brokenWaits: [] })
+  assert.deepEqual(x.record, {})
+  const down = rig({ chainOf: () => broken, delivery: { 'bot-a': 'throw' } })
+  assert.deepEqual(await down.run(onlyBroken), [])
+  assert.deepEqual(down.record, {})
+  assert.equal((await rig({ owners: {}, chainOf: () => broken }).run(onlyBroken)).length, 0)
 })
