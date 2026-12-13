@@ -817,13 +817,21 @@ export class AitermTransport {
       }
       issuedLaunch = true
       let codeModeSkipped = null, machineSkipped = null, baseCallerContext = null
+      // delivery-details.md (BugHub 3beb1932-r11): a local hibernated record is resumed with its saved env names, so no env_vars are sent.
+      let resumeSavedEnv = false
+      if (!isRemoteBot(bot) && !execution && !setupTest) {
+        const seen = priorObservation !== undefined ? priorObservation : sharedObservation ?? await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version))
+        resumeSavedEnv = seen?.exists === true && seen.state === 'hibernated' && seen.session_id === launchArgs.session_name
+          && baseHarness(seen.harness) === baseHarness(launchArgs.harness)
+      }
       const launchWith = args => {
         const invoke = plain => {
           this.membersAdmission.assertLease(membersLease)
           this.requireStopVersion(bot.id, version)
           admissionCheck?.()
           return this.changeSession(bot, 'agent_launch', plain, { ...launchOptions,
-            ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: remote.privateEnv } : {}), ...(execution ? { execution } : {}) })
+            ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: remote.privateEnv } : {}), ...(execution ? { execution } : {}),
+            ...(resumeSavedEnv ? { resumeSavedEnv } : {}) })
         }
         const call = async plain => {
           if (baseCallerContext !== null) return invoke({ ...plain, append_system_prompt: baseCallerContext })
@@ -891,6 +899,7 @@ export class AitermTransport {
           this.requireStopVersion(bot.id, version)
           admissionCheck?.()
           issuedLaunch = true
+          resumeSavedEnv = false // the record is closed: this launch is fresh and names its env
           launch = await launchWith(launchArgs)
         } else {
         // remote-seat.md R13: Aiterm's key agent was gone or older; load the key again and launch once more.
