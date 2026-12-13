@@ -641,11 +641,6 @@ public sealed partial class SettingsWindow
         await view.Ready;
     }
     // Render seam: opens the 1Password page in a named state ("checking" and "success" need a PATCH the mock never serves).
-    internal async Task OpenOnePasswordForRender(string scene)
-    {
-        await SelectAsync(SettingsPage.OnePassword);
-        onePassword!.ShowForRender(scene);
-    }
 
     // ---- 通知 ----
     // Windows has no push registration: this PC gets toasts while the app runs. So two of the Mac's four states apply (B9):

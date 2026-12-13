@@ -339,7 +339,6 @@ public partial class MainWindow : Window, IInspectorHost
     public void EditRoom(string id) => ShowRoomSheet(id);
     private void CloseMemberWindows() { foreach (var window in memberWindows.Values.ToArray()) window.Close(); }
     // Render seam: the member editor window, built but never shown.
-    public MemberEditorWindow CreateMemberWindowForRender(string id) => new(model, id);
 
     // The crop sheet: one request at a time. 使用する hands the result back to whoever asked; anything else gives null.
     private TaskCompletionSource<AvatarCropOutcome?>? cropRequest;
@@ -358,10 +357,6 @@ public partial class MainWindow : Window, IInspectorHost
     private void CropCancel_Click(object sender, RoutedEventArgs e) => CloseCropSheet(null);
     private void CropUse_Click(object sender, RoutedEventArgs e) { if (cropView?.TryUse() is { } outcome) CloseCropSheet(outcome); }
     // Render seam: the crop sheet over the main window.
-    public AvatarCropView ShowCropForRender(System.Windows.Media.Imaging.BitmapSource image, AvatarVariant variant)
-    {
-        _ = CropAsync(image, variant, null, false); return cropView!;
-    }
     private void UpdateStrip() => ErrorStrip.Visibility = model.ConnectionError is null && model.ActionError is null ? Visibility.Collapsed : Visibility.Visible;
 
     private async Task RefreshUpdateNoticeAsync()
@@ -531,8 +526,6 @@ public partial class MainWindow : Window, IInspectorHost
         menu.IsOpen = true;
     }
     // Render seam: the image sheet a tap on the hero image opens.
-    public AvatarActionsView? ShowAvatarSheetForRender(AvatarVariant variant) => ProfilePanel.OpenActionsForRender(variant);
-    public void HideInspectorForRender() { inspectorVisible = false; ProfileLayout(); }
     public async Task PrepareRenderAsync(bool bottomOfPage = false, bool readingOlder = false)
     {
         // The list realizes its rows (and their avatar tiles) after the first layout; without this pass the wait below finds no tile and the picture is taken before the images arrive.
@@ -572,7 +565,6 @@ public partial class MainWindow : Window, IInspectorHost
     public void ShowAccount() => ShowStartup(StartupPhase.Account);
     private void ConnectFromAccount() { if (settingsStore.Load().ServerUrl is { Length: > 0 } saved) _ = ConnectAsync(saved); else ShowServerSetup(); }
     // Render seam: the opening screen.
-    public void ShowOpeningForRender() => ShowStartup(StartupPhase.Checking);
     private async Task SignOutAsync()
     {
         if (!ConfirmationWindow.Ask(AppStrings.Audit_SignOutTitle, AppStrings.Audit_SignOutMessage)) return;

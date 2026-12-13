@@ -1,6 +1,6 @@
 # Windows画面の改修とMac版との比較
 
-[Mac版の実画面](mac-ui-reference-48.md)を品質基準として、WPFで画面の構成と部品を改修した。以下はMac版と同じPreviewFixturesの人物・ルームを使い、Windowsの表示部品を非表示で描いた画像。Windowsのウィンドウ枠は含まず、前面での実操作の確認とは分ける。
+Mac版の実画面を品質基準として、WPFで画面の構成と部品を改修した。以下はMac版と同じPreviewFixturesの人物・ルームを使い、Windowsの表示部品を非表示で描いた画像。Windowsのウィンドウ枠は含まず、前面での実操作の確認とは分ける。
 
 | 画面 | Windowsの非表示描画 | 改修内容 |
 | --- | --- | --- |
@@ -17,7 +17,6 @@ Windowsでは写真から色を推定せず、利用者が設定したテーマ�
 
 ```powershell
 dotnet run --project windows/BellTeam.UiChecks/BellTeam.UiChecks.csproj -c Release
-node windows/BellTeam.Tests/fixtures/mac-ui-reference.mjs windows/artifacts/publish-quality/BellTeam.exe windows/artifacts/mac-reference
 ```
 
 後者は模擬サーバーの起動、4画面の描画、出力の確認、サーバーの終了までを行う。本番へ書き込まない。21:32 JSTの同梱版LAN読み取りsmokeは終了コード0で、local認証・41メンバー・3ルーム・履歴・SSE接続を確認した。

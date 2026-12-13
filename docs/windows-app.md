@@ -122,12 +122,8 @@ dotnet publish windows/BellTeam.App/BellTeam.App.csproj -c Release -r win-x64 --
 & './windows/artifacts/publish-win-x64/BellTeam.exe' --render-url 'http://サーバーのLANアドレス:18891' "$PWD/windows/artifacts/live.png"
 ```
 
-`--render-editor <member|settings|profile|feature|setup|authentication> <URL> <ID> <PNG>`は編集画面を、`--render-editors <new-member|new-room|room|room-delete-alert|crop|member|member-delete-alert|member-delete-pending|member-delete-unconfirmed> <URL> <ID> <PNG>`はメンバー・ルームの編集とシートを表示せずPNGへ描く。GETだけを使う模擬サーバーでも確認できる（`mac-ui-reference.mjs ... editors`）。
 
-`--render-schedules <list|empty|failed|delete|editor-member|editor-room|editor-weekly-error|editor-interval|editor-command|editor-command-open> <URL> <PNG>`は予定のページとシートを描く（`mac-ui-reference.mjs ... schedules`。GETだけで、編集の検証エラーは送信前に止まる）。
-`--render-page settings-<profile|ai|summary|terminals|onepassword|notifications|rules|features|connection|display|billing|update|about|stop> <URL> <PNG>`は設定の各ページを主窓の中の配置で描く。`mac-ui-reference.mjs`の`settings`場面が各ページを`settings-<ページ>.png`へ出す。
 
-`--render-conversation`には`secret`（秘密入力と問いのカード）、`long-choices`（長い選択肢の問い）、`scrolled`（読み返し中の「最新へ」の帯。`mac-ui-reference.mjs ... conversation`）と`echo`（仮の吹き出し。受付済み・受付確認中の2状態を描画用の入口から置く）がある。`mac-ui-reference.mjs ... polish`は、この2つに加え、メンバー・ルーム（右上のボタン）、新規メンバーのシート、窓内の画像閲覧を`windows/artifacts/pr11a`へ描く。
 
 `--render-inspector <member|member-small|room|sheet-small|sheet-large|sheet-unsupported|pending|pending-sheet> <URL> <会話ID> <PNG>`は詳細パネルと画像のシートを模擬サーバー（GETだけ）から描く。
 

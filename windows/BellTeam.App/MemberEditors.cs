@@ -493,7 +493,6 @@ public sealed class MemberEditorView : EditorFormView
         var holder = new StackPanel { Margin = new Thickness(0, 14, 0, 0) }; holder.Children.Add(group); notices.Children.Add(holder);
     }
 
-    internal void ShowTerminalSectionForRender() => ScrollToForRender((UIElement)terminal.Card.Parent);
     internal void ChooseTerminalForRender(string nameText, string terminalId) { name.Text = nameText; terminal.Picker.SelectedValue = terminalId; }
 }
 
