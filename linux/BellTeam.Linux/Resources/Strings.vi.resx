@@ -1113,7 +1113,7 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="Confirm_Restart" xml:space="preserve"><value>Nhấn lại để dừng công việc đang chạy và khởi động lại</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Các cuộc trò chuyện và cài đặt trên máy chủ này sẽ không bị xóa. Bạn cần đăng nhập để dùng lại.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Xóa “{0}”?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam là ứng dụng để bạn tự chuẩn bị máy chủ Docker và kết nối AI của mình (các tài khoản như Claude và Codex). Phí máy chủ và AI phụ thuộc vào từng gói dịch vụ.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam là ứng dụng để bạn tự chuẩn bị máy chủ Docker và kết nối AI của mình (các tài khoản như Claude Code, Codex, Antigravity, Cursor, Grok). Phí máy chủ và AI phụ thuộc vào từng gói dịch vụ.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Nhập URL của BellTeam trên LAN. Kết nối ngoài dùng HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Đã xảy ra lỗi. Hãy kiểm tra kết nối, đợi một chút rồi thử lại.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Danh sách bị chặn</value></data>
