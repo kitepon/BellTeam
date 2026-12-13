@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T22:16:15Z",
-  "expiresAt": "2026-12-20T22:16:15Z",
+  "publishedAt": "2026-12-13T23:03:22Z",
+  "expiresAt": "2026-12-20T23:03:22Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "651280116b3fa2290004bb642688a8c18ac52238",
-      "versionId": "sha256:cbd5e4d373576650944983194b5ca8262ed9daa4ef968a6795ecefbc0f93c57a",
+      "sourceCommit": "29e530e8ba0fa49ae7d5befcdcad4bb6a77458e1",
+      "versionId": "sha256:08b7cb079f97ff916a990505135acb8c5b092740c6e4afb99ccfe44b8096c3a1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cbd5e4d373576650944983194b5ca8262ed9daa4ef968a6795ecefbc0f93c57a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:08b7cb079f97ff916a990505135acb8c5b092740c6e4afb99ccfe44b8096c3a1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の送信が、見えていて押せる送信ボタンを信頼できる入力で押すようになり、押せない時は Enter で送るようになります（開発者向けの本体）。"
+        "Gemini Web の送信が、入力欄で Enter を押して送る方法を先に使い、送信ボタンは次に使うようになります。PR コマンドの連結の扱いも直ります（開発者向けの本体）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "651280116b3fa2290004bb642688a8c18ac52238",
-      "versionId": "sha256:cbd5e4d373576650944983194b5ca8262ed9daa4ef968a6795ecefbc0f93c57a",
+      "sourceCommit": "29e530e8ba0fa49ae7d5befcdcad4bb6a77458e1",
+      "versionId": "sha256:08b7cb079f97ff916a990505135acb8c5b092740c6e4afb99ccfe44b8096c3a1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cbd5e4d373576650944983194b5ca8262ed9daa4ef968a6795ecefbc0f93c57a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:08b7cb079f97ff916a990505135acb8c5b092740c6e4afb99ccfe44b8096c3a1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の送信が、見えていて押せる送信ボタンを信頼できる入力で押すようになり、押せない時は Enter で送るようになります（開発者向けの本体）。"
+        "Gemini Web の送信が、入力欄で Enter を押して送る方法を先に使い、送信ボタンは次に使うようになります。PR コマンドの連結の扱いも直ります（開発者向けの本体）。"
       ]
     },
     {
