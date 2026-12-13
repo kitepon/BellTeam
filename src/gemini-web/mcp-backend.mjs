@@ -15,6 +15,7 @@ export function createMcpBackend({ url, headers, prefix = '', connect = async ()
   return {
     async init() { client = await connect(); tools = (await client.listTools()).tools.map(tool => tool.name) },
     names: () => tools.map(name => prefix + name),
+    close: async () => { await client?.close() },
     async call(name, args) {
       const result = await client.callTool({ name: name.slice(prefix.length), arguments: args })
       if (result.isError) throw new Error(textOf(result) || 'MCP_TOOL_ERROR')

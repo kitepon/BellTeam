@@ -59,6 +59,7 @@
     "src/gemini-web/seat-port.mjs",
     "src/gemini-web/mcp-backend.mjs",
     "src/gemini-web/gemini-page.mjs",
+    "src/gemini-web/assemble.mjs",
     "test/gemini-web.test.mjs"
   ]
 }

@@ -6,7 +6,8 @@ const fail = code => Object.assign(new Error(code), { code })
 const NOTICE = 'Geminiにログインしていません。右ペインのブラウザでログインしてください'
 
 // driver = createDriver(...) with page events; instructions(botId) -> launchContext text; login(botId) -> { ok } opens the owner login (browser-gemini-tab requestOwnerLogin).
-export function createGeminiWebSeatPort({ driver, instructions, requestLogin = async () => ({ ok: true }) }) {
+// waitLogin(botId) resolves when the Owner has logged in (polls the tab); it rejects when the tab is gone, which clears the wait so the next run tries again.
+export function createGeminiWebSeatPort({ driver, instructions, requestLogin = async () => ({ ok: true }), waitLogin = null }) {
   const login = new Map() // botId -> true while the Owner has to log in
   const listeners = new Set()
   const set = (botId, needed) => {
@@ -28,7 +29,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
         const attached = await Promise.all(images.map(async path => (await readFile(path)).toString('base64')))
         const result = await driver.run({ botId, text, launchContext, images: attached, mode, files, emit })
         if (result.state === 'stopped') throw fail('ABORT_ERR')
-        if (result.state === 'awaiting_login') { set(botId, true); await requestLogin({ botId }); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
+        if (result.state === 'awaiting_login') { set(botId, true); await requestLogin({ botId }); waitLogin?.(botId).then(() => set(botId, false), () => set(botId, false)); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
         set(botId, false)
         emit({ kind: 'text', text: result.text })
         return { text: result.text }

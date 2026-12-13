@@ -3,7 +3,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { createDriver, createGeminiPage, createGeminiWebSeatPort, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+import { createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 
 const fakePage = (replies, { login = false } = {}) => {
   const sent = []
@@ -12,9 +12,9 @@ const fakePage = (replies, { login = false } = {}) => {
 }
 const mk = async (page, backend) => {
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))
-  const store = createSessionStore(dir)
+  const store = createSessionStore(() => dir)
   const hub = createToolHub([backend ?? { names: () => ['echo'], call: async (_, a) => 'got ' + a.x }])
-  return { dir, store, driver: createDriver({ acquire: async () => page, store, hub }) }
+  return { dir, store, driver: createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub }) }) }
 }
 
 test('parseMcpCalls reads blocks, flags bare json and invalid blocks', () => {
@@ -30,7 +30,7 @@ test('turn loops tool results back until a final answer and saves the chat URL',
   const r = await driver.run({ botId: 'b', text: 'hi', launchContext: 'CTX' })
   assert.deepEqual(r, { state: 'done', text: 'final' })
   assert.match(page.sent[0].text, /CTX/u); assert.match(page.sent[1].text, /got 1/u)
-  assert.equal((await store.load()).chatUrl, 'https://gemini.google.com/app/abc')
+  assert.equal((await store.load('b')).chatUrl, 'https://gemini.google.com/app/abc')
 })
 
 test('login page ends the turn as awaiting_login without sending', async () => {
@@ -110,4 +110,24 @@ test('fork mode has no bash; normal bash is refused when Ratchet names a missing
   assert.match(await guarded.call('bash', { command: 'echo 1 > /x/src/a.mjs' }), /diagram-first.*README/u)
   assert.equal(await guarded.call('bash', { command: 'ls' }), 'ran')
   assert.deepEqual(await createToolHub([fsBackend(fs)]).call('nope', {}), { error: 'unknown tool nope' })
+})
+
+test('assembly: seat-mcp gets the seat header, login wait ends by itself when the Owner logs in', async () => {
+  const made = []
+  const mcpBackend = opts => { made.push(opts); return { init: async () => {}, names: () => ['sendmessage'], call: async (t, a) => 'sent ' + JSON.stringify(a), close: async () => { opts.closed = true } } }
+  let host = 'accounts.google.com'
+  const cdp = { send: async (method, p) => ({ result: { value: p?.expression === 'location.hostname' ? host : 'complete' } }) }
+  const tab = { acquire: async () => ({ cdp }), requestOwnerLogin: async () => ({ ok: true }) }
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const seat = createGeminiWebSeat({ geminiTab: tab, launchContext: async () => 'CTX', projectRoot: () => dir, internalPort: 4181, callBridgeEnabled: true, mcpBackend, loginPollMs: 5 })
+  const events = []
+  seat.watch(e => events.push(e.state))
+  await assert.rejects(seat.run({ botId: 'b', text: 'hi' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  assert.equal(seat.ready('b').state, 'login_required')
+  assert.deepEqual(made.map(m => m.url), ['http://127.0.0.1:4181/mcp', 'http://127.0.0.1:4181/mcp/call-bridge'])
+  assert.deepEqual(made.map(m => Object.keys(m.headers)[0]), ['X-Bellteam-Seat', 'X-Call-Bridge-Caller-Id'])
+  assert.ok(made.every(m => m.closed))
+  host = 'gemini.google.com'
+  await new Promise(resolve => setTimeout(resolve, 60))
+  assert.deepEqual(events, ['login_required', 'ready'])
 })
