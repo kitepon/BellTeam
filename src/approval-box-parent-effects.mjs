@@ -26,6 +26,7 @@ export function createApprovalBoxExtensionEffects({ lattice, bots, credentials =
       case 'lattice.ownerTask': return lattice.ownerTask({ projectId: params.projectId, args: params.args, input: params.input ?? null, ...params.operationId === undefined ? {} : { operationId: params.operationId, invocationId: params.invocationId } })
         .catch(error => { throw error?.code === 'LATTICE_OWNER_TASK_REFUSED' ? fail('APPROVALS_EFFECT_REFUSED', 409) : error?.cause === 'QUEUE_WAIT_EXPIRED' ? fail('APPROVALS_NOT_DISPATCHED', 409) : error })
       case 'lattice.ownerTaskReceipt': return lattice.ownerTaskReceipt({ projectId: params.projectId, operationId: params.operationId })
+      case 'lattice.unlink': return lattice.unlink({ projectId: params.projectId, plan: params.plan, taskId: params.taskId })
       case 'lattice.ownerLinkState': return lattice.ownerLinkState({ projectId: params.projectId, plan: params.plan, taskId: params.taskId })
       case 'lattice.link': return lattice.link({ projectId: params.projectId, plan: params.plan, taskId: params.taskId })
       // The facade returns the full snapshot and {schema, at, charts}; the child's protocol takes only the narrowed shapes (the validator refuses extra keys).

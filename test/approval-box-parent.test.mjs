@@ -155,3 +155,14 @@ test('effects: decisions.cancel goes through P1; REFUSED is told apart, GONE rea
   const none = createApprovalBoxExtensionEffects({ lattice: {}, bots: {} })
   await assert.rejects(none('decisions.cancel', { decisionId: 'K-AAAA', reason: 'r' }), { code: 'APPROVAL_BOX_EXTENSION_DECISIONS_UNAVAILABLE' })
 })
+
+test('orphan-wait: effect lattice.unlink reaches facade.unlink and the facade passes the openCards root through', async () => {
+  const calls = []
+  const effects = createApprovalBoxExtensionEffects({ lattice: { unlink: async params => (calls.push(params), { schema: 'bellteam.lattice-unlink.v1', ...params, unlinked: true }) }, bots: {} })
+  assert.deepEqual(await effects('lattice.unlink', { projectId: 'alpha', plan: 'p', taskId: 't' }), { schema: 'bellteam.lattice-unlink.v1', projectId: 'alpha', plan: 'p', taskId: 't', unlinked: true })
+  assert.deepEqual(calls, [{ projectId: 'alpha', plan: 'p', taskId: 't' }])
+  const roots = []
+  const facade = createApprovalsFacade({ controller: { request: async (method, params) => (roots.push([method, params]), { results: {} }) }, setTimer: () => ({ unref() {} }), clearTimer() {} })
+  await facade.openCards({ tasks: [{ projectId: 'alpha', plan: 'p', taskId: 't' }] })
+  assert.deepEqual(roots, [['openCards', { tasks: [{ projectId: 'alpha', plan: 'p', taskId: 't' }] }]])
+})

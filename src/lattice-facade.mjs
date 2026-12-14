@@ -180,6 +180,8 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
       return value
     },
     link: ({ projectId, plan, taskId }) => call('link', { projectId, plan, taskId }),
+    // Orphan-wait fix: the extension clears a stale link (same shared lane as link; lattice-child.md row 17).
+    unlink: ({ projectId, plan, taskId }) => call('unlink', { projectId, plan, taskId }),
     // L20 reads for the extension: no write lane, so they run beside a queued or running ownerTask.
     ownerTaskReceipt: ({ projectId, operationId }) => call('ownerTaskReceipt', { projectId, operationId }),
     ownerLinkState: ({ projectId, plan, taskId }) => call('ownerLinkState', { projectId, plan, taskId }),
@@ -204,7 +206,7 @@ const PERMANENT = /^(SENDER_NOT_FOUND|BOT_NOT_FOUND|MESSAGE_REQUIRED)\b/u
 // The effects the child may call, inside a root call. Rows carry exactly the agreed keys and types.
 // runAs(actor, send): the conversation actor scope for a send; deliver and the nudge timer run outside any request scope.
 // decisions: createLatticeDecisions (lattice-decisions.mjs over P1, README L18-L19); absent -> LATTICE_DECISIONS_UNAVAILABLE, the child retries next tick.
-export function createLatticeEffects({ bots, messenger, transport, reminders = null, decisions = null, runAs = (actor, send) => send() }) {
+export function createLatticeEffects({ bots, messenger, transport, reminders = null, decisions = null, openCards = null, runAs = (actor, send) => send() }) {
   const text = value => value == null ? '' : String(value)
   return async (method, params) => {
     // Startable notices go through the public send path, the same as the sendmessage tool (Trony 2026-11-12).
@@ -251,6 +253,12 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
     if (method === 'decisions.file' || method === 'decisions.read' || method === 'decisions.cancel') {
       if (!decisions) throw Object.assign(new Error('LATTICE_DECISIONS_UNAVAILABLE'), { code: 'LATTICE_DECISIONS_UNAVAILABLE', status: 503 })
       return decisions[method.slice('decisions.'.length)](params)
+    }
+    // Orphan-wait fix (lattice-child.md row 16): which of these tasks have an open Approval Box card. Anything that is not a clear answer is 'unknown', never a failure of the child's call.
+    if (method === 'approvals.openCards') {
+      const key = task => `${task.projectId}/${task.plan}/${task.taskId}`
+      const answer = await Promise.resolve().then(() => (typeof openCards === 'function' ? openCards() : openCards)?.({ tasks: params.tasks })).catch(() => null)
+      return { results: Object.fromEntries(params.tasks.map(task => [key(task), ['open', 'deferred', 'none'].includes(answer?.results?.[key(task)]) ? answer.results[key(task)] : 'unknown'])) }
     }
     throw Object.assign(new Error('LATTICE_EFFECT_INVALID'), { code: 'LATTICE_EFFECT_INVALID', status: 400 })
   }
