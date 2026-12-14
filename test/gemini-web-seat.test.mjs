@@ -90,19 +90,54 @@ test('stop reaches the driver and ends the running turn as stopped; no Aiterm st
   release?.({ text: '' })
 })
 
-test('model catalog: gemini-web is served only when members\' harness list contains it (allowed and not allowed), never from a distribution flag', async () => {
-  const { LiveModelCatalog } = await import('../src/model-catalog.mjs')
+test('model catalog: gemini-web lists the live picker only when members\' harness list contains it, never from a file or a distribution flag', async () => {
+  const { LiveModelCatalog, ModelCatalogError } = await import('../src/model-catalog.mjs')
   const client = () => { throw new Error('no Aiterm for gemini-web') }
-  const allowed = new LiveModelCatalog({ client, harnesses: () => ['claude', 'gemini-web'] })
+  const picker = { models: [{ id: '4-hydrogen', label: '4 Hydrogen', efforts: [] }, { id: '4-neon', label: '4 Neon', efforts: [] }] }
+  let reads = 0
+  const port = { listModels: async () => { reads++; return picker } }
+  const allowed = new LiveModelCatalog({ client, harnesses: () => ['claude', 'gemini-web'], geminiWeb: () => port })
   const one = await allowed.forHarness('gemini-web')
-  assert.equal(one.source, 'config')
-  assert.ok(one.models.length > 0 && one.defaultModel === one.models[0].id)
+  assert.equal(one.source, 'gemini-web picker')
+  assert.deepEqual(one.models.map(model => [model.id, model.display_name, model.efforts, model.fast, model.hidden]), [['4-hydrogen', '4 Hydrogen', [], false, false], ['4-neon', '4 Neon', [], false, false]])
+  assert.deepEqual([one.efforts, one.defaultModel, one.fastUnavailable], [[], '4-hydrogen', null])
+  assert.equal(reads, 1)
   for (const harnesses of [null, ['claude', 'codex']]) {
-    const denied = new LiveModelCatalog({ client, harnesses })
+    const denied = new LiveModelCatalog({ client, harnesses, geminiWeb: () => port })
     await assert.rejects(denied.forHarness('gemini-web'), { code: 'MODEL_HARNESS_INVALID' })
     await assert.rejects(denied.list('gemini-web'), { code: 'MODEL_HARNESS_INVALID' })
   }
   await assert.rejects(allowed.list('nonsense'), { code: 'MODEL_HARNESS_INVALID' })
+  assert.equal(reads, 1)
+  // attached later by the parent, as application-services does
+  const late = new LiveModelCatalog({ client, harnesses: ['gemini-web'] })
+  await assert.rejects(late.forHarness('gemini-web'), { code: 'MODEL_CATALOG_UNAVAILABLE' })
+  late.attachGeminiWeb(() => port)
+  assert.equal((await late.forHarness('gemini-web')).models.length, 2)
+  assert.ok(ModelCatalogError)
+})
+
+test('model catalog: a signed-out picker is unavailable with a login message, and a malformed answer is invalid, never an empty list', async () => {
+  const { LiveModelCatalog } = await import('../src/model-catalog.mjs')
+  const make = listModels => new LiveModelCatalog({ client: () => { throw new Error('no Aiterm') }, harnesses: ['gemini-web'], geminiWeb: { listModels } })
+  await assert.rejects(make(async () => { throw Object.assign(new Error('GEMINI_WEB_AUTH_REQUIRED'), { code: 'GEMINI_WEB_AUTH_REQUIRED' }) }).forHarness('gemini-web'),
+    { code: 'MODEL_CATALOG_UNAVAILABLE', message: /Gemini Webにログインしてください/u })
+  for (const bad of [{ models: [] }, { models: [{ id: 'a', efforts: [] }] }, { models: [{ id: 'a', label: 'A', efforts: 'x' }] }, null])
+    await assert.rejects(make(async () => bad).forHarness('gemini-web'), { code: 'MODEL_CATALOG_INVALID' })
+})
+
+test('run receives the Bot\'s live model and runtimeMode (no reasoningEffort); a Bot with no model, or the retired placeholder id, leaves the picker alone', async () => {
+  const f = fixture()
+  await f.transport.notify({ ...bot, model: '4-neon', reasoningEffort: 'high', runtimeMode: 'supervised' }, 'hello', {})
+  await f.transport.idle(bot.id)
+  await f.transport.notify({ ...bot }, 'again', {})
+  await f.transport.idle(bot.id)
+  await f.transport.notify({ ...bot, model: 'gemini-web', runtimeMode: 'turbo' }, 'placeholder', {})
+  await f.transport.idle(bot.id)
+  const [first, second, third] = f.calls
+  assert.deepEqual([first.model, first.runtimeMode, 'reasoningEffort' in first], ['4-neon', 'supervised', false])
+  assert.deepEqual([second.model, second.runtimeMode, 'model' in second], [undefined, 'turbo', false])
+  assert.deepEqual([third.runtimeMode, 'model' in third], ['turbo', false])
 })
 
 test('login lost AFTER the first event: the turn fails visibly (never queued, never sent twice); the login notice is shown', async () => {
