@@ -29,7 +29,7 @@ async function fixture(t, failure = '') {
   await writeFile(join(root, 'distribution/server/.env'), 'OLD_SECRET=synthetic-original-secret\n')
   const env = { ...process.env, PATH: root + '/bin:' + process.env.PATH, TEST_ROOT: root, TEST_COMPOSE: compose,
     TEST_EVENTS: root + '/events.jsonl', TEST_FAILURE: failure, BELLTEAM_DEPLOY_IMAGE: nextRef,
-    BELLTEAM_DEPLOY_QUIET_EXCEPT: 'bot-fixture', BELLTEAM_SERVER_IMAGE: oldRef }
+    BELLTEAM_DEPLOY_QUIET_EXCEPT: 'bot-fixture', BELLTEAM_SERVER_IMAGE: oldRef, TEST_REAL_PATH: process.env.PATH }
   const explicitEnv = failure === 'explicit-env' ? ['--env-file', root + '/distribution/server/.env'] : []
   // Explicit env-file uses the repository .env in the known internal contract.
   if (failure === 'explicit-env') { await copyFile(root + '/distribution/server/.env', root + '/.env'); explicitEnv[1] = root + '/.env' }
@@ -63,9 +63,9 @@ if(a[0]==='rev-parse')console.log(e.TEST_REMOTE&&!fs.existsSync(r+'/merged')?'a'
 if(a[0]==='merge') {fs.writeFileSync(r+'/merged','yes');if(fs.existsSync(r+'/distribution/server/compose.yaml'))fs.unlinkSync(r+'/distribution/server/compose.yaml');fs.writeFileSync(r+'/.env','OLD_SECRET=changed-after-FF\n');fs.writeFileSync(r+'/distribution/server/.env','OLD_SECRET=changed-after-FF\n');fs.writeFileSync(r+'/src/distribution-profile.mjs','export const profile = "new-profile"\n');}`,
     docker: String.raw`const fs=require('node:fs'),cp=require('node:child_process'),a=process.argv.slice(2),e=process.env;
 fs.appendFileSync(e.TEST_EVENTS,JSON.stringify({tool:'docker',args:a})+'\n');
-const r=JSON.parse(fs.readFileSync(e.TEST_ROOT+'/runtime.json'));if(e.TEST_CHANGED_CID)r.Id='f'.repeat(64);
+if(e.TEST_COMPOSE_CHILD)process.exit(99);const r=JSON.parse(fs.readFileSync(e.TEST_ROOT+'/runtime.json'));if(e.TEST_CHANGED_CID)r.Id='f'.repeat(64);
 if(a[0]==='container') {const f=a[a.indexOf('--format')+1];console.log(f==='{{json .}}'?JSON.stringify(r):f==='{{.Id}} {{.Image}}'?r.Id+' '+r.Image:f==='{{.State.StartedAt}}'?r.State.StartedAt:'volume bellteam_cursor-cli');process.exit(0)}
-if(a[0]==='compose') {if(a.includes('config')){const x=cp.spawnSync(e.TEST_COMPOSE,a.slice(1),{env:e,encoding:'utf8'});process.stdout.write(x.stdout);process.stderr.write(x.stderr);process.exit(x.status)}if(a.includes('pull'))process.exit(97)}
+if(a[0]==='compose') {if(a.includes('config')){const x=cp.spawnSync(e.TEST_COMPOSE,a.slice(1),{env:{...e,PATH:e.TEST_REAL_PATH,TEST_COMPOSE_CHILD:'1'},encoding:'utf8'});process.stdout.write(x.stdout);process.stderr.write(x.stderr);process.exit(x.status)}if(a.includes('pull'))process.exit(97)}
 if(a[0]==='image'&&a[1]==='save')fs.writeFileSync(a[a.indexOf('--output')+1],'synthetic-image');
 if(a[0]==='exec') {if(a.includes('/bin/cat'))process.stdout.write(fs.readFileSync(e.TEST_ROOT+'/src/distribution-profile.mjs'));else if(a.includes('/usr/bin/stat'))console.log(e.TEST_FAILURE==='profile-mode'?'600':e.TEST_FAILURE==='profile-readonly'?'444':'644');else if(a.includes('/bin/tar'))process.stdout.write('synthetic-cursor');}`,
     ssh: String.raw`const fs=require('node:fs'),cp=require('node:child_process'),e=process.env,c=process.argv[3],input=c.includes('sh -s')?fs.readFileSync(0,'utf8'):'';
