@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Obnovit',
   'browser.go': 'Přejít',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Oznámit Botovi dokončení',
   'browser.handoffDone': 'Vrátit ovládání',
   'profile.label': 'Přihlášení',

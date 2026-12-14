@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Перезавантажити',
   'browser.go': 'Перейти',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Повідомити Bot про завершення',
   'browser.handoffDone': 'Передачу завершено',
   'profile.label': 'Спосіб входу',

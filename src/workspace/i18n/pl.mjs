@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Przeładuj',
   'browser.go': 'Przejdź',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Powiadom Bota o zakończeniu',
   'browser.handoffDone': 'Przekazano',
   'profile.label': 'Sposób logowania',

@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'रीलोड',
   'browser.go': 'जा',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'काम पूर्ण झाल्याचे Bot ला कळवा',
   'browser.handoffDone': 'हँड-बॅक पूर्ण',
   'profile.label': 'लॉगिन पद्धत',

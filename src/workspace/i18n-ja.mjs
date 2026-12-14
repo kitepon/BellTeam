@@ -105,6 +105,7 @@ export const JA = {
   'browser.reload': '再読込',
   'browser.go': '移動',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'ブラウザの接続が切れました。再接続しています…',
   'browser.handoffTitle': 'Botへ操作完了を通知',
   'browser.handoffDone': '引き継ぎ完了',
   'profile.label': 'ログイン方式',

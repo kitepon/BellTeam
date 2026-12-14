@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Reîncarcă',
   'browser.go': 'Mergi',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Anunță Bot că ați terminat',
   'browser.handoffDone': 'Predat',
   'profile.label': 'Mod autentificare',

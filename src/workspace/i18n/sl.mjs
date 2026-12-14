@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Znova naloži',
   'browser.go': 'Pojdi',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Obvesti Bot, da ste končali',
   'browser.handoffDone': 'Predano',
   'profile.label': 'Način prijave',

@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Herladen',
   'browser.go': 'Ga',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Bot melden dat je klaar bent',
   'browser.handoffDone': 'Overdracht klaar',
   'profile.label': 'Loginmethode',
