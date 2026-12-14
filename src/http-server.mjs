@@ -44,7 +44,7 @@ export { EVENT_KEEPALIVE_MS, MESSAGE_EVENT_WINDOW_MS }
 // 手前の中継（cloudflaredの既定90秒）より長く保つ。
 export const KEEP_ALIVE_TIMEOUT_MS = 125000
 
-export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), seatApprovals = null, workspace = null, browser = null, providerIngress = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
+export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, beforeRestart = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), seatApprovals = null, workspace = null, browser = null, providerIngress = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
 
   if (typeof authorize !== 'function') throw new Error('BELLTEAM_AUTHORIZER_REQUIRED')
   // SK07: execution's live fork registry; engines without it have no forks.
@@ -72,7 +72,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createApplicationApi({ ownerProfile, userRules, events, assets, deliverMessage: value => messenger.sendmessage(value) }),
     createMemberDeletionApi({ administration, resolveSeat: internal ? request => resolveInternalSeat(request, bots, forkSeat) : null }),
     createBotApi({ bots, transport, memory, characterSheets, aiControl, notify: event => server.notify(event), sources, store, messagePage, messenger,
-      administration: seatAdministration, internal }),
+      administration: seatAdministration, beforeRestart, internal }),
     createRoomApi({ bots, rooms, transport, sources, messagePage, roomMessenger }),
     createDeliveryApi({ messenger, roomMessenger, transport, internal }),
     createScheduleApi({ bots, rooms, scheduler }),

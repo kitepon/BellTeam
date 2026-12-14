@@ -36,9 +36,7 @@ export const geminiSummary = ({ timeline }) => async botId => {
 }
 // gw15c: only an explicit restart (POST /api/bots/:id/restart, restart_session) makes a Gemini Web Bot forget its chat. A model change, a configuration update and the resume
 // after a Body restart do not call restart here, so they keep the saved chat. The seat's parent-only reset is not a key of the execution port.
-export const withGeminiReset = ({ administration, seat, mounted }) => Object.create(administration, {
-  restart: { value: async bot => {
-    if (bot.harness === 'gemini-web' && mounted()) await seat().reset(bot.id)
-    return administration.restart(bot)
-  } },
-})
+// The hook the one restart caller (http-bot-api) runs before administration.restart; administration itself stays the execution engine's own object.
+export const geminiResetBeforeRestart = ({ seat, mounted }) => async bot => {
+  if (bot.harness === 'gemini-web' && mounted()) await seat().reset(bot.id)
+}

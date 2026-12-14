@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebReady, withGeminiReset } from '../src/gemini-web-mount.mjs'
+import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebReady, geminiResetBeforeRestart } from '../src/gemini-web-mount.mjs'
 
 const seat = () => { seat.calls++; return { ready() {}, watch() {}, run() {}, stop() {}, loginDone() {} } }
 seat.calls = 0
@@ -57,15 +57,13 @@ test('geminiSummary: labels peers, skips rows without text, and is empty with no
   assert.equal(await geminiSummary({ timeline: async () => [] })('b'), '')
 })
 
-test('withGeminiReset: only restart of a gemini-web Bot with a mounted port resets the seat first; the rest passes through (gw15c)', async () => {
+test('geminiResetBeforeRestart: only a gemini-web Bot with a mounted port resets the seat; the rest does nothing (gw15c)', async () => {
   const log = []
-  const administration = { update: async id => log.push(['update', id]), restart: async bot => { log.push(['restart', bot.id]); return { session: 's' } } }
   let mounted = true
-  const wrapped = withGeminiReset({ administration, mounted: () => mounted, seat: () => ({ reset: async id => log.push(['reset', id]) }) })
-  assert.deepEqual(await wrapped.restart({ id: 'g', harness: 'gemini-web' }), { session: 's' })
-  await wrapped.restart({ id: 'c', harness: 'claude' })
+  const before = geminiResetBeforeRestart({ mounted: () => mounted, seat: () => ({ reset: async id => log.push(['reset', id]) }) })
+  await before({ id: 'g', harness: 'gemini-web' })
+  await before({ id: 'c', harness: 'claude' })
   mounted = false
-  await wrapped.restart({ id: 'g2', harness: 'gemini-web' })
-  await wrapped.update('g')
-  assert.deepEqual(log, [['reset', 'g'], ['restart', 'g'], ['restart', 'c'], ['restart', 'g2'], ['update', 'g']])
+  await before({ id: 'g2', harness: 'gemini-web' })
+  assert.deepEqual(log, [['reset', 'g']])
 })

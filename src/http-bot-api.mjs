@@ -6,7 +6,7 @@ import { createBotConversationApi } from './http-conversation-api.mjs'
 import { SEAT_CAPABILITIES_SCHEMA } from './execution-seat-capabilities.mjs'
 
 export function createBotApi(options) {
-  const { bots, transport, administration, memory, aiControl, notify, messagePage, messenger, internal = false } = options
+  const { bots, transport, administration, memory, aiControl, notify, messagePage, messenger, beforeRestart = null, internal = false } = options
   const profiles = createMemberProfileApi(options)
   const conversation = createBotConversationApi({ bots, transport, messagePage, messenger })
   return async (request, response, url, _membersContext, measureRoster) => {
@@ -135,6 +135,7 @@ export function createBotApi(options) {
       const bot = bots.get(botId)
       if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
       try {
+        await beforeRestart?.(bot)
         const result = await administration.restart(bot)
         return json(response, 200, { restarted: botId, ...(typeof result?.session === 'string' ? { session: result.session } : {}) })
       } catch (error) {

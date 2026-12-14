@@ -88,7 +88,7 @@ import { createWorkspaceService } from './workspace/http-api.mjs'
 import { createBrowserService } from './browser/engine.mjs'
 import { createGeminiTab } from './browser/gemini-tab.mjs'
 import { createGeminiWebSeat } from './gemini-web/assemble.mjs'
-import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebReady, withGeminiReset } from './gemini-web-mount.mjs'
+import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebReady, geminiResetBeforeRestart } from './gemini-web-mount.mjs'
 import { MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { developerAccessAllowed } from './distribution-profile.mjs'
 import { createChromeOpsMcpClientFactory } from './browser/drivers.mjs'
@@ -614,8 +614,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const characterSheets = seatRuntime ? seatRuntime.characterSheets(id => bots.projectPath(id))
     : new CharacterSheets({ projectPath: id => bots.projectPath(id) })
   // Bot設定変更・停止・削除の業務判断。公開APIと席MCPが同じ判断を使う。
-  const administration = withGeminiReset({ seat: geminiSeat, mounted: () => geminiWebMounted, administration: execution?.administration ?? new BotAdministration({ bots, rooms, transport, ...(conversationAssembly ? { moduleOperations: conversationAssembly.moduleOperations } : {}),
-    reportError: report => diagnostics.record(report) }) })
+  const beforeRestart = geminiResetBeforeRestart({ seat: geminiSeat, mounted: () => geminiWebMounted })
+  const administration = execution?.administration ?? new BotAdministration({ bots, rooms, transport, ...(conversationAssembly ? { moduleOperations: conversationAssembly.moduleOperations } : {}),
+    reportError: report => diagnostics.record(report) })
   if (!execution) transport.continuation = new CapacityContinuation({ bots, administration, messenger, models, harnessAuth,
     assertEnabled: () => aiControl.assertEnabled() })
   const secretRequests = usage ? { ...usage.secretRequests,
@@ -765,7 +766,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     notifications, secretRequests, ownerQuestions, machineStream, bots, rooms,
     roomMessenger, messenger, store, transport, memory,
     ownerProfile, userRules, characterSheets, assets,
-    scheduler, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, goals, olrwAuthCaller,
+    scheduler, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller,
     // Saved direct input drains after listen (Z-c). Starting before the hold release is safe and needs no bound:
     // executionReady is false while held, and the release's hold.watch → requestDrain drains it.
     lifecycle: { ...execution?.lifecycle,
