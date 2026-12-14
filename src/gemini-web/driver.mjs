@@ -48,7 +48,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
         // Only the saved chat itself counts as resumed: a blank /app (redirect, expired chat) has no preamble or history, so start it like a new chat.
         if (session.chatUrl && chatIdOf(url) !== chatIdOf(session.chatUrl)) { session.chatUrl = null; session.chars = 0 }
         const configure = () => page.configure?.({ model, reasoningEffort }) // Task mode + model; every chat opened by this turn needs it
-        await configure()
+        try { await configure() } catch (e) { if (e?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && await page.loginRequired()) return { state: 'awaiting_login' }; throw e } // pressing Task while signed out lands on the signed-out page
         const preamble = async () => buildPreamble({ launchContext, catalog: hub.catalog(), summary: await summary(botId) })
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
         let sendImages = images
@@ -114,7 +114,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
         const page = await acquire(MODELS_TAB)
         await page.open(null, { maxMs: Math.floor(deadlineMs / 2) })
         if (await page.loginRequired()) return { state: 'awaiting_login' }
-        return { state: 'done', models: await page.listModels() }
+        try { return { state: 'done', models: await page.listModels() } } catch (e) { if (e?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && await page.loginRequired()) return { state: 'awaiting_login' }; throw e }
       })()
       read.catch(() => {}) // a read that finishes after the deadline has nobody left to tell
       try { return await Promise.race([read, deadline]) } finally { clearTimeout(timer) }

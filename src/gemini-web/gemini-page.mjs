@@ -23,6 +23,8 @@ export const modelOf = ({ modeId, text, checked }) => {
 // A saved chat URL must name the chat (/app/<chatId>): the root /app opens a blank chat, so it is never a resumable URL.
 export const chatUrlOf = href => (/^https:\/\/gemini\.google\.com\/(?:u\/\d+\/)?app\/[^/?#]+/u.test(href ?? '') ? href : null)
 export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? null
+// Signed out: the sign-in link, or a link/button that says only Sign in. The signed-out /app still renders the composer and the Chat/Task switch, so the input proves nothing.
+const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -116,7 +118,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       // readyState is complete before Angular renders: wait for the input and, in a restored chat, for the old replies to stop appearing.
       let seen = -1, since = Date.now(), pickerWaits = 0, last = null
       for (let i = 0; i < tries(60_000); i++) {
-        const s = await evaluate(`({ off: location.hostname === 'accounts.google.com' || !!document.querySelector(${q(SEL.signin)}), input: !!document.querySelector(${q(SEL.input)}), picker: !!document.querySelector(${q(SEL.picker)}), n: document.querySelectorAll(${q(SEL.reply)}).length, href: location.href })`)
+        const s = await evaluate(`({ off: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, input: !!document.querySelector(${q(SEL.input)}), picker: !!document.querySelector(${q(SEL.picker)}), n: document.querySelectorAll(${q(SEL.reply)}).length, href: location.href })`)
         last = s
         if (s.off) break // login page: loginRequired() reports it
         if (s.input) {
@@ -133,7 +135,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     url: () => lastUrl,
     async loginRequired() {
       const host = await evaluate('location.hostname')
-      const needed = host === 'accounts.google.com' || (await evaluate(`!document.querySelector(${q(SEL.input)}) && !!document.querySelector(${q(SEL.signin)})`)) === true
+      const needed = host === 'accounts.google.com' || (await evaluate(SIGNED_OUT)) === true
       if (!needed) onLoginDone()
       return needed
     },

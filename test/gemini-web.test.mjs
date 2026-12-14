@@ -338,6 +338,24 @@ test('gw04f: loginRequired also detects the signed-out gemini.google.com landing
   st.signin = false; assert.equal(await page.loginRequired(), false); assert.equal(done, 1)
 })
 
+test('gw19: signed-out /app that still renders the composer and the Task switch is signed out, not SELECTOR_BROKEN', async () => {
+  const dom = { out: true }
+  const cdp = { send: async (_m, p) => ({ result: { value: p.expression === 'location.hostname' ? 'gemini.google.com' : /Sign in/u.test(p.expression) ? dom.out : false } }) }
+  const page = createGeminiPage({ cdp })
+  assert.equal(await page.loginRequired(), true)
+  dom.out = false; assert.equal(await page.loginRequired(), false)
+})
+
+test('gw19: the driver answers awaiting_login when configure fails because Task was pressed while signed out', async () => {
+  let login = false
+  const broken = async () => { login = true; throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) }
+  const page = { open: async () => 'https://gemini.google.com/app', loginRequired: async () => login, configure: broken, listModels: broken }
+  const driver = createDriver({ acquire: async () => page, store: { load: async () => ({ chatUrl: null, chars: 0, turns: 0 }), save: async () => {} }, hubFor: async () => ({ hub: {} }) })
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'hi' }), { state: 'awaiting_login' })
+  login = false
+  assert.deepEqual(await driver.listModels(), { state: 'awaiting_login' })
+})
+
 test('gw04f: open() of a saved chat waits for the input and for the old replies to stop appearing before returning', async () => {
   const href = 'https://gemini.google.com/app/abc123'
   const states = [{ input: false, n: 0 }, { input: true, n: 0 }, { input: true, n: 1 }, { input: true, n: 3 }]
