@@ -1,6 +1,7 @@
 import { latticeError } from '../lattice-protocol.mjs'
 import { objectSchema } from '../mcp-schema.mjs'
-import { addGate as defaultAddGate, draftLaneBots, missingTaskKinds, taskKindRefusal, releaseAcceptanceAdvisory, todoDoneTarget, todoStartTarget } from './add-gate.mjs'
+import { recordBugLock } from './bug-lock.mjs'
+import { DONE_ROOT_CAUSE_CODE, addGate as defaultAddGate, draftLaneBots, missingTaskKinds, taskKindRefusal, releaseAcceptanceAdvisory, todoDoneTarget, todoStartTarget } from './add-gate.mjs'
 
 const WAIT_FORMS = 'Other AI work needs a 前工程 or cross-chart task 接続. Owner judgment, device action or input needs an approval-box 前工程 and exactly one Approval Box card (request_decision). External review or a fixed time needs a schedule 接続 and no card.'
 
@@ -45,19 +46,27 @@ export const latticeToolHandlers = {
     const sender = registry?.get(from) ?? null
     const settle = bots.length ? addGate.admit(from, bots, sender) : start ? addGate.admitStart(from, start, sender) : null
     if (done && typeof addGate.admitDone === 'function') {
-      await addGate.admitDone(done, async projectId => {
-        const snapshot = await lattice.chart?.(projectId)
-        if (snapshot?.projectId !== projectId || snapshot.state !== 'verified'
-          || snapshot.degraded?.includes('lattice-read') || !Array.isArray(snapshot.cards))
-          throw latticeError('LATTICE_UNAVAILABLE', 503)
-        return snapshot.cards
-      })
+      try {
+        await addGate.admitDone(done, async projectId => {
+          const snapshot = await lattice.chart?.(projectId)
+          if (snapshot?.projectId !== projectId || snapshot.state !== 'verified'
+            || snapshot.degraded?.includes('lattice-read') || !Array.isArray(snapshot.cards))
+            throw latticeError('LATTICE_UNAVAILABLE', 503)
+          return snapshot.cards
+        })
+      } catch (error) {
+        // Lattice 0.130.0: a cause recorded with todo cause (has_cause) passes without repeating 原因: in --message.
+        if (error?.code !== DONE_ROOT_CAUSE_CODE) throw error
+        const shown = await lattice.run({ from, projectId: args.project, args: ['todo', 'show', '--plan', done.plan, '--task', done.task, '--json'], input: null })
+        if (shown?.result?.has_cause !== true) throw error
+      }
     }
     const result = await lattice.run({ from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }) })
     // A refused or failed write/start keeps the pass, so fixing and retrying is not refused twice.
     const accepted = result?.exitCode === 0 || result?.result?.code === 'LATTICE_WRITE_PENDING'
     if (accepted) {
       settle?.()
+      recordBugLock({ from, project: args.project, args: args.args, result })
       const advisory = releaseAcceptanceAdvisory(args.args, args.input, registry)
       if (advisory) return { ...result, advisory }
     }

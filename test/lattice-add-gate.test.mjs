@@ -16,7 +16,7 @@ const setup = (answer = { exitCode: 0, result: {} }, cards = null) => {
   const addGate = createAddGate()
   const lattice = {
     ...(cards !== null && { chart: async projectId => ({ projectId, state: 'verified', cards }) }),
-    run: async params => { runs.push(params.args); return typeof answer === 'function' ? answer(params) : answer },
+    run: async params => { if (params.args[1] !== 'show') runs.push(params.args); return typeof answer === 'function' ? answer(params) : answer },
   }
   const call = (args, input, from = 'bot-a', project = 'p') => latticeToolHandlers.lattice({ lattice, from, registry, addGate, args: { project, args, ...(input && { input }) } })
   return { runs, call }
@@ -259,7 +259,7 @@ test('tasks without kind: "bug" pass cleanly regardless of fix/bug words in IDs 
   const addGate = createAddGate()
   const lattice = {
     chart: async projectId => { if (failChart) throw new Error('LATTICE_UNAVAILABLE'); return { projectId, state: 'verified', cards } },
-    run: async params => { runs.push(params.args); return { exitCode: 0, result: {} } },
+    run: async params => { if (params.args[1] !== 'show') runs.push(params.args); return { exitCode: 0, result: {} } },
   }
   const call = (plan, task, message, gate = addGate) => latticeToolHandlers.lattice({
     lattice, from: 'bot-b', registry, addGate: gate,
@@ -287,7 +287,7 @@ test('first aid verifies the named chart even when a local bug has the same ID',
   const remote = { projectId: 'b', state: 'verified', cards: [card] }
   let runs = 0
   const done = (snapshot, ref = 'b/p/root') => latticeToolHandlers.lattice({
-    lattice: { chart: async id => id === 'a' ? local : snapshot, run: async () => { runs++; return { exitCode: 0 } } },
+    lattice: { chart: async id => id === 'a' ? local : snapshot, run: async params => { if (params?.args?.[1] !== 'show') runs++; return { exitCode: 0 } } },
     from: 'bot-a', registry, addGate: createAddGate(),
     args: { project: 'a', args: ['todo', 'done', '--plan', 'p', '--task', 'fix', '-m', 'mitigation: restored backup / followup: ' + ref] },
   })
