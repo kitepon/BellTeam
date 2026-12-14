@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-14T05:34:47Z",
-  "expiresAt": "2026-12-21T05:34:47Z",
+  "publishedAt": "2026-12-14T08:04:00Z",
+  "expiresAt": "2026-12-21T08:04:00Z",
   "releases": [
     {
       "componentId": "usage",
@@ -749,8 +749,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
-      "versionId": "9ae2386485b3c7bd564dc1c059188c320f5f92abab9907cb87ddbddff886ea3a",
+      "sourceCommit": "b6e1d56ea357f628d74964fe5aca9b8d0f839183",
+      "versionId": "f0712c99b07ff0b3ab40542d71ee2757bacd0ed6bbf8929c28372993c927c6af",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020435Z/lattice-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-amd64.tar.gz",
-          "bytes": 15511389,
-          "sha256": "9ae2386485b3c7bd564dc1c059188c320f5f92abab9907cb87ddbddff886ea3a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T080332Z/lattice-b6e1d56ea357f628d74964fe5aca9b8d0f839183-linux-amd64.tar.gz",
+          "bytes": 15511717,
+          "sha256": "f0712c99b07ff0b3ab40542d71ee2757bacd0ed6bbf8929c28372993c927c6af"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020435Z/lattice-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10904,
-          "sha256": "55d9cc67c0ed27439ceded9d6ab017474d9e390d7121d58e49702a14bfdfdd54"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T080332Z/lattice-b6e1d56ea357f628d74964fe5aca9b8d0f839183-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10755,
+          "sha256": "cf8881d0f6b630849d7edcd225841f443318e35a58ba3a078d971feb71b5ae3c"
         },
-        "signerCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217"
+        "signerCommit": "b6e1d56ea357f628d74964fe5aca9b8d0f839183"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "Lattice 0.130.0 になります。原因が書かれていないバグの工程を始めると、原因を書くまで製品コードの編集が止まる仕組みが入ります。"
+        "Lattice 0.130.1 になります。工程表で、合流する工程の show・start・done が 60 秒の上限を超えて止まる不具合を直します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
-      "versionId": "04e067c5c6caab6ffba104eb44facf7bbf1cb3bc8017232ffcf4c757cf5b5f86",
+      "sourceCommit": "b6e1d56ea357f628d74964fe5aca9b8d0f839183",
+      "versionId": "a7a00a907d98b654705f1ae510dc3055903b6e96a9a4f274cdf3d6c6cd98a6f2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020435Z/lattice-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-arm64.tar.gz",
-          "bytes": 15511405,
-          "sha256": "04e067c5c6caab6ffba104eb44facf7bbf1cb3bc8017232ffcf4c757cf5b5f86"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T080332Z/lattice-b6e1d56ea357f628d74964fe5aca9b8d0f839183-linux-arm64.tar.gz",
+          "bytes": 15511725,
+          "sha256": "a7a00a907d98b654705f1ae510dc3055903b6e96a9a4f274cdf3d6c6cd98a6f2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020435Z/lattice-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10849,
-          "sha256": "12b523687b6536c7e8b84ebdac0c21b693d29a9518b281a10f2800f1b7bdc4c7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T080332Z/lattice-b6e1d56ea357f628d74964fe5aca9b8d0f839183-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10708,
+          "sha256": "02c58e1c8ba33eedc97f8510b0a5bdd3481b04497123a9b854a39e3350d0b0c7"
         },
-        "signerCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217"
+        "signerCommit": "b6e1d56ea357f628d74964fe5aca9b8d0f839183"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "Lattice 0.130.0 になります。原因が書かれていないバグの工程を始めると、原因を書くまで製品コードの編集が止まる仕組みが入ります。"
+        "Lattice 0.130.1 になります。工程表で、合流する工程の show・start・done が 60 秒の上限を超えて止まる不具合を直します。"
       ]
     },
     {
