@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Ανανέωση',
   'browser.go': 'Μετάβαση',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Ειδοποίηση του Bot ότι τελειώσατε',
   'browser.handoffDone': 'Επιστροφή ελέγχου',
   'profile.label': 'Σύνδεση',

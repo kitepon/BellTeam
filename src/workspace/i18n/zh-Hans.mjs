@@ -104,6 +104,7 @@ export default {
   'browser.reload': '刷新',
   'browser.go': '前往',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': '通知 Bot 操作已完成',
   'browser.handoffDone': '交还完成',
   'profile.label': '登录方式',

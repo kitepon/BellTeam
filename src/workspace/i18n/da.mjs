@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Genindlæs',
   'browser.go': 'Gå',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Giv Bot besked om, at du er færdig',
   'browser.handoffDone': 'Aflevér tilbage',
   'profile.label': 'Login',

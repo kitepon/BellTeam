@@ -104,6 +104,7 @@ export default {
   'browser.reload': '새로고침',
   'browser.go': '이동',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Bot에게 조작 완료를 알림',
   'browser.handoffDone': '인계 완료',
   'profile.label': '로그인 방식',

@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Újratöltés',
   'browser.go': 'Ugrás',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Értesítés a Botnak a művelet végéről',
   'browser.handoffDone': 'Átadás kész',
   'profile.label': 'Bejelentkezési mód',

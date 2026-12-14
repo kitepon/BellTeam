@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'โหลดใหม่',
   'browser.go': 'ไป',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'แจ้ง Bot ว่าดำเนินการเสร็จแล้ว',
   'browser.handoffDone': 'คืนการควบคุม',
   'profile.label': 'วิธีล็อกอิน',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile as execFileCb } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -553,7 +553,7 @@ test('初期HTMLでツリーは閉じ（ちらつき防止）、ビューポー�
   assert.match(js, /sendBrowserWs\(\{ type: 'resize', width, height \}\)/)
   assert.match(js, /setTimeout\(\(\) => \{[\s\S]*?\}, 200\)/)
   assert.match(js, /new ResizeObserver\(\(\) => reportViewport\(\)\)\.observe\(document\.querySelector\('\.browser-stage'\)\)/)
-  assert.match(js, /ws\.onopen = \(\) => reportViewport\(\{ force: true \}\)/)
+  assert.match(js, /ws\.onopen = \(\) => \{[\s\S]*?reportViewport\(\{ force: true \}\)/)
   assert.match(js, /if \(curSpecial\(\) === 'browser'\) reportViewport\(\)/)
   assert.match(js, /\(atLoad && !boot\.initialPath && !state\.activeSpecial\)/)
   assert.match(WORKSPACE_PANEL_CSS, /\.browser-canvas \{[^}]*border: 0;/) // no border: the box is the video box, so coordinates map exactly
@@ -624,4 +624,13 @@ test('GUARD: panel a11y — pinch-zoom allowed, 44px toolbar targets, labelled i
     assert.match(tag(id), /autocapitalize="off"[^>]*autocorrect="off"[^>]*spellcheck="false"/, id)
   }
   assert.match(tag('browserUrlInput'), /type="url"/)
+})
+
+test('GUARD: live browser ws — heartbeat ping, same-session reconnect with visible status, stale ws never reconnects', async () => {
+  const src = await readFile(new URL('../src/workspace/panel-client.mjs', import.meta.url), 'utf8')
+  assert.match(src, /type: 'ping'/)
+  assert.match(src, /WS_PING_MS = 20000/)
+  assert.match(src, /if \(state\.browserWs !== ws\) return/)
+  assert.match(src, /connectBrowserSession\(sessionId, next\)/)
+  assert.doesNotMatch(src, /ws\.onclose = \(\) => \{ if \(state\.browserWs === ws\) stopRtc/)
 })

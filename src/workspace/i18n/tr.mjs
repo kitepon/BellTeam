@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Yeniden yükle',
   'browser.go': 'Aç',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Bota işlemin bittiğini bildir',
   'browser.handoffDone': 'Devir tamamlandı',
   'profile.label': 'Giriş yöntemi',

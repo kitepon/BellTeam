@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Neu laden',
   'browser.go': 'Los',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Bot über Abschluss informieren',
   'browser.handoffDone': 'Zurückgegeben',
   'profile.label': 'Anmeldeart',

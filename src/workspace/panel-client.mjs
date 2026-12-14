@@ -24,6 +24,8 @@ const state = {
   selectedDiffFile: '',
   modalKind: 'jump', // 'jump' | 'rg'
   browserWs: null,
+  browserPing: null, // heartbeat interval of the current ws
+  browserRetry: null, // pending reconnect timer
   browserSessionId: '',
   browserViewport: { width: 1280, height: 800 },
 }
@@ -1009,7 +1011,16 @@ async function openBrowser(kind) {
   } catch (err) { toast(t('toast.browserStartFailed', { message: err.message })) }
 }
 
-function connectBrowserSession(sessionId) {
+// Heartbeat + reconnect contract (docs: browser README "browser-live-ws"): client {type:'ping'} every 20 s, server {type:'pong'}.
+// A silent proxy/deploy drop used to leave the pane frozen (input dropped, no notice); now it reconnects the same session.
+const WS_PING_MS = 20000
+const WS_DEAD_MS = 50000 // no inbound frame (pong included) for this long = dead socket
+function clearBrowserWsTimers() { clearInterval(state.browserPing); clearTimeout(state.browserRetry); state.browserPing = state.browserRetry = null }
+function setBrowserConn(text) { const el = $('browserConnStatus'); el.textContent = text; el.style.display = text ? '' : 'none' }
+
+function connectBrowserSession(sessionId, attempt = 0) {
+  clearBrowserWsTimers()
+  setBrowserConn('')
   if (state.browserWs) { stopRtc(); state.browserWs.close(); state.browserWs = null } // webrtc_close first, so the server stops encoding
   state.browserSessionId = sessionId
   $('browserSessionSelect').value = sessionId
@@ -1018,12 +1029,28 @@ function connectBrowserSession(sessionId) {
   const ws = new WebSocket(proto + '//' + location.host + '/api/browser/sessions/' + encodeURIComponent(sessionId) + '/ws')
   state.browserWs = ws
   view.sent = '' // a new connection is told the size again
-  ws.onopen = () => reportViewport({ force: true })
+  let opened = false, lastRx = Date.now()
+  const lost = () => { // only the current ws may reconnect: a replaced/closed one has already left state.browserWs
+    if (state.browserWs !== ws) return
+    state.browserWs = null
+    ws.onclose = ws.onmessage = null
+    try { ws.close() } catch {}
+    stopRtc({ send: false }); clearBrowserWsTimers()
+    setBrowserConn(t('browser.reconnecting'))
+    const next = opened ? 0 : attempt + 1
+    state.browserRetry = setTimeout(() => { if (state.browserSessionId === sessionId) connectBrowserSession(sessionId, next) }, Math.min(1000 * 2 ** next, 10000))
+  }
+  ws.onopen = () => {
+    opened = true; lastRx = Date.now(); setBrowserConn('')
+    state.browserPing = setInterval(() => { if (Date.now() - lastRx > WS_DEAD_MS) lost(); else sendBrowserWs({ type: 'ping' }) }, WS_PING_MS)
+    reportViewport({ force: true })
+  }
   resetDom()
   const canvas = $('browserCanvas')
   const ctx = canvas.getContext('2d')
-  ws.onclose = () => { if (state.browserWs === ws) stopRtc({ send: false }) }
+  ws.onclose = lost
   ws.onmessage = ev => {
+    lastRx = Date.now()
     let msg
     try { msg = JSON.parse(ev.data) } catch { return }
     if (msg.type === 'state') {

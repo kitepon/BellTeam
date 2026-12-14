@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Last på nytt',
   'browser.go': 'Gå',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Varsle Bot om at du er ferdig',
   'browser.handoffDone': 'Overlevert',
   'profile.label': 'Påloggingsmåte',

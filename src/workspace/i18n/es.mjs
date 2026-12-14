@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Recargar',
   'browser.go': 'Ir',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Avisar al Bot de que has terminado',
   'browser.handoffDone': 'Devolver',
   'profile.label': 'Inicio de sesión',

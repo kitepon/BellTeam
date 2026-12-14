@@ -104,6 +104,7 @@ export default {
   'browser.reload': 'Osvježi',
   'browser.go': 'Idi',
   'browser.urlLabel': 'URL',
+  'browser.reconnecting': 'Connection lost. Reconnecting…',
   'browser.handoffTitle': 'Obavijesti Bota da ste gotovi',
   'browser.handoffDone': 'Vrati upravljanje',
   'profile.label': 'Prijava',

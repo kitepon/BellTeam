@@ -156,6 +156,7 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 #pane-browser .instruct-bar button { flex-shrink: 0; }
 .browser-tabs { display: flex; gap: 4px; padding: 4px 10px; background: var(--inset); border-bottom: 1px solid var(--border); overflow-x: auto; align-items: center; }
 .browser-stage { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--stage); overflow: hidden; position: relative; }
+.browser-conn { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3; padding: 6px 12px; border-radius: 999px; background: var(--stage); color: var(--muted); border: 1px solid var(--muted); font-size: 12px; }
 .browser-empty { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 92%; padding: 16px; color: var(--muted); text-align: center; }
 .be-title { color: var(--text); font-weight: 600; }
 .be-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -338,6 +339,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <iframe id="domFrameB" class="dom-frame" sandbox="allow-same-origin" referrerpolicy="no-referrer" title="DOM mirror"></iframe>
             <canvas id="browserCanvas" class="browser-canvas" width="1280" height="800" tabindex="0"></canvas>
             <video id="rtcVideo" class="browser-canvas rtc-video" autoplay playsinline muted tabindex="0"></video>
+            <div id="browserConnStatus" class="browser-conn" role="status" aria-live="polite" style="display:none"></div>
             <div id="browserEmptyHint" class="browser-empty">
               <div class="be-title">${t('browser.emptyTitle')}</div>
               <label class="menu-row">${t('profile.label')}<select class="profile-select" title="${t('profile.selectTitle')}"></select></label>
