@@ -788,3 +788,34 @@ test('gw15: stop() does not wait for the foreground lock another tab holds', asy
   assert.equal(done, 'stopped'); assert.equal(clicks.length, 1); assert.deepEqual(await run, { state: 'stopped' })
   free(); await held
 })
+
+test('gw15b: every way of starting a new thread carries summary(botId): first, /new, new_chat and Rollover', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw15b-'))
+  const mkd = (page, extra = {}) => createDriver({ acquire: async () => page, store: createSessionStore(botId => join(dir, botId), () => localRun), hubFor: async () => ({ hub: createToolHub([]) }), summary: async botId => 'SUMMARY-' + botId, ...extra })
+  const first = fakePage(['ok']); await mkd(first).run({ botId: 'a', text: 'hi' }); assert.match(first.sent[0].text, /SUMMARY-a/u)
+  const slash = fakePage(['ok']); await mkd(slash).run({ botId: 'b', text: '/new again' }); assert.match(slash.sent[0].text, /SUMMARY-b/u)
+  const tool = fakePage(['<mcp_call>{"tool":"new_chat","arguments":{}}</mcp_call>', 'ok']); await mkd(tool).run({ botId: 'c', text: 'hi' })
+  assert.equal(tool.sent.filter(s => s.text.includes('SUMMARY-c')).length, 2, 'the first prompt and the one after new_chat')
+  const roll = fakePage(['ok']); const d = mkd(roll, { maxChars: 5 })
+  await createSessionStore(botId => join(dir, botId), () => localRun).save('d', { chatUrl: 'https://gemini.google.com/app/abc', chars: 99, turns: 1 })
+  await d.run({ botId: 'd', text: 'hi' }); assert.match(roll.sent[0].text, /SUMMARY-d/u)
+})
+
+test('gw15b: reset stops the running turn, waits for it, and clears the saved chat so the next turn starts a fresh thread', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw15b-'))
+  const store = createSessionStore(botId => join(dir, botId), () => localRun)
+  await store.save('b', { chatUrl: 'https://gemini.google.com/app/abc', chars: 7, turns: 3 })
+  let free; const replied = new Promise(r => { free = r })
+  const page = { ...fakePage([]), awaitReply: () => replied.then(() => 'late'), stop: async function () { this.stopped = true; free() } }
+  const driver = createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }), summary: async () => 'SUM' })
+  const run = driver.run({ botId: 'b', text: 'x' })
+  await new Promise(r => setTimeout(r, 30))
+  await driver.reset('b')
+  assert.equal(page.stopped, true); assert.deepEqual(await run, { state: 'stopped' })
+  assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 0 })
+  const next = fakePage(['ok']); await createDriver({ acquire: async () => next, store, hubFor: async () => ({ hub: createToolHub([]) }), summary: async () => 'SUM' }).run({ botId: 'b', text: 'again' })
+  assert.match(next.sent[0].text, /SUM/u, 'the cleared seat opens a new thread with the summary')
+  await driver.reset('idle'); assert.deepEqual(await store.load('idle'), { chatUrl: null, chars: 0, turns: 0 }) // nothing running: it only clears
+  const port = createGeminiWebSeatPort({ driver: { reset: async botId => botId + ' cleared', stop: async () => {} }, instructions: async () => '' })
+  assert.equal(await port.reset('z'), 'z cleared')
+})

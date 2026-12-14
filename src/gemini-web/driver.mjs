@@ -32,7 +32,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
     // model / reasoningEffort: an id from listModels and low|medium|high (null = leave as is); runtimeMode 'supervised' needs an approve function (none is wired yet: README section 3).
     async run({ botId, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {} }) {
-      const stop = { stopped: false, page: null, close: null, abort: new AbortController() } // abort ends a running tool (a bash that never ends) when the turn is stopped
+      let finish; const stop = { stopped: false, page: null, close: null, abort: new AbortController(), done: new Promise(resolve => { finish = resolve }) } // abort ends a running tool (a bash that never ends) when the turn is stopped
       stops.set(botId, stop)
       try {
         const session = await store.load(botId)
@@ -48,7 +48,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
         if (session.chatUrl && chatIdOf(url) !== chatIdOf(session.chatUrl)) { session.chatUrl = null; session.chars = 0 }
         const configure = () => page.configure?.({ model, reasoningEffort }) // Task mode + model; every chat opened by this turn needs it
         await configure()
-        const preamble = async () => buildPreamble({ launchContext, catalog: hub.catalog(), summary: fresh ? '' : await summary(botId) })
+        const preamble = async () => buildPreamble({ launchContext, catalog: hub.catalog(), summary: await summary(botId) })
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
         let sendImages = images
         let repaired = false
@@ -102,7 +102,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
           }
           await store.save(botId, { ...session, chatUrl: newChat ? null : page.url?.() ?? url })
         }
-      } finally { stops.delete(botId); await stop.close?.() }
+      } finally { stops.delete(botId); await stop.close?.(); finish() }
     },
     // -> { state: 'done', models } | { state: 'awaiting_login' }
     async listModels() {
@@ -113,5 +113,11 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
     },
     // Stop: press Gemini's stop button; tool calls not yet started are dropped, running SeatFs commands are aborted, running MCP calls finish (README §4).
     async stop(botId) { const s = stops.get(botId); if (s) { s.stopped = true; s.abort.abort(); await s.page?.stop() } },
+    // Parent-only explicit restart: stop the running turn, wait until it has ended (it must not save over this), then forget the chat.
+    async reset(botId) {
+      const s = stops.get(botId)
+      await this.stop(botId); await s?.done
+      await store.save(botId, { chatUrl: null, chars: 0, turns: 0 })
+    },
   }
 }

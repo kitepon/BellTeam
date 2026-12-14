@@ -42,5 +42,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
       return { models: result.models.map(({ id, label, efforts }) => ({ id, label, efforts })) }
     },
     stop: botId => driver.stop(botId),
+    // Parent-only (not in execution's exactPort): an explicit restart_session forgets the chat; the next turn starts a fresh thread with summary(botId).
+    reset: botId => driver.reset(botId),
   }
 }
