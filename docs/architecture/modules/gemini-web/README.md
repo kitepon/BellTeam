@@ -176,7 +176,7 @@ stateDiagram-v2
 - **保存したチャットを開く（`open(url)`）**：タブがすでに同じ `/app/<chatId>` にあり入力欄があるときは `Page.navigate` しない（再読込は描画中のチャットを空の `/app` に落とすことがある）。開いた結果の URL の `<chatId>` が保存した URL と同じときだけ「再開」とし、違う（空の `/app` に落ちた）ときは保存した `chatUrl` を捨てて新規扱いにするので、起動文脈（preamble）を付け直して送る。
 - **長いメッセージ（分割送信）**：Gemini の入力欄は長い貼り付けの末尾を落とし、合成した貼り付けでは `.txt` ファイルも受け取らない（gw10 実機：37,817 字の初回プロンプトが届かなかった）。そこでドライバは、1 回の送信が `MAX_PASTE_CHARS`（15,000 字）を超えるとき、行の切れ目で分けた複数のパートを**同じチャットに順に**送る。最後以外のパートには「これは何パート中の何番目。まだ答えず `OK` とだけ返す」旨の見出しを付け、応答（`OK`）を待って捨てる。最後のパートに「最後のパート。ここまでを 1 つのメッセージとして答える」旨の見出しを付け、その応答を通常の応答として扱う（ツール呼び出しの解析もこの応答に対して行う）。画像は最後のパートに付ける。途中で停止されたら残りのパートは送らない。`shortcut: 15,000 字は推定、gw10 の実機で上限を測って置き換える`。
 - **送信ボタンのポーリング**：`SEL.send` は固定待ちではなく、現れて有効になるまで最大 10 秒ポーリングし、現れなければ `GEMINI_WEB_SELECTOR_BROKEN`。
-- **ログイン切れの検知**：`accounts.google.com` への遷移に加え、`gemini.google.com` の未ログイン画面（入力欄が無く `accounts.google.com/ServiceLogin` へのリンクがある）も `GEMINI_WEB_AUTH_REQUIRED` にする。
+- **ログイン切れの検知**：`accounts.google.com` への遷移に加え、`gemini.google.com` の未ログイン画面も `GEMINI_WEB_AUTH_REQUIRED` にする。未ログインの `/app` は入力欄と Chat/Task 切替を描画したまま「Sign in」を並べる（実機の DOM で確認）ので、入力欄の有無では判定しない。`accounts.google.com` へのリンク、または表示が `Sign in` / `ログイン` だけのリンク・ボタンがあれば未ログインとする。`open()`・`loginRequired()` が同じ判定を使い、Task を押す前（`configure` / `listModels` の前）に `awaiting_login` を返す。万一 `configure` が `GEMINI_WEB_SELECTOR_BROKEN` で失敗しても、再判定で未ログインなら `awaiting_login` を返す（未ログインで Task を押すとランディングへ遷移して切替が消えるため）。
 - **復元したチャットの描画待ち**：`readyState` が complete でも Angular はまだ描画していない。入力欄が現れ、既存の応答数が `settleMs` 変わらなくなるまで待ってから送る（古い応答を新しい応答と取り違えない）。応答の取得は Thinking モデルの `model-thoughts` を除き、最終回答だけを読む。
 - **UI 変更（`GEMINI_WEB_SELECTOR_BROKEN`）**：空応答や無限待機にせず Failed とし、BugHub 提出と execution への失敗返却（既存の失敗経路）にする。
 
