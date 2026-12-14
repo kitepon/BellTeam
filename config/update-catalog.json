@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-14T10:10:35Z",
-  "expiresAt": "2026-12-21T10:10:35Z",
+  "publishedAt": "2026-12-14T12:10:12Z",
+  "expiresAt": "2026-12-21T12:10:12Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "c656f404b52a2e622d40c11a9b4105bc890713de",
-      "versionId": "sha256:b2385a5508ef163f2a537d7278becf643d44c9e29bd51d0be7172d25943b897e",
+      "sourceCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933",
+      "versionId": "sha256:581752adc689dbdc06803b2d0b05903dd92f7e444c82f5407cdf2802651f73dd",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b2385a5508ef163f2a537d7278becf643d44c9e29bd51d0be7172d25943b897e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:581752adc689dbdc06803b2d0b05903dd92f7e444c82f5407cdf2802651f73dd"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの席が、同時に複数の会話を進められるようになります。新しい会話の最初に、直前のやり取りの要約が渡されます。（開発者向けの本体を含む）"
+        "Gemini Webのモデル一覧の取得が止まらなくなります。再起動後の最初の送信は、入力欄が整うまで待ちます。承認ボックスの孤立した待ちの通知に対応します。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "c656f404b52a2e622d40c11a9b4105bc890713de",
-      "versionId": "sha256:b2385a5508ef163f2a537d7278becf643d44c9e29bd51d0be7172d25943b897e",
+      "sourceCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933",
+      "versionId": "sha256:581752adc689dbdc06803b2d0b05903dd92f7e444c82f5407cdf2802651f73dd",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b2385a5508ef163f2a537d7278becf643d44c9e29bd51d0be7172d25943b897e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:581752adc689dbdc06803b2d0b05903dd92f7e444c82f5407cdf2802651f73dd"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの席が、同時に複数の会話を進められるようになります。新しい会話の最初に、直前のやり取りの要約が渡されます。（開発者向けの本体を含む）"
+        "Gemini Webのモデル一覧の取得が止まらなくなります。再起動後の最初の送信は、入力欄が整うまで待ちます。承認ボックスの孤立した待ちの通知に対応します。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "b6e1d56ea357f628d74964fe5aca9b8d0f839183",
-      "versionId": "f0712c99b07ff0b3ab40542d71ee2757bacd0ed6bbf8929c28372993c927c6af",
+      "sourceCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933",
+      "versionId": "00e6f255107af0c7c93cde71aa162f20e61ba4a409366d0a937be40736b388a7",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T080332Z/lattice-b6e1d56ea357f628d74964fe5aca9b8d0f839183-linux-amd64.tar.gz",
-          "bytes": 15511717,
-          "sha256": "f0712c99b07ff0b3ab40542d71ee2757bacd0ed6bbf8929c28372993c927c6af"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T120846Z/lattice-94b8dca18f3415cbb9c786407bc40d5ce3d7c933-linux-amd64.tar.gz",
+          "bytes": 15513191,
+          "sha256": "00e6f255107af0c7c93cde71aa162f20e61ba4a409366d0a937be40736b388a7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T080332Z/lattice-b6e1d56ea357f628d74964fe5aca9b8d0f839183-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10755,
-          "sha256": "cf8881d0f6b630849d7edcd225841f443318e35a58ba3a078d971feb71b5ae3c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T120846Z/lattice-94b8dca18f3415cbb9c786407bc40d5ce3d7c933-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10661,
+          "sha256": "84d0243a12884281d96411d3f8be72d0ae24761b5565f9eae4b935147f5f92b9"
         },
-        "signerCommit": "b6e1d56ea357f628d74964fe5aca9b8d0f839183"
+        "signerCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "Lattice 0.130.1 になります。工程表で、合流する工程の show・start・done が 60 秒の上限を超えて止まる不具合を直します。"
+        "承認ボックスのカードが残ったまま待ちが続く工程を、Latticeが見つけて知らせるようになります。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "b6e1d56ea357f628d74964fe5aca9b8d0f839183",
-      "versionId": "a7a00a907d98b654705f1ae510dc3055903b6e96a9a4f274cdf3d6c6cd98a6f2",
+      "sourceCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933",
+      "versionId": "5b6b74495cdcde8cfcf521cddc035190dd3b0f29177d68fbff12a28dd31b122a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T080332Z/lattice-b6e1d56ea357f628d74964fe5aca9b8d0f839183-linux-arm64.tar.gz",
-          "bytes": 15511725,
-          "sha256": "a7a00a907d98b654705f1ae510dc3055903b6e96a9a4f274cdf3d6c6cd98a6f2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T120846Z/lattice-94b8dca18f3415cbb9c786407bc40d5ce3d7c933-linux-arm64.tar.gz",
+          "bytes": 15513185,
+          "sha256": "5b6b74495cdcde8cfcf521cddc035190dd3b0f29177d68fbff12a28dd31b122a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T080332Z/lattice-b6e1d56ea357f628d74964fe5aca9b8d0f839183-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10708,
-          "sha256": "02c58e1c8ba33eedc97f8510b0a5bdd3481b04497123a9b854a39e3350d0b0c7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T120846Z/lattice-94b8dca18f3415cbb9c786407bc40d5ce3d7c933-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10896,
+          "sha256": "513923b6caa4be1aa943ca8ff765fa56d13a7783a4f862b6f63514168ae75355"
         },
-        "signerCommit": "b6e1d56ea357f628d74964fe5aca9b8d0f839183"
+        "signerCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,13 +814,13 @@
         }
       },
       "changes": [
-        "Lattice 0.130.1 になります。工程表で、合流する工程の show・start・done が 60 秒の上限を超えて止まる不具合を直します。"
+        "承認ボックスのカードが残ったまま待ちが続く工程を、Latticeが見つけて知らせるようになります。"
       ]
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "1e3f5a92cf841d33b174b5bf6b0287542a2bb60c",
-      "versionId": "c40acb26a4ccf4df91e8972765413c72ee27caee22aa652f445470fc66f315b7",
+      "sourceCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933",
+      "versionId": "d9bb9fc73daa389bff3b57c2510985854f9b291338719a959deec98bcd467032",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -828,16 +828,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T163426Z/approval-box-extension-1e3f5a92cf841d33b174b5bf6b0287542a2bb60c-linux-amd64.tar.gz",
-          "bytes": 3727702,
-          "sha256": "c40acb26a4ccf4df91e8972765413c72ee27caee22aa652f445470fc66f315b7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T120905Z/approval-box-extension-94b8dca18f3415cbb9c786407bc40d5ce3d7c933-linux-amd64.tar.gz",
+          "bytes": 3728625,
+          "sha256": "d9bb9fc73daa389bff3b57c2510985854f9b291338719a959deec98bcd467032"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T163426Z/approval-box-extension-1e3f5a92cf841d33b174b5bf6b0287542a2bb60c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10992,
-          "sha256": "8ce35c721ce8ea1de2908029738c90da90723cd1650f9524549effdb10fdf603"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T120905Z/approval-box-extension-94b8dca18f3415cbb9c786407bc40d5ce3d7c933-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11321,
+          "sha256": "ee6aaff2b60936dfb7d550bc39121f53d3fb500b201dc7f9093cc54bfb3c67d5"
         },
-        "signerCommit": "1e3f5a92cf841d33b174b5bf6b0287542a2bb60c"
+        "signerCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -849,13 +849,13 @@
         }
       },
       "changes": [
-        "答えが早く届いた時に、決裁の工程が止まらずに閉じます。"
+        "工程に結びついた承認カードが残っているかを、Latticeへ答えられるようになります。古い結びつきも外せます。"
       ]
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "1e3f5a92cf841d33b174b5bf6b0287542a2bb60c",
-      "versionId": "116f3f41bd8c28a53059ae512ab5b1f8d7f20665ecb337d5516cbbc599ddd030",
+      "sourceCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933",
+      "versionId": "63d76583c472d4656d09d7f39dd987b7ba1baab43f275dc457d336ddbabb6c7b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -863,16 +863,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T163426Z/approval-box-extension-1e3f5a92cf841d33b174b5bf6b0287542a2bb60c-linux-arm64.tar.gz",
-          "bytes": 3727698,
-          "sha256": "116f3f41bd8c28a53059ae512ab5b1f8d7f20665ecb337d5516cbbc599ddd030"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T120905Z/approval-box-extension-94b8dca18f3415cbb9c786407bc40d5ce3d7c933-linux-arm64.tar.gz",
+          "bytes": 3728622,
+          "sha256": "63d76583c472d4656d09d7f39dd987b7ba1baab43f275dc457d336ddbabb6c7b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T163426Z/approval-box-extension-1e3f5a92cf841d33b174b5bf6b0287542a2bb60c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10945,
-          "sha256": "70cfd69c1d53226f76e01d3069265725c752b657108837c609c30322ada4c3ba"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T120905Z/approval-box-extension-94b8dca18f3415cbb9c786407bc40d5ce3d7c933-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11180,
+          "sha256": "a5f7e1a21c3b0e646ceeae93ac5e6ac16e5df24ddc02aadd085cda954ca454c6"
         },
-        "signerCommit": "1e3f5a92cf841d33b174b5bf6b0287542a2bb60c"
+        "signerCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -884,7 +884,7 @@
         }
       },
       "changes": [
-        "答えが早く届いた時に、決裁の工程が止まらずに閉じます。"
+        "工程に結びついた承認カードが残っているかを、Latticeへ答えられるようになります。古い結びつきも外せます。"
       ]
     },
     {
