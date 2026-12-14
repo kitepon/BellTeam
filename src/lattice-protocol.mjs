@@ -205,8 +205,8 @@ export function validateLatticeResult(method, value) {
   else if (method === 'refresh') need(latticeObject(value, ['snapshots', 'nextRefreshMs']) && list(value.snapshots, snapshot) && count(value.nextRefreshMs))
   else if (method === 'link') need(latticeObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-link.v1'
     && validId(value.projectId) && validRef(value.plan) && validRef(value.taskId) && value.linked === true)
-  else if (method === 'unlink') need(latticeObject(value, ['schema', 'projectId', 'plan', 'taskId', 'unlinked']) && value.schema === 'bellteam.lattice-unlink.v1'
-    && validId(value.projectId) && validRef(value.plan) && validRef(value.taskId) && value.unlinked === true)
+  else if (method === 'unlink') need(latticeObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-unlink.v1'
+    && validId(value.projectId) && validRef(value.plan) && validRef(value.taskId) && value.linked === false)
   else if (method === 'run' || method === 'ownerTask') need(latticeObject(value, ['exitCode', 'result', 'stdout', 'stderr'])
     && (value.exitCode === null || Number.isInteger(value.exitCode)) && strOrNull(value.stdout) && str(value.stderr))
   else if (method === 'ownerTaskReceipt') need(latticeObject(value, ['projectId', 'operationId', 'invocationId', 'outcome', 'receipt']) && validId(value.projectId) && str(value.operationId)

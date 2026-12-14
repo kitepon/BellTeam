@@ -79,7 +79,7 @@ export function validateApprovalsEffectResult(method, value) {
     && ['committed', 'refused', 'noop', 'collision', 'unknown'].includes(value.outcome) && (value.receipt === null || plain(value.receipt)))
   else if (method === 'lattice.ownerLinkState') need(approvalsObject(value, ['projectId', 'plan', 'taskId', 'state']) && ['linked', 'absent', 'unknown'].includes(value.state))
   else if (method === 'lattice.link') need(approvalsObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-link.v1' && value.linked === true)
-  else if (method === 'lattice.unlink') need(approvalsObject(value, ['schema', 'projectId', 'plan', 'taskId', 'unlinked']) && value.schema === 'bellteam.lattice-unlink.v1' && value.unlinked === true)
+  else if (method === 'lattice.unlink') need(approvalsObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-unlink.v1' && value.linked === false)
   else if (method === 'lattice.chart') need(approvalsObject(value, ['cards', 'edges']) && Array.isArray(value.cards) && value.cards.every(card => plain(card) && str(card.id) && str(card.plan) && str(card.taskId) && str(card.state) && strOrNull(card.lane) && str(card.title))
     && Array.isArray(value.edges) && value.edges.every(edge => plain(edge) && str(edge.from) && str(edge.to)))
   else if (method === 'lattice.charts') need(Array.isArray(value) && value.every(chart => approvalsObject(chart, ['projectId', 'name', 'createdBy', 'coordinator'], ['epoch', 'version']) && (chart.epoch === undefined || str(chart.epoch) && Number.isInteger(chart.version)) && PROJECT_ID.test(chart.projectId) && strOrNull(chart.name) && strOrNull(chart.createdBy) && typeof chart.coordinator === 'boolean'))

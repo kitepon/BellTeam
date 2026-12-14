@@ -158,8 +158,8 @@ test('effects: decisions.cancel goes through P1; REFUSED is told apart, GONE rea
 
 test('orphan-wait: effect lattice.unlink reaches facade.unlink and the facade passes the openCards root through', async () => {
   const calls = []
-  const effects = createApprovalBoxExtensionEffects({ lattice: { unlink: async params => (calls.push(params), { schema: 'bellteam.lattice-unlink.v1', ...params, unlinked: true }) }, bots: {} })
-  assert.deepEqual(await effects('lattice.unlink', { projectId: 'alpha', plan: 'p', taskId: 't' }), { schema: 'bellteam.lattice-unlink.v1', projectId: 'alpha', plan: 'p', taskId: 't', unlinked: true })
+  const effects = createApprovalBoxExtensionEffects({ lattice: { unlink: async params => (calls.push(params), { schema: 'bellteam.lattice-unlink.v1', ...params, linked: false }) }, bots: {} })
+  assert.deepEqual(await effects('lattice.unlink', { projectId: 'alpha', plan: 'p', taskId: 't' }), { schema: 'bellteam.lattice-unlink.v1', projectId: 'alpha', plan: 'p', taskId: 't', linked: false })
   assert.deepEqual(calls, [{ projectId: 'alpha', plan: 'p', taskId: 't' }])
   const roots = []
   const facade = createApprovalsFacade({ controller: { request: async (method, params) => (roots.push([method, params]), { results: {} }) }, setTimer: () => ({ unref() {} }), clearTimer() {} })
