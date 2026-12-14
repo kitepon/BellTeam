@@ -233,6 +233,7 @@ export class BotRegistry extends Map {
       session: id,
       project,
     })
+    if (profile.harness === 'gemini-web' && input.runtimeMode === 'supervised') throw Object.assign(registryError('BOT_RUNTIME_MODE_INVALID'), { status: 400 })
     await this.validateEffort(profile)
     await this.validateFastMode(profile)
     if (this.separateState && (await pathExists(join(this.stateRoot, '.deleting', id))
@@ -354,6 +355,11 @@ export class BotRegistry extends Map {
       } else if (Object.hasOwn(changes, field) && changes[field] !== current[field]) {
         images[source] = ''; images[crop] = null
       }
+    }
+    // gemini-web is turbo-only: an explicit supervised is refused; switching in from another CLI without a runtimeMode lands on turbo. Stored seats are never re-judged on load.
+    if ((images.harness ?? current.harness) === 'gemini-web') {
+      if (images.runtimeMode === 'supervised') throw Object.assign(registryError('BOT_RUNTIME_MODE_INVALID'), { status: 400 })
+      if (images.harness && current.harness !== 'gemini-web' && images.runtimeMode === undefined) images.runtimeMode = 'turbo'
     }
     let profile = normalizeProfile({ ...current, ...images,
       projectRoot: images.terminalId !== undefined && images.terminalId !== current.terminalId ? '' : current.projectRoot })

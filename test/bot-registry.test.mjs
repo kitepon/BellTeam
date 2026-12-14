@@ -459,3 +459,18 @@ test('registry-missing-project: a registered Bot whose project folder is gone do
   await new BotRegistry(options).initialize()
   assert.match(await readFile(join(root, 'seats/bot-a/AGENTS.md'), 'utf8'), /bot-a/)
 })
+
+test('gemini-web席はturbo専用：作成・更新の明示supervisedは拒否し、他CLIからの切替はturboへ直す', async () => {
+  const { registry } = await fixture()
+  const invalid = error => error.code === 'BOT_RUNTIME_MODE_INVALID' && error.status === 400
+  await assert.rejects(registry.create({ name: 'g', harness: 'gemini-web', runtimeMode: 'supervised' }), invalid)
+  const made = await registry.create({ name: 'g', harness: 'gemini-web' })
+  assert.equal(made.runtimeMode, 'turbo')
+  await assert.rejects(registry.update(made.id, { runtimeMode: 'supervised' }), invalid)
+  await assert.rejects(registry.update('bot-a', { harness: 'gemini-web', runtimeMode: 'supervised' }), invalid)
+  await registry.update('bot-a', { runtimeMode: 'supervised' })
+  assert.equal(registry.get('bot-a').runtimeMode, 'supervised')
+  const switched = await registry.update('bot-a', { harness: 'gemini-web' })
+  assert.deepEqual([switched.harness, switched.runtimeMode], ['gemini-web', 'turbo'])
+  assert.equal((await registry.update('bot-a', { harness: 'grok', runtimeMode: 'supervised' })).runtimeMode, 'supervised')
+})
