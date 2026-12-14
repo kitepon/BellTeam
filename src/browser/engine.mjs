@@ -613,6 +613,8 @@ export function createBrowserService({
               value: typeof msg.value === 'string' ? msg.value : '', key: typeof msg.key === 'string' ? msg.key : '',
               scrollX: num(msg.scrollX), scrollY: num(msg.scrollY) })
             requestSnapshot(session, 250)
+          } else if (msg.type === 'ping') {
+            wsConn.send({ type: 'pong' }) // client heartbeat: keeps idle proxies/gateways from dropping the WS (touch() above already counted it)
           } else if (['insertText', 'key', 'mouse', 'wheel'].includes(msg.type)) {
             await session.driver.dispatchLiveInput(session.activeTargetId, msg)
           }
