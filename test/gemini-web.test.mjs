@@ -386,15 +386,15 @@ test('gw10h: a saved chat that opens as a blank /app is started like a new chat,
 
 test('gw10k/gw10n/gw10p: send() pastes once, submits with Enter in the composer (live-proven), falls back to the send button, and fails with a diagnostic when nothing submits', async () => {
   const { runInNewContext } = await import('node:vm')
-  const run = ({ sendAfter = 0, paste = true, enterSubmits = true, buttonSubmits = false, inputThrows = false, buttons } = {}) => {
-    const log = { pastes: 0, typed: [], polls: 0, mouse: [], keys: [], front: 0, synthClicks: 0, order: [] }
+  const run = ({ inputAfter = 0, sendAfter = 0, paste = true, enterSubmits = true, buttonSubmits = false, inputThrows = false, buttons } = {}) => {
+    const log = { inputLooks: 0, pastes: 0, typed: [], polls: 0, mouse: [], keys: [], front: 0, synthClicks: 0, order: [] }
     const state = { focus: null }
     const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 10, top: 200, width: 200, height: 40 }), dispatchEvent(ev) { log.pastes++; if (paste) input.innerText += ev.clipboardData.text; return true } }
     const mk = (over = {}) => ({ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: k => (k === 'aria-label' ? 'Send message' : null), getBoundingClientRect: () => ({ left: 90, top: 40, width: 20, height: 20 }), click() { log.synthClicks++ }, ...over })
     const list = buttons ?? [mk()]
     const sandbox = { document: { execCommand: (_c, _u, v) => { log.typed.push(v); input.innerText = v; return true }, elementFromPoint: () => ({ outerHTML: '<div class="overlay">covering</div>' }), body: { innerText: 'page text tail' },
       querySelectorAll: s => (s.includes('send-button') ? (++log.polls > sendAfter && input.innerText ? list : []) : []),
-      querySelector: s => (s.includes('ql-editor') ? input : s.includes('send-button') ? (log.polls > sendAfter && input.innerText ? list[0] : null) : null) },
+      querySelector: s => (s.includes('ql-editor') ? (++log.inputLooks > inputAfter ? input : null) : s.includes('send-button') ? (log.polls > sendAfter && input.innerText ? list[0] : null) : null) },
       atob, setTimeout: f => f(), DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
       File: class {}, ClipboardEvent: class { constructor(type, o) { this.type = type; this.clipboardData = o.clipboardData } } }
     const cdp = { send: async (m, p) => {
@@ -430,6 +430,9 @@ test('gw10k/gw10n/gw10p: send() pastes once, submits with Enter in the composer 
   // no Input domain on the handle: the page click is all that is left, and here it does nothing, so it fails with the diagnostic
   const noInput = run({ inputThrows: true }), w0 = [], realWarn = console.warn; console.warn = (...a) => w0.push(a.join(' '))
   try { await assert.rejects(noInput.send('hello'), /send not submitted/u) } finally { console.warn = realWarn }
+  // gw16: the composer re-rendering right after open() (first turn after a restart) is waited for, not reported broken; one that never comes back is.
+  const rerender = run({ inputAfter: 5 }); await rerender.send('hello'); assert.ok(rerender.log.inputLooks > 5 && rerender.log.pastes === 1)
+  await assert.rejects(run({ inputAfter: 1e9 }).send('hello'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
   const never = run({ sendAfter: 1e9 })
   await assert.rejects(never.send('hello'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
   assert.equal(never.log.polls, 50)
