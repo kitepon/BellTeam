@@ -136,7 +136,9 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     async send(text, images = []) {
       baseline = Number(await count()) || 0
       const prep = await evaluate(`(async () => {
-        const input = document.querySelector(${q(SEL.input)}); if (!input) return 'input'
+        // The composer can be absent for a moment after open() returned (the page re-renders it while it hydrates and after a mode switch): wait for it, bounded, before calling the selector broken.
+        const input = await (async () => { let el = document.querySelector(${q(SEL.input)}); for (let i = 0; !el && i < 50; i++) { await new Promise(r => setTimeout(r, 200)); el = document.querySelector(${q(SEL.input)}) } return el })()
+        if (!input) return 'input'
         input.focus()
         const data = new DataTransfer(); data.setData('text/plain', ${q(text)})
         for (const b64 of ${q(images)}) { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); data.items.add(new File([bin], 'image.png', { type: 'image/png' })) }
