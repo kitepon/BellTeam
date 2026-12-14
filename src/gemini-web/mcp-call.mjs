@@ -1,5 +1,9 @@
 // Parses Gemini's <mcp_call> blocks and formats tool results back (README §3, §8).
 const BLOCK = /<mcp_call>([\s\S]*?)<\/mcp_call>/gu
+// Inline code (not a fenced block) is prose: an <mcp_call> shown as an example there is never a call (D1). Fences are kept whole.
+const prose = text => text.replace(/(```[\s\S]*?```)|`[^`\n]*`/gu, (m, fence) => fence ?? '')
+// The markdown renderer escapes _ * ` < > in text outside a code block; those escapes are not valid JSON, so dropping them is safe (D2, retry only).
+const unescapeMarkdown = body => body.replace(/\\([_*`<>[\]()#!.~|-])/gu, '$1')
 const BARE = /```(?:json)?\s*(\{[\s\S]*?"tool"[\s\S]*?\})\s*```/u
 
 const toCall = value => {
@@ -12,9 +16,9 @@ const toCall = value => {
 export function parseMcpCalls(text) {
   const calls = []
   let invalid = 0
-  for (const [, body] of String(text).matchAll(BLOCK)) {
+  for (const [, body] of prose(String(text)).matchAll(BLOCK)) {
     let call = null
-    try { call = toCall(JSON.parse(body.trim())) } catch { /* counted below */ }
+    try { call = toCall(JSON.parse(body.trim())) } catch { try { call = toCall(JSON.parse(unescapeMarkdown(body.trim()))) } catch { /* counted below */ } }
     if (call) calls.push(call); else invalid++
   }
   if (calls.length || invalid) return { calls, bare: false, invalid }
@@ -24,7 +28,8 @@ export function parseMcpCalls(text) {
   return { calls, bare, invalid }
 }
 
-export const REPAIR_HINT = 'ツールを呼ぶ時は、必ず <mcp_call>{"tool":"名前","arguments":{...}}</mcp_call> の形式で出力してください。'
+const FORMAT = '```\n<mcp_call>{"tool":"名前","arguments":{...}}</mcp_call>\n```'
+export const REPAIR_HINT = `ツールを呼ぶ時は、必ず次のようにコードブロック（\`\`\`）の中に <mcp_call> を置いて出力してください（コードブロックの外だと引数が壊れます）:\n${FORMAT}`
 
 export const formatResult = (tool, result, limit = 20000) => {
   const text = typeof result === 'string' ? result : JSON.stringify(result)
@@ -35,7 +40,7 @@ export const formatResult = (tool, result, limit = 20000) => {
 // First prompt of a chat (also after Rollover or a new chat): context, the call format, the compact catalog, and how to expand a tool (README §3).
 export const buildPreamble = ({ launchContext = '', catalog = '', summary = '' }) => [
   launchContext,
-  'ツールを呼ぶ時は、必ず次の形式で出力してください（1 回の返答に複数並べてよい）: <mcp_call>{"tool":"名前","arguments":{...}}</mcp_call>',
+  `ツールを呼ぶ時は、必ず次のようにコードブロック（\`\`\`）の中に <mcp_call> を置いて出力してください（1 回の返答に複数並べてよい。コードブロックの外だと引数が壊れます。説明文の中の例は \` で囲まず、呼び出しにしないでください）:\n${FORMAT}`,
   '引数が分からないツールは、先に <mcp_call>{"tool":"expand_tools","arguments":{"names":["名前"]}}</mcp_call> で説明とスキーマを確かめてください。白紙のチャットで始め直す時は new_chat を呼びます。',
   `Tools: ${catalog}`,
   summary,
