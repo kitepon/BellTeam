@@ -2046,12 +2046,12 @@ export class AitermTransport {
     job.completion.catch(() => {})
     let result = conversationDelivery ? completion : job.completion
     // The direct route has no user.complete: tell the same fact (machine-stream.md) before the reply is handed back to be saved.
-    if (!conversationDelivery && onStreamReply) result = job.completion.then(reply => { if (this.machineStreams.displays(this.session(bot))) onStreamReply(); return reply })
+    if (!conversationDelivery && onStreamReply) result = job.completion.then(reply => { if (this.streamDisplays(bot)) onStreamReply(); return reply })
     if (conversationDelivery) {
       // submit yields before native work, so all real references exist before issuance.
       this.conversationAdmission.trackCompletion(conversationDelivery, job.completion)
       if (conversationCallbacks.userComplete) {
-        result = completion.then(async reply => { await conversationCallbacks.userComplete(reply, { stream: this.machineStreams.displays(this.session(bot)) }); return reply })
+        result = completion.then(async reply => { await conversationCallbacks.userComplete(reply, { stream: this.streamDisplays(bot) }); return reply })
         this.conversationAdmission.trackCompletion(conversationDelivery, result)
       }
       const finish = () => this.conversationAdmission.finish(conversationDelivery)
@@ -3359,6 +3359,8 @@ export class AitermTransport {
     if (recheck && wait.state === 'not_installed') void Promise.resolve().then(() => this.harnessCli.recheck?.(bot.harness)).catch(() => {})
     throw harnessCliRefusal(bot.harness, wait)
   }
+
+  streamDisplays(bot) { return this.geminiWebSeats.owns(bot) ? this.geminiWebSeats.displays() : this.machineStreams.displays(this.session(bot)) }
 
   clearCliWait(botId) {
     if (this.cliWaits.delete(botId)) this.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] })

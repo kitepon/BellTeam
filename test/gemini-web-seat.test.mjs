@@ -33,6 +33,21 @@ test('a turn runs in the port: text, statuses, answer and no Aiterm call', async
   assert.ok(result === undefined || result)
 })
 
+test('displayFromStream true: no onAnswer item, stream flag true, the final ingest finishes before delivered; false: onAnswer and stream false', async () => {
+  for (const display of [true, false]) {
+    const order = []
+    const f = fixture({ run: async ({ emit }) => { emit({ kind: 'text', text: 'a' }); return { text: 'answer' } },
+      ingest: async envelope => { await new Promise(resolve => setTimeout(resolve, 20)); order.push(envelope.lines.length ? 'line' : 'end'); return { status: 'stored', cursor: envelope.cursor_after } } })
+    if (display) f.transport.geminiWebSeats.seatStream.displayFromStream = true
+    const answers = []
+    await f.transport.notify(bot, 'hi', { onAnswer: text => answers.push(text), onStatus: s => { if (s === 'delivered') order.push('delivered') } })
+    await f.transport.idle(bot.id)
+    assert.deepEqual(answers, display ? [] : ['answer'])
+    assert.equal(f.transport.streamDisplays(bot), display)
+    assert.deepEqual(order, ['line', 'end', 'delivered'])
+  }
+})
+
 test('events become Claude stream-json shaped seatStream envelopes with a counting cursor, and the turn end is a state-only envelope', async () => {
   const { transport, ingested } = fixture({ run: async ({ emit }) => {
     emit({ kind: 'text', text: 'a' }); emit({ kind: 'tool_use', id: 't1', name: 'sendmessage', input: { x: 1 } }); emit({ kind: 'tool_result', id: 't1', output: 'done' })
