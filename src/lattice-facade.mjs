@@ -71,7 +71,9 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
         const sendJob = params => {
           let request
           try { request = controller.request(job.method, params) } catch (error) { request = Promise.reject(error) }
-          request.then(job.resolve, error => job.reject(fail(error, job.method)))
+          // A write answered PENDING that outlives its IPC deadline still lands in the child: its real answer, not the deadline, is the outcome (lattice-child.md, Late answer).
+          const settle = error => job.reject(fail(error, job.method))
+          request.then(job.resolve, error => job.late && error?.code === 'LATTICE_IPC_TIMEOUT' && request.completion ? Promise.resolve(request.completion).then(job.resolve, settle) : settle(error))
           Promise.resolve(request.completion ?? request).then(() => {}, () => {}).finally(finish)
         }
         // Read at dispatch so a switch saved while the sweep was queued applies to this sweep.
