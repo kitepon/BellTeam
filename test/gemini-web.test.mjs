@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
 import test from 'node:test'
-import { SEL, chatUrlOf, createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+import { SEL, modelOf, chatUrlOf, createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, createMcpBackend, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 
 // A stand-in for the seat runner: runs the command locally (the real one is runtime seat-process, as the seat user).
@@ -553,4 +553,125 @@ test('gw10m: awaitReply sees a new reply by the stop button when the node count 
     await assert.rejects(silent.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout .*"count":3,"baseline":3,"busy":false.*"lastTextLen":3/u.test(err.message))
   } finally { console.warn = realWarn }
   assert.equal(warns.length, 1); assert.match(warns[0], /no new reply yet .*"baseline":3/u)
+})
+
+// gw12: a fake Gemini page for the Chat/Task switch and the mode picker, shaped like the live signed-in Task-mode dump.
+const PICKER = [['56fdd199312815e2', '日々の暮らしをサポート | 4 | Hydrogen'], ['797f3d0293f288ad', '詳細な分析 | 4 | Neon'], ['95a4c0abcba24364', 'コードと複雑な作業 | 4 | Carbon']]
+const pickerPage = async ({ task = false, noSegment = false, mouseWorks = true, clickWorks = true, join = ' | ' } = {}) => {
+  const { runInNewContext } = await import('node:vm')
+  const st = { task, open: false, selected: '95a4c0abcba24364', mouse: [], keys: [], clicks: 0 }
+  const rect = (x, y) => ({ left: x - 10, top: y - 10, width: 20, height: 20 })
+  const el = (x, y, extra) => ({ at: [x, y], getBoundingClientRect: () => rect(x, y), click() { st.clicks++; if (clickWorks) this.act() }, ...extra })
+  const chat = el(10, 10, { innerText: 'Chat', getAttribute: k => (k === 'aria-pressed' ? String(!st.task) : null), act() { st.task = false } })
+  const taskBtn = el(40, 10, { innerText: 'Task', getAttribute: k => (k === 'aria-pressed' ? String(st.task) : null), act() { st.task = true } })
+  const pickerBtn = el(300, 10, { act() { st.open = !st.open } })
+  const items = () => (st.open ? PICKER.map(([id, text], i) => el(300, 60 + i * 30, { innerText: text.replaceAll(' | ', join), getAttribute: k => (k === 'data-mode-id' ? id : k === 'aria-checked' ? String(st.selected === id) : null), act() { st.selected = id; st.open = false } })) : [])
+  const all = () => [...(noSegment ? [] : [chat, taskBtn]), pickerBtn, ...items()]
+  const document = { querySelectorAll: s => (s.includes('gem-segmented') ? (noSegment ? [] : [chat, taskBtn]) : s.includes('gem-menu-item') ? items() : []),
+    querySelector: s => (s.includes('bard-mode-menu-button') ? pickerBtn : (items().find(i => s.includes('bard-mode-option-' + i.getAttribute('data-mode-id'))) ?? null)) }
+  const cdp = { send: async (m, p) => {
+    if (m === 'Runtime.evaluate') { const v = await runInNewContext(p.expression, { document }); return { result: { value: v === undefined ? v : JSON.parse(JSON.stringify(v)) } } } // as CDP returns it: plain JSON
+    if (m === 'Input.dispatchMouseEvent') { st.mouse.push(p.type); if (p.type === 'mouseReleased' && mouseWorks) all().find(e => e.at[0] === p.x && e.at[1] === p.y)?.act() }
+    if (m === 'Input.dispatchKeyEvent') { st.keys.push([p.type, p.key]); if (p.type === 'keyDown' && p.key === 'Escape') st.open = false }
+    return {}
+  } }
+  return { st, page: createGeminiPage({ cdp, pollMs: 1 }) }
+}
+
+test('gw12: modelOf reads the picker text split by | or by lines into id/label, efforts always []', () => {
+  assert.deepEqual(modelOf({ modeId: 'x', text: '日々の暮らしをサポート | 4 | Hydrogen', checked: false }), { id: '4-hydrogen', label: '4 Hydrogen', efforts: [], modeId: 'x', checked: false })
+  assert.equal(modelOf({ text: '詳細な分析\n4\nNeon' }).id, '4-neon')
+  assert.equal(modelOf({ text: 'Auto' }).id, 'auto')
+})
+
+test('gw12: listModels switches to Task, reads the three live models and closes the picker', async () => {
+  const { st, page } = await pickerPage()
+  assert.deepEqual(await page.listModels(), [{ id: '4-hydrogen', label: '4 Hydrogen', efforts: [] }, { id: '4-neon', label: '4 Neon', efforts: [] }, { id: '4-carbon', label: '4 Carbon', efforts: [] }])
+  assert.equal(st.task, true); assert.equal(st.open, false); assert.equal(st.clicks, 0, 'real CDP mouse input, no page click needed')
+})
+
+test('gw12: configure selects Task and the model with real mouse input and reads it back', async () => {
+  const { st, page } = await pickerPage()
+  await page.configure({ model: '4-neon' })
+  assert.equal(st.task, true); assert.equal(st.selected, '797f3d0293f288ad'); assert.equal(st.open, false); assert.equal(st.clicks, 0)
+  const lines = await pickerPage({ join: '\n' }); await lines.page.configure({ model: '4-hydrogen' }); assert.equal(lines.st.selected, '56fdd199312815e2')
+})
+
+test('gw12: configure leaves the picker alone without a model, skips a missing Task switch, and takes the selected one as is', async () => {
+  const a = await pickerPage({ noSegment: true }); await a.page.configure({}); assert.deepEqual(a.st.mouse, []); assert.equal(a.st.open, false)
+  const b = await pickerPage(); await b.page.configure({ model: '4-carbon' }); assert.equal(b.st.selected, '95a4c0abcba24364'); assert.equal(b.st.open, false)
+  const c = await pickerPage(); await c.page.configure({}); assert.equal(c.st.task, true); assert.deepEqual(c.st.mouse.length, 3, 'only the Task press')
+})
+
+test('gw12: an unknown model or an effort Task mode does not offer fails GEMINI_WEB_MODEL_UNAVAILABLE and changes nothing', async () => {
+  const a = await pickerPage()
+  await assert.rejects(a.page.configure({ model: '4-argon' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' })
+  assert.equal(a.st.selected, '95a4c0abcba24364'); assert.equal(a.st.open, false)
+  await assert.rejects(a.page.configure({ model: '4-neon', reasoningEffort: 'high' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' })
+  await assert.rejects(a.page.configure({ reasoningEffort: 'low' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' })
+  assert.equal(a.st.selected, '95a4c0abcba24364')
+})
+
+test('gw12: when real mouse input does not act, one page click is tried; when neither acts it is SELECTOR_BROKEN', async () => {
+  const a = await pickerPage({ mouseWorks: false }); await a.page.configure({ model: '4-neon' })
+  assert.equal(a.st.selected, '797f3d0293f288ad'); assert.ok(a.st.clicks >= 1)
+  const b = await pickerPage({ mouseWorks: false, clickWorks: false })
+  await assert.rejects(b.page.configure({ model: '4-neon' }), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
+})
+
+test('gw12: the driver configures every chat it opens, and a model the picker lacks sends nothing', async () => {
+  const configured = []
+  const page = Object.assign(fakePage(['<mcp_call>{"tool":"new_chat","arguments":{}}</mcp_call>', 'done']), { configure: async o => { configured.push(o) } })
+  const a = await mk(page)
+  await a.driver.run({ botId: 'b', text: 'hi', model: '4-neon', reasoningEffort: null })
+  assert.deepEqual(configured, [{ model: '4-neon', reasoningEffort: null }, { model: '4-neon', reasoningEffort: null }]) // the first chat and the one new_chat opens
+  const bad = Object.assign(fakePage(['x']), { configure: async () => { throw Object.assign(new Error('GEMINI_WEB_MODEL_UNAVAILABLE'), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' }) } })
+  await assert.rejects((await mk(bad)).driver.run({ botId: 'b', text: 'hi', model: '4-argon' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' })
+  assert.deepEqual(bad.sent, [])
+})
+
+test('gw12: supervised without an approve function runs no change (bash, MCP without readOnlyHint) and still runs reads; turbo runs all', async () => {
+  const ran = []
+  const backend = { names: () => ['read_file', 'bash', 'echo'], call: async (tool) => { ran.push(tool); return 'ok' }, readOnly: tool => tool === 'read_file' }
+  const reply = tool => '<mcp_call>{"tool":"' + tool + '","arguments":{}}</mcp_call>'
+  const go = (replies, runtimeMode) => mk(fakePage(replies), backend).then(({ driver }) => driver.run({ botId: 'b', text: 'hi', runtimeMode }))
+  assert.equal((await go([reply('read_file'), 'fin'], 'supervised')).text, 'fin'); assert.deepEqual(ran.splice(0), ['read_file'])
+  await assert.rejects(go([reply('bash')], 'supervised'), { code: 'GEMINI_WEB_APPROVAL_UNAVAILABLE' })
+  await assert.rejects(go([reply('echo')], 'supervised'), { code: 'GEMINI_WEB_APPROVAL_UNAVAILABLE' })
+  await assert.rejects(go([reply('read_file') + reply('bash')], 'supervised'), { code: 'GEMINI_WEB_APPROVAL_UNAVAILABLE' })
+  assert.deepEqual(ran, [], 'nothing of a refused reply ran, not even its read')
+  assert.equal((await go([reply('bash'), 'fin'], 'turbo')).text, 'fin'); assert.deepEqual(ran.splice(0), ['bash'])
+  assert.equal((await go([reply('bash'), 'fin'], undefined)).text, 'fin')
+})
+
+test('gw12: the hub classifies tools; MCP readOnlyHint and fs bash decide it', async () => {
+  const mcp = createMcpBackend({ prefix: 'u.', connect: async () => ({ listTools: async () => ({ tools: [{ name: 'get', annotations: { readOnlyHint: true } }, { name: 'set' }, { name: 'del', annotations: { readOnlyHint: false } }] }) }) })
+  await mcp.init()
+  const fs = createSeatFs({ cwd: '/tmp', run: async () => ({ code: 0, stdout: '', stderr: '' }) })
+  const hub = createToolHub([mcp, fsBackend(fs), { names: () => ['plain'], call: async () => '' }])
+  assert.deepEqual(['u.get', 'u.set', 'u.del', 'bash', 'read_file', 'plain', 'expand_tools', 'new_chat', 'nope'].map(t => hub.isMutating(t)), [false, true, true, true, false, true, false, false, false])
+})
+
+test('gw12: the port forwards model / effort / runtimeMode and serves listModels; signed out asks for the login', async () => {
+  const seen = [], logins = []
+  const driver = { run: async o => { seen.push(o); return { state: 'done', text: 'T' } }, stop: async () => {}, listModels: async () => driver.answer }
+  const port = createGeminiWebSeatPort({ driver, instructions: async () => 'CTX', requestLogin: async o => { logins.push(o) } })
+  await port.run({ botId: 'b', text: 'x', model: '4-neon', reasoningEffort: null, runtimeMode: 'supervised' })
+  assert.deepEqual([seen[0].model, seen[0].reasoningEffort, seen[0].runtimeMode], ['4-neon', null, 'supervised'])
+  await port.run({ botId: 'b', text: 'x' }); assert.deepEqual([seen[1].model, seen[1].runtimeMode], [null, 'turbo'])
+  driver.answer = { state: 'done', models: [{ id: '4-neon', label: '4 Neon', efforts: [], modeId: 'secret', checked: true }] }
+  assert.deepEqual(await port.listModels(), { models: [{ id: '4-neon', label: '4 Neon', efforts: [] }] })
+  assert.deepEqual(await port.listModels({ botId: 'b' }), await port.listModels())
+  driver.answer = { state: 'awaiting_login' }
+  await assert.rejects(port.listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' }); assert.deepEqual(logins, [{ botId: 'gemini-web-models' }])
+})
+
+test('gw12: the driver reads the models in the reserved tab, never a Bot tab', async () => {
+  const keys = []
+  const page = Object.assign(fakePage([]), { listModels: async () => [{ id: '4-neon', label: '4 Neon', efforts: [] }] })
+  const store = createSessionStore(() => '/tmp', () => localRun)
+  const driver = createDriver({ acquire: async key => { keys.push(key); return page }, store, hubFor: async () => ({}) })
+  assert.deepEqual(await driver.listModels(), { state: 'done', models: [{ id: '4-neon', label: '4 Neon', efforts: [] }] }); assert.deepEqual(keys, ['gemini-web-models'])
+  const out = Object.assign(fakePage([], { login: true }), { listModels: async () => assert.fail('signed out') })
+  assert.deepEqual(await createDriver({ acquire: async () => out, store, hubFor: async () => ({}) }).listModels(), { state: 'awaiting_login' })
 })

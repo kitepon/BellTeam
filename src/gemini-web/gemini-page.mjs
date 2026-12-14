@@ -8,6 +8,16 @@ export const SEL = {
   reply: 'model-response .markdown:not(model-thoughts *), message-content .markdown:not(model-thoughts *)',
   // The signed-out gemini.google.com landing page carries a sign-in link instead of the input.
   signin: 'a[href*="accounts.google.com/ServiceLogin"]',
+  // Chat / Task switch and the mode picker (live signed-in probe, gw12). In Task mode the picker has only the three models; the menu's uploader menuitems sit outside it.
+  segment: 'button.gem-segmented-button-action',
+  picker: 'button[data-test-id="bard-mode-menu-button"]',
+  menuItem: '[data-test-id="bard-mode-desktop-gem-menu"] gem-menu-item[role="menuitemradio"][data-mode-id]',
+}
+// One picker item { text: '説明 | 4 | Hydrogen', checked } -> { id: '4-hydrogen', label: '4 Hydrogen', efforts: [] }; Task mode has no thinking level, so efforts is always [].
+export const modelOf = ({ modeId, text, checked }) => {
+  const parts = String(text).split(/\s*\|\s*|\s*\n\s*/u).map(s => s.trim()).filter(Boolean)
+  const label = (parts.length > 2 ? parts.slice(1) : parts).join(' ')
+  return { id: label.toLowerCase().replace(/\s+/gu, '-'), label, efforts: [], modeId, checked }
 }
 // A saved chat URL must name the chat (/app/<chatId>): the root /app opens a blank chat, so it is never a resumable URL.
 export const chatUrlOf = href => (/^https:\/\/gemini\.google\.com\/(?:u\/\d+\/)?app\/[^/?#]+/u.test(href ?? '') ? href : null)
@@ -25,7 +35,60 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
     return result?.value
   }
   const q = JSON.stringify
+  const until = async (check, tries = 20) => { for (let i = 0; i < tries; i++) { if (await check()) return true; await sleep(pollMs) } return false }
+  // A real CDP mouse press at the centre of the element found by expr; if the page did not change (done() false) one in-page click, else false.
+  const press = async (expr, done) => {
+    const at = await evaluate(`(() => { const e = ${expr}; if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null })()`)
+    if (!at) return false
+    try {
+      await cdp.send('Page.bringToFront')
+      for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
+    } catch { /* a handle without Input.*: the in-page click below is the only try */ }
+    if (await until(done, 6)) return true
+    await evaluate(`(${expr})?.click()`)
+    return until(done, 6)
+  }
+  const segmentTask = `[...document.querySelectorAll(${q(SEL.segment)})].find(b => /^Task$/i.test(b.innerText.trim()))`
+  const isTask = () => evaluate(`${segmentTask}?.getAttribute('aria-pressed') === 'true'`)
+  const items = () => evaluate(`[...document.querySelectorAll(${q(SEL.menuItem)})].map(i => ({ modeId: i.getAttribute('data-mode-id'), text: i.innerText, checked: i.getAttribute('aria-checked') === 'true' }))`)
+  const closeMenu = async () => {
+    if (!(await items()).length) return
+    for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 }).catch(() => {})
+    await until(async () => !(await items()).length, 6)
+  }
+  // Switch to Task unless it is on. No Chat / Task switch on the page (an opened chat cannot switch) = nothing to do.
+  const ensureTask = async () => {
+    if ((await evaluate(`!!(${segmentTask})`)) !== true || (await isTask()) === true) return
+    if (!(await press(segmentTask, async () => (await isTask()) === true))) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'Task mode did not switch')
+  }
+  const readMenu = async () => {
+    if (!(await items()).length && !(await press(`document.querySelector(${q(SEL.picker)})`, async () => (await items()).length > 0))) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'mode picker did not open')
+    return (await items()).map(modelOf)
+  }
   const page = {
+    // -> [{ id, label, efforts }] live from the picker (Task mode)
+    async listModels() {
+      await ensureTask()
+      const models = await readMenu()
+      await closeMenu()
+      return models.map(({ id, label, efforts }) => ({ id, label, efforts }))
+    },
+    // Task mode on every run; model (an id from listModels) and reasoningEffort only when given. Nothing is typed when the picker cannot give them.
+    async configure({ model = null, reasoningEffort = null } = {}) {
+      await ensureTask()
+      if (!model && !reasoningEffort) return
+      const models = await readMenu()
+      const target = model ? models.find(m => m.id === model) : models.find(m => m.checked)
+      if (!target || (reasoningEffort && !target.efforts.includes(reasoningEffort))) { await closeMenu(); throw fail('GEMINI_WEB_MODEL_UNAVAILABLE', `${model ?? 'current'}${reasoningEffort ? ' / ' + reasoningEffort : ''}`) }
+      if (!target.checked) {
+        const item = `document.querySelector(${q(`[data-test-id="bard-mode-option-${target.modeId}"]`)})`
+        if (!(await press(item, async () => !(await items()).length || (await items()).some(i => i.modeId === target.modeId && i.checked)))) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'model ' + target.id + ' was not selected')
+        await closeMenu()
+        // Read back: the picker must now show the target as the selected one.
+        const now = await readMenu(); await closeMenu()
+        if (!now.find(m => m.modeId === target.modeId)?.checked) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'model ' + target.id + ' is not selected')
+      } else await closeMenu()
+    },
     async open(url) {
       // Already on this chat with the input rendered: a reload can drop /app/<id> to a blank /app, so keep the live DOM.
       const here = url && chatIdOf(url) ? await evaluate(`({ href: location.href, has: !!document.querySelector(${q(SEL.input)}) })`) : null

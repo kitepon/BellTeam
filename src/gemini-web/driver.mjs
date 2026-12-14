@@ -8,6 +8,8 @@ import { chatIdOf } from './gemini-page.mjs'
 export const MAX_CHARS = 600_000 // shortcut: guessed chat size limit, measure on the live service and replace
 export const MAX_PASTE_CHARS = 15_000 // shortcut: guessed composer paste limit (a 37,817-char paste lost its end live), measure on the live service and replace
 export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
+const MODELS_TAB = 'gemini-web-models' // the one reserved tab listModels reads the picker in; never a Bot's chat tab
+const fail = code => Object.assign(new Error(code), { code })
 
 // Parts of at most max chars, cut at a line break when one lies in the second half of the window.
 export function splitMessage(text, max = MAX_PASTE_CHARS) {
@@ -32,7 +34,8 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
   const stops = new Map()
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
-    async run({ botId, text, launchContext = '', images = [], mode = 'main', emit = () => {} }) {
+    // model / reasoningEffort: an id from listModels and low|medium|high (null = leave as is); runtimeMode 'supervised' needs an approve function (none is wired yet: README section 3).
+    async run({ botId, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {} }) {
       const stop = { stopped: false, page: null, close: null, abort: new AbortController() } // abort ends a running tool (a bash that never ends) when the turn is stopped
       stops.set(botId, stop)
       await slot()
@@ -49,6 +52,8 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
         if (await page.loginRequired()) return { state: 'awaiting_login' }
         // Only the saved chat itself counts as resumed: a blank /app (redirect, expired chat) has no preamble or history, so start it like a new chat.
         if (session.chatUrl && chatIdOf(url) !== chatIdOf(session.chatUrl)) { session.chatUrl = null; session.chars = 0 }
+        const configure = () => page.configure?.({ model, reasoningEffort }) // Task mode + model; every chat opened by this turn needs it
+        await configure()
         const preamble = async () => buildPreamble({ launchContext, catalog: hub.catalog(), summary: fresh ? '' : await summary(botId) })
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
         let sendImages = images
@@ -56,7 +61,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
         for (;;) {
           if (stop.stopped) return { state: 'stopped' }
           if (session.chars > maxChars) { // Rollover: a new chat that carries the start context and a Throughline summary
-            url = await page.open(null)
+            url = await page.open(null); await configure()
             prompt = `${await preamble()}\n\n${prompt}`
             session.chars = 0
           }
@@ -78,6 +83,8 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
             await store.save(botId, { ...session, chatUrl: page.url?.() ?? url })
             return { state: 'done', text: reply }
           }
+          // supervised without an approval function: nothing of this reply runs (reads are fine, a change is not).
+          if (runtimeMode === 'supervised' && !approve && calls.some(({ tool }) => hub.isMutating?.(tool))) throw fail('GEMINI_WEB_APPROVAL_UNAVAILABLE')
           const nextImages = [] // only this iteration's images go with the next send
           let newChat = false
           const results = await Promise.all(calls.map(async ({ tool, arguments: args }) => {
@@ -95,12 +102,19 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
           sendImages = nextImages.slice(-4)
           if (newChat && !stop.stopped) { // new_chat: forget the chat URL and continue in a blank chat
             session.chatUrl = null; session.chars = 0
-            url = await page.open(null)
+            url = await page.open(null); await configure()
             prompt = `${await preamble()}\n\n${prompt}`
           }
           await store.save(botId, { ...session, chatUrl: newChat ? null : page.url?.() ?? url })
         }
       } finally { release(); stops.delete(botId); await stop.close?.() }
+    },
+    // -> { state: 'done', models } | { state: 'awaiting_login' }
+    async listModels() {
+      const page = await acquire(MODELS_TAB)
+      await page.open(null)
+      if (await page.loginRequired()) return { state: 'awaiting_login' }
+      return { state: 'done', models: await page.listModels() }
     },
     // Stop: press Gemini's stop button; tool calls not yet started are dropped, running SeatFs commands are aborted, running MCP calls finish (README §4).
     async stop(botId) { const s = stops.get(botId); if (s) { s.stopped = true; s.abort.abort(); await s.page?.stop() } },
