@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-13T23:03:22Z",
-  "expiresAt": "2026-12-20T23:03:22Z",
+  "publishedAt": "2026-12-14T02:13:27Z",
+  "expiresAt": "2026-12-21T02:13:27Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "fac3f632f6913b95975547dd313d6ab223f175e7",
-      "versionId": "89324d558dc34e6334cfde2001714bea8cfb9501aad7989a7d36a8e2b1a1a7ab",
+      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
+      "versionId": "7d748d923e1f92a680eccc643ec558ed5ba1679360c5189889834a12084e68bf",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T135723Z/conversation-fac3f632f6913b95975547dd313d6ab223f175e7-linux-amd64.tar.gz",
-          "bytes": 3812889,
-          "sha256": "89324d558dc34e6334cfde2001714bea8cfb9501aad7989a7d36a8e2b1a1a7ab"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020444Z/conversation-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-amd64.tar.gz",
+          "bytes": 3813226,
+          "sha256": "7d748d923e1f92a680eccc643ec558ed5ba1679360c5189889834a12084e68bf"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T135723Z/conversation-fac3f632f6913b95975547dd313d6ab223f175e7-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10796,
-          "sha256": "320d002b3843bcddf226298c6f8d780c9e608c15da50f75cba1a3fda51dbcb5b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020444Z/conversation-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10886,
+          "sha256": "72e97e44ec65fa3196f916a32bdd7e3825712f6ca4184318e4235a5615a2a24a"
         },
-        "signerCommit": "fac3f632f6913b95975547dd313d6ab223f175e7"
+        "signerCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "部屋の一覧の索引が、行そのものではなく参照を持つようにします。"
+        "会話中に消えた Bot へ自分の発言を出そうとしても、障害として記録せず、ログ 1 行だけにします。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "fac3f632f6913b95975547dd313d6ab223f175e7",
-      "versionId": "61af69503b02401176c4da98c46fb4f62c499f864a7692bd7e93a50f20f54b83",
+      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
+      "versionId": "94eafee996bb0954fd25761061de1408fff696998d9a8291f70526422679b163",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T135723Z/conversation-fac3f632f6913b95975547dd313d6ab223f175e7-linux-arm64.tar.gz",
-          "bytes": 3812889,
-          "sha256": "61af69503b02401176c4da98c46fb4f62c499f864a7692bd7e93a50f20f54b83"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020444Z/conversation-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-arm64.tar.gz",
+          "bytes": 3813230,
+          "sha256": "94eafee996bb0954fd25761061de1408fff696998d9a8291f70526422679b163"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T135723Z/conversation-fac3f632f6913b95975547dd313d6ab223f175e7-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10851,
-          "sha256": "8628dae6fc37c90969e6cf5b625246888bd4f938ba2ee922cd3c915543608f09"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020444Z/conversation-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10992,
+          "sha256": "b20c4e3d901d16dc45de16185912cbb0a63b5edc645849037ff03ee3313012ec"
         },
-        "signerCommit": "fac3f632f6913b95975547dd313d6ab223f175e7"
+        "signerCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "部屋の一覧の索引が、行そのものではなく参照を持つようにします。"
+        "会話中に消えた Bot へ自分の発言を出そうとしても、障害として記録せず、ログ 1 行だけにします。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "29e530e8ba0fa49ae7d5befcdcad4bb6a77458e1",
-      "versionId": "sha256:08b7cb079f97ff916a990505135acb8c5b092740c6e4afb99ccfe44b8096c3a1",
+      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
+      "versionId": "sha256:457b50847a371b70a39e8b0a9f61ad10d58c1cd5cd3ad03614294d2f1860330b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:08b7cb079f97ff916a990505135acb8c5b092740c6e4afb99ccfe44b8096c3a1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:457b50847a371b70a39e8b0a9f61ad10d58c1cd5cd3ad03614294d2f1860330b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の送信が、入力欄で Enter を押して送る方法を先に使い、送信ボタンは次に使うようになります。PR コマンドの連結の扱いも直ります（開発者向けの本体）。"
+        "Gemini Web の席にも、原因が書かれていないバグ工程の編集止めが効くようになります。本体の入れ替え中にコンテナの更新役が自分を再起動して接続が切れても、不具合として記録しなくなります。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "29e530e8ba0fa49ae7d5befcdcad4bb6a77458e1",
-      "versionId": "sha256:08b7cb079f97ff916a990505135acb8c5b092740c6e4afb99ccfe44b8096c3a1",
+      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
+      "versionId": "sha256:457b50847a371b70a39e8b0a9f61ad10d58c1cd5cd3ad03614294d2f1860330b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:08b7cb079f97ff916a990505135acb8c5b092740c6e4afb99ccfe44b8096c3a1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:457b50847a371b70a39e8b0a9f61ad10d58c1cd5cd3ad03614294d2f1860330b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の送信が、入力欄で Enter を押して送る方法を先に使い、送信ボタンは次に使うようになります。PR コマンドの連結の扱いも直ります（開発者向けの本体）。"
+        "Gemini Web の席にも、原因が書かれていないバグ工程の編集止めが効くようになります。本体の入れ替え中にコンテナの更新役が自分を再起動して接続が切れても、不具合として記録しなくなります。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8",
-      "versionId": "941038baf7aa519c1e6b2ff86eb0376b7da105000ba198ba9c6b25dc9c1b8e46",
+      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
+      "versionId": "9ae2386485b3c7bd564dc1c059188c320f5f92abab9907cb87ddbddff886ea3a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T214630Z/lattice-8eb4be037608ad4b6f4ca3912382474e90f7dea8-linux-amd64.tar.gz",
-          "bytes": 15508894,
-          "sha256": "941038baf7aa519c1e6b2ff86eb0376b7da105000ba198ba9c6b25dc9c1b8e46"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020435Z/lattice-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-amd64.tar.gz",
+          "bytes": 15511389,
+          "sha256": "9ae2386485b3c7bd564dc1c059188c320f5f92abab9907cb87ddbddff886ea3a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T214630Z/lattice-8eb4be037608ad4b6f4ca3912382474e90f7dea8-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10708,
-          "sha256": "aaca1dc7c4f54af99fac097a4b7eeefce6746c3b4d3e01375d169402fb0a4e2a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020435Z/lattice-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10904,
+          "sha256": "55d9cc67c0ed27439ceded9d6ab017474d9e390d7121d58e49702a14bfdfdd54"
         },
-        "signerCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8"
+        "signerCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "Lattice が、止まった予定につながった工程の持ち主へ通知するようになります。"
+        "Lattice 0.130.0 になります。原因が書かれていないバグの工程を始めると、原因を書くまで製品コードの編集が止まる仕組みが入ります。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8",
-      "versionId": "127d118a2d9074915183cc9dd8d00ceacfc2992eea1a12dcbd3cc025e7070353",
+      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
+      "versionId": "04e067c5c6caab6ffba104eb44facf7bbf1cb3bc8017232ffcf4c757cf5b5f86",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T214630Z/lattice-8eb4be037608ad4b6f4ca3912382474e90f7dea8-linux-arm64.tar.gz",
-          "bytes": 15508899,
-          "sha256": "127d118a2d9074915183cc9dd8d00ceacfc2992eea1a12dcbd3cc025e7070353"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020435Z/lattice-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-arm64.tar.gz",
+          "bytes": 15511405,
+          "sha256": "04e067c5c6caab6ffba104eb44facf7bbf1cb3bc8017232ffcf4c757cf5b5f86"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T214630Z/lattice-8eb4be037608ad4b6f4ca3912382474e90f7dea8-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10524,
-          "sha256": "b42dbae7e8a156b0f53ed77b86e0ae1beb9e8926f1bedf2ae3b4019d0c067094"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020435Z/lattice-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10849,
+          "sha256": "12b523687b6536c7e8b84ebdac0c21b693d29a9518b281a10f2800f1b7bdc4c7"
         },
-        "signerCommit": "8eb4be037608ad4b6f4ca3912382474e90f7dea8"
+        "signerCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "Lattice が、止まった予定につながった工程の持ち主へ通知するようになります。"
+        "Lattice 0.130.0 になります。原因が書かれていないバグの工程を始めると、原因を書くまで製品コードの編集が止まる仕組みが入ります。"
       ]
     },
     {
