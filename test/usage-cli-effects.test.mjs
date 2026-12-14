@@ -39,6 +39,13 @@ test('probe: user when the CLI resolves under the user place, image elsewhere; n
   assert.ok(calls.every(call => call.options.acceptNonzero === true && call.options.signal instanceof AbortSignal && call.options.env === undefined))
 })
 
+test('probe: a killed, signalled or timed-out probe is undetermined, never "not installed"', async () => {
+  const out = code => ({ stdout: '/usr/local/bin/agy\n', stderr: '', code, signal: code === null ? 'SIGKILL' : null })
+  const { run } = fake([Object.assign(new Error('abort'), { code: 'ABORT_ERR' }), out(null), out(137)])
+  const cli = createCliEffects({ run, place })
+  for (let i = 0; i < 3; i++) await assert.rejects(cli.probe('antigravity'), { code: 'CLI_PROBE_UNDETERMINED' })
+})
+
 test('install: the fixed vendor command runs, the answer is only the re-probed version from the user place', async () => {
   const { run, calls } = fake([{ stdout: 'lots of npm output', stderr: '', code: 0, signal: null }, found(`${place}/bin/codex`, 'codex-cli 0.131.0')])
   const cli = createCliEffects({ run, place })

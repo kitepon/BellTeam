@@ -58,7 +58,7 @@ sequenceDiagram
 
 | 窓口 | 入力 | 出力 | 注 |
 | --- | --- | --- | --- |
-| `cli.probe` | `{harness}` | `{installed, version|null, source:'user'|'image'|null}` | 置き場の環境で `command -v`、次に `<cli> --version`（10秒、ネットワークなし）。解決した場所が `/home/bell/.local` の下なら`user`、そうでなければ`image`。経路や生の出力は返さない。 |
+| `cli.probe` | `{harness}` | `{installed, version|null, source:'user'|'image'|null}` | 置き場の環境で `command -v`、次に `<cli> --version`（10秒、ネットワークなし）。解決した場所が `/home/bell/.local` の下なら`user`、そうでなければ`image`。経路や生の出力は返さない。見つからない（`command -v` の終了3）か、動いたが版を出さない時だけ `installed:false`。タイムアウト・シグナル・終了コード3以外の失敗（OOM killの137など）は答えにならず `CLI_PROBE_UNDETERMINED` で失敗し、`HarnessCli.recheck` は前の答えを保つ。 |
 | `cli.install` | `{harness}` | `{version}` かコード | 10分。親が同時に1件だけ受ける。出力は返さない。成功後に親が再probeして版を返す。 |
 
 vendor表（親だけ）：`claude` / `codex` は `npm install --global --prefix /home/bell/.local [--allow-scripts=@anthropic-ai/claude-code] @anthropic-ai/claude-code@latest` / `@openai/codex@latest`（npm 12は許可のないinstallスクリプトを飛ばし、claude-codeのpostinstallが入れる本体が無いまま終了コード0になるため、claudeだけ許可を付ける。a451x、Rapiの実機）。installが終了コード0でも再probeで動かなければ、置き場の `bin/<cli>` を消す（置き場がPATH先頭なので、動かない物が動く同梱CLIを隠さないため）。`grok` はx.aiの公式installスクリプトを実行し、できた `~/.grok/bin/grok` を `~/.local/bin/grok` へ写す。`cursor` はcursor.comの公式installスクリプト（`~/.local/bin/cursor-agent`）。`antigravity` は[Googleの公式Linuxインストーラー](https://antigravity.google/docs/getting-started?tab=cli)で `~/.local/bin/agy` に導入し、同じユーザー環境で `agy --version` を再確認する。vendorの変更はこの表の1行。
