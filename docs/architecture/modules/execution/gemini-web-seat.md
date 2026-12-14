@@ -10,7 +10,7 @@ A `gemini-web` seat has no Aiterm session: its turn runs in a browser tab driven
 | --- | --- | --- |
 | `ready(botId)` | -> `{state: 'ready' \| 'login_required', notice: string \| null}`, synchronous | Cached answer of the driver; no I/O in execution |
 | `watch(listener)` | listener({botId \| null, state}) -> unsubscribe | Fires when a login finished (`ready`) or is needed again |
-| `run({botId, projectRoot, text, images, files, mode, signal, emit})` | -> Promise<{text}> | One whole turn including the tool loop. `images`/`files` are local file paths execution already wrote (same temporary list as Aiterm seats). `mode` is `main` (fork seats are not routed here yet). `emit({kind, ...})` is called per event, in order: `text` {text}, `tool_use` {id, name, input}, `tool_result` {id, output}. Rejects with `code` `GEMINI_WEB_AUTH_REQUIRED`, `GEMINI_WEB_SELECTOR_BROKEN`, or `ABORT_ERR` after `stop` |
+| `run({botId, projectRoot, text, images, files, mode, signal, emit, model?, runtimeMode?})` | -> Promise<{text}> | One whole turn including the tool loop. `images`/`files` are local file paths execution already wrote (same temporary list as Aiterm seats). `mode` is `main` (fork seats are not routed here yet). `model`, `runtimeMode`: the job's live profile (Models and settings below). `emit({kind, ...})` is called per event, in order: `text` {text}, `tool_use` {id, name, input}, `tool_result` {id, output}. Rejects with `code` `GEMINI_WEB_AUTH_REQUIRED`, `GEMINI_WEB_SELECTOR_BROKEN`, or `ABORT_ERR` after `stop` |
 | `stop(botId)` | -> Promise<void> | Presses Gemini's stop button, drops tool calls not started, aborts running SeatFs commands (bash etc.) and lets running MCP calls finish; `run` then rejects `ABORT_ERR` |
 
 An absent port (older parent, or developerAccessAllowed false so nothing is mounted) answers every `gemini-web` turn with `GEMINI_WEB_UNAVAILABLE` (503, `effect: not_started`, a visible failure; nothing queues forever). The parent mounts the port only for an engine that exports `EXECUTION_GEMINI_WEB_SEAT`.
@@ -47,9 +47,29 @@ The durable receipt owns the retry of a waiting turn (same as N2 in [cli-not-ins
 
 Each `emit` becomes one line shaped like Claude stream-json (`{"type":"assistant","message":{"content":[{"type":"text","text":...}]}}`, `tool_use` / `tool_result` content blocks), sent through `seatStream.ingest` with `session = "gemini-web:<botId>"`, `launch_id` = one id per body run, `cursor_after = "<launch_id>:<n>"`, `harness` null (identity unknown, the legacy contract of [machine-stream.md](machine-stream.md)). A `stored` answer advances the counter, `resync` adopts the returned cursor. A failing `ingest` never fails the turn (one stderr line). Without a `seatStream` port nothing is projected and the chat is drawn from the delivery answer as for any non-machine seat.
 
-## Models (config/models.json, model-catalog; Tronie 2026-12-13)
+## Models and settings (live picker; Tronie / Freesia, Owner approval 2026-12-14)
 
-`config/models.json` gains a `gemini-web` entry (`efforts: []`, one default model until Freesia names the picker's choices). `LiveModelCatalog.forHarness('gemini-web')` answers it from that file (source `config`, no Aiterm call, no CLI-install wait) only when the harness list handed to the catalog contains `gemini-web`; otherwise it refuses `MODEL_HARNESS_INVALID` like any unknown harness, and `list()` without a harness leaves it out. The list is **members'** harness list (`MEMBER_HARNESSES`, which alone holds the `developerAccessAllowed` gate, gemini-web README section 6); execution imports no distribution file and the catalog option defaults to no list, so nothing is served until the parent passes members' list (Tronie's ruling 2026-12-13, Endless K1).
+Gemini Web's model list is the **live picker of the signed-in owner profile**, not a file. Trony's signed-in probe in genuine `Task` mode (the mode every seat turn runs in): models `4 Hydrogen` / `4 Neon` / `4 Carbon` (`bard-mode-menu-button`) and **no** `Auto` and **no** thinking level (`efforts: []` for every model), plus a `runtimeMode`. A Bot's `reasoningEffort` is never forwarded. Gemini Web has no `fast` toggle: `fastMode` stays false; `runtimeMode` `turbo` (every tool runs) / `supervised` (confirmation on mutating tools) is the same-meaning switch.
+
+```mermaid
+flowchart LR
+  Owner["Owner picks model / runtimeMode (client, bot profile)"] --> Reg["bot profile: model, runtimeMode"]
+  Cat["LiveModelCatalog.forHarness('gemini-web') (parent, developer gate = members' harness list)"] -->|"geminiWebSeat.listModels()"| Page["gemini-web module: reads the live picker (reserved tab, no Bot chat tab)"]
+  Cat -->|"{efforts, models[{id, display_name, efforts, default_effort}], defaultModel}"| Owner
+  Reg -->|"each turn: job.bot"| GWS["GeminiWebSeats.turn"]
+  GWS -->|"port.run({..., model, runtimeMode})"| Page
+  Page -->|"unknown model id: GEMINI_WEB_MODEL_UNAVAILABLE, nothing typed"| Fail["visible failed delivery"]
+```
+
+Contract (agreed with Freesia, gemini-web owner):
+
+| Port call | Input -> output | Rule |
+| --- | --- | --- |
+| `listModels()` (parent catalog only; not an engine port key) | -> `{ models: [{ id, display_name, efforts: string[], default_effort }], default_model }` | Read live from the picker; `id` = slug of the picker text; `efforts` is `[]` for every Task-mode model (the catalog still passes whatever the port lists). Rejects `GEMINI_WEB_AUTH_REQUIRED` when signed out. No file, no cache beyond the catalog's own 60 s `listCached` |
+| `run({..., model, runtimeMode})` | as above | Execution forwards the job's live profile unchanged: `model` is omitted when the Bot has none (the retired one-slot placeholder id `gemini-web` counts as none); `runtimeMode` is the profile's (`turbo` default); `reasoningEffort` is not forwarded. The page switches to Task mode and selects the model before the first send of the turn. An id not in the live picker: `GEMINI_WEB_MODEL_UNAVAILABLE` before anything is typed |
+| `supervised` | needs `approve({id, tool, input, mutating: true}) -> {allow, reason?}` from execution | **Not wired in this change** (the card path lives in the parent, not in the engine that calls `run`): the page module refuses a `supervised` turn visibly (`GEMINI_WEB_SUPERVISED_UNAVAILABLE`) rather than run it as `turbo`. The approval port is a separate change |
+
+`LiveModelCatalog.forHarness('gemini-web')` answers from `listModels()` (source `gemini-web picker`, `fast: false`, `hidden: false`, no Aiterm call, no CLI-install wait) only when the harness list handed to the catalog contains `gemini-web` (`MEMBER_HARNESSES` alone holds the `developerAccessAllowed` gate, gemini-web README section 6); otherwise it refuses `MODEL_HARNESS_INVALID` like any unknown harness, and `list()` without a harness leaves it out. A signed-out picker or an absent port is `MODEL_CATALOG_UNAVAILABLE` (the Owner is asked to log in), never an empty list. The catalog reads **no file**: the production Body image excludes `config/models.json` (`publish-server-image.yml` asserts it), so the earlier read failed `ENOENT` in every production container (BugHub: Owner's model selection, 2026-12-14). The parent attaches the seat port to the catalog where it builds the seat (`application-services`).
 
 ## Acceptance of a running turn
 

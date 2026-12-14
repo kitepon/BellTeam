@@ -77,7 +77,7 @@ export class GeminiWebSeats {
         result = await this.port.run({ botId: bot.id, projectRoot: bot.projectRoot, text: sendText(message, temporary),
           images: temporary.filter(file => !file.attachment).map(file => file.path),
           files: temporary.filter(file => file.attachment).map(file => ({ path: file.path, ...file.attachment })),
-          mode: 'main', signal: job.controller.signal, emit: event => { accept(); this.project(stream, event) } })
+          mode: 'main', ...settingsOf(bot), signal: job.controller.signal, emit: event => { accept(); this.project(stream, event) } })
       } catch (error) {
         if (error?.code === 'ABORT_ERR' || job.stopped) throw stoppedError()
         if (error?.code === 'GEMINI_WEB_AUTH_REQUIRED') {
@@ -133,6 +133,13 @@ export class GeminiWebSeats {
 
   close() { this.unwatch?.() }
 }
+
+// The job's live model and runtimeMode go to the page module unchanged (gemini-web-seat.md "Models and settings"); a Bot with no model leaves the picker as it is. No reasoningEffort: Task mode has no thinking level.
+// shortcut: the retired one-slot placeholder id 'gemini-web' counts as no model, drop it once no saved profile carries it.
+const settingsOf = bot => ({
+  ...(bot.model && bot.model !== GEMINI_WEB ? { model: bot.model } : {}),
+  runtimeMode: bot.runtimeMode ?? 'turbo',
+})
 
 function lineOf(event) {
   const block = event.kind === 'text' ? { type: 'text', text: String(event.text ?? '') }
