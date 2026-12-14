@@ -515,3 +515,22 @@ test('messages.send preserves only confirmed scheduler sweep failures and never 
   await assert.rejects(send(refuse, 'bot-b'), { code })
   await assert.rejects(send(() => { throw new Error(code) }), { message: code })
 })
+
+test('orphan-wait: unlink is a write on the shared lane beside link; approvals.openCards answers per task and says unknown for anything unclear', async () => {
+  const f = fixture()
+  const release = f.hold()
+  const writes = [f.facade.link({ projectId: 'alpha', plan: 'p', taskId: 't' }), f.facade.unlink({ projectId: 'beta', plan: 'p', taskId: 't' })]
+  await tick()
+  assert.deepEqual(f.calls.map(([method]) => method), ['link'], 'the shared lane runs one write at a time')
+  release()
+  await Promise.all(writes)
+  assert.deepEqual(f.calls.map(([method, params]) => [method, params]), [['link', { projectId: 'alpha', plan: 'p', taskId: 't' }], ['unlink', { projectId: 'beta', plan: 'p', taskId: 't' }]])
+  const tasks = [{ projectId: 'a', plan: 'p', taskId: 'x' }, { projectId: 'a', plan: 'p', taskId: 'y' }, { projectId: 'a', plan: 'p', taskId: 'z' }, { projectId: 'a', plan: 'p', taskId: 'w' }]
+  const asked = []
+  const answer = async port => createLatticeEffects({ openCards: port })('approvals.openCards', { tasks })
+  assert.deepEqual(await answer(() => async params => (asked.push(params), { results: { 'a/p/x': 'open', 'a/p/y': 'deferred', 'a/p/z': 'none', 'a/p/w': 'bogus' } })),
+    { results: { 'a/p/x': 'open', 'a/p/y': 'deferred', 'a/p/z': 'none', 'a/p/w': 'unknown' } })
+  assert.deepEqual(asked, [{ tasks }])
+  const unknown = { results: { 'a/p/x': 'unknown', 'a/p/y': 'unknown', 'a/p/z': 'unknown', 'a/p/w': 'unknown' } }
+  for (const port of [null, () => undefined, () => null, () => async () => { throw new Error('APPROVALS_UNAVAILABLE') }, () => async () => ({ nonsense: true })]) assert.deepEqual(await answer(port), unknown)
+})
