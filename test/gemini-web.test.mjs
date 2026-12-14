@@ -557,7 +557,7 @@ test('gw10m: awaitReply sees a new reply by the stop button when the node count 
 
 // gw12: a fake Gemini page for the Chat/Task switch and the mode picker, shaped like the live signed-in Task-mode dump.
 const PICKER = [['56fdd199312815e2', '日々の暮らしをサポート | 4 | Hydrogen'], ['797f3d0293f288ad', '詳細な分析 | 4 | Neon'], ['95a4c0abcba24364', 'コードと複雑な作業 | 4 | Carbon']]
-const pickerPage = async ({ task = false, noSegment = false, mouseWorks = true, clickWorks = true, join = ' | ' } = {}) => {
+const pickerPage = async ({ task = false, noSegment = false, mouseWorks = true, clickWorks = true, join = ' | ', late = 0, href = 'https://gemini.google.com/app' } = {}) => {
   const { runInNewContext } = await import('node:vm')
   const st = { task, open: false, selected: '95a4c0abcba24364', mouse: [], keys: [], clicks: 0 }
   const rect = (x, y) => ({ left: x - 10, top: y - 10, width: 20, height: 20 })
@@ -567,10 +567,12 @@ const pickerPage = async ({ task = false, noSegment = false, mouseWorks = true, 
   const pickerBtn = el(300, 10, { act() { st.open = !st.open } })
   const items = () => (st.open ? PICKER.map(([id, text], i) => el(300, 60 + i * 30, { innerText: text.replaceAll(' | ', join), getAttribute: k => (k === 'data-mode-id' ? id : k === 'aria-checked' ? String(st.selected === id) : null), act() { st.selected = id; st.open = false } })) : [])
   const all = () => [...(noSegment ? [] : [chat, taskBtn]), pickerBtn, ...items()]
-  const document = { querySelectorAll: s => (s.includes('gem-segmented') ? (noSegment ? [] : [chat, taskBtn]) : s.includes('gem-menu-item') ? items() : []),
-    querySelector: s => (s.includes('bard-mode-menu-button') ? pickerBtn : (items().find(i => s.includes('bard-mode-option-' + i.getAttribute('data-mode-id'))) ?? null)) }
+  // late: the segment and the picker are not mounted for the first N look-ups (Angular hydration after the input).
+  let looks = 0; const mounted = () => ++looks > late
+  const document = { querySelectorAll: s => (s.includes('gem-segmented') ? (noSegment || !mounted() ? [] : [chat, taskBtn]) : s.includes('gem-menu-item') ? items() : []),
+    querySelector: s => (s.includes('bard-mode-menu-button') ? (mounted() ? pickerBtn : null) : (items().find(i => s.includes('bard-mode-option-' + i.getAttribute('data-mode-id'))) ?? null)) }
   const cdp = { send: async (m, p) => {
-    if (m === 'Runtime.evaluate') { const v = await runInNewContext(p.expression, { document }); return { result: { value: v === undefined ? v : JSON.parse(JSON.stringify(v)) } } } // as CDP returns it: plain JSON
+    if (m === 'Runtime.evaluate') { const v = await runInNewContext(p.expression, { document, location: { href } }); return { result: { value: v === undefined ? v : JSON.parse(JSON.stringify(v)) } } } // as CDP returns it: plain JSON
     if (m === 'Input.dispatchMouseEvent') { st.mouse.push(p.type); if (p.type === 'mouseReleased' && mouseWorks) all().find(e => e.at[0] === p.x && e.at[1] === p.y)?.act() }
     if (m === 'Input.dispatchKeyEvent') { st.keys.push([p.type, p.key]); if (p.type === 'keyDown' && p.key === 'Escape') st.open = false }
     return {}
@@ -582,6 +584,9 @@ test('gw12: modelOf reads the picker text split by | or by lines into id/label, 
   assert.deepEqual(modelOf({ modeId: 'x', text: '日々の暮らしをサポート | 4 | Hydrogen', checked: false }), { id: '4-hydrogen', label: '4 Hydrogen', efforts: [], modeId: 'x', checked: false })
   assert.equal(modelOf({ text: '詳細な分析\n4\nNeon' }).id, '4-neon')
   assert.equal(modelOf({ text: 'Auto' }).id, 'auto')
+  // gw13: the live innerText is two lines 'description\n4 Hydrogen'; the localized description never reaches id or label, and a New badge is dropped
+  assert.deepEqual(['日々の暮らしをサポート\n4 Hydrogen', '詳細な分析\n4 Neon\nNew', 'コードと複雑な作業\n4 Carbon\n新機能', 'Daily help\n4 Neon New', '4 Carbon'].map(text => { const m = modelOf({ text }); return [m.id, m.label] }),
+    [['4-hydrogen', '4 Hydrogen'], ['4-neon', '4 Neon'], ['4-carbon', '4 Carbon'], ['4-neon', '4 Neon'], ['4-carbon', '4 Carbon']])
 })
 
 test('gw12: listModels switches to Task, reads the three live models and closes the picker', async () => {
@@ -674,4 +679,25 @@ test('gw12: the driver reads the models in the reserved tab, never a Bot tab', a
   assert.deepEqual(await driver.listModels(), { state: 'done', models: [{ id: '4-neon', label: '4 Neon', efforts: [] }] }); assert.deepEqual(keys, ['gemini-web-models'])
   const out = Object.assign(fakePage([], { login: true }), { listModels: async () => assert.fail('signed out') })
   assert.deepEqual(await createDriver({ acquire: async () => out, store, hubFor: async () => ({}) }).listModels(), { state: 'awaiting_login' })
+})
+
+test('gw13: the picker and the Task switch mount after the input, so listModels and configure wait for them instead of staying in Chat or failing', async () => {
+  const a = await pickerPage({ late: 6 })
+  assert.deepEqual((await a.page.listModels()).map(m => m.id), ['4-hydrogen', '4-neon', '4-carbon']); assert.equal(a.st.task, true, 'Task was switched, not skipped')
+  const b = await pickerPage({ late: 6 }); await b.page.configure({ model: '4-neon' }); assert.equal(b.st.task, true); assert.equal(b.st.selected, '797f3d0293f288ad')
+  // an opened chat (/app/<id>) has no switch: it is not waited for, and the picker is still waited for
+  const c = await pickerPage({ late: 3, noSegment: true, href: 'https://gemini.google.com/app/abc' }); await c.page.configure({}); assert.deepEqual(c.st.mouse, [])
+})
+
+test('gw13: open() on a blank /app waits for the mode picker after the input, but not forever', async () => {
+  const { runInNewContext } = await import('node:vm')
+  const run = async ({ pickerAfter }) => {
+    let looks = 0; const calls = []
+    const document = { readyState: 'complete', querySelectorAll: () => [], querySelector: s => (s.includes('ql-editor') ? {} : s.includes('bard-mode-menu-button') ? (++looks > pickerAfter ? {} : null) : null) }
+    const cdp = { send: async (m, p) => (m === 'Runtime.evaluate' ? { result: { value: JSON.parse(JSON.stringify(await runInNewContext(p.expression, { document, location: { hostname: 'gemini.google.com', href: 'https://gemini.google.com/app' } }))) } } : (calls.push(m), {})) }
+    await createGeminiPage({ cdp, pollMs: 1 }).open(null)
+    return looks
+  }
+  assert.ok(await run({ pickerAfter: 5 }) >= 6, 'returned only once the picker was there')
+  assert.ok(await run({ pickerAfter: 1e9 }) <= 25, 'an account without a picker is held up for a bounded time only')
 })
