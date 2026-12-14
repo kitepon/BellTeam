@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-14T15:24:30Z",
-  "expiresAt": "2026-12-21T15:24:30Z",
+  "publishedAt": "2026-12-14T16:27:18Z",
+  "expiresAt": "2026-12-21T16:27:18Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07",
-      "versionId": "sha256:c3921a4347511bf06c710e6a2402f3c7c4737e448a13d7b5b93e46d24cf4365b",
+      "sourceCommit": "9023af91fd809801d0e45f035ca3d56d9957852d",
+      "versionId": "sha256:09bd1c28e4a56394aeec802a4b10c8493138f396b2408bde382a772171c2c989",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c3921a4347511bf06c710e6a2402f3c7c4737e448a13d7b5b93e46d24cf4365b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:09bd1c28e4a56394aeec802a4b10c8493138f396b2408bde382a772171c2c989"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの返信が二重に表示されなくなります。（開発者向けの本体を含む）"
+        "Gemini Webからログアウトしている時、配送を失敗させず、ログインを待つようになります。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07",
-      "versionId": "sha256:c3921a4347511bf06c710e6a2402f3c7c4737e448a13d7b5b93e46d24cf4365b",
+      "sourceCommit": "9023af91fd809801d0e45f035ca3d56d9957852d",
+      "versionId": "sha256:09bd1c28e4a56394aeec802a4b10c8493138f396b2408bde382a772171c2c989",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c3921a4347511bf06c710e6a2402f3c7c4737e448a13d7b5b93e46d24cf4365b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:09bd1c28e4a56394aeec802a4b10c8493138f396b2408bde382a772171c2c989"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの返信が二重に表示されなくなります。（開発者向けの本体を含む）"
+        "Gemini Webからログアウトしている時、配送を失敗させず、ログインを待つようになります。（開発者向けの本体を含む）"
       ]
     },
     {
