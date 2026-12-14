@@ -3349,12 +3349,14 @@ export class AitermTransport {
   }
 
   // a451 N2/N3: a local Bot whose CLI is not ready waits (BOT_AWAITING_USER, not_started); a ready one clears its notice.
-  requireCli(bot) {
+  // not_installed is remembered by usage, so nothing else asks again: each refused launch fires one recheck, whose change event drains cliWaits (cliChanged).
+  requireCli(bot, recheck = true) {
     const wait = harnessCliWait(this.harnessCli, bot.harness)
     if (!wait) { this.clearCliWait(bot.id); return }
     const held = this.cliWaits.get(bot.id)
     this.cliWaits.set(bot.id, { harness: bot.harness, code: HARNESS_NOT_INSTALLED, action: wait.notice, terminalId: null, at: held?.action === wait.notice ? held.at : new Date().toISOString() })
     if (held?.action !== wait.notice) this.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] })
+    if (recheck && wait.state === 'not_installed') void Promise.resolve().then(() => this.harnessCli.recheck?.(bot.harness)).catch(() => {})
     throw harnessCliRefusal(bot.harness, wait)
   }
 
@@ -3366,7 +3368,7 @@ export class AitermTransport {
   async recheckedCliRefusal(bot) {
     if (typeof this.harnessCli?.recheck !== 'function' || harnessCliWait(this.harnessCli, bot.harness)) return null
     try { await this.harnessCli.recheck(bot.harness) } catch { return null }
-    try { this.requireCli(bot) } catch (refusal) { return refusal }
+    try { this.requireCli(bot, false) } catch (refusal) { return refusal }
     return null
   }
 

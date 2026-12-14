@@ -110,6 +110,21 @@ test('N5: not started with no cause while usage says installed: one recheck, the
   assert.match(transport.seatLaunch('bot-a').action, /Claudeがまだ入っていません/u)
 })
 
+test('N2 recheck: a refused launch while not_installed fires one recheck, whose change drains the wait', async () => {
+  const bot = { id: 'bot-a', session: 'bot-a', harness: 'claude', project: '/x' }
+  const cli = window('not_installed')
+  let rechecked = 0
+  cli.recheck = async () => { rechecked++; cli.state('installed'); cli.fire('claude') }
+  const transport = new AitermTransport({ client: { call: async () => { throw new Error('no') } }, harnessCli: cli, resolveBot: () => bot })
+  assert.throws(() => transport.requireCli(bot), { code: 'BOT_AWAITING_USER' })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(rechecked, 1)
+  assert.equal(transport.seatLaunch('bot-a'), null)
+  cli.recheck = () => { throw new Error('sync') }
+  cli.state('not_installed')
+  assert.throws(() => transport.requireCli(bot), { code: 'BOT_AWAITING_USER' })
+})
+
 test('N6: the model catalog answers a plain notice for a CLI that is not installed, without calling Aiterm', async () => {
   let called = false
   const catalog = new LiveModelCatalog({ client: () => { called = true; throw new Error('no') }, harnessCli: () => window('not_installed') })
