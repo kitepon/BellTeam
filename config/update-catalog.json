@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-14T02:13:27Z",
-  "expiresAt": "2026-12-21T02:13:27Z",
+  "publishedAt": "2026-12-14T04:44:30Z",
+  "expiresAt": "2026-12-21T04:44:30Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "3f3ee44fcf89c169d0d01b8d71208286e6e5362c",
-      "versionId": "b14d6b6f5fcdd70a84550af53af89e66980a1a40b8d86341a4a2cdb801a3d2dc",
+      "sourceCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb",
+      "versionId": "2726f6c5a05d22278c02a5a7dc0aa3ea207361a655af3941615ec48079fb3e74",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T124351Z/execution-3f3ee44fcf89c169d0d01b8d71208286e6e5362c-linux-amd64.tar.gz",
-          "bytes": 4085176,
-          "sha256": "b14d6b6f5fcdd70a84550af53af89e66980a1a40b8d86341a4a2cdb801a3d2dc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T042330Z/execution-9cb7206fcdd40b9631eba0651707d358b38b49fb-linux-amd64.tar.gz",
+          "bytes": 4085682,
+          "sha256": "2726f6c5a05d22278c02a5a7dc0aa3ea207361a655af3941615ec48079fb3e74"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T124351Z/execution-3f3ee44fcf89c169d0d01b8d71208286e6e5362c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11061,
-          "sha256": "c5c218e99e850dc2037348b805ff3554de7042539141a3fb80ccf21a2d5e9495"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T042330Z/execution-9cb7206fcdd40b9631eba0651707d358b38b49fb-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11030,
+          "sha256": "b8c007fa410a1580a0296953d6c8f35d3aeac3a0b0a7f1a5424032b5bb15fb3d"
         },
-        "signerCommit": "3f3ee44fcf89c169d0d01b8d71208286e6e5362c"
+        "signerCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "開発者向けの本体にだけ、Gemini Web 席の実行口をつなぎます。"
+        "席の承認の扱いが、どのCLIの席でも同じになります。Gemini Web の席が、画面のモデル一覧から選んだモデルと実行モードで動きます（開発者向け）。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "3f3ee44fcf89c169d0d01b8d71208286e6e5362c",
-      "versionId": "25bde53bbd3fd024ce7790ddcfa84b2d305356f18a37f7abb15072a554efca15",
+      "sourceCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb",
+      "versionId": "82d1c568c10dbc5b4eda3519e7cb9429ccbf5f27af0764bee5021a6590af981d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T124351Z/execution-3f3ee44fcf89c169d0d01b8d71208286e6e5362c-linux-arm64.tar.gz",
-          "bytes": 4085176,
-          "sha256": "25bde53bbd3fd024ce7790ddcfa84b2d305356f18a37f7abb15072a554efca15"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T042330Z/execution-9cb7206fcdd40b9631eba0651707d358b38b49fb-linux-arm64.tar.gz",
+          "bytes": 4085682,
+          "sha256": "82d1c568c10dbc5b4eda3519e7cb9429ccbf5f27af0764bee5021a6590af981d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T124351Z/execution-3f3ee44fcf89c169d0d01b8d71208286e6e5362c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11034,
-          "sha256": "9454e415c5d576dd698879be5d894687409a3f4e7258b2fc799e9d520e38eb39"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T042330Z/execution-9cb7206fcdd40b9631eba0651707d358b38b49fb-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11077,
+          "sha256": "029ec7d059ad27b444e93e0e970033853fd9f3730d3fee52ea891ae90c0d1ac9"
         },
-        "signerCommit": "3f3ee44fcf89c169d0d01b8d71208286e6e5362c"
+        "signerCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "開発者向けの本体にだけ、Gemini Web 席の実行口をつなぎます。"
+        "席の承認の扱いが、どのCLIの席でも同じになります。Gemini Web の席が、画面のモデル一覧から選んだモデルと実行モードで動きます（開発者向け）。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
-      "versionId": "sha256:457b50847a371b70a39e8b0a9f61ad10d58c1cd5cd3ad03614294d2f1860330b",
+      "sourceCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb",
+      "versionId": "sha256:a1aca1f012d43d9affcfbe647a2faa7d4b29307909048373bf4e9908da906997",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:457b50847a371b70a39e8b0a9f61ad10d58c1cd5cd3ad03614294d2f1860330b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a1aca1f012d43d9affcfbe647a2faa7d4b29307909048373bf4e9908da906997"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席にも、原因が書かれていないバグ工程の編集止めが効くようになります。本体の入れ替え中にコンテナの更新役が自分を再起動して接続が切れても、不具合として記録しなくなります。（開発者向けの本体を含む）"
+        "Gemini Web で実際のモデル一覧と Task モードを選べるようになります（開発者向けの本体）。画面内ブラウザが、通信が黙って切れても同じ接続で戻ります。Lattice への書き込みが遅れても、失敗として記録しません。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
-      "versionId": "sha256:457b50847a371b70a39e8b0a9f61ad10d58c1cd5cd3ad03614294d2f1860330b",
+      "sourceCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb",
+      "versionId": "sha256:a1aca1f012d43d9affcfbe647a2faa7d4b29307909048373bf4e9908da906997",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:457b50847a371b70a39e8b0a9f61ad10d58c1cd5cd3ad03614294d2f1860330b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a1aca1f012d43d9affcfbe647a2faa7d4b29307909048373bf4e9908da906997"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席にも、原因が書かれていないバグ工程の編集止めが効くようになります。本体の入れ替え中にコンテナの更新役が自分を再起動して接続が切れても、不具合として記録しなくなります。（開発者向けの本体を含む）"
+        "Gemini Web で実際のモデル一覧と Task モードを選べるようになります（開発者向けの本体）。画面内ブラウザが、通信が黙って切れても同じ接続で戻ります。Lattice への書き込みが遅れても、失敗として記録しません。"
       ]
     },
     {
