@@ -333,7 +333,7 @@ baseTest('mechanical gates through the wrapper: gh pr list is recorded per sessi
 baseTest('PR gates: create needs testgate verify-tree, merge needs green CI (3 s, fail-closed, young-PR race); only on seats with testgate', async () => {
   const { prCommandIssue, mcpPrIssue } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
   const NOW = Date.parse('2026-12-14T00:00:00Z'), old = '2026-12-13T00:00:00Z', young = '2026-12-13T23:59:55Z'
-  const view = (checks, created = old, commit = old) => JSON.stringify({ statusCheckRollup: checks, createdAt: created, commits: [{ committedDate: commit }] })
+  const view = (checks, created = old, commit = old, isDraft = false) => JSON.stringify({ statusCheckRollup: checks, createdAt: created, commits: [{ committedDate: commit }], isDraft })
   const ok = { __typename: 'CheckRun', name: 'ci', status: 'COMPLETED', conclusion: 'SUCCESS' }
   const mk = ({ tg = 0, tgOut = '{"ok":true}', gh = view([ok]), ghStatus = 0, installed = true } = {}) => {
     const calls = []
@@ -348,8 +348,16 @@ baseTest('PR gates: create needs testgate verify-tree, merge needs green CI (3 s
   assert.match(prCommandIssue('gh -R a/b pr create', '/r', mk({ tg: 1, tgOut: bad })), /pr-create-test-evidence/)
   for (const o of [{ tg: 1, tgOut: '{"ok":false,"reason":"tree_id_unresolvable"}' }, { tg: null, tgOut: '' }, { tg: 2, tgOut: 'crash' }, { installed: false, tg: 1, tgOut: bad }]) assert.equal(prCommandIssue('gh pr create', '/r', mk(o)), null) // cannot judge / not a seat
   for (const c of ['gh pr view 1', 'echo "gh pr create"', 'git commit -m "gh pr merge 1"']) { io = mk({ tg: 1, tgOut: bad, ghStatus: 1 }); assert.equal(prCommandIssue(c, '/r', io), null, c); assert.equal(io.calls.length, 0, c) }
+  // draft: created without verify-tree, never merged
+  for (const c of ['gh pr create --draft --fill', 'gh pr create -d -t x', 'gh pr create --fill --draft=true', 'gh -R a/b pr create --title "t" -d']) { io = mk({ tg: 1, tgOut: bad }); assert.equal(prCommandIssue(c, '/r', io), null, c); assert.equal(io.calls.length, 0, c) }
+  for (const c of ['gh pr create --fill', 'gh pr create -t -d', 'gh pr create --draft=false']) assert.match(prCommandIssue(c, '/r', mk({ tg: 1, tgOut: bad })), /pr-create-test-evidence/, c) // -d as a title value, or draft off, is not a draft
+  assert.equal(mcpPrIssue('mcp__github__create_pull_request', { owner: 'a', repo: 'b', draft: true }, '/r', io = mk({ tg: 1, tgOut: bad })), null); assert.equal(io.calls.length, 0)
+  assert.match(mcpPrIssue('mcp__github__create_pull_request', { owner: 'a', repo: 'b', draft: false }, '/r', mk({ tg: 1, tgOut: bad })), /pr-create-test-evidence/)
+  for (const c of ['gh pr merge 3', 'gh api -X PUT repos/a/b/pulls/3/merge -f merge_method=squash']) assert.match(prCommandIssue(c, '/r', mk({ gh: view([ok], old, old, true) })), /\[pr-merge-draft\].*gh pr ready/, c)
+  assert.match(mcpPrIssue('mcp__github__merge_pull_request', { owner: 'a', repo: 'b', pullNumber: 3 }, '/r', mk({ gh: view([ok], old, old, true) })), /pr-merge-draft/)
+  assert.equal(prCommandIssue('gh pr merge 3 --auto', '/r', mk({ gh: view([ok], old, old, true) })), null) // --auto stays with GitHub, which itself refuses a draft
   // merge
-  io = mk(); assert.equal(prCommandIssue('gh pr merge 12 --squash -R a/b', '/r', io), null); assert.deepEqual(io.calls[0].slice(0, 2), ['gh', ['pr', 'view', '12', '-R', 'a/b', '--json', 'statusCheckRollup,createdAt,commits']]); assert.equal(io.calls[0][2].timeout, 3000)
+  io = mk(); assert.equal(prCommandIssue('gh pr merge 12 --squash -R a/b', '/r', io), null); assert.deepEqual(io.calls[0].slice(0, 2), ['gh', ['pr', 'view', '12', '-R', 'a/b', '--json', 'statusCheckRollup,createdAt,commits,isDraft']]); assert.equal(io.calls[0][2].timeout, 3000)
   assert.equal(prCommandIssue('gh pr merge --squash --delete-branch', '/r', io = mk()), null); assert.deepEqual(io.calls[0][1].slice(0, 2), ['pr', 'view']); assert.equal(io.calls[0][1][2], '--json') // no selector: current branch
   const red = [ok, { __typename: 'CheckRun', name: 'build', status: 'COMPLETED', conclusion: 'FAILURE' }]
   assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view(red) })), /\[pr-merge-green-ci\].*1 of 2.*build=FAILURE.*template\.kind="ci"/)
@@ -387,4 +395,40 @@ baseTest('PR gates through the wrapper: stub testgate and gh deny create/merge f
   assert.match(run({ tool_name: 'mcp__github__create_pull_request', tool_input: { owner: 'a', repo: 'b' } }, on).stdout, /deny.*pr-create-test-evidence/)
   assert.equal(run({ tool_name: 'Bash', tool_input: { command: 'gh pr list' } }, on).stdout, '')
   if (!existsSync('/srv/bellteam/shared/tools/testgate/current/bin/testgate.mjs')) assert.equal(run({ tool_name: 'Bash', tool_input: { command: 'gh pr merge 5' } }, {}).stdout, '') // no testgate: no gate
+})
+
+baseTest('bug-cause lock: product-code edits are denied while a kind:bug task has no cause; reads, tests and docs stay open; absent/foreign ledger is no lock', async () => {
+  const { bugLockIssue, bugLockCommandIssue, activeBugLocks } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
+  const ledger = (o) => JSON.stringify({ schema: 'bellteam.bug-cause-lock.v1', botId: 'bot-x', locks: [{ project: 'bellteam', plan: 'p1', task: 't9' }], ...o })
+  const io = (text, project = '/srv/bellteam/bots/bot-x') => ({ env: { BELLTEAM_PROJECT: project }, readFileSync: (p) => { assert.equal(p, join(project, '.bellteam', 'bug-cause-lock.json')); if (text === null) throw new Error('ENOENT'); return text } })
+  const on = io(ledger({}))
+  for (const f of ['/r/src/a.mjs', '/r/integrations/x/bin/y.ts', 'C:\\r\\src\\a.cs', '/r/src/x.sh']) assert.match(bugLockIssue(f, on), /\[bug-cause-lock\] p1\/t9.*lattice todo cause --plan p1 --task t9 --cause ".*--mitigation .*--followup/, f)
+  for (const f of ['/r/docs/a.mjs', '/r/README.md', '/r/notes.md', '/r/test/a.test.mjs', '/r/src/a.test.ts', '/r/src/a.spec.js', '/r/tests/x.py', '/r/package.json', '/r/src/__tests__/a.js']) assert.equal(bugLockIssue(f, on), null, f)
+  assert.match(bugLockCommandIssue('echo x > /r/src/a.mjs', on), /bug-cause-lock/); assert.match(bugLockCommandIssue('cat y >> src/a.ts; ls', on), /bug-cause-lock/)
+  assert.match(bugLockCommandIssue('echo x | tee src/a.py', on), /bug-cause-lock/); assert.match(bugLockCommandIssue('sed -i s/a/b/ src/a.go', on), /bug-cause-lock/); assert.match(bugLockCommandIssue('bash -c "echo x>src/a.rs"', on), /bug-cause-lock/)
+  for (const c of ['cat src/a.mjs', 'grep -n a src/a.mjs', 'node --test test/a.test.mjs', 'echo x > /tmp/probe.txt', 'echo x > docs/a.md', 'sed -n 1,5p src/a.mjs', 'echo x > test/a.test.mjs', 'ls 2>&1', 'echo "a > b" ', 'git status']) assert.equal(bugLockCommandIssue(c, on), null, c)
+  // no lock: file absent, corrupt, other schema, another seat's ledger, empty locks, no BELLTEAM_PROJECT
+  for (const o of [io(null), io('not json'), io(ledger({ schema: 'other' })), io(ledger({ botId: 'bot-y' })), io(ledger({ locks: [] })), io(ledger({ locks: 'x' })), { env: {}, readFileSync: () => { throw new Error('unreachable') } }]) { assert.deepEqual(activeBugLocks(o), []); assert.equal(bugLockIssue('/r/src/a.mjs', o), null); assert.equal(bugLockCommandIssue('echo x > src/a.mjs', o), null) }
+  assert.equal(activeBugLocks(io(ledger({ locks: [{ plan: 'p', task: 't' }, { plan: 1 }] }))).length, 1)
+})
+
+baseTest('bug-cause lock through the wrapper for every harness shape: code edit and shell write denied, docs and reads allowed, cleared ledger lifts it', () => {
+  const proj = join(work, 'bots', 'bot-lock'); mkdirSync(join(proj, '.bellteam'), { recursive: true })
+  const led = join(proj, '.bellteam', 'bug-cause-lock.json')
+  const set = (locks) => writeFileSync(led, JSON.stringify({ schema: 'bellteam.bug-cause-lock.v1', botId: 'bot-lock', locks }))
+  const run = (h, p) => spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', h], { cwd: plainDir, encoding: 'utf8', input: JSON.stringify(p), env: { ...process.env, BELLTEAM_PROJECT: proj, BELLTEAM_RATCHET_BIN: '/nonexistent' } })
+  const denied = (r) => { const o = JSON.parse(r.stdout || '{}'); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' && r.stdout.includes('bug-cause-lock') && r.stdout.includes('lattice todo cause') }
+  const f = '/srv/x/src/a.mjs', d = '/srv/x/docs/a.md'
+  const shapes = {
+    claude: [{ session_id: 'l', cwd: plainDir, tool_name: 'Edit', tool_input: { file_path: f } }, { session_id: 'l', cwd: plainDir, tool_name: 'Write', tool_input: { file_path: d } }, { session_id: 'l', cwd: plainDir, tool_name: 'Bash', tool_input: { command: 'echo x > ' + f } }],
+    codex: [{ session_id: 'l', cwd: plainDir, tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Update File: ' + f + '\n@@\n a\n+b\n*** End Patch' } }, { session_id: 'l', cwd: plainDir, tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Update File: ' + d + '\n@@\n a\n+b\n*** End Patch' } }, { session_id: 'l', cwd: plainDir, tool_name: 'Bash', tool_input: { command: 'sed -i s/a/b/ ' + f } }],
+    cursor: [{ conversation_id: 'l', session_id: 'l', tool_name: 'StrReplace', tool_input: { path: f } }, { conversation_id: 'l', session_id: 'l', tool_name: 'Write', tool_input: { path: d } }, { conversation_id: 'l', session_id: 'l', cwd: plainDir, tool_name: 'Shell', tool_input: { command: 'echo x >> ' + f } }],
+    antigravity: [{ conversationId: 'l', cwd: plainDir, hookEventName: 'PreToolUse', toolCall: { name: 'edit_file', args: { Path: f } } }, { conversationId: 'l', cwd: plainDir, hookEventName: 'PreToolUse', toolCall: { name: 'write_file', args: { Path: d } } }, { conversationId: 'l', cwd: plainDir, hookEventName: 'PreToolUse', toolCall: { name: 'run_command', args: { CommandLine: 'echo x > ' + f } } }],
+  }
+  for (const [h, [edit, doc, sh]] of Object.entries(shapes)) {
+    set([{ project: 'bellteam', plan: 'pl', task: 'tk' }])
+    assert.ok(denied(run(h, edit)), h + ': code edit'); assert.ok(denied(run(h, sh)), h + ': shell write'); assert.doesNotMatch(run(h, doc).stdout, /bug-cause-lock/, h + ': docs')
+    assert.match(run(h, edit).stdout, /--plan pl --task tk/)
+    set([]); assert.doesNotMatch(run(h, edit).stdout, /bug-cause-lock/, h + ': unlocked'); assert.doesNotMatch(run(h, sh).stdout, /bug-cause-lock/, h + ': unlocked shell')
+  }
 })

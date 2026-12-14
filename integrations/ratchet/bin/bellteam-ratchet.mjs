@@ -217,6 +217,9 @@ const testgatePath = (io) => [process.env.BELLTEAM_TESTGATE, '/srv/bellteam/shar
 const defaultRun = (file, args, opts) => { const r = spawnSync(file, args, { encoding: 'utf8', ...opts }); return { status: r.status, stdout: r.stdout ?? '', error: r.error } }
 const prIo = { existsSync, run: defaultRun, now: () => Date.now() }
 const GREEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED'])
+// a draft cannot be merged (mergeIssue denies it), so creating one skips the local test evidence that cross-OS CI still has to produce
+const CREATE_VALUE = new Set(['-t', '--title', '-b', '--body', '-F', '--body-file', '-B', '--base', '-H', '--head', '-a', '--assignee', '-l', '--label', '-m', '--milestone', '-p', '--project', '-r', '--reviewer', '-T', '--template', '-R', '--repo'])
+const isDraftCreate = (rest) => { for (let k = 0; k < rest.length; k++) { if (CREATE_VALUE.has(rest[k])) k++; else if (rest[k] === '--draft' || rest[k] === '-d' || /^--draft=(true|1)$/.test(rest[k])) return true } return false }
 const VALUE_FLAGS = new Set(['-R', '--repo', '-b', '--body', '-F', '--body-file', '-t', '--subject', '-A', '--author-email', '--match-head-commit'])
 function verifyTree(dir, io) {
   const tg = testgatePath(io)
@@ -230,9 +233,10 @@ function verifyTree(dir, io) {
 function mergeIssue(repo, num, dir, io) {
   if (!testgatePath(io)) return null
   const fail = (why) => 'bellteam: [pr-merge-green-ci] ' + why + ' Wait for green CI with set_schedule (template.kind="ci", or a command schedule with notify="result") and end the turn; gh pr merge --auto also waits for checks.'
-  const r = io.run('gh', ['pr', 'view', ...(num ? [String(num)] : []), ...(repo ? ['-R', repo] : []), '--json', 'statusCheckRollup,createdAt,commits'], { cwd: dir, timeout: 3000 })
+  const r = io.run('gh', ['pr', 'view', ...(num ? [String(num)] : []), ...(repo ? ['-R', repo] : []), '--json', 'statusCheckRollup,createdAt,commits,isDraft'], { cwd: dir, timeout: 3000 })
   let j = null; try { j = JSON.parse(r.stdout) } catch {}
   if (r.error || r.status !== 0 || !j) return fail('The CI state could not be read in 3 s (' + (r.error?.code ?? 'gh exit ' + r.status) + '), so the merge is held.')
+  if (j.isDraft === true) return 'bellteam: [pr-merge-draft] This PR is a draft, and a draft is not merged. Mark it ready with gh pr ready once the cross-OS CI is green, then retry the merge.'
   const checks = j.statusCheckRollup ?? []
   const head = Math.max(Date.parse(j.createdAt) || 0, ...(j.commits ?? []).map((c) => Date.parse(c.committedDate) || 0))
   if (!checks.length && io.now() - head < 15000) return fail('This PR or its head is under 15 s old and shows no checks yet (they may not have registered).')
@@ -249,7 +253,7 @@ export function prCommandIssue(command, cwd, io = prIo) {
     if (w[0] === 'cd' && w[1]) { where = pth.resolve(where, w[1]); continue }
     if (w[0] !== 'gh') continue
     let j = 1, repo; while (w[j]?.startsWith('-')) { if ((w[j] === '-R' || w[j] === '--repo') && w[j + 1]) repo = w[j + 1]; j += 2 }
-    if (w[j] === 'pr' && w[j + 1] === 'create') { const why = verifyTree(where, io); if (why) return why }
+    if (w[j] === 'pr' && w[j + 1] === 'create') { if (isDraftCreate(w.slice(j + 2))) continue; const why = verifyTree(where, io); if (why) return why }
     else if (w[j] === 'pr' && w[j + 1] === 'merge') {
       let num; const rest = w.slice(j + 2)
       for (let k = 0; k < rest.length; k++) {
@@ -273,9 +277,42 @@ export function mcpPrIssue(tool, args, cwd, io = prIo) {
   const kind = /(?:^|[_.:\/-])(create|merge)_pull_request$/i.exec(String(tool ?? ''))?.[1]?.toLowerCase()
   if (!kind) return null
   // shortcut: create verifies the hook's cwd tree, not the MCP call's owner/repo; upgrade if an MCP create is ever aimed at a different clone
-  if (kind === 'create') return verifyTree(cwd || '.', io)
+  if (kind === 'create') return args?.draft === true ? null : verifyTree(cwd || '.', io)
   const num = args?.pullNumber ?? args?.pull_number ?? args?.number
   return mergeIssue(args?.owner && args?.repo ? args.owner + '/' + args.repo : undefined, num, cwd || '.', io)
+}
+
+// Bug cause lock: Lattice (src/lattice) writes <BELLTEAM_PROJECT>/.bellteam/bug-cause-lock.json; Ratchet only reads it (no network). Absent, corrupt or foreign means no lock.
+const lockIo = { readFileSync, env: process.env }
+export function activeBugLocks(io = lockIo) {
+  const proj = io.env.BELLTEAM_PROJECT; if (!proj) return []
+  try {
+    const j = JSON.parse(io.readFileSync(join(proj, '.bellteam', 'bug-cause-lock.json'), 'utf8'))
+    if (j.schema !== 'bellteam.bug-cause-lock.v1' || j.botId !== proj.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || !Array.isArray(j.locks)) return []
+    return j.locks.filter((l) => typeof l?.plan === 'string' && typeof l?.task === 'string')
+  } catch { return [] }
+}
+const OPEN_FILE = /(^|[\\/])(docs|tests?|__tests__)[\\/]|\.(test|spec)\.[^\\/.]+$/ // docs, tests and probes stay editable
+const lockDeny = (locks) => 'bellteam: [bug-cause-lock] ' + locks.map((l) => l.plan + '/' + l.task).join(', ') + ' is a kind:"bug" task with no recorded cause, so product code is locked (reads, probes, tests and docs stay open). Record the upstream mechanism with primary evidence, then edit: lattice todo cause --plan ' + locks[0].plan + ' --task ' + locks[0].task + ' --cause "<upstream mechanism & primary evidence>" (emergency: --mitigation "<stopgap>" --followup "<plan/task>"), via the bellteam MCP lattice tool; repeat for each locked task.'
+export function bugLockIssue(file, io = lockIo) {
+  if (typeof file !== 'string' || !CODE.test(file) || OPEN_FILE.test(file)) return null
+  const locks = activeBugLocks(io)
+  return locks.length ? lockDeny(locks) : null
+}
+// shell writes: > / >> targets, tee, sed -i, perl -pi. shortcut: git apply, patch and script-made writes are not seen; upgrade if a locked seat is seen writing code that way.
+export function bugLockCommandIssue(command, io = lockIo) {
+  if (typeof command !== 'string' || !/>|\btee\b|\b(sed|perl)\b/.test(command)) return null
+  const locks = activeBugLocks(io); if (!locks.length) return null
+  for (const seg of unwrap(command).split(/[;&|\n]+/)) {
+    const w = words(seg.trim()), t = []
+    for (let k = 0; k < w.length; k++) {
+      const m = /\s/.test(w[k]) ? null : /^[^>]*>>?(?!&)(.*)$/.exec(w[k]) // a quoted word with spaces is text; 2>&1 is not a file
+      if (m) { const x = m[1] || w[k + 1]; if (x) t.push(x) }
+      else if (w[k] === 'tee' || ((w[k] === 'sed' || w[k] === 'perl') && w.slice(k + 1).some((a) => /^-[a-zA-Z]*i/.test(a)))) t.push(...w.slice(k + 1).filter((a) => !a.startsWith('-')))
+    }
+    if (t.some((f) => CODE.test(f) && !OPEN_FILE.test(f))) return lockDeny(locks)
+  }
+  return null
 }
 
 export function pollLoop(command) {
@@ -301,6 +338,7 @@ function main() {
       noteReads(sid, files.join('\n')) // editing a README counts as reading it
       let readable = false; try { readable = !!transcript && readFileSync(transcript, 'utf8') !== null } catch {}
       const readCheck = (id, readme) => (!sid && !readable) || readNoted(sid, id) || (!!transcript && transcriptHas(transcript, readme)) // nothing to judge by: let it through
+      for (const f of files) { const why = bugLockIssue(f); if (why) { process.stdout.write(denyJson(harness, why)); return } }
       for (const f of files) {
         const why = diagramIssue(f, readCheck)
         if (why) { process.stdout.write(denyJson(harness, `bellteam: [diagram-first] ${why}. Read the owner module's docs/architecture/modules/<id>/README.md (or list the file in a module.json source) before editing code.`)); break }
@@ -324,7 +362,7 @@ function main() {
   const nativeDeny = (() => { try { const o = JSON.parse(out); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' } catch { return false } })()
   const here0 = cwd ?? process.cwd()
   const gate = nativeDeny ? null : (commandIssue(cmd, here0, () => !sid || readNoted(sid, 'gh-pr-list')) // no session id: nothing to judge the sweep by
-    ?? (cmd ? prCommandIssue(cmd, here0) : mcpPrIssue(tool, margs, here0)))
+    ?? (cmd ? (bugLockCommandIssue(cmd) ?? prCommandIssue(cmd, here0)) : mcpPrIssue(tool, margs, here0)))
   if (gate) out = denyJson(harness, gate) // a gate denial beats a native warning; a native denial is kept
   else if (!out || bareAllow(out)) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
     if (shellSyntaxIssue(cmd, tool)) out = denyJson(harness, SYNTAX_DENY)

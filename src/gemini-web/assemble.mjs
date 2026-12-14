@@ -1,4 +1,5 @@
 // Assembly: the one place the real backends meet the driver (README §2). execution (Kilo) receives the port this returns.
+import { readFileSync } from 'node:fs'
 import { createDriver } from './driver.mjs'
 import { createGeminiPage } from './gemini-page.mjs'
 import { createMcpBackend } from './mcp-backend.mjs'
@@ -15,10 +16,13 @@ const RATCHET = '/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet
 const loadRatchet = () => import(RATCHET).catch(() => ({}))
 
 // Binds the Ratchet hook functions to one seat: its session id is the botId, so the read and `gh pr list` ledger is per seat.
-export function bindRatchet(r, botId) {
+// project = the seat's project root: the kind:"bug" cause lock (<project>/.bellteam/bug-cause-lock.json) is read from there, not from this process's own env.
+export function bindRatchet(r, botId, project) {
+  const lockIo = project ? { readFileSync, env: { BELLTEAM_PROJECT: project } } : undefined
   return {
+    bugLockIssue: r.bugLockIssue && lockIo ? file => r.bugLockIssue(file, lockIo) : undefined,
     diagramIssue: r.diagramIssue ? file => r.diagramIssue(file, id => (r.readNoted ? r.readNoted(botId, id) : true)) : undefined,
-    commandIssue: r.commandIssue || r.prCommandIssue ? (command, cwd) => r.commandIssue?.(command, cwd, () => r.readNoted?.(botId, 'gh-pr-list') ?? false) ?? r.prCommandIssue?.(command, cwd) ?? null : undefined,
+    commandIssue: r.commandIssue || r.prCommandIssue || (r.bugLockCommandIssue && lockIo) ? (command, cwd) => (lockIo ? r.bugLockCommandIssue?.(command, lockIo) : null) ?? r.commandIssue?.(command, cwd, () => r.readNoted?.(botId, 'gh-pr-list') ?? false) ?? r.prCommandIssue?.(command, cwd) ?? null : undefined,
     noteCommand: r.noteCommand ? command => r.noteCommand(botId, command) : undefined,
     noteRead: r.noteReads ? text => r.noteReads(botId, text) : undefined,
   }
@@ -40,7 +44,7 @@ export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, int
     await Promise.all(mcps.map(backend => backend.init()))
     // A user tool that cannot start is left out; the seat keeps every other tool.
     const users = (await Promise.all((await Promise.resolve().then(() => userTools({ run: runFor(botId), project: projectRoot(botId) })).catch(() => [])).map(backend => backend.init().then(() => backend, () => null)))).filter(Boolean)
-    const fs = createSeatFs({ cwd: projectRoot(botId), mode, run: (command, args, options) => runFor(botId)(command, args, { ...options, signal: options?.signal ? AbortSignal.any([signal, options.signal]) : signal }), ...bindRatchet({ ...(await ratchet()), ...(diagramIssue ? { diagramIssue: (file, check) => diagramIssue(file, check) } : {}) }, botId) })
+    const fs = createSeatFs({ cwd: projectRoot(botId), mode, run: (command, args, options) => runFor(botId)(command, args, { ...options, signal: options?.signal ? AbortSignal.any([signal, options.signal]) : signal }), ...bindRatchet({ ...(await ratchet()), ...(diagramIssue ? { diagramIssue: (file, check) => diagramIssue(file, check) } : {}) }, botId, projectRoot(botId)) })
     return { hub: createToolHub([...mcps, ...users, fsBackend(fs)]), close: async () => { await Promise.all([...mcps, ...users].map(backend => backend.close?.())) } }
   }
   const driver = createDriver({
