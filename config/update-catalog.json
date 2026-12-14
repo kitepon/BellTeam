@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-14T04:44:30Z",
-  "expiresAt": "2026-12-21T04:44:30Z",
+  "publishedAt": "2026-12-14T05:34:47Z",
+  "expiresAt": "2026-12-21T05:34:47Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb",
-      "versionId": "sha256:a1aca1f012d43d9affcfbe647a2faa7d4b29307909048373bf4e9908da906997",
+      "sourceCommit": "25b1eb612584ffeb00626fe81a886381be485949",
+      "versionId": "sha256:305023863860eae50282d04caf463ebcd752b2f02295e0ab4c02a148ec2929de",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a1aca1f012d43d9affcfbe647a2faa7d4b29307909048373bf4e9908da906997"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:305023863860eae50282d04caf463ebcd752b2f02295e0ab4c02a148ec2929de"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web で実際のモデル一覧と Task モードを選べるようになります（開発者向けの本体）。画面内ブラウザが、通信が黙って切れても同じ接続で戻ります。Lattice への書き込みが遅れても、失敗として記録しません。"
+        "Gemini Web のモデル一覧が、Task モードの表示を待ってから読まれ、モデル名に説明文が混ざらなくなります（開発者向けの本体）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb",
-      "versionId": "sha256:a1aca1f012d43d9affcfbe647a2faa7d4b29307909048373bf4e9908da906997",
+      "sourceCommit": "25b1eb612584ffeb00626fe81a886381be485949",
+      "versionId": "sha256:305023863860eae50282d04caf463ebcd752b2f02295e0ab4c02a148ec2929de",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a1aca1f012d43d9affcfbe647a2faa7d4b29307909048373bf4e9908da906997"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:305023863860eae50282d04caf463ebcd752b2f02295e0ab4c02a148ec2929de"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web で実際のモデル一覧と Task モードを選べるようになります（開発者向けの本体）。画面内ブラウザが、通信が黙って切れても同じ接続で戻ります。Lattice への書き込みが遅れても、失敗として記録しません。"
+        "Gemini Web のモデル一覧が、Task モードの表示を待ってから読まれ、モデル名に説明文が混ざらなくなります（開発者向けの本体）。"
       ]
     },
     {
