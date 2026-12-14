@@ -1,5 +1,7 @@
 // SeatToolHub (README §3, §5): one catalog over the seat's tool backends.
 // A backend is { names(), call(tool, args), describe?() -> [{ name, description, inputSchema }] }.
+import { SEAT_FS_MUTATING } from './seat-fs.mjs'
+
 export const NEW_CHAT = Symbol.for('gemini-web.new_chat')
 
 export function createToolHub(backends) {
@@ -26,4 +28,4 @@ export function createToolHub(backends) {
   }
 }
 
-export const fsBackend = fs => ({ names: () => fs.names, call: (tool, args) => fs.call(tool, args), describe: () => fs.describe(), readOnly: tool => tool !== 'bash' })
+export const fsBackend = fs => ({ names: () => fs.names, call: (tool, args) => fs.call(tool, args), describe: () => fs.describe(), readOnly: tool => !SEAT_FS_MUTATING.includes(tool) })

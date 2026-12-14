@@ -701,3 +701,60 @@ test('gw13: open() on a blank /app waits for the mode picker after the input, bu
   assert.ok(await run({ pickerAfter: 5 }) >= 6, 'returned only once the picker was there')
   assert.ok(await run({ pickerAfter: 1e9 }) <= 25, 'an account without a picker is held up for a bounded time only')
 })
+
+test('gw14: write_file creates (with parents) and overwrites as the seat runner, edit_file replaces exactly one place', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw14-'))
+  const reads = []
+  const fs = createSeatFs({ cwd: dir, run: localRun, noteRead: t => reads.push(t) })
+  assert.match(await fs.call('write_file', { path: 'a/b/c.txt', content: 'one\ntwo\n' }), /wrote .*a\/b\/c\.txt \(8 chars\)/u)
+  assert.equal(await fs.call('read_file', { path: 'a/b/c.txt', start: 1, end: 1 }), '1\tone')
+  await fs.call('write_file', { path: join(dir, 'a/b/c.txt'), content: 'x' }); assert.equal(await fs.call('read_file', { path: 'a/b/c.txt' }), '1\tx')
+  await fs.call('write_file', { path: 'm.txt', content: 'alpha beta\ngamma\n' })
+  assert.match(await fs.call('edit_file', { path: 'm.txt', old_text: 'beta', new_text: 'BETA' }), /edited/u)
+  assert.equal(await fs.call('read_file', { path: 'm.txt' }), '1\talpha BETA\n2\tgamma\n3\t')
+  assert.match(await fs.call('edit_file', { path: 'm.txt', old_text: 'nope', new_text: 'x' }), /matches 0 places.*nothing was written/u)
+  await fs.call('write_file', { path: 'd.txt', content: 'x x' })
+  assert.match(await fs.call('edit_file', { path: 'd.txt', old_text: 'x', new_text: 'y' }), /matches 2 places.*nothing was written/u)
+  assert.equal(await fs.call('read_file', { path: 'd.txt' }), '1\tx x')
+  await assert.rejects(fs.call('edit_file', { path: 'd.txt', old_text: '', new_text: 'y' }), /SEATFS_EDIT_ARGS_REQUIRED/u)
+  await assert.rejects(fs.call('write_file', { path: 'd.txt' }), /SEATFS_CONTENT_REQUIRED/u)
+  assert.ok(reads.every(t => !t.includes('alpha')), 'the written text is not noted as a read')
+})
+
+test('gw14: write_file and edit_file run diagramIssue and bugLockIssue first and write nothing when either answers', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw14-'))
+  const seen = []
+  const mkfs = over => createSeatFs({ cwd: dir, run: localRun, ...over })
+  await mkfs({}).call('write_file', { path: 'src.mjs', content: 'old' })
+  const diagram = mkfs({ diagramIssue: f => { seen.push(['diagram', f]); return 'read the README first' } })
+  assert.match(await diagram.call('write_file', { path: 'src.mjs', content: 'new' }), /^bellteam: \[diagram-first\] read the README first/u)
+  assert.match(await diagram.call('edit_file', { path: 'src.mjs', old_text: 'old', new_text: 'new' }), /diagram-first/u)
+  const locked = mkfs({ bugLockIssue: f => { seen.push(['lock', f]); return 'bellteam: [bug-cause-lock] p/t' } })
+  assert.equal(await locked.call('write_file', { path: 'src.mjs', content: 'new' }), 'bellteam: [bug-cause-lock] p/t')
+  assert.equal(await locked.call('edit_file', { path: 'src.mjs', old_text: 'old', new_text: 'new' }), 'bellteam: [bug-cause-lock] p/t')
+  assert.equal(await mkfs({}).call('read_file', { path: 'src.mjs' }), '1\told')
+  assert.deepEqual(seen.map(([, f]) => f), Array(4).fill(join(dir, 'src.mjs')))
+})
+
+test('gw14: the write tools are listed, absent for a fork seat, and held back by supervised', async () => {
+  assert.deepEqual(seatFsToolNames('main').slice(-3), ['bash', 'write_file', 'edit_file']); assert.deepEqual(seatFsToolNames('fork'), ['list_dir', 'find_files', 'grep', 'read_file', 'read_image'])
+  const fs = createSeatFs({ cwd: '/tmp', run: async () => ({ code: 0, stdout: '', stderr: '' }) })
+  assert.deepEqual(fs.describe().filter(t => ['write_file', 'edit_file'].includes(t.name)).map(t => t.inputSchema.required), [['path', 'content'], ['path', 'old_text', 'new_text']])
+  await assert.rejects(createSeatFs({ cwd: '/tmp', mode: 'fork', run: async () => ({ code: 0 }) }).call('write_file', { path: 'x', content: 'y' }), /SEATFS_TOOL_UNAVAILABLE/u)
+  const hub = createToolHub([fsBackend(fs)])
+  assert.deepEqual(['write_file', 'edit_file', 'bash', 'read_file'].map(t => hub.isMutating(t)), [true, true, true, false])
+})
+
+test('gw14: an MCP image block is kept next to the text and goes into the next send only', async () => {
+  const shot = createMcpBackend({ connect: async () => ({ listTools: async () => ({ tools: [{ name: 'browser_screenshot' }, { name: 'plain' }] }),
+    callTool: async ({ name }) => ({ content: name === 'plain' ? [{ type: 'text', text: 'just text' }] : [{ type: 'text', text: '[MCP_IMAGE]' }, { type: 'image', data: 'QUJD', mimeType: 'image/png' }] }) }) })
+  await shot.init()
+  assert.equal(await shot.call('plain', {}), 'just text')
+  assert.deepEqual(await shot.call('browser_screenshot', {}), { text: '[MCP_IMAGE]', images: ['QUJD'] })
+  const page = fakePage(['<mcp_call>{"tool":"browser_screenshot","arguments":{}}</mcp_call>', '<mcp_call>{"tool":"plain","arguments":{}}</mcp_call>', 'done'])
+  const events = []
+  const { driver } = await mk(page, shot)
+  await driver.run({ botId: 'b', text: 'look', emit: e => events.push(e) })
+  assert.deepEqual(page.sent.map(s => s.images), [[], ['QUJD'], []])
+  assert.match(events.find(e => e.kind === 'tool_result').output, /\[MCP_IMAGE\]\n\(1 image\(s\) attached\)/u)
+})

@@ -94,6 +94,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
             const result = await hub.call(tool, args)
             let shown
             if (result?.image) { nextImages.push(result.image); shown = `(image attached: ${result.path})` }
+            else if (result?.images) { nextImages.push(...result.images); shown = [result.text, `(${result.images.length} image(s) attached)`].filter(Boolean).join('\n') }
             else { if (result?.[NEW_CHAT]) newChat = true; shown = output(result) }
             emit({ kind: 'tool_result', id, output: shown })
             return formatResult(tool, shown)
