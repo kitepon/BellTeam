@@ -23,6 +23,9 @@ export class GeminiWebSeats {
 
   owns(bot) { return bot?.harness === GEMINI_WEB }
 
+  // Same fact as machineStreams.displays for the Aiterm seats (gemini-web-seat.md "One chat item per reply"): the chat is drawn from the stream.
+  displays() { return this.seatStream?.displayFromStream === true && typeof this.seatStream?.ingest === 'function' }
+
   notice(botId) {
     const wait = this.waits.get(botId)
     return wait ? { code: wait.code, action: wait.action, terminalId: null, at: wait.at } : null
@@ -86,10 +89,10 @@ export class GeminiWebSeats {
           if (!started) { job.inputMayHaveStarted = false; throw loginRefusal() }
         }
         throw error
-      } finally { clearTimeout(timer); this.project(stream, null) }
+      } finally { clearTimeout(timer); this.project(stream, null); await stream.tail }
       accept()
       const text = typeof result?.text === 'string' ? result.text : ''
-      if (!transcript && onAnswer && text.trim()) await onAnswer(text)
+      if (!transcript && onAnswer && !this.displays() && text.trim()) await onAnswer(text)
       await onStatus?.('delivered')
       onTurnEnd?.({ startedAt, endedAt: this.now() })
       return transcript ? text : { delivery: 'delivered' }
