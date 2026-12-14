@@ -282,13 +282,14 @@ export function mcpPrIssue(tool, args, cwd, io = prIo) {
   return mergeIssue(args?.owner && args?.repo ? args.owner + '/' + args.repo : undefined, num, cwd || '.', io)
 }
 
-// Bug cause lock: Lattice (src/lattice) writes <BELLTEAM_PROJECT>/.bellteam/bug-cause-lock.json; Ratchet only reads it (no network). Absent, corrupt or foreign means no lock.
+// Bug cause lock: Lattice (src/lattice) writes <BELLTEAM_PROJECT>/../../state/bug-cause-locks/<botId>.json (the server UID cannot write under bots/<botId>); Ratchet only reads it (no network). Absent, corrupt or foreign means no lock.
 const lockIo = { readFileSync, env: process.env }
 export function activeBugLocks(io = lockIo) {
   const proj = io.env.BELLTEAM_PROJECT; if (!proj) return []
+  const botId = proj.replace(/[\\/]+$/, '').split(/[\\/]/).pop()
   try {
-    const j = JSON.parse(io.readFileSync(join(proj, '.bellteam', 'bug-cause-lock.json'), 'utf8'))
-    if (j.schema !== 'bellteam.bug-cause-lock.v1' || j.botId !== proj.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || !Array.isArray(j.locks)) return []
+    const j = JSON.parse(io.readFileSync(join(dirname(dirname(proj)), 'state', 'bug-cause-locks', botId + '.json'), 'utf8'))
+    if (j.schema !== 'bellteam.bug-cause-lock.v1' || j.botId !== botId || !Array.isArray(j.locks)) return []
     return j.locks.filter((l) => typeof l?.plan === 'string' && typeof l?.task === 'string')
   } catch { return [] }
 }
