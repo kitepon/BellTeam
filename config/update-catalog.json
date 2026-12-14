@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-14T16:27:18Z",
-  "expiresAt": "2026-12-21T16:27:18Z",
+  "publishedAt": "2026-12-14T23:54:59Z",
+  "expiresAt": "2026-12-21T23:54:59Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9023af91fd809801d0e45f035ca3d56d9957852d",
-      "versionId": "sha256:09bd1c28e4a56394aeec802a4b10c8493138f396b2408bde382a772171c2c989",
+      "sourceCommit": "e10900ad9594b8d440338c1254cd6f41ca4b5710",
+      "versionId": "sha256:601eb0c64dbc3e6279d75e5c3480bc6ad9edf51f27cb58e459990c48d8d20543",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:09bd1c28e4a56394aeec802a4b10c8493138f396b2408bde382a772171c2c989"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:601eb0c64dbc3e6279d75e5c3480bc6ad9edf51f27cb58e459990c48d8d20543"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webからログアウトしている時、配送を失敗させず、ログインを待つようになります。（開発者向けの本体を含む）"
+        "Gemini Webの返信が空のまま確定しなくなります。mcp_callの解釈も安定します。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9023af91fd809801d0e45f035ca3d56d9957852d",
-      "versionId": "sha256:09bd1c28e4a56394aeec802a4b10c8493138f396b2408bde382a772171c2c989",
+      "sourceCommit": "e10900ad9594b8d440338c1254cd6f41ca4b5710",
+      "versionId": "sha256:601eb0c64dbc3e6279d75e5c3480bc6ad9edf51f27cb58e459990c48d8d20543",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:09bd1c28e4a56394aeec802a4b10c8493138f396b2408bde382a772171c2c989"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:601eb0c64dbc3e6279d75e5c3480bc6ad9edf51f27cb58e459990c48d8d20543"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webからログアウトしている時、配送を失敗させず、ログインを待つようになります。（開発者向けの本体を含む）"
+        "Gemini Webの返信が空のまま確定しなくなります。mcp_callの解釈も安定します。（開発者向けの本体を含む）"
       ]
     },
     {
