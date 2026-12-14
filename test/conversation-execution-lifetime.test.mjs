@@ -78,9 +78,10 @@ for (const kind of ['ai', 'callback', 'report']) test(`actual AppRuntime RPC ${k
   if (kind !== 'report') t.mock.timers.reset()
   assert.equal(children.length, 2); assert.notEqual(controller.snapshot().generation, before.generation)
   assert.equal(held.snapshot().originalOperationLive, true)
-  // The dying child's own callers end with unknown outcome (callback ACK lost with the child); the report ACK is already settled.
+  // The dying child's own callers end with unknown outcome; the report ACK is already settled. Which code names it depends on whether the child had acknowledged the quiesce control before the mocked 60 s tick: not yet -> its 5 s ACK timer fires (ACK_TIMEOUT); already -> the quiesce bound closes the child (DISCONNECTED). Both fail every pending caller of the one channel, so both are the contract.
   const outcome = await held.release().then(() => 'ok', error => error.code)
-  assert.equal(outcome, kind === 'report' ? 'ok' : 'CONVERSATION_IPC_ACK_TIMEOUT')
+  if (kind === 'report') assert.equal(outcome, 'ok')
+  else assert.ok(['CONVERSATION_IPC_ACK_TIMEOUT', 'CONVERSATION_IPC_DISCONNECTED'].includes(outcome), outcome)
   assert.equal(held.snapshot().originalOperationLive, false)
   assert.equal(fixture.snapshot().sourceSends, 1); assert.equal(fixture.snapshot().bodyResends, 0)
   assert.equal(fixture.snapshot().nativeAborts, 0); assert.equal(fixture.snapshot().nativeStops, 0)
