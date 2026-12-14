@@ -13,7 +13,7 @@ async function fixture(t, { harness = 'claude', fileFails = false, hasViewer = (
   const bot = { id: 'bot-aaaa1111', name: 'テスト', harness }
   const bots = new Map([[bot.id, bot]])
   const clock = { now: 1_700_000_000_000 }
-  const seat = { inspect: { status: 'none' }, working: true, responses: [], respondError: null, viewer: hasViewer }
+  const seat = { inspect: { status: 'none' }, working: true, responses: [], streamAnswers: [], respondError: null, viewer: hasViewer }
   const transport = {
     currentWork: () => ({ state: seat.state ?? (seat.working ? 'working' : 'idle') }),
     screenApproval: async (_bot, request) => {
@@ -34,7 +34,7 @@ async function fixture(t, { harness = 'claude', fileFails = false, hasViewer = (
     push: { seatApproval: item => pushes.push(item) },
     hasViewer: () => (typeof seat.viewer === 'function' ? seat.viewer() : seat.viewer),
     ...(timeoutMs !== undefined ? { timeoutMs } : {}),
-    machineStream: { pendingApprovals: () => seat.pending === false ? [] : [{ id: 'r1', tool: 'Bash', command: 'rm -rf /tmp/x TOKEN=abc123456789', reason: 'Dangerous rm operation on working directory or its ancestor: /tmp/x' }] }, now: () => clock.now })
+    machineStream: { answer: async (id, body) => { seat.streamAnswers.push({ id, body }); return { id, status: 'answered' } }, pendingApprovals: () => seat.pending !== true ? [] : [{ id: 'r1', tool: 'Bash', command: 'rm -rf /tmp/x TOKEN=abc123456789', reason: 'Dangerous rm operation on working directory or its ancestor: /tmp/x' }] }, now: () => clock.now })
   return { seatApprovals: make(), make, seat, cards, pushes, bot, clock }
 }
 const prompt = (char = 'a') => ({ status: 'approval_required', promptDigest: digest(char), choices: [{ decision: 'approve_once', label: 'Yes' }, { decision: 'deny', label: 'No' }] })
@@ -47,9 +47,9 @@ test('secrets in the command are masked before anything is stored or filed', () 
   assert.equal(maskSecrets('rm -rf ./build'), 'rm -rf ./build')
 })
 
-test('a blocked seat opens one entry and one card; the same prompt again is the same entry; no push when a card was filed', async t => {
+test('a blocked claude-machine seat (a pending stream row) opens one entry and one card; the same prompt again is the same entry; no push when a card was filed', async t => {
   const { seatApprovals, seat, cards, pushes } = await fixture(t)
-  seat.inspect = prompt()
+  seat.pending = true
   await seatApprovals.tick(); await seatApprovals.tick()
   const [entry, ...rest] = (await seatApprovals.list())
   assert.equal(rest.length, 0)
@@ -59,7 +59,7 @@ test('a blocked seat opens one entry and one card; the same prompt again is the 
   assert.match(entry.reason, /Claude Code の理由: Dangerous rm operation on working directory or its ancestor: \/tmp\/x/u)
   assert.match(cards.filed[0].context, /Dangerous rm operation/u)
   assert.equal(cards.filed.length, 1)
-  assert.match(cards.filed[0].session_label, /^Seat bot-aaaa1111 aaaaaaaaaaaaaaaa \d+$/u)
+  assert.match(cards.filed[0].session_label, /^Seat bot-aaaa1111 r1 \d+$/u)
   assert.deepEqual(cards.filed[0].options.map(o => o.id), ['approve_once', 'deny'])
   assert.equal(pushes.length, 0)
 })
@@ -300,4 +300,67 @@ test('all 5 harnesses (cursor, grok, antigravity, codex-machine) route bound str
     assert.deepEqual(answered, [{ id: `req-${harness}-1`, body: { decision: 'allow' } }])
     assert.equal(screenCalls, 0)
   }
+})
+
+// Owner ruling 2026-12-14 (seat-approvals-symmetry): the profile harness never decides the path. Epinel's profile is antigravity, her active
+// session a 1st-fallback claude-machine; its safetyCheck can_use_tool sat unanswered for 34.5 min because the Claude path was gated on the profile.
+async function fallbackFixture(t, { hasViewer = () => true, fileFails = false } = {}) {
+  const dir = await mkdtemp(join(tmpdir(), 'seat-approvals-fallback-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const bot = { id: 'bot-epinel01', name: 'エピネル', harness: 'antigravity' }
+  const calls = { screen: 0, answers: [], cancelled: [], filed: [] }
+  const row = { id: '77cf218b', tool: 'Bash', command: "sh -c 'rm -rf /tmp/x'", reason: 'This shell -c script runs rm and could not be checked' } // unbound: the legacy claude-machine line
+  const approvals = createSeatApprovals({ path: join(dir, 'a.json'), bots: new Map([[bot.id, bot]]), hasViewer,
+    transport: { currentWork: () => ({ state: 'unknown' }), screenApproval: async () => { calls.screen++; return { status: 'none' } } },
+    decisions: { file: async params => { if (fileFails) throw new Error('down'); calls.filed.push(params); return { decisionId: 'card-9', existing: false } }, read: async () => ({ status: 'pending' }),
+      cancel: async (id, reason) => { calls.cancelled.push({ id, reason }); return { status: 'cancelled' } } },
+    machineStream: { pendingApprovals: () => calls.rows ?? [row], answer: async (id, body) => { calls.answers.push({ id, body }); return { id, status: 'answered' } } },
+    now: () => 1_700_000_000_000 })
+  return { approvals, calls, bot }
+}
+
+test('a claude-machine fallback session of an antigravity profile opens an entry and an Approval Box card, and the answer goes through the stream', async t => {
+  const { approvals, calls } = await fallbackFixture(t)
+  await approvals.tick()
+  const [entry] = await approvals.list()
+  assert.ok(entry, 'the fallback seat is not outside SeatApprovals')
+  assert.deepEqual({ harness: entry.harness, tool: entry.tool, card: entry.card }, { harness: 'claude', tool: 'Bash', card: 'filed' })
+  assert.match(entry.reason, /Claude Code の理由: This shell -c script runs rm and could not be checked/u)
+  assert.equal(calls.filed.length, 1)
+  await approvals.answer(entry.id, 'approve_once')
+  assert.deepEqual(calls.answers, [{ id: '77cf218b', body: { decision: 'allow' } }])
+  assert.equal(calls.screen, 0, 'no screen path for a machine seat, whatever the profile says')
+  assert.deepEqual(await approvals.list(), [])
+})
+
+test('the fallback session auto-denies at once with no card and no viewer (0 s), and after 60 s with a card, withdrawing the card', async t => {
+  const none = await fallbackFixture(t, { hasViewer: () => false, fileFails: true })
+  await none.approvals.tick()
+  assert.deepEqual(none.calls.answers, [{ id: '77cf218b', body: { decision: 'deny', message: TIMEOUT_DENY_MESSAGE } }])
+  assert.deepEqual(await none.approvals.list(), [])
+  const carded = await fallbackFixture(t, { hasViewer: () => false })
+  let now = 1_700_000_000_000
+  const dir = await mkdtemp(join(tmpdir(), 'seat-approvals-fallback-60-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const approvals = createSeatApprovals({ path: join(dir, 'a.json'), bots: new Map([[carded.bot.id, carded.bot]]), hasViewer: () => false,
+    transport: { currentWork: () => ({ state: 'unknown' }), screenApproval: async () => ({ status: 'none' }) },
+    decisions: { file: async () => ({ decisionId: 'card-9', existing: false }), read: async () => ({ status: 'pending' }), cancel: async (id, reason) => { carded.calls.cancelled.push({ id, reason }); return {} } },
+    machineStream: { pendingApprovals: () => [{ id: '77cf218b', tool: 'Bash', command: 'x', reason: null }], answer: async (id, body) => { carded.calls.answers.push({ id, body }); return {} } }, now: () => now })
+  await approvals.tick()
+  assert.equal((await approvals.list()).length, 1)
+  assert.equal(carded.calls.answers.length, 0)
+  now += DEFAULT_APPROVAL_TIMEOUT_MS
+  await approvals.tick()
+  assert.equal(carded.calls.answers.at(-1).body.decision, 'deny')
+  assert.deepEqual(carded.calls.cancelled, [{ id: 'card-9', reason: '時間切れのため自動で拒否しました。' }])
+})
+
+test('a fallback request that closed under the answer closes the entry (409), and a gone row closes it on the next tick', async t => {
+  const { approvals, calls } = await fallbackFixture(t)
+  await approvals.tick()
+  const [{ id }] = await approvals.list()
+  calls.rows = []
+  await approvals.tick()
+  assert.deepEqual(await approvals.list(), [])
+  await assert.rejects(approvals.answer(id, 'deny'), { code: 'SEAT_APPROVAL_CLOSED' })
 })

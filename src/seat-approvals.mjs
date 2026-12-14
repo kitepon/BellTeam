@@ -21,6 +21,8 @@ const REASON = {
   grok: 'Grok が、この操作の許可を求めています。',
   antigravity: 'Antigravity が、この操作の許可を求めています。',
 }
+// A bound row is the profile's own codex/ACP machine seat; an unbound row is the legacy `claude-machine` line, which also serves a fallback session of any profile (machine-stream.md).
+const rowHarness = (bot, row) => row.bound === true ? bot.harness : 'claude'
 const failure = (code, status) => Object.assign(new Error(code), { code, status })
 
 // shortcut: a pattern list, not a parser; extend when a real token shape leaks, the card is stored by Approval Box.
@@ -84,18 +86,15 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
 
   // The facts of the prompt: a machine seat's first pending approval row, Codex's prompt text, nothing for a TUI Claude (Aiterm gives none).
   function factsOf(bot, inspected) {
-    const reason = REASON[bot.harness] ?? `${bot.harness} が、この操作の許可を求めています。`
+    const harness = inspected.streamRow ? rowHarness(bot, inspected.streamRow) : bot.harness
+    const reason = REASON[harness] ?? `${harness} が、この操作の許可を求めています。`
     if (inspected.streamRow) {
       const row = inspected.streamRow
       return {
         tool: row.tool ?? null,
         command: row.command ? cut(maskSecrets(row.command)) : null,
-        reason: row.reason ? `${reason}\n理由: ${cut(maskSecrets(row.reason))}` : reason,
+        reason: row.reason ? (harness === 'claude' ? `${reason}\nClaude Code の理由: ${cut(maskSecrets(row.reason))}` : `${reason}\n理由: ${cut(maskSecrets(row.reason))}`) : reason,
       }
-    }
-    if (bot.harness === 'claude') {
-      const [row] = machineStream?.pendingApprovals?.(bot.id) ?? []
-      if (row) return { tool: row.tool ?? null, command: row.command ? cut(maskSecrets(row.command)) : null, reason: row.reason ? `${reason}\nClaude Code の理由: ${cut(maskSecrets(row.reason))}` : reason }
     }
     const command = typeof inspected.prompt === 'string' && inspected.prompt ? cut(maskSecrets(inspected.prompt)) : null
     return { tool: typeof inspected.kind === 'string' ? inspected.kind : null, command, reason }
@@ -116,7 +115,7 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
     const digestKey = inspected.promptDigest.startsWith('sha256:')
       ? inspected.promptDigest.slice(7, 23)
       : inspected.promptDigest.replace(/[^a-zA-Z0-9_-]/gu, '').slice(0, 16)
-    const record = { id: `sa-${bot.id}-${digestKey}-${Math.floor(firstSeen / 1000)}`, botId: bot.id, harness: bot.harness,
+    const record = { id: `sa-${bot.id}-${digestKey}-${Math.floor(firstSeen / 1000)}`, botId: bot.id, harness: inspected.streamRow ? rowHarness(bot, inspected.streamRow) : bot.harness,
       digest: inspected.promptDigest, ...(inspected.streamRequestId ? { streamRequestId: inspected.streamRequestId } : {}),
       firstSeen, facts: factsOf(bot, inspected), status: 'open', decisionId: null }
     records.push(record)
@@ -152,12 +151,13 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
   // The prompt as Aiterm shows it now: the open record keeps its digest, a new digest is a new occurrence.
   async function watchBot(bot) {
     const current = records.find(record => record.botId === bot.id && record.status === 'open')
-    const boundRow = (machineStream?.pendingApprovals?.(bot.id) ?? []).find(row => row.bound === true)
-    if (boundRow) {
-      const digest = `stream:${boundRow.id}`
+    // Any machine seat, bound or not, whatever the profile's harness says: the pending row is the prompt (seat-approvals.md Rules).
+    const [row] = machineStream?.pendingApprovals?.(bot.id) ?? []
+    if (row) {
+      const digest = `stream:${row.id}`
       if (current?.digest === digest) return refreshCurrent(current, bot)
       if (current) await close(current, 'gone', null, '席の権限の確認が、別のものに替わりました。')
-      return open(bot, { status: 'approval_required', promptDigest: digest, streamRequestId: boundRow.id, streamRow: boundRow })
+      return open(bot, { status: 'approval_required', promptDigest: digest, streamRequestId: row.id, streamRow: row })
     }
     if (!SCREEN_APPROVAL_HARNESSES.has(bot.harness)) {
       return current && close(current, 'gone', null, '席の権限の確認が、もうありません。')
@@ -184,24 +184,14 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
   async function respond(record, decision, by, { closeReason = 'BellTeamの画面で答えられました。', message } = {}) {
     const bot = bots.get(record.botId)
     if (!bot) { await close(record, 'gone', null, 'Botが見つかりません。'); throw failure('SEAT_APPROVAL_CLOSED', 409) }
-    const claudeStreamId = !record.streamRequestId && message && bot.harness === 'claude' && typeof machineStream?.answer === 'function'
-      ? (machineStream?.pendingApprovals?.(bot.id) ?? [])[0]?.id ?? null : null
-    const streamId = record.streamRequestId ?? claudeStreamId
+    const streamId = record.streamRequestId
     if (streamId && typeof machineStream?.answer === 'function') {
       try {
         await machineStream.answer(streamId, { decision: decision === 'approve_once' ? 'allow' : 'deny', ...(message ? { message } : {}) })
       } catch (error) {
-        if (['REQUEST_NOT_PENDING', 'SEAT_REQUEST_CLOSED', 'SEAT_REQUEST_NOT_FOUND'].includes(error?.code)) {
-          if (!record.streamRequestId) {
-            try { await transport.screenApproval(bot, { action: 'respond', decision, promptDigest: record.digest }) } catch (inner) {
-              if (inner?.code === 'SCREEN_APPROVAL_CHANGED' || inner?.code === 'SCREEN_SEAT_ABSENT') { await close(record, 'gone', null, '席の権限の確認が、もうありません。'); throw failure('SEAT_APPROVAL_CLOSED', 409) }
-              throw inner
-            }
-          } else {
-            await close(record, 'gone', null, '席の権限の確認が、もうありません。')
-            throw failure('SEAT_APPROVAL_CLOSED', 409)
-          }
-        } else throw error
+        if (!['REQUEST_NOT_PENDING', 'SEAT_REQUEST_CLOSED', 'SEAT_REQUEST_NOT_FOUND'].includes(error?.code)) throw error
+        await close(record, 'gone', null, '席の権限の確認が、もうありません。')
+        throw failure('SEAT_APPROVAL_CLOSED', 409)
       }
     } else {
       try { await transport.screenApproval(bot, { action: 'respond', decision, promptDigest: record.digest }) } catch (error) {
@@ -220,7 +210,8 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
     // A machine seat stopped at a tool approval reads `unknown` within seconds (Centi's lab 11/24), so working is not enough; its pending approval
     // row in the machine stream is a free, certain signal. Not `unknown` itself: every Bot with no running seat reads it, and each inspect starts tmux (Epinel).
     const watched = bot => transport.currentWork?.(bot)?.state === 'working' || (machineStream?.pendingApprovals?.(bot.id).length ?? 0) > 0
-    const candidates = [...bots.values()].filter(bot => HARNESSES.has(bot.harness) && watched(bot))
+    const stalled = bot => (machineStream?.pendingApprovals?.(bot.id).length ?? 0) > 0
+    const candidates = [...bots.values()].filter(bot => stalled(bot) || (HARNESSES.has(bot.harness) && watched(bot)))
     // A Bot no longer watched keeps no open record (its seat stopped): close it so the card is withdrawn.
     for (const record of records) if (record.status === 'open' && !candidates.some(bot => bot.id === record.botId)) await close(record, 'gone', null, '席が止まりました。')
     for (const bot of candidates) await watchBot(bot).catch(() => {})
