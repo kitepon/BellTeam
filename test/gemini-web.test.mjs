@@ -665,6 +665,16 @@ test('gw12: the driver reads the models in the reserved tab, never a Bot tab', a
   assert.deepEqual(await createDriver({ acquire: async () => out, store, hubFor: async () => ({}) }).listModels(), { state: 'awaiting_login' })
 })
 
+test('gw16: the model list is a request path: a composer that never renders and a hung tab both end in a bounded error, not a minute of silence', async () => {
+  const cdp = { send: async (m, p) => ({ result: { value: m !== 'Runtime.evaluate' ? undefined : p.expression === 'document.readyState' ? 'complete' : p.expression.includes('off:') ? { off: false, input: false, picker: false, n: 0, href: 'https://gemini.google.com/app' } : 'x' } }) }
+  const t0 = Date.now()
+  await assert.rejects(createGeminiPage({ cdp, pollMs: 5 }).open(null, { maxMs: 50 }), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /composer never rendered.*"href":"https:\/\/gemini.google.com\/app"/u.test(err.message))
+  assert.ok(Date.now() - t0 < 3000, 'bounded by maxMs, not the 60 s a turn waits')
+  const store = createSessionStore(() => '/tmp', () => localRun)
+  const hung = createDriver({ acquire: () => new Promise(() => {}), store, hubFor: async () => ({}) })
+  await assert.rejects(hung.listModels({ deadlineMs: 30 }), { code: 'GEMINI_WEB_MODELS_TIMEOUT' })
+})
+
 test('gw13: the picker and the Task switch mount after the input, so listModels and configure wait for them instead of staying in Chat or failing', async () => {
   const a = await pickerPage({ late: 6 })
   assert.deepEqual((await a.page.listModels()).map(m => m.id), ['4-hydrogen', '4-neon', '4-carbon']); assert.equal(a.st.task, true, 'Task was switched, not skipped')

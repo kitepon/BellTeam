@@ -8,6 +8,7 @@ import { chatIdOf } from './gemini-page.mjs'
 export const MAX_CHARS = 600_000 // shortcut: guessed chat size limit, measure on the live service and replace
 export const MAX_PASTE_CHARS = 15_000 // shortcut: guessed composer paste limit (a 37,817-char paste lost its end live), measure on the live service and replace
 export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
+const MODELS_DEADLINE_MS = 30_000
 const MODELS_TAB = 'gemini-web-models' // the one reserved tab listModels reads the picker in; never a Bot's chat tab
 const fail = code => Object.assign(new Error(code), { code })
 
@@ -105,11 +106,18 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
       } finally { stops.delete(botId); await stop.close?.(); finish() }
     },
     // -> { state: 'done', models } | { state: 'awaiting_login' }
-    async listModels() {
-      const page = await acquire(MODELS_TAB)
-      await page.open(null)
-      if (await page.loginRequired()) return { state: 'awaiting_login' }
-      return { state: 'done', models: await page.listModels() }
+    // Read on a request path (GET /api/models), so it never waits like a turn: the page wait is short and the whole read has a deadline (production hung >60 s here).
+    async listModels({ deadlineMs = MODELS_DEADLINE_MS } = {}) {
+      let timer
+      const deadline = new Promise((_, reject) => { timer = setTimeout(() => reject(fail('GEMINI_WEB_MODELS_TIMEOUT')), deadlineMs) })
+      const read = (async () => {
+        const page = await acquire(MODELS_TAB)
+        await page.open(null, { maxMs: Math.floor(deadlineMs / 2) })
+        if (await page.loginRequired()) return { state: 'awaiting_login' }
+        return { state: 'done', models: await page.listModels() }
+      })()
+      read.catch(() => {}) // a read that finishes after the deadline has nobody left to tell
+      try { return await Promise.race([read, deadline]) } finally { clearTimeout(timer) }
     },
     // Stop: press Gemini's stop button; tool calls not yet started are dropped, running SeatFs commands are aborted, running MCP calls finish (README §4).
     async stop(botId) { const s = stops.get(botId); if (s) { s.stopped = true; s.abort.abort(); await s.page?.stop() } },
