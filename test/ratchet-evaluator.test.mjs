@@ -400,7 +400,7 @@ baseTest('PR gates through the wrapper: stub testgate and gh deny create/merge f
 baseTest('bug-cause lock: product-code edits are denied while a kind:bug task has no cause; reads, tests and docs stay open; absent/foreign ledger is no lock', async () => {
   const { bugLockIssue, bugLockCommandIssue, activeBugLocks } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
   const ledger = (o) => JSON.stringify({ schema: 'bellteam.bug-cause-lock.v1', botId: 'bot-x', locks: [{ project: 'bellteam', plan: 'p1', task: 't9' }], ...o })
-  const io = (text, project = '/srv/bellteam/bots/bot-x') => ({ env: { BELLTEAM_PROJECT: project }, readFileSync: (p) => { assert.equal(p, join(project, '.bellteam', 'bug-cause-lock.json')); if (text === null) throw new Error('ENOENT'); return text } })
+  const io = (text, project = '/srv/bellteam/bots/bot-x') => ({ env: { BELLTEAM_PROJECT: project }, readFileSync: (p) => { assert.equal(p, '/srv/bellteam/state/bug-cause-locks/bot-x.json'); if (text === null) throw new Error('ENOENT'); return text } })
   const on = io(ledger({}))
   for (const f of ['/r/src/a.mjs', '/r/integrations/x/bin/y.ts', 'C:\\r\\src\\a.cs', '/r/src/x.sh']) assert.match(bugLockIssue(f, on), /\[bug-cause-lock\] p1\/t9.*lattice todo cause --plan p1 --task t9 --cause ".*--mitigation .*--followup/, f)
   for (const f of ['/r/docs/a.mjs', '/r/README.md', '/r/notes.md', '/r/test/a.test.mjs', '/r/src/a.test.ts', '/r/src/a.spec.js', '/r/tests/x.py', '/r/package.json', '/r/src/__tests__/a.js']) assert.equal(bugLockIssue(f, on), null, f)
@@ -413,8 +413,8 @@ baseTest('bug-cause lock: product-code edits are denied while a kind:bug task ha
 })
 
 baseTest('bug-cause lock through the wrapper for every harness shape: code edit and shell write denied, docs and reads allowed, cleared ledger lifts it', () => {
-  const proj = join(work, 'bots', 'bot-lock'); mkdirSync(join(proj, '.bellteam'), { recursive: true })
-  const led = join(proj, '.bellteam', 'bug-cause-lock.json')
+  const proj = join(work, 'bots', 'bot-lock'); mkdirSync(join(work, 'state', 'bug-cause-locks'), { recursive: true })
+  const led = join(work, 'state', 'bug-cause-locks', 'bot-lock.json') // outside bots/<botId>: the server UID writes it, the seat cannot
   const set = (locks) => writeFileSync(led, JSON.stringify({ schema: 'bellteam.bug-cause-lock.v1', botId: 'bot-lock', locks }))
   const run = (h, p) => spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', h], { cwd: plainDir, encoding: 'utf8', input: JSON.stringify(p), env: { ...process.env, BELLTEAM_PROJECT: proj, BELLTEAM_RATCHET_BIN: '/nonexistent' } })
   const denied = (r) => { const o = JSON.parse(r.stdout || '{}'); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' && r.stdout.includes('bug-cause-lock') && r.stdout.includes('lattice todo cause') }
