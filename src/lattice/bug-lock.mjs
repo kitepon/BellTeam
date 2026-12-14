@@ -1,7 +1,8 @@
-import { mkdirSync, renameSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
+import { mkdirSync, renameSync, writeFileSync, existsSync, readFileSync, chmodSync } from 'node:fs'
 import { join } from 'node:path'
 
 // Per-seat bug cause lock ledger (README L29): Ratchet blocks edits while locks is non-empty. Ratchet only reads this file.
+// It lives in the server-owned state dir (server UID 1001, dir 0711): a seat (UID 1000) can read it but never delete or edit its own lock.
 export const BUG_LOCK_SCHEMA = 'bellteam.bug-cause-lock.v1'
 const BOT_ID = /^bot-[0-9a-f]{8}$/u
 const flag = (args, name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined }
@@ -31,9 +32,9 @@ export function nextLocks(locks, { project, args, cli }) {
 export function recordBugLock({ from, project, args, result, root = process.env.BELLTEAM_ROOT ?? '/srv/bellteam', log = console.error }) {
   try {
     if (!BOT_ID.test(from ?? '') || result?.exitCode !== 0) return false
-    const dir = join(root, 'bots', from)
-    if (!existsSync(dir)) return false // remote seat: no ledger, no lock
-    const file = join(dir, '.bellteam', 'bug-cause-lock.json')
+    if (!existsSync(join(root, 'bots', from))) return false // remote seat: no ledger, no lock
+    const dir = join(root, 'state', 'bug-cause-locks')
+    const file = join(dir, `${from}.json`)
     let locks = []
     try {
       const old = JSON.parse(readFileSync(file, 'utf8'))
@@ -41,9 +42,11 @@ export function recordBugLock({ from, project, args, result, root = process.env.
     } catch {}
     const next = nextLocks(locks, { project, args, cli: result.result })
     if (!next || next.map(key).join('|') === locks.map(key).join('|') && existsSync(file)) return false
-    mkdirSync(join(dir, '.bellteam'), { recursive: true })
+    mkdirSync(dir, { recursive: true })
+    chmodSync(dir, 0o711)
     const tmp = `${file}.${process.pid}.tmp`
     writeFileSync(tmp, JSON.stringify({ schema: BUG_LOCK_SCHEMA, botId: from, locks: next }) + '\n', { mode: 0o644 })
+    chmodSync(tmp, 0o644) // writeFileSync mode is masked by umask
     renameSync(tmp, file)
     return true
   } catch (error) {

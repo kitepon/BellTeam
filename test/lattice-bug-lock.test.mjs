@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, readFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, existsSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { recordBugLock, nextLocks } from '../src/lattice/bug-lock.mjs'
@@ -9,7 +9,7 @@ import { doneRootCauseRefusal } from '../src/lattice/add-gate.mjs'
 
 const seat = 'bot-0a1b2c3d'
 const setup = () => { const root = mkdtempSync(join(tmpdir(), 'bug-lock-')); mkdirSync(join(root, 'bots', seat), { recursive: true }); return root }
-const ledger = root => JSON.parse(readFileSync(join(root, 'bots', seat, '.bellteam/bug-cause-lock.json'), 'utf8'))
+const ledger = root => JSON.parse(readFileSync(join(root, 'state/bug-cause-locks', `${seat}.json`), 'utf8'))
 const call = (root, args, cli, exitCode = 0) => recordBugLock({ from: seat, project: 'bellteam', args, result: { exitCode, result: cli }, root, log: () => {} })
 
 test('start adds a lock for a bug without cause, cause/done/retract remove it', () => {
@@ -18,6 +18,8 @@ test('start adds a lock for a bug without cause, cause/done/retract remove it', 
   assert.deepEqual(ledger(root), { schema: 'bellteam.bug-cause-lock.v1', botId: seat, locks: [{ project: 'bellteam', plan: 'p', task: 't' }] })
   call(root, ['todo', 'cause', '--plan', 'p', '--task', 't'], { has_cause: true })
   assert.deepEqual(ledger(root).locks, [])
+  assert.equal(statSync(join(root, 'state/bug-cause-locks')).mode & 0o777, 0o711)
+  assert.equal(statSync(join(root, 'state/bug-cause-locks', `${seat}.json`)).mode & 0o777, 0o644)
   call(root, ['todo', 'start', '--plan', 'p', '--task', 'u'], { task_kind: 'task', has_cause: false })
   assert.deepEqual(ledger(root).locks, [])
   call(root, ['todo', 'start', '--plan', 'p', '--task', 'v'], { task_kind: 'bug', has_cause: false })
