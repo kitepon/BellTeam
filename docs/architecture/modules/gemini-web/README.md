@@ -130,13 +130,12 @@ sequenceDiagram
 | botId ごとの chat URL・使用量（文字数・往復数） | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル）。読み書きは runtime `seat-process`（席ユーザー）で行い、本体プロセスは触らない |
 | Google ログイン状態 | Google（Chromium の cookie） | gemini-web は読むだけ。`ready` として公開 |
 | 待機中の turn | execution の永続レシート（`cli-not-installed.md` と同じ列） | execution |
-| 並列セマフォ（既定 2） | gemini-web | メモリ。空きが無い turn は Queued で待つ（失敗にしない）。待っている間の stop は Stopped で終わる |
+| 前面 UI ロック（1 つ、全タブで共有） | gemini-web（`createForegroundLock`） | メモリ。前面で行う短い CDP 入力の区間（`Page.bringToFront` + マウス・キー入力）だけを 1 つずつにする。turn の数は制限しない |
 
 ```mermaid
 stateDiagram-v2
   [*] --> Idle
-  Idle --> Queued: run(turn)
-  Queued --> Acquiring: セマフォ取得
+  Idle --> Acquiring: run(turn)（席ごとに専用タブで、同時に何本でも動く）
   Acquiring --> AwaitingLogin: ログインページへ遷移を検知
   Acquiring --> Configuring: タブ確保・チャット URL 復元
   Configuring --> Sending: Task モード + モデル選択済み（model が無ければ Task だけ）
@@ -239,7 +238,7 @@ stateDiagram-v2
 - `GEMINI_WEB_SELECTOR_BROKEN`：Failed（第 4 章）。
 - `GEMINI_WEB_MODEL_UNAVAILABLE`：選んだモデル、またはそのモデルに無い思考レベルが、画面のピッカーに無い。何も入力せずに Failed。
 - `GEMINI_WEB_APPROVAL_UNAVAILABLE`：`supervised` なのに承認の関数が無いまま、変更を伴うツールが呼ばれた。何も実行せずに Failed。
-- 並列：同時に生成するタブ数はセマフォ（既定 2）で制限する。
+- 並列：同時に動く turn の数は制限しない（席ごとに専用のタブを持ち、`awaitReply()` の待ちもツールの実行も重なってよい）。重なると困るのは、タブを前面に出して本物のマウス・キーを送る短い区間だけなので、**前面 UI ロックを 1 つ**（`createForegroundLock`、全タブで共有）置き、`Page.bringToFront` + マウス・キー入力（`send()` の Enter・ボタン押下と送信確認、`configure()` / `listModels()` のモード切替・ピッカー操作とメニューを閉じるキー）の区間を 1 つずつにする。入力欄への貼り付け、`open()` の待ち、`awaitReply()`、ツールの実行は**ロックの外**で、ロックは入力が済んだらすぐ放す。`stop()` は DOM の停止ボタンをページ内で押すだけなのでロックを待たない（別のタブがロックを持っていても止まる）。席の数の上限は置かない（タブは席ごとに `acquire` で 1 枚、`release` するまで残る。サイドカーの 1 タブあたりの使用量は実機で測っていない）。
 - 出力の整形：長い `bash` / `grep` の出力は上限バイトで切り詰める。裸の `{"tool":...}` は 1 回だけ正規形式を案内して自己修復する。
 
 ## 9. 実装分担

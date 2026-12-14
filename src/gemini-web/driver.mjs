@@ -26,11 +26,7 @@ export function splitMessage(text, max = MAX_PASTE_CHARS) {
 const NEW = /(^|\n)\/new(?=\s|$)[ \t]*/u
 const output = result => (typeof result === 'string' ? result : result?.text ?? JSON.stringify(result))
 
-export function createDriver({ acquire, store, hubFor, summary = async () => '', semaphore = 2, maxChars = MAX_CHARS, newId = randomUUID }) {
-  let running = 0
-  const queue = [] // turns waiting for a slot (README §4 Queued)
-  const slot = () => (running < semaphore ? (running++, Promise.resolve()) : new Promise(resolve => queue.push(resolve)))
-  const release = () => { const next = queue.shift(); if (next) next(); else running-- } // a freed slot passes straight to the next turn
+export function createDriver({ acquire, store, hubFor, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
   const stops = new Map()
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
@@ -38,9 +34,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
     async run({ botId, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {} }) {
       const stop = { stopped: false, page: null, close: null, abort: new AbortController() } // abort ends a running tool (a bash that never ends) when the turn is stopped
       stops.set(botId, stop)
-      await slot()
       try {
-        if (stop.stopped) return { state: 'stopped' } // stopped while queued
         const session = await store.load(botId)
         const { hub, close = async () => {} } = await hubFor(botId, mode, stop.abort.signal)
         stop.close = close
@@ -108,7 +102,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
           }
           await store.save(botId, { ...session, chatUrl: newChat ? null : page.url?.() ?? url })
         }
-      } finally { release(); stops.delete(botId); await stop.close?.() }
+      } finally { stops.delete(botId); await stop.close?.() }
     },
     // -> { state: 'done', models } | { state: 'awaiting_login' }
     async listModels() {

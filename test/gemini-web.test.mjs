@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
 import test from 'node:test'
-import { SEL, modelOf, chatUrlOf, createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, createMcpBackend, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+import { SEL, createForegroundLock, modelOf, chatUrlOf, createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, createMcpBackend, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 
 // A stand-in for the seat runner: runs the command locally (the real one is runtime seat-process, as the seat user).
@@ -215,26 +215,6 @@ test('P2: awaitReply ignores the previous reply and waits for a node beyond the 
   assert.equal(await page.awaitReply(), 'NEW')
 })
 
-test('P3: a third turn waits for a free slot instead of failing, and a stop while queued ends it', async () => {
-  const release = []
-  const mkPage = () => ({ ...fakePage(['done']), awaitReply: () => new Promise(resolve => release.push(() => resolve('done'))) })
-  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
-  const driver = createDriver({ acquire: async () => mkPage(), store: createSessionStore(botId => join(dir, botId), () => localRun), hubFor: async () => ({ hub: createToolHub([]) }), semaphore: 2 })
-  const runs = ['a', 'b', 'c'].map(botId => driver.run({ botId, text: 'x' }))
-  await new Promise(resolve => setTimeout(resolve, 30))
-  assert.equal(release.length, 2) // c is queued, not failed
-  release.shift()()
-  await new Promise(resolve => setTimeout(resolve, 30))
-  assert.equal(release.length, 2) // c took the freed slot
-  release.shift()(); release.shift()()
-  assert.deepEqual((await Promise.all(runs)).map(r => r.state), ['done', 'done', 'done'])
-  const q = ['a', 'b', 'c'].map(botId => driver.run({ botId, text: 'x' }))
-  await new Promise(resolve => setTimeout(resolve, 30))
-  await driver.stop('c')
-  release.splice(0).forEach(r => r()); await new Promise(resolve => setTimeout(resolve, 30)); release.splice(0).forEach(r => r())
-  assert.equal((await Promise.all(q))[2].state, 'stopped')
-})
-
 test('P4: a /new on its own line works under a Bot DM envelope', async () => {
   const opened = []
   const page = fakePage(['ok']); const o = page.open; page.open = async url => { opened.push(url); return o(url) }
@@ -282,12 +262,12 @@ test('Q1: stop during a bash that never ends aborts the runner and ends the turn
   // drive through the real assembly but with our page: acquire returns a CDP-less page, so use the driver directly with the assembly's hub
   const store = createSessionStore(() => dir, () => localRun)
   const { createDriver: mkDriver } = await import('../src/gemini-web/index.mjs')
-  const driver = mkDriver({ acquire: async () => page, store, hubFor: async (botId, mode, signal) => ({ hub: createToolHub([fsBackend(createSeatFs({ cwd: dir, run: (c, a, o) => seatRunner()(c, a, { ...o, signal }) }))]) }), semaphore: 1 })
+  const driver = mkDriver({ acquire: async () => page, store, hubFor: async (botId, mode, signal) => ({ hub: createToolHub([fsBackend(createSeatFs({ cwd: dir, run: (c, a, o) => seatRunner()(c, a, { ...o, signal }) }))]) }) })
   const run = driver.run({ botId: 'b', text: 'hi' })
   await began
   await driver.stop('b')
   assert.deepEqual(await run, { state: 'stopped' }); assert.equal(aborted, true)
-  const next = fakePage(['done']); const d2 = mkDriver({ acquire: async () => next, store, hubFor: async () => ({ hub: createToolHub([]) }), semaphore: 1 })
+  const next = fakePage(['done']); const d2 = mkDriver({ acquire: async () => next, store, hubFor: async () => ({ hub: createToolHub([]) }) })
   assert.equal((await d2.run({ botId: 'c', text: 'x' })).state, 'done')
   assert.ok(seat)
 })
@@ -557,7 +537,7 @@ test('gw10m: awaitReply sees a new reply by the stop button when the node count 
 
 // gw12: a fake Gemini page for the Chat/Task switch and the mode picker, shaped like the live signed-in Task-mode dump.
 const PICKER = [['56fdd199312815e2', '日々の暮らしをサポート | 4 | Hydrogen'], ['797f3d0293f288ad', '詳細な分析 | 4 | Neon'], ['95a4c0abcba24364', 'コードと複雑な作業 | 4 | Carbon']]
-const pickerPage = async ({ task = false, noSegment = false, mouseWorks = true, clickWorks = true, join = ' | ', late = 0, href = 'https://gemini.google.com/app' } = {}) => {
+const pickerPage = async ({ task = false, noSegment = false, mouseWorks = true, clickWorks = true, join = ' | ', late = 0, href = 'https://gemini.google.com/app', tab = null, onCdp = null, foreground } = {}) => {
   const { runInNewContext } = await import('node:vm')
   const st = { task, open: false, selected: '95a4c0abcba24364', mouse: [], keys: [], clicks: 0 }
   const rect = (x, y) => ({ left: x - 10, top: y - 10, width: 20, height: 20 })
@@ -572,12 +552,13 @@ const pickerPage = async ({ task = false, noSegment = false, mouseWorks = true, 
   const document = { querySelectorAll: s => (s.includes('gem-segmented') ? (noSegment || !mounted() ? [] : [chat, taskBtn]) : s.includes('gem-menu-item') ? items() : []),
     querySelector: s => (s.includes('bard-mode-menu-button') ? (mounted() ? pickerBtn : null) : (items().find(i => s.includes('bard-mode-option-' + i.getAttribute('data-mode-id'))) ?? null)) }
   const cdp = { send: async (m, p) => {
+    if (onCdp && m !== 'Runtime.evaluate') { onCdp(tab, m); await new Promise(r => setTimeout(r, 1)) } // a pause where another tab could slip in
     if (m === 'Runtime.evaluate') { const v = await runInNewContext(p.expression, { document, location: { href } }); return { result: { value: v === undefined ? v : JSON.parse(JSON.stringify(v)) } } } // as CDP returns it: plain JSON
     if (m === 'Input.dispatchMouseEvent') { st.mouse.push(p.type); if (p.type === 'mouseReleased' && mouseWorks) all().find(e => e.at[0] === p.x && e.at[1] === p.y)?.act() }
     if (m === 'Input.dispatchKeyEvent') { st.keys.push([p.type, p.key]); if (p.type === 'keyDown' && p.key === 'Escape') st.open = false }
     return {}
   } }
-  return { st, page: createGeminiPage({ cdp, pollMs: 1 }) }
+  return { st, page: createGeminiPage({ cdp, pollMs: 1, foreground }) }
 }
 
 test('gw12: modelOf reads the picker text split by | or by lines into id/label, efforts always []', () => {
@@ -757,4 +738,53 @@ test('gw14: an MCP image block is kept next to the text and goes into the next s
   await driver.run({ botId: 'b', text: 'look', emit: e => events.push(e) })
   assert.deepEqual(page.sent.map(s => s.images), [[], ['QUJD'], []])
   assert.match(events.find(e => e.kind === 'tool_result').output, /\[MCP_IMAGE\]\n\(1 image\(s\) attached\)/u)
+})
+
+// gw15: no turn-wide cap; only the short foreground input windows are one at a time.
+test('gw15: three or more turns overlap in awaitReply and in tool runs, nothing is queued', async () => {
+  const waits = [], inTool = { now: 0, max: 0 }, gates = []
+  const slow = { names: () => ['slow'], call: async () => { inTool.now++; inTool.max = Math.max(inTool.max, inTool.now); await new Promise(r => gates.push(r)); inTool.now--; return 'ok' } }
+  const dir = await mkdtemp(join(tmpdir(), 'gw15-'))
+  const mkPage = () => ({ ...fakePage(['<mcp_call>{"tool":"slow","arguments":{}}</mcp_call>', 'done']), awaitReply: () => new Promise(resolve => waits.push(resolve)) })
+  const driver = createDriver({ acquire: async () => mkPage(), store: createSessionStore(botId => join(dir, botId), () => localRun), hubFor: async () => ({ hub: createToolHub([slow]) }) })
+  const runs = ['a', 'b', 'c', 'd'].map(botId => driver.run({ botId, text: 'x' }))
+  await new Promise(r => setTimeout(r, 30)); assert.equal(waits.length, 4, 'all four are waiting for a reply at the same time')
+  waits.splice(0).forEach(r => r('<mcp_call>{"tool":"slow","arguments":{}}</mcp_call>'))
+  await new Promise(r => setTimeout(r, 30)); assert.equal(inTool.max, 4, 'and all four run a tool at the same time')
+  gates.splice(0).forEach(r => r()); await new Promise(r => setTimeout(r, 30)); waits.splice(0).forEach(r => r('done'))
+  assert.deepEqual((await Promise.all(runs)).map(r => r.state), ['done', 'done', 'done', 'done'])
+})
+
+test('gw15: send, configure and listModels of different tabs never interleave their bringToFront + input windows', async () => {
+  const log = [], depth = { now: 0, max: 0 }; let win = null
+  const lock = createForegroundLock()
+  const foreground = fn => lock(async () => { depth.now++; depth.max = Math.max(depth.max, depth.now); win = { tab: null }; try { return await fn() } finally { depth.now--; win = null } })
+  const bad = [] // collected, not thrown: the page code would swallow an assertion raised inside its CDP call
+  const seen = (tab, m) => { log.push([tab, m]); if (!win) bad.push(tab + ' ' + m + ' ran outside a foreground window'); else { win.tab ??= tab; if (win.tab !== tab) bad.push(tab + ' ' + m + ' ran inside the window of ' + win.tab) } }
+  const sendPage = tab => createGeminiPage({ foreground, pollMs: 1, cdp: { send: async (m, p) => {
+    if (m === 'Runtime.evaluate') return { result: { value: p.expression.includes('DataTransfer') ? { x: 1, y: 1, ex: 2, ey: 2, inputLenBefore: 0, sendAria: '', sendClass: '' } : 0 } }
+    seen(tab, m); await new Promise(r => setTimeout(r, 1)); return {}
+  } } })
+  const a = await pickerPage({ tab: 'cfg', foreground, late: 2, onCdp: seen }), b = await pickerPage({ tab: 'models', foreground, onCdp: seen })
+  await Promise.all([sendPage('s1').send('one'), sendPage('s2').send('two'), sendPage('s3').send('three'), a.page.configure({ model: '4-neon' }), b.page.listModels()])
+  assert.equal(a.st.selected, '797f3d0293f288ad'); assert.equal(b.st.open, false)
+  assert.equal(depth.max, 1, 'only one foreground window at a time'); assert.deepEqual(bad, [])
+  assert.deepEqual([...new Set(log.map(([tab]) => tab))].sort(), ['cfg', 'models', 's1', 's2', 's3'])
+  for (const tab of ['s1', 's2', 's3']) assert.deepEqual(log.filter(([x]) => x === tab).map(([, m]) => m).slice(0, 2), ['Page.bringToFront', 'Input.dispatchMouseEvent'])
+})
+
+test('gw15: stop() does not wait for the foreground lock another tab holds', async () => {
+  const lock = createForegroundLock()
+  let free; const held = lock(() => new Promise(r => { free = r })) // another tab sits in its window
+  const clicks = []
+  const pageB = createGeminiPage({ foreground: lock, cdp: { send: async (m, p) => { if (m === 'Runtime.evaluate' && p.expression.includes('.click()')) clicks.push(p.expression); return { result: { value: 0 } } } } })
+  const dir = await mkdtemp(join(tmpdir(), 'gw15-'))
+  let release; const replied = new Promise(r => { release = r })
+  const page = { ...fakePage([]), awaitReply: () => replied.then(() => 'late'), stop: async () => { await pageB.stop(); release() } }
+  const driver = createDriver({ acquire: async () => page, store: createSessionStore(botId => join(dir, botId), () => localRun), hubFor: async () => ({ hub: createToolHub([]) }) })
+  const run = driver.run({ botId: 'b', text: 'x' })
+  await new Promise(r => setTimeout(r, 30))
+  const done = await Promise.race([driver.stop('b').then(() => 'stopped'), new Promise(r => setTimeout(() => r('blocked'), 500))])
+  assert.equal(done, 'stopped'); assert.equal(clicks.length, 1); assert.deepEqual(await run, { state: 'stopped' })
+  free(); await held
 })
