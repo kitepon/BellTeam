@@ -88,7 +88,7 @@ import { createWorkspaceService } from './workspace/http-api.mjs'
 import { createBrowserService } from './browser/engine.mjs'
 import { createGeminiTab } from './browser/gemini-tab.mjs'
 import { createGeminiWebSeat } from './gemini-web/assemble.mjs'
-import { geminiLaunchText, geminiWebPort, geminiWebReady } from './gemini-web-mount.mjs'
+import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebReady, withGeminiReset } from './gemini-web-mount.mjs'
 import { MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { developerAccessAllowed } from './distribution-profile.mjs'
 import { createChromeOpsMcpClientFactory } from './browser/drivers.mjs'
@@ -445,6 +445,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const geminiSeat = () => geminiWebSeat ??= createGeminiWebSeat({
     geminiTab: createGeminiTab({ developerAccessAllowed, browser: { ownerProfileDriver: () => browser.ownerProfileDriver(), adoptOwnerSession: input => browser.adoptOwnerSession(input) } }),
     launchContext: botId => geminiLaunchText(bots)(botId),
+    // The conversation store is built below; the closure reads it on the first new thread, long after that.
+    summary: geminiSummary({ timeline: botId => conversationAssembly ? conversationAssembly.run({ kind: 'observer' }, () => (store.timelineView ?? store.timeline).call(store, botId)) : (store.timelineView ?? store.timeline).call(store, botId) }),
     projectRoot: botId => join(root, 'bots', botId), internalPort, callBridgeEnabled: settings.configuration('callBridge').enabled === true })
   models.attachGeminiWeb?.(() => geminiSeat()) // the catalog lists Gemini Web's live picker; MEMBER_HARNESSES (the developer gate) still decides whether it is served
   if (executionFactory) {
@@ -612,8 +614,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const characterSheets = seatRuntime ? seatRuntime.characterSheets(id => bots.projectPath(id))
     : new CharacterSheets({ projectPath: id => bots.projectPath(id) })
   // Bot設定変更・停止・削除の業務判断。公開APIと席MCPが同じ判断を使う。
-  const administration = execution?.administration ?? new BotAdministration({ bots, rooms, transport, ...(conversationAssembly ? { moduleOperations: conversationAssembly.moduleOperations } : {}),
-    reportError: report => diagnostics.record(report) })
+  const administration = withGeminiReset({ seat: geminiSeat, mounted: () => geminiWebMounted, administration: execution?.administration ?? new BotAdministration({ bots, rooms, transport, ...(conversationAssembly ? { moduleOperations: conversationAssembly.moduleOperations } : {}),
+    reportError: report => diagnostics.record(report) }) })
   if (!execution) transport.continuation = new CapacityContinuation({ bots, administration, messenger, models, harnessAuth,
     assertEnabled: () => aiControl.assertEnabled() })
   const secretRequests = usage ? { ...usage.secretRequests,
