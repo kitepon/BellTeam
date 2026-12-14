@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-14T12:10:12Z",
-  "expiresAt": "2026-12-21T12:10:12Z",
+  "publishedAt": "2026-12-14T15:24:30Z",
+  "expiresAt": "2026-12-21T15:24:30Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb",
-      "versionId": "2726f6c5a05d22278c02a5a7dc0aa3ea207361a655af3941615ec48079fb3e74",
+      "sourceCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07",
+      "versionId": "49b7f3632f9de31a624b04f5ffb1643d1c081aaa78dcb5582dffa514d8a468f0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T042330Z/execution-9cb7206fcdd40b9631eba0651707d358b38b49fb-linux-amd64.tar.gz",
-          "bytes": 4085682,
-          "sha256": "2726f6c5a05d22278c02a5a7dc0aa3ea207361a655af3941615ec48079fb3e74"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T152312Z/execution-cbfdf94b939d51dc4c90732ecdf83c83da563d07-linux-amd64.tar.gz",
+          "bytes": 4085902,
+          "sha256": "49b7f3632f9de31a624b04f5ffb1643d1c081aaa78dcb5582dffa514d8a468f0"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T042330Z/execution-9cb7206fcdd40b9631eba0651707d358b38b49fb-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11030,
-          "sha256": "b8c007fa410a1580a0296953d6c8f35d3aeac3a0b0a7f1a5424032b5bb15fb3d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T152312Z/execution-cbfdf94b939d51dc4c90732ecdf83c83da563d07-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10983,
+          "sha256": "3b59d7d4c14ff0dc2c7bae2e66731f00680a53fc69193e4785901a116d72d48b"
         },
-        "signerCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb"
+        "signerCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の承認の扱いが、どのCLIの席でも同じになります。Gemini Web の席が、画面のモデル一覧から選んだモデルと実行モードで動きます（開発者向け）。"
+        "Gemini Webの返信が二重に表示されなくなります。起動が「未インストール」で断られた時は、CLIをもう一度確かめます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb",
-      "versionId": "82d1c568c10dbc5b4eda3519e7cb9429ccbf5f27af0764bee5021a6590af981d",
+      "sourceCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07",
+      "versionId": "2d3656c92745eab9a6506770be2661c81cf77ba6f4f9a4784cba2b3db287fe08",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T042330Z/execution-9cb7206fcdd40b9631eba0651707d358b38b49fb-linux-arm64.tar.gz",
-          "bytes": 4085682,
-          "sha256": "82d1c568c10dbc5b4eda3519e7cb9429ccbf5f27af0764bee5021a6590af981d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T152312Z/execution-cbfdf94b939d51dc4c90732ecdf83c83da563d07-linux-arm64.tar.gz",
+          "bytes": 4085902,
+          "sha256": "2d3656c92745eab9a6506770be2661c81cf77ba6f4f9a4784cba2b3db287fe08"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T042330Z/execution-9cb7206fcdd40b9631eba0651707d358b38b49fb-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11077,
-          "sha256": "029ec7d059ad27b444e93e0e970033853fd9f3730d3fee52ea891ae90c0d1ac9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T152312Z/execution-cbfdf94b939d51dc4c90732ecdf83c83da563d07-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10967,
+          "sha256": "415fd9da694c0e209cc0ec9091658073a997c7b5fb462a57721a9ba26eddf87b"
         },
-        "signerCommit": "9cb7206fcdd40b9631eba0651707d358b38b49fb"
+        "signerCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の承認の扱いが、どのCLIの席でも同じになります。Gemini Web の席が、画面のモデル一覧から選んだモデルと実行モードで動きます（開発者向け）。"
+        "Gemini Webの返信が二重に表示されなくなります。起動が「未インストール」で断られた時は、CLIをもう一度確かめます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933",
-      "versionId": "sha256:581752adc689dbdc06803b2d0b05903dd92f7e444c82f5407cdf2802651f73dd",
+      "sourceCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07",
+      "versionId": "sha256:c3921a4347511bf06c710e6a2402f3c7c4737e448a13d7b5b93e46d24cf4365b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:581752adc689dbdc06803b2d0b05903dd92f7e444c82f5407cdf2802651f73dd"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c3921a4347511bf06c710e6a2402f3c7c4737e448a13d7b5b93e46d24cf4365b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webのモデル一覧の取得が止まらなくなります。再起動後の最初の送信は、入力欄が整うまで待ちます。承認ボックスの孤立した待ちの通知に対応します。（開発者向けの本体を含む）"
+        "Gemini Webの返信が二重に表示されなくなります。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "94b8dca18f3415cbb9c786407bc40d5ce3d7c933",
-      "versionId": "sha256:581752adc689dbdc06803b2d0b05903dd92f7e444c82f5407cdf2802651f73dd",
+      "sourceCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07",
+      "versionId": "sha256:c3921a4347511bf06c710e6a2402f3c7c4737e448a13d7b5b93e46d24cf4365b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:581752adc689dbdc06803b2d0b05903dd92f7e444c82f5407cdf2802651f73dd"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c3921a4347511bf06c710e6a2402f3c7c4737e448a13d7b5b93e46d24cf4365b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webのモデル一覧の取得が止まらなくなります。再起動後の最初の送信は、入力欄が整うまで待ちます。承認ボックスの孤立した待ちの通知に対応します。（開発者向けの本体を含む）"
+        "Gemini Webの返信が二重に表示されなくなります。（開発者向けの本体を含む）"
       ]
     },
     {
