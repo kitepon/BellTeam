@@ -58,6 +58,7 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
     if (method === 'lattice.charts') return [{ projectId: 'bellteam', name: 'BellTeam開発', createdBy: 'bot-7b140b27', coordinator: true }]
     if (method === 'lattice.chart') return chartEffect ? chartEffect(method, params) : { cards, edges: [] }
     if (method === 'lattice.link') return { schema: 'bellteam.lattice-link.v1', ...params, linked: true }
+    if (method === 'lattice.unlink') return { schema: 'bellteam.lattice-unlink.v1', ...params, linked: false }
     if (method === 'lattice.ownerTask') writes.set(params.args.join(' '), params)
     const l20result = await l20(method, params)
     if (l20result !== undefined) return l20result
@@ -537,8 +538,13 @@ test('F9 O6: an attached request whose Owner-lane task stops being startable is 
   assert.deepEqual(JSON.parse(h.files.get('owner-told.json')).items, {}, 'startable again: the withdraw record is dropped, and the linked card is not told')
   // the filer cancels the request: the row closes, the task is not retired
   h.box.decisions.set('K-AAAA', { ...raw('K-AAAA'), status: 'cancelled', version: 2, cancel_reason: '着手できないため' })
-  h.calls.length = 0; h.writes.clear(); await h.core.refresh({ since: 0 }, h.effect)
+  h.calls.length = 0; h.writes.clear(); c.advance(6 * 60_000); await h.core.refresh({ since: 0 }, h.effect) // the catch-up (5 min) finds the cancelled request
   assert.ok(![...h.writes.keys()].some(verb => verb.startsWith('todo retire')), 'an attached task is not retired by a cancel')
+  assert.deepEqual(h.calls.filter(([m]) => m === 'lattice.unlink').map(([, p]) => p), [{ projectId: 'bellteam', plan: 'p1', taskId: 't1' }], 'only Lattice\'s linked mark goes')
+  assert.equal(rowsOf(h)[0].state, 'closed')
+  assert.equal(seat.log.length, 1, 'the canceller is not told again; the card (startable) stays quiet')
+  c.advance(3 * 3_600_000); await h.core.refresh({ since: 0 }, h.effect)
+  assert.equal(seat.log.length, 1, 'not told later either')
 })
 
 test('F9: one failing card or a failing withdrawal never stops the telling of the others', async () => {
@@ -553,14 +559,35 @@ test('F9: one failing card or a failing withdrawal never stops the telling of th
 test('O6 only for an open request: an answered request of an unstartable task is never withdrawn, and L2 notes the answer instead of failing to start', async () => {
   const seat = sentLog(), c = clock('2026-11-28T03:00:00Z')
   const row = { decisionId: 'K-AAAA', projectId: 'bellteam', plan: 'p1', taskId: 't1', state: 'linked', attached: true, sessionLabel: 'Lattice bellteam p1/t1', handledVersion: 1, updatedAt: '2026-11-28T03:00:00Z' }
-  const answered = raw('K-AAAA', { status: 'answered', version: 2, answer: { option_id: 'o1', answered_at: '2026-11-28T02:00:00Z' } })
-  const h = harness({ decisions: [answered], seatMessage: seat.fn, now: c.now, cards: [oc('t1', { state: 'pending' })], rowsText: JSON.stringify({ version: 1, rows: [row] }) })
+  const answered = raw('K-AAAA', { status: 'answered', version: 2, answer: { option_id: 'o1', answered_at: '2026-11-28T02:00:00Z' } }), cards = [oc('t1', { state: 'pending' })]
+  const h = harness({ decisions: [answered], seatMessage: seat.fn, now: c.now, cards, rowsText: JSON.stringify({ version: 1, rows: [row] }) })
   await h.core.refresh({ since: 0 }, h.effect)
   assert.equal(seat.log.length, 0, 'no withdraw message for an answered request')
   const verbs = [...h.writes.keys()]
   assert.ok(verbs.some(verb => verb.startsWith('todo note --plan p1 --task t1 --message 指揮官の答え：同じにする') && /着手できる前/u.test(verb)))
   assert.ok(!verbs.some(verb => verb.startsWith('todo start') || verb.startsWith('todo done')), 'start is not attempted on a task that cannot start')
+  assert.equal(rowsOf(h)[0].state, 'deferred', 'answered before the task could start: the row waits (L11), it is not finished')
+  // O7/L11: the 前工程 closes, the task is startable: the answer is re-read and the task is started and done, once
+  cards[0].state = 'ready'; c.advance(61_000); h.writes.clear(); await h.core.refresh({ since: 0 }, h.effect); await h.core.refresh({ since: 0 }, h.effect)
+  const later = [...h.writes.keys()]
+  assert.ok(later.some(verb => verb.startsWith('todo start --plan p1 --task t1')) && later.some(verb => verb.startsWith('todo done --plan p1 --task t1 --message 指揮官の答え：同じにする')), 'L11 starts and closes the task')
   assert.equal(rowsOf(h)[0].state, 'answered')
+})
+
+test('openCards (O8/R9): open, deferred, none and unknown; a failed read is never none', async () => {
+  const rows = [
+    { decisionId: 'K-AAAA', projectId: 'bellteam', plan: 'p1', taskId: 't1', state: 'linked', attached: true, handledVersion: 1, updatedAt: '2026-11-15T03:00:00Z' },
+    { decisionId: 'K-BBBB', projectId: 'bellteam', plan: 'p1', taskId: 't2', state: 'deferred', attached: true, handledVersion: 2, updatedAt: '2026-11-15T03:00:00Z' },
+    { decisionId: 'K-CCCC', projectId: 'bellteam', plan: 'p1', taskId: 't3', state: 'closed', attached: true, handledVersion: 2, updatedAt: '2026-11-15T03:00:00Z' }]
+  const h = harness({ decisions: [raw('K-AAAA'), raw('K-BBBB', { status: 'answered', version: 2 }), raw('K-CCCC', { status: 'cancelled', version: 2 })], rowsText: JSON.stringify({ version: 1, rows }) })
+  const tasks = ['t1', 't2', 't3', 't4'].map(taskId => ({ projectId: 'bellteam', plan: 'p1', taskId }))
+  assert.deepEqual((await h.core.openCards({ tasks }, h.effect)).results, { 'bellteam/p1/t1': 'open', 'bellteam/p1/t2': 'deferred', 'bellteam/p1/t3': 'none', 'bellteam/p1/t4': 'none' })
+  h.box.decisions.delete('K-AAAA') // Approval Box cannot give the decision: unknown, not none
+  assert.equal((await h.core.openCards({ tasks }, h.effect)).results['bellteam/p1/t1'], 'unknown')
+  validateApprovalsRequest('openCards', { tasks }, { generation: 'g1' })
+  assert.throws(() => validateApprovalsRequest('openCards', { tasks: [{ projectId: 'Bad', plan: 'p', taskId: 't' }] }, { generation: 'g1' }))
+  validateApprovalsResult('openCards', { results: { 'bellteam/p1/t1': 'open' } })
+  assert.throws(() => validateApprovalsResult('openCards', { results: { 'bellteam/p1/t1': 'maybe' } }))
 })
 
 test('F9 protocol: only the withdrawal effect exists', () => {

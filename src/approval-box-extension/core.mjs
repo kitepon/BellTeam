@@ -263,6 +263,10 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         if ((await effect('lattice.ownerLinkState', { projectId: action.projectId, plan: action.plan, taskId: action.taskId })).state !== 'linked') await effect('lattice.link', { projectId: action.projectId, plan: action.plan, taskId: action.taskId })
         continue
       }
+      if (action.op === 'unlink') { // idempotent, only Lattice's linked mark: nothing to recover (README R8)
+        await effect('lattice.unlink', { projectId: action.projectId, plan: action.plan, taskId: action.taskId })
+        continue
+      }
       let step = batch.steps.find(item => item.key === keys[i])
       if (step?.done) continue
       if (!step) { step = { key: keys[i], operationId: randomUUID(), at: describeAction(action), invocations: [] }; batch.steps.push(step); await saveOps() }
@@ -342,7 +346,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       }
       cursor = answered.json.next_cursor
     } while (cursor)
-    list.filter(row => row.state === 'linked' || row.state === 'diverged').forEach(row => dirty.add(row.decisionId))
+    list.filter(row => row.state === 'linked' || row.state === 'diverged' || row.state === 'deferred').forEach(row => dirty.add(row.decisionId))
     caughtUp = true; lastCatchUp = now()
   }
 
@@ -392,6 +396,9 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         if (row.projectId === chart.projectId && cards.some(card => card.plan === row.plan && card.taskId === row.taskId && card.state !== 'done' && card.state !== 'retired')) expired.delete(row)
       }
       for (const card of cards) if (isOwnerLane(card.lane) && (card.state === 'ready' || card.state === 'in-progress')) seen.add(keyOf(chart.projectId, card))
+      for (const row of await loadRows()) { // O7: a deferred answer runs again as soon as its task is no longer pending / blocked (startable, ended or gone)
+        if (row.state === 'deferred' && row.projectId === chart.projectId && !['pending', 'blocked'].includes(cards.find(card => card.plan === row.plan && card.taskId === row.taskId)?.state)) dirty.add(row.decisionId)
+      }
       for (const { card, row } of cardsToWithdraw({ projectId: chart.projectId, cards, rows: await loadRows(), told: record, now: now() })) { // O6
         if (sent >= TELL_PER_SCAN) break
         const target = adderOf({ card, chart, roster }), key = withdrawKey(chart.projectId, card)
@@ -542,6 +549,30 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       } catch { return null } // any failure draws no block
     },
     // a490g: ids and state only, for the apps' 「工程とのつながり」 panel and badge (peer-channel-feed.md section 5); no Approval Box call, so it works after the content routes close.
+    // O8/R9: one batch read for Lattice wait-alerts. Reads only; unknown is never none, so a failed read never raises an alert.
+    async openCards({ tasks }, effect) {
+      const results = {}
+      let ready = true
+      try { await gate(effect) } catch { ready = false }
+      const list = ready ? await loadRows() : []
+      const decisions = new Map()
+      for (const { projectId, plan, taskId } of tasks) {
+        const key = `${projectId}/${plan}/${taskId}`
+        if (!ready) { results[key] = 'unknown'; continue }
+        const rowsOf = list.filter(item => item.projectId === projectId && item.plan === plan && item.taskId === taskId)
+        if (rowsOf.some(item => item.state === 'deferred')) { results[key] = 'deferred'; continue }
+        let state = 'none'
+        for (const item of rowsOf.filter(row => row.state === 'linked' || row.state === 'diverged')) {
+          if (!decisions.has(item.decisionId)) decisions.set(item.decisionId, read(effect, item.decisionId).then(decision => decision.status, () => null))
+          const status = await decisions.get(item.decisionId)
+          if (status === null) { state = 'unknown'; break }
+          if (status === 'pending' || status === 'held') { state = 'open'; break }
+          if (status === 'answered') { state = 'deferred'; break } // answered, the next tick closes the task (L2)
+        }
+        results[key] = state
+      }
+      return { results }
+    },
     async byDecision({ id }, effect) {
       try {
         await gate(effect)

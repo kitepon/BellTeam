@@ -8,7 +8,7 @@ export const TELL_MS = 60 * 60_000, TELL_PER_SCAN = 5 // shortcut: fixed 60 min 
 const STARTABLE = new Set(['ready', 'in-progress']) // Lattice's own word for a task that can start (a pending task behind an open predecessor is not told)
 export const keyOf = (projectId, card) => `${projectId}/${card.plan}/${card.taskId}`
 export const labelOf = (projectId, card) => `Lattice ${projectId} ${card.plan}/${card.taskId}`
-export const holds = row => row.state === 'linked' || row.state === 'deferred' || row.state === 'diverged' || (row.state === 'answered' && row.attached)
+export const holds = row => row.state === 'linked' || row.state === 'deferred' || row.state === 'diverged' || (row.attached && (row.state === 'answered' || row.state === 'closed')) // closed + attached: its request was cancelled; the canceller is not told again (Owner 2026-12-14), Lattice wait-alerts catch an orphan
 
 // cards of one chart that must be told now: Owner lane, can start, no link row, not told within TELL_MS. told: {key: {toldAt}}.
 export const cardsToTell = ({ projectId, cards, rows, told, now }) => cards.filter(card => isOwnerLane(card.lane) && STARTABLE.has(card.state)

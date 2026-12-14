@@ -179,6 +179,8 @@ test('L3: a dec-* task made by L1 is retired when its request is cancelled; an a
   const row = (plan, taskId, attached) => ({ decisionId: d.id, projectId: 'bellteam', plan, taskId, state: 'linked', attached, handledVersion: 1 })
   assert.ok(planLink({ d, row: row('approval-box', 'dec-k-aaaa', false), rows: [], chart }).actions.some(action => action.args?.includes('retire')))
   const attached = planLink({ d, row: row('p1', 't1', true), rows: [], chart })
-  assert.deepEqual(attached.actions, [])
+  assert.deepEqual(attached.actions, [{ op: 'unlink', projectId: 'bellteam', plan: 'p1', taskId: 't1' }])
   assert.equal(attached.row.state, 'closed')
+  const sibling = { ...row('p1', 't1', true), decisionId: 'K-OTHER' } // another live request still drives that task: the mark stays
+  assert.deepEqual(planLink({ d, row: row('p1', 't1', true), rows: [sibling], chart }).actions, [])
 })
