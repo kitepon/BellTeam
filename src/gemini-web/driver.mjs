@@ -26,21 +26,15 @@ export function splitMessage(text, max = MAX_PASTE_CHARS) {
 const NEW = /(^|\n)\/new(?=\s|$)[ \t]*/u
 const output = result => (typeof result === 'string' ? result : result?.text ?? JSON.stringify(result))
 
-export function createDriver({ acquire, store, hubFor, summary = async () => '', semaphore = 2, maxChars = MAX_CHARS, newId = randomUUID }) {
-  let running = 0
-  const queue = [] // turns waiting for a slot (README §4 Queued)
-  const slot = () => (running < semaphore ? (running++, Promise.resolve()) : new Promise(resolve => queue.push(resolve)))
-  const release = () => { const next = queue.shift(); if (next) next(); else running-- } // a freed slot passes straight to the next turn
+export function createDriver({ acquire, store, hubFor, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
   const stops = new Map()
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
     // model / reasoningEffort: an id from listModels and low|medium|high (null = leave as is); runtimeMode 'supervised' needs an approve function (none is wired yet: README section 3).
     async run({ botId, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {} }) {
-      const stop = { stopped: false, page: null, close: null, abort: new AbortController() } // abort ends a running tool (a bash that never ends) when the turn is stopped
+      let finish; const stop = { stopped: false, page: null, close: null, abort: new AbortController(), done: new Promise(resolve => { finish = resolve }) } // abort ends a running tool (a bash that never ends) when the turn is stopped
       stops.set(botId, stop)
-      await slot()
       try {
-        if (stop.stopped) return { state: 'stopped' } // stopped while queued
         const session = await store.load(botId)
         const { hub, close = async () => {} } = await hubFor(botId, mode, stop.abort.signal)
         stop.close = close
@@ -54,7 +48,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
         if (session.chatUrl && chatIdOf(url) !== chatIdOf(session.chatUrl)) { session.chatUrl = null; session.chars = 0 }
         const configure = () => page.configure?.({ model, reasoningEffort }) // Task mode + model; every chat opened by this turn needs it
         await configure()
-        const preamble = async () => buildPreamble({ launchContext, catalog: hub.catalog(), summary: fresh ? '' : await summary(botId) })
+        const preamble = async () => buildPreamble({ launchContext, catalog: hub.catalog(), summary: await summary(botId) })
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
         let sendImages = images
         let repaired = false
@@ -108,7 +102,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
           }
           await store.save(botId, { ...session, chatUrl: newChat ? null : page.url?.() ?? url })
         }
-      } finally { release(); stops.delete(botId); await stop.close?.() }
+      } finally { stops.delete(botId); await stop.close?.(); finish() }
     },
     // -> { state: 'done', models } | { state: 'awaiting_login' }
     async listModels() {
@@ -119,5 +113,11 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
     },
     // Stop: press Gemini's stop button; tool calls not yet started are dropped, running SeatFs commands are aborted, running MCP calls finish (README §4).
     async stop(botId) { const s = stops.get(botId); if (s) { s.stopped = true; s.abort.abort(); await s.page?.stop() } },
+    // Parent-only explicit restart: stop the running turn, wait until it has ended (it must not save over this), then forget the chat.
+    async reset(botId) {
+      const s = stops.get(botId)
+      await this.stop(botId); await s?.done
+      await store.save(botId, { chatUrl: null, chars: 0, turns: 0 })
+    },
   }
 }

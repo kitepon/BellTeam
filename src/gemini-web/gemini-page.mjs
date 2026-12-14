@@ -26,7 +26,14 @@ export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? nul
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000 }) {
+// One lock for every tab of the seat driver: the short windows that bring a tab to the front and send it real mouse/key input run one at a time (README section 4).
+// Nothing slow runs inside it (awaitReply, open, tools), and stop() never waits for it.
+export function createForegroundLock() {
+  let tail = Promise.resolve()
+  return fn => { const run = tail.then(fn); tail = run.then(() => {}, () => {}); return run }
+}
+
+export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000 }) {
   let lastUrl = null
   let baseline = 0 // reply nodes present before the last send: awaitReply waits for a node beyond it, so an older reply is never taken for the new one
   const count = () => evaluate(`document.querySelectorAll(${JSON.stringify(SEL.reply)}).length`)
@@ -41,21 +48,25 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
   const press = async (expr, done) => {
     const at = await evaluate(`(() => { const e = ${expr}; if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null })()`)
     if (!at) return false
-    try {
-      await cdp.send('Page.bringToFront')
-      for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
-    } catch { /* a handle without Input.*: the in-page click below is the only try */ }
-    if (await until(done, 6)) return true
-    await evaluate(`(${expr})?.click()`)
-    return until(done, 6)
+    return foreground(async () => {
+      try {
+        await cdp.send('Page.bringToFront')
+        for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
+      } catch { /* a handle without Input.*: the in-page click below is the only try */ }
+      if (await until(done, 6)) return true
+      await evaluate(`(${expr})?.click()`)
+      return until(done, 6)
+    })
   }
   const segmentTask = `[...document.querySelectorAll(${q(SEL.segment)})].find(b => /^Task$/i.test(b.innerText.trim()))`
   const isTask = () => evaluate(`${segmentTask}?.getAttribute('aria-pressed') === 'true'`)
   const items = () => evaluate(`[...document.querySelectorAll(${q(SEL.menuItem)})].map(i => ({ modeId: i.getAttribute('data-mode-id'), text: i.innerText, checked: i.getAttribute('aria-checked') === 'true' }))`)
   const closeMenu = async () => {
     if (!(await items()).length) return
-    for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 }).catch(() => {})
-    await until(async () => !(await items()).length, 6)
+    await foreground(async () => {
+      for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 }).catch(() => {})
+      await until(async () => !(await items()).length, 6)
+    })
   }
   // Switch to Task unless it is on. No Chat / Task switch on the page (an opened chat cannot switch) = nothing to do.
   const ensureTask = async () => {
@@ -159,14 +170,19 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
       const failed = d => d && typeof d === 'object' // the verify script answers null (or anything non-object) when submitted
       const press = (x, y) => (async () => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 }) })()
       let diag
-      try {
-        await cdp.send('Page.bringToFront') // a background tab ignores input
-        await press(prep.ex, prep.ey) // focus the composer with a real click
-        for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
-      } catch (e) { errs.keyErr = String(e?.message ?? e); await evaluate(`document.querySelector(${q(SEL.send)})?.click()`) } // shortcut: a handle without Input.* can only click from the page (isTrusted false, ignored on turn 2); no such handle exists today
-      if (!failed(diag = await verify())) return
-      try { await press(prep.x, prep.y) } catch (e) { errs.mouseErr = String(e?.message ?? e) }
-      if (!failed(diag = await verify())) return
+      // The foreground window: bringToFront + real mouse/key input + the short submit check, one tab at a time (README section 4).
+      const submitted = await foreground(async () => {
+        try {
+          await cdp.send('Page.bringToFront') // a background tab ignores input
+          await press(prep.ex, prep.ey) // focus the composer with a real click
+          for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
+        } catch (e) { errs.keyErr = String(e?.message ?? e); await evaluate(`document.querySelector(${q(SEL.send)})?.click()`) } // shortcut: a handle without Input.* can only click from the page (isTrusted false, ignored on turn 2); no such handle exists today
+        if (!failed(diag = await verify())) return true
+        try { await press(prep.x, prep.y) } catch (e) { errs.mouseErr = String(e?.message ?? e) }
+        if (!failed(diag = await verify())) return true
+        return false
+      })
+      if (submitted) return
       // One untruncated line for docker logs: the CDP errors and what the page shows at the button (gw10p).
       const dom = await evaluate(`(() => { const c = document.querySelector(${q(SEL.input)}); return { topEl: document.elementFromPoint(${prep.x}, ${prep.y})?.outerHTML?.slice(0, 160), inputText: c?.innerText?.slice(0, 100), bodyTail: document.body?.innerText?.slice(-300) } })()`).catch(() => ({}))
       console.warn('gemini-web: send not submitted', JSON.stringify({ ...errs, prep, ...dom }))

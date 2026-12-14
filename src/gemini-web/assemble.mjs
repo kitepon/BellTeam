@@ -1,7 +1,7 @@
 // Assembly: the one place the real backends meet the driver (README §2). execution (Kilo) receives the port this returns.
 import { readFileSync } from 'node:fs'
 import { createDriver } from './driver.mjs'
-import { createGeminiPage } from './gemini-page.mjs'
+import { createForegroundLock, createGeminiPage } from './gemini-page.mjs'
 import { createMcpBackend } from './mcp-backend.mjs'
 import { createSeatFs } from './seat-fs.mjs'
 import { createGeminiWebSeatPort } from './seat-port.mjs'
@@ -28,7 +28,7 @@ export function bindRatchet(r, botId, project) {
   }
 }
 
-export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, semaphore, mcpBackend = createMcpBackend, loginPollMs = 3000, userTools = createUserToolBackends, ratchet = loadRatchet, seatRunner = project => createSeatProcessRunner(project) }) {
+export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, mcpBackend = createMcpBackend, loginPollMs = 3000, userTools = createUserToolBackends, ratchet = loadRatchet, seatRunner = project => createSeatProcessRunner(project) }) {
   let port
   // Every file read and command of a seat runs as the seat user (runtime seat-process); a failed command is a result, not a throw.
   const runners = new Map()
@@ -36,6 +36,7 @@ export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, int
     if (!runners.has(botId)) { const run = seatRunner(projectRoot(botId)); runners.set(botId, (command, args = [], options = {}) => run(command, args, { ...options, acceptNonzero: true }).then(r => ({ stdout: r.stdout, stderr: r.stderr, code: r.code ?? 0 }))) }
     return runners.get(botId)
   }
+  const foreground = createForegroundLock() // one for all tabs: only the short bringToFront + real-input windows are serialized, never a turn
   const store = createSessionStore(projectRoot, runFor)
   const hubFor = async (botId, mode, signal) => {
     const base = `http://127.0.0.1:${internalPort}`
@@ -48,13 +49,13 @@ export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, int
     return { hub: createToolHub([...mcps, ...users, fsBackend(fs)]), close: async () => { await Promise.all([...mcps, ...users].map(backend => backend.close?.())) } }
   }
   const driver = createDriver({
-    store, hubFor, summary, semaphore,
-    acquire: async botId => { const { cdp } = await geminiTab.acquire({ botId }); return createGeminiPage({ cdp, onLoginDone: () => port.loginDone(botId) }) },
+    store, hubFor, summary,
+    acquire: async botId => { const { cdp } = await geminiTab.acquire({ botId }); return createGeminiPage({ cdp, foreground, onLoginDone: () => port.loginDone(botId) }) },
   })
   port = createGeminiWebSeatPort({ driver, instructions: launchContext, requestLogin: ({ botId }) => geminiTab.requestOwnerLogin({ botId }),
     waitLogin: async botId => {
       const { cdp } = await geminiTab.acquire({ botId })
-      const page = createGeminiPage({ cdp })
+      const page = createGeminiPage({ cdp, foreground })
       while (await page.loginRequired()) await new Promise(resolve => setTimeout(resolve, loginPollMs))
     } })
   return port
