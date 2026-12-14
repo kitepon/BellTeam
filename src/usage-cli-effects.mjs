@@ -36,10 +36,12 @@ export function createCliEffects({ run = createUserPlaceRunner(), place = userPl
     try {
       result = await timed(CLI_PROBE_MS, signal => run('sh', ['-c', 'p=$(command -v "$1") || exit 3; echo "$p"; "$p" --version 2>&1', 'probe', bin],
         { signal, acceptNonzero: true, maxBuffer: 65_536 }))
-    } catch { return { installed: false, version: null, source: null } }
+    } catch { throw fail('CLI_PROBE_UNDETERMINED') }
     const [found, ...rest] = result.stdout.split('\n')
     const version = rest.join('\n').match(VERSION)?.[0] ?? null
-    if (result.code !== 0 || result.signal || !found || !version) return { installed: false, version: null, source: null }
+    // Only "command -v found nothing" (exit 3) or a CLI that ran and printed no version is absent; a killed, timed-out or signalled probe says nothing.
+    if (result.signal || result.code === null || (result.code !== 0 && result.code !== 3)) throw fail('CLI_PROBE_UNDETERMINED')
+    if (result.code !== 0 || !found || !version) return { installed: false, version: null, source: null }
     return { installed: true, version, source: found.startsWith(`${place}/`) ? 'user' : 'image' }
   }
   // One install at a time inside the parent, whatever the child does.
@@ -55,7 +57,7 @@ export function createCliEffects({ run = createUserPlaceRunner(), place = userPl
         throw fail(error?.code === 'ABORT_ERR' ? 'CLI_INSTALL_TIMEOUT' : 'CLI_INSTALL_FAILED')
       }
       if (result.code !== 0 || result.signal) throw fail(NETWORK.test(result.stderr) ? 'CLI_INSTALL_NETWORK' : 'CLI_INSTALL_FAILED')
-      const seen = await probe(name)
+      const seen = await probe(name).catch(() => ({ installed: false }))
       // An install that exited 0 but does not run would shadow a working image CLI (the user place is first on PATH): remove its entry.
       if (!seen.installed) await run('rm', ['-f', join(place, 'bin', bin)], { acceptNonzero: true, maxBuffer: 65_536 }).catch(() => {})
       if (!seen.installed || seen.source !== 'user') throw fail('CLI_INSTALL_FAILED')
