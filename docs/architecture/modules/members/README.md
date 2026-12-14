@@ -20,7 +20,7 @@
 
 | 公開窓口 | 入出力と所有者間の境界 |
 | --- | --- |
-| registry | BotRegistryのprofile/create/update/hasPendingRemoval/remove/listForClient。profiles-mcp/profiles-httpとdeletionのschema/handlerをmembersが所有。実行対象はactive Map、HTTP一覧はpending receiptを含む |
+| registry | BotRegistryのprofile/create/update/hasPendingRemoval/remove/listForClient。`gemini-web`席は`runtimeMode: 'turbo'`のみ（承認待ちがsemaphore=2を占めて他席を止めるため）：create/updateの明示`supervised`は`BOT_RUNTIME_MODE_INVALID`(400)で拒否し、他CLIからの切替で`runtimeMode`未指定なら`turbo`へ直す（保存済みの読込は拒否しない）。profiles-mcp/profiles-httpとdeletionのschema/handlerをmembersが所有。実行対象はactive Map、HTTP一覧はpending receiptを含む |
 | schedules | `members/schedules-mcp.mjs`のBot/部屋6道具と`members/schedules-http.mjs`の公開handler。Bot/RoomRegistryのlist/set/remove/mark、共通schedule-definition/schedule-mutations、scheduler発行は維持。部屋正本・targets/資格helper・command拒否はconversation |
 | docs | members/profiles-mcp `list_member_docs`/`read_member_doc`/`write_member_doc` on the caller's own BellTeam project via runtime `project.docs.*` ([remote-seat.md](remote-seat.md)) |
 | instructions | owner-httpと既専用mcp-owner-tools、profiles-mcpのOwner読取。ProjectFiles個別指示/startup context、OwnerProfile/UserRules保存。保存成功と生成失敗を区別。共通テンプレートは統合担当。remote seatの起動文はfacade `bots.launchContext` → `profile.launchContext`（[remote-seat.md](remote-seat.md)） |
