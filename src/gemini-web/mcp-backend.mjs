@@ -2,7 +2,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 
-const textOf = result => (result.content ?? []).map(part => (part.type === 'text' ? part.text : '')).join('\n')
+const textOf = result => (result.content ?? []).filter(part => part.type === 'text').map(part => part.text).join('\n')
 
 // -> backend { names(), call(), init() }. `headers` carry the seat name (X-Bellteam-Seat) or caller id (X-Call-Bridge-Caller-Id).
 export function createMcpBackend({ url, headers, prefix = '', connect = async () => {
@@ -21,7 +21,9 @@ export function createMcpBackend({ url, headers, prefix = '', connect = async ()
     async call(name, args) {
       const result = await client.callTool({ name: name.slice(prefix.length), arguments: args })
       if (result.isError) throw new Error(textOf(result) || 'MCP_TOOL_ERROR')
-      return textOf(result)
+      // An MCP image block (browser_screenshot ...) is kept, so the driver can paste it into the next send like read_image does.
+      const images = (result.content ?? []).filter(part => part.type === 'image' && typeof part.data === 'string' && part.data).map(part => part.data)
+      return images.length ? { text: textOf(result), images } : textOf(result)
     },
   }
 }

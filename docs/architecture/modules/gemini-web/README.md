@@ -44,7 +44,6 @@ flowchart LR
     SEATMCP["seat-mcp (integration HTTP/MCP)"]
     BRIDGE["call-bridge (MCP /mcp)"]
     LAT["lattice (lattice-seat)"]
-    TL["throughline (context CLI)"]
     AB["approval-box (connector /v1)"]
     RAT["ratchet (bellteam-ratchet.mjs diagramIssue / bugLockIssue / bugLockCommandIssue / prCommandIssue)"]
     SEATP["runtime (seat-process / user-tools)"]
@@ -71,7 +70,6 @@ flowchart LR
   GW --> SEATMCP
   GW --> BRIDGE
   GW --> LAT
-  GW --> TL
   GW --> AB
   GW --> RAT
   GW --> SEATP
@@ -120,7 +118,7 @@ sequenceDiagram
 - **描画待ち（hydration）**：空の `/app` では、入力欄が出てもモード切替とピッカーはまだ描画されていない（実機：`picker: null, segments: []` や、Task に切り替わらず Chat の `自動モード` が一覧に出た）。そこで、空の `/app` を開くときは入力欄に加えてピッカーが出るまで待ち（上限つき）、`Task` 切替の確認とピッカーを開く前にも、それぞれ要素が出るまで待つ（空の `/app` でだけ切替ボタンを待つ。開いたチャットは切り替えられないので待たない）。待っても出ないときだけ、切替は無いものとして進み、ピッカーは `GEMINI_WEB_SELECTOR_BROKEN` にする。
 - **`listModels`**：予約した 1 枚のタブ（Bot の会話タブではない）を `acquire` し、`/app` を開いて、ログイン切れなら `GEMINI_WEB_AUTH_REQUIRED`。Task を選び、ピッカーを開いて項目を読み、閉じる。読めなければ `GEMINI_WEB_SELECTOR_BROKEN`。キャッシュは持たない（キロのカタログが 60 秒持つ）。
 - **`run` の設定（Configuring）**：チャットを開いたあと最初の送信の前（Rollover・`new_chat` で開き直したあとも）に、(1) 毎回、Task が選択中でなければ `Task` を押す（切替ボタンが無い＝開いたチャットは切り替えられないので、そのまま進む）。`model` が来たときは続けて (2) ピッカーを開き、`id` が一致する項目が `aria-checked` でなければ押し、ピッカーの選択が変わったことを読み直して確かめる、(3) 一致する項目が無いとき、または `reasoningEffort` が来たのにそのモデルの `efforts` に無いときは、何も入力せずに `GEMINI_WEB_MODEL_UNAVAILABLE` で失敗する（静かに別のモデルへ落とさない）。`model` が来ないときは、ピッカーに触れない（`reasoningEffort` だけが来たときは、いま選択中のモデルの `efforts` で確かめる）。項目の文字は `|` または改行で割る（画面の文字の区切りは実機で未確認のため、どちらでも読めるようにする）。押す操作は CDP の本物のマウス入力で行い、確認で変わっていなければページ内の `click()` を 1 回試し、それでも変わらなければ `GEMINI_WEB_SELECTOR_BROKEN`（診断付き）。
-- **`runtimeMode`**：`turbo`（既定）は全ツールをそのまま実行する（Ratchet と `bug-cause-lock` は従来どおり働く）。`supervised` は、変更を伴うツール（`SeatFs` の `bash`、および MCP の `readOnlyHint` が無いツール）の前に承認の関数 `approve` を呼ぶ設計だが、`approve` を載せるポートは別の変更で入る。それまで、`supervised` で承認の関数が無いとき、1 回の応答にこのツールが 1 つでもあれば、その応答のツールを**1 つも実行せず**に `GEMINI_WEB_APPROVAL_UNAVAILABLE` でターンを失敗させる（`turbo` として黙って実行しない）。読み取りだけのツール（`list_dir` / `find_files` / `grep` / `read_file` / `read_image` / `expand_tools` / `new_chat`）は `supervised` でも実行する。
+- **`runtimeMode`**：gemini-web が動かすのは **`turbo`（既定）だけ**で、全ツールをそのまま実行する（Ratchet と `bug-cause-lock` は従来どおり働く）。承認を待つ `supervised` は作らない。`supervised` が来たときは、変更を伴うツール（`SeatFs` の `bash` / `write_file` / `edit_file`、および MCP の `readOnlyHint` が無いツール）が 1 つでも 1 回の応答に入っていれば、その応答のツールを**1 つも実行せず** `GEMINI_WEB_APPROVAL_UNAVAILABLE` でターンを失敗させる（`turbo` として黙って実行しない。多重の防御として残す）。読み取りだけのツール（`list_dir` / `find_files` / `grep` / `read_file` / `read_image` / `expand_tools` / `new_chat`）は実行する。
 
 ## 4. 状態遷移図（G5）
 
@@ -152,7 +150,7 @@ stateDiagram-v2
   Waiting --> NewChat: new_chat ツール
   Idle --> NewChat: 入力の行頭の /new
   NewChat --> Sending: chat URL を消し、空のチャット + 起動文脈で開始
-  Rollover --> Sending: 新チャット + 要約で再開
+  Rollover --> Sending: 新チャット + 起動文脈で再開
   Waiting --> Done: 最終回答
   Waiting --> Failed: SELECTOR_BROKEN / TAB_GONE の再取得も失敗
   Sending --> Stopping: stop
@@ -169,7 +167,7 @@ stateDiagram-v2
   3. オーナーがログインすると、ドライバがタブの URL 変化を見て `watch` を `ready` で発火し、execution が既存の queue edge で turn を流し直す。待ち続ける期限は設けない。
 - **サイドカー・本体の再起動（ループ途中）**：タブ表は消えるが chat URL は `SessionStore` に残る。turn は execution の永続レシートが未完了のまま残るので、再起動後に流し直す。ドライバは `acquire` → chat URL を開き直し、同じ turn を再送する。`shortcut: 再起動前に実行済みのツール（sendmessage 等）は再実行され得る、実害が出たら tool call id の記録を足す`。
 - **停止ボタン（ループ途中）**：`stop` を受けたら Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中の SeatFs のコマンド（bash など）は seat-process の中止の合図で止める。実行中の MCP ツール呼び出しは完了を待つ。結果は返信せず Idle へ。
-- **長すぎるチャット**：`SessionStore` の使用量が上限を超えるか、Gemini が長さを理由に応答を拒んだら Rollover。新しいチャットを開き、起動文脈と Throughline の引き継ぎ要約（`context CLI`）を最初のプロンプトに付けて続行し、新しい URL を保存する。上限値は実装時に実測して決める。
+- **長すぎるチャット**：`SessionStore` の使用量が上限を超えるか、Gemini が長さを理由に応答を拒んだら Rollover。新しいチャットを開き、起動文脈（members の `launchContext`。短期記憶は空で渡す）と Compact 目録を最初のプロンプトに付けて続行し、新しい URL を保存する。**Throughline の引き継ぎ要約は今は付けない**（ドライバに任意の `summary` の差し込み口はあるが、親は何も渡さない。要約の接続は別の設計が決まってから足す）。上限値は実装時に実測して決める。
 - **送信の確認（`send`）**：送信が実際に Gemini へ届いたことを確かめる（gw10n：2 ターン目で `send()` が空の入力欄に対し 1.7 秒で `ok` を返し、新しい応答が始まらないまま待った。実機の警告行 `{count:3, baseline:3, busy:false}` が根拠）。(1) 貼り付け後に入力欄が空なら `execCommand('insertText')` で本文を入れ直す。(2) 送信したあと、入力欄が空になる（または停止ボタンが現れる）まで最大 5 秒待つ。どちらも起きなければ `GEMINI_WEB_SELECTOR_BROKEN: send not submitted {…}` で失敗し、空振りの待ちに入らない。
 - **送信は入力欄の Enter で行う（実機の CDP プローブで確認済み、gw10p）**：2 ターン目の実機の記録（`probe-gemini-turn2.mjs`、sidecar ソケット経由）。貼り付けは入力欄に入り（`len: 31`、`hasFocus: true`）、見える有効な `Send message` ボタンも現れる（`disabled: false`、`topInsideSend: true`）。しかし、そのボタンへの本物の CDP マウス入力（`mouseMoved` + `mousePressed` + `mouseReleased`）でも送信されない（`len: 31`、`stop: false`）。一方、入力欄をクリックしてから CDP `Input.dispatchKeyEvent` の `keyDown`（`key`/`code: Enter`、`windowsVirtualKeyCode: 13`、`nativeVirtualKeyCode: 13`、`text: '\r'`）と `keyUp` を送ると、すぐ送信される（`len: 0`、`stop: true`）。gw10o が失敗したのは、`rawKeyDown` に `text: '\r'` と `nativeVirtualKeyCode` が無く、入力欄もクリックしていなかったため。`send()` は、`Page.bringToFront`、入力欄の中心のクリック、`keyDown` + `keyUp` の順で送るのを主経路にする（`src/browser/drivers.mjs` のキー入力と同じ形）。
 - **送信ボタンの押下は二番手**：主経路で入力欄が空にならず停止ボタンも出なければ、見えていて（幅・高さが正、`offsetParent` あり）有効な（`disabled` / `aria-disabled` / クラス名の `disabled` でない）`SEL.send` ボタンの中心を CDP のマウス入力（`mouseMoved` + `mousePressed` + `mouseReleased`）で押す。`Input.*` が使えない CDP ハンドルでは、ページ内の `click()` に戻す（`shortcut: Input.* の無いハンドルでは合成クリックで、効かない可能性がある。そのようなハンドルは今は無い`）。単一タブの CDP ハンドルは `Target.*` だけを拒否するので `Input.*` は通る（`src/browser/drivers.mjs` の `cdpForTarget`）。それでも送れなければ、失敗の前に `console.warn('gemini-web: send not submitted', {mouseErr, keyErr, prep, topEl, inputText, bodyTail})` を 1 回、切り詰めずに出し（`topEl` はボタン中心の `elementFromPoint` の `outerHTML` 先頭 160 字、`bodyTail` はページ本文の末尾 300 字）、`send not submitted {…}` で失敗する。
@@ -191,18 +189,21 @@ stateDiagram-v2
 | 本体 MCP | integration `HTTP/MCP`（`seat-mcp`、`X-Bellteam-Seat`） | sendmessage、会話・ルーム、文書、記憶・RAG、BugHub、予定 |
 | 通話ブリッジ | bridge `MCP /mcp/call-bridge`（`X-Call-Bridge-Caller-Id` + `X-Bellteam-Seat`） | call_* |
 | Lattice | lattice `lattice-seat` | 工程表・todo |
-| Throughline | throughline `context CLI` | 引き継ぎ参照・Rollover の要約 |
 | Approval Box | approval-box `connector /v1 (HTTP)` | 決裁の申請・参照 |
 | 外部 MCP（GitHub 等） | runtime の user-tools。`gemini-web` の登録元は席の `.claude.json`（runtime（モリー）の `src/user-tools.mjs` へ `HARNESS_ALIASES['gemini-web'] = 'claude'` を 1 行足す依頼を別タスクで出す）。登録が無ければ既存どおり `USER_TOOL_NOT_CONFIGURED` | run-user-tool |
-| ローカルファイル・画像 | **gemini-web 自身の `SeatFs`**（workspace の `workspace-http` はオーナー専用で Bot は 403 のため再利用しない）。runtime `seat-process`（uid 1000、cwd=botProject）で実行 | list_dir, find_files, grep(rg), read_file, read_image, bash |
+| ローカルファイル・画像 | **gemini-web 自身の `SeatFs`**（workspace の `workspace-http` はオーナー専用で Bot は 403 のため再利用しない）。runtime `seat-process`（uid 1000、cwd=botProject）で実行 | list_dir, find_files, grep(rg), read_file, read_image, bash, write_file, edit_file |
 
 `SeatFs` のファイル読取・コマンド・画像読取は、すべて runtime `seat-process`（席ユーザー、uid 1000、席自身の環境）で実行する。本体プロセス（uid 1001）は席の project のファイルを読み書きせず、シェルも起動しない。席ユーザーの外部 MCP サーバー（user-tools）も同じ特権入口（`bellteam-seat-exec`）から席ユーザーとして起動する。
+
+`SeatFs` の書き込み：`write_file({ path, content })` は席ユーザーのまま作成・上書きし（親ディレクトリも作る）、`edit_file({ path, old_text, new_text })` は `old_text` がちょうど 1 か所のときだけ置き換える（0 か所・2 か所以上はエラーで、何も書かない）。どちらも書く前に `diagramIssue(path)` と `bugLockIssue(path)` を確かめ、指摘があれば書かずにその文面を返す（`bash` の書き込み先の確認は従来のまま増やさない）。**書き込みの内容は `noteRead` に渡さない**（本文に README の名前が入っただけで diagram-first が読んだことにならないようにする）。
+
+`MCP` の結果に画像（`type: 'image'` のブロック、例 `browser_screenshot`）があるときは、`mcp-backend` が捨てずに画像として返し、ドライバが `read_image` と同じく **次の 1 回の送信にだけ**貼る（本文の文字は今までどおり結果に残す）。
 
 `SeatFs` の二つの制限：
 - **Ratchet kind:"bug" 事前ロック**：Lattice が `<席の project>/.bellteam/bug-cause-lock.json` に書く未記録原因のロックを、`SeatFs` の `bash` が書き込む先（`>` `>>` `tee` `sed -i`）ごとに `bugLockIssue(file)`、コマンド全体に `bugLockCommandIssue(command)` で確かめ、ロック中の製品コードなら実行せずその文面を返す。`bindRatchet` が席の project を第3引数で受け、読む場所をその席のものにする（本体プロセスの `BELLTEAM_PROJECT` は使わない）。関数が入っていない Ratchet では無いものとして素通りし、ファイルが無い・壊れている・別席のものならロック無し（Ratchet 側の規則どおり）。`commandIssue()` の判定より前に確かめる。
 - **Ratchet diagram-first**：CLI のフックに頼れないので、書き込みになり得る `bash` の前に `bellteam-ratchet.mjs` の `diagramIssue()` を直接呼び、指摘があれば実行せずその文面を返す。`bash` のコマンドは `commandIssue()` と `prCommandIssue()`（`gh pr create` / `gh pr merge` の検証。どちらか入っていれば、先に指摘したほうの文面を返す）の順に確かめる（`bindRatchet`、`ratchet` の設計図に合わせる）。
 - **bash の時間切れ**：`bash` は任意の `timeout_sec`（既定 180、上限 1800。数でない・0 以下は 180、1800 超は 1800）を取る。`SeatFs` が `AbortSignal.timeout` を作り、turn の停止信号と合成して seat-process に渡す（プロセスグループごと終了）。時間切れで終わったら例外にせず `timed out after <N>s (pass timeout_sec up to 1800 for long builds)` を結果として返し、AI が続けられるようにする。停止ボタンによる中止は従来どおり turn を止める。
-- **fork 席**：turn の `mode: 'fork'` では `bash` を目録に載せず、読み取りツール（list_dir, find_files, grep, read_file, read_image）だけを出す。
+- **fork 席**：今は配送されない（execution が `FORK_UNAVAILABLE` で断る。`ask_readonly` の分身も gemini-web は受けない）。`SeatFs` の `mode: 'fork'` は、書き込みのツール（`bash` / `write_file` / `edit_file`）を目録に載せず読み取りツールだけを出す形を持つが、いま使う呼び出しは無い。fork を配送するときに使う。
 
 ## 6. 開発者環境限定（G2）：実行時ゲート
 
