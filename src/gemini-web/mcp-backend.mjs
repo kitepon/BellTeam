@@ -16,6 +16,7 @@ export function createMcpBackend({ url, headers, prefix = '', connect = async ()
     async init() { client = await connect(); tools = (await client.listTools()).tools },
     names: () => tools.map(tool => prefix + tool.name),
     describe: () => tools.map(({ name, description = '', inputSchema = {} }) => ({ name: prefix + name, description, inputSchema })),
+    readOnly: name => tools.find(tool => prefix + tool.name === name)?.annotations?.readOnlyHint === true,
     close: async () => { await client?.close() },
     async call(name, args) {
       const result = await client.callTool({ name: name.slice(prefix.length), arguments: args })

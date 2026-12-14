@@ -11,6 +11,8 @@ export function createToolHub(backends) {
   })
   const META = ['expand_tools', 'new_chat']
   return {
+    // A change to the seat's world: anything but the META tools and the backends' read-only tools (a backend without readOnly() is never read-only).
+    isMutating: tool => route.has(tool) && !route.get(tool).readOnly?.(tool),
     names: () => [...route.keys(), ...META],
     // Compact catalog for the first prompt: names only; expand_tools gives the detail on demand.
     catalog: () => [...route.keys(), ...META].join(', '),
@@ -24,4 +26,4 @@ export function createToolHub(backends) {
   }
 }
 
-export const fsBackend = fs => ({ names: () => fs.names, call: (tool, args) => fs.call(tool, args), describe: () => fs.describe() })
+export const fsBackend = fs => ({ names: () => fs.names, call: (tool, args) => fs.call(tool, args), describe: () => fs.describe(), readOnly: tool => tool !== 'bash' })
