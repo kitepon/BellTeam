@@ -217,6 +217,32 @@ test('a queued seat write unanswered at the answer bound resolves PENDING, stays
   f.finish[2]()
 })
 
+test('a write answered PENDING whose IPC deadline passes is not failed: the child real answer is its outcome; an unanswered one is still failed', async () => {
+  const late = [], unavailable = []
+  const timeout = () => Object.assign(new Error('LATTICE_IPC_TIMEOUT'), { code: 'LATTICE_IPC_TIMEOUT', outcome: 'unknown', status: 503 })
+  let bound, end
+  const controller = { request: () => {
+    const completion = new Promise(resolve => { end = resolve })
+    return Object.defineProperty(new Promise((_, no) => { bound = () => no(timeout()) }), 'completion', { value: completion })
+  } }
+  const timers = []
+  const facade = createLatticeFacade({ controller, onLate: event => late.push(event), onUnavailable: event => unavailable.push(event),
+    setTimer: (run, ms) => { const timer = { run, ms }; timers.push(timer); return timer }, clearTimer: () => {} })
+  const write = facade.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'note'] })
+  await tick()
+  timers.find(timer => timer.ms === SEAT_ANSWER_MS).run()
+  assert.equal((await write).result.code, 'LATTICE_WRITE_PENDING')
+  bound(); await tick(); await tick()
+  assert.deepEqual([late, unavailable], [[], []], 'the deadline alone reports nothing')
+  end({ exitCode: 0, result: {} }); await tick(); await tick()
+  assert.deepEqual(late.map(item => item.value.exitCode), [0])
+  assert.deepEqual(unavailable, [])
+  // Not answered PENDING: the caller still waits, so the unknown outcome is its failure.
+  const plain = facade.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'start'] })
+  await tick(); bound()
+  await assert.rejects(plain, { code: 'LATTICE_UNAVAILABLE', cause: 'CHILD_IPC_TIMEOUT' })
+})
+
 test('late answer: a write answered PENDING gives its real outcome to onLate once, refusal included; a write answered in time gives none', async () => {
   const late = []
   const f = slowChild(Date.now, outcome => { late.push(outcome); throw new Error('a failing send is swallowed') })
