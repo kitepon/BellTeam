@@ -29,7 +29,7 @@ flowchart LR
   m_web["Web受付（アプリ用の公開入口） / アドミ"]
   m_work_graph["相関図 / アークレンジャー・ブラック"]
   m_workspace["ワークスペース / ミルク"]
-  m_approval_box_extension -->|"lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta)"| m_lattice
+  m_approval_box_extension -->|"lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14)"| m_lattice
   m_approval_box_extension -->|"secrets"| m_usage
   m_approval_box_extension -->|"registry"| m_members
   m_approval_box_extension -->|"messages"| m_conversation
@@ -243,7 +243,7 @@ flowchart LR
 | [Androidアプリ](modules/android/README.md) | ネオン | public |
 | [Appleアプリ](modules/apple/README.md) | ラピ |  |
 | [Approval Box](modules/approval-box/README.md) | ナユタ | connection export (approval-box connection export --json) / version --json (capabilities) / harness-entries (approval-box) / connector /v1 (HTTP) / bellteam client (client session on /v1: decisions, attachments GET, events, /me; connector /v1 pairing) |
-| [決裁箱拡張](modules/approval-box-extension/README.md) | デルタ | approvals-app-contract (/api/approvals/*) / decision-task-link / approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md) |
+| [決裁箱拡張](modules/approval-box-extension/README.md) | デルタ | approvals-app-contract (/api/approvals/*) / decision-task-link / open-card-read (root openCards, O8/R9; proposed 2026-12-14, caller: lattice wait-alerts, Flora) / approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md) |
 | [認証仲介](modules/auth-mediation/README.md) | ライ | auth-exec (MCP auth_exec; container socket; main-server host socket) / direct-entry (auth_direct_entry on authenticated seats, status only) / auth-admin (stop, resume, show, flush, audit, token, entry-set) / grant entry (grant, revoke only from the registered entry program, with the decision record) / key use (wrap, unwrap inside the module on a caller socket per container product; the key is never returned) / http (the module makes the request with the credential added; only the response leaves) / sign (a signature or MAC made inside the module; the key never leaves) / ssh agent (the module signs for ssh; the client forwards agent requests; the key never leaves) / mail send (the module logs in to the SMTP server and sends; only the result leaves) / gmail (the module holds the OAuth refresh token and makes fixed Gmail API calls; only Google's answer leaves) / OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item's stdin secret; only a status leaves) |
 | [call-bridge/grokbot-bridge](modules/bridge/README.md) | リター | connection export (call-bridge.connection.v1) / MCP /mcp |
 | [内蔵ブラウザ](modules/browser/README.md) | インク | browser-mcp / browser-live-ws / browser-settings / ws-binary-upgrade / browser-gemini-tab |
@@ -256,7 +256,7 @@ flowchart LR
 | [AI実行制御](modules/execution/README.md) | キロ | turn / configuration / stop / observation / members-admission / accounts / fork |
 | [Gemini Web席ハーネス](modules/gemini-web/README.md) | フリージア | gemini-web-seat (developerAccessAllowed only) |
 | [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / HTTP/SSE / diagnostics / remote-seat-port |
-| [Lattice工程表](modules/lattice/README.md) | フローラ | lattice-chart / lattice-seat / lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta) / lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164) |
+| [Lattice工程表](modules/lattice/README.md) | フローラ | lattice-chart / lattice-seat / lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14) / lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164) |
 | [Lattice（製品 @quolu/lattice）](modules/lattice-product/README.md) | スノーホワイト | contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo |
 | [Linuxアプリ](modules/linux/README.md) | ネオン | public |
 | [mcp-lazy](modules/mcp-lazy/README.md) | レオナ | relay |

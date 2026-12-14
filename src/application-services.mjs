@@ -658,6 +658,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     const reminders = createLatticeReminders(join(root, 'state/lattice-reminders.json'))
     const latticeEffects = createLatticeEffects({ bots, messenger, transport, reminders,
       decisions: createLatticeDecisions({ port: () => approvals?.decisions }),
+      openCards: () => approvals?.openCards, // built after the Lattice one, like decisions
       runAs: (actor, send) => conversationAssembly ? conversationAssembly.run(actor, send) : send() })
     latticeModule = latticeFactory({ root, exchangeMutex, prepareRelease: prepareLattice, onEffect: latticeEffects,
       onGeneration: () => { void lattice?.deliver() },

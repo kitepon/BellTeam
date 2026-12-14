@@ -7,7 +7,7 @@ const ref = text => { const at = String(text ?? '').indexOf('/'); return at < 0 
 
 // action: {op:'link', projectId, plan, taskId} | {op:'ownerTask', projectId, args, input?} -> {verb, projectId, plan, taskId, after: {plan, taskId}|null}
 export function describeAction(action) {
-  if (action.op === 'link') return { verb: 'link', projectId: action.projectId, plan: action.plan, taskId: action.taskId, after: null }
+  if (action.op === 'link' || action.op === 'unlink') return { verb: action.op, projectId: action.projectId, plan: action.plan, taskId: action.taskId, after: null }
   const [group, name, sub] = action.args
   if (group === 'plan') return { verb: `plan ${name}`, projectId: action.projectId, plan: action.input?.plan_key ?? null, taskId: action.input?.final?.task?.task_id ?? null, after: null }
   const edge = name === 'predecessor'

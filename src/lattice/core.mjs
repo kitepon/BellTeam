@@ -5,7 +5,7 @@ import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
 import { createNoticeDelivery } from './notices.mjs'
 import { nudgeSweep } from './nudge.mjs'
-import { deadScheduleWaits, waitAlertSweep } from './wait-alerts.mjs'
+import { deadScheduleWaits, orphanCandidates, orphanCards, waitAlertSweep } from './wait-alerts.mjs'
 import { ownerDecisions } from './owner-decisions.mjs'
 import { decisionTask, ownerTaskCheck } from './owner-task.mjs'
 import { stopsOf, unblockOutcome } from './blockers.mjs'
@@ -175,6 +175,17 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     scheduleCheck.seen = new Set(dead.map(item => item.id))
     return dead.filter(item => before.has(item.id))
   }
+  // Missing Approval Box card check (README L28b): at most every 5 min, one batch effect per 100 candidates; null = not checked (an older body, a failed effect), the told records stay.
+  const orphan = { at: -Infinity, seen: new Map() }
+  async function orphanCardCheck(effect, charts, laneOf) {
+    if (now() - orphan.at < 300_000) return null
+    const candidates = orphanCandidates(charts, laneOf), results = {}
+    try {
+      for (let i = 0; i < candidates.length; i += 100) Object.assign(results, (await effect('approvals.openCards', { tasks: candidates.slice(i, i + 100).map(({ projectId, plan, taskId }) => ({ projectId, plan, taskId })) }))?.results)
+    } catch (error) { log(`lattice-orphan-check ${error?.code ?? 'FAILED'}`); return null }
+    orphan.at = now()
+    return orphanCards(candidates, results, orphan.seen, now())
+  }
   let listRefresh, pendingList, listPaused = false
   function refreshList(charts, rows, byId, rosterBad) {
     if (listPaused) return
@@ -327,8 +338,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       try {
         const alerts = await cli.waitAlerts()
         alerts.deadSchedules = await deadScheduleCheck(effect, [...rows.keys()])
+        alerts.orphanCards = await orphanCardCheck(effect, charts, laneOf)
         const record = await cli.readWaitAlertRecord()
-        if (alerts.deadlocks.length || alerts.brokenWaits.length || alerts.deadSchedules?.length || Object.keys(record).length) {
+        if (alerts.deadlocks.length || alerts.brokenWaits.length || alerts.deadSchedules?.length || alerts.orphanCards?.length || Object.keys(record).length) {
           await waitAlertSweep(alerts, { effect, log, record, save: () => cli.writeWaitAlertRecord(record),
             ownerOf: projectId => { const bot = laneOf(rows.get(projectId)?.createdBy); return bot === 'owner' ? null : bot }, fetchChain: async alert => {
               const waits = await cli.waits(alert.charts_involved.find(projectId => rows.has(projectId)) ?? alert.charts_involved[0])
@@ -375,6 +387,12 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     ownerLinkState: async ({ projectId, plan, taskId }) => {
       const row = (await cli.readOwnerRecord())[`${projectId}/${plan}/${taskId}`]
       return { projectId, plan, taskId, state: !row ? 'absent' : row.status === 'linked' ? 'linked' : 'unknown' }
+    },
+    // L20/L28b unlink (extension only): removes a stale `linked` row so a cancelled request cannot hide the card; any other row, or none, stays as it is.
+    unlink: async ({ projectId, plan, taskId }) => {
+      const record = await cli.readOwnerRecord(), key = `${projectId}/${plan}/${taskId}`
+      if (record[key]?.status === 'linked') { delete record[key]; await cli.writeOwnerRecord(record) }
+      return { schema: 'bellteam.lattice-unlink.v1', projectId, plan, taskId, linked: false }
     },
     // Marks a card decision-driven (L20): the Owner-lane hand-over skips it. A card that is not a decision task must exist in lane owner.
     link: async ({ projectId, plan, taskId }, effect) => {

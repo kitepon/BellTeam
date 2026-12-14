@@ -32,7 +32,7 @@ export function targetChart(d, charts) {
 }
 
 // d: ViewDecision; row: this decision's link row or null; rows: every link row; chart: {projectId, cards:[{id:'<plan>/<task>', plan, taskId, state, lane, title}], edges:[{from, to}]}.
-// -> {actions: [{op:'link', projectId, plan, taskId} | {op:'ownerTask', projectId, args, input?}], row: next link row or null}
+// -> {actions: [{op:'link' | 'unlink', projectId, plan, taskId} | {op:'ownerTask', projectId, args, input?}], row: next link row or null}
 export function planLink({ d, row, rows = [], chart, fresh = false }) {
   const live = d.status === 'pending' || d.status === 'held'
   const cardOf = r => chart.cards.find(card => card.id === `${r.plan}/${r.taskId}`)
@@ -74,13 +74,17 @@ export function planLink({ d, row, rows = [], chart, fresh = false }) {
     const chosen = d.options.find(option => option.id === d.answer?.optionId)?.label, label = [chosen, d.answer?.text].filter(Boolean).join(' / ')
     if (!card || ended(card)) return to('answered')
     if (row.attached && keepsWaiting(d.answer?.optionId, d.answer?.text)) return to('answered', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。待ちの答えのため、工程は開いたままです`)])]) // a hold the Owner keeps must not be released (2026-12-05, K-SRM9U2)
-    if (card.state === 'pending' || card.state === 'blocked') return to('answered', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。着手できる前に答えられました`)])]) // Lattice refuses start while a predecessor is open
+    if (card.state === 'pending' || card.state === 'blocked') return row.state === 'deferred' ? { actions: [], row } : to('deferred', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。着手できる前に答えられました`)])]) // Lattice refuses start while a predecessor is open; L11 closes the task once it can start (a deferred row writes nothing more until then)
     return to('answered', [...(card.state === 'in-progress' ? [] : [owner(row.projectId, ['todo', 'start', '--plan', row.plan, '--task', row.taskId])]),
       owner(row.projectId, ['todo', 'done', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）`)])])
   }
   if (d.status === 'cancelled') { // L3
     if (row.state === 'closed') return { actions: [], row }
-    if (!card || ended(card) || row.attached) return to('closed') // an attached task existed before the request: withdrawing the request is not the end of the work (README L3, O6)
+    if (row.attached) { // an attached task existed before the request: withdrawing it is not the end of the work (README L3, O6); only Lattice's linked mark goes, and the canceller is not told again (Owner 2026-12-14)
+      const other = rows.some(r => r.decisionId !== d.id && r.projectId === row.projectId && r.plan === row.plan && r.taskId === row.taskId && (r.state === 'linked' || r.state === 'deferred' || r.state === 'diverged'))
+      return to('closed', other ? [] : [{ op: 'unlink', projectId: row.projectId, plan: row.plan, taskId: row.taskId }])
+    }
+    if (!card || ended(card)) return to('closed')
     return to('closed', [owner(row.projectId, ['todo', 'retire', '--plan', row.plan, '--task', row.taskId, '--reason', safe(d.cancelReason ?? '申請したAIが取り下げました')])])
   }
   if (ended(card) && row.state === 'linked') return to('diverged') // L6: closed by hand while the decision is pending; the decision is the AI's, so nothing is cancelled

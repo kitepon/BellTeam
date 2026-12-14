@@ -1,9 +1,9 @@
 export const LATTICE_PROTOCOL_VERSION = 1
 export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
-export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState'])
+export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
 export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState'])
-export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel'])
+export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards'])
 // An Approval Box decision id (README L18-L19).
 export const LATTICE_DECISION_ID = /^K-[A-Z0-9]{4,16}$/u
 export const LATTICE_PROJECT_ID = /^[a-z0-9][a-z0-9-]{0,62}$/u
@@ -19,7 +19,7 @@ const READ_TODO = new Set(['show', 'status', 'blockers', 'display'])
 export const latticeRunReads = ({ args, input = null, name } = {}) => name === undefined && input === null && Array.isArray(args) && (READ_VERBS.has(args[0])
   || isPlanList(args) || (args[0] === 'plan' && args[1] === 'show') || (args[0] === 'todo' && (READ_TODO.has(args[1]) || (['note', 'notice'].includes(args[1]) && args[2] === 'list'))))
 // Writes of one lane run one at a time, lanes beside each other (lattice-child.md: Call queue). `link` and the sweeps share the one Owner record file.
-export const latticeWriteLane = (method, params) => ['nudge', 'deliver', 'link'].includes(method) ? 'shared' : `project:${params.projectId}`
+export const latticeWriteLane = (method, params) => ['nudge', 'deliver', 'link', 'unlink'].includes(method) ? 'shared' : `project:${params.projectId}`
 export const latticeError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const latticeObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
   && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => required.includes(key) || optional.includes(key))
@@ -59,7 +59,7 @@ export function validateLatticeRequest(method, params, context) {
     check(latticeObject(params, ['projectIds']) && Array.isArray(params.projectIds) && params.projectIds.length >= 1 && params.projectIds.length <= 50
       && new Set(params.projectIds).size === params.projectIds.length)
     params.projectIds.forEach(project)
-  } else if (method === 'link') { check(latticeObject(params, ['projectId', 'plan', 'taskId']) && validRef(params.plan) && validRef(params.taskId)); project(params.projectId)
+  } else if (method === 'link' || method === 'unlink') { check(latticeObject(params, ['projectId', 'plan', 'taskId']) && validRef(params.plan) && validRef(params.taskId)); project(params.projectId)
   } else if (method === 'ownerTaskReceipt') {
     check(latticeObject(params, ['projectId', 'operationId']) && str(params.operationId) && LATTICE_OPERATION_ID.test(params.operationId)); project(params.projectId)
   } else if (method === 'ownerLinkState') {
@@ -88,6 +88,8 @@ export function validateLatticeEffect(method, params) {
     : method === 'decisions.read' ? !latticeObject(params, ['decisionId']) || !str(params.decisionId) || !LATTICE_DECISION_ID.test(params.decisionId)
     : method === 'decisions.cancel' ? !latticeObject(params, ['decisionId', 'reason']) || !str(params.decisionId) || !LATTICE_DECISION_ID.test(params.decisionId)
       || !sendText(params.reason, 500)
+    : method === 'approvals.openCards' ? !latticeObject(params, ['tasks']) || !Array.isArray(params.tasks) || params.tasks.length < 1 || params.tasks.length > 200
+      || !params.tasks.every(task => latticeObject(task, ['projectId', 'plan', 'taskId']) && validId(task.projectId) && validRef(task.plan) && validRef(task.taskId))
     : method === 'turns.read' ? !latticeObject(params, ['botIds']) || !Array.isArray(params.botIds) || params.botIds.length < 1 || params.botIds.length > 200
       || new Set(params.botIds).size !== params.botIds.length || !params.botIds.every(id => sendText(id, 128))
     : !latticeObject(params, ['from', 'target', 'message']) || !sendText(params.from, 128) || !sendText(params.target, 128) || !sendText(params.message, 4000))
@@ -111,6 +113,7 @@ export function validateLatticeEffectResult(method, value) {
     && sendText(item.id, 128) && typeof item.name === 'string' && typeof item.enabled === 'boolean' && strOrNull(item.nextRunAt)))
   else if (method === 'claude.load') need(latticeObject(value, ['cap', 'claude', 'working']) && Number.isInteger(value.cap) && value.cap >= 1
     && list(value.claude, id => sendText(id, 128)) && list(value.working, id => sendText(id, 128)))
+  else if (method === 'approvals.openCards') need(latticeObject(value, ['results']) && plain(value.results) && Object.values(value.results).every(state => ['open', 'deferred', 'none', 'unknown'].includes(state)))
   else if (method === 'decisions.file') need(latticeObject(value, ['decisionId', 'existing']) && str(value.decisionId)
     && LATTICE_DECISION_ID.test(value.decisionId) && typeof value.existing === 'boolean')
   else if (method === 'decisions.read') need(latticeObject(value, ['status'], ['answer']) && ['pending', 'held', 'answered', 'cancelled'].includes(value.status)
@@ -202,6 +205,8 @@ export function validateLatticeResult(method, value) {
   else if (method === 'refresh') need(latticeObject(value, ['snapshots', 'nextRefreshMs']) && list(value.snapshots, snapshot) && count(value.nextRefreshMs))
   else if (method === 'link') need(latticeObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-link.v1'
     && validId(value.projectId) && validRef(value.plan) && validRef(value.taskId) && value.linked === true)
+  else if (method === 'unlink') need(latticeObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-unlink.v1'
+    && validId(value.projectId) && validRef(value.plan) && validRef(value.taskId) && value.linked === false)
   else if (method === 'run' || method === 'ownerTask') need(latticeObject(value, ['exitCode', 'result', 'stdout', 'stderr'])
     && (value.exitCode === null || Number.isInteger(value.exitCode)) && strOrNull(value.stdout) && str(value.stderr))
   else if (method === 'ownerTaskReceipt') need(latticeObject(value, ['projectId', 'operationId', 'invocationId', 'outcome', 'receipt']) && validId(value.projectId) && str(value.operationId)

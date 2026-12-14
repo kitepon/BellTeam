@@ -8,6 +8,7 @@
   "provides": [
     "approvals-app-contract (/api/approvals/*)",
     "decision-task-link",
+    "open-card-read (root openCards, O8/R9; proposed 2026-12-14, caller: lattice wait-alerts, Flora)",
     "approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md)"
   ],
   "uses": [
@@ -17,7 +18,7 @@
     },
     {
       "module": "lattice",
-      "port": "lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta)"
+      "port": "lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14)"
     },
     {
       "module": "usage",

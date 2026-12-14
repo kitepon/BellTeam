@@ -2,10 +2,10 @@
 // Roots (parent -> child) are the calls of contract/approvals-contract.md; effects (child -> parent) exist only inside a root call.
 export const APPROVAL_BOX_EXTENSION_PROTOCOL_VERSION = 1
 export const APPROVAL_BOX_EXTENSION_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
-export const APPROVAL_BOX_EXTENSION_METHODS = Object.freeze(['summary', 'list', 'get', 'answer', 'hold', 'unhold', 'attachment', 'uploadAttachment', 'deleteAttachment', 'drafts', 'byTask',
+export const APPROVAL_BOX_EXTENSION_METHODS = Object.freeze(['summary', 'list', 'get', 'answer', 'hold', 'unhold', 'attachment', 'uploadAttachment', 'deleteAttachment', 'drafts', 'byTask', 'openCards',
   'connection', 'connect', 'cancelConnect', 'disconnect', 'refresh', 'byDecision'])
 export const APPROVAL_BOX_EXTENSION_EFFECTS = Object.freeze(['lattice.ownerTask', 'lattice.link', 'lattice.chart', 'lattice.charts', 'members.list',
-  'session.get', 'session.put', 'session.erase', 'seat.message', 'decisions.cancel', 'lattice.ownerTaskReceipt', 'lattice.ownerLinkState'])
+  'session.get', 'session.put', 'session.erase', 'seat.message', 'decisions.cancel', 'lattice.ownerTaskReceipt', 'lattice.ownerLinkState', 'lattice.unlink'])
 export const APPROVALS_DECISION_ID = /^K-[A-Z0-9]{4,16}$/u
 const PROJECT_ID = /^[a-z0-9][a-z0-9-]{0,62}$/u
 const ATTACHMENT_ID = /^[A-Za-z0-9_-]{1,64}$/u
@@ -28,7 +28,7 @@ const decisionId = value => str(value) && APPROVALS_DECISION_ID.test(value)
 const STATUSES = ['pending', 'held', 'answered', 'cancelled']
 
 // A read root changes nothing (the dispatcher lets reads run beside the one write at a time). refresh is the engine tick: it writes charts, so it is a write.
-export const approvalsRootReads = method => ['summary', 'list', 'get', 'attachment', 'drafts', 'byTask', 'byDecision', 'connection'].includes(method)
+export const approvalsRootReads = method => ['summary', 'list', 'get', 'attachment', 'drafts', 'byTask', 'openCards', 'byDecision', 'connection'].includes(method)
 
 export function validateApprovalsRequest(method, params, context) {
   const check = condition => { if (!condition) throw approvalsError('APPROVALS_INVALID') }
@@ -49,6 +49,8 @@ export function validateApprovalsRequest(method, params, context) {
   else if (method === 'deleteAttachment') check(approvalsObject(params, ['id', 'aid']) && decisionId(params.id) && str(params.aid) && ATTACHMENT_ID.test(params.aid))
   else if (method === 'drafts') check(approvalsObject(params, ['id']) && decisionId(params.id))
   else if (method === 'attachment') check(approvalsObject(params, ['id', 'aid']) && decisionId(params.id) && str(params.aid) && ATTACHMENT_ID.test(params.aid))
+  else if (method === 'openCards') check(approvalsObject(params, ['tasks']) && Array.isArray(params.tasks) && params.tasks.length <= 100
+    && params.tasks.every(item => approvalsObject(item, ['projectId', 'plan', 'taskId']) && str(item.projectId) && PROJECT_ID.test(item.projectId) && str(item.plan) && REF.test(item.plan) && str(item.taskId) && REF.test(item.taskId)))
   else if (method === 'byTask') check(approvalsObject(params, ['project', 'plan', 'task']) && str(params.project) && PROJECT_ID.test(params.project) && str(params.plan) && REF.test(params.plan) && str(params.task) && REF.test(params.task))
   else check(approvalsObject(params, ['since']) && count(params.since)) // refresh
 }
@@ -60,6 +62,7 @@ export function validateApprovalsEffect(method, params) {
       || !(params.operationId === undefined || str(params.operationId) && UUID.test(params.operationId) && str(params.invocationId) && INVOCATION.test(params.invocationId)) || !PROJECT_ID.test(params.projectId) || !Array.isArray(params.args) || params.args.length > 200
       || !params.args.every(arg => str(arg) && arg.length <= 8192) || !(params.input === null || plain(params.input))
     : method === 'lattice.link' ? !approvalsObject(params, ['projectId', 'plan', 'taskId']) || !PROJECT_ID.test(params.projectId) || !REF.test(params.plan) || !REF.test(params.taskId)
+    : method === 'lattice.unlink' ? !approvalsObject(params, ['projectId', 'plan', 'taskId']) || !PROJECT_ID.test(params.projectId) || !REF.test(params.plan) || !REF.test(params.taskId)
     : method === 'lattice.chart' ? !approvalsObject(params, ['projectId']) || !PROJECT_ID.test(params.projectId)
     : method === 'lattice.ownerTaskReceipt' ? !approvalsObject(params, ['projectId', 'operationId']) || !PROJECT_ID.test(params.projectId) || !(str(params.operationId) && UUID.test(params.operationId))
     : method === 'lattice.ownerLinkState' ? !approvalsObject(params, ['projectId', 'plan', 'taskId']) || !PROJECT_ID.test(params.projectId) || !REF.test(params.plan) || !REF.test(params.taskId)
@@ -75,6 +78,7 @@ export function validateApprovalsEffectResult(method, value) {
   else if (method === 'lattice.ownerTaskReceipt') need(approvalsObject(value, ['projectId', 'operationId', 'invocationId', 'outcome', 'receipt']) && str(value.projectId) && str(value.operationId) && strOrNull(value.invocationId)
     && ['committed', 'refused', 'noop', 'collision', 'unknown'].includes(value.outcome) && (value.receipt === null || plain(value.receipt)))
   else if (method === 'lattice.ownerLinkState') need(approvalsObject(value, ['projectId', 'plan', 'taskId', 'state']) && ['linked', 'absent', 'unknown'].includes(value.state))
+  else if (method === 'lattice.unlink') need(approvalsObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-unlink.v1' && value.linked === false)
   else if (method === 'lattice.link') need(approvalsObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-link.v1' && value.linked === true)
   else if (method === 'lattice.chart') need(approvalsObject(value, ['cards', 'edges']) && Array.isArray(value.cards) && value.cards.every(card => plain(card) && str(card.id) && str(card.plan) && str(card.taskId) && str(card.state) && strOrNull(card.lane) && str(card.title))
     && Array.isArray(value.edges) && value.edges.every(edge => plain(edge) && str(edge.from) && str(edge.to)))
@@ -126,7 +130,8 @@ export function validateApprovalsResult(method, value) {
   else if (method === 'deleteAttachment') need(approvalsObject(value, ['ok']) && value.ok === true)
   else if (method === 'drafts') need(approvalsObject(value, ['items']) && Array.isArray(value.items) && value.items.every(attachmentItem))
   else if (method === 'byDecision') need(value === null || approvalsObject(value, ['project', 'plan', 'task', 'state', 'attached']) && str(value.project) && PROJECT_ID.test(value.project) && str(value.plan) && REF.test(value.plan)
-    && str(value.task) && REF.test(value.task) && ['linked', 'answered', 'closed', 'diverged'].includes(value.state) && typeof value.attached === 'boolean')
+    && str(value.task) && REF.test(value.task) && ['linked', 'deferred', 'answered', 'closed', 'diverged'].includes(value.state) && typeof value.attached === 'boolean')
+  else if (method === 'openCards') need(approvalsObject(value, ['results']) && plain(value.results) && Object.values(value.results).every(state => ['open', 'deferred', 'none', 'unknown'].includes(state)))
   else if (method === 'byTask') need(value === null || approvalsObject(value, ['decisionId', 'status', 'title']) && decisionId(value.decisionId) && STATUSES.includes(value.status) && str(value.title))
   else if (method === 'connection' || method === 'cancelConnect' || method === 'disconnect') need(connection(value))
   else if (method === 'connect') need(approvalsObject(value, ['authorizationUrl', 'expiresAt']) && str(value.authorizationUrl) && /^https:\/\//u.test(value.authorizationUrl) && str(value.expiresAt))
