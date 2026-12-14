@@ -102,6 +102,17 @@ test('owner hand-over a145/R3: a linked card is not handed over', async () => {
   assert.equal(sent.length, 0, 'linked: not handed over')
 })
 
+test('unlink (L28b): removes only a linked row; other rows and a missing row stay; the answer is the same', async () => {
+  const stored = { 'a/p/l': { status: 'linked' }, 'a/p/k': { status: 'asked' }, 'a/p/o': { status: 'open' } }, writes = []
+  const core = createLatticeCore({ cli: { readOwnerRecord: async () => structuredClone(stored), writeOwnerRecord: async value => { writes.push(value) } }, log: () => {} })
+  for (const taskId of ['l', 'k', 'o', 'none']) {
+    const out = await core.unlink({ projectId: 'a', plan: 'p', taskId })
+    assert.deepEqual(out, { schema: 'bellteam.lattice-unlink.v1', projectId: 'a', plan: 'p', taskId, linked: false })
+    validateLatticeResult('unlink', out)
+  }
+  assert.deepEqual(writes, [{ 'a/p/k': { status: 'asked' }, 'a/p/o': { status: 'open' } }], 'only the linked row was written out')
+})
+
 const bin = new URL('../distribution/lattice/node_modules/@quolu/lattice/bin/lattice.mjs', import.meta.url).pathname
 test('real Lattice: the Owner actor drives decision tasks only; link registers an Owner-lane card and refuses others', { skip: !existsSync(bin) && 'distribution/lattice not installed' }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'lattice-owner-task-'))

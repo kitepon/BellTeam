@@ -63,6 +63,39 @@ export function scheduleWaitMessage(entry) {
     + '\nRemove the wait with the bellteam MCP tool lattice: ' + JSON.stringify(call)
 }
 
+// Missing Approval Box card (README L28b, Trony 2026-12-14): an Owner-lane task that can start and has no open request for THAT task, for 15 minutes in a row, goes to the chart owner once.
+export const ORPHAN_GRACE_MS = 15 * 60_000
+const OWNER_LANES = ['approval-box', '決裁箱']
+// charts: the nudge tick's verified chart reads [{projectId, cards, verified}]; the retired `owner` / `指揮官` spellings are not judged (extension O1 tells only the new lane).
+export function orphanCandidates(charts, laneOf) {
+  return charts.filter(chart => chart.verified).flatMap(chart => chart.cards
+    .filter(card => (card.state === 'ready' || card.state === 'in-progress') && laneOf(card.lane) === 'owner' && OWNER_LANES.includes(String(card.lane).toLowerCase()))
+    .map(card => ({ projectId: chart.projectId, plan: card.plan, taskId: card.taskId, key: chart.projectId + '/' + card.plan + '/' + card.taskId, addedBy: card.addedBy ?? null })))
+}
+// results: approvals.openCards `results`; seen: Map key -> first time of `none` (mutated). Only `none` for the whole grace is an orphan; a task missing from results is `unknown`, which keeps the clock.
+export function orphanCards(candidates, results, seen, nowMs, graceMs = ORPHAN_GRACE_MS) {
+  const keys = new Set(candidates.map(item => item.key)), out = []
+  for (const key of [...seen.keys()]) if (!keys.has(key)) seen.delete(key)
+  for (const item of candidates) {
+    const state = results?.[item.key]
+    if (state === 'open' || state === 'deferred') { seen.delete(item.key); continue }
+    if (state !== 'none') continue
+    if (!seen.has(item.key)) seen.set(item.key, nowMs)
+    if (nowMs - seen.get(item.key) < graceMs) continue
+    const ref = 'task:' + item.key
+    out.push({ id: 'abx:' + createHash('sha256').update(ref).digest('hex').slice(0, 32), kind: 'orphan', task_ref: ref, charts_involved: [item.projectId], project: item.projectId, plan: item.plan, task: item.taskId, added_by: item.addedBy })
+  }
+  return out
+}
+
+// One orphan Owner-lane task -> one message; advice only (nothing is retired or filed).
+export function orphanCardMessage(entry) {
+  const call = { project: entry.project, args: ['todo', 'retire', '--plan', entry.plan, '--task', entry.task, '--reason', 'no Approval Box request will be filed'] }
+  return 'Lattice: a task of a chart you own is waiting for the Owner, but no open Approval Box card exists for it, so the Owner cannot see it and it can never move. Advice, not an order: file the request, or retire the task.\n'
+    + 'Task ' + clean(entry.project) + '/' + clean(entry.plan) + '/' + clean(entry.task) + (entry.added_by ? ' (added by ' + clean(entry.added_by, 64) + ')' : '')
+    + '\nFile ONE Approval Box request with session_label "Lattice ' + clean(entry.project) + ' ' + clean(entry.plan) + '/' + clean(entry.task) + '" (title: what the Owner is to decide, in his language; extension L8 attaches it to the task), or retire the task with the bellteam MCP tool lattice: ' + JSON.stringify(call)
+}
+
 // One deadlock of `todo waits --json` (schema lattice.todo_waits_result.v1) -> one message, within LIMIT; edges that do not fit are counted in the last line.
 export function waitAlertMessage(deadlock) {
   const head = 'Lattice: charts you own are in a deadlock: these tasks wait for each other, so none of them can ever start. Advice, not an order: remove one wait in the cycle (the owner of the chart that holds it decides which).\n'
@@ -82,21 +115,21 @@ export function waitAlertMessage(deadlock) {
 const projectOf = ref => /^[a-z]+:([^/]+)\//u.exec(ref)?.[1]
 // record: {<id>: {to: [Bot ids already told]}}, changed in place; save() persists it. A recipient enters `to` only after an accepted send.
 export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, record, save, log }) {
-  const list = [...(alerts.deadSchedules ?? []), ...alerts.deadlocks.map(alert => ({ ...alert, kind: 'deadlock' })), ...alerts.brokenWaits.map(alert => ({ ...alert, kind: 'broken', charts_involved: [projectOf(alert.task_ref)].filter(Boolean) }))]
+  const list = [...(alerts.deadSchedules ?? []), ...(alerts.orphanCards ?? []), ...alerts.deadlocks.map(alert => ({ ...alert, kind: 'deadlock' })), ...alerts.brokenWaits.map(alert => ({ ...alert, kind: 'broken', charts_involved: [projectOf(alert.task_ref)].filter(Boolean) }))]
   const current = new Set(list.map(alert => alert.id)), told = []
   let dirty = false
   // deadSchedules null/absent = the schedule check did not run this tick: its records stay.
-  for (const id of Object.keys(record)) if (!current.has(id) && !(id.startsWith('sched:') && !alerts.deadSchedules)) { delete record[id]; dirty = true }
+  for (const id of Object.keys(record)) if (!current.has(id) && !(id.startsWith('sched:') && !alerts.deadSchedules) && !(id.startsWith('abx:') && !alerts.orphanCards)) { delete record[id]; dirty = true }
   for (const alert of list) {
     const tag = 'lattice-wait-alert ' + alert.id.slice(0, 12)
     const targets = [...new Set(alert.charts_involved.map(ownerOf).filter(Boolean))], seen = new Set(record[alert.id]?.to ?? [])
     if (!targets.length) { log(tag + ' no-owner'); continue }
     const open = targets.filter(target => !seen.has(target))
     if (!open.length) continue
-    let chain = alert.kind === 'schedule' ? alert : null
+    let chain = alert.kind === 'schedule' || alert.kind === 'orphan' ? alert : null
     if (!chain) try { chain = await fetchChain(alert) } catch (error) { log(tag + ' chain ' + (error?.code ?? 'FAILED')); continue }
     if (!chain) { log(tag + ' chain-gone'); continue }
-    const message = (alert.kind === 'schedule' ? scheduleWaitMessage : alert.kind === 'broken' ? brokenWaitMessage : waitAlertMessage)({ ...chain, id: alert.id })
+    const message = (alert.kind === 'orphan' ? orphanCardMessage : alert.kind === 'schedule' ? scheduleWaitMessage : alert.kind === 'broken' ? brokenWaitMessage : waitAlertMessage)({ ...chain, id: alert.id })
     for (const target of open) {
       const value = await effect('messages.send', { from: 'scheduler', target, message }).catch(error => ({ delivery: 'error', code: error?.code }))
       if (ACCEPTED.includes(value?.delivery)) {

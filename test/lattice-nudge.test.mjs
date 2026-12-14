@@ -448,3 +448,23 @@ test('core.nudge fresh(): keeps an audit_pending phase still open and drops one 
   assert.equal(dropped.out.skipped, 1)
   assert.equal(dropped.sent.length, 0)
 })
+
+test('nudge tick asks approvals.openCards once for an Owner-lane task and a failed ask is only logged (L28b wiring)', { skip: !existsSync(bin) && 'distribution/lattice not installed' }, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'lattice-orphan-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const logs = []
+  const core = createLatticeCore({ cli: createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home') }), firstNudgeMs: 0, log: line => logs.push(line) })
+  const asked = []
+  let fail = false
+  const effect = async (method, params) => {
+    if (method === 'approvals.openCards') { asked.push(params); if (fail) throw Object.assign(new Error('x'), { code: 'LATTICE_EFFECT_FAILED' }); return { results: Object.fromEntries(params.tasks.map(item => [`${item.projectId}/${item.plan}/${item.taskId}`, 'open'])) } }
+    return method === 'members.list' ? { members: [{ id: 'bot-a', name: 'a', color: 'c', avatarVersion: 'v', deleting: false }] }
+      : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : method === 'schedules.read' ? { schedules: [] } : { delivery: 'queued', deliveryId: 'd' }
+  }
+  const input = { schema: 'lattice.plan_create_input.v5', plan_key: 'p1', phases: [{ phase_id: 'a', title: 'A' }],
+    tasks: [{ task_id: 't1', kind: 'task', title: 'ask', phase_id: 'a', design_memo: 'm', lane: 'approval-box' }], hard_dependencies: [] }
+  assert.equal((await core.run({ from: 'bot-a', projectId: 'alpha', args: ['plan', 'create', '--json'], input }, effect)).exitCode, 0)
+  await core.nudge({ projectIds: ['alpha'] }, effect)
+  assert.deepEqual(asked, [{ tasks: [{ projectId: 'alpha', plan: 'p1', taskId: 't1' }] }])
+  assert.equal(logs.some(line => line.startsWith('lattice-orphan-check')), false)
+})

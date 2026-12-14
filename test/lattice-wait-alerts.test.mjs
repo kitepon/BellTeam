@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readSchedules } from '../src/lattice/schedules-read.mjs'
 import { validateLatticeEffect, validateLatticeEffectResult } from '../src/lattice-protocol.mjs'
-import { brokenWaitMessage, deadScheduleWaits, parseWaitAlerts, scheduleWaitMessage, waitAlertMessage, waitAlertSweep } from '../src/lattice/wait-alerts.mjs'
+import { ORPHAN_GRACE_MS, brokenWaitMessage, deadScheduleWaits, orphanCandidates, orphanCardMessage, orphanCards, parseWaitAlerts, scheduleWaitMessage, waitAlertMessage, waitAlertSweep } from '../src/lattice/wait-alerts.mjs'
 
 const ID = 'a'.repeat(64)
 const edge = (from, to, project) => ({ from, to, kind: 'task_connection', reason: 'needs ' + to, recorded_at: '2026-12-13T00:00:00Z', actor: 'bot-a',
@@ -126,4 +126,42 @@ test('schedules.read: every Bot schedule without its command; the effect validat
   assert.throws(() => validateLatticeEffectResult('schedules.read', { schedules: [{ id: 's', name: 'n', enabled: 'no', nextRunAt: null }] }), { code: 'LATTICE_IPC_INVALID' })
   await assert.rejects(readSchedules({ ...bots, listSchedules: async () => { throw new Error('BOT_NOT_FOUND') } }))
   await assert.rejects(readSchedules({}), { code: 'LATTICE_UNAVAILABLE' })
+})
+
+// Missing Approval Box card (README L28b).
+const lane = value => (value === 'approval-box' || value === '決裁箱' || value === 'owner' ? 'owner' : value)
+const card = (taskId, over = {}) => ({ plan: 'p', taskId, state: 'ready', lane: 'approval-box', addedBy: 'bot-x', ...over })
+test('orphan candidates: only ready/in-progress cards of the new Owner lane on verified charts', () => {
+  const charts = [{ projectId: 'alpha', verified: true, cards: [card('a'), card('b', { state: 'in-progress', lane: '決裁箱' }), card('c', { state: 'pending' }), card('d', { state: 'done' }),
+    card('e', { lane: 'owner' }), card('f', { lane: 'bot-a' })] }, { projectId: 'beta', verified: false, cards: [card('g')] }]
+  assert.deepEqual(orphanCandidates(charts, lane).map(item => item.key), ['alpha/p/a', 'alpha/p/b'])
+})
+
+test('orphan: only none for the whole 15 min grace; open and deferred reset; unknown or a missing answer keeps the clock', () => {
+  const candidates = ['a', 'b', 'c', 'd'].map(taskId => ({ projectId: 'alpha', plan: 'p', taskId, key: 'alpha/p/' + taskId, addedBy: null })), seen = new Map()
+  assert.equal(ORPHAN_GRACE_MS, 15 * 60_000)
+  assert.deepEqual(orphanCards(candidates, { 'alpha/p/a': 'none', 'alpha/p/b': 'none', 'alpha/p/c': 'none', 'alpha/p/d': 'unknown' }, seen, 0), [])
+  const later = ORPHAN_GRACE_MS - 1
+  assert.deepEqual(orphanCards(candidates, { 'alpha/p/a': 'none' }, seen, later), [], 'not yet 15 min')
+  const out = orphanCards(candidates, { 'alpha/p/a': 'none', 'alpha/p/b': 'deferred', 'alpha/p/c': 'open', 'alpha/p/d': 'none' }, seen, ORPHAN_GRACE_MS)
+  assert.deepEqual(out.map(item => item.task), ['a'], 'a: none since 0; b deferred and c open reset; d unknown first so its clock starts now')
+  assert.match(out[0].id, /^abx:[0-9a-f]{32}$/u)
+  assert.deepEqual([...seen.keys()].sort(), ['alpha/p/a', 'alpha/p/d'])
+  assert.deepEqual(orphanCards(candidates.slice(1), { 'alpha/p/d': 'none' }, seen, ORPHAN_GRACE_MS * 2).map(item => item.task), ['d'], 'a card that left the candidates loses its clock')
+  assert.deepEqual([...seen.keys()], ['alpha/p/d'])
+})
+
+test('orphan message names the task and both ways out; sweep tells the chart owner once, keeps the record while the check does not run, clears it when the card exists', async () => {
+  const entry = { id: 'abx:' + 'e'.repeat(32), kind: 'orphan', task_ref: 'task:alpha/p/a', charts_involved: ['alpha'], project: 'alpha', plan: 'p', task: 'a', added_by: 'bot-x' }
+  const text = orphanCardMessage(entry)
+  assert.match(text, /alpha\/p\/a \(added by bot-x\)/u)
+  assert.ok(text.includes('session_label "Lattice alpha p/a"') && text.includes(JSON.stringify({ project: 'alpha', args: ['todo', 'retire', '--plan', 'p', '--task', 'a', '--reason', 'no Approval Box request will be filed'] })))
+  const x = rig({ owners: { alpha: 'bot-a' } })
+  assert.deepEqual(await x.run({ deadlocks: [], brokenWaits: [], orphanCards: [entry] }), ['bot-a'])
+  assert.deepEqual(await x.run({ deadlocks: [], brokenWaits: [], orphanCards: [entry] }), [], 'told once')
+  assert.deepEqual(await x.run({ deadlocks: [], brokenWaits: [], orphanCards: null }), [])
+  assert.deepEqual(Object.keys(x.record), [entry.id], 'check did not run: record kept')
+  await x.run({ deadlocks: [], brokenWaits: [], orphanCards: [] })
+  assert.deepEqual(x.record, {}, 'card exists again: record cleared, an orphan later is told again')
+  assert.deepEqual(await x.run({ deadlocks: [], brokenWaits: [], orphanCards: [entry] }), ['bot-a'])
 })
