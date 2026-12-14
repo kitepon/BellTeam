@@ -19,6 +19,10 @@ test('ef83d4ee: the updater socket missing right after a swap answers 503 but is
   const refused = await run(unreadable('/run/bellteam-updater/update.sock', 'ECONNREFUSED'))
   assert.equal(refused.recorded.length, 1)
   assert.equal(JSON.parse(refused.recorded[0].diagnostic_log).request_route, '/api/updates/*')
+  // The container-updater restarts itself in a swap and closes the open connection: planned, not filed; the host socket and other paths still are.
+  const restart = await run(unreadable('/run/bellteam-container-updater/update.sock', 'CONNECTION_CLOSED'), '/api/updates/plans')
+  assert.equal(restart.out.status, 503); assert.deepEqual(restart.recorded, [])
+  assert.equal((await run(unreadable('/run/bellteam-updater/update.sock', 'CONNECTION_CLOSED'))).recorded.length, 1)
   const state = await run(unreadable('/srv/state/jobs.json', 'ENOENT'))
   assert.equal(state.recorded.length, 1)
 })
