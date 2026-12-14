@@ -37,7 +37,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     secretRequests, ownerQuestions, machineStream, bots, rooms, roomMessenger, messenger,
     store, transport, memory, ownerProfile, userRules, characterSheets,
     assets, scheduler, diagnostics,
-    idleSessions, selfTurns, seatTurns, administration, goals, olrwAuthCaller,
+    idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller,
   } = services
   const { aiterm } = bootstrap
   const webGatewayControl = createWebGatewayControl({ gateway: () => gateway, notify: () => services.updateCenter.notify() })
@@ -78,6 +78,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     scheduler,
     diagnostics,
     administration,
+    beforeRestart,
     goals,
     rosterRuntime: () => ({
       bodySourceCommit: builtinSourceCommit,

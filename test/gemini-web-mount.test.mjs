@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { geminiLaunchText, geminiWebPort, geminiWebReady } from '../src/gemini-web-mount.mjs'
+import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebReady, geminiResetBeforeRestart } from '../src/gemini-web-mount.mjs'
 
 const seat = () => { seat.calls++; return { ready() {}, watch() {}, run() {}, stop() {}, loginDone() {} } }
 seat.calls = 0
@@ -33,4 +33,37 @@ test('geminiWebReady: listed needs the harness and the mounted port; any login_r
   answers.b = { state: 'ready', notice: null }
   assert.deepEqual(ask(true), { listed: true, login: { state: 'ready', notice: null } })
   assert.deepEqual(ask(true, undefined, new Map()), { listed: true, login: { state: 'ready', notice: null } })
+})
+
+const row = (n, message = `m${n}`, direction = 'outgoing') => ({ id: n, direction, message })
+
+test('geminiSummary: newest 12 rows, 300 characters a row, 2,500 in all, oldest dropped first, oldest-first order (gw15c)', async () => {
+  const many = Array.from({ length: 30 }, (_, n) => row(n))
+  const lines = (await geminiSummary({ timeline: async () => many })('b')).split('\n')
+  assert.equal(lines[0], 'Recent BellTeam conversation (oldest first):')
+  assert.deepEqual(lines.slice(1), many.slice(-12).map(r => `Owner: ${r.message}`))
+  const long = Array.from({ length: 12 }, (_, n) => row(n, String(n % 10).repeat(1000)))
+  const out = await geminiSummary({ timeline: async () => long })('b')
+  assert.ok(out.length <= 2500, `${out.length} chars`)
+  assert.ok(out.split('\n').slice(1).every(line => line.length <= 'Owner: '.length + 300))
+  assert.ok(out.endsWith('1'.repeat(300)), 'the newest row (index 11) is kept')
+  assert.ok(!out.includes('4'.repeat(300)), 'the oldest rows (index 0-4) are dropped')
+})
+
+test('geminiSummary: labels peers, skips rows without text, and is empty with no rows; an index with at() works (gw15c)', async () => {
+  const rows = [row(1, 'hi', 'incoming'), { id: 2, direction: 'sent', peerName: 'Tronie', message: 'ship it' }, { id: 3, direction: 'received', peer: 'bot-x', message: 'ok' }, { id: 4, direction: 'outgoing', message: '' }]
+  const index = { length: rows.length, at: i => rows.at(i) }
+  assert.equal(await geminiSummary({ timeline: async () => index })('b'), 'Recent BellTeam conversation (oldest first):\nYou: hi\nYou -> Tronie: ship it\nbot-x -> You: ok')
+  assert.equal(await geminiSummary({ timeline: async () => [] })('b'), '')
+})
+
+test('geminiResetBeforeRestart: only a gemini-web Bot with a mounted port resets the seat; the rest does nothing (gw15c)', async () => {
+  const log = []
+  let mounted = true
+  const before = geminiResetBeforeRestart({ mounted: () => mounted, seat: () => ({ reset: async id => log.push(['reset', id]) }) })
+  await before({ id: 'g', harness: 'gemini-web' })
+  await before({ id: 'c', harness: 'claude' })
+  mounted = false
+  await before({ id: 'g2', harness: 'gemini-web' })
+  assert.deepEqual(log, [['reset', 'g']])
 })

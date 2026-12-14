@@ -15,3 +15,28 @@ export const geminiWebReady = ({ bots, seat, mounted, harnesses }) => () => {
   const rows = [...bots.values()].filter(bot => bot.harness === 'gemini-web').map(bot => seat().ready(bot.id))
   return { listed, login: rows.find(row => row.state === 'login_required') ?? { state: 'ready', notice: null } }
 }
+// gw15c: a new Gemini Web thread starts from BellTeam's own record of this Bot: the newest rows of its conversation (Owner ruling, no Throughline).
+// At most 12 rows, 300 characters a row, 2,500 in all, the oldest dropped first, so the first prompt stays far below MAX_PASTE_CHARS (15,000).
+const SUMMARY_ROWS = 12, SUMMARY_ROW_CHARS = 300, SUMMARY_CHARS = 2500
+const HEAD = 'Recent BellTeam conversation (oldest first):'
+const who = row => row.direction === 'outgoing' ? 'Owner' : row.direction === 'incoming' ? 'You' : row.direction === 'sent' ? `You -> ${row.peerName ?? row.peer}` : `${row.peerName ?? row.peer} -> You`
+// timeline(botId) -> a timelineView index or a timeline array: both answer length and at(i).
+export const geminiSummary = ({ timeline }) => async botId => {
+  const rows = await timeline(botId)
+  const kept = []
+  let total = HEAD.length
+  for (let i = rows.length - 1; i >= 0 && kept.length < SUMMARY_ROWS; i--) {
+    const row = rows.at(i)
+    if (typeof row?.message !== 'string' || !row.message) continue
+    const line = `${who(row)}: ${row.message.slice(0, SUMMARY_ROW_CHARS)}`
+    if (total + 1 + line.length > SUMMARY_CHARS) break
+    kept.unshift(line); total += 1 + line.length
+  }
+  return kept.length ? [HEAD, ...kept].join('\n') : ''
+}
+// gw15c: only an explicit restart (POST /api/bots/:id/restart, restart_session) makes a Gemini Web Bot forget its chat. A model change, a configuration update and the resume
+// after a Body restart do not call restart here, so they keep the saved chat. The seat's parent-only reset is not a key of the execution port.
+// The hook the one restart caller (http-bot-api) runs before administration.restart; administration itself stays the execution engine's own object.
+export const geminiResetBeforeRestart = ({ seat, mounted }) => async bot => {
+  if (bot.harness === 'gemini-web' && mounted()) await seat().reset(bot.id)
+}
