@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-14T08:04:00Z",
-  "expiresAt": "2026-12-21T08:04:00Z",
+  "publishedAt": "2026-12-14T09:13:29Z",
+  "expiresAt": "2026-12-21T09:13:29Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719",
-      "versionId": "a76b9b8858a7494c498f2cd6315c42e66a3e85df8a202fad9a34fdf407271123",
+      "sourceCommit": "35ddbb923cd0c82706bcf50a2cb4487c6eca7778",
+      "versionId": "6de527ee40394e220e37cb4cc441c7f13befe4fd0b9b31d4cf8176f84221029d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171403Z/members-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-amd64.tar.gz",
-          "bytes": 5295419,
-          "sha256": "a76b9b8858a7494c498f2cd6315c42e66a3e85df8a202fad9a34fdf407271123"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T090039Z/members-35ddbb923cd0c82706bcf50a2cb4487c6eca7778-linux-amd64.tar.gz",
+          "bytes": 5305465,
+          "sha256": "6de527ee40394e220e37cb4cc441c7f13befe4fd0b9b31d4cf8176f84221029d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171403Z/members-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10708,
-          "sha256": "37b78cce30f3f0efac8c2e5b08432a61c04cccd99e8af45d2d3219c99ba4619e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T090039Z/members-35ddbb923cd0c82706bcf50a2cb4487c6eca7778-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10571,
+          "sha256": "bc07723d3e5f33b1f5eb9e353b2a5fef70a7a7df57aa1fce65f2e2ed368ae5c0"
         },
-        "signerCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719"
+        "signerCommit": "35ddbb923cd0c82706bcf50a2cb4487c6eca7778"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "PR のマージを待つ予定は、マージする人がいない時に、すぐ失敗として知らせます。"
+        "Gemini Web の席は、ターボ以外のモードを選べなくなります。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719",
-      "versionId": "b8272136d03c889c849d3396cbd7c3140f58a9fdfcb2ed103283a854d1f07786",
+      "sourceCommit": "35ddbb923cd0c82706bcf50a2cb4487c6eca7778",
+      "versionId": "a2183c985ea7ac9b47068b16f7c1821d8ce679b7716236ad1fd60fc0b53929be",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171403Z/members-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-arm64.tar.gz",
-          "bytes": 5295419,
-          "sha256": "b8272136d03c889c849d3396cbd7c3140f58a9fdfcb2ed103283a854d1f07786"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T090039Z/members-35ddbb923cd0c82706bcf50a2cb4487c6eca7778-linux-arm64.tar.gz",
+          "bytes": 5305465,
+          "sha256": "a2183c985ea7ac9b47068b16f7c1821d8ce679b7716236ad1fd60fc0b53929be"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T171403Z/members-e055af132727aea1ef8f4b74cb76e3b261ed1719-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10692,
-          "sha256": "420631f18ed8b54727fe0e35ea0610b75dd89838539e9a84e583077d07587119"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T090039Z/members-35ddbb923cd0c82706bcf50a2cb4487c6eca7778-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10755,
+          "sha256": "704bbe934d8376960f0a82064757c48ad9225630363935653d357e5a33134cc1"
         },
-        "signerCommit": "e055af132727aea1ef8f4b74cb76e3b261ed1719"
+        "signerCommit": "35ddbb923cd0c82706bcf50a2cb4487c6eca7778"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "PR のマージを待つ予定は、マージする人がいない時に、すぐ失敗として知らせます。"
+        "Gemini Web の席は、ターボ以外のモードを選べなくなります。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "25b1eb612584ffeb00626fe81a886381be485949",
-      "versionId": "sha256:305023863860eae50282d04caf463ebcd752b2f02295e0ab4c02a148ec2929de",
+      "sourceCommit": "35ddbb923cd0c82706bcf50a2cb4487c6eca7778",
+      "versionId": "sha256:dae972acf9fbb32441b007a6cf97b7a751bfa2e8e6e9737b9317fd6bd7d5457e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:305023863860eae50282d04caf463ebcd752b2f02295e0ab4c02a148ec2929de"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dae972acf9fbb32441b007a6cf97b7a751bfa2e8e6e9737b9317fd6bd7d5457e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web のモデル一覧が、Task モードの表示を待ってから読まれ、モデル名に説明文が混ざらなくなります（開発者向けの本体）。"
+        "Gemini Web の席が、ファイルの書き込みと編集を使えるようになります。ブラウザ画面の画像も、席の道具として受け取れます。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "25b1eb612584ffeb00626fe81a886381be485949",
-      "versionId": "sha256:305023863860eae50282d04caf463ebcd752b2f02295e0ab4c02a148ec2929de",
+      "sourceCommit": "35ddbb923cd0c82706bcf50a2cb4487c6eca7778",
+      "versionId": "sha256:dae972acf9fbb32441b007a6cf97b7a751bfa2e8e6e9737b9317fd6bd7d5457e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:305023863860eae50282d04caf463ebcd752b2f02295e0ab4c02a148ec2929de"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dae972acf9fbb32441b007a6cf97b7a751bfa2e8e6e9737b9317fd6bd7d5457e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web のモデル一覧が、Task モードの表示を待ってから読まれ、モデル名に説明文が混ざらなくなります（開発者向けの本体）。"
+        "Gemini Web の席が、ファイルの書き込みと編集を使えるようになります。ブラウザ画面の画像も、席の道具として受け取れます。（開発者向けの本体を含む）"
       ]
     },
     {
