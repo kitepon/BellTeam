@@ -104,17 +104,20 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         if (!now.find(m => m.modeId === target.modeId)?.checked) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'model ' + target.id + ' is not selected')
       } else await closeMenu()
     },
-    async open(url) {
+    // maxMs bounds the whole wait (a request path such as the model list must not hang a minute); the default is the turn's.
+    async open(url, { maxMs = 90_000 } = {}) {
+      const tries = ms => Math.max(1, Math.ceil(Math.min(ms, maxMs) / pollMs))
       // Already on this chat with the input rendered: a reload can drop /app/<id> to a blank /app, so keep the live DOM.
       const here = url && chatIdOf(url) ? await evaluate(`({ href: location.href, has: !!document.querySelector(${q(SEL.input)}) })`) : null
       if (!(here?.has && chatIdOf(here.href) === chatIdOf(url))) {
         await cdp.send('Page.navigate', { url: url ?? 'https://gemini.google.com/app' })
-        for (let i = 0; i < 60 && (await evaluate('document.readyState')) !== 'complete'; i++) await sleep(pollMs)
+        for (let i = 0; i < tries(30_000) && (await evaluate('document.readyState')) !== 'complete'; i++) await sleep(pollMs)
       }
       // readyState is complete before Angular renders: wait for the input and, in a restored chat, for the old replies to stop appearing.
-      let seen = -1, since = Date.now(), pickerWaits = 0
-      for (let i = 0; i < 120; i++) {
+      let seen = -1, since = Date.now(), pickerWaits = 0, last = null
+      for (let i = 0; i < tries(60_000); i++) {
         const s = await evaluate(`({ off: location.hostname === 'accounts.google.com' || !!document.querySelector(${q(SEL.signin)}), input: !!document.querySelector(${q(SEL.input)}), picker: !!document.querySelector(${q(SEL.picker)}), n: document.querySelectorAll(${q(SEL.reply)}).length, href: location.href })`)
+        last = s
         if (s.off) break // login page: loginRequired() reports it
         if (s.input) {
           // A blank /app: the input renders before the mode picker (hydration), so wait for the picker too, for a bounded time (an account without one is not held up).
@@ -122,6 +125,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
           else if (s.n !== seen) { seen = s.n; since = Date.now() } else if (Date.now() - since >= settleMs) break
         }
         await sleep(pollMs)
+        if (i === tries(60_000) - 1 && !last.input && !last.off) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'composer never rendered ' + JSON.stringify({ ...last, title: await evaluate('document.title'), text: await evaluate('(document.body?.innerText ?? "").slice(0, 200)') }))
       }
       baseline = 0 // a freshly opened chat starts from its own nodes (a restored chat is counted at send)
       return (lastUrl = chatUrlOf(await evaluate('location.href')))
