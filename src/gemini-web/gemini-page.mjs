@@ -16,7 +16,8 @@ export const SEL = {
 // One picker item { text: '説明 | 4 | Hydrogen', checked } -> { id: '4-hydrogen', label: '4 Hydrogen', efforts: [] }; Task mode has no thinking level, so efforts is always [].
 export const modelOf = ({ modeId, text, checked }) => {
   const parts = String(text).split(/\s*\|\s*|\s*\n\s*/u).map(s => s.trim()).filter(Boolean)
-  const label = (parts.length > 2 ? parts.slice(1) : parts).join(' ')
+  // The first part is the localized description (live innerText is 'desc\n4 Hydrogen', also seen as 'desc | 4 | Hydrogen'); a trailing New badge is not part of the name.
+  const label = (parts.length > 1 ? parts.slice(1) : parts).filter(p => !/^(?:New|新機能)$/iu.test(p)).join(' ').replace(/\s+(?:New|新機能)$/iu, '')
   return { id: label.toLowerCase().replace(/\s+/gu, '-'), label, efforts: [], modeId, checked }
 }
 // A saved chat URL must name the chat (/app/<chatId>): the root /app opens a blank chat, so it is never a resumable URL.
@@ -58,10 +59,13 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
   }
   // Switch to Task unless it is on. No Chat / Task switch on the page (an opened chat cannot switch) = nothing to do.
   const ensureTask = async () => {
+    // On a blank /app the switch is rendered after the input: wait for it; an opened chat has none, so it is not waited for.
+    if (!chatUrlOf(await evaluate('location.href'))) await until(async () => (await evaluate(`!!(${segmentTask})`)) === true)
     if ((await evaluate(`!!(${segmentTask})`)) !== true || (await isTask()) === true) return
     if (!(await press(segmentTask, async () => (await isTask()) === true))) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'Task mode did not switch')
   }
   const readMenu = async () => {
+    if (!(await items()).length) await until(async () => (await evaluate(`!!document.querySelector(${q(SEL.picker)})`)) === true) // not mounted yet right after load
     if (!(await items()).length && !(await press(`document.querySelector(${q(SEL.picker)})`, async () => (await items()).length > 0))) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'mode picker did not open')
     return (await items()).map(modelOf)
   }
@@ -97,13 +101,14 @@ export function createGeminiPage({ cdp, onLoginDone = () => {}, pollMs = 500, re
         for (let i = 0; i < 60 && (await evaluate('document.readyState')) !== 'complete'; i++) await sleep(pollMs)
       }
       // readyState is complete before Angular renders: wait for the input and, in a restored chat, for the old replies to stop appearing.
-      let seen = -1, since = Date.now()
+      let seen = -1, since = Date.now(), pickerWaits = 0
       for (let i = 0; i < 120; i++) {
-        const s = await evaluate(`({ off: location.hostname === 'accounts.google.com' || !!document.querySelector(${q(SEL.signin)}), input: !!document.querySelector(${q(SEL.input)}), n: document.querySelectorAll(${q(SEL.reply)}).length, href: location.href })`)
+        const s = await evaluate(`({ off: location.hostname === 'accounts.google.com' || !!document.querySelector(${q(SEL.signin)}), input: !!document.querySelector(${q(SEL.input)}), picker: !!document.querySelector(${q(SEL.picker)}), n: document.querySelectorAll(${q(SEL.reply)}).length, href: location.href })`)
         if (s.off) break // login page: loginRequired() reports it
         if (s.input) {
-          if (!chatUrlOf(s.href)) break
-          if (s.n !== seen) { seen = s.n; since = Date.now() } else if (Date.now() - since >= settleMs) break
+          // A blank /app: the input renders before the mode picker (hydration), so wait for the picker too, for a bounded time (an account without one is not held up).
+          if (!chatUrlOf(s.href)) { if (s.picker || ++pickerWaits > 20) break }
+          else if (s.n !== seen) { seen = s.n; since = Date.now() } else if (Date.now() - since >= settleMs) break
         }
         await sleep(pollMs)
       }
