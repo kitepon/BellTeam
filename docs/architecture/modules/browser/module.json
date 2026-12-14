@@ -67,6 +67,7 @@
     "test/browser-gemini-tab.test.mjs",
     "test/browser-instant-frame.test.mjs",
     "test/browser-lastframe-cache.test.mjs",
+    "test/browser-live-ws-heartbeat.test.mjs",
     "test/browser-login-unblock.test.mjs",
     "test/browser-play-console-hang.test.mjs",
     "test/browser-service.test.mjs",
