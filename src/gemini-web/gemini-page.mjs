@@ -23,6 +23,10 @@ export const modelOf = ({ modeId, text, checked }) => {
 // A saved chat URL must name the chat (/app/<chatId>): the root /app opens a blank chat, so it is never a resumable URL.
 export const chatUrlOf = href => (/^https:\/\/gemini\.google\.com\/(?:u\/\d+\/)?app\/[^/?#]+/u.test(href ?? '') ? href : null)
 export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? null
+// Reply nodes the page showed before the last send carry data-bt-seen; awaitReply reads only the others (no node-count baseline: virtualization shifts it).
+const REPLY_NEW = SEL.reply.split(', ').map(s => s + ':not([data-bt-seen])').join(', ')
+// In-page: the text of a reply node with code kept as markdown (innerText drops the <code> backticks): <pre> -> fence, inline <code> -> backticks. Read from an off-screen copy so innerText keeps its line breaks.
+const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const p of c.querySelectorAll('pre')) p.replaceWith(document.createTextNode('\\n\`\`\`\\n' + p.textContent.replace(/\\n$/u, '') + '\\n\`\`\`\\n')); for (const e of c.querySelectorAll('code')) e.replaceWith(document.createTextNode('\`' + e.textContent + '\`')); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px'; box.appendChild(c); document.body.appendChild(box); const t = c.innerText; box.remove(); return t })`
 // Signed out: the sign-in link, or a link/button that says only Sign in. The signed-out /app still renders the composer and the Chat/Task switch, so the input proves nothing.
 const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
@@ -35,10 +39,8 @@ export function createForegroundLock() {
   return fn => { const run = tail.then(fn); tail = run.then(() => {}, () => {}); return run }
 }
 
-export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000 }) {
+export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000, emptyMs = 30_000 }) {
   let lastUrl = null
-  let baseline = 0 // reply nodes present before the last send: awaitReply waits for a node beyond it, so an older reply is never taken for the new one
-  const count = () => evaluate(`document.querySelectorAll(${JSON.stringify(SEL.reply)}).length`)
   const evaluate = async expression => {
     const { result, exceptionDetails } = await cdp.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
     if (exceptionDetails) throw fail('GEMINI_WEB_SELECTOR_BROKEN', exceptionDetails.text ?? 'script error')
@@ -129,7 +131,6 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         await sleep(pollMs)
         if (i === tries(60_000) - 1 && !last.input && !last.off) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'composer never rendered ' + JSON.stringify({ ...last, title: await evaluate('document.title'), text: await evaluate('(document.body?.innerText ?? "").slice(0, 200)') }))
       }
-      baseline = 0 // a freshly opened chat starts from its own nodes (a restored chat is counted at send)
       return (lastUrl = chatUrlOf(await evaluate('location.href')))
     },
     url: () => lastUrl,
@@ -140,8 +141,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       return needed
     },
     async send(text, images = []) {
-      baseline = Number(await count()) || 0
       const prep = await evaluate(`(async () => {
+        for (const n of document.querySelectorAll(${q(SEL.reply)})) n.setAttribute('data-bt-seen', '1') // awaitReply reads only nodes without this mark
         // The composer can be absent for a moment after open() returned (the page re-renders it while it hydrates and after a mode switch): wait for it, bounded, before calling the selector broken.
         const input = await (async () => { let el = document.querySelector(${q(SEL.input)}); for (let i = 0; !el && i < 50; i++) { await new Promise(r => setTimeout(r, 200)); el = document.querySelector(${q(SEL.input)}) } return el })()
         if (!input) return 'input'
@@ -196,24 +197,27 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       console.warn('gemini-web: send not submitted', JSON.stringify({ ...errs, prep, ...dom }))
       throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'send not submitted ' + JSON.stringify(diag))
     },
-    // Done when the stop button is gone and the last reply text has not changed for settleMs.
+    // Done when the stop button is gone and the text of the new (unmarked) reply node is non-empty and has not changed for settleMs.
     async awaitReply() {
-      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(SEL.reply)}); return { count: n.length, text: n.length ? n[n.length - 1].innerText : '', busy: !!document.querySelector(${q(SEL.stop)}), login: location.hostname === 'accounts.google.com', href: location.href } })()`)
+      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: !!document.querySelector(${q(SEL.stop)}), login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
       const start = Date.now()
-      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}
-      const trace = () => JSON.stringify({ count: state.count, baseline, busy: state.busy, href: state.href, lastTextLen: state.text?.length })
+      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}, emptySince = null
+      const trace = () => JSON.stringify({ count: state.count, busy: state.busy, href: state.href, lastTextLen: state.text?.length })
       while (Date.now() - start < replyTimeoutMs) {
         state = await read()
         if (state.login) return ''
         lastUrl = chatUrlOf(state.href) // send() moves the SPA to /app/<chatId>: remember it so the next turn reopens this chat
         // A running stop button is a new reply too, whatever the node count (live: stop appears right after a submit).
-        if (state.count <= baseline && !seenBusy && !state.busy) {
+        if (!state.count && !seenBusy && !state.busy) {
           if (!warned && Date.now() - start >= warnAfterMs) { warned = true; console.warn('gemini-web: no new reply yet ' + trace()) }
           await sleep(pollMs); continue // the new reply has not appeared yet
         }
         seenBusy ||= state.busy
-        if (state.text !== last || state.busy) { last = state.text; since = Date.now() }
-        else if (seenBusy || state.text) { if (Date.now() - since >= settleMs) return state.text }
+        const text = String(state.text ?? '')
+        if (text !== last || state.busy) { last = text; since = Date.now() }
+        // Generation started but nothing readable and no stop button: an in-page error outside the reply node must not hang the turn (README section 4).
+        if (!text.trim() && !state.busy) { emptySince ??= Date.now(); if (Date.now() - emptySince >= emptyMs) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'reply empty after generation ' + trace()) } else emptySince = null
+        if (text.trim() && !state.busy && Date.now() - since >= settleMs) return text
         await sleep(pollMs)
       }
       throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'reply timeout ' + trace())

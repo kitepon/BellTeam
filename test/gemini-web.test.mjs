@@ -198,20 +198,19 @@ test('new_chat tool and a leading /new clear the chat URL and continue in a blan
   assert.deepEqual(opened2, [null]); assert.match(page2.sent[0].text, /audit everything$/u); assert.doesNotMatch(page2.sent[0].text, /\/new/u)
 })
 
-test('P2: awaitReply ignores the previous reply and waits for a node beyond the baseline taken at send', async () => {
+test('P2: awaitReply ignores the previous reply (marked seen at send) and waits for an unmarked node', async () => {
   const seq = []
   const cdp = { send: async (method, p) => {
     if (method !== 'Runtime.evaluate') return {}
     const e = p.expression
     if (e.includes('const input')) return { result: { value: { x: 5, y: 5, inputLenBefore: 1, sendAria: 'Send', sendClass: 'b' } } }
-    if (e.includes('querySelectorAll') && e.trim().endsWith('.length')) return { result: { value: 1 } } // one old reply before send
-    if (e.includes('querySelectorAll')) return { result: { value: seq.shift() ?? { count: 2, text: 'NEW', busy: false } } }
+    if (e.includes('querySelectorAll')) return { result: { value: seq.shift() ?? { count: 1, text: 'NEW', busy: false } } }
     return { result: { value: 'complete' } }
   } }
   const page = createGeminiPage({ cdp, pollMs: 1, settleMs: 5 })
   await page.send('x')
-  // the old reply (count 1, holds a tool call) stays on the page for many polls before the new node appears
-  seq.push(...Array(30).fill({ count: 1, text: '<mcp_call>{"tool":"old","arguments":{}}</mcp_call>', busy: false }))
+  // the old reply is marked seen: no unmarked node (count 0) for many polls, even with its stop button gone, before the new node appears
+  seq.push(...Array(30).fill({ count: 0, text: '<mcp_call>{"tool":"old","arguments":{}}</mcp_call>', busy: false }))
   assert.equal(await page.awaitReply(), 'NEW')
 })
 
@@ -530,30 +529,78 @@ test('gw10i: a stop of the turn still aborts bash and is not reported as a timeo
   await assert.rejects(fs.call('bash', { command: 'sleep 9' }), { code: 'ABORT_ERR' })
 })
 
-test('gw10m: awaitReply sees a new reply by the stop button when the node count never passes the baseline, and traces a silent wait', async () => {
+test('gw10m: awaitReply sees a new reply by the stop button when no unmarked node shows yet, and traces a silent wait', async () => {
   const mk = (frames, opts = {}) => {
     const cdp = { send: async (m, p) => {
       if (m !== 'Runtime.evaluate') return {}
       const e = p.expression
       if (e.includes('const input')) return { result: { value: { x: 5, y: 5, inputLenBefore: 1, sendAria: 'Send', sendClass: 'b' } } }
-      if (e.includes('querySelectorAll') && e.trim().endsWith('.length')) return { result: { value: 3 } } // three nodes before send
       if (e.includes('querySelectorAll')) return { result: { value: frames.length > 1 ? frames.shift() : frames[0] } }
       return { result: { value: 'complete' } }
     } }
     return createGeminiPage({ cdp, pollMs: 1, settleMs: 5, ...opts })
   }
-  // the count stays 3 (old nodes recycled), but generation starts and the last node's text becomes the new reply
-  const frames = [{ count: 3, text: 'old', busy: false, href: 'h' }, { count: 3, text: 'new', busy: true, href: 'h' }, { count: 3, text: 'new reply', busy: true, href: 'h' }, { count: 3, text: 'new reply', busy: false, href: 'h' }]
+  // no unmarked node yet, then generation starts and the new node's text becomes the reply
+  const frames = [{ count: 0, text: '', busy: false, href: 'h' }, { count: 0, text: '', busy: true, href: 'h' }, { count: 1, text: 'new reply', busy: true, href: 'h' }, { count: 1, text: 'new reply', busy: false, href: 'h' }]
   const page = mk(frames); await page.send('x')
   assert.equal(await page.awaitReply(), 'new reply')
   // nothing ever changes: one console.warn with the state, then the timeout error carries it too
   const warns = [], realWarn = console.warn
   console.warn = (...a) => warns.push(a.join(' '))
   try {
-    const silent = mk([{ count: 3, text: 'old', busy: false, href: 'https://gemini.google.com/app/abc' }], { replyTimeoutMs: 60, warnAfterMs: 20 }); await silent.send('x')
-    await assert.rejects(silent.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout .*"count":3,"baseline":3,"busy":false.*"lastTextLen":3/u.test(err.message))
+    const silent = mk([{ count: 0, text: 'old', busy: false, href: 'https://gemini.google.com/app/abc' }], { replyTimeoutMs: 60, warnAfterMs: 20 }); await silent.send('x')
+    await assert.rejects(silent.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout .*"count":0,"busy":false.*"lastTextLen":3/u.test(err.message))
   } finally { console.warn = realWarn }
-  assert.equal(warns.length, 1); assert.match(warns[0], /no new reply yet .*"baseline":3/u)
+  assert.equal(warns.length, 1); assert.match(warns[0], /no new reply yet .*"count":0/u)
+})
+
+// gw20: reply settle (E1-E4) and mcp_call parsing (D1-D2)
+const awaitPage = (frames, opts = {}, seen = []) => {
+  const cdp = { send: async (m, p) => {
+    if (m !== 'Runtime.evaluate') return {}
+    const e = p.expression
+    seen.push(e)
+    if (e.includes('const input')) return { result: { value: { x: 5, y: 5, inputLenBefore: 1, sendAria: 'Send', sendClass: 'b' } } }
+    if (e.includes('querySelectorAll')) return { result: { value: frames.length > 1 ? frames.shift() : frames[0] } }
+    return { result: { value: 'complete' } }
+  } }
+  return createGeminiPage({ cdp, pollMs: 1, settleMs: 5, ...opts })
+}
+test('gw20 E1: an empty reply never settles, however long the stop button is gone; the text that follows is returned', async () => {
+  const empty = { count: 1, text: '  \n', busy: false, href: 'h' }
+  const page = awaitPage([{ count: 1, text: '', busy: true, href: 'h' }, ...Array(30).fill(empty), { count: 1, text: 'answer', busy: false, href: 'h' }], { emptyMs: 10_000 })
+  await page.send('x'); assert.equal(await page.awaitReply(), 'answer')
+})
+test('gw20 E3: generation that leaves no text and no stop button fails with the page state after emptyMs', async () => {
+  const page = awaitPage([{ count: 1, text: '', busy: true, href: 'h' }, { count: 1, text: '', busy: false, href: 'h' }], { emptyMs: 30 })
+  await page.send('x')
+  await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply empty after generation .*"count":1/u.test(err.message))
+})
+test('gw20 E2: a mid-turn sign-out (the same signed-out check as loginRequired) ends the wait at once', async () => {
+  const seen = []
+  const page = awaitPage([{ count: 0, text: '', busy: true, login: true, href: 'h' }], { replyTimeoutMs: 5_000 }, seen)
+  await page.send('x'); assert.equal(await page.awaitReply(), '')
+  assert.ok(seen.some(e => e.includes('busy:') && e.includes('Sign in') && e.includes('accounts.google.com')))
+})
+test('gw20 E4: send marks the replies on the page and awaitReply reads only unmarked ones', async () => {
+  const seen = []
+  const page = awaitPage([{ count: 1, text: 'fresh', busy: false, href: 'h' }], {}, seen)
+  await page.send('x'); assert.equal(await page.awaitReply(), 'fresh')
+  assert.ok(seen.some(e => e.includes('const input') && e.includes("setAttribute('data-bt-seen'")))
+  const read = seen.find(e => e.includes('busy:'))
+  assert.ok(read.includes(':not([data-bt-seen])') && read.includes("createTextNode('`'"), 'reads only unmarked nodes and keeps inline code as backticks')
+})
+test('gw20 D1: an <mcp_call> shown as an inline-code example is prose, a fenced one is a call (backticks inside its JSON stay)', () => {
+  const call = '<mcp_call>{"tool":"x","arguments":{}}</mcp_call>'
+  assert.deepEqual(parseMcpCalls('例: `' + call + '` のように書きます'), { calls: [], bare: false, invalid: 0 })
+  assert.deepEqual(parseMcpCalls('```\n' + call + '\n```').calls, [{ tool: 'x', arguments: {} }])
+  const shell = '<mcp_call>{"tool":"bash","arguments":{"command":"echo `date` `id`"}}</mcp_call>'
+  assert.equal(parseMcpCalls('```\n' + shell + '\n```').calls[0].arguments.command, 'echo `date` `id`')
+})
+test('gw20 D2: markdown escapes the renderer added to an unfenced call are removed on the retry; real JSON is untouched', () => {
+  assert.deepEqual(parseMcpCalls('<mcp_call>{"tool":"a\\_b","arguments":{"k":"x\\*y"}}</mcp_call>').calls, [{ tool: 'a_b', arguments: { k: 'x*y' } }])
+  assert.deepEqual(parseMcpCalls('<mcp_call>{"tool":"a","arguments":{"k":"p\\\\q"}}</mcp_call>').calls, [{ tool: 'a', arguments: { k: 'p\\q' } }])
+  assert.equal(parseMcpCalls('<mcp_call>{"tool":</mcp_call>').invalid, 1)
 })
 
 // gw12: a fake Gemini page for the Chat/Task switch and the mode picker, shaped like the live signed-in Task-mode dump.
