@@ -741,6 +741,8 @@ test('gw14: an MCP image block is kept next to the text and goes into the next s
 })
 
 // gw15: no turn-wide cap; only the short foreground input windows are one at a time.
+// Wait for a state with a bounded poll, never a fixed sleep (a slow CI runner reaches it later, not at a guessed time).
+const eventually = async (cond, ms = 10_000) => { for (const end = Date.now() + ms; !cond(); await new Promise(r => setTimeout(r, 5))) if (Date.now() > end) throw new Error('eventually: timed out waiting for ' + cond) }
 test('gw15: three or more turns overlap in awaitReply and in tool runs, nothing is queued', async () => {
   const waits = [], inTool = { now: 0, max: 0 }, gates = []
   const slow = { names: () => ['slow'], call: async () => { inTool.now++; inTool.max = Math.max(inTool.max, inTool.now); await new Promise(r => gates.push(r)); inTool.now--; return 'ok' } }
@@ -748,10 +750,10 @@ test('gw15: three or more turns overlap in awaitReply and in tool runs, nothing 
   const mkPage = () => ({ ...fakePage(['<mcp_call>{"tool":"slow","arguments":{}}</mcp_call>', 'done']), awaitReply: () => new Promise(resolve => waits.push(resolve)) })
   const driver = createDriver({ acquire: async () => mkPage(), store: createSessionStore(botId => join(dir, botId), () => localRun), hubFor: async () => ({ hub: createToolHub([slow]) }) })
   const runs = ['a', 'b', 'c', 'd'].map(botId => driver.run({ botId, text: 'x' }))
-  await new Promise(r => setTimeout(r, 30)); assert.equal(waits.length, 4, 'all four are waiting for a reply at the same time')
+  await eventually(() => waits.length === 4); assert.equal(waits.length, 4, 'all four are waiting for a reply at the same time')
   waits.splice(0).forEach(r => r('<mcp_call>{"tool":"slow","arguments":{}}</mcp_call>'))
-  await new Promise(r => setTimeout(r, 30)); assert.equal(inTool.max, 4, 'and all four run a tool at the same time')
-  gates.splice(0).forEach(r => r()); await new Promise(r => setTimeout(r, 30)); waits.splice(0).forEach(r => r('done'))
+  await eventually(() => inTool.now === 4); assert.equal(inTool.max, 4, 'and all four run a tool at the same time')
+  gates.splice(0).forEach(r => r()); await eventually(() => waits.length === 4); waits.splice(0).forEach(r => r('done'))
   assert.deepEqual((await Promise.all(runs)).map(r => r.state), ['done', 'done', 'done', 'done'])
 })
 
@@ -780,10 +782,11 @@ test('gw15: stop() does not wait for the foreground lock another tab holds', asy
   const pageB = createGeminiPage({ foreground: lock, cdp: { send: async (m, p) => { if (m === 'Runtime.evaluate' && p.expression.includes('.click()')) clicks.push(p.expression); return { result: { value: 0 } } } } })
   const dir = await mkdtemp(join(tmpdir(), 'gw15-'))
   let release; const replied = new Promise(r => { release = r })
-  const page = { ...fakePage([]), awaitReply: () => replied.then(() => 'late'), stop: async () => { await pageB.stop(); release() } }
+  let waiting = false
+  const page = { ...fakePage([]), awaitReply: () => { waiting = true; return replied.then(() => 'late') }, stop: async () => { await pageB.stop(); release() } }
   const driver = createDriver({ acquire: async () => page, store: createSessionStore(botId => join(dir, botId), () => localRun), hubFor: async () => ({ hub: createToolHub([]) }) })
   const run = driver.run({ botId: 'b', text: 'x' })
-  await new Promise(r => setTimeout(r, 30))
+  await eventually(() => waiting)
   const done = await Promise.race([driver.stop('b').then(() => 'stopped'), new Promise(r => setTimeout(() => r('blocked'), 500))])
   assert.equal(done, 'stopped'); assert.equal(clicks.length, 1); assert.deepEqual(await run, { state: 'stopped' })
   free(); await held
@@ -806,10 +809,11 @@ test('gw15b: reset stops the running turn, waits for it, and clears the saved ch
   const store = createSessionStore(botId => join(dir, botId), () => localRun)
   await store.save('b', { chatUrl: 'https://gemini.google.com/app/abc', chars: 7, turns: 3 })
   let free; const replied = new Promise(r => { free = r })
-  const page = { ...fakePage([]), awaitReply: () => replied.then(() => 'late'), stop: async function () { this.stopped = true; free() } }
+  let waiting = false
+  const page = { ...fakePage([]), awaitReply: () => { waiting = true; return replied.then(() => 'late') }, stop: async function () { this.stopped = true; free() } }
   const driver = createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }), summary: async () => 'SUM' })
   const run = driver.run({ botId: 'b', text: 'x' })
-  await new Promise(r => setTimeout(r, 30))
+  await eventually(() => waiting)
   await driver.reset('b')
   assert.equal(page.stopped, true); assert.deepEqual(await run, { state: 'stopped' })
   assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 0 })
