@@ -42,12 +42,11 @@ export class LiveModelCatalog {
       throw new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'gemini-web', error?.code === 'GEMINI_WEB_AUTH_REQUIRED' ? 'Gemini Webにログインしてください' : (error?.message ?? 'unknown'))
     }
     const strings = list => Array.isArray(list) && list.every(item => typeof item === 'string')
-    if (!Array.isArray(value?.models) || value.models.length === 0 || !value.models.every(model => typeof model?.id === 'string' && model.id && typeof model.display_name === 'string' && strings(model.efforts)
-      && (model.default_effort == null || model.efforts.includes(model.default_effort))) || typeof value.default_model !== 'string' || !value.models.some(model => model.id === value.default_model))
+    if (!Array.isArray(value?.models) || value.models.length === 0 || !value.models.every(model => typeof model?.id === 'string' && model.id && typeof model.label === 'string' && strings(model.efforts)))
       throw new ModelCatalogError('MODEL_CATALOG_INVALID', 'gemini-web', 'Gemini Webの応答形式が一致しません')
     return { efforts: [...new Set(value.models.flatMap(model => model.efforts))],
-      models: value.models.map(model => ({ id: model.id, display_name: model.display_name, efforts: model.efforts, default_effort: model.default_effort ?? null, hidden: false, fast: false })),
-      source: 'gemini-web picker', harnessVersion: null, defaultModel: value.default_model, fastUnavailable: null }
+      models: value.models.map(model => ({ id: model.id, display_name: model.label, efforts: model.efforts, default_effort: null, hidden: false, fast: false })),
+      source: 'gemini-web picker', harnessVersion: null, defaultModel: value.models[0].id, fastUnavailable: null }
   }
 
   async forHarness(harness) {

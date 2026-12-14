@@ -93,7 +93,7 @@ test('stop reaches the driver and ends the running turn as stopped; no Aiterm st
 test('model catalog: gemini-web lists the live picker only when members\' harness list contains it, never from a file or a distribution flag', async () => {
   const { LiveModelCatalog, ModelCatalogError } = await import('../src/model-catalog.mjs')
   const client = () => { throw new Error('no Aiterm for gemini-web') }
-  const picker = { models: [{ id: '4-hydrogen', display_name: '4 Hydrogen', efforts: [], default_effort: null }, { id: '4-neon', display_name: '4 Neon', efforts: [], default_effort: null }], default_model: '4-hydrogen' }
+  const picker = { models: [{ id: '4-hydrogen', label: '4 Hydrogen', efforts: [] }, { id: '4-neon', label: '4 Neon', efforts: [] }] }
   let reads = 0
   const port = { listModels: async () => { reads++; return picker } }
   const allowed = new LiveModelCatalog({ client, harnesses: () => ['claude', 'gemini-web'], geminiWeb: () => port })
@@ -122,7 +122,7 @@ test('model catalog: a signed-out picker is unavailable with a login message, an
   const make = listModels => new LiveModelCatalog({ client: () => { throw new Error('no Aiterm') }, harnesses: ['gemini-web'], geminiWeb: { listModels } })
   await assert.rejects(make(async () => { throw Object.assign(new Error('GEMINI_WEB_AUTH_REQUIRED'), { code: 'GEMINI_WEB_AUTH_REQUIRED' }) }).forHarness('gemini-web'),
     { code: 'MODEL_CATALOG_UNAVAILABLE', message: /Gemini Webにログインしてください/u })
-  for (const bad of [{ models: [], default_model: 'x' }, { models: [{ id: 'a', display_name: 'A', efforts: [] }], default_model: 'b' }, { models: [{ id: 'a', efforts: [] }], default_model: 'a' }, null])
+  for (const bad of [{ models: [] }, { models: [{ id: 'a', efforts: [] }] }, { models: [{ id: 'a', label: 'A', efforts: 'x' }] }, null])
     await assert.rejects(make(async () => bad).forHarness('gemini-web'), { code: 'MODEL_CATALOG_INVALID' })
 })
 
