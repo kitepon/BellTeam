@@ -31,6 +31,7 @@ flowchart LR
   m_workspace["ワークスペース / ミルク"]
   m_approval_box_extension -->|"lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14)"| m_lattice
   m_approval_box_extension -->|"secrets"| m_usage
+  m_approval_box_extension -->|"secretRequests lifecycle (watchLifecycle, pending; submit/cancel with Owner capture)"| m_usage
   m_approval_box_extension -->|"registry"| m_members
   m_approval_box_extension -->|"messages"| m_conversation
   m_auth_mediation -->|"registry"| m_members
@@ -268,7 +269,7 @@ flowchart LR
 | [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / workspace / docs-transfer / tool-mirror / project-instructions / privilege / maintenance |
 | [testgate](modules/testgate/README.md) | シラツル | registration v1 (item in RTK harness-entries.json) |
 | [Throughline](modules/throughline/README.md) | リヴァリン | context CLI / storage: THROUGHLINE_HOME, locate, export |
-| [利用設定・通知](modules/usage/README.md) | ミカ | settings / notify / auth / secrets / harnessCli (installed, watch) / homeLogin (/api/home, bellteam-console) / deviceRoles |
+| [利用設定・通知](modules/usage/README.md) | ミカ | settings / notify / auth / secrets / secretRequests lifecycle (watchLifecycle, pending; submit/cancel with Owner capture) / harnessCli (installed, watch) / homeLogin (/api/home, bellteam-console) / deviceRoles |
 | [Web受付（アプリ用の公開入口）](modules/web/README.md) | アドミ | gateway / ratchet-rules-api / ws-upgrade |
 | [Windowsアプリ](modules/windows/README.md) | アニス | public |
 | [相関図](modules/work-graph/README.md) | アークレンジャー・ブラック | work-graph |
