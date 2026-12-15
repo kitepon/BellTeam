@@ -5,6 +5,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DurableMessageReceipts } from '../src/durable-message-receipts.mjs'
 
+// The timer clock can fire before Date.now() reaches notBefore (1 of 400 20 ms timers, 1 ms early): the spent timer must still make the ID askable.
+test('the wait timer ends the wait itself, so an early-firing timer cannot leave the ID skipped', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const pending = []
+  const r = Object.assign(Object.create(DurableMessageReceipts.prototype), { backoff: new Map(), report: run => run(), onPending: d => pending.push(d) })
+  r.delayAsk('d'); r.waitUntilReset('w', 'bot-target', new Date(Date.now() + 5000).toISOString())
+  t.mock.timers.tick(10_000) // fires at once, while the real Date.now() is still before notBefore
+  assert.deepEqual(pending.sort(), ['d', 'w'])
+  for (const id of ['d', 'w']) assert.equal(r.backoff.get(id).notBefore > Date.now(), false)
+})
+
 // BugHub 3beb1932: a not-started launch refusal is asked again after a growing wait, not at once.
 test('not-started refusal waits with a growing delay and ends when the launch is accepted', async t => {
   const root = await mkdtemp(join(tmpdir(), 'receipt-backoff-'))
