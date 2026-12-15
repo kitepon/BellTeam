@@ -70,17 +70,16 @@ export class GeminiWebSeats {
       const startedAt = this.now()
       job.inputMayHaveStarted = true
       const stream = this.stream(bot.id)
-      // Accepted at the first event or after 3 s: a login lost before that is not counted as sent and the receipt queues it (README section 4).
+      // Accepted at the first event, and the port's `sent` event is the first one (the page is open and signed in, the text goes in next): a login lost before that is not counted as sent and the receipt queues it (README section 4). No timer: a cold page can take longer than any bound to find itself signed out.
       await onStatus?.('running')
       let started = false
-      let timer = setTimeout(() => { started = true; accepted() }, 3000)
-      const accept = () => { started = true; clearTimeout(timer); accepted() }
+      const accept = () => { started = true; accepted() }
       let result
       try {
         result = await this.port.run({ botId: bot.id, projectRoot: bot.projectRoot, text: sendText(message, temporary),
           images: temporary.filter(file => !file.attachment).map(file => file.path),
           files: temporary.filter(file => file.attachment).map(file => ({ path: file.path, ...file.attachment })),
-          mode: 'main', ...settingsOf(bot), signal: job.controller.signal, emit: event => { accept(); this.project(stream, event) } })
+          mode: 'main', ...settingsOf(bot), signal: job.controller.signal, emit: event => { if (!started) accept(); this.project(stream, event) } })
       } catch (error) {
         if (error?.code === 'ABORT_ERR' || job.stopped) throw stoppedError()
         if (error?.code === 'GEMINI_WEB_AUTH_REQUIRED') {
@@ -89,7 +88,7 @@ export class GeminiWebSeats {
           if (!started) { job.inputMayHaveStarted = false; throw loginRefusal() }
         }
         throw error
-      } finally { clearTimeout(timer); this.project(stream, null); await stream.tail }
+      } finally { this.project(stream, null); await stream.tail }
       accept()
       const text = typeof result?.text === 'string' ? result.text : ''
       if (!transcript && onAnswer && !this.displays() && text.trim()) await onAnswer(text)

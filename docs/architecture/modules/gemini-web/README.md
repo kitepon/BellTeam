@@ -107,7 +107,7 @@ sequenceDiagram
 - **返答の読み取り**：ページ側は返答ノードの本文を、`<pre>` を ``` で、インラインの `<code>` を ` で囲み直して読む（`innerText` は `<code>` の囲みを落とす）。解析（`parseMcpCalls`）は、コードブロックの外のインラインコード（` で囲んだ範囲）を読み飛ばす。説明文の中の `<mcp_call>` の例が本物の呼び出しとして実行されるのを防ぐ（D1）。コードブロックの中、またはコードブロックの外に直接書かれた `<mcp_call>` は、これまでどおり呼び出しとして読む。JSON が読めないときは、描画が付けた `\_` などの不正なエスケープを外して、もう一度だけ読む（後方互換）。
 - `expand_tools({ names: ["tool", ...] })`：SeatToolHub の組み込みツール。指定したツールの `description` と `inputSchema` を返す。スキーマは MCP バックエンド（`tools/list` の `description`・`inputSchema`）と SeatFs が保持する。
 - `new_chat()`：SeatToolHub の組み込みツール。`SessionStore` の chat URL を消し、空の新しいチャットで続ける。同じ効果を、席への入力のいずれかの行頭の `/new` でも起こせる（オーナーや他席が監査を白紙から始めるため。Bot からの DM は先頭に宛名の行が付くので、先頭ではなく行頭で見る）。
-- execution へ出す `emit` の形：`{ kind: 'tool_use', id, name, input }` と `{ kind: 'tool_result', id, output }`。`id` は 1 回の呼び出しごとに一意で、use と result で同じ値。`output` は文字列（画像は貼付した旨の文だけで、画像本体は載せない）。
+- execution へ出す `emit` の形（最初に `{ kind: 'sent' }` を 1 回、ページが開いてログイン済みで最初の文を入れる直前に。execution の受理点で、チャット行にはならない）：`{ kind: 'tool_use', id, name, input }` と `{ kind: 'tool_result', id, output }`。`id` は 1 回の呼び出しごとに一意で、use と result で同じ値。`output` は文字列（画像は貼付した旨の文だけで、画像本体は載せない）。
 - 画像：`read_image` などが返した画像は、**その次の 1 回の送信にだけ**貼る。以降のループでは貼り直さない。
 
 ### モデル選択・Task モード・runtimeMode（gw12、オーナー承認済みの設計。実機のオーナープロファイルで確認）

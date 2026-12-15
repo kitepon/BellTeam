@@ -32,7 +32,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
     // model / reasoningEffort: an id from listModels and low|medium|high (null = leave as is); runtimeMode 'supervised' needs an approve function (none is wired yet: README section 3).
-    async run({ botId, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {} }) {
+    async run({ botId, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {}, onSent = () => {} }) {
       let finish; const stop = { stopped: false, page: null, close: null, abort: new AbortController(), done: new Promise(resolve => { finish = resolve }) } // abort ends a running tool (a bash that never ends) when the turn is stopped
       stops.set(botId, stop)
       try {
@@ -62,6 +62,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
           }
           const parts = splitMessage(prompt)
           // A message longer than one paste goes in parts on the same chat; Gemini answers OK to every part but the last (README §4).
+          onSent() // the page is open and signed in: the first text goes in now (execution's acceptance point)
           for (const [i, part] of parts.slice(0, -1).entries()) {
             await page.send(`[Part ${i + 1} of ${parts.length} of one long message. Do not answer yet; reply only "OK".]\n${part}`)
             await page.awaitReply()
