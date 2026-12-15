@@ -27,7 +27,8 @@ export function splitMessage(text, max = MAX_PASTE_CHARS) {
 const NEW = /(^|\n)\/new(?=\s|$)[ \t]*/u
 const output = result => (typeof result === 'string' ? result : result?.text ?? JSON.stringify(result))
 
-export function createDriver({ acquire, store, hubFor, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
+// pseudoMcp: FROZEN off (Owner 2026-12-15, README §3). false = the reply is the answer: no tool preamble, no <mcp_call> parsing, no <mcp_result> paste-back, no hub. true = the old tool loop (kept only for the connector work and its tests).
+export function createDriver({ acquire, store, hubFor, pseudoMcp = false, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
   const stops = new Map()
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
@@ -37,7 +38,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
       stops.set(botId, stop)
       try {
         const session = await store.load(botId)
-        const { hub, close = async () => {} } = await hubFor(botId, mode, stop.abort.signal)
+        const { hub, close = async () => {} } = pseudoMcp ? await hubFor(botId, mode, stop.abort.signal) : {}
         stop.close = close
         const page = stop.page = await acquire(botId)
         // A /new at the start of a line starts a blank chat (README §3). A Bot DM arrives under an envelope line, so the first line is not the message.
@@ -49,7 +50,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
         if (session.chatUrl && chatIdOf(url) !== chatIdOf(session.chatUrl)) { session.chatUrl = null; session.chars = 0 }
         const configure = () => page.configure?.({ model, reasoningEffort }) // Task mode + model; every chat opened by this turn needs it
         try { await configure() } catch (e) { if (e?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && await page.loginRequired()) return { state: 'awaiting_login' }; throw e } // pressing Task while signed out lands on the signed-out page
-        const preamble = async () => buildPreamble({ launchContext, catalog: hub.catalog(), summary: await summary(botId) })
+        const preamble = async () => pseudoMcp ? buildPreamble({ launchContext, catalog: hub.catalog(), summary: await summary(botId) }) : [launchContext, await summary(botId)].filter(Boolean).join('\n\n')
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
         let sendImages = images
         let repaired = false, sent = false
@@ -73,7 +74,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
           if (stop.stopped) return { state: 'stopped' }
           if (await page.loginRequired()) return { state: 'awaiting_login' }
           session.chars += prompt.length + reply.length; session.turns++
-          const { calls, bare, invalid } = parseMcpCalls(reply)
+          const { calls, bare, invalid } = pseudoMcp ? parseMcpCalls(reply) : { calls: [], bare: false, invalid: 0 }
           if (!calls.length && !invalid) {
             if (bare && !repaired) { repaired = true; prompt = REPAIR_HINT; sendImages = []; continue }
             await store.save(botId, { ...session, chatUrl: page.url?.() ?? url })

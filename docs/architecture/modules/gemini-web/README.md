@@ -9,6 +9,8 @@ PR レビューとマージは、エピネルの採用関門と、本番担当�
 
 オーナー承認（G7）：開発者環境で、オーナー個人の Google アカウントの `gemini.google.com` を自動操作する。起動文脈（4 層規範）・会話・コード・スクリーンショットが Google の消費者向けサービスへ送られ、利用規約上の扱いのリスクはオーナーが負う。**承認：オーナー本人が 2026-12-13 16:07（JST）に承認済み（Approval Box、開発者環境で個人アカウントを自動操作してよい。危険は本人が負う）。**
 
+**凍結中（2026-12-15 23:23 JST、オーナー指示）**：擬似 MCP（`<mcp_call>` / `<mcp_result>` の貼り戻しによるツール実行）は止めた。Google Gemini Web の利用規約・アカウント BAN の危険と、定型の拒否文でスレッドが汚れる問題を避けるため。公式に公開する BellTeam MCP コネクタの設計が決まるまで、`createDriver` / `createGeminiWebSeat` の `pseudoMcp` は既定で `false`。`false` のとき：(1) 最初のプロンプトは起動文脈と Throughline 要約だけで、呼び出し形式・Compact 目録・`expand_tools` の案内は付けない。(2) 返答は `<mcp_call>` を解析せず、そのまま最終回答として返す（実行も `<mcp_result>` / `REPAIR_HINT` の貼り戻しも、ループもしない）。(3) `hubFor`（seat-mcp・call-bridge・user-tools・SeatFs の起動）は呼ばない。変わらないもの：起動文脈と要約、`/new`、モデル選択・Task モード、working→idle、ログイン待ち、`restart_session`、Rollover。下の §2〜§5・§8 のツール関連の記述（ループ、SeatToolHub、SeatFs、`runtimeMode` の防御）は、`pseudoMcp: true` の旧経路（試験とコネクタ設計の足場としてだけ残す）の説明で、本番では動かない。
+
 ## 1. 目的とスコープ
 
 Antigravity や Claude のレート枠とは別プールの **`gemini.google.com`（Gemini Web チャット枠）** を、BellTeam の席ハーネス `gemini-web` として使えるようにする。監査席・画像目視検収席を想定し、席間会話・ルーム・Lattice・BugHub・GitHub MCP・ローカルファイル／画像閲覧を、外部公開ポートなしで使えるようにする。
@@ -92,7 +94,8 @@ sequenceDiagram
   Note over GW: SessionStore にチャット URL（`/app/<chatId>` の形のものだけ）があれば開き直し、入力欄と過去の応答が描画し終わるまで待つ。チャット URL が無ければ launchContext と Compact 目録を付ける
   Note over GW: run が model / reasoningEffort を持つとき：Task モードにし、ピッカーでモデルを選ぶ（下の「モデル選択・Task モード・runtimeMode」）。選べなければ何も入力せず `GEMINI_WEB_MODEL_UNAVAILABLE`
   GW->>Gemini: cdp: 入力 + DataTransfer 画像貼付 + 送信
-  loop 応答に mcp_call が含まれる間
+  Note over GW: 凍結中は、このループに入らず最初の返答をそのまま最終回答にする（冒頭の「凍結中」）
+  loop 応答に mcp_call が含まれる間（pseudoMcp: true のときだけ）
     Gemini-->>GW: cdp: DOM 完了監視で応答テキスト
     Note over GW: SeatToolHub が席名義で並列実行（出力は上限バイトで切詰め）
     GW->>Gemini: ツール結果（+画像）を自動返信
