@@ -9,7 +9,7 @@ import { createApplicationServices } from './application-services.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
 import { createDeviceRoleApi } from './usage/device-roles.mjs'
-import { createRemoteSeatIngress, createRemoteSeatServer, createSeatMcp, internalApi } from './seat-mcp.mjs'
+import { createMcpBridgeServer, createRemoteSeatIngress, createRemoteSeatServer, createSeatMcp, internalApi, mcpBridgeConfig } from './seat-mcp.mjs'
 import { createBugHubSecurity } from './bughub-security.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
 import { runtimeHome } from './runtime-home.mjs'
@@ -132,6 +132,10 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     },
   })
   services.bindSeatMcpSeen?.(seatMcp.seen)
+  // Opt-in Bearer bridge for the standalone BellTeamMCP container; an invalid setting leaves it off (never open) and is logged.
+  const bridgeConfig = mcpBridgeConfig(environment)
+  const mcpBridgeServer = bridgeConfig?.tokenSha256 ? createMcpBridgeServer({ tokenSha256: bridgeConfig.tokenSha256, seatMcp: () => seatMcp }) : null
+  if (bridgeConfig?.invalid) process.stderr.write('MCP_BRIDGE_CONFIG_INVALID\n')
   const internalServer = createBellTeamServer({ ...serverOptions, internal: true, seatMcp, authorize: async () => true })
   const listen = (server, ...args) => new Promise((resolve, reject) => {
     const failed = error => reject(error)
@@ -183,6 +187,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       await listen(internalServer, internalPort, '127.0.0.1'); proceed()
       // A failed remote-seat listener does not stop the body; each remote launch retries it and fails visibly while it is down.
       await ensureRemoteSeatListener().catch(() => {}); proceed()
+      if (mcpBridgeServer) await listen(mcpBridgeServer, bridgeConfig.port, '0.0.0.0').catch(error => process.stderr.write(`MCP_BRIDGE_LISTEN_FAILED ${error.code ?? ''}\n`)); proceed()
       // Without this endpoint the installer records quiesce=unconfirmed and still stops; serving matters more.
       if (quiesceSocket) quiesceEndpoint = await listenBodyQuiesce({ path: quiesceSocket, ...(services.lifecycle?.quiesce ? { quiesce: services.lifecycle.quiesce } : {}) }).catch(error => {
         process.stderr.write(`BODY_QUIESCE_UNAVAILABLE ${error.code ?? ''}\n`)
@@ -234,7 +239,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => services.updateCenter.close(),
         () => webGatewayControl.close(),
         () => scheduler.stop(), () => services.runningExclusions?.stop(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
-        () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => features.close(),
+        () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => mcpBridgeServer && closeServer(mcpBridgeServer), () => features.close(),
         // Before the providers they call (usage, diagnostics, native client) close.
         () => services.browser?.close(),
         () => services.terminalKeyLoader?.stop(), () => services.credentialRefresh?.stop(), () => services.terminals?.close?.(),
@@ -270,5 +275,5 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     })()
     return stopping
   }
-  return { services, features, server, internalServer, remoteSeatServer, get gateway() { return gateway }, start, stop, close }
+  return { services, features, server, internalServer, remoteSeatServer, mcpBridgeServer, get gateway() { return gateway }, start, stop, close }
 }
