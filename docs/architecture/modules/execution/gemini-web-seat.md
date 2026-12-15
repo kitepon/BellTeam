@@ -10,7 +10,7 @@ A `gemini-web` seat has no Aiterm session: its turn runs in a browser tab driven
 | --- | --- | --- |
 | `ready(botId)` | -> `{state: 'ready' \| 'login_required', notice: string \| null}`, synchronous | Cached answer of the driver; no I/O in execution |
 | `watch(listener)` | listener({botId \| null, state}) -> unsubscribe | Fires when a login finished (`ready`) or is needed again |
-| `run({botId, projectRoot, text, images, files, mode, signal, emit, model?, runtimeMode?})` | -> Promise<{text}> | One whole turn including the tool loop. `images`/`files` are local file paths execution already wrote (same temporary list as Aiterm seats). `mode` is `main` (fork seats are not routed here yet). `model`, `runtimeMode`: the job's live profile (Models and settings below). `emit({kind, ...})` is called per event, in order: `text` {text}, `tool_use` {id, name, input}, `tool_result` {id, output}. Rejects with `code` `GEMINI_WEB_AUTH_REQUIRED`, `GEMINI_WEB_SELECTOR_BROKEN`, or `ABORT_ERR` after `stop` |
+| `run({botId, projectRoot, text, images, files, mode, signal, emit, model?, runtimeMode?})` | -> Promise<{text}> | One whole turn including the tool loop. `images`/`files` are local file paths execution already wrote (same temporary list as Aiterm seats). `mode` is `main` (fork seats are not routed here yet). `model`, `runtimeMode`: the job's live profile (Models and settings below). `emit({kind, ...})` is called per event, in order: `sent` {} (once, the page is open and signed in, the text goes in next; the acceptance point below), `text` {text}, `tool_use` {id, name, input}, `tool_result` {id, output}. Rejects with `code` `GEMINI_WEB_AUTH_REQUIRED`, `GEMINI_WEB_SELECTOR_BROKEN`, or `ABORT_ERR` after `stop` |
 | `stop(botId)` | -> Promise<void> | Presses Gemini's stop button, drops tool calls not started, aborts running SeatFs commands (bash etc.) and lets running MCP calls finish; `run` then rejects `ABORT_ERR` |
 
 An absent port (older parent, or developerAccessAllowed false so nothing is mounted) answers every `gemini-web` turn with `GEMINI_WEB_UNAVAILABLE` (503, `effect: not_started`, a visible failure; nothing queues forever). The parent mounts the port only for an engine that exports `EXECUTION_GEMINI_WEB_SEAT`.
@@ -26,7 +26,7 @@ flowchart LR
   Gate -->|ready| Run[port.run: one whole turn]
   Run -->|emit text, tool_use, tool_result| Proj[envelope to seatStream.ingest]
   Run -->|answer text| Cb[onStatus running -> onAnswer -> delivered, onTurnEnd]
-  Run -->|"GEMINI_WEB_AUTH_REQUIRED before the first event or 3 s"| Wait
+  Run -->|"GEMINI_WEB_AUTH_REQUIRED before the first event (the port's sent event)"| Wait
   Run -->|"GEMINI_WEB_AUTH_REQUIRED after it: the typed text is in the chat, so no resend"| Fail
   Run -->|other error| Fail[failed status + BugHub filing path as any delivery]
   Watch[port.watch ready] --> Clear[clear notice + emitQueue botId] --> Conv
@@ -75,7 +75,7 @@ Contract (agreed with Freesia, gemini-web owner):
 
 ## Acceptance of a running turn
 
-`submit` resolves `accepted` at the turn's first event or after 3 s, whichever is first. A `GEMINI_WEB_AUTH_REQUIRED` before that is not counted as sent and the receipt queues the same ID (the login wait above). After it the delivery **fails visibly** and is never queued again: tools may already have run (a resend would run `sendmessage` twice and put the prompt in the chat twice). The login notice is still shown, so the Owner logs in before the next message. This is the same as gemini-web README section 4 (`AwaitingLogin` is reachable only from `Acquiring`).
+`submit` resolves `accepted` at the turn's first event, and the first event of a turn is the port's `{ kind: 'sent' }` (emitted by the driver once the page is open and signed in, just before the first text goes in; it is not a chat line, `lineOf` ignores it). There is no timer: a cold signed-out tab can take longer than any bound to find itself signed out, and a 3 s bound acknowledged such a turn first (BugHub bug-39f23a1d88ed-r20, 2026-12-15 15:29 JST). A `GEMINI_WEB_AUTH_REQUIRED` before that is not counted as sent and the receipt queues the same ID (the login wait above). After it the delivery **fails visibly** and is never queued again: tools may already have run (a resend would run `sendmessage` twice and put the prompt in the chat twice). The login notice is still shown, so the Owner logs in before the next message. This is the same as gemini-web README section 4 (`AwaitingLogin` is reachable only from `Acquiring`).
 
 ## Entry points other than a delivery (Endless K4)
 

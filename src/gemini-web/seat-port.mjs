@@ -27,7 +27,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
       try {
         const launchContext = await instructions(botId)
         const attached = await Promise.all(images.map(async path => (await readFile(path)).toString('base64')))
-        const result = await driver.run({ botId, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit })
+        const result = await driver.run({ botId, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) })
         if (result.state === 'stopped') throw fail('ABORT_ERR')
         if (result.state === 'awaiting_login') { set(botId, true); await requestLogin({ botId }); waitLogin?.(botId).then(() => set(botId, false), () => set(botId, false)); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
         set(botId, false)

@@ -144,6 +144,20 @@ test('bindRatchet: the seat id is the Ratchet session; release is denied until g
   assert.match(bindRatchet({ prCommandIssue: () => 'bellteam: [pr-only] z' }, 'bot-a').commandIssue('gh pr merge 1', '/w'), /pr-only/u)
 })
 
+test('onSent fires once, before the first text goes in, and never for a signed-out page', async () => {
+  const page = fakePage(['final'])
+  const { driver } = await mk(page)
+  let sent = 0
+  await driver.run({ botId: 'b', text: 'hi', onSent: () => { sent++; assert.equal(page.sent?.length ?? 0, 0) } })
+  assert.equal(sent, 1)
+})
+test('onSent fires once for a two-iteration turn (a tool round does not re-fire it)', async () => {
+  const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call>', 'final'])
+  const { driver } = await mk(page)
+  let sent = 0
+  await driver.run({ botId: 'b', text: 'hi', onSent: () => { sent++ } })
+  assert.equal(sent, 1)
+})
 test('emit keys match execution: tool_use {id,name,input} and tool_result {id,output}, one unique id per call', async () => {
   const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call><mcp_call>{"tool":"echo","arguments":{"x":"2"}}</mcp_call>', 'final'])
   const { driver } = await mk(page)

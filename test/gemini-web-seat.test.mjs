@@ -155,6 +155,20 @@ test('run receives the Bot\'s live model and runtimeMode (no reasoningEffort); a
   assert.deepEqual([third.runtimeMode, 'model' in third], ['turbo', false])
 })
 
+test('cold page: signed out only after more than 3 s with no event still waits (BOT_AWAITING_USER), never a delivery failure', async () => {
+  const f = fixture({ run: async () => { await new Promise(resolve => setTimeout(resolve, 3200)); throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_AUTH_REQUIRED' }) } })
+  await assert.rejects(f.transport.notify(bot, 'hello', {}), { code: 'BOT_AWAITING_USER' })
+  assert.equal(f.transport.seatLaunch(bot.id).code, 'GEMINI_WEB_LOGIN')
+})
+test('the port\'s sent event is the acceptance point: a login lost after it fails visibly, not queued', async () => {
+  const f = fixture({ run: async ({ emit }) => { emit({ kind: 'sent' }); throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_AUTH_REQUIRED' }) } })
+  const statuses = []
+  await f.transport.notify(bot, 'go', { onStatus: s => statuses.push(s) })
+  await f.transport.idle(bot.id).catch(() => {})
+  assert.equal(statuses.at(-1), 'failed')
+  assert.equal(f.queued.length, 0)
+  assert.equal(f.ingested.length, 1, 'sent is not a chat line; only the turn-end envelope is ingested')
+})
 test('login lost AFTER the first event: the turn fails visibly (never queued, never sent twice); the login notice is shown', async () => {
   const f = fixture({ run: async ({ emit }) => {
     emit({ kind: 'tool_use', id: 't1', name: 'sendmessage', input: {} }); emit({ kind: 'tool_result', id: 't1', output: 'sent' })
