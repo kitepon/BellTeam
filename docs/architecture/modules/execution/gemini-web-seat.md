@@ -33,6 +33,10 @@ flowchart LR
   StopReq[AitermTransport.stop] -->|gemini-web| PStop[port.stop + abort run] --> Stopped[onStatus stopped]
 ```
 
+## Working state (the member-list dot and the 相関図 glow)
+
+A gemini-web seat has no Aiterm observation, so `workState` never says `working` for it. `GeminiWebSeats.running` (botIds whose `port.run` is in flight; turns of one Bot are serialised, so a Set is enough) is the one fact: `AitermTransport.runningState(botId)` answers `working` while it holds the Bot (the one running judgment of [current-work.md](current-work.md), unchanged for every other harness), and `currentWork(bot).state` follows it. Set when the turn's `port.run` starts, removed in `finally` (done, failed, login wait or stop), and each change calls `onWork(botId)` = `activity.emit({ bot: { id } })`, the same notification the Aiterm seats use. A turn waiting in the queue behind another, or refused at the login gate, is not running.
+
 ## State (owner: execution, memory only)
 
 | State | Where | Exit |

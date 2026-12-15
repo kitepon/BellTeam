@@ -13,8 +13,9 @@ const loginRefusal = notice => Object.assign(new Error(notice ?? NOTICE),
 
 export class GeminiWebSeats {
   // port: {ready, watch, run, stop} or null; seatStream: conversation's {ingest} or null; jobsOf(botId): the running DeliveryJobs of that Bot.
-  constructor({ port = null, seatStream = null, emitQueue = () => {}, emitChange = () => {}, imageFiles, removeImages, jobsOf = () => [], now = () => new Date().toISOString() } = {}) {
-    Object.assign(this, { port, seatStream, emitQueue, emitChange, imageFiles, removeImages, jobsOf, now })
+  constructor({ port = null, seatStream = null, emitQueue = () => {}, emitChange = () => {}, imageFiles, removeImages, jobsOf = () => [], onWork = () => {}, now = () => new Date().toISOString() } = {}) {
+    Object.assign(this, { port, seatStream, emitQueue, emitChange, imageFiles, removeImages, jobsOf, onWork, now })
+    this.running = new Set() // botIds whose port.run is in flight: the one fact AitermTransport.runningState reads (this seat has no Aiterm observation)
     this.waits = new Map() // botId -> {code, action, terminalId: null, at}: the Owner has not logged in to Gemini yet
     this.tails = new Map() // botId -> promise of the last queued turn (one turn at a time per Bot)
     this.streams = new Map() // botId -> {launch, n, cursor, tail}
@@ -70,6 +71,7 @@ export class GeminiWebSeats {
       const startedAt = this.now()
       job.inputMayHaveStarted = true
       const stream = this.stream(bot.id)
+      this.running.add(bot.id); this.onWork(bot.id)
       // Accepted at the first event, and the port's `sent` event is the first one (the page is open and signed in, the text goes in next): a login lost before that is not counted as sent and the receipt queues it (README section 4). No timer: a cold page can take longer than any bound to find itself signed out.
       await onStatus?.('running')
       let started = false
@@ -88,7 +90,7 @@ export class GeminiWebSeats {
           if (!started) { job.inputMayHaveStarted = false; throw loginRefusal() }
         }
         throw error
-      } finally { this.project(stream, null); await stream.tail }
+      } finally { this.running.delete(bot.id); this.onWork(bot.id); this.project(stream, null); await stream.tail }
       accept()
       const text = typeof result?.text === 'string' ? result.text : ''
       if (!transcript && onAnswer && !this.displays() && text.trim()) await onAnswer(text)
