@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-15T02:08:05Z",
-  "expiresAt": "2026-12-22T02:08:05Z",
+  "publishedAt": "2026-12-15T03:02:26Z",
+  "expiresAt": "2026-12-22T03:02:26Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "02ea9c5ae1bc2d1a2d1938a810067631cac03ad5",
-      "versionId": "sha256:0fa2eb5859bc60936fc299b420217c360bb7bfee660ca24ec7b950c08feb58ff",
+      "sourceCommit": "0b7b3ed219623d71e52536d3368156ef36ca6d34",
+      "versionId": "sha256:17d0d9948a178523bed397c03214c467e0bd8d1a2a0e42136c72bb3aa636c259",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0fa2eb5859bc60936fc299b420217c360bb7bfee660ca24ec7b950c08feb58ff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:17d0d9948a178523bed397c03214c467e0bd8d1a2a0e42136c72bb3aa636c259"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webが、返信に時間がかかっても空の返信として途中で打ち切らなくなります。（開発者向けの本体を含む）"
+        "Gemini Webで、完了済みで何もしていない会話が処理中のままと判定され、返信が止まる問題を直します。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "02ea9c5ae1bc2d1a2d1938a810067631cac03ad5",
-      "versionId": "sha256:0fa2eb5859bc60936fc299b420217c360bb7bfee660ca24ec7b950c08feb58ff",
+      "sourceCommit": "0b7b3ed219623d71e52536d3368156ef36ca6d34",
+      "versionId": "sha256:17d0d9948a178523bed397c03214c467e0bd8d1a2a0e42136c72bb3aa636c259",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0fa2eb5859bc60936fc299b420217c360bb7bfee660ca24ec7b950c08feb58ff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:17d0d9948a178523bed397c03214c467e0bd8d1a2a0e42136c72bb3aa636c259"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webが、返信に時間がかかっても空の返信として途中で打ち切らなくなります。（開発者向けの本体を含む）"
+        "Gemini Webで、完了済みで何もしていない会話が処理中のままと判定され、返信が止まる問題を直します。（開発者向けの本体を含む）"
       ]
     },
     {
