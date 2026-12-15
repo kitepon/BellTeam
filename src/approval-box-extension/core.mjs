@@ -7,6 +7,7 @@ import { createApprovalBoxClient } from './client.mjs'
 import { toViewDecision, summarize, attachmentView } from './origin-view.mjs'
 import { entitlementFrom, cacheMillis } from './entitlement.mjs'
 import { nextConnect } from './connect-state.mjs'
+import { createSecretMirror } from './secret-mirror.mjs'
 import { answeredAttachTarget, planLink, targetChart } from './link-plan.mjs'
 import { describeAction, keysOf, judgeReceipt, UNKNOWN_REISSUE_MS } from './operations.mjs'
 import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
@@ -31,6 +32,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const rowsPath = join(stateDir, 'links.json'), bookPath = join(stateDir, 'answers.json'), opsPath = join(stateDir, 'ops.json')
   let book = null
   const recoveryOnly = new Set()
+  let secretMirror = null // F11, built after abx / members exist
   // diag.json: the last 100 notable engine facts (ids, codes, times; no text), because the child's stderr does not reach the Body log (2026-12-12: 14 min of silence left no trace).
   const diagPath = join(stateDir, 'diag.json'), diagSeen = new Map()
   let diagRows = [], diagWrittenAt = -Infinity, diagDirty = false, lastEntitled = null
@@ -172,6 +174,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   // One decision for the engine, read from /v1; an id /v1 does not know is null (the engine then treats it as gone).
   const readEngine = (effect, id) => read(effect, id).catch(error => { if (error.code === 'APPROVALS_NOT_FOUND') return null; throw error })
 
+  secretMirror = createSecretMirror({ files, path: join(stateDir, 'secret-mirror.json'), now, abx, members, diagOnce })
   const summaryOf = async effect => {
     const decisions = []
     for (const status of ['pending,held', 'answered']) {
@@ -277,6 +280,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const process_ = async (effect, id, memo) => {
     const decision = await readEngine(effect, id)
     if (!decision) return
+    if (decision.input_mode === 'secret') return secretMirror.onDecision(effect, decision) // F11: a secret card is never linked to a task, never relayed (no answer text), never viewed
     const d = toViewDecision(decision, { roster: await members(effect) })
     // The answer goes first and independently: a Lattice step that fails every tick (chart busy, task refused) must never keep the seat from its answer. Each failure keeps the id for the next tick.
     let relayFailure = null
@@ -347,6 +351,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       cursor = answered.json.next_cursor
     } while (cursor)
     list.filter(row => row.state === 'linked' || row.state === 'diverged' || row.state === 'deferred').forEach(row => dirty.add(row.decisionId))
+    ;(await secretMirror.openDecisionIds()).forEach(id => dirty.add(id)) // F11: an answer or cancel the stream missed
     caughtUp = true; lastCatchUp = now()
   }
 
@@ -604,6 +609,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         const began = now()
         try { await process_(effect, id, memo); dirty.delete(id); recoveryOnly.delete(id) } catch (error) { if (error?.code === 'APPROVALS_NOT_CONNECTED') return idle; diagOnce(`${id}|${error?.code}`, 'id_failed', { id, code: error?.code ?? null, ms: now() - began }); dirty.delete(id); dirty.add(id) } // a failing id goes to the back so five stuck ones cannot starve the rest
       }
+      await secretMirror.scan(effect).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; diagOnce(`secret-scan|${error?.code}`, 'secret_scan_failed', { code: error?.code ?? null }) }) // F11 (S1, S4, S5); S6: any other failure waits for the next scan
       // F9 runs once every decision Approval Box lists has been linked (an AI's own request with the card's label is attached by L8 first: no second request); an id that keeps failing holds it for 2 minutes after a catch-up at most.
       if (!dirty.size || now() - lastCatchUp > 2 * 60_000) await ownerScan(effect, memo).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; process.stderr.write(`approval-box-extension owner-lane ${error?.code ?? 'FAILED'}\n`) })
       return { seq, events: fresh.map(({ type, id, version }) => ({ type, id, version })), summary: fresh.length || since === 0 ? await summaryOf(effect).catch(() => null) : null }

@@ -9,7 +9,18 @@ const text = value => value == null ? '' : String(value)
 const PERMANENT = /^(SENDER_NOT_FOUND|BOT_NOT_FOUND|MESSAGE_REQUIRED)\b/u
 
 // messenger + runAs: the public send path, the same one the sendmessage tool and Lattice's notices use (README section 13, F8). No messenger: the child retries on the next tick.
-export function createApprovalBoxExtensionEffects({ lattice, bots, credentials = null, scope = APPROVAL_BOX_SESSION_SCOPE, decisions = null, messenger = null, runAs = (actor, send) => send() }) {
+export function createApprovalBoxExtensionEffects({ lattice, bots, credentials = null, scope = APPROVAL_BOX_SESSION_SCOPE, decisions = null, messenger = null, secrets = null, runAs = (actor, send) => send() }) {
+  // F11 (README section 14): usage's secret requests, status plus the Owner's submit / cancel. secrets: {requests: usage facade.secretRequests, capture(operation) -> Owner context}. The last 500 settled events stay in memory; no value is ever held here.
+  let settledSeq = 0
+  const settled = []
+  secrets?.requests.watchLifecycle(({ event, item }) => {
+    if (event === 'submitted' || event === 'cancelled') { settled.push({ seq: ++settledSeq, id: item.id, status: event }); if (settled.length > 500) settled.shift() }
+  })
+  // A usage refusal becomes a fixed code and never repeats its message, which may sit near a value.
+  const viaUsage = async call => {
+    if (!secrets) throw unavailable()
+    try { return await call(secrets.requests) } catch (error) { throw error?.message === 'SECRET_REQUEST_CLOSED' || error?.code === 'SECRET_REQUEST_CLOSED' ? fail('APPROVALS_EFFECT_REFUSED', 409) : fail('APPROVALS_EFFECT_FAILED', 503) }
+  }
   const viaP1 = async (call, gone = null) => {
     const port = typeof decisions === 'function' ? decisions() : decisions
     if (!port) throw fail('APPROVAL_BOX_EXTENSION_DECISIONS_UNAVAILABLE', 503)
@@ -47,6 +58,13 @@ export function createApprovalBoxExtensionEffects({ lattice, bots, credentials =
           throw error
         }
       }
+      case 'secrets.sync': {
+        if (!secrets) throw unavailable()
+        const pending = (await secrets.requests.pending()).map(item => ({ id: item.id, botId: item.botId ?? null, label: text(item.label), message: text(item.message), terminalId: item.terminalId ?? null }))
+        return { seq: settledSeq, pending, settled: settled.filter(item => item.seq > params.after) }
+      }
+      case 'secrets.submit': return viaUsage(async requests => { await requests.submit(params.id, params.value, await secrets.capture('secrets.submit')); return { ok: true } })
+      case 'secrets.cancel': return viaUsage(async requests => { await requests.cancel(params.id, await secrets.capture('secrets.cancel')); return { ok: true } })
       case 'members.list': return (await bots.listForClient()).map(item => ({ id: text(item.id), name: text(item.name) }))
       case 'session.get': {
         if (!credentials) throw unavailable()

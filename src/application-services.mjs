@@ -680,6 +680,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   if (approvalsFactory && lattice) {
     approvalsModule = approvalsFactory({ root, exchangeMutex, prepareRelease: prepareApprovals,
       onEffect: createApprovalBoxExtensionEffects({ lattice, bots, credentials: usageAssembly?.credentials ?? null, decisions: approvalBoxPort, messenger,
+        secrets: usageAssembly && usage?.secretRequests?.watchLifecycle ? { requests: usage.secretRequests, capture: operation => usageAssembly.capture(operation, { kind: 'owner' }) } : null,
         runAs: (actor, send) => conversationAssembly ? conversationAssembly.run(actor, send) : send() }),
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
     approvals = createApprovalsFacade({ controller: approvalsModule, decisions: approvalBoxPort })

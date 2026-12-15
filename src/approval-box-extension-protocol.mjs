@@ -5,7 +5,7 @@ export const APPROVAL_BOX_EXTENSION_STATE_COMPATIBILITY = Object.freeze({ state:
 export const APPROVAL_BOX_EXTENSION_METHODS = Object.freeze(['summary', 'list', 'get', 'answer', 'hold', 'unhold', 'attachment', 'uploadAttachment', 'deleteAttachment', 'drafts', 'byTask', 'openCards',
   'connection', 'connect', 'cancelConnect', 'disconnect', 'refresh', 'byDecision'])
 export const APPROVAL_BOX_EXTENSION_EFFECTS = Object.freeze(['lattice.ownerTask', 'lattice.link', 'lattice.chart', 'lattice.charts', 'members.list',
-  'session.get', 'session.put', 'session.erase', 'seat.message', 'decisions.cancel', 'lattice.ownerTaskReceipt', 'lattice.ownerLinkState', 'lattice.unlink'])
+  'session.get', 'session.put', 'session.erase', 'seat.message', 'decisions.cancel', 'lattice.ownerTaskReceipt', 'lattice.ownerLinkState', 'lattice.unlink', 'secrets.sync', 'secrets.submit', 'secrets.cancel'])
 export const APPROVALS_DECISION_ID = /^K-[A-Z0-9]{4,16}$/u
 const PROJECT_ID = /^[a-z0-9][a-z0-9-]{0,62}$/u
 const ATTACHMENT_ID = /^[A-Za-z0-9_-]{1,64}$/u
@@ -62,6 +62,9 @@ export function validateApprovalsEffect(method, params) {
       || !(params.operationId === undefined || str(params.operationId) && UUID.test(params.operationId) && str(params.invocationId) && INVOCATION.test(params.invocationId)) || !PROJECT_ID.test(params.projectId) || !Array.isArray(params.args) || params.args.length > 200
       || !params.args.every(arg => str(arg) && arg.length <= 8192) || !(params.input === null || plain(params.input))
     : method === 'lattice.link' ? !approvalsObject(params, ['projectId', 'plan', 'taskId']) || !PROJECT_ID.test(params.projectId) || !REF.test(params.plan) || !REF.test(params.taskId)
+    : method === 'secrets.sync' ? !approvalsObject(params, ['after']) || !Number.isInteger(params.after) || params.after < 0
+    : method === 'secrets.submit' ? !approvalsObject(params, ['id', 'value']) || !str(params.id) || !/^[A-Za-z0-9_.:-]{1,128}$/u.test(params.id) || !sendText(params.value, 8192)
+    : method === 'secrets.cancel' ? !approvalsObject(params, ['id']) || !str(params.id) || !/^[A-Za-z0-9_.:-]{1,128}$/u.test(params.id)
     : method === 'lattice.unlink' ? !approvalsObject(params, ['projectId', 'plan', 'taskId']) || !PROJECT_ID.test(params.projectId) || !REF.test(params.plan) || !REF.test(params.taskId)
     : method === 'lattice.chart' ? !approvalsObject(params, ['projectId']) || !PROJECT_ID.test(params.projectId)
     : method === 'lattice.ownerTaskReceipt' ? !approvalsObject(params, ['projectId', 'operationId']) || !PROJECT_ID.test(params.projectId) || !(str(params.operationId) && UUID.test(params.operationId))
@@ -78,6 +81,9 @@ export function validateApprovalsEffectResult(method, value) {
   else if (method === 'lattice.ownerTaskReceipt') need(approvalsObject(value, ['projectId', 'operationId', 'invocationId', 'outcome', 'receipt']) && str(value.projectId) && str(value.operationId) && strOrNull(value.invocationId)
     && ['committed', 'refused', 'noop', 'collision', 'unknown'].includes(value.outcome) && (value.receipt === null || plain(value.receipt)))
   else if (method === 'lattice.ownerLinkState') need(approvalsObject(value, ['projectId', 'plan', 'taskId', 'state']) && ['linked', 'absent', 'unknown'].includes(value.state))
+  else if (method === 'secrets.sync') need(approvalsObject(value, ['seq', 'pending', 'settled']) && Number.isInteger(value.seq) && Array.isArray(value.pending) && value.pending.every(item => plain(item) && str(item.id))
+    && Array.isArray(value.settled) && value.settled.every(item => approvalsObject(item, ['seq', 'id', 'status']) && Number.isInteger(item.seq) && str(item.id) && ['submitted', 'cancelled'].includes(item.status)))
+  else if (method === 'secrets.submit' || method === 'secrets.cancel') need(approvalsObject(value, ['ok']) && value.ok === true)
   else if (method === 'lattice.unlink') need(approvalsObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-unlink.v1' && value.linked === false)
   else if (method === 'lattice.link') need(approvalsObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-link.v1' && value.linked === true)
   else if (method === 'lattice.chart') need(approvalsObject(value, ['cards', 'edges']) && Array.isArray(value.cards) && value.cards.every(card => plain(card) && str(card.id) && str(card.plan) && str(card.taskId) && str(card.state) && strOrNull(card.lane) && str(card.title))

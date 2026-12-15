@@ -179,6 +179,7 @@ export function createUsageProjection({ bots }) {
       if (!item) throw new Error(kind === 'secret' ? 'SECRET_REQUEST_NOT_FOUND' : 'OWNER_QUESTION_NOT_FOUND')
       return copy(item)
     },
+    pendingSecrets: () => [...state().secrets.values()].filter(item => item.status === 'pending').map(copy),
     timeline(kind, target) { return copy((kind === 'secret' ? state().secretTimeline : state().questionTimeline).timeline(target)) },
     timelineView(kind, target) { return (kind === 'secret' ? state().secretTimeline : state().questionTimeline).view(target) },
   }

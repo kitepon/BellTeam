@@ -9,6 +9,7 @@
     "notify",
     "auth",
     "secrets",
+    "secretRequests lifecycle (watchLifecycle, pending; submit/cancel with Owner capture)",
     "harnessCli (installed, watch)",
     "homeLogin (/api/home, bellteam-console)",
     "deviceRoles"
@@ -217,6 +218,7 @@
     "test/push-notifications.test.mjs",
     "test/rate-limit-fallback-settings.test.mjs",
     "test/secret-credentials.test.mjs",
+    "test/secret-mirror.test.mjs",
     "test/secret-requests.test.mjs",
     "test/secret-use.test.mjs",
     "test/subscriptions.test.mjs",
