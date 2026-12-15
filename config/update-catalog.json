@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-15T04:14:18Z",
-  "expiresAt": "2026-12-22T04:14:18Z",
+  "publishedAt": "2026-12-15T06:02:19Z",
+  "expiresAt": "2026-12-22T06:02:19Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e5e9418faec1bfbd7e86303a6983b4348e673a97",
-      "versionId": "sha256:2fcf1344be19928412f440d2b74bad1421ae230ea5d53b9503a83a9e6049e5d3",
+      "sourceCommit": "00eb5e339dae6415b53b802b2fa193b216231bc0",
+      "versionId": "sha256:c18b761929a370a7b3ba5961cf0de8b83965f488cc2d5f172dd9e5080e44a12e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2fcf1344be19928412f440d2b74bad1421ae230ea5d53b9503a83a9e6049e5d3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c18b761929a370a7b3ba5961cf0de8b83965f488cc2d5f172dd9e5080e44a12e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Googleが変えたGemini Webのモード選択と返信の画面構造に対応し、モデル一覧の取得と4-carbonの選択が再び動きます。受信の再試行が、まれに取りこぼされる問題も直します。（開発者向けの本体を含む）"
+        "削除した席のGeminiのタブが閉じられず、ブラウザ用の箱のメモリとプロセスが増え続ける問題を直します。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e5e9418faec1bfbd7e86303a6983b4348e673a97",
-      "versionId": "sha256:2fcf1344be19928412f440d2b74bad1421ae230ea5d53b9503a83a9e6049e5d3",
+      "sourceCommit": "00eb5e339dae6415b53b802b2fa193b216231bc0",
+      "versionId": "sha256:c18b761929a370a7b3ba5961cf0de8b83965f488cc2d5f172dd9e5080e44a12e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2fcf1344be19928412f440d2b74bad1421ae230ea5d53b9503a83a9e6049e5d3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c18b761929a370a7b3ba5961cf0de8b83965f488cc2d5f172dd9e5080e44a12e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Googleが変えたGemini Webのモード選択と返信の画面構造に対応し、モデル一覧の取得と4-carbonの選択が再び動きます。受信の再試行が、まれに取りこぼされる問題も直します。（開発者向けの本体を含む）"
+        "削除した席のGeminiのタブが閉じられず、ブラウザ用の箱のメモリとプロセスが増え続ける問題を直します。（開発者向けの本体を含む）"
       ]
     },
     {
