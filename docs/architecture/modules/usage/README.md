@@ -16,6 +16,8 @@ Rabbit認証consumerの未配布候補は[認証runとOwner案内の契約](olrw
 
 [Secret credentials](secret-credentials.md) (the 1Password source was withdrawn 2026-11-27) owns C5 source/handle/revision/resolution and availability; Owner terminal key cards bind exact scope and requestId, current selections/revocation persist, and trusted execution consumes values through a private callback.
 
+[Secret request lifecycle for Approval Box mirroring](secret-mirror.md) defines the parent-side secret request lifecycle (`watchLifecycle` / `pending`, with `submit` / `cancel` under an Owner capture) that 決裁箱拡張 uses.
+
 [Claudeアカウント別の認証](harness-accounts.md)に slot query・認証進行の分離・private accounts.prepare と旧1st互換を置く。
 
 [提出済み認証コードの一回消費](submitted-secret-consumption.md)は2026-11-22に退役した。何を・なぜ取り除いたかの記録だけを置く。

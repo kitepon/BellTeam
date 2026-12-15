@@ -17,6 +17,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
     }
   }
   const authTarget = (harness, options) => ({ harness, ...(options.slot === undefined ? {} : { slot: options.slot }), ...(options.terminalId === undefined ? {} : { terminalId: options.terminalId }) })
+  const withoutPath = ({ path, ...item }) => item
   const cards = kind => ({
     get: id => projection.get(kind, id),
     read: (id, context) => call(kind === 'secret' ? 'secrets.get' : 'questions.get', { id }, context),
@@ -110,6 +111,9 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       cancel: (id, context) => call('secrets.cancel', { id }, context),
       withdraw: (id, botId, context) => call('secrets.withdraw', { id }, context),
       notifyOwnerGuide: (id, context) => call('secrets.notifyOwnerGuide', { id }, context),
+      // secret-mirror.md: status changes of the projected requests, never a value or a path.
+      watchLifecycle(listener) { events.on('secretLifecycle', listener); return () => events.off('secretLifecycle', listener) },
+      pending: () => projection.pendingSecrets().map(withoutPath),
     },
     ownerQuestions: {
       ...cards('question'),
@@ -129,8 +133,13 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       runSetupTest: (botId, run, context) => call('subscriptions.runSetupTest', { botId }, context),
     },
     accept(row, generation, beforeNotify) {
+      const before = row.type === 'secret' ? (() => { try { return projection.get('secret', row.value?.id).status } catch { return undefined } })() : undefined
       projection.accept(row, generation)
       const notify = () => {
+        if (row.type === 'secret' && row.value.status !== before) {
+          // A mirror listener must never break the usage projection.
+          try { events.emit('secretLifecycle', { event: row.value.status === 'pending' ? 'created' : row.value.status, item: withoutPath(structuredClone(row.value)) }) } catch {}
+        }
         if (row.type === 'credential') events.emit('credential', structuredClone(row.value))
         if (row.type === 'credentialRecovery') events.emit('credentialRecovery', structuredClone(row.value))
         if (row.type === 'auth') for (const { id } of row.value.harnesses) {
