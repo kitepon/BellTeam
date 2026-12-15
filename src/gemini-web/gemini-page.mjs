@@ -27,6 +27,8 @@ export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? nul
 const REPLY_NEW = SEL.reply.split(', ').map(s => s + ':not([data-bt-seen])').join(', ')
 // In-page: the text of a reply node with code kept as markdown (innerText drops the <code> backticks): <pre> -> fence, inline <code> -> backticks. Read from an off-screen copy so innerText keeps its line breaks.
 const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const p of c.querySelectorAll('pre')) p.replaceWith(document.createTextNode('\\n\`\`\`\\n' + p.textContent.replace(/\\n$/u, '') + '\\n\`\`\`\\n')); for (const e of c.querySelectorAll('code')) e.replaceWith(document.createTextNode('\`' + e.textContent + '\`')); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px'; box.appendChild(c); document.body.appendChild(box); const t = c.innerText; box.remove(); return t })`
+// Generating: the stop button, or the processing state a slow model shows without one (4-carbon: .processing-state-visible / aria-busy, live).
+const BUSY = `${SEL.stop}, .processing-state-visible, [aria-busy="true"]`
 // Signed out: the sign-in link, or a link/button that says only Sign in. The signed-out /app still renders the composer and the Chat/Task switch, so the input proves nothing.
 const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
@@ -39,7 +41,7 @@ export function createForegroundLock() {
   return fn => { const run = tail.then(fn); tail = run.then(() => {}, () => {}); return run }
 }
 
-export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000, emptyMs = 30_000 }) {
+export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000 }) {
   let lastUrl = null
   const evaluate = async expression => {
     const { result, exceptionDetails } = await cdp.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
@@ -199,9 +201,9 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     },
     // Done when the stop button is gone and the text of the new (unmarked) reply node is non-empty and has not changed for settleMs.
     async awaitReply() {
-      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: !!document.querySelector(${q(SEL.stop)}), login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
+      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: !!document.querySelector(${q(BUSY)}), login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
       const start = Date.now()
-      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}, emptySince = null
+      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}
       const trace = () => JSON.stringify({ count: state.count, busy: state.busy, href: state.href, lastTextLen: state.text?.length })
       while (Date.now() - start < replyTimeoutMs) {
         state = await read()
@@ -215,8 +217,6 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         seenBusy ||= state.busy
         const text = String(state.text ?? '')
         if (text !== last || state.busy) { last = text; since = Date.now() }
-        // Generation started but nothing readable and no stop button: an in-page error outside the reply node must not hang the turn (README section 4).
-        if (!text.trim() && !state.busy) { emptySince ??= Date.now(); if (Date.now() - emptySince >= emptyMs) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'reply empty after generation ' + trace()) } else emptySince = null
         if (text.trim() && !state.busy && Date.now() - since >= settleMs) return text
         await sleep(pollMs)
       }
