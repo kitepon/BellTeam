@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-15T08:07:36Z",
-  "expiresAt": "2026-12-22T08:07:36Z",
+  "publishedAt": "2026-12-15T12:45:53Z",
+  "expiresAt": "2026-12-22T12:45:53Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "1856ccb0d5052a9137af2ce5a830d2c1adc19961",
-      "versionId": "sha256:ee88ba8eb685d5f1b9cc5b721935c6ae000d7e201ce79b3c14fc0941b3ef24bc",
+      "sourceCommit": "d30796b7b55de8d560509029bbd233b2e7c5ec5e",
+      "versionId": "sha256:812cf6c9c34fdead5b9ddcea356d2be129a23f1eabeef167bf46f99c56a24ba2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ee88ba8eb685d5f1b9cc5b721935c6ae000d7e201ce79b3c14fc0941b3ef24bc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:812cf6c9c34fdead5b9ddcea356d2be129a23f1eabeef167bf46f99c56a24ba2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席のログイン待ちと送信済みの数え方を直し、ターン中の作業中表示を出し、ログイン後の中間画面から戻れるようにします。（開発者向けの本体を含む）"
+        "Gemini Web の席で、完了済みのチャットが「処理中」のままになり、返信を待ち続ける問題を直します。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "1856ccb0d5052a9137af2ce5a830d2c1adc19961",
-      "versionId": "sha256:ee88ba8eb685d5f1b9cc5b721935c6ae000d7e201ce79b3c14fc0941b3ef24bc",
+      "sourceCommit": "d30796b7b55de8d560509029bbd233b2e7c5ec5e",
+      "versionId": "sha256:812cf6c9c34fdead5b9ddcea356d2be129a23f1eabeef167bf46f99c56a24ba2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ee88ba8eb685d5f1b9cc5b721935c6ae000d7e201ce79b3c14fc0941b3ef24bc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:812cf6c9c34fdead5b9ddcea356d2be129a23f1eabeef167bf46f99c56a24ba2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席のログイン待ちと送信済みの数え方を直し、ターン中の作業中表示を出し、ログイン後の中間画面から戻れるようにします。（開発者向けの本体を含む）"
+        "Gemini Web の席で、完了済みのチャットが「処理中」のままになり、返信を待ち続ける問題を直します。（開発者向けの本体を含む）"
       ]
     },
     {
