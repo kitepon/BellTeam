@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-14T23:54:59Z",
-  "expiresAt": "2026-12-21T23:54:59Z",
+  "publishedAt": "2026-12-15T02:08:05Z",
+  "expiresAt": "2026-12-22T02:08:05Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e10900ad9594b8d440338c1254cd6f41ca4b5710",
-      "versionId": "sha256:601eb0c64dbc3e6279d75e5c3480bc6ad9edf51f27cb58e459990c48d8d20543",
+      "sourceCommit": "02ea9c5ae1bc2d1a2d1938a810067631cac03ad5",
+      "versionId": "sha256:0fa2eb5859bc60936fc299b420217c360bb7bfee660ca24ec7b950c08feb58ff",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:601eb0c64dbc3e6279d75e5c3480bc6ad9edf51f27cb58e459990c48d8d20543"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0fa2eb5859bc60936fc299b420217c360bb7bfee660ca24ec7b950c08feb58ff"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの返信が空のまま確定しなくなります。mcp_callの解釈も安定します。（開発者向けの本体を含む）"
+        "Gemini Webが、返信に時間がかかっても空の返信として途中で打ち切らなくなります。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e10900ad9594b8d440338c1254cd6f41ca4b5710",
-      "versionId": "sha256:601eb0c64dbc3e6279d75e5c3480bc6ad9edf51f27cb58e459990c48d8d20543",
+      "sourceCommit": "02ea9c5ae1bc2d1a2d1938a810067631cac03ad5",
+      "versionId": "sha256:0fa2eb5859bc60936fc299b420217c360bb7bfee660ca24ec7b950c08feb58ff",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:601eb0c64dbc3e6279d75e5c3480bc6ad9edf51f27cb58e459990c48d8d20543"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0fa2eb5859bc60936fc299b420217c360bb7bfee660ca24ec7b950c08feb58ff"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの返信が空のまま確定しなくなります。mcp_callの解釈も安定します。（開発者向けの本体を含む）"
+        "Gemini Webが、返信に時間がかかっても空の返信として途中で打ち切らなくなります。（開発者向けの本体を含む）"
       ]
     },
     {
