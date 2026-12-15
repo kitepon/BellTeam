@@ -264,6 +264,7 @@ BUSINESS_FILES = {
         'src/approval-box-extension/operations.mjs',
         'src/approval-box-extension/origin-view.mjs',
         'src/approval-box-extension/owner-lane.mjs',
+        'src/approval-box-extension/secret-mirror.mjs',
         'src/module-ipc.mjs',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
