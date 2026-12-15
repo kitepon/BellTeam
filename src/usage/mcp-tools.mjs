@@ -28,7 +28,7 @@ export function usageTools(objectSchema) {
     },
     {
       name: 'request_secret',
-      description: 'ユーザーへトークン・パスワードの専用入力カードを出す。秘密の値や1Password参照をこの道具の引数へ書かない。カードは保存値または1Password参照を受け付ける。1回だけ使う値（ログインコードなど）はoneTime=trueにする。その値は保存されず、承認済み窓口で1回解決すると消える。登録・取消後に通知が届く。利用するプログラムには秘密入力の承認済み窓口から解決値を直接渡し、値や参照を会話・ログ・Gitへ出さない。',
+      description: 'ユーザーへトークン・パスワードの専用入力カードを出す。出す前に、まずサクラ（bot-a5022c62、認証仲介）がその資格を持つか用意できるかを確かめる。サクラが持つ・用意できる資格は頼まない。依頼が要らなくなったら、すぐcancel_secret_requestで取り下げる。秘密の値や1Password参照をこの道具の引数へ書かない。カードは保存値または1Password参照を受け付ける。1回だけ使う値（ログインコードなど）はoneTime=trueにする。その値は保存されず、承認済み窓口で1回解決すると消える。登録・取消後に通知が届く。利用するプログラムには秘密入力の承認済み窓口から解決値を直接渡し、値や参照を会話・ログ・Gitへ出さない。',
       inputSchema: objectSchema({
         toolId: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,63}$', description: '利用するツールのID（例: github）' },
         label: { type: 'string', minLength: 1, maxLength: 80, description: '入力する項目名（例: GitHubトークン）' },
@@ -44,7 +44,7 @@ export function usageTools(objectSchema) {
     },
     {
       name: 'cancel_secret_request',
-      description: '自分が依頼した秘密情報入力を取り下げる。要らなくなった依頼のカードを、オーナーの手を借りずに片付ける時に使う。入力済みの依頼なら、保存した値（1Password参照の記録も）をその場で消し、以後のuse_secretは断られる。画面のカードは「取消」になる。取消済みの依頼と、ほかのBotの依頼は取り下げられない。値は扱わない。',
+      description: '自分が依頼した秘密情報入力を取り下げる。依頼が要らなくなった（サクラから得られた、用途が消えた等）ら、すぐに呼んで古いカードを残さない。要らなくなった依頼のカードを、オーナーの手を借りずに片付ける時に使う。入力済みの依頼なら、保存した値（1Password参照の記録も）をその場で消し、以後のuse_secretは断られる。画面のカードは「取消」になる。取消済みの依頼と、ほかのBotの依頼は取り下げられない。値は扱わない。',
       inputSchema: objectSchema({ requestId: { type: 'string' } }, ['requestId']),
     },
     {
