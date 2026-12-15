@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-15T03:02:26Z",
-  "expiresAt": "2026-12-22T03:02:26Z",
+  "publishedAt": "2026-12-15T04:01:56Z",
+  "expiresAt": "2026-12-22T04:01:56Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "0b7b3ed219623d71e52536d3368156ef36ca6d34",
-      "versionId": "sha256:17d0d9948a178523bed397c03214c467e0bd8d1a2a0e42136c72bb3aa636c259",
+      "sourceCommit": "2626278cdedc94d9e1300ccc5029db5b9fb1a54c",
+      "versionId": "sha256:2bbc9d29b300022e6932d937379a6962d61360d648da1455281c5d16abe8e742",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:17d0d9948a178523bed397c03214c467e0bd8d1a2a0e42136c72bb3aa636c259"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2bbc9d29b300022e6932d937379a6962d61360d648da1455281c5d16abe8e742"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webで、完了済みで何もしていない会話が処理中のままと判定され、返信が止まる問題を直します。（開発者向けの本体を含む）"
+        "Googleが変えたGemini Webのモード選択と返信の画面構造に対応し、モデル一覧の取得と4-carbonの選択が再び動きます。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "0b7b3ed219623d71e52536d3368156ef36ca6d34",
-      "versionId": "sha256:17d0d9948a178523bed397c03214c467e0bd8d1a2a0e42136c72bb3aa636c259",
+      "sourceCommit": "2626278cdedc94d9e1300ccc5029db5b9fb1a54c",
+      "versionId": "sha256:2bbc9d29b300022e6932d937379a6962d61360d648da1455281c5d16abe8e742",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:17d0d9948a178523bed397c03214c467e0bd8d1a2a0e42136c72bb3aa636c259"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2bbc9d29b300022e6932d937379a6962d61360d648da1455281c5d16abe8e742"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webで、完了済みで何もしていない会話が処理中のままと判定され、返信が止まる問題を直します。（開発者向けの本体を含む）"
+        "Googleが変えたGemini Webのモード選択と返信の画面構造に対応し、モデル一覧の取得と4-carbonの選択が再び動きます。（開発者向けの本体を含む）"
       ]
     },
     {
