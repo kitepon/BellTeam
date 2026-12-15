@@ -5,19 +5,23 @@ export const SEL = {
   send: 'button.send-button, button[aria-label*="送信"], button[aria-label*="Send"]',
   stop: 'button.stop, button[aria-label*="停止"], button[aria-label*="Stop"]',
   // Thinking models render their reasoning in model-thoughts (also a .markdown): only the final answer counts.
-  reply: 'model-response .markdown:not(model-thoughts *), message-content .markdown:not(model-thoughts *)',
+  // gw23: the new frontend has no .markdown: each reply is section[data-test-id=model-response] (text div + an action-button div). The older .markdown form is kept.
+  reply: 'section[data-test-id="model-response"], model-response .markdown:not(model-thoughts *), message-content .markdown:not(model-thoughts *)',
   // The signed-out gemini.google.com landing page carries a sign-in link instead of the input.
   signin: 'a[href*="accounts.google.com/ServiceLogin"]',
   // Chat / Task switch and the mode picker (live signed-in probe, gw12). In Task mode the picker has only the three models; the menu's uploader menuitems sit outside it.
   segment: 'button.gem-segmented-button-action',
   picker: 'button[data-test-id="bard-mode-menu-button"]',
-  menuItem: '[data-test-id="bard-mode-desktop-gem-menu"] gem-menu-item[role="menuitemradio"][data-mode-id]',
+  // gw23: the live items are div[role=menuitemradio][data-test-id^=bard-mode-option-]; the older gem-menu-item form is kept.
+  menuItem: '[role="menuitemradio"][data-test-id^="bard-mode-option-"], [data-test-id="bard-mode-desktop-gem-menu"] gem-menu-item[role="menuitemradio"][data-mode-id]',
 }
 // One picker item { text: '説明 | 4 | Hydrogen', checked } -> { id: '4-hydrogen', label: '4 Hydrogen', efforts: [] }; Task mode has no thinking level, so efforts is always [].
 export const modelOf = ({ modeId, text, checked }) => {
   const parts = String(text).split(/\s*\|\s*|\s*\n\s*/u).map(s => s.trim()).filter(Boolean)
+  if (parts.length > 1 && /^[a-z][a-z_]*$/u.test(parts[0])) parts.shift() // the selected item starts with its icon's text (check_small)
   // The first part is the localized description (live innerText is 'desc\n4 Hydrogen', also seen as 'desc | 4 | Hydrogen'); a trailing New badge is not part of the name.
-  const label = (parts.length > 1 ? parts.slice(1) : parts).filter(p => !/^(?:New|新機能)$/iu.test(p)).join(' ').replace(/\s+(?:New|新機能)$/iu, '')
+  // No part that starts with a digit (the Auto item, title first): the title is the name; the models read 'N Name' after their description.
+  const label = (parts.length > 1 && parts.some(p => /^\d/u.test(p)) ? parts.slice(1) : parts.slice(0, 1)).filter(p => !/^(?:New|新機能)$/iu.test(p)).join(' ').replace(/\s+(?:New|新機能)$/iu, '')
   return { id: label.toLowerCase().replace(/\s+/gu, '-'), label, efforts: [], modeId, checked }
 }
 // A saved chat URL must name the chat (/app/<chatId>): the root /app opens a blank chat, so it is never a resumable URL.
@@ -26,7 +30,7 @@ export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? nul
 // Reply nodes the page showed before the last send carry data-bt-seen; awaitReply reads only the others (no node-count baseline: virtualization shifts it).
 const REPLY_NEW = SEL.reply.split(', ').map(s => s + ':not([data-bt-seen])').join(', ')
 // In-page: the text of a reply node with code kept as markdown (innerText drops the <code> backticks): <pre> -> fence, inline <code> -> backticks. Read from an off-screen copy so innerText keeps its line breaks.
-const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const p of c.querySelectorAll('pre')) p.replaceWith(document.createTextNode('\\n\`\`\`\\n' + p.textContent.replace(/\\n$/u, '') + '\\n\`\`\`\\n')); for (const e of c.querySelectorAll('code')) e.replaceWith(document.createTextNode('\`' + e.textContent + '\`')); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px'; box.appendChild(c); document.body.appendChild(box); const t = c.innerText; box.remove(); return t })`
+const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const b of c.querySelectorAll('button, [role=button], mat-icon')) b.remove(); for (const p of c.querySelectorAll('pre')) p.replaceWith(document.createTextNode('\\n\`\`\`\\n' + p.textContent.replace(/\\n$/u, '') + '\\n\`\`\`\\n')); for (const e of c.querySelectorAll('code')) e.replaceWith(document.createTextNode('\`' + e.textContent + '\`')); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px'; box.appendChild(c); document.body.appendChild(box); const t = c.innerText; box.remove(); return t })`
 // Generating: the stop button, or aria-busy (4-carbon shows it without a stop button, live). Not .processing-state-visible: it stays on every finished reply (idle chat probe: 10 of them), so it would keep busy true forever.
 const BUSY = `${SEL.stop}, [aria-busy="true"]`
 // Signed out: the sign-in link, or a link/button that says only Sign in. The signed-out /app still renders the composer and the Chat/Task switch, so the input proves nothing.
@@ -66,7 +70,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
   }
   const segmentTask = `[...document.querySelectorAll(${q(SEL.segment)})].find(b => /^Task$/i.test(b.innerText.trim()))`
   const isTask = () => evaluate(`${segmentTask}?.getAttribute('aria-pressed') === 'true'`)
-  const items = () => evaluate(`[...document.querySelectorAll(${q(SEL.menuItem)})].map(i => ({ modeId: i.getAttribute('data-mode-id'), text: i.innerText, checked: i.getAttribute('aria-checked') === 'true' }))`)
+  const items = () => evaluate(`[...document.querySelectorAll(${q(SEL.menuItem)})].map(i => ({ modeId: i.getAttribute('data-mode-id') || (i.getAttribute('data-test-id') ?? '').replace('bard-mode-option-', ''), text: i.innerText, checked: i.getAttribute('aria-checked') === 'true' }))`)
   const closeMenu = async () => {
     if (!(await items()).length) return
     await foreground(async () => {
@@ -77,14 +81,14 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
   // Switch to Task unless it is on. No Chat / Task switch on the page (an opened chat cannot switch) = nothing to do.
   const ensureTask = async () => {
     // On a blank /app the switch is rendered after the input: wait for it; an opened chat has none, so it is not waited for.
-    if (!chatUrlOf(await evaluate('location.href'))) await until(async () => (await evaluate(`!!(${segmentTask})`)) === true)
-    if ((await evaluate(`!!(${segmentTask})`)) !== true || (await isTask()) === true) return
+    if (!chatUrlOf(await evaluate('location.href'))) await until(async () => (await evaluate(`!!(${segmentTask}) || !!document.querySelector(${q(SEL.picker)})`)) === true) // the picker mounting ends the wait too: without a switch on the page the wait would run its full 10 s
+    if ((await evaluate(`!!(${segmentTask})`)) !== true || (await isTask()) === true) return // gw23: the Chat/Task switch is gone from the live page, so this is a no-op there
     if (!(await press(segmentTask, async () => (await isTask()) === true))) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'Task mode did not switch')
   }
   const readMenu = async () => {
     if (!(await items()).length) await until(async () => (await evaluate(`!!document.querySelector(${q(SEL.picker)})`)) === true) // not mounted yet right after load
     if (!(await items()).length && !(await press(`document.querySelector(${q(SEL.picker)})`, async () => (await items()).length > 0))) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'mode picker did not open')
-    return (await items()).map(modelOf)
+    return (await items()).map(modelOf).filter(m => /^\d+\s/u.test(m.label)) // gw23: Auto is a mode, not one of the Task models
   }
   const page = {
     // -> [{ id, label, efforts }] live from the picker (Task mode)

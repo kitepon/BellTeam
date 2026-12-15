@@ -594,6 +594,7 @@ test('gw20 E4: send marks the replies on the page and awaitReply reads only unma
   await page.send('x'); assert.equal(await page.awaitReply(), 'fresh')
   assert.ok(seen.some(e => e.includes('const input') && e.includes("setAttribute('data-bt-seen'")))
   const read = seen.find(e => e.includes('busy:'))
+  assert.ok(read.includes('section[data-test-id=\\"model-response\\"]:not([data-bt-seen])') && read.includes("querySelectorAll('button, [role=button], mat-icon')"), 'new reply section is read, action buttons are removed from the copy')
   assert.ok(read.includes(':not([data-bt-seen])') && read.includes("createTextNode('`'"), 'reads only unmarked nodes and keeps inline code as backticks')
 })
 test('gw20 D1: an <mcp_call> shown as an inline-code example is prose, a fenced one is a call (backticks inside its JSON stay)', () => {
@@ -611,7 +612,8 @@ test('gw20 D2: markdown escapes the renderer added to an unfenced call are remov
 
 // gw12: a fake Gemini page for the Chat/Task switch and the mode picker, shaped like the live signed-in Task-mode dump.
 const PICKER = [['56fdd199312815e2', '日々の暮らしをサポート | 4 | Hydrogen'], ['797f3d0293f288ad', '詳細な分析 | 4 | Neon'], ['95a4c0abcba24364', 'コードと複雑な作業 | 4 | Carbon']]
-const pickerPage = async ({ task = false, noSegment = false, mouseWorks = true, clickWorks = true, join = ' | ', late = 0, href = 'https://gemini.google.com/app', tab = null, onCdp = null, foreground } = {}) => {
+const NEW_TEXT = { '56fdd199312815e2': '日々の暮らしをサポート\n4 Hydrogen', '797f3d0293f288ad': '詳細な分析\n4 Neon', '95a4c0abcba24364': 'コードと複雑な作業\n4 Carbon' }
+const pickerPage = async ({ newDom = false, task = false, noSegment = false, mouseWorks = true, clickWorks = true, join = ' | ', late = 0, href = 'https://gemini.google.com/app', tab = null, onCdp = null, foreground } = {}) => {
   const { runInNewContext } = await import('node:vm')
   const st = { task, open: false, selected: '95a4c0abcba24364', mouse: [], keys: [], clicks: 0 }
   const rect = (x, y) => ({ left: x - 10, top: y - 10, width: 20, height: 20 })
@@ -619,12 +621,14 @@ const pickerPage = async ({ task = false, noSegment = false, mouseWorks = true, 
   const chat = el(10, 10, { innerText: 'Chat', getAttribute: k => (k === 'aria-pressed' ? String(!st.task) : null), act() { st.task = false } })
   const taskBtn = el(40, 10, { innerText: 'Task', getAttribute: k => (k === 'aria-pressed' ? String(st.task) : null), act() { st.task = true } })
   const pickerBtn = el(300, 10, { act() { st.open = !st.open } })
-  const items = () => (st.open ? PICKER.map(([id, text], i) => el(300, 60 + i * 30, { innerText: text.replaceAll(' | ', join), getAttribute: k => (k === 'data-mode-id' ? id : k === 'aria-checked' ? String(st.selected === id) : null), act() { st.selected = id; st.open = false } })) : [])
+  const rows = newDom ? [['1d44b34bcaa1c04d', '自動モード\nユーザーのニーズに適応'], ...PICKER.map(([id]) => [id, NEW_TEXT[id]])] : PICKER
+  const items = () => (st.open ? rows.map(([id, text], i) => el(300, 60 + i * 30, { innerText: (newDom && st.selected === id ? 'check_small\n' : '') + text.replaceAll(' | ', join), getAttribute: k => (k === 'data-mode-id' ? (newDom ? null : id) : k === 'data-test-id' ? (newDom ? 'bard-mode-option-' + id : null) : k === 'aria-checked' ? String(st.selected === id) : null), act() { st.selected = id; st.open = false } })) : [])
+  const idOf = i => i.getAttribute('data-mode-id') || i.getAttribute('data-test-id').replace('bard-mode-option-', '')
   const all = () => [...(noSegment ? [] : [chat, taskBtn]), pickerBtn, ...items()]
   // late: the segment and the picker are not mounted for the first N look-ups (Angular hydration after the input).
   let looks = 0; const mounted = () => ++looks > late
   const document = { querySelectorAll: s => (s.includes('gem-segmented') ? (noSegment || !mounted() ? [] : [chat, taskBtn]) : s.includes('gem-menu-item') ? items() : []),
-    querySelector: s => (s.includes('bard-mode-menu-button') ? (mounted() ? pickerBtn : null) : (items().find(i => s.includes('bard-mode-option-' + i.getAttribute('data-mode-id'))) ?? null)) }
+    querySelector: s => (s.includes('bard-mode-menu-button') ? (mounted() ? pickerBtn : null) : (items().find(i => s.includes('bard-mode-option-' + idOf(i))) ?? null)) }
   const cdp = { send: async (m, p) => {
     if (onCdp && m !== 'Runtime.evaluate') { onCdp(tab, m); await new Promise(r => setTimeout(r, 1)) } // a pause where another tab could slip in
     if (m === 'Runtime.evaluate') { const v = await runInNewContext(p.expression, { document, location: { href } }); return { result: { value: v === undefined ? v : JSON.parse(JSON.stringify(v)) } } } // as CDP returns it: plain JSON
@@ -642,6 +646,17 @@ test('gw12: modelOf reads the picker text split by | or by lines into id/label, 
   // gw13: the live innerText is two lines 'description\n4 Hydrogen'; the localized description never reaches id or label, and a New badge is dropped
   assert.deepEqual(['日々の暮らしをサポート\n4 Hydrogen', '詳細な分析\n4 Neon\nNew', 'コードと複雑な作業\n4 Carbon\n新機能', 'Daily help\n4 Neon New', '4 Carbon'].map(text => { const m = modelOf({ text }); return [m.id, m.label] }),
     [['4-hydrogen', '4 Hydrogen'], ['4-neon', '4 Neon'], ['4-carbon', '4 Carbon'], ['4-neon', '4 Neon'], ['4-carbon', '4 Carbon']])
+})
+
+test('gw23: the new picker DOM (no Chat/Task switch, role=menuitemradio items, check_small on the selected one, Auto first) lists the three models and selects one', async () => {
+  assert.equal(modelOf({ modeId: 'x', text: 'check_small\nコードと複雑な作業\n4 Carbon', checked: true }).id, '4-carbon')
+  assert.equal(modelOf({ text: '自動モード\nユーザーのニーズに適応' }).label, '自動モード')
+  const { st, page } = await pickerPage({ newDom: true, noSegment: true })
+  assert.deepEqual(await page.listModels(), [{ id: '4-hydrogen', label: '4 Hydrogen', efforts: [] }, { id: '4-neon', label: '4 Neon', efforts: [] }, { id: '4-carbon', label: '4 Carbon', efforts: [] }])
+  assert.equal(st.open, false)
+  await page.configure({ model: '4-hydrogen' })
+  assert.equal(st.selected, '56fdd199312815e2'); assert.equal(st.open, false)
+  await assert.rejects(page.configure({ model: '自動モード' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' })
 })
 
 test('gw12: listModels switches to Task, reads the three live models and closes the picker', async () => {
