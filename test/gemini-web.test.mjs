@@ -594,7 +594,25 @@ test('gw22: busy counts aria-busy of a slow model, not only the stop button, and
   const seen = []
   await awaitPage([{ count: 1, text: 'ok', busy: false, href: 'h' }], {}, seen).awaitReply()
   const read = seen.find(e => e.includes('busy:'))
-  assert.ok(read.includes('[aria-busy=\\"true\\"]') && read.includes('button.stop') && !read.includes('processing-state-visible'))
+  assert.ok(read.includes('[aria-busy="true"]') && read.includes('button.stop') && !read.includes('processing-state-visible'))
+})
+test('gw25: busy is a visible stop button or aria-busy on/around the unmarked reply; a finished reply (thumb_up) ends the wait', async () => {
+  const { runInNewContext } = await import('node:vm')
+  const seen = []
+  await awaitPage([{ count: 1, text: 'ok', busy: false, href: 'h' }], {}, seen).awaitReply()
+  const expr = seen.find(e => e.includes('busy:'))
+  const busyOf = ({ stops = [], ancestorBusy = false, innerBusy = false, buttons = [] }) => {
+    const rect = visible => ({ width: visible ? 20 : 0, height: visible ? 20 : 0 })
+    const last = { cloneNode: () => ({ querySelectorAll: () => [], innerText: 'ok' }), closest: () => (ancestorBusy ? {} : null), querySelector: () => (innerBusy ? {} : null), querySelectorAll: () => buttons.map(textContent => ({ textContent })) }
+    const document = { querySelectorAll: s => (s.includes('data-bt-seen') ? [last] : s.includes('button.stop') ? stops.map(visible => ({ getBoundingClientRect: () => rect(visible) })) : []), createElement: () => ({ style: {}, appendChild() {}, remove() {} }), body: { appendChild() {} }, querySelector: () => null }
+    return runInNewContext(expr, { document, location: { hostname: 'gemini.google.com', href: 'h' }, getComputedStyle: () => ({ visibility: 'visible' }) }).busy
+  }
+  assert.equal(busyOf({ stops: [false] }), false, 'a hidden stop button is not generation')
+  assert.equal(busyOf({ stops: [true] }), true)
+  assert.equal(busyOf({}), false, 'an unrelated aria-busy elsewhere on the page does not count')
+  assert.equal(busyOf({ ancestorBusy: true }), true); assert.equal(busyOf({ innerBusy: true }), true)
+  assert.equal(busyOf({ ancestorBusy: true, buttons: ['content_copy', 'thumb_up'] }), false, 'the finished reply shows thumb_up')
+  assert.equal(busyOf({ stops: [true], buttons: ['thumb_up'] }), true, 'a visible stop button is still generation')
 })
 test('gw20 E2: a mid-turn sign-out (the same signed-out check as loginRequired) ends the wait at once', async () => {
   const seen = []
