@@ -46,10 +46,9 @@ SECTION lattice
   RULE lattice.code-graph
     WHEN: changing code  DO: run `lattice-sensor-init <clone>`, then query `lattice_sensor_explore`, `lattice_sensor_impact` and `lattice_sensor_callers` (`projectPath` = your clone) before declaring or editing.
   RULE lattice.conflicts
-    WHEN: starting a task in a `witness` or `enforced` plan (shown by `session-context`)
-    DO: read the target code (`lattice.code-graph`), then declare by function before `todo start`: `todo independence witness declare --plan P --task T --owns path#fn,... --reads path#g,...` (no flags if no code; no `#` claims the whole file). EXCEPT: already declared by you from code.
-    FACT: a new declaration replaces the prior one; conflicts are reported in `declaration.conflicts` and never block declare/add. An undeclared task is unjudged and refused by `enforced` plans; missing/stale coverage means unjudged, never safe.
-    WHEN: adding a task to such a plan  MAY: set `owns`/`reads` on the draft step (`plan backchain --draft`) only if you do it yourself or know its functions; otherwise leave declaration to its worker.
+    WHEN: starting a task in a `witness` or `enforced` plan (shown by `session-context`)  DO: read target code (`lattice.code-graph`), then declare by function before `todo start`: `todo independence witness declare --plan P --task T --owns path#fn,... --reads path#g,...` (no flags if no code; no `#` claims whole file). EXCEPT: already declared by you from code.
+    FACT: a new declaration replaces the prior one; conflicts show in `declaration.conflicts` without blocking declare/add. Undeclared tasks are unjudged (refused in `enforced`); missing/stale coverage = unjudged, never safe.
+    WHEN: adding a task to such a plan  MAY: set `owns`/`reads` on `plan backchain --draft` only if doing it yourself or knowing its functions; else leave to its worker.
     WHEN: `todo start` reports `conflicts_with_active`  DO: make that task a 前工程 or settle with its owner/coordinator before editing shared code.
   RULE lattice.structure
     WHEN: the plan uses `todo structure` and its `main` PR is adopted  DO: run `structure realize` before `todo done`.
@@ -62,12 +61,11 @@ SECTION waiting
     FACT: a task in progress or able to start is prompted every minute; one waiting on a 前工程 or an open 接続 is not.
     DO: escalate to the coordinator or Owner if no one can move it.
   RULE waiting.bot
-    WHEN: waiting on a Bot  DO: ask for one result message when done (failures included), OR link to its existing chart task (same chart: `todo predecessor add`; other chart: `todo connect condition add --to task:<project>/<plan>/<task>`) and say so.
-    WHEN: that work has no chart task  DO: tell that Bot, then add it in its lane with a draft step before your task (`plan backchain --draft`, `before: <task>`).
-    NEVER: set a timed schedule just to check on another AI, or make a task wait on an AI that has no Bot ID.
+    WHEN: waiting on a Bot  DO: ask for one result message (failures included), OR link to its chart task (same chart: `todo predecessor add`; cross-chart: `todo connect condition add --to task:<project>/<plan>/<task>`) and say so; if none exists, tell that Bot and add a draft step in its lane (`plan backchain --draft`, `before: <task>`).
+    NEVER: set a timed schedule to check on another AI, or make a task wait on an AI with no Bot ID.
   RULE waiting.script
     WHEN: waiting on a script/build/test/CI you started  DO: stay in your CLI until it finishes; never hand it to a schedule.
-    WHEN: waiting on an autonomous external check (CI, PR merge, npm release, store review, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result` with mandatory `until`); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), and NEVER block the seat with long-running watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
+    WHEN: waiting on an autonomous external check (CI, external or auto-merge PR, npm release, store review, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result`, mandatory `until`); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), and NEVER block the seat with watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
     DO: command schedule when no AI is needed; prompt schedule when judgment or repair is.
     WHEN: running recurring monitoring or housekeeping schedules  DO: exit silently without waking AI or notifying when healthy/unchanged, wake or notify only on actionable change or failure, and delete a recurring schedule at once when you retire it (the 03:00 JST cleanup keeps paused recurring schedules).
   RULE waiting.fail-fast
@@ -84,10 +82,10 @@ SECTION waiting
 
 SECTION completion
   RULE completion.root-cause
-    DO: before writing a bug fix, prove with primary evidence (logs, reproduction, or code trace) what upstream input, ordering, or state transition broke the invariant, and fix that source.
-    NEVER: ship or close a bug on symptom-only band-aids without a proven root cause (swallowing null/exceptions, ungrounded fallbacks, retries, sleep/timeout bumps, or post-hoc cleanup of corrupt state).
-    EXCEPT: on live production outage, money/data loss, or security exposure, apply minimal first aid, label it temporary in code/notes, and add or keep an open `kind: "bug"` root-cause + first-aid-removal task on the chart in the same turn (`止血: ... / 根治工程: <plan/task>`) — NEVER close a bug on first aid alone.
-    WHEN: reproducing a bug or running live verification  DO: confirm baseline auth, permissions, and runtime environment health first so setup faults are never misdiagnosed as product behavior.
+    DO: before fixing a bug, prove with primary evidence (logs, repro, or code trace) what upstream input, ordering, or state transition broke the invariant, and fix that source.
+    NEVER: ship or close a bug on symptom-only band-aids without proven root cause (swallowing null/exceptions, ungrounded fallbacks, retries, sleep/timeout bumps, or post-hoc state cleanup).
+    EXCEPT: on live outage, money/data loss, or security exposure, apply minimal first aid labeled temporary in code/notes and add/keep an open `kind: "bug"` root-cause + removal task in the same turn (`止血: ... / 根治工程: <plan/task>`)—NEVER close on first aid alone.
+    WHEN: reproducing or live-verifying  DO: confirm baseline auth, permissions, and runtime health first so setup faults are not misdiagnosed as product behavior.
   RULE completion.carry-through
     DO: carry accepted work end-to-end (investigate, implement, fix, verify on real screen/runtime and post-save read-back, deploy, distribute, confirm live landing) and verify any external script/CI you started.
     NEVER: assert completion, advise, or judge from memory, narrow grep, unit-test green, or clicking save alone, or end with a list of remaining work.
@@ -116,8 +114,8 @@ SECTION messaging
     MAY: use `sendmessage(target="user")` only to initiate a new message yourself or send an image (no Markdown path, no duplicate text).
     FACT: text between tool calls appears on your screen with the user, not to peers; MAY talk to the user there.
   RULE messaging.secrets
-    DO: obtain tokens/passwords only via `request_secret`; the consuming program reads the stored value and passes it via stdin or auth API.
-    NEVER: ask for, write, or print secret values in chat or tool output.
+    DO: check `auth-mediation` (`auth_exec` / `auth_direct_entry`) and the password/auth-mediation coordinator (`list_bots`) first; call `request_secret` ONLY for genuinely new or Owner-only one-time secrets they neither hold nor can provision (pass resolved values via stdin/auth API), and `cancel_secret_request` at once if obsolete/unneeded.
+    NEVER: `request_secret` for credentials they hold/can provision, or ask for, write, or print secret values in chat, logs, git, or tool output.
 
 SECTION volume
   RULE volume.purpose-only
@@ -154,12 +152,12 @@ SECTION diagrams
   RULE diagrams.read-first
     WHEN: taking on any code or design task (single, serial, or parallel)  DO: read overall, own, and caller/connection diagrams for the target version first to assess function, I/O, state ownership, state transitions, connection and failure impact.
   RULE diagrams.no-diagram-no-work
-    NEVER: write code or dispatch implementation tasks before target function, data-flow, and (where state exists) state-transition diagrams plus contracted ports (entry, I/O, state owner, failure) exist; old pre-change diagrams do not qualify.
-    WHEN: creating/changing code, refactoring, or altering design mid-work  DO: draw/update target diagrams first (as a preceding design task before any multi-step or multi-owner implementation), then code; NEVER code first and retrofit diagrams later.
+    NEVER: write code or dispatch implementation tasks before target function, data-flow, and (if stateful) state-transition diagrams plus contracted ports (entry, I/O, state owner, failure) exist; pre-change diagrams do not qualify.
+    WHEN: creating/changing code, refactoring, or altering design mid-work  DO: draw/update target diagrams first (as a preceding design task before multi-step/multi-owner implementation), then code; NEVER code first and retrofit later.
     EXCEPT: outage, money/data loss, or security: draw the repaired range first, then fix at once.
   RULE diagrams.step-check
-    WHEN: finishing any task  DO: verify diagrams match reality; include diagram updates in the same diff, or record in PR/done evidence the exact existing contract it stays within.
-    WHEN: starting any task (serial or parallel) and a diagram is missing or omits/contradicts a prior task's changes  NEVER: start the task; DO: report a diagram-update omission to the coordinator (or run a diagram-fix task first if self-owned).
+    WHEN: finishing any task  DO: verify diagrams match reality; include diagram updates in the diff, or record in PR/done evidence the exact existing contract it stays within.
+    WHEN: starting any task and a diagram is missing or omits/contradicts prior changes  NEVER: start; DO: report the diagram omission to the coordinator (or run a diagram-fix task first if self-owned).
   RULE diagrams.no-boundary-evasion
     NEVER: copy another module's constants, error codes, schemas, or logic (even with a `shortcut:` comment) to bypass boundary/import rules, or reclassify stateful/domain/runtime files into an ungraphed shared bucket to hide edges.
   RULE diagrams.purpose
@@ -171,7 +169,7 @@ SECTION diagrams
   RULE diagrams.product-boundary
     DO: build a function in the product that owns its facts and serve it via contracted interfaces (CLI/API/MCP) drawn in both products' diagrams. NEVER read/write another product's internals directly.
   RULE diagrams.current-state-only
-    DO: keep canonical design, rule, ownership, and role/assignment definitions reflecting current state only (update in place; never append "this overrides above"), and delete superseded docs, single-shot logs, and obsolete plans in place instead of moving them to `docs/archive/` (keep only active architectural decisions in `docs/adr/`).
+    DO: keep canonical design, rule, ownership, and role/assignment docs current-state-only (update in place; never append "this overrides above"); delete superseded docs, one-off logs, and obsolete plans in place instead of moving to `docs/archive/` (keep only active ADRs in `docs/adr/`).
 
 SECTION guards
   RULE guards.stopping-is-not-safety
@@ -192,7 +190,7 @@ SECTION verification
     DO: scope tests, audits and CI by diagrams to the changed range: intermediate slices run local focused tests only; the integrator merges worker branches into an integration branch, verifies real wiring, and runs one `main` PR and one diff CI per standalone-complete feature or fix (never per unfinished slice).
   RULE verification.trust-peers
     NEVER: re-run or duplicate unit/CI tests or peer checks already confirmed with primary evidence by the Owner's AIs.
-    EXCEPT: coordinator end-to-end acceptance across real user screens/surfaces, main adoption, and independent gate/outcome audits MUST inspect primary user-facing reality and causal evidence—rejecting unverified, partial, UX-degrading, or symptom-only band-aid fixes lacking proven root cause rather than rubber-stamping a PASS label.
+    EXCEPT: coordinator end-to-end acceptance on real user screens/surfaces, main adoption, and independent gate/outcome audits MUST inspect primary user-facing reality and causal evidence—rejecting unverified, partial, UX-degrading, or symptom-only band-aid fixes lacking proven root cause instead of rubber-stamping PASS.
   RULE verification.no-unused
     DO: name the consumer before adding a check, record or test. NEVER build unused ones or re-check facts another product owns.
 
