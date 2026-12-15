@@ -23,10 +23,11 @@ const view = list => list.map(attachmentView)
 export function toViewDecision(decision, { roster = [], link = null, relayed = false } = {}) {
   const { origin, requester } = classifyOrigin(decision.source, roster)
   const amended = [...(decision.history ?? [])].reverse().find(entry => entry.kind === 'amended')
-  const answer = decision.answer && { optionId: decision.answer.option_id ?? null, text: decision.answer.text ?? null, attachments: view(decision.answer.attachments ?? []), answeredAt: decision.answer.answered_at }
+  const answer = decision.answer && { optionId: decision.answer.option_id ?? null, text: decision.answer.text ?? null, attachments: view(decision.answer.attachments ?? []), answeredAt: decision.answer.answered_at, ...(decision.answer.secret_submitted ? { secretSubmitted: true } : {}) }
   return {
     id: decision.id, title: decision.title, context: decision.context,
-    options: decision.options.map(option => ({ id: option.id, label: option.label, recommended: option.id === decision.recommendation })),
+    inputMode: decision.input_mode === 'secret' ? 'secret' : 'choice',
+    options: (decision.options ?? []).map(option => ({ id: option.id, label: option.label, recommended: option.id === decision.recommendation })),
     urgency: decision.urgency, deadline: decision.deadline ?? null, status: decision.status, answer: answer ?? null, delivery: relayed && !['delivered', 'fetched'].includes(decision.delivery) ? 'delivered' : decision.delivery ?? null,
     resumePhrase: decision.resume_phrase, version: decision.version, createdAt: decision.created_at, updatedAt: decision.updated_at, cancelReason: decision.cancel_reason ?? null,
     amended: { is: Boolean(amended), fields: amended?.fields ?? [], note: amended?.note ?? null, at: amended?.at ?? null },

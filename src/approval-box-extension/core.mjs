@@ -508,9 +508,10 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       return view(await read(effect, id), effect)
     },
     // An answer is any of option, comment and attachments, at least one (Approval Box api.md: option_id, text, attachment_ids; an option may carry a comment and files).
-    async answer({ id, optionId, text, attachmentIds, version, idempotencyKey }, effect) {
+    async answer({ id, optionId, text, attachmentIds, secret, secretCancelled, version, idempotencyKey }, effect) {
       await gate(effect)
-      const response = await abx(effect, 'POST', `/v1/decisions/${id}/answer`, { json: { ...(optionId === undefined ? {} : { option_id: optionId }), ...(text === undefined ? {} : { text }),
+      // A secret goes into this one request body and nowhere else: not a row, a note, a diag record, the dirty set or an error (README section 14).
+      const response = await abx(effect, 'POST', `/v1/decisions/${id}/answer`, { json: secret !== undefined ? { secret, version } : secretCancelled ? { secret_cancelled: true, version } : { ...(optionId === undefined ? {} : { option_id: optionId }), ...(text === undefined ? {} : { text }),
         ...(attachmentIds?.length ? { attachment_ids: attachmentIds } : {}), version }, headers: { 'idempotency-key': idempotencyKey } })
       if (response.status === 409 && response.json?.error?.decision) return { outcome: 'conflict', decision: await view(response.json.error.decision, effect) }
       if (response.status !== 200) throw mapped(response)

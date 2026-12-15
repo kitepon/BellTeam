@@ -110,7 +110,14 @@ export function createApprovalsApi({ facade, internal, heartbeatMs = 15000 }) {
       if (typeof key !== 'string' || !IDEMPOTENCY.test(key)) return error(response, 400, 'validation_failed')
       const body = await jsonBody(64 * 1024)
       if (!body) return
-      const { optionId, text, attachmentIds, version, ...rest } = body
+      const { optionId, text, attachmentIds, secret, secretCancelled, version, ...rest } = body
+      if (secret !== undefined || secretCancelled !== undefined) { // a secret answer stands alone and is never echoed, logged or kept (README section 14)
+        if (Object.keys(rest).length || !Number.isInteger(version) || version < 1 || optionId !== undefined || text !== undefined || attachmentIds !== undefined || (secret === undefined) === (secretCancelled === undefined)
+          || secret !== undefined && (typeof secret !== 'string' || !secret || secret.length > 8192) || secretCancelled !== undefined && secretCancelled !== true) return error(response, 400, 'validation_failed')
+        let secretResult
+        try { secretResult = await facade.answer({ id: first, ...(secret === undefined ? { secretCancelled: true } : { secret }), version, idempotencyKey: key }) } catch (caught) { return failed(response, caught) }
+        return secretResult.outcome === 'conflict' ? error(response, 409, 'conflict', { decision: secretResult.decision }) : json(response, 200, secretResult.decision)
+      }
       if (Object.keys(rest).length || !Number.isInteger(version) || version < 1 || optionId === undefined && text === undefined && !attachmentIds?.length
         || optionId !== undefined && typeof optionId !== 'string' || text !== undefined && (typeof text !== 'string' || !text || text.length > 20000)
         || attachmentIds !== undefined && (!Array.isArray(attachmentIds) || attachmentIds.length > 10 || !attachmentIds.every(aid => typeof aid === 'string' && /^[A-Za-z0-9_-]{1,64}$/u.test(aid)))) return error(response, 400, 'validation_failed')

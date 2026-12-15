@@ -39,9 +39,12 @@ export function validateApprovalsRequest(method, params, context) {
     && params.status.length <= 4 && params.status.every(item => STATUSES.includes(item)) && (params.origin === undefined || ['bellteam', 'external'].includes(params.origin))
     && (params.cursor === undefined || str(params.cursor) && params.cursor.length <= 512) && (params.limit === undefined || Number.isInteger(params.limit) && params.limit >= 1 && params.limit <= 100))
   else if (method === 'get' || method === 'hold' || method === 'unhold' || method === 'byDecision') check(approvalsObject(params, ['id']) && decisionId(params.id))
-  else if (method === 'answer') check(approvalsObject(params, ['id', 'version', 'idempotencyKey'], ['optionId', 'text', 'attachmentIds']) && decisionId(params.id) && Number.isInteger(params.version) && params.version >= 1
+  else if (method === 'answer') check(approvalsObject(params, ['id', 'version', 'idempotencyKey'], ['optionId', 'text', 'attachmentIds', 'secret', 'secretCancelled']) && decisionId(params.id) && Number.isInteger(params.version) && params.version >= 1
     && str(params.idempotencyKey) && /^[A-Za-z0-9-]{8,64}$/u.test(params.idempotencyKey)
-    && (params.optionId !== undefined || params.text !== undefined || params.attachmentIds?.length > 0) // any of the three, at least one (api.md)
+    && (params.secret !== undefined || params.secretCancelled !== undefined
+      ? params.optionId === undefined && params.text === undefined && params.attachmentIds === undefined && (params.secret === undefined) !== (params.secretCancelled === undefined)
+        && (params.secret === undefined || str(params.secret) && params.secret.length >= 1 && params.secret.length <= 8192) && (params.secretCancelled === undefined || params.secretCancelled === true) // a secret answer stands alone (api.md v0.56)
+      : params.optionId !== undefined || params.text !== undefined || params.attachmentIds?.length > 0) // any of the three, at least one (api.md)
     && (params.optionId === undefined || str(params.optionId) && params.optionId.length >= 1 && params.optionId.length <= 64) && (params.text === undefined || str(params.text) && params.text.length >= 1 && params.text.length <= 20000)
     && (params.attachmentIds === undefined || Array.isArray(params.attachmentIds) && params.attachmentIds.length <= 10 && params.attachmentIds.every(aid => str(aid) && ATTACHMENT_ID.test(aid))))
   else if (method === 'uploadAttachment') check(approvalsObject(params, ['id', 'name', 'contentType', 'data', 'idempotencyKey']) && decisionId(params.id) && str(params.name) && params.name.length >= 1 && params.name.length <= 255
