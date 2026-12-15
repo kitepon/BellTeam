@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-15T14:49:28Z",
-  "expiresAt": "2026-12-22T14:49:28Z",
+  "publishedAt": "2026-12-15T15:57:30Z",
+  "expiresAt": "2026-12-22T15:57:30Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "bc8bf6298844aa25d22ea21e081f81ca5dbf7131",
-      "versionId": "sha256:243b76219e30401b59bf841aa3d71fa67def23d1774f3567dd4f41a94cd49471",
+      "sourceCommit": "f09fd33fbaeafebd396b98a8e48150ccada6b50a",
+      "versionId": "sha256:99608f63ddb5d4f9956e1ab1acbe4e87ae90fb209f4467520a270bf9eedcda06",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:243b76219e30401b59bf841aa3d71fa67def23d1774f3567dd4f41a94cd49471"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:99608f63ddb5d4f9956e1ab1acbe4e87ae90fb209f4467520a270bf9eedcda06"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席で、擬似ツール呼び出し（<mcp_call>）の仕組みを既定で止めます。（開発者向けの本体を含む）"
+        "BellTeamMCP コンテナ向けの内部入口（設定した時だけ開く）と、bellteam-mcp の認証仲介の接続口を追加します。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "bc8bf6298844aa25d22ea21e081f81ca5dbf7131",
-      "versionId": "sha256:243b76219e30401b59bf841aa3d71fa67def23d1774f3567dd4f41a94cd49471",
+      "sourceCommit": "f09fd33fbaeafebd396b98a8e48150ccada6b50a",
+      "versionId": "sha256:99608f63ddb5d4f9956e1ab1acbe4e87ae90fb209f4467520a270bf9eedcda06",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:243b76219e30401b59bf841aa3d71fa67def23d1774f3567dd4f41a94cd49471"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:99608f63ddb5d4f9956e1ab1acbe4e87ae90fb209f4467520a270bf9eedcda06"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席で、擬似ツール呼び出し（<mcp_call>）の仕組みを既定で止めます。（開発者向けの本体を含む）"
+        "BellTeamMCP コンテナ向けの内部入口（設定した時だけ開く）と、bellteam-mcp の認証仲介の接続口を追加します。（開発者向けの本体を含む）"
       ]
     },
     {
