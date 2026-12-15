@@ -673,6 +673,23 @@ test('gw23: the new picker DOM (no Chat/Task switch, role=menuitemradio items, c
   await assert.rejects(page.configure({ model: '自動モード' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' })
 })
 
+test('gw24: waitLogin sends a Google interstitial back to /app, leaves sign-in and SSO pages alone, reloads a stale signed-out Gemini tab, and ends once signed in', async () => {
+  const run = async (hosts, outPolls = 0) => {
+    const calls = [], seq = [...hosts]; let host = seq[0], polls = 0
+    const cdp = { send: async (m, p) => {
+      if (m === 'Page.navigate' || m === 'Page.reload') { calls.push(m === 'Page.navigate' ? p.url : m); return {} }
+      if (p.expression === 'location.hostname') { host = seq.length > 1 ? seq.shift() : seq[0]; return { result: { value: host } } }
+      return { result: { value: ++polls <= outPolls } } // the signed-out check: true for outPolls looks, then signed in
+    } }
+    await createGeminiPage({ cdp, pollMs: 1 }).waitLogin({ pollMs: 1, reloadMs: 5 })
+    return calls
+  }
+  assert.deepEqual(await run(['accounts.google.com', 'accounts.google.com', 'sso.corp.example', 'gemini.google.com']), [], 'sign-in, 2FA and a company SSO are not touched')
+  assert.deepEqual(await run(['myaccount.google.com', 'gemini.google.com']), ['https://gemini.google.com/app'])
+  const stale = await run(['gemini.google.com'], 30)
+  assert.ok(stale.length > 0 && stale.every(c => c === 'Page.reload'), 'a signed-out Gemini tab is reloaded')
+})
+
 test('gw12: listModels switches to Task, reads the three live models and closes the picker', async () => {
   const { st, page } = await pickerPage()
   assert.deepEqual(await page.listModels(), [{ id: '4-hydrogen', label: '4 Hydrogen', efforts: [] }, { id: '4-neon', label: '4 Neon', efforts: [] }, { id: '4-carbon', label: '4 Carbon', efforts: [] }])

@@ -146,6 +146,20 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       if (!needed) onLoginDone()
       return needed
     },
+    // Waits for the Owner's sign-in to finish (README section 4, gw24). accounts.google.com (sign-in, 2FA) and non-Google hosts (a company SSO) are never touched.
+    async waitLogin({ pollMs: every = pollMs, reloadMs = 20_000 } = {}) {
+      let reloadedAt = Date.now()
+      for (;;) {
+        const host = String(await evaluate('location.hostname'))
+        if (host !== 'accounts.google.com' && host.endsWith('.google.com') && host !== 'gemini.google.com') { // e.g. myaccount.google.com/security-checkup after the sign-in: back to the app
+          await cdp.send('Page.navigate', { url: 'https://gemini.google.com/app' }); reloadedAt = Date.now()
+        } else if (host === 'gemini.google.com') {
+          if (!(await page.loginRequired())) return
+          if (Date.now() - reloadedAt >= reloadMs) { reloadedAt = Date.now(); await cdp.send('Page.reload') } // a stale signed-out tab picks up the cookies of the finished sign-in
+        }
+        await sleep(every)
+      }
+    },
     async send(text, images = []) {
       const prep = await evaluate(`(async () => {
         for (const n of document.querySelectorAll(${q(SEL.reply)})) n.setAttribute('data-bt-seen', '1') // awaitReply reads only nodes without this mark
