@@ -56,7 +56,7 @@ export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, int
     waitLogin: async botId => {
       const { cdp } = await geminiTab.acquire({ botId })
       const page = createGeminiPage({ cdp, foreground })
-      while (await page.loginRequired()) await new Promise(resolve => setTimeout(resolve, loginPollMs))
+      await page.waitLogin({ pollMs: loginPollMs })
     } })
   return port
 }
