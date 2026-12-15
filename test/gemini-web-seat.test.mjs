@@ -48,6 +48,23 @@ test('displayFromStream true: no onAnswer item, stream flag true, the final inge
   }
 })
 
+test('working state: idle -> working while port.run is in flight -> idle after done and failure; each change notifies', async () => {
+  for (const mode of ['done', 'fail']) {
+    let release
+    const f = fixture({ run: () => new Promise((resolve, reject) => { release = () => mode === 'done' ? resolve({ text: 'x' }) : reject(new Error('boom')) }) })
+    const notes = []
+    f.transport.activity.emit = change => notes.push(change.bot?.id)
+    assert.notEqual(f.transport.currentWork(bot).state, 'working')
+    const turn = f.transport.notify(bot, 'go', {}).catch(() => {})
+    for (let i = 0; i < 50 && !release; i++) await new Promise(resolve => setTimeout(resolve, 5))
+    assert.equal(f.transport.currentWork(bot).state, 'working')
+    assert.ok(notes.includes(bot.id))
+    release(); await turn; await f.transport.idle(bot.id).catch(() => {})
+    assert.notEqual(f.transport.currentWork(bot).state, 'working')
+    assert.equal(f.transport.geminiWebSeats.running.size, 0)
+  }
+})
+
 test('events become Claude stream-json shaped seatStream envelopes with a counting cursor, and the turn end is a state-only envelope', async () => {
   const { transport, ingested } = fixture({ run: async ({ emit }) => {
     emit({ kind: 'text', text: 'a' }); emit({ kind: 'tool_use', id: 't1', name: 'sendmessage', input: { x: 1 } }); emit({ kind: 'tool_result', id: 't1', output: 'done' })

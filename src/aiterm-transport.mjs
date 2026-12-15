@@ -381,7 +381,8 @@ export class AitermTransport {
     this.geminiWebSeats = new GeminiWebSeats({ port: geminiWebSeat, seatStream, emitQueue: item => this.emitQueue(item),
       emitChange: () => this.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] }),
       imageFiles: (images, files) => this.imageFiles(images, files), removeImages: files => this.removeTemporaryImages(files),
-      jobsOf: botId => [...this.activity.jobs].filter(job => job.bot.id === botId) })
+      jobsOf: botId => [...this.activity.jobs].filter(job => job.bot.id === botId),
+      onWork: id => this.activity.emit({ bot: { id } }) })
     // t29 (remote-seat.md "Resume after the route came back"): SM10 last seat-MCP request (ms) and refusals per (session, route).
     this.seatMcpSeen = seatMcpSeen; this.routeResumes = new Map(); this.routeWakes = new Map(); this.routeReported = new Set()
     this.accountMoves = new Map()
@@ -2225,6 +2226,7 @@ export class AitermTransport {
   // the member list, the 相関図 and the apps all read it; a schedule is never an input (a71). a485: a turn BellTeam runs or follows counts at once.
   runningState(botId) {
     const state = this.workState.turn(botId).state
+    if (this.geminiWebSeats.running.has(botId)) return 'working'
     if (state === 'working' || (state === 'idle' && this.workState.own(botId))) return 'working'
     // A stop or a new session resets the observation to unknown on purpose; only a read taken after that lets the running turn override it.
     return !this.isIdle(botId) && this.workState.readAfterReset(botId) ? 'working' : state
