@@ -27,8 +27,8 @@ export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? nul
 const REPLY_NEW = SEL.reply.split(', ').map(s => s + ':not([data-bt-seen])').join(', ')
 // In-page: the text of a reply node with code kept as markdown (innerText drops the <code> backticks): <pre> -> fence, inline <code> -> backticks. Read from an off-screen copy so innerText keeps its line breaks.
 const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const p of c.querySelectorAll('pre')) p.replaceWith(document.createTextNode('\\n\`\`\`\\n' + p.textContent.replace(/\\n$/u, '') + '\\n\`\`\`\\n')); for (const e of c.querySelectorAll('code')) e.replaceWith(document.createTextNode('\`' + e.textContent + '\`')); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px'; box.appendChild(c); document.body.appendChild(box); const t = c.innerText; box.remove(); return t })`
-// Generating: the stop button, or the processing state a slow model shows without one (4-carbon: .processing-state-visible / aria-busy, live).
-const BUSY = `${SEL.stop}, .processing-state-visible, [aria-busy="true"]`
+// Generating: the stop button, or aria-busy (4-carbon shows it without a stop button, live). Not .processing-state-visible: it stays on every finished reply (idle chat probe: 10 of them), so it would keep busy true forever.
+const BUSY = `${SEL.stop}, [aria-busy="true"]`
 // Signed out: the sign-in link, or a link/button that says only Sign in. The signed-out /app still renders the composer and the Chat/Task switch, so the input proves nothing.
 const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })

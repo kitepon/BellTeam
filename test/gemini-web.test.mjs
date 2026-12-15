@@ -576,11 +576,11 @@ test('gw21: an empty reply with no stop button is waited on until replyTimeoutMs
   await page.send('x')
   await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout/u.test(err.message) && !/empty after/u.test(err.message))
 })
-test('gw21: busy counts the processing state of a slow model, not only the stop button', async () => {
+test('gw22: busy counts aria-busy of a slow model, not only the stop button, and never the permanent .processing-state-visible class', async () => {
   const seen = []
   await awaitPage([{ count: 1, text: 'ok', busy: false, href: 'h' }], {}, seen).awaitReply()
   const read = seen.find(e => e.includes('busy:'))
-  assert.ok(read.includes('.processing-state-visible') && read.includes('[aria-busy=\\"true\\"]') && read.includes('button.stop'))
+  assert.ok(read.includes('[aria-busy=\\"true\\"]') && read.includes('button.stop') && !read.includes('processing-state-visible'))
 })
 test('gw20 E2: a mid-turn sign-out (the same signed-out check as loginRequired) ends the wait at once', async () => {
   const seen = []
