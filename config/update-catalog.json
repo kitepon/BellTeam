@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-15T12:45:53Z",
-  "expiresAt": "2026-12-22T12:45:53Z",
+  "publishedAt": "2026-12-15T14:49:28Z",
+  "expiresAt": "2026-12-22T14:49:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d30796b7b55de8d560509029bbd233b2e7c5ec5e",
-      "versionId": "sha256:812cf6c9c34fdead5b9ddcea356d2be129a23f1eabeef167bf46f99c56a24ba2",
+      "sourceCommit": "bc8bf6298844aa25d22ea21e081f81ca5dbf7131",
+      "versionId": "sha256:243b76219e30401b59bf841aa3d71fa67def23d1774f3567dd4f41a94cd49471",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:812cf6c9c34fdead5b9ddcea356d2be129a23f1eabeef167bf46f99c56a24ba2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:243b76219e30401b59bf841aa3d71fa67def23d1774f3567dd4f41a94cd49471"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席で、完了済みのチャットが「処理中」のままになり、返信を待ち続ける問題を直します。（開発者向けの本体を含む）"
+        "Gemini Web の席で、擬似ツール呼び出し（<mcp_call>）の仕組みを既定で止めます。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d30796b7b55de8d560509029bbd233b2e7c5ec5e",
-      "versionId": "sha256:812cf6c9c34fdead5b9ddcea356d2be129a23f1eabeef167bf46f99c56a24ba2",
+      "sourceCommit": "bc8bf6298844aa25d22ea21e081f81ca5dbf7131",
+      "versionId": "sha256:243b76219e30401b59bf841aa3d71fa67def23d1774f3567dd4f41a94cd49471",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:812cf6c9c34fdead5b9ddcea356d2be129a23f1eabeef167bf46f99c56a24ba2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:243b76219e30401b59bf841aa3d71fa67def23d1774f3567dd4f41a94cd49471"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席で、完了済みのチャットが「処理中」のままになり、返信を待ち続ける問題を直します。（開発者向けの本体を含む）"
+        "Gemini Web の席で、擬似ツール呼び出し（<mcp_call>）の仕組みを既定で止めます。（開発者向けの本体を含む）"
       ]
     },
     {
