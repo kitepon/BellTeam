@@ -52,7 +52,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
         const preamble = async () => buildPreamble({ launchContext, catalog: hub.catalog(), summary: await summary(botId) })
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
         let sendImages = images
-        let repaired = false
+        let repaired = false, sent = false
         for (;;) {
           if (stop.stopped) return { state: 'stopped' }
           if (session.chars > maxChars) { // Rollover: a new chat that carries the start context and a Throughline summary
@@ -62,7 +62,7 @@ export function createDriver({ acquire, store, hubFor, summary = async () => '',
           }
           const parts = splitMessage(prompt)
           // A message longer than one paste goes in parts on the same chat; Gemini answers OK to every part but the last (README §4).
-          onSent() // the page is open and signed in: the first text goes in now (execution's acceptance point)
+          if (!sent) { sent = true; onSent() } // once per turn, not per tool round: the page is open and signed in: the first text goes in now (execution's acceptance point)
           for (const [i, part] of parts.slice(0, -1).entries()) {
             await page.send(`[Part ${i + 1} of ${parts.length} of one long message. Do not answer yet; reply only "OK".]\n${part}`)
             await page.awaitReply()
