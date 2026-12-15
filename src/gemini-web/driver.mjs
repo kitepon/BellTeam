@@ -28,7 +28,9 @@ const NEW = /(^|\n)\/new(?=\s|$)[ \t]*/u
 const output = result => (typeof result === 'string' ? result : result?.text ?? JSON.stringify(result))
 
 // pseudoMcp: FROZEN off (Owner 2026-12-15, README §3). false = the reply is the answer: no tool preamble, no <mcp_call> parsing, no <mcp_result> paste-back, no hub. true = the old tool loop (kept only for the connector work and its tests).
-export function createDriver({ acquire, store, hubFor, pseudoMcp = false, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
+// connectorMention: the official BellTeam MCP connector's @ name in Gemini Web (exact string, README §3); '' = off.
+export const CONNECTOR_MENTION = '@Bellteam Mcp'
+export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
   const stops = new Map()
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
@@ -69,7 +71,8 @@ export function createDriver({ acquire, store, hubFor, pseudoMcp = false, summar
             await page.awaitReply()
             if (stop.stopped) return { state: 'stopped' }
           }
-          await page.send(parts.length > 1 ? `[Part ${parts.length} of ${parts.length}, the end. The message is complete: answer it now.]\n${parts.at(-1)}` : prompt, sendImages)
+          const last = parts.length > 1 ? `[Part ${parts.length} of ${parts.length}, the end. The message is complete: answer it now.]\n${parts.at(-1)}` : prompt
+          await page.send(connectorMention ? `${connectorMention} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
           const reply = await page.awaitReply()
           if (stop.stopped) return { state: 'stopped' }
           if (await page.loginRequired()) return { state: 'awaiting_login' }

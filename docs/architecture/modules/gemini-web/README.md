@@ -11,6 +11,8 @@ PR レビューとマージは、エピネルの採用関門と、本番担当�
 
 **凍結中（2026-12-15 23:23 JST、オーナー指示）**：擬似 MCP（`<mcp_call>` / `<mcp_result>` の貼り戻しによるツール実行）は止めた。Google Gemini Web の利用規約・アカウント BAN の危険と、定型の拒否文でスレッドが汚れる問題を避けるため。公式に公開する BellTeam MCP コネクタの設計が決まるまで、`createDriver` / `createGeminiWebSeat` の `pseudoMcp` は既定で `false`。`false` のとき：(1) 最初のプロンプトは起動文脈と Throughline 要約だけで、呼び出し形式・Compact 目録・`expand_tools` の案内は付けない。(2) 返答は `<mcp_call>` を解析せず、そのまま最終回答として返す（実行も `<mcp_result>` / `REPAIR_HINT` の貼り戻しも、ループもしない）。(3) `hubFor`（seat-mcp・call-bridge・user-tools・SeatFs の起動）は呼ばない。変わらないもの：起動文脈と要約、`/new`、モデル選択・Task モード、working→idle、ログイン待ち、`restart_session`、Rollover。下の §2〜§5・§8 のツール関連の記述（ループ、SeatToolHub、SeatFs、`runtimeMode` の防御）は、`pseudoMcp: true` の旧経路（試験とコネクタ設計の足場としてだけ残す）の説明で、本番では動かない。
 
+**公式コネクタの @ メンション（2026-12-16 08:16 JST、オーナー確認）**：Gemini Web が公式 BellTeam MCP コネクタを見失わないよう、席が送る各メッセージの先頭に、正確な文字列 `@Bellteam Mcp`（大文字小文字と空白もこのとおり。`@BellTeam-MCP` ではない）と空白 1 つを付ける。付けるのは、Gemini が答えるメッセージ（長文を分けて送るときは、最後の「答えてください」の部分）だけで、「OK とだけ返して」の途中の部分には付けない。`createDriver` / `createGeminiWebSeat` の `connectorMention` で変えられ（既定 `CONNECTOR_MENTION`）、空文字なら付けない。擬似 MCP の凍結とは独立で、プロンプトの本文やツール案内は増やさない。ページ側に @ のチップ化の操作は無く、文字としてコンポーザへ貼る（チップに変わるかは実機で未確認）。
+
 ## 1. 目的とスコープ
 
 Antigravity や Claude のレート枠とは別プールの **`gemini.google.com`（Gemini Web チャット枠）** を、BellTeam の席ハーネス `gemini-web` として使えるようにする。監査席・画像目視検収席を想定し、席間会話・ルーム・Lattice・BugHub・GitHub MCP・ローカルファイル／画像閲覧を、外部公開ポートなしで使えるようにする。

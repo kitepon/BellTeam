@@ -8,7 +8,7 @@ import { SEL, createForegroundLock, modelOf, chatUrlOf, createDriver as createFr
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 
 // The tool-loop tests below run the old loop on purpose (pseudoMcp: true); the frozen default is tested at the end.
-const createDriver = options => createFrozenDriver({ pseudoMcp: true, ...options })
+const createDriver = options => createFrozenDriver({ pseudoMcp: true, connectorMention: '', ...options })
 
 // A stand-in for the seat runner: runs the command locally (the real one is runtime seat-process, as the seat user).
 const localRun = (command, args = [], { input } = {}) => new Promise(resolve => {
@@ -980,7 +980,7 @@ test('frozen (default): no tool preamble, an <mcp_call> in a reply is returned a
   const store = createSessionStore(() => dir, () => localRun)
   const called = []; let hubs = 0
   const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call>', 'second'])
-  const driver = createFrozenDriver({ acquire: async () => page, store, hubFor: async () => { hubs++; return { hub: createToolHub([{ names: () => ['echo'], call: async () => { called.push(1) } }]) } }, summary: async () => 'SUM' })
+  const driver = createFrozenDriver({ connectorMention: '', acquire: async () => page, store, hubFor: async () => { hubs++; return { hub: createToolHub([{ names: () => ['echo'], call: async () => { called.push(1) } }]) } }, summary: async () => 'SUM' })
   assert.deepEqual(await driver.run({ botId: 'b', text: 'hi', launchContext: 'CTX' }), { state: 'done', text: '<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call>' })
   assert.equal(page.sent.length, 1, 'one send: no paste-back loop')
   assert.equal(page.sent[0].text, 'CTX\n\nSUM\n\nhi')
@@ -988,6 +988,17 @@ test('frozen (default): no tool preamble, an <mcp_call> in a reply is returned a
   assert.deepEqual(called, []); assert.equal(hubs, 0)
   // a bare tool block gets no REPAIR_HINT either; /new still starts a blank chat
   const bare = fakePage(['```json\n{"tool":"echo","arguments":{}}\n```'])
-  const r = await createFrozenDriver({ acquire: async () => bare, store, hubFor: async () => { hubs++; return {} } }).run({ botId: 'b', text: '/new again' })
+  const r = await createFrozenDriver({ connectorMention: '', acquire: async () => bare, store, hubFor: async () => { hubs++; return {} } }).run({ botId: 'b', text: '/new again' })
   assert.equal(r.state, 'done'); assert.equal(bare.sent.length, 1); assert.equal(bare.sent[0].text.includes('again'), true); assert.equal(hubs, 0)
+})
+
+test('connector mention: the answered message starts with @Bellteam Mcp (default), also the last part of a long one; the OK parts and an empty option carry none', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const store = createSessionStore(() => dir, () => localRun)
+  const page = fakePage(['a']); await createFrozenDriver({ acquire: async () => page, store }).run({ botId: 'b', text: 'hi' })
+  assert.equal(page.sent.length, 1); assert.match(page.sent[0].text, /^@Bellteam Mcp \s*hi$/u)
+  const long = fakePage(['OK', 'done']); await createFrozenDriver({ acquire: async () => long, store: createSessionStore(() => dir + 'x', () => localRun) }).run({ botId: 'c', text: 'x'.repeat(MAX_PASTE_CHARS + 10) })
+  assert.equal(long.sent.length, 2); assert.doesNotMatch(long.sent[0].text, /@Bellteam Mcp/u); assert.match(long.sent[1].text, /^@Bellteam Mcp \[Part 2 of 2/u)
+  const off = fakePage(['a']); await createFrozenDriver({ acquire: async () => off, store: createSessionStore(() => dir + 'y', () => localRun), connectorMention: '' }).run({ botId: 'd', text: 'hi' })
+  assert.match(off.sent[0].text, /^\s*hi$/u)
 })
