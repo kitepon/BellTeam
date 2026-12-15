@@ -4,8 +4,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
 import test from 'node:test'
-import { SEL, createForegroundLock, modelOf, chatUrlOf, createDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, createMcpBackend, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
+import { SEL, createForegroundLock, modelOf, chatUrlOf, createDriver as createFrozenDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, createMcpBackend, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
+
+// The tool-loop tests below run the old loop on purpose (pseudoMcp: true); the frozen default is tested at the end.
+const createDriver = options => createFrozenDriver({ pseudoMcp: true, ...options })
 
 // A stand-in for the seat runner: runs the command locally (the real one is runtime seat-process, as the seat user).
 const localRun = (command, args = [], { input } = {}) => new Promise(resolve => {
@@ -270,11 +273,11 @@ test('Q1: stop during a bash that never ends aborts the runner and ends the turn
   const page = fakePage(['<mcp_call>{"tool":"bash","arguments":{"command":"tail -f /dev/null"}}</mcp_call>'])
   const tab = { acquire: async () => ({ cdp: {} }) }
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))
-  const seat = createGeminiWebSeat({ geminiTab: tab, launchContext: async () => '', projectRoot: () => dir, internalPort: 1, mcpBackend: () => ({ init: async () => {}, names: () => [], call: async () => '', close: async () => {} }),
+  const seat = createGeminiWebSeat({ pseudoMcp: true, geminiTab: tab, launchContext: async () => '', projectRoot: () => dir, internalPort: 1, mcpBackend: () => ({ init: async () => {}, names: () => [], call: async () => '', close: async () => {} }),
     userTools: () => [], ratchet: async () => ({}), seatRunner: () => (command, args, o = {}) => (command === 'bash' ? seatRunner()(command, args, o) : localRun(command, args, o)) })
   // drive through the real assembly but with our page: acquire returns a CDP-less page, so use the driver directly with the assembly's hub
   const store = createSessionStore(() => dir, () => localRun)
-  const { createDriver: mkDriver } = await import('../src/gemini-web/index.mjs')
+  const mkDriver = createDriver
   const driver = mkDriver({ acquire: async () => page, store, hubFor: async (botId, mode, signal) => ({ hub: createToolHub([fsBackend(createSeatFs({ cwd: dir, run: (c, a, o) => seatRunner()(c, a, { ...o, signal }) }))]) }) })
   const run = driver.run({ botId: 'b', text: 'hi' })
   await began
@@ -307,7 +310,7 @@ test('assembly: seat-mcp gets the seat header, login wait ends by itself when th
   const tab = { acquire: async () => ({ cdp }), requestOwnerLogin: async () => ({ ok: true }) }
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))
   const userTools = () => [{ init: async () => { throw new Error('start failed') }, names: () => [] }, { init: async () => {}, names: () => ['github.get_pr'], call: async () => 'pr', close: async () => {} }]
-  const seat = createGeminiWebSeat({ userTools, geminiTab: tab, launchContext: async () => 'CTX', projectRoot: () => dir, internalPort: 4181, callBridgeEnabled: true, mcpBackend, loginPollMs: 5, seatRunner: () => localRun })
+  const seat = createGeminiWebSeat({ pseudoMcp: true, userTools, geminiTab: tab, launchContext: async () => 'CTX', projectRoot: () => dir, internalPort: 4181, callBridgeEnabled: true, mcpBackend, loginPollMs: 5, seatRunner: () => localRun })
   const events = []
   seat.watch(e => events.push(e.state))
   await assert.rejects(seat.run({ botId: 'b', text: 'hi' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
@@ -970,4 +973,21 @@ test('gw15b: reset stops the running turn, waits for it, and clears the saved ch
   await driver.reset('idle'); assert.deepEqual(await store.load('idle'), { chatUrl: null, chars: 0, turns: 0 }) // nothing running: it only clears
   const port = createGeminiWebSeatPort({ driver: { reset: async botId => botId + ' cleared', stop: async () => {} }, instructions: async () => '' })
   assert.equal(await port.reset('z'), 'z cleared')
+})
+
+test('frozen (default): no tool preamble, an <mcp_call> in a reply is returned as text, never executed, pasted back or looped, and the hub is never built', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const store = createSessionStore(() => dir, () => localRun)
+  const called = []; let hubs = 0
+  const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call>', 'second'])
+  const driver = createFrozenDriver({ acquire: async () => page, store, hubFor: async () => { hubs++; return { hub: createToolHub([{ names: () => ['echo'], call: async () => { called.push(1) } }]) } }, summary: async () => 'SUM' })
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'hi', launchContext: 'CTX' }), { state: 'done', text: '<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call>' })
+  assert.equal(page.sent.length, 1, 'one send: no paste-back loop')
+  assert.equal(page.sent[0].text, 'CTX\n\nSUM\n\nhi')
+  assert.doesNotMatch(page.sent[0].text, /mcp_call|mcp_result|expand_tools|Tools:/u)
+  assert.deepEqual(called, []); assert.equal(hubs, 0)
+  // a bare tool block gets no REPAIR_HINT either; /new still starts a blank chat
+  const bare = fakePage(['```json\n{"tool":"echo","arguments":{}}\n```'])
+  const r = await createFrozenDriver({ acquire: async () => bare, store, hubFor: async () => { hubs++; return {} } }).run({ botId: 'b', text: '/new again' })
+  assert.equal(r.state, 'done'); assert.equal(bare.sent.length, 1); assert.equal(bare.sent[0].text.includes('again'), true); assert.equal(hubs, 0)
 })

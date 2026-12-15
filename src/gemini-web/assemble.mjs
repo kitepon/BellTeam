@@ -28,7 +28,7 @@ export function bindRatchet(r, botId, project) {
   }
 }
 
-export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, mcpBackend = createMcpBackend, loginPollMs = 3000, userTools = createUserToolBackends, ratchet = loadRatchet, seatRunner = project => createSeatProcessRunner(project) }) {
+export function createGeminiWebSeat({ pseudoMcp = false, geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, mcpBackend = createMcpBackend, loginPollMs = 3000, userTools = createUserToolBackends, ratchet = loadRatchet, seatRunner = project => createSeatProcessRunner(project) }) {
   let port
   // Every file read and command of a seat runs as the seat user (runtime seat-process); a failed command is a result, not a throw.
   const runners = new Map()
@@ -49,7 +49,7 @@ export function createGeminiWebSeat({ geminiTab, launchContext, projectRoot, int
     return { hub: createToolHub([...mcps, ...users, fsBackend(fs)]), close: async () => { await Promise.all([...mcps, ...users].map(backend => backend.close?.())) } }
   }
   const driver = createDriver({
-    store, hubFor, summary,
+    store, hubFor, pseudoMcp, summary,
     acquire: async botId => { const { cdp } = await geminiTab.acquire({ botId }); return createGeminiPage({ cdp, foreground, onLoginDone: () => port.loginDone(botId) }) },
   })
   port = createGeminiWebSeatPort({ driver, instructions: launchContext, requestLogin: ({ botId }) => geminiTab.requestOwnerLogin({ botId }),
