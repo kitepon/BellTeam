@@ -31,8 +31,9 @@ export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? nul
 const REPLY_NEW = SEL.reply.split(', ').map(s => s + ':not([data-bt-seen])').join(', ')
 // In-page: the text of a reply node with code kept as markdown (innerText drops the <code> backticks): <pre> -> fence, inline <code> -> backticks. Read from an off-screen copy so innerText keeps its line breaks.
 const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const b of c.querySelectorAll('button, [role=button], mat-icon')) b.remove(); for (const p of c.querySelectorAll('pre')) p.replaceWith(document.createTextNode('\\n\`\`\`\\n' + p.textContent.replace(/\\n$/u, '') + '\\n\`\`\`\\n')); for (const e of c.querySelectorAll('code')) e.replaceWith(document.createTextNode('\`' + e.textContent + '\`')); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px'; box.appendChild(c); document.body.appendChild(box); const t = c.innerText; box.remove(); return t })`
-// Generating: the stop button, or aria-busy (4-carbon shows it without a stop button, live). Not .processing-state-visible: it stays on every finished reply (idle chat probe: 10 of them), so it would keep busy true forever.
-const BUSY = `${SEL.stop}, [aria-busy="true"]`
+// Generating (not .processing-state-visible: it stays on every finished reply, idle chat probe: 10 of them).
+// gw25: busy is decided in-page (README section 4): a visible stop button, or aria-busy on/around the unmarked reply node unless that reply already shows its thumb_up action button.
+const BUSY_OF = `(last => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' }; const stop = [...document.querySelectorAll(${JSON.stringify(SEL.stop)})].some(vis); const done = !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up'); const node = !!last && !done && (!!last.closest('[aria-busy="true"]') || !!last.querySelector('[aria-busy="true"]')); return stop || node })`
 // Signed out: the sign-in link, or a link/button that says only Sign in. The signed-out /app still renders the composer and the Chat/Task switch, so the input proves nothing.
 const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
@@ -219,7 +220,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     },
     // Done when the stop button is gone and the text of the new (unmarked) reply node is non-empty and has not changed for settleMs.
     async awaitReply() {
-      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: !!document.querySelector(${q(BUSY)}), login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
+      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: ${BUSY_OF}(last), login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
       const start = Date.now()
       let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}
       const trace = () => JSON.stringify({ count: state.count, busy: state.busy, href: state.href, lastTextLen: state.text?.length })
