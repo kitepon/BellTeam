@@ -568,13 +568,19 @@ const awaitPage = (frames, opts = {}, seen = []) => {
 }
 test('gw20 E1: an empty reply never settles, however long the stop button is gone; the text that follows is returned', async () => {
   const empty = { count: 1, text: '  \n', busy: false, href: 'h' }
-  const page = awaitPage([{ count: 1, text: '', busy: true, href: 'h' }, ...Array(30).fill(empty), { count: 1, text: 'answer', busy: false, href: 'h' }], { emptyMs: 10_000 })
+  const page = awaitPage([{ count: 1, text: '', busy: true, href: 'h' }, ...Array(30).fill(empty), { count: 1, text: 'answer', busy: false, href: 'h' }])
   await page.send('x'); assert.equal(await page.awaitReply(), 'answer')
 })
-test('gw20 E3: generation that leaves no text and no stop button fails with the page state after emptyMs', async () => {
-  const page = awaitPage([{ count: 1, text: '', busy: true, href: 'h' }, { count: 1, text: '', busy: false, href: 'h' }], { emptyMs: 30 })
+test('gw21: an empty reply with no stop button is waited on until replyTimeoutMs, never cut short as "empty after generation"', async () => {
+  const page = awaitPage([{ count: 1, text: '', busy: true, href: 'h' }, { count: 1, text: '', busy: false, href: 'h' }], { replyTimeoutMs: 80 })
   await page.send('x')
-  await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply empty after generation .*"count":1/u.test(err.message))
+  await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout/u.test(err.message) && !/empty after/u.test(err.message))
+})
+test('gw21: busy counts the processing state of a slow model, not only the stop button', async () => {
+  const seen = []
+  await awaitPage([{ count: 1, text: 'ok', busy: false, href: 'h' }], {}, seen).awaitReply()
+  const read = seen.find(e => e.includes('busy:'))
+  assert.ok(read.includes('.processing-state-visible') && read.includes('[aria-busy=\\"true\\"]') && read.includes('button.stop'))
 })
 test('gw20 E2: a mid-turn sign-out (the same signed-out check as loginRequired) ends the wait at once', async () => {
   const seen = []
