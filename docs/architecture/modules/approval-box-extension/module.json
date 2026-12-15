@@ -25,6 +25,10 @@
       "port": "secrets"
     },
     {
+      "module": "usage",
+      "port": "secretRequests lifecycle (watchLifecycle, pending; submit/cancel with Owner capture)"
+    },
+    {
       "module": "members",
       "port": "registry"
     },
@@ -49,11 +53,13 @@
     "src/approval-box-extension/operations.mjs",
     "src/approval-box-extension/origin-view.mjs",
     "src/approval-box-extension/owner-lane.mjs",
+    "src/approval-box-extension/secret-mirror.mjs",
     "test/approval-box-entries.test.mjs",
     "test/approval-box-extension-child.test.mjs",
     "test/approval-box-extension-core.test.mjs",
     "test/approval-box-extension-idle.test.mjs",
     "test/approval-box-extension-l20.test.mjs",
+    "test/approval-box-extension-secret-mirror.test.mjs",
     "test/helpers/l20-fake.mjs"
   ],
   "parentSource": [

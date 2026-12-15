@@ -46,6 +46,7 @@ flowchart LR
     F7["F7 Connection holder<br/>device-authorization connect (no redirect to the user's server): request code → hosted consent page → child polls → scoped session, 90 days<br/>(kept as usage secret, R7: usage `secrets.put/erase` not shipped yet, task a199; until then it lives in this process only, and a refused put is retried on every later root; never in logs)"]
     F8["F8 Answer relay (2026-11-27)<br/>answered decision of a BellTeam seat → one message to that seat, once<br/>(ledger answers.json: ids + delivery word, no answer text)"]
     F10["F10 Open-card read (2026-12-14, O8/R9)<br/>chart tasks → open | deferred | none | unknown<br/>reads link rows + Approval Box; writes nothing"]
+    F11["F11 Secret mirror (2026-12-16, section 14)<br/>every BellTeam secret request → one Approval Box secret card; the Owner's entry or cancel there → BellTeam; settled in chat → card cancelled<br/>holds ids only, never a value"]
     F9["F9 Owner-lane telling (2026-11-28)<br/>an Owner-lane task that can start and has no linked request: the Bot that added it is told to file it itself (Owner's language), every 60 min until a request is linked (including answered requests whose tasks are still open);<br/>the module writes no card; a request its first version filed is cancelled (作り直します). Section 5b"]
   end
   subgraph LAT["Lattice module (Flora) — unchanged contract + R3"]
@@ -86,6 +87,8 @@ flowchart LR
   F3 -->|"L3 attached cancel: facade.unlink (R8)"| LPORT
   F9 -->|"O7: a deferred row's card is startable → F3 runs L11"| F3
   F10 --> F4
+  F11 -->|"POST /v1/decisions {input_mode:'secret'} · cancel · secret/take (R10)"| ABAPI
+  SECP["usage secret requests (Mika): facade.secretRequests<br/>watchLifecycle / pending / submit / cancel"] -->|"parent effects secrets.sync / submit / cancel (R11, Molly)"| F11
   F10 -->|"HTTP read (R1)"| ABAPI
   LWA["Lattice module wait-alerts (Flora, L28)"] -->|"R9: root openCards {tasks}"| F10
   F9 -->|"parent effect seat.message → messenger.sendmessage (from scheduler) to the adder Bot"| SEND
@@ -120,6 +123,12 @@ flowchart TD
   ABS -- "D21 the answered decision re-read when L11 closes the task" --> LE
   WA["Lattice wait-alerts (Flora)"] -- "D22 openCards {tasks:[{projectId,plan,taskId}]} → {results:{"<projectId>/<plan>/<taskId>": open|deferred|none|unknown}}" --> OC["F10 open-card read"]
   OC <-- "D23 link rows + one decision read each" --> LR
+  SRQ["usage secret requests (Mika)"] -- "D24 secrets.sync {after} → pending requests + settled events (id, label, message, status; never a value)" --> MIR["F11 secret mirror"]
+  MIR -- "D25 POST /v1/decisions {input_mode:'secret', title, context, source} (no secret)" --> ABS
+  ABS -- "D26 decision.updated: answered, secret_submitted:true (SSE, no secret)" --> MIR
+  MIR -- "D27 POST /v1/decisions/{id}/secret/take → {secret} once (memory only, never stored or logged)" --> ABS
+  MIR -- "D28 secrets.submit {id, value} / secrets.cancel {id} (Owner act)" --> SRQ
+  MIR <-- "D29 secret-mirror.json: requestId ↔ decisionId + state (ids only)" --> LR
   ABAPI2["Approval Box /me (via F7)"] -- "D14 plan state → entitled yes/no (F6, R4)" --> AC
 ```
 
@@ -353,3 +362,30 @@ Delta alone assigns one opaque UUID operationId per immutable tuple (`keysOf`, `
 An unresolved batch is never cleaned up as terminal. A newer decision version first settles the issued steps of the older batch (`execute`), then drops it and plans from the chart; an old operation is never reused for a newer version. Rows made before L20 have no batch and need no migration: their next change starts a batch. No exactly-once guarantee for writes made before this contract.
 
 Dependencies met: Lattice 0.126.0 receipts (Flora #4148), facade methods and IPC reads (Molly #4149, #4151, Flora #4150). Rollout: the child needs a body with those parent changes; an older body refuses the new effect names and the batch waits, so supply order is body first, then the module row.
+
+## 14. Secret mirror F11 (Owner 2026-12-16, plan secret-request-approval-box-sync-20261215)
+
+Why: a Bot must not open a secret input that the Owner cannot see. Every secret request BellTeam creates (a Bot's request_secret, a terminal key) is mirrored to Approval Box as a secret card, the Owner may enter the secret or cancel it there, and settling it in chat closes the card on every device. The module holds **no value**: the secret lives only in memory between `secret/take` and `secrets.submit`, in one call chain, never in a file, a log, a diag record, a note or an effect result. Usage (Mika) stays the owner of requests ([secret-mirror.md](../usage/secret-mirror.md)); Approval Box (Nayuta, api.md v0.56 / bellteam-client.md) stays the owner of cards and of the sealed handoff (5 min, one `take`).
+
+| # | Observation (one scan of the refresh tick, entitled and connected) | Action | Row (`secret-mirror.json`: `{<requestId>: {decisionId, state: open or settled}}`, ids and state only) |
+| --- | --- | --- | --- |
+| S1 | `secrets.sync` lists a pending request with no row | `POST /v1/decisions` `{input_mode:'secret', title, context, source:{requester, requester_bot_id, session_label}}` with `Idempotency-Key` = `abx-secret-<requestId>`; title = the request's label in the Owner's language, context = its message (what it is for, never a value); requester = the Bot's name (a terminal key: 「端末」 and the terminal id); the row is written after the answer | `open` |
+| S2 | Approval Box says the card is `answered` with `secret_submitted` (SSE or catch-up) and its row is `open` | `POST /v1/decisions/{id}/secret/take` gives `{secret}`, then `secrets.submit {id, value}`; the value is dropped from memory at once. `410 gone` (already taken or expired): nothing to submit, the request stays pending and the row is removed, so S1 mirrors it again as a fresh card. `SECRET_REQUEST_CLOSED` on submit: already settled elsewhere. Any other submit failure after a successful take: the value is lost by design (never kept to retry), the row is removed and S1 files a fresh card | `settled`, or row removed |
+| S3 | the card is `cancelled` in Approval Box (the Owner pressed cancel) and the row is `open` | `secrets.cancel {id}` (`SECRET_REQUEST_CLOSED` = already settled) | `settled` |
+| S4 | `secrets.sync` reports the request `submitted` or `cancelled` (chat or app card, withdrawn by the Bot) and its row is `open` | `POST /v1/decisions/{id}/cancel` `{reason: 'submitted_externally' or 'cancelled_externally'}`; an already settled card is fine. The echo of S2/S3 is ignored: a row already `settled` does nothing | `settled` |
+| S5 | a row is `open` and its request is neither pending nor reported settled (a restart lost the event) | S4 with `cancelled_externally` | `settled` |
+| S6 | Approval Box refuses or cannot do it (not connected, not entitled, 403/404 from a version without `input_mode: secret`, network) | nothing is written, nothing is told, chat secret requests are never affected (the hook is a listener, not a gate); the next scan tries again (one `diag` fact per 5 min: code only) | unchanged |
+
+Other rules: a secret decision is **never** linked to a chart task, never relayed to a seat (F8: it has no answer text) and never answerable from BellTeam's own 決裁箱 screen (the Owner enters the secret in Approval Box's own apps; the BellTeam screen has no value field). `settled` rows expire after 30 days like `closed` rows. The scan reads `secrets.sync {after}` (the cursor of the last handled settled event is kept in the same file) and is bounded by the tick's own budget like F9.
+
+State machine of the mirror's row (the request's own states belong to Mika):
+
+```mermaid
+stateDiagram-v2
+  [*] --> Open: S1 pending request mirrored (card created)
+  Open --> Settled: S2 take + submit, S3 cancel in Approval Box, or S4/S5 settled in chat (card cancelled)
+  Open --> [*]: S2 lost take or 410: row removed, S1 files a fresh card
+  Settled --> [*]: after 30 days
+```
+
+Requests: **R10 Nayuta** (done: contract v0.56, bellteam-client.md: create, cancel and take on the `bellteam` session). **R11 Molly** (parent side, same PR; her files `approval-box-parent-effects.mjs` / `application-services.mjs`): the effects `secrets.sync {after}` giving `{seq, pending: [item], settled: [{seq, id, status: 'submitted' or 'cancelled'}]}` (the parent keeps the last 500 settled events from `usageAssembly.facade.secretRequests.watchLifecycle`; `pending()` gives the list), `secrets.submit {id, value}` and `secrets.cancel {id}` (`usageAssembly.capture('secrets.submit' or 'secrets.cancel', {kind:'owner'})`); `SECRET_REQUEST_CLOSED` reaches the child as the fixed code `APPROVALS_EFFECT_REFUSED`; no value in any log or error text.
