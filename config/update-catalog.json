@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-15T06:02:19Z",
-  "expiresAt": "2026-12-22T06:02:19Z",
+  "publishedAt": "2026-12-15T07:52:03Z",
+  "expiresAt": "2026-12-22T07:52:03Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07",
-      "versionId": "49b7f3632f9de31a624b04f5ffb1643d1c081aaa78dcb5582dffa514d8a468f0",
+      "sourceCommit": "8428bad6600f30e71669491a2ef58a021aa68728",
+      "versionId": "57932e269806878b6554294bc4a0f199d86e69317a0f06779bd524b08c07f334",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T152312Z/execution-cbfdf94b939d51dc4c90732ecdf83c83da563d07-linux-amd64.tar.gz",
-          "bytes": 4085902,
-          "sha256": "49b7f3632f9de31a624b04f5ffb1643d1c081aaa78dcb5582dffa514d8a468f0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261215T075132Z/execution-8428bad6600f30e71669491a2ef58a021aa68728-linux-amd64.tar.gz",
+          "bytes": 4085957,
+          "sha256": "57932e269806878b6554294bc4a0f199d86e69317a0f06779bd524b08c07f334"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T152312Z/execution-cbfdf94b939d51dc4c90732ecdf83c83da563d07-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10983,
-          "sha256": "3b59d7d4c14ff0dc2c7bae2e66731f00680a53fc69193e4785901a116d72d48b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261215T075132Z/execution-8428bad6600f30e71669491a2ef58a021aa68728-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10701,
+          "sha256": "2b2c05816c8b4b5afd3cf1a951347b0b0c4db7b7403ccad6386815c97d91886b"
         },
-        "signerCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07"
+        "signerCommit": "8428bad6600f30e71669491a2ef58a021aa68728"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Webの返信が二重に表示されなくなります。起動が「未インストール」で断られた時は、CLIをもう一度確かめます。"
+        "Gemini Web の席は、ページがログイン済みで送信を始めた合図で受け付けます。ログインが切れていた時に、送信済みとして数えず、受信記録が再送待ちに戻します。（開発者向けの本体のみ）"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07",
-      "versionId": "2d3656c92745eab9a6506770be2661c81cf77ba6f4f9a4784cba2b3db287fe08",
+      "sourceCommit": "8428bad6600f30e71669491a2ef58a021aa68728",
+      "versionId": "24c424d8673daff9250ae39295dff07aaa25264035b1c2b92defa87ac9ccfacc",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T152312Z/execution-cbfdf94b939d51dc4c90732ecdf83c83da563d07-linux-arm64.tar.gz",
-          "bytes": 4085902,
-          "sha256": "2d3656c92745eab9a6506770be2661c81cf77ba6f4f9a4784cba2b3db287fe08"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261215T075132Z/execution-8428bad6600f30e71669491a2ef58a021aa68728-linux-arm64.tar.gz",
+          "bytes": 4085957,
+          "sha256": "24c424d8673daff9250ae39295dff07aaa25264035b1c2b92defa87ac9ccfacc"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T152312Z/execution-cbfdf94b939d51dc4c90732ecdf83c83da563d07-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10967,
-          "sha256": "415fd9da694c0e209cc0ec9091658073a997c7b5fb462a57721a9ba26eddf87b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261215T075132Z/execution-8428bad6600f30e71669491a2ef58a021aa68728-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10705,
+          "sha256": "ab17c6c4c2d4b21191c7e1b391720cdd49276d4188e43004444e2b9ff0c8eaa2"
         },
-        "signerCommit": "cbfdf94b939d51dc4c90732ecdf83c83da563d07"
+        "signerCommit": "8428bad6600f30e71669491a2ef58a021aa68728"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Webの返信が二重に表示されなくなります。起動が「未インストール」で断られた時は、CLIをもう一度確かめます。"
+        "Gemini Web の席は、ページがログイン済みで送信を始めた合図で受け付けます。ログインが切れていた時に、送信済みとして数えず、受信記録が再送待ちに戻します。（開発者向けの本体のみ）"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "00eb5e339dae6415b53b802b2fa193b216231bc0",
-      "versionId": "sha256:c18b761929a370a7b3ba5961cf0de8b83965f488cc2d5f172dd9e5080e44a12e",
+      "sourceCommit": "8428bad6600f30e71669491a2ef58a021aa68728",
+      "versionId": "sha256:326424ded08e5eb24c35a71a296545906f136c662cab431045a042badd905b2a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c18b761929a370a7b3ba5961cf0de8b83965f488cc2d5f172dd9e5080e44a12e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:326424ded08e5eb24c35a71a296545906f136c662cab431045a042badd905b2a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "削除した席のGeminiのタブが閉じられず、ブラウザ用の箱のメモリとプロセスが増え続ける問題を直します。（開発者向けの本体を含む）"
+        "Gemini Web の席が、ログイン切れの冷えたページで送信済みと誤って数える問題を直します。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "00eb5e339dae6415b53b802b2fa193b216231bc0",
-      "versionId": "sha256:c18b761929a370a7b3ba5961cf0de8b83965f488cc2d5f172dd9e5080e44a12e",
+      "sourceCommit": "8428bad6600f30e71669491a2ef58a021aa68728",
+      "versionId": "sha256:326424ded08e5eb24c35a71a296545906f136c662cab431045a042badd905b2a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c18b761929a370a7b3ba5961cf0de8b83965f488cc2d5f172dd9e5080e44a12e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:326424ded08e5eb24c35a71a296545906f136c662cab431045a042badd905b2a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "削除した席のGeminiのタブが閉じられず、ブラウザ用の箱のメモリとプロセスが増え続ける問題を直します。（開発者向けの本体を含む）"
+        "Gemini Web の席が、ログイン切れの冷えたページで送信済みと誤って数える問題を直します。（開発者向けの本体を含む）"
       ]
     },
     {
