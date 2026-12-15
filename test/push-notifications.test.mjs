@@ -177,7 +177,7 @@ test('relayの設定反映は実接続を待ち、失敗を診断と状態へ残
   const { root, bots, diagnostics, reports } = await fixture(t)
   let calls = 0
   const service = new PushNotifications({ root, bots, diagnostics,
-    fetch: async () => { calls++; throw new Error('PRIVATE_URL') } })
+    fetch: async () => { calls++; throw Object.assign(new Error('PRIVATE_URL'), { cause: { code: 'ECONNRESET' } }) } })
   await service.initialize()
   await assert.rejects(service.configure({ enabled: true, relayUrl: 'https://relay.example' }), /PUSH_RELAY_CONNECTION_FAILED/)
   assert.equal(calls, 1)
@@ -186,7 +186,7 @@ test('relayの設定反映は実接続を待ち、失敗を診断と状態へ残
   // A relay that may be back soon shows on the status at once; the diagnostic row waits for the third failure in a row.
   assert.deepEqual(reports, [])
   for (let i = 0; i < 2; i++) await assert.rejects(service.configure({ enabled: true, relayUrl: 'https://relay.example' }), /PUSH_RELAY_CONNECTION_FAILED/)
-  assert.equal(reports.at(-1).diagnostic_log, 'PUSH_RELAY_CONNECTION_FAILED')
+  assert.equal(reports.at(-1).diagnostic_log, 'PUSH_RELAY_CONNECTION_FAILED_ECONNRESET')
   assert.equal(reports.at(-1).code, 'SERVER_PUSH_UNAVAILABLE')
   assert.equal(reports.length, 1)
   assert.ok(!JSON.stringify(reports).includes('PRIVATE_URL'))

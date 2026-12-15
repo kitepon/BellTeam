@@ -268,7 +268,8 @@ export class NotificationRelayProvider {
   async call(path, options) {
     let response
     try { response = await this.request(new URL(path, this.url), { ...options, signal: AbortSignal.timeout(30000) }) }
-    catch { throw pushError('PUSH_RELAY_CONNECTION_FAILED') }
+    // Only a fixed class of the transport failure (a Node error code or name such as ECONNRESET, UND_ERR_CONNECT_TIMEOUT, TIMEOUTERROR) goes to the diagnostic; never the URL or message.
+    catch (error) { const kind = String(error?.cause?.code ?? error?.code ?? error?.name ?? '').toUpperCase(); throw pushError('PUSH_RELAY_CONNECTION_FAILED', /^[A-Z_0-9]{1,60}$/u.test(kind) ? kind : 'UNKNOWN') }
     let result
     try { result = await response.json() } catch { throw pushError('PUSH_RELAY_RESPONSE_INVALID', `HTTP_${response.status}_NOT_JSON`) }
     if (!response.ok) {
