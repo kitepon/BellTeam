@@ -38,6 +38,9 @@ export function createBrowserService({
             ? createExternalChromeOpsDriver({ externalClient: await externalClientFactory?.(externalTerminalId) })
             : await createCdpSidecarDriver({ sidecarEndpoint, profileSlot: slot })
         driver.onTargetEvent?.(event => handleDriverEvent(key, event))
+        // Nobody holds this driver yet, so every page it lists that no session owns is a leftover of a previous process (browser README: browser-gemini-tab).
+        const owned = [...sessions.values()].filter(s => s.driverKey === key).flatMap(s => [...s.allowedTargets.keys()])
+        await driver.sweepTabs?.(owned).catch(() => {})
         return driver
       })()
       creating.catch(() => drivers.delete(key))

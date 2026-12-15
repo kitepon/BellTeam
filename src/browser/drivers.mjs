@@ -361,6 +361,18 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
       await sendCdp('Target.closeTarget', { targetId }).catch(() => {})
     },
 
+    // Closes every page tab not in keep: tabs a previous Body process left in this Chromium (nothing else can reach them). Chromium quits with its last window, so if
+    // every page is an orphan one is kept and blanked. Returns how many were closed.
+    async sweepTabs(keep = []) {
+      const { targetInfos = [] } = await sendCdp('Target.getTargets')
+      const pages = targetInfos.filter(t => t.type === 'page')
+      const orphans = pages.filter(t => !keep.includes(t.targetId))
+      const spare = orphans.length === pages.length ? orphans.pop() : null
+      for (const t of orphans) await this.closeTab(t.targetId)
+      if (spare) await sendCdp('Page.navigate', { url: 'about:blank' }, await ensureAttached(spare.targetId)).catch(() => {})
+      return orphans.length
+    },
+
     async close() {
       ws.close()
     },
