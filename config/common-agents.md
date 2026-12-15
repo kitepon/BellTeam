@@ -62,12 +62,11 @@ SECTION waiting
     FACT: a task in progress or able to start is prompted every minute; one waiting on a 前工程 or an open 接続 is not.
     DO: escalate to the coordinator or Owner if no one can move it.
   RULE waiting.bot
-    WHEN: waiting on a Bot  DO: ask for one result message when done (failures included), OR link to its existing chart task (same chart: `todo predecessor add`; other chart: `todo connect condition add --to task:<project>/<plan>/<task>`) and say so.
-    WHEN: that work has no chart task  DO: tell that Bot, then add it in its lane with a draft step before your task (`plan backchain --draft`, `before: <task>`).
-    NEVER: set a timed schedule just to check on another AI, or make a task wait on an AI that has no Bot ID.
+    WHEN: waiting on a Bot  DO: ask for one result message (failures included), OR link to its chart task (same chart: `todo predecessor add`; cross-chart: `todo connect condition add --to task:<project>/<plan>/<task>`) and say so; if none exists, tell that Bot and add a draft step in its lane (`plan backchain --draft`, `before: <task>`).
+    NEVER: set a timed schedule to check on another AI, or make a task wait on an AI with no Bot ID.
   RULE waiting.script
     WHEN: waiting on a script/build/test/CI you started  DO: stay in your CLI until it finishes; never hand it to a schedule.
-    WHEN: waiting on an autonomous external check (CI, PR merge, npm release, store review, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result` with mandatory `until`); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), and NEVER block the seat with long-running watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
+    WHEN: waiting on an autonomous external check (CI, external or auto-merge PR, npm release, store review, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result`, mandatory `until`); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), and NEVER block the seat with watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
     DO: command schedule when no AI is needed; prompt schedule when judgment or repair is.
     WHEN: running recurring monitoring or housekeeping schedules  DO: exit silently without waking AI or notifying when healthy/unchanged, wake or notify only on actionable change or failure, and delete a recurring schedule at once when you retire it (the 03:00 JST cleanup keeps paused recurring schedules).
   RULE waiting.fail-fast
@@ -84,10 +83,10 @@ SECTION waiting
 
 SECTION completion
   RULE completion.root-cause
-    DO: before writing a bug fix, prove with primary evidence (logs, reproduction, or code trace) what upstream input, ordering, or state transition broke the invariant, and fix that source.
-    NEVER: ship or close a bug on symptom-only band-aids without a proven root cause (swallowing null/exceptions, ungrounded fallbacks, retries, sleep/timeout bumps, or post-hoc cleanup of corrupt state).
-    EXCEPT: on live production outage, money/data loss, or security exposure, apply minimal first aid, label it temporary in code/notes, and add or keep an open `kind: "bug"` root-cause + first-aid-removal task on the chart in the same turn (`止血: ... / 根治工程: <plan/task>`) — NEVER close a bug on first aid alone.
-    WHEN: reproducing a bug or running live verification  DO: confirm baseline auth, permissions, and runtime environment health first so setup faults are never misdiagnosed as product behavior.
+    DO: before fixing a bug, prove with primary evidence (logs, repro, or code trace) what upstream input, ordering, or state transition broke the invariant, and fix that source.
+    NEVER: ship or close a bug on symptom-only band-aids without proven root cause (swallowing null/exceptions, ungrounded fallbacks, retries, sleep/timeout bumps, or post-hoc state cleanup).
+    EXCEPT: on live outage, money/data loss, or security exposure, apply minimal first aid labeled temporary in code/notes and add/keep an open `kind: "bug"` root-cause + removal task in the same turn (`止血: ... / 根治工程: <plan/task>`)—NEVER close on first aid alone.
+    WHEN: reproducing or live-verifying  DO: confirm baseline auth, permissions, and runtime health first so setup faults are not misdiagnosed as product behavior.
   RULE completion.carry-through
     DO: carry accepted work end-to-end (investigate, implement, fix, verify on real screen/runtime and post-save read-back, deploy, distribute, confirm live landing) and verify any external script/CI you started.
     NEVER: assert completion, advise, or judge from memory, narrow grep, unit-test green, or clicking save alone, or end with a list of remaining work.
@@ -116,8 +115,8 @@ SECTION messaging
     MAY: use `sendmessage(target="user")` only to initiate a new message yourself or send an image (no Markdown path, no duplicate text).
     FACT: text between tool calls appears on your screen with the user, not to peers; MAY talk to the user there.
   RULE messaging.secrets
-    DO: obtain tokens/passwords only via `request_secret`; the consuming program reads the stored value and passes it via stdin or auth API.
-    NEVER: ask for, write, or print secret values in chat or tool output.
+    DO: check `auth-mediation` (`auth_exec` / `auth_direct_entry`) and the password/auth-mediation coordinator (`list_bots`) first; call `request_secret` ONLY for genuinely new or Owner-only one-time secrets they neither hold nor can provision (pass resolved values via stdin/auth API), and call `cancel_secret_request` at once when a pending request becomes obsolete or unneeded.
+    NEVER: call `request_secret` for credentials `auth-mediation` or that coordinator holds/can provision, or ask for, write, or print secret values in chat, logs, git, or tool output.
 
 SECTION volume
   RULE volume.purpose-only
@@ -171,7 +170,7 @@ SECTION diagrams
   RULE diagrams.product-boundary
     DO: build a function in the product that owns its facts and serve it via contracted interfaces (CLI/API/MCP) drawn in both products' diagrams. NEVER read/write another product's internals directly.
   RULE diagrams.current-state-only
-    DO: keep canonical design, rule, ownership, and role/assignment definitions reflecting current state only (update in place; never append "this overrides above"), and delete superseded docs, single-shot logs, and obsolete plans in place instead of moving them to `docs/archive/` (keep only active architectural decisions in `docs/adr/`).
+    DO: keep canonical design, rule, ownership, and role/assignment docs current-state-only (update in place; never append "this overrides above"); delete superseded docs, one-off logs, and obsolete plans in place instead of moving to `docs/archive/` (keep only active ADRs in `docs/adr/`).
 
 SECTION guards
   RULE guards.stopping-is-not-safety
@@ -192,7 +191,7 @@ SECTION verification
     DO: scope tests, audits and CI by diagrams to the changed range: intermediate slices run local focused tests only; the integrator merges worker branches into an integration branch, verifies real wiring, and runs one `main` PR and one diff CI per standalone-complete feature or fix (never per unfinished slice).
   RULE verification.trust-peers
     NEVER: re-run or duplicate unit/CI tests or peer checks already confirmed with primary evidence by the Owner's AIs.
-    EXCEPT: coordinator end-to-end acceptance across real user screens/surfaces, main adoption, and independent gate/outcome audits MUST inspect primary user-facing reality and causal evidence—rejecting unverified, partial, UX-degrading, or symptom-only band-aid fixes lacking proven root cause rather than rubber-stamping a PASS label.
+    EXCEPT: coordinator end-to-end acceptance on real user screens/surfaces, main adoption, and independent gate/outcome audits MUST inspect primary user-facing reality and causal evidence—rejecting unverified, partial, UX-degrading, or symptom-only band-aid fixes lacking proven root cause instead of rubber-stamping PASS.
   RULE verification.no-unused
     DO: name the consumer before adding a check, record or test. NEVER build unused ones or re-check facts another product owns.
 
