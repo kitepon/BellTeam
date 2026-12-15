@@ -4,7 +4,7 @@ import { browserError } from './settings.mjs'
 
 export const GEMINI_URL = 'https://gemini.google.com/app'
 
-export function createGeminiTab({ browser, developerAccessAllowed }) {
+export function createGeminiTab({ browser, developerAccessAllowed, seatExists = () => true, reconcileMs = 60_000 }) {
   const tabs = new Map() // botId -> { targetId, driver, cdp, unwatch }
 
   const forget = botId => {
@@ -13,6 +13,16 @@ export function createGeminiTab({ browser, developerAccessAllowed }) {
     tabs.delete(botId)
     tab.unwatch?.(); tab.cdp.dispose()
   }
+  // Closes the tab before the table entry goes: dropping the entry alone leaves the page open in Chromium (the leak behind BROWSER_CDP_TIMEOUT).
+  const discard = async botId => {
+    const tab = tabs.get(botId)
+    if (!tab) return
+    forget(botId)
+    await tab.driver.closeTab(tab.targetId).catch(() => {})
+  }
+  // Seats deleted while their tab was open: nothing calls release for them.
+  const reconcile = async () => { for (const botId of [...tabs.keys()]) if (!seatExists(botId)) await discard(botId) }
+  let timer = null
   const check = botId => {
     if (developerAccessAllowed !== true) throw browserError('GEMINI_TAB_UNAVAILABLE', 403, 'Gemini Web seat tabs are available only in developer environments')
     if (typeof botId !== 'string' || !botId) throw browserError('GEMINI_TAB_BAD_REQUEST', 400, 'botId is required')
@@ -22,13 +32,15 @@ export function createGeminiTab({ browser, developerAccessAllowed }) {
     async acquire({ botId }) {
       check(botId)
       const driver = await browser.ownerProfileDriver()
+      timer ??= setInterval(() => { void reconcile().catch(() => {}) }, reconcileMs).unref()
+      await reconcile()
       let tab = tabs.get(botId)
-      if (tab && tab.driver !== driver) { forget(botId); tab = null } // the sidecar connection was replaced
+      if (tab && tab.driver !== driver) { await discard(botId); tab = null } // the sidecar connection was replaced
       if (tab) {
         // A tab Chromium or the Owner closed is recreated here (the destroyed event below usually already dropped it).
         const alive = await tab.cdp.send('Runtime.evaluate', { expression: '1' }).then(() => true, () => false)
         if (alive) return { tabId: tab.targetId, cdp: tab.cdp }
-        forget(botId)
+        await discard(botId)
       }
       const created = await driver.createTab(GEMINI_URL)
       const entry = { targetId: created.targetId, driver, cdp: await driver.cdpForTarget(created.targetId), unwatch: null }
@@ -42,12 +54,11 @@ export function createGeminiTab({ browser, developerAccessAllowed }) {
 
     async release({ botId }) {
       check(botId)
-      const tab = tabs.get(botId)
-      if (!tab) return { ok: true }
-      forget(botId)
-      await tab.driver.closeTab(tab.targetId)
+      await discard(botId)
       return { ok: true }
     },
+
+    reconcile,
 
     async requestOwnerLogin({ botId, reason = 'Gemini のログインまたは認証操作が必要です' }) {
       check(botId)
