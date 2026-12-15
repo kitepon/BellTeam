@@ -154,6 +154,28 @@ Conversation reads the optional answer callback through the parent's `getStreamS
 
 LANの端末で動く席は、公開入口の`/api/seat-mcp`へ席ごとの合言葉で直接つなぐ。内部入口:4181はloopbackのまま。合言葉の発行・確認・失効、端末coreの親への組立て、Owner HTTPとMCP道具の窓口は[remote-seat-ingress](remote-seat-ingress.md)が正本。
 
+## BellTeamMCPコンテナ向けの内部橋（C4b）
+
+別コンテナのBellTeamMCP（Sin担当、Google AI公式コネクタの受け口）は、loopbackの:4181と:4183へ届かない。橋は、設定した時だけ開く第三の入口で、:4181と:4183のloopbackは変えない。
+
+```mermaid
+flowchart LR
+  Sin[BellTeamMCP container: Bearer token, X-Bellteam-Seat]
+  Bridge[mcp bridge listener 0.0.0.0:BELLTEAM_MCP_BRIDGE_PORT, seat-mcp.mjs createMcpBridgeServer: POST/DELETE /mcp only]
+  Gate{SHA-256 of the Bearer equals BELLTEAM_MCP_BRIDGE_TOKEN_SHA256, timing-safe}
+  SeatMcp[seat-mcp handler: the same path as :4181 /mcp, seat name resolves to a member]
+  Tools[BellTeam MCP tools]
+  Sin --> Bridge --> Gate
+  Gate -->|no: 401, nothing forwarded| Sin
+  Gate -->|yes: authorization removed| SeatMcp --> Tools
+```
+
+- 契約（入口）: 環境変数`BELLTEAM_MCP_BRIDGE_PORT`と`BELLTEAM_MCP_BRIDGE_TOKEN_SHA256`（64桁の16進）が両方正しい時だけ、0.0.0.0で待ち受ける。どちらか欠ける・不正なら開かない（不正は`MCP_BRIDGE_CONFIG_INVALID`をログに出す）。
+- 入出力: `POST|DELETE /mcp`のみ（他は404、GETは既存どおり405）。`Authorization: Bearer <token>`のSHA-256が設定値と合わなければ401。席名は`X-Bellteam-Seat`で、合言葉確認の後にだけ使い、既存の席解決（台帳にある席だけ）を通る。
+- 状態の持ち主: 橋は状態を持たない。セッションは既存のseat-mcpが持つ。
+- 失敗: 待ち受けに失敗しても本体は止めず、`MCP_BRIDGE_LISTEN_FAILED`をログに出す。止める時は他の入口と同じ順で閉じる。
+- 守るもの: 合言葉のない到達で全道具を使われること（権限昇格）。到達の範囲（公開ポート、Dockerの網）は配備側が決め、本体は合言葉だけに頼る。
+
 ## 席のMCPのセッションと道具一覧の更新（C5）
 
 本体の更新を越えて動き続ける席のCLIが、古い道具一覧を持ち続けないための接続。`src/seat-mcp.mjs`の`/mcp`（内部入口と`/api/seat-mcp`の両方）が持つ。

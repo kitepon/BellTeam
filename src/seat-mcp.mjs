@@ -1,6 +1,6 @@
 // 席のCLIがHTTPでつなぐMCPの入口。supervisorの内部入口（loopback）だけで開く。
 // 席ごとにnodeを起こさないよう、bellteamの道具と通話ブリッジへの中継をここで受ける。
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
 import { createServer } from 'node:http'
 
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
@@ -132,6 +132,34 @@ export function createRemoteSeatServer(ingress) {
       const url = new URL(request.url, 'http://bellteam.local')
       if (url.pathname !== REMOTE_SEAT_MCP_PATH && url.pathname !== `${REMOTE_SEAT_MCP_PATH}/call-bridge` && !USER_TOOL_PATH.test(url.pathname)) return reply(response, 404, { error: 'NOT_FOUND' })
       return await ingress(request, response, url)
+    } catch (error) {
+      if (!response.headersSent) reply(response, error?.status ?? 500, { error: error?.code ?? 'INTERNAL_ERROR' })
+      else response.destroy()
+    }
+  })
+}
+
+// BellTeamMCP bridge (integration/README.md): the standalone BellTeamMCP container reaches the seat MCP over the Docker network.
+// Opt-in (BELLTEAM_MCP_BRIDGE_PORT + BELLTEAM_MCP_BRIDGE_TOKEN_SHA256), POST/DELETE /mcp only, closed unless the Bearer's SHA-256 matches.
+// The seat name in X-Bellteam-Seat is trusted only after that check and still has to resolve to a member; :4181 stays loopback.
+export function mcpBridgeConfig(environment) {
+  const port = Number(environment.BELLTEAM_MCP_BRIDGE_PORT), tokenSha256 = environment.BELLTEAM_MCP_BRIDGE_TOKEN_SHA256
+  if (!environment.BELLTEAM_MCP_BRIDGE_PORT && !tokenSha256) return null
+  if (!Number.isInteger(port) || port < 1 || port > 65535 || !/^[0-9a-f]{64}$/u.test(tokenSha256 ?? '')) return { invalid: true }
+  return { port, tokenSha256 }
+}
+
+export function createMcpBridgeServer({ tokenSha256, seatMcp }) {
+  const want = Buffer.from(tokenSha256, 'hex')
+  return createServer(async (request, response) => {
+    try {
+      const url = new URL(request.url, 'http://bellteam.local')
+      if (url.pathname !== BELLTEAM_MCP_PATH) return reply(response, 404, { error: 'NOT_FOUND' })
+      const token = /^Bearer (\S+)$/u.exec(request.headers.authorization ?? '')?.[1]
+      // 401, never 403 (see handle: Claude Code caches 403 as needs-auth).
+      if (!token || !timingSafeEqual(createHash('sha256').update(token).digest(), want)) return reply(response, 401, { error: 'BRIDGE_UNAUTHORIZED' })
+      delete request.headers.authorization
+      return await seatMcp()(request, response, url)
     } catch (error) {
       if (!response.headersSent) reply(response, error?.status ?? 500, { error: error?.code ?? 'INTERNAL_ERROR' })
       else response.destroy()
