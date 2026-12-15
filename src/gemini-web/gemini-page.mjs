@@ -5,7 +5,8 @@ export const SEL = {
   send: 'button.send-button, button[aria-label*="送信"], button[aria-label*="Send"]',
   stop: 'button.stop, button[aria-label*="停止"], button[aria-label*="Stop"]',
   // Thinking models render their reasoning in model-thoughts (also a .markdown): only the final answer counts.
-  reply: 'model-response .markdown:not(model-thoughts *), message-content .markdown:not(model-thoughts *)',
+  // gw23: the new frontend has no .markdown: each reply is section[data-test-id=model-response] (text div + an action-button div). The older .markdown form is kept.
+  reply: 'section[data-test-id="model-response"], model-response .markdown:not(model-thoughts *), message-content .markdown:not(model-thoughts *)',
   // The signed-out gemini.google.com landing page carries a sign-in link instead of the input.
   signin: 'a[href*="accounts.google.com/ServiceLogin"]',
   // Chat / Task switch and the mode picker (live signed-in probe, gw12). In Task mode the picker has only the three models; the menu's uploader menuitems sit outside it.
@@ -29,7 +30,7 @@ export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? nul
 // Reply nodes the page showed before the last send carry data-bt-seen; awaitReply reads only the others (no node-count baseline: virtualization shifts it).
 const REPLY_NEW = SEL.reply.split(', ').map(s => s + ':not([data-bt-seen])').join(', ')
 // In-page: the text of a reply node with code kept as markdown (innerText drops the <code> backticks): <pre> -> fence, inline <code> -> backticks. Read from an off-screen copy so innerText keeps its line breaks.
-const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const p of c.querySelectorAll('pre')) p.replaceWith(document.createTextNode('\\n\`\`\`\\n' + p.textContent.replace(/\\n$/u, '') + '\\n\`\`\`\\n')); for (const e of c.querySelectorAll('code')) e.replaceWith(document.createTextNode('\`' + e.textContent + '\`')); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px'; box.appendChild(c); document.body.appendChild(box); const t = c.innerText; box.remove(); return t })`
+const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const b of c.querySelectorAll('button, [role=button], mat-icon')) b.remove(); for (const p of c.querySelectorAll('pre')) p.replaceWith(document.createTextNode('\\n\`\`\`\\n' + p.textContent.replace(/\\n$/u, '') + '\\n\`\`\`\\n')); for (const e of c.querySelectorAll('code')) e.replaceWith(document.createTextNode('\`' + e.textContent + '\`')); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px'; box.appendChild(c); document.body.appendChild(box); const t = c.innerText; box.remove(); return t })`
 // Generating: the stop button, or aria-busy (4-carbon shows it without a stop button, live). Not .processing-state-visible: it stays on every finished reply (idle chat probe: 10 of them), so it would keep busy true forever.
 const BUSY = `${SEL.stop}, [aria-busy="true"]`
 // Signed out: the sign-in link, or a link/button that says only Sign in. The signed-out /app still renders the composer and the Chat/Task switch, so the input proves nothing.

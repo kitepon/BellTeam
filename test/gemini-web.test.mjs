@@ -594,6 +594,7 @@ test('gw20 E4: send marks the replies on the page and awaitReply reads only unma
   await page.send('x'); assert.equal(await page.awaitReply(), 'fresh')
   assert.ok(seen.some(e => e.includes('const input') && e.includes("setAttribute('data-bt-seen'")))
   const read = seen.find(e => e.includes('busy:'))
+  assert.ok(read.includes('section[data-test-id=\\"model-response\\"]:not([data-bt-seen])') && read.includes("querySelectorAll('button, [role=button], mat-icon')"), 'new reply section is read, action buttons are removed from the copy')
   assert.ok(read.includes(':not([data-bt-seen])') && read.includes("createTextNode('`'"), 'reads only unmarked nodes and keeps inline code as backticks')
 })
 test('gw20 D1: an <mcp_call> shown as an inline-code example is prose, a fenced one is a call (backticks inside its JSON stay)', () => {
