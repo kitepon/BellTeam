@@ -219,8 +219,10 @@ export class DurableMessageReceipts extends BellTeamMessenger {
   delayAsk(deliveryId) {
     const failures = (this.backoff.get(deliveryId)?.failures ?? 0) + 1
     const wait = Math.min(1000 * 2 ** (failures - 1), 60_000)
-    this.backoff.set(deliveryId, { failures, notBefore: Date.now() + wait })
-    setTimeout(() => this.report(() => this.onPending(deliveryId)), wait).unref?.()
+    const entry = { failures, notBefore: Date.now() + wait }
+    this.backoff.set(deliveryId, entry)
+    // The timer clock can fire before Date.now() reaches notBefore: end the wait here, or the drain skips the ID and this spent timer never asks again.
+    setTimeout(() => { entry.notBefore = 0; this.report(() => this.onPending(deliveryId)) }, wait).unref?.()
   }
 
   // Holds one ID without calling execution until resetAt; memory only (a restart tries once, and execution answers the wait again).
@@ -229,9 +231,10 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const at = Date.parse(resetAt)
     const wait = Number.isFinite(at) ? Math.min(Math.max(at - Date.now(), 1000), MAX_WAIT_MS) : MAX_WAIT_MS
     clearTimeout(this.backoff.get(deliveryId)?.timer)
-    const timer = setTimeout(() => this.report(() => this.onPending(deliveryId)), wait)
-    timer.unref?.()
-    this.backoff.set(deliveryId, { failures: 0, notBefore: Date.now() + wait, rateLimit: true, target, timer })
+    const entry = { failures: 0, notBefore: Date.now() + wait, rateLimit: true, target }
+    entry.timer = setTimeout(() => { entry.notBefore = 0; this.report(() => this.onPending(deliveryId)) }, wait) // same early-timer rule as delayAsk
+    entry.timer.unref?.()
+    this.backoff.set(deliveryId, entry)
   }
 
   // Public port for execution/accounts: a limit ended early (slot or fallback free, Owner cleared it). Re-asks each waiting ID once.
