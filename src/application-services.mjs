@@ -250,6 +250,10 @@ export function createApplicationTerminalKeyHolder({ configuration, bots, report
   })
 }
 
+// The Owner's Approval Box answer reaches usage as the Owner actor; usage requires botId: null for it (validateUsageActor), else every submit is refused after the secret was taken.
+export function approvalBoxSecrets(usageAssembly, usage) {
+  return usageAssembly && usage?.secretRequests?.watchLifecycle ? { requests: usage.secretRequests, capture: operation => usageAssembly.capture(operation, { kind: 'owner', botId: null }) } : null
+}
 export async function createApplicationServices({ root, moduleChildExitReporter = createModuleChildExitReporter(), exchangeMutex = createModuleExchangeMutex(), aiterm, bots, ownerProfile, settings, userRules, environment = process.env, client, seatRuntime = null, seatRunner = createSeatProcessRunner, botEnvironments = null, olrwManagement = undefined, createNotificationsProcess: createProcess = createNotificationsProcess, gateway = () => null, models = null, notify = null, hasViewer = () => true, createMembersProcess: membersFactory, createDiagnosticsProcess: diagnosticsFactory, createWorkGraphProcess: workGraphFactory, prepareWorkGraphRelease: prepareWorkGraph = (versionId, options) => prepareModuleRelease('work-graph', versionId, options), createLatticeProcess: latticeFactory, createApprovalBoxExtensionProcess: approvalsFactory, createAuthMediationProcess: authMediationFactory, prepareAuthMediationRelease: prepareAuthMediation = (versionId, options) => prepareModuleRelease('auth-mediation', versionId, options), prepareLatticeRelease: prepareLattice = (versionId, options) => prepareModuleRelease('lattice', versionId, options), prepareApprovalBoxExtensionRelease: prepareApprovals = (versionId, options) => prepareModuleRelease('approval-box-extension', versionId, options), hostUpdateClient: hostClient, prepareDiagnosticsRelease: prepareDiagnostics = (versionId, options) => prepareModuleRelease('diagnostics', versionId, options), builtinSourceCommit = null, usageAssembly = null, attachUsageServices = () => {}, prepareUsageRelease: prepareUsage = (versionId, options) => prepareModuleRelease('usage', versionId, options), createConversationAssembly: conversationFactory, createExecutionAssembly: executionFactory, loadExecutionFactory: loadExecution = loadExecutionFactory, createExecutionAdoptionStore: adoptionFactory = createExecutionAdoptionStore, prepareExecutionRelease: prepareExecution = prepareExecutionRelease, createTerminalsCore = null, terminalKeyReader = null }) {
   let providerIngress = null, terminals = null, credentialRefresh = null, members = null, diagnosticsModule = null, workGraphModule = null, workGraph = null, latticeModule = null, lattice = null, approvalsModule = null, approvals = null, authMediationModule = null, authMediation = null, authMediationRelay = null, authMediationCallerSockets = null, terminalKeyLoader = null, conversationAssembly = null, execution = null, executionClient, memory, rooms, assets, updateCenter, backgroundSummary, directMessages = null
   let scheduleTurns = null, browser = null // declared here: the catch below closes it, and a const inside the try is out of its scope
@@ -601,7 +605,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   rooms = conversationServices.rooms
   const { selfTurns, seatTurns, roomMessenger } = conversationServices
   const commandRunner = seatRuntime ? request => runShellCommand(request, { seatProject: request.cwd }) : runShellCommand
-  processWaits = new ProcessWaitHost({ file: join(root, 'state/process-waits.json'), registry: bots, messenger, runCommand: commandRunner,
+  // Notices use the scheduler conversation context like BotScheduler's: members' sendmessage refuses a call without it (CONVERSATION_CONTEXT_REQUIRED).
+  const waitMessenger = conversationAssembly ? { sendmessage: input => conversationAssembly.run({ kind: 'scheduler' }, () => conversationAssembly.moduleOperations.withContext(options => messenger.sendmessage(input, options))) } : messenger
+  processWaits = new ProcessWaitHost({ file: join(root, 'state/process-waits.json'), registry: bots, messenger: waitMessenger, runCommand: commandRunner,
     runLattice: (...args) => scheduler.runLattice(...args), paused: () => aiControl.paused })
   // shortcut: wraps the public remove(); upgrade to a registry onBotRemoved hook when members adds one (the registry is Belorta's).
   const removeBot = bots.remove?.bind(bots)
@@ -688,7 +694,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   if (approvalsFactory && lattice) {
     approvalsModule = approvalsFactory({ root, exchangeMutex, prepareRelease: prepareApprovals,
       onEffect: createApprovalBoxExtensionEffects({ lattice, bots, credentials: usageAssembly?.credentials ?? null, decisions: approvalBoxPort, messenger,
-        secrets: usageAssembly && usage?.secretRequests?.watchLifecycle ? { requests: usage.secretRequests, capture: operation => usageAssembly.capture(operation, { kind: 'owner' }) } : null,
+        secrets: approvalBoxSecrets(usageAssembly, usage),
         runAs: (actor, send) => conversationAssembly ? conversationAssembly.run(actor, send) : send() }),
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
     approvals = createApprovalsFacade({ controller: approvalsModule, decisions: approvalBoxPort })
