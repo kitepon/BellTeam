@@ -3,6 +3,7 @@ import { createCdpSidecarDriver, createExternalChromeOpsDriver } from './drivers
 import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, sanitizeMirrorHtml } from './dom-mirror.mjs'
 import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
+import { createGoogleLogin } from './google-login.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
 
 // One profile for everyone: the Owner's logged-in one. Old modes stay accepted on the wire only.
@@ -19,6 +20,7 @@ export function createBrowserService({
   driverFactory = null,
   onHandoff = null,
   onSessionOpened = null,
+  googleAutoLogin = null, // parent-injected, internal only: () => {ok:true, username, password, totpCode} | {ok:false, outcome}
   webrtc = webrtcConfig(),
   allowInternalPreviewOrigin = null,
   now = () => Date.now(),
@@ -26,6 +28,11 @@ export function createBrowserService({
   const drivers = new Map() // driverKey -> Promise<driver>
   const sessions = new Map() // sessionId -> session
   let reaperTimer = null
+  const secretTargets = new Set() // tabs while credentials are typed: no DOM capture, screenshot or snapshot of them
+  const googleLogin = createGoogleLogin({ googleAutoLogin })
+  const noSecretCapture = targetId => {
+    if (secretTargets.has(targetId)) throw browserError('BROWSER_TARGET_SECRET_ENTRY', 409, 'Credentials are being entered in this tab')
+  }
 
   async function getDriver(engine, slot, externalTerminalId) {
     const key = engine === 'external' ? `external:${externalTerminalId || 'local'}` : `builtin:${slot}`
@@ -109,7 +116,7 @@ export function createBrowserService({
   async function sendFirstFrame(session) {
     const id = session.activeTargetId
     const seq = session.frameSeq
-    if (!id || typeof session.driver.screenshot !== 'function') return
+    if (!id || typeof session.driver.screenshot !== 'function' || secretTargets.has(id)) return
     try {
       const shot = await session.driver.screenshot(id, { quality: 80 })
       // Stale guard: mode/tab/screencast changed, or a real screencast frame already arrived.
@@ -184,6 +191,7 @@ export function createBrowserService({
       session.fallbackUrl = session.currentUrl
       return setMode(session, 'video', LOGIN_PAGE_REASON)
     }
+    if (secretTargets.has(targetId)) return
     session.domBusy = true
     try {
       const raw = await session.driver.domSnapshot(targetId)
@@ -457,6 +465,12 @@ export function createBrowserService({
     // browser-gemini-tab only (src/browser/gemini-tab.mjs): the owner-profile driver, and a Gemini tab shown to the Owner as an Owner session (ownerBotId null, so no Bot can name it).
     ownerProfileDriver: () => getDriver('builtin', 'owner'),
 
+    // Internal only (browser README "Google 自動再ログイン"): never on browser-mcp or the HTTP API. cdp is the tab-scoped handle.
+    async ensureGoogleLogin({ targetId, cdp }) {
+      secretTargets.add(targetId)
+      try { return await googleLogin({ cdp }) } finally { secretTargets.delete(targetId) }
+    },
+
     // Every call is a login request: a repeat for the same tab re-raises the handoff (new reason, state broadcast, owner notification) instead of returning silently.
     async adoptOwnerSession({ targetId, url, reason, botId = null }) {
       const driver = await getDriver('builtin', 'owner')
@@ -487,6 +501,7 @@ export function createBrowserService({
     async snapshot({ actorKind, botId = null, sessionId, maxInteractive, maxText }) {
       const session = requireSessionForActor(sessionId, { actorKind, botId })
       if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
+      noSecretCapture(session.activeTargetId)
       return session.driver.snapshot(session.activeTargetId, { maxInteractive, maxText })
     },
 
@@ -499,6 +514,7 @@ export function createBrowserService({
     async screenshot({ actorKind, botId = null, sessionId }) {
       const session = requireSessionForActor(sessionId, { actorKind, botId })
       if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
+      noSecretCapture(session.activeTargetId)
       return session.driver.screenshot(session.activeTargetId)
     },
 
