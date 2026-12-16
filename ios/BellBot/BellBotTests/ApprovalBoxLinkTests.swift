@@ -13,6 +13,15 @@ final class ApprovalBoxLinkTests: XCTestCase {
                            client: "claude-code", sessionLabel: "Macのレシート整理", via: "peer", status: status, answer: answer, cancelReason: nil, createdAt: created, updatedAt: created, version: 1, attachments: attachments)
     }
 
+    func testASecretCardKeepsItsModeAndNeverItsValue() {
+        var r = record("s1")
+        r.inputMode = "secret"
+        XCTAssertTrue(ApprovalDecision(record: r).isSecret)
+        XCTAssertFalse(ApprovalDecision(record: record("s2")).isSecret)
+        r = record("s3", status: "answered", answer: .init(optionId: nil, text: nil, answeredAt: Date(), secretSubmitted: true))
+        XCTAssertEqual(ApprovalDecision(record: r).answer?.secretSubmitted, true)
+    }
+
     func testEveryLinkStateHasItsGate() {
         XCTAssertEqual(ApprovalsModel.gate(of: .join), .join)
         XCTAssertEqual(ApprovalsModel.gate(of: .joining), .loading)

@@ -6,7 +6,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/kitepon/approval-box-apps.git",
       "state" : {
-        "revision" : "79d540e84a694dd01732a25c33af1d2380456c65"
+        "revision" : "caa95540ba98b5e478aa6456449d93ead5b66079"
       }
     },
     {
@@ -39,7 +39,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/kitepon/peer-channel",
       "state" : {
-        "revision" : "e3f7ee76950d81afbaee4bb1b5bff69d560b0a1f"
+        "revision" : "084b4496d934e997f38651c8060c908400852361"
       }
     },
     {
@@ -47,8 +47,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/livekit/webrtc-xcframework.git",
       "state" : {
-        "revision" : "b34647c69f8f048d5ed1df3ddcb478f346621653",
-        "version" : "150.7871.8"
+        "revision" : "0aeab84526aa1ab982ecf67378a3b4ef967b8fbe",
+        "version" : "150.7871.10"
       }
     }
   ],

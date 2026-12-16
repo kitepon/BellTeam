@@ -37,6 +37,7 @@ struct ApprovalAnswer: Decodable, Equatable {
     let text: String?
     let attachments: [ApprovalAttachment]
     let answeredAt: String?
+    var secretSubmitted: Bool? = nil
 }
 
 struct ApprovalAmended: Decodable, Equatable {
@@ -137,6 +138,9 @@ struct ApprovalDecision: Decodable, Equatable, Identifiable {
     let link: ApprovalLink?
     /// The link lookup answered 404 (nothing to link yet): the card says so instead of 「つなげています」. Nil/false = not looked up yet.
     var linkMissing: Bool?
+    /// Approval Box `input_mode`: "secret" draws a masked entry instead of options.
+    var inputMode: String? = nil
+    var isSecret: Bool { inputMode == "secret" }
 
     var isPending: Bool { status == "pending" }
     var isHeld: Bool { status == "held" }
@@ -171,6 +175,9 @@ enum ApprovalText {
     static var sendFailed: String { String(localized: "いまは送れませんでした。答えは残っています。少し待って、もう一度押してください。") }
     static var conflict: String { String(localized: "内容が直されました。もう一度確かめてください。") }
     static var closedElsewhere: String { String(localized: "別の端末ですでに答えられています。") }
+    static var secretSent: String { String(localized: "秘密情報を送りました。内容はこの端末に残していません。") }
+    static var secretCancelled: String { String(localized: "キャンセルしました。") }
+    static var secretUnknown: String { String(localized: "送れたか確かめられませんでした。決裁の状態を確かめて、必要なら入力し直してください。") }
     static var held: String { String(localized: "保留中です。戻すまで工程は待ちます") }
     static var heldExternal: String { String(localized: "保留中です") }
 
@@ -218,7 +225,7 @@ extension ApprovalDecision {
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let answer = r.answer.map {
-            ApprovalAnswer(optionId: $0.optionId, text: $0.text, attachments: [], answeredAt: iso.string(from: $0.answeredAt))
+            ApprovalAnswer(optionId: $0.optionId, text: $0.text, attachments: [], answeredAt: iso.string(from: $0.answeredAt), secretSubmitted: $0.secretSubmitted)
         }
         self.init(id: r.id, title: r.title, context: r.context,
                   options: r.options.map { ApprovalOption(id: $0.id, label: $0.label, recommended: $0.id == r.recommendation) },
@@ -230,7 +237,7 @@ extension ApprovalDecision {
                       ApprovalAttachment(id: $0.id, name: $0.name, contentType: $0.contentType, size: $0.size,
                                          sha256: $0.sha256 ?? "")
                   },
-                  origin: origin, requester: requester, link: link, linkMissing: linkMissing)
+                  origin: origin, requester: requester, link: link, linkMissing: linkMissing, inputMode: r.inputMode)
     }
 
     static func toolName(_ client: String) -> String {
@@ -408,6 +415,28 @@ final class ApprovalsModel: ObservableObject {
     /// Not resent on its own: a failed send leaves the choice for the person to press again.
     func answer(_ d: ApprovalDecision, optionId: String?, text: String?, files: [PendingFile] = []) async {
         await send(d) { await self.link.answer(d.id, optionId: optionId, text: text, files: files) } accepted: { nil }  // the sentence is drawn from the live decision (answered(_:)), not saved from this pre-answer one
+    }
+
+    /// The typed value arrives here only as an argument: it is sent once, never stored, logged or resent (an unknown result asks the person to look and type again).
+    func submitSecret(_ d: ApprovalDecision, secret: String) async {
+        await sendSecret(d, sent: ApprovalText.secretSent) { await self.link.submitSecret(d.id, secret: secret, version: d.version) }
+    }
+
+    func cancelSecret(_ d: ApprovalDecision) async {
+        await sendSecret(d, sent: ApprovalText.secretCancelled) { await self.link.cancelSecret(d.id, version: d.version) }
+    }
+
+    private func sendSecret(_ d: ApprovalDecision, sent: String, _ work: () async -> ApprovalWriteOutcome) async {
+        notes[d.id] = nil
+        sending.insert(d.id)
+        defer { sending.remove(d.id) }
+        switch await work() {
+        case .accepted: notes[d.id] = Note(text: sent, tone: .green)
+        case .draftKept: notes[d.id] = Note(text: ApprovalText.secretUnknown, tone: .orange)
+        case .closedElsewhere: notes[d.id] = Note(text: ApprovalText.closedElsewhere, tone: .violet)
+        case .stale: notes[d.id] = Note(text: ApprovalText.conflict, tone: .violet)
+        case .refused: notes[d.id] = Note(text: ApprovalText.sendFailed, tone: .orange)
+        }
     }
 
     func hold(_ d: ApprovalDecision, hold: Bool) async {
