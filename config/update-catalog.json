@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-16T10:38:25Z",
-  "expiresAt": "2026-12-23T10:38:25Z",
+  "publishedAt": "2026-12-16T12:53:45Z",
+  "expiresAt": "2026-12-23T12:53:45Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "3a848c1f1791d18342595d9b250a9a9a5bf9dca8",
-      "versionId": "sha256:05e60a6dc8be4ee3de7c80389c0239798cd0de2a13eb29972fa9d11a0a064b60",
+      "sourceCommit": "f9c8e7c762446272bb3af245eeed2823fd07d048",
+      "versionId": "sha256:ef63ecba2d7b780015627bf711c8670333923ca0ddbf7d69504b0f2f6abb56f0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:05e60a6dc8be4ee3de7c80389c0239798cd0de2a13eb29972fa9d11a0a064b60"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ef63ecba2d7b780015627bf711c8670333923ca0ddbf7d69504b0f2f6abb56f0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "自分宛ての記録の扱い、承認の段階の閉じ方、gemini-web 向けの催促文、lattice 0.131.0 を直し、Aiterm 0.70.176 の修正（Antigravity の上限フォールバック、起動拒否の理由、MacBook の SSH）を取り込みます。"
+        "Aiterm 0.70.177 を取り込み、Antigravity の席でモデルを切り替えたときの確認が通るようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "3a848c1f1791d18342595d9b250a9a9a5bf9dca8",
-      "versionId": "sha256:05e60a6dc8be4ee3de7c80389c0239798cd0de2a13eb29972fa9d11a0a064b60",
+      "sourceCommit": "f9c8e7c762446272bb3af245eeed2823fd07d048",
+      "versionId": "sha256:ef63ecba2d7b780015627bf711c8670333923ca0ddbf7d69504b0f2f6abb56f0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:05e60a6dc8be4ee3de7c80389c0239798cd0de2a13eb29972fa9d11a0a064b60"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ef63ecba2d7b780015627bf711c8670333923ca0ddbf7d69504b0f2f6abb56f0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "自分宛ての記録の扱い、承認の段階の閉じ方、gemini-web 向けの催促文、lattice 0.131.0 を直し、Aiterm 0.70.176 の修正（Antigravity の上限フォールバック、起動拒否の理由、MacBook の SSH）を取り込みます。"
+        "Aiterm 0.70.177 を取り込み、Antigravity の席でモデルを切り替えたときの確認が通るようにします。"
       ]
     },
     {
