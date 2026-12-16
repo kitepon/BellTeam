@@ -468,3 +468,15 @@ test('nudge tick asks approvals.openCards once for an Owner-lane task and a fail
   assert.deepEqual(asked, [{ tasks: [{ projectId: 'alpha', plan: 'p1', taskId: 't1' }] }])
   assert.equal(logs.some(line => line.startsWith('lattice-orphan-check')), false)
 })
+
+test('nudge: a gemini-web seat gets MCP-tool text without shell, request_decision or schedule; others keep the standard text', async () => {
+  const sent = {}, effect = async (method, params) => method === 'claude.load' ? { cap: 5, claude: [], working: [], geminiWeb: ['bot-a'] }
+    : method === 'turns.read' ? { turns: {} } : (sent[params.target] = params.message, { delivery: 'running' })
+  await nudgeSweep([{ projectId: 'alpha', cards: [card('t1', 'ready', 'bot-a'), card('t2', 'ready', 'bot-b')] }], { laneOf: laneResolver(members), log() {}, effect })
+  assert.match(sent['bot-a'], /lattice tool args \["todo","start","--plan","p1","--task","t1"\]/)
+  assert.doesNotMatch(sent['bot-a'], /request_decision|Approval Box|schedule|shell|`lattice todo/)
+  assert.match(sent['bot-b'], /request_decision/)
+  assert.match(sent['bot-b'], /`lattice todo start --plan p1 --task t2`/)
+  validateLatticeEffectResult('claude.load', { cap: 5, claude: [], working: [], geminiWeb: ['bot-a'] })
+  assert.throws(() => validateLatticeEffectResult('claude.load', { cap: 5, claude: [], working: [], geminiWeb: 'a' }), { code: 'LATTICE_IPC_INVALID' })
+})

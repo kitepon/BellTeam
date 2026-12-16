@@ -239,10 +239,12 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
     if (method === 'turns.read') return { turns: Object.fromEntries(await Promise.all(params.botIds.map(async id => [id, await turnOf(id)]))) }
     // Claude cap (README L15, Owner 2026-11-28): the Claude seats and how many work now, from BellTeam's own facts; the cap is LATTICE_CLAUDE_CAP (default 5).
     if (method === 'claude.load') {
-      const claude = (await bots.listForClient()).filter(item => item.harness === 'claude' && item.deleting !== true).map(item => text(item.id))
+      const roster = (await bots.listForClient()).filter(item => item.deleting !== true)
+      const claude = roster.filter(item => item.harness === 'claude').map(item => text(item.id))
+      const geminiWeb = roster.filter(item => item.harness === 'gemini-web').map(item => text(item.id))
       const states = await Promise.all(claude.map(turnOf))
       const cap = Number.parseInt(process.env.LATTICE_CLAUDE_CAP ?? '', 10)
-      return { cap: cap >= 1 ? cap : 5, claude, working: claude.filter((id, i) => states[i] === 'working') }
+      return { cap: cap >= 1 ? cap : 5, claude, geminiWeb, working: claude.filter((id, i) => states[i] === 'working') }
     }
     if (method === 'reminders.read') {
       if (!reminders) throw Object.assign(new Error('LATTICE_UNAVAILABLE'), { code: 'LATTICE_UNAVAILABLE', status: 503 })
