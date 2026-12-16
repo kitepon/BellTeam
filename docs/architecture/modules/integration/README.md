@@ -219,6 +219,7 @@ flowchart LR
 - I/O: the answer is the child's status object (no secret value), returned as is. A controller failure rejects with the child's error code; with no auth-mediation module (`AUTH_MEDIATION_UNAVAILABLE`) the closure rejects the same way. The browser module decides what a failure means (Owner handoff).
 - State owner: none in the parent. The port holds no state; the login state belongs to the browser profile (browser) and the credential to auth-mediation.
 - Failure impact: no retry in the parent. A missing or failing child leaves the browser on the existing Owner-handoff path.
+- gemini-web edge: the parent also passes `ensureGoogleLogin: input => browser.ensureGoogleLogin(input)` in the `browser` argument of `createGeminiTab` (late-bound like the other two calls, because the browser service is built after the seat). Without it `geminiTab.ensureGoogleLogin` answers `credentials_unavailable` and the Owner handoff stays.
 - Protection: the credential path must not become a seat tool. `browserLogin` is not on the facade object that the MCP tools, caller sockets and relay receive, so no seat, socket or HTTP path can call it; `test/auth-mediation-browser-login-wiring.test.mjs` pins this.
 
 ## 席のMCPのセッションと道具一覧の更新（C5）
