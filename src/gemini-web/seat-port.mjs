@@ -10,10 +10,10 @@ const NOTICE = 'Geminiにログインしていません。右ペインのブラ�
 export function createGeminiWebSeatPort({ driver, instructions, requestLogin = async () => ({ ok: true }), waitLogin = null, ensureGoogleLogin = null }) {
   // gw41: one auto re-login try per logout event (the Owner profile is one). The mark clears when a result shows the login works, so a failed try is never repeated by the next turn.
   let tried = false
-  const autoLogin = async () => {
+  const autoLogin = async botId => {
     if (!ensureGoogleLogin || tried) return false
     tried = true
-    try { return (await ensureGoogleLogin())?.ok === true } catch { return false }
+    try { return (await ensureGoogleLogin({ botId }))?.ok === true } catch { return false }
   }
   const login = new Map() // botId -> true while the Owner has to log in
   const listeners = new Set()
@@ -36,7 +36,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
         const attached = await Promise.all(images.map(async path => (await readFile(path)).toString('base64')))
         const go = () => driver.run({ botId, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) })
         let result = await go()
-        if (result.state === 'awaiting_login' && await autoLogin()) result = await go()
+        if (result.state === 'awaiting_login' && await autoLogin(botId)) result = await go()
         if (result.state !== 'awaiting_login') tried = false
         if (result.state === 'stopped') throw fail('ABORT_ERR')
         if (result.state === 'awaiting_login') { set(botId, true); await requestLogin({ botId }); waitLogin?.(botId).then(() => set(botId, false), () => set(botId, false)); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
@@ -48,7 +48,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     // The Owner profile is one, so the list is read in a reserved tab whatever botId is given (none from the catalog).
     async listModels() {
       let result = await driver.listModels()
-      if (result.state === 'awaiting_login' && await autoLogin()) result = await driver.listModels()
+      if (result.state === 'awaiting_login' && await autoLogin('gemini-web-models')) result = await driver.listModels()
       if (result.state !== 'awaiting_login') tried = false
       if (result.state === 'awaiting_login') { await requestLogin({ botId: 'gemini-web-models' }); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
       return { models: result.models.map(({ id, label, efforts }) => ({ id, label, efforts })) }

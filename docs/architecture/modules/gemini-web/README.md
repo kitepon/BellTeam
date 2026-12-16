@@ -169,7 +169,7 @@ stateDiagram-v2
 ```
 
 - **ログイン切れ（`GEMINI_WEB_AUTH_REQUIRED`）**：turn を止めて捨てない。`cli-not-installed.md` と同じ「待つ・知らせる・続ける」にする。
-  0. **自動の再ログイン（gw41、オーナー承認 Option A）**：席の入口は任意の `ensureGoogleLogin(): Promise<{ ok, reason }>`（`browser-gemini-tab` が渡す。無ければ使わない）を受ける。`run` / `listModels` が `awaiting_login` になったら、オーナーへ渡す前に **ログイン切れ 1 回につき最大 1 回だけ** `ensureGoogleLogin()` を呼ぶ（ループしない）。`ok: true` なら同じ turn をもう一度開き直して続ける（`GEMINI_WEB_AUTH_REQUIRED` も配達失敗も出ない）。`ok: false`（`totp_required` / `captcha_or_human_required` / `credentials_unavailable` / `failed`）、例外、または関数が無いときは、下の 1. へ進む。試行済みの印は、ログインが通った（`awaiting_login` でない結果が出た、または `loginDone`）ときに消えるので、失敗したあとの turn が Google へ繰り返し試すことはない。
+  0. **自動の再ログイン（gw41、オーナー承認 Option A）**：席の入口は任意の `ensureGoogleLogin({ botId }): Promise<{ ok, reason }>`（`browser-gemini-tab` が渡す。`botId` はその席の ID で、`listModels` では `gemini-web-models`。成功の理由は `logged_in` / `already_signed_in`、それ以外は `ok: false`。無ければ使わない）を受ける。`run` / `listModels` が `awaiting_login` になったら、オーナーへ渡す前に **ログイン切れ 1 回につき最大 1 回だけ** `ensureGoogleLogin()` を呼ぶ（ループしない）。`ok: true` なら同じ turn をもう一度開き直して続ける（`GEMINI_WEB_AUTH_REQUIRED` も配達失敗も出ない）。`ok: false`（`totp_required` / `captcha_or_human_required` / `credentials_unavailable` / `failed`）、例外、または関数が無いときは、下の 1. へ進む。試行済みの印は、ログインが通った（`awaiting_login` でない結果が出た、または `loginDone`）ときに消えるので、失敗したあとの turn が Google へ繰り返し試すことはない。
   1. gemini-web は `ready()` を `{ state: 'login_required', notice }` にし、`requestOwnerLogin({botId})` でオーナーへ右ペインを開く。
   2. execution は N2 と同じく `BOT_AWAITING_USER`（reason `GEMINI_WEB_LOGIN`）で turn を永続レシートに残す。
   3. オーナーがログインすると、ドライバがタブの URL 変化を見て `watch` を `ready` で発火し、execution が既存の queue edge で turn を流し直す。待ち続ける期限は設けない。
