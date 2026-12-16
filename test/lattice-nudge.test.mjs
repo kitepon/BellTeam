@@ -275,7 +275,7 @@ test('nudge a509: a child answers the ticks of its first 3 minutes with the empt
   assert.doesNotThrow(() => validateLatticeResult('nudge', empty), 'the empty result is a valid nudge result')
   clock.now = 1_000_000 + 180_000
   assert.deepEqual(await core.nudge({ projectIds: [] }, effect), empty)
-  assert.deepEqual(calls, [], 'a tick with all charts OFF does no work')
+  assert.deepEqual(calls, ['schedules.read'], 'a tick with all charts OFF only reads the process waits (README L30), nothing else')
   await core.nudge({ projectIds: ['alpha', 'beta'] }, effect).catch(() => {})
   assert.ok(calls.length > 0, 'at 3 minutes the sweep starts (it reaches for the CLI)')
 })
@@ -434,7 +434,7 @@ test('core.nudge fresh(): keeps an audit_pending phase still open and drops one 
     }
     const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
     const effect = async (method, params) => method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
-      : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : (sent.push(params), { delivery: 'running' })
+      : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : method === 'schedules.read' ? { schedules: [] } : (sent.push(params), { delivery: 'running' })
     const out = await core.nudge({ projectIds: ['alpha'] }, effect)
     return { out, sent }
   }

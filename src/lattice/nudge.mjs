@@ -54,13 +54,31 @@ const lineOf = (card, reassign, entry, web) => entry?.news ? newsLine(entry, web
 // ONE message per Bot per tick (Owner; Epinel gate): each part's head once, then a header per chart and its task lines, within LIMIT.
 // Lines that do not fit are left out and counted in the last line, so the Bot still gets exactly one prompt.
 const more = n => `\n... and ${n} more of your tasks are in progress or can start: see \`lattice status\` on each chart.`
+// Process waits that need a decision (README L30): the process was NOT stopped and the connection stays open, so this is never a "can start" text. Every name in it is an MCP tool, so the web text is the same.
+// Starts with "Lattice: you are not running" so the sweep launch gate (SWEEP_PROMPT) applies to it too.
+const WAIT_HEAD = 'Lattice: you are not running, and a background process you started with start_process_wait is still running past its check time and needs your decision. It was NOT stopped. Its Lattice connection stays open, so the connected task is not startable.\n'
+const WAIT_TAIL = '\nDecide now: extend_process_wait {id, checkAfterMinutes} to keep waiting, or cancel_process_wait {id} to stop it; list_process_waits shows the output tail.'
+const WAIT_ROOM = 1500
+const waitLine = ({ wait }) => `- ${wait.id} 「${String(wait.name).slice(0, 80)}」: lease ${wait.leaseCount}, running ${wait.elapsedSec}s, connected to ${wait.connect.project}/${wait.connect.plan}/${wait.connect.task}`
+// A schedules.read row -> a nudge entry; elapsed seconds are renewed by every re-read.
+export const processWaitEntry = (row, nowMs) => ({ projectId: row.connect.project, wait: { id: row.id, name: row.name, leaseCount: row.leaseCount, ownerId: row.ownerId, connect: row.connect,
+  elapsedSec: Math.max(0, Math.round((nowMs - Date.parse(row.startedAt)) / 1000)) || 0 } })
 export function nudgeMessage(entries, web = false) {
+  const waits = entries.filter(entry => entry.wait)
+  if (!waits.length) return taskMessage(entries, web, LIMIT)
+  let text = WAIT_HEAD, room = WAIT_ROOM - WAIT_HEAD.length - WAIT_TAIL.length, left = 0
+  for (const entry of waits) { const piece = waitLine(entry); if (left || piece.length + 1 > room) { left++; continue } room -= piece.length + 1; text += piece + '\n' }
+  text = text.trimEnd() + (left ? `\n... and ${left} more process waits: call list_process_waits.` : '') + WAIT_TAIL
+  const rest = entries.filter(entry => !entry.wait)
+  return rest.length ? text + '\n\n' + taskMessage(rest, web, LIMIT - text.length - 2) : text
+}
+function taskMessage(entries, web, limit) {
   const own = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase)
   const other = entries.filter(entry => entry.reassign)
   const audits = entries.filter(entry => entry.auditPhase)
   const told = entries.filter(entry => entry.news)
   const sections = [[web ? HEAD_WEB : HEAD, own], [web ? REASSIGN_WEB : REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
-  let room = LIMIT - more(entries.length).length - sections.map(([head]) => head).join('\n\n').length
+  let room = limit - more(entries.length).length - sections.map(([head]) => head).join('\n\n').length
   let text = '', left = 0
   for (const [head, part] of sections) {
     text += (text ? '\n\n' : '') + head
@@ -85,7 +103,7 @@ export function nudgeMessage(entries, web = false) {
 // `promptedAt`: when each Bot was last prompted (fairness among Claude seats under the cap; shortcut: per child generation, a restart forgets it).
 // `again`: per Bot {sig, count, at} of its last accepted prompt; unchanged cards are re-prompted after 1, 5, 15 min (Owner-approved 2026-11-28; shortcut: per child generation).
 export const AGAIN_MIN = [1, 5, 15]
-export async function nudgeSweep(charts, { laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries }) {
+export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
   let recordDirty = false
@@ -124,6 +142,12 @@ export async function nudgeSweep(charts, { laneOf, log, effect, warned = new Map
     // A key whose entry left a verified read of its chart is deleted (the record stays as small as the open connections).
     if (verified) for (const key of Object.keys(record)) if (key.startsWith(`${projectId}/`) && !seen.has(key)) { delete record[key]; recordDirty = true }
   }
+  // Process waits that need a decision go to their owner only (README L30, spec R3), never to the connected task's lane Bot or the chart creator.
+  for (const entry of waits) {
+    const bot = laneOf(entry.wait.ownerId)
+    if (!bot || bot === 'owner') { log(`lattice-nudge-lane ${entry.wait.id} no-owner`); continue }
+    lanes.set(bot, [...lanes.get(bot) ?? [], entry])
+  }
   for (const key of warned.keys()) if (!current.has(key)) warned.delete(key)
   for (const projectId of orphans) log(`lattice-nudge-lane ${projectId} no-creator`)
   for (const bot of again.keys()) if (!lanes.has(bot)) again.delete(bot) // nothing to prompt it with: forgotten, so a new card starts at 1 min
@@ -142,7 +166,7 @@ export async function nudgeSweep(charts, { laneOf, log, effect, warned = new Map
   let capped = 0
   for (const [bot, entries] of order) {
     if (turns[bot] === 'working') { skip(bot, 'working-batch'); continue }
-    const sig = entries.map(entry => entry.auditPhase
+    const sig = entries.map(entry => entry.wait ? `pw:${entry.wait.id}/${entry.wait.leaseCount}` : entry.auditPhase
       ? `${entry.projectId}/${entry.auditPhase.plan}/${entry.auditPhase.phaseId}/${entry.auditPhase.status}/${entry.auditPhase.auditRequired ? 'ar' : 'a'}`
       : `${entry.projectId}/${entry.card.plan}/${entry.card.taskId}/${entry.card.state}/${entry.newsKey ?? ''}/${entry.reassign ? 'r' : ''}`).sort().join('\n'), last = again.get(bot)
     if (last?.sig === sig && clock() - last.at < AGAIN_MIN[Math.min(last.count - 1, AGAIN_MIN.length - 1)] * 60_000 - 5000) { skip(bot, 'again-window'); continue }
