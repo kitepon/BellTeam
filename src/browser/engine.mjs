@@ -5,10 +5,9 @@ import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
 
-export function profileSlotKey(profileMode, botId) {
-  if (profileMode === 'owner') return 'owner'
-  if (profileMode === 'per_bot') return `bot-${botId || 'owner'}`
-  return 'shared'
+// One profile for everyone: the Owner's logged-in one. Old modes stay accepted on the wire only.
+export function profileSlotKey() {
+  return 'owner'
 }
 
 export function createBrowserService({

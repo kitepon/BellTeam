@@ -135,7 +135,7 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
   const authHeaders = { authorization: 'Bearer owner-token', 'content-type': 'application/json' }
   const initCfg = await (await fetch(`${base}/api/settings/browser`, { headers: authHeaders })).json()
   assert.equal(initCfg.browser.settings.engine, 'builtin')
-  assert.equal(initCfg.browser.settings.profileMode, 'shared')
+  assert.equal(initCfg.browser.settings.profileMode, 'owner')
 
   const overrideRes = await fetch(`${base}/api/bots/bot-beta/browser`, {
     method: 'PATCH',
@@ -143,7 +143,8 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
     body: JSON.stringify({ profileMode: 'per_bot' }),
   })
   assert.equal(overrideRes.status, 200)
-  assert.equal((await overrideRes.json()).effective.profileMode, 'per_bot')
+  // legacy per_bot is accepted on the wire but resolves to the one unified profile
+  assert.equal((await overrideRes.json()).effective.profileMode, 'owner')
 
   // 2. Seat MCP: bot-alpha opens shared session; bot-beta MUST NOT access bot-alpha's session
   const alphaOpen = await callBellTeamTool({
@@ -153,7 +154,8 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
     registry: bots,
     browser: () => browser,
   })
-  assert.equal(alphaOpen.profileMode, 'shared')
+  assert.equal(alphaOpen.profileMode, 'owner')
+  assert.equal(alphaOpen.profileSlot, 'owner')
 
   await assert.rejects(
     callBellTeamTool({
@@ -193,7 +195,7 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
   assert.ok(received.some(m => m.type === 'state' && m.activeTargetId === alphaOpen.activeTargetId))
 
   // 5. Option A OAuth popup auto-follow & auto-return on close + live insertText input!
-  const sharedDriver = driversBySlot.get('builtin:shared')
+  const sharedDriver = driversBySlot.get('builtin:owner')
   const popupId = sharedDriver.emitPopup(alphaOpen.activeTargetId, 'https://accounts.google.com/o/oauth2/v2/auth')
   await new Promise(r => setTimeout(r, 60))
   const popupState = received.filter(m => m.type === 'state').at(-1)
