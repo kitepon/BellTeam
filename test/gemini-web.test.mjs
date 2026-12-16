@@ -605,6 +605,28 @@ test('gw30: a connector consent card ends the wait at once with GEMINI_WEB_CONNE
   await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /lattice/u.test(err.message))
   assert.ok(seen.find(e => e.includes('const input')).includes("execCommand('selectAll')"))
 })
+test('gw40: a consent card already on the page before the send never trips GEMINI_WEB_CONNECTOR_CONSENT; one that appears after the send does', async () => {
+  const { runInNewContext } = await import('node:vm')
+  const { CONSENT_OF } = await import('../src/gemini-web/gemini-page.mjs')
+  const btn = (text, width = 50) => { const a = new Map(); return { innerText: text, parentElement: { parentElement: { innerText: 'Gemini に lattice の使用を許可しますか？' } }, hasAttribute: k => a.has(k), setAttribute: (k, v) => a.set(k, v), getBoundingClientRect: () => ({ width }) } }
+  const old = [btn('許可しない'), btn('今回のみ許可'), btn('常に許可')]
+  const buttons = [...old]
+  const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { input.innerText = 'x'; return true } }
+  const sandbox = { document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '' },
+    querySelectorAll: s => (s === 'button' ? buttons : s.includes('send-button') ? [{ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
+    querySelector: s => (s.includes('ql-editor') ? input : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
+  const cdp = { send: async (m, p) => (m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {}) }
+  const page = createGeminiPage({ cdp })
+  const consent = () => runInNewContext(CONSENT_OF, sandbox)
+  assert.match(consent(), /許可/u, 'before the send the old card is visible')
+  await page.send('hello').catch(() => {}) // the fake composer never empties: the submit check may fail after the marking, which is all this test needs
+  assert.ok(old.slice(1).every(b => b.hasAttribute('data-bt-seen')), 'send marks the allow buttons already there')
+  assert.equal(consent(), '', 'the old card is ignored')
+  buttons.push(btn('今回のみ許可'), btn('常に許可'))
+  assert.match(consent(), /lattice/u, 'a card that appears after the send is detected')
+  buttons.splice(0, buttons.length, btn('常に許可', 0))
+  assert.equal(consent(), '', 'a hidden button is no card')
+})
 test('gw22: busy counts aria-busy of a slow model, not only the stop button, and never the permanent .processing-state-visible class', async () => {
   const seen = []
   await awaitPage([{ count: 1, text: 'ok', busy: false, href: 'h' }], {}, seen).awaitReply()
