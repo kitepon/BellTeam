@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-16T17:16:17Z",
-  "expiresAt": "2026-12-23T17:16:17Z",
+  "publishedAt": "2026-12-16T18:18:41Z",
+  "expiresAt": "2026-12-23T18:18:41Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "bfbbe7605547615ff12c97a3a5765419fb2a9fd6",
-      "versionId": "54e7ac64a763697712b7ce267ad819ad45d9925498cb6a1f7494b85e7b02b06f",
+      "sourceCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc",
+      "versionId": "c75202410faf727c7b79e15e6f7af26ce3db7b8c4b95f7a2d271d2c063202dae",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T170656Z/members-bfbbe7605547615ff12c97a3a5765419fb2a9fd6-linux-amd64.tar.gz",
-          "bytes": 5331310,
-          "sha256": "54e7ac64a763697712b7ce267ad819ad45d9925498cb6a1f7494b85e7b02b06f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T181756Z/members-dfe19a5c6056d81c10d4a5369e055459aaaa09dc-linux-amd64.tar.gz",
+          "bytes": 5331351,
+          "sha256": "c75202410faf727c7b79e15e6f7af26ce3db7b8c4b95f7a2d271d2c063202dae"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T170656Z/members-bfbbe7605547615ff12c97a3a5765419fb2a9fd6-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10849,
-          "sha256": "83b69b5500bf071efae841746f60881411d28fc2efb0e94af38ee280a40883d1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T181756Z/members-dfe19a5c6056d81c10d4a5369e055459aaaa09dc-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10739,
+          "sha256": "92152b04ce760726d4257bf5f65d676460b6ad9c938659fc40054c5de6c5ca8e"
         },
-        "signerCommit": "bfbbe7605547615ff12c97a3a5765419fb2a9fd6"
+        "signerCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "予定の自己削除の通知抑制と、Owner 席の橋を支える会員側の配線を加えます。"
+        "予定の自己削除の通知抑制を、会員側の削除要求（removedBy）まで通し、Owner 席の橋を支える会員側の配線を加えます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "bfbbe7605547615ff12c97a3a5765419fb2a9fd6",
-      "versionId": "43aae5e4800f04c5e6c085ad971585bd49c62720c2068a62d55edb0a53b7421f",
+      "sourceCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc",
+      "versionId": "f261518cc41c3b48b99bac6b33e30dfe6537d96bce4925e5e28d78841e49ba06",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T170656Z/members-bfbbe7605547615ff12c97a3a5765419fb2a9fd6-linux-arm64.tar.gz",
-          "bytes": 5331310,
-          "sha256": "43aae5e4800f04c5e6c085ad971585bd49c62720c2068a62d55edb0a53b7421f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T181756Z/members-dfe19a5c6056d81c10d4a5369e055459aaaa09dc-linux-arm64.tar.gz",
+          "bytes": 5331352,
+          "sha256": "f261518cc41c3b48b99bac6b33e30dfe6537d96bce4925e5e28d78841e49ba06"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T170656Z/members-bfbbe7605547615ff12c97a3a5765419fb2a9fd6-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10900,
-          "sha256": "be92262684f477f6677818680df8d57067ce5fd3986d94d68d43c6a55a575f74"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T181756Z/members-dfe19a5c6056d81c10d4a5369e055459aaaa09dc-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10943,
+          "sha256": "5a7c7282d228405af872c2aa1d9407dcce561d5c6fc2915854e66ff5ccda12a5"
         },
-        "signerCommit": "bfbbe7605547615ff12c97a3a5765419fb2a9fd6"
+        "signerCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "予定の自己削除の通知抑制と、Owner 席の橋を支える会員側の配線を加えます。"
+        "予定の自己削除の通知抑制を、会員側の削除要求（removedBy）まで通し、Owner 席の橋を支える会員側の配線を加えます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "bfbbe7605547615ff12c97a3a5765419fb2a9fd6",
-      "versionId": "sha256:19a72c1f6eab1073a974961525002a69f9b93f28a8a164feb298fd04dac84913",
+      "sourceCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc",
+      "versionId": "sha256:b9cdb483034b5ef21d45ac19a2b3ad77144ecd7c83a219b9f2768889df65231d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:19a72c1f6eab1073a974961525002a69f9b93f28a8a164feb298fd04dac84913"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b9cdb483034b5ef21d45ac19a2b3ad77144ecd7c83a219b9f2768889df65231d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Owner 席の MCP 橋、予定の自己削除の読み取り、gemini-web の席ごとの識別と同意カードの早期失敗、Lattice 0.131.1 を取り込みます。"
+        "Owner 席の MCP 橋、予定の自己削除の読み取りと削除要求への removedBy の伝達、gemini-web の席ごとの識別と同意カードの早期失敗、Lattice 0.131.1 を取り込みます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "bfbbe7605547615ff12c97a3a5765419fb2a9fd6",
-      "versionId": "sha256:19a72c1f6eab1073a974961525002a69f9b93f28a8a164feb298fd04dac84913",
+      "sourceCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc",
+      "versionId": "sha256:b9cdb483034b5ef21d45ac19a2b3ad77144ecd7c83a219b9f2768889df65231d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:19a72c1f6eab1073a974961525002a69f9b93f28a8a164feb298fd04dac84913"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b9cdb483034b5ef21d45ac19a2b3ad77144ecd7c83a219b9f2768889df65231d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Owner 席の MCP 橋、予定の自己削除の読み取り、gemini-web の席ごとの識別と同意カードの早期失敗、Lattice 0.131.1 を取り込みます。"
+        "Owner 席の MCP 橋、予定の自己削除の読み取りと削除要求への removedBy の伝達、gemini-web の席ごとの識別と同意カードの早期失敗、Lattice 0.131.1 を取り込みます。"
       ]
     },
     {
