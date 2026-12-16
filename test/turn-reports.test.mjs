@@ -57,6 +57,11 @@ test('ターンの間にオーナーの画面へ出たものと、メンバー�
   })
 })
 
+test('自分宛ての記録（Approval Boxの通知など）はメンバーへ送ったものに数えない', () => {
+  const view = turnView([dm('2026-09-30T23:07:50Z', 'bot-d', 'bot-d', '承認の通知')], { botId: 'bot-d', ...window })
+  assert.deepEqual(view.memberMessages, [])
+})
+
 test('メンバーへ送った要点がオーナーへの言葉に無ければ、そのBotへ報告を頼む', async () => {
   const judged = []
   const { service, notified, appended } = reports({ records: driley, judge: async input => { judged.push(input); return { outcome: 0.18, substance: 0.41 } } })
