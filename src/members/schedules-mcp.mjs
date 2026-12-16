@@ -74,7 +74,7 @@ export const scheduleToolHandlers = {
   },
   async remove_schedule({ registry, from, args, fork }) {
     assertScheduleCaller({ registry, from, args, fork })
-    await registry.removeSchedule(args.botId ?? from, args.id)
+    await registry.removeSchedule(args.botId ?? from, args.id, { removedBy: from })
     return { removed: args.id }
   },
 }

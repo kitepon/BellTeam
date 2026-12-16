@@ -48,7 +48,7 @@ export function createScheduleApi({ bots, rooms, scheduler }) {
         return json(response, 200, { schedule })
       }
       if (request.method === 'DELETE' && scheduleId) {
-        await bots.removeSchedule(botId, decodeURIComponent(scheduleId))
+        await bots.removeSchedule(botId, decodeURIComponent(scheduleId), { removedBy: 'owner' })
         response.writeHead(204)
         return response.end()
       }

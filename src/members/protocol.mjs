@@ -141,7 +141,7 @@ const effects = {
   'project.appendInstructions': value => object(value, { ...projectId, text: body }),
   'global.writeInstructions': value => object(value, { body }),
   'project.composeInstructions': value => object(value, { ...projectId, body }),
-  'schedules.connectionRemoved': value => object(value, { botId: id, schedule: value => object(value, { id: text, name: text, command: text, connect: value => { if (!validConnect(value)) fail() } }, ['id', 'connect']) }),
+  'schedules.connectionRemoved': value => object(value, { botId: id, schedule: value => object(value, { id: text, name: text, command: text, connect: value => { if (!validConnect(value)) fail() } }, ['id', 'connect']), removedBy: text }, ['botId', 'schedule']),
   'project.docs.list': value => object(value, projectId),
   'project.docs.read': value => object(value, { ...projectId, path: docPath }),
   'project.docs.write': value => object(value, { ...projectId, path: docPath, content: docContent }),
