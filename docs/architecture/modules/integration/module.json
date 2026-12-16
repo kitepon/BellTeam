@@ -140,6 +140,10 @@
     {
       "module": "runtime",
       "port": "process-wait-host"
+    },
+    {
+      "module": "auth-mediation",
+      "port": "browser-login (parent-only: browserLogin.acquire, status only)"
     }
   ],
   "source": [
@@ -411,6 +415,7 @@
     "test/usage-assembly.test.mjs",
     "test/web-gateway-control.test.mjs",
     "test/work-graph-facade.test.mjs",
-    "test/write-request-log.test.mjs"
+    "test/write-request-log.test.mjs",
+    "test/auth-mediation-browser-login-wiring.test.mjs"
   ]
 }
