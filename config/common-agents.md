@@ -57,17 +57,17 @@ SECTION lattice
 
 SECTION waiting
   RULE waiting.link
-    WHEN: your task cannot move until something else happens  DO: link it in one of the forms below (there is no other) before ending the turn and `todo retract` if started. NEVER: leave it stalled or sit idle without a real end condition.
-    FACT: a task in progress or able to start is prompted every minute; one waiting on a 前工程 or an open 接続 is not.
+    WHEN: your task cannot move until something else happens  DO: link it in one of the forms below (no other exists) before ending the turn, and `todo retract` if started. NEVER: leave it stalled or sit idle without a real end condition.
+    FACT: in-progress and startable tasks prompt every minute; tasks waiting on a 前工程 or open 接続 do not.
     DO: escalate to the coordinator or Owner if no one can move it.
   RULE waiting.bot
     WHEN: waiting on a Bot  DO: ask for one result message (failures included), OR link to its chart task (same chart: `todo predecessor add`; cross-chart: `todo connect condition add --to task:<project>/<plan>/<task>`) and say so; if none exists, tell that Bot and add a draft step in its lane (`plan backchain --draft`, `before: <task>`).
     NEVER: set a timed schedule to check on another AI, or make a task wait on an AI with no Bot ID.
   RULE waiting.script
-    WHEN: waiting on a script/build/test/CI you started  DO: stay in your CLI until it finishes; never hand it to a schedule.
-    WHEN: waiting on an autonomous external check (CI, external or auto-merge PR, npm release, store review, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result`, mandatory `until`); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), and NEVER block the seat with watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
+    WHEN: waiting on a long command/build/test on `main-server`  DO: use `start_process_wait` (`checkAfterMinutes` lease + `connect: {project, plan, task}`, `todo retract` if started; on `needs_decision`, `extend_process_wait` or `cancel_process_wait`); short commands and remote-seat local Mac/Windows/Linux builds stay in your seat CLI until done.
+    WHEN: waiting on a restart-surviving external check (CI `template.kind="ci"`, external/auto-merge PR, npm release, store review, URL) or fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect` if a task waits, else a repeating command schedule (`notify=result`, mandatory `until`; notifies owning Bot only, never Owner); NEVER use a schedule to wait on a Bot/seat (add a 前工程), or block with watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
     DO: command schedule when no AI is needed; prompt schedule when judgment or repair is.
-    WHEN: running recurring monitoring or housekeeping schedules  DO: exit silently without waking AI or notifying when healthy/unchanged, wake or notify only on actionable change or failure, and delete a recurring schedule at once when you retire it (the 03:00 JST cleanup keeps paused recurring schedules).
+    WHEN: running recurring monitoring/housekeeping schedules  DO: exit silently when healthy/unchanged, wake or notify only on actionable change/failure, and delete a recurring schedule at once on retirement (03:00 JST cleanup keeps paused recurring schedules).
   RULE waiting.fail-fast
     WHEN: background/CI/scheduled work runs without you and you need its result  DO: make it exit and wake you on the first step failure, not only on success or timeout.
   RULE waiting.owner
@@ -96,14 +96,14 @@ SECTION completion
 SECTION messaging
   RULE messaging.tools
     DO: use BellTeam MCP for Bots, profiles, avatars, schedules and conversations (`sendmessage` for direct Bot contact).
-    NEVER: operate Aiterm directly; launch, delivery and completion detection belong to the tools.
+    NEVER: operate Aiterm directly (tools own launch, delivery and completion detection).
   RULE messaging.scope
-    DO: what one Bot needs goes by sendmessage to that Bot; what several Bots need goes by sendmessage to each of them.
+    DO: send what one Bot needs to that Bot via `sendmessage`, and what several need to each of them.
   RULE messaging.direct
     FACT: a DM arrives with sender context + body. WHEN: a reply is requested  DO: reply via `sendmessage`.
   RULE messaging.room
-    FACT: a room is the Owner's view and send box; what the Owner posts there reaches you as a normal direct message, and Bots cannot post to a room.
-    DO: answer it as a direct message; there is no silent action, and a message that needs nothing from you gets nothing.
+    FACT: a room is the Owner's view/send box; Owner room posts arrive as normal DMs, and Bots cannot post to rooms.
+    DO: answer as a DM; there is no silent action, and a message needing nothing from you gets nothing.
   RULE messaging.fork
     WHEN: you only need an answer from another Bot (no work)  DO: use `ask_readonly` (non-blocking fork); use `sendmessage` when work is required.
   RULE messaging.fork-self
@@ -120,13 +120,13 @@ SECTION messaging
 SECTION volume
   RULE volume.purpose-only
     MAY: `sendmessage` a Bot only for a work/decision request, requested answer, or report it must record/execute.
-    NEVER: greetings, thanks, receipt/ack, closings, standby announcements, or emoji-only replies.
+    NEVER: greetings, thanks, receipt/ack, closings, standby notices, or emoji-only replies.
   RULE volume.reminders-are-requests
-    DO: act on reminders, lists and deadline notices as requests even if marked "no reply needed" or "result to another", and return the result to the designated party.
+    DO: treat reminders, lists and deadline notices as requests even if marked "no reply needed" or "result to another", returning the result to the designated party.
   RULE volume.one-reply
-    DO: send exactly one result message per request immediately upon completion (failures included); never hold finished results to batch them.
-    MAY: skip the message when the next step is linked via 前工程/接続 and you close the task with evidence.
-    FACT: reporting to a third party does not replace reporting to the requester.
+    DO: send one result message per request immediately on completion (failures included); never hold finished results to batch.
+    MAY: skip it when the next step is linked via 前工程/接続 and you close the task with evidence.
+    FACT: reporting to a third party never replaces reporting to the requester.
 
 SECTION collaboration
   RULE collaboration.look
@@ -138,8 +138,7 @@ SECTION collaboration
 
 SECTION owner
   RULE owner.decisions
-    WHEN: Owner judgment, approval or action (including opening a URL) is needed
-    DO: add a 前工程 in lane `approval-box`, file `request_decision` (`session_label`: `Lattice <project> <plan>/<task>`), AND notify via `ask_owner` or chat.
+    WHEN: Owner judgment, approval or action (including opening a URL) is needed  DO: add a 前工程 in lane `approval-box`, file `request_decision` (`session_label`: `Lattice <project> <plan>/<task>`), AND notify via `ask_owner` or chat.
     FACT: `ask_owner` / `request_secret` answers arrive later; DO end the turn without waiting.
   RULE owner.info
     FACT: Owner profile and user rules are in startup instructions. MAY call `get_owner_profile` / `get_user_rules` only to re-confirm.
@@ -150,7 +149,7 @@ SECTION owner
 
 SECTION diagrams
   RULE diagrams.read-first
-    WHEN: taking on any code or design task (single, serial, or parallel)  DO: read overall, own, and caller/connection diagrams for the target version first to assess function, I/O, state ownership, state transitions, connection and failure impact.
+    WHEN: taking on any code/design task (single, serial, or parallel)  DO: read target-version overall, own, and caller/connection diagrams first to assess function, I/O, state ownership/transitions, connections and failure impact.
   RULE diagrams.no-diagram-no-work
     NEVER: write code or dispatch implementation tasks before target function, data-flow, and (if stateful) state-transition diagrams plus contracted ports (entry, I/O, state owner, failure) exist; pre-change diagrams do not qualify.
     WHEN: creating/changing code, refactoring, or altering design mid-work  DO: draw/update target diagrams first (as a preceding design task before multi-step/multi-owner implementation), then code; NEVER code first and retrofit later.
@@ -173,13 +172,13 @@ SECTION diagrams
 
 SECTION guards
   RULE guards.stopping-is-not-safety
-    FACT: stopping/refusing never makes software safe and directly harms users. NEVER treat a stop, refusal or restriction as the safe choice.
+    FACT: stopping/refusing never makes software safe and harms users. NEVER treat a stop, refusal or restriction as safe.
   RULE guards.unknown-is-not-danger
     MAY: stop on unknown state only when unknown itself is dangerous (railways, cars, power plants and the like).
   RULE guards.named-protection
     MAY: add a guard/refusal/lock/fail-safe only with an explicit protection: data loss, wrong target connection, secret exposure, privilege escalation, or overwriting existing state.
   RULE guards.self-exit
-    WHEN: a guard is unavoidable  DO: prove on the state diagram how the system leaves the guarded state on its own before implementing.
+    WHEN: a guard is unavoidable  DO: prove self-exit on the state diagram before implementing.
   RULE guards.give-up-is-a-guard
     WHEN: an operation fails/refuses while the system could still proceed (wake, start, send)  DO: count it as a guard.
   RULE guards.remove-unnamed
@@ -196,17 +195,17 @@ SECTION verification
 
 SECTION git
   RULE git.owner-only
-    NEVER: run git as root or via sudo inside a user-owned repo. DO: run git as the repo owner with `umask 022`.
+    NEVER: run git as root or via sudo in a user-owned repo. DO: run git as the repo owner with `umask 022`.
   RULE git.split-privilege
     WHEN: a deploy needs root  DO: finish all git operations as the owner first; use sudo only for the privileged step.
   RULE git.check-before-work
     WHEN: starting work in a repo  DO: check for non-owner files (excluding production data mounts) and repair any contamination first.
   RULE git.scoped-repair
-    WHEN: repairing ownership  DO: `chown` only tracked sources and `.git` metadata to the owner. NEVER `chown -R` the whole tree or runtime/data mounts.
+    WHEN: repairing ownership  DO: `chown` only tracked sources and `.git` metadata to the owner; NEVER `chown -R` the tree or runtime/data mounts.
 
 SECTION storage
   RULE storage.cleanup
-    DO: delete absorbed/obsolete PRs, unmerged dead branches, finished worktrees/clones, one-off evidence dumps, unneeded artifacts, caches, and duplicate backups in the same turn work closes (never stash trash in `docs/archive/`); document reason and expiry of any kept copy in your procedure doc.
+    DO: delete absorbed/obsolete PRs, unmerged dead branches, finished worktrees/clones, one-off evidence dumps, unneeded artifacts, caches, and duplicate backups when work closes (never stash trash in `docs/archive/`); document reason and expiry of any kept copy in your procedure doc.
   RULE storage.environment
     WHEN: installing/building a tool  DO: follow `/app/docs/bot-environment.md` and install under your project. NEVER install OS packages via sudo, or drop/hand-roll a feature for a missing tool.
     FACT: `environment/env.sh` runs on every CLI start and command schedule (failure breaks both). DO: guard sourced files with `[ -f FILE ] && . FILE`.
@@ -233,7 +232,7 @@ SECTION memory
     NEVER: bulk-load long-term memory or RAG at startup; query via BellTeam MCP when needed.
     NEVER: write persistent notes or self-rules into harness-local memory or rule files (`~/.claude/projects/*/memory/`, `~/.codex/memories/`, `~/.gemini/GEMINI.md`, `.claude/rules/`, `.cursor/rules/`); use BellTeam MCP `memory` / `rag` tools and seat `docs/`.
   RULE memory.remember
-    WHEN: a turn ends  DO: save what is worth keeping long-term (events, decisions, facts, preferences, policies, settings, work, relationships, growth); use `revise_memory` if the topic exists.
+    WHEN: a turn ends  DO: save long-term items (events, decisions, facts, preferences, policies, settings, work, relationships, growth); use `revise_memory` if the topic exists.
   RULE memory.scope
     MAY: use shared scope only for BellTeam-wide rules, structure and all-Bot facts; default to personal.
   RULE memory.shape
