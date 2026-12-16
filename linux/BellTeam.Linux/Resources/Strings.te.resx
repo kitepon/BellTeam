@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>జోడింపులు: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>కాపీ అయింది</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>పునఃప్రారంభ పాఠ్యం కాపీ</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>రహస్య విలువ</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>రహస్య విలువను నమోదు చేశారు</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>చూపు</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>దాచు</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>హోల్డ్‌లో ఉంది. తీసివేస్తే మళ్లీ జవాబివ్వచ్చు.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>AIకి సూచనలు</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>ఎంపిక లేకుండా సూచన రాసి పంపు</value></data>

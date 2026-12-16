@@ -2,8 +2,8 @@
 # Fetch the pinned .NET child client and check its digest against the published release.
 set -eu
 cd "$(dirname "$0")"
-VERSION=0.9.0
-SHA256=f532ac2f959978c0352be71ef373b97ab2e817a7b18dffba71d5f32d88b903e3
+VERSION=0.10.0
+SHA256=dfcc3d97ce01f7c49fc9f84e170b0c95f0e86548759d74844efe031e0704758d
 FILE=Kitepon.ApprovalBox.Client.$VERSION.nupkg
 mkdir -p packages-approval-box
 gh release download "client-dotnet-v$VERSION" -R kitepon/approval-box-apps -p "$FILE" -D packages-approval-box --clobber

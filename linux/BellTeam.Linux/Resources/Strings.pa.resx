@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>ਨੱਥੀ: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>ਕਾਪੀ ਹੋ ਗਿਆ</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>ਮੁੜ-ਚਾਲੂ ਲਿਖਤ ਕਾਪੀ ਕਰੋ</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>ਗੁਪਤ ਮੁੱਲ</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>ਗੁਪਤ ਮੁੱਲ ਦਰਜ ਕੀਤਾ</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>ਦਿਖਾਓ</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>ਲੁਕਾਓ</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>ਮੁਲਤਵੀ ਹੈ। ਵਾਪਸ ਲਿਆ ਕੇ ਮੁੜ ਜਵਾਬ ਦੇ ਸਕਦੇ ਹੋ।</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>AI ਲਈ ਹਦਾਇਤਾਂ</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>ਚੋਣ ਬਿਨਾਂ, ਹਦਾਇਤ ਲਿਖ ਕੇ ਭੇਜੋ</value></data>

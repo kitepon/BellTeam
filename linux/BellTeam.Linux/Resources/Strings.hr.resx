@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Privitak: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Kopirano</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Kopiraj tekst za nastavak</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Tajna vrijednost</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Tajna vrijednost unesena</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Prikaži</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Sakrij</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Zahtjev je zadržan. Vratite ga za ponovni odgovor.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Uputa za AI</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Pošalji uputu bez odabira</value></data>

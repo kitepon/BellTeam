@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>添付：{0}</value><comment>{0} = string.Join("、", files.Select(file =&gt; file.Name));  | sites: ApprovalsDetail.cs:154 Answered: Text(12.5) | ja chars: 6</comment></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>コピーしました</value><comment> | sites: ApprovalsDetail.cs:159 Answered: Action() ; StartupViews.cs:214 Copy: label.Text = ...;  | ja chars: 7</comment></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>再開の文をコピー</value><comment> | sites: ApprovalsDetail.cs:159 Answered: Action() | ja chars: 8</comment></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>秘密の値</value><comment> | sites: ApprovalsDetail.cs SecretBlock: heading, placeholder and screen-reader name of the masked field | ja chars: 4</comment></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>秘密の値を入力しました</value><comment> | sites: DecisionView.cs Of: answer label of a closed secret card, never the value | ja chars: 11</comment></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>表示</value><comment> | sites: ApprovalsDetail.cs SecretBlock: button that shows the typed secret | ja chars: 2</comment></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>隠す</value><comment> | sites: ApprovalsDetail.cs SecretBlock: button that hides the typed secret again | ja chars: 2</comment></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>保留中です。戻すと、また答えられます。</value><comment> | sites: ApprovalsDetail.cs:103 Answering: Text(13.5) | ja chars: 19</comment></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>AIへの指示</value><comment> | sites: ApprovalsDetail.cs:123 Answering: SetName() ; ScheduleEditors.cs:211 ScheduleEditorView: Popup() | ja chars: 6</comment></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>選ばずに、指示を書いて返す</value><comment> | sites: ApprovalsDetail.cs:128 Answering: Action() | ja chars: 13</comment></data>

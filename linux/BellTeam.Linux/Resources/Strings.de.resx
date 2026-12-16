@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Anhänge: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Kopiert</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Fortsetzung kopieren</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Geheimwert</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Geheimwert eingegeben</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Zeigen</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Verbergen</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Zurückgestellt. Nach Fortsetzen können Sie wieder antworten.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>AI-Anweisung</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Ohne Auswahl mit Anweisung antworten</value></data>

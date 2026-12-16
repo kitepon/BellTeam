@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Atașamente: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Copiat</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Copiază textul de reluare</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Valoare secretă</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Valoare secretă introdusă</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Arată</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Ascunde</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Solicitarea este suspendată. Reia-o pentru a răspunde.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Instrucțiuni pentru AI</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Răspunde cu instrucțiuni, fără alegere</value></data>

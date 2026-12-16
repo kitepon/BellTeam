@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Вкладення: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Скопійовано</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Копіювати текст відновлення</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Секрет</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Секрет введено</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Показати</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Сховати</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Запит відкладено. Поверніть його, щоб відповісти.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Вказівка для AI</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Надіслати вказівку без вибору</value></data>

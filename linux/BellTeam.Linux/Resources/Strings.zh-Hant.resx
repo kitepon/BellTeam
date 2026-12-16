@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>附件：{0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>已複製</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>複製續行文字</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>秘密值</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>已輸入秘密值</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>顯示</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>隱藏</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>目前保留中。取消保留後可再次回覆。</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>給 AI 的指示</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>不選選項，撰寫指示後回覆</value></data>

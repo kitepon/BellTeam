@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Vedlegg: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Kopiert</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Kopier gjenopptakstekst</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Hemmelig verdi</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Hemmelig verdi angitt</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Vis</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Skjul</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Satt på vent. Opphev ventingen for å svare.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Instruks til AI</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Svar med instruks uten valg</value></data>

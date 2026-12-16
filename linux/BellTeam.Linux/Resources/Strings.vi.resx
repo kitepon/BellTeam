@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Đính kèm: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Đã sao chép</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Sao chép lệnh tiếp tục</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Giá trị bí mật</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Đã nhập giá trị bí mật</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Hiện</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Ẩn</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Đang tạm hoãn. Bỏ hoãn để trả lời lại.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Hướng dẫn cho AI</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Gửi hướng dẫn, không chọn</value></data>

@@ -25,6 +25,10 @@ internal interface IApprovalSource
     Task<(DraftFile? File, string Ack)> UploadDraftAsync(string decisionId, string name, string contentType, byte[] data) => Task.FromResult<(DraftFile?, string)>((null, "no_session"));
     Task<string> DeleteDraftAsync(string decisionId, string attachmentId) => Task.FromResult("no_session");
     Task<AnswerResult> HoldAsync(string decisionId, bool held);
+    /// <summary>A secret card (input_mode "secret", api.md v0.56) takes no option: it is answered by AnswerSecretAsync only.</summary>
+    bool IsSecret(string decisionId) => false;
+    /// <summary>The typed value, or null to decline. The host clears its field right after the call; nothing here keeps the text.</summary>
+    Task<AnswerResult> AnswerSecretAsync(string decisionId, string? secret, long version) => Task.FromResult<AnswerResult>(new AnswerResult.Refused("secret_unsupported"));
     /// <summary>「今すぐ試す」 / 「確かめ直す」: reads the switch again and tries the waiting attempt now (never a second copy of it).</summary>
     void Refresh();
     Task<byte[]?> AttachmentAsync(string decisionId, string attachmentId);
@@ -70,6 +74,14 @@ internal sealed class ClientApprovalSource(ApprovalBoxClient client, Func<IReadO
         AttachmentDeleteResult.Gone => "gone",
         AttachmentDeleteResult.NoSession => "no_session",
         _ => "failed"
+    };
+    private Decision? Find(string id) { var lists = client.Decisions; return lists.Open.Concat(lists.Closed).FirstOrDefault(d => d.Id == id); }
+    public bool IsSecret(string decisionId) => Find(decisionId)?.IsSecret == true;
+    public Task<AnswerResult> AnswerSecretAsync(string decisionId, string? secret, long version) => Find(decisionId) switch
+    {
+        null => Task.FromResult<AnswerResult>(new AnswerResult.Gone()),
+        { } current when current.Version != version => Task.FromResult<AnswerResult>(new AnswerResult.Conflict(current)),
+        { } current => client.AnswerSecretAsync(current, secret)
     };
     public Task<AnswerResult> HoldAsync(string decisionId, bool held) => held ? client.HoldAsync(decisionId) : client.UnholdAsync(decisionId);
     public void Refresh() => client.RetryNow();

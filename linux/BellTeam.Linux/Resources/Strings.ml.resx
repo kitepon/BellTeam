@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>ചേർത്തത്: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>പകർത്തി</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>പുനരാരംഭ വാചകം പകർത്തുക</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>രഹസ്യ മൂല്യം</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>രഹസ്യ മൂല്യം നൽകി</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>കാണിക്കുക</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>മറയ്ക്കുക</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>ഹോൾഡിലാണ്. തിരികെയെടുത്താൽ വീണ്ടും മറുപടി നൽകാം.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>AI-യ്ക്കുള്ള നിർദേശം</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>തിരഞ്ഞെടുക്കാതെ നിർദേശം നൽകി മടക്കുക</value></data>

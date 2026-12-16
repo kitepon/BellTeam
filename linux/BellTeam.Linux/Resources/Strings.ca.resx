@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Adjunts: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>S'ha copiat</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Copia el text de represa</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Valor secret</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Valor secret introduït</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Mostra</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Amaga</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Està en espera. Reprèn-la per respondre-hi.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Instruccions per a la IA</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Respon amb instruccions sense triar</value></data>
