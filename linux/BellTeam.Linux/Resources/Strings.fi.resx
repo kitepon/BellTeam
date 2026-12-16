@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Liite: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Kopioitu</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Kopioi jatkoteksti</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Salainen arvo</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Salainen arvo annettu</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Näytä</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Piilota</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Tämä on pidossa. Palauta se, niin voit vastata.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Ohje AI:lle</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Vastaa ohjeella ilman valintaa</value></data>

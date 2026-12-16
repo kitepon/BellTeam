@@ -187,6 +187,8 @@ internal sealed partial class ApprovalsWindow
                 var stop = Action(LinuxStrings.ApprovalsDetail_Answering_5, null); stop.Margin = new Thickness(0, 10, 0, 0); stop.Click += (_, _) => { ResetStep(); Render(); };
                 AutomationProperties.SetName(box, LinuxStrings.ApprovalsDetail_Answering_10);
                 stack.Children.Add(box); stack.Children.Add(FilesBlock(decision)); stack.Children.Add(Row(send, stop)); break;
+            case var _ when Device?.IsSecret(decision.Id!) == true:
+                stack.Children.Add(SecretBlock(decision)); break;
             default:
                 stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_Answering_3));
                 foreach (var option in decision.Options ?? []) stack.Children.Add(OptionButton(decision, option));
@@ -198,6 +200,29 @@ internal sealed partial class ApprovalsWindow
         if (decision.Link?.Chart?.ProjectId is { Length: > 0 } project && decision.Link.Task?.CardId is { Length: > 0 } card) { var chart = Action(LinuxStrings.ApprovalsDetail_Answering_15, ForwardGlyph); chart.Click += (_, _) => openCard(project, card); actions.Children.Add(chart); }
         stack.Children.Add(actions);
         if (stepMessage is { Length: > 0 } && step is Step.None) stack.Children.Add(Gap(Text(stepMessage, 13, Amber, wrap: true), 0, 6));
+        return stack;
+    }
+
+    // A secret card (api.md v0.56): a masked field, 答える and 入力を断る, no options. The one field outlives a Render of the same decision; nothing else holds the text, and it is emptied after the send whatever the result.
+    private Control SecretBlock(ViewDecision decision)
+    {
+        if (secretFor != decision.Id || secretBox is null)
+        {
+            ClearSecret(); secretFor = decision.Id;
+            secretBox = new TextBox { PasswordChar = '●', MinHeight = 40, PlaceholderText = LinuxStrings.ApprovalsDetail_Secret_1 };
+            AutomationProperties.SetName(secretBox, LinuxStrings.ApprovalsDetail_Secret_1);
+        }
+        var box = secretBox; (box.Parent as Panel)?.Children.Remove(box);
+        var show = box.PasswordChar == '\0';
+        var reveal = Action(show ? LinuxStrings.ApprovalsDetail_Secret_3 : LinuxStrings.ApprovalsDetail_Secret_2); reveal.Margin = new Thickness(8, 0, 0, 0);
+        reveal.Click += (_, _) => { box.PasswordChar = box.PasswordChar == '\0' ? '●' : '\0'; Render(); };
+        var field = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 6, 0, 0) }; DockPanel.SetDock(reveal, Dock.Right); field.Children.Add(reveal); field.Children.Add(box);
+        var go = Action(LinuxStrings.ApprovalsDetail_Answering_4, null, primary: true); go.Margin = new Thickness(0, 10, 8, 0); go.IsEnabled = !string.IsNullOrEmpty(box.Text);
+        box.TextChanged += (_, _) => go.IsEnabled = !string.IsNullOrEmpty(box.Text);
+        go.Click += (_, _) => _ = SendSecretAsync(decision, decline: false);
+        var decline = Action(LinuxStrings.RequestCards_decline_1); decline.Margin = new Thickness(0, 10, 0, 0); decline.Click += (_, _) => _ = SendSecretAsync(decision, decline: true);
+        var stack = new StackPanel { Children = { Heading(LinuxStrings.ApprovalsDetail_Secret_1), field, Row(go, decline) } };
+        if (stepMessage is { Length: > 0 }) stack.Children.Add(Gap(Text(stepMessage, 13, Amber, wrap: true), 0, 8));
         return stack;
     }
 

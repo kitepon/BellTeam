@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>संलग्नक: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>कॉपी किया</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>फिर शुरू करने का पाठ कॉपी करें</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>गुप्त मान</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>गुप्त मान दर्ज किया</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>दिखाएँ</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>छिपाएँ</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>स्थगित है। लौटाने पर फिर उत्तर दे सकेंगे।</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>AI को निर्देश</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>बिना चुने निर्देश लिखकर भेजें</value></data>

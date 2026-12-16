@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Lampiran: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Disalin</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Salin teks lanjutan</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Nilai rahasia</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Nilai rahasia dimasukkan</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Tampilkan</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Sembunyikan</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Ditangguhkan. Aktifkan kembali agar bisa dijawab.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Instruksi untuk AI</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Balas instruksi tanpa memilih</value></data>

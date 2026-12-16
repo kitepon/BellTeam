@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>첨부: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>복사했습니다</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>재개 문구 복사</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>비밀 값</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>비밀 값을 입력했습니다</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>표시</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>숨기기</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>보류 중입니다. 해제하면 다시 답변할 수 있습니다.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>AI 지시</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>선택 없이 지시 작성해 보내기</value></data>

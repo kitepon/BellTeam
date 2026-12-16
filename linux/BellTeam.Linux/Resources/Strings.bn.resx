@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>সংযুক্তি: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>কপি হয়েছে</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>পুনরারম্ভের লেখা কপি</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>গোপন মান</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>গোপন মান দেওয়া হয়েছে</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>দেখান</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>লুকান</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>স্থগিত আছে। ফিরিয়ে নিলে আবার উত্তর দিতে পারবেন।</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>AI-কে নির্দেশ</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>না বেছে নির্দেশ লিখে ফেরত দিন</value></data>

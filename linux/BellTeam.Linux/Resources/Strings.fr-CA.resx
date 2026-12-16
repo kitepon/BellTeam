@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Pièces jointes : {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Copié</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Copier le texte de reprise</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Valeur secrète</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Valeur secrète saisie</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Afficher</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Masquer</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Cette demande est en attente. Réactivez-la pour y répondre.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Instructions à l’AI</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Répondre par des instructions</value></data>

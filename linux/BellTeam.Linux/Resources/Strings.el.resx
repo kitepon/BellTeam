@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Συνημμένα: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Αντιγράφηκε</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Αντιγραφή κειμένου συνέχισης</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Μυστική τιμή</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Δόθηκε μυστική τιμή</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Εμφάνιση</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Απόκρυψη</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Είναι σε αναμονή. Επαναφέρετέ το για νέα απάντηση.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Οδηγίες προς το AI</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Απάντηση μόνο με οδηγία</value></data>

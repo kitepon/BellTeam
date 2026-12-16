@@ -40,6 +40,7 @@ internal sealed partial class ApprovalsWindow : Window, IPageBack
     private Connect connect = Connect.Idle; private string? connectNote, connectUrl; private CancellationTokenSource? connectLoop;
     private bool linkOpen; private string? linkState;   // the 工程表との連携 panel (connected / not_connected, null = not read yet or not readable)
     private bool copied;
+    private TextBox? secretBox; private string? secretFor;   // the one field of an open secret card (ApprovalsDetail.SecretBlock)
 
     internal ApprovalsWindow(ApprovalsHub hub, LinuxWorkspace workspace, Action<string, string> openCard, Action<string> openChat)
     {
@@ -100,7 +101,8 @@ internal sealed partial class ApprovalsWindow : Window, IPageBack
         .ThenBy(item => DateTimeOffset.TryParse(item.Deadline, out var at) ? at : DateTimeOffset.MaxValue).ThenBy(item => DateTimeOffset.TryParse(item.CreatedAt, out var created) ? created : DateTimeOffset.MaxValue).ToList();
 
     // ---- navigation
-    private void ResetStep() { step = Step.None; chosenId = chosenLabel = stepMessage = null; writeText = ""; copied = false; }
+    private void ClearSecret() { if (secretBox is not null) secretBox.Text = ""; secretBox = null; secretFor = null; }
+    private void ResetStep() { ClearSecret(); step = Step.None; chosenId = chosenLabel = stepMessage = null; writeText = ""; copied = false; }
     private bool Back() { if (step is Step.Choose or Step.Writing or Step.Confirm) { ResetStep(); Render(); return true; } if (linkOpen) { linkOpen = false; Render(); return true; } return false; }
     // The phone's back key: a step goes back first, then the link panel, then the detail goes back to the list (Compact), then the page closes.
     public bool GoBack() { if (Back()) return true; if (Compact && SelectedId is not null) { SelectedId = null; Render(); return true; } return false; }
@@ -127,6 +129,27 @@ internal sealed partial class ApprovalsWindow : Window, IPageBack
             case AnswerResult.AlreadyDecided or AnswerResult.Gone: ResetStep(); draftFiles.Remove(decision.Id!); break;
             case AnswerResult.Unknown: step = wasText ? Step.Confirm : Step.Choose; stepMessage = Approvals.DeviceUnknown; break;   // sent, no answer: pressing again is the same request
             default: step = wasText ? Step.Confirm : Step.Choose; stepMessage = Approvals.Retry; break;   // Refused, NoSession (the strip shows SignedOut)
+        }
+        Render();
+    }
+
+    private async Task SendSecretAsync(ViewDecision decision, bool decline)
+    {
+        if (Device is not { } device) return;
+        var secret = decline ? null : secretBox?.Text;
+        if (!decline && string.IsNullOrEmpty(secret)) return;
+        step = Step.Sending; stepMessage = null; Render();
+        AnswerResult outcome;
+        try { outcome = await device.AnswerSecretAsync(decision.Id!, secret, decision.Version); }
+        finally { secret = null; ClearSecret(); }   // empty the field whatever the result: a retry is typed again
+        if (life.IsCancellationRequested) return;
+        switch (outcome)
+        {
+            case AnswerResult.Accepted: break;   // stays "sending" until the closed decision arrives in the list (OnDevice)
+            case AnswerResult.Conflict: ResetStep(); banner = Approvals.AmendedPlain; note = null; break;
+            case AnswerResult.AlreadyDecided or AnswerResult.Gone: ResetStep(); break;
+            case AnswerResult.Unknown: step = Step.None; stepMessage = Approvals.DeviceUnknown; break;
+            default: step = Step.None; stepMessage = Approvals.Retry; break;
         }
         Render();
     }

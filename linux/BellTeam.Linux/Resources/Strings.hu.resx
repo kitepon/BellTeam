@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Melléklet: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Másolva</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Folytatás másolása</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Titkos érték</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Titkos érték megadva</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Mutat</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Elrejt</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Félretéve. Aktiválás után ismét válaszolható.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Utasítás az AI-nak</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Utasítás küldése választás nélkül</value></data>

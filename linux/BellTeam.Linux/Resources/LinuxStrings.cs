@@ -19,6 +19,10 @@ internal static class LinuxStrings
     public static string ApprovalsDetail_Answered_5(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ApprovalsDetail_Answered_5"), a0);
     public static string ApprovalsDetail_Answered_6 => Get("ApprovalsDetail_Answered_6");
     public static string ApprovalsDetail_Answered_7 => Get("ApprovalsDetail_Answered_7");
+    public static string ApprovalsDetail_Secret_1 => Get("ApprovalsDetail_Secret_1");
+    public static string ApprovalsDetail_Secret_4 => Get("ApprovalsDetail_Secret_4");
+    public static string ApprovalsDetail_Secret_2 => Get("ApprovalsDetail_Secret_2");
+    public static string ApprovalsDetail_Secret_3 => Get("ApprovalsDetail_Secret_3");
     public static string ApprovalsDetail_Answering_1 => Get("ApprovalsDetail_Answering_1");
     public static string ApprovalsDetail_Answering_10 => Get("ApprovalsDetail_Answering_10");
     public static string ApprovalsDetail_Answering_12 => Get("ApprovalsDetail_Answering_12");

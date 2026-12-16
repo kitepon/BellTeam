@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>ಲಗತ್ತು: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>ನಕಲಿಸಲಾಗಿದೆ</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>ಪುನರಾರಂಭ ಪಠ್ಯ ನಕಲಿಸಿ</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>ರಹಸ್ಯ ಮೌಲ್ಯ</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>ರಹಸ್ಯ ಮೌಲ್ಯ ನಮೂದಿಸಲಾಗಿದೆ</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>ತೋರಿಸಿ</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>ಮರೆಮಾಡಿ</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>ತಡೆಹಿಡಿದಿದೆ. ತಡೆ ತೆಗೆದರೆ ಮತ್ತೆ ಉತ್ತರಿಸಬಹುದು.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>AIಗೆ ಸೂಚನೆ</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>ಆಯ್ಕೆ ಮಾಡದೆ ಸೂಚನೆ ಬರೆದು ಕಳುಹಿಸಿ</value></data>

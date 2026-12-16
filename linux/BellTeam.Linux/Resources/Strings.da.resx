@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Vedhæftet: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Kopieret</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Kopiér genoptagelsestekst</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>Hemmelig værdi</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>Hemmelig værdi indtastet</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>Vis</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>Skjul</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Sat på hold. Fjern holdet for at svare igen.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Instruks til AI</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Svar med instruks uden valg</value></data>

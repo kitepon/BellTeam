@@ -13,6 +13,10 @@
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>જોડાણ: {0}</value></data>
   <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>કૉપિ થયું</value></data>
   <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>ફરી શરૂ કરવાનું લખાણ કૉપિ કરો</value></data>
+  <data name="ApprovalsDetail_Secret_1" xml:space="preserve"><value>ગુપ્ત મૂલ્ય</value></data>
+  <data name="ApprovalsDetail_Secret_4" xml:space="preserve"><value>ગુપ્ત મૂલ્ય દાખલ કર્યું</value></data>
+  <data name="ApprovalsDetail_Secret_2" xml:space="preserve"><value>બતાવો</value></data>
+  <data name="ApprovalsDetail_Secret_3" xml:space="preserve"><value>છુપાવો</value></data>
   <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>મુલતવી છે. પાછું લાવશો તો ફરી જવાબ આપી શકશો.</value></data>
   <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>AI માટે સૂચના</value></data>
   <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>કંઈ પસંદ કર્યા વિના સૂચના લખીને મોકલો</value></data>

@@ -17,8 +17,8 @@ internal static class DecisionView
         {
             Id = d.Id, Title = d.Title, Context = d.Context, Urgency = d.Urgency, Deadline = d.Deadline, Status = d.Status, Delivery = d.Delivery, ResumePhrase = d.ResumePhrase, Version = d.Version,
             CreatedAt = d.CreatedAt, UpdatedAt = d.UpdatedAt, CancelReason = d.CancelReason,
-            Options = d.Options.Select(o => new ApprovalOption { Id = o.Id, Label = o.Label, Recommended = d.Recommendation is not null && o.Id == d.Recommendation }).ToArray(),
-            Answer = d.Answer is { } a ? new ApprovalAnswer { OptionId = a.OptionId, Text = a.Text, AnsweredAt = a.AnsweredAt, Attachments = a.Attachments.Select(Attachment).ToArray() } : null,
+            Options = d.Answer is { SecretSubmitted: true } ? [new ApprovalOption { Id = SecretAnswer, Label = LinuxStrings.ApprovalsDetail_Secret_4 }] : d.Options.Select(o => new ApprovalOption { Id = o.Id, Label = o.Label, Recommended = d.Recommendation is not null && o.Id == d.Recommendation }).ToArray(),
+            Answer = d.Answer is { } a ? new ApprovalAnswer { OptionId = a.SecretSubmitted ? SecretAnswer : a.OptionId, Text = a.Text, AnsweredAt = a.AnsweredAt, Attachments = a.Attachments.Select(Attachment).ToArray() } : null,
             History = history,
             Amended = history.LastOrDefault() is { Kind: "amended" } last ? new ApprovalAmended { Is = true, Fields = last.Fields, Note = last.Note, At = last.At } : null,
             RequestAttachments = d.RequestAttachments.Select(Attachment).ToArray(),
@@ -27,5 +27,6 @@ internal static class DecisionView
         }, roster);
     }
 
+    private const string SecretAnswer = "secret";   // a closed secret card has no option; this one carries the "entered" label
     private static ApprovalAttachment Attachment(DecisionAttachment a) => new() { Id = a.Id, Name = a.Name, ContentType = a.ContentType, Size = a.Size, Sha256 = a.Sha256 };
 }
