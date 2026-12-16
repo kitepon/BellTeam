@@ -11,7 +11,7 @@ function fixture() {
       if (context.membersReadPin) admission.assertReadPin(context.membersReadPin, { method })
       else admission.assertLease(context.membersLease)
       calls.push({ method, params, context })
-      return method === 'profiles.read' ? { revision: 1 } : { bot }
+      return method === 'profiles.read' ? { revision: 1 } : method === 'schedules.remove' ? { removed: params.scheduleId } : { bot }
     },
     callback: async (method, params, context) => {
       admission.assertLease(context.membersLease); calls.push({ method, params, context }); return { bot }
@@ -250,4 +250,13 @@ test('the job-title port is mounted on userRules and tells clients with the job-
   assert.equal(changes.length, 0)
   await facade.userRules.jobTitles.request({ requester: bot.id, reason: 'x', changes: [] }, { membersLease: f.admission.enter() })
   assert.deepEqual(changes, [{ all: false, topics: ['job-titles'], botIds: [], roomIds: [] }])
+})
+test('removeSchedule carries removedBy in the schedules.remove effect and omits it when unknown', async () => {
+  const f = fixture(), lease = f.admission.enter()
+  await f.bots.removeSchedule(bot.id, 's1', { membersLease: lease, removedBy: bot.id })
+  await f.bots.removeSchedule(bot.id, 's2', { membersLease: lease })
+  assert.deepEqual(f.calls.map(call => call.params), [
+    { ownerKind: 'bot', ownerId: bot.id, scheduleId: 's1', removedBy: bot.id },
+    { ownerKind: 'bot', ownerId: bot.id, scheduleId: 's2' }])
+  f.admission.finish(lease)
 })
