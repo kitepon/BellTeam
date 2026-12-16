@@ -11,7 +11,8 @@
     "cli-registration",
     "module-runner",
     "update",
-    "module-runner"
+    "module-runner",
+    "process-wait-host"
   ],
   "uses": [
     {
@@ -73,6 +74,10 @@
     {
       "module": "ratchet",
       "port": "bellteam.harness-entries.v1 (ratchet)"
+    },
+    {
+      "module": "members",
+      "port": "process-waits"
     }
   ],
   "source": [
