@@ -97,7 +97,7 @@ test('notify=result delivers exit 0 to the owner Bot only, stays quiet on 75 for
   const onceScheduler = new BotScheduler({ registry: {}, messenger: { sendmessage(input) { onceSent.push(input) } },
     runCommand: async () => ({ code: 75, signal: null, stdout: 'not yet', stderr: '' }) })
   await onceScheduler.runCommandSchedule(bot, { ...schedule, kind: 'once', notify: 'result' })
-  assert.deepEqual(onceSent.map(input => input.target), [bot.id, 'user'])
+  assert.deepEqual(onceSent.map(input => input.target), [bot.id])
 
   // Once `now >= until`, performCommandSchedule skips spawning sh -c, disables the repeating schedule once, and wakes the owning Bot only.
   const expiredSent = [], saved = []
