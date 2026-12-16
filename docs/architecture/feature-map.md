@@ -107,6 +107,7 @@ flowchart LR
   m_integration -->|"ws-binary-upgrade"| m_browser
   m_integration -->|"browser-live-ws"| m_browser
   m_integration -->|"browser-settings"| m_browser
+  m_integration -->|"process-wait-host"| m_runtime
   m_lattice -->|"registry"| m_members
   m_lattice -->|"messages"| m_conversation
   m_lattice -->|"approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md)"| m_approval_box_extension
@@ -124,12 +125,15 @@ flowchart LR
   m_members -->|"registry"| m_terminals
   m_members -->|"folder"| m_terminals
   m_members -->|"distribution-profile"| m_distribution
+  m_members -->|"lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164)"| m_lattice
+  m_members -->|"seat-process"| m_runtime
   m_memory -->|"seat-process"| m_runtime
   m_runtime -->|"registry"| m_members
   m_runtime -->|"image"| m_distribution
   m_runtime -->|"members-admission"| m_execution
   m_runtime -->|"runtime-artifact"| m_distribution
   m_runtime -->|"bellteam.harness-entries.v1 (ratchet)"| m_ratchet
+  m_runtime -->|"process-waits"| m_members
   m_terminals -->|"settings"| m_usage
   m_terminals -->|"registry"| m_members
   m_usage -->|"registry"| m_members
@@ -256,16 +260,16 @@ flowchart LR
 | [商用配布](modules/distribution/README.md) | モリー | image / web-gateway-artifact / notifications-artifact / update-catalog / members-artifact / memory-artifact / conversation-artifact / runtime-artifact / work-graph-artifact / lattice-artifact / approval-box-extension-artifact / auth-mediation-artifact / distribution-profile |
 | [AI実行制御](modules/execution/README.md) | キロ | turn / configuration / stop / observation / members-admission / accounts / fork |
 | [Gemini Web席ハーネス](modules/gemini-web/README.md) | フリージア | gemini-web-seat (developerAccessAllowed only) |
-| [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / HTTP/SSE / diagnostics / remote-seat-port |
+| [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / HTTP/SSE / diagnostics / remote-seat-port / lattice-effect: schedules.read (extended, process_wait entries) |
 | [Lattice工程表](modules/lattice/README.md) | フローラ | lattice-chart / lattice-seat / lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14) / lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164) |
 | [Lattice（製品 @quolu/lattice）](modules/lattice-product/README.md) | スノーホワイト | contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo |
 | [Linuxアプリ](modules/linux/README.md) | ネオン | public |
 | [mcp-lazy](modules/mcp-lazy/README.md) | レオナ | relay |
-| [メンバー・予定](modules/members/README.md) | ベロータ | registry / schedules / instructions / docs |
+| [メンバー・予定](modules/members/README.md) | ベロータ | registry / schedules / instructions / docs / process-waits |
 | [記憶・知識](modules/memory/README.md) | ビスケット | memory |
 | [Ratchet共通ルール評価](modules/ratchet/README.md) | ギルティ | bellteam.harness-entries.v1 (ratchet) / bellteam.ratchet-rules.v1 (ratchet) |
 | [RTK](modules/rtk/README.md) | ドリリー | hook / harness-entries.json |
-| [実行環境・更新復旧](modules/runtime/README.md) | モリー | lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner |
+| [実行環境・更新復旧](modules/runtime/README.md) | モリー | lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner / process-wait-host |
 | [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / workspace / docs-transfer / tool-mirror / project-instructions / privilege / maintenance |
 | [testgate](modules/testgate/README.md) | シラツル | registration v1 (item in RTK harness-entries.json) |
 | [Throughline](modules/throughline/README.md) | リヴァリン | context CLI / storage: THROUGHLINE_HOME, locate, export |

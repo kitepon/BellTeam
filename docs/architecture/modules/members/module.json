@@ -70,7 +70,7 @@
     },
     {
       "module": "lattice",
-      "port": "lattice-schedule-connect"
+      "port": "lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164)"
     },
     {
       "module": "runtime",
