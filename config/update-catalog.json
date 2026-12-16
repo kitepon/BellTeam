@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-16T00:10:28Z",
-  "expiresAt": "2026-12-23T00:10:28Z",
+  "publishedAt": "2026-12-16T00:43:17Z",
+  "expiresAt": "2026-12-23T00:43:17Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "fd6431d5edf0b9007cb568bf7cfdae50ecb9df6e",
-      "versionId": "d5006a1dfe640155787208a911dd11e203ef61450526cc84c5c6f604ae79b89d",
+      "sourceCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b",
+      "versionId": "e41e9c14d723bb2360954fb79db52e36d70d8cfaa64c6ce8a944bbfe39823d6d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261215T080706Z/execution-fd6431d5edf0b9007cb568bf7cfdae50ecb9df6e-linux-amd64.tar.gz",
-          "bytes": 4086137,
-          "sha256": "d5006a1dfe640155787208a911dd11e203ef61450526cc84c5c6f604ae79b89d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004300Z/execution-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-amd64.tar.gz",
+          "bytes": 4086150,
+          "sha256": "e41e9c14d723bb2360954fb79db52e36d70d8cfaa64c6ce8a944bbfe39823d6d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261215T080706Z/execution-fd6431d5edf0b9007cb568bf7cfdae50ecb9df6e-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10560,
-          "sha256": "00621788083f423cc4e05dd0d6cbe1523de8ee0c6551871d8e016be5c1a19e6a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004300Z/execution-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11077,
+          "sha256": "3ef44fef35282db4c812c5b4bd8c46a003a26a395536e0fb832ed3a5481013a8"
         },
-        "signerCommit": "fd6431d5edf0b9007cb568bf7cfdae50ecb9df6e"
+        "signerCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Web の席は、ページがログイン済みで送信を始めた合図で受け付け、ターン中は作業中と表示します。（開発者向けの本体のみ）"
+        "共通規範の本文を更新します。秘密の依頼の前に、認証仲介を先に確かめます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "fd6431d5edf0b9007cb568bf7cfdae50ecb9df6e",
-      "versionId": "8e073633106f2f40384b07e29ddf017bc9a6b8cf8513c766c18086c15ed61d38",
+      "sourceCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b",
+      "versionId": "5f6eb0bf923c6ec330204733406f60643259a9d63f81eb37b5364351bc6812f9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261215T080706Z/execution-fd6431d5edf0b9007cb568bf7cfdae50ecb9df6e-linux-arm64.tar.gz",
-          "bytes": 4086137,
-          "sha256": "8e073633106f2f40384b07e29ddf017bc9a6b8cf8513c766c18086c15ed61d38"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004300Z/execution-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-arm64.tar.gz",
+          "bytes": 4086150,
+          "sha256": "5f6eb0bf923c6ec330204733406f60643259a9d63f81eb37b5364351bc6812f9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261215T080706Z/execution-fd6431d5edf0b9007cb568bf7cfdae50ecb9df6e-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10701,
-          "sha256": "10c4714da478742648fad9020f5d7b99f3e7b266b9c5e4bc91a668dcd6f18767"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004300Z/execution-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10889,
+          "sha256": "2135cef179a9c753fafddd0b08daa06b5320c89cba38bf0c43e4e7aa9b518567"
         },
-        "signerCommit": "fd6431d5edf0b9007cb568bf7cfdae50ecb9df6e"
+        "signerCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,13 +548,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Web の席は、ページがログイン済みで送信を始めた合図で受け付け、ターン中は作業中と表示します。（開発者向けの本体のみ）"
+        "共通規範の本文を更新します。秘密の依頼の前に、認証仲介を先に確かめます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "35ddbb923cd0c82706bcf50a2cb4487c6eca7778",
-      "versionId": "6de527ee40394e220e37cb4cc441c7f13befe4fd0b9b31d4cf8176f84221029d",
+      "sourceCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b",
+      "versionId": "c5ffc742212489a9ef7387f7c0d63e72c86df5cd2d844f353b6009bc58d5574e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T090039Z/members-35ddbb923cd0c82706bcf50a2cb4487c6eca7778-linux-amd64.tar.gz",
-          "bytes": 5305465,
-          "sha256": "6de527ee40394e220e37cb4cc441c7f13befe4fd0b9b31d4cf8176f84221029d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004245Z/members-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-amd64.tar.gz",
+          "bytes": 5319293,
+          "sha256": "c5ffc742212489a9ef7387f7c0d63e72c86df5cd2d844f353b6009bc58d5574e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T090039Z/members-35ddbb923cd0c82706bcf50a2cb4487c6eca7778-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10571,
-          "sha256": "bc07723d3e5f33b1f5eb9e353b2a5fef70a7a7df57aa1fce65f2e2ed368ae5c0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004245Z/members-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10998,
+          "sha256": "cc87d189ea49c671ce4bada318b6c1c2f2a17a07215a7f2a9e63a9ca47bb81cc"
         },
-        "signerCommit": "35ddbb923cd0c82706bcf50a2cb4487c6eca7778"
+        "signerCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "Gemini Web の席は、ターボ以外のモードを選べなくなります。"
+        "共通規範の本文を更新します。秘密の依頼の前に、認証仲介を先に確かめます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "35ddbb923cd0c82706bcf50a2cb4487c6eca7778",
-      "versionId": "a2183c985ea7ac9b47068b16f7c1821d8ce679b7716236ad1fd60fc0b53929be",
+      "sourceCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b",
+      "versionId": "005989e112b100bbdbfcf124b81e0102c3391dc08987aac052bce1fed5011017",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T090039Z/members-35ddbb923cd0c82706bcf50a2cb4487c6eca7778-linux-arm64.tar.gz",
-          "bytes": 5305465,
-          "sha256": "a2183c985ea7ac9b47068b16f7c1821d8ce679b7716236ad1fd60fc0b53929be"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004245Z/members-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-arm64.tar.gz",
+          "bytes": 5319293,
+          "sha256": "005989e112b100bbdbfcf124b81e0102c3391dc08987aac052bce1fed5011017"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T090039Z/members-35ddbb923cd0c82706bcf50a2cb4487c6eca7778-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10755,
-          "sha256": "704bbe934d8376960f0a82064757c48ad9225630363935653d357e5a33134cc1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004245Z/members-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11041,
+          "sha256": "f59d9bf9d397b11b6cf17cb3733cb6245d39f6b46515fba738e56224213c4bf6"
         },
-        "signerCommit": "35ddbb923cd0c82706bcf50a2cb4487c6eca7778"
+        "signerCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "Gemini Web の席は、ターボ以外のモードを選べなくなります。"
+        "共通規範の本文を更新します。秘密の依頼の前に、認証仲介を先に確かめます。"
       ]
     },
     {
