@@ -16,6 +16,8 @@ const deferred = () => {
   return { promise, resolve, reject }
 }
 const turn = () => new Promise(resolve => setImmediate(resolve))
+// A recovery attempt reads its adoption file from the real disk, so a fixed count of turns can end before it settles (flaked 1 in 3 under load): wait for the observable outcome.
+const until = async (condition, what) => { for (let i = 0; i < 5000; i++) { if (condition()) return; await turn() } assert.fail(`timed out waiting for ${what}`) }
 async function fixture(t, options = {}) {
   const component = options.component ?? 'diagnostics'
   const root = await mkdtemp(join(tmpdir(), 'module-controller-'))
@@ -434,11 +436,12 @@ test('unavailable enters shared backoff and relaunches without replay after term
   assert.equal(f.process.snapshot().available, false)
   assert.equal(logs.filter(x => x.code === 'MODULE_LIFECYCLE_STATE' && x.state === 'backoff').length, 1)
   t.mock.timers.tick(999); await settled(); assert.equal(f.children.length, 1)
-  t.mock.timers.tick(1); await settled()
+  const failedRestarts = () => logs.filter(x => x.code === 'MODULE_RESTART_FAILED').length
+  t.mock.timers.tick(1); await until(() => failedRestarts() === 1, 'first recovery attempt to fail'); await settled()
   assert.equal(reaping, 2); assert.equal(f.children.length, 1)
-  t.mock.timers.tick(2000); await settled()
+  t.mock.timers.tick(2000); await until(() => failedRestarts() === 2, 'second recovery attempt to fail'); await settled()
   assert.equal(f.children.length, 2); assert.equal(f.process.snapshot().available, false)
-  t.mock.timers.tick(4000); await settled()
+  t.mock.timers.tick(4000); await until(() => f.process.snapshot().available, 'third recovery attempt to succeed'); await settled()
   assert.equal(f.children.length, 3); assert.equal(f.process.snapshot().available, true)
   assert.equal(f.children[0].reaped, true)
   assert.equal(f.requests.length, 0, 'lifecycle recovery never replays a business request')
