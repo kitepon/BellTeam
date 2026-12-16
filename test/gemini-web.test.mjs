@@ -426,7 +426,7 @@ test('gw10k/gw10n/gw10p: send() pastes once, submits with Enter in the composer 
     const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 10, top: 200, width: 200, height: 40 }), dispatchEvent(ev) { log.pastes++; if (paste) input.innerText += ev.clipboardData.text; return true } }
     const mk = (over = {}) => ({ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: k => (k === 'aria-label' ? 'Send message' : null), getBoundingClientRect: () => ({ left: 90, top: 40, width: 20, height: 20 }), click() { log.synthClicks++ }, ...over })
     const list = buttons ?? [mk()]
-    const sandbox = { document: { execCommand: (_c, _u, v) => { log.typed.push(v); input.innerText = v; return true }, elementFromPoint: () => ({ outerHTML: '<div class="overlay">covering</div>' }), body: { innerText: 'page text tail' },
+    const sandbox = { document: { execCommand: (c, _u, v) => { if (c !== 'insertText') return true; log.typed.push(v); input.innerText = v; return true }, elementFromPoint: () => ({ outerHTML: '<div class="overlay">covering</div>' }), body: { innerText: 'page text tail' },
       querySelectorAll: s => (s.includes('send-button') ? (++log.polls > sendAfter && input.innerText ? list : []) : []),
       querySelector: s => (s.includes('ql-editor') ? (++log.inputLooks > inputAfter ? input : null) : s.includes('send-button') ? (log.polls > sendAfter && input.innerText ? list[0] : null) : null) },
       atob, setTimeout: f => f(), DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
@@ -592,6 +592,18 @@ test('gw21: an empty reply with no stop button is waited on until replyTimeoutMs
   const page = awaitPage([{ count: 1, text: '', busy: true, href: 'h' }, { count: 1, text: '', busy: false, href: 'h' }], { replyTimeoutMs: 80 })
   await page.send('x')
   await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout/u.test(err.message) && !/empty after/u.test(err.message))
+})
+test('gw30: a reply still generating past replyTimeoutMs is waited on; the limit counts from the last busy moment', async () => {
+  const busy = { count: 1, text: 'part', busy: true, href: 'h' }
+  const page = awaitPage([...Array(60).fill(busy), { count: 1, text: 'part', busy: false, href: 'h' }], { replyTimeoutMs: 20, pollMs: 2 })
+  await page.send('x'); assert.equal(await page.awaitReply(), 'part')
+})
+test('gw30: a connector consent card ends the wait at once with GEMINI_WEB_CONNECTOR_CONSENT, never a hang; send clears the composer first', async () => {
+  const seen = []
+  const page = awaitPage([{ count: 1, text: 'x', busy: true, consent: 'Gemini に lattice の使用を許可しますか？', href: 'h' }], { replyTimeoutMs: 5_000 }, seen)
+  await page.send('x')
+  await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /lattice/u.test(err.message))
+  assert.ok(seen.find(e => e.includes('const input')).includes("execCommand('selectAll')"))
 })
 test('gw22: busy counts aria-busy of a slow model, not only the stop button, and never the permanent .processing-state-visible class', async () => {
   const seen = []
