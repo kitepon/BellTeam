@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-16T00:43:17Z",
-  "expiresAt": "2026-12-23T00:43:17Z",
+  "publishedAt": "2026-12-16T01:44:07Z",
+  "expiresAt": "2026-12-23T01:44:07Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
-      "versionId": "7d748d923e1f92a680eccc643ec558ed5ba1679360c5189889834a12084e68bf",
+      "sourceCommit": "9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850",
+      "versionId": "2e026791a890edb70ea91cf53c49ffaba5a1a49830b72dce075e9ba4e7cbca31",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020444Z/conversation-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-amd64.tar.gz",
-          "bytes": 3813226,
-          "sha256": "7d748d923e1f92a680eccc643ec558ed5ba1679360c5189889834a12084e68bf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T014344Z/conversation-9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850-linux-amd64.tar.gz",
+          "bytes": 3813233,
+          "sha256": "2e026791a890edb70ea91cf53c49ffaba5a1a49830b72dce075e9ba4e7cbca31"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020444Z/conversation-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10886,
-          "sha256": "72e97e44ec65fa3196f916a32bdd7e3825712f6ca4184318e4235a5615a2a24a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T014344Z/conversation-9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11121,
+          "sha256": "7f0c7a7137f647ea7f5f26bc8fb32861f46d1952ccd7d8bc10908035d5726a9a"
         },
-        "signerCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217"
+        "signerCommit": "9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "会話中に消えた Bot へ自分の発言を出そうとしても、障害として記録せず、ログ 1 行だけにします。"
+        "送信先の Bot が消えた配送は、一度だけ失敗として終わり、再び問い合わせません。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217",
-      "versionId": "94eafee996bb0954fd25761061de1408fff696998d9a8291f70526422679b163",
+      "sourceCommit": "9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850",
+      "versionId": "3e5722f5d4996b33e094507836988d861617100a009f7011fc92d873550165f7",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020444Z/conversation-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-arm64.tar.gz",
-          "bytes": 3813230,
-          "sha256": "94eafee996bb0954fd25761061de1408fff696998d9a8291f70526422679b163"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T014344Z/conversation-9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850-linux-arm64.tar.gz",
+          "bytes": 3813227,
+          "sha256": "3e5722f5d4996b33e094507836988d861617100a009f7011fc92d873550165f7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261214T020444Z/conversation-159ade0eb5f0086b483b5e84f5dfde646fcd2217-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10992,
-          "sha256": "b20c4e3d901d16dc45de16185912cbb0a63b5edc645849037ff03ee3313012ec"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T014344Z/conversation-9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10996,
+          "sha256": "8987537b347816f43de1f4e2efd3df53560060ea45833735b4f4705633beccf4"
         },
-        "signerCommit": "159ade0eb5f0086b483b5e84f5dfde646fcd2217"
+        "signerCommit": "9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "会話中に消えた Bot へ自分の発言を出そうとしても、障害として記録せず、ログ 1 行だけにします。"
+        "送信先の Bot が消えた配送は、一度だけ失敗として終わり、再び問い合わせません。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "ef8b37e5f9b1fb4e4def3ada1921b731164b6677",
-      "versionId": "sha256:924a08037d33e7e919146d83f056fcf4820fbeefa2e2c7a05083607e86d150c6",
+      "sourceCommit": "9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850",
+      "versionId": "sha256:e7a6e3c521cc1a20a33e23315988fdea8f3ebe62a6894fa73ad36d92b2f0a533",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:924a08037d33e7e919146d83f056fcf4820fbeefa2e2c7a05083607e86d150c6"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e7a6e3c521cc1a20a33e23315988fdea8f3ebe62a6894fa73ad36d92b2f0a533"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "決裁箱の秘密入力、Gemini Web の公式コネクタ呼び出し、秘密依頼の案内更新を本体へ追加します。（開発者向けの本体を含む）"
+        "送信先の Bot が消えた配送で、無用な配送前確認の失敗の記録を出さないようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "ef8b37e5f9b1fb4e4def3ada1921b731164b6677",
-      "versionId": "sha256:924a08037d33e7e919146d83f056fcf4820fbeefa2e2c7a05083607e86d150c6",
+      "sourceCommit": "9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850",
+      "versionId": "sha256:e7a6e3c521cc1a20a33e23315988fdea8f3ebe62a6894fa73ad36d92b2f0a533",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:924a08037d33e7e919146d83f056fcf4820fbeefa2e2c7a05083607e86d150c6"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e7a6e3c521cc1a20a33e23315988fdea8f3ebe62a6894fa73ad36d92b2f0a533"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "決裁箱の秘密入力、Gemini Web の公式コネクタ呼び出し、秘密依頼の案内更新を本体へ追加します。（開発者向けの本体を含む）"
+        "送信先の Bot が消えた配送で、無用な配送前確認の失敗の記録を出さないようにします。"
       ]
     },
     {
