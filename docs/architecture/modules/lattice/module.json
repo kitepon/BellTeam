@@ -16,6 +16,10 @@
       "port": "registry"
     },
     {
+      "module": "members",
+      "port": "process-waits (read-only list of active pw-* waits, taskEnded cancel; proposed by Belorta t01a, L30)"
+    },
+    {
       "module": "conversation",
       "port": "messages"
     },

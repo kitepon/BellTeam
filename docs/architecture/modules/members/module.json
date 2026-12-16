@@ -8,7 +8,8 @@
     "registry",
     "schedules",
     "instructions",
-    "docs"
+    "docs",
+    "process-waits"
   ],
   "uses": [
     {
@@ -66,6 +67,14 @@
     {
       "module": "distribution",
       "port": "distribution-profile"
+    },
+    {
+      "module": "lattice",
+      "port": "lattice-schedule-connect"
+    },
+    {
+      "module": "runtime",
+      "port": "seat-process"
     }
   ],
   "source": [
