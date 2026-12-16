@@ -39,7 +39,7 @@ async function fixture(t, { holdActual = false } = {}) {
       children.push(child); return child
     },
     createChannel: child => ({ ready: Promise.resolve({ versionId: null, protocolVersion: 1 }),
-      control: async method => { if (method === 'exit') queueMicrotask(() => reap(child)); return { resumed: true, quiesced: true } },
+      control: async method => { if ((method === 'exit' || method === 'exitWriter')) queueMicrotask(() => reap(child)); return { resumed: true, quiesced: true, writerQuiesced: true, writerClosed: true } },
       request: () => { requests++; const caller = Promise.resolve(null); if (holdActual) caller.completion = actual; return caller },
       drainIncoming: async () => {}, reaped: async () => {},
     }),

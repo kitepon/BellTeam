@@ -256,7 +256,8 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
   }
   const drainAdmission = (ticket, forClose) => forClose && component === 'conversation' && admission?.drainForClose
     ? admission.drainForClose(ticket) : admission?.drain(ticket)
-  const drain = async (target, ticket, markStage = () => {}, forClose = false) => {
+  // resumable: the caller resumes this same child afterwards (install proof), so conversation must keep the full quiesce; a sealed writer rejects resume.
+  const drain = async (target, ticket, markStage = () => {}, forClose = false, resumable = false) => {
     const started = Date.now()
     markStage('parent_drain')
     const [, admissionResult] = await within(Promise.all(component === 'conversation' ? [] : [waitActive(), drainAdmission(ticket, forClose)]), 60000, `${prefix}_DRAIN_TIMEOUT`)
@@ -264,7 +265,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     const remaining = Math.max(1, 60000 - (Date.now() - started))
     markStage('child_quiesce')
     // Conversation: only the live writer is sealed; a native delivery closes when its Bot execution ends and gates nothing (Owner 2026-11-07).
-    if (component === 'conversation') {
+    if (component === 'conversation' && !resumable) {
       if ((await within(track(target.channel.control('quiesceWriter', {}, remaining)), remaining, `${prefix}_DRAIN_TIMEOUT`)).writerQuiesced !== true)
         throw fail('QUIESCE_FAILED')
       target.writerSealed = true
@@ -500,7 +501,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     }
     state('quiescing')
     try {
-      await drain(target, ticket, () => {}, true)
+      await drain(target, ticket, () => {}, true, true)
       await waitActive()
       await target.channel.drainIncoming()
       holding = true; proofHeld = true
