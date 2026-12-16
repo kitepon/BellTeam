@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Disaran</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, disaran</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Balas dengan arahan atau komen</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Masukkan rahsia</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Tunjukkan input</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Nilai hanya dihantar sekali. Ia tidak disimpan pada skrin ini atau dalam sebarang rekod.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Jangan masukkan</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Gagal dihantar. Input telah dipadam. Sila masukkan semula.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Ditarik balik</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Jawapan</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} menarik balik: {1}</value></data>

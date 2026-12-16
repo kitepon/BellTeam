@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>ભલામણ</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, ભલામણ</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>સૂચના કે ટિપ્પણી લખો</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>ગુપ્ત માહિતી દાખલ કરો</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>દાખલ કરેલું બતાવો</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>આ મૂલ્ય ફક્ત એક જ વાર મોકલાય છે. તે આ સ્ક્રીન પર કે કોઈ રેકોર્ડમાં રાખવામાં આવતું નથી.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>દાખલ ન કરો</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>મોકલી શકાયું નથી. દાખલ કરેલું સાફ થઈ ગયું છે. ફરીથી દાખલ કરો.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>પાછી ખેંચી</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>જવાબ</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0}એ વિનંતી પાછી ખેંચી: {1}</value></data>

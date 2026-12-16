@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Preporuka</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, preporuka</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Odgovori uputom ili komentarom</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Unesite tajnu</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Prikaži unos</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Vrijednost se šalje samo jednom. Ne ostaje na ovom zaslonu ni u jednom zapisu.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Ne unosi</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Slanje nije uspjelo. Unos je izbrisan. Unesite ga ponovno.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Povučeno</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Odgovor</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} povlači zahtjev: {1}</value></data>

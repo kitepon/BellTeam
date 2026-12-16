@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>ਸਮੱਗਰੀ ਸੋਧੀ ਗਈ ਹੈ। ਮੁੜ ਜਾਂਚੋ।</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>ਤੁਹਾਡੇ ਜਵਾਬ ਤੋਂ ਪਹਿਲਾਂ {0} ਨੇ ਸਮੱਗਰੀ ਸੋਧੀ। ਮੁੜ ਜਾਂਚੋ।</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>ਤੁਹਾਡੀ ਹਦਾਇਤ: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>ਗੁਪਤ ਜਾਣਕਾਰੀ ਭੇਜ ਦਿੱਤੀ ਗਈ</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>ਤੁਹਾਡਾ ਜਵਾਬ: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>ਜਵਾਬ ਬਾਕੀ</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>ਹੋਲਡ</value></data>

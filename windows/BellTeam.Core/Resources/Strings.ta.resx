@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>உள்ளடக்கம் திருத்தப்பட்டது. மீண்டும் சரிபார்க்கவும்.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>பதில் அளிக்கும் முன், {0} உள்ளடக்கத்தைத் திருத்தியது. மீண்டும் சரிபார்க்கவும்.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>உங்கள் அறிவுறுத்தல்: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>ரகசியம் அனுப்பப்பட்டது</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>உங்கள் பதில்: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>பதில் தேவை</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>நிலுவை</value></data>

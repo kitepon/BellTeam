@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>เนื้อหาถูกแก้ไข โปรดตรวจสอบอีกครั้ง</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>{0} แก้ไขเนื้อหาก่อนที่คุณจะตอบ โปรดตรวจสอบอีกครั้ง</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>คำสั่งของคุณ: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>ส่งข้อมูลลับแล้ว</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>คำตอบของคุณ: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>รอคำตอบ</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>พักไว้</value></data>

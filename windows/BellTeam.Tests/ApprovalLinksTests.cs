@@ -45,6 +45,7 @@ public sealed class ApprovalLinksTests
         public RuntimeState State => new(RuntimeStatus.Live); public IReadOnlyList<ViewDecision> Decisions => [Decision];
         public event Action? Changed;
         public void Raise() => Changed?.Invoke();
+        public Task<SendOutcome> AnswerSecretAsync(string decisionId, string? secret) => Task.FromResult(new SendOutcome("ok"));
         public Task<SendOutcome> AnswerAsync(string decisionId, string? optionId, string? text, long version, IReadOnlyList<string>? attachmentIds) => Task.FromResult(new SendOutcome("ok"));
         public Task<(DraftFile? File, SendOutcome Outcome)> UploadDraftAsync(string decisionId, string name, string contentType, byte[] data) => Task.FromResult<(DraftFile?, SendOutcome)>((null, new("failed")));
         public Task<SendOutcome> DeleteDraftAsync(string decisionId, string attachmentId) => Task.FromResult(new SendOutcome("ok"));

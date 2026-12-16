@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>แนะนำ</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, แนะนำ</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>ตอบด้วยคำสั่งหรือความเห็น</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>ป้อนข้อมูลลับ</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>แสดงที่ป้อน</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>ค่าจะถูกส่งเพียงครั้งเดียว และจะไม่ถูกเก็บไว้บนหน้าจอนี้หรือในบันทึกใดๆ</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>ไม่ป้อน</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>ส่งไม่สำเร็จ ข้อมูลที่ป้อนถูกล้างแล้ว โปรดป้อนใหม่</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>ถอนคำขอ</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>คำตอบ</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} ถอนคำขอ: {1}</value></data>

@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Nội dung đã được sửa. Hãy kiểm tra lại.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>Trước khi bạn trả lời, {0} đã sửa nội dung. Hãy kiểm tra lại.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Chỉ thị của bạn: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Đã gửi bí mật</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Câu trả lời của bạn: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Chờ trả lời</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Tạm giữ</value></data>

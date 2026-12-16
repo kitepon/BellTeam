@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Innehållet har ändrats. Kontrollera igen.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>Innan du svarade ändrade {0} innehållet. Kontrollera det igen.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Din instruktion: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Hemlighet skickad</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Ditt svar: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Väntar på svar</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Pausad</value></data>

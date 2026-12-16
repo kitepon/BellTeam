@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>内容が直されました。もう一度確かめてください。</value><comment> | sites: Approvals.cs:104 AmendedPlain: - | ja chars: 23</comment></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>答える前に、{0}が内容を直しました。もう一度、内容を確かめてください。</value><comment>{0} = name;  | sites: Approvals.cs:105 Amended: - | ja chars: 36</comment></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>あなたの指示：{0}</value><comment>{0} = text;  | sites: Approvals.cs:195 AnswerText: statement | ja chars: 10</comment></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>秘密を送りました</value><comment>answer line of a secret card</comment></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>あなたの答え：{0}</value><comment>{0} = d.Options?.FirstOrDefault(option =&gt; option.Id == a...;  | sites: Approvals.cs:196 AnswerText: statement | ja chars: 10</comment></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>回答待ち</value><comment> | sites: Approvals.cs:161 BadgesOf: Add() | ja chars: 4</comment></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>保留</value><comment> | sites: Approvals.cs:162 BadgesOf: Add() ; LatticeChart.cs:142 DecisionStates: ["held"] = ...; {} | ja chars: 2</comment></data>

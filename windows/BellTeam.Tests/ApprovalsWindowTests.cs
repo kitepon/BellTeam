@@ -194,6 +194,28 @@ public sealed class ApprovalsWindowTests
     });
 
     [Fact]
+    public void ASecretCardTakesAMaskedValueOnceOrIsDeclinedAndNoOptionsAreDrawn() => RunSta(() =>
+    {
+        var device = new ApprovalsFixture.Demo().Fill();
+        device.Add("K-S1", "GitHub トークン", "push に使います", [], requester: "ラピ", requesterBotId: "bot-rapi", secret: true);
+        device.Add("K-S2", "API キー", "検証に使います", [], requester: "ラピ", requesterBotId: "bot-rapi", secret: true);
+        using var rig = Open(device: device); Until(() => rig.Page.Settled);
+        rig.Page.Select("K-S1");
+        var box = LogicalTree.Find<System.Windows.Controls.PasswordBox>(rig.Window.Content).Single();
+        Assert.DoesNotContain(LogicalTree.Find<System.Windows.Controls.Button>(rig.Window.Content), b => System.Windows.Automation.AutomationProperties.GetAutomationId(b).StartsWith("ab:o:", StringComparison.Ordinal));
+        Press(Find(rig.Window, "secret-send")); Assert.Empty(device.Secrets);   // empty is never sent
+        box.Password = "tok-123"; Press(Find(rig.Window, "secret-send"));
+        Until(() => rig.Page.Done.Any(item => item.Id == "K-S1"));
+        rig.Page.Select("K-S2"); Press(Find(rig.Window, "secret-cancel"));
+        Until(() => rig.Page.Done.Any(item => item.Id == "K-S2"));
+        Assert.Equal([("K-S1", (string?)"tok-123"), ("K-S2", (string?)null)], device.Secrets);
+        device.Ack = "failed"; device.Add("K-S3", "鍵", "x", [], secret: true); device.Raise(); rig.Page.Select("K-S3");
+        LogicalTree.Find<System.Windows.Controls.PasswordBox>(rig.Window.Content).Single().Password = "again"; Press(Find(rig.Window, "secret-send"));
+        Until(() => Texts(rig.Window).Contains(AppStrings.ApprovalsWindow_Secret_Failed));
+        Assert.Empty(LogicalTree.Find<System.Windows.Controls.PasswordBox>(rig.Window.Content).Single().Password);   // cleared whatever the result
+    });
+
+    [Fact]
     public void ACommentWrittenBesideTheOptionsGoesWithTheChosenOption() => RunSta(() =>
     {
         using var rig = Open(); Until(() => rig.Page.Settled);

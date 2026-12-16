@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Obsah byl upraven. Zkontrolujte ho znovu.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>Než jste odpověděli, {0} upravil(a) obsah. Zkontrolujte ho znovu.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Váš pokyn: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Tajný údaj odeslán</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Vaše odpověď: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Čeká na odpověď</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Pozastaveno</value></data>

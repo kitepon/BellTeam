@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>内容已修改。请重新确认。</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>在你回答前，{0}修改了内容。请重新确认。</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>你的指示：{0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>机密已发送</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>你的回答：{0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>待回答</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>搁置</value></data>

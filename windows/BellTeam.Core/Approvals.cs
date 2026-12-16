@@ -18,7 +18,7 @@ public sealed record ApprovalSummary
 public sealed record ApprovalByOrigin { public int Bellteam { get; init; } public int External { get; init; } }
 public sealed record ApprovalOption { public string? Id { get; init; } public string? Label { get; init; } public bool Recommended { get; init; } }
 public sealed record ApprovalAttachment { public string? Id { get; init; } public string? Name { get; init; } public string? ContentType { get; init; } public long Size { get; init; } public string? Sha256 { get; init; } }
-public sealed record ApprovalAnswer { public string? OptionId { get; init; } public string? Text { get; init; } public ApprovalAttachment[]? Attachments { get; init; } public string? AnsweredAt { get; init; } }
+public sealed record ApprovalAnswer { public string? OptionId { get; init; } public string? Text { get; init; } public ApprovalAttachment[]? Attachments { get; init; } public string? AnsweredAt { get; init; } public bool SecretSubmitted { get; init; } }
 public sealed record ApprovalAmended { public bool Is { get; init; } public string[]? Fields { get; init; } public string? Note { get; init; } public string? At { get; init; } }
 public sealed record ApprovalHistoryItem { public string? At { get; init; } public string? Kind { get; init; } public string? By { get; init; } public string? Note { get; init; } public string[]? Fields { get; init; } }
 public sealed record ApprovalOrigin
@@ -38,7 +38,7 @@ public sealed record ViewDecision
 {
     public string? Id { get; init; } public string? Title { get; init; } public string? Context { get; init; }
     public ApprovalOption[]? Options { get; init; } public string? Urgency { get; init; } public string? Deadline { get; init; } public string? Status { get; init; }
-    public ApprovalAnswer? Answer { get; init; } public string? Delivery { get; init; } public string? ResumePhrase { get; init; } public long Version { get; init; }
+    public ApprovalAnswer? Answer { get; init; } public string? Delivery { get; init; } public string? ResumePhrase { get; init; } public long Version { get; init; } public bool IsSecret { get; init; }
     public string? CreatedAt { get; init; } public string? UpdatedAt { get; init; } public string? CancelReason { get; init; }
     public ApprovalAmended? Amended { get; init; } public ApprovalHistoryItem[]? History { get; init; } public ApprovalAttachment[]? RequestAttachments { get; init; }
     public ApprovalOrigin? Origin { get; init; } public ApprovalRequester? Requester { get; init; } public ApprovalLink? Link { get; init; }
@@ -192,6 +192,7 @@ public static class Approvals
     public static string AnswerText(ViewDecision d)
     {
         if (d.Answer is not { } answer) return "";
+        if (answer.SecretSubmitted) return CoreStrings.Approvals_AnswerText_Secret;
         if (answer.Text is { Length: > 0 } text) return CoreStrings.Approvals_AnswerText_1(text);
         return CoreStrings.Approvals_AnswerText_2(d.Options?.FirstOrDefault(option => option.Id == answer.OptionId)?.Label ?? "");
     }

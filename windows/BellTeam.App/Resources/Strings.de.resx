@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Empfohlen</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, empfohlen</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Anweisung oder Kommentar</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Geheimnis eingeben</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Eingabe anzeigen</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Der Wert wird nur einmal gesendet. Er wird weder auf diesem Bildschirm noch in Aufzeichnungen gespeichert.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Nicht eingeben</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Senden fehlgeschlagen. Die Eingabe wurde gelöscht. Bitte erneut eingeben.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Rücknahme</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Antwort</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} hat die Anfrage zurückgezogen: {1}</value></data>

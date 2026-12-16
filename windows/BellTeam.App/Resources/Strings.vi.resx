@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Đề xuất</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, đề xuất</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Trả lời bằng chỉ dẫn hoặc bình luận</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Nhập bí mật</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Hiện nội dung đã nhập</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Giá trị chỉ được gửi một lần. Nó không được lưu trên màn hình này hay trong bất kỳ bản ghi nào.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Không nhập</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Không gửi được. Nội dung đã nhập đã bị xóa. Hãy nhập lại.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Đã rút</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Trả lời</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} đã rút: {1}</value></data>

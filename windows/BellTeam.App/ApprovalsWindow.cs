@@ -64,6 +64,7 @@ internal sealed class ApprovalsPage : Grid
     private Connect connect = new("idle");
     private (string Step, string? Note)? drop;
     private (string? Id, string Text) draft = (null, "");
+    private (string? Id, string Value) secret = (null, ""); private bool secretShown; private string? secretNote;   // the typed secret lives only here, in memory: never logged, never in Answer
     private readonly Dictionary<string, List<DraftFile>> draftFiles = [];   // answer-draft files held on the Approval Box side, per decision
     private string? attachNote;
     private List<DraftFile> FilesOf(string id) => draftFiles.TryGetValue(id, out var list) ? list : draftFiles[id] = [];
@@ -204,6 +205,46 @@ internal sealed class ApprovalsPage : Grid
             default: mine.Step = "confirm"; mine.Note = Approvals.Retry; break;
         }
         Paint();
+    }
+    // A secret card: the value goes once, the input is cleared before the call returns whatever the result (contract: secretSubmitted, no echo). null = the person declined.
+    private async Task SendSecretAsync(ViewDecision decision, string? value)
+    {
+        if (Device is not { } device) return;
+        var mine = answer = new Answer(decision.Id!, decision.Version, "", null, null, null, []) { Step = "sending" }; secret = (null, ""); secretNote = null; Paint();
+        SendOutcome outcome;
+        try { outcome = await device.AnswerSecretAsync(decision.Id!, value); }
+        catch (Exception error) when (error is InvalidOperationException or KeyNotFoundException or ArgumentException) { outcome = new("gone"); }
+        value = null;
+        if (!Running || !ReferenceEquals(answer, mine)) return;
+        switch (outcome.Ack)
+        {
+            case "ok": break;
+            case "refused:stale_version": answer = null; bannerId = decision.Id; bannerText = Approvals.AmendedPlain; break;
+            case "refused:already_decided" or "gone": answer = null; break;
+            case "unknown": answer = null; secretNote = Approvals.DeviceUnknown; break;
+            default: answer = null; secretNote = AppStrings.ApprovalsWindow_Secret_Failed; break;   // the input is already cleared: the person types it again
+        }
+        Paint();
+    }
+    private void SecretArea(StackPanel stack, ViewDecision decision)
+    {
+        if (secret.Id != decision.Id) secret = (decision.Id, "");
+        Section(stack, "target", AppStrings.ApprovalsWindow_Secret_Label);
+        var hidden = new PasswordBox { MaxLength = 8192, FontSize = 14, Padding = new Thickness(8), Password = secret.Value, Visibility = secretShown ? Visibility.Collapsed : Visibility.Visible };
+        var shown = new TextBox { MaxLength = 8192, FontSize = 14, Padding = new Thickness(8), Text = secret.Value, Visibility = secretShown ? Visibility.Visible : Visibility.Collapsed };
+        hidden.PasswordChanged += (_, _) => { secret = (decision.Id, hidden.Password); if (shown.Text != hidden.Password) shown.Text = hidden.Password; };
+        shown.TextChanged += (_, _) => { secret = (decision.Id, shown.Text); if (hidden.Password != shown.Text) hidden.Password = shown.Text; };
+        System.Windows.Automation.AutomationProperties.SetName(hidden, AppStrings.ApprovalsWindow_Secret_Label); System.Windows.Automation.AutomationProperties.SetName(shown, AppStrings.ApprovalsWindow_Secret_Label);
+        stack.Children.Add(Key(hidden, "secret")); stack.Children.Add(shown);
+        var toggle = new CheckBox { Content = AppStrings.ApprovalsWindow_Secret_Show, IsChecked = secretShown, Margin = new Thickness(0, 8, 0, 0), FontSize = 13 };
+        toggle.Click += (_, _) => { secretShown = toggle.IsChecked == true; hidden.Visibility = secretShown ? Visibility.Collapsed : Visibility.Visible; shown.Visibility = secretShown ? Visibility.Visible : Visibility.Collapsed; };
+        stack.Children.Add(toggle);
+        var hint = Text(AppStrings.ApprovalsWindow_Secret_Hint, 12, Muted, null, TextWrapping.Wrap); hint.Margin = new Thickness(0, 6, 0, 0); stack.Children.Add(hint);
+        if (secretNote is { } note) stack.Children.Add(FailLine(note, "approvals-secret-note"));
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
+        var no = Action(AppStrings.ApprovalsWindow_Secret_Decline, ""); no.Click += (_, _) => _ = SendSecretAsync(decision, null); buttons.Children.Add(Key(no, "secret-cancel"));
+        var yes = Action(AppStrings.ApprovalsWindow_AnswerArea_3, "", true); yes.Margin = new Thickness(8, 0, 0, 0); yes.Click += (_, _) => { if (secret.Value.Length > 0) _ = SendSecretAsync(decision, secret.Value); }; buttons.Children.Add(Key(yes, "secret-send"));
+        stack.Children.Add(buttons);
     }
     private async Task HoldAsync(ViewDecision decision)
     {
@@ -696,6 +737,7 @@ internal sealed class ApprovalsPage : Grid
         {
             var sending = Row(Spinner(16), Spaced(Text(AppStrings.ApprovalsWindow_AnswerArea_1, 14, Ink, FontWeights.SemiBold), 10)); sending.Margin = new Thickness(0, 18, 0, 0); System.Windows.Automation.AutomationProperties.SetAutomationId(sending, "approvals-sending"); stack.Children.Add(sending); return;
         }
+        if (decision.IsSecret) { SecretArea(stack, decision); return; }
         if (mine is { Step: "confirm" })
         {
             var box = new StackPanel(); var ask = Text(Approvals.ConfirmText(decision, mine.Label ?? "", mine.Text ?? ""), 14, Ink, FontWeights.SemiBold, TextWrapping.Wrap); System.Windows.Automation.AutomationProperties.SetAutomationId(ask, "approvals-confirm-text"); box.Children.Add(ask);

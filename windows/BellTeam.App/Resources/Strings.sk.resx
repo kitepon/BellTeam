@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Odporúčané</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, odporúčané</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Odpovedať pokynom alebo komentárom</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Zadajte tajný údaj</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Zobraziť zadanie</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Hodnota sa odošle iba raz. Neukladá sa na tejto obrazovke ani do žiadneho záznamu.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Nezadávať</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Odoslanie zlyhalo. Zadanie bolo zmazané. Zadajte ho znova.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Stiahnuté</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Odpoveď</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} stiahol(-a) žiadosť: {1}</value></data>

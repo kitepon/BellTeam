@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Önerilen</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, önerilen</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Talimat veya yorum yaz</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Sırrı girin</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Girileni göster</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Değer yalnızca bir kez gönderilir. Bu ekranda ya da herhangi bir kayıtta saklanmaz.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Girme</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Gönderilemedi. Girdiğiniz değer silindi. Lütfen yeniden girin.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Geri çekildi</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Yanıt</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} geri çekti: {1}</value></data>

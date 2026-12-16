@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>సిఫార్సు</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, సిఫార్సు</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>సూచన లేదా వ్యాఖ్య రాసి పంపండి</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>రహస్యాన్ని నమోదు చేయండి</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>నమోదు చేసినది చూపించు</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>విలువ ఒక్కసారి మాత్రమే పంపబడుతుంది. ఇది ఈ స్క్రీన్‌లో లేదా ఏ రికార్డ్‌లోనూ ఉంచబడదు.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>నమోదు చేయవద్దు</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>పంపలేకపోయాం. నమోదు చేసినది తొలగించబడింది. మళ్లీ నమోదు చేయండి.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>ఉపసంహరణ</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>జవాబు</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} ఉపసంహరించారు: {1}</value></data>

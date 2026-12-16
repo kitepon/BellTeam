@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Isi telah diubah. Periksa lagi.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>Sebelum Anda menjawab, {0} mengubah isinya. Periksa lagi.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Instruksi Anda: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Rahasia terkirim</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Jawaban Anda: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Menunggu jawaban</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Ditahan</value></data>

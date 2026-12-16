@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Содержимое изменено. Проверьте ещё раз.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>Перед вашим ответом содержимое было изменено ({0}). Проверьте ещё раз.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Ваша инструкция: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Секрет отправлен</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Ваш ответ: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Ждёт ответа</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Отложено</value></data>

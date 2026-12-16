@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>వివరాలు సవరించబడ్డాయి. మళ్లీ పరిశీలించండి.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>మీరు సమాధానమిచ్చే ముందు {0} వివరాలను సవరించారు. మళ్లీ పరిశీలించండి.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>మీ సూచన: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>రహస్యం పంపబడింది</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>మీ సమాధానం: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>సమాధానం కోసం</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>హోల్డ్</value></data>

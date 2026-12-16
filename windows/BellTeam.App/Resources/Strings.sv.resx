@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Rek.</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, rekommenderas</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Svara med instruktioner eller kommentarer</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Ange hemligheten</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Visa inmatningen</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Värdet skickas bara en gång. Det sparas varken på den här skärmen eller i någon logg.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Ange inte</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Det gick inte att skicka. Inmatningen har rensats. Ange den igen.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Återkallat</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Svar</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} återkallade ärendet: {1}</value></data>

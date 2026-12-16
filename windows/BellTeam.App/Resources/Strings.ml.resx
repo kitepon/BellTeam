@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>ശുപാർശ</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, ശുപാർശ</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>നിർദേശമോ കുറിപ്പോ എഴുതി മറുപടി നൽകുക</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>രഹസ്യം നൽകുക</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>നൽകിയത് കാണിക്കുക</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>മൂല്യം ഒരു തവണ മാത്രമേ അയയ്ക്കൂ. ഇത് ഈ സ്ക്രീനിലോ ഒരു രേഖയിലോ സൂക്ഷിക്കില്ല.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>നൽകരുത്</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>അയയ്ക്കാനായില്ല. നൽകിയത് മായ്ച്ചു. വീണ്ടും നൽകുക.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>പിൻവലിച്ചു</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>മറുപടി</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} പിൻവലിച്ചു: {1}</value></data>

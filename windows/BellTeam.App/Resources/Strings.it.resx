@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Consigliata</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, consigliata</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Rispondi con istruzioni o commenti</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Inserisci il segreto</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Mostra il testo inserito</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Il valore viene inviato una sola volta. Non resta su questa schermata né in alcun registro.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Non inserire</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Invio non riuscito. Il testo inserito è stato cancellato. Inseriscilo di nuovo.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Ritiro</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Risposta</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} ha ritirato la richiesta: {1}</value></data>

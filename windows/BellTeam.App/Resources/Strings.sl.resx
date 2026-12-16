@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Predlog</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, predlog</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Odgovori z navodilom ali komentarjem</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Vnesite skrivnost</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Pokaži vnos</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Vrednost se pošlje samo enkrat. Ne ostane na tem zaslonu ali v nobenem zapisu.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Ne vnesi</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Pošiljanje ni uspelo. Vnos je bil izbrisan. Vnesite ga znova.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Umik</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Odgovor</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>Umik zahteve ({0}): {1}</value></data>

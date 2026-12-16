@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Recommended</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, recommended</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Write instructions or a comment</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Enter secret</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Show input</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>The value is sent only once. It is not kept on this screen or in any record.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Don't enter</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Could not send. The input was cleared. Enter it again.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Withdrawn</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Answer</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} withdrew the request: {1}</value></data>

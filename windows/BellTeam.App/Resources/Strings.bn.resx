@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>প্রস্তাবিত</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, প্রস্তাবিত</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>নির্দেশ বা মন্তব্য লিখে উত্তর দিন</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>গোপন তথ্য লিখুন</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>লেখা দেখান</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>মানটি শুধু একবার পাঠানো হয়। এটি এই স্ক্রিনে বা কোনো রেকর্ডে রাখা হয় না।</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>লিখব না</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>পাঠানো যায়নি। লেখা মুছে ফেলা হয়েছে। আবার লিখুন।</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>প্রত্যাহার</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>উত্তর</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} প্রত্যাহার করেছেন: {1}</value></data>

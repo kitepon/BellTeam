@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Il contenuto è stato modificato. Controllalo di nuovo.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>Prima della risposta, {0} ha modificato il contenuto. Controllalo di nuovo.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>La tua istruzione: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Segreto inviato</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>La tua risposta: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>In attesa</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>In sospeso</value></data>

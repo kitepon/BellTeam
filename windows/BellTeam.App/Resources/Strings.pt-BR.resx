@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Recomendada</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, recomendada</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Responder com instruções ou comentários</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Informar o segredo</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Mostrar o que foi digitado</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>O valor é enviado uma única vez. Ele não fica nesta tela nem em nenhum registro.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Não informar</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Não foi possível enviar. O que foi digitado foi apagado. Digite novamente.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Retirada</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Resposta</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} retirou a solicitação: {1}</value></data>

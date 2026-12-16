@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>A tartalom módosult. Ellenőrizd újra.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>Válaszadás előtt {0} módosította a tartalmat. Ellenőrizd újra.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Az utasításod: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Titok elküldve</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>A válaszod: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Válaszra vár</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Függőben</value></data>

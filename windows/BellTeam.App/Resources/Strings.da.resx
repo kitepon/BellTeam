@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Anbefalet</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, anbefalet</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Svar med en instruks eller kommentar</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Indtast hemmeligheden</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Vis indtastningen</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Værdien sendes kun én gang. Den gemmes hverken på denne skærm eller i nogen log.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Indtast ikke</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Kunne ikke sendes. Indtastningen er slettet. Indtast den igen.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Trukket tilbage</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Svar</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} trak anmodningen tilbage: {1}</value></data>

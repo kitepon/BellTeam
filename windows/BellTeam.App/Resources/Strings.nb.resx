@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Anbefalt</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, anbefalt</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Svar med instruks eller kommentar</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Skriv inn hemmeligheten</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Vis inntastingen</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Verdien sendes bare én gang. Den lagres verken på denne skjermen eller i noen logg.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Ikke skriv inn</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Kunne ikke sendes. Inntastingen er slettet. Skriv den inn på nytt.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Trukket</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Svar</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} trakk forespørselen: {1}</value></data>

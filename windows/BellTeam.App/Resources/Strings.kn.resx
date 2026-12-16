@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>ಶಿಫಾರಸು</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, ಶಿಫಾರಸು</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>ಸೂಚನೆ ಅಥವಾ ಕಾಮೆಂಟ್ ಬರೆದು ಕಳುಹಿಸಿ</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>ರಹಸ್ಯವನ್ನು ನಮೂದಿಸಿ</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>ನಮೂದಿಸಿದ್ದನ್ನು ತೋರಿಸಿ</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>ಮೌಲ್ಯವನ್ನು ಒಮ್ಮೆ ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ಈ ಪರದೆಯಲ್ಲಿ ಅಥವಾ ಯಾವುದೇ ದಾಖಲೆಯಲ್ಲಿ ಉಳಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>ನಮೂದಿಸಬೇಡಿ</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ. ನಮೂದಿಸಿದ್ದು ಅಳಿಸಲಾಗಿದೆ. ಮತ್ತೆ ನಮೂದಿಸಿ.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>ಹಿಂಪಡೆದದ್ದು</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>ಉತ್ತರ</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} ಹಿಂಪಡೆದಿದ್ದಾರೆ: {1}</value></data>

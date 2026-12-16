@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Рекомендовано</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, рекомендовано</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Вказівки або коментар</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Введіть секрет</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Показати введене</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Значення надсилається лише один раз. Воно не зберігається ні на цьому екрані, ні в жодних записах.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Не вводити</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Не вдалося надіслати. Введене стерто. Введіть ще раз.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Відкликання</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Відповідь</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>Відкликано ({0}): {1}</value></data>
