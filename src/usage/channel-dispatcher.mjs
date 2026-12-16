@@ -14,7 +14,7 @@ const bootstrapValid = value => keys(value, ['environment', 'seatRuntime', 'subs
   && ['environment', 'accessMode'].every(key => !Object.hasOwn(value.subscription, key) || typeof value.subscription[key] === 'string')
   && (!Object.hasOwn(value.subscription, 'developerAccessAllowed') || typeof value.subscription.developerAccessAllowed === 'boolean')
 
-const businessStatuses = { SECRET_REQUEST_NOT_FOUND: 404, SECRET_REQUEST_CLOSED: 409, SECRET_REQUEST_INVALID: 400,
+const businessStatuses = { SECRET_REQUEST_NOT_FOUND: 404, SECRET_REQUEST_CLOSED: 409, SECRET_REQUEST_PENDING: 409, SECRET_REQUEST_INVALID: 400,
   SECRET_VALUE_INVALID: 400, SECRET_ROOM_INVALID: 400, BOT_NOT_FOUND: 404, OWNER_QUESTION_NOT_FOUND: 404,
   OWNER_QUESTION_CLOSED: 409, OWNER_QUESTION_INVALID: 400, OWNER_QUESTION_ANSWER_INVALID: 400 }
 const protect = async (operation, method) => {

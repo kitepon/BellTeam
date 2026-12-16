@@ -77,7 +77,7 @@ export async function respondHttpError(request, response, error, diagnostics, co
     return json(response, 503, { error: error.message })
   if (request.url?.startsWith('/api/secret-requests')) {
     const statuses = {
-      SECRET_REQUEST_NOT_FOUND: 404, SECRET_REQUEST_CLOSED: 409,
+      SECRET_REQUEST_NOT_FOUND: 404, SECRET_REQUEST_CLOSED: 409, SECRET_REQUEST_PENDING: 409,
       SECRET_REQUEST_INVALID: 400, SECRET_VALUE_INVALID: 400, SECRET_ROOM_INVALID: 400,
       BOT_NOT_FOUND: 404, INVALID_JSON: 400, REQUEST_TOO_LARGE: 400,
       // use_secret: the Bot needs to know why its own command did not finish.

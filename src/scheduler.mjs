@@ -508,7 +508,7 @@ export async function runShellCommand({ command, cwd, signal: commandSignal, onS
   if (signal?.aborted) return { code: null, signal: 'SIGTERM', stdout: '', stderr: '', stopConfirmed: true }
   if (Object.hasOwn(options, 'seatProject')) {
     if (options.seatProject !== cwd) throw Object.assign(new Error('SEAT_PROJECT_MISMATCH'), { code: 'SEAT_PROJECT_MISMATCH' })
-    return createSeatProcessRunner(options.seatProject)('sh', ['-c', command], { signal, acceptNonzero: true })
+    return createSeatProcessRunner(options.seatProject)('sh', ['-c', command], { signal, acceptNonzero: true, onSpawn })
   }
   return new Promise((resolve, reject) => {
     const grouped = process.platform !== 'win32'

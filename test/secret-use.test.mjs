@@ -7,7 +7,7 @@ import { usageToolHandlers } from '../src/usage/mcp-tools.mjs'
 import { forkWritesProject } from '../src/mcp-tools.mjs'
 
 test('use_secret hands the requester its own submitted value on its seat command stdin and masks it in the reply', async () => {
-  const items = { mine: { botId: 'bot-a', status: 'submitted', oneTime: true }, other: { botId: 'bot-b', status: 'submitted' }, open: { botId: 'bot-a', status: 'pending' } }
+  const items = { mine: { botId: 'bot-a', status: 'submitted', oneTime: true }, other: { botId: 'bot-b', status: 'submitted' }, open: { botId: 'bot-a', status: 'pending' }, gone: { botId: 'bot-a', status: 'cancelled' } }
   const runs = [], resolved = []
   const use = createSecretUse({ secretRequests: { get: id => items[id], resolveValue: async id => { resolved.push(id); return 'tok-123\n' } },
     projectPath: id => `/srv/bots/${id}`,
@@ -19,7 +19,8 @@ test('use_secret hands the requester its own submitted value on its seat command
   assert.deepEqual(runs, [{ project: '/srv/bots/bot-a', command: '/bin/sh', args: ['-c', 'cat'], input: 'tok-123\n', acceptNonzero: true }])
   assert.deepEqual(result, { exitCode: 3, signal: null, stdout: 'got [secret]\n', stderr: 'echo [secret]\n\n', oneTime: true })
   await assert.rejects(use('other', { botId: 'bot-a', command: 'true' }), { code: 'SECRET_REQUEST_NOT_FOUND' })
-  await assert.rejects(use('open', { botId: 'bot-a', command: 'true' }), { code: 'SECRET_REQUEST_CLOSED' })
+  await assert.rejects(use('open', { botId: 'bot-a', command: 'true' }), { code: 'SECRET_REQUEST_PENDING', status: 409 })
+  await assert.rejects(use('gone', { botId: 'bot-a', command: 'true' }), { code: 'SECRET_REQUEST_CLOSED', status: 409 })
   await assert.rejects(use('mine', { botId: 'bot-a', command: '' }), { code: 'SECRET_USE_COMMAND_INVALID' })
   await assert.rejects(use('mine', { botId: 'bot-a', command: 'true', args: ['a\0'] }), { code: 'SECRET_USE_COMMAND_INVALID' })
   assert.deepEqual(resolved, ['mine'])

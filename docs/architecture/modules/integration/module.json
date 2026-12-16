@@ -309,6 +309,8 @@
     "test/a149-members-lease-acceptance.test.mjs",
     "test/application-runtime.test.mjs",
     "test/process-wait-parent-wiring.test.mjs",
+    "test/process-wait-notice-context.test.mjs",
+    "test/approval-box-secret-actor.test.mjs",
     "test/auth-http-stream.test.mjs",
     "test/auth-launch-diagnostic.test.mjs",
     "test/avatar-kinds-mcp.test.mjs",

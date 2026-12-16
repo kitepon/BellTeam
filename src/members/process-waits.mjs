@@ -77,7 +77,8 @@ export class ProcessWaitHost {
     this.jobs.set(record.id, job)
     job.completion = Promise.resolve()
       .then(() => this.runCommand({ command: record.command, cwd: record.project, signal: controller.signal, onSpawn: pid => { record.pgid = pid; this.save() } }))
-      .catch(error => ({ code: null, signal: null, stdout: '', stderr: error.message, spawnError: true }))
+      // An abort we requested rejects with ABORT_ERR; that is not output, so keep the tail empty.
+      .catch(error => ({ code: null, signal: null, stdout: '', stderr: controller.signal.aborted ? '' : error.message, spawnError: !controller.signal.aborted }))
       .then(result => this.exited(record, job, result))
     return job
   }
@@ -259,8 +260,8 @@ function load(file) {
   try { return JSON.parse(readFileSync(file, 'utf8')) } catch (error) { if (error.code === 'ENOENT') return []; throw error }
 }
 
-async function defaultKillGroup(pgid) {
-  const send = signal => { try { process.kill(-pgid, signal) } catch (error) { if (error.code !== 'ESRCH') throw error } }
+export async function defaultKillGroup(pgid) {
+  const send = signal => { try { process.kill(-pgid, signal) } catch (error) { if (error.code !== 'ESRCH' && error.code !== 'EPERM') throw error } }
   send('SIGTERM')
   await new Promise(resolve => setTimeout(resolve, 250))
   send('SIGKILL')

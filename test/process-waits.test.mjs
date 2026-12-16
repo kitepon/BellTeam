@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { ProcessWaitHost } from '../src/members/process-waits.mjs'
+import { ProcessWaitHost, defaultKillGroup } from '../src/members/process-waits.mjs'
 import { processWaitToolHandlers } from '../src/members/process-waits-mcp.mjs'
 import { BotScheduler } from '../src/scheduler.mjs'
 
@@ -146,4 +146,25 @@ test('notify=result failure goes to the owning Bot only; the default still tells
     await scheduler.performCommandSchedule({ id: 'bot-a', project: '/p' }, { id: 's', name: 'n', command: 'x', kind: 'once', ...(notify && { notify }) }, { controller: new AbortController() })
     assert.deepEqual(sent.map(m => m.target), targets)
   }
+})
+
+test('cancel whose runner rejects ABORT_ERR keeps an empty tail, not the error text', async () => {
+  const s = setup()
+  s.host.runCommand = ({ signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('ABORT_ERR'), { code: 'ABORT_ERR' }))))
+  const { wait } = await start(s.host)
+  await s.host.cancel({ ownerId: 'bot-a', id: wait.id }); await tick()
+  const r = s.host.records.get(wait.id)
+  assert.equal(r.tail, '')
+})
+
+test('defaultKillGroup tolerates ESRCH and EPERM but rethrows other errors', async () => {
+  const real = process.kill
+  try {
+    for (const code of ['ESRCH', 'EPERM']) {
+      process.kill = () => { throw Object.assign(new Error(code), { code }) }
+      await defaultKillGroup(99999)
+    }
+    process.kill = () => { throw Object.assign(new Error('EINVAL'), { code: 'EINVAL' }) }
+    await assert.rejects(defaultKillGroup(99999), { code: 'EINVAL' })
+  } finally { process.kill = real }
 })

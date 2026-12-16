@@ -18,6 +18,7 @@ export function createSecretUse({ secretRequests, systemContext = null, projectP
       || !args.every(value => typeof value === 'string' && !value.includes('\0'))) throw failure('SECRET_USE_COMMAND_INVALID', 400)
     const item = await read(id)
     if (typeof botId !== 'string' || item?.botId !== botId) throw failure('SECRET_REQUEST_NOT_FOUND', 404)
+    if (item.status === 'pending') throw failure('SECRET_REQUEST_PENDING', 409) // the Owner has not answered yet: wait, do not re-request
     if (item.status !== 'submitted') throw failure('SECRET_REQUEST_CLOSED', 409)
     const own = memberTerminal ? await memberTerminal(botId) : null
     if (own?.terminalId && typeof terminals?.runOnTerminalStdin !== 'function') throw failure('SECRET_USE_UNAVAILABLE', 503)

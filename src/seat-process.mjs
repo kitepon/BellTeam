@@ -12,7 +12,7 @@ export function createSeatProcessRunner(project, { environment = 'configured', s
   seatCommandSpec('true', [], { project, environment })
   return (command, args = [], options = {}) => {
     if (Object.hasOwn(options, 'env')) throw failure('SEAT_DYNAMIC_ENV_UNWIRED')
-    const { signal, input, maxBuffer = 16 * 1024 * 1024, acceptNonzero = false, secretEnv, discardOutput = false } = options
+    const { signal, onSpawn, input, maxBuffer = 16 * 1024 * 1024, acceptNonzero = false, secretEnv, discardOutput = false } = options
     // O2: the only way an environment enters. Validated before a process starts; the value goes on the stdin line, never into argv or a file.
     if (secretEnv !== undefined) validateSecretEnv(secretEnv)
     if (typeof acceptNonzero !== 'boolean') throw failure('SEAT_EXIT_MODE_INVALID')
@@ -24,6 +24,7 @@ export function createSeatProcessRunner(project, { environment = 'configured', s
     if (signal?.aborted) return Promise.reject(failure('ABORT_ERR', { name: 'AbortError', effect: 'not_started' }))
     return new Promise((resolve, reject) => {
       const child = spawnProcess(spec.command, spec.args, { env: spec.env, stdio: ['pipe', 'pipe', 'pipe'] })
+      onSpawn?.(child.pid) // the sudo entry's pid: the seat wrapper owns the group, so this is the liveness handle only
       const stdout = [], stderr = []
       let size = 0, stopped = null, spawnError = null, inputError = null
       const stop = error => {
