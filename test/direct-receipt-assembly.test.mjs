@@ -410,6 +410,16 @@ test('an image refused for a remote seat ends failed (never queued, never unknow
   await f.direct.close()
 })
 
+test('a message whose target Bot was deleted after it was saved files no delivery report (BOT_NOT_FOUND is a designed end)', async t => {
+  const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {}, async notify() { assert.fail('a deleted target must not be dispatched') } }) })
+  const saved = await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'then gone' }))
+  assert.ok(saved.delivery_id)
+  f.bots.delete('bot-quincy')
+  f.direct.start(); f.aiControl.enable()
+  for (let n = 0; n < 30; n++) await tick()
+  assert.deepEqual(f.errors, [])
+})
+
 test('an Owner turn refused by the update hold files no report from its completion either, and stays queued', async t => {
   const hold = () => Object.assign(new Error('BOT_UPDATE_HOLD'), { code: 'BOT_UPDATE_HOLD', status: 503, effect: 'not_started' })
   let called = 0

@@ -119,6 +119,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       if (!accepted && evidence?.remoteSeatNotStarted) return
       // a463: a designed refusal of the input (an image for a remote seat): the sender reads it in the failed status; not a launch or tracking failure.
       if (!accepted && evidence?.code === 'BOT_IMAGE_UNSUPPORTED') return
+      // BugHub 3beb1932 (SERVER_DELIVERY_PREFLIGHT_FAILED, 2026-12-16): the target Bot was deleted after the message was saved; nothing for the server to repair.
+      if (!accepted && evidence?.code === 'BOT_NOT_FOUND') return
       // harness-accounts.md "one continuation": a second delivery for an already claimed limit end is refused before any input
       // (BugHub 19f8721f: 08:51 JST 11/28, the replacement continuations ran and delivered); a designed refusal, not a delivery failure.
       if (!accepted && evidence?.code === 'CONTINUATION_SUPERSEDED' && evidence?.effect === 'not_started') return
