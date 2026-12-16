@@ -8,7 +8,7 @@ import { toViewDecision, summarize, attachmentView } from './origin-view.mjs'
 import { entitlementFrom, cacheMillis } from './entitlement.mjs'
 import { nextConnect } from './connect-state.mjs'
 import { createSecretMirror } from './secret-mirror.mjs'
-import { answeredAttachTarget, planLink, targetChart } from './link-plan.mjs'
+import { answeredAttachTarget, phaseClose, planLink, targetChart } from './link-plan.mjs'
 import { describeAction, keysOf, judgeReceipt, UNKNOWN_REISSUE_MS } from './operations.mjs'
 import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
 import { planRelay, relayAccepted, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
@@ -312,12 +312,25 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (!plan.actions.length && !plan.row) return
     try { await execute(effect, d, plan) } catch (error) { if (error?.code === 'APPROVALS_EFFECT_REFUSED') { process.stderr.write(`approval-box-extension link ${id} refused\n`); return } throw error }
     memo.delete(projectId) // the chart changed
+    let closeFailure = null
     if (plan.row) {
-      const next = { ...plan.row, updatedAt: new Date(now()).toISOString() }
+      let next = { ...plan.row, updatedAt: new Date(now()).toISOString() }
+      const close = phaseClose(next)
+      if (close) { // L12: outside the L20 batch; a CLI exit != 0 or a refused call is final (already closed / not ready), no answer from Lattice is retried next tick
+        try {
+          const out = await effect('lattice.ownerTask', { projectId: next.projectId, args: close, input: null })
+          if (out?.exitCode !== 0) process.stderr.write(`approval-box-extension phase close ${id} exit ${out?.exitCode}\n`)
+          next = { ...next, phaseClosed: true }
+        } catch (error) {
+          if (error?.code === 'APPROVALS_EFFECT_REFUSED') next = { ...next, phaseClosed: true }
+          else closeFailure = error
+        }
+      }
       rows = [...list.filter(item => item.decisionId !== id), next]
       await saveRows()
     }
     if ((await loadOps())[id]) { delete ops[id]; await saveOps() }
+    if (closeFailure) throw closeFailure
   }
 
   const catchUp = async effect => {

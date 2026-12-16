@@ -20,6 +20,7 @@ const FLAGS = {
   done: { '--plan': 'value', '--task': 'value', '--message': 'value' },
   note: { '--plan': 'value', '--task': 'value', '--message': 'value' },
   retire: { '--plan': 'value', '--task': 'value', '--reason': 'value' },
+  'phase close-unaudited': { '--plan': 'value', '--phase': 'value', '--reason': 'value' },
   retract: { '--plan': 'value', '--task': 'value', '--reason': 'value' },
   predecessor: Object.fromEntries([...PLAN_REF, '--after', '--reason'].map(name => [name, 'value'])),
 }
@@ -61,6 +62,13 @@ export function ownerTaskCheck(args, input, linked) {
   if (args[1] === 'predecessor' && (args[2] === 'add' || args[2] === 'remove')) {
     const flags = readFlags(args, 3, FLAGS.predecessor), after = String(flags.get('--after') ?? '').split('/')
     if (after.length !== 2 || !own(flags.get('--plan'), flags.get('--task')) && !own(after[0], after[1])) throw refuse('predecessor ends')
+    return
+  }
+  // F10c: the one phase `main` of an own decision plan `approval-k-<id>` may be closed once its task is done or retired (README L12 of the extension); no other phase or verb.
+  if (args[1] === 'phase') {
+    if (args[2] !== 'close-unaudited') throw refuse('verb')
+    const flags = readFlags(args, 3, FLAGS['phase close-unaudited'])
+    if (!decisionTask(flags.get('--plan'), 'decide') || flags.get('--phase') !== 'main') throw refuse('phase')
     return
   }
   if (!Object.hasOwn(FLAGS, args[1]) || args[1] === 'predecessor' || args[1] === 'plan create') throw refuse('verb')
