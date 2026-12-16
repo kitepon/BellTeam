@@ -15,6 +15,8 @@ export function createSecretMirror({ files, path, now, abx, members, diagOnce })
     return (state = { after: Number.isInteger(parsed?.after) ? parsed.after : 0, rows })
   }
   const save = () => files.write(path, `${JSON.stringify({ version: 1, ...state })}\n`)
+  // A re-file after 410 / secret_lost keeps the row with a higher attempt, so its Idempotency-Key is new (Approval Box replays a card by key).
+  const refile = id => { state.rows[id] = { attempt: (state.rows[id]?.attempt ?? 0) + 1, state: 'refile', updatedAt: new Date(now()).toISOString() } }
   const touch = (id, patch) => { state.rows[id] = { ...state.rows[id], ...patch, updatedAt: new Date(now()).toISOString() } }
   const requesterOf = async (item, effect) => {
     const name = item.botId ? (await members(effect)).find(member => member.id === item.botId)?.name : null
@@ -29,9 +31,9 @@ export function createSecretMirror({ files, path, now, abx, members, diagOnce })
     const pending = new Map(sync.pending.map(item => [item.id, item])), settled = new Map(sync.settled.map(item => [item.id, item.status]))
     let changed = false
     for (const item of pending.values()) { // S1
-      if (s.rows[item.id]) continue
+      if (s.rows[item.id]?.decisionId) continue
       const source = { ...await requesterOf(item, effect), session_label: '秘密の入力' }
-      const response = await abx(effect, 'POST', '/v1/decisions', { json: { input_mode: 'secret', title: cardTitle(item), context: String(item.message ?? '').slice(0, 4000), source }, headers: { 'idempotency-key': `abx-secret-${item.id}` } })
+      const response = await abx(effect, 'POST', '/v1/decisions', { json: { input_mode: 'secret', title: cardTitle(item), context: String(item.message ?? '').slice(0, 4000), source }, headers: { 'idempotency-key': `abx-secret-${item.id}-${s.rows[item.id]?.attempt ?? 0}` } })
         .catch(error => ({ status: 0, code: error?.code }))
       if ((response.status !== 200 && response.status !== 201) || !response.json?.id) { diagOnce(`secret-create|${response.status}`, 'secret_create_failed', { status: response.status, code: response.code ?? null }); continue } // S6: tried again next scan
       touch(item.id, { decisionId: response.json.id, state: 'open' }); changed = true
@@ -43,7 +45,7 @@ export function createSecretMirror({ files, path, now, abx, members, diagOnce })
       touch(id, { state: 'settled' }); changed = true // 200, or the card is already settled / gone (409, 404, 410): nothing is left to close
     }
     for (const item of sync.settled) s.after = Math.max(s.after, item.seq)
-    for (const [id, row] of Object.entries(s.rows)) if (row.state === 'settled' && now() - Date.parse(row.updatedAt) >= SECRET_ROW_KEEP_MS) { delete s.rows[id]; changed = true }
+    for (const [id, row] of Object.entries(s.rows)) if (row.state !== 'open' && now() - Date.parse(row.updatedAt) >= SECRET_ROW_KEEP_MS) { delete s.rows[id]; changed = true }
     if (changed || sync.settled.length) await save()
   }
 
@@ -58,12 +60,12 @@ export function createSecretMirror({ files, path, now, abx, members, diagOnce })
     const { id } = found
     if (decision.status === 'answered' && decision.answer?.secret_submitted) {
       const taken = await abx(effect, 'POST', `/v1/decisions/${decision.id}/secret/take`, { json: {} })
-      if (taken.status === 410) { delete state.rows[id]; await save(); return } // already taken or expired: S1 files a fresh card while the request is pending
+      if (taken.status === 410) { refile(id); await save(); return } // already taken or expired: S1 files a fresh card while the request is pending
       if (taken.status !== 200 || typeof taken.json?.secret !== 'string') throw unavailable() // not taken: the same take is tried again
       let secret = taken.json.secret
       try { await effect('secrets.submit', { id, value: secret }); touch(id, { state: 'settled' }) } catch (error) {
         if (error?.code === 'APPROVALS_EFFECT_REFUSED') touch(id, { state: 'settled' }) // closed elsewhere meanwhile
-        else { delete state.rows[id]; diagOnce('secret-lost', 'secret_lost', { code: error?.code ?? null }) } // taken but not delivered: never kept, a fresh card asks the Owner again
+        else { refile(id); diagOnce('secret-lost', 'secret_lost', { code: error?.code ?? null }) } // taken but not delivered: never kept, a fresh card asks the Owner again
       } finally { secret = null }
       await save(); return
     }
