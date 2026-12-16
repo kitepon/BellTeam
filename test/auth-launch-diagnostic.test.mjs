@@ -95,3 +95,18 @@ test('Aiterm >= 0.70.0: the launch refusal in _meta sets the code, the closed re
     assert.equal(error.code, undefined)
   }
 })
+
+test('BugHub 3beb1932: a launch error whose launch_error is not a valid refusal keeps only its closed tokens for the stderr line', async () => {
+  const call = async meta => {
+    const client = new AitermClient()
+    client.client = { async callTool() { return { isError: true, content: [{ type: 'text', text: 'aiterm: AGENT_LAUNCH_NOT_STARTED: AGENT_AUTH_REQUIRED' }], _meta: meta } } }
+    return client.call('agent_launch').catch(e => e)
+  }
+  const odd = await call({ 'aiterm/launch_error': { schema: 'aiterm.agent-launch-error.v1', code: 'AGENT_LAUNCH_NOT_STARTED', phase: 'vendor_launcher', secret: 'private-x' } })
+  assert.equal(odd.code, undefined)
+  assert.deepEqual(odd.launchMeta, { code: 'AGENT_LAUNCH_NOT_STARTED', phase: 'vendor_launcher', effect: null, action: false })
+  assert.deepEqual(odd.metaKeys, ['aiterm/launch_error'])
+  const none = await call(undefined)
+  assert.equal(none.launchMeta, undefined)
+  assert.deepEqual(none.metaKeys, [])
+})

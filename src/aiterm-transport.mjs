@@ -1972,7 +1972,7 @@ export class AitermTransport {
           ...(error.turnCompleted === true ? { turnCompleted: true } : {}) }
         // The cause of a launch-stage failure that carries no Aiterm answer was in no record (BugHub 3beb1932 / 7681ba25): keep one stderr line.
         if (!detail && !job.receipt && !job.stopped && !awaitingUser) {
-          try { process.stderr.write(`BellTeam delivery failed at ${stage}: ${bot.id} ${error?.code ?? error?.name ?? 'Error'}: ${String(error?.message ?? '').slice(0, 160)}\n`) } catch { /* logging only */ }
+          try { process.stderr.write(`BellTeam delivery failed at ${stage}: ${bot.id} ${error?.code ?? error?.name ?? 'Error'}: ${String(error?.message ?? '').slice(0, 160)}${error?.launchMeta || error?.metaKeys ? ` ${JSON.stringify({ meta_keys: error.metaKeys ?? null, launch_meta: error.launchMeta ?? null })}` : ''}\n`) } catch { /* logging only */ }
         }
         if (!job.receipt && !job.stopped && !awaitingUser) this.activity.recordFailure(job, stage)
         // a526 (harness-accounts.md "A delivery whose turn ends at the usage limit"): the seat took the text and only the TURN stopped at the
