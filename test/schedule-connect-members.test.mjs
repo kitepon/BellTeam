@@ -4,6 +4,10 @@ import { chmod, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { mkdir, rm } from 'node:fs/promises'
+import { OwnerProfile } from '../src/owner-profile.mjs'
+import { UserRules } from '../src/user-rules.mjs'
+import { createMembersDispatcher } from '../src/members/dispatcher.mjs'
 import { BotRegistry } from '../src/bot-registry.mjs'
 import { normalizeSchedule } from '../src/schedule-definition.mjs'
 import { scheduleToolHandlers } from '../src/members/schedules-mcp.mjs'
@@ -206,4 +210,31 @@ test('persisted legacy non-ISO template.until loads through restore/protocol and
     registry.setSchedule('bot-a', { ...check, id: 's-legacy-until', command: undefined, template: { ...legacyTemplate, until: '2026-12-15' }, connect }),
     /SCHEDULE_TEMPLATE_INVALID/u,
   )
+})
+
+// The container path: parent facade -> schedules.remove request -> child dispatcher -> connectionRemoved effect.
+test('schedules.remove carries removedBy to the connectionRemoved effect; absent stays absent', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'schedule-removedby-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const seedPath = join(root, 'seed.json')
+  await writeFile(seedPath, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [{ id: 'bot-a', displayName: 'Synthetic', harness: 'grok', session: 'bot-a', project: '/unused' }] }))
+  await mkdir(join(root, 'state'))
+  await new BotRegistry({ seedPath, botsRoot: join(root, 'bots'), stateRoot: join(root, 'state/bots') }).initialize()
+  await new OwnerProfile({ root }).initialize(); await new UserRules({ root }).initialize()
+  const effects = []
+  const context = { generation: 'test', leaseId: 'lease', rootId: 'root', ownerWrite: false, continuation: false }
+  const child = createMembersDispatcher({ root, effect: async (method, params) => { effects.push([method, params]) }, projection: async () => {} })
+  await child.control('initialize', { generation: 'test' }, { ...context, leaseId: null })
+  await child.control('resume', {})
+  const owner = { ownerKind: 'bot', ownerId: 'bot-a' }
+  const ids = {}
+  for (const name of ['self', 'other', 'unknown']) ids[name] = (await child.dispatch('schedules.set', { ...owner, input: { kind: 'once', at: '2999-01-01T00:00:00.000Z', command: 'true', connect } }, context)).schedule.id
+  for (const [name, removedBy] of [['self', 'bot-a'], ['other', 'bot-b'], ['unknown', undefined]]) {
+    const id = ids[name]
+    const params = { ...owner, scheduleId: id, ...(removedBy && { removedBy }) }
+    validateMembersRequest('schedules.remove', params, context)
+    await child.dispatch('schedules.remove', params, context)
+  }
+  assert.deepEqual(effects.filter(([method]) => method === 'schedules.connectionRemoved').map(([, p]) => [p.schedule.id, p.removedBy]),
+    [[ids.self, 'bot-a'], [ids.other, 'bot-b'], [ids.unknown, undefined]])
 })
