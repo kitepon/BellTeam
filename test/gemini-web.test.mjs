@@ -627,6 +627,32 @@ test('gw40: a consent card already on the page before the send never trips GEMIN
   buttons.splice(0, buttons.length, btn('常に許可', 0))
   assert.equal(consent(), '', 'a hidden button is no card')
 })
+test('gw41: auto re-login runs at most once per logout event: success continues the turn, failure or absence falls back to the Owner login, no loop', async () => {
+  const mk = (results, ensure) => { const calls = { run: 0, ensure: 0, login: [], args: [] }
+    const port = createGeminiWebSeatPort({ driver: { run: async () => { calls.run++; return results.length > 1 ? results.shift() : results[0] }, listModels: async () => ({ state: 'done', models: [] }), stop: async () => {} }, instructions: async () => 'CTX', requestLogin: async o => { calls.login.push(o) },
+      ...(ensure ? { ensureGoogleLogin: async arg => { calls.ensure++; calls.args.push(arg); return ensure } } : {}) })
+    return { port, calls } }
+  const out = { state: 'awaiting_login' }, done = { state: 'done', text: 'T' }
+  const ok = mk([out, done], { ok: true, reason: 'logged_in' })
+  assert.deepEqual(await ok.port.run({ botId: 'b', text: 'x' }), { text: 'T' })
+  assert.deepEqual([ok.calls.ensure, ok.calls.run, ok.calls.login.length], [1, 2, 0], 'one try, the turn re-run, the Owner never asked')
+  assert.deepEqual(ok.calls.args, [{ botId: 'b' }], "the seat's own botId goes to ensureGoogleLogin (browser-gemini-tab checks it first)")
+  const bad = mk([out], { ok: false, reason: 'totp_required' })
+  await assert.rejects(bad.port.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  assert.deepEqual([bad.calls.ensure, bad.calls.run, bad.calls.login.length], [1, 1, 1], 'a failed try goes to the Owner login')
+  await assert.rejects(bad.port.run({ botId: 'b', text: 'y' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  assert.equal(bad.calls.ensure, 1, 'the next turn of the same logout event does not try again')
+  bad.port.loginDone('b'); await assert.rejects(bad.port.run({ botId: 'b', text: 'z' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  assert.equal(bad.calls.ensure, 2, 'a new logout event (after a login) may try once more')
+  const loop = mk([out], { ok: true, reason: 'x' })
+  await assert.rejects(loop.port.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  assert.deepEqual([loop.calls.ensure, loop.calls.run], [1, 2], 'ok but still signed out: no second try')
+  const none = mk([out], null)
+  await assert.rejects(none.port.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  assert.deepEqual([none.calls.run, none.calls.login.length], [1, 1], 'no ensureGoogleLogin: the old path')
+  const throws = createGeminiWebSeatPort({ driver: { run: async () => out, stop: async () => {} }, instructions: async () => '', ensureGoogleLogin: async () => { throw new Error('boom') } })
+  await assert.rejects(throws.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+})
 test('gw22: busy counts aria-busy of a slow model, not only the stop button, and never the permanent .processing-state-visible class', async () => {
   const seen = []
   await awaitPage([{ count: 1, text: 'ok', busy: false, href: 'h' }], {}, seen).awaitReply()
