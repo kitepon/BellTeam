@@ -176,6 +176,28 @@ flowchart LR
 - 失敗: 待ち受けに失敗しても本体は止めず、`MCP_BRIDGE_LISTEN_FAILED`をログに出す。止める時は他の入口と同じ順で閉じる。
 - 守るもの: 合言葉のない到達で全道具を使われること（権限昇格）。到達の範囲（公開ポート、Dockerの網）は配備側が決め、本体は合言葉だけに頼る。
 
+### 橋のOwner席（C4b-owner、2026-12-17 Owner裁定）
+
+BellTeamMCPは1つのコネクタのまま、既定席（`BELLTEAM_DEFAULT_SEAT`）をやめ、席名を必ず明示する。Botの席は`bot-xxxx`、Owner本人がChromeのGeminiから直接使う時は`owner`。
+
+```mermaid
+flowchart LR
+  Sin[BellTeamMCP container: Bearer token, X-Bellteam-Seat: owner]
+  Bridge[createMcpBridgeServer: Bearer OK, header = owner, then grant owner]
+  Loop[:4181 loopback / :4183 remote seat / LAN /api/seat-mcp: no grant]
+  SeatMcp[seat-mcp handle: owner grant, no Bot resolved, Owner tool list]
+  Tools[callOwnerSeatTool: sendmessage, list_bots, list_messages]
+  Msg[messenger.sendmessage from user, conversation actor owner]
+  Sin --> Bridge --> SeatMcp --> Tools --> Msg
+  Loop -->|X-Bellteam-Seat: owner: 400 BELLTEAM_SEAT_UNRESOLVED, no tool| Sin
+```
+
+- 契約（付与）: Ownerの付与は、合言葉を確認した橋だけが`handle`の引数として渡す。ヘッダの値だけでは付与されない。:4181、:4183、LANの`/api/seat-mcp`は付与を渡さないので、席名`owner`は台帳のどのBotにも解決せず、400（`BELLTEAM_SEAT_UNRESOLVED`）で道具に届かない。席が名札を偽ってOwnerになることはない。
+- 道具: Ownerの一覧と呼び出しは次の3つだけ。`sendmessage`は`from: 'user'`でBotへ送る（Owner画面に出て、宛先のBotにはOwnerとして届く。他のBotの記録には何も残らない。宛先`user`と画像は断る）。`list_bots`と`list_messages`は読むだけ。
+- 断る道具: それ以外はすべて`OWNER_SEAT_TOOL_REFUSED`でBotの席名を求める。Bot個人の`remember`・`recall_memory`・`revise_memory`・`record_knowledge`・`search_knowledge`・`write_member_doc`に加え、`list_member_docs`・`read_member_doc`（呼んだ席自身のdocsだけを読む契約）と`lattice`（工程表のOwner行為者は席のMCPから届かせない契約、lattice README L26前後）も同じ。
+- 状態: セッションは席名`owner`のものとして既存のseat-mcpが持つ。Botの席のセッションidでは入れない。
+- 失敗: 橋の合言葉が合わなければ従来どおり401。`owner`席でBotの席名のふりをすることはできない（席名は1つ）。
+
 ## 席のMCPのセッションと道具一覧の更新（C5）
 
 本体の更新を越えて動き続ける席のCLIが、古い道具一覧を持ち続けないための接続。`src/seat-mcp.mjs`の`/mcp`（内部入口と`/api/seat-mcp`の両方）が持つ。

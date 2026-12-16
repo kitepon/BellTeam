@@ -377,6 +377,7 @@
     "test/read-request-log.test.mjs",
     "test/remote-seat-engine-guard.test.mjs",
     "test/mcp-bridge.test.mjs",
+    "test/seat-mcp-owner.test.mjs",
     "test/remote-seat-ingress.test.mjs",
     "test/remote-seat-listener.test.mjs",
     "test/remote-user-tools.test.mjs",
