@@ -82,7 +82,8 @@ export function turnView(records, { botId, startedAt, endedAt, names = id => id,
       notes.push({ at: record.at, text: record.text, final: record.kind === 'answer' })
     } else if (record.schema === 'bellteam.direct-message.v1' && record.from === botId) {
       if (record.target === 'user') toOwner.push({ at: record.at, text: record.message })
-      else memberMessages.push({ to: names(record.target), text: record.message })
+      // A row addressed to the Bot itself (Approval Box notice recorded Bot -> Bot) is a system notice, never a message to a member.
+      else if (record.target !== botId) memberMessages.push({ to: names(record.target), text: record.message })
     }
   }
   // Every words row is a bubble (a479-interim-bubble), so the turn's closing words are the last of them.
