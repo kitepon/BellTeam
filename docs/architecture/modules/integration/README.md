@@ -1209,3 +1209,6 @@ Canonical common function/data-flow and API contract: [update-jobs.md](update-jo
 
 src/distribution-profile.mjs は distribution が持つ（開発者向け profile。一般配布物は distribution/server/distribution-profile.mjs）。
 
+## Members facade: schedules.remove carries removedBy
+
+`src/members-facade.mjs` `bots.removeSchedule(botId, scheduleId, context)` sends the parent→members effect `schedules.remove {ownerKind, ownerId, scheduleId, removedBy?}`. `removedBy` is `context.removedBy` (the calling Bot id, `owner` or `system`; omitted when unknown) and still travels with the operation context. The members child forwards it to `BotRegistry.removeSchedule` (members/schedules.md SC10), whose `onScheduleRemoved` effect returns it to `scheduler.releaseConnection`; this is the only path by which `schedules.selfRemoved` fills under the members module. Mixed versions: a members child older than this change rejects the unknown `removedBy` key (MEMBERS_INPUT_INVALID), so the members module must be swapped before or with the Body; an old Body against a new child omits the key and is unchanged.

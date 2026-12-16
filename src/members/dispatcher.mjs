@@ -354,7 +354,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       case 'schedules.set': return { schedule: params.ownerKind === 'bot' ? await bots.setSchedule(params.ownerId, params.input)
         : await call('room.schedules.set', { roomId: params.ownerId, input: params.input }) }
       case 'schedules.remove': {
-        if (params.ownerKind === 'bot') await bots.removeSchedule(params.ownerId, params.scheduleId)
+        if (params.ownerKind === 'bot') await bots.removeSchedule(params.ownerId, params.scheduleId, { removedBy: params.removedBy })
         else await call('room.schedules.remove', { roomId: params.ownerId, scheduleId: params.scheduleId })
         return { removed: params.scheduleId }
       }

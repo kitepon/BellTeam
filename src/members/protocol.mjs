@@ -101,7 +101,7 @@ const requests = {
   'schedules.claimAfterTurn': value => object(value, turnClaim),
   'schedules.list': value => object(value, owner),
   'schedules.set': value => object(value, { ...owner, input: schedule }),
-  'schedules.remove': value => object(value, { ...owner, scheduleId: text }),
+  'schedules.remove': value => object(value, { ...owner, scheduleId: text, removedBy: text }, ['ownerKind', 'ownerId', 'scheduleId']),
   'schedules.claimDue': value => object(value, claim), 'schedules.skipDue': value => object(value, claim),
 }
 const callbacks = {
