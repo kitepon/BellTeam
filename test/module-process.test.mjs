@@ -499,26 +499,3 @@ test('candidate public probe failure preserves requested selection and recovers 
   assert.equal(probes, 2)
   assert.equal(value.requests.length, 2)
 })
-
-test('conversation planned exchange seals only the writer: quiesceWriter then exitWriter, never quiesce or exit', async t => {
-  const f = await fixture(t, { component: 'conversation' })
-  await f.process.start()
-  await f.process.replace(sha)
-  const methods = f.controls.map(c => c.method)
-  assert.ok(methods.includes('quiesceWriter') && methods.includes('exitWriter'))
-  assert.equal(methods.includes('quiesce'), false)
-  assert.equal(methods.includes('exit'), false)
-  assert.equal(f.children.length, 2)
-})
-
-test('conversation recheck failure after the writer seal restores the old version without resuming the sealed writer', async t => {
-  let calls = 0
-  const f = await fixture(t, { component: 'conversation', prepare: async () => { if (++calls === 2) throw Object.assign(new Error('release changed'), { code: 'RELEASE_CHANGED' }) } })
-  await f.process.start()
-  calls = 0
-  await assert.rejects(f.process.replace(sha), { code: 'RELEASE_CHANGED' })
-  assert.equal(f.controls.filter(c => c.child === f.children[0] && c.method === 'resume').length, 1, 'only the initial resume reached the sealed child')
-  assert.equal(f.children.length, 2)
-  assert.equal(f.children[1].versionId, null)
-  assert.equal(f.process.snapshot().available, true)
-})

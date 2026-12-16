@@ -263,13 +263,6 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     if (admissionResult?.status === 'busy') throw fail('DRAIN_TIMEOUT')
     const remaining = Math.max(1, 60000 - (Date.now() - started))
     markStage('child_quiesce')
-    // Conversation: only the live writer is sealed; a native delivery closes when its Bot execution ends and gates nothing (Owner 2026-11-07).
-    if (component === 'conversation') {
-      if ((await within(track(target.channel.control('quiesceWriter', {}, remaining)), remaining, `${prefix}_DRAIN_TIMEOUT`)).writerQuiesced !== true)
-        throw fail('QUIESCE_FAILED')
-      target.writerSealed = true
-      return
-    }
     if ((await within(track(target.channel.control('quiesce', {}, remaining)), remaining, `${prefix}_DRAIN_TIMEOUT`)).quiesced !== true)
       throw fail('QUIESCE_FAILED')
   }
@@ -277,8 +270,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     target.intentional = true
     let timer
     try {
-      // A sealed writer closes through exitWriter (exit would wait for native deliveries); an unsealed one keeps exit.
-      void target.channel.control(target.writerSealed ? 'exitWriter' : 'exit').catch(() => {})
+      void target.channel.control('exit').catch(() => {})
       timer = setTimeout(() => { if (!target.ended) { target.parentSignal = 'SIGKILL'; target.child.kill('SIGKILL') } }, 5000)
       await target.end
     } finally { clearTimeout(timer) }
@@ -376,16 +368,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       markStage('recheck_release')
       try { await prepare(versionId, expected) } catch (error) {
         exchanging = false
-        if (!closed) {
-          try {
-            // A sealed writer rejects resume (CONVERSATION_WRITER_SEALED): retire it and restore the old version from durable state.
-            if (old?.writerSealed) {
-              if (!old.ended) await finishExit(old)
-              const restored = await launch(oldVersion, ticket, 'restore', handoff, markStage)
-              await resume(restored, ticket)
-            } else await resume(old, ticket)
-          } catch { state('unavailable') }
-        }
+        if (!closed) { try { await resume(old, ticket) } catch { state('unavailable') } }
         throw error
       }
       if (closed) throw fail('CLOSED')

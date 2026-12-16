@@ -92,7 +92,7 @@ test('conversation wrapper performs real Node builtin/release/builtin restore an
   assert.deepEqual(await readFile(join(h.root, 'logs/direct-messages.jsonl')), before)
 })
 
-test('wrapper holds a pre-start request; a planned exchange seals only the writer, so a pending native turn gates nothing and ends unknown', { timeout: 10000 }, async t => {
+test('wrapper holds a pre-start request and retains accepted save/native completion through exchange', { timeout: 10000 }, async t => {
   const h = await fixture(t)
   // Owner ruling 2026-11-08 (module-process hold contract): a request before the first child waits for it instead of being refused.
   let early = 'pending'
@@ -112,11 +112,12 @@ test('wrapper holds a pre-start request; a planned exchange seals only the write
   await assert.rejects(h.controller.request('rooms.list', {}, h.options('rooms.list', lease)))
   assert.equal(h.children.length, 1)
   for (const call of h.calls) { assert.equal(call.context.operationContext, h.operationContext); assert.equal(call.context.admissionCheck, h.admissionCheck) }
-  // Root cause of the 60 s stall (bug-5f3567ae4b16-r12 t00a0): the exchange used quiesce, which awaits native deliveries. quiesceWriter does not.
+  await h.admission.invoke(h.native[0].delivery, 'user.complete', { reply: 'saved before exchange' })
+  h.admission.finish(h.native[0].delivery)
+  await request; h.admission.finish(lease)
   await replacing
   assert.equal(h.children.length, 2)
-  await assert.rejects(request, error => ['CONVERSATION_IPC_DISCONNECTED', 'CONVERSATION_CHILD_EXITED'].includes(error.code)) // the old writer's pending caller ends with a lost-channel failure
-  h.admission.finish(h.native[0].delivery); h.admission.finish(lease)
+  assert((await readFile(join(h.root, 'logs/direct-messages.jsonl'), 'utf8')).includes('saved before exchange'))
 })
 
 test('explicit quiesce deadline rejects the caller while actual completion remains pending', { timeout: 4000 }, async t => {

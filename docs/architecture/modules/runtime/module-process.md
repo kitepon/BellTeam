@@ -4,8 +4,6 @@
 
 This replaces the conversation admission close/drain/adopt/recover ceremony described in the older sections below. Usage and diagnostics keep their own contracts. Conversation operation references retain actual target/actor/callback identity and completion facts; they do not gate new operations on a ticket, failed generation, active count, or unconfirmed outcome. The current live child receives new operations. Child loss fails only that child's pending callers with unknown outcome and records the fact; recovery never replays their business requests. Observed writer death permits the next child without waiting for native references or acceptance proofs. A planned exchange still quiesces the actual live writer before replacing it to prevent concurrent file writers.
 
-Planned conversation exchange (2026-12-16, bug-5f3567ae4b16-r12 t00a0): `drain` sends `quiesceWriter` (not `quiesce`, which awaits native deliveries and pinned the exchange for the fixed 60 s behind any running Bot turn) and `finishExit` sends `exitWriter` for a sealed writer. A sealed writer rejects `resume` (`CONVERSATION_WRITER_SEALED`), so a failed recheck after the seal retires it and restores the old version from durable state instead of resuming it. Native references and pending callers of the old writer gate nothing; they end with the lost-channel unknown outcome.
-
 ```mermaid
 flowchart LR
   Read[Authenticated Bot/profile display] --> Reader[Existing parent direct ConversationStore reader]
