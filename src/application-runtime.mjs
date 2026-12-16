@@ -108,6 +108,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const seatMcp = createSeatMcp({
     bots,
     runTool: (from, operation) => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'bot', botId: from }, operation) : operation(),
+    runOwner: operation => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'owner' }, operation) : operation(),
     toolsForSource: executionSource => {
       const generation = services.modelHandoffGeneration()
       return { ...internalApi(internalPort, fetch, { executionSource }),

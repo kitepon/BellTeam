@@ -225,6 +225,19 @@ async function runBellTeamTool(context) {
   throw new Error(`TOOL_NOT_FOUND: ${name}`)
 }
 
+// The Owner seat (seat-mcp OWNER_SEAT, Bearer bridge only): the three tools that need no Bot identity. Everything else is refused, never guessed.
+export const ownerSeatTools = Object.freeze(['sendmessage', 'list_bots', 'list_messages'].map(name => bellTeamTools.find(tool => tool.name === name)))
+export async function callOwnerSeatTool({ name, arguments: args = {}, registry, messenger, store }) {
+  if (!ownerSeatTools.some(tool => tool.name === name)) throw Object.assign(new Error(`OWNER_SEAT_TOOL_REFUSED: ${name} needs a Bot seat name (X-Bellteam-Seat: bot-xxxx)`), { code: 'OWNER_SEAT_TOOL_REFUSED', status: 403 })
+  assertKeys(args, Object.keys(ownerSeatTools.find(tool => tool.name === name).inputSchema.properties))
+  await (registry.readCached ?? registry.refresh).call(registry)
+  if (name === 'list_bots') return callMemberTool({ name, args, registry })
+  if (name === 'list_messages') return callConversationTool({ name, args, registry, store })
+  if (args.target === 'user') throw new Error('USER_TO_USER_NOT_ALLOWED')
+  if (args.image) throw new Error('OWNER_SEAT_IMAGE_UNSUPPORTED')
+  return messenger.sendmessage({ from: 'user', target: requireBot(registry, args.target).id, message: args.message })
+}
+
 function requireBot(registry, id) {
   const bot = registry.get(id)
   if (!bot) throw new Error(`BOT_NOT_FOUND: ${id}`)
