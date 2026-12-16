@@ -30,6 +30,8 @@ const output = result => (typeof result === 'string' ? result : result?.text ?? 
 // pseudoMcp: FROZEN off (Owner 2026-12-15, README §3). false = the reply is the answer: no tool preamble, no <mcp_call> parsing, no <mcp_result> paste-back, no hub. true = the old tool loop (kept only for the connector work and its tests).
 // connectorMention: the official BellTeam MCP connector's @ name in Gemini Web (exact string, README §3); '' = off.
 export const CONNECTOR_MENTION = '@Bellteam Mcp'
+// The connector takes a required seatId: each seat tells Gemini its own botId (README §3).
+export const seatCue = botId => `[BellTeam MCP: pass seatId "${botId}" on every tool call.]`
 export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
   const stops = new Map()
   return {
@@ -72,7 +74,7 @@ export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connec
             if (stop.stopped) return { state: 'stopped' }
           }
           const last = parts.length > 1 ? `[Part ${parts.length} of ${parts.length}, the end. The message is complete: answer it now.]\n${parts.at(-1)}` : prompt
-          await page.send(connectorMention ? `${connectorMention} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
+          await page.send(connectorMention ? `${connectorMention} ${seatCue(botId)} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
           const reply = await page.awaitReply()
           if (stop.stopped) return { state: 'stopped' }
           if (await page.loginRequired()) return { state: 'awaiting_login' }
