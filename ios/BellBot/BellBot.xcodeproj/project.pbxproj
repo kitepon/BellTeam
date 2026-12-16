@@ -2079,7 +2079,7 @@
 			repositoryURL = "https://github.com/kitepon/approval-box-apps.git";
 			requirement = {
 				kind = revision;
-				revision = 79d540e84a694dd01732a25c33af1d2380456c65;
+				revision = caa95540ba98b5e478aa6456449d93ead5b66079;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

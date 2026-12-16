@@ -178,6 +178,7 @@ private struct ApprovalCard: View {
 
     private func answerText(_ answer: ApprovalAnswer) -> String {
         if let id = answer.optionId, let option = decision.options.first(where: { $0.id == id }) { return option.label }
+        if answer.secretSubmitted == true { return String(localized: "秘密情報を送りました") }
         return String(localized: "指示を返しました")
     }
 
@@ -538,6 +539,8 @@ private struct ApprovalDetailView: View {
     @State private var fileError: String?
     @State private var copied = false
     @State private var viewing: ApprovalAttachment?
+    @State private var secret = ""
+    @State private var secretShown = false
 
     var body: some View {
         if let d = model.decision(id) {
@@ -547,7 +550,7 @@ private struct ApprovalDetailView: View {
                     if d.origin.isExternal { externalBlock(d) }
                     section("背景") { linkified(d.context) }
                     if !d.requestAttachments.isEmpty { section("添付") { attachments(d) } }
-                    if let recommended = d.recommended, d.isOpen {
+                    if let recommended = d.recommended, d.isOpen, !d.isSecret {
                         Label { Text("AIの推奨：\(recommended.label)") } icon: { Image(systemName: "star") }
                             .font(.system(size: 13.5, weight: .semibold)).foregroundStyle(BellTheme.violet)
                     }
@@ -648,18 +651,44 @@ private struct ApprovalDetailView: View {
             } else if d.isPending {
                 if sending {
                     HStack(spacing: 8) { ProgressView(); Text("答えを送っています…") }.font(.system(size: 14, weight: .semibold)).foregroundStyle(LatticePalette.muted)
-                } else if let choice { confirm(d, choice) } else { options(d) }
+                } else if d.isSecret { secretEntry(d) } else if let choice { confirm(d, choice) } else { options(d) }
             } else {
                 Button("保留を戻す") { Task { await model.hold(d, hold: false) } }.buttonStyle(.bordered).disabled(sending)
             }
             if let note = model.notes[d.id] { noteView(note) }
-            if d.isPending && choice == nil && !sending {
+            if d.isPending && choice == nil && !sending && !d.isSecret {
                 Button { Task { await model.hold(d, hold: true) } } label: { Label("保留にする", systemImage: "pause") }
                     .font(.system(size: 13.5, weight: .semibold)).buttonStyle(.bordered)
                     .accessibilityIdentifier("approval-hold")
             }
         }
     }
+
+    /// 秘密カード: the value lives only in `secret`; it is taken out and the field emptied before the call, whatever the result (approvals.md).
+    private func secretEntry(_ d: ApprovalDecision) -> some View {
+        section("秘密情報を入力") {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("入力した内容は、この端末には保存されません。").font(.system(size: 12.5)).foregroundStyle(LatticePalette.muted)
+                HStack(spacing: 8) {
+                    Group { if secretShown { TextField("秘密情報", text: $secret) } else { SecureField("秘密情報", text: $secret) } }
+                        .textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.password)
+                        .accessibilityIdentifier("approval-secret-input")
+                    Button { secretShown.toggle() } label: { Image(systemName: secretShown ? "eye.slash" : "eye").padding(6) }
+                        .buttonStyle(.plain).accessibilityLabel(secretShown ? "隠す" : "表示").accessibilityIdentifier("approval-secret-reveal")
+                }
+                .padding(10).background(LatticePalette.lane, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                HStack {
+                    Button("送信") { let value = secret; clearSecret(); Task { await model.submitSecret(d, secret: value) } }
+                        .buttonStyle(.borderedProminent).disabled(secret.isEmpty).accessibilityIdentifier("approval-secret-submit")
+                    Button("キャンセル") { clearSecret(); Task { await model.cancelSecret(d) } }
+                        .buttonStyle(.bordered).accessibilityIdentifier("approval-secret-cancel")
+                }
+            }
+        }
+        .onDisappear { clearSecret() }
+    }
+
+    private func clearSecret() { secret = ""; secretShown = false }
 
     private func options(_ d: ApprovalDecision) -> some View {
         section("答えを選ぶ") {
@@ -746,7 +775,15 @@ private struct ApprovalDetailView: View {
     }
 
     @ViewBuilder private func answered(_ d: ApprovalDecision) -> some View {
-        if let answer = d.answer {
+        if let answer = d.answer, answer.secretSubmitted == true {
+            section("あなたの答え") {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label { Text("秘密情報を送りました（内容は保存していません）") } icon: { Image(systemName: "lock") }.font(.system(size: 14.5, weight: .semibold))
+                    Text(LatticeTime.jstText(answer.answeredAt)).font(.system(size: 12)).foregroundStyle(LatticePalette.muted)
+                }
+                .foregroundStyle(LatticePalette.ink)
+            }
+        } else if let answer = d.answer {
             section("あなたの答え") {
                 VStack(alignment: .leading, spacing: 6) {
                     if let optionId = answer.optionId, let label = d.options.first(where: { $0.id == optionId })?.label {

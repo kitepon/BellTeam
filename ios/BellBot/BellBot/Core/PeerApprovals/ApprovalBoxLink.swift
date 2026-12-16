@@ -138,6 +138,17 @@ final class ApprovalBoxLink: ObservableObject, ChildJoinSource {
         return ApprovalWriteOutcome(await client.answer(id, optionId: optionId, text: text, version: held.version, attachmentIds: attachmentIds, files: peerFiles))
     }
 
+    /// A secret card (approvals.md 「秘密カード」): the component sends it over /v1 once and keeps no copy; an unknown result is never resent.
+    func submitSecret(_ id: String, secret: String, version: Int) async -> ApprovalWriteOutcome {
+        guard let client else { return .refused("no_session") }
+        return ApprovalWriteOutcome(await client.submitSecret(id, secret: secret, version: version))
+    }
+
+    func cancelSecret(_ id: String, version: Int) async -> ApprovalWriteOutcome {
+        guard let client else { return .refused("no_session") }
+        return ApprovalWriteOutcome(await client.cancelSecret(id, version: version))
+    }
+
     func hold(_ id: String, held: Bool) async -> ApprovalWriteOutcome {
         guard let client else { return .refused("no_session") }
         return ApprovalWriteOutcome(held ? await client.hold(id) : await client.unhold(id))
@@ -220,9 +231,9 @@ final class ApprovalBoxLink: ObservableObject, ChildJoinSource {
     static func record(_ d: Decision) -> PeerDecisionRecord {
         PeerDecisionRecord(id: d.id, title: d.title, context: d.context, options: d.options.map { .init(id: $0.id, label: $0.label) }, recommendation: d.recommendation, urgency: d.urgency, deadline: d.deadline,
                            client: d.source.client, sessionLabel: d.source.sessionLabel, via: d.source.via, status: d.status,
-                           answer: d.answer.map { .init(optionId: $0.optionId, text: $0.text, answeredAt: $0.answeredAt) }, cancelReason: d.cancelReason, createdAt: d.createdAt, updatedAt: d.updatedAt, version: d.version,
+                           answer: d.answer.map { .init(optionId: $0.optionId, text: $0.text, answeredAt: $0.answeredAt, secretSubmitted: $0.secretSubmitted) }, cancelReason: d.cancelReason, createdAt: d.createdAt, updatedAt: d.updatedAt, version: d.version,
                            attachments: (d.requestAttachments ?? []).map { .init(id: $0.id, name: $0.name, contentType: $0.contentType, size: $0.size, sha256: $0.sha256) },
-                           requester: d.source.requester, requesterBotId: d.source.requesterBotId, delivery: d.delivery, resumePhrase: d.resumePhrase)
+                           requester: d.source.requester, requesterBotId: d.source.requesterBotId, delivery: d.delivery, resumePhrase: d.resumePhrase, inputMode: d.inputMode)
     }
 }
 

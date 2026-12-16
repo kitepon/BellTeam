@@ -4,7 +4,7 @@ import Foundation
 struct PeerDecisionRecord: Codable, Identifiable, Equatable {
     struct Option: Codable, Identifiable, Equatable { let id: String; let label: String }
     struct Attachment: Codable, Identifiable, Equatable { let id: String; let name: String; let contentType: String; let size: Int; var sha256: String? = nil }
-    struct Answer: Codable, Equatable { let optionId: String?; let text: String?; let answeredAt: Date }
+    struct Answer: Codable, Equatable { let optionId: String?; let text: String?; let answeredAt: Date; var secretSubmitted: Bool? = nil }
     let id: String
     let title: String
     let context: String
@@ -28,6 +28,9 @@ struct PeerDecisionRecord: Codable, Identifiable, Equatable {
     /// The server's `delivery` of an answered decision (waiting | delivered | unknown | fetched) and its `resume_phrase`.
     var delivery: String? = nil
     var resumePhrase: String? = nil
+    /// Approval Box `input_mode`: "secret" = a masked entry instead of options. A record never holds the value.
+    var inputMode: String? = nil
 
+    var isSecret: Bool { inputMode == "secret" }
     var canAnswer: Bool { status == "pending" || status == "held" }
 }
