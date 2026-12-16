@@ -59,7 +59,8 @@ export function createGoogleLogin({ googleAutoLogin = null, sleep = ms => new Pr
           return step === 0 ? { ok: true, reason: 'already_signed_in' } : fail('captcha_or_human_required')
         }
         if (field && filled.has(field)) return fail('failed') // the same field came back: wrong value, never retried
-        creds ??= await googleAutoLogin?.()
+        // A rejected acquire (child error code, AUTH_MEDIATION_UNAVAILABLE) is unavailable credentials: the caller falls back to the Owner handoff.
+        creds ??= await googleAutoLogin?.().catch(() => null)
         if (!creds?.ok) return fail('credentials_unavailable')
 
         if (pickTotp) { // challenge list: the authenticator app is the only one we can answer

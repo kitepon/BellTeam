@@ -91,7 +91,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | 部品 | 内容 |
 | --- | --- |
 | 入口（本体内の呼び出しだけ） | `browser.ensureGoogleLogin({ targetId, cdp })`（engine）、`geminiTab.ensureGoogleLogin({ botId })`（`browser-gemini-tab`。そのタブの `cdp` と `targetId` で engine を呼ぶ）。戻り値 `{ ok, reason }`。`reason` は `already_signed_in` / `logged_in` / `captcha_or_human_required` / `totp_required` / `credentials_unavailable` / `failed` |
-| 親が注入する資格情報 | `createBrowserService({ googleAutoLogin })`。`() => Promise<{ ok: true, username, password, totpCode: string \| null } \| { ok: false, outcome }>`。持ち主は auth-mediation（親が配線する。browser は秘密を保存・記録しない）。注入が無い、または `ok:false` なら `credentials_unavailable` |
+| 親が注入する資格情報 | `createBrowserService({ googleAutoLogin })`。`() => Promise<{ ok: true, username, password, totpCode: string \| null } \| { ok: false, outcome }>`。持ち主は auth-mediation（親が配線する。browser は秘密を保存・記録しない）。注入が無い、reject した（子の error code、`AUTH_MEDIATION_UNAVAILABLE`）、または `ok:false` なら `credentials_unavailable`。呼び出し側（gemini-web）はこれを受けて従来のオーナーハンドオフへ進む |
 | `google-login.mjs` | 手順の本体。タブの CDP ハンドルだけに触る（`Target.*` は元々拒否される） |
 
 状態遷移（1 回の呼び出し。再試行しない）: `読む → [accounts.google.com 以外] already_signed_in / failed` ／ `[入力欄あり] 資格情報を取る → メール欄 → Enter → パスワード欄 → Enter → [TOTP 欄] → コード → Enter → accounts.google.com を離れた → logged_in`。CAPTCHA（reCAPTCHA の iframe・`#captchaimg`・`/challenge/recaptcha`）、電話の承認・パスキー・未知の challenge は**その場で** `captcha_or_human_required`（回避も再試行もしない）。TOTP を求められ `totpCode` が無ければ `totp_required`。同じ欄がもう一度出た（誤入力）時は `failed`（2 回目は打たない）。

@@ -102,6 +102,8 @@ test('wrong password: the field comes back and is not retried', async () => {
 test('credentials unavailable (missing or refused) never touches the page', async () => {
   const refused = await run([EMAIL], { ok: false, outcome: 'denied' })
   assert.deepEqual(refused.result, { ok: false, reason: 'credentials_unavailable' })
+  const rejected = await createGoogleLogin({ googleAutoLogin: () => Promise.reject(Object.assign(new Error('x'), { code: 'AUTH_MEDIATION_UNAVAILABLE' })), sleep: async () => {} })({ cdp: fakeCdp([EMAIL]) })
+  assert.equal(rejected.reason, 'credentials_unavailable')
   const none = await createGoogleLogin({ sleep: async () => {} })({ cdp: fakeCdp([EMAIL]) })
   assert.equal(none.reason, 'credentials_unavailable')
   assert.deepEqual(refused.cdp.log.typed, [])
