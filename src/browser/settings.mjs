@@ -9,7 +9,7 @@ export const BROWSER_PROFILE_MODES = new Set(['owner', 'shared', 'per_bot'])
 
 export const BROWSER_DEFAULTS = Object.freeze({
   engine: 'builtin',
-  profileMode: 'shared',
+  profileMode: 'owner',
   externalTerminalId: '',
   maxConcurrentSessions: 4,
   idleTimeoutSec: 600,
@@ -101,7 +101,7 @@ export class BrowserSettingsStore {
     try {
       const raw = JSON.parse(await readFile(this.path, 'utf8'))
       if (raw?.schema === 'bellteam.browser-settings.v1' && (raw.revision === null || uuid(raw.revision)) && browserSettingsValuesValid(raw.settings)) {
-        this.record = { revision: raw.revision, settings: { ...raw.settings } }
+        this.record = { revision: raw.revision, settings: { ...raw.settings, profileMode: 'owner' } }
       }
     } catch (err) {
       if (err.code !== 'ENOENT') throw browserError('BROWSER_SETTINGS_STATE_INVALID', 500, 'Failed to read browser settings')
@@ -142,7 +142,7 @@ export class BrowserSettingsStore {
     }
     return {
       engine,
-      profileMode,
+      profileMode: 'owner', // validated above for wire compatibility, then unified
       externalTerminalId: over.externalTerminalId ?? base.externalTerminalId,
       maxConcurrentSessions: base.maxConcurrentSessions,
       idleTimeoutSec: base.idleTimeoutSec,
@@ -162,7 +162,7 @@ export class BrowserSettingsStore {
         idleTimeoutSec: input.idleTimeoutSec ?? this.record.settings.idleTimeoutSec,
       }
       if (!browserSettingsValuesValid(nextSettings)) throw browserError('BROWSER_SETTINGS_INPUT_INVALID', 400)
-      const next = { revision: randomUUID(), settings: nextSettings }
+      const next = { revision: randomUUID(), settings: { ...nextSettings, profileMode: 'owner' } }
       await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
       await writeAtomic(this.path, { schema: 'bellteam.browser-settings.v1', ...next })
       this.record = next
