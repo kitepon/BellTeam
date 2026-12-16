@@ -36,7 +36,9 @@ const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const b of c.querySel
 const BUSY_OF = `(last => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' }; const stop = [...document.querySelectorAll(${JSON.stringify(SEL.stop)})].some(vis); const done = !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up'); const node = !!last && !done && (!!last.closest('[aria-busy="true"]') || !!last.querySelector('[aria-busy="true"]')); return stop || node })`
 // Signed out: the sign-in link, or a link/button that says only Sign in. The signed-out /app still renders the composer and the Chat/Task switch, so the input proves nothing.
 // Gemini asks before a connector tool runs (live 2026-12-16: 'Gemini に lattice の使用を許可しますか？' with 許可しない / 今回のみ許可 / 常に許可) and stays generating until a person answers.
-const CONSENT_OF = `(() => { const b = [...document.querySelectorAll('button')].filter(e => /^(?:今回のみ許可|常に許可)$/u.test((e.innerText ?? '').trim())); return b.length ? (b[0].parentElement?.parentElement?.innerText ?? '').slice(0, 200) : '' })()`
+const CONSENT_ALL = `[...document.querySelectorAll('button')].filter(e => /^(?:今回のみ許可|常に許可)$/u.test((e.innerText ?? '').trim()))`
+// gw40: only a card that appeared after the send counts: send() marks the ones already on the page (an unanswered card in the history), and a hidden one is no card.
+export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.hasAttribute('data-bt-seen') && e.getBoundingClientRect().width > 0); return b.length ? (b[0].parentElement?.parentElement?.innerText ?? '').slice(0, 200) : '' })()`
 const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -166,6 +168,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     async send(text, images = []) {
       const prep = await evaluate(`(async () => {
         for (const n of document.querySelectorAll(${q(SEL.reply)})) n.setAttribute('data-bt-seen', '1') // awaitReply reads only nodes without this mark
+        for (const b of ${CONSENT_ALL}) b.setAttribute('data-bt-seen', '1')
         // The composer can be absent for a moment after open() returned (the page re-renders it while it hydrates and after a mode switch): wait for it, bounded, before calling the selector broken.
         const input = await (async () => { let el = document.querySelector(${q(SEL.input)}); for (let i = 0; !el && i < 50; i++) { await new Promise(r => setTimeout(r, 200)); el = document.querySelector(${q(SEL.input)}) } return el })()
         if (!input) return 'input'
