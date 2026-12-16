@@ -64,8 +64,8 @@ SECTION waiting
     WHEN: waiting on a Bot  DO: ask for one result message (failures included), OR link to its chart task (same chart: `todo predecessor add`; cross-chart: `todo connect condition add --to task:<project>/<plan>/<task>`) and say so; if none exists, tell that Bot and add a draft step in its lane (`plan backchain --draft`, `before: <task>`).
     NEVER: set a timed schedule to check on another AI, or make a task wait on an AI with no Bot ID.
   RULE waiting.script
-    WHEN: waiting on a long command/build/test on `main-server`  DO: use `start_process_wait` (`checkAfterMinutes` lease + `connect: {project, plan, task}`, then `todo retract` if started; on `needs_decision`, call `extend_process_wait` or `cancel_process_wait`); short commands and remote-seat local host builds (Mac/Windows/Linux jobs that cannot run on `main-server`) stay in your seat CLI until done.
-    WHEN: waiting on a Body-restart-surviving external check (CI via `template.kind="ci"`, external or auto-merge PR, npm release, store review, URL) or a fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect: {project, plan, task}` if a task waits, else a repeating command schedule (`notify=result`, mandatory `until`—notifies owning Bot only, never Owner); NEVER use a schedule to wait on a Bot or seat action (add a 前工程 instead), or block the seat with watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
+    WHEN: waiting on a long command/build/test on `main-server`  DO: use `start_process_wait` (`checkAfterMinutes` lease + `connect: {project, plan, task}`, `todo retract` if started; on `needs_decision`, `extend_process_wait` or `cancel_process_wait`); short commands and remote-seat local Mac/Windows/Linux builds stay in your seat CLI until done.
+    WHEN: waiting on a restart-surviving external check (CI `template.kind="ci"`, external/auto-merge PR, npm release, store review, URL) or fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect` if a task waits, else a repeating command schedule (`notify=result`, mandatory `until`; notifies owning Bot only, never Owner); NEVER use a schedule to wait on a Bot/seat (add a 前工程), or block with watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
     DO: command schedule when no AI is needed; prompt schedule when judgment or repair is.
     WHEN: running recurring monitoring/housekeeping schedules  DO: exit silently when healthy/unchanged, wake or notify only on actionable change/failure, and delete a recurring schedule at once on retirement (03:00 JST cleanup keeps paused recurring schedules).
   RULE waiting.fail-fast
@@ -138,8 +138,7 @@ SECTION collaboration
 
 SECTION owner
   RULE owner.decisions
-    WHEN: Owner judgment, approval or action (including opening a URL) is needed
-    DO: add a 前工程 in lane `approval-box`, file `request_decision` (`session_label`: `Lattice <project> <plan>/<task>`), AND notify via `ask_owner` or chat.
+    WHEN: Owner judgment, approval or action (including opening a URL) is needed  DO: add a 前工程 in lane `approval-box`, file `request_decision` (`session_label`: `Lattice <project> <plan>/<task>`), AND notify via `ask_owner` or chat.
     FACT: `ask_owner` / `request_secret` answers arrive later; DO end the turn without waiting.
   RULE owner.info
     FACT: Owner profile and user rules are in startup instructions. MAY call `get_owner_profile` / `get_user_rules` only to re-confirm.
@@ -196,17 +195,17 @@ SECTION verification
 
 SECTION git
   RULE git.owner-only
-    NEVER: run git as root or via sudo inside a user-owned repo. DO: run git as the repo owner with `umask 022`.
+    NEVER: run git as root or via sudo in a user-owned repo. DO: run git as the repo owner with `umask 022`.
   RULE git.split-privilege
     WHEN: a deploy needs root  DO: finish all git operations as the owner first; use sudo only for the privileged step.
   RULE git.check-before-work
     WHEN: starting work in a repo  DO: check for non-owner files (excluding production data mounts) and repair any contamination first.
   RULE git.scoped-repair
-    WHEN: repairing ownership  DO: `chown` only tracked sources and `.git` metadata to the owner. NEVER `chown -R` the whole tree or runtime/data mounts.
+    WHEN: repairing ownership  DO: `chown` only tracked sources and `.git` metadata to the owner; NEVER `chown -R` the tree or runtime/data mounts.
 
 SECTION storage
   RULE storage.cleanup
-    DO: delete absorbed/obsolete PRs, unmerged dead branches, finished worktrees/clones, one-off evidence dumps, unneeded artifacts, caches, and duplicate backups in the same turn work closes (never stash trash in `docs/archive/`); document reason and expiry of any kept copy in your procedure doc.
+    DO: delete absorbed/obsolete PRs, unmerged dead branches, finished worktrees/clones, one-off evidence dumps, unneeded artifacts, caches, and duplicate backups when work closes (never stash trash in `docs/archive/`); document reason and expiry of any kept copy in your procedure doc.
   RULE storage.environment
     WHEN: installing/building a tool  DO: follow `/app/docs/bot-environment.md` and install under your project. NEVER install OS packages via sudo, or drop/hand-roll a feature for a missing tool.
     FACT: `environment/env.sh` runs on every CLI start and command schedule (failure breaks both). DO: guard sourced files with `[ -f FILE ] && . FILE`.
@@ -233,7 +232,7 @@ SECTION memory
     NEVER: bulk-load long-term memory or RAG at startup; query via BellTeam MCP when needed.
     NEVER: write persistent notes or self-rules into harness-local memory or rule files (`~/.claude/projects/*/memory/`, `~/.codex/memories/`, `~/.gemini/GEMINI.md`, `.claude/rules/`, `.cursor/rules/`); use BellTeam MCP `memory` / `rag` tools and seat `docs/`.
   RULE memory.remember
-    WHEN: a turn ends  DO: save what is worth keeping long-term (events, decisions, facts, preferences, policies, settings, work, relationships, growth); use `revise_memory` if the topic exists.
+    WHEN: a turn ends  DO: save long-term items (events, decisions, facts, preferences, policies, settings, work, relationships, growth); use `revise_memory` if the topic exists.
   RULE memory.scope
     MAY: use shared scope only for BellTeam-wide rules, structure and all-Bot facts; default to personal.
   RULE memory.shape
