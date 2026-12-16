@@ -2,6 +2,11 @@
 // no `todo nudge`) -> ONE prompt per lane/owner Bot that is not running and has an in-progress/startable task or an audit_pending phase waiting to be closed.
 // A card whose lane is no Bot and not the Owner goes to the chart's creator Bot instead, asking it to reassign the card (a145).
 const LIMIT = 4000
+// gemini-web seats (Owner 2026-12-16) reach Lattice only through the `lattice` MCP tool {project, args}: no shell, no request_decision, no schedule tool.
+const cmd = (web, text) => web ? `lattice tool args ${JSON.stringify(text.split(' '))}` : `\`lattice ${text}\``
+const HEAD_WEB = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now with the `lattice` MCP tool.\n'
+  + 'If you have nothing you can move right now, your chart setup is wrong (the wait is not linked, or the task is still in-progress): do not just reply \"waiting\". '
+  + 'Link the wait as a 前工程 or a cross-chart task 接続 to the member that settles it, or call `todo retract` if the task is in-progress so it returns to pending and this nudge stops.\n'
 const HEAD = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now.\n'
   // Owner-approved 2026-11-28 (Tronie): the CLI how-to lived here and repeated common rules SECTION waiting; two lines point there.
   // Owner-approved 2026-12-07 (Snow White f1): bots replied "waiting" to this nudge and left the chart wrong; name the cause and the `todo retract` fix.
@@ -15,6 +20,9 @@ const REASSIGN = 'Lattice: on charts you created, these tasks are in progress or
   + 'Give each one to the member who does it (a Bot id) or to `owner`: `lattice plan show <P> --json`, change the task\'s lane, and send the whole plan back with `lattice plan revise --plan <P> --input <file>`; '
   + 'or retire it (`lattice todo retire --plan <P> --task <T> --reason <why>`) and add it again in the right lane with a plan draft (`lattice plan backchain --template --plan <P> --json`, then a draft as its input, with `task.lane` of each step set to a Bot id or approval-box; `todo add` is retired).\n'
 
+const REASSIGN_WEB = 'Lattice: on charts you created, these tasks are in progress or can start, but their lane is not a BellTeam Bot or the Owner, so nobody is prompted to do them. '
+  + 'Give each one to the member who does it (a Bot id) or to `owner`: read the plan with the `lattice` tool (args `plan show <P> --json`), change the task\'s lane, and send the whole plan back (args `plan revise --plan <P> --input <file>`).\n'
+
 // Connection news (README L26, Tronie 2026-11-28): what changed about the thing a task is connected to, from Lattice's own state and content digest; one line, information only.
 const NEWS = 'Lattice: something a task of yours is connected to has changed.\n'
 // Audit-pending phases (Lattice ADR 0148/0159/0200): all tasks in the phase are done, so the phase waits to be closed explicitly.
@@ -23,35 +31,35 @@ const AUDIT = 'Lattice: you are not running, and every task in these phases is f
 const STATE_TEXT = item => item.state === 'open' ? (item.kind === 'schedule' ? 'the schedule waits again' : 'the target was reopened: the task waits again')
   : item.state === 'settled' ? (item.kind === 'schedule' ? 'the schedule ran' : 'the target is done')
     : item.reason === 'target_retired' ? 'the target was retired' : item.reason === 'schedule_removed' ? 'the schedule was removed' : 'the target no longer exists'
-const newsLine = ({ card, news: { item, stateChanged, contentChanged } }) => {
+const newsLine = ({ card, news: { item, stateChanged, contentChanged } }, web) => {
   const what = [stateChanged && STATE_TEXT(item), contentChanged && (stateChanged ? 'its content also changed' : "the target's content changed (title, done condition, lane or split)")].filter(Boolean).join('; ')
   return `- ${card.plan}/${card.taskId} 「${card.title}」 is connected to ${item.ref}${item.targetTitle ? ` 「${item.targetTitle}」` : ''}${item.chartName ? ` (${item.chartName})` : ''}: ${what}`
-    + (card.state === 'ready' ? ` -> it can start now: \`lattice todo start --plan ${card.plan} --task ${card.taskId}\`` : '')
+    + (card.state === 'ready' ? ` -> it can start now: ${cmd(web, `todo start --plan ${card.plan} --task ${card.taskId}`)}` : '')
 }
 
-const line = card => card.state === 'ready'
-  ? `- ${card.plan}/${card.taskId} 「${card.title}」: can start -> \`lattice todo start --plan ${card.plan} --task ${card.taskId}\``
+const line = (card, web) => card.state === 'ready'
+  ? `- ${card.plan}/${card.taskId} 「${card.title}」: can start -> ${cmd(web, `todo start --plan ${card.plan} --task ${card.taskId}`)}`
   : `- ${card.plan}/${card.taskId} 「${card.title}」: in progress`
-const auditLine = phase => {
+const auditLine = (phase, web) => {
   const target = `--plan ${phase.plan} --phase ${phase.phaseId}`
   const label = `${phase.plan}/${phase.phaseId}${phase.title ? ` 「${phase.title}」` : ''}`
-  if (phase.status === 'reviewing') return `- ${label}: reviewing -> \`lattice todo phase accept ${target}\` or \`lattice todo phase reject ${target} --reason <text>\``
-  if (phase.status === 'rejected') return `- ${label}: rejected -> \`lattice todo phase reopen ${target} --reason <text>\``
+  if (phase.status === 'reviewing') return `- ${label}: reviewing -> ${cmd(web, `todo phase accept ${target}`)} or ${cmd(web, `todo phase reject ${target} --reason <text>`)}`
+  if (phase.status === 'rejected') return `- ${label}: rejected -> ${cmd(web, `todo phase reopen ${target} --reason <text>`)}`
   return phase.auditRequired
-    ? `- ${label}: gate_ready (audit required) -> \`lattice todo phase review ${target} --reason <text>\``
-    : `- ${label}: gate_ready -> \`lattice todo phase close-unaudited ${target} --reason <text>\` (or \`lattice todo phase review ${target} --reason <text>\`)`
+    ? `- ${label}: gate_ready (audit required) -> ${cmd(web, `todo phase review ${target} --reason <text>`)}`
+    : `- ${label}: gate_ready -> ${cmd(web, `todo phase close-unaudited ${target} --reason <text>`)} (or ${cmd(web, `todo phase review ${target} --reason <text>`)})`
 }
-const lineOf = (card, reassign, entry) => entry?.news ? newsLine(entry) : entry?.auditPhase ? auditLine(entry.auditPhase) : reassign ? `- ${card.plan}/${card.taskId} 「${card.title}」: lane ${card.lane ? `"${card.lane}" is not a Bot` : 'is empty'}` : line(card)
+const lineOf = (card, reassign, entry, web) => entry?.news ? newsLine(entry, web) : entry?.auditPhase ? auditLine(entry.auditPhase, web) : reassign ? `- ${card.plan}/${card.taskId} 「${card.title}」: lane ${card.lane ? `"${card.lane}" is not a Bot` : 'is empty'}` : line(card, web)
 
 // ONE message per Bot per tick (Owner; Epinel gate): each part's head once, then a header per chart and its task lines, within LIMIT.
 // Lines that do not fit are left out and counted in the last line, so the Bot still gets exactly one prompt.
 const more = n => `\n... and ${n} more of your tasks are in progress or can start: see \`lattice status\` on each chart.`
-export function nudgeMessage(entries) {
+export function nudgeMessage(entries, web = false) {
   const own = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase)
   const other = entries.filter(entry => entry.reassign)
   const audits = entries.filter(entry => entry.auditPhase)
   const told = entries.filter(entry => entry.news)
-  const sections = [[HEAD, own], [REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
+  const sections = [[web ? HEAD_WEB : HEAD, own], [web ? REASSIGN_WEB : REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
   let room = LIMIT - more(entries.length).length - sections.map(([head]) => head).join('\n\n').length
   let text = '', left = 0
   for (const [head, part] of sections) {
@@ -60,7 +68,7 @@ export function nudgeMessage(entries) {
     for (const entry of part) {
       const { projectId, card, reassign } = entry
       // shortcut: a single task line over LIMIT is left out and counted; titles are short. Upgrade if titles ever grow past a few hundred chars.
-      const piece = `${projectId === chart ? '' : `\nChart ${projectId} (bellteam MCP tool lattice, project ${projectId}; never shell lattice):`}\n${lineOf(card, reassign, entry)}`
+      const piece = `${projectId === chart ? '' : `\nChart ${projectId} (${web ? `lattice MCP tool, project ${projectId}` : `bellteam MCP tool lattice, project ${projectId}; never shell lattice`}):`}\n${lineOf(card, reassign, entry, web)}`
       if (left || piece.length > room) { left++; continue }
       room -= piece.length
       text += piece
@@ -126,6 +134,7 @@ export async function nudgeSweep(charts, { laneOf, log, effect, warned = new Map
   const read = await effect('claude.load', {}).catch(() => null)
   const load = Array.isArray(read?.claude) && Array.isArray(read.working) && read.cap >= 1 ? read : null // an old body or a failed read: no cap
   const claude = new Set(load?.claude ?? [])
+  const geminiWeb = new Set(Array.isArray(read?.geminiWeb) ? read.geminiWeb : []) // an old body sends none: the standard text
   let places = load ? load.cap - load.working.length : Infinity
   // Fairest first: the Bot prompted longest ago (never prompted first); the order only matters under the cap.
   const order = [...lanes].sort(([a], [b]) => (promptedAt.get(a) ?? 0) - (promptedAt.get(b) ?? 0))
@@ -144,7 +153,7 @@ export async function nudgeSweep(charts, { laneOf, log, effect, warned = new Map
     // The batch read above is up to a whole tick old (sends run one by one): a card done since then is dropped, or its text renewed, just before the send (Hammering 2026-11-30 15:1x, three prompts for a done task).
     const open = await fresh(entries)
     if (!open.length) { skip(bot, 'no-open'); continue }
-    const message = nudgeMessage(open)
+    const message = nudgeMessage(open, geminiWeb.has(bot))
     const value = await effect('messages.send', { from: 'scheduler', target: bot, message })
       .catch(error => ({ delivery: 'error', code: error?.code }))
     if (['running', 'steered', 'queued', 'delivered', 'answered'].includes(value?.delivery)) {

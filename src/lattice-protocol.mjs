@@ -111,8 +111,8 @@ export function validateLatticeEffectResult(method, value) {
   // Every Bot's schedules (README L28, dead schedule 接続): id, display name, switch and next run; never the command.
   else if (method === 'schedules.read') need(latticeObject(value, ['schedules']) && list(value.schedules, item => latticeObject(item, ['id', 'name', 'enabled', 'nextRunAt'])
     && sendText(item.id, 128) && typeof item.name === 'string' && typeof item.enabled === 'boolean' && strOrNull(item.nextRunAt)))
-  else if (method === 'claude.load') need(latticeObject(value, ['cap', 'claude', 'working']) && Number.isInteger(value.cap) && value.cap >= 1
-    && list(value.claude, id => sendText(id, 128)) && list(value.working, id => sendText(id, 128)))
+  else if (method === 'claude.load') need(latticeObject(value, ['cap', 'claude', 'working'], ['geminiWeb']) && Number.isInteger(value.cap) && value.cap >= 1
+    && list(value.claude, id => sendText(id, 128)) && list(value.working, id => sendText(id, 128)) && (value.geminiWeb === undefined || list(value.geminiWeb, id => sendText(id, 128))))
   else if (method === 'approvals.openCards') need(latticeObject(value, ['results']) && plain(value.results) && Object.values(value.results).every(state => ['open', 'deferred', 'none', 'unknown'].includes(state)))
   else if (method === 'decisions.file') need(latticeObject(value, ['decisionId', 'existing']) && str(value.decisionId)
     && LATTICE_DECISION_ID.test(value.decisionId) && typeof value.existing === 'boolean')
