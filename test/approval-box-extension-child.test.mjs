@@ -17,7 +17,7 @@ const raw = (id, extra = {}) => ({ id, title: '請求を同じにするか', con
 
 // A fake Approval Box + a fake parent. calls records every effect; `server` answers /v1 paths.
 function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }, cards = [], me = ME, pairing = null, rowsText = null, bookText = null, toldText = null, answeredPageSize = Infinity, readChart = null, seatMessage = null, p1 = null, now = () => Date.parse('2026-11-15T03:00:00Z') } = {}) {
-  const calls = [], writes = new Map(), files = new Map(), box = { decisions: new Map(decisions.map(d => [d.id, d])), me, hits: [] }
+  const calls = [], writes = new Map(), files = new Map(), box = { decisions: new Map(decisions.map(d => [d.id, d])), me, hits: [], answers: [] }
   let stored = session && JSON.stringify(session)
   const client = {
     async call(token, method, path, options = {}) {
@@ -36,8 +36,9 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
       const d = m && box.decisions.get(m[1])
       if (!d) return { status: 404, json: null }
       if (m[2] === 'answer') {
+        box.answers.push(options.json)
         if (options.json.version !== d.version) return { status: 409, json: { error: { code: 'conflict', decision: d } } }
-        Object.assign(d, { status: 'answered', answer: { option_id: options.json.option_id, answered_at: '2026-11-15T02:00:00Z' }, version: d.version + 1 })
+        Object.assign(d, { status: 'answered', answer: { option_id: options.json.option_id, answered_at: '2026-11-15T02:00:00Z', ...(options.json.secret ? { secret_submitted: true } : {}) }, version: d.version + 1 })
       }
       return { status: 200, json: d }
     },
@@ -101,6 +102,35 @@ test('answer: success marks the decision for the engine; a stale version comes b
   assert.equal(ok.outcome, 'answered'); assert.equal(ok.decision.status, 'answered')
 })
 
+test('secret card: inputMode is shown, the secret goes to Approval Box once and appears in no file, diag record or result', async () => {
+  const SECRET = 'sk-test-VALUE-1234'
+  const h = harness({ decisions: [{ ...raw('K-SEC1'), input_mode: 'secret', options: [] }, raw('K-AAAA')] })
+  assert.equal((await h.core.get({ id: 'K-SEC1' }, h.effect)).inputMode, 'secret')
+  assert.equal((await h.core.get({ id: 'K-AAAA' }, h.effect)).inputMode, 'choice')
+  const ok = await h.core.answer({ id: 'K-SEC1', secret: SECRET, version: 1, idempotencyKey: 'k-12345678' }, h.effect)
+  assert.deepEqual(h.box.answers, [{ secret: SECRET, version: 1 }])
+  assert.equal(ok.decision.answer.secretSubmitted, true)
+  const cancel = harness({ decisions: [{ ...raw('K-SEC2'), input_mode: 'secret', options: [] }] })
+  await cancel.core.answer({ id: 'K-SEC2', secretCancelled: true, version: 1, idempotencyKey: 'k-12345678' }, cancel.effect)
+  assert.deepEqual(cancel.box.answers, [{ secret_cancelled: true, version: 1 }])
+  const seen = JSON.stringify([ok, [...h.files.values()], h.calls, [...h.writes.values()]])
+  assert.equal(seen.includes(SECRET), false)
+})
+test('secret answer: protocol and http accept only {secret|secretCancelled, version} alone', async () => {
+  const ctx = { generation: 'g1' }, base = { id: 'K-AAAA', version: 1, idempotencyKey: 'abcdefgh' }
+  validateApprovalsRequest('answer', { ...base, secret: 'x' }, ctx)
+  validateApprovalsRequest('answer', { ...base, secretCancelled: true }, ctx)
+  for (const bad of [{ secret: '' }, { secret: 'x', secretCancelled: true }, { secret: 'x', optionId: 'o1' }, { secretCancelled: false }, { secret: 'x'.repeat(8193) }, { secret: 5 }])
+    assert.throws(() => validateApprovalsRequest('answer', { ...base, ...bad }, ctx), { code: 'APPROVALS_INVALID' }, JSON.stringify(bad).slice(0, 40))
+  const sent = []
+  const api = createApprovalsApi({ facade: { answer: async params => { sent.push(params); return { outcome: 'answered', decision: { id: 'K-AAAA' } } }, subscribe: () => () => {} }, internal: false })
+  const headers = { 'content-type': 'application/json', 'idempotency-key': 'abcdefgh-1' }
+  for (const body of [{ secret: 'x', version: 1 }, { secretCancelled: true, version: 1 }])
+    assert.equal((await call(api, 'POST', '/api/approvals/K-AAAA/answer', { headers, body })).status, 200)
+  for (const body of [{ secret: '', version: 1 }, { secret: 'x', text: 'y', version: 1 }, { secret: 'x', secretCancelled: true, version: 1 }, { secretCancelled: false, version: 1 }, { secret: 'x' }, { secret: 'x', extra: 1, version: 1 }])
+    assert.equal((await call(api, 'POST', '/api/approvals/K-AAAA/answer', { headers, body })).status, 400, JSON.stringify(body))
+  assert.deepEqual(sent.map(({ id, idempotencyKey, ...rest }) => rest), [{ secret: 'x', version: 1 }, { secretCancelled: true, version: 1 }])
+})
 test('refresh: a BellTeam decision becomes one approval-box-lane task (link first), and its answer completes that task', async () => {
   const h = harness({ decisions: [raw('K-AAAA')] })
   const first = await h.core.refresh({ since: 0 }, h.effect)

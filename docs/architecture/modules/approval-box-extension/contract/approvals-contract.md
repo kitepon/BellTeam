@@ -15,7 +15,7 @@ Source facts come from Approval Box `docs/api.md` v0.38 and `docs/owner-credenti
 | `GET /api/approvals/summary` | `{schema:"bellteam.approvals-summary.v1", pending, urgent, held, answeredToday, filedToday, byOrigin:{bellteam, external}}`. Counts include every origin; `byOrigin` counts the pending ones. For the menu badge, the ring and the 出どころ chips |
 | `GET /api/approvals?status=pending,held` or `?status=answered,cancelled&cursor=<c>` (+ optional `origin=bellteam\|external`; absent = all; `unknown` counts as `external` for the filter) | `{items:[ViewDecision], nextCursor?}` in Approval Box's order (急ぎ, nearer 期限, older first; answered/cancelled by `updatedAt` newest first) |
 | `GET /api/approvals/:id` | `ViewDecision` |
-| `POST /api/approvals/:id/answer` `{optionId?, text?, attachmentIds?: string[], version}` + `Idempotency-Key: <uuid>` | updated `ViewDecision`. Any of `optionId`, `text`, `attachmentIds` (1 to 10 ids of this decision's drafts) is required, at least one; an option may carry a comment and files (2026-12-06, Owner; Approval Box api.md `option_id`, `text`, `attachment_ids`). `version` is required. 409 `conflict` keeps the drafts: show the new decision and answer again with the same `attachmentIds` |
+| `POST /api/approvals/:id/answer` `{optionId?, text?, attachmentIds?: string[], version}` + `Idempotency-Key: <uuid>` | updated `ViewDecision`. **A secret card (`inputMode: "secret"`, 2026-12-16, Owner) takes only `{secret, version}` (non-empty string, at most 8192 characters) or `{secretCancelled: true, version}`, never mixed with the fields below or with each other; any other mix is 400 `validation_failed`. BellTeam forwards `secret` once to Approval Box and keeps no copy: it is in no log, file, cache, history or response (the returned `ViewDecision` has `answer.secretSubmitted: true` and no value), so a client must not show the typed value again and must clear its input field after the call, whatever the result.** Any of `optionId`, `text`, `attachmentIds` (1 to 10 ids of this decision's drafts) is required, at least one; an option may carry a comment and files (2026-12-06, Owner; Approval Box api.md `option_id`, `text`, `attachment_ids`). `version` is required. 409 `conflict` keeps the drafts: show the new decision and answer again with the same `attachmentIds` |
 | `POST /api/approvals/:id/attachments?name=<url-encoded file name>` | upload one answer file: the body is the file as it is (no multipart), `Content-Type` is the file's type, `Idempotency-Key` required, at most 11 MiB (the module frame is 16 MiB and the file rides in it as base64; Approval Box itself allows 20 MB; 413 `too_large` otherwise; the server also refuses a type it does not take with 415 `unsupported_type`; show the message). → `Attachment` (a draft, not yet part of an answer). Ten drafts per decision, 50 MB per answer (Approval Box's limits) |
 | `GET /api/approvals/:id/attachments` | the drafts this decision holds, `{items:[Attachment]}`, for a client that restarts before answering |
 | `DELETE /api/approvals/:id/attachments/:aid` | delete one draft → `{ok:true}`; not possible once an answer holds it (409) |
@@ -34,10 +34,11 @@ Source facts come from Approval Box `docs/api.md` v0.38 and `docs/owner-credenti
 ```
 {
   id, title, context,                       // context is plain text, never Markdown
+  inputMode: "choice"|"secret",            // from Approval Box `input_mode`; "secret": no options, draw a masked input (show/hide toggle), Submit and Cancel, answer with {secret, version} or {secretCancelled:true, version}
   options: [{id, label, recommended}],      // recommended from Approval Box's `recommendation`
   urgency: "low"|"normal"|"high", deadline?: ISO-UTC,
   status: "pending"|"held"|"answered"|"cancelled",
-  answer?: {optionId?, text?, attachments:[Attachment], answeredAt},
+  answer?: {optionId?, text?, attachments:[Attachment], answeredAt, secretSubmitted?: true},   // secretSubmitted: a secret card was answered; the value is never here
   delivery?: "waiting"|"delivered"|"unknown"|"fetched",   // only meaningful when answered
   resumePhrase, version, createdAt, updatedAt, cancelReason?,
   amended: {is, fields:[…], note?, at?},    // from history: last kind "amended"
