@@ -604,8 +604,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   processWaits = new ProcessWaitHost({ file: join(root, 'state/process-waits.json'), registry: bots, messenger, runCommand: commandRunner,
     runLattice: (...args) => scheduler.runLattice(...args), paused: () => aiControl.paused })
   // shortcut: wraps the public remove(); upgrade to a registry onBotRemoved hook when members adds one (the registry is Belorta's).
-  const removeBot = bots.remove.bind(bots)
-  bots.remove = async id => { const result = await removeBot(id); await processWaits.cancelOwner(id).catch(error => process.stderr.write(`BellTeam process-wait cancel error: ${error.message}\n`)); return result }
+  const removeBot = bots.remove?.bind(bots)
+  if (removeBot) bots.remove = async id => { const result = await removeBot(id); await processWaits.cancelOwner(id).catch(error => process.stderr.write(`BellTeam process-wait cancel error: ${error.message}\n`)); return result }
   scheduler = new BotScheduler({ registry: bots, messenger, transport, processWaits: () => processWaits,
     membersAdmission: transport.membersAdmission,
     ...(conversationAssembly ? { moduleOperations: { withContext: (operation, context) => conversationAssembly.run({ kind: 'scheduler' }, () => conversationAssembly.moduleOperations.withContext(operation, context)) } } : {}),
