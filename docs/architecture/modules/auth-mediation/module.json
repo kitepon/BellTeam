@@ -15,7 +15,8 @@
     "ssh agent (the module signs for ssh; the client forwards agent requests; the key never leaves)",
     "mail send (the module logs in to the SMTP server and sends; only the result leaves)",
     "gmail (the module holds the OAuth refresh token and makes fixed Gmail API calls; only Google's answer leaves)",
-    "OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item's stdin secret; only a status leaves)"
+    "OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item's stdin secret; only a status leaves)",
+    "browser-login (parent-only: browserLogin.acquire, the body's built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)"
   ],
   "uses": [
     {
@@ -62,6 +63,7 @@
     "src/auth-mediation/httpstream.mjs",
     "src/auth-mediation/mail.mjs",
     "src/auth-mediation/direct-entry.mjs",
+    "src/auth-mediation/browser-login.mjs",
     "src/auth-mediation/imap.mjs",
     "src/auth-mediation/queue-store.mjs",
     "src/auth-mediation/http.mjs",
@@ -79,6 +81,7 @@
     "scripts/auth-mediation/opend-unlock.mjs",
     "scripts/auth-mediation/auth-admin",
     "test/auth-mediation-audit-tail.test.mjs",
+    "test/auth-mediation-browser-login.test.mjs",
     "test/auth-mediation-caller-sockets.test.mjs",
     "test/auth-mediation-clients.test.mjs",
     "test/auth-mediation-gmail.test.mjs",
