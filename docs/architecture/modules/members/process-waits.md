@@ -2,6 +2,8 @@
 
 [Owner of record](README.md). Canonical spec: `bot-7b140b27/docs/process-wait-design-draft.md` v2 (Owner direction 2026-12-16 20:05 JST; Endless review R1-R7, A1-A6). Diagrams and ports only; no code is written before this page and the runtime/lattice pages agree (R7). Stored apart from `bellteam.schedule.v1`, so released clients reading `GET /api/schedules` never see a process wait.
 
+Hosting (pinned with [runtime/process-wait-hosting.md](../runtime/process-wait-hosting.md)): the service and its record file live in the Body parent beside `BotScheduler` (sources `src/members/process-waits.mjs` and `process-waits-mcp.mjs` are in the parent-loaded set like `src/scheduler.mjs`), so a members module exchange never ends a wait. The tool handlers call it through the fixed parent port `processWaits.*`.
+
 Scope: a Bot starts one shell command in its own project on main-server (Body container) and is told when it ends; if it is still alive at the lease `checkAfter` the Bot decides `extend` or `cancel`. The command is never killed on expiry, never re-run, and never inspected for "hung" signs.
 
 ## Function diagram
@@ -14,7 +16,8 @@ flowchart TD
   Svc -->|"connect add / resolve / remove as ownerId"| Lat["lattice-schedule-connect (facade.run)"]
   Svc -->|"spawn sh -c in owner.project, pgid, cancel by signal"| Run["runtime.runShellCommand"]
   Svc -->|"exit, lease, settle notices (told flag)"| Msg["conversation.messages (sendmessage)"]
-  Pause["AiControl pause"] -->|"scheduler.interruptCommands()"| Svc
+  Pause["AiControl pause"] -->|"scheduler.interruptCommands() also awaits service.interruptAll()"| Svc
+  LatticeEff["lattice child effect processWaits.taskEnded {ids}"] -->|"cancel group, reason task_ended"| Svc
   Del["BotRegistry.remove"] -->|"cancel all waits of ownerId"| Svc
   Boot["Body start"] -->|"reconcile bootId mismatch"| Svc
   Svc -->|"read model: active + settling waits"| Read["schedules.read effect (runtime to lattice)"]
@@ -62,13 +65,14 @@ stateDiagram-v2
 | PW6 | members → runtime→lattice `schedules.read` / entries for waits in connecting, running, needs_decision, settling | Extended read contract is pinned in runtime's page. Members provides the read model; `source=process_wait`, `waitState`, `ownerId`, `leaseCount`, `startedAt`, `connect`, `enabled=true`, `nextRunAt=checkAfter`. Nudge target is `ownerId` (R3), keyed by id + leaseCount. |
 | PW7 | BotRegistry.remove → members / ownerId | Cancel every live wait of that owner: kill `-pgid`, settle remove, `told=true`. |
 | PW8 | members → stderr / one structured line per transition: waitId, ownerId, fromState, toState, pgid, leaseCount, settleAttempts, told, latticeOutcome, elapsedSec, reason | A6a; diagnostic only, no consumer state. |
+| PW10 | lattice child → members service / effect `processWaits.taskEnded {ids:[pw-uuid]}` → `{accepted:[ids]}` | Flora L30 (200da172) tells the parent which connected tasks ended. For each id of a wait still in connecting/running/needs_decision: kill the process group, settle `remove` with `reason=task_ended`, `told=true`; `accepted` lists exactly those ids. Unknown, already settling or closed ids are not accepted and cause no error. This replaces a per-wait `todo show` loop (R6). |
 | PW9 | scheduler (`notify=result` non-zero or exception, except exit 75 on repeating) → conversation.messages / failure text | Companion fix: target `bot.id` only, never `{from: bot.id, target: user}`. `notify=failure` keeps Bot + Owner (SC4); connected schedules keep SC12. Changes `scheduler.mjs` lines for the failure fan-out only. |
 
 ## Ports (module.json)
 
 | Port | Direction | Contract |
 | --- | --- | --- |
-| `process-waits` (new, provided) | seat → members; runtime → members | MCP tools `start_process_wait`, `list_process_waits {includeClosed?}`, `extend_process_wait {id, checkAfterMinutes}`, `cancel_process_wait {id, reason?}`; no `botId` on any tool; effects for the parent: `interrupt()` (pause), `reconcileBoot(bootId)`, `cancelForOwner(ownerId)`, `readModel()` for `schedules.read`. Order of release: Body, then lattice, then members (R7). |
+| `process-waits` (new, provided) | seat → members; runtime → members | MCP tools `start_process_wait`, `list_process_waits {includeClosed?}`, `extend_process_wait {id, checkAfterMinutes}`, `cancel_process_wait {id, reason?}`; no `botId` on any tool; fixed parent methods: `start/list/extend/cancel` (ownerId from the authenticated caller), `cancelOwner(botId)`, `taskEnded(ids)` → accepted ids, `interruptAll()` (pause, called from `scheduler.interruptCommands()`; no `ai-control.mjs` change), `reconcileBoot()` at start, `readSchedules()` for `schedules.read`. Order of release: Body, then lattice, then members (R7). |
 | `lattice::lattice-schedule-connect` (new use) | members → lattice | Fixed verbs add / resolve / remove as `ownerId`; no new verb. |
 | `runtime::seat-process` | existing | Command process start and cancel. |
 | `conversation::messages` | existing | PW5, PW9. |

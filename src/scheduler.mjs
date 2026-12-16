@@ -15,7 +15,7 @@ const TOKYO_TIME_ZONE = 'Asia/Tokyo'
 const SCHEDULE_INPUT = ['id', 'name', 'kind', 'at', 'expression', 'timezone', 'command', 'notify', 'until', 'intervalDays', 'startDate', 'time', 'intervalHours', 'startHour', 'endHour', 'minute']
 
 export class BotScheduler {
-  constructor({ registry, messenger, transport = null, intervalMs = 15_000, completedTurns = completedThroughlineTurns, runCommand = runShellCommand, paused = () => false, assertWorkAllowed = () => {}, admitWork = null, membersAdmission = transport?.membersAdmission ?? null, moduleOperations = null, lattice = null, now = () => new Date() }) {
+  constructor({ registry, messenger, transport = null, intervalMs = 15_000, completedTurns = completedThroughlineTurns, runCommand = runShellCommand, paused = () => false, assertWorkAllowed = () => {}, admitWork = null, membersAdmission = transport?.membersAdmission ?? null, moduleOperations = null, lattice = null, processWaits = null, now = () => new Date() }) {
     this.registry = registry
     this.messenger = messenger
     this.runCommand = runCommand
@@ -30,6 +30,8 @@ export class BotScheduler {
     this.moduleOperations = moduleOperations
     // Lazy: the scheduler is built before the lattice facade (application-services).
     this.lattice = lattice
+    // Lazy like lattice: the process-wait host is built after the scheduler.
+    this.processWaits = processWaits
     this.now = now
     this.membersAdmission = membersAdmission
     this.admitWork = admitWork ?? (() => () => this.assertWorkAllowed())
@@ -287,9 +289,10 @@ export class BotScheduler {
     const outcome = result.code === null ? `シグナル${result.signal ?? '不明'}` : `終了コード${result.code}`
     const tail = (result.stderr.trim() || result.stdout.trim()).split('\n').slice(-5).join('\n')
     const message = `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」のコマンドが${outcome}で失敗した。\n${tail}`
+    // notify=result tells the owning Bot only; the Owner never sees a Bot's own awaited failure.
     const deliveries = await Promise.allSettled([
       { from: 'scheduler', target: bot.id, message },
-      { from: bot.id, target: 'user', message },
+      ...(schedule.notify === 'result' ? [] : [{ from: bot.id, target: 'user', message }]),
     ].map(async input => this.messenger.sendmessage(input)))
     const failures = deliveries.filter(delivery => delivery.status === 'rejected').map(delivery => delivery.reason)
     if (failures.length === 1) throw failures[0]
@@ -410,8 +413,8 @@ export class BotScheduler {
   async interruptCommands() {
     const jobs = [...this.commandJobs]
     for (const job of jobs) job.controller.abort()
-    const results = await Promise.allSettled(jobs.map(job => job.completion))
-    return results.every(result => result.status === 'fulfilled' && result.value?.stopConfirmed === true)
+    const [results, waitsConfirmed] = await Promise.all([Promise.allSettled(jobs.map(job => job.completion)), this.processWaits?.()?.interruptAll() ?? true])
+    return waitsConfirmed && results.every(result => result.status === 'fulfilled' && result.value?.stopConfirmed === true)
   }
 
   // 手動の「今すぐ実行」。予定の次回時刻と有効状態は動かさない。
@@ -500,7 +503,7 @@ export function tokyoMaintenanceDate(now) {
   return `${values.year}-${values.month}-${values.day}`
 }
 
-export async function runShellCommand({ command, cwd, signal: commandSignal }, options = {}) {
+export async function runShellCommand({ command, cwd, signal: commandSignal, onSpawn }, options = {}) {
   const signal = commandSignal ?? options.signal
   if (signal?.aborted) return { code: null, signal: 'SIGTERM', stdout: '', stderr: '', stopConfirmed: true }
   if (Object.hasOwn(options, 'seatProject')) {
@@ -513,6 +516,7 @@ export async function runShellCommand({ command, cwd, signal: commandSignal }, o
     const child = spawn(process.execPath, [fileURLToPath(new URL('./run-command.mjs', import.meta.url)), command], {
       cwd, env: runtimeEnvironment(), detached: grouped, stdio: ['ignore', 'pipe', 'pipe'],
     })
+    onSpawn?.(child.pid)
     let stdout = ''
     let stderr = ''
     let cancellation = null
