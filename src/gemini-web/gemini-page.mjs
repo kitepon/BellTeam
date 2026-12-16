@@ -35,6 +35,8 @@ const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const b of c.querySel
 // gw25: busy is decided in-page (README section 4): a visible stop button, or aria-busy on/around the unmarked reply node unless that reply already shows its thumb_up action button.
 const BUSY_OF = `(last => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' }; const stop = [...document.querySelectorAll(${JSON.stringify(SEL.stop)})].some(vis); const done = !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up'); const node = !!last && !done && (!!last.closest('[aria-busy="true"]') || !!last.querySelector('[aria-busy="true"]')); return stop || node })`
 // Signed out: the sign-in link, or a link/button that says only Sign in. The signed-out /app still renders the composer and the Chat/Task switch, so the input proves nothing.
+// Gemini asks before a connector tool runs (live 2026-12-16: 'Gemini に lattice の使用を許可しますか？' with 許可しない / 今回のみ許可 / 常に許可) and stays generating until a person answers.
+const CONSENT_OF = `(() => { const b = [...document.querySelectorAll('button')].filter(e => /^(?:今回のみ許可|常に許可)$/u.test((e.innerText ?? '').trim())); return b.length ? (b[0].parentElement?.parentElement?.innerText ?? '').slice(0, 200) : '' })()`
 const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -167,7 +169,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         // The composer can be absent for a moment after open() returned (the page re-renders it while it hydrates and after a mode switch): wait for it, bounded, before calling the selector broken.
         const input = await (async () => { let el = document.querySelector(${q(SEL.input)}); for (let i = 0; !el && i < 50; i++) { await new Promise(r => setTimeout(r, 200)); el = document.querySelector(${q(SEL.input)}) } return el })()
         if (!input) return 'input'
-        input.focus()
+        input.focus(); document.execCommand('selectAll'); document.execCommand('delete') // text left by a failed send must not join this message
         const data = new DataTransfer(); data.setData('text/plain', ${q(text)})
         for (const b64 of ${q(images)}) { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); data.items.add(new File([bin], 'image.png', { type: 'image/png' })) }
         input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
@@ -220,12 +222,16 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     },
     // Done when the stop button is gone and the text of the new (unmarked) reply node is non-empty and has not changed for settleMs.
     async awaitReply() {
-      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: ${BUSY_OF}(last), login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
+      const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: ${BUSY_OF}(last), consent: ${CONSENT_OF}, login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
       const start = Date.now()
-      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}
+      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}, busyAt = start
       const trace = () => JSON.stringify({ count: state.count, busy: state.busy, href: state.href, lastTextLen: state.text?.length })
-      while (Date.now() - start < replyTimeoutMs) {
+      // The limit counts from the last moment Gemini was generating: a reply still streaming is never given up on (live 2026-12-16: gave up at busy:true, the next send then met Stop instead of Send).
+      while (Date.now() - busyAt < replyTimeoutMs) {
         state = await read()
+        if (state.busy) busyAt = Date.now()
+        // Named protection: a consent card never ends by itself, so waiting on it would hang the Bot until someone clicks. Nothing is pressed here (the choice is the Owner's).
+        if (state.consent) throw fail('GEMINI_WEB_CONNECTOR_CONSENT', 'connector consent card ' + JSON.stringify(state.consent))
         if (state.login) return ''
         lastUrl = chatUrlOf(state.href) // send() moves the SPA to /app/<chatId>: remember it so the next turn reopens this chat
         // A running stop button is a new reply too, whatever the node count (live: stop appears right after a submit).
