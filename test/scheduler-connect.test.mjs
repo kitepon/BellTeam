@@ -324,3 +324,19 @@ test('manual run-now of a connected once schedule disables before announcing sto
   assert.equal(sent.length, 2)
   assert.match(sent[1].message, /この予定は停止中のまま/u)
 })
+
+test('releaseConnection remembers only schedules removed by their own Bot, for one day, bounded', async () => {
+  let clock = Date.parse('2026-12-16T00:00:00Z')
+  const h = harness({ outcome: done })
+  h.scheduler.now = () => new Date(clock)
+  await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 'self' }, undefined, bot.id)
+  await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 'owner' }, undefined, 'owner')
+  await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 'system' }, undefined, 'system')
+  await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 'unknown' })
+  await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 'other-bot' }, undefined, 'bot-other')
+  assert.deepEqual(h.scheduler.selfRemovedIds(), ['self'])
+  clock += 24 * 60 * 60 * 1000 + 1
+  assert.deepEqual(h.scheduler.selfRemovedIds(), [])
+  for (let i = 0; i < 1100; i++) await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 's' + i }, undefined, bot.id)
+  assert.equal(h.scheduler.selfRemovedIds().length, 1000)
+})

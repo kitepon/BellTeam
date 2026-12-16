@@ -122,6 +122,7 @@ test('the protocol carries connect/template and the connectionRemoved effect', (
   validateMembersRequest('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: { ...check, connect } }, context)
   validateMembersEffect('schedules.connectionRemoved', { botId: 'bot-a', schedule: { id: 's-1', name: '', command: 'c', connect } }, context)
   assert.throws(() => validateMembersEffect('schedules.connectionRemoved', { botId: 'bot-a', schedule: { id: 's-1', connect: { project: 'x' } } }, context))
+  validateMembersEffect('schedules.connectionRemoved', { botId: 'bot-a', schedule: { id: 's-1', name: '', command: 'c', connect }, removedBy: 'bot-a' }, context)
   assert.throws(() => validateMembersRequest('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: { ...check, connect, notify: 'result' } }, context))
 })
 

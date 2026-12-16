@@ -440,6 +440,18 @@ test('onScheduleRemoved runs after the durable removal, only for connected sched
   assert.deepEqual(seen, [['bot-a', 'linked', []]])
 })
 
+test('removeSchedule hands removedBy to onScheduleRemoved; absent stays undefined', async () => {
+  const { registry } = await fixture()
+  const connect = { project: 'bellteam', plan: 'p', task: 't' }
+  const base = { kind: 'once', at: '2026-09-01T00:00:00.000Z', command: 'true' }
+  await registry.writeScheduleDocument('bot-a', ['a', 'b'].map(id => ({ ...normalizeSchedule({ ...base, id }, new Date('2026-08-31T00:00:00Z')), connect })))
+  const seen = []
+  registry.onScheduleRemoved = async (botId, schedule, removedBy) => { seen.push([schedule.id, removedBy]) }
+  await registry.removeSchedule('bot-a', 'a', { removedBy: 'bot-a' })
+  await registry.removeSchedule('bot-a', 'b')
+  assert.deepEqual(seen, [['a', 'bot-a'], ['b', undefined]])
+})
+
 test('deleting a Bot calls onScheduleRemoved once for each connected schedule', async () => {
   const { registry } = await fixture()
   const base = { kind: 'once', at: '2026-09-01T00:00:00.000Z', command: 'true' }, now = new Date('2026-08-31T00:00:00Z')

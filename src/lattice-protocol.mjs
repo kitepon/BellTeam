@@ -3,7 +3,7 @@ export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
 export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
 export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState'])
-export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded'])
+export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved'])
 // An Approval Box decision id (README L18-L19).
 export const LATTICE_DECISION_ID = /^K-[A-Z0-9]{4,16}$/u
 export const LATTICE_PROJECT_ID = /^[a-z0-9][a-z0-9-]{0,62}$/u
@@ -84,7 +84,7 @@ const processWaitRow = item => item.source === 'process_wait' && ['connecting', 
   && str(item.startedAt) && latticeObject(item.connect, ['project', 'plan', 'task']) && ['project', 'plan', 'task'].every(key => sendText(item.connect[key], 128))
 export function validateLatticeEffect(method, params) {
   if (!LATTICE_EFFECTS.includes(method)) throw latticeError('LATTICE_INVALID')
-  if (method === 'members.list' || method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' ? !latticeObject(params, [])
+  if (method === 'members.list' || method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' ? !latticeObject(params, [])
     : method === 'decisions.file' ? !latticeObject(params, ['title', 'context', 'options', 'requester', 'session_label']) || !sendText(params.title, 120)
       || !sendText(params.context, 20000) || !sendText(params.requester, 60) || !sendText(params.session_label, 200)
       || !Array.isArray(params.options) || params.options.length < 2 || params.options.length > 6
@@ -119,6 +119,8 @@ export function validateLatticeEffectResult(method, value) {
   else if (method === 'schedules.read') need(latticeObject(value, ['schedules']) && list(value.schedules, item => latticeObject(item, ['id', 'name', 'enabled', 'nextRunAt'], PROCESS_WAIT_ROW_KEYS)
     && sendText(item.id, 128) && typeof item.name === 'string' && typeof item.enabled === 'boolean' && strOrNull(item.nextRunAt)
     && (PROCESS_WAIT_ROW_KEYS.every(key => item[key] === undefined) || processWaitRow(item))))
+  // Connected schedules their own Bot removed (README L26): the child advances their schedule_removed news silently.
+  else if (method === 'schedules.selfRemoved') need(latticeObject(value, ['ids']) && list(value.ids, id => sendText(id, 128)))
   else if (method === 'processWaits.taskEnded') need(latticeObject(value, ['accepted']) && list(value.accepted, id => sendText(id, 128) && id.startsWith('pw-')))
   else if (method === 'claude.load') need(latticeObject(value, ['cap', 'claude', 'working'], ['geminiWeb']) && Number.isInteger(value.cap) && value.cap >= 1
     && list(value.claude, id => sendText(id, 128)) && list(value.working, id => sendText(id, 128)) && (value.geminiWeb === undefined || list(value.geminiWeb, id => sendText(id, 128))))

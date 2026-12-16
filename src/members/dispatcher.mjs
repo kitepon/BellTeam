@@ -48,7 +48,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     botsRoot: join(root, 'bots'), stateRoot: join(root, 'state/bots'), projectFiles, jobTitleDirectory: userRules.directory,
     currentTurn: botId => call('schedules.currentTurn', { botId }),
     // The parent owns Lattice: it closes the 接続 of a connected schedule this child removed (a164).
-    onScheduleRemoved: (botId, { id, name, command, connect }) => call('schedules.connectionRemoved', { botId, schedule: { id, name, command, connect } }),
+    onScheduleRemoved: (botId, { id, name, command, connect }, removedBy) => call('schedules.connectionRemoved', { botId, schedule: { id, name, command, connect }, ...(removedBy && { removedBy }) }),
     models: { forHarness: harness => call('models.read', { harness }) },
     terminals: {
       workspace: request => call('terminals.workspace', request),

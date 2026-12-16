@@ -699,19 +699,20 @@ export class BotRegistry extends Map {
     }))
   }
 
-  async removeSchedule(id, scheduleId) {
+  // removedBy: the calling Bot id, 'owner' or 'system'; absent means unknown (never treated as self).
+  async removeSchedule(id, scheduleId, { removedBy } = {}) {
     let removed
     const value = await this.#mutateProfile(id, () => mutateSchedules(this, id, schedules => {
       removed = schedules.find(item => item.id === scheduleId)
       if (!removed) throw new Error(`SCHEDULE_NOT_FOUND: ${scheduleId}`)
       return { schedules: schedules.filter(item => item.id !== scheduleId), value: true }
     }))
-    if (removed.connect) await this.#scheduleRemoved(id, removed)
+    if (removed.connect) await this.#scheduleRemoved(id, removed, removedBy)
     return value
   }
 
-  async #scheduleRemoved(id, schedule) {
-    try { await this.onScheduleRemoved(id, schedule) } catch (error) {
+  async #scheduleRemoved(id, schedule, removedBy) {
+    try { await this.onScheduleRemoved(id, schedule, removedBy) } catch (error) {
       process.stderr.write(`BellTeam registry error: ${error.stack ?? error.message}\n`)
     }
   }

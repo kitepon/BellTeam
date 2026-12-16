@@ -7,7 +7,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { CallToolRequestSchema, ListToolsRequestSchema, isInitializeRequest } from '@modelcontextprotocol/sdk/types.js'
 
-import { bellTeamTools, callBellTeamTool, forkWritesProject } from './mcp-tools.mjs'
+import { bellTeamTools, callBellTeamTool, callOwnerSeatTool, forkWritesProject, ownerSeatTools } from './mcp-tools.mjs'
 import { MCP_IMAGE } from './members/profiles-mcp.mjs'
 import { readJson } from './http-response.mjs'
 import { hostRefusal } from './server-address.mjs'
@@ -24,6 +24,8 @@ export const BELLTEAM_MCP_PATH = '/mcp'
 export const CALL_BRIDGE_MCP_PATH = '/mcp/call-bridge'
 export const CALLER_ID_HEADER = 'X-Call-Bridge-Caller-Id'
 export const REMOTE_SEAT_MCP_PATH = '/api/seat-mcp'
+// The Owner's seat name on the Bearer bridge only (integration README C4b-owner); no other ingress passes the grant, so the name never resolves there.
+export const OWNER_SEAT = 'owner'
 
 // SM06: the tool list is frozen per process, so its digest changes only with a body restart (integration README C5).
 export const SEAT_TOOLS_DIGEST = createHash('sha256').update(JSON.stringify(bellTeamTools)).digest('hex')
@@ -159,7 +161,8 @@ export function createMcpBridgeServer({ tokenSha256, seatMcp }) {
       // 401, never 403 (see handle: Claude Code caches 403 as needs-auth).
       if (!token || !timingSafeEqual(createHash('sha256').update(token).digest(), want)) return reply(response, 401, { error: 'BRIDGE_UNAUTHORIZED' })
       delete request.headers.authorization
-      return await seatMcp()(request, response, url)
+      const grant = request.headers[SEAT_HEADER.toLowerCase()] === OWNER_SEAT ? { owner: true } : null
+      return await seatMcp()(request, response, url, null, grant)
     } catch (error) {
       if (!response.headersSent) reply(response, error?.status ?? 500, { error: error?.code ?? 'INTERNAL_ERROR' })
       else response.destroy()
@@ -207,13 +210,13 @@ export function internalApi(port, request = fetch, { executionSource } = {}) {
 
 // tools: callBellTeamTool へ渡す依存（台帳・配送・記憶など）。callBridge: () => ({ url, headersFile }) または null。
 // forkSeat(sessionName) -> {botId, forkId} | null: execution's live registry of local fork seats (SK01).
-export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runTool = (_from, operation) => operation(), callBridge = () => null, assertWorkAllowed = () => {}, admitWork = () => assertWorkAllowed, forkSeat = () => null, now = Date.now }) {
+export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runTool = (_from, operation) => operation(), runOwner = operation => operation(), callBridge = () => null, assertWorkAllowed = () => {}, admitWork = () => assertWorkAllowed, forkSeat = () => null, now = Date.now }) {
   const relays = new Set()
   // SM01: session id -> { transport, seat, lastSeen }; memory only, so a body restart empties it (SM03).
   const sessions = new Map()
   // SM10: seat name -> last request that passed seat resolution (ms); memory only, so a body restart empties it.
   const seen = new Map()
-  const createServer = ({ from, fork, executionSource }) => {
+  const createServer = ({ from, fork, executionSource, owner = false }) => {
     // SM08: the session keeps only the capability advertisement; each call re-selects the current execution generation.
     const scoped = () => ({ ...tools, ...toolsForSource(executionSource), fork: Boolean(fork) })
     const server = new Server({ name: 'bellteam', version: '0.1.0' }, { capabilities: { tools: { listChanged: true },
@@ -221,8 +224,12 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
         ...(scoped().configureFromMcp ? { 'ai.aiterm/handoff.v1': { version: 1, tools: ['update_self'] } } : {}) },
     }, instructions: INSTRUCTIONS })
     // SK04: a fork lists every tool; only a call that writes inside a Bot project folder is refused.
-    server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: bellTeamTools }))
+    server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: owner ? ownerSeatTools : bellTeamTools }))
     server.setRequestHandler(CallToolRequestSchema, async (call, fullExtra) => {
+      if (owner) {
+        const value = await runOwner(() => callOwnerSeatTool({ ...tools, name: call.params.name, arguments: call.params.arguments }))
+        return { content: [{ type: 'text', text: JSON.stringify(value) }] }
+      }
       if (fork && forkWritesProject(call.params.name, call.params.arguments)) throw new Error(`FORK_PROJECT_WRITE_REFUSED: ${call.params.name}`)
       let handoffMetadata = null
       const scopedTools = scoped()
@@ -249,8 +256,12 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
     for (const [id, session] of sessions) if (now() - session.lastSeen > SEAT_SESSION_IDLE_MS) { sessions.delete(id); session.transport.close().catch(() => {}) }
   }
   // fork: {botId} from a remote fork credential (SK03); otherwise the local registry is asked first (SK01).
-  const handle = async (request, response, url, fork = null) => {
+  const handle = async (request, response, url, fork = null, grant = null) => {
+    const owner = grant?.owner === true
     if (url.pathname !== BELLTEAM_MCP_PATH && url.pathname !== CALL_BRIDGE_MCP_PATH) return reply(response, 404, { error: 'NOT_FOUND' })
+    // The Owner seat exists only on the Bearer bridge's /mcp; any other path, or the bare header elsewhere, is never the Owner.
+    if (owner && url.pathname !== BELLTEAM_MCP_PATH) return reply(response, 404, { error: 'NOT_FOUND' })
+    if (!owner && request.headers[SEAT_HEADER.toLowerCase()] === OWNER_SEAT) return reply(response, 400, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
     // SM09: no standalone stream on either path. A stream held across a body restart makes the seat's CLI drop the server
     // for the rest of its conversation (its reconnect budget is shorter than the restart); POST alone recovers by SM03.
     if (request.method === 'GET') return reply(response, 405, { error: 'METHOD_NOT_ALLOWED' }, { allow: 'POST, DELETE' })
@@ -259,12 +270,13 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
     // サーバー名で記録し、その後しばらく本物の席の接続まで飛ばす（2026-10-04、試験用の席1つで2席が道具なしで起きた）。
     let from
     try {
-      if (!fork) {
+      if (owner) from = OWNER_SEAT
+      else if (!fork) {
         const name = request.headers[SEAT_HEADER.toLowerCase()]
         try { fork = typeof name === 'string' ? await forkSeat(name) ?? null : null }
         catch { return reply(response, 503, { error: 'EXECUTION_UNAVAILABLE' }) }
       }
-      from = fork ? await memberId(fork.botId, bots) : await resolveSeatBotId(request, bots)
+      if (!owner) from = fork ? await memberId(fork.botId, bots) : await resolveSeatBotId(request, bots)
     }
     catch (error) { return reply(response, error.status ?? 503, { error: error.code ?? 'MEMBERS_UNAVAILABLE' }) }
     if (!from) return reply(response, 400, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
@@ -277,7 +289,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
       catch (error) { return reply(response, error.status ?? 502, { error: error.code ?? 'CALL_BRIDGE_UNAVAILABLE' }) }
       return relayCallBridge(request, response, { from, callBridge, relays, assertWorkAllowed: check })
     }
-    const executionSource = fork ? forkExecutionSource(request) : seatExecutionSource(request, bots, from)
+    const executionSource = owner ? { sourceSession: null, source: { launch: null, boundary: null } } : fork ? forkExecutionSource(request) : seatExecutionSource(request, bots, from)
     // The session belongs to the seat that opened it: same seat name, Bot and fork.
     const seat = JSON.stringify([request.headers[SEAT_HEADER.toLowerCase()] ?? null, from, fork?.forkId ?? fork?.botId ?? null])
     const sessionId = request.headers['mcp-session-id']
@@ -290,7 +302,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
     }
     if (request.method !== 'POST') return reply(response, 405, { error: 'METHOD_NOT_ALLOWED' }, { allow: 'POST' })
     const body = await readBody(request)
-    const server = createServer({ from, fork, executionSource })
+    const server = createServer({ from, fork, executionSource, owner })
     if (isInitializeRequest(body)) {
       // SM01: a session per initialize.
       closeIdle()
