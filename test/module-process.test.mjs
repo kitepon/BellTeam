@@ -494,8 +494,8 @@ test('candidate public probe failure preserves requested selection and recovers 
   await assert.rejects(value.process.replace(sha), error => error.code === 'READY_PROBE_FAILED')
   assert.equal(value.process.snapshot().currentVersionId, sha)
   assert.equal(value.process.snapshot().available, false)
-  t.mock.timers.tick(1000)
-  for (let i = 0; i < 100 && !value.process.snapshot().available; i++) await turn()
+  // The restart timer is re-armed only after an in-flight attempt ends, so keep ticking until the observable recovery.
+  await until(() => { t.mock.timers.tick(1000); return value.process.snapshot().available }, 'candidate probe recovery')
   assert.equal(value.process.snapshot().available, true)
   assert.equal(value.children.length, 3)
   assert.equal(value.children[2].versionId, sha)
