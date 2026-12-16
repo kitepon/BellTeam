@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-15T16:59:00Z",
-  "expiresAt": "2026-12-22T16:59:00Z",
+  "publishedAt": "2026-12-16T00:00:34Z",
+  "expiresAt": "2026-12-23T00:00:34Z",
   "releases": [
     {
       "componentId": "usage",
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "f113bcdc13b587c09f061726176843e580bb3e7a",
-      "versionId": "sha256:829fc0e9d6df6626262b6c6750c38487e7a94ba8fcbae842ef26d56ac031e929",
+      "sourceCommit": "5c18af80cb98b9f15720950cb157ee4198fc35e7",
+      "versionId": "sha256:16388bca8e707b06573dc10f9473596d29c995e8192c14eed60fc28246a14a4f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:829fc0e9d6df6626262b6c6750c38487e7a94ba8fcbae842ef26d56ac031e929"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:16388bca8e707b06573dc10f9473596d29c995e8192c14eed60fc28246a14a4f"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,20 +724,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "秘密依頼を決裁箱へ映す入口と、プッシュ通知の失敗の分類を本体へ追加します。（開発者向けの本体を含む）"
+        "Gemini Web の席で、答えたメッセージに公式コネクタの呼び出し（@Bellteam Mcp）を付けます。共通規範の本文も更新します。（開発者向けの本体を含む）"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "f113bcdc13b587c09f061726176843e580bb3e7a",
-      "versionId": "sha256:829fc0e9d6df6626262b6c6750c38487e7a94ba8fcbae842ef26d56ac031e929",
+      "sourceCommit": "5c18af80cb98b9f15720950cb157ee4198fc35e7",
+      "versionId": "sha256:16388bca8e707b06573dc10f9473596d29c995e8192c14eed60fc28246a14a4f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:829fc0e9d6df6626262b6c6750c38487e7a94ba8fcbae842ef26d56ac031e929"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:16388bca8e707b06573dc10f9473596d29c995e8192c14eed60fc28246a14a4f"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,7 +746,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "秘密依頼を決裁箱へ映す入口と、プッシュ通知の失敗の分類を本体へ追加します。（開発者向けの本体を含む）"
+        "Gemini Web の席で、答えたメッセージに公式コネクタの呼び出し（@Bellteam Mcp）を付けます。共通規範の本文も更新します。（開発者向けの本体を含む）"
       ]
     },
     {
