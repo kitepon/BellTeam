@@ -622,7 +622,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     assertWorkAllowed: () => aiControl.assertEnabled(),
     lattice: () => lattice,
   })
-  if (!members) bots.onScheduleRemoved = (botId, schedule) => scheduler.releaseConnection(botId, schedule)
+  if (!members) bots.onScheduleRemoved = (botId, schedule, removedBy) => scheduler.releaseConnection(botId, schedule, undefined, removedBy)
   aiControl.watch(control => { if (!control.paused && transport.currentTurn) scheduler.requestAfterTurn() })
   const characterSheets = seatRuntime ? seatRuntime.characterSheets(id => bots.projectPath(id))
     : new CharacterSheets({ projectPath: id => bots.projectPath(id) })
@@ -673,6 +673,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       decisions: createLatticeDecisions({ port: () => approvals?.decisions }),
       openCards: () => approvals?.openCards, // built after the Lattice one, like decisions
       processWaits: () => processWaits, // the members process-wait host (L30); null until it exists
+      selfRemoved: () => scheduler?.selfRemovedIds() ?? [], // L26: connected schedules their own Bot removed
       runAs: (actor, send) => conversationAssembly ? conversationAssembly.run(actor, send) : send() })
     latticeModule = latticeFactory({ root, exchangeMutex, prepareRelease: prepareLattice, onEffect: latticeEffects,
       onGeneration: () => { void lattice?.deliver() },

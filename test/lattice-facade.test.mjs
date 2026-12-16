@@ -534,3 +534,14 @@ test('orphan-wait: unlink is a write on the shared lane beside link; approvals.o
   const unknown = { results: { 'a/p/x': 'unknown', 'a/p/y': 'unknown', 'a/p/z': 'unknown', 'a/p/w': 'unknown' } }
   for (const port of [null, () => undefined, () => null, () => async () => { throw new Error('APPROVALS_UNAVAILABLE') }, () => async () => ({ nonsense: true })]) assert.deepEqual(await answer(port), unknown)
 })
+
+test('schedules.selfRemoved: the parent scheduler\'s ids reach the child; no getter answers none; a bad id is refused', async () => {
+  const { validateLatticeEffect, validateLatticeEffectResult } = await import('../src/lattice-protocol.mjs')
+  validateLatticeEffect('schedules.selfRemoved', {})
+  assert.throws(() => validateLatticeEffect('schedules.selfRemoved', { x: 1 }), { code: 'LATTICE_INVALID' })
+  const effect = createLatticeEffects({ bots: {}, selfRemoved: () => ['s-1', 's-2'] })
+  const result = await effect('schedules.selfRemoved', {})
+  assert.deepEqual(result, { ids: ['s-1', 's-2'] }); validateLatticeEffectResult('schedules.selfRemoved', result)
+  assert.deepEqual(await createLatticeEffects({ bots: {} })('schedules.selfRemoved', {}), { ids: [] })
+  assert.throws(() => validateLatticeEffectResult('schedules.selfRemoved', { ids: [''] }), { code: 'LATTICE_IPC_INVALID' })
+})

@@ -9,7 +9,8 @@
     "HTTP/SSE",
     "diagnostics",
     "remote-seat-port",
-    "lattice-effect: schedules.read (extended, process_wait entries)"
+    "lattice-effect: schedules.read (extended, process_wait entries)",
+    "lattice-effect: schedules.selfRemoved"
   ],
   "uses": [
     {
