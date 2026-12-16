@@ -24,10 +24,13 @@ test('the facade that seats, sockets and the relay receive has no browserLogin',
   assert.equal('browserLogin' in facade, false)
 })
 
-test('only the facade file and application-services name browserLogin; the wiring passes the fixed item and origin to the browser service', () => {
+test('browserLogin is named only by the parent wiring and the auth-mediation child side, never by a seat-reachable file; the wiring passes the fixed item and origin to the browser service', () => {
   const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(dir + '/' + e.name) : [dir + '/' + e.name])
   const users = walk(new URL('../src', import.meta.url).pathname).filter(p => p.endsWith('.mjs') && /browserLogin/.test(readFileSync(p, 'utf8'))).map(p => p.split('/src/')[1]).sort()
-  assert.deepEqual(users, ['application-services.mjs', 'auth-mediation-facade.mjs'])
+  // Parent wiring: the facade file + application-services. Child side (protocol, core, service) legitimately names the request method. Seat paths (mcp-tools, sockets, relay, Owner API) must stay out.
+  const allowed = ['application-services.mjs', 'auth-mediation-facade.mjs', 'auth-mediation-protocol.mjs', 'auth-mediation/core.mjs', 'auth-mediation/service.mjs']
+  assert.deepEqual(users.filter(name => !allowed.includes(name)), [])
+  assert.ok(users.includes('application-services.mjs') && users.includes('auth-mediation-facade.mjs'))
   const services = readFileSync(new URL('../src/application-services.mjs', import.meta.url), 'utf8')
   assert.match(services, /googleAutoLogin: \(\) => authMediationBrowserLogin \? authMediationBrowserLogin\.browserLogin\(\{ item: 'browser-login google-quolu', origin: 'https:\/\/accounts\.google\.com' \}\)/u)
   assert.doesNotMatch(services, /authMediation\.browserLogin/u)
