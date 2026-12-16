@@ -8,7 +8,8 @@
     "registry",
     "schedules",
     "instructions",
-    "docs"
+    "docs",
+    "process-waits"
   ],
   "uses": [
     {
@@ -66,6 +67,14 @@
     {
       "module": "distribution",
       "port": "distribution-profile"
+    },
+    {
+      "module": "lattice",
+      "port": "lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164)"
+    },
+    {
+      "module": "runtime",
+      "port": "seat-process"
     }
   ],
   "source": [
@@ -173,6 +182,9 @@
     "test/scheduler-p2-perf.test.mjs",
     "test/scheduler.test.mjs",
     "test/seat-auto-memory.test.mjs",
-    "test/user-rules.test.mjs"
+    "test/user-rules.test.mjs",
+    "src/members/process-waits.mjs",
+    "src/members/process-waits-mcp.mjs",
+    "test/process-waits.test.mjs"
   ]
 }

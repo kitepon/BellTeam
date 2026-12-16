@@ -8,7 +8,8 @@
     "HTTP/MCP",
     "HTTP/SSE",
     "diagnostics",
-    "remote-seat-port"
+    "remote-seat-port",
+    "lattice-effect: schedules.read (extended, process_wait entries)"
   ],
   "uses": [
     {
@@ -134,6 +135,10 @@
     {
       "module": "browser",
       "port": "browser-settings"
+    },
+    {
+      "module": "runtime",
+      "port": "process-wait-host"
     }
   ],
   "source": [
@@ -303,6 +308,7 @@
     "test/a115-cross-site-write.test.mjs",
     "test/a149-members-lease-acceptance.test.mjs",
     "test/application-runtime.test.mjs",
+    "test/process-wait-parent-wiring.test.mjs",
     "test/auth-http-stream.test.mjs",
     "test/auth-launch-diagnostic.test.mjs",
     "test/avatar-kinds-mcp.test.mjs",

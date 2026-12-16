@@ -79,7 +79,7 @@ test('notify=result delivers exit 0 to the owner Bot only, stays quiet on 75 for
   for (const [outcome, targets] of [
     [{ code: 0, signal: null, stdout: 'a\nb\nc\nd\ne\nnpm has 0.89.0', stderr: 'noise' }, [bot.id]],
     [{ code: 75, signal: null, stdout: 'pending', stderr: '' }, []],
-    [{ code: 1, signal: null, stdout: '', stderr: 'gh failed' }, [bot.id, 'user']],
+    [{ code: 1, signal: null, stdout: '', stderr: 'gh failed' }, [bot.id]],
   ]) {
     const sent = []
     const scheduler = new BotScheduler({ registry: {}, messenger: { sendmessage(input) { sent.push(input) } }, runCommand: async () => outcome, now: () => new Date('2026-11-12T01:00:00.000Z') })
@@ -97,7 +97,7 @@ test('notify=result delivers exit 0 to the owner Bot only, stays quiet on 75 for
   const onceScheduler = new BotScheduler({ registry: {}, messenger: { sendmessage(input) { onceSent.push(input) } },
     runCommand: async () => ({ code: 75, signal: null, stdout: 'not yet', stderr: '' }) })
   await onceScheduler.runCommandSchedule(bot, { ...schedule, kind: 'once', notify: 'result' })
-  assert.deepEqual(onceSent.map(input => input.target), [bot.id, 'user'])
+  assert.deepEqual(onceSent.map(input => input.target), [bot.id])
 
   // Once `now >= until`, performCommandSchedule skips spawning sh -c, disables the repeating schedule once, and wakes the owning Bot only.
   const expiredSent = [], saved = []

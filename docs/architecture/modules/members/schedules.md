@@ -27,7 +27,8 @@ flowchart TD
   Finish -->|"notify=result かつ 0"| Result["結果文を予定ownerBotだけへ<br/>既配送・Ownerへは出さない"]
   Finish -->|"notify=result かつ 75"| Pending["未完: 通知0<br/>次回の確認を待つ"]
   Finish -->|"既定の0"| Quiet["通知0"]
-  Finish -->|"非0(75を除くnotify=result)/実行例外"| Failure["同じ失敗結果を既配送へ"]
+  Finish -->|"既定の非0/実行例外"| Failure["同じ失敗結果を既配送へ"]
+  Finish -->|"notify=result の非0(75を除く)/実行例外"| ResultFail["予定ownerBotだけへ失敗文&lt;br/&gt;Ownerへは出さない"]
   Failure --> OwnerBot["scheduler → 予定ownerBot<br/>既配送で修理開始"]
   Failure --> Owner["予定ownerBot → Owner<br/>既通知を保持"]
   OwnerBot --> Delivery["両受付の成功/失敗を回収<br/>片方失敗でも他方を試す"]
@@ -66,7 +67,7 @@ flowchart TD
 | SC1 | Registryの消化済snapshot → scheduler / bot.id・project、schedule.id・name・command | 予定定義/claimはmembers、親commandJobsはscheduler。消化を戻さない |
 | SC2 | scheduler → runtime.runShellCommand / command・cwd・AbortSignal | 実process、UID、環境、stdout/stderrの回収と実終了はruntime |
 | SC3 | runtime → scheduler / 元code・signal・stdout・stderr又は元実行例外 | 既結果を通知結果で上書きしない。job中断は配送0。既定の正常code0は配送0。`notify=result`の0はSC8、75は配送0 |
-| SC4 | scheduler → conversation.messages / 既末尾5行と予定IDを含む失敗文 | `from:scheduler,target:bot.id`で修理担当へ、既`from:bot.id,target:user`でOwnerへ各一回。本文は同じで、新しいincident本文の読取/転送を足さない |
+| SC4 | scheduler → conversation.messages / 既末尾5行と予定IDを含む失敗文 | `from:scheduler,target:bot.id`で修理担当へ、既`from:bot.id,target:user`でOwnerへ各一回（`notify=result`の予定はBotだけ。Ownerへは出さない）。本文は同じで、新しいincident本文の読取/転送を足さない |
 | SC5 | conversation → scheduler / 各既配送の受付結果又は失敗 | `Promise.allSettled`で片方の失敗による短絡を避け、失敗は元のreportError経路へ返す。受付はAI修理完了の証明ではない |
 | SC6 | conversation → 既会話writer/通知・execution / 配送記録・Bot起動又は停止拒否 | 会話記録はconversation、Owner可視性/Pushはusage、実AI配送/全体停止はexecution。親の消化済leaseを再利用せず既sendmessageの新受付を使う |
 | SC7 | command/backup producer → 既私有incident / 元rc・error・詳細 | incidentはproducer所有のまま。schedulerに新daemon/queue/incident storeを増やさず、元commandも再送しない |
@@ -200,7 +201,7 @@ Bot command schedules accept an optional `notify`: `failure` (default, existing 
 | --- | --- | --- |
 | 0 | no message | result message to the owning Bot only (SC8) |
 | 75 (EX_TEMPFAIL, "not finished yet") | failure to Bot + Owner | no message; a repeating check runs again at its next time |
-| other non-zero, signal, runner exception | failure to Bot + Owner (SC4) | same failure to Bot + Owner (SC4) |
+| other non-zero, signal, runner exception | failure to Bot + Owner (SC4) | failure to the owning Bot only (target `bot.id`); never to the Owner (PW9, [process-waits.md](process-waits.md)) |
 | aborted by AI stop | no message | no message |
 
 Caller limits (SEC-173(a)): `set_schedule` / `remove_schedule` from a remote seat (the caller Bot has `terminalId`) or a fork act only on the caller's own Bot (`botId` omitted or equal to `from`; else `SCHEDULE_FOREIGN_BOT_FORBIDDEN` 403), and a fork never stores a `command` or `template` (`SCHEDULE_COMMAND_FORK_FORBIDDEN` 403). Read-time checks, no stored state. A container seat is unchanged.

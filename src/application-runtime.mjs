@@ -125,7 +125,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     // SK01: engines without the registry have no fork seats.
     forkSeat: name => typeof transport.forkSeat === 'function' ? transport.forkSeat(name) : null,
     assertWorkAllowed: () => aiControl.assertEnabled(),
-    tools: { registry: bots, botView: bot => administration.view(bot), messenger, store, rooms, roomMessenger, memory, ownerProfile, userRules, bugHubSecurity: createBugHubSecurity({ root }), terminals: () => services.terminals, terminalKeys: () => services.terminalKeys, runningExclusions: () => services.runningExclusions, authMediation: () => services.authMediation, browser: () => services.browser, internalUrl: `http://127.0.0.1:${internalPort}`, lattice: services.lattice, ...internalApi(internalPort) },
+    tools: { processWaits: () => services.processWaits, registry: bots, botView: bot => administration.view(bot), messenger, store, rooms, roomMessenger, memory, ownerProfile, userRules, bugHubSecurity: createBugHubSecurity({ root }), terminals: () => services.terminals, terminalKeys: () => services.terminalKeys, runningExclusions: () => services.runningExclusions, authMediation: () => services.authMediation, browser: () => services.browser, internalUrl: `http://127.0.0.1:${internalPort}`, lattice: services.lattice, ...internalApi(internalPort) },
     callBridge: () => {
       const config = settings.configuration('callBridge')
       return config.enabled ? { url: config.url, open: callBridgeOpen } : null
@@ -201,6 +201,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       // Recovery is admitted before ordinary dispatch; one slow seat must not keep dispatch or the listeners down.
       await contact('afterListenReady', AFTER_LISTEN_READY_MS); proceed()
       services.updateCenter.startNotifications()
+      await services.processWaits.reconcileBoot(); services.processWaits.start()
       scheduler.start()
       selfTurns.start()
       seatTurns?.start()
@@ -238,7 +239,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => olrwAuthCaller?.close(),
         () => services.updateCenter.close(),
         () => webGatewayControl.close(),
-        () => scheduler.stop(), () => services.runningExclusions?.stop(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
+        () => scheduler.stop(), () => services.processWaits.stop(), () => services.runningExclusions?.stop(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
         () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => mcpBridgeServer && closeServer(mcpBridgeServer), () => features.close(),
         // Before the providers they call (usage, diagnostics, native client) close.
         () => services.browser?.close(),

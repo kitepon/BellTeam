@@ -63,6 +63,7 @@ import { createMessageViews } from './http-messages.mjs'
 import { Diagnostics, moduleRestartLimitProblems } from './diagnostics.mjs'
 import { BellTeamMemory } from './memory-service.mjs'
 import { BotScheduler, runShellCommand } from './scheduler.mjs'
+import { ProcessWaitHost } from './members/process-waits.mjs'
 import { SecretRequests, secretCompletionMessage } from './secret-requests.mjs'
 import { OwnerQuestions, ownerAnswerMessage } from './owner-questions.mjs'
 import { MachineStream } from './machine-stream.mjs'
@@ -253,7 +254,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   let providerIngress = null, terminals = null, credentialRefresh = null, members = null, diagnosticsModule = null, workGraphModule = null, workGraph = null, latticeModule = null, lattice = null, approvalsModule = null, approvals = null, authMediationModule = null, authMediation = null, authMediationRelay = null, authMediationCallerSockets = null, terminalKeyLoader = null, conversationAssembly = null, execution = null, executionClient, memory, rooms, assets, updateCenter, backgroundSummary, directMessages = null
   let scheduleTurns = null, browser = null // declared here: the catch below closes it, and a const inside the try is out of its scope
   // a164: the members assembly reads the scheduler lazily; it is built after the members child starts.
-  let scheduler = null
+  let scheduler = null, processWaits = null // processWaits: the members process-wait host (L30), built beside the scheduler
   const membersAdmission = new MembersAdmission()
   const executionHandoffSupport = new Map()
   const executionBoundStreamSupport = new Map()
@@ -599,7 +600,13 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       async stop() { clearInterval(pollTimer); pollTimer = null; await Promise.all([pollWork, sweepForks.inFlight()]) } } } : await conversation.initialize()
   rooms = conversationServices.rooms
   const { selfTurns, seatTurns, roomMessenger } = conversationServices
-  scheduler = new BotScheduler({ registry: bots, messenger, transport,
+  const commandRunner = seatRuntime ? request => runShellCommand(request, { seatProject: request.cwd }) : runShellCommand
+  processWaits = new ProcessWaitHost({ file: join(root, 'state/process-waits.json'), registry: bots, messenger, runCommand: commandRunner,
+    runLattice: (...args) => scheduler.runLattice(...args), paused: () => aiControl.paused })
+  // shortcut: wraps the public remove(); upgrade to a registry onBotRemoved hook when members adds one (the registry is Belorta's).
+  const removeBot = bots.remove?.bind(bots)
+  if (removeBot) bots.remove = async id => { const result = await removeBot(id); await processWaits.cancelOwner(id).catch(error => process.stderr.write(`BellTeam process-wait cancel error: ${error.message}\n`)); return result }
+  scheduler = new BotScheduler({ registry: bots, messenger, transport, processWaits: () => processWaits,
     membersAdmission: transport.membersAdmission,
     ...(conversationAssembly ? { moduleOperations: { withContext: (operation, context) => conversationAssembly.run({ kind: 'scheduler' }, () => conversationAssembly.moduleOperations.withContext(operation, context)) } } : {}),
     admitWork: () => aiControl.admit(),
@@ -659,6 +666,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     const latticeEffects = createLatticeEffects({ bots, messenger, transport, reminders,
       decisions: createLatticeDecisions({ port: () => approvals?.decisions }),
       openCards: () => approvals?.openCards, // built after the Lattice one, like decisions
+      processWaits: () => processWaits, // the members process-wait host (L30); null until it exists
       runAs: (actor, send) => conversationAssembly ? conversationAssembly.run(actor, send) : send() })
     latticeModule = latticeFactory({ root, exchangeMutex, prepareRelease: prepareLattice, onEffect: latticeEffects,
       onGeneration: () => { void lattice?.deliver() },
@@ -768,7 +776,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     notifications, secretRequests, ownerQuestions, machineStream, bots, rooms,
     roomMessenger, messenger, store, transport, memory,
     ownerProfile, userRules, characterSheets, assets,
-    scheduler, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller,
+    scheduler, processWaits, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller,
     // Saved direct input drains after listen (Z-c). Starting before the hold release is safe and needs no bound:
     // executionReady is false while held, and the release's hold.watch → requestDrain drains it.
     lifecycle: { ...execution?.lifecycle,

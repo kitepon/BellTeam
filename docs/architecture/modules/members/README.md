@@ -13,6 +13,7 @@
 - [メンバー・予定・指示](registry.md)：Botのprofile/schedule、専用project構造・個別指示・画像、Owner profile/rulesと指示生成。全製品共通テンプレート`config/common-agents.md`はmembersが持つ。
 - [削除](deletion.md)：通常DELETE/MCPの受付、activeからの退役、既pendingの再開、専用データ削除、CLI同期との独立した成否。
 - [予定](schedules.md)：Bot/部屋予定のMCP説明/schema/handler、HTTP受付、共通定義と発行。部屋の公開資格helperを使用する。
+- [Process waits](process-waits.md)：lease付きの背景command待ち。専用store、状態遷移、Lattice接続3結果、persisted `pgid`/`told`、4 MCP道具。`bellteam.schedule.v1`とは別。
 - [プロフィール・画像](profiles.md)：9つのMCP説明/schema/handlerと一覧/profile/画像のHTTP受付。実行設定はexecutionへ委譲する。
 - [Owner個別規範・起動指示](instructions.md)：読取/更新の専用窓口、保存後の生成、共通テンプレートとの境界。
 - [Job titles (役職) and the 4-layer instructions](job-titles.md)：役職マスター、依頼→人間承認、bot.v9（`position`→`assignment`）、4層の静的指示順、Antigravity project分割、一回限りの移行、他担当との接続行。
@@ -22,6 +23,7 @@
 | --- | --- |
 | registry | BotRegistryのprofile/create/update/hasPendingRemoval/remove/listForClient。`gemini-web`席は`runtimeMode: 'turbo'`のみ（承認待ちがsemaphore=2を占めて他席を止めるため）：create/updateの明示`supervised`は`BOT_RUNTIME_MODE_INVALID`(400)で拒否し、他CLIからの切替で`runtimeMode`未指定なら`turbo`へ直す（保存済みの読込は拒否しない）。profiles-mcp/profiles-httpとdeletionのschema/handlerをmembersが所有。実行対象はactive Map、HTTP一覧はpending receiptを含む |
 | schedules | `members/schedules-mcp.mjs`のBot/部屋6道具と`members/schedules-http.mjs`の公開handler。Bot/RoomRegistryのlist/set/remove/mark、共通schedule-definition/schedule-mutations、scheduler発行は維持。部屋正本・targets/資格helper・command拒否はconversation |
+| process-waits | `start/list/extend/cancel_process_wait`（`botId`引数なし、ownerId=from）と親effect（pause中断・boot整合・Bot削除・`schedules.read`用の読取）。詳細は[process-waits.md](process-waits.md) |
 | docs | members/profiles-mcp `list_member_docs`/`read_member_doc`/`write_member_doc` on the caller's own BellTeam project via runtime `project.docs.*` ([remote-seat.md](remote-seat.md)) |
 | instructions | owner-httpと既専用mcp-owner-tools、profiles-mcpのOwner読取。ProjectFiles個別指示/startup context、OwnerProfile/UserRules保存。保存成功と生成失敗を区別。共通テンプレートは統合担当。remote seatの起動文はfacade `bots.launchContext` → `profile.launchContext`（[remote-seat.md](remote-seat.md)） |
 

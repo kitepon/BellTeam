@@ -4,6 +4,7 @@ import { bugHubSecurityTools } from './bughub-security.mjs'
 import { objectSchema, assertKeys } from './mcp-schema.mjs'
 import { conversationTools, callConversationTool } from './mcp-conversation-tools.mjs'
 import { botScheduleTools, scheduleToolHandlers } from './members/schedules-mcp.mjs'
+import { processWaitTools, processWaitToolHandlers } from './members/process-waits-mcp.mjs'
 import { memberReadTools, memberWriteTools, callMemberTool } from './members/profiles-mcp.mjs'
 
 export { resolveBotImagePath } from './bot-image-path.mjs'
@@ -109,6 +110,7 @@ export const bellTeamTools = Object.freeze([
   deleteBotTool,
   ...memberWriteTools,
   ...botScheduleTools,
+  ...processWaitTools,
   ...conversationTools,
   ...bugHubSecurityTools,
   ...terminalTools,
@@ -192,6 +194,7 @@ async function runBellTeamTool(context) {
     return callMemberTool({ name, args, from, registry, botView, configure, memory, ownerProfile, userRules, store,
       deliverMessage: deliverMessage ?? (value => messenger.sendmessage(value)) })
   if (Object.hasOwn(scheduleToolHandlers, name)) return scheduleToolHandlers[name]({ registry, from, args, fork: context.fork })
+  if (Object.hasOwn(processWaitToolHandlers, name)) return processWaitToolHandlers[name]({ processWaits: context.processWaits, from, args, fork: context.fork })
   if (Object.hasOwn(usageToolHandlers, name)) return usageToolHandlers[name]({ ...context, args })
   if (Object.hasOwn(latticeToolHandlers, name)) {
     if (!context.lattice) throw Object.assign(new Error('LATTICE_UNAVAILABLE (cause FACADE_ABSENT)'), { code: 'LATTICE_UNAVAILABLE', status: 503, cause: 'FACADE_ABSENT' })

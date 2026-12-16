@@ -206,7 +206,7 @@ const PERMANENT = /^(SENDER_NOT_FOUND|BOT_NOT_FOUND|MESSAGE_REQUIRED)\b/u
 // The effects the child may call, inside a root call. Rows carry exactly the agreed keys and types.
 // runAs(actor, send): the conversation actor scope for a send; deliver and the nudge timer run outside any request scope.
 // decisions: createLatticeDecisions (lattice-decisions.mjs over P1, README L18-L19); absent -> LATTICE_DECISIONS_UNAVAILABLE, the child retries next tick.
-export function createLatticeEffects({ bots, messenger, transport, reminders = null, decisions = null, openCards = null, runAs = (actor, send) => send() }) {
+export function createLatticeEffects({ bots, messenger, transport, reminders = null, decisions = null, openCards = null, processWaits = () => null, runAs = (actor, send) => send() }) {
   const text = value => value == null ? '' : String(value)
   return async (method, params) => {
     // Startable notices go through the public send path, the same as the sendmessage tool (Trony 2026-11-12).
@@ -251,7 +251,13 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
       const { default: on, charts } = await reminders.read()
       return { default: on, charts }
     }
-    if (method === 'schedules.read') return readSchedules(bots) // README L28; logic in the lattice module
+    // processWaits: getter of the members process-waits service (null before it exists); its readSchedules() rows join the schedules (README L30).
+    if (method === 'schedules.read') return readSchedules(bots, await processWaits()?.readSchedules())
+    if (method === 'processWaits.taskEnded') {
+      const service = processWaits()
+      if (!service) throw Object.assign(new Error('LATTICE_EFFECT_FAILED'), { code: 'LATTICE_EFFECT_FAILED', status: 503 })
+      return { accepted: [...(await service.taskEnded(params.ids)).accepted].filter(id => params.ids.includes(id)) }
+    }
     if (method === 'decisions.file' || method === 'decisions.read' || method === 'decisions.cancel') {
       if (!decisions) throw Object.assign(new Error('LATTICE_DECISIONS_UNAVAILABLE'), { code: 'LATTICE_DECISIONS_UNAVAILABLE', status: 503 })
       return decisions[method.slice('decisions.'.length)](params)
