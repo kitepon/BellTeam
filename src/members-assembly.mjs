@@ -52,7 +52,7 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
       switch (method) {
         case 'schedules.currentTurn': value = dependencies().scheduleTurns.currentTurn(params.botId); break
         // a164: the child removed a connected schedule; only the parent calls Lattice (lattice README L21). Idempotent in Lattice.
-        case 'schedules.connectionRemoved': await dependencies().scheduler.releaseConnection(params.botId, params.schedule, context.operationContext); break
+        case 'schedules.connectionRemoved': await dependencies().scheduler.releaseConnection(params.botId, params.schedule, context.operationContext, params.removedBy); break
         case 'models.read': value = await models.forHarness(params.harness); break
         // gw10a: a published members child cannot see this Body's developer profile; it asks only for a gemini-web input.
         case 'harnesses.read': value = { harnesses: [...MEMBER_HARNESSES] }; break

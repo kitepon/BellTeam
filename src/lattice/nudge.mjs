@@ -106,7 +106,7 @@ export const AGAIN_MIN = [1, 5, 15]
 export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
-  let recordDirty = false
+  let recordDirty = false, selfRemoved = null
   const flush = async () => { if (recordDirty) { recordDirty = false; await news.write(record).catch(error => log(`lattice-news-record ${error?.code ?? 'FAILED'}`)) } }
   for (const { projectId, createdBy, cards } of charts) for (const card of cards) {
     if (card.state !== 'in-progress' && card.state !== 'ready') continue
@@ -135,6 +135,11 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
       if (!stateChanged && !contentChanged) { if (!was || was.content !== next.content) { record[key] = next; recordDirty = true } continue }
       const bot = laneOf(card.lane)
       if (bot === 'owner') { record[key] = next; recordDirty = true; continue }
+      // Its own Bot removed this schedule (README L26, Owner 2026-12-16): nothing to tell it; the record advances. An unreadable list is not self.
+      if (item.kind === 'schedule' && item.state === 'gone' && item.reason === 'schedule_removed') {
+        selfRemoved ??= new Set(await effect('schedules.selfRemoved', {}).then(value => value.ids, () => []))
+        if (selfRemoved.has(item.ref)) { record[key] = next; recordDirty = true; continue }
+      }
       const target = bot ?? laneOf(createdBy)
       if (!target || target === 'owner') { log(`lattice-news ${projectId} no-creator`); continue }
       lanes.set(target, [...lanes.get(target) ?? [], { projectId, card, news: { item, stateChanged, contentChanged }, newsKey: key, next }])

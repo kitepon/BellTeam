@@ -480,3 +480,22 @@ test('nudge: a gemini-web seat gets MCP-tool text without shell, request_decisio
   validateLatticeEffectResult('claude.load', { cap: 5, claude: [], working: [], geminiWeb: ['bot-a'] })
   assert.throws(() => validateLatticeEffectResult('claude.load', { cap: 5, claude: [], working: [], geminiWeb: 'a' }), { code: 'LATTICE_IPC_INVALID' })
 })
+
+test('news: a schedule its own Bot removed advances the record silently; another remover, an unlisted id or a failed read is told as before', async () => {
+  const record = { value: {} }, io = { read: async () => record.value, write: async value => { record.value = JSON.parse(JSON.stringify(value)) } }
+  const sent = [], self = { ids: ['s1'], fail: false }
+  const effect = async (method, params) => method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-a': 'idle', 'bot-b': 'idle' } }
+    : method === 'schedules.selfRemoved' ? (self.fail ? Promise.reject(new Error('x')) : { ids: self.ids }) : (sent.push(params), { delivery: 'running' })
+  const item = (ref, state, reason = null) => ({ cardId: 'p1/t1', ref, kind: 'schedule', state, reason, content: null })
+  const go = items => nudgeSweep([{ projectId: 'alpha', createdBy: 'bot-b', cards: [{ id: 'p1/t1', plan: 'p1', taskId: 't1', title: 'T1', state: 'pending', lane: 'bot-a' }], news: items, verified: true }], { laneOf: laneResolver(members), log() {}, effect, news: io })
+  await go([item('s1', 'open'), item('s2', 'open')])
+  await go([item('s1', 'gone', 'schedule_removed'), item('s2', 'open')])
+  assert.deepEqual([sent.length, record.value['alpha/p1/t1/s1'].state], [0, 'gone'], 'self-removed: nothing sent, the record advanced')
+  await go([item('s1', 'gone', 'schedule_removed'), item('s2', 'gone', 'schedule_removed')])
+  assert.equal(sent.length, 1, 'another remover: told')
+  assert.ok(sent[0].message.includes('is connected to s2') && sent[0].message.includes('the schedule was removed') && !sent[0].message.includes('s1'), sent[0].message)
+  await go([item('s3', 'open')])
+  self.fail = true
+  await go([item('s3', 'gone', 'schedule_removed')])
+  assert.equal(sent.length, 2, 'a failed list read is not self: told')
+})
