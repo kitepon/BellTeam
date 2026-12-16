@@ -256,13 +256,21 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
   }
   const drainAdmission = (ticket, forClose) => forClose && component === 'conversation' && admission?.drainForClose
     ? admission.drainForClose(ticket) : admission?.drain(ticket)
-  const drain = async (target, ticket, markStage = () => {}, forClose = false) => {
+  // resumable: the caller resumes this same child afterwards (install proof), so conversation must keep the full quiesce; a sealed writer rejects resume.
+  const drain = async (target, ticket, markStage = () => {}, forClose = false, resumable = false) => {
     const started = Date.now()
     markStage('parent_drain')
     const [, admissionResult] = await within(Promise.all(component === 'conversation' ? [] : [waitActive(), drainAdmission(ticket, forClose)]), 60000, `${prefix}_DRAIN_TIMEOUT`)
     if (admissionResult?.status === 'busy') throw fail('DRAIN_TIMEOUT')
     const remaining = Math.max(1, 60000 - (Date.now() - started))
     markStage('child_quiesce')
+    // Conversation: only the live writer is sealed; a native delivery closes when its Bot execution ends and gates nothing (Owner 2026-11-07).
+    if (component === 'conversation' && !resumable) {
+      if ((await within(track(target.channel.control('quiesceWriter', {}, remaining)), remaining, `${prefix}_DRAIN_TIMEOUT`)).writerQuiesced !== true)
+        throw fail('QUIESCE_FAILED')
+      target.writerSealed = true
+      return
+    }
     if ((await within(track(target.channel.control('quiesce', {}, remaining)), remaining, `${prefix}_DRAIN_TIMEOUT`)).quiesced !== true)
       throw fail('QUIESCE_FAILED')
   }
@@ -270,7 +278,8 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     target.intentional = true
     let timer
     try {
-      void target.channel.control('exit').catch(() => {})
+      // A sealed writer closes through exitWriter (exit would wait for native deliveries); an unsealed one keeps exit.
+      void target.channel.control(target.writerSealed ? 'exitWriter' : 'exit').catch(() => {})
       timer = setTimeout(() => { if (!target.ended) { target.parentSignal = 'SIGKILL'; target.child.kill('SIGKILL') } }, 5000)
       await target.end
     } finally { clearTimeout(timer) }
@@ -368,7 +377,16 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       markStage('recheck_release')
       try { await prepare(versionId, expected) } catch (error) {
         exchanging = false
-        if (!closed) { try { await resume(old, ticket) } catch { state('unavailable') } }
+        if (!closed) {
+          try {
+            // A sealed writer rejects resume (CONVERSATION_WRITER_SEALED): retire it and restore the old version from durable state.
+            if (old?.writerSealed) {
+              if (!old.ended) await finishExit(old)
+              const restored = await launch(oldVersion, ticket, 'restore', handoff, markStage)
+              await resume(restored, ticket)
+            } else await resume(old, ticket)
+          } catch { state('unavailable') }
+        }
         throw error
       }
       if (closed) throw fail('CLOSED')
@@ -483,7 +501,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     }
     state('quiescing')
     try {
-      await drain(target, ticket, () => {}, true)
+      await drain(target, ticket, () => {}, true, true)
       await waitActive()
       await target.channel.drainIncoming()
       holding = true; proofHeld = true
