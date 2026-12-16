@@ -41,3 +41,19 @@ test('not-started refusal waits with a growing delay and ends when the launch is
   assert.equal((await receipts.drain())[0].delivery, 'running')
   assert.equal(receipts.backoff.has(id), false)
 })
+
+// A deleted target ends failed once: no queued, no ask.
+test('a not-started BOT_NOT_FOUND refusal ends failed and is never asked again', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'receipt-gone-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const id = '33333333-3333-4333-8333-333333333333'
+  const bots = new Map([['bot-sender', { id: 'bot-sender', name: 'S' }], ['bot-target', { id: 'bot-target', name: 'T' }]])
+  let attempts = 0
+  const receipts = new DurableMessageReceipts({ root, bots, requireAccess: () => {}, deliveryId: () => id, onPending: () => {},
+    dispatch: async () => { attempts++; throw Object.assign(new Error('BOT_NOT_FOUND: bot-target'), { effect: 'not_started' }) } })
+  await receipts.sendmessage({ from: 'bot-sender', target: 'bot-target', message: 'x' })
+  assert.equal((await receipts.dispatchSaved(id)).delivery, 'failed')
+  assert.equal(receipts.backoff.has(id), false)
+  assert.deepEqual(await receipts.drain(), [])
+  assert.equal(attempts, 1)
+})

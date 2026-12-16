@@ -195,7 +195,9 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       const unsent = saved === 'failed' && executionError?.effect === 'not_started'
       // durable-receipt.md: a remote launch refused before anything started waits queued for terminals' available.
       const remoteWaiting = !observed && ['failed', 'dispatching'].includes(saved) && remoteSeatNotStarted(error, deliveryId, record.target)
-      const delivery = staleTerminal || remoteWaiting ? 'queued' : !observed && error?.effect === 'not_started' ? 'queued'
+      // A target Bot that no longer exists never comes back: the unstarted receipt ends failed (no ask, no backoff).
+      const gone = !observed && error?.effect === 'not_started' && /^BOT_NOT_FOUND\b/.test(error?.code ?? error?.message ?? '')
+      const delivery = gone ? 'failed' : staleTerminal || remoteWaiting ? 'queued' : !observed && error?.effect === 'not_started' ? 'queued'
         : unsent || (observed && saved !== 'dispatching') ? saved : 'unknown'
       if (latest?.delivery !== delivery) await this.appendDeliveryStatus(deliveryId, delivery)
       if (delivery !== 'queued') this.executionSources.delete(deliveryId)
