@@ -144,7 +144,7 @@ What is stored where (the answer to "does the extension copy decisions": no):
 
 ## 5. Link rules (the chart side of the Owner's requirement)
 
-Trigger source: F1's event stream (`decision.created | updated | deleted`) plus one catch-up read at start and every reconnect (a list of pending, held and answered decisions), so a missed event heals itself. Only plan naming is deterministic here. The plan key is derived from the decision id (`approval-<lowercased decision id>`, one task `decide`; Lattice 0.119.0, Snow White 2026-12-05; older `approval-box/dec-*` tasks keep working by their stored plan and task), so a replay finds the same plan (`final_on_existing_plan` reads as already made).
+Trigger source: F1's event stream (`decision.created | updated | deleted`) plus one catch-up read at start and every reconnect (a list of pending, held and answered decisions), so a missed event heals itself. The SSE read has an idle watchdog: Approval Box sends `: ping` every 25 s, so a stream with no byte for 60 s (`STREAM_IDLE_MS`) is a dead connection; `client.events` throws `APPROVALS_STREAM_IDLE`, the core logs `stream_error`, reconnects with `Last-Event-ID` (the server replays later events for 1 day) and reads the list once more. Only plan naming is deterministic here. The plan key is derived from the decision id (`approval-<lowercased decision id>`, one task `decide`; Lattice 0.119.0, Snow White 2026-12-05; older `approval-box/dec-*` tasks keep working by their stored plan and task), so a replay finds the same plan (`final_on_existing_plan` reads as already made).
 
 | # | When (Approval Box says) | Chart action (through the Lattice port, actor = the Owner seat, lane `approval-box`; lane `owner` is no longer used for new tasks) | Link record |
 | --- | --- | --- | --- |
@@ -372,8 +372,8 @@ Why: a Bot must not open a secret input that the Owner cannot see. Every secret 
 
 | # | Observation (one scan of the refresh tick, entitled and connected) | Action | Row (`secret-mirror.json`: `{<requestId>: {decisionId, state: open or settled}}`, ids and state only) |
 | --- | --- | --- | --- |
-| S1 | `secrets.sync` lists a pending request with no row | `POST /v1/decisions` `{input_mode:'secret', title, context, source:{requester, requester_bot_id, session_label}}` with `Idempotency-Key` = `abx-secret-<requestId>`; title = the request's label in the Owner's language, context = its message (what it is for, never a value); requester = the Bot's name (a terminal key: 「端末」 and the terminal id); the row is written after the answer | `open` |
-| S2 | Approval Box says the card is `answered` with `secret_submitted` (SSE or catch-up) and its row is `open` | `POST /v1/decisions/{id}/secret/take` gives `{secret}`, then `secrets.submit {id, value}`; the value is dropped from memory at once. `410 gone` (already taken or expired): nothing to submit, the request stays pending and the row is removed, so S1 mirrors it again as a fresh card. `SECRET_REQUEST_CLOSED` on submit: already settled elsewhere. Any other submit failure after a successful take: the value is lost by design (never kept to retry), the row is removed and S1 files a fresh card | `settled`, or row removed |
+| S1 | `secrets.sync` lists a pending request with no row | `POST /v1/decisions` `{input_mode:'secret', title, context, source:{requester, requester_bot_id, session_label}}` with `Idempotency-Key` = `abx-secret-<requestId>-<attempt>` (`attempt` starts at 0 and rises by one on every re-file, kept in the row, so a re-file never replays the card it replaces); title = the request's label in the Owner's language, context = its message (what it is for, never a value); requester = the Bot's name (a terminal key: 「端末」 and the terminal id); the row is written after the answer | `open` |
+| S2 | Approval Box says the card is `answered` with `secret_submitted` (SSE or catch-up) and its row is `open` | `POST /v1/decisions/{id}/secret/take` gives `{secret}`, then `secrets.submit {id, value}`; the value is dropped from memory at once. `410 gone` (already taken or expired): nothing to submit, the request stays pending and the row becomes `refile` (attempt + 1, no card), so S1 mirrors it again as a fresh card. `SECRET_REQUEST_CLOSED` on submit: already settled elsewhere. Any other submit failure after a successful take: the value is lost by design (never kept to retry), the row is removed and S1 files a fresh card | `settled`, or row removed |
 | S3 | the card is `cancelled` in Approval Box (the Owner pressed cancel) and the row is `open` | `secrets.cancel {id}` (`SECRET_REQUEST_CLOSED` = already settled) | `settled` |
 | S4 | `secrets.sync` reports the request `submitted` or `cancelled` (chat or app card, withdrawn by the Bot) and its row is `open` | `POST /v1/decisions/{id}/cancel` `{reason: 'submitted_externally' or 'cancelled_externally'}`; an already settled card is fine. The echo of S2/S3 is ignored: a row already `settled` does nothing | `settled` |
 | S5 | a row is `open` and its request is neither pending nor reported settled (a restart lost the event) | S4 with `cancelled_externally` | `settled` |
@@ -387,7 +387,7 @@ State machine of the mirror's row (the request's own states belong to Mika):
 stateDiagram-v2
   [*] --> Open: S1 pending request mirrored (card created)
   Open --> Settled: S2 take + submit, S3 cancel in Approval Box, or S4/S5 settled in chat (card cancelled)
-  Open --> [*]: S2 lost take or 410: row removed, S1 files a fresh card
+  Open --> [*]: S2 lost take or 410: row becomes refile (attempt + 1), S1 files a fresh card
   Settled --> [*]: after 30 days
 ```
 

@@ -9,7 +9,7 @@ function rig({ pending = [], settled = [], seq = 0, createStatus = 201, takeStat
   const files = { read: async path => store.get(path) ?? null, write: async (path, text) => { store.set(path, text) } }
   const abx = async (_effect, method, path, options = {}) => {
     calls.push({ method, path, json: options.json, headers: options.headers })
-    if (path === '/v1/decisions') return createStatus === 201 ? { status: 201, json: { id: 'K-' + options.headers['idempotency-key'].slice(-4).toUpperCase() } } : { status: createStatus, json: null }
+    if (path === '/v1/decisions') return createStatus === 201 ? { status: 201, json: { id: 'K-' + options.headers['idempotency-key'].replace(/-\d+$/u, '').slice(-4).toUpperCase() } } : { status: createStatus, json: null }
     if (path.endsWith('/secret/take')) return takeStatus === 200 ? { status: 200, json: { secret: SECRET } } : { status: takeStatus, json: null }
     return { status: 200, json: {} }
   }
@@ -31,7 +31,7 @@ test('S1: a pending request becomes one secret card (no value, idempotency key),
   const creates = r.calls.filter(call => call.path === '/v1/decisions')
   assert.equal(creates.length, 1)
   assert.deepEqual(creates[0].json, { input_mode: 'secret', title: '秘密の入力：GitHub トークン', context: 'push に使います', source: { requester: 'ラピ', requester_bot_id: 'bot-1', session_label: '秘密の入力' } })
-  assert.equal(creates[0].headers['idempotency-key'], 'abx-secret-sr-1111')
+  assert.equal(creates[0].headers['idempotency-key'], 'abx-secret-sr-1111-0')
   assert.deepEqual(await r.mirror.openDecisionIds(), ['K-1111'])
 })
 
@@ -55,6 +55,8 @@ test('S2: 410 gone drops the row so S1 files a fresh card; a failed submit after
   assert.deepEqual(await gone.mirror.openDecisionIds(), [])
   await gone.mirror.scan(gone.effect)
   assert.deepEqual(await gone.mirror.openDecisionIds(), ['K-3333'])
+  const keys = gone.calls.filter(call => call.path === '/v1/decisions').map(call => call.headers['idempotency-key'])
+  assert.deepEqual(keys, ['abx-secret-sr-3333-0', 'abx-secret-sr-3333-1']) // a re-file never reuses the key of the card it replaces
   const lost = rig({ pending: [item('sr-4444')], submit: async () => { throw Object.assign(new Error('x'), { code: 'APPROVALS_EFFECT_FAILED' }) } })
   await lost.mirror.scan(lost.effect)
   await lost.mirror.onDecision(lost.effect, { id: 'K-4444', status: 'answered', answer: { secret_submitted: true } })
