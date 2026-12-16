@@ -308,6 +308,7 @@
     "test/a115-cross-site-write.test.mjs",
     "test/a149-members-lease-acceptance.test.mjs",
     "test/application-runtime.test.mjs",
+    "test/process-wait-parent-wiring.test.mjs",
     "test/auth-http-stream.test.mjs",
     "test/auth-launch-diagnostic.test.mjs",
     "test/avatar-kinds-mcp.test.mjs",

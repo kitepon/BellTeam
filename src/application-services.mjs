@@ -659,6 +659,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     const latticeEffects = createLatticeEffects({ bots, messenger, transport, reminders,
       decisions: createLatticeDecisions({ port: () => approvals?.decisions }),
       openCards: () => approvals?.openCards, // built after the Lattice one, like decisions
+      processWaits: () => scheduler?.processWaits ?? null, // members process-waits service held by the scheduler (L30); null until it exists
       runAs: (actor, send) => conversationAssembly ? conversationAssembly.run(actor, send) : send() })
     latticeModule = latticeFactory({ root, exchangeMutex, prepareRelease: prepareLattice, onEffect: latticeEffects,
       onGeneration: () => { void lattice?.deliver() },
