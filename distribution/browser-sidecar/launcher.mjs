@@ -71,6 +71,7 @@ async function ensureProfileInstance(rawSlot) {
   const args = [
     `--user-data-dir=${profileDir}`,
     '--password-store=basic',
+    '--disable-save-password-bubble',
     '--disable-blink-features=AutomationControlled',
     ...(process.env.BELLTEAM_BROWSER_NO_SANDBOX === '1' ? ['--no-sandbox'] : []),
     '--no-first-run',

@@ -13,6 +13,7 @@ import { sshIdentity, sshSign } from './sshkey.mjs'
 import { sendMail } from './mail.mjs'
 import { createPublicKey } from 'node:crypto'
 import { createDirectEntry, entryKey, validEntry } from './direct-entry.mjs'
+import { BROWSER_CALLER, BROWSER_ITEM, BROWSER_ORIGIN, BROWSER_SCOPE, totpCode } from './browser-login.mjs'
 import { LIMITS, listFolders, openImap, readFolder, sortMessage } from './imap.mjs'
 
 const NOT_REGISTERED = 'This command is not registered.'
@@ -119,6 +120,26 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     const cache = found.hit ? 'hit' : 'miss'
     try { const data = request.action === 'sign' ? signData(found.fields, request.data) : request.action === 'sign-digest' ? signDigest(found.fields, request.data) : request.action === 'ssh-identity' ? sshIdentity(found.fields) : request.action === 'ssh-sign' ? sshSign(found.fields, request.data, request.flags) : useKey(request.action, found.fields, request.data, request.aad ?? ''); record(rec, 'granted', { cache }); return { request_id, outcome: 'granted', data } }
     catch { record(rec, 'error', { cache }); return { request_id, outcome: 'error', error: `Cannot ${request.action}.` } }
+  }
+  // Browser login (F27): the credential of one fixed origin for the built-in browser. The caller is fixed here (the child's IPC is private to the body; no seat transport maps to this method);
+  // the grant is Sakura's unit grant "internal:bellteam-browser" for the item. Fails closed on any mismatch; only username, password and a computed TOTP code leave, never totp_secret.
+  async function browserLogin(request) {
+    const at = now(), policy = await store.read(), item = request.item
+    const rec = { time: at.toISOString(), request_id: randomUUID(), caller: BROWSER_CALLER, item, via: 'internal', origin: request.origin }
+    const refuse = (outcome, extra = {}) => { record(rec, outcome, extra); return { ok: false, outcome } }
+    if (!BROWSER_ITEM.test(item) || !BROWSER_ORIGIN.test(request.origin)) return refuse('denied')
+    const verdict = authorize(policy, { kind: 'unit', folder: BROWSER_CALLER }, item, undefined, at.getTime())
+    if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); return refuse(verdict) }
+    const found = await items.get(item, policy.vault, policy.cache_seconds)
+    if (!found) return refuse('not-registered')
+    const { username, password, allowed_origin, account_scope, totp_secret } = found.fields, hasTotp = Boolean(totp_secret), cache = found.hit ? 'hit' : 'miss'
+    if (account_scope !== BROWSER_SCOPE) return refuse('denied', { cache, hasTotp })
+    if (allowed_origin !== request.origin) return refuse('origin-mismatch', { cache, hasTotp })
+    if (!username || !password) return refuse('error', { cache, hasTotp })
+    let code = null
+    try { if (hasTotp) code = totpCode(totp_secret, at.getTime()) } catch { return refuse('error', { cache, hasTotp }) }
+    record(rec, 'granted', { cache, hasTotp })
+    return { ok: true, username, password, totpCode: code }
   }
   // Http (F14): the module makes the request with the credential added and returns the response. Grant command "http <name>"; item "http <name>".
   async function http(request) {
@@ -254,5 +275,5 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     try { return await entry.request({ device: request.device, account: request.account, field: request.field }, { kind: 'bot', id: request.botId }, (await roots())[request.botId], effect, options) } catch { return { status: 'unavailable' } }
   }
   void reconcileRuns()
-  return { resolve, admin, keyuse, http, mail, gmail, run, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
+  return { resolve, admin, keyuse, http, mail, gmail, run, browserLogin, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
 }

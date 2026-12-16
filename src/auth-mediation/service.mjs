@@ -87,6 +87,7 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, first
       return core.admin(params.botId, params.verb, params.args ?? {}, input.program)
     })),
     keyuse: (params, effect) => within(effect, () => core.keyuse(params)),
+    'browserLogin.acquire': (params, effect) => within(effect, () => core.browserLogin(params)),
     http: (params, effect) => within(effect, () => core.http(params)),
     mail: (params, effect) => within(effect, () => core.mail(params)),
     gmail: (params, effect) => within(effect, () => core.gmail(params)),

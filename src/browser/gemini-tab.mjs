@@ -60,6 +60,15 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
 
     reconcile,
 
+    // Re-signs the Owner into Google in this seat's tab (internal; gemini-web calls it before requestOwnerLogin). Returns {ok, reason} only.
+    async ensureGoogleLogin({ botId }) {
+      check(botId)
+      const tab = tabs.get(botId)
+      if (!tab) throw browserError('GEMINI_TAB_GONE', 409, 'No Gemini tab for this seat: acquire again')
+      if (typeof browser.ensureGoogleLogin !== 'function') return { ok: false, reason: 'credentials_unavailable' }
+      return browser.ensureGoogleLogin({ targetId: tab.targetId, cdp: tab.cdp })
+    },
+
     async requestOwnerLogin({ botId, reason = 'Gemini のログインまたは認証操作が必要です' }) {
       check(botId)
       const tab = tabs.get(botId)
