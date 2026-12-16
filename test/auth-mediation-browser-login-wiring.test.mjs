@@ -1,0 +1,33 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { createAuthMediationFacade, createAuthMediationBrowserLogin } from '../src/auth-mediation-facade.mjs'
+
+test('browserLogin sends browserLogin.acquire with item and origin only, and returns the status as is', async () => {
+  const calls = []
+  const controller = { request: async (method, params) => { calls.push([method, params]); return { status: 'logged_in' } } }
+  const port = createAuthMediationBrowserLogin({ controller })
+  assert.deepEqual(await port.browserLogin({ item: 'browser-login google-quolu', origin: 'https://accounts.google.com', extra: 'x' }), { status: 'logged_in' })
+  assert.deepEqual(calls, [['browserLogin.acquire', { item: 'browser-login google-quolu', origin: 'https://accounts.google.com' }]])
+})
+
+test('browserLogin rejects with the child error code', async () => {
+  const controller = { request: async () => { throw Object.assign(new Error('x'), { code: 'AUTH_MEDIATION_INVALID' }) } }
+  const port = createAuthMediationBrowserLogin({ controller })
+  const quiet = console.error; console.error = () => {}
+  try { await assert.rejects(port.browserLogin({ item: 'i', origin: 'o' }), { code: 'AUTH_MEDIATION_INVALID' }) } finally { console.error = quiet }
+})
+
+test('the facade that seats, sockets and the relay receive has no browserLogin', () => {
+  const facade = createAuthMediationFacade({ controller: { request: async () => ({}) }, bots: { projectPath: () => '/x' } })
+  assert.equal('browserLogin' in facade, false)
+})
+
+test('only the facade file and application-services name browserLogin; the wiring passes the fixed item and origin to the browser service', () => {
+  const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(dir + '/' + e.name) : [dir + '/' + e.name])
+  const users = walk(new URL('../src', import.meta.url).pathname).filter(p => p.endsWith('.mjs') && /browserLogin/.test(readFileSync(p, 'utf8'))).map(p => p.split('/src/')[1]).sort()
+  assert.deepEqual(users, ['application-services.mjs', 'auth-mediation-facade.mjs'])
+  const services = readFileSync(new URL('../src/application-services.mjs', import.meta.url), 'utf8')
+  assert.match(services, /googleAutoLogin: \(\) => authMediationBrowserLogin \? authMediationBrowserLogin\.browserLogin\(\{ item: 'browser-login google-quolu', origin: 'https:\/\/accounts\.google\.com' \}\)/u)
+  assert.doesNotMatch(services, /authMediation\.browserLogin/u)
+})

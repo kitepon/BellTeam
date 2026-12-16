@@ -4,8 +4,8 @@ const NOT_RUNNING = 'the authentication module is not running'
 const DIRECT_ENTRY_STATUS = new Set(['denied', 'unavailable', 'target_mismatch', 'indeterminate', 'human_required', 'entered', 'verified'])
 const clean = value => Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined))
 
-export function createAuthMediationFacade({ controller, bots }) {
-  const call = (method, params) => Promise.resolve().then(() => controller.request(method, params)).catch(error => {
+function makeCall(controller) {
+  return (method, params) => Promise.resolve().then(() => controller.request(method, params)).catch(error => {
     const code = typeof error?.code === 'string' && /^[A-Z_0-9]{1,100}$/u.test(error.code) ? error.code : 'AUTH_MEDIATION_OPERATION_FAILED'
     const requestId = error?.request_id
     const report = { component: 'auth-mediation', method, code }
@@ -13,6 +13,10 @@ export function createAuthMediationFacade({ controller, bots }) {
     try { console.error(JSON.stringify(report)) } catch {}
     throw error
   })
+}
+
+export function createAuthMediationFacade({ controller, bots }) {
+  const call = makeCall(controller)
   const resolve = params => call('resolve', clean(params)).catch(error => {
     // The client uses the same fallback for controller failures other than invalid requests.
     if (error?.code === 'AUTH_MEDIATION_INVALID') return { outcome: 'error', error: 'request invalid' }
@@ -46,4 +50,11 @@ export function createAuthMediationFacade({ controller, bots }) {
       error => ({ status: error?.outcome === 'not_accepted' ? 'unavailable' : 'indeterminate' })),
     status: () => call('status', {}).catch(() => ({ state: 'unavailable' })),
   }
+}
+
+// Parent-only port for the built-in browser's Google auto-login (docs/architecture/modules/integration/README.md "Built-in browser auto-login wiring"). It is a separate object on purpose:
+// the facade above is what the MCP tools, the caller sockets and the relay receive, so nothing on a seat path can reach this method. Only application-services hands it to the browser service.
+export function createAuthMediationBrowserLogin({ controller }) {
+  const call = makeCall(controller)
+  return { browserLogin: ({ item, origin }) => call('browserLogin.acquire', { item, origin }) }
 }
