@@ -1,59 +1,52 @@
 # Process wait hosting in the Body parent (Phase 1 diagram, 2026-12-16)
 
-Owner: Molly (runtime). Contract source: `/srv/bellteam/bots/bot-7b140b27/docs/process-wait-design-draft.md` v2 (R1-R7, A1-A6; Owner approved 2026-12-16 20:05 JST). Store, state machine, runner logic and the four MCP tools belong to members (Belorta, [members diagrams](../members/schedules.md)); the `schedules.read` consumer belongs to lattice (Flora). This file pins only what the Body parent hosts and how it wires it. No code changes before these diagrams are accepted (R7).
+Owner: Molly (runtime). Aligned with Belorta [members/process-waits.md](../members/process-waits.md) (`belota/process-wait-diagrams` @ `0b5e0347`) and Flora [lattice README L30](../lattice/README.md) (`flora/process-wait-lattice-diagram-20261216` @ `200da172`). Spec: `/srv/bellteam/bots/bot-7b140b27/docs/process-wait-design-draft.md` v2 (R1-R7, A1-A6; Owner approved 2026-12-16 20:05 JST). Store, state machine, tick, process cancel sequence and the four MCP tools are members' (Belorta). The nudge and the `schedules.read` consumer are lattice's (Flora). This file pins only where the members service runs and what the parent wires. No code before these diagrams agree (R7).
 
 ## Function: where each part runs
 
 ```mermaid
 flowchart TD
-  Seat[Seat MCP: start/list/extend/cancel_process_wait<br/>registered by the seat-MCP registration, SEC-173a] --> Tools[members tool handlers<br/>caller = ownerId, no botId parameter]
-  Tools -->|fixed parent port processWaits.*| Host
+  Seat[Seat MCP: start/list/extend/cancel_process_wait<br/>SEC-173a registration] --> Mcp[members process-waits-mcp<br/>ownerId = caller, no botId, fork 403]
+  Mcp --> Svc
   subgraph Parent[Body parent process - never swapped by a module exchange]
-    Host[ProcessWaitHost: one object, same lifetime as BotScheduler<br/>runner, child process groups, pgid, bootId] --> Run[runShellCommand - the existing BotScheduler runCommand<br/>sh -c command in owner.project inside the Body container]
-    Host --> Store[(process-wait record file<br/>one writer: the host)]
-    Host -->|todo connect condition add/resolve/remove schedule:pw-id| Fac[facade.run via scheduler.runLattice, caller = ownerId]
-    Host -->|settle notice + needs_decision notice| Msg[messenger.sendmessage to ownerId]
-    Ctl[AiControl.stopAll -> stopRegisteredWork] -->|interruptCommands + host.interruptAll| Host
-    Reg[BotRegistry.remove] -->|host.cancelOwner| Host
+    Svc[members process-waits service, source Belorta<br/>instantiated by application-services beside BotScheduler<br/>store process-waits.json, bootId, pgid] --> Run[runtime.runShellCommand<br/>sh -c in owner.project, Body container]
+    Svc -->|condition add/resolve/remove as ownerId| Fac[facade.run via scheduler.runLattice]
+    Svc -->|notices to ownerId only| Msg[messenger.sendmessage]
+    Sch[BotScheduler.interruptCommands] -->|interrupt| Svc
+    Reg[BotRegistry.remove] -->|cancelForOwner| Svc
+    Boot[Body start] -->|reconcileBoot| Svc
+    Svc -->|readModel| Eff[lattice-facade: schedules.read rows]
+    TE[lattice-facade: effect processWaits.taskEnded] -->|taskEnded ids| Svc
   end
-  Host --> Read[schedules.read provider: active/settling waits]
-  Read --> Eff[lattice-facade createLatticeEffects: schedules.read]
-  Eff --> LatticeChild[lattice child: nudge.mjs / wait-alerts.mjs]
+  Eff --> Child[lattice child: nudge.mjs / wait-alerts.mjs]
+  Child -->|taskEnded ids from memo cards done / retired| TE
 ```
 
 ## Pins
 
 | Pin | Contract |
 | --- | --- |
-| Hosting | The runner, every child process group and the record store live in the Body parent next to `BotScheduler.commandJobs` (the same reason: a members, lattice or conversation module exchange replaces a module child, never the parent, so a running wait survives every hot swap). A module child holds no process, no pgid and no timer for a wait. |
-| Process lifetime | Body container restart ends every wait: reconciliation by `bootId` (record `bootId !== currentBootId`) kills `-pgid` (SIGTERM, 250 ms, SIGKILL, ignore ESRCH) and moves the record to `settling` (`interrupted`, `body_restarted`). Never re-run. A Body image swap (R7 step 1) is exactly this restart; waits started before it end `interrupted` and the owner is told once. |
-| Execution host | `main-server` Body container only, `cwd: owner.project`, via the existing `runShellCommand`; no new UID, env or path rights. Remote seats keep seat-CLI background waits (A6b). |
-| Port in (members -> parent) | `processWaits.start/list/extend/cancel` (fixed method union, args exactly as spec 2.1, `ownerId` captured by the parent from the authenticated caller, never from params), plus `processWaits.cancelOwner {botId}`. Same lazy-dependency shape as `dependencies().scheduler`: before the host exists (startup window) the call is refused `PROCESS_WAIT_UNAVAILABLE` 503 before any save. |
-| Port out (parent -> lattice child) | Effect `schedules.read`, extended result, see [integration wiring](../integration/process-wait-wiring.md#schedulesread-extended-contract). |
-| AiControl | `stopRegisteredWork` calls `host.interruptAll()` beside `scheduler.interruptCommands()` before the barrier completes; `commandsConfirmed` is true only if both confirm. Pause is a stop (kill group, `settling`, `global_pause`); resume retries the `settling` notice; nothing re-runs. |
-| Shutdown | `application-runtime` close order: stop accepting, `host.interruptAll()`, then `scheduler.stop()`. A record left in connecting/running/needs_decision at the next boot has a different bootId and is reconciled as above. |
-| State owner | State machine, record schema and transitions: members (Belorta). Process groups, bootId and the record file writer: the host (one writer). Lattice 接続 truth: Lattice. |
-| Failure | Lattice write unknown or refused: `settling` retried every tick until Lattice ok/unchanged/not-found AND `told` persisted on accepted delivery (R1). Messenger unavailable at startup: same retry. The host never drops a record while `settling` or `told=false`. |
-
-## Data flow and state ownership
-
-| Datum | Writer | Readers | Notes |
-| --- | --- | --- | --- |
-| process-wait record | host (parent) | members tools (via port), schedules.read provider | tail only to the owner (R5); never to the Lattice journal |
-| `schedule:pw-<uuid>` 接続 | Lattice child (via facade.run) | nudge.mjs, wait-alerts.mjs | kept OPEN through `needs_decision` (A2) |
-| `schedules.read` entries | provider (host) + existing schedules | lattice child | `enabled:true`, `nextRunAt = checkAfter` |
+| Hosting | The service runs in the Body parent like `BotScheduler.commandJobs`. A members, lattice or conversation module exchange replaces a module child, never the parent, so a running wait survives every hot swap. A module child holds no process, pgid or timer for a wait. The module split is: members owns the source and the state machine, the parent owns the object's lifetime and its calls. Belorta to confirm the source file sits in the parent-loaded set like `scheduler.mjs`. |
+| Process lifetime | Body container restart ends every wait: `reconcileBoot(currentBootId)` at start kills `-pgid` of a record with another bootId and settles `interrupted` / `body_restarted`. Never re-run. A Body image swap (R7 step 1) is that restart: waits open then end `interrupted` and the owner is told once. |
+| Execution host | `main-server` Body container, `cwd: owner.project`, the existing `runShellCommand` (no new UID, env or path rights). Remote seats keep seat-CLI background waits (A6b). |
+| Calls into the service (parent -> members service) | `interrupt()`, `reconcileBoot(bootId)`, `cancelForOwner(ownerId)`, `readModel()` (Belorta's port) and `taskEnded(ids)` (new, requested from Belorta: cancel the group and settle `task_ended`, `told:true`, return the accepted ids). Tool calls arrive through the members MCP with `ownerId` captured from the authenticated caller. Before the service exists (startup window) every call is refused `PROCESS_WAIT_UNAVAILABLE` 503 before any save. |
+| Pause | No `ai-control.mjs` change (Belorta, same as spec). `BotScheduler.interruptCommands()` also awaits `interrupt()`; `commandsConfirmed` in `stopRegisteredWork` is true only if both confirmed. Resume: the service retries its `settling` notices; nothing re-runs. |
+| Shutdown | `application-runtime` close: `interrupt()` through the scheduler stop path, then `scheduler.stop()`. A record left open at the next boot is reconciled by bootId. |
+| Calls out | `schedules.read` rows and the effect `processWaits.taskEnded`, see [integration wiring](../integration/process-wait-wiring.md). |
+| State owner | Record, transitions, `told`: members. Lattice 接続 truth: Lattice. The parent holds no wait state of its own. |
+| Failure | Lattice write unknown or refused: the service stays `settling` (retry every tick) until Lattice ok/unchanged/not-found AND `told` (R1). The parent never drops a wait; a refused `taskEnded` is repeated by the child next tick and, at worst, caught by the lease-expiry check. |
 
 ## R7 rollout and swap order
 
-One train: Body (container) -> lattice -> members, with Centi rabbit pre-accept.
+One train, Centi rabbit pre-accept: Body -> lattice -> members.
 
-1. **Body** ships the parent host, the extended `schedules.read` validator and the facade wiring, with no seat tool exposed yet (members still old).
-2. **lattice** ships `nudge.mjs` / `wait-alerts.mjs` that understand `source:'process_wait'`. An older lattice child receiving the extended entries sees `enabled:true` and a non-null `nextRunAt`, so it never reports `pw-*` as dead (Flora to confirm it ignores unknown keys).
-3. **members** ships the four tools. Only now can a seat create a wait.
+1. **Body**: parent wiring, `schedules.read` accepting the six optional row keys, effect `processWaits.taskEnded`. No `pw-*` row can exist yet, so nothing changes visibly.
+2. **lattice child**: reads the rows, keeps them alive in L28, nudges `ownerId`, sends `taskEnded`. A child older than the body is unaffected (no rows). A child newer than the body gets `LATTICE_EFFECT_FAILED` for `taskEnded` (not accepted, no retry in that tick) and sees no rows.
+3. **members**: only now exposes `start_process_wait`.
 
-Rollback is the reverse order; rolling back Body while waits are open interrupts them (reported once).
+Rollback is the reverse; a Body rollback ends open waits as `interrupted` (told once).
 
-## Open items handed to the owners (not decided here)
+## Open items
 
-- Belorta: record file location inside members state vs a parent file (this file only requires one writer, the host, and survival across module exchanges).
-- Flora: nudge text and the `again-window` signature (spec 3.3).
+- Belorta: add `taskEnded(ids)` to the `process-waits` port; confirm source placement above; the record file stays members-owned.
+- Flora: none for runtime; confirm that the six keys all-or-none rule below matches the child.
