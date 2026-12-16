@@ -20,6 +20,9 @@ internal sealed class ClientApprovalSource : IApprovalSource, IAsyncDisposable
     public void Refresh() => client.RetryNow();
     public async Task<SendOutcome> AnswerAsync(string decisionId, string? optionId, string? text, long version, IReadOnlyList<string>? attachmentIds = null)
         => OutcomeOf(attachmentIds is { Count: > 0 } ? await client.AnswerAsync(decisionId, optionId, text, version, attachmentIds) : await client.AnswerAsync(decisionId, optionId, text, version));
+    // secret null = the person declined to enter it. The client keeps nothing of the text; the caller clears its input right after.
+    public async Task<SendOutcome> AnswerSecretAsync(string decisionId, string? secret)
+        => client.Decisions.Open.Concat(client.Decisions.Closed).FirstOrDefault(d => d.Id == decisionId) is { } decision ? OutcomeOf(await client.AnswerSecretAsync(decision, secret)) : new("gone");
     public async Task<(DraftFile? File, SendOutcome Outcome)> UploadDraftAsync(string decisionId, string name, string contentType, byte[] data) => await client.UploadDraftAttachmentAsync(decisionId, name, contentType, data) switch
     {
         AttachmentUploadResult.Uploaded { Attachment: var a } => (new DraftFile(a.Id, a.Name), new SendOutcome("ok")),
@@ -74,9 +77,9 @@ internal sealed class ClientApprovalSource : IApprovalSource, IAsyncDisposable
         return new ViewDecision
         {
             Id = d.Id, Title = d.Title, Context = d.Context, Urgency = d.Urgency, Deadline = d.Deadline, Status = d.Status, Delivery = d.Delivery, ResumePhrase = d.ResumePhrase,
-            Version = d.Version, CreatedAt = d.CreatedAt, UpdatedAt = d.UpdatedAt, CancelReason = d.CancelReason,
+            Version = d.Version, IsSecret = d.IsSecret, CreatedAt = d.CreatedAt, UpdatedAt = d.UpdatedAt, CancelReason = d.CancelReason,
             Options = d.Options.Select(o => new ApprovalOption { Id = o.Id, Label = o.Label, Recommended = d.Recommendation is not null && o.Id == d.Recommendation }).ToArray(),
-            Answer = d.Answer is { } a ? new ApprovalAnswer { OptionId = a.OptionId, Text = a.Text, AnsweredAt = a.AnsweredAt, Attachments = a.Attachments.Select(Attachment).ToArray() } : null,
+            Answer = d.Answer is { } a ? new ApprovalAnswer { OptionId = a.OptionId, Text = a.Text, AnsweredAt = a.AnsweredAt, SecretSubmitted = a.SecretSubmitted, Attachments = a.Attachments.Select(Attachment).ToArray() } : null,
             History = history,
             Amended = history.LastOrDefault() is { Kind: "amended" } last ? new ApprovalAmended { Is = true, Fields = last.Fields, Note = last.Note, At = last.At } : null,
             RequestAttachments = d.RequestAttachments.Select(Attachment).ToArray(),

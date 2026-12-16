@@ -104,6 +104,14 @@ internal sealed class ApprovalsFixture(string scene) : HttpMessageHandler
             Set(decisionId, d => d with { Status = "answered", Answer = new ApprovalAnswer { OptionId = optionId, Text = text, AnsweredAt = DateTimeOffset.UtcNow.ToString("O") }, Delivery = "waiting" }); Changed?.Invoke();
             return Task.FromResult(new SendOutcome("ok"));
         }
+        public List<(string Id, string? Secret)> Secrets { get; } = [];
+        public Task<SendOutcome> AnswerSecretAsync(string decisionId, string? secret)
+        {
+            Secrets.Add((decisionId, secret));
+            if (Ack != "ok") return Task.FromResult(new SendOutcome(Ack));
+            Set(decisionId, d => d with { Status = "answered", Answer = new ApprovalAnswer { SecretSubmitted = secret is not null, AnsweredAt = DateTimeOffset.UtcNow.ToString("O") }, Delivery = "waiting" }); Changed?.Invoke();
+            return Task.FromResult(new SendOutcome("ok"));
+        }
         public Task<SendOutcome> HoldAsync(string decisionId, bool held)
         {
             Holds.Add((decisionId, held)); Set(decisionId, d => d with { Status = held ? "held" : "pending" }); Changed?.Invoke();
@@ -113,13 +121,13 @@ internal sealed class ApprovalsFixture(string scene) : HttpMessageHandler
         public Task<byte[]?> AttachmentAsync(string decisionId, string attachmentId) => Task.FromResult<byte[]?>(null);
 
         /// <summary>One request as the source holds it. requesterBotId null = a decision from outside BellTeam.</summary>
-        public void Add(string id, string title, string context, string[] options, int recommended = 0, bool urgent = false, double deadlineMinutes = 0, string? requester = null, string? requesterBotId = null, string client = "claude-code", double ageMinutes = 30)
+        public void Add(string id, string title, string context, string[] options, int recommended = 0, bool urgent = false, double deadlineMinutes = 0, string? requester = null, string? requesterBotId = null, string client = "claude-code", double ageMinutes = 30, bool secret = false)
         {
             var created = DateTimeOffset.UtcNow.AddMinutes(-ageMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ");
             list.Add(new ViewDecision
             {
                 Id = id, Title = title, Context = context, Urgency = urgent ? "high" : "normal", Deadline = deadlineMinutes > 0 ? DateTimeOffset.UtcNow.AddMinutes(deadlineMinutes).ToString("O") : null,
-                Status = "pending", Version = 1, CreatedAt = created, UpdatedAt = created,
+                Status = "pending", Version = 1, IsSecret = secret, CreatedAt = created, UpdatedAt = created,
                 Options = options.Select((label, index) => new ApprovalOption { Id = $"o{index + 1}", Label = label, Recommended = recommended == index + 1 }).ToArray(),
                 Origin = new ApprovalOrigin { Client = client, Tool = ApprovalsV1.ToolOf(client), SessionLabel = requester is null ? "Macのレシート整理" : "端末で受信", WorkLabel = "確認", Via = "connector" },
                 Requester = requester is null && requesterBotId is null ? null : new ApprovalRequester { BotId = requesterBotId, Name = requester },

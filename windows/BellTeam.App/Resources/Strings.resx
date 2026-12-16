@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>推奨</value><comment> | sites: ApprovalsWindow.cs:702 AnswerArea: Text(11.5) | ja chars: 2</comment></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>、推奨</value><comment> | sites: ApprovalsWindow.cs:704 AnswerArea: Plain() | ja chars: 3</comment></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>指示やコメントを書いて返す</value><comment> | sites: ApprovalsWindow.cs:707 AnswerArea: Section() ; ApprovalsWindow.cs:709 AnswerArea: SetName() | ja chars: 13</comment></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>秘密を入力</value><comment>secret card input name</comment></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>入力を表示する</value><comment>show toggle</comment></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>入力した値は一度だけ送られます。この画面にも記録にも残りません。</value><comment>hint under the secret input</comment></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>入力しない</value><comment>declines the secret request</comment></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>送れませんでした。入力は消えています。もう一度入力してください。</value><comment>secret send failed</comment></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>取り下げ</value><comment> | sites: ApprovalsWindow.cs:663 Answered: Section() | ja chars: 4</comment></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>答え</value><comment> | sites: ApprovalsWindow.cs:663 Answered: Section() | ja chars: 2</comment></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0}が取り下げました：{1}</value><comment>{0} = origin.Who; {1} = reason;  | sites: ApprovalsWindow.cs:664 Answered: Text(14) | ja chars: 15</comment></data>

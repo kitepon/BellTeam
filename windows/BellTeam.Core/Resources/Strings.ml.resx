@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>ഉള്ളടക്കം തിരുത്തി. വീണ്ടും പരിശോധിക്കുക.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>നിങ്ങൾ മറുപടി നൽകുന്നതിന് മുമ്പ് {0} ഉള്ളടക്കം തിരുത്തി. വീണ്ടും പരിശോധിക്കുക.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>നിങ്ങളുടെ നിർദേശം: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>രഹസ്യം അയച്ചു</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>നിങ്ങളുടെ മറുപടി: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>മറുപടി കാത്ത്</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>നിർത്തിവെച്ചു</value></data>

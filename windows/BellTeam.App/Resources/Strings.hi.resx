@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>सुझाया</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, सुझाया</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>निर्देश या टिप्पणी लिखें</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>गोपनीय जानकारी दर्ज करें</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>दर्ज किया गया दिखाएँ</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>यह मान केवल एक बार भेजा जाता है। इसे इस स्क्रीन पर या किसी रिकॉर्ड में नहीं रखा जाता।</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>दर्ज न करें</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>भेज नहीं सके। दर्ज किया गया मान हटा दिया गया है। कृपया फिर से दर्ज करें।</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>वापसी</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>जवाब</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} ने वापस लिया: {1}</value></data>

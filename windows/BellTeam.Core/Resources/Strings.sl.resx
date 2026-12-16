@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Vsebina je bila spremenjena. Preverite jo znova.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>Pred vašim odgovorom je {0} spremenil vsebino. Preverite jo znova.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Vaše navodilo: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Skrivnost poslana</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Vaš odgovor: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Čaka odgovor</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Na čakanju</value></data>

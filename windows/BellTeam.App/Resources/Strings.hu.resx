@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Ajánlott</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, ajánlott</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Utasítás vagy megjegyzés</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Adja meg a titkot</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>A bevitel megjelenítése</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Az érték csak egyszer kerül elküldésre. Nem marad meg ezen a képernyőn, sem semmilyen naplóban.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Nem adom meg</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>A küldés nem sikerült. A bevitt érték törlődött. Adja meg újra.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Visszavonva</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Válasz</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} visszavonta: {1}</value></data>

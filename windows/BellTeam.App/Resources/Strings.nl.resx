@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Aanbevolen</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, aanbevolen</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Instructie of opmerking</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Geheim invoeren</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Invoer tonen</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>De waarde wordt maar één keer verzonden. Ze blijft niet bewaard op dit scherm of in een registratie.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Niet invoeren</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Verzenden mislukt. De invoer is gewist. Voer hem opnieuw in.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Ingetrokken</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Antwoord</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} trok het verzoek in: {1}</value></data>

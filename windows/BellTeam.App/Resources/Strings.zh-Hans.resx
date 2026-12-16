@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>推荐</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>，推荐</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>回复指示或评论</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>输入机密</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>显示输入内容</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>该值只会发送一次，不会保留在此屏幕或任何记录中。</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>不输入</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>发送失败。输入内容已清除，请重新输入。</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>撤回</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>答复</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0}已撤回：{1}</value></data>

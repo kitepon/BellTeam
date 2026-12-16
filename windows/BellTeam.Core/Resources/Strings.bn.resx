@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>বিষয়বস্তু সংশোধন করা হয়েছে। আবার যাচাই করুন।</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>আপনার উত্তরের আগে {0} বিষয়বস্তু সংশোধন করেছে। আবার যাচাই করুন।</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>আপনার নির্দেশ: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>গোপন তথ্য পাঠানো হয়েছে</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>আপনার উত্তর: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>উত্তরের অপেক্ষায়</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>স্থগিত</value></data>

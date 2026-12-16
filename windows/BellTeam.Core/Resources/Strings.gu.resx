@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>સામગ્રી સુધારાઈ છે. ફરી તપાસો.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>તમે જવાબ આપો તે પહેલાં {0}એ સામગ્રી સુધારી છે. ફરી તપાસો.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>તમારી સૂચના: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>ગુપ્ત માહિતી મોકલાઈ</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>તમારો જવાબ: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>જવાબ બાકી</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>સ્થગિત</value></data>

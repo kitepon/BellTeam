@@ -45,6 +45,7 @@ internal static class CoreStrings
     public static string Approvals_AmendedPlain_1 => Get("Approvals_AmendedPlain_1");
     public static string Approvals_Amended_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Approvals_Amended_1"), a0);
     public static string Approvals_AnswerText_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Approvals_AnswerText_1"), a0);
+    public static string Approvals_AnswerText_Secret => Get("Approvals_AnswerText_Secret");
     public static string Approvals_AnswerText_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Approvals_AnswerText_2"), a0);
     public static string Approvals_BadgesOf_1 => Get("Approvals_BadgesOf_1");
     public static string Approvals_BadgesOf_2 => Get("Approvals_BadgesOf_2");

@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Conseillé</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, conseillé</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Répondre par une consigne ou un commentaire</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Saisir le secret</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Afficher la saisie</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>La valeur n’est envoyée qu’une seule fois. Elle n’est conservée ni sur cet écran ni dans aucun enregistrement.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Ne pas saisir</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Envoi impossible. La saisie a été effacée. Saisissez-la de nouveau.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Retrait</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Réponse</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} a retiré la demande : {1}</value></data>

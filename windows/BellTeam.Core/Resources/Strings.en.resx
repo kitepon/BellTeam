@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>The request was revised. Please review it again.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>Before you answered, {0} revised the request. Please review it again.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Your instructions: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Secret sent</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Your answer: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Awaiting response</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Held</value></data>

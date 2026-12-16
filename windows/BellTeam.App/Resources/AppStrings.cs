@@ -78,6 +78,11 @@ internal static class AppStrings
     public static string ApprovalsWindow_AnswerArea_5 => Get("ApprovalsWindow_AnswerArea_5");
     public static string ApprovalsWindow_AnswerArea_6 => Get("ApprovalsWindow_AnswerArea_6");
     public static string ApprovalsWindow_AnswerArea_8 => Get("ApprovalsWindow_AnswerArea_8");
+    public static string ApprovalsWindow_Secret_Label => Get("ApprovalsWindow_Secret_Label");
+    public static string ApprovalsWindow_Secret_Show => Get("ApprovalsWindow_Secret_Show");
+    public static string ApprovalsWindow_Secret_Hint => Get("ApprovalsWindow_Secret_Hint");
+    public static string ApprovalsWindow_Secret_Decline => Get("ApprovalsWindow_Secret_Decline");
+    public static string ApprovalsWindow_Secret_Failed => Get("ApprovalsWindow_Secret_Failed");
     public static string ApprovalsWindow_Answered_1 => Get("ApprovalsWindow_Answered_1");
     public static string ApprovalsWindow_Answered_2 => Get("ApprovalsWindow_Answered_2");
     public static string ApprovalsWindow_Answered_3(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("ApprovalsWindow_Answered_3"), a0, a1);

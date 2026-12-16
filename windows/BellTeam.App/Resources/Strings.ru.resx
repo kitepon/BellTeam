@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Рекомендуется</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, рекомендуется</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Ответить указанием или комментарием</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Введите секрет</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Показать ввод</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Значение отправляется только один раз. Оно не сохраняется ни на этом экране, ни в каких-либо записях.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Не вводить</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Не удалось отправить. Введённое стёрто. Введите ещё раз.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Отзыв</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Ответ</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>Запрос отозван ({0}): {1}</value></data>

@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Recomandat</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, recomandat</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Trimite indicații sau comentarii</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Introduceți secretul</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Afișați ce ați introdus</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Valoarea se trimite o singură dată. Nu rămâne pe acest ecran și nici în vreo înregistrare.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Nu introduce</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Trimiterea nu a reușit. Ce ați introdus a fost șters. Introduceți din nou.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Retragere</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Răspuns</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} a retras cererea: {1}</value></data>

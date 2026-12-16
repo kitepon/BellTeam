@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Suositus</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, suositus</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Vastaa ohjeella tai kommentilla</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Anna salaisuus</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Näytä syöte</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Arvo lähetetään vain kerran. Sitä ei säilytetä tällä näytöllä eikä missään tallenteessa.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Älä anna</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Lähetys epäonnistui. Syöte tyhjennettiin. Anna se uudelleen.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Peruttu</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Vastaus</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} perui pyynnön: {1}</value></data>

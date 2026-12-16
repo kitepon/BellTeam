@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Sugerida</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, sugerida</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Escribe instrucciones o comentarios</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Introducir el secreto</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Mostrar lo escrito</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>El valor se envía una sola vez. No se guarda en esta pantalla ni en ningún registro.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>No introducir</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>No se pudo enviar. Se borró lo escrito. Vuelve a introducirlo.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Retirada</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Respuesta</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} retiró la solicitud: {1}</value></data>

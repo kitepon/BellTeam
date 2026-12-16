@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Σύσταση</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, σύσταση</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Απάντηση με οδηγίες ή σχόλια</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>Εισαγάγετε το μυστικό</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>Εμφάνιση εισαγωγής</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>Η τιμή στέλνεται μόνο μία φορά. Δεν διατηρείται σε αυτή την οθόνη ούτε σε κανένα αρχείο καταγραφής.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>Να μην εισαχθεί</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>Η αποστολή απέτυχε. Η εισαγωγή διαγράφηκε. Εισαγάγετέ την ξανά.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Απόσυρση</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Απάντηση</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>Απόσυρση από {0}: {1}</value></data>

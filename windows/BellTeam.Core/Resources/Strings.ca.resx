@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>S'ha modificat el contingut. Torna'l a revisar.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>{0} ha modificat el contingut abans que responguessis. Torna'l a revisar.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>La teva instrucció: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Secret enviat</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>La teva resposta: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Pendent</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>En espera</value></data>

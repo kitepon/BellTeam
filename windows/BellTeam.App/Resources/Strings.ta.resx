@@ -78,6 +78,11 @@
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>பரிந்துரை</value></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, பரிந்துரை</value></data>
   <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>வழிமுறை அல்லது கருத்துடன் பதிலளி</value></data>
+  <data name="ApprovalsWindow_Secret_Label" xml:space="preserve"><value>ரகசியத்தை உள்ளிடவும்</value></data>
+  <data name="ApprovalsWindow_Secret_Show" xml:space="preserve"><value>உள்ளிட்டதைக் காட்டு</value></data>
+  <data name="ApprovalsWindow_Secret_Hint" xml:space="preserve"><value>மதிப்பு ஒருமுறை மட்டுமே அனுப்பப்படும். இது இந்தத் திரையிலோ எந்தப் பதிவிலோ சேமிக்கப்படாது.</value></data>
+  <data name="ApprovalsWindow_Secret_Decline" xml:space="preserve"><value>உள்ளிட வேண்டாம்</value></data>
+  <data name="ApprovalsWindow_Secret_Failed" xml:space="preserve"><value>அனுப்ப முடியவில்லை. உள்ளிட்டது அழிக்கப்பட்டது. மீண்டும் உள்ளிடவும்.</value></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>திரும்பப் பெறல்</value></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>பதில்</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} திரும்பப் பெற்றார்: {1}</value></data>

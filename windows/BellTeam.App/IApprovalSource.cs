@@ -25,6 +25,8 @@ internal interface IApprovalSource
     /// <summary>version is the version the person saw: a different one on the source is a conflict (the answer is refused with refused:stale_version and the decision is replaced).</summary>
     /// <summary>option, comment and files go in one answer (api.md): any of them, at least one.</summary>
     Task<SendOutcome> AnswerAsync(string decisionId, string? optionId, string? text, long version, IReadOnlyList<string>? attachmentIds);
+    /// <summary>A secret card: the typed value goes once (null = declined) and is kept nowhere; "refused:secret_unsupported" on the peer channel.</summary>
+    Task<SendOutcome> AnswerSecretAsync(string decisionId, string? secret);
     /// <summary>Puts a file on the answer draft: the file with "ok", or the refusal ("refused:too_large", "refused:unsupported_type", ...).</summary>
     Task<(DraftFile? File, SendOutcome Outcome)> UploadDraftAsync(string decisionId, string name, string contentType, byte[] data);
     Task<SendOutcome> DeleteDraftAsync(string decisionId, string attachmentId);

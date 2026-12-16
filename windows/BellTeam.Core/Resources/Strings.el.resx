@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Το περιεχόμενο άλλαξε. Ελέγξτε το ξανά.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>Ο/Η {0} άλλαξε το περιεχόμενο πριν απαντήσετε. Ελέγξτε το ξανά.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Η οδηγία σας: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Το μυστικό στάλθηκε</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Η απάντησή σας: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Εκκρεμεί</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Σε αναμονή</value></data>

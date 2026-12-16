@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Kandungan telah dipinda. Semak sekali lagi.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>Sebelum anda menjawab, {0} telah meminda kandungan. Semak sekali lagi.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Arahan anda: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>Rahsia dihantar</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Jawapan anda: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Menunggu jawapan</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Ditangguh</value></data>

@@ -37,6 +37,7 @@
   <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>ವಿಷಯ ತಿದ್ದುಪಡಿಗೊಂಡಿದೆ. ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.</value></data>
   <data name="Approvals_Amended_1" xml:space="preserve"><value>ನೀವು ಉತ್ತರಿಸುವ ಮೊದಲು {0} ವಿಷಯವನ್ನು ತಿದ್ದಿದ್ದಾರೆ. ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.</value></data>
   <data name="Approvals_AnswerText_1" xml:space="preserve"><value>ನಿಮ್ಮ ಸೂಚನೆ: {0}</value></data>
+  <data name="Approvals_AnswerText_Secret" xml:space="preserve"><value>ರಹಸ್ಯವನ್ನು ಕಳುಹಿಸಲಾಗಿದೆ</value></data>
   <data name="Approvals_AnswerText_2" xml:space="preserve"><value>ನಿಮ್ಮ ಉತ್ತರ: {0}</value></data>
   <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>ಉತ್ತರ ಬಾಕಿ</value></data>
   <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>ತಡೆಹಿಡಿದಿದೆ</value></data>
