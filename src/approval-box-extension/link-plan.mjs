@@ -10,6 +10,10 @@ export const DECISION_LANE = 'approval-box' // the extension is the worker of a 
 // One goal-declared plan per decision (Lattice 0.119.0 retired `todo add`; Snow White 2026-12-05): plan `approval-<id>`, its one task `decide`. Older `approval-box/dec-*` rows still resolve by their stored plan/task.
 export const DECIDE_TASK = 'decide'
 export const planKeyOf = decisionId => `approval-${decisionId.toLowerCase()}`
+// L12 (F10c): an own `approval-k-<id>` plan whose one task ended leaves its phase `main` gate_ready (audit_pending for ever) until it is closed. -> the owner args, or null.
+// The CLI refuses an operation context for a phase command, so this action has no operationId and sits outside the L20 batch (core.mjs link_).
+export const phaseClose = row => (row.state === 'answered' || row.state === 'closed') && !row.attached && !row.phaseClosed && /^approval-k-/u.test(row.plan ?? '')
+  ? ['todo', 'phase', 'close-unaudited', '--plan', row.plan, '--phase', 'main', '--reason', '決裁が解決したため'] : null
 const ended = card => card?.state === 'done' || card?.state === 'retired'
 export const jst = iso => { const t = new Date(Date.parse(iso) + 9 * 3_600_000); return `${t.getUTCMonth() + 1}月${t.getUTCDate()}日 ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}` }
 // The owner-task allowlist reads a value that starts with `--` as a missing value and refuses (documented shortcut there), so free text never starts with dashes.

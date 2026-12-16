@@ -50,7 +50,7 @@ flowchart LR
     F9["F9 Owner-lane telling (2026-11-28)<br/>an Owner-lane task that can start and has no linked request: the Bot that added it is told to file it itself (Owner's language), every 60 min until a request is linked (including answered requests whose tasks are still open);<br/>the module writes no card; a request its first version filed is cancelled (作り直します). Section 5b"]
   end
   subgraph LAT["Lattice module (Flora) — unchanged contract + R3"]
-    LPORT["public port<br/>owner-task: add / start / done / retire / note / find"]
+    LPORT["public port<br/>owner-task: add / start / done / retire / note / find / phase close-unaudited (own approval-k plans only)"]
     LCHART["charts (Snow White's store)"]
   end
   subgraph MSG["BellTeam message delivery (Kiro, execution) — unchanged"]
@@ -104,7 +104,7 @@ flowchart TD
   AI["AI (requester Bot)"] -- "D1 request_decision (existing path, unchanged)" --> ABS[("Approval Box store<br/>(Nayuta; decisions live here only)")]
   ABS -- "D2 decision.created / updated / deleted (SSE)" --> RD["F1 reader"]
   RD -- "D3 decision (read on demand, not stored)" --> LE["F3 link engine"]
-  LE -- "D4 find/create/start/done/retire/note (ids + short Japanese text)" --> LP["Lattice module port → chart"]
+  LE -- "D4 find/create/start/done/retire/note, then close the own plan's phase (ids + short Japanese text)" --> LP["Lattice module port → chart"]
   LE <-- "D5 link rows (ids, state, handled version)" --> LR[("F4 link record<br/>/srv/bellteam/state/approval-box-extension/")]
   OWN["Owner on an app"] -- "D6 answer / hold / 指示" --> AC["F5 app contract"]
   AC -- "D7 answer {option_id?, text?, attachment_ids?, version}, Idempotency-Key" --> WR["F2 answer writer"]
@@ -160,6 +160,7 @@ Trigger source: F1's event stream (`decision.created | updated | deleted`) plus 
 | L9 | a decision from **outside BellTeam** (requester not a BellTeam Bot, or unknown) | **no chart action at all** (no task, no note, no link row). It is still read, listed, counted, answered and held exactly like any other. Shown with the 外部から badge and 「工程表とはつながっていません」 (neutral, not an error) | none |
 | L10 | an external decision whose `session_label` names a BellTeam chart task (L8's form) | treated as L8: attach, drive with L2/L3; shown as a normal linked decision (still with 外部から if its requester is not a BellTeam Bot) | `linked (attached)` |
 | L11 | a link row is `deferred` (L2: the answer came while the task could not start) and the task is now startable (`ready` / `in-progress`: its last open 前工程 or 接続 closed) | re-read the answered decision from Approval Box (the row keeps ids only, never the answer), then do L2's closing steps: `start` unless in progress, `done` with the answer's label and time. An answer that keeps the wait open (hold / free text) never becomes `deferred`. Task already `done` / `retired` or gone: the row is `answered`, nothing is written. Task still not startable: nothing is written, the row stays `deferred` (no repeated note). The trigger is O7 (the F9 scan already reads every chart) and the catch-up after a restart; the answer's delivery to the AI (F8) is independent and was already sent at the answer | `answered` |
+| L12 | a row of the extension's own plan `approval-k-<id>` (not attached) is `answered` or `closed` and `phaseClosed` is not set | after L2/L3 have finished the one task `decide`, the plan's only phase `main` is `gate_ready` (Lattice 0.129.0: every task done or retired), which every sweep reports as `audit_pending` for ever (F10c, audit 2026-12-16: 6 plans stayed open). Run once, **outside the L20 batch**: `todo phase close-unaudited --plan <plan> --phase main --reason 「決裁が解決したため」` (the CLI refuses an operation context for a phase command, so there is no operationId/receipt; the call is idempotent by state). Exit 0, or a CLI refusal (exit non-zero: phase already closed or not `gate_ready`; nothing to retry) sets `phaseClosed` on the row; an unavailable Lattice (no answer) leaves it unset and the next tick retries. Attached tasks and `approval-box/dec-*` tasks are never touched (their phase is not ours) | row `phaseClosed: true` |
 
 **Owner's binding rule (2026-11-15, 「ベルチーム以外の決裁来るはずだ。…非表示にするようなことはするな」)**: Approval Box is a system of its own, so the Owner's list holds decisions from other teams' Bots, terminal seats, Mac-side agents and other products. The extension **never hides one**: visibility does not depend on the link, the requester, or the origin. Origin only changes how a card is drawn (face and name for a BellTeam member; a tool tile and the session name for anyone else) and whether a chart task exists. The only control over the list is the 出どころ filter (すべて / BellTeam / 外部), default すべて, and while it narrows the list a line always says how many are hidden and offers すべてを見る. The menu badge and the summary count **all** pending decisions regardless of the filter.
 
@@ -217,6 +218,8 @@ stateDiagram-v2
   Diverged --> Answered: decision answered
   Diverged --> Closed: decision cancelled
   Answered --> Answered: chart read fails (keep attachment and retry the scan)
+  Answered --> Answered: L12 own approval-k plan's phase closed (phaseClosed), retried while the CLI is unavailable
+  Closed --> Closed: L12 same close after a cancel
   Answered --> [*]: after 30 days, a verified read confirms the attached task ended or disappeared
   Closed --> [*]: row removed after 30 days
   Linked --> Linked: done uncertain, reconcile while the decision stays answered

@@ -116,3 +116,24 @@ test('L20 protocol: operationId and invocationId are a pair; the two read effect
   assert.throws(() => validateApprovalsEffectResult('lattice.ownerTaskReceipt', { projectId: 'lattice', operationId: OP, invocationId: null, outcome: 'applied', receipt: null }))
   validateApprovalsEffectResult('lattice.ownerLinkState', { projectId: 'lattice', plan: 'p', taskId: 't', state: 'absent' })
 })
+
+test('L12 phase close: an answered own approval-k plan has its phase main closed once; no answer from Lattice is retried next tick', async () => {
+  const isClose = ([m, p]) => m === 'lattice.ownerTask' && p.args[1] === 'phase'
+  let outage = true, t = Date.parse('2026-12-16T00:00:00Z')
+  const h = rig({ now: () => t, send: async (params) => { if (params.args[1] === 'phase' && outage) throw new Error('child unavailable'); return null } })
+  await h.tick()
+  assert.equal(h.calls.filter(isClose).length, 0, 'a pending decision keeps its phase open')
+  Object.assign(decision, { status: 'answered', version: 2, answer: { option_id: 'o1', answered_at: '2026-11-15T02:00:00Z', attachments: [] } })
+  try {
+    t += 10 * 60_000; await h.tick() // the periodic catch-up reads the answered decision
+    const [[, first]] = h.calls.filter(isClose)
+    assert.deepEqual(first.args, ['todo', 'phase', 'close-unaudited', '--plan', 'approval-k-l20aaa', '--phase', 'main', '--reason', '決裁が解決したため'])
+    assert.equal(first.operationId, undefined, 'the CLI refuses an operation context for a phase command')
+    assert.equal(h.rows()[0].state, 'answered'); assert.ok(!h.rows()[0].phaseClosed, 'unavailable: retried next tick')
+    outage = false; t += 10 * 60_000
+    await h.tick()
+    assert.equal(h.calls.filter(isClose).length, 2); assert.equal(h.rows()[0].phaseClosed, true)
+    t += 10 * 60_000; await h.tick()
+    assert.equal(h.calls.filter(isClose).length, 2, 'closed once')
+  } finally { Object.assign(decision, { status: 'pending', version: 1 }); delete decision.answer }
+})

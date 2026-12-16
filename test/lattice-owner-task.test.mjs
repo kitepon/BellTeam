@@ -218,3 +218,9 @@ test('real Lattice 0.127.0: an operation replays without a second write, a chang
   assert.equal(changed.result?.status, 'collision')
   assert.equal((await lookup()).invocationId, 'inv-1', 'the original binding stays')
 })
+
+test('F10c: only `todo phase close-unaudited` of phase main on an approval-k decision plan is allowed', () => {
+  const close = (plan, phase = 'main', verb = 'close-unaudited') => ['todo', 'phase', verb, '--plan', plan, '--phase', phase, '--reason', 'r']
+  ownerTaskCheck(close('approval-k-abc'), null, () => false)
+  for (const bad of [close('approval-box'), close('bellteam'), close('approval-k-abc', 'other'), close('approval-k-abc', 'main', 'accept'), [...close('approval-k-abc'), '--message', 'x']]) assert.throws(() => ownerTaskCheck(bad, null, () => false), { code: 'LATTICE_OWNER_TASK_REFUSED' })
+})
