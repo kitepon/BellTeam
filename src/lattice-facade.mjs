@@ -251,12 +251,12 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
       const { default: on, charts } = await reminders.read()
       return { default: on, charts }
     }
-    // processWaits: getter of the members process-waits service (null before it exists); its readModel() rows join the schedules (README L30).
-    if (method === 'schedules.read') return readSchedules(bots, await processWaits()?.readModel())
+    // processWaits: getter of the members process-waits service (null before it exists); its readSchedules() rows join the schedules (README L30).
+    if (method === 'schedules.read') return readSchedules(bots, await processWaits()?.readSchedules())
     if (method === 'processWaits.taskEnded') {
       const service = processWaits()
       if (!service) throw Object.assign(new Error('LATTICE_EFFECT_FAILED'), { code: 'LATTICE_EFFECT_FAILED', status: 503 })
-      return { accepted: [...(await service.taskEnded(params.ids))].filter(id => params.ids.includes(id)) }
+      return { accepted: [...(await service.taskEnded(params.ids)).accepted].filter(id => params.ids.includes(id)) }
     }
     if (method === 'decisions.file' || method === 'decisions.read' || method === 'decisions.cancel') {
       if (!decisions) throw Object.assign(new Error('LATTICE_DECISIONS_UNAVAILABLE'), { code: 'LATTICE_DECISIONS_UNAVAILABLE', status: 503 })
