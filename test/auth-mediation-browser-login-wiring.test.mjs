@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createAuthMediationFacade, createAuthMediationBrowserLogin } from '../src/auth-mediation-facade.mjs'
 
-test('browserLogin sends browserLogin.acquire with item and origin only, and returns the status as is', async () => {
+test('browserLogin sends browserLogin.acquire with item and origin only, and returns the answer as is', async () => {
   const calls = []
   const controller = { request: async (method, params) => { calls.push([method, params]); return { status: 'logged_in' } } }
   const port = createAuthMediationBrowserLogin({ controller })
@@ -14,8 +14,9 @@ test('browserLogin sends browserLogin.acquire with item and origin only, and ret
 test('browserLogin rejects with the child error code', async () => {
   const controller = { request: async () => { throw Object.assign(new Error('x'), { code: 'AUTH_MEDIATION_INVALID' }) } }
   const port = createAuthMediationBrowserLogin({ controller })
-  const quiet = console.error; console.error = () => {}
-  try { await assert.rejects(port.browserLogin({ item: 'i', origin: 'o' }), { code: 'AUTH_MEDIATION_INVALID' }) } finally { console.error = quiet }
+  const logged = []; const quiet = console.error; console.error = line => logged.push(line)
+  try { await assert.rejects(port.browserLogin({ item: 'browser-login google-quolu', origin: 'o' }), { code: 'AUTH_MEDIATION_INVALID' }) } finally { console.error = quiet }
+  assert.deepEqual(JSON.parse(logged[0]), { component: 'auth-mediation', method: 'browserLogin.acquire', code: 'AUTH_MEDIATION_INVALID' })
 })
 
 test('the facade that seats, sockets and the relay receive has no browserLogin', () => {

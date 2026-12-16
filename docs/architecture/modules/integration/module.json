@@ -143,7 +143,7 @@
     },
     {
       "module": "auth-mediation",
-      "port": "browser-login (parent-only: browserLogin.acquire, status only)"
+      "port": "browser-login (parent-only: browserLogin.acquire; the answer carries the login secret to the browser code only)"
     }
   ],
   "source": [
