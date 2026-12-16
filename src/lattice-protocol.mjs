@@ -3,7 +3,7 @@ export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
 export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
 export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState'])
-export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards'])
+export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded'])
 // An Approval Box decision id (README L18-L19).
 export const LATTICE_DECISION_ID = /^K-[A-Z0-9]{4,16}$/u
 export const LATTICE_PROJECT_ID = /^[a-z0-9][a-z0-9-]{0,62}$/u
@@ -77,6 +77,13 @@ export function validateLatticeRequest(method, params, context) {
   }
 }
 
+// Process-wait rows of `schedules.read` and the ids of `processWaits.taskEnded` (README L30).
+const PW_ID = /^pw-[A-Za-z0-9-]{1,100}$/u
+const PW_KEYS = ['source', 'waitState', 'ownerId', 'leaseCount', 'startedAt', 'connect']
+const PW_STATES = ['connecting', 'running', 'needs_decision', 'settling']
+const validProcessWait = item => !PW_KEYS.some(key => key in item) || (item.source === 'process_wait' && PW_ID.test(item.id) && PW_STATES.includes(item.waitState)
+  && sendText(item.ownerId, 128) && Number.isInteger(item.leaseCount) && item.leaseCount >= 1 && sendText(item.startedAt, 64)
+  && latticeObject(item.connect, ['project', 'plan', 'task']) && sendText(item.connect.project, 63) && sendText(item.connect.plan, 128) && sendText(item.connect.task, 128))
 const sendText = (value, max) => str(value) && value.length >= 1 && value.length <= max
 export function validateLatticeEffect(method, params) {
   if (!LATTICE_EFFECTS.includes(method)) throw latticeError('LATTICE_INVALID')
@@ -88,6 +95,7 @@ export function validateLatticeEffect(method, params) {
     : method === 'decisions.read' ? !latticeObject(params, ['decisionId']) || !str(params.decisionId) || !LATTICE_DECISION_ID.test(params.decisionId)
     : method === 'decisions.cancel' ? !latticeObject(params, ['decisionId', 'reason']) || !str(params.decisionId) || !LATTICE_DECISION_ID.test(params.decisionId)
       || !sendText(params.reason, 500)
+    : method === 'processWaits.taskEnded' ? !latticeObject(params, ['ids']) || !Array.isArray(params.ids) || params.ids.length < 1 || params.ids.length > 200 || !params.ids.every(id => str(id) && PW_ID.test(id))
     : method === 'approvals.openCards' ? !latticeObject(params, ['tasks']) || !Array.isArray(params.tasks) || params.tasks.length < 1 || params.tasks.length > 200
       || !params.tasks.every(task => latticeObject(task, ['projectId', 'plan', 'taskId']) && validId(task.projectId) && validRef(task.plan) && validRef(task.taskId))
     : method === 'turns.read' ? !latticeObject(params, ['botIds']) || !Array.isArray(params.botIds) || params.botIds.length < 1 || params.botIds.length > 200
@@ -109,8 +117,10 @@ export function validateLatticeEffectResult(method, value) {
   else if (method === 'reminders.read') need(latticeObject(value, ['default', 'charts']) && typeof value.default === 'boolean' && plain(value.charts)
     && Object.values(value.charts).every(on => typeof on === 'boolean'))
   // Every Bot's schedules (README L28, dead schedule 接続): id, display name, switch and next run; never the command.
-  else if (method === 'schedules.read') need(latticeObject(value, ['schedules']) && list(value.schedules, item => latticeObject(item, ['id', 'name', 'enabled', 'nextRunAt'])
-    && sendText(item.id, 128) && typeof item.name === 'string' && typeof item.enabled === 'boolean' && strOrNull(item.nextRunAt)))
+  // A process-wait row (README L30) carries all six optional keys or none.
+  else if (method === 'schedules.read') need(latticeObject(value, ['schedules']) && list(value.schedules, item => latticeObject(item, ['id', 'name', 'enabled', 'nextRunAt'], PW_KEYS)
+    && sendText(item.id, 128) && typeof item.name === 'string' && typeof item.enabled === 'boolean' && strOrNull(item.nextRunAt) && validProcessWait(item)))
+  else if (method === 'processWaits.taskEnded') need(latticeObject(value, ['accepted']) && list(value.accepted, id => str(id) && PW_ID.test(id)))
   else if (method === 'claude.load') need(latticeObject(value, ['cap', 'claude', 'working'], ['geminiWeb']) && Number.isInteger(value.cap) && value.cap >= 1
     && list(value.claude, id => sendText(id, 128)) && list(value.working, id => sendText(id, 128)) && (value.geminiWeb === undefined || list(value.geminiWeb, id => sendText(id, 128))))
   else if (method === 'approvals.openCards') need(latticeObject(value, ['results']) && plain(value.results) && Object.values(value.results).every(state => ['open', 'deferred', 'none', 'unknown'].includes(state)))

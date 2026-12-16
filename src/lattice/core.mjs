@@ -4,7 +4,7 @@ import { isPlanList, latticeError, latticeRunReads } from '../lattice-protocol.m
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
 import { createNoticeDelivery } from './notices.mjs'
-import { nudgeSweep } from './nudge.mjs'
+import { nudgeSweep, processWaitEntry } from './nudge.mjs'
 import { deadScheduleWaits, orphanCandidates, orphanCards, waitAlertSweep } from './wait-alerts.mjs'
 import { ownerDecisions } from './owner-decisions.mjs'
 import { decisionTask, ownerTaskCheck } from './owner-task.mjs'
@@ -32,7 +32,7 @@ export const FIRST_NUDGE_MS = 180_000
 export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId = 'bot-7b140b27', refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS, firstListWaitMs = FIRST_LIST_WAIT_MS,
   log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }) }) {
   let quiet = 0 // consecutive refresh rounds that returned no change (F22: 2 s -> 10 s -> 30 s while nothing moves)
-  const epoch = randomUUID(), startedAt = now(), memos = new Map(), locks = new Map(), warned = new Map(), promptedAt = new Map(), again = new Map()
+  const epoch = randomUUID(), startedAt = now(), memos = new Map(), locks = new Map(), warned = new Map(), promptedAt = new Map(), again = new Map(), endedSent = new Set()
   // Seat runs on one chart run one at a time, so a code chart's fast-forward and sensor sync never overlap a write.
   const locked = (id, fn) => {
     const next = (locks.get(id) ?? Promise.resolve()).then(fn, fn)
@@ -303,10 +303,13 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       if (now() - startedAt < firstNudgeMs) return empty
       // README L12: charts the generation's deliver ran out of time for; a failed read or send ends this part of the tick, the next tick retries.
       if (notices.hasUnvisited()) try { await rosterReader(effect)(); await notices.deliverUnvisited({ roster, effect, lock: locked }) } catch (error) { log(`lattice-deliver-resume ${error?.code ?? 'FAILED'}`) }
-      if (!projectIds.length) return empty
+      // Process waits (README L30): rows of the body's schedules.read; a failed read or an older body is no rows (unknown is never a decision to make).
+      const pwRows = await effect('schedules.read', {}).then(value => (Array.isArray(value?.schedules) ? value.schedules : []).filter(row => row.source === 'process_wait'), () => [])
+      const waits = pwRows.filter(row => row.waitState === 'needs_decision').map(row => processWaitEntry(row, now()))
+      if (!projectIds.length && !waits.length) return empty
       const { rows } = await listed()
       const ids = projectIds.filter(projectId => rows.has(projectId))
-      if (!ids.length) return empty
+      if (!ids.length && !waits.length) return empty
       const memos = await syncAll(ids, effect, rows, tokensOf(rows))
       const charts = ids.map((projectId, i) => ({ projectId, name: memos[i].content.name, createdBy: memos[i].content.createdBy, cards: memos[i].content.cards,
         auditPending: memos[i].projection?.auditPending ?? [],
@@ -314,9 +317,17 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       const laneOf = laneResolver(roster), live = roster.filter(member => !member.deleting)
       // Just before a send: the chart is read again (K2 token, a CLI read only if it moved). A card or audit_pending phase no longer open, or on a chart whose read failed (its memo is then the last good read), is not prompted.
       const fresh = async entries => {
-        const ids = [...new Set(entries.map(entry => entry.projectId))], now = new Map((await syncAll(ids, effect)).map((memo, i) => [ids[i], memo]))
-        return entries.flatMap(entry => {
-          const memo = now.get(entry.projectId), content = memo.content
+        // A process wait is kept only while its row still needs a decision at the same lease (README L30); the elapsed time is renewed.
+        const rowsNow = entries.some(entry => entry.wait) ? await effect('schedules.read', {}).then(value => value.schedules, () => []) : []
+        const kept = entries.flatMap(entry => {
+          if (!entry.wait) return []
+          const row = rowsNow.find(item => item.id === entry.wait.id)
+          return row?.source === 'process_wait' && row.waitState === 'needs_decision' && row.leaseCount === entry.wait.leaseCount ? [processWaitEntry(row, now())] : []
+        })
+        entries = entries.filter(entry => !entry.wait)
+        const ids = [...new Set(entries.map(entry => entry.projectId))], reread = new Map((await syncAll(ids, effect)).map((memo, i) => [ids[i], memo]))
+        return kept.concat(entries.flatMap(entry => {
+          const memo = reread.get(entry.projectId), content = memo.content
           if (entry.news) return [entry]
           if (entry.auditPhase) {
             const current = content.degraded?.length ? null : (memo.projection?.auditPending ?? [])
@@ -325,9 +336,15 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
           }
           const current = content.degraded?.length ? null : content.cards.find(item => item.id === entry.card.id && (item.state === 'in-progress' || item.state === 'ready'))
           return current ? [{ ...entry, card: current }] : []
-        })
+        }))
       }
-      const out = await nudgeSweep(charts, { laneOf, log, effect, warned, promptedAt, again, fresh, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
+      const out = await nudgeSweep(charts, { waits, laneOf, log, effect, warned, promptedAt, again, fresh, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
+      // Task end of a process wait (README L30, spec R6): the memo already says whether its task is done or retired; no todo show. Unknown (chart not read, card absent) is never ended.
+      for (const id of endedSent) if (!pwRows.some(row => row.id === id)) endedSent.delete(id)
+      const memoOf = new Map(charts.map(chart => [chart.projectId, chart]))
+      const ended = pwRows.filter(row => !endedSent.has(row.id) && memoOf.get(row.connect.project)?.verified
+        && ['done', 'retired'].includes(memoOf.get(row.connect.project).cards.find(card => card.id === `${row.connect.plan}/${row.connect.task}`)?.state)).map(row => row.id)
+      if (ended.length) await effect('processWaits.taskEnded', { ids: ended.slice(0, 200) }).then(value => { for (const id of value.accepted) endedSent.add(id) }, error => log(`lattice-wait-task-ended ${error?.code ?? 'FAILED'}`))
       // Owner-lane filing (L18-L19); a failed record read or write ends this part of the tick, the next tick retries.
       let owner = { filed: 0, routed: 0 }
       try {

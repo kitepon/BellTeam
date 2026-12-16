@@ -46,7 +46,8 @@ export function deadScheduleWaits(waiting, schedules) {
     if (!task) continue
     for (const wait of Array.isArray(row.direct_waits) ? row.direct_waits : []) {
       const id = SCHEDULE_REF.exec(String(wait?.ref))?.[1], found = id && known.get(id)
-      if (!id || (found && !(found.enabled === false && !found.nextRunAt))) continue
+      // A live process wait (README L30) is alive whatever enabled / nextRunAt say.
+      if (!id || (found && (found.source === 'process_wait' || !(found.enabled === false && !found.nextRunAt)))) continue
       out.push({ id: 'sched:' + createHash('sha256').update(row.task_ref + '|' + id).digest('hex').slice(0, 32), kind: 'schedule', task_ref: row.task_ref,
         charts_involved: [task[1]], project: task[1], plan: task[2], task: task[3], schedule_id: id, schedule_name: found ? clean(found.name, 80) : null,
         state: found ? 'disabled, with no next run' : 'missing (deleted)' })
