@@ -49,7 +49,7 @@ export function usageTools(objectSchema) {
     },
     {
       name: 'use_secret',
-      description: '自分が依頼し、利用者が入力済みの秘密の値を使う。BellTeamが自分の席（自分のプロジェクト、env.sh込み）でcommandを起動し、値を標準入力へ渡してEOFを送る。値は引数・結果に出ない。結果は終了コードと出力で、出力に混ざった値は[secret]に伏せる。oneTimeの値はこの1回で消える。シェルを通す時はcommand=/bin/sh、args=["-c","..."]にして値を標準入力から読む。',
+      description: '自分が依頼し、利用者が入力済みの秘密の値を使う。BellTeamが自分の席（自分のプロジェクト、env.sh込み）でcommandを起動し、値を標準入力へ渡してEOFを送る。値は引数・結果に出ない。結果は終了コードと出力で、出力に混ざった値は[secret]に伏せる。oneTimeの値はこの1回で消える。まだ入力されていない依頼はSECRET_REQUEST_PENDINGで断られる（入力を待つ。作り直さない）。取消・使用済みの依頼はSECRET_REQUEST_CLOSED。シェルを通す時はcommand=/bin/sh、args=["-c","..."]にして値を標準入力から読む。',
       inputSchema: objectSchema({
         requestId: { type: 'string', description: '自分が依頼し、入力済みの秘密入力依頼のID。' },
         command: { type: 'string', minLength: 1, description: '起動するプログラム（例: /usr/bin/gh）。PATH上の名前も使える。' },
