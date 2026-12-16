@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-16T01:44:07Z",
-  "expiresAt": "2026-12-23T01:44:07Z",
+  "publishedAt": "2026-12-16T07:24:24Z",
+  "expiresAt": "2026-12-23T07:24:24Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b",
-      "versionId": "e41e9c14d723bb2360954fb79db52e36d70d8cfaa64c6ce8a944bbfe39823d6d",
+      "sourceCommit": "5c90758c496fba84e9eb355118eafad4f84655b3",
+      "versionId": "58087a46b7cc7f8e8912a6e29c913c59b0686ad6160cd71039113fc42cbe125e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004300Z/execution-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-amd64.tar.gz",
-          "bytes": 4086150,
-          "sha256": "e41e9c14d723bb2360954fb79db52e36d70d8cfaa64c6ce8a944bbfe39823d6d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T072213Z/execution-5c90758c496fba84e9eb355118eafad4f84655b3-linux-amd64.tar.gz",
+          "bytes": 4086420,
+          "sha256": "58087a46b7cc7f8e8912a6e29c913c59b0686ad6160cd71039113fc42cbe125e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004300Z/execution-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11077,
-          "sha256": "3ef44fef35282db4c812c5b4bd8c46a003a26a395536e0fb832ed3a5481013a8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T072213Z/execution-5c90758c496fba84e9eb355118eafad4f84655b3-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10940,
+          "sha256": "d592aa3c9b10ef35bdddf241f1339890c285db73898571fb8d037ae3eac10319"
         },
-        "signerCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b"
+        "signerCommit": "5c90758c496fba84e9eb355118eafad4f84655b3"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "共通規範の本文を更新します。秘密の依頼の前に、認証仲介を先に確かめます。"
+        "席の起動に失敗した時の記録に、拒否理由が無い理由を示す項目を加えます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b",
-      "versionId": "5f6eb0bf923c6ec330204733406f60643259a9d63f81eb37b5364351bc6812f9",
+      "sourceCommit": "5c90758c496fba84e9eb355118eafad4f84655b3",
+      "versionId": "21f9796c92da39a41ce995581bb6ca250abc838ad4121d49c36957ddba043ff5",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004300Z/execution-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-arm64.tar.gz",
-          "bytes": 4086150,
-          "sha256": "5f6eb0bf923c6ec330204733406f60643259a9d63f81eb37b5364351bc6812f9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T072213Z/execution-5c90758c496fba84e9eb355118eafad4f84655b3-linux-arm64.tar.gz",
+          "bytes": 4086420,
+          "sha256": "21f9796c92da39a41ce995581bb6ca250abc838ad4121d49c36957ddba043ff5"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T004300Z/execution-cc55a7c536ada6df513ea202d2fe372f2513418b-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10889,
-          "sha256": "2135cef179a9c753fafddd0b08daa06b5320c89cba38bf0c43e4e7aa9b518567"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T072213Z/execution-5c90758c496fba84e9eb355118eafad4f84655b3-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10607,
+          "sha256": "c26fc83b9361557e4f58ec493bdc3b76f403cd1095ab3f264c554233c9de888a"
         },
-        "signerCommit": "cc55a7c536ada6df513ea202d2fe372f2513418b"
+        "signerCommit": "5c90758c496fba84e9eb355118eafad4f84655b3"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "共通規範の本文を更新します。秘密の依頼の前に、認証仲介を先に確かめます。"
+        "席の起動に失敗した時の記録に、拒否理由が無い理由を示す項目を加えます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850",
-      "versionId": "sha256:e7a6e3c521cc1a20a33e23315988fdea8f3ebe62a6894fa73ad36d92b2f0a533",
+      "sourceCommit": "5c90758c496fba84e9eb355118eafad4f84655b3",
+      "versionId": "sha256:3c029a73db8c9ca7d6d573f623835eaea54b911aded742a479bbd8342b4706f0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e7a6e3c521cc1a20a33e23315988fdea8f3ebe62a6894fa73ad36d92b2f0a533"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3c029a73db8c9ca7d6d573f623835eaea54b911aded742a479bbd8342b4706f0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "送信先の Bot が消えた配送で、無用な配送前確認の失敗の記録を出さないようにします。"
+        "席の起動に失敗した配送の記録に、拒否理由が無い理由を示す項目を加えます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9b4ced3e3f97bf61cd22a34f972d6eb6b8bd5850",
-      "versionId": "sha256:e7a6e3c521cc1a20a33e23315988fdea8f3ebe62a6894fa73ad36d92b2f0a533",
+      "sourceCommit": "5c90758c496fba84e9eb355118eafad4f84655b3",
+      "versionId": "sha256:3c029a73db8c9ca7d6d573f623835eaea54b911aded742a479bbd8342b4706f0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e7a6e3c521cc1a20a33e23315988fdea8f3ebe62a6894fa73ad36d92b2f0a533"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3c029a73db8c9ca7d6d573f623835eaea54b911aded742a479bbd8342b4706f0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "送信先の Bot が消えた配送で、無用な配送前確認の失敗の記録を出さないようにします。"
+        "席の起動に失敗した配送の記録に、拒否理由が無い理由を示す項目を加えます。"
       ]
     },
     {
