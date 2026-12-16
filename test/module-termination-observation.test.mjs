@@ -9,6 +9,8 @@ import { ConversationLifetimes } from '../src/conversation-lifetimes.mjs'
 import { moduleTerminationLog } from '../src/module-exchange-diagnostic.mjs'
 // Recovery rereads the adoption file (real fs I/O) before prepare, so one turn is not enough.
 const tick = async () => { for (let i = 0; i < 8; i++) await new Promise(resolve => setImmediate(resolve)) }
+// Under load an attempt can still be in flight when a mock tick fires (the timer re-arms afterwards), so wait on the observable outcome.
+const until = async (condition, what) => { for (let i = 0; i < 5000; i++) { if (condition()) return; await new Promise(resolve => setImmediate(resolve)) } assert.fail(`timed out waiting for ${what}`) }
 
 async function fixture(t, component) {
   const root = await mkdtemp(join(tmpdir(), 'termination-observation-'))
@@ -50,7 +52,8 @@ async function fixture(t, component) {
   // Observation failure must not block the real writer barrier or recovery.
   const sinkFailureKeepsRecovery = async () => {
     t.mock.method(console, 'error', line => { if (String(line).includes('MODULE_CHILD_TERMINATION')) throw Error('sink unavailable') })
-    end(children[1]); await tick(); t.mock.timers.tick(2000); await tick()
+    end(children[1])
+    await until(() => { t.mock.timers.tick(2000); return children.length === 3 && controller.snapshot().available }, 'recovery after sink failure')
     assert.equal(children.length, 3); assert.equal(controller.snapshot().available, true)
   }
   return { controller, admission, children, logs, origins, incoming, reaped, end, stages, rowsValid, sinkFailureKeepsRecovery }
@@ -60,15 +63,15 @@ test('usage termination stages expose actual incoming and reaped waits without s
   const f = await fixture(t, 'usage')
   assert.equal(f.origins[0], 'module_start')
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  f.end(f.children[0]); await tick()
+  f.end(f.children[0]); await until(() => f.stages().length >= 2, 'incoming wait'); await tick()
   assert.equal(f.admission.inspectAdmission().closedBy, 'module_child_exit')
   assert.equal(f.admission.inspectAdmission().ticket, true)
   assert.deepEqual(f.stages(), [['os_closed','completed'], ['incoming','waiting']])
   t.mock.timers.tick(30000); await tick(); assert.equal(f.children.length, 1)
-  f.incoming.resolve(); await tick()
+  f.incoming.resolve(); await until(() => f.stages().length >= 4, 'reaped wait'); await tick()
   assert.deepEqual(f.stages().slice(-2), [['incoming','completed'], ['reaped','waiting']])
   t.mock.timers.tick(30000); await tick(); assert.equal(f.children.length, 1)
-  f.reaped.resolve(); await tick()
+  f.reaped.resolve(); await until(() => { t.mock.timers.tick(1000); return f.children.length === 2 && f.controller.snapshot().available }, 'recovery after reaped')
   assert.deepEqual(f.stages().slice(-2), [['reaped','completed'], ['lost','completed']])
   assert.equal(f.children.length, 2); assert.equal(f.controller.snapshot().available, true)
   assert.deepEqual(f.origins.slice(0,3), ['module_start','module_child_exit','module_recovery'])
@@ -83,14 +86,13 @@ test('conversation termination records exit origin and loss at OS death; pending
   const f = await fixture(t, 'conversation')
   f.children[0].stderr.emit('data', JSON.stringify({ code: 'CONVERSATION_CHILD_EXIT_ORIGIN', origin: 'peer_failure', failureCode: 'CONVERSATION_IPC_INVALID' }) + '\n')
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  f.end(f.children[0]); await tick()
+  f.end(f.children[0]); await until(() => f.stages().length >= 2, 'termination rows'); await tick()
   const cause = f.logs.find(v => v.code === 'MODULE_CHILD_EXIT_ORIGIN')
   assert.equal(cause.childSequence, 1); assert.equal(cause.origin, 'peer_failure')
   assert.equal(cause.failureCode, 'CONVERSATION_IPC_INVALID')
   assert.deepEqual(f.stages(), [['os_closed','completed'], ['lost','completed']])
   assert.equal(f.children.length, 1, 'recovery waits for its backoff timer')
-  t.mock.timers.tick(1000); await tick()
-  assert.equal(f.children.length, 2); assert.equal(f.controller.snapshot().available, true)
+  await until(() => { t.mock.timers.tick(1000); return f.children.length === 2 && f.controller.snapshot().available }, 'conversation recovery')
   f.reaped.reject(Object.assign(Error('late'), { code: 'CONVERSATION_IPC_DISCONNECTED' })); await tick()
   const late = f.logs.filter(v => v.code === 'MODULE_CHILD_TERMINATION').at(-1)
   assert.deepEqual([late.stage, late.event, late.failureCode], ['reaped', 'failed', 'CONVERSATION_IPC_DISCONNECTED'])
