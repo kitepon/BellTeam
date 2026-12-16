@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-16T18:18:41Z",
-  "expiresAt": "2026-12-23T18:18:41Z",
+  "publishedAt": "2026-12-16T22:43:47Z",
+  "expiresAt": "2026-12-23T22:43:47Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc",
-      "versionId": "sha256:b9cdb483034b5ef21d45ac19a2b3ad77144ecd7c83a219b9f2768889df65231d",
+      "sourceCommit": "3cc2982714fae3bfa6ee01e3cfaaa8767861e275",
+      "versionId": "sha256:d9e177b3b753b54ab177c70213c2c6dedb958404eb1e9cc59ad8a4aaa9259ba2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b9cdb483034b5ef21d45ac19a2b3ad77144ecd7c83a219b9f2768889df65231d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d9e177b3b753b54ab177c70213c2c6dedb958404eb1e9cc59ad8a4aaa9259ba2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Owner 席の MCP 橋、予定の自己削除の読み取りと削除要求への removedBy の伝達、gemini-web の席ごとの識別と同意カードの早期失敗、Lattice 0.131.1 を取り込みます。"
+        "gemini-web が送信前から画面にある同意カードを無視するようにし、内蔵ブラウザを単一の owner プロフィールにまとめます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc",
-      "versionId": "sha256:b9cdb483034b5ef21d45ac19a2b3ad77144ecd7c83a219b9f2768889df65231d",
+      "sourceCommit": "3cc2982714fae3bfa6ee01e3cfaaa8767861e275",
+      "versionId": "sha256:d9e177b3b753b54ab177c70213c2c6dedb958404eb1e9cc59ad8a4aaa9259ba2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b9cdb483034b5ef21d45ac19a2b3ad77144ecd7c83a219b9f2768889df65231d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d9e177b3b753b54ab177c70213c2c6dedb958404eb1e9cc59ad8a4aaa9259ba2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Owner 席の MCP 橋、予定の自己削除の読み取りと削除要求への removedBy の伝達、gemini-web の席ごとの識別と同意カードの早期失敗、Lattice 0.131.1 を取り込みます。"
+        "gemini-web が送信前から画面にある同意カードを無視するようにし、内蔵ブラウザを単一の owner プロフィールにまとめます。"
       ]
     },
     {
