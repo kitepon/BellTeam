@@ -31,11 +31,11 @@ async function fixture(t,{busy=false,holding=null}={}){
    c.kill=()=>{reap(c);return true};c.disconnect=()=>reap(c);children.push(c);return c
   },
   createChannel:c=>({ready:Promise.resolve({versionId:c.versionId,protocolVersion:1}),
-   control:async method=>{controls.push(method);if(method==='quiesce'&&holding==='child_quiesce')return held;
-    if(method==='exit')queueMicrotask(()=>reap(c));return {resumed:true,quiesced:true}},
+   control:async method=>{controls.push(method);if(method==='quiesceWriter'&&holding==='child_quiesce')return held;
+    if((method==='exit'||method==='exitWriter'))queueMicrotask(()=>reap(c));return {resumed:true,quiesced:true,writerQuiesced:true,writerClosed:true}},
    request:()=>holding==='parent_drain'?held:Promise.resolve(null),drainIncoming:async()=>{},reaped:async()=>{}}),
  })
- t.after(async()=>{release({quiesced:true});await controller.close();await rm(root,{recursive:true,force:true})})
+ t.after(async()=>{release({quiesced:true,writerQuiesced:true});await controller.close();await rm(root,{recursive:true,force:true})})
  await controller.start()
  return {controller,admission,children,controls,release}
 }
@@ -44,7 +44,7 @@ async function fixture(t,{busy=false,holding=null}={}){
 // a busy or timed-out drain no longer resumes the old child or fails the update, so no drain diagnostic is attached.
 // Conversation has no parent drain (Owner 2026-11-07, "Current conversation lifecycle"): only the live writer is quiesced.
 const replaced=f=>{
- assert.equal(f.controls.includes('quiesce'),true);assert.equal(f.controls.includes('exit'),true)
+ assert.equal(f.controls.includes('quiesceWriter'),true);assert.equal(f.controls.includes('exitWriter')||f.controls.includes('exit'),true) // a writer whose seal timed out is unsealed, so it leaves through plain exit
  assert.equal(f.children.length,2);assert.notEqual(f.children[0].exitCode,null);assert.equal(f.children[1].exitCode,null)
  assert.equal(f.controller.snapshot().available,true);assert.equal(f.controller.snapshot().currentVersionId,'a'.repeat(64))
 }
@@ -68,7 +68,7 @@ for(const stage of ['parent_drain','child_quiesce'])test('held '+stage+' cannot 
  t.mock.timers.tick(60000)
  await replacing;replaced(f)
  let settled=false;request?.then(()=>{settled=true});await Promise.resolve();assert.equal(settled,false)
- f.release({quiesced:true});if(request)await request
+ f.release({quiesced:true,writerQuiesced:true});if(request)await request
 })
 
 test('private drain union remains closed, tolerates missing snapshot, and keeps legacy exchange v1 intact',()=>{

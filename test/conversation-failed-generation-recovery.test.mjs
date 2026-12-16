@@ -44,8 +44,8 @@ for (const mode of ['normal', 'candidate_failure', 'close_without_writer']) test
         control: async method => {
           channel.calls.push(method)
           if (rejectedCandidate && method === 'initialize') throw Object.assign(Error('CONVERSATION_READY_INVALID'), { code: 'CONVERSATION_READY_INVALID' })
-          if (method === 'exit') queueMicrotask(() => endChild(child))
-          return { resumed: true, quiesced: true }
+          if ((method === 'exit' || method === 'exitWriter')) queueMicrotask(() => endChild(child))
+          return { resumed: true, quiesced: true, writerQuiesced: true, writerClosed: true }
         },
         request: async () => null,
         callback: async () => { channel.calls.push('callback'); throw Object.assign(Error('CONVERSATION_CHILD_EXITED'), { code: 'CONVERSATION_CHILD_EXITED' }) },
