@@ -58,12 +58,14 @@ test('L21 waits once only for add and distinguishes refusal from ambiguous compl
   assert.deepEqual(await run(args), { ok: false, reason: 'LATTICE_UNAVAILABLE', outcome: 'not_accepted' })
 })
 
-test('L21 reads and settlement keep the one-argument facade call', async () => {
+test('L21 reads keep the one-argument facade call; every write waits for completion', async () => {
   const calls = []
   const scheduler = new BotScheduler({ lattice: () => ({ run(...input) { calls.push(input); return { exitCode: 0 } } }) })
   for (const args of [['todo', 'show'], ['todo', 'connect', 'condition', 'resolve'], ['todo', 'connect', 'condition', 'remove']]) {
     await scheduler.runLattice(bot.id, connect.project, args)
-    assert.deepEqual(calls.pop(), [{ from: bot.id, projectId: connect.project, args }])
+    const [params, options] = calls.pop()
+    assert.deepEqual(params, { from: bot.id, projectId: connect.project, args })
+    assert.deepEqual(options, args[1] === 'show' ? undefined : { waitForCompletion: true })
   }
 })
 

@@ -189,6 +189,7 @@
     "src/members/process-waits-mcp.mjs",
     "test/process-waits.test.mjs",
     "test/gemini-web-natural-notices.test.mjs",
-    "test/member-docs-batch.test.mjs"
+    "test/member-docs-batch.test.mjs",
+    "test/process-wait-settle-refusal.test.mjs"
   ]
 }
