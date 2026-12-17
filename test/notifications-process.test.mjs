@@ -112,20 +112,33 @@ test('a first start that cannot run returns unavailable at once and keeps recove
  await new Promise(resolve=>setTimeout(resolve,1500))
  assert.ok(children.length>=2,'recovery retried the start by itself')
 },{timeout:5000})
+// The mocked clock only moves when the test ticks it, so a tick before the code under test armed its timer is lost and the awaited promise never settles
+// (2026-12-17 CI hang). Tick only after a timer with the wanted delay exists, and always give the real clock back.
+async function withMockTimeout(t,delays,run){
+ t.mock.timers.enable({apis:['setTimeout']})
+ const mocked=globalThis.setTimeout,armed=[];let wake=null
+ globalThis.setTimeout=(fn,ms,...rest)=>{const handle=mocked(fn,ms,...rest);if(delays(ms)){armed.push(ms);wake?.()}return handle}
+ try{ await run({next:async()=>{const seen=armed.length;while(armed.length===seen)await new Promise(resolve=>{wake=resolve});wake=null}}) }
+ finally{ globalThis.setTimeout=mocked;t.mock.timers.reset() }
+}
 test('quiesced exit has a five-second deadline and reaps the same child',async t=>{
  const {controller,children}=await setup(t,{mode:'hang-exit'})
- await controller.start();t.mock.timers.enable({apis:['setTimeout']})
- const closed=controller.close()
- for(let i=0;i<20;i++) await new Promise(resolve=>setImmediate(resolve))
- t.mock.timers.tick(5001);await closed;t.mock.timers.reset()
+ await controller.start()
+ await withMockTimeout(t,ms=>ms===5000,async timers=>{
+  let settled=false;const closed=controller.close().finally(()=>{settled=true})
+  // Each armed 5000 ms timer (the exit deadline, then the exit request's own) is ticked once, never the 60 s quiesce timer.
+  while(!settled){await Promise.race([timers.next(),closed.catch(()=>{})]);if(!settled)t.mock.timers.tick(5001)}
+  await closed
+ })
  assert.equal(children[0].signalCode,'SIGKILL')
 })
 test('45-second new initialization timeout reaps new child and returns to old version',async t=>{
  const {controller,children}=await setup(t)
- await controller.start();t.mock.timers.enable({apis:['setTimeout']})
- const update=controller.replace(ids.hang),rejected=assert.rejects(update,/NOTIFICATIONS_REPLACE_ROLLED_BACK/)
- while(children.length<2) await new Promise(resolve=>setImmediate(resolve))
- t.mock.timers.tick(45001);await rejected;t.mock.timers.reset()
+ await controller.start()
+ await withMockTimeout(t,ms=>ms>=44000&&ms<=45000,async timers=>{
+  const update=controller.replace(ids.hang),rejected=assert.rejects(update,/NOTIFICATIONS_REPLACE_ROLLED_BACK/)
+  await timers.next();t.mock.timers.tick(45001);await rejected
+ })
  assert.equal(controller.snapshot().available,true);assert.equal(controller.snapshot().currentVersionId,null)
  assert.equal(children[1].signalCode,'SIGKILL')
 })
