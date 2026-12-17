@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-17T00:31:05Z",
-  "expiresAt": "2026-12-24T00:31:05Z",
+  "publishedAt": "2026-12-17T01:43:15Z",
+  "expiresAt": "2026-12-24T01:43:15Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97",
-      "versionId": "sha256:b0c6d885747abd726b28d86ee520258afbfc92eefd4d4ff57b3a47eba660a899",
+      "sourceCommit": "b9fe78abd92e9f1c59e8d0637006df855c589ea0",
+      "versionId": "sha256:6b45c4950d9c411893d9c32a5935423da562d46fca9ca2ee1b846f805007bdfc",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b0c6d885747abd726b28d86ee520258afbfc92eefd4d4ff57b3a47eba660a899"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6b45c4950d9c411893d9c32a5935423da562d46fca9ca2ee1b846f805007bdfc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの Google 自動ログイン（認証仲介との親内部の橋、googleAutoLogin、gemini-web の ensureGoogleLogin）を取り込みます。"
+        "内蔵ブラウザの Google ログインの流れを直します（サインアウトした画面からの再ログイン、画面の移り変わりの待ち、アカウント選択と「別の方法を試す」の扱い）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97",
-      "versionId": "sha256:b0c6d885747abd726b28d86ee520258afbfc92eefd4d4ff57b3a47eba660a899",
+      "sourceCommit": "b9fe78abd92e9f1c59e8d0637006df855c589ea0",
+      "versionId": "sha256:6b45c4950d9c411893d9c32a5935423da562d46fca9ca2ee1b846f805007bdfc",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b0c6d885747abd726b28d86ee520258afbfc92eefd4d4ff57b3a47eba660a899"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6b45c4950d9c411893d9c32a5935423da562d46fca9ca2ee1b846f805007bdfc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの Google 自動ログイン（認証仲介との親内部の橋、googleAutoLogin、gemini-web の ensureGoogleLogin）を取り込みます。"
+        "内蔵ブラウザの Google ログインの流れを直します（サインアウトした画面からの再ログイン、画面の移り変わりの待ち、アカウント選択と「別の方法を試す」の扱い）。"
       ]
     },
     {
