@@ -722,7 +722,8 @@ test('core: run passes the seat id, parses JSON, falls back to stdout, and refus
   assert.deepEqual([text.exitCode, text.result, text.stdout.length, text.stderr], [2, null, 65536, 'bad'])
   const refusal = { schema: 'lattice.cli_error.v2', code: 'DESIGN_MEMO_REQUIRED', detail: { pointer: '/tasks/0/design_memo', next_action: 'lattice plan create --json' } }
   x.cli.out = { exitCode: 1, stdout: '', stderr: JSON.stringify(refusal) }
-  assert.deepEqual((await run(['plan', 'create', '--json'], { a: 1 })).result, refusal, 'a refusal on stderr is the result')
+  const refused = await run(['plan', 'create', '--json'], { a: 1 })
+  assert.deepEqual([refused.result, refused.stderr], [refusal, ''], 'a refusal on stderr is the result, and is not repeated as stderr (C7)')
   x.cli.out = { exitCode: 1, stdout: 'Usage', stderr: JSON.stringify(refusal) }
   assert.deepEqual([(await run(['help'])).result, (await run(['help'])).stdout], [null, 'Usage'], 'stdout text wins over stderr')
   x.cli.out = { exitCode: 0, stdout: 'null', stderr: '' }

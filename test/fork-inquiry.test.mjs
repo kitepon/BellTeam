@@ -48,7 +48,7 @@ test('ask_readonly returns the receipt at once, labels target rows and relays th
 
   assert.equal(notified.length, 1, 'exactly one relay')
   assert.equal(notified[0].bot, asker.id)
-  assert.match(notified[0].text, /「Owner Bot（分身）」からあなたへ次のメッセージが届いています。\n\nX is Y\./)
+  assert.match(notified[0].text, /「Owner Bot（分身）」（bot-owner）からあなたへ次のメッセージが届いています。\n\nX is Y\./)
   assert.equal(turnEnds.length, 0, 'fork turns never trigger turn reports on the main seat')
   const saved = await rows()
   const inquiry = saved.find(row => row.delivery_id === 'id-2' && row.schema === 'bellteam.direct-message.v1')
@@ -135,7 +135,7 @@ test('sendmessage from a fork seat keeps its receipt and labels the record and e
   const { messenger, notified, rows } = await setup(t, async () => ({ delivery: 'running' }))
   const receipt = await messenger.sendmessage({ from: asker.id, target: owner.id, message: 'please', askerSeat: { kind: 'fork', forkId: 'f-asker' } })
   assert.deepEqual([receipt.delivery, receipt.from, receipt.target], ['running', asker.id, owner.id])
-  assert.match(notified[0].text, /「Asker（分身）」からあなたへ/)
+  assert.match(notified[0].text, /「Asker（分身）」（bot-asker）からあなたへ/)
   const row = (await rows()).find(item => item.schema === 'bellteam.direct-message.v1')
   assert.deepEqual(row.from_seat, { kind: 'fork', fork_id: 'f-asker' })
   assert.equal(row.seat, undefined)
@@ -156,7 +156,7 @@ test('a failed relay stays owed and the next fork.sweep relays it once (fork-inq
   assert.deepEqual(await messenger.sweepForkNotices(), { relayed: 1, owed: 0 })
   assert.deepEqual(await messenger.sweepForkNotices(), { relayed: 0, owed: 0 })
   assert.equal(notified.length, 1)
-  assert.match(notified[0].text, /「Owner Bot（分身）」からあなたへ次のメッセージが届いています。\n\nFORK_LATE: asked .+ JST, answered .+ JST, relayed \d+m later\. It shows the target's state at that time, not now\.\n\nA\.$/)
+  assert.match(notified[0].text, /「Owner Bot（分身）」（bot-owner）からあなたへ次のメッセージが届いています。\n\nFORK_LATE: asked .+ JST, answered .+ JST, relayed \d+m later\. It shows the target's state at that time, not now\.\n\nA\.$/)
 })
 
 test('an admission-refused relay leaves no relay row, so a restarted process still owes it and relays it once', async t => {

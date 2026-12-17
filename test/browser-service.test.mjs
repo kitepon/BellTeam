@@ -289,7 +289,7 @@ test('externalモードがchrome-ops-mcp公開ツール契約(tab_open/page_navi
   await callBellTeamTool({ name: 'browser_close', arguments: { sessionId: opened.sessionId }, from: 'bot-nope', registry: bots, browser: () => browser })
 
   assert.deepEqual(mcpLog.slice(-7).map(c => c.name), [
-    'chrome_status', 'tab_open', 'page_navigate', 'page_snapshot', 'page_interact', 'page_screenshot', 'tab_close',
+    'page_navigate', 'page_snapshot', 'page_snapshot', 'page_interact', 'page_snapshot', 'page_screenshot', 'tab_close',
   ])
 })
 

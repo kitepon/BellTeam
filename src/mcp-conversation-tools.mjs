@@ -1,18 +1,47 @@
 import { objectSchema } from './mcp-schema.mjs'
 import { resolveBotImagePath } from './bot-image-path.mjs'
 import { requireRoom, requireRoomMember } from './room-access.mjs'
-import { sendGate as defaultSendGate } from './conversation/send-gate.mjs'
+import { sendGate as defaultSendGate, replyOwed, REPLY_REMINDER } from './conversation/send-gate.mjs'
 import { TimelineIndex } from './timeline-index.mjs'
 
 // F3 (Jiz 2026-12-06): a Bot's context takes a page, never the whole log (100k rows = 57 MB, 0.5 s of the body's loop). Newest first page by default; "before" is a row id.
 const DEFAULT_LIMIT = 100, MAX_LIMIT = 500
 const pageSchema = { limit: { type: 'integer', minimum: 1, maximum: MAX_LIMIT, description: `新しい方から返す件数。既定${DEFAULT_LIMIT}、最大${MAX_LIMIT}` }, before: { type: 'string', minLength: 1, description: 'この行IDより古い行を返す（前のページのitems[0].id）' } }
-function newestPage(index, { limit = DEFAULT_LIMIT, before }) {
+// D2: peer and since are judged on the index nodes (Ref from/target/at, or the already drawn room item): no row body is read for a row that is not returned.
+const filterSchema = { since: { type: 'string', minLength: 1, description: 'この時刻（ISO 8601）以降の行だけを返す' } }
+const peerSchema = { peer: { type: 'string', minLength: 1, description: 'この相手との行だけを返す（Bot名・Bot ID・user。userはオーナーとの行）' } }
+function botRowPeer(index, node, bot) {
+  const key = node.key
+  if (key && typeof key === 'object' && key.schema) return key.schema.includes('interim') ? 'user' : key.from === bot ? key.target : key.from
+  const item = index.value(node)
+  return item?.kind === 'peer' ? item.peer : 'user'
+}
+function roomRowPeer(index, node) {
+  const item = index.value(node)
+  return item?.direction === 'outgoing' ? 'user' : item?.bot?.id ?? item?.botId
+}
+function newestPage(index, { limit = DEFAULT_LIMIT, before, since, peer }, rowPeer) {
   const end = before === undefined ? index.length : Math.max(0, index.indexOfId(before))
-  const start = Math.max(0, end - Math.min(MAX_LIMIT, limit))
-  const items = []
-  for (let i = start; i < end; i++) items.push(index.at(i))
-  return { items, has_more: start > 0 }
+  const cap = Math.min(MAX_LIMIT, limit)
+  if (since === undefined && peer === undefined) {
+    const start = Math.max(0, end - cap)
+    const items = []
+    for (let i = start; i < end; i++) items.push(index.at(i))
+    return { items, has_more: start > 0 }
+  }
+  const floor = since === undefined ? -Infinity : Date.parse(since)
+  if (Number.isNaN(floor)) throw new Error('TOOL_ARGUMENT_INVALID: since')
+  const hits = []
+  let has_more = false
+  // Rows are in time order, so the scan stops at the first row older than since.
+  for (let i = end - 1; i >= 0; i--) {
+    const node = index.nodes[i]
+    if (Date.parse(node.at) < floor) break
+    if (peer !== undefined && rowPeer(index, node) !== peer) continue
+    if (hits.length === cap) { has_more = true; break }
+    hits.push(i)
+  }
+  return { items: hits.reverse().map(i => index.at(i)), has_more }
 }
 
 export const conversationTools = Object.freeze([
@@ -20,7 +49,7 @@ export const conversationTools = Object.freeze([
     name: 'sendmessage',
     description: '指定したBellTeam Botまたはuserへ直接メッセージを送る。user宛てで画像を提示する時は、回答全文と画像ファイルパスを一度に渡す。Bot宛てはAitermへ直ちに渡し、Aitermが実行中なら現在のターンへ差し込む。runningまたはsteeredは受付済みなので再送しない。Bot宛ては二段構えで、各宛先への最初の呼び出しは送らず、スキル assign-owner で宛先が正しいか判定する案内（SENDMESSAGE_OWNER_CHECK_REQUIRED）を返す。判定のあと同じ宛先でもう一度呼ぶと送る（一通ごとに二回）。user宛ては一度で送る。',
     inputSchema: objectSchema({
-      target: { type: 'string', minLength: 1, description: '宛先Botの名前、Bot ID、またはuser' },
+      target: { anyOf: [{ type: 'string', minLength: 1 }, { type: 'array', minItems: 1, items: { type: 'string', minLength: 1 } }], description: '宛先Botの名前、Bot ID、またはuser。同じ内容を複数へ送る時は配列（最初の呼び出しで全員を確認、二回目で全員へ送り、宛先ごとの受付を返す）' },
       message: { type: 'string', minLength: 1, description: '送るメッセージ' },
       image: { type: 'string', minLength: 1, description: '任意の画像ファイルパス。絶対パスか、自分のprojectからの相対パス。画像生成ツールが返した絶対パスはそのまま渡す' },
     }, ['target', 'message']),
@@ -37,7 +66,7 @@ export const conversationTools = Object.freeze([
     name: 'list_messages',
     annotations: { readOnlyHint: true },
     description: '指定したBotのユーザー会話とBot間連絡の履歴を、新しい方から1ページ取得する（既定100件、最大500件）。古い行は before に前のページの先頭の行IDを渡して続けて読む。has_more が true なら、まだ古い行がある。',
-    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, ...pageSchema }, ['botId']),
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, ...peerSchema, ...filterSchema, ...pageSchema }, ['botId']),
   },
   {
     name: 'list_rooms',
@@ -103,7 +132,7 @@ export const conversationTools = Object.freeze([
     name: 'list_room_messages',
     annotations: { readOnlyHint: true },
     description: '所属ルームの会話履歴を、新しい方から1ページ取得する（既定100件、最大500件）。古い行は before に前のページの先頭の行IDを渡して続けて読む。has_more が true なら、まだ古い行がある。',
-    inputSchema: objectSchema({ roomId: { type: 'string', minLength: 1 }, ...pageSchema }, ['roomId']),
+    inputSchema: objectSchema({ roomId: { type: 'string', minLength: 1 }, ...peerSchema, ...filterSchema, ...pageSchema }, ['roomId']),
   },
 ])
 
@@ -115,15 +144,32 @@ const imagePath = (bot, image) => bot?.terminalId && bot?.projectRoot ? image : 
 export async function callConversationTool({ name, args, from, registry, messenger, store, rooms, deliverMessage, deliverForkInquiry, listQueued, sendGate = defaultSendGate }) {
   if (name === 'sendmessage') {
     const { image, ...message } = args
-    const target = args.target === 'user' ? 'user' : resolveBotTarget(registry, args.target)
-    // send-gate.md: the first call to a Bot is not sent; the pair is settled only after the delivery is accepted.
-    const settle = target === 'user' ? null : sendGate.admit(from, registry.get(target), registry.get(from))
-    const receipt = await (deliverMessage ?? (value => messenger.sendmessage(value)))({
-      from, ...message, target,
-      image: image ? { path: await imagePath(registry.get(from), image) } : null,
-    })
-    settle?.()
-    return receipt
+    const many = Array.isArray(args.target)
+    const targets = [...new Set((many ? args.target : [args.target]).map(name => name === 'user' ? 'user' : resolveBotTarget(registry, name)))]
+    // send-gate.md: the first call to a Bot is not sent; the pair is settled only after the delivery is accepted. A2: one reply per inbound DM is exempt (rows of the caller's own timeline, no body read).
+    const bots = targets.filter(id => id !== 'user')
+    let owed = () => false
+    if (bots.length) {
+      const index = store?.timelineView ? await store.timelineView(from) : null
+      if (index) owed = bot => replyOwed(index, from, bot.id)
+    }
+    const settles = new Map(bots.map((id, n) => [id, null]))
+    const admitted = sendGate.admitAll(from, bots.map(id => registry.get(id)), registry.get(from), owed)
+    bots.forEach((id, n) => settles.set(id, admitted[n]))
+    const deliver = deliverMessage ?? (value => messenger.sendmessage(value))
+    const imageInput = image ? { path: await imagePath(registry.get(from), image) } : null
+    const one = async target => {
+      const receipt = await deliver({ from, ...message, target, image: imageInput })
+      const settle = settles.get(target)
+      settle?.()
+      return settle?.exempt ? { ...receipt, owner_check: REPLY_REMINDER(registry.get(from)) } : receipt
+    }
+    if (!many) return one(targets[0])
+    const deliveries = []
+    for (const target of targets) {
+      try { deliveries.push({ target, receipt: await one(target) }) } catch (error) { deliveries.push({ target, error: error.message }) }
+    }
+    return { deliveries }
   }
   if (name === 'ask_readonly') {
     if (args.target === 'user') throw new Error('FORK_TARGET_USER')
@@ -131,7 +177,8 @@ export async function callConversationTool({ name, args, from, registry, messeng
   }
   if (name === 'list_messages') {
     requireBot(registry, args.botId)
-    return newestPage(store.timelineView ? await store.timelineView(args.botId) : new TimelineIndex(await store.timeline(args.botId)), args)
+    const peer = args.peer === undefined || args.peer === 'user' ? args.peer : resolveBotTarget(registry, args.peer)
+    return newestPage(store.timelineView ? await store.timelineView(args.botId) : new TimelineIndex(await store.timeline(args.botId)), { ...args, peer }, (index, node) => botRowPeer(index, node, args.botId))
   }
   if (name === 'list_rooms') {
     await rooms.refresh()
@@ -171,7 +218,8 @@ export async function callConversationTool({ name, args, from, registry, messeng
   if (name === 'list_queued_messages') return listQueued(args.botId)
   if (name === 'list_room_messages') {
     requireRoomMember(rooms, args.roomId, from)
-    return newestPage(rooms.messageView ? await rooms.messageView(args.roomId) : new TimelineIndex(await rooms.messages(args.roomId)), args)
+    const peer = args.peer === undefined || args.peer === 'user' ? args.peer : resolveBotTarget(registry, args.peer)
+    return newestPage(rooms.messageView ? await rooms.messageView(args.roomId) : new TimelineIndex(await rooms.messages(args.roomId)), { ...args, peer }, roomRowPeer)
   }
   throw new Error(`TOOL_NOT_FOUND: ${name}`)
 }

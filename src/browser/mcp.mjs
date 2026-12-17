@@ -70,17 +70,23 @@ export const browserTools = Object.freeze([
   },
 ])
 
+// Default snapshot after open/navigate/interact (README "page"): goes through browser.snapshot, so noSecretCapture still refuses; any failure -> page: null.
+async function withPage(browser, from, result) {
+  const page = await browser.snapshot({ actorKind: 'bot', botId: from, sessionId: result.sessionId }).catch(() => null)
+  return { ...result, page }
+}
+
 export async function callBrowserTool({ name, args, from, browser }) {
   if (!browser) throw Object.assign(new Error('BROWSER_UNAVAILABLE'), { code: 'BROWSER_UNAVAILABLE', status: 503 })
   switch (name) {
     case 'browser_open':
-      return browser.openSession({ actorKind: 'bot', botId: from, url: args.url, profileMode: args.profileMode, engine: args.engine })
+      return withPage(browser, from, await browser.openSession({ actorKind: 'bot', botId: from, url: args.url, profileMode: args.profileMode, engine: args.engine }))
     case 'browser_navigate':
-      return browser.navigate({ actorKind: 'bot', botId: from, sessionId: args.sessionId, url: args.url })
+      return withPage(browser, from, await browser.navigate({ actorKind: 'bot', botId: from, sessionId: args.sessionId, url: args.url }))
     case 'browser_snapshot':
       return browser.snapshot({ actorKind: 'bot', botId: from, sessionId: args.sessionId, maxInteractive: args.maxInteractive, maxText: args.maxText })
     case 'browser_interact':
-      return browser.interact({ actorKind: 'bot', botId: from, ...args })
+      return withPage(browser, from, { sessionId: args.sessionId, ...(await browser.interact({ actorKind: 'bot', botId: from, ...args })) })
     case 'browser_screenshot': {
       const shot = await browser.screenshot({ actorKind: 'bot', botId: from, sessionId: args.sessionId })
       return {

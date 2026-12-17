@@ -432,3 +432,18 @@ baseTest('bug-cause lock through the wrapper for every harness shape: code edit 
     set([]); assert.doesNotMatch(run(h, edit).stdout, /bug-cause-lock/, h + ': unlocked'); assert.doesNotMatch(run(h, sh).stdout, /bug-cause-lock/, h + ': unlocked shell')
   }
 })
+
+baseTest('B13: every failing gate is reported in one deny (none weakened); one reason keeps its exact text', async () => {
+  const { denyAll } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
+  assert.equal(denyAll([null, undefined]), null); assert.equal(denyAll([null, 'a']), 'a'); assert.equal(denyAll(['a', 'b', 'a']), 'a\nb')
+  const proj = join(work, 'bots', 'bot-lock'); mkdirSync(join(work, 'state', 'bug-cause-locks'), { recursive: true })
+  const led = join(work, 'state', 'bug-cause-locks', 'bot-lock.json')
+  const run = (command) => spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', 'claude'], { cwd: plainDir, encoding: 'utf8', input: JSON.stringify({ session_id: 'b13', cwd: plainDir, tool_name: 'Bash', tool_input: { command } }), env: { ...process.env, BELLTEAM_PROJECT: proj, BELLTEAM_RATCHET_BIN: '/nonexistent' } }).stdout
+  const both = 'echo x > /srv/x/src/a.mjs; git push --force origin x'
+  writeFileSync(led, JSON.stringify({ schema: 'bellteam.bug-cause-lock.v1', botId: 'bot-lock', locks: [{ project: 'bellteam', plan: 'pl', task: 'tk' }] }))
+  const both1 = JSON.parse(run(both)).hookSpecificOutput.permissionDecisionReason
+  assert.match(both1, /bug-cause-lock/); assert.match(both1, /no-direct-push-main/)
+  assert.doesNotMatch(JSON.parse(run('git push --force origin x')).hookSpecificOutput.permissionDecisionReason, /bug-cause-lock/) // a single failing gate: unchanged text
+  writeFileSync(led, JSON.stringify({ schema: 'bellteam.bug-cause-lock.v1', botId: 'bot-lock', locks: [] }))
+  assert.doesNotMatch(JSON.parse(run(both)).hookSpecificOutput.permissionDecisionReason, /bug-cause-lock/) // each gate still decides on its own
+})
