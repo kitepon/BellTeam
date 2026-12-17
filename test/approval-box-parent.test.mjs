@@ -32,6 +32,8 @@ test('effects: refusal is told apart, session uses the fixed scope, put/erase ab
   const effects = createApprovalBoxExtensionEffects({ lattice, bots: { listForClient: async () => [{ id: 'b', name: 'B', color: 'x' }] }, credentials })
   await assert.rejects(effects('lattice.ownerTask', { projectId: 'p', args: [] }), { code: 'APPROVALS_EFFECT_REFUSED' })
   assert.deepEqual(await effects('members.list', {}), [{ id: 'b', name: 'B' }])
+  const withHarness = createApprovalBoxExtensionEffects({ lattice, bots: { listForClient: async () => [{ id: 'g', name: 'G', harness: 'gemini-web' }, { id: 'n', name: 'N', harness: 7 }] }, credentials })
+  assert.deepEqual(await withHarness('members.list', {}), [{ id: 'g', name: 'G', harness: 'gemini-web' }, { id: 'n', name: 'N' }])
   assert.deepEqual(await effects('session.get', {}), { value: '{"token":"t"}' })
   assert.deepEqual(seen[0], APPROVAL_BOX_SESSION_SCOPE)
   assert.deepEqual(await effects('session.put', { value: 'v' }), { ok: true })
