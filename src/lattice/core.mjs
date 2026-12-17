@@ -489,6 +489,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     if (effect && !read && result.exitCode === 0 && !(args[0] === 'todo' && args[1] === 'notice')) {
       try { await rosterReader(effect)(); await notices.afterRun(projectId, value, { from: sender, roster, effect }) } catch (error) { log(`lattice-notice ${projectId} ${error?.code ?? 'FAILED'}`) }
     }
-    return { exitCode: result.exitCode, result: value === undefined ? null : value, stdout: value === undefined ? result.stdout.slice(0, STDOUT_KEPT) : null, stderr: result.stderr }
+    // A refusal parsed from stderr is the result; repeating it as raw stderr doubles what the seat reads (tool-efficiency C7).
+    const fromStderr = out === undefined && value !== undefined
+    return { exitCode: result.exitCode, result: value === undefined ? null : value, stdout: value === undefined ? result.stdout.slice(0, STDOUT_KEPT) : null, stderr: fromStderr ? '' : result.stderr }
   }
 }

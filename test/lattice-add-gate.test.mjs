@@ -12,14 +12,15 @@ const registry = new Map([
   ['bot-r', { id: 'bot-r', name: 'R', terminalId: 'mac', projectRoot: '/Users/q/BellTeam/bots/bot-r' }],
 ])
 const setup = (answer = { exitCode: 0, result: {} }, cards = null) => {
-  const runs = []
+  const runs = [], dry = []
   const addGate = createAddGate()
   const lattice = {
     ...(cards !== null && { chart: async projectId => ({ projectId, state: 'verified', cards }) }),
-    run: async params => { if (params.args[1] !== 'show') runs.push(params.args); return typeof answer === 'function' ? answer(params) : answer },
+    // The B1 dry run of a refused first publish is a read: it is kept apart so the gate tests still count real runs.
+    run: async params => { if (params.args.at(-1) === '--dry-run') dry.push(params.args); else if (params.args[1] !== 'show') runs.push(params.args); return typeof answer === 'function' ? answer(params) : answer },
   }
   const call = (args, input, from = 'bot-a', project = 'p') => latticeToolHandlers.lattice({ lattice, from, registry, addGate, args: { project, args, ...(input && { input }) } })
-  return { runs, call }
+  return { runs, dry, call }
 }
 const publish = ['plan', 'backchain', '--json']
 const draft = (...lanes) => ({ schema: 'lattice.plan_draft.v1', steps: lanes.map((lane, i) => ({ before: 't0', task: { task_id: `t${i + 1}`, kind: 'task', lane } })) })
@@ -106,7 +107,7 @@ test('todo start is gated per (caller, project, plan, task), checks assign-owner
 
 test('dry-run, template, non-Bot lanes, incomplete start args, and other commands are not gated', async () => {
   const { runs, call } = setup()
-  await call([...publish, '--dry-run'], draft('bot-b'))
+  await call(['plan', 'backchain', '--dry-run', '--json'], draft('bot-b'))
   await call(['plan', 'create', '--dry-run', '--json'], planInput('bot-b'))
   await call(['plan', 'create', '--template', '--json'])
   await call(['plan', 'revise', '--template', '--plan', 'p1', '--json'])
@@ -301,4 +302,69 @@ test('first aid verifies the named chart even when a local bug has the same ID',
   assert.equal(runs, 0)
   await done(remote)
   assert.equal(runs, 1)
+})
+
+// tool-efficiency t02c
+const dryAnswer = params => params.args.at(-1) === '--dry-run' ? { exitCode: 2, result: { code: 'DESIGN_MEMO_REQUIRED', findings: ['t1 has no design_memo'] } } : { exitCode: 0, result: {} }
+test('B1: the refused first publish carries the dry-run findings; no write, no name; the gate and the second call are unchanged', async () => {
+  const { runs, dry, call } = setup(dryAnswer)
+  const input = draft('bot-b')
+  await assert.rejects(call(publish, input), error => error.code === ADD_CHECK_CODE && /DESIGN_MEMO_REQUIRED/u.test(error.message) && /何も書き込んでいません/u.test(error.message))
+  assert.equal(runs.length, 0)
+  assert.deepEqual(dry, [[...publish, '--dry-run']])
+  await call(publish, input)
+  assert.equal(runs.length, 1)
+  assert.equal(dry.length, 1, 'the second call runs once, with no dry run')
+})
+
+test('B1: a gemini-web caller, a dry-run call and other commands get no dry run; a failed dry run adds nothing', async () => {
+  const web = new Map([['bot-w', { id: 'bot-w', name: 'W', harness: 'gemini-web' }], ['bot-b', registry.get('bot-b')]])
+  const dry = []
+  const lattice = { run: async params => { if (params.args.at(-1) === '--dry-run') { dry.push(params.args); throw new Error('down') } return { exitCode: 0, result: {} } } }
+  const call = (from, args) => latticeToolHandlers.lattice({ lattice, from, registry: web, addGate: createAddGate(), args: { project: 'p', args, input: draft('bot-b') } })
+  await assert.rejects(call('bot-w', publish), { code: ADD_CHECK_CODE })
+  assert.equal(dry.length, 0)
+  await assert.rejects(call('bot-a', ['plan', 'revise', '--json']), { code: ADD_CHECK_CODE })
+  assert.equal(dry.length, 0)
+  await assert.rejects(call('bot-a', ['plan', 'create', '--json']), error => error.code === ADD_CHECK_CODE && !/dry-run/u.test(error.message))
+  assert.equal(dry.length, 1)
+})
+
+test('B2: the first todo start refusal carries the task card; an unreadable memo adds nothing; the second call still starts', async () => {
+  const cards = [{ plan: 'p1', taskId: 't1', title: 'Do it', lane: 'bot-a', kind: 'bug', doneCondition: 'it works', designMemo: 'm'.repeat(2000) }]
+  const { runs, call } = setup({ exitCode: 0, result: {} }, cards)
+  const start = ['todo', 'start', '--plan', 'p1', '--task', 't1']
+  await assert.rejects(call(start), error => error.code === START_CHECK_CODE && /題「Do it」/u.test(error.message) && /種別 bug/u.test(error.message) && /完了条件: it works/u.test(error.message) && !error.message.includes('m'.repeat(1501)))
+  assert.equal(runs.length, 0)
+  await call(start)
+  assert.equal(runs.length, 1)
+  const none = setup({ exitCode: 0, result: {} })
+  await assert.rejects(none.call(start), error => error.code === START_CHECK_CODE && !/着手する工程/u.test(error.message))
+})
+
+test('C6: todo done reads the task once; a task or a recorded cause never reads the chart; a bug is checked against that one card; first aid re-checks the chart; a failed show falls to the chart', async () => {
+  const shows = [], charts = []
+  const make = info => ({ chart: async projectId => { charts.push(projectId); return { projectId, state: 'verified', cards: [{ plan: 'p1', taskId: 't1', kind: 'bug', state: 'in-progress' }, { plan: 'p1', taskId: 'fix', kind: 'bug', state: 'pending' }] } },
+    run: async params => { if (params.args[1] === 'show') { shows.push(1); if (info === 'down') throw new Error('x'); return { exitCode: 0, result: info } } return { exitCode: 0, result: {} } } })
+  const done = (info, message) => latticeToolHandlers.lattice({ lattice: make(info), from: 'bot-a', registry, addGate: createAddGate(), args: { project: 'p', args: ['todo', 'done', '--plan', 'p1', '--task', 't1', '--message', message] } })
+  await done({ task_kind: 'task', has_cause: false }, 'ok')
+  await done({ task_kind: 'bug', has_cause: true }, 'ok')
+  assert.equal(charts.length, 0)
+  await done({ task_kind: 'bug', has_cause: false }, '原因: the input arrives before the state is written')
+  assert.equal(charts.length, 0, 'a stated cause needs only the one card')
+  await assert.rejects(done({ task_kind: 'bug', has_cause: false }, 'fixed it'), { code: DONE_ROOT_CAUSE_CODE })
+  assert.equal(charts.length, 1, 'a refusal is re-checked against the chart (fail-closed)')
+  charts.length = 0
+  await done({ task_kind: 'bug', has_cause: false }, '止血: temporary stopgap / 根治工程: fix')
+  assert.equal(charts.length, 1, 'first aid needs the follow-up card from the chart')
+  charts.length = 0
+  await assert.rejects(done('down', 'fixed it'), { code: DONE_ROOT_CAUSE_CODE })
+  assert.equal(charts.length, 1)
+})
+
+test('C5: the tool description states the process-wait / schedule rule once and keeps every form', () => {
+  const text = latticeTools[0].description
+  assert.equal(text.split('start_process_wait').length - 1, 1)
+  assert.equal(text.split('数分〜数十分で終わる外部の待ち').length - 1, 1)
+  for (const word of ['set_schedule', 'checkAfterMinutes', 'extend_process_wait', 'cancel_process_wait', 'todo retract', 'gh run watch --exit-status', 'command="true"']) assert.ok(text.includes(word), word)
 })
