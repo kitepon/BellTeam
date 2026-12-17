@@ -205,7 +205,8 @@ export class ProcessWaitHost {
 
   async notifyDecision(record) {
     try {
-      await this.messenger.sendmessage({ from: 'scheduler', target: record.ownerId, message: `[BellTeam process wait ${record.id}] 「${record.name}」は期限（${record.checkAfter}）を過ぎてもまだ動いている（経過${elapsed(record, this.now())}秒、延長${record.leaseCount - 1}回）。止めてはいない。続けるなら extend_process_wait、やめるなら cancel_process_wait を呼ぶ。出力の末尾は list_process_waits で見る。` })
+      if (natural(this.registry.get(record.ownerId))) await this.messenger.sendmessage({ from: 'scheduler', target: record.ownerId, message: `「${record.name}」の待ち時間が過ぎたが、処理はまだ動いている（経過${elapsed(record, this.now())}秒、延長${record.leaseCount - 1}回）。止めてはいない。待ち続けるなら待ち時間を延ばし、やめるなら待ちを取り消してほしい。` })
+      else await this.messenger.sendmessage({ from: 'scheduler', target: record.ownerId, message: `[BellTeam process wait ${record.id}] 「${record.name}」は期限（${record.checkAfter}）を過ぎてもまだ動いている（経過${elapsed(record, this.now())}秒、延長${record.leaseCount - 1}回）。止めてはいない。続けるなら extend_process_wait、やめるなら cancel_process_wait を呼ぶ。出力の末尾は list_process_waits で見る。` })
       record.decisionNotified = true
       this.save()
     } catch (error) { this.log(`BellTeam process-wait notice failed: ${error.message}`) }
@@ -228,7 +229,7 @@ export class ProcessWaitHost {
         record.latticeDone = out.ok || (record.settleAction === 'remove' && NEVER_ADDED.test(out.reason ?? ''))
       }
       if (!record.told && this.registry.get(record.ownerId)) {
-        try { await this.messenger.sendmessage({ from: 'scheduler', target: record.ownerId, message: finalNotice(record, this.now()) }); record.told = true }
+        try { await this.messenger.sendmessage({ from: 'scheduler', target: record.ownerId, message: finalNotice(record, this.now(), natural(this.registry.get(record.ownerId))) }); record.told = true }
         catch (error) { this.log(`BellTeam process-wait notice failed: ${error.message}`) }
       } else if (!record.told) record.told = true
       if (record.latticeDone && record.told) this.move(record, 'closed', { endedAt: record.endedAt ?? this.now().toISOString() })
@@ -237,15 +238,18 @@ export class ProcessWaitHost {
   }
 }
 
-function finalNotice(record, now) {
-  const head = `[BellTeam process wait ${record.id}] 「${record.name}」`
+// A gemini-web seat gets pure natural language: no [BellTeam ...] tag, no exit-code or reason-code syntax.
+const natural = bot => bot?.harness === 'gemini-web'
+
+function finalNotice(record, now, plain = false) {
+  const head = `${plain ? '' : `[BellTeam process wait ${record.id}] `}「${record.name}」`
   const facts = `経過${elapsed(record, now)}秒、延長${record.leaseCount - 1}回`
   const connection = record.latticeDone ? '' : '（工程表の接続の更新は再試行中）'
-  if (record.terminalOutcome === 'completed') return `${head}が終了コード0で終わった（${facts}）。\n${record.tail}`
+  if (record.terminalOutcome === 'completed') return `${head}が${plain ? '正常に' : '終了コード0で'}終わった（${facts}）。\n${record.tail}`
   if (record.reason === 'body_restarted') return `${head}は本体の再起動で中断した。再実行はしていない（${facts}）。接続は外す${connection}。`
   if (record.reason === 'global_pause') return `${head}はAI全体停止で中断した。再実行はしていない（${facts}）。`
-  if (record.reason === 'connect_unknown') return `${head}は工程表への接続が確認できず、コマンドを実行しなかった。`
-  return `${head}が失敗した（${record.reason}、${facts}）。\n${record.tail}`
+  if (record.reason === 'connect_unknown') return `${head}は工程表への接続が確認できず、${plain ? '処理を始めなかった' : 'コマンドを実行しなかった'}。`
+  return `${head}が失敗した（${plain ? '' : `${record.reason}、`}${facts}）。\n${record.tail}`
 }
 
 const elapsed = (record, now) => Math.max(0, Math.round(((record.endedAt ? Date.parse(record.endedAt) : now.getTime()) - Date.parse(record.startedAt)) / 1000))

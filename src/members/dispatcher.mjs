@@ -27,6 +27,8 @@ const withoutImages = profile => {
 }
 
 const JOB_TITLE_APPLY_CONCURRENCY = 8
+// Used only when config/common-agents-gemini-web.md is absent (isolated trees): plain language, no CLI.
+const GEMINI_WEB_COMMON_FALLBACK = 'You are a Bot resident in BellTeam. Work through the tools you are given and plain conversation. Every message to you is an ordinary sentence; answer in ordinary sentences.'
 
 export function createMembersDispatcher({ root, effect, projection, diagnostic = async () => {}, applyBudgetMs = 30_000 }) {
   const contexts = new AsyncLocalStorage()
@@ -156,8 +158,13 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     const { schema, ...rest } = request
     return { ...rest, requester, ...view }
   }
-  async function globalBody() {
-    const common = await readFile(new URL('../../config/common-agents.md', import.meta.url), 'utf8')
+  // gemini-web gets pure natural language: its own common template (Behemoth), never the CLI one; the fallback is only for a tree without that file.
+  async function commonFor(harness) {
+    if (harness !== 'gemini-web') return readFile(new URL('../../config/common-agents.md', import.meta.url), 'utf8')
+    try { return await readFile(new URL('../../config/common-agents-gemini-web.md', import.meta.url), 'utf8') } catch (error) { if (error.code !== 'ENOENT') throw error; return GEMINI_WEB_COMMON_FALLBACK }
+  }
+  async function globalBody(harness) {
+    const common = await commonFor(harness)
     return renderGlobalInstructions(await ownerProfile.restore(), await userRules.restore(), common)
   }
   async function writeGlobal() { await call('global.writeInstructions', { body: await globalBody() }) }
@@ -173,8 +180,8 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
   async function composeMember(profile, shortTermMemory) {
     return call('project.composeInstructions', { botId: profile.id, body: renderBotInstructions(profile, shortTermMemory, await titleOf(profile)) })
   }
-  const staticOf = async member => `${await globalBody()}\n\n${member.slice(0, member.lastIndexOf(MEMORY_HEADING))}`
-  const rulesRevision = async botId => rulesHash(await staticOf(await composeMember(await currentBot(botId), '')))
+  const staticOf = async (member, harness) => `${await globalBody(harness)}\n\n${member.slice(0, member.lastIndexOf(MEMORY_HEADING))}`
+  const rulesRevision = async botId => { const profile = await currentBot(botId); return rulesHash(await staticOf(await composeMember(profile, ''), profile.harness)) }
   // Remote seat C1/C6: compose home and project instructions, after any pending docs copy for this cwd.
   async function launchContext({ botId, shortTermMemory, forkCwd, writeStatic }) {
     const profile = await withWorkspace(await currentBot(botId))
@@ -182,7 +189,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       if (profile.harness !== 'gemini-web') throw Object.assign(new Error('BOT_REMOTE_BINDING_MISSING'), { code: 'BOT_REMOTE_BINDING_MISSING', status: 409 })
       // gw10c: a local gemini-web seat has no terminal, so no binding revision, remote note, docs copy or static write; the browser seat gets the layers as one text.
       const member = await composeMember(profile, shortTermMemory.trim())
-      const staticText = await staticOf(member), rules = rulesHash(staticText)
+      const staticText = await staticOf(member, profile.harness), rules = rulesHash(staticText)
       const dynamicText = member.slice(member.lastIndexOf(MEMORY_HEADING))
       return { text: `${staticText}\n\n${dynamicText}`, staticText, dynamicText, revision: rules, rulesRevision: rules }
     }
@@ -192,7 +199,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     const member = await composeMember(profile, shortTermMemory.trim())
     // Static layers 1-4, then the remote note and the short-term memory (job-titles.md, remote seats).
     const at = member.lastIndexOf(MEMORY_HEADING)
-    const staticText = await staticOf(member)
+    const staticText = await staticOf(member, profile.harness)
     const rules = rulesHash(staticText)
     const dynamicText = `${renderRemoteAccessNote(profile, { serverDocs })}${member.slice(at)}`
     const revision = remoteBindingRevision(profile)

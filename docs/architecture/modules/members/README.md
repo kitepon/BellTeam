@@ -38,3 +38,28 @@
 プロフィール/画像/Owner個別規範の公開受付もmembersへ分離した。mcp-tools/http-bot-api/http-application-apiはmembersの登録/呼出を行い、残る実行/記憶/会話の業務は各担当へ委譲する。画像返却などの共通整形、認証・共通エラー・service組立てはintegrationが持つ。
 
 members内部/schema/説明/HTTPの次の変更は、他機能の内部や保存データを編集せず行える。公開契約を変える時は相手と合わせる。初回共有入口の統合、main採用、本番反映と実対象の処理完了は別に確認し、このsource差分は本番反映を含まない。
+
+## gemini-web natural-language branch (Owner 2026-12-17 14:20 JST)
+
+A `harness === 'gemini-web'` seat receives only natural language: no CLI command, no `[BellTeam ...]` tag, no raw shell string, no exit-code syntax. The branch is decided by the recipient Bot's `harness`; every other seat keeps today's text.
+
+```mermaid
+flowchart LR
+  Launch["profile.launchContext {botId}"] --> H{"profile.harness"}
+  H -- gemini-web --> GW["config/common-agents-gemini-web.md (Behemoth); absent -> built-in clean fallback, never the CLI file"]
+  H -- other --> CLI["config/common-agents.md"]
+  GW --> Static["globalBody + job-title + bot layers (same 4-layer order)"]
+  CLI --> Static
+  Sched["scheduler.dispatchBotSchedule / performCommandSchedule / settleConnection / releaseConnection (notifyLane)"] --> R{"recipient.harness"}
+  PW["process-waits.notifyDecision / finalNotice"] --> R
+  R -- gemini-web --> Plain["plain sentence: no tag, no command string, no exit code or reason code"]
+  R -- other --> Tag["[BellTeam schedule id] / [BellTeam process wait id] text, unchanged"]
+```
+
+| Surface | Owner | gemini-web text |
+| --- | --- | --- |
+| Common template | dispatcher `globalBody(harness)` (`launchContext`, `rulesRevision`) | `config/common-agents-gemini-web.md`; `writeGlobal` (terminal/CLI global file) stays on `common-agents.md` |
+| Prompt schedule | scheduler `dispatchBotSchedule` | the prompt alone, no tag |
+| Command schedule result/failure/expiry | scheduler `performCommandSchedule` | "予定「name」が正常に終わった / 失敗した", name only (an unnamed one reads 名前のない予定, never the command) |
+| Connected schedule problem / release | scheduler `settleConnection`, `releaseConnection` via `notifyLane` | decided by the lane Bot that receives it (`notifyLane` takes `natural => text`) |
+| Process wait | process-waits `notifyDecision`, `finalNotice` | same facts (elapsed, extensions, tail), no tag, no exit code, no tool names |
