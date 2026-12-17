@@ -50,9 +50,10 @@ export const IMAGE_NOT_DELIVERED_LINE = '（画像が添付されましたが、
 export const IMAGE_TOO_LARGE_LINE = '（画像が大きさの上限を超えているため、届けられませんでした。）'
 export const withoutImageText = (text, refusal) => `${text}\n\n${refusal === 'too-large' ? IMAGE_TOO_LARGE_LINE : IMAGE_NOT_DELIVERED_LINE}`
 export const plainLine = (value, max) => String(value ?? '').replace(/[\u0000-\u001f\u007f]/gu, ' ').slice(0, max)
-export function sendText(message, files) {
+// paths:false is the Gemini Web seat: the file itself is attached through the port, so the text names it in plain words and never shows a container path (Owner 2026-12-17).
+export function sendText(message, files, { paths = true } = {}) {
   const attached = files.filter(file => file.attachment)
   if (!attached.length) return message
-  const lines = attached.map(({ path, attachment: { name, mime, size } }) => `- ${name}（${mime || '種類不明'}、${size}バイト）: ${path}`)
-  return `${message}\n\n添付ファイル（次のパスで読めます。今回のやりとりのあとで消えます）:\n${lines.join('\n')}`
+  const lines = attached.map(({ path, attachment: { name, mime, size } }) => `- ${name}（${mime || '種類不明'}、${size}バイト）${paths ? `: ${path}` : ''}`)
+  return `${message}\n\n${paths ? '添付ファイル（次のパスで読めます。今回のやりとりのあとで消えます）' : '添付ファイル（このメッセージに添付されています）'}:\n${lines.join('\n')}`
 }
