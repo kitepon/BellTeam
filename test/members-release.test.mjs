@@ -7,7 +7,7 @@ const manifest = () => ({ schema: 'bellteam.members.artifact.v1', component: 'me
   entry: 'payload/src/members-entry.mjs', runtime: { os: process.platform, arch: { x64: 'amd64', arm64: 'arm64' }[process.arch],
     nodeMajor: 26, parentProtocol: 1, stateCompatibility: structuredClone(MEMBERS_STATE_COMPATIBILITY) },
   files: ['payload/src/members-entry.mjs', 'payload/package.json', 'payload/package-lock.json',
-    'payload/config/common-agents.md', 'payload/config/common-agents-gemini-web.md', 'payload/src/members/state-compatibility.mjs']
+    'payload/config/common-agents.md', 'payload/src/members/state-compatibility.mjs']
     .map(path => ({ path, bytes: 1, sha256: 'b'.repeat(64) })) })
 
 test('members signed content must declare the exact six current state formats and fixed instruction assets', () => {
@@ -18,6 +18,12 @@ test('members signed content must declare the exact six current state formats an
     value => { value.entry = 'payload/src/notifications-entry.mjs' }]) {
     const value = manifest(); mutate(value); assert.throws(() => validateMembersReleaseManifest(value))
   }
+})
+
+test('members reader accepts a pre-2026-12-17 manifest without common-agents-gemini-web.md and a new one with it (hot-swapped older release in adoption.json)', () => {
+  const legacy = manifest(); assert.equal(validateMembersReleaseManifest(legacy), legacy)
+  const added = manifest(); added.files.push({ path: 'payload/config/common-agents-gemini-web.md', bytes: 1, sha256: 'c'.repeat(64) })
+  assert.equal(validateMembersReleaseManifest(added), added)
 })
 
 test('members reader rejects arbitrary paths or cancellation before store access', async () => {
