@@ -197,13 +197,14 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       while (pendingList && !controller.signal.aborted) {
         const next = pendingList
         pendingList = undefined
-        for (const { projectId } of next.charts) {
+        // The shared pool (README L6a): serial reads left a cold boot under setup load short of two nonempty charts inside the 30 s list wait. The CLI slots still bound the processes.
+        await pool(next.charts.map(chart => chart.projectId), async projectId => {
           if (controller.signal.aborted) return
           // A newer catalogue can remove a chart or move its source before this read starts.
           const current = pendingList ?? next
           const row = current.rows.get(projectId)
           if (row) await sync(projectId, () => current.rosterBad, row, current.byId, true, controller.signal)
-        }
+        })
       }
     }
     // Let the root response go out before refreshing even a purely in-memory projection.
