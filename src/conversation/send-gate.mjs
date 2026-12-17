@@ -17,13 +17,17 @@ export function ownerSkillPath(bot) {
 export const OWNER_CHECK_CODE = 'SENDMESSAGE_OWNER_CHECK_REQUIRED'
 
 // One line for the receiver of a Bot-sent direct message, between the preface and the body.
-export const receiverLine = bot => `この依頼を受けるべきか、取りかかる前にスキル ${OWNER_SKILL}（${ownerSkillPath(bot)}）で確かめてください。`
+// Gemini Web seats cannot open a container path or run a skill: they get plain words only (Owner 2026-12-17 14:20 JST).
+const isGeminiWeb = bot => bot?.harness === 'gemini-web'
+export const receiverLine = bot => isGeminiWeb(bot)
+  ? 'この依頼を受けるべきか、取りかかる前に、あなたの役割と担当範囲の中の仕事かどうかを確かめてください。範囲の外なら、引き受けずに断ってください。'
+  : `この依頼を受けるべきか、取りかかる前にスキル ${OWNER_SKILL}（${ownerSkillPath(bot)}）で確かめてください。`
 export const RECEIVER_LINE = receiverLine(null)
 
 // bot: the target named in the text; sender: the seat that reads the text, so the path is valid on its host.
 export function ownerCheckRefusal(bot, sender = null) {
   const who = [bot.position, bot.role].filter(Boolean).join(' / ')
-  const error = new Error(`${OWNER_CHECK_CODE}: まだ送っていません。宛先は「${bot.name}」（${who ? `${who}、` : ''}${bot.id}）です。送る前に、スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）で、この依頼を渡す相手が正しいか判定してください。正しければ、同じ宛先でもう一度 sendmessage を呼ぶと送られます。違えば、正しい宛先で呼び直してください（その宛先も、最初の一回はこの確認になります）。`)
+  const error = new Error(`${OWNER_CHECK_CODE}: まだ送っていません。宛先は「${bot.name}」（${who ? `${who}、` : ''}${bot.id}）です。送る前に、${isGeminiWeb(sender) ? '' : `スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）で、`}この依頼を渡す相手が、その役割と担当範囲から見て正しいか判定してください。正しければ、同じ宛先でもう一度 sendmessage を呼ぶと送られます。違えば、正しい宛先で呼び直してください（その宛先も、最初の一回はこの確認になります）。`)
   error.code = OWNER_CHECK_CODE
   return error
 }

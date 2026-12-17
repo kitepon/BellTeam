@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { callConversationTool, conversationTools } from '../src/mcp-conversation-tools.mjs'
 import { directEnvelope } from '../src/messenger.mjs'
-import { createSendGate, OWNER_CHECK_CODE, OWNER_SKILL, OWNER_SKILL_PATH, RECEIVER_LINE, ownerSkillPath } from '../src/conversation/send-gate.mjs'
+import { createSendGate, OWNER_CHECK_CODE, OWNER_SKILL, OWNER_SKILL_PATH, RECEIVER_LINE, ownerCheckRefusal, ownerSkillPath, receiverLine } from '../src/conversation/send-gate.mjs'
 
 const registry = new Map([
   ['bot-a', { id: 'bot-a', name: 'A' }],
@@ -55,6 +55,19 @@ test('the receiver line goes into a Bot request, not into the Owner, scheduler o
   assert.doesNotMatch(directEnvelope(bot, '本文', { answer: true }), /assign-owner/u)
   assert.ok(RECEIVER_LINE.includes(OWNER_SKILL))
   assert.match(conversationTools.find(tool => tool.name === 'sendmessage').description, /assign-owner/u)
+})
+
+test('a gemini-web seat gets plain words: no skill name, no path, no command', () => {
+  const gem = { id: 'bot-g', terminalId: '', harness: 'gemini-web', projectRoot: '/srv/bellteam/bots/bot-g' }
+  const from = { id: 'bot-a', name: 'A', position: '', role: '' }
+  const line = receiverLine(gem)
+  assert.doesNotMatch(line, /assign-owner|SKILL\.md|\/srv\/|sendmessage|lattice/u)
+  assert.equal(directEnvelope(from, '本文', { to: gem }).includes(line), true)
+  assert.equal(receiverLine({ ...gem, harness: 'claude' }).includes(OWNER_SKILL_PATH), true)
+  const message = ownerCheckRefusal({ id: 'bot-b', name: 'B', position: '', role: '' }, gem).message
+  assert.doesNotMatch(message, /assign-owner|SKILL\.md|\/srv\//u)
+  assert.match(message, /^SENDMESSAGE_OWNER_CHECK_REQUIRED/u)
+  assert.match(ownerCheckRefusal({ id: 'bot-b', name: 'B', position: '', role: '' }, from).message, /assign-owner/u)
 })
 
 test('the skill path is the one valid on the seat that reads the text (remote: <workspaceRoot>/shared/tools)', () => {
