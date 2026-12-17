@@ -24,11 +24,18 @@ export const receiverLine = bot => isGeminiWeb(bot)
   ? ''
   : `この依頼を受けるべきか、取りかかる前にスキル ${OWNER_SKILL}（${ownerSkillPath(bot)}）で確かめてください。`
 export const RECEIVER_LINE = receiverLine(null)
+// OptB-fix: a gemini-web receiver gets a short non-imperative reminder after the body instead of a line before it; CLI seats get nothing here.
+export const GEMINI_WEB_TAIL = '（この依頼が自分の担当範囲に入るかを確かめてから取りかかってください。）'
+export const receiverTail = bot => isGeminiWeb(bot) ? GEMINI_WEB_TAIL : ''
 
-// bot: the target named in the text; sender: the seat that reads the text, so the path is valid on its host.
+const describeTarget = bot => {
+  const who = [bot.assignment ?? bot.position, bot.role].filter(Boolean).join(' / ')
+  return `「${bot.name}」（${who ? `${who}、` : ''}${bot.id}）`
+}
+// bot: the target (or an array of targets) named in the text; sender: the seat that reads the text, so the path is valid on its host.
 export function ownerCheckRefusal(bot, sender = null) {
-  const who = [bot.position, bot.role].filter(Boolean).join(' / ')
-  const error = new Error(`${OWNER_CHECK_CODE}: まだ送っていません。宛先は「${bot.name}」（${who ? `${who}、` : ''}${bot.id}）です。送る前に、${isGeminiWeb(sender) ? '' : `スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）で、`}この依頼を渡す相手が、その役割と担当範囲から見て正しいか判定してください。正しければ、同じ宛先でもう一度 sendmessage を呼ぶと送られます。違えば、正しい宛先で呼び直してください（その宛先も、最初の一回はこの確認になります）。`)
+  const list = Array.isArray(bot) ? bot : [bot]
+  const error = new Error(`${OWNER_CHECK_CODE}: まだ送っていません。宛先は${list.map(describeTarget).join('、')}です。送る前に、${isGeminiWeb(sender) ? '' : `スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）で、`}この依頼を渡す相手が、その役割と担当範囲から見て正しいか判定してください。正しければ、同じ宛先でもう一度 sendmessage を呼ぶと送られます。違えば、正しい宛先で呼び直してください（その宛先も、最初の一回はこの確認になります）。`)
   error.code = OWNER_CHECK_CODE
   return error
 }
@@ -37,13 +44,47 @@ export function ownerCheckRefusal(bot, sender = null) {
 export function createSendGate() {
   const armed = new Set()
   return {
-    admit(from, bot, sender = null) {
+    // replyOwed: the target's newest DM to the sender is newer than the sender's last send to it (one exempt reply per inbound DM); the pair is then delivered at once, unarmed.
+    admit(from, bot, sender = null, { replyOwed = false } = {}) {
       const key = `${from}|${bot.id}`
-      if (!armed.has(key)) { armed.add(key); throw ownerCheckRefusal(bot, sender) }
+      if (!armed.has(key)) {
+        if (replyOwed) return Object.assign(() => {}, { exempt: true })
+        armed.add(key); throw ownerCheckRefusal(bot, sender)
+      }
       return () => armed.delete(key)
+    },
+    // B3: arms every unarmed pair of a list and throws one refusal naming them all; returns the settle functions when none was unarmed.
+    admitAll(from, bots, sender = null, owed = () => false) {
+      const unarmed = [], settles = []
+      for (const bot of bots) {
+        try { settles.push(this.admit(from, bot, sender, { replyOwed: owed(bot) })) } catch (error) { if (error.code !== OWNER_CHECK_CODE) throw error; unarmed.push(bot) }
+      }
+      if (unarmed.length) throw ownerCheckRefusal(unarmed, sender)
+      return settles
     },
   }
 }
 
 export const sendGate = createSendGate()
-export const openSendGate = Object.freeze({ admit: () => () => {} })
+export const openSendGate = Object.freeze({ admit: () => () => {}, admitAll: (_from, bots) => bots.map(() => () => {}) })
+
+// A2: the one reply exempt from the first-call check. Scans the caller's rows newest first; the first one between the caller and the target decides (received: owed; sent: not).
+export function replyOwed(index, caller, target) {
+  for (let i = index.length - 1; i >= 0; i--) {
+    const node = index.nodes[i], key = node.key
+    let peer, direction
+    if (key && typeof key === 'object' && key.schema) {
+      if (key.schema.includes('interim')) continue
+      direction = key.from === caller ? 'sent' : 'received'; peer = direction === 'sent' ? key.target : key.from
+      if (direction === 'sent' && key.delivery === 'failed') continue
+    } else {
+      const item = index.value(node)
+      if (item?.kind !== 'peer') continue
+      ;({ direction, peer } = item)
+    }
+    if (peer === target) return direction === 'received'
+  }
+  return false
+}
+
+export const REPLY_REMINDER = sender => `返信として確認なしで送りました。この宛先が、依頼を渡す相手として役割と担当範囲に合っているかは、${isGeminiWeb(sender) ? 'あなたの判断で' : `スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）で`}確かめてください。`
