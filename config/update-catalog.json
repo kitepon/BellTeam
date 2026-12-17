@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-17T07:55:03Z",
-  "expiresAt": "2026-12-24T07:55:03Z",
+  "publishedAt": "2026-12-17T09:39:28Z",
+  "expiresAt": "2026-12-24T09:39:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42",
-      "versionId": "4bdfd36eb2c5af160915273a22ceece228a16c715fccb05dcab9d9d5e860e653",
+      "sourceCommit": "544dcc7a096d9b463748bb7d3033586402f4faef",
+      "versionId": "2871e31af86a238b085c61d50072ed8c8065927437e1c4ba047f468ea317407e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064232Z/conversation-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-amd64.tar.gz",
-          "bytes": 3813601,
-          "sha256": "4bdfd36eb2c5af160915273a22ceece228a16c715fccb05dcab9d9d5e860e653"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T093901Z/conversation-544dcc7a096d9b463748bb7d3033586402f4faef-linux-amd64.tar.gz",
+          "bytes": 3813600,
+          "sha256": "2871e31af86a238b085c61d50072ed8c8065927437e1c4ba047f468ea317407e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064232Z/conversation-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10933,
-          "sha256": "ece32aebc8096cd1d6771b0041764147c11c18f0f36bb49785d22a4cf745113a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T093901Z/conversation-544dcc7a096d9b463748bb7d3033586402f4faef-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10983,
+          "sha256": "a173120b80218ee33e5378cc5cefd58f57911ef5c83117c51cea2e048debf621"
         },
-        "signerCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42"
+        "signerCommit": "544dcc7a096d9b463748bb7d3033586402f4faef"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "送信の判定を、Gemini Web 席の自然文の扱いに合わせます。"
+        "Gemini Web 席への Bot 宛てメッセージから、重ねていた日本語の確認文を省きます。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42",
-      "versionId": "55215116038c5d2b5b06e72cb614b9f06ca1390f350878a907846aa74569be3e",
+      "sourceCommit": "544dcc7a096d9b463748bb7d3033586402f4faef",
+      "versionId": "68b9565e543fcf49276be0a064a29f7b53cfa0d95d5515e52b4b30d62bc39823",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064232Z/conversation-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-arm64.tar.gz",
-          "bytes": 3813597,
-          "sha256": "55215116038c5d2b5b06e72cb614b9f06ca1390f350878a907846aa74569be3e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T093901Z/conversation-544dcc7a096d9b463748bb7d3033586402f4faef-linux-arm64.tar.gz",
+          "bytes": 3813598,
+          "sha256": "68b9565e543fcf49276be0a064a29f7b53cfa0d95d5515e52b4b30d62bc39823"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064232Z/conversation-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11039,
-          "sha256": "887566b55a2fa53bab8c55d3d118bf08946e22647bb561fbb9f0c88a642cb1a4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T093901Z/conversation-544dcc7a096d9b463748bb7d3033586402f4faef-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11042,
+          "sha256": "806b93e80820d1f2768ab39414cd75fd8e2b0d1b5771dc98fb62113296df2b0d"
         },
-        "signerCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42"
+        "signerCommit": "544dcc7a096d9b463748bb7d3033586402f4faef"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "送信の判定を、Gemini Web 席の自然文の扱いに合わせます。"
+        "Gemini Web 席への Bot 宛てメッセージから、重ねていた日本語の確認文を省きます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d4b81f260770adaba0b8e0a2be0f1ea688b83b79",
-      "versionId": "sha256:8916b131eff8b788604061e9df6fa75ff118c0008d66ca1670111ad5100bfc87",
+      "sourceCommit": "544dcc7a096d9b463748bb7d3033586402f4faef",
+      "versionId": "sha256:426d24dce665afb33b4fffcdd3536e0879f4281143c9376b37eae10a5bd4e47d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8916b131eff8b788604061e9df6fa75ff118c0008d66ca1670111ad5100bfc87"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:426d24dce665afb33b4fffcdd3536e0879f4281143c9376b37eae10a5bd4e47d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "古い署名つき会員版が残っていても本体の入れ替えが起動できるよう、会員の読み取りを直します。"
+        "Gemini Web 席へ渡す席の識別を、命令口調ではなく (seatId: …) の注記にします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d4b81f260770adaba0b8e0a2be0f1ea688b83b79",
-      "versionId": "sha256:8916b131eff8b788604061e9df6fa75ff118c0008d66ca1670111ad5100bfc87",
+      "sourceCommit": "544dcc7a096d9b463748bb7d3033586402f4faef",
+      "versionId": "sha256:426d24dce665afb33b4fffcdd3536e0879f4281143c9376b37eae10a5bd4e47d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8916b131eff8b788604061e9df6fa75ff118c0008d66ca1670111ad5100bfc87"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:426d24dce665afb33b4fffcdd3536e0879f4281143c9376b37eae10a5bd4e47d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "古い署名つき会員版が残っていても本体の入れ替えが起動できるよう、会員の読み取りを直します。"
+        "Gemini Web 席へ渡す席の識別を、命令口調ではなく (seatId: …) の注記にします。"
       ]
     },
     {
