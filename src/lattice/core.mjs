@@ -7,6 +7,7 @@ import { createNoticeDelivery } from './notices.mjs'
 import { nudgeSweep, processWaitEntry } from './nudge.mjs'
 import { deadScheduleWaits, orphanCandidates, orphanCards, waitAlertSweep } from './wait-alerts.mjs'
 import { ownerDecisions } from './owner-decisions.mjs'
+import { webSeats } from './web-seats.mjs'
 import { decisionTask, ownerTaskCheck } from './owner-task.mjs'
 import { stopsOf, unblockOutcome } from './blockers.mjs'
 
@@ -358,7 +359,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
         alerts.orphanCards = await orphanCardCheck(effect, charts, laneOf)
         const record = await cli.readWaitAlertRecord()
         if (alerts.deadlocks.length || alerts.brokenWaits.length || alerts.deadSchedules?.length || alerts.orphanCards?.length || Object.keys(record).length) {
-          await waitAlertSweep(alerts, { effect, log, record, webSeats: async () => new Set((await effect('claude.load', {}))?.geminiWeb ?? []), save: () => cli.writeWaitAlertRecord(record),
+          await waitAlertSweep(alerts, { effect, log, record, webSeats: () => webSeats(effect), save: () => cli.writeWaitAlertRecord(record),
             ownerOf: projectId => { const bot = laneOf(rows.get(projectId)?.createdBy); return bot === 'owner' ? null : bot }, fetchChain: async alert => {
               const waits = await cli.waits(alert.charts_involved.find(projectId => rows.has(projectId)) ?? alert.charts_involved[0])
               return ((alert.kind === 'broken' ? waits.broken_waits : waits.deadlocks) ?? []).find(item => item?.id === alert.id) ?? null

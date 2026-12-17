@@ -163,10 +163,11 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
   // Only 'working' proves the Bot is running (script/CI waits included, bellteam-running); unknown or a failed read is prompted.
   const turns = await effect('turns.read', { botIds: [...lanes.keys()] }).then(value => value.turns, () => ({}))
   // Claude cap (README L15, Owner 2026-11-28 rate-limit order): a Claude seat is started only while fewer than `cap` Claude seats work; a failed read means no cap.
-  const read = await effect('claude.load', {}).catch(() => null)
+  let readFailed = false
+  const read = await effect('claude.load', {}).catch(() => { readFailed = true; return null })
   const load = Array.isArray(read?.claude) && Array.isArray(read.working) && read.cap >= 1 ? read : null // an old body or a failed read: no cap
   const claude = new Set(load?.claude ?? [])
-  const geminiWeb = new Set(Array.isArray(read?.geminiWeb) ? read.geminiWeb : []) // an old body sends none: the standard text
+  const geminiWeb = new Set(Array.isArray(read?.geminiWeb) ? read.geminiWeb : []) // an old body sends none: the standard text; a FAILED read is unknown, so every Bot gets plain words (never a command to a web seat)
   let places = load ? load.cap - load.working.length : Infinity
   // Fairest first: the Bot prompted longest ago (never prompted first); the order only matters under the cap.
   const order = [...lanes].sort(([a], [b]) => (promptedAt.get(a) ?? 0) - (promptedAt.get(b) ?? 0))
@@ -185,7 +186,7 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
     // The batch read above is up to a whole tick old (sends run one by one): a card done since then is dropped, or its text renewed, just before the send (Hammering 2026-11-30 15:1x, three prompts for a done task).
     const open = await fresh(entries)
     if (!open.length) { skip(bot, 'no-open'); continue }
-    const message = nudgeMessage(open, geminiWeb.has(bot))
+    const message = nudgeMessage(open, readFailed || geminiWeb.has(bot))
     const value = await effect('messages.send', { from: 'scheduler', target: bot, message })
       .catch(error => ({ delivery: 'error', code: error?.code }))
     if (['running', 'steered', 'queued', 'delivered', 'answered'].includes(value?.delivery)) {

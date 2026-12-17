@@ -45,6 +45,7 @@
     "src/lattice/schedules-read.mjs",
     "src/lattice/bug-lock.mjs",
     "src/lattice/wait-alerts.mjs",
+    "src/lattice/web-seats.mjs",
     "src/lattice-decisions.mjs",
     "src/lattice-protocol.mjs",
     "src/lattice-ipc.mjs",

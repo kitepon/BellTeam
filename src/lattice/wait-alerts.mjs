@@ -1,6 +1,7 @@
 // Deadlock and broken-wait notification (README L28; Owner direction 2026-12-13, Lattice 0.128.0 `wait_alerts` host pull port): the whole chain goes once to the owner of every chart in the cycle; a broken wait goes to the owner of its task's chart.
 // Pure parts (parse, message) and one sweep over injected reads and sends; the child core wires the CLI, the record and the effect.
 import { createHash } from 'node:crypto'
+import { isWeb } from './web-seats.mjs'
 const LIMIT = 4000
 const ID = /^[A-Za-z0-9:_-]{8,128}$/u
 const ACCEPTED = ['running', 'steered', 'queued', 'delivered', 'answered']
@@ -119,8 +120,8 @@ export function waitAlertMessage(deadlock, web = false) {
 // alerts: parseWaitAlerts result; ownerOf(projectId) -> roster Bot id | null; fetchChain(alert) -> the `todo waits` entry (deadlocks[] or, for kind 'broken', broken_waits[]) or null.
 const projectOf = ref => /^[a-z]+:([^/]+)\//u.exec(ref)?.[1]
 // record: {<id>: {to: [Bot ids already told]}}, changed in place; save() persists it. A recipient enters `to` only after an accepted send.
-// webSeats() -> Set of gemini-web Bot ids (README L15 `claude.load.geminiWeb`); read once, only when a message is built; a failed read means the standard text.
-export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, record, save, log, webSeats = async () => new Set() }) {
+// webSeats() -> {ids, unknown} (web-seats.mjs, README L15 `claude.load.geminiWeb`); read once, only when a message is built; a failed read is unknown: plain words for everyone.
+export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, record, save, log, webSeats = async () => ({ ids: new Set(), unknown: false }) }) {
   let web = null
   const list = [...(alerts.deadSchedules ?? []), ...(alerts.orphanCards ?? []), ...alerts.deadlocks.map(alert => ({ ...alert, kind: 'deadlock' })), ...alerts.brokenWaits.map(alert => ({ ...alert, kind: 'broken', charts_involved: [projectOf(alert.task_ref)].filter(Boolean) }))]
   const current = new Set(list.map(alert => alert.id)), told = []
@@ -138,8 +139,8 @@ export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, reco
     if (!chain) { log(tag + ' chain-gone'); continue }
     const build = (alert.kind === 'orphan' ? orphanCardMessage : alert.kind === 'schedule' ? scheduleWaitMessage : alert.kind === 'broken' ? brokenWaitMessage : waitAlertMessage)
     for (const target of open) {
-      web ??= await webSeats().catch(() => new Set())
-      const message = build({ ...chain, id: alert.id }, web.has(target))
+      web ??= await webSeats().catch(() => ({ ids: new Set(), unknown: true }))
+      const message = build({ ...chain, id: alert.id }, isWeb(web, target))
       const value = await effect('messages.send', { from: 'scheduler', target, message }).catch(error => ({ delivery: 'error', code: error?.code }))
       if (ACCEPTED.includes(value?.delivery)) {
         seen.add(target); record[alert.id] = { to: [...seen] }; dirty = true; told.push(target)

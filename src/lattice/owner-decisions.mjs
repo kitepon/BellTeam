@@ -1,6 +1,7 @@
 // Owner-lane hand-over (README L18-L19; Owner 2026-11-12: 「決裁箱連発すんなよ。決裁箱に出した記録もつけてスクリプトで判断しろ。」):
 // an Owner-lane task that is in progress or can start is handed once to the chart's creator Bot, which files the one Approval Box request.
 // Owner 2026-11-14 (bug): a script cannot write a card the Owner understands from English chart rows, so Lattice files none itself.
+import { isWeb, webSeats } from './web-seats.mjs'
 const SENT = ['running', 'steered', 'queued', 'delivered', 'answered']
 export const OPTIONS = Object.freeze([{ id: 'done', label: '済んだ' }, { id: 'not-yet', label: 'まだ（理由を書く）' }])
 // The cancel reason the Owner reads, per card state that ends the task (README L19).
@@ -12,8 +13,10 @@ const keyOf = (projectId, card) => `${projectId}/${card.plan}/${card.taskId}`
 // Only a refusal of one request lets the tick go on; anything else (unavailable, an old body) ends this tick's filing (README L18, Molly review).
 const goesOn = error => error?.code === 'LATTICE_DECISIONS_REFUSED'
 
-function askMessage(chart, card) {
+function askMessage(chart, card, web = false) {
   const where = `${card.plan}/${card.taskId} 「${card.title}」 on your chart ${chart.projectId} (lattice tool, project ${chart.projectId})`
+  // A gemini-web seat has no request_decision and is sent no command: it tells the Owner in its reply and records the answer in words.
+  if (web) return `Lattice: the Owner-lane task ${where} needs the Owner.\nYou created this chart: tell the Owner in your reply, in plain Japanese, what he is to decide and why it has to be him. When he has answered, record it with the lattice tool: start the task if it is not in progress, then either mark it done with his answer or add a note with his answer, according to what he said.`
   return `Lattice: the Owner-lane task ${where} needs the Owner. Lattice does not file Approval Box requests itself (the Owner could not read the cards it made).\n`
     + `You created this chart, so make sure exactly ONE Approval Box request exists for this decision: if you or the Bot that added this task already filed one, file nothing; otherwise file it yourself with request_decision.\n`
     + `Set its session_label to \`Lattice ${chart.projectId} ${card.plan}/${card.taskId}\`, so the answer that reaches you names this task.\n`
@@ -22,14 +25,15 @@ function askMessage(chart, card) {
     + `If the task is retired or done before he answers, cancel_decision your request.`
 }
 
-function answerMessage(chart, item, answer) {
+function answerMessage(chart, item, answer, web = false) {
   const option = OPTIONS.find(entry => entry.id === answer?.optionId)
   return `Lattice: the Owner answered the Approval Box request for an Owner-lane task on your chart ${chart.projectId}`
     + ` (lattice tool, project ${chart.projectId}): ${item.plan}/${item.taskId} 「${item.title}」.\n`
     + `Answer: ${option ? option.label : answer?.optionId ?? '(no option)'}${answer?.text ? ` / ${answer.text}` : ''}\n`
     // Lattice refuses `todo done` on a task never started, and an Owner task usually is (README L19).
-    + `You created this chart, so record it: if it is done, \`lattice todo start --plan ${item.plan} --task ${item.taskId}\` (skip if it is already in progress), then \`lattice todo done --plan ${item.plan} --task ${item.taskId} --message "<the Owner's answer>"\`;`
-    + ` otherwise \`lattice todo note --plan ${item.plan} --task ${item.taskId} --message "<the Owner's answer>"\`.`
+    + (web ? `You created this chart, so record it with the lattice tool: if it is done, start task ${item.plan}/${item.taskId} (skip if it is already in progress) and then mark it done with the Owner's answer; otherwise add a note with the Owner's answer to that task.`
+      : `You created this chart, so record it: if it is done, \`lattice todo start --plan ${item.plan} --task ${item.taskId}\` (skip if it is already in progress), then \`lattice todo done --plan ${item.plan} --task ${item.taskId} --message "<the Owner's answer>"\`;`
+      + ` otherwise \`lattice todo note --plan ${item.plan} --task ${item.taskId} --message "<the Owner's answer>"\`.`)
 }
 
 // charts: [{projectId, name, createdBy, cards}]; names: Map botId -> name; bots: Set of roster Bot ids;
@@ -37,6 +41,8 @@ function answerMessage(chart, item, answer) {
 export async function ownerDecisions(charts, { laneOf, names, bots, records, effect, log }) {
   const out = { filed: 0, routed: 0 }
   const record = await records.read()
+  let seats
+  const webFor = async id => isWeb(seats ??= await webSeats(effect), id)
   const byId = new Map(charts.map(chart => [chart.projectId, chart]))
   const cards = new Map(charts.flatMap(chart => chart.cards.map(card => [keyOf(chart.projectId, card), card])))
   for (const [key, item] of Object.entries(record)) {
@@ -83,7 +89,7 @@ export async function ownerDecisions(charts, { laneOf, names, bots, records, eff
     }
     if (value.status !== 'answered') continue
     if (!creator || !bots.has(creator)) { log(`lattice-owner-route ${item.projectId} no-creator`); continue }
-    const sent = await effect('messages.send', { from: 'scheduler', target: creator, message: answerMessage(chart, item, value.answer) }).catch(() => null)
+    const sent = await effect('messages.send', { from: 'scheduler', target: creator, message: answerMessage(chart, item, value.answer, await webFor(creator)) }).catch(() => null)
     if (!SENT.includes(sent?.delivery)) { log(`lattice-owner-route ${item.projectId} not accepted`); continue }
     record[key] = { ...item, status: 'routed' }
     await records.write(record)
@@ -95,7 +101,7 @@ export async function ownerDecisions(charts, { laneOf, names, bots, records, eff
     // shortcut: at most once per task, even after the answer; a reopened Owner task is not handed over again. Upgrade if the Owner asks for it.
     if (record[key]) continue
     if (!bots.has(chart.createdBy)) { log(`lattice-owner-ask ${chart.projectId} no-creator`); continue }
-    const sent = await effect('messages.send', { from: 'scheduler', target: chart.createdBy, message: askMessage(chart, card) }).catch(() => null)
+    const sent = await effect('messages.send', { from: 'scheduler', target: chart.createdBy, message: askMessage(chart, card, await webFor(chart.createdBy)) }).catch(() => null)
     if (!SENT.includes(sent?.delivery)) { log(`lattice-owner-ask ${key} not accepted`); continue }
     record[key] = { projectId: chart.projectId, plan: card.plan, taskId: card.taskId, title: card.title, status: 'asked', askedAt: new Date().toISOString() }
     await records.write(record)
