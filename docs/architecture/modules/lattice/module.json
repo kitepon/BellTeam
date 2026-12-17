@@ -65,6 +65,7 @@
     "test/lattice-reminders.test.mjs",
     "test/lattice-bug-lock.test.mjs",
     "test/lattice-wait-alerts.test.mjs",
+    "test/lattice-gemini-web-natural.test.mjs",
     "test/lattice-process-wait.test.mjs",
     "test/lattice.test.mjs"
   ]

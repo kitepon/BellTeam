@@ -10,6 +10,8 @@ export const ADD_CHECK_CODE = 'TODO_ADD_OWNER_CHECK_REQUIRED'
 export const START_CHECK_CODE = 'TODO_START_OWNER_CHECK_REQUIRED'
 export const DONE_ROOT_CAUSE_CODE = 'TODO_DONE_ROOT_CAUSE_REQUIRED'
 export const TASK_KIND_CODE = 'TASK_KIND_REQUIRED'
+// Owner 2026-12-17 14:20 JST: a gemini-web seat is sent no command, flag, JSON arg array or local file path, only plain words (README "Gemini Web: natural language only").
+export const isGeminiWeb = bot => bot?.harness === 'gemini-web'
 
 // Tasks of a plan create/revise/backchain call (--dry-run included, not --template/--help) whose `kind` is not "task" | "bug"; [] for any other command.
 export function missingTaskKinds(args, input) {
@@ -23,8 +25,9 @@ export function missingTaskKinds(args, input) {
   return tasks.filter(([, task]) => !['task', 'bug'].includes(task?.kind)).map(([path, task]) => task?.task_id ? `${path} (${task.task_id})` : path)
 }
 
-export function taskKindRefusal(paths) {
-  const error = new Error(`${TASK_KIND_CODE}: まだ計画・工程を書き込んでいません。次の工程に kind がありません: ${paths.join('、')}。すべての工程に kind: "task"（通常）か kind: "bug"（バグ・障害・差し戻し・脆弱性の修正）を明示して呼び直してください。省略時の既定値はありません。`)
+export function taskKindRefusal(paths, web = false) {
+  const error = new Error(web ? `${TASK_KIND_CODE}: まだ計画・工程を書き込んでいません。次の工程に種別がありません: ${paths.join('、')}。すべての工程に、通常の工程か、バグ・障害・差し戻し・脆弱性の修正かの種別を明示して、もう一度書き込んでください。省略時の既定値はありません。`
+    : `${TASK_KIND_CODE}: まだ計画・工程を書き込んでいません。次の工程に kind がありません: ${paths.join('、')}。すべての工程に kind: "task"（通常）か kind: "bug"（バグ・障害・差し戻し・脆弱性の修正）を明示して呼び直してください。省略時の既定値はありません。`)
   error.code = TASK_KIND_CODE
   return error
 }
@@ -35,20 +38,25 @@ export function addCheckRefusal(bots, sender = null) {
     const who = [bot.jobTitle?.name, bot.assignment ?? bot.position, bot.role].filter(Boolean).join(' / ')
     return `「${bot.name}」（${who ? `${who}、` : ''}${bot.id}）`
   }).join('、')
-  const error = new Error(`${ADD_CHECK_CODE}: まだ計画・工程を書き込んでいません。担当に指定されているのは ${names} です。書き込む前に、スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs で、各工程が触るファイルや入口を持っているのが、その担当か判定してください。正しければ、同じ入力でもう一度呼ぶと書き込まれます。違えば、正しい担当の lane に直して呼び直してください（その担当も、最初の一回はこの確認になります）。`)
+  const error = new Error(isGeminiWeb(sender) ? `${ADD_CHECK_CODE}: まだ計画・工程を書き込んでいません。担当に指定されているのは ${names} です。書き込む前に、各工程が触るファイルや入口を持っているのが、その担当の役割と合っているか確かめてください。正しければ、同じ内容でもう一度書き込みを頼むと書き込まれます。違えば、正しい担当の lane に直して頼み直してください（その担当も、最初の一回はこの確認になります）。`
+    : `${ADD_CHECK_CODE}: まだ計画・工程を書き込んでいません。担当に指定されているのは ${names} です。書き込む前に、スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs で、各工程が触るファイルや入口を持っているのが、その担当か判定してください。正しければ、同じ入力でもう一度呼ぶと書き込まれます。違えば、正しい担当の lane に直して呼び直してください（その担当も、最初の一回はこの確認になります）。`)
   error.code = ADD_CHECK_CODE
   return error
 }
 
 export function startCheckRefusal({ projectId, plan, task }, sender = null) {
-  const error = new Error(`${START_CHECK_CODE}: まだ着手していません（${projectId}/${plan}/${task}）。取りかかる前に、スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs でこの工程が自分の担当範囲か判定し、対象範囲の設計図（機能図・データフロー図・状態遷移図）が存在し前工程の変更まで反映されているか確認してください（共通規範 SECTION diagrams）。バグ・障害修正はコードを触る前に上流の発生原因を一次根拠で特定してください（原因不明の絆創膏修正は禁止、完了時に原因または緊急止血＋未完の根治工程の指定が必要です：RULE completion.root-cause）。自分の担当範囲で設計図も揃っていれば、同じ引数でもう一度 todo start を呼ぶと着手されます。自分の担当外、または設計図の未整備・更新漏れがある場合は、着手せずに統括または起票者へ差し戻してください。`)
+  const web = isGeminiWeb(sender)
+  const error = new Error(`${START_CHECK_CODE}: まだ着手していません（${projectId}/${plan}/${task}）。取りかかる前に、${web ? 'この工程が自分の担当範囲か、担当の役割と照らして確かめ' : `スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs でこの工程が自分の担当範囲か判定し`}、対象範囲の設計図（機能図・データフロー図・状態遷移図）が存在し前工程の変更まで反映されているか確認してください（共通規範 SECTION diagrams）。バグ・障害修正はコードを触る前に上流の発生原因を一次根拠で特定してください（原因不明の絆創膏修正は禁止、完了時に原因または緊急止血＋未完の根治工程の指定が必要です：RULE completion.root-cause）。自分の担当範囲で設計図も揃っていれば、${web ? '同じ工程でもう一度着手を頼むと着手されます。' : '同じ引数でもう一度 todo start を呼ぶと着手されます。'}自分の担当外、または設計図の未整備・更新漏れがある場合は、着手せずに統括または起票者へ差し戻してください。`)
   error.code = START_CHECK_CODE
   return error
 }
 
-export function doneRootCauseRefusal({ projectId, plan, task }, detail = null) {
+export function doneRootCauseRefusal({ projectId, plan, task }, detail = null, web = false) {
   const why = detail ? `（${detail}）` : ''
-  const error = new Error(
+  const error = new Error(web ? `${DONE_ROOT_CAUSE_CODE}: バグ・障害修正の工程（${projectId}/${plan}/${task}）を原因特定の一次根拠なしで完了することはできません${why}。` +
+    '原因不明のまま症状だけ消す絆創膏修正（null/例外の握り潰し、無根拠な fallback・リトライ・timeout 延長、事後掃除のみ）は禁止です（共通規範 RULE completion.root-cause）。' +
+    '①根治した場合: どの入力・順序・状態遷移で前提が壊れたかの一次根拠を特定し、完了のメッセージに「原因: <発生メカニズムと一次根拠> / 修正: <PR・検証結果>」を含めて、もう一度完了を頼んでください（「原因: 不明」は不可）。' +
+    '②本番停止・データ/金銭毀損・セキュリティ緊急時で止血のみ先行した場合: 先に、未完の根治工程（バグ種別、原因特定と止血コード撤去）を計画へ足した上で、完了のメッセージに「止血: <暫定措置> / 根治工程: <plan/task>」を明記して頼んでください。' :
     `${DONE_ROOT_CAUSE_CODE}: バグ・障害修正工程（${projectId}/${plan}/${task}, kind: "bug"）を原因特定の一次根拠なしで完了することはできません${why}。` +
     '原因不明のまま症状だけ消す絆創膏修正（null/例外の握り潰し、無根拠な fallback・リトライ・timeout 延長、事後掃除のみ）は禁止です（共通規範 RULE completion.root-cause）。' +
     '①根治した場合: どの入力・順序・状態遷移で前提が壊れたかの一次根拠を特定し、--message に「原因: <発生メカニズムと一次根拠> / 修正: <PR・検証結果>」（または cause: ...）を含めて再度 todo done を呼んでください（「原因: 不明」は不可）。' +
@@ -139,7 +147,8 @@ const TRAILING_FIELD = /\s*(?:\/|、|。)\s*(?:修正|対応|検証|証跡|根�
 const PLACEHOLDER_CAUSE = /^(?:不明|未特定|未判明|調査中|未調査|様子見|暫定|止血|対症療法|絆創膏|再現せず|(?:なし|特になし|unknown|unclear|unconfirmed|undetermined|tbd|todo|n\/a|none|first[\s_-]*aid|mitigation|band[\s_-]*aid|workaround)(?:[\s、。.,/;:：)-]|$))/iu
 const UNKNOWN_CAUSE_ADMISSION = /(?:原因(?:は|が|も)?(?:不明|未特定|未判明|わから|分から)|cause\s+is\s+(?:unknown|unclear)|root\s+cause\s+(?:is\s+)?(?:unknown|unclear|unconfirmed|not\s+found))/iu
 
-export async function assertBugFixDone(target, readCards) {
+export async function assertBugFixDone(target, readCards, web = false) {
+  const refuse = (detail) => doneRootCauseRefusal(target, detail, web)
   const cards = await readCards(target.projectId)
   const card = cards.find(item => item.plan === target.plan && item.taskId === target.task)
   if (!card) throw latticeError('LATTICE_UNAVAILABLE', 503)
@@ -149,29 +158,29 @@ export async function assertBugFixDone(target, readCards) {
   const mitMatch = msg.match(MITIGATION_CLAUSE)
   if (mitMatch) {
     const mitigationText = mitMatch[1].replace(TRAILING_FIELD, '').trim()
-    if (mitigationText.length < 4) throw doneRootCauseRefusal(target, '止血内容の記載が不足しています')
+    if (mitigationText.length < 4) throw refuse('止血内容の記載が不足しています')
     const followMatch = msg.match(FOLLOWUP_CLAUSE)
-    if (!followMatch) throw doneRootCauseRefusal(target, '止血のみで完了する場合は未完の「根治工程: <plan/task>」（followup: <plan/task>）の指定が必須です')
+    if (!followMatch) throw refuse('止血のみで完了する場合は未完の「根治工程: <plan/task>」（followup: <plan/task>）の指定が必須です')
     const parts = followMatch[1].split('/')
     const ref = parts.length === 1 ? { projectId: target.projectId, plan: target.plan, task: parts[0] }
       : parts.length === 2 ? { projectId: target.projectId, plan: parts[0], task: parts[1] }
         : { projectId: parts[0], plan: parts[1], task: parts[2] }
     if (ref.projectId === target.projectId && ref.plan === target.plan && ref.task === target.task)
-      throw doneRootCauseRefusal(target, `止血の後続根治工程に自分自身（${target.plan}/${target.task}）は指定できません`)
+      throw refuse(`止血の後続根治工程に自分自身（${target.plan}/${target.task}）は指定できません`)
     const followCards = ref.projectId === target.projectId ? cards : await readCards(ref.projectId)
     const followCard = followCards.find(item => item.plan === ref.plan && item.taskId === ref.task)
     if (!isBugFixTask(followCard) || !['pending', 'ready', 'in-progress', 'blocked'].includes(followCard.state))
-      throw doneRootCauseRefusal(target, `根治工程 ${ref.projectId}/${ref.plan}/${ref.task} には未完の kind: "bug" 工程を指定してください`)
+      throw refuse(`根治工程 ${ref.projectId}/${ref.plan}/${ref.task} には未完の${web ? 'バグ種別の' : 'kind: "bug" '}工程を指定してください`)
     return
   }
 
   const causeMatch = msg.match(CAUSE_CLAUSE)
   const causeText = causeMatch ? causeMatch[1].replace(TRAILING_FIELD, '').trim() : ''
-  if (!causeMatch) throw doneRootCauseRefusal(target, '--message に「原因: <発生メカニズムと一次根拠>」が記載されていません')
+  if (!causeMatch) throw refuse(`${web ? '完了のメッセージ' : '--message'} に「原因: <発生メカニズムと一次根拠>」が記載されていません`)
   if (PLACEHOLDER_CAUSE.test(causeText) || UNKNOWN_CAUSE_ADMISSION.test(msg))
-    throw doneRootCauseRefusal(target, '原因未特定・不明のまま根治完了にすることはできません')
+    throw refuse('原因未特定・不明のまま根治完了にすることはできません')
   if (causeText.length < 8)
-    throw doneRootCauseRefusal(target, '原因欄にはどの入力・順序・状態遷移で前提が壊れたかを具体的に記載してください')
+    throw refuse('原因欄にはどの入力・順序・状態遷移で前提が壊れたかを具体的に記載してください')
 }
 
 // admit(from, bots, sender) gates plan writes by (caller, laneBot); admitStart(from, target, sender) gates todo start by (caller, projectId, plan, task); admitDone(target, readCards) statelessly checks `kind: 'bug'` todo done.

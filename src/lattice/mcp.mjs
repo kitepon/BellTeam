@@ -1,8 +1,9 @@
 import { latticeError } from '../lattice-protocol.mjs'
 import { objectSchema } from '../mcp-schema.mjs'
 import { recordBugLock } from './bug-lock.mjs'
-import { DONE_ROOT_CAUSE_CODE, addGate as defaultAddGate, draftLaneBots, missingTaskKinds, taskKindRefusal, releaseAcceptanceAdvisory, todoDoneTarget, todoStartTarget } from './add-gate.mjs'
+import { DONE_ROOT_CAUSE_CODE, addGate as defaultAddGate, draftLaneBots, isGeminiWeb, missingTaskKinds, taskKindRefusal, releaseAcceptanceAdvisory, todoDoneTarget, todoStartTarget } from './add-gate.mjs'
 
+const WAIT_FORMS_WEB = 'Link the wait instead: other AI work needs a 前工程 or a connection to the task of the other chart. An Owner decision needs an approval-box 前工程; tell the Owner in your reply. External review or a fixed time needs a schedule connection.'
 const WAIT_FORMS = 'Other AI work needs a 前工程 or cross-chart task 接続. Owner judgment, device action or input needs an approval-box 前工程 and exactly one Approval Box card (request_decision). External review or a fixed time needs a schedule 接続 and no card.'
 
 export const latticeTools = [
@@ -36,14 +37,14 @@ export const latticeTools = [
 
 export const latticeToolHandlers = {
   async lattice({ lattice, from, args, registry, addGate = defaultAddGate }) {
+    const sender = registry?.get(from) ?? null, web = isGeminiWeb(sender)
     if (args.args?.[0] === 'todo' && args.args[1] === 'block')
-      throw Object.assign(new Error(`todo block is retired. ${WAIT_FORMS}`), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE', status: 400 })
+      throw Object.assign(new Error(web ? `Blocking a task is retired. ${WAIT_FORMS_WEB}` : `todo block is retired. ${WAIT_FORMS}`), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE', status: 400 })
     const noKind = missingTaskKinds(args.args, args.input)
-    if (noKind.length) throw taskKindRefusal(noKind)
+    if (noKind.length) throw taskKindRefusal(noKind, web)
     const bots = draftLaneBots(args.args, args.input, registry)
     const start = bots.length ? null : todoStartTarget(args.project, args.args)
     const done = bots.length || start ? null : todoDoneTarget(args.project, args.args)
-    const sender = registry?.get(from) ?? null
     const settle = bots.length ? addGate.admit(from, bots, sender) : start ? addGate.admitStart(from, start, sender) : null
     if (done && typeof addGate.admitDone === 'function') {
       try {
@@ -53,7 +54,7 @@ export const latticeToolHandlers = {
             || snapshot.degraded?.includes('lattice-read') || !Array.isArray(snapshot.cards))
             throw latticeError('LATTICE_UNAVAILABLE', 503)
           return snapshot.cards
-        })
+        }, web)
       } catch (error) {
         // Lattice 0.130.0: a cause recorded with todo cause (has_cause) passes without repeating 原因: in --message.
         if (error?.code !== DONE_ROOT_CAUSE_CODE) throw error
