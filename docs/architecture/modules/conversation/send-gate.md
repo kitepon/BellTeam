@@ -121,6 +121,10 @@ Line added for the receiver, between the existing preface and the body:
 
 `directEnvelope(from, message, { to })` takes the receiving Bot; the three call sites (`messenger.mjs` notify and resume, `direct-receipt-assembly.mjs`) pass it, so a replay names the same path.
 
+### Gemini Web seats (2026-12-17, Owner 14:20 JST)
+
+A Gemini Web seat cannot open a container path or run a skill, so a CLI command or a local path must never reach it. When the receiving Bot (`receiverLine(to)`) or the sending seat (`ownerCheckRefusal(bot, sender)`) has `harness === 'gemini-web'`, both texts drop the skill name and path and say only, in plain words, to check the request against the Bot's role and scope (receiver: decline if outside; sender: judge that the target fits its role and scope). The refusal keeps its code and the two-call flow. Every other harness keeps the texts above. Test: `test/send-gate.test.mjs` (gemini-web case).
+
 The skill is named `assign-owner` in both, exactly as its frontmatter `name:`. The path is carried because a remote seat or a harness without a skill list can still open the file; the name is what a seat calls. Both strings live in one constant file (`send-gate.mjs`), so a rename of the skill changes one place.
 
 ## Rulings
