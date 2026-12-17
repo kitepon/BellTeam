@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-17T06:52:30Z",
-  "expiresAt": "2026-12-24T06:52:30Z",
+  "publishedAt": "2026-12-17T07:55:03Z",
+  "expiresAt": "2026-12-24T07:55:03Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42",
-      "versionId": "sha256:49dc888363c6dcb1b4f7403cff283738dd0297c8333f92c1ac52eee48b278a9c",
+      "sourceCommit": "d4b81f260770adaba0b8e0a2be0f1ea688b83b79",
+      "versionId": "sha256:8916b131eff8b788604061e9df6fa75ff118c0008d66ca1670111ad5100bfc87",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:49dc888363c6dcb1b4f7403cff283738dd0297c8333f92c1ac52eee48b278a9c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8916b131eff8b788604061e9df6fa75ff118c0008d66ca1670111ad5100bfc87"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web 席へコマンド記法を送らない自然文の案内と、未回答の同意カードの検知を加えます。"
+        "古い署名つき会員版が残っていても本体の入れ替えが起動できるよう、会員の読み取りを直します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42",
-      "versionId": "sha256:49dc888363c6dcb1b4f7403cff283738dd0297c8333f92c1ac52eee48b278a9c",
+      "sourceCommit": "d4b81f260770adaba0b8e0a2be0f1ea688b83b79",
+      "versionId": "sha256:8916b131eff8b788604061e9df6fa75ff118c0008d66ca1670111ad5100bfc87",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:49dc888363c6dcb1b4f7403cff283738dd0297c8333f92c1ac52eee48b278a9c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8916b131eff8b788604061e9df6fa75ff118c0008d66ca1670111ad5100bfc87"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web 席へコマンド記法を送らない自然文の案内と、未回答の同意カードの検知を加えます。"
+        "古い署名つき会員版が残っていても本体の入れ替えが起動できるよう、会員の読み取りを直します。"
       ]
     },
     {
