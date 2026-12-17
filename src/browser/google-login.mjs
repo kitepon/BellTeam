@@ -12,13 +12,13 @@ const ANOTHER_ACCOUNT = '/use another account|別のアカウントを使用/i'
 const SIGN_IN = '/^\\s*(sign in|log in|ログイン)\\s*$/i'
 const STATE_EXPR = `(() => {
   const vis = e => !!e && e.getClientRects().length > 0
-  const has = s => vis(document.querySelector(s))
+  const has = s => [...document.querySelectorAll(s)].some(vis)
   const byText = re => [...document.querySelectorAll('button, a, [role="button"], li')].some(e => vis(e) && re.test(e.innerText || ''))
   const signIn = [...document.querySelectorAll('a[href*="accounts.google.com/ServiceLogin"]')].find(vis)
   return {
     href: location.href, top: window.top === window,
     email: has(${JSON.stringify(FIELDS.email)}), password: has(${JSON.stringify(FIELDS.password)}), totp: has(${JSON.stringify(FIELDS.totp)}),
-    captcha: !!document.querySelector('iframe[src*="recaptcha"], iframe[title*="reCAPTCHA"], #captchaimg, input[name="ca"]'),
+    captcha: has('iframe[src*="recaptcha"], iframe[title*="reCAPTCHA"], #captchaimg, input[name="ca"]'), // visible only: Google keeps a hidden input[name=ca] on every password page
     options: [...document.querySelectorAll('[data-challengetype]')].filter(vis).map(e => e.getAttribute('data-challengetype')),
     chooser: [...document.querySelectorAll('[data-identifier]')].filter(vis).map(e => e.getAttribute('data-identifier') || ''),
     anotherWay: byText(${ANOTHER_WAY}), anotherAccount: byText(${ANOTHER_ACCOUNT}),
@@ -72,7 +72,7 @@ export function createGoogleLogin({ googleAutoLogin = null, sleep = ms => new Pr
     const type = async (field, text) => {
       if (!await evaluate(focusExpr(field))) return false
       await cdp.send('Input.insertText', { text })
-      for (const t of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type: t, key: 'Enter', windowsVirtualKeyCode: 13 })
+      for (const t of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type: t, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...(t === 'keyDown' ? { text: '\r' } : {}) })
       return true
     }
     try {

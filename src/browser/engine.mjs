@@ -256,7 +256,10 @@ export function createBrowserService({
     autoLoginTried.add(targetId)
     void (async () => {
       const cdp = await session.driver.cdpForTarget(targetId)
-      try { await ensureGoogleLogin({ targetId, cdp }) } finally { cdp.dispose() }
+      try {
+        const res = await ensureGoogleLogin({ targetId, cdp })
+        if (!res?.ok) console.warn('[browser] google auto-login:', res?.reason ?? 'failed') // the enum only: no URL, text or credential
+      } finally { cdp.dispose() }
     })().catch(() => {})
   }
 

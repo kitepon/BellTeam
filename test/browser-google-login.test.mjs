@@ -15,14 +15,14 @@ const DONE = page({ href: 'https://myaccount.google.com/' })
 // Fake tab: each Enter key advances to the next page; records everything typed and every expression sent.
 function fakeCdp(pages, { focusOk = () => true } = {}) {
   let i = 0
-  const log = { typed: [], expressions: [], methods: [], navigated: [] }
+  const log = { typed: [], expressions: [], methods: [], navigated: [], keys: [] }
   const current = () => { const p = pages[i]; return Array.isArray(p) ? (p.length > 1 ? p.shift() : p[0]) : p } // an array = successive reads of one page (loading, then settled)
   return {
     log,
     async send(method, params = {}) {
       log.methods.push(method)
       if (method === 'Input.insertText') { log.typed.push(params.text); return {} }
-      if (method === 'Input.dispatchKeyEvent') { if (params.type === 'keyUp') i = Math.min(i + 1, pages.length - 1); return {} }
+      if (method === 'Input.dispatchKeyEvent') { log.keys.push(params); if (params.type === 'keyUp') i = Math.min(i + 1, pages.length - 1); return {} }
       if (method === 'Runtime.evaluate') {
         log.expressions.push(params.expression)
         if (params.expression.includes('e.focus()')) return { result: { value: focusOk(current()) } }
@@ -265,4 +265,25 @@ test('defect 4: a builtin owner session on accounts.google.com auto-logs in once
   const other = engineWith(driver, async () => { calls++; return { ok: false } })
   await other.openSession({ actorKind: 'owner', url: 'https://example.com/' }); await settle()
   assert.equal(calls, 2) // not on accounts.google.com
+})
+
+test('the page expression ignores a hidden captcha placeholder and a hidden email (evaluated on a minimal DOM)', async () => {
+  const hidden = { getClientRects: () => [], getAttribute: () => null, innerText: '' }
+  const shown = { getClientRects: () => [1], getAttribute: () => null, innerText: '' }
+  const dom = { 'input[type="email"]': [hidden], 'input[type="password"]': [shown], 'input[name="ca"]': [hidden] }
+  const document = { querySelectorAll: sel => sel.split(', ').flatMap(s => dom[s] ?? []), querySelector: () => null }
+  let expression
+  await createGoogleLogin({ googleAutoLogin: async () => ({ ok: false }), sleep: async () => {} })({
+    cdp: { send: async (m, p) => { expression ??= p.expression; return { result: { value: page({ password: true }) } } } },
+  })
+  const state = new Function('document', 'location', 'window', 'return ' + expression)(document, { href: 'https://accounts.google.com/v3/signin/challenge/pwd' }, {})
+  assert.equal(state.captcha, false)
+  assert.equal(state.password, true)
+  assert.equal(state.email, false)
+})
+
+test('Enter carries code and text so the real form submits', async () => {
+  const r = await run([EMAIL, PASSWORD, DONE])
+  assert.ok(r.cdp.log.keys.some(k => k.type === 'keyDown' && k.code === 'Enter' && k.text === '\r'))
+  assert.ok(r.cdp.log.keys.some(k => k.type === 'keyUp' && k.code === 'Enter' && !('text' in k)))
 })
