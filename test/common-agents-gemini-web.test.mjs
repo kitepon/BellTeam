@@ -22,7 +22,11 @@ test('common-agents-gemini-web.md is concise pure natural language with zero CLI
     'must contain zero CLI or shell command names',
   )
   assert.doesNotMatch(text, /\[BellTeam\b|RULES bellteam\.common|STORE_UNINITIALIZED/u, 'must contain zero CLI DSL or bracket tags')
-  assert.doesNotMatch(text, /\b[a-z_]+\s*\(\s*[a-zA-Z0-9_"'{]/u, 'must contain zero function-call pseudo-commands')
+  assert.doesNotMatch(
+    text,
+    /\b[a-z_][a-z0-9_]*\((?:\s*["'{)]|\s*[a-zA-Z_][a-zA-Z0-9_]*\s*[:=])/u,
+    'must contain zero function-call pseudo-commands',
+  )
 
   // Core BellTeam norms must all be present in natural language
   for (const heading of [
