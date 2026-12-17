@@ -80,7 +80,7 @@ HTTPでは`healthz`だけ先に返し、`session`は認証判定を返す。そ�
 | `restart_session/set_fast_mode` | executionの既restart/configure | 実行設定と停止・再起動の責任はexecution。restart_sessionはHTTP restartの結果（成功か理由付きの失敗）をそのまま返す |
 | `get_owner_profile/get_user_rules` | `members.callMemberTool` → 各正本service | 読取り |
 | `update_user_rules` | `members.callMemberTool` → members `rules.botUpdate`（before固定、直前のOwner発言が有れば引用）→ 履歴・global再生成・Ownerへの自動記録（差分） | 承認の手順なしで即保存（Owner命令 2026-11-15 a150）。[instructions](modules/members/instructions.md) |
-| `remember/recall_memory/revise_memory/pin_memory/consolidate_growth/record_knowledge/search_knowledge` | memory serviceまたは席proxy | 最終argsのscope/botIdを子へ渡す。検証は記憶側 |
+| `remember/recall_memory/revise_memory/pin_memory/consolidate_growth/record_knowledge/search_knowledge` | memory serviceまたは席proxy | 最終argsのscope/botIdを子へ渡す。検証は記憶側。`recall_memory`/`search_knowledge`のscope enumは`personal`(既定)/`shared`/`both`で、`both`は読み取り2道具だけの明示指定（書き込み側のscopeは`personal`/`shared`のまま）。`both`の検索・返却規則（各項目にscope・store別limit・personalが先）は[記憶側](modules/memory/details.md)が持ち、入口は値を子へ渡すだけ |
 | `set_schedule/list_schedules/remove_schedule` | `members/schedules-mcp` → BotRegistry | 省略botIdはfrom |
 | `create_room/list_rooms/get_room/update_room/delete_room/invite_to_room/leave_room` | RoomRegistry + MCP権限関数 | 作成者を参加者へ。一覧は参加部屋。更新/削除は部屋の参加者。invite/leaveをその判定と一括化しない |
 | `list_messages/list_room_messages/list_queued_messages` | store / rooms / internalApi.queue | MCP直接履歴はHTTPのカード合成と同じではない。`list_messages`・`list_room_messages`は新しい方から1ページ（`limit`既定100・最大500、`before`=行ID、`has_more`）だけを返し、全件は返さない（Jiz F3 2026-12-06）。書き出し`/api/*/export`は全件のまま |

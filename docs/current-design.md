@@ -158,7 +158,7 @@ Bot が自分を描く時の正本は、オーナーが決定した設定画（`
 
 - **共通入口**：`sendmessage(target, message, image?)`。非同期直接メッセージであり、Aiterm の継続セッション受理をもって送信完了とする（返答待ちしない）。通常最終回答は自動転送せず、返信したい Bot が自分で `sendmessage` を呼ぶ。
 - **通話ブリッジ（GrokBot 等）**：対応全ハーネスへ `call-bridge` MCP を標準登録し、内部入口 `/mcp/call-bridge` から認証ヘッダー（権限 600 ファイルまたは認証仲介）と `X-Call-Bridge-Caller-Id` を付与して中継する（上流 401 / 鍵欠落は 502 `CALL_BRIDGE_AUTH_FAILED` / `CALL_BRIDGE_AUTH_UNAVAILABLE`）。着信は UNIX ソケット経由で受け、外部送信者の所属と ID を保ったまま通常配送する。
-- **BugHub セキュリティ所見 MCP**：全 Bot が使える 6 ツール（`bughub_{list,get,create,update,resolve,reopen}_security_finding`）を提供。`/srv/bellteam/state/bughub/{headers,endpoint}`（親 UID/GID 1001 0711、ファイル 0600）を呼び出しごとに読み、`x-bughub-security-token` と `x-bughub-actor` を付けて `/api/security/v1`（担当フラジャイル）へ中継する（未設定時は `BUGHUB_SECURITY_NOT_CONFIGURED`）。
+- **BugHub セキュリティ所見 MCP**：全 Bot が使える 6 ツール（`bughub_{list,get,create,update,resolve,reopen}_security_finding`）を提供。`/srv/bellteam/state/bughub/{headers,endpoint}`（親 UID/GID 1001 0711、ファイル 0600）を呼び出しごとに読み、`x-bughub-security-token` と `x-bughub-actor` を付けて `/api/security/v1`（担当フラジャイル）へ中継する（未設定時は `BUGHUB_SECURITY_NOT_CONFIGURED`）。`bughub_list_security_findings` の一覧の各項目は `version` を持つので、`update/resolve/reopen` の前に `get` で version を読み直す必要はない（`get` は履歴が要る時だけ）。任意の `owner`（Bot ID）と `product_id` は、そのまま `/findings` の同名クエリとして BugHub へ渡す（絞り込みの実体は BugHub 側の担当フラジャイル。`product_ids` を持つ所見は一部なので、`product_id` で 0 件でも問題なしとは限らない）。
 - **一覧表示と未読**：Bot 間メッセージは会話本文へ複製せず 1 行の活動記録（タップ展開）として表示。メンバー欄とルーム欄は混ぜず、最後のアクション日時降順（状態変化・既読で並べ替えない）。未読は Bot からユーザーへの返答のみを対象とし、Bot 間活動や自己送信では未読にしない。
 
 ---
