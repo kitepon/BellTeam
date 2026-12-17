@@ -34,6 +34,7 @@
     "test/memory-common-update.test.mjs",
     "test/memory-database-init-close.test.mjs",
     "test/memory-fork-read.test.mjs",
+    "test/memory-scope-both.test.mjs",
     "test/memory-module.test.mjs",
     "test/memory-real-boundary.test.py",
     "test/memory-recall-close-errors.test.mjs",

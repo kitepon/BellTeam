@@ -36,10 +36,10 @@ export const bellTeamTools = Object.freeze([
   },
   {
     name: 'recall_memory',
-    description: '長期記憶を検索する。scope省略時は自分だけのpersonalで、共通記憶はsharedを明示した時だけ検索する。',
+    description: '長期記憶を検索する。scope省略時は自分だけのpersonalで、共通記憶はsharedを明示した時だけ検索する。bothは個人と共通を1回で探し、各結果のscopeを見て更新先を選ぶ。',
     inputSchema: objectSchema({
       query: { type: 'string', minLength: 1 },
-      scope: { type: 'string', enum: ['personal', 'shared'] },
+      scope: { type: 'string', enum: ['personal', 'shared', 'both'] },
     }, ['query']),
     annotations: { readOnlyHint: true },
   },
@@ -87,10 +87,10 @@ export const bellTeamTools = Object.freeze([
   },
   {
     name: 'search_knowledge',
-    description: '個人またはBellTeam共通のナレッジ（RAG）と長期記憶を検索する。scope省略時はpersonalで、共通はsharedを明示した時だけ検索する。',
+    description: '個人またはBellTeam共通のナレッジ（RAG）と長期記憶を検索する。scope省略時はpersonalで、共通はsharedを明示した時だけ検索する。bothは個人と共通を1回で探し、各結果のscopeを見る。',
     inputSchema: objectSchema({
       query: { type: 'string', minLength: 1 },
-      scope: { type: 'string', enum: ['personal', 'shared'] },
+      scope: { type: 'string', enum: ['personal', 'shared', 'both'] },
     }, ['query']),
     annotations: { readOnlyHint: true },
   },

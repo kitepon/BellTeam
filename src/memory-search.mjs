@@ -214,11 +214,14 @@ function queryTokens(tokens) {
   return [...new Set(tokens)].filter(token => !(HIRAGANA_ONLY.test(token) && [...token].length <= 2))
 }
 
+const KNOWLEDGE_BODY_CAP = 2000 // the section text, so seats that cannot open the store-relative path can still read it
+
 function knowledgeItem(row, query) {
   return {
     id: row.id,
     title: row.heading ? `${row.title} > ${row.heading}` : row.title,
     excerpt: excerpt(row.body, query),
+    body: row.body.slice(0, KNOWLEDGE_BODY_CAP),
     path: row.path,
     line: KNOWLEDGE_BODY_OFFSET + row.line,
     source: row.source,

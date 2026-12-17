@@ -254,6 +254,13 @@ export class BellTeamMemory {
 
   // readOnly (fork seats, Owner 2026-11-10): nothing inside a project folder may change, SQLite -wal/-shm included.
   async recallMemory({ botId, query, scope = 'personal', limit = 20, readOnly = false }) {
+    if (scope === 'both') {
+      const bot = requireBot(this.registry, botId)
+      const read = (s, path) => this.#recall(s === 'personal' ? bot : null, s, query, limit, path)
+      if (!readOnly) return bothScopes(await read('personal'), await read('shared'))
+      return withStoreSnapshot([join(this.scopeRoot(bot.id, 'personal'), 'memory', 'memory.db'), join(this.scopeRoot(null, 'shared'), 'memory', 'memory.db')],
+        async ([personalPath, sharedPath]) => bothScopes(await read('personal', personalPath), await read('shared', sharedPath)))
+    }
     const normalizedScope = normalizeScope(scope)
     const bot = normalizedScope === 'personal' ? requireBot(this.registry, botId) : null
     if (!readOnly) return this.#recall(bot, normalizedScope, query, limit)
@@ -314,6 +321,17 @@ export class BellTeamMemory {
   // ナレッジの検索は、ナレッジと長期記憶の両方から探す（オーナー裁定 2026-10-06）。記憶の検索は長期記憶だけ。
   // ナレッジを先、長期記憶を後に並べる。ナレッジは見出しで区切った節ごとに探し、文書ごとにいちばん近い節を返す。
   async searchKnowledge({ botId, query, scope = 'personal', limit = 20, readOnly = false }) {
+    if (scope === 'both') {
+      const bot = requireBot(this.registry, botId)
+      const read = (s, knowledgePath, memoryPath) => this.#search(s === 'personal' ? bot : null, s, query, limit, knowledgePath, memoryPath)
+      if (!readOnly) {
+        const personal = await read('personal', join(await this.ensureRag(bot.id, 'personal'), 'index.db'))
+        return bothScopes(personal, await read('shared', join(await this.ensureRag(null, 'shared'), 'index.db')))
+      }
+      const roots = [this.scopeRoot(bot.id, 'personal'), this.scopeRoot(null, 'shared')]
+      return withStoreSnapshot(roots.flatMap(root => [join(root, 'rag', 'index.db'), join(root, 'memory', 'memory.db')]),
+        async ([pk, pm, sk, sm]) => bothScopes(await read('personal', pk, pm), await read('shared', sk, sm)))
+    }
     const normalizedScope = normalizeScope(scope)
     const bot = normalizedScope === 'personal' ? requireBot(this.registry, botId) : null
     if (!readOnly) {
@@ -556,6 +574,12 @@ function requireBot(registry, id) {
   const bot = registry.get(id)
   if (!bot) throw new Error(`BOT_NOT_FOUND: ${id}`)
   return bot
+}
+
+// scope:"both" is read-only: each store keeps its own limit (bm25 scores of two stores are not comparable), personal first, every item names its store.
+function bothScopes(personal, shared) {
+  const tag = result => result.items.map(item => ({ ...item, scope: result.scope }))
+  return { scope: 'both', items: [...tag(personal), ...tag(shared)] }
 }
 
 function normalizeScope(scope) {
