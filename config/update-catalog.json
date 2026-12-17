@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-16T22:43:47Z",
-  "expiresAt": "2026-12-23T22:43:47Z",
+  "publishedAt": "2026-12-17T00:31:05Z",
+  "expiresAt": "2026-12-24T00:31:05Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "3cc2982714fae3bfa6ee01e3cfaaa8767861e275",
-      "versionId": "sha256:d9e177b3b753b54ab177c70213c2c6dedb958404eb1e9cc59ad8a4aaa9259ba2",
+      "sourceCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97",
+      "versionId": "sha256:b0c6d885747abd726b28d86ee520258afbfc92eefd4d4ff57b3a47eba660a899",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d9e177b3b753b54ab177c70213c2c6dedb958404eb1e9cc59ad8a4aaa9259ba2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b0c6d885747abd726b28d86ee520258afbfc92eefd4d4ff57b3a47eba660a899"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "gemini-web が送信前から画面にある同意カードを無視するようにし、内蔵ブラウザを単一の owner プロフィールにまとめます。"
+        "内蔵ブラウザの Google 自動ログイン（認証仲介との親内部の橋、googleAutoLogin、gemini-web の ensureGoogleLogin）を取り込みます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "3cc2982714fae3bfa6ee01e3cfaaa8767861e275",
-      "versionId": "sha256:d9e177b3b753b54ab177c70213c2c6dedb958404eb1e9cc59ad8a4aaa9259ba2",
+      "sourceCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97",
+      "versionId": "sha256:b0c6d885747abd726b28d86ee520258afbfc92eefd4d4ff57b3a47eba660a899",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d9e177b3b753b54ab177c70213c2c6dedb958404eb1e9cc59ad8a4aaa9259ba2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b0c6d885747abd726b28d86ee520258afbfc92eefd4d4ff57b3a47eba660a899"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "gemini-web が送信前から画面にある同意カードを無視するようにし、内蔵ブラウザを単一の owner プロフィールにまとめます。"
+        "内蔵ブラウザの Google 自動ログイン（認証仲介との親内部の橋、googleAutoLogin、gemini-web の ensureGoogleLogin）を取り込みます。"
       ]
     },
     {
@@ -889,8 +889,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "3f3ee44fcf89c169d0d01b8d71208286e6e5362c",
-      "versionId": "2a39068474101dfafa2ede7e26f63b7e6008d0cffded6cee8cce4f3c13bb5293",
+      "sourceCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97",
+      "versionId": "c6a88ad1355836deb85a1260ad05c2d67aa6c91d958f84580f7aa79ebea09d59",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -898,16 +898,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T124405Z/auth-mediation-3f3ee44fcf89c169d0d01b8d71208286e6e5362c-linux-amd64.tar.gz",
-          "bytes": 3756481,
-          "sha256": "2a39068474101dfafa2ede7e26f63b7e6008d0cffded6cee8cce4f3c13bb5293"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T002314Z/auth-mediation-5d1c9d41c52cdacb0c588c016bf927e4526c2d97-linux-amd64.tar.gz",
+          "bytes": 3757754,
+          "sha256": "c6a88ad1355836deb85a1260ad05c2d67aa6c91d958f84580f7aa79ebea09d59"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T124405Z/auth-mediation-3f3ee44fcf89c169d0d01b8d71208286e6e5362c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10891,
-          "sha256": "20e9c6158316e97c2f1f7beadf8b8b8bbc48f47129177f3dad8342f3e934ea2f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T002314Z/auth-mediation-5d1c9d41c52cdacb0c588c016bf927e4526c2d97-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11110,
+          "sha256": "826f508be1e1c1a8fb94fe2254a7f3aad939f2024c9a3153dc41419e3a98a729"
         },
-        "signerCommit": "3f3ee44fcf89c169d0d01b8d71208286e6e5362c"
+        "signerCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -919,13 +919,13 @@
         }
       },
       "changes": [
-        "認証の grant スクリプトを直します（#4231）。"
+        "内蔵ブラウザの Google 自動ログインのために、親だけが呼べる browserLogin.acquire を加えます。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "3f3ee44fcf89c169d0d01b8d71208286e6e5362c",
-      "versionId": "69c20bf3c15a43aa03f08607d702d9f09c5781ef7da81d42eac4620b6f698e02",
+      "sourceCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97",
+      "versionId": "92648d1b089e886ead03d9c85359cf140a569f3b1868c9bd350ebb17118fdca8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -933,16 +933,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T124405Z/auth-mediation-3f3ee44fcf89c169d0d01b8d71208286e6e5362c-linux-arm64.tar.gz",
-          "bytes": 3756476,
-          "sha256": "69c20bf3c15a43aa03f08607d702d9f09c5781ef7da81d42eac4620b6f698e02"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T002314Z/auth-mediation-5d1c9d41c52cdacb0c588c016bf927e4526c2d97-linux-arm64.tar.gz",
+          "bytes": 3757753,
+          "sha256": "92648d1b089e886ead03d9c85359cf140a569f3b1868c9bd350ebb17118fdca8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261213T124405Z/auth-mediation-3f3ee44fcf89c169d0d01b8d71208286e6e5362c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10750,
-          "sha256": "e0d00c3b3d4a955d254aac8e7370a9a7f75857669a15b42d481e629a64dcb43e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T002314Z/auth-mediation-5d1c9d41c52cdacb0c588c016bf927e4526c2d97-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11118,
+          "sha256": "43e81f39ddd79490b1a3753741eea3b6430a776b362e5cf3da796501e4e9a010"
         },
-        "signerCommit": "3f3ee44fcf89c169d0d01b8d71208286e6e5362c"
+        "signerCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -954,7 +954,7 @@
         }
       },
       "changes": [
-        "認証の grant スクリプトを直します（#4231）。"
+        "内蔵ブラウザの Google 自動ログインのために、親だけが呼べる browserLogin.acquire を加えます。"
       ]
     }
   ],
