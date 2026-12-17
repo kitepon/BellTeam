@@ -25,7 +25,9 @@ export const seatFsToolNames = mode => (mode === 'fork' ? READ_TOOLS : [...READ_
 // Ratchet functions are injected (assemble.mjs binds bellteam-ratchet.mjs to the seat's session ledger): diagramIssue(file), bugLockIssue(file) (kind:"bug" pre-edit lock, per write target), commandIssue(command, cwd) -> deny text or null,
 // noteCommand(command) after a bash ran (a `gh pr list` counts as the release sweep), noteRead(text) for every tool call (README reads feed diagram-first).
 export function createSeatFs({ cwd, mode = 'normal', run, diagramIssue = () => null, bugLockIssue = () => null, commandIssue = () => null, noteCommand = () => {}, noteRead = () => {} }) {
-  const writeIssue = file => { const why = diagramIssue(file); if (why) return `bellteam: [diagram-first] ${why}`; return bugLockIssue(file) }
+  // every failing gate in one deny (one reason keeps its exact text; several go one per line), so a blocked write is fixed in one round
+  const all = reasons => [...new Set(reasons.filter(Boolean))].join('\n') || null
+  const writeIssue = file => { const why = diagramIssue(file); return all([why && `bellteam: [diagram-first] ${why}`, bugLockIssue(file)]) }
   const path = value => { if (typeof value !== 'string' || !value) throw new Error('SEATFS_PATH_REQUIRED'); return isAbsolute(value) ? value : resolve(cwd, value) }
   const must = async (command, args, input) => { const r = await run(command, args, input === undefined ? undefined : { input }); if (r.code !== 0) throw new Error((r.stderr || r.stdout || `exit ${r.code}`).trim()); return r.stdout }
   const tools = {
@@ -56,8 +58,7 @@ export function createSeatFs({ cwd, mode = 'normal', run, diagramIssue = () => n
       if (mode === 'fork') throw new Error('SEATFS_FORK_READ_ONLY')
       // Write targets after > >> tee sed -i; a relative target is resolved against the seat's cwd (a relative path must not skip diagram-first).
       const targets = [...String(command).matchAll(/(?:>>?|tee(?:\s+-a)?|sed\s+-i\S*(?:\s+'[^']*')?)\s+([^\s;|&'"<>]+)/gu)].map(m => m[1]).filter(t => !t.startsWith('&') && t !== '/dev/null')
-      for (const target of targets) { const why = diagramIssue(path(target)); if (why) return `bellteam: [diagram-first] ${why}`; const locked = bugLockIssue(path(target)); if (locked) return locked }
-      const denied = commandIssue(String(command), cwd); if (denied) return denied
+      const denied = all([...targets.map(target => writeIssue(path(target))), commandIssue(String(command), cwd)]); if (denied) return denied
       const sec = Number.isFinite(Number(requested)) && Number(requested) > 0 ? Math.min(Number(requested), BASH_TIMEOUT_MAX_SEC) : BASH_TIMEOUT_SEC
       const timer = AbortSignal.timeout(sec * 1000)
       let result

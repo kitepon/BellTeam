@@ -208,7 +208,7 @@ stateDiagram-v2
 
 `SeatFs` のファイル読取・コマンド・画像読取は、すべて runtime `seat-process`（席ユーザー、uid 1000、席自身の環境）で実行する。本体プロセス（uid 1001）は席の project のファイルを読み書きせず、シェルも起動しない。席ユーザーの外部 MCP サーバー（user-tools）も同じ特権入口（`bellteam-seat-exec`）から席ユーザーとして起動する。
 
-`SeatFs` の書き込み：`write_file({ path, content })` は席ユーザーのまま作成・上書きし（親ディレクトリも作る）、`edit_file({ path, old_text, new_text })` は `old_text` がちょうど 1 か所のときだけ置き換える（0 か所・2 か所以上はエラーで、何も書かない）。どちらも書く前に `diagramIssue(path)` と `bugLockIssue(path)` を確かめ、指摘があれば書かずにその文面を返す（`bash` の書き込み先の確認は従来のまま増やさない）。**書き込みの内容は `noteRead` に渡さない**（本文に README の名前が入っただけで diagram-first が読んだことにならないようにする）。
+`SeatFs` の書き込み：`write_file({ path, content })` は席ユーザーのまま作成・上書きし（親ディレクトリも作る）、`edit_file({ path, old_text, new_text })` は `old_text` がちょうど 1 か所のときだけ置き換える（0 か所・2 か所以上はエラーで、何も書かない）。どちらも書く前に `diagramIssue(path)` と `bugLockIssue(path)` を確かめ、指摘があれば書かずにその文面を返す（`bash` の書き込み先の確認は従来のまま増やさない）。同じ呼び出しで複数のゲート（`diagram-first`・`bug-cause-lock`・`commandIssue`）が失敗する時は、最初の1件で止めず全件を改行区切りの1つの拒否文で返す（Ratchet README 8d。1件ならこれまでと同じ文面）。**書き込みの内容は `noteRead` に渡さない**（本文に README の名前が入っただけで diagram-first が読んだことにならないようにする）。
 
 `MCP` の結果に画像（`type: 'image'` のブロック、例 `browser_screenshot`）があるときは、`mcp-backend` が捨てずに画像として返し、ドライバが `read_image` と同じく **次の 1 回の送信にだけ**貼る（本文の文字は今までどおり結果に残す）。
 
