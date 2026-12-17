@@ -31,7 +31,7 @@ const output = result => (typeof result === 'string' ? result : result?.text ?? 
 // connectorMention: the official BellTeam MCP connector's @ name in Gemini Web (exact string, README §3); '' = off.
 export const CONNECTOR_MENTION = '@Bellteam Mcp'
 // The connector takes a required seatId: each seat tells Gemini its own botId (README §3).
-export const seatCue = botId => `Please always give seatId "${botId}" when you call a BellTeam tool.`
+export const seatCue = botId => `(seatId: ${botId})`
 export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
   const stops = new Map()
   return {
