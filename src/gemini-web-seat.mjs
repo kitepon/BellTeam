@@ -78,7 +78,7 @@ export class GeminiWebSeats {
       const accept = () => { started = true; accepted() }
       let result
       try {
-        result = await this.port.run({ botId: bot.id, projectRoot: bot.projectRoot, text: sendText(message, temporary),
+        result = await this.port.run({ botId: bot.id, projectRoot: bot.projectRoot, text: sendText(message, temporary, { paths: false }),
           images: temporary.filter(file => !file.attachment).map(file => file.path),
           files: temporary.filter(file => file.attachment).map(file => ({ path: file.path, ...file.attachment })),
           mode: 'main', ...settingsOf(bot), signal: job.controller.signal, emit: event => { if (!started) accept(); this.project(stream, event) } })
