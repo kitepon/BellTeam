@@ -122,7 +122,7 @@ Contract with execution: [rules-relaunch.md](../execution/rules-relaunch.md). me
 flowchart LR
   Req["profile.rulesRevision {botId}<br/>(facade bots.rulesRevision)"] --> Static
   Start["profile.startup {botId, shortTermMemory}"] --> Static
-  Launch["profile.launchContext (remote seat; a local gemini-web seat with no terminal composes the same layers, no remote note, no docs copy, no write, revision = rulesRevision)"] --> Static
+  Launch["profile.launchContext (remote seat; a local gemini-web seat with no terminal composes the same layers from config/common-agents-gemini-web.md, no remote note, no docs copy, no write, revision = rulesRevision)"] --> Static
   Static["static layers a launch writes:<br/>global (common + Owner + user rules) + job-title rules + bot layers incl. AGENTS.local.md,<br/>cut before '# 前セッションの短期記憶'; no memory, no binding fields"] --> Hash["sha256, first 16 hex"]
   Hash --> Out["{rulesRevision}; the same value also from profile.startup and profile.launchContext"]
 ```
