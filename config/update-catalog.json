@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-17T15:03:57Z",
-  "expiresAt": "2026-12-24T15:03:57Z",
+  "publishedAt": "2026-12-17T15:20:31Z",
+  "expiresAt": "2026-12-24T15:20:31Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8",
-      "versionId": "sha256:8bb615dda63d125e05e27bea480c476e538911428bdaccfc366695482113f7dc",
+      "sourceCommit": "13a600aea59e760e37fdffa543dce7e403417098",
+      "versionId": "sha256:daf2b73674b5f001422982e6025663646835a4e2da775a095e5da9fed26d9bdb",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8bb615dda63d125e05e27bea480c476e538911428bdaccfc366695482113f7dc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:daf2b73674b5f001422982e6025663646835a4e2da775a095e5da9fed26d9bdb"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "aiterm-mcp 0.70.180 を取り込み、認証仲介の中継が全ソケットを開いてから ready を出すようにします。"
+        "認証仲介の中継に odelic-bridge 用の呼び出しソケットを加えます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8",
-      "versionId": "sha256:8bb615dda63d125e05e27bea480c476e538911428bdaccfc366695482113f7dc",
+      "sourceCommit": "13a600aea59e760e37fdffa543dce7e403417098",
+      "versionId": "sha256:daf2b73674b5f001422982e6025663646835a4e2da775a095e5da9fed26d9bdb",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8bb615dda63d125e05e27bea480c476e538911428bdaccfc366695482113f7dc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:daf2b73674b5f001422982e6025663646835a4e2da775a095e5da9fed26d9bdb"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "aiterm-mcp 0.70.180 を取り込み、認証仲介の中継が全ソケットを開いてから ready を出すようにします。"
+        "認証仲介の中継に odelic-bridge 用の呼び出しソケットを加えます。"
       ]
     },
     {
