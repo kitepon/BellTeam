@@ -74,7 +74,7 @@ HTTPでは`healthz`だけ先に返し、`session`は認証判定を返す。そ�
 | `list_models/get_settings/update_settings/complete_setup` | `internalApi` → control API | 設定/初期完了にはfromをbotIdとして確定 |
 | `request_secret/get_secret_request/cancel_secret_request/use_secret/ask_owner` | `internalApi` → 専用service | 依頼の所有を保持。取得時・使用時も元依頼Botを確認。`use_secret`は値を依頼Bot自身の席コマンドの標準入力へだけ渡す。使用者はinternal HTTPが確定した席で、本文のbotIdではない。分身はMCPとHTTPの両方で拒否（Bot projectへ書かない） |
 | `sendmessage` | 宛先名解決・画像path解決→`deliverMessage` | 実行sourceはHTTP ingressで付与。登録名を新IDへ置換しない |
-| `list_bots/get_bot/get_self/get_avatar` | `members.callMemberTool` → registry / botView | MCP共通整形はアバター本体を除きhasAvatar/hasAvatarLargeを返す。get_avatarだけが画像をMCP image blockで返す（fork席可） |
+| `list_bots/get_bot/get_self/get_avatar` | `members.callMemberTool` → registry / botView | `list_bots`は既定で運用項目（id/name/assignment/jobTitle/cli/fastMode/role、リモート席はterminalId/projectRoot）だけを返し、任意の`query`（id/name/assignment/jobTitle名/roleの部分一致）と`detail:"full"`（profileText/personality/speechStyleを追加）を受ける。refreshは入口（mcp-tools）が済ませ、callMemberToolは重ねない。MCP共通整形はアバター本体を除きhasAvatar/hasAvatarLargeを返す。get_avatarだけが画像をMCP image blockで返す（fork席可） |
 | `create_bot/update_bot/update_self/set_avatar` | `members.callMemberTool` → registry/configure | model/harness/effortは既configure（対象Botが固定中なら`BotAdministration.update`が`BOT_CONFIGURATION_LOCKED`で断る。[control-details](control-details.md)）、プロフィールだけはregistry直通。set_avatarは既画像pathを検証して更新（kind small/largeで別画像） |
 | `delete_bot` | `members.runDeleteBotTool` → internalApi.remove | [削除の公開契約](modules/members/deletion.md) |
 | `restart_session/set_fast_mode` | executionの既restart/configure | 実行設定と停止・再起動の責任はexecution。restart_sessionはHTTP restartの結果（成功か理由付きの失敗）をそのまま返す |

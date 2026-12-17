@@ -12,8 +12,8 @@ const AVATAR_KINDS = ['small', 'large']
 export const memberReadTools = [
   {
     name: 'list_bots',
-    description: 'BellTeamに登録されている全BotのID、名前、役職（jobTitle）、担当（assignment）、CLI、プロフィール、性格（考え方）、口調、役割を一覧する。',
-    inputSchema: objectSchema({}),
+    description: 'BellTeamに登録されているBotのID、名前、役職（jobTitle）、担当（assignment）、CLI、fastMode、役割を一覧する（リモート席はterminalId/projectRootも）。queryを渡すと、ID・名前・担当・役職名・役割に含まれるBotだけに絞る（大小文字を区別しない）。detailに"full"を渡すと、プロフィール・性格（考え方）・口調も付く（1体だけならget_botでも読める）。',
+    inputSchema: objectSchema({ query: { type: 'string', maxLength: 200 }, detail: { type: 'string', enum: ['full'] } }),
   },
   {
     name: 'get_bot',
@@ -146,13 +146,13 @@ export const memberWriteTools = [
   },
   {
     name: 'read_member_doc',
-    description: '自分のBellTeamプロジェクトの手順書を読む。pathはAGENTS.local.mdかdocs/からの相対パス。',
-    inputSchema: objectSchema({ path: { type: 'string', minLength: 1, maxLength: 4096 } }, ['path']),
+    description: '自分のBellTeamプロジェクトの手順書を読む。pathはAGENTS.local.mdかdocs/からの相対パス。pathの代わりにpaths（最大20件）を渡すと、複数を1回で読む（{files:[{path,content,modifiedAt}|{path,error}]}）。pathとpathsは同時に渡さない。',
+    inputSchema: objectSchema({ path: { type: 'string', minLength: 1, maxLength: 4096 }, paths: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'string', minLength: 1, maxLength: 4096 } } }),
   },
   {
     name: 'write_member_doc',
-    description: '自分のBellTeamプロジェクトの手順書を保存する（全文置換、1MiBまで）。pathはAGENTS.local.mdかdocs/からの相対パス。足りないdocs/配下のフォルダは作る。',
-    inputSchema: objectSchema({ path: { type: 'string', minLength: 1, maxLength: 4096 }, content: { type: 'string', maxLength: 1048576 } }, ['path', 'content']),
+    description: '自分のBellTeamプロジェクトの手順書を保存する（1MiBまで）。pathはAGENTS.local.mdかdocs/からの相対パス。足りないdocs/配下のフォルダは作る。contentは全文置換。contentの代わりにedits（{old,new}の並び、最大50件）を渡すと、今の本文のoldが丁度1か所だけある時にnewへ置き換える（0か所や複数なら何も保存しない）。contentとeditsは同時に渡さない。',
+    inputSchema: objectSchema({ path: { type: 'string', minLength: 1, maxLength: 4096 }, content: { type: 'string', maxLength: 1048576 }, edits: { type: 'array', minItems: 1, maxItems: 50, items: objectSchema({ old: { type: 'string', minLength: 1 }, new: { type: 'string' } }, ['old', 'new']) } }, ['path']),
   },
 ]
 
@@ -171,11 +171,14 @@ function refuseJobTitleInput(args) {
 
 export async function callMemberTool({ name, args = {}, from, registry, botView = bot => bot, configure, memory, ownerProfile, userRules, jobTitles = userRules?.jobTitles, store, deliverMessage }) {
   if (name === 'list_bots') {
-    await registry.refresh?.()
-    return { bots: [...registry.values()].map(bot => ({
-      id: bot.id, name: bot.name, assignment: bot.assignment ?? bot.position ?? '', jobTitle: bot.jobTitle ?? null, cli: bot.harness, fastMode: bot.fastMode === true, profileText: bot.profileText ?? '', personality: bot.personality, speechStyle: bot.speechStyle ?? '', role: bot.role,
+    // The ingress already refreshed the registry (mcp-tools callBellTeamTool / callOwnerSeatTool).
+    const query = typeof args.query === 'string' ? args.query.trim().toLowerCase() : ''
+    const rows = [...registry.values()].map(bot => ({
+      id: bot.id, name: bot.name, assignment: bot.assignment ?? bot.position ?? '', jobTitle: bot.jobTitle ?? null, cli: bot.harness, fastMode: bot.fastMode === true, role: bot.role,
+      ...(args.detail === 'full' ? { profileText: bot.profileText ?? '', personality: bot.personality, speechStyle: bot.speechStyle ?? '' } : {}),
       ...(bot.terminalId ? { terminalId: bot.terminalId, projectRoot: bot.projectRoot } : {}),
-    })) }
+    }))
+    return { bots: query ? rows.filter(bot => [bot.id, bot.name, bot.assignment, bot.jobTitle?.name, bot.role].some(text => String(text ?? '').toLowerCase().includes(query))) : rows }
   }
   // The summary read carries hasAvatar, not up to four image bodies that botView would drop anyway (F32).
   const readSummary = id => (registry.readMemberSummary ?? registry.readMember).call(registry, id)
@@ -210,8 +213,26 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
   if (name === 'get_avatar') return getAvatar({ args, from, registry })
   // C6: always the caller's own project; `from` is the ingress-resolved botId, never an argument.
   if (name === 'list_member_docs') return { files: await registry.docs.list(from) }
-  if (name === 'read_member_doc') return registry.docs.read(from, args.path)
-  if (name === 'write_member_doc') return registry.docs.write(from, args.path, args.content)
+  if (name === 'read_member_doc') {
+    if (Array.isArray(args.paths) === (args.path !== undefined)) throw refused('MEMBER_DOC_ARGS_INVALID', 'give exactly one of path or paths')
+    if (!Array.isArray(args.paths)) return registry.docs.read(from, args.path)
+    if (args.paths.length < 1 || args.paths.length > 20) throw refused('MEMBER_DOC_ARGS_INVALID', 'paths takes 1 to 20 files')
+    // One bad path does not lose the others; each entry says what happened to it.
+    return { files: await Promise.all(args.paths.map(path => registry.docs.read(from, path).catch(error => ({ path, error: error.code ?? error.message })))) }
+  }
+  if (name === 'write_member_doc') {
+    if (!Array.isArray(args.edits)) return registry.docs.write(from, args.path, args.content)
+    if (args.content !== undefined || args.edits.length < 1 || args.edits.length > 50) throw refused('MEMBER_DOC_ARGS_INVALID', 'give content or 1 to 50 edits, not both')
+    // shortcut: read-then-write, so a concurrent writer of the same file between the two is overwritten; upgrade if two seats edit one doc.
+    let text = (await registry.docs.read(from, args.path)).content
+    for (const [index, { old, new: next }] of args.edits.entries()) {
+      const at = text.indexOf(old)
+      if (at < 0) throw refused('MEMBER_DOC_EDIT_NOT_FOUND', `edit ${index + 1}`)
+      if (text.indexOf(old, at + 1) >= 0) throw refused('MEMBER_DOC_EDIT_AMBIGUOUS', `edit ${index + 1}`)
+      text = text.slice(0, at) + next + text.slice(at + old.length)
+    }
+    return registry.docs.write(from, args.path, text)
+  }
   if (name === 'create_bot') {
     refuseJobTitleInput(args)
     const bot = await registry.create(args)
