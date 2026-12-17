@@ -15,7 +15,8 @@ export function directEnvelope(from, message, { fork = false, replyTo = null, or
   const identity = typeof from === 'string' ? { id: from, name: from, position: '', role: '' } : from
   const name = identity.id === 'user' ? 'オーナー' : identity.name
   // send-gate.md: a Bot's request carries one line telling the receiver to check it with the owner skill; the Owner's, the scheduler's and a fork's answer relay (answer) do not.
-  const line = answer || ['user', 'scheduler'].includes(identity.id) ? '' : `${receiverLine(to)}\n\n`
+  const raw = answer || ['user', 'scheduler'].includes(identity.id) ? '' : receiverLine(to)
+  const line = raw ? `${raw}\n\n` : ''
   return `「${name}${fork ? '（分身）' : ''}」からあなたへ次のメッセージが届いています。\n\n${line}${origin ? originNotice(origin, message) : `${replyNotice(replyTo)}${message}`}`
 }
 

@@ -19,8 +19,9 @@ export const OWNER_CHECK_CODE = 'SENDMESSAGE_OWNER_CHECK_REQUIRED'
 // One line for the receiver of a Bot-sent direct message, between the preface and the body.
 // Gemini Web seats cannot open a container path or run a skill: they get plain words only (Owner 2026-12-17 14:20 JST).
 const isGeminiWeb = bot => bot?.harness === 'gemini-web'
+// Option B: a gemini-web receiver gets no line; common-agents-gemini-web.md already carries the scope check, and the stacked imperative block trips Gemini Web's outer refusal filter.
 export const receiverLine = bot => isGeminiWeb(bot)
-  ? 'この依頼を受けるべきか、取りかかる前に、あなたの役割と担当範囲の中の仕事かどうかを確かめてください。範囲の外なら、引き受けずに断ってください。'
+  ? ''
   : `この依頼を受けるべきか、取りかかる前にスキル ${OWNER_SKILL}（${ownerSkillPath(bot)}）で確かめてください。`
 export const RECEIVER_LINE = receiverLine(null)
 

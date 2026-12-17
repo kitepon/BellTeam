@@ -125,6 +125,8 @@ Line added for the receiver, between the existing preface and the body:
 
 A Gemini Web seat cannot open a container path or run a skill, so a CLI command or a local path must never reach it. When the receiving Bot (`receiverLine(to)`) or the sending seat (`ownerCheckRefusal(bot, sender)`) has `harness === 'gemini-web'`, both texts drop the skill name and path and say only, in plain words, to check the request against the Bot's role and scope (receiver: decline if outside; sender: judge that the target fits its role and scope). The refusal keeps its code and the two-call flow. Every other harness keeps the texts above. Test: `test/send-gate.test.mjs` (gemini-web case).
 
+**Receiver line omitted (2026-12-17, Option B, chart gemini-web-dm-stabilize-20261217 t01b).** For a receiving Bot with `harness === 'gemini-web'`, `receiverLine(to)` returns `''` and `directEnvelope` (`messenger.mjs`) emits no line and no extra blank line: the envelope is the single header plus the body, the same shape as an Owner message. Why: `config/common-agents-gemini-web.md` already carries the scope-check norm, and stacking a Japanese imperative block before an English Bot DM body tripped Gemini Web's outer prompt-injection refusal filter (live on Eternity 2026-12-17). CLI seats are byte-for-byte unchanged; `ownerCheckRefusal` (the sender-side text) is unchanged by this ruling.
+
 The skill is named `assign-owner` in both, exactly as its frontmatter `name:`. The path is carried because a remote seat or a harness without a skill list can still open the file; the name is what a seat calls. Both strings live in one constant file (`send-gate.mjs`), so a rename of the skill changes one place.
 
 ## Rulings
