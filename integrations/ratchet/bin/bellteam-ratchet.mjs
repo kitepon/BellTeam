@@ -2,7 +2,7 @@
 // BellTeam wrapper on the existing single hook: node bellteam-ratchet.mjs hook <claude|codex|cursor|antigravity>
 // Stock Ratchet gets the original stdin bytes and cwd; any native response is forwarded unchanged. When upstream is silent, broken shell
 // syntax (bash -n) or unescaped backtick (`) command substitution is denied before an interactive permission dialog can stall an unattended seat,
-// and a foreground CI/release wait (watch, a polling loop with sleep >= 10 s, sleep >= 5 s then a gh lookup) is denied with the set_schedule route.
+// and a foreground CI/release wait (watch, a polling loop with sleep >= 10 s, sleep >= 5 s then a gh lookup) is denied with the start_process_wait route.
 // gh pr create / gh pr merge (and the GitHub MCP create_pull_request / merge_pull_request) are gated on testgate verify-tree and green CI (see PR gates below).
 // An edit of a code file (Claude, Grok, Codex, Cursor, Antigravity) is denied unless its owner module's README was read in this session (per-session ledger in the OS temp dir) or the file has no owner.
 // Exit 0 always; the only thing stored is the tiny per-session read ledger above. See docs/architecture/modules/ratchet/README.md.
@@ -170,7 +170,7 @@ export function commandIssue(command, cwd, prListSeen = () => false, io = { exis
   const deny = (id, why) => `bellteam: [${id}] ${why}`
   const PUSH = (why) => deny('no-direct-push-main', `${why}. Push to a work branch and open a PR with gh pr create instead (no force push, no push to main/master).`)
   const SWEEP = deny('release-pr-sweep', 'No gh pr list was run in this session before a release. Run gh pr list --state open to check open PRs and CI status, then retry (it passes once the list has been run, even if intentional WIP PRs remain).')
-  const WAIT = deny('ci-wait-in-seat', 'Waiting on CI or a release in the foreground (watch, a sleep-and-poll loop, or sleep then a gh lookup) holds this seat until the external event ends. Register set_schedule instead (template.kind="ci", or a command schedule with notify="result" and until; connect the waiting task) and end the turn. A single gh pr checks 123, gh run view or gh run list stays allowed.')
+  const WAIT = deny('ci-wait-in-seat', 'Waiting on CI or a release in the foreground (watch, a sleep-and-poll loop, or sleep then a gh lookup) holds this seat until the external event ends. Hand the wait to start_process_wait (command="gh run watch <id> --exit-status", checkAfterMinutes, connect {project, plan, task}; todo retract if the task is started) and end the turn; it wakes you at once when the command exits. Use set_schedule only for a multi-hour or multi-day restart-surviving check or a fixed wall-clock time, never kind="once" with a guessed delay. A single gh pr checks 123, gh run view or gh run list stays allowed.')
   if (pollLoop(command)) return WAIT
   const win = typeof cwd === 'string' && /^[A-Za-z]:[\\/]/.test(cwd), pth = win ? win32 : posix
   let where = cwd || '.', slept = false
@@ -232,7 +232,7 @@ function verifyTree(dir, io) {
 }
 function mergeIssue(repo, num, dir, io) {
   if (!testgatePath(io)) return null
-  const fail = (why) => 'bellteam: [pr-merge-green-ci] ' + why + ' Wait for green CI with set_schedule (template.kind="ci", or a command schedule with notify="result") and end the turn; gh pr merge --auto also waits for checks.'
+  const fail = (why) => 'bellteam: [pr-merge-green-ci] ' + why + ' Wait for green CI with start_process_wait (command="gh run watch <id> --exit-status", checkAfterMinutes, connect) and end the turn; gh pr merge --auto also waits for checks. set_schedule is only for multi-hour or multi-day restart-surviving checks and fixed wall-clock times.'
   const r = io.run('gh', ['pr', 'view', ...(num ? [String(num)] : []), ...(repo ? ['-R', repo] : []), '--json', 'statusCheckRollup,createdAt,commits,isDraft'], { cwd: dir, timeout: 3000 })
   let j = null; try { j = JSON.parse(r.stdout) } catch {}
   if (r.error || r.status !== 0 || !j) return fail('The CI state could not be read in 3 s (' + (r.error?.code ?? 'gh exit ' + r.status) + '), so the merge is held.')

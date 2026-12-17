@@ -11,7 +11,7 @@ The same holds for a for, while or until loop that repeats an external lookup (n
 when: run
 level: warn
 pattern: ^watch\s.*\b(gh|curl)\b
-say: Foreground polling of an external release or CI holds this seat: Use set_schedule (connect a waiting task, or a repeating command schedule with notify=result); for a script you started, stay in its CLI session.
+say: Foreground polling of an external release or CI holds this seat: Hand it to start_process_wait (command="gh run watch <id> --exit-status", checkAfterMinutes, connect, todo retract if started); set_schedule only for multi-hour or multi-day restart-surviving checks and fixed wall-clock times.
 ok: gh pr checks 123
 ok: sleep 5 && npm test
 ok: gh run list --limit 1
@@ -19,14 +19,14 @@ bad: watch -n 30 gh run list
 ```
 
 ## no-ci-watch-in-seat
-Never run a blocking CI, PR or release watch (gh run watch, gh pr checks --watch) from a seat. Protection: a watch command holds the turn until the external run ends, so the seat cannot answer and its replies never reach BellTeam chat. Recovery: wait with set_schedule (a repeating one-shot check command, or connect to the waiting task) and end the turn; for a script you started yourself, stay in its CLI session.
+Never run a blocking CI, PR or release watch (gh run watch, gh pr checks --watch) from a seat. Protection: a watch command holds the turn until the external run ends, so the seat cannot answer and its replies never reach BellTeam chat. Recovery: wait with start_process_wait (command="gh run watch <id> --exit-status", checkAfterMinutes, connect to the waiting task; todo retract if started) and end the turn; use set_schedule only for multi-hour or multi-day restart-surviving checks and fixed wall-clock times.
 
 ```rule
 when: run
 level: enforce
 pattern: ^(?:(?:nohup|setsid|exec|time|timeout\s+\S+|env\s+\S+=\S+)\s+)*(?:(?:ba|z)?sh\s+-c\s+['"])?gh\s+(?:(?:-R|--repo)\s+\S+\s+)?(?:(?:run|workflow)\s+watch\b|(?:run|pr|release|workflow)\s+.*--watch(?:=(?:true|1))?(?:\s|$|['"]))
-say: A blocking CI watch holds this seat until the run ends: register set_schedule (template.kind="ci", or a command schedule with notify="result"; connect the waiting task) and end the turn.
-fix: set_schedule (template.kind="ci", or a command check with notify="result"; connect the waiting task), then end the turn
+say: A blocking CI watch holds this seat until the run ends: hand it to start_process_wait (command="gh run watch <id> --exit-status", checkAfterMinutes, connect; todo retract if started) and end the turn.
+fix: start_process_wait (command="gh run watch <id> --exit-status", checkAfterMinutes, connect the waiting task), then end the turn
 ok: gh pr checks 123
 ok: gh pr checks 123 --watch=false
 ok: gh run list --limit 1

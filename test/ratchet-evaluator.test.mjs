@@ -25,7 +25,7 @@ const agy = (cwd, CommandLine, env = {}) => spawnSync('bash', ['-c', agyCommand.
 const call = (h, cwd, command, env = {}) => spawnSync('bash', ['-c', hookCommand[h].replace(CUR, mod).replace('/bin/', '/bin/')], { cwd, encoding: 'utf8',
   env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg, ...env },
   input: JSON.stringify({ session_id: 's', cwd, hook_event_name: 'PreToolUse', tool_name: h === 'cursor' ? 'Shell' : 'Bash', tool_input: { command }, command, tool_use_id: 'u' }) })
-const CIW = /set_schedule.*template\.kind=\\?"ci\\?"/ // the gate and the upstream watch rule give the same recovery
+const CIW = /start_process_wait.*gh run watch <id> --exit-status/s // the gate and the upstream watch rule give the same recovery
 const msg = (r) => { if (!r.stdout) return ''; const o = JSON.parse(r.stdout); return o.systemMessage ?? o.user_message ?? '' } // one JSON object or nothing
 const HARNESS = ['claude', 'codex', 'cursor']
 
@@ -63,7 +63,7 @@ const QUIET = [
 ]
 for (const [kind, cwd] of [['Git', gitDir], ['non-Git', plainDir]])
   for (const h of HARNESS) {
-    test(`${kind}, ${h}: polling loops, watches and sleep-then-gh are denied with the set_schedule route`, () => {
+    test(`${kind}, ${h}: polling loops, watches and sleep-then-gh are denied with the start_process_wait route`, () => {
       for (const c of [...WARN, ...CI_DENY]) {
         const r = call(h, cwd, c); assert.equal(r.status, 0)
         const o = JSON.parse(r.stdout); assert.match(r.stdout, CIW, c)
@@ -85,12 +85,12 @@ for (const h of HARNESS) test(`native warning preserved and not doubled, ${h}`, 
 
 const WATCH = ['gh run watch 123', 'gh pr checks 9 --watch', 'cd x && gh run watch 1', 'while true; do gh run watch 1; sleep 30; done', 'gh -R a/b run watch 1', 'nohup gh run watch 1', 'bash -c "gh run watch 1"']
 const WATCH_OK = ['gh pr checks 9', 'gh pr checks 9 --watch=false', 'gh run list --limit 1', 'echo "never gh run watch"', 'git commit -m "ban gh pr checks --watch"', 'gh run view 1 --log-failed']
-for (const h of HARNESS) test(`CI watch is denied with the set_schedule route, benign forms are not, ${h}`, () => {
-  for (const c of WATCH) { const r = call(h, gitDir, c); assert.equal(r.status, 0); assert.match(r.stdout, /deny|block/i, c); assert.match(r.stdout, /set_schedule/, c) }
+for (const h of HARNESS) test(`CI watch is denied with the start_process_wait route, benign forms are not, ${h}`, () => {
+  for (const c of WATCH) { const r = call(h, gitDir, c); assert.equal(r.status, 0); assert.match(r.stdout, /deny|block/i, c); assert.match(r.stdout, /start_process_wait/, c) }
   for (const c of WATCH_OK) assert.doesNotMatch(call(h, gitDir, c).stdout, /deny|block|no-ci-watch/i, c)
 })
 test('Antigravity and Grok: CI watch is denied too', () => {
-  const r = agy(gitDir, WATCH[0]); assert.equal(JSON.parse(r.stdout).decision, 'deny'); assert.match(JSON.parse(r.stdout).reason, /set_schedule/)
+  const r = agy(gitDir, WATCH[0]); assert.equal(JSON.parse(r.stdout).decision, 'deny'); assert.match(JSON.parse(r.stdout).reason, /start_process_wait/)
   assert.equal(agy(gitDir, WATCH_OK[1]).stdout, '')
 })
 
@@ -123,7 +123,7 @@ test('Antigravity: the same rules through the wrapper: receiver denied, ordinary
   assert.equal(agy(plainDir, RECEIVE[0]).stdout, '') // upstream evaluates only inside Git work trees (documented)
 })
 
-test('Antigravity: the polling loop is denied with the set_schedule route', () => {
+test('Antigravity: the polling loop is denied with the start_process_wait route', () => {
   const r = agy(gitDir, WARN[0]); assert.equal(r.status, 0); assert.equal(JSON.parse(r.stdout).decision, 'deny'); assert.match(JSON.parse(r.stdout).reason, CIW)
   assert.match(agy(plainDir, CI_DENY[7]).stdout, CIW); assert.equal(agy(gitDir, CI_OK[0]).stdout, '')
 })
@@ -360,7 +360,7 @@ baseTest('PR gates: create needs testgate verify-tree, merge needs green CI (3 s
   io = mk(); assert.equal(prCommandIssue('gh pr merge 12 --squash -R a/b', '/r', io), null); assert.deepEqual(io.calls[0].slice(0, 2), ['gh', ['pr', 'view', '12', '-R', 'a/b', '--json', 'statusCheckRollup,createdAt,commits,isDraft']]); assert.equal(io.calls[0][2].timeout, 3000)
   assert.equal(prCommandIssue('gh pr merge --squash --delete-branch', '/r', io = mk()), null); assert.deepEqual(io.calls[0][1].slice(0, 2), ['pr', 'view']); assert.equal(io.calls[0][1][2], '--json') // no selector: current branch
   const red = [ok, { __typename: 'CheckRun', name: 'build', status: 'COMPLETED', conclusion: 'FAILURE' }]
-  assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view(red) })), /\[pr-merge-green-ci\].*1 of 2.*build=FAILURE.*template\.kind="ci"/)
+  assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view(red) })), /\[pr-merge-green-ci\].*1 of 2.*build=FAILURE.*start_process_wait/)
   assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view([{ __typename: 'CheckRun', name: 'x', status: 'IN_PROGRESS', conclusion: '' }]) })), /not green/)
   assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view([{ __typename: 'StatusContext', context: 'ext', state: 'PENDING' }]) })), /ext=PENDING/)
   assert.equal(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view([{ __typename: 'StatusContext', context: 'ext', state: 'SUCCESS' }, { __typename: 'CheckRun', name: 's', status: 'COMPLETED', conclusion: 'SKIPPED' }]) })), null)

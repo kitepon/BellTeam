@@ -4,7 +4,7 @@ import { objectSchema } from '../mcp-schema.mjs'
 export const processWaitTools = [
   {
     name: 'start_process_wait',
-    description: 'main-serverのBellTeam本体コンテナで、自分のプロジェクトフォルダでsh -cのコマンドを一回だけ実行し、終わったら自分へ知らせる。checkAfterMinutesを過ぎてもまだ動いていれば、止めずに自分へ判断（extend_process_wait か cancel_process_wait）を求める。本体の再起動・AI全体停止・Bot削除では中断し、再実行はしない。connect（工程表のproject/plan/task）は必須で、その工程の「他条件に接続」になる。接続した工程がin-progressなら先にtodo retractしてpendingへ戻す（in-progressはlatticeが毎分起こすため）。リモート席の手元のビルド待ちには使えず、席のCLIの背景待ちを使う。',
+    description: 'main-serverのBellTeam本体コンテナで、自分のプロジェクトフォルダでsh -cのコマンドを一回だけ実行し、終わったら自分へ知らせる。checkAfterMinutesを過ぎてもまだ動いていれば、止めずに自分へ判断（extend_process_wait か cancel_process_wait）を求める。本体の再起動・AI全体停止・Bot削除では中断し、再実行はしない。connect（工程表のproject/plan/task）は必須で、その工程の「他条件に接続」になる。接続した工程がin-progressなら先にtodo retractしてpendingへ戻す（in-progressはlatticeが毎分起こすため）。分〜数十分の外部待ち（`gh run watch --exit-status`のCI、auto-merge PR、公開直後のnpm/URL確認）にも使い、set_scheduleは数時間〜数日の待ちと決まった時刻だけにする。リモート席の手元のビルド待ちには使えず、席のCLIの背景待ちを使う。',
     inputSchema: objectSchema({
       name: { type: 'string', minLength: 1, maxLength: 100 },
       command: { type: 'string', minLength: 1, maxLength: 8000 },
