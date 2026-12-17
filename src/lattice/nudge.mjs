@@ -3,10 +3,11 @@
 // A card whose lane is no Bot and not the Owner goes to the chart's creator Bot instead, asking it to reassign the card (a145).
 const LIMIT = 4000
 // gemini-web seats (Owner 2026-12-16) reach Lattice only through the `lattice` MCP tool {project, args}: no shell, no request_decision, no schedule tool.
-const cmd = (web, text) => web ? `lattice tool args ${JSON.stringify(text.split(' '))}` : `\`lattice ${text}\``
-const HEAD_WEB = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now with the `lattice` MCP tool.\n'
+// Owner 2026-12-17 14:20 JST: a gemini-web seat is never sent a command, flag or JSON arg array; it gets `plain` words (README "Gemini Web: natural language only").
+const act = (web, text, plain) => web ? plain : `\`lattice ${text}\``
+const HEAD_WEB = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now with the lattice tool.\n'
   + 'If you have nothing you can move right now, your chart setup is wrong (the wait is not linked, or the task is still in-progress): do not just reply \"waiting\". '
-  + 'Link the wait as a 前工程 or a cross-chart task 接続 to the member that settles it, or call `todo retract` if the task is in-progress so it returns to pending and this nudge stops.\n'
+  + 'Link the wait as a 前工程 or a cross-chart task 接続 to the member that settles it, or, if the task is in progress, undo its start so it returns to pending and this nudge stops.\n'
 const HEAD = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now.\n'
   // Owner-approved 2026-11-28 (Tronie): the CLI how-to lived here and repeated common rules SECTION waiting; two lines point there.
   // Owner-approved 2026-12-07 (Snow White f1): bots replied "waiting" to this nudge and left the chart wrong; name the cause and the `todo retract` fix.
@@ -21,7 +22,7 @@ const REASSIGN = 'Lattice: on charts you created, these tasks are in progress or
   + 'or retire it (`lattice todo retire --plan <P> --task <T> --reason <why>`) and add it again in the right lane with a plan draft (`lattice plan backchain --template --plan <P> --json`, then a draft as its input, with `task.lane` of each step set to a Bot id or approval-box; `todo add` is retired).\n'
 
 const REASSIGN_WEB = 'Lattice: on charts you created, these tasks are in progress or can start, but their lane is not a BellTeam Bot or the Owner, so nobody is prompted to do them. '
-  + 'Give each one to the member who does it (a Bot id) or to `owner`: read the plan with the `lattice` tool (args `plan show <P> --json`), change the task\'s lane, and send the whole plan back (args `plan revise --plan <P> --input <file>`).\n'
+  + 'Give each one to the member who does it (a Bot id) or to the Owner: read the plan with the lattice tool, change the task\'s lane, and send the whole plan back with the lattice tool.\n'
 
 // Connection news (README L26, Tronie 2026-11-28): what changed about the thing a task is connected to, from Lattice's own state and content digest; one line, information only.
 const NEWS = 'Lattice: something a task of yours is connected to has changed.\n'
@@ -34,30 +35,31 @@ const STATE_TEXT = item => item.state === 'open' ? (item.kind === 'schedule' ? '
 const newsLine = ({ card, news: { item, stateChanged, contentChanged } }, web) => {
   const what = [stateChanged && STATE_TEXT(item), contentChanged && (stateChanged ? 'its content also changed' : "the target's content changed (title, done condition, lane or split)")].filter(Boolean).join('; ')
   return `- ${card.plan}/${card.taskId} 「${card.title}」 is connected to ${item.ref}${item.targetTitle ? ` 「${item.targetTitle}」` : ''}${item.chartName ? ` (${item.chartName})` : ''}: ${what}`
-    + (card.state === 'ready' ? ` -> it can start now: ${cmd(web, `todo start --plan ${card.plan} --task ${card.taskId}`)}` : '')
+    + (card.state === 'ready' ? ` -> it can start now: ${act(web, `todo start --plan ${card.plan} --task ${card.taskId}`, 'start it now')}` : '')
 }
 
 const line = (card, web) => card.state === 'ready'
-  ? `- ${card.plan}/${card.taskId} 「${card.title}」: can start -> ${cmd(web, `todo start --plan ${card.plan} --task ${card.taskId}`)}`
+  ? `- ${card.plan}/${card.taskId} 「${card.title}」: can start -> ${act(web, `todo start --plan ${card.plan} --task ${card.taskId}`, 'start it now')}`
   : `- ${card.plan}/${card.taskId} 「${card.title}」: in progress`
 const auditLine = (phase, web) => {
   const target = `--plan ${phase.plan} --phase ${phase.phaseId}`
   const label = `${phase.plan}/${phase.phaseId}${phase.title ? ` 「${phase.title}」` : ''}`
-  if (phase.status === 'reviewing') return `- ${label}: reviewing -> ${cmd(web, `todo phase accept ${target}`)} or ${cmd(web, `todo phase reject ${target} --reason <text>`)}`
-  if (phase.status === 'rejected') return `- ${label}: rejected -> ${cmd(web, `todo phase reopen ${target} --reason <text>`)}`
+  if (phase.status === 'reviewing') return `- ${label}: reviewing -> ${act(web, `todo phase accept ${target}`, 'accept the phase')} or ${act(web, `todo phase reject ${target} --reason <text>`, 'reject it and say why')}`
+  if (phase.status === 'rejected') return `- ${label}: rejected -> ${act(web, `todo phase reopen ${target} --reason <text>`, 'reopen the phase and say why')}`
   return phase.auditRequired
-    ? `- ${label}: gate_ready (audit required) -> ${cmd(web, `todo phase review ${target} --reason <text>`)}`
-    : `- ${label}: gate_ready -> ${cmd(web, `todo phase close-unaudited ${target} --reason <text>`)} (or ${cmd(web, `todo phase review ${target} --reason <text>`)})`
+    ? `- ${label}: gate_ready (audit required) -> ${act(web, `todo phase review ${target} --reason <text>`, 'send the phase to review and say why')}`
+    : `- ${label}: gate_ready -> ${act(web, `todo phase close-unaudited ${target} --reason <text>`, 'close the phase without an audit and say why')} (or ${act(web, `todo phase review ${target} --reason <text>`, 'send it to review and say why')})`
 }
 const lineOf = (card, reassign, entry, web) => entry?.news ? newsLine(entry, web) : entry?.auditPhase ? auditLine(entry.auditPhase, web) : reassign ? `- ${card.plan}/${card.taskId} 「${card.title}」: lane ${card.lane ? `"${card.lane}" is not a Bot` : 'is empty'}` : line(card, web)
 
 // ONE message per Bot per tick (Owner; Epinel gate): each part's head once, then a header per chart and its task lines, within LIMIT.
 // Lines that do not fit are left out and counted in the last line, so the Bot still gets exactly one prompt.
-const more = n => `\n... and ${n} more of your tasks are in progress or can start: see \`lattice status\` on each chart.`
+const more = (n, web) => `\n... and ${n} more of your tasks are in progress or can start: ${web ? 'ask the lattice tool for the status of each chart' : 'see `lattice status` on each chart'}.`
 // Process waits that need a decision (README L30): the process was NOT stopped and the connection stays open, so this is never a "can start" text. Every name in it is an MCP tool, so the web text is the same.
 // Starts with "Lattice: you are not running" so the sweep launch gate (SWEEP_PROMPT) applies to it too.
 const WAIT_HEAD = 'Lattice: you are not running, and a background process you started with start_process_wait is still running past its check time and needs your decision. It was NOT stopped. Its Lattice connection stays open, so the connected task is not startable.\n'
 const WAIT_TAIL = '\nDecide now: extend_process_wait {id, checkAfterMinutes} to keep waiting, or cancel_process_wait {id} to stop it; list_process_waits shows the output tail.'
+const WAIT_TAIL_WEB = '\nDecide now: keep waiting by extending the process wait with a new check time in minutes (extend_process_wait), or stop it (cancel_process_wait); list_process_waits shows the output tail.'
 const WAIT_ROOM = 1500
 const waitLine = ({ wait }) => `- ${wait.id} 「${String(wait.name).slice(0, 80)}」: lease ${wait.leaseCount}, running ${wait.elapsedSec}s, connected to ${wait.connect.project}/${wait.connect.plan}/${wait.connect.task}`
 // A schedules.read row -> a nudge entry; elapsed seconds are renewed by every re-read.
@@ -66,9 +68,10 @@ export const processWaitEntry = (row, nowMs) => ({ projectId: row.connect.projec
 export function nudgeMessage(entries, web = false) {
   const waits = entries.filter(entry => entry.wait)
   if (!waits.length) return taskMessage(entries, web, LIMIT)
-  let text = WAIT_HEAD, room = WAIT_ROOM - WAIT_HEAD.length - WAIT_TAIL.length, left = 0
+  const tail = web ? WAIT_TAIL_WEB : WAIT_TAIL
+  let text = WAIT_HEAD, room = WAIT_ROOM - WAIT_HEAD.length - tail.length, left = 0
   for (const entry of waits) { const piece = waitLine(entry); if (left || piece.length + 1 > room) { left++; continue } room -= piece.length + 1; text += piece + '\n' }
-  text = text.trimEnd() + (left ? `\n... and ${left} more process waits: call list_process_waits.` : '') + WAIT_TAIL
+  text = text.trimEnd() + (left ? `\n... and ${left} more process waits: call list_process_waits.` : '') + tail
   const rest = entries.filter(entry => !entry.wait)
   return rest.length ? text + '\n\n' + taskMessage(rest, web, LIMIT - text.length - 2) : text
 }
@@ -78,7 +81,7 @@ function taskMessage(entries, web, limit) {
   const audits = entries.filter(entry => entry.auditPhase)
   const told = entries.filter(entry => entry.news)
   const sections = [[web ? HEAD_WEB : HEAD, own], [web ? REASSIGN_WEB : REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
-  let room = limit - more(entries.length).length - sections.map(([head]) => head).join('\n\n').length
+  let room = limit - more(entries.length, web).length - sections.map(([head]) => head).join('\n\n').length
   let text = '', left = 0
   for (const [head, part] of sections) {
     text += (text ? '\n\n' : '') + head
@@ -93,7 +96,7 @@ function taskMessage(entries, web, limit) {
       chart = projectId
     }
   }
-  return left ? text + more(left) : text
+  return left ? text + more(left, web) : text
 }
 
 // charts: [{projectId, createdBy, cards}] from the memo (cards as projection.mjs makes them); laneOf(lane) -> roster Bot id | 'owner' | null.

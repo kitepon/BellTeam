@@ -473,7 +473,7 @@ test('nudge: a gemini-web seat gets MCP-tool text without shell, request_decisio
   const sent = {}, effect = async (method, params) => method === 'claude.load' ? { cap: 5, claude: [], working: [], geminiWeb: ['bot-a'] }
     : method === 'turns.read' ? { turns: {} } : (sent[params.target] = params.message, { delivery: 'running' })
   await nudgeSweep([{ projectId: 'alpha', cards: [card('t1', 'ready', 'bot-a'), card('t2', 'ready', 'bot-b')] }], { laneOf: laneResolver(members), log() {}, effect })
-  assert.match(sent['bot-a'], /lattice tool args \["todo","start","--plan","p1","--task","t1"\]/)
+  assert.match(sent['bot-a'], /p1\/t1 「T1」: can start -> start it now/)
   assert.doesNotMatch(sent['bot-a'], /request_decision|Approval Box|schedule|shell|`lattice todo/)
   assert.match(sent['bot-b'], /request_decision/)
   assert.match(sent['bot-b'], /`lattice todo start --plan p1 --task t2`/)

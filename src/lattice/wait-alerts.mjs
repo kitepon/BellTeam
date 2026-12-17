@@ -18,21 +18,21 @@ export function parseWaitAlerts(value) {
   return { deadlocks, brokenWaits }
 }
 
-const edgeLine = edge => {
+const edgeLine = (edge, web = false) => {
   const command = edge?.remove_command
   const call = Array.isArray(command?.argv) && typeof command.project_id === 'string' ? JSON.stringify({ project: clean(command.project_id, 64), args: command.argv.map(arg => clean(arg, 300)) }) : null
   const why = edge?.reason ? ': ' + clean(edge.reason) : ''
   const since = (edge?.recorded_at ? '; since ' + clean(edge.recorded_at, 40) : '') + (edge?.actor ? ' by ' + clean(edge.actor, 64) : '')
   return '- ' + clean(edge?.from) + ' waits for ' + clean(edge?.to) + ' (' + clean(edge?.kind, 40) + why + since + ')\n  '
-    + (call ? 'remove it with the bellteam MCP tool lattice: ' + call : 'cannot be removed by one command' + (edge?.resolve_hint ? ': ' + clean(edge.resolve_hint) : ''))
+    + (call ? (web ? 'remove it with the lattice tool: take this wait away from ' + clean(edge?.from) : 'remove it with the bellteam MCP tool lattice: ' + call) : 'cannot be removed by one command' + (edge?.resolve_hint ? ': ' + clean(edge.resolve_hint) : ''))
 }
 
 // One broken wait of `todo waits --json` -> one message: the wait as one edge line (its remove_command is null today, then the resolve hint stands).
-export function brokenWaitMessage(entry) {
+export function brokenWaitMessage(entry, web = false) {
   return 'Lattice: a wait of a task in a chart you own is broken: as it stands it can never be satisfied. Advice, not an order: fix or remove the wait (the owner of the chart decides how).\n'
     + 'Broken wait ' + clean(entry.id, 128) + '; kind: ' + clean(entry.kind, 64) + '\nEdge:\n'
-    + edgeLine({ from: entry.task_ref, to: entry.target_ref, kind: entry.kind, reason: entry.reason, remove_command: entry.remove_command, resolve_hint: entry.resolve_hint })
-    + '\nNext: lattice todo waits --all-charts --json (the bellteam MCP tool lattice, any chart).'
+    + edgeLine({ from: entry.task_ref, to: entry.target_ref, kind: entry.kind, reason: entry.reason, remove_command: entry.remove_command, resolve_hint: entry.resolve_hint }, web)
+    + (web ? '\nNext: read all waits of every chart with the lattice tool.' : '\nNext: lattice todo waits --all-charts --json (the bellteam MCP tool lattice, any chart).')
 }
 
 // Dead schedule 接続 (Owner Option A, 2026-12-14): an open `schedule:<id>` wait of a task whose schedule BellTeam no longer has, or can never fire again.
@@ -57,11 +57,11 @@ export function deadScheduleWaits(waiting, schedules) {
 }
 
 // One dead schedule wait -> one message; the exact removal is one `todo connect condition remove` call, advice only (nothing is removed).
-export function scheduleWaitMessage(entry) {
+export function scheduleWaitMessage(entry, web = false) {
   const call = { project: entry.project, args: ['todo', 'connect', 'condition', 'remove', '--plan', entry.plan, '--task', entry.task, '--to', 'schedule:' + entry.schedule_id, '--reason', 'schedule can never fire again'] }
   return 'Lattice: a task of a chart you own waits for a BellTeam schedule that can never fire again, so the task can never start. Advice, not an order: remove the wait, or make a new schedule and connect it.\n'
     + 'Task ' + clean(entry.project) + '/' + clean(entry.plan) + '/' + clean(entry.task) + ' waits for schedule ' + clean(entry.schedule_id, 128) + (entry.schedule_name ? ' 「' + entry.schedule_name + '」' : '') + '\nSchedule state: ' + entry.state
-    + '\nRemove the wait with the bellteam MCP tool lattice: ' + JSON.stringify(call)
+    + (web ? '\nRemove the wait with the lattice tool: take the wait on schedule ' + clean(entry.schedule_id, 128) + ' away from that task, giving the reason that the schedule can never fire again.' : '\nRemove the wait with the bellteam MCP tool lattice: ' + JSON.stringify(call))
 }
 
 // Missing Approval Box card (README L28b, Trony 2026-12-14): an Owner-lane task that can start and has no open request for THAT task, for 15 minutes in a row, goes to the chart owner once.
@@ -90,22 +90,26 @@ export function orphanCards(candidates, results, seen, nowMs, graceMs = ORPHAN_G
 }
 
 // One orphan Owner-lane task -> one message; advice only (nothing is retired or filed).
-export function orphanCardMessage(entry) {
+export function orphanCardMessage(entry, web = false) {
   const call = { project: entry.project, args: ['todo', 'retire', '--plan', entry.plan, '--task', entry.task, '--reason', 'no Approval Box request will be filed'] }
+  const task = 'Task ' + clean(entry.project) + '/' + clean(entry.plan) + '/' + clean(entry.task) + (entry.added_by ? ' (added by ' + clean(entry.added_by, 64) + ')' : '')
+  // A gemini-web seat has no request_decision: it retires the task or tells the Owner in its reply.
+  if (web) return 'Lattice: a task of a chart you own is waiting for the Owner, but no open Approval Box card exists for it, so the Owner cannot see it and it can never move. Advice, not an order: retire the task, or tell the Owner in your reply what he is to decide.\n'
+    + task + '\nRetire the task with the lattice tool, giving the reason that no Approval Box request will be filed.'
   return 'Lattice: a task of a chart you own is waiting for the Owner, but no open Approval Box card exists for it, so the Owner cannot see it and it can never move. Advice, not an order: file the request, or retire the task.\n'
-    + 'Task ' + clean(entry.project) + '/' + clean(entry.plan) + '/' + clean(entry.task) + (entry.added_by ? ' (added by ' + clean(entry.added_by, 64) + ')' : '')
+    + task
     + '\nFile ONE Approval Box request with session_label "Lattice ' + clean(entry.project) + ' ' + clean(entry.plan) + '/' + clean(entry.task) + '" (title: what the Owner is to decide, in his language; extension L8 attaches it to the task), or retire the task with the bellteam MCP tool lattice: ' + JSON.stringify(call)
 }
 
 // One deadlock of `todo waits --json` (schema lattice.todo_waits_result.v1) -> one message, within LIMIT; edges that do not fit are counted in the last line.
-export function waitAlertMessage(deadlock) {
+export function waitAlertMessage(deadlock, web = false) {
   const head = 'Lattice: charts you own are in a deadlock: these tasks wait for each other, so none of them can ever start. Advice, not an order: remove one wait in the cycle (the owner of the chart that holds it decides which).\n'
     + 'Deadlock ' + clean(deadlock.id, 128) + '; cycle: ' + refs(deadlock.cycle).join(' -> ') + '\nCharts: ' + refs(deadlock.charts_involved).join(', ')
-  const tail = (deadlock.affected_downstream?.length ? '\nStarved downstream: ' + refs(deadlock.affected_downstream).join(', ') : '') + '\nNext: lattice todo waits --all-charts --json (the bellteam MCP tool lattice, any chart).'
+  const tail = (deadlock.affected_downstream?.length ? '\nStarved downstream: ' + refs(deadlock.affected_downstream).join(', ') : '') + (web ? '\nNext: read all waits of every chart with the lattice tool.' : '\nNext: lattice todo waits --all-charts --json (the bellteam MCP tool lattice, any chart).')
   const edges = Array.isArray(deadlock.edges) ? deadlock.edges : []
   let room = LIMIT - head.length - tail.length - 60, text = '', left = 0
   for (const edge of edges) {
-    const piece = '\n' + edgeLine(edge)
+    const piece = '\n' + edgeLine(edge, web)
     if (left || piece.length > room) { left++; continue }
     room -= piece.length; text += piece
   }
@@ -115,7 +119,9 @@ export function waitAlertMessage(deadlock) {
 // alerts: parseWaitAlerts result; ownerOf(projectId) -> roster Bot id | null; fetchChain(alert) -> the `todo waits` entry (deadlocks[] or, for kind 'broken', broken_waits[]) or null.
 const projectOf = ref => /^[a-z]+:([^/]+)\//u.exec(ref)?.[1]
 // record: {<id>: {to: [Bot ids already told]}}, changed in place; save() persists it. A recipient enters `to` only after an accepted send.
-export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, record, save, log }) {
+// webSeats() -> Set of gemini-web Bot ids (README L15 `claude.load.geminiWeb`); read once, only when a message is built; a failed read means the standard text.
+export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, record, save, log, webSeats = async () => new Set() }) {
+  let web = null
   const list = [...(alerts.deadSchedules ?? []), ...(alerts.orphanCards ?? []), ...alerts.deadlocks.map(alert => ({ ...alert, kind: 'deadlock' })), ...alerts.brokenWaits.map(alert => ({ ...alert, kind: 'broken', charts_involved: [projectOf(alert.task_ref)].filter(Boolean) }))]
   const current = new Set(list.map(alert => alert.id)), told = []
   let dirty = false
@@ -130,8 +136,10 @@ export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, reco
     let chain = alert.kind === 'schedule' || alert.kind === 'orphan' ? alert : null
     if (!chain) try { chain = await fetchChain(alert) } catch (error) { log(tag + ' chain ' + (error?.code ?? 'FAILED')); continue }
     if (!chain) { log(tag + ' chain-gone'); continue }
-    const message = (alert.kind === 'orphan' ? orphanCardMessage : alert.kind === 'schedule' ? scheduleWaitMessage : alert.kind === 'broken' ? brokenWaitMessage : waitAlertMessage)({ ...chain, id: alert.id })
+    const build = (alert.kind === 'orphan' ? orphanCardMessage : alert.kind === 'schedule' ? scheduleWaitMessage : alert.kind === 'broken' ? brokenWaitMessage : waitAlertMessage)
     for (const target of open) {
+      web ??= await webSeats().catch(() => new Set())
+      const message = build({ ...chain, id: alert.id }, web.has(target))
       const value = await effect('messages.send', { from: 'scheduler', target, message }).catch(error => ({ delivery: 'error', code: error?.code }))
       if (ACCEPTED.includes(value?.delivery)) {
         seen.add(target); record[alert.id] = { to: [...seen] }; dirty = true; told.push(target)
