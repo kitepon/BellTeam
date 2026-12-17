@@ -144,7 +144,7 @@ test('a write queued past the wait bound is never sent; the next write is sent a
 })
 
 // a162: the seat gets a definite answer before Claude Code aborts the MCP call at 60 s; the write slot follows the child, not the caller.
-function slowChild(now = Date.now, onLate = null) {
+function slowChild(now = Date.now, onLate = null, harnessOf = null) {
   const sent = [], finish = [], timers = []
   const controller = { request: (method, params) => {
     sent.push(params.args?.[1] ?? method)
@@ -155,7 +155,7 @@ function slowChild(now = Date.now, onLate = null) {
     finish.push(end)
     return result
   } }
-  const facade = createLatticeFacade({ controller, now, onLate, setTimer: (run, ms) => { const timer = { run, ms }; timers.push(timer); return timer }, clearTimer: timer => { if (timer) timer.cleared = true } })
+  const facade = createLatticeFacade({ controller, now, onLate, harnessOf, setTimer: (run, ms) => { const timer = { run, ms }; timers.push(timer); return timer }, clearTimer: timer => { if (timer) timer.cleared = true } })
   const bounds = () => timers.filter(timer => timer.ms === SEAT_ANSWER_MS)
   return { facade, sent, finish, bounds }
 }
@@ -241,6 +241,24 @@ test('a write answered PENDING whose IPC deadline passes is not failed: the chil
   const plain = facade.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'start'] })
   await tick(); bound()
   await assert.rejects(plain, { code: 'LATTICE_UNAVAILABLE', cause: 'CHILD_IPC_TIMEOUT' })
+})
+
+test('gemini-web caller: PENDING, too-large and the late answer are plain words with no command syntax; other seats keep the command text', async () => {
+  const late = []
+  const f = slowChild(Date.now, outcome => late.push(outcome), id => id === 'bot-a' ? 'gemini-web' : 'claude')
+  const first = writeRun(f, 'note')
+  await tick(); f.bounds()[0].run()
+  const pendingText = JSON.stringify((await first).result)
+  assert.match(pendingText, /LATTICE_WRITE_PENDING/); assert.doesNotMatch(pendingText, /todo show/)
+  f.finish[0]({ exitCode: 1, result: { code: 'X_REFUSED', next_action: 'lattice todo show --plan p' } })
+  await tick(); await tick()
+  assert.equal(late[0].natural, true)
+  const text = lateAnswerText(late[0])
+  assert.match(text, /refused \(X_REFUSED\)/); assert.doesNotMatch(text, /todo|--plan|lattice todo/)
+  assert.doesNotMatch(lateAnswerText({ projectId: 'alpha', args: ['todo', 'start'], error: {}, natural: true }), /todo/)
+  const big = createLatticeFacade({ controller: { request: async () => { throw Object.assign(new Error('x'), { code: 'LATTICE_IPC_MESSAGE_LIMIT' }) } }, harnessOf: id => id === 'bot-a' ? 'gemini-web' : 'claude' })
+  await assert.rejects(big.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'display', 'read'] }), error => error.code === 'LATTICE_RESULT_TOO_LARGE' && !/--open|--plan|--task|--limit/.test(error.message + error.next_action))
+  await assert.rejects(big.run({ from: 'bot-b', projectId: 'alpha', args: ['todo', 'display', 'read'] }), error => /--open/.test(error.next_action))
 })
 
 test('late answer: a write answered PENDING gives its real outcome to onLate once, refusal included; a write answered in time gives none', async () => {

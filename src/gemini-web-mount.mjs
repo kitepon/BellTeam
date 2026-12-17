@@ -27,7 +27,8 @@ export const geminiSummary = ({ timeline }) => async botId => {
   let total = HEAD.length
   for (let i = rows.length - 1; i >= 0 && kept.length < SUMMARY_ROWS; i--) {
     const row = rows.at(i)
-    if (typeof row?.message !== 'string' || !row.message) continue
+    // Old scheduler nudges carry CLI commands stored before the natural-language fix; they never replay into a Gemini Web chat.
+    if (typeof row?.message !== 'string' || !row.message || row.peer === 'scheduler') continue
     const line = `${who(row)}: ${row.message.slice(0, SUMMARY_ROW_CHARS)}`
     if (total + 1 + line.length > SUMMARY_CHARS) break
     kept.unshift(line); total += 1 + line.length
