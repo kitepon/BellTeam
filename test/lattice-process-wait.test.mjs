@@ -1,17 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readSchedules } from '../src/lattice/schedules-read.mjs'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { ProcessWaitHost } from '../src/members/process-waits.mjs'
 import { deadScheduleWaits } from '../src/lattice/wait-alerts.mjs'
+import { readSchedules } from '../src/lattice/schedules-read.mjs'
 import { nudgeSweep, nudgeMessage, processWaitEntry } from '../src/lattice/nudge.mjs'
 import { validateLatticeEffect, validateLatticeEffectResult } from '../src/lattice-protocol.mjs'
 
 // README L30: process waits ride the schedules.read list as pw-* rows.
-const wait = (over = {}) => ({ id: 'pw-1', name: 'build', status: 'needs_decision', ownerId: 'bot-a', checkAfter: '2026-12-16T12:00:00Z', leaseCount: 2, startedAt: '2026-12-16T11:00:00Z',
+const wait = (over = {}) => ({ id: 'pw-1', name: 'build', waitState: 'needs_decision', ownerId: 'bot-a', nextRunAt: '2026-12-16T12:00:00Z', leaseCount: 2, startedAt: '2026-12-16T11:00:00Z',
   connect: { project: 'p', plan: 'pl', task: 't1' }, command: 'secret', tail: 'secret', ...over })
 const bots = { listForClient: async () => [{ id: 'bot-a' }], listSchedules: async () => [{ id: 's1', name: 'n', enabled: true, nextRunAt: 'x', command: 'secret' }] }
 
 test('schedules.read adds live pw rows only, never the command or tail, and the validators accept them', async () => {
-  const value = await readSchedules(bots, async () => [wait(), wait({ id: 'pw-2', status: 'closed' }), wait({ id: 'pw-3', status: 'running' })])
+  const value = await readSchedules(bots, async () => [wait(), wait({ id: 'pw-2', waitState: 'closed' }), wait({ id: 'pw-3', waitState: 'running' })])
   assert.deepEqual(value.schedules.map(item => item.id), ['s1', 'pw-1', 'pw-3'])
   assert.deepEqual(value.schedules[1], { id: 'pw-1', name: 'build', enabled: true, nextRunAt: '2026-12-16T12:00:00Z', source: 'process_wait', waitState: 'needs_decision', ownerId: 'bot-a', leaseCount: 2, startedAt: '2026-12-16T11:00:00Z', connect: { project: 'p', plan: 'pl', task: 't1' } })
   assert.ok(!JSON.stringify(value).includes('secret'))
@@ -80,4 +84,20 @@ test('nudgeMessage: waits and tasks share one message within the limit; waits th
   const text = nudgeMessage([...waits, card], true)
   assert.ok(text.length <= 4000); assert.match(text, /more process waits: call list_process_waits/u); assert.match(text, /pl\/t2 「x」: can start/u)
   assert.ok(!/can start/u.test(nudgeMessage(waits, false)))
+})
+
+// Live bug 2026-12-17 (pw-557cc6e7, pw-eaf7748a): the facade passes the ARRAY ProcessWaitHost.readSchedules() returns; it used to be ignored, so a running wait read as missing (deleted).
+test('schedules.read: the real ProcessWaitHost rows reach the list, and a running wait is not a dead schedule', async () => {
+  const host = new ProcessWaitHost({ file: join(mkdtempSync(join(tmpdir(), 'pw-')), 'pw.json'), registry: { get: id => ({ id, project: '/proj' }) }, messenger: { sendmessage: async () => {} },
+    runLattice: async () => ({ ok: true, value: { result: {} } }), runCommand: () => new Promise(() => {}), bootId: 'b', now: () => new Date('2026-12-16T00:00:00Z'), log() {}, killGroup: async () => {} })
+  const { wait: started } = await host.startWait({ ownerId: 'bot-a', name: 'ci', command: 'true', checkAfterMinutes: 5, connect: { project: 'p', plan: 'pl', task: 't1' } })
+  const value = await readSchedules(bots, host.readSchedules())
+  const row = value.schedules.find(item => item.id === started.id)
+  assert.equal(row?.source, 'process_wait')
+  assert.equal(row.waitState, 'running')
+  validateLatticeEffectResult('schedules.read', value)
+  const waiting = [{ task_ref: 'task:p/pl/t1', direct_waits: [{ ref: 'schedule:' + started.id }] }]
+  assert.deepEqual(deadScheduleWaits(waiting, value.schedules), [])
+  assert.equal(deadScheduleWaits(waiting, [])[0].state, 'missing (deleted)')
+  await assert.rejects(readSchedules(bots, [{ id: 'pw-9', status: 'running' }]), { code: 'LATTICE_EFFECT_FAILED' })
 })
