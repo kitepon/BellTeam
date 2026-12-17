@@ -493,7 +493,7 @@ test('gw10l: splitMessage cuts at line breaks within the limit and loses nothing
 
 test('gw10l: a prompt longer than one paste goes in parts on the same chat, only the last reply is the answer', async () => {
   const page = fakePage([])
-  page.awaitReply = async () => (/^\[Part \d+ of \d+, the end/u.test(page.sent.at(-1).text) ? 'final' : 'OK')
+  page.awaitReply = async () => (/^This is the last part, part \d+ of \d+\./u.test(page.sent.at(-1).text) ? 'final' : 'OK')
   const { driver } = await mk(page)
   const big = ('A line of the rule text.\n').repeat(1800) + 'THE USER PROMPT AZX-7741'
   assert.ok(big.length > 2 * MAX_PASTE_CHARS)
@@ -501,10 +501,10 @@ test('gw10l: a prompt longer than one paste goes in parts on the same chat, only
   assert.deepEqual(r, { state: 'done', text: 'final' })
   const n = page.sent.length
   assert.ok(n >= 3)
-  assert.match(page.sent[0].text, new RegExp('^\\[Part 1 of ' + n + ' .*"OK"', 'u')); assert.match(page.sent[n - 1].text, new RegExp('^\\[Part ' + n + ' of ' + n + ', the end', 'u'))
+  assert.match(page.sent[0].text, new RegExp('^This is part 1 of ' + n + ' .*just say OK\\.', 'u')); assert.match(page.sent[n - 1].text, new RegExp('^This is the last part, part ' + n + ' of ' + n + '\\.', 'u'))
   assert.ok(page.sent.every(s => s.text.length < MAX_PASTE_CHARS + 200), 'every send fits one paste')
   assert.ok(page.sent[n - 1].text.endsWith('AZX-7741'), 'the user prompt at the end is delivered')
-  const body = page.sent.map(s => s.text.replace(/^\[Part [^\n]*\n/u, '')).join('')
+  const body = page.sent.map(s => s.text.replace(/^This is [^\n]*\n/u, '')).join('')
   assert.ok(body.endsWith(big), 'nothing was lost: the parts rejoin to the whole prompt')
 })
 
@@ -605,27 +605,29 @@ test('gw30: a connector consent card ends the wait at once with GEMINI_WEB_CONNE
   await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /lattice/u.test(err.message))
   assert.ok(seen.find(e => e.includes('const input')).includes("execCommand('selectAll')"))
 })
-test('gw40: a consent card already on the page before the send never trips GEMINI_WEB_CONNECTOR_CONSENT; one that appears after the send does', async () => {
+test('gw43: send fails fast with GEMINI_WEB_CONNECTOR_CONSENT, pasting nothing, while the thread still has a visible enabled consent card; a hidden/disabled one or none lets it through', async () => {
   const { runInNewContext } = await import('node:vm')
   const { CONSENT_OF } = await import('../src/gemini-web/gemini-page.mjs')
-  const btn = (text, width = 50) => { const a = new Map(); return { innerText: text, parentElement: { parentElement: { innerText: 'Gemini に lattice の使用を許可しますか？' } }, hasAttribute: k => a.has(k), setAttribute: (k, v) => a.set(k, v), getBoundingClientRect: () => ({ width }) } }
-  const old = [btn('許可しない'), btn('今回のみ許可'), btn('常に許可')]
-  const buttons = [...old]
-  const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { input.innerText = 'x'; return true } }
+  const btn = (text, { width = 50, disabled = false } = {}) => ({ innerText: text, disabled, parentElement: { parentElement: { innerText: 'Gemini に sendmessage の使用を許可しますか？' } }, getAttribute: () => null, getBoundingClientRect: () => ({ width }) })
+  const buttons = [btn('許可しない'), btn('今回のみ許可'), btn('常に許可')]
+  let pasted = 0
+  const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { pasted++; input.innerText = 'x'; return true } }
   const sandbox = { document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '' },
     querySelectorAll: s => (s === 'button' ? buttons : s.includes('send-button') ? [{ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
     querySelector: s => (s.includes('ql-editor') ? input : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => (m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {}) }
   const page = createGeminiPage({ cdp })
-  const consent = () => runInNewContext(CONSENT_OF, sandbox)
-  assert.match(consent(), /許可/u, 'before the send the old card is visible')
-  await page.send('hello').catch(() => {}) // the fake composer never empties: the submit check may fail after the marking, which is all this test needs
-  assert.ok(old.slice(1).every(b => b.hasAttribute('data-bt-seen')), 'send marks the allow buttons already there')
-  assert.equal(consent(), '', 'the old card is ignored')
-  buttons.push(btn('今回のみ許可'), btn('常に許可'))
-  assert.match(consent(), /lattice/u, 'a card that appears after the send is detected')
-  buttons.splice(0, buttons.length, btn('常に許可', 0))
-  assert.equal(consent(), '', 'a hidden button is no card')
+  assert.match(runInNewContext(CONSENT_OF, sandbox), /sendmessage/u)
+  await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /sendmessage/u.test(err.message) && /nothing sent/u.test(err.message))
+  assert.equal(pasted, 0, 'nothing was pasted into the poisoned thread')
+  await assert.rejects(page.send('again'), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT', 'the card is not hidden by an earlier send: every send fails until it is answered')
+  buttons.splice(0, buttons.length, btn('今回のみ許可', { width: 0 }), btn('常に許可', { disabled: true }))
+  assert.equal(runInNewContext(CONSENT_OF, sandbox), '', 'a hidden or disabled button is no card')
+  await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_CONNECTOR_CONSENT')) // the fake composer never empties: the submit check may fail, which is not the consent guard
+  assert.equal(pasted, 1, 'with no actionable card the text is pasted')
+  buttons.splice(0)
+  await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_CONNECTOR_CONSENT'))
+  assert.equal(pasted, 2, 'the Owner answered the card: sending works again')
 })
 test('gw41: auto re-login runs at most once per logout event: success continues the turn, failure or absence falls back to the Owner login, no loop', async () => {
   const mk = (results, ensure) => { const calls = { run: 0, ensure: 0, login: [], args: [] }
@@ -1056,9 +1058,9 @@ test('connector mention: the answered message starts with @Bellteam Mcp (default
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))
   const store = createSessionStore(() => dir, () => localRun)
   const page = fakePage(['a']); await createFrozenDriver({ acquire: async () => page, store }).run({ botId: 'b', text: 'hi' })
-  assert.equal(page.sent.length, 1); assert.match(page.sent[0].text, /^@Bellteam Mcp \[BellTeam MCP: pass seatId "b" on every tool call\.\] \s*hi$/u)
+  assert.equal(page.sent.length, 1); assert.match(page.sent[0].text, /^@Bellteam Mcp Please always give seatId "b" when you call a BellTeam tool\. \s*hi$/u)
   const long = fakePage(['OK', 'done']); await createFrozenDriver({ acquire: async () => long, store: createSessionStore(() => dir + 'x', () => localRun) }).run({ botId: 'c', text: 'x'.repeat(MAX_PASTE_CHARS + 10) })
-  assert.equal(long.sent.length, 2); assert.doesNotMatch(long.sent[0].text, /@Bellteam Mcp/u); assert.match(long.sent[1].text, /^@Bellteam Mcp \[BellTeam MCP: pass seatId "c" on every tool call\.\] \[Part 2 of 2/u)
+  assert.equal(long.sent.length, 2); assert.doesNotMatch(long.sent[0].text, /@Bellteam Mcp/u); assert.match(long.sent[1].text, /^@Bellteam Mcp Please always give seatId "c" when you call a BellTeam tool\. This is the last part, part 2 of 2/u)
   const off = fakePage(['a']); await createFrozenDriver({ acquire: async () => off, store: createSessionStore(() => dir + 'y', () => localRun), connectorMention: '' }).run({ botId: 'd', text: 'hi' })
   assert.match(off.sent[0].text, /^\s*hi$/u)
 })
