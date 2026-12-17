@@ -7,7 +7,7 @@ const manifest = () => ({ schema: 'bellteam.members.artifact.v1', component: 'me
   entry: 'payload/src/members-entry.mjs', runtime: { os: process.platform, arch: { x64: 'amd64', arm64: 'arm64' }[process.arch],
     nodeMajor: 26, parentProtocol: 1, stateCompatibility: structuredClone(MEMBERS_STATE_COMPATIBILITY) },
   files: ['payload/src/members-entry.mjs', 'payload/package.json', 'payload/package-lock.json',
-    'payload/config/common-agents.md', 'payload/src/members/state-compatibility.mjs']
+    'payload/config/common-agents.md', 'payload/config/common-agents-gemini-web.md', 'payload/src/members/state-compatibility.mjs']
     .map(path => ({ path, bytes: 1, sha256: 'b'.repeat(64) })) })
 
 test('members signed content must declare the exact six current state formats and fixed instruction assets', () => {

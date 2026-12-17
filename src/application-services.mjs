@@ -681,7 +681,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     // Late answer (lattice-child.md): the real outcome of a write that was answered PENDING goes to its seat, through the notice send path.
     // One diagnostics row per cause and method a minute: a refused burst (all charts in 2 s) is one line, not nine.
     const refusedAt = new Map()
-    lattice = createLatticeFacade({ controller: latticeModule, reminders,
+    lattice = createLatticeFacade({ controller: latticeModule, reminders, harnessOf: id => bots.get(id)?.harness,
       onUnavailable: ({ cause, method }) => {
         const key = `${cause} ${method}`, at = Date.now()
         if (at - (refusedAt.get(key) ?? 0) < 60_000) return

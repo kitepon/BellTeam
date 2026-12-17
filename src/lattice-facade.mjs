@@ -10,12 +10,15 @@ const causeOf = error => token(error?.cause) ?? (error?.code === 'LATTICE_NOT_AC
   : error?.code === 'LATTICE_UNAVAILABLE' ? 'CHILD_UNAVAILABLE'
   : /^LATTICE_/u.test(error?.code) ? token(error.code.replace(/^LATTICE_/u, 'CHILD_')) ?? 'CHILD_UNKNOWN' : token(error?.code && `PARENT_${error.code}`) ?? 'PARENT_UNKNOWN')
 // Not an error: the write was accepted and has not finished, running or queued behind others (docs/architecture/modules/runtime/lattice-child.md: Call queue).
-const pending = () => ({ exitCode: null, result: { schema: 'bellteam.lattice-write-pending.v1', code: 'LATTICE_WRITE_PENDING',
-  next_action: 'The write was accepted and has not finished (running, or waiting behind other writes). Do not resend and do not poll todo show: its real outcome is sent to you as one message when it ends.' }, stdout: null, stderr: null })
+// A Gemini Web caller (harness 'gemini-web') is never shown command syntax: the same facts in plain words (Owner 2026-12-17).
+const pending = natural => ({ exitCode: null, result: { schema: 'bellteam.lattice-write-pending.v1', code: 'LATTICE_WRITE_PENDING',
+  next_action: natural ? 'Your change was accepted and has not finished yet. Please do not send it again: you will get one message with the result when it ends.'
+    : 'The write was accepted and has not finished (running, or waiting behind other writes). Do not resend and do not poll todo show: its real outcome is sent to you as one message when it ends.' }, stdout: null, stderr: null })
 // Request errors the caller can act on keep their code; anything else means the child is not serving.
 // A seat run over the 16 MiB module frame is a size refusal, not an outage: Lattice is up, nothing is filed (BugHub d0a42588 r5, Tronie ruling 2026-12-13).
 const TOO_LARGE_NEXT = 'The answer is larger than the 16 MiB limit between the parts (the full display read of a large chart is). Ask for less: add --open to todo display read, or --plan <key> / --task <id>, or use todo status, todo display history --limit, plan list.'
-const tooLarge = () => Object.assign(new Error(`LATTICE_RESULT_TOO_LARGE: ${TOO_LARGE_NEXT}`), { code: 'LATTICE_RESULT_TOO_LARGE', status: 413, next_action: TOO_LARGE_NEXT })
+const TOO_LARGE_NATURAL = 'The answer is too large to return. Please ask for a smaller part of the chart, such as one plan or one task.'
+const tooLarge = natural => { const next = natural ? TOO_LARGE_NATURAL : TOO_LARGE_NEXT; return Object.assign(new Error(`LATTICE_RESULT_TOO_LARGE: ${next}`), { code: 'LATTICE_RESULT_TOO_LARGE', status: 413, next_action: next }) }
 const PASS = new Set(['LATTICE_CHART_NOT_FOUND', 'LATTICE_PROJECT_INVALID', 'LATTICE_INPUT_CONFLICT', 'LATTICE_COMMAND_NOT_SEAT_SURFACE', 'LATTICE_INVALID', 'LATTICE_NAME_INVALID', 'LATTICE_OWNER_TASK_REFUSED'])
 const SLICE = 50
 // Owner 2026-11-12: 「では、1分で。」 (README L13).
@@ -33,7 +36,13 @@ export const QUEUE_WAIT_MS = 50_000
 export const SEAT_ANSWER_MS = 40_000
 
 // Late answer: the one-line outcome of a write that was answered PENDING (never `input`; the first 8 args only).
-export function lateAnswerText({ projectId, args, value, error }) {
+export function lateAnswerText({ projectId, args, value, error, natural = false }) {
+  if (natural) {
+    const refusedNatural = value?.exitCode !== 0 ? (value?.result ?? {}) : null
+    const result = error ? 'did not finish normally and may not have been saved; please look at the chart once to confirm'
+      : refusedNatural ? `was refused (${refusedNatural.code ?? `exit ${value.exitCode}`})` : 'was saved'
+    return `Lattice: your earlier change to chart ${projectId} ${result}. Please do not send it again.`.slice(0, 1500)
+  }
   const what = `${args.slice(0, 8).join(' ')} (chart ${projectId})`
   const refused = value?.exitCode !== 0 ? (value?.result ?? {}) : null
   const outcome = error ? `failed with ${error.code ?? 'an error'}; it may not have landed, check once with todo show`
@@ -42,19 +51,21 @@ export function lateAnswerText({ projectId, args, value, error }) {
   return `Lattice: your write that was answered LATTICE_WRITE_PENDING has finished: ${what} -> ${outcome}. Do not resend and do not poll todo show.`.slice(0, 1500)
 }
 
-export function createLatticeFacade({ controller, reminders = null, onLate = null, onUnavailable = null, retryMs = 2000, nudgeMs = NUDGE_MS, waitMs = QUEUE_WAIT_MS, answerMs = SEAT_ANSWER_MS, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createLatticeFacade({ controller, reminders = null, harnessOf = null, onLate = null, onUnavailable = null, retryMs = 2000, nudgeMs = NUDGE_MS, waitMs = QUEUE_WAIT_MS, answerMs = SEAT_ANSWER_MS, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout }) {
   const subscribers = new Map()
   const queues = { seat: [], background: [] }
   const busyLanes = new Set()
   let session = 0, timer = null
 
   // The seat was told PENDING: its real outcome goes to the body once, swallowed on failure (the seat's own todo show still tells the truth).
-  const late = (job, outcome) => { if (job.late && onLate) try { Promise.resolve(onLate({ from: job.params.from, projectId: job.params.projectId, args: job.params.args, ...outcome })).catch(() => {}) } catch {} }
+  // The caller's harness read at the moment of the answer; an unreadable lookup reads as the ordinary text.
+  const naturalFor = params => { try { return harnessOf?.(params?.from) === 'gemini-web' } catch { return false } }
+  const late = (job, outcome) => { if (job.late && onLate) try { Promise.resolve(onLate({ from: job.params.from, projectId: job.params.projectId, args: job.params.args, natural: naturalFor(job.params), ...outcome })).catch(() => {}) } catch {} }
   // One server log line per refusal, swallowed on failure; the caller of the facade never waits on it.
   // Nobody is refused by the facade's own timers (nudge, deliver, the refresh loop): their errors carry the cause but are not filed; the next tick tries again (BugHub d0a42588).
   const refuse = (cause, method) => { if (!BACKGROUND.has(method) && method !== 'refresh') try { onUnavailable?.({ cause, method }) } catch {} return unavailable(cause) }
-  const fail = (error, method) => method === 'run' && error?.code === 'LATTICE_IPC_MESSAGE_LIMIT' ? tooLarge() : PASS.has(error?.code) ? Object.assign(new Error(error.code), { code: error.code, status: error.status ?? 400 }) : refuse(causeOf(error), method)
-  const send = (method, params) => Promise.resolve().then(() => controller.request(method, params)).catch(error => { throw fail(error, method) })
+  const fail = (error, method, params) => method === 'run' && error?.code === 'LATTICE_IPC_MESSAGE_LIMIT' ? tooLarge(naturalFor(params)) : PASS.has(error?.code) ? Object.assign(new Error(error.code), { code: error.code, status: error.status ?? 400 }) : refuse(causeOf(error), method)
+  const send = (method, params) => Promise.resolve().then(() => controller.request(method, params)).catch(error => { throw fail(error, method, params) })
 
   // A lane is busy until the child finishes the write (the call's completion), not at the parent's IPC deadline: sent order stays child order.
   // Seat writes are taken first; a background write goes when no seat write could be sent now.
@@ -72,7 +83,7 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
           let request
           try { request = controller.request(job.method, params) } catch (error) { request = Promise.reject(error) }
           // A write answered PENDING that outlives its IPC deadline still lands in the child: its real answer, not the deadline, is the outcome (lattice-child.md, Late answer).
-          const settle = error => job.reject(fail(error, job.method))
+          const settle = error => job.reject(fail(error, job.method, job.params))
           request.then(job.resolve, error => job.late && error?.code === 'LATTICE_IPC_TIMEOUT' && request.completion ? Promise.resolve(request.completion).then(job.resolve, settle) : settle(error))
           Promise.resolve(request.completion ?? request).then(() => {}, () => {}).finally(finish)
         }
@@ -98,7 +109,7 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
       // A queued seat write is answered PENDING and stays queued: dropping it made the caller redo it by hand (a292); the answer is the caller's, the write still lands.
       if (job.sent) job.answered = true; else job.pending = true
       job.late = true
-      resolve(pending())
+      resolve(pending(naturalFor(job.params)))
     }, answerMs)
     queue.push(job)
     pump()

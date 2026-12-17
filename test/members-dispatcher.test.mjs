@@ -393,3 +393,15 @@ test('a refused static write carries the terminal reason into the launch error',
   await assert.rejects(f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: '', writeStatic: true }),
     { code: 'TERMINALS_UNAVAILABLE', status: 503, reason: 'TERMINAL_OFFLINE', message: 'TERMINALS_UNAVAILABLE: TERMINAL_OFFLINE' })
 })
+
+test('a gemini-web launch composes the gemini-web common template, never the CLI one; rulesRevision follows it', async t => {
+  const effect = async (method, params) => method === 'project.composeInstructions' ? params.body : method === 'models.read' ? { efforts: [] } : method === 'project.readPreviousSession' ? '' : undefined
+  const f = await fixture(t, effect)
+  await f.request('profile.update', { botId: 'bot-a', changes: { harness: 'gemini-web' } })
+  const { launchContext: gw } = await f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: '' })
+  const cliCommon = await readFile(new URL('../config/common-agents.md', import.meta.url), 'utf8')
+  assert.ok(!gw.text.includes(cliCommon.slice(0, 200)))
+  assert.doesNotMatch(gw.text, /throughline|lattice-sensor-init|`lattice \.\.\.`/u)
+  const { rulesRevision } = await f.request('profile.rulesRevision', { botId: 'bot-a' })
+  assert.equal(rulesRevision, gw.rulesRevision)
+})

@@ -65,7 +65,7 @@ export function createApprovalBoxExtensionEffects({ lattice, bots, credentials =
       }
       case 'secrets.submit': return viaUsage(async requests => { await requests.submit(params.id, params.value, await secrets.capture('secrets.submit')); return { ok: true } })
       case 'secrets.cancel': return viaUsage(async requests => { await requests.cancel(params.id, await secrets.capture('secrets.cancel')); return { ok: true } })
-      case 'members.list': return (await bots.listForClient()).map(item => ({ id: text(item.id), name: text(item.name) }))
+      case 'members.list': return (await bots.listForClient()).map(item => ({ id: text(item.id), name: text(item.name), ...(typeof item.harness === 'string' ? { harness: item.harness } : {}) }))
       case 'session.get': {
         if (!credentials) throw unavailable()
         const current = await credentials.current(scope)

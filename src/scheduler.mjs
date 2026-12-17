@@ -242,7 +242,7 @@ export class BotScheduler {
     await this.messenger.sendmessage({
       from: 'scheduler',
       target: bot.id,
-      message: `[BellTeam schedule ${schedule.id}] ${schedule.prompt}`,
+      message: `${tagOf(bot, schedule.id)}${schedule.prompt}`,
     }, options)
   }
 
@@ -277,7 +277,7 @@ export class BotScheduler {
       try { status = await this.disableSchedule(bot, schedule) } catch (error) { reportError(error); return { ...result, disableFailed: true } }
       if (status === 'disabled') {
         await this.messenger.sendmessage({ from: 'scheduler', target: bot.id,
-          message: `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」が期限（${new Date(deadlineMs).toISOString()}）を過ぎたため、予定を止めた。` })
+          message: `${tagOf(bot, schedule.id)}予定「${nameOf(bot, schedule)}」が期限（${new Date(deadlineMs).toISOString()}）を過ぎたため、予定を止めた。` })
       }
       return result
     }
@@ -286,12 +286,12 @@ export class BotScheduler {
       if (schedule.notify !== 'result') return result
       const tail = (result.stdout.trim() || result.stderr.trim()).split('\n').slice(-5).join('\n')
       await this.messenger.sendmessage({ from: 'scheduler', target: bot.id,
-        message: `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」のコマンドが終了コード0で終わった。\n${tail}` })
+        message: isNatural(bot) ? `予定「${nameOf(bot, schedule)}」が正常に終わった。\n${tail}` : `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」のコマンドが終了コード0で終わった。\n${tail}` })
       return result
     }
     const outcome = result.code === null ? `シグナル${result.signal ?? '不明'}` : `終了コード${result.code}`
     const tail = (result.stderr.trim() || result.stdout.trim()).split('\n').slice(-5).join('\n')
-    const message = `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」のコマンドが${outcome}で失敗した。\n${tail}`
+    const message = isNatural(bot) ? `予定「${nameOf(bot, schedule)}」が失敗した。\n${tail}` : `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」のコマンドが${outcome}で失敗した。\n${tail}`
     // notify=result tells the owning Bot only; the Owner never sees a Bot's own awaited failure.
     const deliveries = await Promise.allSettled([
       { from: 'scheduler', target: bot.id, message },
@@ -308,15 +308,16 @@ export class BotScheduler {
     // A once schedule is disabled at claim and is never checked again, so its 75 is a failure; any other kind checks again.
     if (result.code === 75 && schedule.kind !== 'once') return result
     const { project, plan, task } = schedule.connect
-    const label = `予定「${schedule.name || schedule.command}」`
+    const label = `予定「${nameOf(bot, schedule)}」`
     let problem
     if (result.code === 0) {
       const tail = (result.stdout.trim() || result.stderr.trim()).split('\n').slice(-5).join('\n') || '終了コード0'
       const resolved = await this.runLattice(bot.id, project, ['todo', 'connect', 'condition', 'resolve', '--plan', plan, '--task', task, '--to', `schedule:${schedule.id}`, '--message', tail])
-      problem = resolved.ok ? null : `${label}のコマンドは終了コード0で終わったが、接続の完了を記録できなかった（${resolved.reason}）。`
+      problem = resolved.ok ? null : natural => natural ? `${label}は正常に終わったが、待ちの完了を記録できなかった。` : `${label}のコマンドは終了コード0で終わったが、接続の完了を記録できなかった（${resolved.reason}）。`
     } else {
       const outcome = result.code === null ? `シグナル${result.signal ?? '不明'}` : `終了コード${result.code}`
-      problem = `${label}のコマンドが${outcome}で失敗した。\n${(result.stderr.trim() || result.stdout.trim()).split('\n').slice(-5).join('\n')}`
+      const failTail = (result.stderr.trim() || result.stdout.trim()).split('\n').slice(-5).join('\n')
+      problem = natural => natural ? `${label}が失敗した。\n${failTail}` : `${label}のコマンドが${outcome}で失敗した。\n${failTail}`
     }
     // One run settles the schedule either way; only announce a stop once disable is verified.
     // A timer-claimed once schedule was already disabled at claim; a manual run-now did not claim it, so disable it here.
@@ -328,7 +329,7 @@ export class BotScheduler {
     if (problem && (status === 'disabled' || (manual && status === 'already_disabled'))) {
       const tail = status === 'disabled' ? 'この予定は止めた。' : 'この予定は停止中のまま。'
       try {
-        await this.notifyLane(bot.id, schedule.connect, `[BellTeam schedule ${schedule.id}] ${problem}\n接続（${plan}/${task}）は開いたままで、${tail}`)
+        await this.notifyLane(bot.id, schedule.connect, natural => `${natural ? '' : `[BellTeam schedule ${schedule.id}] `}${problem(natural)}\n${natural ? '待ち' : '接続'}（${plan}/${task}）は開いたままで、${tail}`)
       } catch (error) {
         // A stop nobody heard leaves the 接続 open and the task stalled: re-enable so the next tick settles and notifies again.
         // shortcut: a once schedule was disabled at claim and has no re-run, so it stays stopped; upgrade if once connections need delivery retry.
@@ -358,7 +359,7 @@ export class BotScheduler {
     // Remembered before the Lattice write so the resulting news can already be recognised as the Bot's own doing.
     if (removedBy === botId) this.#rememberSelfRemoved(schedule.id)
     const removed = await this.runLattice(botId, project, ['todo', 'connect', 'condition', 'remove', '--plan', plan, '--task', task, '--to', `schedule:${schedule.id}`, '--reason', 'schedule removed'])
-    if (!removed.ok) await this.notifyLane(botId, schedule.connect, `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」を削除したが、接続（${plan}/${task}）を外せなかった（${removed.reason}）。接続は開いたまま。`, options)
+    if (!removed.ok) await this.notifyLane(botId, schedule.connect, natural => natural ? `予定「${schedule.name || '名前のない予定'}」を削除したが、待ち（${plan}/${task}）を外せなかった。待ちは開いたまま。` : `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」を削除したが、接続（${plan}/${task}）を外せなかった（${removed.reason}）。接続は開いたまま。`, options)
   }
 
   // shortcut: in-memory only (lost on parent restart, then one news line as before); upgrade if Flora needs it durable.
@@ -402,7 +403,9 @@ export class BotScheduler {
   async notifyLane(ownerId, { project, plan, task }, message, options) {
     const shown = await this.runLattice(ownerId, project, ['todo', 'show', '--plan', plan, '--task', task])
     const lane = shown.value?.result?.task?.lane
-    const input = { from: 'scheduler', target: this.registry.get?.(lane) ? lane : ownerId, message }
+    const target = this.registry.get?.(lane) ? lane : ownerId
+    // message is a function of "the recipient is a gemini-web seat": that seat gets pure natural language, never a tag or CLI syntax.
+    const input = { from: 'scheduler', target, message: typeof message === 'function' ? message(isNatural(this.registry.get?.(target))) : message }
     await (options ? this.messenger.sendmessage(input, options) : this.messenger.sendmessage(input))
   }
 
@@ -574,3 +577,8 @@ export async function runShellCommand({ command, cwd, signal: commandSignal, onS
 function reportError(error) {
   process.stderr.write(`BellTeam scheduler error: ${error.stack ?? error.message}\n`)
 }
+
+// gemini-web seats receive pure natural language: no [BellTeam ...] tag, no raw command string, no exit-code syntax.
+export const isNatural = bot => bot?.harness === 'gemini-web'
+const tagOf = (bot, id) => isNatural(bot) ? '' : `[BellTeam schedule ${id}] `
+const nameOf = (bot, schedule) => schedule.name || (isNatural(bot) ? '名前のない予定' : schedule.command)

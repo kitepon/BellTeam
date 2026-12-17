@@ -45,6 +45,7 @@
     "src/lattice/schedules-read.mjs",
     "src/lattice/bug-lock.mjs",
     "src/lattice/wait-alerts.mjs",
+    "src/lattice/web-seats.mjs",
     "src/lattice-decisions.mjs",
     "src/lattice-protocol.mjs",
     "src/lattice-ipc.mjs",
@@ -65,6 +66,7 @@
     "test/lattice-reminders.test.mjs",
     "test/lattice-bug-lock.test.mjs",
     "test/lattice-wait-alerts.test.mjs",
+    "test/lattice-gemini-web-natural.test.mjs",
     "test/lattice-process-wait.test.mjs",
     "test/lattice.test.mjs"
   ]

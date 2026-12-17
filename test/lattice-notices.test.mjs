@@ -21,6 +21,7 @@ function rig({ listed = [], ackFails = false } = {}) {
     throw new Error(`unexpected ${args}`)
   }
   const effect = async (method, params) => {
+    if (method === 'claude.load') return {}
     if (method === 'reminders.read') { reads.push(method); if (!world.switches) throw new Error('down'); return world.switches }
     assert.equal(method, 'messages.send')
     sent.push(params)

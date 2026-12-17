@@ -37,6 +37,11 @@ test('geminiWebReady: listed needs the harness and the mounted port; any login_r
 
 const row = (n, message = `m${n}`, direction = 'outgoing') => ({ id: n, direction, message })
 
+test('geminiSummary: scheduler nudge rows are skipped so stored CLI commands never reach a new chat', async () => {
+  const rows = [{ ...row(0), message: 'lattice todo start --plan p', peer: 'scheduler', direction: 'received' }, row(1)]
+  assert.equal(await geminiSummary({ timeline: async () => rows })('b'), `Recent BellTeam conversation (oldest first):\nOwner: ${rows[1].message}`)
+})
+
 test('geminiSummary: newest 12 rows, 300 characters a row, 2,500 in all, oldest dropped first, oldest-first order (gw15c)', async () => {
   const many = Array.from({ length: 30 }, (_, n) => row(n))
   const lines = (await geminiSummary({ timeline: async () => many })('b')).split('\n')

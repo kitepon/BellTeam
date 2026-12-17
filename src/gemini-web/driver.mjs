@@ -31,7 +31,7 @@ const output = result => (typeof result === 'string' ? result : result?.text ?? 
 // connectorMention: the official BellTeam MCP connector's @ name in Gemini Web (exact string, README §3); '' = off.
 export const CONNECTOR_MENTION = '@Bellteam Mcp'
 // The connector takes a required seatId: each seat tells Gemini its own botId (README §3).
-export const seatCue = botId => `[BellTeam MCP: pass seatId "${botId}" on every tool call.]`
+export const seatCue = botId => `Please always give seatId "${botId}" when you call a BellTeam tool.`
 export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
   const stops = new Map()
   return {
@@ -69,11 +69,11 @@ export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connec
           // A message longer than one paste goes in parts on the same chat; Gemini answers OK to every part but the last (README §4).
           if (!sent) { sent = true; onSent() } // once per turn, not per tool round: the page is open and signed in: the first text goes in now (execution's acceptance point)
           for (const [i, part] of parts.slice(0, -1).entries()) {
-            await page.send(`[Part ${i + 1} of ${parts.length} of one long message. Do not answer yet; reply only "OK".]\n${part}`)
+            await page.send(`This is part ${i + 1} of ${parts.length} of one long message. Please do not answer yet, just say OK.\n${part}`)
             await page.awaitReply()
             if (stop.stopped) return { state: 'stopped' }
           }
-          const last = parts.length > 1 ? `[Part ${parts.length} of ${parts.length}, the end. The message is complete: answer it now.]\n${parts.at(-1)}` : prompt
+          const last = parts.length > 1 ? `This is the last part, part ${parts.length} of ${parts.length}. The message is complete, so please answer it now.\n${parts.at(-1)}` : prompt
           await page.send(connectorMention ? `${connectorMention} ${seatCue(botId)} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
           const reply = await page.awaitReply()
           if (stop.stopped) return { state: 'stopped' }

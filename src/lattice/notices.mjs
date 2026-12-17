@@ -1,5 +1,6 @@
 // Audit finding notices (Lattice i2, 2026-12-05) go to the task's lane Bot through the same relay (README L10); startable notices (Lattice 0.90.0; waiting marks 0.92.0, Lattice docs/architecture/dfd-done-notice.md) to every waiting Bot only
 // (plain lane notices abolished 2026-11-13: the 1-minute sweep in nudge.mjs prompts the idle lane) through the public send path (effect messages.send -> messenger.sendmessage; waking a sleeping seat stays the messenger's). README L10-L12.
+import { isWeb, webSeats } from './web-seats.mjs'
 export const NOTICE_SLICE = 50
 // One deliver call may hold the module exchange drain (60 s) closed to seat reads: it stops listing charts after this long (live 2026-12-13 14:46Z: 204 charts took over 97 s).
 export const DELIVER_MS = 15_000
@@ -11,7 +12,8 @@ const triggerText = trigger => `${trigger.kind ?? 'change'} of ${trigger.plan_ke
 
 // Owner ruling 2026-11-12: a startable notice is information, never an order; the lane decides whether to start.
 // A recipient that ran `todo connect priority` (old `todo wait`, 0.92.0) is woken by it: the text names its wait; a waiter that is not the lane is told who starts it.
-export function noticeMessage(projectId, notice, target = notice.lane) {
+// web: a gemini-web recipient gets plain words (no todo command, no raw next_action; README "Gemini Web: natural language only").
+export function noticeMessage(projectId, notice, target = notice.lane, web = false) {
   const done = notice.triggers?.length ? ` (prerequisite ${notice.triggers.map(triggerText).join(', ')})` : ''
   const wait = notice.waiting?.find(entry => entry.agent === target)
   const waited = wait ? `, which you are waiting for (優先接続 since ${wait.since}${wait.reason ? `: ${wait.reason}` : ''}),` : ''
@@ -19,17 +21,17 @@ export function noticeMessage(projectId, notice, target = notice.lane) {
   return [
     `Lattice notice (information, not a request): task ${notice.plan_key}/${notice.task_id} 「${notice.title}」 on chart ${projectId} (lane ${notice.lane})${waited} can start now${done}.`,
     lane ? 'Whether and when to start is your call; keep your current work if it comes first.'
-      : `The lane ${notice.lane} starts it; your 優先接続 ends when it is started or retired (todo connect priority --cancel ends it now).`,
+      : `The lane ${notice.lane} starts it; your 優先接続 ends when it is started or retired${web ? ' (you can also end it now by cancelling your priority connection)' : ' (todo connect priority --cancel ends it now)'}.`,
     notice.done_condition ? `Done condition: ${notice.done_condition}` : null,
-    lane ? `For reference, if you start it: ${notice.next_action} (lattice tool, project ${projectId}).` : null,
+    lane ? (web ? `For reference, if you start it, ask the lattice tool (project ${projectId}) to start task ${notice.plan_key}/${notice.task_id}.` : `For reference, if you start it: ${notice.next_action} (lattice tool, project ${projectId}).`) : null,
   ].filter(Boolean).join('\n').slice(0, 4000)
 }
 
 // Audit finding (Lattice i2, kind 'audit_finding'): advice for the task's lane; the contract's own one-line summary is the text.
-export const auditMessage = (projectId, notice) => `Lattice audit finding (advice, not an order) on chart ${projectId}: ${notice.summary ?? `${notice.plan_key}/${notice.task_id}: ${notice.why ?? notice.finding}`}`.slice(0, 4000)
+export const auditMessage = (projectId, notice, web = false) => `Lattice audit finding (advice, not an order) on chart ${projectId}: ${(web ? null : notice.summary) ?? `${notice.plan_key}/${notice.task_id}: ${notice.why ?? notice.finding}`}`.slice(0, 4000)
 
 // Connection notice (Lattice 0.120.0, kinds connection_settled | connection_removed): addressed to the WAITING task's lane on the waiting chart; the contract's one-line summary is the text.
-export const connectionMessage = notice => `Lattice notice (information, not a request) on chart ${notice.project_id}: ${notice.summary ?? `${notice.plan_key}/${notice.task_id}: ${notice.why ?? notice.reason}`}`.slice(0, 4000)
+export const connectionMessage = (notice, web = false) => `Lattice notice (information, not a request) on chart ${notice.project_id}: ${(web ? null : notice.summary) ?? `${notice.plan_key}/${notice.task_id}: ${notice.why ?? notice.reason}`}`.slice(0, 4000)
 const CONNECTION = new Set(['connection_settled', 'connection_removed'])
 
 // run(id, args) -> parsed Lattice JSON, throws on a failed CLI run.
@@ -48,7 +50,7 @@ export function createNoticeDelivery({ run, log }) {
     const acks = new Map(), out = { delivered: 0, failed: 0 }
     // R3 (Owner 2026-12-05): a lane is told at the moment only when the reminder of the chart of its task is OFF; ON -> acked with nothing sent, the 1-minute sweep prompts.
     // One read per call; an unreadable setting counts as OFF (a notice too many, never one lost).
-    let switches
+    let switches, seats
     const reminderOn = async chart => {
       switches ??= effect('reminders.read', {}).catch(() => null)
       const value = await switches
@@ -77,7 +79,8 @@ export function createNoticeDelivery({ run, log }) {
         if (done.has(target)) continue
         if (budget.left <= 0) { pending.add(chart); complete = false; break }
         budget.left--
-        const value = await effect('messages.send', { from, target, message: audit ? auditMessage(chart, notice) : connection ? connectionMessage(notice) : noticeMessage(chart, notice, target) }).catch(() => null)
+        const web = isWeb(seats ??= await webSeats(effect), target)
+        const value = await effect('messages.send', { from, target, message: audit ? auditMessage(chart, notice, web) : connection ? connectionMessage(notice, web) : noticeMessage(chart, notice, target, web) }).catch(() => null)
         // Only a confirmed acceptance covers a recipient; the notice stays unacked and the chart is re-listed at the next run or generation.
         if (!ACCEPTED.has(value?.delivery)) { out.failed++; pending.add(chart); complete = false; continue }
         done.add(target)

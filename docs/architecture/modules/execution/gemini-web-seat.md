@@ -15,6 +15,8 @@ A `gemini-web` seat has no Aiterm session: its turn runs in a browser tab driven
 
 An absent port (older parent, or developerAccessAllowed false so nothing is mounted) answers every `gemini-web` turn with `GEMINI_WEB_UNAVAILABLE` (503, `effect: not_started`, a visible failure; nothing queues forever). The parent mounts the port only for an engine that exports `EXECUTION_GEMINI_WEB_SEAT`.
 
+**Pure natural language (Owner 2026-12-17).** The turn's `text` never carries a CLI command or a container path (`/tmp/...`) that Gemini Web cannot read. Direct attachments stay: `images` / `files` carry the local paths to the port (the driver uploads them), and the text lists each attached file by name, type and size only (`sendText(message, files, { paths: false })`; Aiterm seats keep the path form). The port is the only reader of those paths.
+
 ## Function diagram
 
 ```mermaid
