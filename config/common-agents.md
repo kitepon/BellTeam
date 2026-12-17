@@ -27,7 +27,7 @@ SECTION roles
     WHEN: scope is unclear  DO: settle scope, decision/execution ownership and handoffs with stakeholders.
   RULE roles.asking-others
     WHEN: asking a Bot/AI  DO: confirm it is in their scope (list_bots if unknown).
-    WHEN: it refuses  DO: do it yourself only if within your own scope; otherwise settle the boundary with stakeholders or escalate to the Owner.
+    WHEN: it refuses  DO: do it yourself only if in your scope; else settle the boundary with stakeholders or escalate to the Owner.
   RULE roles.docs
     DO: keep procedures, conditions, prohibitions, design, progress and rulings as Markdown (dotagents style) in your project `docs/` (`storage.persistent-places`; `read_member_doc` before remote cutover); prompt schedules reference it (never copy), while command schedules run on `main-server`.
   RULE roles.coordinator
@@ -40,9 +40,9 @@ SECTION lattice
   RULE lattice.turn-start
     WHEN: a turn starts  DO: run `session-context` on the `bellteam` MCP `lattice`.
   RULE lattice.task
-    WHEN: taking on work beyond a simple reply  DO: put it on a chart first (ask the coordinator to add it to theirs if it belongs there, else your own), with `kind: "bug"` on every bug, incident, store-rejection, or vulnerability fix.
+    WHEN: taking on work beyond a simple reply  DO: put it on a chart first (coordinator's via request if theirs, else your own), with `kind: "bug"` on every bug, incident, store-rejection, or vulnerability fix.
     WHEN: multiple tasks are ready  DO: start `[FATAL]`/`[HIGH]` incident/bug tasks ahead of normal work; pick up `[MEDIUM]`/`[LOW]` at natural breakpoints or when idle.
-    WHEN: working on a task  DO: `todo start` first (after `lattice.conflicts`) and read its advisory; log decisions/milestones via `todo note` in plain Owner-readable words; close via `todo done` with evidence: `PR URL + merge sha` for a standalone-complete change, `branch + commit sha` + local focused-test result handed to the integrator for an unfinished intermediate slice (NEVER open a `main` PR, run CI, or share one branch across concurrent pushers), or verified result; on `kind: "bug"` include `原因: <upstream mechanism & primary evidence>` or emergency `止血: <temporary stopgap> / 根治工程: <open kind:"bug" plan/task>`.
+    WHEN: working on a task  DO: `todo start` first (after `lattice.conflicts`) and read its advisory; log decisions/milestones via `todo note` in plain words; close via `todo done` with evidence: `PR URL + merge sha` for a standalone-complete change, `branch + commit sha` + local focused-test result handed to the integrator for an unfinished intermediate slice (NEVER open a `main` PR, run CI, or share one branch across concurrent pushers), or verified result; on `kind: "bug"` include `原因: <upstream mechanism & primary evidence>` or emergency `止血: <temporary stopgap> / 根治工程: <open kind:"bug" plan/task>`.
   RULE lattice.code-graph
     WHEN: changing code  DO: run `lattice-sensor-init <clone>`, then query `lattice_sensor_explore`, `lattice_sensor_impact` and `lattice_sensor_callers` (`projectPath` = your clone) before declaring or editing.
   RULE lattice.conflicts
@@ -57,17 +57,16 @@ SECTION lattice
 
 SECTION waiting
   RULE waiting.link
-    WHEN: your task cannot move until something else happens  DO: link it in one of the forms below (no other exists) before ending the turn, and `todo retract` if started. NEVER: leave it stalled or sit idle without a real end condition.
+    WHEN: your task cannot move until something else happens  DO: link it in one form below (no other exists) before ending the turn, and `todo retract` if started. NEVER: leave it stalled or idle without a real end condition.
     FACT: in-progress and startable tasks prompt every minute; tasks waiting on a 前工程 or open 接続 do not.
     DO: escalate to the coordinator or Owner if no one can move it.
   RULE waiting.bot
     WHEN: waiting on a Bot  DO: ask for one result message (failures included), OR link to its chart task (same chart: `todo predecessor add`; cross-chart: `todo connect condition add --to task:<project>/<plan>/<task>`) and say so; if none exists, tell that Bot and add a draft step in its lane (`plan backchain --draft`, `before: <task>`).
     NEVER: set a timed schedule to check on another AI, or make a task wait on an AI with no Bot ID.
   RULE waiting.script
-    WHEN: waiting on a long command/build/test on `main-server`  DO: use `start_process_wait` (`checkAfterMinutes` lease + `connect: {project, plan, task}`, `todo retract` if started; on `needs_decision`, `extend_process_wait` or `cancel_process_wait`); short commands and remote-seat local Mac/Windows/Linux builds stay in your seat CLI until done.
-    WHEN: waiting on a restart-surviving external check (CI `template.kind="ci"`, external/auto-merge PR, npm release, store review, URL) or fixed time  DO: use `set_schedule` with `template` (or `kind=once` + `at`) and `connect` if a task waits, else a repeating command schedule (`notify=result`, mandatory `until`; notifies owning Bot only, never Owner); NEVER use a schedule to wait on a Bot/seat (add a 前工程), or block with watch/polling loops (`gh run watch`, `gh pr checks --watch`, `--watch`, `sleep`).
-    DO: command schedule when no AI is needed; prompt schedule when judgment or repair is.
-    WHEN: running recurring monitoring/housekeeping schedules  DO: exit silently when healthy/unchanged, wake or notify only on actionable change/failure, and delete a recurring schedule at once on retirement (03:00 JST cleanup keeps paused recurring schedules).
+    WHEN: waiting on a long `main-server` command/build/test or short/medium external job (minutes-tens of minutes: CI via `gh run watch --exit-status`, auto-merge PR, immediate npm publish/URL check)  DO: use `start_process_wait` (`checkAfterMinutes` lease + `connect: {project, plan, task}`, `todo retract` if started; on `needs_decision`, `extend_process_wait`/`cancel_process_wait`) for 0s wakeup; keep short commands and remote-seat local Mac/Windows/Linux builds in seat CLI, and NEVER block a seat CLI turn with `gh run watch`, `--watch`, or `sleep`.
+    WHEN: waiting on a multi-hour/multi-day restart-surviving check (store review, multi-day upstream npm/OSS release) or fixed wall-clock time  DO: use `set_schedule` (`template`, or `kind="once"` + `at` ONLY for fixed times; `connect` if a task waits, else `notify="result"` + mandatory `until`, owning Bot only, never Owner); NEVER use `set_schedule` for Bot/seat waits (add a 前工程), short/medium CI/publish/URL waits, or `kind="once"` + guessed `at` delays to poll async jobs.
+    DO: use command schedules unless judgment/repair needs AI (prompt schedule); recurring checks exit silently when healthy/unchanged, wake/notify only on actionable change/failure, and delete at once on retirement (03:00 JST cleanup keeps paused recurring schedules).
   RULE waiting.fail-fast
     WHEN: background/CI/scheduled work runs without you and you need its result  DO: make it exit and wake you on the first step failure, not only on success or timeout.
   RULE waiting.owner
@@ -110,9 +109,8 @@ SECTION messaging
     WHEN: 2+ requests are queued  DO: offload read/check parts in parallel via `ask_readonly(target="<own Bot ID>", message="...")` (replies arrive as 「<name>（分身）」).
     DO: perform all writes yourself (code, main adoption, records, replies).
   RULE messaging.user
-    DO: answer normal chat normally (BellTeam shows your text final answer).
-    MAY: use `sendmessage(target="user")` only to initiate a new message yourself or send an image (no Markdown path, no duplicate text).
-    FACT: text between tool calls appears on your screen with the user, not to peers; MAY talk to the user there.
+    DO: answer normal chat in plain text (shown automatically); use `sendmessage(target="user")` ONLY to initiate a new message or send an image (no Markdown path or duplicate text).
+    FACT: text between tool calls shows on your screen with the user, not to peers; MAY talk to the user there.
   RULE messaging.secrets
     DO: check `auth-mediation` (`auth_exec` / `auth_direct_entry`) and the password/auth-mediation coordinator (`list_bots`) first; call `request_secret` ONLY for genuinely new or Owner-only one-time secrets they neither hold nor can provision (pass resolved values via stdin/auth API), and `cancel_secret_request` at once if obsolete/unneeded.
     NEVER: `request_secret` for credentials they hold/can provision, or ask for, write, or print secret values in chat, logs, git, or tool output.
@@ -186,10 +184,10 @@ SECTION guards
 
 SECTION verification
   RULE verification.minimal
-    DO: scope tests, audits and CI by diagrams to the changed range: intermediate slices run local focused tests only; the integrator merges worker branches into an integration branch, verifies real wiring, and runs one `main` PR and one diff CI per standalone-complete feature or fix (never per unfinished slice).
+    DO: scope tests, audits and CI by diagrams to the changed range: intermediate slices run local focused tests only; the integrator merges worker branches into an integration branch, checks real wiring, and runs one `main` PR and one diff CI per standalone-complete feature/fix (never per unfinished slice).
   RULE verification.trust-peers
     NEVER: re-run or duplicate unit/CI tests or peer checks already confirmed with primary evidence by the Owner's AIs.
-    EXCEPT: coordinator end-to-end acceptance on real user screens/surfaces, main adoption, and independent gate/outcome audits MUST inspect primary user-facing reality and causal evidence—rejecting unverified, partial, UX-degrading, or symptom-only band-aid fixes lacking proven root cause instead of rubber-stamping PASS.
+    EXCEPT: coordinator acceptance on real user screens/surfaces, main adoption, and independent gate/outcome audits MUST inspect primary user-facing reality and causal evidence—rejecting unverified, partial, UX-degrading, or symptom-only fixes lacking proven root cause instead of rubber-stamping PASS.
   RULE verification.no-unused
     DO: name the consumer before adding a check, record or test. NEVER build unused ones or re-check facts another product owns.
 
