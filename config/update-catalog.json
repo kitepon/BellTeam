@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-17T12:05:20Z",
-  "expiresAt": "2026-12-24T12:05:20Z",
+  "publishedAt": "2026-12-17T14:15:09Z",
+  "expiresAt": "2026-12-24T14:15:09Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "6586be61e52f7415b6992284eaa97788ad054cde",
-      "versionId": "sha256:04522fcea618880e1b59bf64fa9133da9122eb836ff7ef928ac27ee9100f74ef",
+      "sourceCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8",
+      "versionId": "sha256:8bb615dda63d125e05e27bea480c476e538911428bdaccfc366695482113f7dc",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:04522fcea618880e1b59bf64fa9133da9122eb836ff7ef928ac27ee9100f74ef"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8bb615dda63d125e05e27bea480c476e538911428bdaccfc366695482113f7dc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "道具の呼び出し回数と返りの大きさを減らし、部屋台帳の更新を部屋を読む道具だけにします。"
+        "aiterm-mcp 0.70.180 を取り込み、認証仲介の中継が全ソケットを開いてから ready を出すようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "6586be61e52f7415b6992284eaa97788ad054cde",
-      "versionId": "sha256:04522fcea618880e1b59bf64fa9133da9122eb836ff7ef928ac27ee9100f74ef",
+      "sourceCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8",
+      "versionId": "sha256:8bb615dda63d125e05e27bea480c476e538911428bdaccfc366695482113f7dc",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:04522fcea618880e1b59bf64fa9133da9122eb836ff7ef928ac27ee9100f74ef"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8bb615dda63d125e05e27bea480c476e538911428bdaccfc366695482113f7dc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "道具の呼び出し回数と返りの大きさを減らし、部屋台帳の更新を部屋を読む道具だけにします。"
+        "aiterm-mcp 0.70.180 を取り込み、認証仲介の中継が全ソケットを開いてから ready を出すようにします。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "6586be61e52f7415b6992284eaa97788ad054cde",
-      "versionId": "d0e81f9011523475cc897355cd491c0f3306ec47c1ef64c0b33813adbb5c24b6",
+      "sourceCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8",
+      "versionId": "acd1d110068dac0c0d755a8893dcc2e61c0d7b1bc735ea145faf21800ed3dbbf",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T120431Z/lattice-6586be61e52f7415b6992284eaa97788ad054cde-linux-amd64.tar.gz",
-          "bytes": 15518669,
-          "sha256": "d0e81f9011523475cc897355cd491c0f3306ec47c1ef64c0b33813adbb5c24b6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T141441Z/lattice-6138a25bfaddc2f18ca7c073b2b60bd54054c1d8-linux-amd64.tar.gz",
+          "bytes": 15520293,
+          "sha256": "acd1d110068dac0c0d755a8893dcc2e61c0d7b1bc735ea145faf21800ed3dbbf"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T120431Z/lattice-6586be61e52f7415b6992284eaa97788ad054cde-linux-amd64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T141441Z/lattice-6138a25bfaddc2f18ca7c073b2b60bd54054c1d8-linux-amd64.tar.gz.sigstore.json",
           "bytes": 10852,
-          "sha256": "ece93ce09669cd450b6d4592fda96f08febfa6a012545fdad96e768e9270fd91"
+          "sha256": "5d3b16ca5874a17834f2367cb2d5dd8d9f005e85ad3cce292babfca7d4d52a71"
         },
-        "signerCommit": "6586be61e52f7415b6992284eaa97788ad054cde"
+        "signerCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "Lattice の通知と拒否の返りを短くします。"
+        "Lattice 0.132.0 を取り込みます。session-context の他の計画の所見を開いた計画に絞り、todo note と todo done に追記欄を加えます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "6586be61e52f7415b6992284eaa97788ad054cde",
-      "versionId": "d8600c1537fe4ad197eaf17f24ec88e224c7f10523171a2af538eae1531cb859",
+      "sourceCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8",
+      "versionId": "5a127cf286cf0266857782a036e1a9f4be2eff4c2e08d2fc570906e83b7815b8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T120431Z/lattice-6586be61e52f7415b6992284eaa97788ad054cde-linux-arm64.tar.gz",
-          "bytes": 15518667,
-          "sha256": "d8600c1537fe4ad197eaf17f24ec88e224c7f10523171a2af538eae1531cb859"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T141441Z/lattice-6138a25bfaddc2f18ca7c073b2b60bd54054c1d8-linux-arm64.tar.gz",
+          "bytes": 15520290,
+          "sha256": "5a127cf286cf0266857782a036e1a9f4be2eff4c2e08d2fc570906e83b7815b8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T120431Z/lattice-6586be61e52f7415b6992284eaa97788ad054cde-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10762,
-          "sha256": "f2805cb5d806099ec1a1fa339172eac37a78ebc4c1a41ef89e65536d61864ed9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T141441Z/lattice-6138a25bfaddc2f18ca7c073b2b60bd54054c1d8-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10758,
+          "sha256": "8f841339436e4b41a2d0e1d024e5565ae64e7e24bfd4ef370095f5060493c60f"
         },
-        "signerCommit": "6586be61e52f7415b6992284eaa97788ad054cde"
+        "signerCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "Lattice の通知と拒否の返りを短くします。"
+        "Lattice 0.132.0 を取り込みます。session-context の他の計画の所見を開いた計画に絞り、todo note と todo done に追記欄を加えます。"
       ]
     },
     {
