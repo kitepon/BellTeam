@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-17T14:15:09Z",
-  "expiresAt": "2026-12-24T14:15:09Z",
+  "publishedAt": "2026-12-17T15:03:57Z",
+  "expiresAt": "2026-12-24T15:03:57Z",
   "releases": [
     {
       "componentId": "usage",
@@ -749,8 +749,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8",
-      "versionId": "acd1d110068dac0c0d755a8893dcc2e61c0d7b1bc735ea145faf21800ed3dbbf",
+      "sourceCommit": "5baba6a85066241bfa714227925c48971c01b39e",
+      "versionId": "11861fb51f1efd37fa6656e6765905d65344bf202266ee92a66dc8218fd3c5c5",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T141441Z/lattice-6138a25bfaddc2f18ca7c073b2b60bd54054c1d8-linux-amd64.tar.gz",
-          "bytes": 15520293,
-          "sha256": "acd1d110068dac0c0d755a8893dcc2e61c0d7b1bc735ea145faf21800ed3dbbf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T150334Z/lattice-5baba6a85066241bfa714227925c48971c01b39e-linux-amd64.tar.gz",
+          "bytes": 15520381,
+          "sha256": "11861fb51f1efd37fa6656e6765905d65344bf202266ee92a66dc8218fd3c5c5"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T141441Z/lattice-6138a25bfaddc2f18ca7c073b2b60bd54054c1d8-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10852,
-          "sha256": "5d3b16ca5874a17834f2367cb2d5dd8d9f005e85ad3cce292babfca7d4d52a71"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T150334Z/lattice-5baba6a85066241bfa714227925c48971c01b39e-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10758,
+          "sha256": "8c08526626b5d922de7d324fb28dd8f02f1a7d50ce4a16a65bf0fd70a79a164d"
         },
-        "signerCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8"
+        "signerCommit": "5baba6a85066241bfa714227925c48971c01b39e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "Lattice 0.132.0 を取り込みます。session-context の他の計画の所見を開いた計画に絞り、todo note と todo done に追記欄を加えます。"
+        "lattice の冷間起動で、計画一覧の読み込みを共有の接続枠を通すように直します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8",
-      "versionId": "5a127cf286cf0266857782a036e1a9f4be2eff4c2e08d2fc570906e83b7815b8",
+      "sourceCommit": "5baba6a85066241bfa714227925c48971c01b39e",
+      "versionId": "c2636c7ef6b31cd8f18bd4d963f8e18d4fb8bbe40e0dcf94d12c1ce34975dc69",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T141441Z/lattice-6138a25bfaddc2f18ca7c073b2b60bd54054c1d8-linux-arm64.tar.gz",
-          "bytes": 15520290,
-          "sha256": "5a127cf286cf0266857782a036e1a9f4be2eff4c2e08d2fc570906e83b7815b8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T150334Z/lattice-5baba6a85066241bfa714227925c48971c01b39e-linux-arm64.tar.gz",
+          "bytes": 15520383,
+          "sha256": "c2636c7ef6b31cd8f18bd4d963f8e18d4fb8bbe40e0dcf94d12c1ce34975dc69"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T141441Z/lattice-6138a25bfaddc2f18ca7c073b2b60bd54054c1d8-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10758,
-          "sha256": "8f841339436e4b41a2d0e1d024e5565ae64e7e24bfd4ef370095f5060493c60f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T150334Z/lattice-5baba6a85066241bfa714227925c48971c01b39e-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10621,
+          "sha256": "be9766d8febca3288337b63cd8afba1b8316f0fb5dee9f6407ffefa625513069"
         },
-        "signerCommit": "6138a25bfaddc2f18ca7c073b2b60bd54054c1d8"
+        "signerCommit": "5baba6a85066241bfa714227925c48971c01b39e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "Lattice 0.132.0 を取り込みます。session-context の他の計画の所見を開いた計画に絞り、todo note と todo done に追記欄を加えます。"
+        "lattice の冷間起動で、計画一覧の読み込みを共有の接続枠を通すように直します。"
       ]
     },
     {
