@@ -15,6 +15,8 @@ import { runningExclusionTools, callRunningExclusionTool } from './running-exclu
 import { authMediationTools, authMediationToolHandlers } from './auth-mediation/mcp.mjs'
 import { browserTools, callBrowserTool } from './browser/mcp.mjs'
 
+const ROOM_DEFINITION_READERS = new Set(['get_room', 'create_room', 'update_room', 'delete_room', 'invite_to_room', 'leave_room', 'list_room_messages'])
+
 export const bellTeamTools = Object.freeze([
   {
     name: 'list_models',
@@ -168,7 +170,8 @@ async function runBellTeamTool(context) {
   // The members port's cached view already holds every committed roster change; only a stale view re-reads (audit P2 F7: a full rebuild per tool call).
   await (registry.readCached ?? registry.refresh).call(registry)
   if (!registry.get(from)) throw new Error(`BOT_NOT_FOUND: ${from}`)
-  if (name !== 'sendmessage') await rooms?.refresh?.()
+  // list_rooms refreshes inside its handler and sendmessage inside RoomMessenger; tools that never read rooms skip it (conversation README).
+  if (ROOM_DEFINITION_READERS.has(name)) await rooms?.refresh?.()
 
   if (name.startsWith('bughub_')) {
     if (!bugHubSecurity) throw new Error('BUGHUB_SECURITY_NOT_CONFIGURED')

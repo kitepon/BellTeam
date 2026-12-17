@@ -67,6 +67,30 @@ test('道具の返事は画像本体を外し、有無と取得先だけを返�
   assert.equal(room.avatar, body)
 })
 
+test('部屋台帳のrefreshは部屋定義を読む道具の前だけで、記憶の読み取りはscope bothを受ける', async () => {
+  const registry = new Map([['bot-a', { id: 'bot-a', name: 'あ' }]])
+  registry.refresh = async () => registry
+  let refreshes = 0
+  const rooms = new Map([['room-1', { id: 'room-1', name: '部屋', memberIds: ['bot-a'] }]])
+  rooms.refresh = async () => { refreshes += 1; return rooms }
+  const seen = []
+  const memory = { recallMemory: async input => (seen.push(input), { scope: input.scope, items: [] }), searchKnowledge: async input => (seen.push(input), { items: [] }) }
+  const call = (name, args = {}) => callBellTeamTool({ from: 'bot-a', registry, rooms, memory, name, arguments: args })
+
+  await call('recall_memory', { query: 'x', scope: 'both' })
+  await call('search_knowledge', { query: 'x', scope: 'both' })
+  await call('get_owner_profile').catch(() => {})
+  assert.equal(refreshes, 0)
+  assert.deepEqual(seen.map(item => item.scope), ['both', 'both'])
+  await call('get_room', { roomId: 'room-1' })
+  assert.equal(refreshes, 1)
+  await call('list_rooms')
+  assert.equal(refreshes, 2)
+  for (const name of ['recall_memory', 'search_knowledge'])
+    assert.deepEqual(bellTeamTools.find(tool => tool.name === name).inputSchema.properties.scope.enum, ['personal', 'shared', 'both'])
+  assert.deepEqual(bellTeamTools.find(tool => tool.name === 'remember').inputSchema.properties.scope.enum, ['personal', 'shared'])
+})
+
 test('get_user_rulesは呼出元を問わずユーザー規範の本文を返す', async () => {
   const registry = new Map([['bot-a', { id: 'bot-a', position: '' }]])
   registry.refresh = async () => registry

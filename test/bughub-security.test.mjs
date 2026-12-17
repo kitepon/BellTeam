@@ -52,11 +52,13 @@ test('読む道具は、鍵と呼んだ席を付けて送り、返りをその�
   assert.deepEqual(await call({ name: 'bughub_get_security_finding', args: { finding_id: 'SEC-002' }, from: 'bot-0000000b' }),
     { finding: { finding_id: 'SEC-002', version: 3 }, history: [{ action: 'create' }] })
   await call({ name: 'bughub_list_security_findings', args: {}, from: 'bot-0000000a' })
+  await call({ name: 'bughub_list_security_findings', args: { state: 'open', owner: 'bot-0000000b', product_id: 'kitepon/ServerManager' }, from: 'bot-0000000a' })
 
   assert.deepEqual(hub.seen.map(item => [item.method, item.url, item.headers['x-bughub-actor'], item.headers['x-bughub-security-token'], item.body]), [
     ['GET', 'http://bughub.test/api/security/v1/findings?state=open', 'bot-0000000a', KEY, undefined],
     ['GET', 'http://bughub.test/api/security/v1/findings/SEC-002', 'bot-0000000b', KEY, undefined],
     ['GET', 'http://bughub.test/api/security/v1/findings', 'bot-0000000a', KEY, undefined],
+    ['GET', 'http://bughub.test/api/security/v1/findings?state=open&owner=bot-0000000b&product_id=kitepon%2FServerManager', 'bot-0000000a', KEY, undefined],
   ])
 })
 

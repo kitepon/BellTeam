@@ -45,8 +45,12 @@ const editable = {
 export const bugHubSecurityTools = Object.freeze([
   {
     name: 'bughub_list_security_findings',
-    description: 'BugHub に記録したセキュリティの問題（SEC 番号の所見）の一覧を返す。state を省くと全部。',
-    inputSchema: objectSchema({ state: { type: 'string', enum: ['open', 'resolved'] } }),
+    description: 'BugHub に記録したセキュリティの問題（SEC 番号の所見）の一覧を返す。state を省くと全部。各項目に version が付くので、update・resolve・reopen の前に get で読み直さなくてよい（get は履歴が要る時だけ）。owner（担当の Bot ID）と product_id で絞れる。product_ids を持つ所見は一部だけなので、product_id で 0 件でも問題なしとは限らない。',
+    inputSchema: objectSchema({
+      state: { type: 'string', enum: ['open', 'resolved'] },
+      owner: { type: 'string', pattern: '^bot-[0-9a-f]{8}$', description: '担当の Bot ID。' },
+      product_id: { type: 'string', pattern: '^[a-zA-Z0-9._:/@-]{1,160}$', description: '案件へ投影する対象製品・資源の ID。' },
+    }),
   },
   {
     name: 'bughub_get_security_finding',
@@ -88,7 +92,10 @@ export const bugHubSecurityTools = Object.freeze([
 ])
 
 const ROUTES = {
-  bughub_list_security_findings: args => ['GET', `/findings${args.state ? `?state=${encodeURIComponent(args.state)}` : ''}`],
+  bughub_list_security_findings: args => {
+    const query = new URLSearchParams(Object.entries(args).filter(([key, value]) => ['state', 'owner', 'product_id'].includes(key) && value))
+    return ['GET', `/findings${query.size ? `?${query}` : ''}`]
+  },
   bughub_get_security_finding: args => ['GET', `/findings/${encodeURIComponent(args.finding_id)}`],
   bughub_create_security_finding: args => ['POST', '/findings', args],
   bughub_update_security_finding: ({ finding_id: id, ...body }) => ['PATCH', `/findings/${encodeURIComponent(id)}`, body],
