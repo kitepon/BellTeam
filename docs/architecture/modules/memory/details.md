@@ -89,7 +89,8 @@ flowchart TD
 | 検索式 | `splitQuery/matchExpression` | 空query拒否、FTS式をescapeして構成。空白なしの番号/filenameはliteralとして後段判定 |
 | 並びと一致 | `searchMemories/searchSections/markNearMatches/capNearMatches` | BM25と補助順、文書内は最良節1件、部分一致は最大5件。literal完全一致があれば部分を落とす |
 | 節と結果 | `markdownSections/knowledgeItem/memoryItem/excerpt` | code fence内の見出しを分割に使わず、見出しの道筋・行・抜粋を作る |
-| 統合検索 | `searchKnowledgeItems` | 同scopeの知識を先、長期記憶を後に結合してlimit。recallMemoryは記憶のみ |
+| 統合検索 | `searchKnowledgeItems` | 同scopeの知識を先、長期記憶を後に結合してlimit。recallMemoryは記憶のみ。知識の項目は当たった節の本文を`body`（先頭2000字まで）でも返す。保存先の相対pathを開けない席（Gemini Web・遠隔席）が節を読むため。`excerpt/path/line`は不変 |
+| 読取専用の`scope:"both"` | `recallMemory/searchKnowledge`の入口だけ | personal→shared順に各storeへ同じlimitを別々に適用（bm25の点は2つのDBで比べられない）。各項目に自分の`scope`を付け、revise/pinが別のstoreへ行かない。既定はpersonalのまま。`normalizeScope`は書込み用で`both`を通さない。fork席は4つの読取元を1回の`withStoreSnapshot`で固定順（personalの知識・記憶、sharedの知識・記憶）に写す。MCP schemaのenumはモリー（t02f）と合わせる |
 
 検索は完全な読取専用ではなく、欠けた索引を同じscope内で作る。HTTP/MCPの呼出元へDB接続を渡さず、検索moduleには既に開いたDBだけを渡す。旧trigram索引は互換の残存物で、現検索が使うのはmemory_index/section_index。この整理で勝手に旧索引を消さない。
 
