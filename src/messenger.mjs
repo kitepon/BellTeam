@@ -9,15 +9,20 @@ import { normalizeConversationCallbackError } from './conversation/callbacks.mjs
 import { readImageBytes } from './message-assets.mjs'
 import { jst, replyNotice, requireReplyQuote, requireReplyTo, snapshotReply } from './reply-reference.mjs'
 import { originNotice, requireFiles, resolveOrigin } from './origin-reference.mjs'
-import { receiverLine } from './conversation/send-gate.mjs'
+import { receiverLine, receiverTail } from './conversation/send-gate.mjs'
 
 export function directEnvelope(from, message, { fork = false, replyTo = null, origin = null, answer = false, to = null } = {}) {
   const identity = typeof from === 'string' ? { id: from, name: from, position: '', role: '' } : from
+  const isBot = !['user', 'scheduler'].includes(identity.id) && /^bot-/u.test(identity.id)
+  // A3: a Bot sender's header carries its id and assignment, so the receiver needs no list_bots call.
+  const assignment = isBot ? String(identity.assignment ?? identity.position ?? '').replace(/[\u0000-\u001f\u007f「」（）()]/gu, ' ').trim().slice(0, 100) : ''
   const name = identity.id === 'user' ? 'オーナー' : identity.name
+  const who = isBot ? `（${identity.id}${assignment ? ` / ${assignment}` : ''}）` : ''
   // send-gate.md: a Bot's request carries one line telling the receiver to check it with the owner skill; the Owner's, the scheduler's and a fork's answer relay (answer) do not.
   const raw = answer || ['user', 'scheduler'].includes(identity.id) ? '' : receiverLine(to)
   const line = raw ? `${raw}\n\n` : ''
-  return `「${name}${fork ? '（分身）' : ''}」からあなたへ次のメッセージが届いています。\n\n${line}${origin ? originNotice(origin, message) : `${replyNotice(replyTo)}${message}`}`
+  const tail = answer || ['user', 'scheduler'].includes(identity.id) ? '' : receiverTail(to)
+  return `「${name}${fork ? '（分身）' : ''}」${who}からあなたへ次のメッセージが届いています。\n\n${line}${origin ? originNotice(origin, message) : `${replyNotice(replyTo)}${message}`}${tail ? `\n\n${tail}` : ''}`
 }
 
 // fork-inquiry.md "Inquiry row and fork input": the fork answers in its last reply, which is relayed; a sendmessage would be a 2nd message.

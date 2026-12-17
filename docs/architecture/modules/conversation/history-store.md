@@ -90,3 +90,7 @@ Measured (603k-record synthetic log, 225 MB, 301k Refs; first read of one Bot's 
 ## Self-exit of the guard
 
 The only refusals are the ones that already existed (`MESSAGE_LOG_INVALID` from a bad line, and now from a body that moved). Each leaves by itself on the next `snapshot()`: a replaced / shortened file resets the index; an unchanged file with a bad line keeps refusing durable dispatch, as before.
+
+## list_messages peer and since (2026-12-17, t02a D2)
+
+`list_messages` takes optional `peer` (a Bot id or name as `resolveBotTarget` accepts, or `user`, which covers Owner rows and interim words) and `since` (ISO time; rows at or after it). `list_room_messages` takes `since` and `peer` (a member id, or `user` for Owner rows). The filters read only in-memory index nodes (Ref `from`/`target`/`at`, or the already-drawn room item): zero body I/O. `before` is a row id of the full sequence; `has_more` is true when a further matching row exists before the page, so both work over the filtered sequence.
