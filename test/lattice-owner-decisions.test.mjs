@@ -16,6 +16,7 @@ function rig({ charts, decisions = {}, fileFails = false, readFails = null, canc
   const calls = [], logs = [], writes = []
   let stored = structuredClone(record), next = 1
   const effect = async (method, params) => {
+    if (method === 'claude.load') return {}
     calls.push([method, params])
     if (method === 'decisions.file') {
       const code = typeof fileFails === 'function' ? fileFails(params) : fileFails && 'LATTICE_DECISIONS_UNAVAILABLE'

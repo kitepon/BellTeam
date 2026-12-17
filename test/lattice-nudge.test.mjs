@@ -16,6 +16,7 @@ const card = (taskId, state, lane) => ({ plan: 'p1', taskId, title: taskId.toUpp
 function rig({ charts, turns = {}, deliveries = {}, turnsFail = false }) {
   const sent = [], logs = [], reads = [], warned = new Map()
   const effect = async (method, params) => {
+    if (method === 'claude.load') return {}
     if (method === 'turns.read') { reads.push(params.botIds); if (turnsFail) throw new Error('down'); return { turns } }
     assert.equal(method, 'messages.send')
     sent.push(params)
