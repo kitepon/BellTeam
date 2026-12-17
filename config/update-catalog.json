@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-17T03:00:55Z",
-  "expiresAt": "2026-12-24T03:00:55Z",
+  "publishedAt": "2026-12-17T04:08:22Z",
+  "expiresAt": "2026-12-24T04:08:22Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc",
-      "versionId": "c75202410faf727c7b79e15e6f7af26ce3db7b8c4b95f7a2d271d2c063202dae",
+      "sourceCommit": "4403125508f25d6b06fcb5d9f36465a4aca5c2d1",
+      "versionId": "831c9ff599cd4851cd0f3dd7fa9f341971c89cafb8235f9facc91594d0fca42a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T181756Z/members-dfe19a5c6056d81c10d4a5369e055459aaaa09dc-linux-amd64.tar.gz",
-          "bytes": 5331351,
-          "sha256": "c75202410faf727c7b79e15e6f7af26ce3db7b8c4b95f7a2d271d2c063202dae"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T040619Z/members-4403125508f25d6b06fcb5d9f36465a4aca5c2d1-linux-amd64.tar.gz",
+          "bytes": 5337986,
+          "sha256": "831c9ff599cd4851cd0f3dd7fa9f341971c89cafb8235f9facc91594d0fca42a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T181756Z/members-dfe19a5c6056d81c10d4a5369e055459aaaa09dc-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10739,
-          "sha256": "92152b04ce760726d4257bf5f65d676460b6ad9c938659fc40054c5de6c5ca8e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T040619Z/members-4403125508f25d6b06fcb5d9f36465a4aca5c2d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10927,
+          "sha256": "4bec7ff895a0138e986d2f4c4d60bfef7784b25f8b763ea9f111e2bd87c85846"
         },
-        "signerCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc"
+        "signerCommit": "4403125508f25d6b06fcb5d9f36465a4aca5c2d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "予定の自己削除の通知抑制を、会員側の削除要求（removedBy）まで通し、Owner 席の橋を支える会員側の配線を加えます。"
+        "予定と待機の道具の説明を、CI の完了待ちは待機の仕組みを先に使う書き方へそろえます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc",
-      "versionId": "f261518cc41c3b48b99bac6b33e30dfe6537d96bce4925e5e28d78841e49ba06",
+      "sourceCommit": "4403125508f25d6b06fcb5d9f36465a4aca5c2d1",
+      "versionId": "4daf7353f2f5bfb52da339ebbbb26cd9f95b0098687f0223ad8c4c06eb0704d1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T181756Z/members-dfe19a5c6056d81c10d4a5369e055459aaaa09dc-linux-arm64.tar.gz",
-          "bytes": 5331352,
-          "sha256": "f261518cc41c3b48b99bac6b33e30dfe6537d96bce4925e5e28d78841e49ba06"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T040619Z/members-4403125508f25d6b06fcb5d9f36465a4aca5c2d1-linux-arm64.tar.gz",
+          "bytes": 5337986,
+          "sha256": "4daf7353f2f5bfb52da339ebbbb26cd9f95b0098687f0223ad8c4c06eb0704d1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T181756Z/members-dfe19a5c6056d81c10d4a5369e055459aaaa09dc-linux-arm64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T040619Z/members-4403125508f25d6b06fcb5d9f36465a4aca5c2d1-linux-arm64.tar.gz.sigstore.json",
           "bytes": 10943,
-          "sha256": "5a7c7282d228405af872c2aa1d9407dcce561d5c6fc2915854e66ff5ccda12a5"
+          "sha256": "d22ddb97b521cf6c637f0643dad3c5156b92321390c39f8691d13d20c11e08c5"
         },
-        "signerCommit": "dfe19a5c6056d81c10d4a5369e055459aaaa09dc"
+        "signerCommit": "4403125508f25d6b06fcb5d9f36465a4aca5c2d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "予定の自己削除の通知抑制を、会員側の削除要求（removedBy）まで通し、Owner 席の橋を支える会員側の配線を加えます。"
+        "予定と待機の道具の説明を、CI の完了待ちは待機の仕組みを先に使う書き方へそろえます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "b22ca003f7bec8bd5de241c91e99e4412af4f7f8",
-      "versionId": "sha256:0bd4a1b590dc55429ec7d187b266bd028ecd615631d5e05762bc842c37d9ba01",
+      "sourceCommit": "4403125508f25d6b06fcb5d9f36465a4aca5c2d1",
+      "versionId": "sha256:a1fdda89797399036ba310c17f564be5c17364168434394907c2a854c4f08caf",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0bd4a1b590dc55429ec7d187b266bd028ecd615631d5e05762bc842c37d9ba01"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a1fdda89797399036ba310c17f564be5c17364168434394907c2a854c4f08caf"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの Google ログインで、見えない入力欄に邪魔されずに進めるようにします（見えている欄とキャプチャだけを数えます）。"
+        "共通の規範（待ち方）を改定し、記録と案内の文言をそろえます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "b22ca003f7bec8bd5de241c91e99e4412af4f7f8",
-      "versionId": "sha256:0bd4a1b590dc55429ec7d187b266bd028ecd615631d5e05762bc842c37d9ba01",
+      "sourceCommit": "4403125508f25d6b06fcb5d9f36465a4aca5c2d1",
+      "versionId": "sha256:a1fdda89797399036ba310c17f564be5c17364168434394907c2a854c4f08caf",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0bd4a1b590dc55429ec7d187b266bd028ecd615631d5e05762bc842c37d9ba01"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a1fdda89797399036ba310c17f564be5c17364168434394907c2a854c4f08caf"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの Google ログインで、見えない入力欄に邪魔されずに進めるようにします（見えている欄とキャプチャだけを数えます）。"
+        "共通の規範（待ち方）を改定し、記録と案内の文言をそろえます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "bfbbe7605547615ff12c97a3a5765419fb2a9fd6",
-      "versionId": "5647bc04bb18d33ddd71084531262634cddd1791aa1485e915703cdf5bd416ba",
+      "sourceCommit": "4403125508f25d6b06fcb5d9f36465a4aca5c2d1",
+      "versionId": "c4f1947f3a45949cc52fdc08e3b2a5b81f1180deaf3b7dd00a90218f345af776",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T170712Z/lattice-bfbbe7605547615ff12c97a3a5765419fb2a9fd6-linux-amd64.tar.gz",
-          "bytes": 15517199,
-          "sha256": "5647bc04bb18d33ddd71084531262634cddd1791aa1485e915703cdf5bd416ba"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T040626Z/lattice-4403125508f25d6b06fcb5d9f36465a4aca5c2d1-linux-amd64.tar.gz",
+          "bytes": 15517192,
+          "sha256": "c4f1947f3a45949cc52fdc08e3b2a5b81f1180deaf3b7dd00a90218f345af776"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T170712Z/lattice-bfbbe7605547615ff12c97a3a5765419fb2a9fd6-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10896,
-          "sha256": "d31ff5626976450cea68dfe3a80bf1be19850ac4caeb44ae0fc82bf9c4c1d119"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T040626Z/lattice-4403125508f25d6b06fcb5d9f36465a4aca5c2d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10943,
+          "sha256": "b1369bddcb993984bb4cfc7b3dfd3eede6b05aa43c558e6e121d83e7e2087e26"
         },
-        "signerCommit": "bfbbe7605547615ff12c97a3a5765419fb2a9fd6"
+        "signerCommit": "4403125508f25d6b06fcb5d9f36465a4aca5c2d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "Lattice を 0.131.1 に更新し、自分の予定の削除では起こさない通知抑制を加えます。"
+        "Lattice の道具の説明を、待ち方の規範の改定にそろえます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "bfbbe7605547615ff12c97a3a5765419fb2a9fd6",
-      "versionId": "8747e717b9a3911cb22a0d25130205d804cb4a7506cefbe7ec711376ca3967d4",
+      "sourceCommit": "4403125508f25d6b06fcb5d9f36465a4aca5c2d1",
+      "versionId": "deaa580570fda455969908b2d03f381830c942fc29ce1591b0ab49ebec337e92",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T170712Z/lattice-bfbbe7605547615ff12c97a3a5765419fb2a9fd6-linux-arm64.tar.gz",
-          "bytes": 15517198,
-          "sha256": "8747e717b9a3911cb22a0d25130205d804cb4a7506cefbe7ec711376ca3967d4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T040626Z/lattice-4403125508f25d6b06fcb5d9f36465a4aca5c2d1-linux-arm64.tar.gz",
+          "bytes": 15517200,
+          "sha256": "deaa580570fda455969908b2d03f381830c942fc29ce1591b0ab49ebec337e92"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261216T170712Z/lattice-bfbbe7605547615ff12c97a3a5765419fb2a9fd6-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10896,
-          "sha256": "ba3f58b268d926ae05bd78ab2cf21be32b5de488637609942e93c5cc33d023bb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T040626Z/lattice-4403125508f25d6b06fcb5d9f36465a4aca5c2d1-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11002,
+          "sha256": "ea55d617073af0f56fda380f409b30bc7527abb2b2a9a5d05c0190a1e00b1762"
         },
-        "signerCommit": "bfbbe7605547615ff12c97a3a5765419fb2a9fd6"
+        "signerCommit": "4403125508f25d6b06fcb5d9f36465a4aca5c2d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "Lattice を 0.131.1 に更新し、自分の予定の削除では起こさない通知抑制を加えます。"
+        "Lattice の道具の説明を、待ち方の規範の改定にそろえます。"
       ]
     },
     {
