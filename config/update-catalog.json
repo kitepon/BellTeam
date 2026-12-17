@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-17T01:43:15Z",
-  "expiresAt": "2026-12-24T01:43:15Z",
+  "publishedAt": "2026-12-17T03:00:55Z",
+  "expiresAt": "2026-12-24T03:00:55Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "b9fe78abd92e9f1c59e8d0637006df855c589ea0",
-      "versionId": "sha256:6b45c4950d9c411893d9c32a5935423da562d46fca9ca2ee1b846f805007bdfc",
+      "sourceCommit": "b22ca003f7bec8bd5de241c91e99e4412af4f7f8",
+      "versionId": "sha256:0bd4a1b590dc55429ec7d187b266bd028ecd615631d5e05762bc842c37d9ba01",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6b45c4950d9c411893d9c32a5935423da562d46fca9ca2ee1b846f805007bdfc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0bd4a1b590dc55429ec7d187b266bd028ecd615631d5e05762bc842c37d9ba01"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの Google ログインの流れを直します（サインアウトした画面からの再ログイン、画面の移り変わりの待ち、アカウント選択と「別の方法を試す」の扱い）。"
+        "内蔵ブラウザの Google ログインで、見えない入力欄に邪魔されずに進めるようにします（見えている欄とキャプチャだけを数えます）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "b9fe78abd92e9f1c59e8d0637006df855c589ea0",
-      "versionId": "sha256:6b45c4950d9c411893d9c32a5935423da562d46fca9ca2ee1b846f805007bdfc",
+      "sourceCommit": "b22ca003f7bec8bd5de241c91e99e4412af4f7f8",
+      "versionId": "sha256:0bd4a1b590dc55429ec7d187b266bd028ecd615631d5e05762bc842c37d9ba01",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6b45c4950d9c411893d9c32a5935423da562d46fca9ca2ee1b846f805007bdfc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0bd4a1b590dc55429ec7d187b266bd028ecd615631d5e05762bc842c37d9ba01"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの Google ログインの流れを直します（サインアウトした画面からの再ログイン、画面の移り変わりの待ち、アカウント選択と「別の方法を試す」の扱い）。"
+        "内蔵ブラウザの Google ログインで、見えない入力欄に邪魔されずに進めるようにします（見えている欄とキャプチャだけを数えます）。"
       ]
     },
     {
