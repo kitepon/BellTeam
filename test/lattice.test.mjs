@@ -523,7 +523,7 @@ test('core: a live round and a list keep a chart read inside its gap, max(10 s, 
   assert.equal(reads(), 4, 'the nudge sweep is not held')
 })
 
-test('core: cold lists return while a projection is blocked and share one serial refresh', async () => {
+test('core: cold lists return while projections are blocked and share one pooled refresh', async () => {
   const x = rig()
   x.cli.charts = Array.from({ length: 40 }, (_, i) => `c${i}`)
   for (const id of x.cli.charts) { x.cli.reads[id] = chartRead({ agent: 'bot-a' }); x.cli.tokens[id] = 1 }
@@ -543,7 +543,9 @@ test('core: cold lists return while a projection is blocked and share one serial
   const list = () => x.core.charts({}, x.effect)
   await Promise.all([assert.rejects(list(), { status: 503 }), assert.rejects(list(), { status: 503 })])
   await new Promise(resolve => setImmediate(resolve))
-  assert.deepEqual(started, ['c7'], 'coordinator first and no second background scan')
+  assert.equal(started[0], 'c7', 'coordinator first')
+  assert.equal(started.length, 16, 'the pool, not one chart at a time, and no second background scan')
+  assert.equal(new Set(started).size, 16)
   release()
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(started.length, 40)
@@ -1189,7 +1191,7 @@ test('stopping list refresh cancels its active read and drops pending charts', a
   await assert.rejects(x.core.charts({}, x.effect), { status: 503 })
   await new Promise(resolve => setImmediate(resolve))
   await x.core.stopListRefresh()
-  assert.deepEqual(reads, ['alpha'])
+  assert.deepEqual(reads, ['alpha', 'beta'], 'both charts are started by the pool, and both are cancelled')
   assert.deepEqual(x.logs, [], 'cancellation does not degrade the chart or emit a failure')
 })
 
@@ -1223,4 +1225,21 @@ test('projection & IPC protocol: task.kind === "bug" projects card.kind === "bug
   assert.equal(Object.hasOwn(page.cards[0], 'kind'), false)
   assert.equal(page.cards[1].kind, 'bug')
   validateLatticeResult('history', { schema: 'bellteam.lattice-history.v1', projectId: 'p1', at: at(2), state: page.state, closed: page.closed, members: [], cards: page.cards, next: page.next })
+})
+
+// Cold boot 2026-12-17 (BugHub bug-875b8287f496-r9): the background list refresh read one chart at a time, so slow reads under setup load never reached the 30 s list wait's goal.
+test('cold list: slow chart reads overlap, so the first list answers inside the wait instead of LATTICE_LIST_UNREAD', async () => {
+  const slow = 60, count = 8
+  const make = () => {
+    const x = rig({ firstListWaitMs: 300 })
+    for (let i = 0; i < count; i++) { const id = 'c' + i; x.cli.charts.push(id); x.cli.tokens[id] = 1; x.cli.reads[id] = chartRead() }
+    const run = x.cli.run
+    x.cli.run = async params => { if (params.args.join(' ') === READ) await new Promise(resolve => setTimeout(resolve, slow)); return run(params) }
+    return x
+  }
+  const x = make()
+  const out = await x.core.charts({}, x.effect)
+  assert.equal(out.charts.length, count + 1)
+  assert.ok(out.charts.every(chart => chart.state !== 'unavailable'), 'every chart was read inside the wait (serial: 9 x 60 ms > 300 ms)')
+  await x.core.stopListRefresh()
 })
