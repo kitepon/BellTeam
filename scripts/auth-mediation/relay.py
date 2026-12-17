@@ -198,13 +198,17 @@ def handle(conn, via, unit=None):
                     pass
 
 
-def serve(via, path, mode, unit=None):
+def bind(path, mode):
     if os.path.exists(path):
         os.unlink(path)
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     s.bind(path)
     os.chmod(path, mode)
     s.listen(128)  # a burst of ssh clients (a monitor run opens dozens at once) must not overflow the queue
+    return s
+
+
+def serve(s, via, unit=None):
     while True:
         conn, _ = s.accept()
         threading.Thread(target=handle, args=(conn, via, unit), daemon=True).start()
@@ -240,10 +244,11 @@ def main():
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
+    # bind every socket before "ready": a caller that waits for the line must find all of them (binding inside the threads raced it)
     for (via, _, mode), path in zip(SOCKETS, paths):
-        threading.Thread(target=serve, args=(via, path, mode), daemon=True).start()
+        threading.Thread(target=serve, args=(bind(path, mode), via), daemon=True).start()
     for name, path in zip(CALLERS, callers):
-        threading.Thread(target=serve, args=("caller-socket", path, RESTRICTED.get(name, 0o666), path), daemon=True).start()
+        threading.Thread(target=serve, args=(bind(path, RESTRICTED.get(name, 0o666)), "caller-socket", path), daemon=True).start()
     print("auth-mediation relay ready", flush=True)
     signal.pause()
 
