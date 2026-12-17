@@ -314,8 +314,11 @@ test('MCPから全Botの管理、画像設定、会話取得、ユーザー送�
   await writeFile(avatarPath, Buffer.from('iVBORw0KGgo=', 'base64'))
 
   assert.deepEqual((await callBellTeamTool({ ...context, name: 'list_bots' })).bots[1], {
-    id: 'bot-b', name: 'ゆず', assignment: '開発主任', jobTitle: null, cli: 'codex', fastMode: false, profileText: '', personality: '率直', speechStyle: '', role: '開発',
+    id: 'bot-b', name: 'ゆず', assignment: '開発主任', jobTitle: null, cli: 'codex', fastMode: false, role: '開発',
   })
+  assert.deepEqual((await callBellTeamTool({ ...context, name: 'list_bots', arguments: { detail: 'full', query: 'ゆず' } })).bots, [{
+    id: 'bot-b', name: 'ゆず', assignment: '開発主任', jobTitle: null, cli: 'codex', fastMode: false, role: '開発', profileText: '', personality: '率直', speechStyle: '',
+  }])
   assert.equal((await callBellTeamTool({ ...context, name: 'get_bot', arguments: { botId: 'bot-b' } })).bot.displayName, 'ゆず 開発主任')
   assert.deepEqual(await callBellTeamTool({ ...context, name: 'restart_session' }), { restarting: 'bot-a' })
   assert.deepEqual(await callBellTeamTool({ ...context, name: 'restart_session', arguments: { botId: 'bot-b' } }), { restarting: 'bot-b' })

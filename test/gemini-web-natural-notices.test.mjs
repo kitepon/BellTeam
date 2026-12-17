@@ -22,14 +22,14 @@ test('gemini-web command schedule results and failures are plain sentences; othe
   for (const result of [{ code: 0, signal: null, stdout: 'ok', stderr: '' }, { code: 7, signal: null, stdout: '', stderr: 'bad' }, { code: null, signal: 'SIGTERM', stdout: '', stderr: 'bad' }]) {
     const [message] = await run(gemini, result)
     assert.doesNotMatch(message.message, CLI_LEAK)
-    assert.ok(message.message.includes('「check」'))
+    assert.ok(message.message.includes('「check」（ID: sched-1）'))
     assert.match((await run(cli, result))[0].message, /^\[BellTeam schedule sched-1\]/u)
   }
   assert.match((await run(gemini, { code: 0, signal: null, stdout: '', stderr: '' }, { ...schedule, name: '' }))[0].message, /名前のない予定/u)
 })
 
 test('gemini-web prompt schedule is the bare prompt', async () => {
-  for (const [bot, expected] of [[gemini, 'do it'], [cli, '[BellTeam schedule sched-1] do it']]) {
+  for (const [bot, expected] of [[gemini, 'do it\n\n（この予定のID: sched-1）'], [cli, '[BellTeam schedule sched-1] do it']]) {
     const sent = []
     await new BotScheduler({ registry: {}, messenger: { sendmessage(input) { sent.push(input) } } }).dispatchBotSchedule(bot, { id: 'sched-1', prompt: 'do it' })
     assert.equal(sent[0].message, expected)
