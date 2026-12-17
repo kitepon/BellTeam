@@ -19,8 +19,15 @@ export const cardsToTell = ({ projectId, cards, rows, told, now }) => cards.filt
 export const adderOf = ({ card, chart, roster }) => [card.addedBy, chart.createdBy].find(id => id && roster.has(id)) ?? null
 
 // The message between Bots (English). count: how many times this card was told before.
-export function tellMessage({ projectId, chartName, card, count }) {
+export const GEMINI_WEB = 'gemini-web' // its seat gets pure natural language, never tool or command syntax (Owner 2026-12-17)
+export function tellMessage({ projectId, chartName, card, count, harness }) {
   const ref = `${card.plan}/${card.taskId}`
+  if (harness === GEMINI_WEB) return [
+    `Lattice: you added the task ${ref} 「${card.title}」 on the chart ${chartName ?? projectId} (project ${projectId}), and it is a task for the Owner (the approval-box lane) that can start now. No Approval Box request is linked to it yet.`,
+    `Please send ONE Approval Box request for it yourself. If you already did, check your open requests and make sure its session label is exactly "${labelOf(projectId, card)}"; do not send it twice.`,
+    `Write it for the Owner, in the language the user rules give for everything the Owner reads (today Japanese), so that it reads like a request you wrote by hand: the title says in one sentence what he is to do; the background says where (which screen or device), why, and what waits on it; every option says what happens after he picks it. No chart text in another language and no task ids on the card; put on the card what he must see to decide.`,
+    `The Approval Box extension closes the task when he selects a resolving option. Free-text and hold answers keep the task open. The module never writes this card for you. ${count > 0 ? `This is reminder ${count + 1}: it repeats every 60 minutes until a request with that label exists.` : 'If no request exists, it tells you again every 60 minutes.'}`,
+  ].join('\n')
   return [
     `Lattice: you added the task ${ref} 「${card.title}」 on the chart ${chartName ?? projectId} (lattice tool, project ${projectId}), and it is an Owner-lane (approval-box) task that can start now. No Approval Box request is linked to it yet.`,
     `File ONE Approval Box request for it yourself with request_decision (if you already did, check list_my_decisions and make sure its session_label is exactly \`${labelOf(projectId, card)}\`; file nothing twice).`,
@@ -37,8 +44,13 @@ export const cardsToWithdraw = ({ projectId, cards, rows, told, now }) => cards.
   const last = told[withdrawKey(projectId, card)]
   return row && isOwnerLane(card.lane) && NOT_STARTABLE.has(card.state) && !(last && now - Date.parse(last.toldAt) < TELL_MS) ? [{ card, row }] : []
 })
-export function withdrawMessage({ projectId, chartName, card, decisionId, count }) {
+export function withdrawMessage({ projectId, chartName, card, decisionId, count, harness }) {
   const ref = `${card.plan}/${card.taskId}`
+  if (harness === GEMINI_WEB) return [
+    `Lattice: the Owner-lane task ${ref} 「${card.title}」 on the chart ${chartName ?? projectId} (project ${projectId}) can no longer start (a predecessor was reopened or a connection is open), but the Approval Box request ${decisionId} for it is still open on the Owner's list.`,
+    `You sent it, so please withdraw that request yourself, with a short reason in the language the user rules give for what the Owner reads (today Japanese), for example that the task cannot start yet and you will ask again when it can. The Owner must not be asked for work he cannot do yet.`,
+    `When the task can start again, send ONE new request with the session label "${labelOf(projectId, card)}" (the module tells you then). Withdrawing the request does not retire the task.${count > 0 ? ` Reminder ${count + 1}, every 60 minutes until the request is withdrawn.` : ''}`,
+  ].join('\n')
   return [
     `Lattice: the Owner-lane task ${ref} 「${card.title}」 on the chart ${chartName ?? projectId} (lattice tool, project ${projectId}) can no longer start (a predecessor was reopened or a connection is open), but the Approval Box request ${decisionId} for it is still open on the Owner's list.`,
     `You filed it, so withdraw it yourself: cancel_decision ${decisionId} with a short reason in the language the user rules give for what the Owner reads (today Japanese), for example that the task cannot start yet and you will ask again when it can. The Owner must not be asked for work he cannot do yet.`,

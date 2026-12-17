@@ -384,7 +384,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       rows = (await loadRows()).filter(item => item !== row)
       await saveRows()
     }
-    const record = await loadTold(), roster = new Set((await members(effect)).map(member => member.id)), seen = new Set(), seenWithdraw = new Set()
+    const record = await loadTold(), listed = await members(effect), roster = new Set(listed.map(member => member.id)), harnessOf = id => listed.find(member => member.id === id)?.harness, seen = new Set(), seenWithdraw = new Set()
     let sent = 0
     const charts = await effect('lattice.charts', {})
     const scanStart = now()
@@ -425,7 +425,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         try {
           const open = await read(effect, row.decisionId).then(decision => decision.status === 'pending' || decision.status === 'held', () => false) // an answered or cancelled request is never withdrawn
           if (!open) continue
-          const answer = await effect('seat.message', { target, message: withdrawMessage({ projectId: chart.projectId, chartName: chart.name, card, decisionId: row.decisionId, count }) })
+          const answer = await effect('seat.message', { target, message: withdrawMessage({ projectId: chart.projectId, chartName: chart.name, card, decisionId: row.decisionId, count, harness: harnessOf(target) }) })
           if (!relayAccepted(answer.delivery) && answer.delivery !== 'refused') continue
           record[key] = { toldAt: new Date(now()).toISOString(), count: count + 1, to: target }
           sent++
@@ -440,7 +440,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         const key = keyOf(chart.projectId, card), count = record[key]?.count ?? 0
         try { // one card that fails (link refused, send failed) must not stop the cards after it
           if (count === 0) await effect('lattice.link', { projectId: chart.projectId, plan: card.plan, taskId: card.taskId }) // L18 then leaves the card to this telling
-          const answer = await effect('seat.message', { target, message: tellMessage({ projectId: chart.projectId, chartName: chart.name, card, count }) })
+          const answer = await effect('seat.message', { target, message: tellMessage({ projectId: chart.projectId, chartName: chart.name, card, count, harness: harnessOf(target) }) })
           if (!relayAccepted(answer.delivery) && answer.delivery !== 'refused') continue // not taken: the next scan tries again
           record[key] = { toldAt: new Date(now()).toISOString(), count: count + 1, to: target }
           sent++
