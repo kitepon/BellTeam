@@ -69,6 +69,7 @@
     "test/browser-gemini-tab-leak.test.mjs",
     "test/browser-single-profile.test.mjs",
     "test/browser-google-login.test.mjs",
+    "test/browser-mcp-page.test.mjs",
     "test/browser-instant-frame.test.mjs",
     "test/browser-lastframe-cache.test.mjs",
     "test/browser-live-ws-heartbeat.test.mjs",
