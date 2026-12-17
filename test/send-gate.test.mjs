@@ -57,17 +57,17 @@ test('the receiver line goes into a Bot request, not into the Owner, scheduler o
   assert.match(conversationTools.find(tool => tool.name === 'sendmessage').description, /assign-owner/u)
 })
 
-test('a gemini-web seat gets plain words: no skill name, no path, no command', () => {
+test('a gemini-web receiver gets no receiver line; its sender-side refusal is plain words', () => {
   const gem = { id: 'bot-g', terminalId: '', harness: 'gemini-web', projectRoot: '/srv/bellteam/bots/bot-g' }
   const from = { id: 'bot-a', name: 'A', position: '', role: '' }
-  const line = receiverLine(gem)
-  assert.doesNotMatch(line, /assign-owner|SKILL\.md|\/srv\/|sendmessage|lattice/u)
-  assert.equal(directEnvelope(from, '本文', { to: gem }).includes(line), true)
-  assert.equal(receiverLine({ ...gem, harness: 'claude' }).includes(OWNER_SKILL_PATH), true)
-  const message = ownerCheckRefusal({ id: 'bot-b', name: 'B', position: '', role: '' }, gem).message
+  assert.equal(receiverLine(gem), '')
+  assert.equal(directEnvelope(from, '本文', { to: gem }), '「A」からあなたへ次のメッセージが届いています。\n\n本文')
+  assert.equal(directEnvelope(from, '本文', { to: { ...gem, harness: 'claude' } }), `「A」からあなたへ次のメッセージが届いています。\n\n${RECEIVER_LINE}\n\n本文`)
+  const target = { id: 'bot-b', name: 'B', position: '', role: '' }
+  const message = ownerCheckRefusal(target, gem).message
   assert.doesNotMatch(message, /assign-owner|SKILL\.md|\/srv\//u)
   assert.match(message, /^SENDMESSAGE_OWNER_CHECK_REQUIRED/u)
-  assert.match(ownerCheckRefusal({ id: 'bot-b', name: 'B', position: '', role: '' }, from).message, /assign-owner/u)
+  assert.match(ownerCheckRefusal(target, from).message, /assign-owner/u)
 })
 
 test('the skill path is the one valid on the seat that reads the text (remote: <workspaceRoot>/shared/tools)', () => {
