@@ -384,7 +384,8 @@ export class BotScheduler {
       const facade = this.lattice?.()
       if (!facade) return add ? { ok: false, reason: 'LATTICE_UNAVAILABLE', outcome: 'not_accepted' } : { ok: false, reason: 'LATTICE_UNAVAILABLE' }
       const params = { from, projectId, args }
-      const value = add ? await facade.run(params, { waitForCompletion: true }) : await facade.run(params)
+      // Every internal write waits for its real answer: a PENDING answer would make the facade DM "finished" to the Bot later (a ticking retry spammed Epinel).
+      const value = args[1] === 'show' ? await facade.run(params) : await facade.run(params, { waitForCompletion: true })
       const code = value?.result?.code
       if (value?.exitCode === 0 && code !== 'LATTICE_WRITE_PENDING') return { ok: true, value }
       if (add) {
