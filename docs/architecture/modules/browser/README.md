@@ -94,12 +94,19 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | 親が注入する資格情報 | `createBrowserService({ googleAutoLogin })`。`() => Promise<{ ok: true, username, password, totpCode: string \| null } \| { ok: false, outcome }>`。持ち主は auth-mediation（親が配線する。browser は秘密を保存・記録しない）。注入が無い、reject した（子の error code、`AUTH_MEDIATION_UNAVAILABLE`）、または `ok:false` なら `credentials_unavailable`。呼び出し側（gemini-web）はこれを受けて従来のオーナーハンドオフへ進む |
 | `google-login.mjs` | 手順の本体。タブの CDP ハンドルだけに触る（`Target.*` は元々拒否される） |
 
-状態遷移（1 回の呼び出し。再試行しない）: `読む → [accounts.google.com 以外] already_signed_in / failed` ／ `[入力欄あり] 資格情報を取る → メール欄 → Enter → パスワード欄 → Enter → [TOTP 欄] → コード → Enter → accounts.google.com を離れた → logged_in`。CAPTCHA（reCAPTCHA の iframe・`#captchaimg`・`/challenge/recaptcha`）、電話の承認・パスキー・未知の challenge は**その場で** `captcha_or_human_required`（回避も再試行もしない）。TOTP を求められ `totpCode` が無ければ `totp_required`。同じ欄がもう一度出た（誤入力）時は `failed`（2 回目は打たない）。
+状態遷移（1 回の呼び出し。再試行しない）。毎回ページを読んで次の6つに分類する: `done`（accounts.google.com を離れた）／`terminal`（CAPTCHA: reCAPTCHA の iframe・`#captchaimg`）／`field`（メール・パスワード・TOTP 欄）／`chooser`（アカウント選択 `[data-identifier]`）／`selection`（`/challenge/selection` の `[data-challengetype]` 一覧）／`another`（`/challenge/*` で「別の方法を試す」ボタンだけがある）／`transient`（accounts.google.com 上で、操作できるものが何も無い読み込み・`CheckCookie`・`SetSID` 中）。
+
+- **サインアウト中の Google ページ**（`gemini.google.com/app` などは accounts.google.com へ飛ばない）: accounts.google.com 以外の https `*.google.com` で、ログイン用リンク `a[href*="accounts.google.com/ServiceLogin"]` か「Sign in / ログイン」が見えるなら、そのリンク（origin が accounts.google.com の `/ServiceLogin` か `/v3/signin` のものだけ。無ければ `ServiceLogin?continue=<今の URL>`）へ `Page.navigate` し、落ち着くまで待つ。ログイン用の要素が無いページだけ `already_signed_in`（資格情報も取らない）。
+- **待つ**: 操作のたびに、`settleMs`（既定 15 秒、`pollMs` 刻み）まで、ページが前と変わり、かつ `transient` でなくなるのを待つ。途中の空白・`CheckCookie` は `captcha_or_human_required` にしない。`settleMs` が尽きても accounts.google.com のままなら `failed`。**accounts.google.com にいる間は `already_signed_in` を返さない**。
+- **操作**（資格情報は最初に必要になった時に1回だけ取る）: `field` は入力して Enter（メール→パスワード→TOTP）。`chooser` は `data-identifier` の一覧を読み、Node 側で `username` と大小無視で比べて、その行をインデックスでクリックする（無ければ「別のアカウントを使用」を1回。それも無ければ `failed`）。`another` は「別の方法を試す」を1回だけクリックする（なお、これが無い `/challenge/*` は `captcha_or_human_required`）。`selection` はパスワード未入力なら `data-challengetype="1"`、入力済みなら `"6"`（認証アプリ。`totpCode` が無ければ `totp_required`）を選ぶ。無ければ `captcha_or_human_required`。
+- TOTP を求められ `totpCode` が無ければ `totp_required`。同じ欄・同じ選択がもう一度出た（誤入力）時は `failed`（2 回目は打たない）。
+
+**エンジンの自動起動**（`engine.mjs`）: `builtin` の `owner` セッションで、`handoffReason` が無く、タブが `https://accounts.google.com/` に開いた／遷移した時（`Target.targetInfoChanged`）、そのタブへ `ensureGoogleLogin` を1回だけ呼ぶ（待たずに、`secretTargets` の下で）。タブが accounts.google.com を離れるまで再発火しない（ループ・オーナーの手入力との競合を避ける）。失敗しても何も変えず、オーナーはライブ画面で続ける。
 
 守り（名前付きの保護：秘密の漏えい、誤った相手への入力）:
 - 打つ直前に毎回、トップフレームの `location.origin === 'https://accounts.google.com'` を、フォーカスと同じ `Runtime.evaluate` の中で確かめる（iframe・http・別オリジンは打たずに `failed`）。
 - 秘密は CDP `Input.insertText` だけで入れる。`Runtime.evaluate` の式には入れない。エラー・戻り値・ログに入力値を載せない（失敗は理由コードだけ）。
-- 入力中はそのタブを `secretTargets` に入れ、DOM ミラーの撮影・最初の1枚（`sendFirstFrame`）・`browser_snapshot`・`browser_screenshot`（`BROWSER_TARGET_SECRET_ENTRY` 409）を止める。認証ホストは既存の `login_page` 規則で video 固定（Screencast ではパスワードは点で映る）。
+- 入力中はそのタブを `secretTargets` に入れ、DOM ミラーの撮影・最初の1枚（`sendFirstFrame`）・Screencast の `frame` イベントの配信・`browser_snapshot`・`browser_screenshot`（`BROWSER_TARGET_SECRET_ENTRY` 409）を止める。認証ホストは既存の `login_page` 規則で video 固定（Screencast ではパスワードは点で映る）。
 - サイドカー Chromium は `--password-store=basic` に加え `--disable-save-password-bubble` で保存の提案を出さない。
 
 ## 映像に入った直後の1枚目

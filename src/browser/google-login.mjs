@@ -7,14 +7,22 @@ const FIELDS = {
   password: 'input[type="password"]',
   totp: 'input[name="totpPin"], input#totpPin',
 }
+const ANOTHER_WAY = '/try another way|別の方法を試す/i'
+const ANOTHER_ACCOUNT = '/use another account|別のアカウントを使用/i'
+const SIGN_IN = '/^\\s*(sign in|log in|ログイン)\\s*$/i'
 const STATE_EXPR = `(() => {
   const vis = e => !!e && e.getClientRects().length > 0
   const has = s => vis(document.querySelector(s))
+  const byText = re => [...document.querySelectorAll('button, a, [role="button"], li')].some(e => vis(e) && re.test(e.innerText || ''))
+  const signIn = [...document.querySelectorAll('a[href*="accounts.google.com/ServiceLogin"]')].find(vis)
   return {
     href: location.href, top: window.top === window,
     email: has(${JSON.stringify(FIELDS.email)}), password: has(${JSON.stringify(FIELDS.password)}), totp: has(${JSON.stringify(FIELDS.totp)}),
     captcha: !!document.querySelector('iframe[src*="recaptcha"], iframe[title*="reCAPTCHA"], #captchaimg, input[name="ca"]'),
-    totpOption: !!document.querySelector('[data-challengetype="6"]'),
+    options: [...document.querySelectorAll('[data-challengetype]')].filter(vis).map(e => e.getAttribute('data-challengetype')),
+    chooser: [...document.querySelectorAll('[data-identifier]')].filter(vis).map(e => e.getAttribute('data-identifier') || ''),
+    anotherWay: byText(${ANOTHER_WAY}), anotherAccount: byText(${ANOTHER_ACCOUNT}),
+    signInHref: signIn ? signIn.href : (byText(${SIGN_IN}) ? 'visible' : ''),
   }
 })()`
 // The origin check and the focus are one evaluation, so the page cannot change between them.
@@ -24,15 +32,43 @@ const focusExpr = field => `(() => {
   if (!e) return false
   e.focus(); e.select?.(); return true
 })()`
-const CLICK_TOTP_OPTION = `(() => { if (location.origin !== ${JSON.stringify(ORIGIN)}) return false; const e = document.querySelector('[data-challengetype="6"]'); if (!e) return false; e.click(); return true })()`
+// Clicks carry no secret: an index, a challenge type, or a fixed text pattern.
+const clickExpr = body => `(() => { if (location.origin !== ${JSON.stringify(ORIGIN)}) return false; const vis = e => e.getClientRects().length > 0; ${body} })()`
+const clickChooser = i => clickExpr(`const e = [...document.querySelectorAll('[data-identifier]')].filter(vis)[${Number(i)}]; if (!e) return false; e.click(); return true`)
+const clickOption = t => clickExpr(`const e = [...document.querySelectorAll('[data-challengetype]')].filter(vis).find(x => x.getAttribute('data-challengetype') === ${JSON.stringify(String(t))}); if (!e) return false; e.click(); return true`)
+const clickText = re => clickExpr(`const e = [...document.querySelectorAll('button, a, [role="button"], li')].find(x => vis(x) && ${re}.test(x.innerText || '')); if (!e) return false; e.click(); return true`)
 
 const fail = reason => ({ ok: false, reason })
+const signInTarget = state => { // only a Google sign-in URL, else the generic one that returns to this page
+  try { const u = new URL(state.signInHref); if (u.origin === ORIGIN && /^\/(ServiceLogin|v3\/signin)/u.test(u.pathname)) return u.href } catch {}
+  return `${ORIGIN}/ServiceLogin?continue=${encodeURIComponent(state.href)}`
+}
 
-export function createGoogleLogin({ googleAutoLogin = null, sleep = ms => new Promise(r => setTimeout(r, ms)), settleMs = 10_000, pollMs = 250 } = {}) {
+export function createGoogleLogin({ googleAutoLogin = null, sleep = ms => new Promise(r => setTimeout(r, ms)), settleMs = 15_000, pollMs = 250 } = {}) {
   return async function ensureGoogleLogin({ cdp }) {
     const evaluate = async expression => (await cdp.send('Runtime.evaluate', { expression, returnByValue: true }))?.result?.value
     const read = () => evaluate(STATE_EXPR)
-    const signature = s => JSON.stringify([s.href, s.email, s.password, s.totp, s.captcha, s.totpOption])
+    const signature = s => JSON.stringify([s.href, s.email, s.password, s.totp, s.captcha, s.options, s.chooser, s.anotherWay])
+    const onOrigin = s => new URL(s.href).origin === ORIGIN
+    const classify = s => {
+      if (!onOrigin(s)) return 'done'
+      if (s.captcha) return 'terminal'
+      if (s.password || s.totp || s.email) return 'field'
+      if (s.chooser.length) return 'chooser'
+      const challenge = /\/challenge\//u.test(new URL(s.href).pathname)
+      if (challenge && s.options.length && /\/challenge\/selection/u.test(new URL(s.href).pathname)) return 'selection'
+      if (challenge) return s.anotherWay ? 'another' : 'terminal'
+      return 'transient'
+    }
+    // Polls until the page differs from `before` and is no longer a loading/CheckCookie intermediate; null when settleMs runs out.
+    const settle = async before => {
+      for (let i = 0; i < Math.max(1, Math.ceil(settleMs / pollMs)); i++) {
+        await sleep(pollMs)
+        const s = await read()
+        if ((before === null || signature(s) !== before) && classify(s) !== 'transient') return s
+      }
+      return null
+    }
     const type = async (field, text) => {
       if (!await evaluate(focusExpr(field))) return false
       await cdp.send('Input.insertText', { text })
@@ -42,40 +78,53 @@ export function createGoogleLogin({ googleAutoLogin = null, sleep = ms => new Pr
     try {
       let state = await read()
       let url = new URL(state.href)
-      if (url.origin !== ORIGIN) return url.protocol === 'https:' && /(^|\.)google\.com$/u.test(url.hostname) ? { ok: true, reason: 'already_signed_in' } : fail('failed')
+      let typed = false
+      if (url.origin !== ORIGIN) {
+        if (url.protocol !== 'https:' || !/(^|\.)google\.com$/u.test(url.hostname)) return fail('failed')
+        if (!state.signInHref) return { ok: true, reason: 'already_signed_in' } // a Google page that offers no sign-in is signed in
+        const before = signature(state)
+        await cdp.send('Page.navigate', { url: signInTarget(state) })
+        state = await settle(before)
+        if (!state) return fail('failed')
+      } else if (classify(state) === 'transient') {
+        state = await settle(null)
+        if (!state) return fail('failed') // still on accounts.google.com with nothing to act on: never "signed in"
+      }
       if (!state.top) return fail('failed')
 
       let creds = null
-      const filled = new Set()
-      for (let step = 0; step < 8; step++) {
-        url = new URL(state.href)
-        if (url.origin !== ORIGIN) return { ok: true, reason: 'logged_in' }
-        if (state.captcha || /\/challenge\/(recaptcha|ipp|dp|bc|iap|ootp)/u.test(url.pathname)) return fail('captcha_or_human_required')
-
-        const field = state.password ? 'password' : state.totp ? 'totp' : state.email ? 'email' : null
-        const pickTotp = !field && state.totpOption && /\/challenge\/selection/u.test(url.pathname)
-        if (!field && !pickTotp) {
-          // Nothing to type and nothing we know: at first look it means signed in (an account page), later it is a challenge we do not handle.
-          return step === 0 ? { ok: true, reason: 'already_signed_in' } : fail('captcha_or_human_required')
-        }
-        if (field && filled.has(field)) return fail('failed') // the same field came back: wrong value, never retried
+      const done = new Set() // each action once: a second time means the first did not work
+      for (let step = 0; step < 12; step++) {
+        const kind = classify(state)
+        if (kind === 'done') return { ok: true, reason: typed ? 'logged_in' : 'already_signed_in' }
+        if (kind === 'terminal') return fail('captcha_or_human_required')
         // A rejected acquire (child error code, AUTH_MEDIATION_UNAVAILABLE) is unavailable credentials: the caller falls back to the Owner handoff.
         creds ??= await googleAutoLogin?.().catch(() => null)
         if (!creds?.ok) return fail('credentials_unavailable')
+        const once = key => !done.has(key) && done.add(key)
+        const before = signature(state)
 
-        if (pickTotp) { // challenge list: the authenticator app is the only one we can answer
-          if (!creds.totpCode) return fail('totp_required')
-          if (!await evaluate(CLICK_TOTP_OPTION)) return fail('captcha_or_human_required')
-        } else {
+        if (kind === 'field') {
+          const field = state.password ? 'password' : state.totp ? 'totp' : 'email'
           const value = field === 'email' ? creds.username : field === 'password' ? creds.password : creds.totpCode
           if (typeof value !== 'string' || !value) return fail(field === 'totp' ? 'totp_required' : 'credentials_unavailable')
+          if (!once(field)) return fail('failed') // the same field came back: wrong value, never retried
           if (!await type(field, value)) return fail('failed')
-          filled.add(field)
+          typed = true
+        } else if (kind === 'chooser') {
+          const i = state.chooser.findIndex(id => id.toLowerCase() === String(creds.username).toLowerCase())
+          if (i >= 0) { if (!once('chooser') || !await evaluate(clickChooser(i))) return fail('failed') }
+          else if (!state.anotherAccount || !once('anotherAccount') || !await evaluate(clickText(ANOTHER_ACCOUNT))) return fail('failed')
+        } else if (kind === 'another') {
+          if (!once('tryAnotherWay') || !await evaluate(clickText(ANOTHER_WAY))) return fail('captcha_or_human_required')
+        } else { // selection: password first, then the authenticator app
+          const want = done.has('password') ? '6' : '1'
+          if (want === '6' && !creds.totpCode) return fail('totp_required')
+          if (!state.options.includes(want)) return fail('captcha_or_human_required')
+          if (!once('select' + want) || !await evaluate(clickOption(want))) return fail('failed')
         }
-        const before = signature(state)
-        const until = Date.now() + settleMs
-        do { await sleep(pollMs); state = await read() } while (signature(state) === before && Date.now() < until)
-        if (signature(state) === before) return fail('failed')
+        state = await settle(before)
+        if (!state) return fail('failed')
       }
       return fail('failed')
     } catch { return fail('failed') } // an error message could echo a value: report the reason only

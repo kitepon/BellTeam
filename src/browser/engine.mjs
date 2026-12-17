@@ -241,6 +241,25 @@ export function createBrowserService({
     broadcastState(session)
   }
 
+  // Built-in owner session landing on accounts.google.com: one auto-relogin attempt per visit (re-armed when the tab leaves), never beside the Owner's own typing once it failed.
+  const autoLoginTried = new Set()
+  async function ensureGoogleLogin({ targetId, cdp }) {
+    secretTargets.add(targetId)
+    try { return await googleLogin({ cdp }) } finally { secretTargets.delete(targetId) }
+  }
+  function maybeAutoLogin(session, targetId, url) {
+    if (!googleAutoLogin || session.engine !== 'builtin' || session.profileSlot !== 'owner' || session.handoffReason || typeof session.driver.cdpForTarget !== 'function') return
+    let onAccounts = false
+    try { onAccounts = new URL(url).origin === 'https://accounts.google.com' } catch {}
+    if (!onAccounts) { autoLoginTried.delete(targetId); return }
+    if (autoLoginTried.has(targetId) || secretTargets.has(targetId)) return
+    autoLoginTried.add(targetId)
+    void (async () => {
+      const cdp = await session.driver.cdpForTarget(targetId)
+      try { await ensureGoogleLogin({ targetId, cdp }) } finally { cdp.dispose() }
+    })().catch(() => {})
+  }
+
   function handleDriverEvent(driverKey, event) {
     if (event.type === 'closed') {
       drivers.delete(driverKey)
@@ -276,7 +295,7 @@ export function createBrowserService({
           const entry = session.allowedTargets.get(targetId)
           if (url) entry.url = url
           if (title) entry.title = title
-          if (session.activeTargetId === targetId && url) { session.currentUrl = url; retryDomOnNavigation(session) }
+          if (session.activeTargetId === targetId && url) { session.currentUrl = url; retryDomOnNavigation(session); maybeAutoLogin(session, targetId, url) }
           broadcastState(session)
         }
       }
@@ -308,7 +327,7 @@ export function createBrowserService({
       }
     } else if (event.type === 'frame' && event.targetId) {
       for (const session of sessions.values()) {
-        if (session.driverKey === driverKey && session.activeTargetId === event.targetId && session.renderMode === 'video') {
+        if (session.driverKey === driverKey && session.activeTargetId === event.targetId && session.renderMode === 'video' && !secretTargets.has(event.targetId)) {
           // Kept so a device attaching later to a static page sees the page at once instead of a blank until it changes.
           publishFrame(session, { type: 'frame', targetId: event.targetId, mime: event.mime || 'image/jpeg', data: event.data })
         }
@@ -451,6 +470,7 @@ export function createBrowserService({
       const driver = await getDriver(resolved.engine, slot, resolved.externalTerminalId)
       const created = await driver.createTab(safeUrl)
       const session = registerSession({ ownerBotId: actorKind === 'bot' ? botId : null, engine: resolved.engine, profileMode: resolved.profileMode, slot, driverKey, driver, created, safeUrl })
+      maybeAutoLogin(session, created.targetId, session.currentUrl)
       const { sessionId } = session
       return {
         sessionId,
@@ -466,10 +486,7 @@ export function createBrowserService({
     ownerProfileDriver: () => getDriver('builtin', 'owner'),
 
     // Internal only (browser README "Google 自動再ログイン"): never on browser-mcp or the HTTP API. cdp is the tab-scoped handle.
-    async ensureGoogleLogin({ targetId, cdp }) {
-      secretTargets.add(targetId)
-      try { return await googleLogin({ cdp }) } finally { secretTargets.delete(targetId) }
-    },
+    ensureGoogleLogin,
 
     // Every call is a login request: a repeat for the same tab re-raises the handoff (new reason, state broadcast, owner notification) instead of returning silently.
     async adoptOwnerSession({ targetId, url, reason, botId = null }) {
@@ -494,6 +511,7 @@ export function createBrowserService({
       session.currentUrl = safeUrl
       const tab = session.allowedTargets.get(session.activeTargetId)
       if (tab) tab.url = safeUrl
+      maybeAutoLogin(session, session.activeTargetId, safeUrl)
       broadcastState(session)
       return { sessionId, currentUrl: safeUrl }
     },

@@ -6,7 +6,7 @@ import { BrowserSettingsStore } from '../src/browser/settings.mjs'
 import { createGeminiTab } from '../src/browser/gemini-tab.mjs'
 
 const SECRET = { username: 'owner@example.test', password: 'pw-SECRET-1', totpCode: '246810' }
-const page = (over = {}) => ({ href: 'https://accounts.google.com/v3/signin/identifier', top: true, email: false, password: false, totp: false, captcha: false, totpOption: false, ...over })
+const page = (over = {}) => ({ href: 'https://accounts.google.com/v3/signin/identifier', top: true, email: false, password: false, totp: false, captcha: false, options: [], chooser: [], anotherWay: false, anotherAccount: false, signInHref: '', ...over })
 const EMAIL = page({ email: true })
 const PASSWORD = page({ href: 'https://accounts.google.com/v3/signin/challenge/pwd', password: true })
 const TOTP = page({ href: 'https://accounts.google.com/v3/signin/challenge/totp', totp: true })
@@ -15,7 +15,8 @@ const DONE = page({ href: 'https://myaccount.google.com/' })
 // Fake tab: each Enter key advances to the next page; records everything typed and every expression sent.
 function fakeCdp(pages, { focusOk = () => true } = {}) {
   let i = 0
-  const log = { typed: [], expressions: [], methods: [] }
+  const log = { typed: [], expressions: [], methods: [], navigated: [] }
+  const current = () => { const p = pages[i]; return Array.isArray(p) ? (p.length > 1 ? p.shift() : p[0]) : p } // an array = successive reads of one page (loading, then settled)
   return {
     log,
     async send(method, params = {}) {
@@ -24,17 +25,18 @@ function fakeCdp(pages, { focusOk = () => true } = {}) {
       if (method === 'Input.dispatchKeyEvent') { if (params.type === 'keyUp') i = Math.min(i + 1, pages.length - 1); return {} }
       if (method === 'Runtime.evaluate') {
         log.expressions.push(params.expression)
-        if (params.expression.includes('e.focus()')) return { result: { value: focusOk(pages[i]) } }
+        if (params.expression.includes('e.focus()')) return { result: { value: focusOk(current()) } }
         if (params.expression.includes('.click()')) { i = Math.min(i + 1, pages.length - 1); return { result: { value: true } } }
-        return { result: { value: pages[i] } }
+        return { result: { value: current() } }
       }
+      if (method === 'Page.navigate') { log.navigated.push(params.url); i = Math.min(i + 1, pages.length - 1); return {} }
       throw new Error('unexpected ' + method)
     },
   }
 }
 const run = (pages, creds = { ok: true, ...SECRET }, opts) => {
   const cdp = fakeCdp(pages, opts)
-  const login = createGoogleLogin({ googleAutoLogin: async () => creds, sleep: async () => {}, settleMs: 0 })
+  const login = createGoogleLogin({ googleAutoLogin: async () => creds, sleep: async () => {}, settleMs: 1000, pollMs: 250 })
   return login({ cdp }).then(result => ({ result, cdp }))
 }
 const noLeak = ({ result, cdp }) => {
@@ -76,7 +78,7 @@ test('TOTP step: typed when a code exists, totp_required when not', async () => 
   const without = await run([EMAIL, PASSWORD, TOTP, DONE], { ok: true, ...SECRET, totpCode: null })
   assert.deepEqual(without.result, { ok: false, reason: 'totp_required' })
   assert.deepEqual(without.cdp.log.typed, [SECRET.username, SECRET.password])
-  const pick = page({ href: 'https://accounts.google.com/v3/signin/challenge/selection', totpOption: true })
+  const pick = page({ href: 'https://accounts.google.com/v3/signin/challenge/selection', options: ['6'] })
   const viaList = await run([EMAIL, PASSWORD, pick, TOTP, DONE])
   assert.equal(viaList.result.reason, 'logged_in')
   const listNoCode = await run([EMAIL, PASSWORD, pick], { ok: true, ...SECRET, totpCode: null })
@@ -154,4 +156,113 @@ test('engine: while credentials are typed the tab refuses snapshot and screensho
   assert.equal(inside, 'BROWSER_TARGET_SECRET_ENTRY')
   await browser.screenshot({ actorKind: 'owner', sessionId }) // released again
   assert.equal(shots.length, 1)
+})
+
+const LOADING = page({ href: 'https://accounts.google.com/CheckCookie?continue=x' })
+const PK = page({ href: 'https://accounts.google.com/v3/signin/challenge/pk', anotherWay: true })
+const SELECTION = page({ href: 'https://accounts.google.com/v3/signin/challenge/selection', options: ['1', '6'] })
+const CHOOSER = page({ href: 'https://accounts.google.com/v3/signin/accountchooser', chooser: ['other@example.test', 'OWNER@example.test'] })
+const GEMINI_OUT = page({ href: 'https://gemini.google.com/app', signInHref: 'https://accounts.google.com/ServiceLogin?service=x' })
+
+test('defect 1: a signed-out Gemini page is navigated to sign-in, never reported already_signed_in', async () => {
+  const r = await run([GEMINI_OUT, EMAIL, PASSWORD, DONE])
+  assert.deepEqual(r.result, { ok: true, reason: 'logged_in' })
+  assert.deepEqual(r.cdp.log.navigated, ['https://accounts.google.com/ServiceLogin?service=x'])
+  const visible = await run([{ ...GEMINI_OUT, signInHref: 'visible' }, EMAIL, PASSWORD, DONE])
+  assert.deepEqual(visible.cdp.log.navigated, ['https://accounts.google.com/ServiceLogin?continue=' + encodeURIComponent('https://gemini.google.com/app')])
+  const foreign = await run([{ ...GEMINI_OUT, signInHref: 'https://evil.test/ServiceLogin' }, EMAIL, PASSWORD, DONE])
+  assert.ok(foreign.cdp.log.navigated[0].startsWith('https://accounts.google.com/ServiceLogin?continue='))
+  const bounce = await run([GEMINI_OUT, DONE]) // sign-in link led straight back: the session was fine
+  assert.deepEqual(bounce.result, { ok: true, reason: 'already_signed_in' })
+})
+
+test('defect 2: loading and CheckCookie pages are waited out, and accounts.google.com is never "signed in"', async () => {
+  const r = await run([EMAIL, [LOADING, LOADING, PASSWORD], DONE])
+  assert.deepEqual(r.result, { ok: true, reason: 'logged_in' })
+  assert.deepEqual(r.cdp.log.typed, [SECRET.username, SECRET.password])
+  const late = await run([[LOADING, LOADING, EMAIL], PASSWORD, DONE]) // hydration delay at the first look
+  assert.equal(late.result.reason, 'logged_in')
+  const stuck = await run([[LOADING]])
+  assert.deepEqual(stuck.result, { ok: false, reason: 'failed' })
+  assert.deepEqual(stuck.cdp.log.typed, [])
+  const stuckAfter = await run([EMAIL, [LOADING]])
+  assert.equal(stuckAfter.result.reason, 'failed')
+})
+
+test('defect 3: account chooser picks the Owner row (matched in Node), another account only once', async () => {
+  const r = await run([CHOOSER, PASSWORD, DONE])
+  assert.equal(r.result.reason, 'logged_in')
+  assert.deepEqual(r.cdp.log.typed, [SECRET.password])
+  assert.ok(r.cdp.log.expressions.some(e => e.includes('[1]') && e.includes('.click()')))
+  noLeak(r)
+  const missing = await run([{ ...CHOOSER, chooser: ['other@example.test'], anotherAccount: true }, EMAIL, PASSWORD, DONE])
+  assert.equal(missing.result.reason, 'logged_in')
+  const none = await run([{ ...CHOOSER, chooser: ['other@example.test'] }])
+  assert.equal(none.result.reason, 'failed')
+})
+
+test('defect 3: "Try another way" opens the list; password first, then the authenticator app', async () => {
+  const viaPassword = await run([EMAIL, PK, SELECTION, PASSWORD, DONE])
+  assert.equal(viaPassword.result.reason, 'logged_in')
+  assert.deepEqual(viaPassword.cdp.log.typed, [SECRET.username, SECRET.password])
+  assert.ok(viaPassword.cdp.log.expressions.some(e => e.includes('"1"') && e.includes('.click()')))
+  const viaTotp = await run([EMAIL, PASSWORD, PK, SELECTION, TOTP, DONE])
+  assert.equal(viaTotp.result.reason, 'logged_in')
+  assert.deepEqual(viaTotp.cdp.log.typed, [SECRET.username, SECRET.password, SECRET.totpCode])
+  const noCode = await run([EMAIL, PASSWORD, PK, SELECTION], { ok: true, ...SECRET, totpCode: null })
+  assert.deepEqual(noCode.result, { ok: false, reason: 'totp_required' })
+  const noOption = await run([EMAIL, PK, { ...SELECTION, options: ['9'] }])
+  assert.equal(noOption.result.reason, 'captcha_or_human_required')
+  const twice = await run([EMAIL, PK, PK]) // the link did not lead anywhere: no second click
+  assert.equal(twice.result.reason, 'failed')
+})
+
+function fakeDriver({ onEvent, cdpFor }) {
+  return {
+    onTargetEvent: handler => { onEvent(handler); return () => {} },
+    createTab: async url => ({ targetId: 'tx', url }),
+    cdpForTarget: async () => cdpFor(),
+    screenshot: async () => ({ mime: 'image/jpeg', base64: 'x' }),
+    startScreencast: async () => {}, stopScreencast: async () => {},
+    close: async () => {},
+  }
+}
+const engineWith = (driver, googleAutoLogin) => createBrowserService({
+  root: '/nonexistent', bots: new Map(), settingsStore: new BrowserSettingsStore({ root: '/nonexistent', writeAtomic: async () => {} }),
+  driverFactory: async () => driver, googleAutoLogin,
+})
+
+test('defect 4: screencast frames are dropped while credentials are typed', async () => {
+  let emit, release
+  const gate = new Promise(r => { release = r })
+  const driver = fakeDriver({ onEvent: h => { emit = h }, cdpFor: () => ({ send: async () => { await gate; return { result: { value: EMAIL } } }, dispose() {} }) })
+  const browser = engineWith(driver, async () => ({ ok: false, outcome: 'none' }))
+  const { sessionId } = await browser.openSession({ actorKind: 'owner', url: 'https://example.com/' })
+  const sent = []
+  browser.attachLiveSubscriber(sessionId, { send: m => sent.push(m), on() {}, once() {}, close() {} })
+  const running = browser.ensureGoogleLogin({ targetId: 'tx', cdp: { send: async () => { await gate; return { result: { value: EMAIL } } } } })
+  emit({ type: 'frame', targetId: 'tx', data: 'SECRETFRAME', metadata: {} })
+  assert.ok(!sent.some(m => m.type === 'frame' && m.data === 'SECRETFRAME'))
+  release(); await running
+  emit({ type: 'frame', targetId: 'tx', data: 'OKFRAME', metadata: {} })
+  assert.ok(sent.some(m => m.type === 'frame' && m.data === 'OKFRAME'))
+})
+
+test('defect 4: a builtin owner session on accounts.google.com auto-logs in once per visit', async () => {
+  let emit, calls = 0
+  const driver = fakeDriver({ onEvent: h => { emit = h }, cdpFor: () => ({ send: async () => ({ result: { value: EMAIL } }), dispose() {} }) })
+  const browser = engineWith(driver, async () => { calls++; return { ok: false, outcome: 'none' } })
+  const settle = () => new Promise(r => setTimeout(r, 20))
+  await browser.openSession({ actorKind: 'owner', url: 'https://accounts.google.com/', profileMode: 'owner' })
+  await settle()
+  assert.equal(calls, 1)
+  const changed = url => emit({ type: 'changed', targetInfo: { targetId: 'tx', url, title: 't' } })
+  changed('https://accounts.google.com/v3/signin/identifier'); await settle()
+  assert.equal(calls, 1) // same visit
+  changed('https://myaccount.google.com/'); await settle()
+  changed('https://accounts.google.com/'); await settle()
+  assert.equal(calls, 2) // left and came back
+  const other = engineWith(driver, async () => { calls++; return { ok: false } })
+  await other.openSession({ actorKind: 'owner', url: 'https://example.com/' }); await settle()
+  assert.equal(calls, 2) // not on accounts.google.com
 })
