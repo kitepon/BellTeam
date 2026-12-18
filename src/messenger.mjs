@@ -84,11 +84,13 @@ export class BellTeamMessenger extends ConversationWriter {
     if (bot) admissionCheck?.()
 
     const deliveryId = presetId ?? this.deliveryId()
+    // 'scheduler' is no Bot: its images live under the target's dir, never state/bots/scheduler (old registries read every state/bots dir as a bot).
+    const owner = from === 'scheduler' ? target : from
     const imageAsset = images.length === 1 && target === 'user' && this.assets
-      ? await this.assets.save({ owner: from, id: deliveryId, image: images[0] })
+      ? await this.assets.save({ owner, id: deliveryId, image: images[0] })
       : null
     const imageAssets = images.length && this.assets && (bot || images.length > 1)
-      ? await this.assets.saveAll({ owner: from, id: deliveryId, images })
+      ? await this.assets.saveAll({ owner, id: deliveryId, images })
       : []
     const record = this.record({
       deliveryId, from, target, message, images, imageAsset, imageAssets,

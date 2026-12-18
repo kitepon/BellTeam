@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -139,6 +139,22 @@ test('複数の画像は本文と同じ配達でAIへ渡し、画像本体はロ
   assert.equal(record.message, 'この画像を見て')
   assert.doesNotMatch(body, /iVBORw0KGgo|\/9j\/4A/u)
   assert.equal(reply.message, '青い鳥です')
+})
+
+test('scheduler画像送信はstate/bots/schedulerを作らず宛先Bot配下に保存する', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-sched-image-'))
+  const source = join(root, 'generated.png')
+  await writeFile(source, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  const bot = { id: 'bot-a', name: 'あかり', role: '画像担当', project: join(root, 'bots/bot-a') }
+  const messenger = new BellTeamMessenger({
+    bots: new Map([[bot.id, bot]]), transport: { async notify() { return { delivery: 'delivered' } } }, assets: new MessageAssets({ root }),
+    logPath: join(root, 'logs/direct.jsonl'), deliveryId: () => 'delivery-sched-1',
+  })
+  await messenger.sendmessage({ from: 'scheduler', target: bot.id, message: 'show', images: [{ path: source }] })
+  const record = JSON.parse((await readFile(join(root, 'logs/direct.jsonl'), 'utf8')).trim().split('\n')[0])
+  assert.equal(record.image_assets[0].owner, 'bot-a')
+  assert.ok((await readFile(join(root, 'bots/bot-a/messages/assets/delivery-sched-1-1.png'))).length)
+  await assert.rejects(readdir(join(root, 'bots/scheduler')), { code: 'ENOENT' })
 })
 
 test('Botがuserへ提示する画像を永続化して会話ログから参照する', async () => {
