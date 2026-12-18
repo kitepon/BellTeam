@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-17T15:20:31Z",
-  "expiresAt": "2026-12-24T15:20:31Z",
+  "publishedAt": "2026-12-18T00:33:15Z",
+  "expiresAt": "2026-12-25T00:33:15Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42",
-      "versionId": "10449d653816a20f43a2a35cad66c5f9c8d91fe607fd740a87338f0710ce57ed",
+      "sourceCommit": "d0c3ab909e8db577ab1f5a64150742caa51a877c",
+      "versionId": "31656ac37c7a7d4030ec29ed1b79a29f3cd04341849871f6d326d55756197608",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064225Z/execution-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-amd64.tar.gz",
-          "bytes": 4086568,
-          "sha256": "10449d653816a20f43a2a35cad66c5f9c8d91fe607fd740a87338f0710ce57ed"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T003253Z/execution-d0c3ab909e8db577ab1f5a64150742caa51a877c-linux-amd64.tar.gz",
+          "bytes": 4086784,
+          "sha256": "31656ac37c7a7d4030ec29ed1b79a29f3cd04341849871f6d326d55756197608"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064225Z/execution-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10779,
-          "sha256": "ca6a53e4f45410e6283ae4aff5cb904661f9b83a36dc7f1869679e0cbf3d3a38"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T003253Z/execution-d0c3ab909e8db577ab1f5a64150742caa51a877c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10939,
+          "sha256": "3ed54f59cd90c0f137df8b61f0db5eed746ba526f69befa5cfca86856fc6cb67"
         },
-        "signerCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42"
+        "signerCommit": "d0c3ab909e8db577ab1f5a64150742caa51a877c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Web 席の実行まわりを、自然文の案内と同意カードの検知に合わせます。"
+        "リモート席が BELLTEAM_ROOT を渡すようにし、承認箱の申請が BellTeam のメンバーとして届くようにします。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42",
-      "versionId": "d01bbd59afbf0f2a591b9e95cadf955d1c54fc02e7bb411c7e55f20359c9e58d",
+      "sourceCommit": "d0c3ab909e8db577ab1f5a64150742caa51a877c",
+      "versionId": "b5802c9f85cf1c9e2694692ddc8fccf07f1f1e186d90fc97f81f6d36a32aea11",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064225Z/execution-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-arm64.tar.gz",
-          "bytes": 4086568,
-          "sha256": "d01bbd59afbf0f2a591b9e95cadf955d1c54fc02e7bb411c7e55f20359c9e58d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T003253Z/execution-d0c3ab909e8db577ab1f5a64150742caa51a877c-linux-arm64.tar.gz",
+          "bytes": 4086784,
+          "sha256": "b5802c9f85cf1c9e2694692ddc8fccf07f1f1e186d90fc97f81f6d36a32aea11"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064225Z/execution-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10799,
-          "sha256": "bada2454803670b446999284f1d76229ac8def0f066aa19ce3b1bfe9f61df80e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T003253Z/execution-d0c3ab909e8db577ab1f5a64150742caa51a877c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10974,
+          "sha256": "1554a649de1af267aef124577462c81cc025297ae440e7e180f8d7885b049e21"
         },
-        "signerCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42"
+        "signerCommit": "d0c3ab909e8db577ab1f5a64150742caa51a877c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Web 席の実行まわりを、自然文の案内と同意カードの検知に合わせます。"
+        "リモート席が BELLTEAM_ROOT を渡すようにし、承認箱の申請が BellTeam のメンバーとして届くようにします。"
       ]
     },
     {
