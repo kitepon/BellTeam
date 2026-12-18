@@ -37,7 +37,8 @@ const focusExpr = field => `(() => {
 const clickExpr = body => `(() => { if (location.origin !== ${JSON.stringify(ORIGIN)}) return false; const vis = e => e.getClientRects().length > 0; ${body} })()`
 const clickChooser = i => clickExpr(`const e = [...document.querySelectorAll('[data-identifier]')].filter(vis)[${Number(i)}]; if (!e) return false; e.click(); return true`)
 const clickOption = t => clickExpr(`const e = [...document.querySelectorAll('[data-challengetype]')].filter(vis).find(x => x.getAttribute('data-challengetype') === ${JSON.stringify(String(t))}); if (!e) return false; e.click(); return true`)
-const clickText = re => clickExpr(`const e = [...document.querySelectorAll('button, a, [role="button"], li')].find(x => vis(x) && ${re}.test(x.innerText || '')); if (!e) return false; e.click(); return true`)
+// The innermost match is the control Google listens on (today's chooser: DIV[role=link] inside the LI); clicking the wrapper LI does nothing.
+const clickText = re => clickExpr(`const all = [...document.querySelectorAll('button, a, [role="button"], [role="link"], li')].filter(x => vis(x) && ${re}.test(x.innerText || '')); const e = all.find(x => !all.some(y => y !== x && x.contains(y))); if (!e) return false; e.click(); return true`)
 
 const fail = reason => ({ ok: false, reason })
 const signInTarget = state => { // only a Google sign-in URL, else the generic one that returns to this page

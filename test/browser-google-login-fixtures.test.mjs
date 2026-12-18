@@ -20,6 +20,11 @@ test('gl-fixture-identifier-text: the identifier page whose field is type="text"
   assert.deepEqual([s.email, s.password, s.captcha, s.ready], [true, false, false, true])
 })
 
+test('gl-fixture-chooser-signed-out: today\'s chooser (data-identifier on DIV[role=link], "Signed out" rows) reads as a chooser with another-account offered', () => {
+  const c = readState(load('google-chooser-signed-out.json'))
+  assert.deepEqual([c.chooser, c.anotherAccount, c.email, c.password, c.captcha], [['user@example.test'], true, false, false, false])
+})
+
 test('gl-fixture-pwd-invalid: aria-invalid on the password input fails at step_field through the real expression, typed once', async () => {
   const pages = [load('google-pwd-passkey.json'), load('google-pwd-invalid.json')] // the error appears after Enter
   let at = 0

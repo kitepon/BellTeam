@@ -1,0 +1,150 @@
+{
+  "path": "/v3/signin/accountchooser",
+  "readyState": "complete",
+  "top": true,
+  "root": {
+    "tag": "body",
+    "attrs": {},
+    "clientRectsCount": 1,
+    "rect": [
+      300,
+      40
+    ],
+    "visibility": "visible",
+    "offsetParent": true,
+    "children": [
+      {
+        "tag": "ul",
+        "attrs": {
+          "role": "list"
+        },
+        "clientRectsCount": 1,
+        "rect": [
+          300,
+          40
+        ],
+        "visibility": "visible",
+        "offsetParent": true,
+        "children": [
+          {
+            "tag": "li",
+            "attrs": {
+              "class": "row"
+            },
+            "clientRectsCount": 1,
+            "rect": [
+              300,
+              40
+            ],
+            "visibility": "visible",
+            "offsetParent": true,
+            "text": "[label]",
+            "children": [
+              {
+                "tag": "div",
+                "attrs": {
+                  "class": "acct",
+                  "role": "link",
+                  "tabindex": "0",
+                  "data-identifier": "user@example.test",
+                  "data-authuser": "0"
+                },
+                "clientRectsCount": 1,
+                "rect": [
+                  300,
+                  40
+                ],
+                "visibility": "visible",
+                "offsetParent": true,
+                "text": "[label]",
+                "children": [
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "data-email": "user@example.test"
+                    },
+                    "clientRectsCount": 1,
+                    "rect": [
+                      300,
+                      40
+                    ],
+                    "visibility": "visible",
+                    "offsetParent": true,
+                    "text": "[label]",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "li",
+            "attrs": {
+              "class": "row"
+            },
+            "clientRectsCount": 1,
+            "rect": [
+              300,
+              40
+            ],
+            "visibility": "visible",
+            "offsetParent": true,
+            "text": "Use another account",
+            "children": [
+              {
+                "tag": "div",
+                "attrs": {
+                  "class": "more",
+                  "role": "link",
+                  "tabindex": "0"
+                },
+                "clientRectsCount": 1,
+                "rect": [
+                  300,
+                  40
+                ],
+                "visibility": "visible",
+                "offsetParent": true,
+                "text": "Use another account",
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "li",
+            "attrs": {
+              "class": "row"
+            },
+            "clientRectsCount": 1,
+            "rect": [
+              300,
+              40
+            ],
+            "visibility": "visible",
+            "offsetParent": true,
+            "text": "[label]",
+            "children": [
+              {
+                "tag": "div",
+                "attrs": {
+                  "class": "more",
+                  "role": "link",
+                  "tabindex": "0"
+                },
+                "clientRectsCount": 1,
+                "rect": [
+                  300,
+                  40
+                ],
+                "visibility": "visible",
+                "offsetParent": true,
+                "text": "[label]",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
