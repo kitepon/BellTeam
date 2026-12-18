@@ -46,14 +46,14 @@ const noLeak = ({ result, cdp }) => {
   for (const s of [SECRET.password, SECRET.totpCode, SECRET.username]) assert.ok(!dump.includes(s), 'secret leaked')
 }
 
-test('email then password signs in; secrets only via insertText', async () => {
+test('gl-field-submit email then password signs in; secrets only via insertText', async () => {
   const r = await run([EMAIL, PASSWORD, DONE])
   assert.deepEqual(r.result, { ok: true, reason: 'logged_in' })
   assert.deepEqual(r.cdp.log.typed, [SECRET.username, SECRET.password])
   noLeak(r)
 })
 
-test('origin lock: a non-accounts.google.com page is never typed into', async () => {
+test('gl-start-foreign-origin origin lock: a non-accounts.google.com page is never typed into', async () => {
   const evil = await run([page({ href: 'https://accounts.google.com.evil.test/signin', email: true })])
   assert.deepEqual(evil.result, { ok: false, reason: 'failed' })
   const http = await run([page({ href: 'http://accounts.google.com/signin', email: true })])
@@ -65,7 +65,7 @@ test('origin lock: a non-accounts.google.com page is never typed into', async ()
   for (const r of [evil, http, frame, moved]) assert.deepEqual(r.cdp.log.typed, [])
 })
 
-test('already signed in: nothing typed, credentials not even requested', async () => {
+test('gl-start-signed-in already signed in: nothing typed, credentials not even requested', async () => {
   let asked = 0
   const cdp = fakeCdp([DONE])
   const out = await createGoogleLogin({ googleAutoLogin: async () => { asked++; return { ok: true, ...SECRET } }, sleep: async () => {}, settleMs: 0 })({ cdp })
@@ -73,7 +73,7 @@ test('already signed in: nothing typed, credentials not even requested', async (
   assert.equal(asked, 0)
 })
 
-test('TOTP step: typed when a code exists, totp_required when not', async () => {
+test('gl-field-totp TOTP step: typed when a code exists, totp_required when not', async () => {
   const withCode = await run([EMAIL, PASSWORD, TOTP, DONE])
   assert.equal(withCode.result.reason, 'logged_in')
   assert.deepEqual(withCode.cdp.log.typed, [SECRET.username, SECRET.password, SECRET.totpCode])
@@ -87,7 +87,7 @@ test('TOTP step: typed when a code exists, totp_required when not', async () => 
   assert.equal(listNoCode.result.reason, 'totp_required')
 })
 
-test('CAPTCHA or an unknown challenge aborts at once, without typing again', async () => {
+test('gl-captcha-abort CAPTCHA or an unknown challenge aborts at once, without typing again', async () => {
   const captcha = await run([EMAIL, page({ href: 'https://accounts.google.com/v3/signin/challenge/pwd', password: true, captcha: true })])
   assert.deepEqual(captcha.result, { ok: false, reason: 'captcha_or_human_required' })
   assert.deepEqual(captcha.cdp.log.typed, [SECRET.username])
@@ -97,13 +97,13 @@ test('CAPTCHA or an unknown challenge aborts at once, without typing again', asy
   assert.equal(unknown.result.reason, 'captcha_or_human_required')
 })
 
-test('wrong password: the field comes back and is not retried', async () => {
+test('gl-field-repeat wrong password: the field comes back and is not retried', async () => {
   const r = await run([EMAIL, PASSWORD, PASSWORD])
   assert.deepEqual(r.result, { ok: false, reason: 'failed' })
   assert.equal(r.cdp.log.typed.filter(t => t === SECRET.password).length, 1)
 })
 
-test('credentials unavailable (missing or refused) never touches the page', async () => {
+test('gl-field-no-creds credentials unavailable (missing or refused) never touches the page', async () => {
   const refused = await run([EMAIL], { ok: false, outcome: 'denied' })
   assert.deepEqual(refused.result, { ok: false, reason: 'credentials_unavailable' })
   const rejected = await createGoogleLogin({ googleAutoLogin: () => Promise.reject(Object.assign(new Error('x'), { code: 'AUTH_MEDIATION_UNAVAILABLE' })), sleep: async () => {} })({ cdp: fakeCdp([EMAIL]) })
@@ -113,7 +113,7 @@ test('credentials unavailable (missing or refused) never touches the page', asyn
   assert.deepEqual(refused.cdp.log.typed, [])
 })
 
-test('a CDP error carrying a secret is reduced to a reason code', async () => {
+test('gl-submit-cdp-error a CDP error carrying a secret is reduced to a reason code', async () => {
   const cdp = { async send(method, params) { if (method === 'Input.insertText') throw new Error('boom ' + params.text); return { result: { value: method === 'Runtime.evaluate' && !String(params.expression).includes('focus') ? EMAIL : true } } } }
   const out = await createGoogleLogin({ googleAutoLogin: async () => ({ ok: true, ...SECRET }), sleep: async () => {} })({ cdp })
   assert.deepEqual(out, { ok: false, reason: 'failed' })
@@ -166,7 +166,7 @@ const SELECTION = page({ href: 'https://accounts.google.com/v3/signin/challenge/
 const CHOOSER = page({ href: 'https://accounts.google.com/v3/signin/accountchooser', chooser: ['other@example.test', 'OWNER@example.test'] })
 const GEMINI_OUT = page({ href: 'https://gemini.google.com/app', signInHref: 'https://accounts.google.com/ServiceLogin?service=x' })
 
-test('defect 1: a signed-out Gemini page is navigated to sign-in, never reported already_signed_in', async () => {
+test('gl-start-navigate defect 1: a signed-out Gemini page is navigated to sign-in, never reported already_signed_in', async () => {
   const r = await run([GEMINI_OUT, EMAIL, PASSWORD, DONE])
   assert.deepEqual(r.result, { ok: true, reason: 'logged_in' })
   assert.deepEqual(r.cdp.log.navigated, ['https://accounts.google.com/ServiceLogin?service=x'])
@@ -178,7 +178,7 @@ test('defect 1: a signed-out Gemini page is navigated to sign-in, never reported
   assert.deepEqual(bounce.result, { ok: true, reason: 'already_signed_in' })
 })
 
-test('defect 2: loading and CheckCookie pages are waited out, and accounts.google.com is never "signed in"', async () => {
+test('gl-transient-loading defect 2: loading and CheckCookie pages are waited out, and accounts.google.com is never "signed in"', async () => {
   const r = await run([EMAIL, [LOADING, LOADING, PASSWORD], DONE])
   assert.deepEqual(r.result, { ok: true, reason: 'logged_in' })
   assert.deepEqual(r.cdp.log.typed, [SECRET.username, SECRET.password])
@@ -191,7 +191,7 @@ test('defect 2: loading and CheckCookie pages are waited out, and accounts.googl
   assert.equal(stuckAfter.result.reason, 'failed')
 })
 
-test('a /challenge/pwd or /totp that is still loading or rendering is waited out, not reported as a human challenge', async () => {
+test('gl-transient-render a /challenge/pwd or /totp that is still loading or rendering is waited out, not reported as a human challenge', async () => {
   const PWD_URL = 'https://accounts.google.com/v3/signin/challenge/pwd'
   const RENDERING = page({ href: PWD_URL }) // URL changed, field not rendered yet
   const NOT_READY = { ...PASSWORD, ready: false }
@@ -206,7 +206,7 @@ test('a /challenge/pwd or /totp that is still loading or rendering is waited out
   assert.equal(captcha.result.reason, 'captcha_or_human_required')
 })
 
-test('reads that throw or return nothing during the navigation to /challenge/pwd are polled past; the tab is brought to front before typing', async () => {
+test('gl-transient-read-null reads that throw or return nothing during the navigation to /challenge/pwd are polled past; the tab is brought to front before typing', async () => {
   const gone = new Error('Execution context was destroyed')
   const r = await run([EMAIL, [gone, undefined, gone, PASSWORD], DONE])
   assert.deepEqual(r.result, { ok: true, reason: 'logged_in' })
@@ -225,7 +225,7 @@ test('a failure reports a fixed stage name (no URL, text or value) through onFai
   assert.deepEqual(stages, ['settle'])
 })
 
-test('after Enter on the password page, in-flight page changes with the field still visible are waited out until the redirect', async () => {
+test('gl-submit-inflight after Enter on the password page, in-flight page changes with the field still visible are waited out until the redirect', async () => {
   const PWD = 'https://accounts.google.com/v3/signin/challenge/pwd'
   const MUTATING = [{ ...PASSWORD, href: PWD + '?x=1' }, { ...PASSWORD, anotherWay: true }, { ...PASSWORD, href: PWD + '?x=2', anotherWay: true }]
   const GEMINI = page({ href: 'https://gemini.google.com/app?pli=1' })
@@ -235,7 +235,7 @@ test('after Enter on the password page, in-flight page changes with the field st
   noLeak(r)
 })
 
-test('a wrong password (aria-invalid) fails at once at step_field and is never retyped', async () => {
+test('gl-submit-invalid a wrong password (aria-invalid) fails at once at step_field and is never retyped', async () => {
   const stages = []
   const cdp = fakeCdp([EMAIL, PASSWORD, [{ ...PASSWORD, invalid: true }]])
   const login = createGoogleLogin({ googleAutoLogin: async () => ({ ok: true, ...SECRET }), sleep: async () => {}, settleMs: 1000, pollMs: 250, onFail: s => stages.push(s) })
@@ -244,7 +244,7 @@ test('a wrong password (aria-invalid) fails at once at step_field and is never r
   assert.deepEqual(stages, ['step_field'])
 })
 
-test('a submitted field that never goes away fails after settleMs (stage settle), without a second entry', async () => {
+test('gl-submit-timeout a submitted field that never goes away fails after settleMs (stage settle), without a second entry', async () => {
   const stages = []
   const cdp = fakeCdp([EMAIL, PASSWORD, [PASSWORD]])
   const login = createGoogleLogin({ googleAutoLogin: async () => ({ ok: true, ...SECRET }), sleep: async () => {}, settleMs: 1000, pollMs: 250, onFail: s => stages.push(s) })
@@ -253,7 +253,7 @@ test('a submitted field that never goes away fails after settleMs (stage settle)
   assert.deepEqual(stages, ['settle'])
 })
 
-test('defect 3: account chooser picks the Owner row (matched in Node), another account only once', async () => {
+test('gl-chooser-pick defect 3: account chooser picks the Owner row (matched in Node), another account only once', async () => {
   const r = await run([CHOOSER, PASSWORD, DONE])
   assert.equal(r.result.reason, 'logged_in')
   assert.deepEqual(r.cdp.log.typed, [SECRET.password])
@@ -265,7 +265,7 @@ test('defect 3: account chooser picks the Owner row (matched in Node), another a
   assert.equal(none.result.reason, 'failed')
 })
 
-test('defect 3: "Try another way" opens the list; password first, then the authenticator app', async () => {
+test('gl-another-selection defect 3: "Try another way" opens the list; password first, then the authenticator app', async () => {
   const viaPassword = await run([EMAIL, PK, SELECTION, PASSWORD, DONE])
   assert.equal(viaPassword.result.reason, 'logged_in')
   assert.deepEqual(viaPassword.cdp.log.typed, [SECRET.username, SECRET.password])
@@ -350,4 +350,21 @@ test('Enter carries code and text so the real form submits', async () => {
   const r = await run([EMAIL, PASSWORD, DONE])
   assert.ok(r.cdp.log.keys.some(k => k.type === 'keyDown' && k.code === 'Enter' && k.text === '\r'))
   assert.ok(r.cdp.log.keys.some(k => k.type === 'keyUp' && k.code === 'Enter' && !('text' in k)))
+})
+
+test('gl-start-read-timeout: reads that never return fail at stage settle without typing', async () => {
+  const stages = []
+  const cdp = fakeCdp([[new Error('context destroyed')]])
+  const login = createGoogleLogin({ googleAutoLogin: async () => ({ ok: true, ...SECRET }), sleep: async () => {}, settleMs: 1000, pollMs: 250, onFail: s => stages.push(s) })
+  assert.deepEqual(await login({ cdp }), { ok: false, reason: 'failed' })
+  assert.deepEqual(cdp.log.typed, [])
+  assert.deepEqual(stages, ['settle'])
+})
+
+test('gl-transient-timeout: a page that stays loading on accounts.google.com fails at stage settle, never signed in', async () => {
+  const stages = []
+  const cdp = fakeCdp([[page({ ready: false })]])
+  const login = createGoogleLogin({ googleAutoLogin: async () => ({ ok: true, ...SECRET }), sleep: async () => {}, settleMs: 1000, pollMs: 250, onFail: s => stages.push(s) })
+  assert.deepEqual(await login({ cdp }), { ok: false, reason: 'failed' })
+  assert.deepEqual(stages, ['settle'])
 })

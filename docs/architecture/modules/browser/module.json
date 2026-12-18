@@ -80,6 +80,15 @@
     "test/browser-sidecar-compose.test.mjs",
     "test/browser-sidecar-launcher.test.mjs",
     "test/browser-viewport-resize.test.mjs",
-    "test/browser-webrtc.test.mjs"
-  ]
+    "test/browser-webrtc.test.mjs",
+    "test/browser-google-login-fixtures.test.mjs",
+    "test/fixtures/browser/extract-dom-structure.mjs",
+    "test/fixtures/browser/replay-dom.mjs",
+    "test/fixtures/browser/google-pwd-passkey.json",
+    "test/fixtures/browser/google-pwd-invalid.json"
+  ],
+  "stateful": {
+    "table": "README.md",
+    "tests": ["test/browser-*.test.mjs"]
+  }
 }

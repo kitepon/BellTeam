@@ -1,0 +1,129 @@
+{
+  "path": "/v3/signin/challenge/pwd",
+  "readyState": "complete",
+  "top": true,
+  "root": {
+    "tag": "body",
+    "attrs": {},
+    "rects": 1,
+    "rect": [
+      1280,
+      800
+    ],
+    "children": [
+      {
+        "tag": "form",
+        "attrs": {},
+        "rects": 1,
+        "rect": [
+          500,
+          400
+        ],
+        "children": [
+          {
+            "tag": "div",
+            "attrs": {
+              "class": "passkey-notice"
+            },
+            "rects": 1,
+            "rect": [
+              400,
+              60
+            ],
+            "children": [
+              {
+                "tag": "span",
+                "attrs": {
+                  "role": "img",
+                  "aria-hidden": "true"
+                },
+                "rects": 1,
+                "rect": [
+                  24,
+                  24
+                ],
+                "children": []
+              },
+              {
+                "tag": "div",
+                "attrs": {},
+                "rects": 1,
+                "rect": [
+                  360,
+                  40
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "input",
+            "attrs": {
+              "type": "email",
+              "name": "identifier",
+              "class": "hidden-field"
+            },
+            "rects": 0,
+            "rect": [
+              0,
+              0
+            ],
+            "children": []
+          },
+          {
+            "tag": "input",
+            "attrs": {
+              "type": "password",
+              "name": "Passwd"
+            },
+            "rects": 1,
+            "rect": [
+              300,
+              48
+            ],
+            "children": []
+          },
+          {
+            "tag": "input",
+            "attrs": {
+              "type": "hidden",
+              "name": "ca"
+            },
+            "rects": 0,
+            "rect": [
+              0,
+              0
+            ],
+            "children": []
+          },
+          {
+            "tag": "button",
+            "attrs": {
+              "type": "button"
+            },
+            "rects": 1,
+            "rect": [
+              120,
+              36
+            ],
+            "text": "Try another way",
+            "children": []
+          },
+          {
+            "tag": "button",
+            "attrs": {
+              "type": "button"
+            },
+            "rects": 1,
+            "rect": [
+              80,
+              36
+            ],
+            "text": "Next",
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}
