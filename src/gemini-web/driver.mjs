@@ -8,6 +8,10 @@ import { chatIdOf } from './gemini-page.mjs'
 export const MAX_CHARS = 600_000 // shortcut: guessed chat size limit, measure on the live service and replace
 export const MAX_PASTE_CHARS = 15_000 // shortcut: guessed composer paste limit (a 37,817-char paste lost its end live), measure on the live service and replace
 export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
+// Gemini Web ends a turn after a cap of tool calls (measured 2026-12-18: 11 on 4-neon, 22 on 4-carbon) and the page shows nothing; only the seat's call count can hint at it.
+// shortcut: the threshold is the smallest measured cap, and the count is a lower bound (aggregator calls that bypass seat-mcp and Google search are not counted); re-measure per model and replace.
+export const CAP_SUSPECT_CALLS = 10, MAX_CAP_FOLLOWUPS = 4
+export const CAP_CONTINUE = 'If your task is not finished, continue it from where you stopped. If it is finished, say so in one line.'
 const MODELS_DEADLINE_MS = 30_000
 const MODELS_TAB = 'gemini-web-models' // the one reserved tab listModels reads the picker in; never a Bot's chat tab
 const fail = code => Object.assign(new Error(code), { code })
@@ -32,7 +36,7 @@ const output = result => (typeof result === 'string' ? result : result?.text ?? 
 export const CONNECTOR_MENTION = '@Bellteam Mcp'
 // The connector takes a required seatId: each seat tells Gemini its own botId (README §3).
 export const seatCue = botId => `(seatId: ${botId})`
-export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
+export function createDriver({ acquire, store, hubFor, callCount = null, log = console.info, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
   const stops = new Map()
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
@@ -58,7 +62,8 @@ export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connec
         const preamble = async () => pseudoMcp ? buildPreamble({ launchContext, catalog: hub.catalog(), summary: await summary(botId) }) : [launchContext, await summary(botId)].filter(Boolean).join('\n\n')
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
         let sendImages = images
-        let repaired = false, sent = false
+        let repaired = false, sent = false, followUps = 0, held = null
+        const allowedBefore = page.consentPresses?.() ?? 0
         for (;;) {
           if (stop.stopped) return { state: 'stopped' }
           if (session.chars > maxChars) { // Rollover: a new chat that carries the start context and a Throughline summary
@@ -75,14 +80,20 @@ export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connec
             if (stop.stopped) return { state: 'stopped' }
           }
           const last = parts.length > 1 ? `This is the last part, part ${parts.length} of ${parts.length}. The message is complete, so please answer it now.\n${parts.at(-1)}` : prompt
+          const callsBefore = callCount?.(botId) ?? 0
           await page.send(connectorMention ? `${connectorMention} ${seatCue(botId)} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
-          const reply = await page.awaitReply()
+          let reply = await page.awaitReply()
           if (stop.stopped) return { state: 'stopped' }
           if (await page.loginRequired()) return { state: 'awaiting_login' }
           session.chars += prompt.length + reply.length; session.turns++
           const { calls, bare, invalid } = pseudoMcp ? parseMcpCalls(reply) : { calls: [], bare: false, invalid: 0 }
           if (!calls.length && !invalid) {
             if (bare && !repaired) { repaired = true; prompt = REPAIR_HINT; sendImages = []; continue }
+            const used = callCount ? callCount(botId) - callsBefore : 0
+            // A turn that used >= CAP_SUSPECT_CALLS calls may have been cut by Gemini's per-turn cap: continue in the same chat, at most MAX_CAP_FOLLOWUPS times, until a round stays below it (README gw-wait-capped).
+            if (!pseudoMcp && callCount && !stop.stopped && used >= CAP_SUSPECT_CALLS && followUps < MAX_CAP_FOLLOWUPS) { followUps++; held = reply; prompt = CAP_CONTINUE; sendImages = []; continue }
+            if (held !== null && used === 0) reply = held // the follow-up only answered 'finished': the delivered text is the last substantive reply
+            log('[gemini-web] turn end', JSON.stringify({ botId, replyLen: reply.length, trimmedLen: reply.trim().length, calls: used, followUps, consentPresses: (page.consentPresses?.() ?? 0) - allowedBefore }))
             await store.save(botId, { ...session, chatUrl: page.url?.() ?? url })
             return { state: 'done', text: reply }
           }
