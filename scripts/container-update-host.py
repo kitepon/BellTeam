@@ -386,7 +386,8 @@ class HostUpdater:
             pin = sidecar_pin(self, current['imageId']) if service else None
         except Exception:
             return True
-        return pin is None or all(service.get(key) == pin[key] for key in ('image', 'mem_limit', 'shm_size'))
+        # Compose saves the limits as bytes ("16g" -> "17179869184"), so compare bytes, not the pin's spelling.
+        return pin is None or (service.get('image') == pin['image'] and all(sidecar_bytes(service.get(key)) == sidecar_bytes(pin[key]) for key in ('mem_limit', 'shm_size')))
 
     def storage_metadata(self, identifier):
         docker = self.config['docker']
@@ -1125,6 +1126,9 @@ def body_preflight(updater, ref, normal, directory):
 SIDECAR_SERVICE = 'bellteam-browser'
 SIDECAR_IMAGE = re.compile('ghcr\\.io/kitepon/bellteam-browser@sha256:[a-f0-9]{64}')
 SIDECAR_LIMIT = re.compile('[1-9][0-9]{0,5}(b|k|m|g)?b?')
+def sidecar_bytes(value):
+    match = re.fullmatch('([0-9]+)([bkmg]?)b?', str(value).lower())
+    return match and int(match[1]) * 1024 ** 'bkmg'.index(match[2] or 'b')
 
 
 def sidecar_pin(updater, ref):
