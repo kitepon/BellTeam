@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // On-demand isolated GUI Chromium launcher over Xvfb (never --headless, avoiding Google login blocks).
 import { spawn } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { createReadStream, createWriteStream } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 import { connect as netConnect } from 'node:net'
-import { chmod, mkdir, readFile, rm } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { chmod, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
+import { basename, dirname, join, resolve } from 'node:path'
 
 const PROFILES_ROOT = process.env.BELLTEAM_BROWSER_PROFILES ?? '/srv/bellteam/state/browser-profiles'
 const SOCKET_PATH = process.env.BELLTEAM_BROWSER_SOCKET ?? '/run/bellteam-browser/sidecar.sock'
@@ -13,6 +15,9 @@ const LISTEN = process.env.BELLTEAM_BROWSER_LISTEN ?? null // host:port; set by 
 // The launcher's own CDP link leaves from this loopback address: entrypoint.sh lets only 127.0.0.2 -> 127.0.0.1 through lo, so page traffic to 127.0.0.1 is refused.
 const CDP_SOURCE = process.env.BELLTEAM_BROWSER_CDP_SOURCE ?? '127.0.0.2'
 const MAX_INSTANCES = Number(process.env.BELLTEAM_BROWSER_MAX_PROFILES ?? 16) // one slot per Gemini seat (~7) + owner + up to 8 Bot sessions; eviction kills a live slot, so size it above that
+const UPLOADS_ROOT = resolve(process.env.BELLTEAM_BROWSER_UPLOADS ?? '/tmp/bellteam-uploads')
+const DOWNLOADS_ROOT = resolve(process.env.BELLTEAM_BROWSER_DOWNLOADS ?? '/tmp/bellteam-downloads')
+const MAX_STAGE_BYTES = 64 * 1024 * 1024
 
 const instances = new Map() // slot -> { proc, xvfb, port, wsEndpoint, displayNum }
 let nextDisplay = 20
@@ -53,6 +58,8 @@ const releasing = new Map() // slot -> Promise: a Chromium still shutting down o
 function releaseProfileInstance(rawSlot) {
   const slot = sanitizeSlot(rawSlot)
   const entry = instances.get(slot)
+  void rm(join(UPLOADS_ROOT, slot), { recursive: true, force: true }).catch(() => {})
+  void rm(join(DOWNLOADS_ROOT, slot), { recursive: true, force: true }).catch(() => {})
   if (!entry) return Promise.resolve({ profileSlot: slot, released: false })
   instances.delete(slot)
   const done = new Promise(resolve => {
@@ -70,7 +77,7 @@ async function ensureProfileInstance(rawSlot) {
   const slot = sanitizeSlot(rawSlot)
   await releasing.get(slot)
   const existing = instances.get(slot)
-  if (existing && existing.proc.exitCode === null) return { profileSlot: slot, wsEndpoint: cdpPath(slot) }
+  if (existing && existing.proc.exitCode === null) return { profileSlot: slot, wsEndpoint: cdpPath(slot), downloadDir: join(DOWNLOADS_ROOT, slot) }
 
   if (instances.size >= MAX_INSTANCES) {
     const candidateKey = [...instances.keys()].find(k => k !== 'owner') ?? instances.keys().next().value
@@ -80,6 +87,8 @@ async function ensureProfileInstance(rawSlot) {
   const profileDir = join(PROFILES_ROOT, slot)
   await mkdir(profileDir, { recursive: true, mode: 0o700 })
   await chmod(profileDir, 0o700).catch(() => {})
+  await mkdir(join(UPLOADS_ROOT, slot), { recursive: true, mode: 0o700 })
+  await mkdir(join(DOWNLOADS_ROOT, slot), { recursive: true, mode: 0o700 })
   // No live instance owns this slot: whatever Singleton* a dead process or a recreated container (new hostname) left would make Chromium exit at once.
   for (const n of ['DevToolsActivePort', 'SingletonLock', 'SingletonSocket', 'SingletonCookie']) await rm(join(profileDir, n), { force: true }).catch(() => {})
 
@@ -130,20 +139,23 @@ async function ensureProfileInstance(rawSlot) {
   const entry = { proc, xvfb, port, wsEndpoint }
   instances.set(slot, entry)
   proc.once('exit', () => { xvfb.kill('SIGTERM'); if (instances.get(slot) === entry) instances.delete(slot) })
-  return { profileSlot: slot, wsEndpoint: cdpPath(slot) }
+  return { profileSlot: slot, wsEndpoint: cdpPath(slot), downloadDir: join(DOWNLOADS_ROOT, slot) }
 }
 
 await mkdir(dirname(SOCKET_PATH), { recursive: true })
 await rm(SOCKET_PATH, { force: true }).catch(() => {})
 await mkdir(PROFILES_ROOT, { recursive: true, mode: 0o700 })
+await mkdir(UPLOADS_ROOT, { recursive: true, mode: 0o700 })
+await mkdir(DOWNLOADS_ROOT, { recursive: true, mode: 0o700 })
 
 const onRequest = async (req, res) => {
   try {
-    if (req.method === 'GET' && req.url === '/healthz') {
+    const parsedUrl = new URL(req.url ?? '/', 'http://sidecar')
+    if (req.method === 'GET' && parsedUrl.pathname === '/healthz') {
       res.writeHead(200, { 'content-type': 'application/json' })
       return res.end(JSON.stringify({ ok: true, activeProfiles: instances.size }))
     }
-    if (req.method === 'POST' && req.url === '/v1/profiles/ensure') {
+    if (req.method === 'POST' && parsedUrl.pathname === '/v1/profiles/ensure') {
       const chunks = []
       for await (const c of req) chunks.push(c)
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
@@ -151,7 +163,7 @@ const onRequest = async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/json' })
       return res.end(JSON.stringify(result))
     }
-    if (req.method === 'POST' && req.url === '/v1/profiles/release') {
+    if (req.method === 'POST' && parsedUrl.pathname === '/v1/profiles/release') {
       const chunks = []
       for await (const c of req) chunks.push(c)
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
@@ -159,10 +171,88 @@ const onRequest = async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/json' })
       return res.end(JSON.stringify(result))
     }
+    if (req.method === 'POST' && parsedUrl.pathname === '/v1/files/stage') {
+      const slot = sanitizeSlot(parsedUrl.searchParams.get('slot'))
+      const rawName = basename(String(parsedUrl.searchParams.get('name') ?? 'upload.bin')).replace(/[^A-Za-z0-9._-]+/gu, '_').slice(0, 120) || 'upload.bin'
+      const slotDir = join(UPLOADS_ROOT, slot)
+      await mkdir(slotDir, { recursive: true, mode: 0o700 })
+      const stagedPath = join(slotDir, `${randomUUID()}-${rawName}`)
+      let bytes = 0
+      await new Promise((resolveDone, rejectDone) => {
+        const out = createWriteStream(stagedPath, { mode: 0o600 })
+        let failed = false
+        const fail = err => {
+          if (failed) return
+          failed = true
+          out.destroy()
+          rejectDone(err)
+        }
+        req.on('data', chunk => {
+          bytes += chunk.length
+          if (bytes > MAX_STAGE_BYTES) {
+            req.resume()
+            fail(Object.assign(new Error('STAGE_FILE_TOO_LARGE'), { statusCode: 413 }))
+            return
+          }
+          if (!out.write(chunk)) req.pause()
+        })
+        out.on('drain', () => req.resume())
+        req.once('end', () => { if (!failed) out.end() })
+        req.once('error', fail)
+        out.once('finish', resolveDone)
+        out.once('error', fail)
+      }).catch(async err => {
+        await rm(stagedPath, { force: true }).catch(() => {})
+        throw err
+      })
+      res.writeHead(200, { 'content-type': 'application/json' })
+      return res.end(JSON.stringify({ stagedPath, downloadDir: join(DOWNLOADS_ROOT, slot), bytes }))
+    }
+    if (req.method === 'POST' && parsedUrl.pathname === '/v1/files/unstage') {
+      const chunks = []
+      for await (const c of req) chunks.push(c)
+      const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
+      const candidate = typeof body.stagedPath === 'string' ? resolve(body.stagedPath) : ''
+      if (!candidate.startsWith(UPLOADS_ROOT + '/')) {
+        res.writeHead(400, { 'content-type': 'application/json' })
+        return res.end(JSON.stringify({ error: 'INVALID_STAGED_PATH' }))
+      }
+      await rm(candidate, { force: true }).catch(() => {})
+      res.writeHead(200, { 'content-type': 'application/json' })
+      return res.end(JSON.stringify({ ok: true }))
+    }
+    if (req.method === 'GET' && parsedUrl.pathname === '/v1/downloads/take') {
+      const slot = sanitizeSlot(parsedUrl.searchParams.get('slot'))
+      const guid = String(parsedUrl.searchParams.get('guid') ?? '').trim()
+      if (!/^[A-Za-z0-9._-]{1,128}$/u.test(guid)) {
+        res.writeHead(400, { 'content-type': 'application/json' })
+        return res.end(JSON.stringify({ error: 'INVALID_DOWNLOAD_GUID' }))
+      }
+      const filePath = resolve(DOWNLOADS_ROOT, slot, guid)
+      if (!filePath.startsWith(join(DOWNLOADS_ROOT, slot) + '/')) {
+        res.writeHead(400, { 'content-type': 'application/json' })
+        return res.end(JSON.stringify({ error: 'INVALID_DOWNLOAD_PATH' }))
+      }
+      const st = await stat(filePath).catch(() => null)
+      if (!st?.isFile()) {
+        res.writeHead(404, { 'content-type': 'application/json' })
+        return res.end(JSON.stringify({ error: 'DOWNLOAD_NOT_FOUND' }))
+      }
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': st.size })
+      await new Promise((resolveDone, rejectDone) => {
+        const stream = createReadStream(filePath)
+        stream.once('error', rejectDone)
+        res.once('close', resolveDone)
+        res.once('finish', resolveDone)
+        stream.pipe(res)
+      })
+      await rm(filePath, { force: true }).catch(() => {})
+      return
+    }
     res.writeHead(404, { 'content-type': 'application/json' })
     res.end(JSON.stringify({ error: 'NOT_FOUND' }))
   } catch (err) {
-    res.writeHead(500, { 'content-type': 'application/json' })
+    res.writeHead(err?.statusCode || 500, { 'content-type': 'application/json' })
     res.end(JSON.stringify({ error: err.message || 'SIDECAR_FAILED' }))
   }
 }
@@ -184,6 +274,21 @@ const onUpgrade = (req, socket, head) => {
   socket.once('error', () => upstream.destroy())
   socket.once('close', () => upstream.destroy())
 }
+// Named protection: files nobody took (a download the page started on its own, an upload whose Body died) sit on the 1 GiB /tmp tmpfs, which is memory; the owner slot is never released, so sweep by age.
+const STALE_FILE_MS = Number(process.env.BELLTEAM_BROWSER_STALE_FILE_MS ?? 15 * 60_000)
+const sweepStaleFiles = async () => {
+  const cutoff = Date.now() - STALE_FILE_MS
+  for (const root of [UPLOADS_ROOT, DOWNLOADS_ROOT]) {
+    for (const slot of await readdir(root).catch(() => [])) {
+      for (const name of await readdir(join(root, slot)).catch(() => [])) {
+        const file = join(root, slot, name)
+        const st = await stat(file).catch(() => null)
+        if (st?.isFile() && st.mtimeMs < cutoff) await rm(file, { force: true }).catch(() => {})
+      }
+    }
+  }
+}
+setInterval(() => { void sweepStaleFiles() }, Math.min(60_000, Math.max(100, STALE_FILE_MS / 2))).unref()
 const serve = () => createServer(onRequest).on('upgrade', onUpgrade)
 
 // The parent runs as another user in another container and has no shared group, so the socket must be connectable by it.

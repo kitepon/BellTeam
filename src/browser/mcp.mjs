@@ -23,27 +23,93 @@ export const browserTools = Object.freeze([
   },
   {
     name: 'browser_snapshot',
-    description: '現在のページのURL・タイトル・本文抜粋・操作可能な要素一覧（ボタン・リンク・入力欄。見えている要素が先）を取得する。要素は既定80件まで（maxInteractive で300件まで）、totalInteractive が総数。',
+    description: '現在のページのURL・タイトル・本文抜粋（Open Shadow DOM含む）・操作可能な要素一覧（アクセシビリティツリー由来の安定した uid 付き、見えている要素が先）を取得する。includeBoxes=true で各要素の座標・サイズ box を返す。',
     inputSchema: objectSchema({
       sessionId: { type: 'string', minLength: 1 },
       maxInteractive: { type: 'integer', minimum: 1, maximum: 300 },
       maxText: { type: 'integer', minimum: 200, maximum: 50000 },
+      includeBoxes: { type: 'boolean', description: '各要素の viewport 座標 box ({x,y,width,height}) を含める（既定 false）' },
     }, ['sessionId']),
     annotations: { readOnlyHint: true },
   },
   {
     name: 'browser_interact',
-    description: 'ブラウザセッション内の要素をクリック・文字入力・キー押下・スクロールする。click は selector（CSS、text=表示文字、CSS:has-text("文字")）か text（表示文字・aria-label）か x,y で指定する。見つからない・見えない時はエラーを返す（ok は本当に操作した時だけ）。',
+    description: 'ブラウザセッション内の要素をクリック・ホバー・ドラッグ・フォーム入力(fill)・キータイプ(type)・ショートカット押下(press)・スクロールする。対象は snapshot の uid（最優先・Shadow DOM対応）または selector / text / x,y で指定する。drag は uid/x,y から toUid/toX,toY へドラッグする。includeSnapshot=false で応答の自動 snapshot を省略できる。',
     inputSchema: objectSchema({
       sessionId: { type: 'string', minLength: 1 },
-      action: { type: 'string', enum: ['click', 'type', 'press', 'scroll'] },
+      action: { type: 'string', enum: ['click', 'hover', 'drag', 'fill', 'type', 'press', 'scroll'] },
+      uid: { type: 'string', description: 'browser_snapshot が返した要素 uid（例: "e1"）' },
       selector: { type: 'string' },
       text: { type: 'string' },
-      key: { type: 'string' },
+      value: { type: 'string', description: 'fill 時の設定値（input/textarea/select/contenteditable、チェックボックスは "true"/"false"）' },
+      key: { type: 'string', description: 'press 時のキーまたは修飾キー組み合わせ（例: "Enter", "Escape", "Control+A", "Shift+Tab"）' },
+      submitKey: { type: 'string', description: 'type 後に続けて押すキー（例: "Enter"）' },
+      button: { type: 'string', enum: ['left', 'right', 'middle'] },
+      dblClick: { type: 'boolean' },
       x: { type: 'number' },
       y: { type: 'number' },
+      toUid: { type: 'string', description: 'drag のドロップ先要素 uid' },
+      toSelector: { type: 'string' },
+      toText: { type: 'string' },
+      toX: { type: 'number' },
+      toY: { type: 'number' },
+      deltaX: { type: 'number' },
       deltaY: { type: 'number' },
+      includeSnapshot: { type: 'boolean', description: '操作後の page snapshot を応答に含める（既定 true）' },
     }, ['sessionId', 'action']),
+  },
+  {
+    name: 'browser_wait_for',
+    description: '指定したテキスト（文字列または配列）や CSS セレクタが画面上に表示される（state="visible"）か消える（state="gone"）まで最大 timeoutMs 待機する（Open Shadow DOM 対応）。動画生成や非同期描画の完了待ちに使う。',
+    inputSchema: objectSchema({
+      sessionId: { type: 'string', minLength: 1 },
+      text: { anyOf: [{ type: 'string', minLength: 1 }, { type: 'array', minItems: 1, items: { type: 'string', minLength: 1 } }] },
+      selector: { type: 'string' },
+      state: { type: 'string', enum: ['visible', 'gone'], description: '既定 visible' },
+      timeoutMs: { type: 'integer', minimum: 200, maximum: 120000, description: '最大待機ミリ秒（既定 15000）' },
+      includeSnapshot: { type: 'boolean', description: '完了後の page snapshot を応答に含める（既定 true）' },
+    }, ['sessionId']),
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: 'browser_upload',
+    description: '自分の Bot ワークスペース内のファイル（filePath、最大 64 MiB）またはインライン Base64 データ（contentBase64 + fileName、fox 等のリモート端末席対応・最大約 3 MiB: seat-mcp の本文上限 4 MiB が Base64 で 4/3 になるため。これ以上は本体サーバー上の席の filePath を使う）をブラウザの <input type="file"> またはファイル選択ダイアログを開くボタン（uid / selector / text）へアップロードする。',
+    inputSchema: objectSchema({
+      sessionId: { type: 'string', minLength: 1 },
+      filePath: { type: 'string', minLength: 1, description: 'サーバー上の自席ワークスペース内の相対/絶対パス（リモート端末席は contentBase64 を使う）' },
+      contentBase64: { type: 'string', minLength: 1, description: 'リモート端末席などから直接送る場合の Base64 エンコード内容（デコード後 約 3 MiB まで。seat-mcp の本文上限 4 MiB による）' },
+      fileName: { type: 'string', minLength: 1, description: 'contentBase64 利用時のファイル名（例: "frame.png"）' },
+      uid: { type: 'string', description: 'input[type=file] またはアップロードボタンの uid' },
+      selector: { type: 'string' },
+      text: { type: 'string' },
+      includeSnapshot: { type: 'boolean', description: '完了後の page snapshot を応答に含める（既定 true）' },
+    }, ['sessionId']),
+  },
+  {
+    name: 'browser_download',
+    description: 'ブラウザのダウンロードを実行（uid / selector / text / x,y をクリック、または進行中・完了済みダウンロードを待機）し、完了したファイルをサイドカーから自席サーバーワークスペース（既定 work/downloads/）へ回収する。fox 等のリモート端末席は返却された relativePath を browser_read_download で手元へ取得できる。',
+    inputSchema: objectSchema({
+      sessionId: { type: 'string', minLength: 1 },
+      uid: { type: 'string', description: 'ダウンロードを開始するボタン・リンクの uid（省略時は既存ダウンロードを回収）' },
+      selector: { type: 'string' },
+      text: { type: 'string' },
+      x: { type: 'number' },
+      y: { type: 'number' },
+      guid: { type: 'string', description: '特定のダウンロード GUID を指定する場合のみ' },
+      saveDir: { type: 'string', description: 'Bot ワークスペース内の保存先フォルダ（既定 "work/downloads"）' },
+      fileName: { type: 'string', description: '保存ファイル名の上書き（省略時はブラウザの推奨ファイル名）' },
+      timeoutMs: { type: 'integer', minimum: 500, maximum: 300000, description: '完了待機ミリ秒（既定 60000、最大 300000）' },
+    }, ['sessionId']),
+  },
+  {
+    name: 'browser_read_download',
+    description: 'browser_download が保存したファイルをチャンク単位（Base64、最大 4 MiB/回）で読み出す。fox 等のリモート端末席が内蔵ブラウザで生成・ダウンロードした MP4 動画や画像を手元マシンへ回収するために使う。',
+    inputSchema: objectSchema({
+      relativePath: { type: 'string', minLength: 1, description: 'browser_download が返した relativePath（例: "work/downloads/veo-clip.mp4"）' },
+      offset: { type: 'integer', minimum: 0, description: '読み出し開始バイト位置（既定 0）' },
+      maxBytes: { type: 'integer', minimum: 1024, maximum: 4194304, description: '1回あたりの最大読み出しバイト数（既定 2097152、最大 4194304）' },
+    }, ['relativePath']),
+    annotations: { readOnlyHint: true },
   },
   {
     name: 'browser_screenshot',
@@ -82,7 +148,8 @@ export const browserTools = Object.freeze([
 ])
 
 // Default snapshot after open/navigate/interact (README "page"): goes through browser.snapshot, so noSecretCapture still refuses; any failure -> page: null.
-async function withPage(browser, from, result) {
+async function withPage(browser, from, result, includeSnapshot = true) {
+  if (includeSnapshot === false) return result
   const page = await browser.snapshot({ actorKind: 'bot', botId: from, sessionId: result.sessionId }).catch(() => null)
   return { ...result, page }
 }
@@ -95,9 +162,23 @@ export async function callBrowserTool({ name, args, from, browser }) {
     case 'browser_navigate':
       return withPage(browser, from, await browser.navigate({ actorKind: 'bot', botId: from, sessionId: args.sessionId, url: args.url }))
     case 'browser_snapshot':
-      return browser.snapshot({ actorKind: 'bot', botId: from, sessionId: args.sessionId, maxInteractive: args.maxInteractive, maxText: args.maxText })
-    case 'browser_interact':
-      return withPage(browser, from, { sessionId: args.sessionId, ...(await browser.interact({ actorKind: 'bot', botId: from, ...args })) })
+      return browser.snapshot({ actorKind: 'bot', botId: from, sessionId: args.sessionId, maxInteractive: args.maxInteractive, maxText: args.maxText, includeBoxes: args.includeBoxes })
+    case 'browser_interact': {
+      const { includeSnapshot = true, ...rest } = args
+      return withPage(browser, from, { sessionId: args.sessionId, ...(await browser.interact({ actorKind: 'bot', botId: from, ...rest })) }, includeSnapshot)
+    }
+    case 'browser_wait_for': {
+      const { includeSnapshot = true, ...rest } = args
+      return withPage(browser, from, { sessionId: args.sessionId, ...(await browser.waitFor({ actorKind: 'bot', botId: from, ...rest })) }, includeSnapshot)
+    }
+    case 'browser_upload': {
+      const { includeSnapshot = true, ...rest } = args
+      return withPage(browser, from, { sessionId: args.sessionId, ...(await browser.upload({ actorKind: 'bot', botId: from, ...rest })) }, includeSnapshot)
+    }
+    case 'browser_download':
+      return { sessionId: args.sessionId, ...(await browser.download({ actorKind: 'bot', botId: from, ...args })) }
+    case 'browser_read_download':
+      return browser.readDownload({ botId: from, relativePath: args.relativePath, offset: args.offset, maxBytes: args.maxBytes })
     case 'browser_screenshot': {
       const shot = await browser.screenshot({ actorKind: 'bot', botId: from, sessionId: args.sessionId })
       return {
