@@ -108,3 +108,12 @@ test('ux-isolated-tab: an audit tab lives in its own browser context, which is d
   await driver.closeTab('iso1')
   assert.equal(sc.log.find(m => m.method === 'Target.disposeBrowserContext')?.params.browserContextId, 'ctx1')
 })
+
+test('lp-foreground-driver: bringToFront sends Page.bringToFront to that tab only', async t => {
+  const sc = await fakeSidecar(t, [{ targetId: 'a', type: 'page' }])
+  const driver = await sc.driver(); t.after(() => driver.close())
+  await driver.bringToFront('a')
+  const sent = sc.log.filter(m => m.method === 'Page.bringToFront')
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].sessionId, 'S-a')
+})
