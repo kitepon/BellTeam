@@ -1,0 +1,92 @@
+{
+  "t": "body",
+  "c": [
+    {
+      "t": "button",
+      "a": {
+        "class": "gem-segmented-button-action",
+        "aria-pressed": "false"
+      },
+      "x": "Chat",
+      "r": [
+        100,
+        20,
+        60,
+        32
+      ]
+    },
+    {
+      "t": "button",
+      "a": {
+        "class": "gem-segmented-button-action",
+        "aria-pressed": "true"
+      },
+      "x": "Task",
+      "r": [
+        170,
+        20,
+        60,
+        32
+      ]
+    },
+    {
+      "t": "button",
+      "a": {
+        "data-test-id": "bard-mode-menu-button",
+        "aria-haspopup": "menu"
+      },
+      "x": "4 Hydrogen",
+      "r": [
+        240,
+        20,
+        120,
+        32
+      ]
+    },
+    {
+      "t": "div",
+      "a": {
+        "role": "menu"
+      },
+      "r": [
+        240,
+        60,
+        300,
+        200
+      ],
+      "c": [
+        {
+          "t": "div",
+          "a": {
+            "role": "menuitemradio",
+            "data-test-id": "bard-mode-option-4-hydrogen",
+            "aria-checked": "true"
+          },
+          "x": "Fast answers\n4 Hydrogen",
+          "r": [
+            240,
+            60,
+            300,
+            40
+          ]
+        },
+        {
+          "t": "div",
+          "a": {
+            "role": "menuitemradio",
+            "data-test-id": "bard-mode-option-4-carbon",
+            "data-mode-id": "4-carbon",
+            "aria-checked": "false"
+          },
+          "x": "Deep reasoning\n4 Carbon",
+          "r": [
+            240,
+            100,
+            300,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

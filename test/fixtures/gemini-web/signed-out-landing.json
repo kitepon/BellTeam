@@ -1,0 +1,39 @@
+{
+  "t": "body",
+  "c": [
+    {
+      "t": "rich-textarea",
+      "c": [
+        {
+          "t": "div",
+          "a": {
+            "class": "ql-editor textarea",
+            "contenteditable": "true",
+            "role": "textbox",
+            "aria-label": "Enter a prompt"
+          },
+          "r": [
+            100,
+            700,
+            600,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "t": "a",
+      "a": {
+        "class": "gb_Ka",
+        "href": "https://accounts.google.com/ServiceLogin"
+      },
+      "x": "Sign in",
+      "r": [
+        900,
+        10,
+        80,
+        32
+      ]
+    }
+  ]
+}

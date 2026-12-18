@@ -210,7 +210,7 @@ stateDiagram-v2
 
 ### 送信・待機・停止の状態遷移表（正本、gw46〜gw49）
 
-`send`（貼る前の待ちを含む）・`awaitReply`・停止を 1 つにまとめた表。上の文章は用語と根拠で、遷移はこの表だけが定める。状態：`Sending`（貼る前の待ち）、`AllowWait`（許可を押した後の待ち）、`Submitting`（貼って送った直後）、`Waiting`（`awaitReply`）。終端：`Idle` / `Done` / `Failed` / `Stopped` / `AwaitingLogin`。どの非終端の状態にも、停止・時間切れ・失敗の出口の行がある。各行の `Test ID` は `test/gemini-web*.test.mjs` の題名に書いてある（CI の機械検査）。`fixture-*` は `test/fixtures/gemini-web/` の構造だけの DOM（`consent-card-jp` / `consent-card-en` / `finished-reply-ghost-stop`）に本番の式（`CONSENT_OF` / `ALWAYS_BTN` / `BUSY_OF` / `FINISHED_OF` / `SEL.stop` / `SEL.send`）を当てて確かめる。
+`send`（貼る前の待ちを含む）・`awaitReply`・停止を 1 つにまとめた表。上の文章は用語と根拠で、遷移はこの表だけが定める。状態：`Opening`（ページを開いて整える）、`Sending`（貼る前の待ち）、`AllowWait`（許可を押した後の待ち）、`Submitting`（貼って送った直後）、`Waiting`（`awaitReply`）。終端：`Idle` / `Done` / `Failed` / `Stopped` / `AwaitingLogin`。どの非終端の状態にも、停止・時間切れ・失敗の出口の行がある。各行の `Test ID` は `test/gemini-web*.test.mjs` の題名に書いてある（CI の機械検査）。`fixture-*` は `test/fixtures/gemini-web/` の構造だけの DOM（`consent-card-jp` / `consent-card-en` / `finished-reply-ghost-stop` / `composer-ready` / `mode-picker` / `signed-out-landing`）に本番の式（`CONSENT_OF` / `ALWAYS_BTN` / `BUSY_OF` / `FINISHED_OF` / `ITEMS_OF` / `SEGMENT_TASK` / `SIGNED_OUT` / `REPLY_NEW` / `SEL.*` と実物の `send()`）を当てて確かめる（`fixture-no-pii` が、実在のメール・チャット ID・トークン・クエリ付き URL が入っていないことを確かめる）。`module.json` の `stateful.terminals` が終端、`stateful.watch` が表の更新を求めるコードの範囲。
 
 <!-- stateful-table:start -->
 | Row ID | State | Event | Next State | Exit/Abort | Test ID |
@@ -241,7 +241,16 @@ stateDiagram-v2
 | gw-wait-noreply | Waiting | 生成を見たあと止まり、返信ノードが 1 つも無いまま `noReplyMs`（20 秒）経過 | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（no reply after generation ended・時間切れ） | gw49-no-reply |
 | gw-wait-login | Waiting | 未ログインの表示 | AwaitingLogin | なし（`''` を返し、ドライバが `awaiting_login` にする） | gw20-wait-login |
 | gw-wait-stop | Waiting | 停止の信号が立つ（`driver.stop`） | Stopped | `GEMINI_WEB_STOPPED`（1 秒未満）→ `run` は `{ state: 'stopped' }`。`page.stop()` は信号のあとも動く | gw49-stop-signal |
-| gw-idle-recover | Idle | オーナーが許可カードを押した後の次の `send`（失敗後にカードが残っていた場合） | Sending | なし（カードが消えているので表に従って通る） | gw43-self-recover |
+| gw-idle-recover | Idle | オーナーが許可カードを押した後の次の `send`（失敗後にカードが残っていた場合） | Opening | なし（カードが消えているので、開き直して表に従って通る） | gw43-self-recover |
+| gw-open-ok | Opening | ページが開き、ログイン済みで、モデルと Task が整った | Sending | なし | gw50-turn-loop |
+| gw-open-login | Opening | 未ログインの画面、または未ログインで Task を押して配置が崩れた | AwaitingLogin | なし（`awaiting_login` を返す） | gw50-open-login, gw50-configure-login |
+| gw-open-stop | Opening | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED`（何も送らない） | gw50-open-stop |
+| gw-open-fail | Opening | 入力欄やピッカーが描画されない（セレクタ不一致） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（何も送らない・失敗） | gw50-open-fail |
+| gw-open-blank | Opening | 保存したチャットが空の `/app` に落ちた（期限切れなど） | Sending | なし（保存した URL を捨て、新規扱いで起動文脈を付けて送る） | gw10h-resume-saved-chat |
+| gw-wait-tools | Waiting | 返信にツール呼び出しがある | Sending | なし（ツールの結果を同じチャットへ送り返す。停止・上限は上の行） | gw50-turn-loop |
+| gw-boot-resume | Idle | 本体・サイドカーの再起動のあと、または次の turn（`SessionStore` に保存した chat URL がある） | Opening | なし（保存した URL を開き直し、起動文脈なしで同じ turn を送り直す） | gw10h-resume-saved-chat |
+| gw-newchat | Idle | 行頭の `/new`、`new_chat` ツール、または使用量が上限を超えた Rollover | Opening | なし（chat URL を捨て、起動文脈と要約を付けて空のチャットで始める） | gw15b-new-thread |
+| gw-reset | Idle | 親が `reset(botId)` を呼ぶ | Idle | なし（走っている turn を停止して終わるのを待ち、保存した chat URL を消す） | gw15b-reset |
 <!-- stateful-table:end -->
 
 ## 5. 席から使えるツールと出どころ（G4）

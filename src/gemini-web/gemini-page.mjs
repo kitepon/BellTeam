@@ -28,7 +28,7 @@ export const modelOf = ({ modeId, text, checked }) => {
 export const chatUrlOf = href => (/^https:\/\/gemini\.google\.com\/(?:u\/\d+\/)?app\/[^/?#]+/u.test(href ?? '') ? href : null)
 export const chatIdOf = href => /\/app\/([^/?#]+)/u.exec(href ?? '')?.[1] ?? null
 // Reply nodes the page showed before the last send carry data-bt-seen; awaitReply reads only the others (no node-count baseline: virtualization shifts it).
-const REPLY_NEW = SEL.reply.split(', ').map(s => s + ':not([data-bt-seen])').join(', ')
+export const REPLY_NEW = SEL.reply.split(', ').map(s => s + ':not([data-bt-seen])').join(', ')
 // In-page: the text of a reply node with code kept as markdown (innerText drops the <code> backticks): <pre> -> fence, inline <code> -> backticks. Read from an off-screen copy so innerText keeps its line breaks.
 const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const b of c.querySelectorAll('button, [role=button], mat-icon')) b.remove(); for (const p of c.querySelectorAll('pre')) p.replaceWith(document.createTextNode('\\n\`\`\`\\n' + p.textContent.replace(/\\n$/u, '') + '\\n\`\`\`\\n')); for (const e of c.querySelectorAll('code')) e.replaceWith(document.createTextNode('\`' + e.textContent + '\`')); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px'; box.appendChild(c); document.body.appendChild(box); const t = c.innerText; box.remove(); return t })`
 // Generating (not .processing-state-visible: it stays on every finished reply, idle chat probe: 10 of them).
@@ -46,7 +46,10 @@ const MAX_ALLOW_PER_TURN = 10, MAX_CLICKS_PER_CARD = 2
 export const FINISHED_OF = `(last => !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up') && !last.closest('[aria-busy="true"]') && !last.querySelector('[aria-busy="true"]'))`
 const THOUGHTS_OF = `[...document.querySelectorAll('model-thoughts')].reduce((a, e) => a + (e.innerText || '').length, 0)`
 const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
-const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
+// gw50: the in-page expressions below are exported so the fixture replay tests run the production strings, not copies.
+export const SEGMENT_TASK = `[...document.querySelectorAll(${JSON.stringify(SEL.segment)})].find(b => /^Task$/i.test(b.innerText.trim()))`
+export const ITEMS_OF = `[...document.querySelectorAll(${JSON.stringify(SEL.menuItem)})].map(i => ({ modeId: i.getAttribute('data-mode-id') || (i.getAttribute('data-test-id') ?? '').replace('bard-mode-option-', ''), text: i.innerText, checked: i.getAttribute('aria-checked') === 'true' }))`
+export const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -98,9 +101,9 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       if (!(card = await evaluate(CONSENT_OF))) return
     }
   }
-  const segmentTask = `[...document.querySelectorAll(${q(SEL.segment)})].find(b => /^Task$/i.test(b.innerText.trim()))`
+  const segmentTask = SEGMENT_TASK
   const isTask = () => evaluate(`${segmentTask}?.getAttribute('aria-pressed') === 'true'`)
-  const items = () => evaluate(`[...document.querySelectorAll(${q(SEL.menuItem)})].map(i => ({ modeId: i.getAttribute('data-mode-id') || (i.getAttribute('data-test-id') ?? '').replace('bard-mode-option-', ''), text: i.innerText, checked: i.getAttribute('aria-checked') === 'true' }))`)
+  const items = () => evaluate(ITEMS_OF)
   const closeMenu = async () => {
     if (!(await items()).length) return
     await foreground(async () => {

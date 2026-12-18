@@ -39,7 +39,7 @@ test('parseMcpCalls reads blocks, flags bare json and invalid blocks', () => {
   assert.deepEqual(parseMcpCalls('plain'), { calls: [], bare: false, invalid: 0 })
 })
 
-test('turn loops tool results back until a final answer and saves the chat URL', async () => {
+test('turn loops tool results back until a final answer and saves the chat URL (gw50-turn-loop)', async () => {
   const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call>', 'final'])
   const { driver, store } = await mk(page)
   const r = await driver.run({ botId: 'b', text: 'hi', launchContext: 'CTX' })
@@ -48,7 +48,7 @@ test('turn loops tool results back until a final answer and saves the chat URL',
   assert.equal((await store.load('b')).chatUrl, 'https://gemini.google.com/app/abc')
 })
 
-test('login page ends the turn as awaiting_login without sending', async () => {
+test('login page ends the turn as awaiting_login without sending (gw50-open-login)', async () => {
   const page = fakePage([], { login: true })
   const { driver } = await mk(page)
   assert.deepEqual(await driver.run({ botId: 'b', text: 'hi' }), { state: 'awaiting_login' })
@@ -363,7 +363,7 @@ test('gw19: signed-out /app that still renders the composer and the Task switch 
   dom.out = false; assert.equal(await page.loginRequired(), false)
 })
 
-test('gw19: the driver answers awaiting_login when configure fails because Task was pressed while signed out', async () => {
+test('gw19: the driver answers awaiting_login when configure fails because Task was pressed while signed out (gw50-configure-login)', async () => {
   let login = false
   const broken = async () => { login = true; throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) }
   const page = { open: async () => 'https://gemini.google.com/app', loginRequired: async () => login, configure: broken, listModels: broken }
@@ -406,7 +406,7 @@ test('gw10h: open() keeps the live chat when the tab is already on it, and navig
   assert.deepEqual(nav, [href], 'blank /app: navigate to the saved chat')
 })
 
-test('gw10h: a saved chat that opens as a blank /app is started like a new chat, with the preamble', async () => {
+test('gw10h: a saved chat that opens as a blank /app is started like a new chat, with the preamble (gw10h-resume-saved-chat)', async () => {
   const page = fakePage(['final', 'final'])
   const { driver, store, dir } = await mk(page)
   await store.save('b', { chatUrl: 'https://gemini.google.com/app/old', chars: 5, turns: 1 })
@@ -816,6 +816,16 @@ test('g0e: send pastes { data, mime } images with their real type and extension,
   state.cards = []
   await page.send('hello', [{ data: 'QUJD', mime: 'image/jpeg' }, 'QUJD', { data: 'UVJT', mime: 'image/webp' }, { data: 'QUJD', mime: 'text/html' }]).catch(() => {}) // the fake composer never empties: the submit check may fail, which is not under test
   assert.deepEqual(state.files, [{ name: 'image.jpg', type: 'image/jpeg' }, { name: 'image.png', type: 'image/png' }, { name: 'image.webp', type: 'image/webp' }, { name: 'image.png', type: 'image/png' }])
+})
+test('gw50: a stop signal during open ends the turn as stopped and sends nothing (gw50-open-stop)', async () => {
+  const page = fakePage(['x']); const { driver } = await mk(page)
+  page.open = async () => { await driver.stop('b'); throw Object.assign(new Error('GEMINI_WEB_STOPPED: stopped'), { code: 'GEMINI_WEB_STOPPED' }) }
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'hi' }), { state: 'stopped' }); assert.equal(page.sent.length, 0)
+})
+test('gw50: an open failure fails the turn with its code and sends nothing (gw50-open-fail)', async () => {
+  const page = fakePage(['x']); const { driver } = await mk(page)
+  page.open = async () => { throw Object.assign(new Error('GEMINI_WEB_SELECTOR_BROKEN: input'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) }
+  await assert.rejects(driver.run({ botId: 'b', text: 'hi' }), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN'); assert.equal(page.sent.length, 0)
 })
 test('gw41: auto re-login runs at most once per logout event: success continues the turn, failure or absence falls back to the Owner login, no loop', async () => {
   const mk = (results, ensure) => { const calls = { run: 0, ensure: 0, login: [], args: [] }
@@ -1227,7 +1237,7 @@ test('gw15: stop() does not wait for the foreground lock another tab holds', asy
   free(); await held
 })
 
-test('gw15b: every way of starting a new thread carries summary(botId): first, /new, new_chat and Rollover', async () => {
+test('gw15b: every way of starting a new thread carries summary(botId): first, /new, new_chat and Rollover (gw15b-new-thread)', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'gw15b-'))
   const mkd = (page, extra = {}) => createDriver({ acquire: async () => page, store: createSessionStore(botId => join(dir, botId), () => localRun), hubFor: async () => ({ hub: createToolHub([]) }), summary: async botId => 'SUMMARY-' + botId, ...extra })
   const first = fakePage(['ok']); await mkd(first).run({ botId: 'a', text: 'hi' }); assert.match(first.sent[0].text, /SUMMARY-a/u)
@@ -1239,7 +1249,7 @@ test('gw15b: every way of starting a new thread carries summary(botId): first, /
   await d.run({ botId: 'd', text: 'hi' }); assert.match(roll.sent[0].text, /SUMMARY-d/u)
 })
 
-test('gw15b: reset stops the running turn, waits for it, and clears the saved chat so the next turn starts a fresh thread', async () => {
+test('gw15b: reset stops the running turn, waits for it, and clears the saved chat so the next turn starts a fresh thread (gw15b-reset)', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'gw15b-'))
   const store = createSessionStore(botId => join(dir, botId), () => localRun)
   await store.save('b', { chatUrl: 'https://gemini.google.com/app/abc', chars: 7, turns: 3 })
