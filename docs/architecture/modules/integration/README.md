@@ -222,6 +222,28 @@ flowchart LR
 - gemini-web edge: the parent also passes `ensureGoogleLogin: input => browser.ensureGoogleLogin(input)` in the `browser` argument of `createGeminiTab` (late-bound like the other two calls, because the browser service is built after the seat). Without it `geminiTab.ensureGoogleLogin` answers `credentials_unavailable` and the Owner handoff stays.
 - Protection: the credential path must not become a seat tool. `browserLogin` is not on the facade object that the MCP tools, caller sockets and relay receive, so no seat, socket or HTTP path can call it; `test/auth-mediation-browser-login-wiring.test.mjs` pins this.
 
+## Wave 2 seat tool `show_image` and the browser tools (2026-12-18, Trony ruling `docs/wave2-image-contract.md`)
+
+Gemini Web drops MCP image blocks on the official connector, so a tool image the model must see reaches a gemini-web seat only as a follow-up message with composer attachments. The aggregator (BellTeamMCP, Sin) hands each image block to `show_image` for the same seat; `show_image` queues one message to that seat over the conversation port. The browser tools already live on this entrance (`browser :: browser-mcp`, bound to the calling seat); a new browser tool (Ink's `browser_ux_audit`) reaches the aggregator through the same list with no integration change.
+
+```mermaid
+flowchart LR
+  A[aggregator Bearer bridge, X-Bellteam-Seat] -- show_image images --> H[seat-mcp handle: bridge body cap 16 MiB]
+  H -- seat resolved, never an argument --> T[mcp-tools runBellTeamTool: show_image]
+  T -- callShowImage: validate mime/base64, count and byte caps --> D[deliverMessage from scheduler, target = caller seat, images]
+  D -- conversation :: messages sendmessage --> Q[conversation queue] --> X[execution turn] --> P[seat-port data,mime] --> G[Gemini Web composer]
+  T -- text result queued n, deliveryId --> A
+```
+
+| Port | Entry | Input -> output | State owner | Failure |
+|---|---|---|---|---|
+| `show_image` | seat-mcp tool (`src/mcp-show-image.mjs`) | `images: [{data base64, mime png/jpeg/webp, label}]` -> `{queued: n, deliveryId}` | the conversation queue (existing); this tool keeps none | over cap (8 images, 4 MiB each, 9 MiB total) -> `IMAGE_LIMIT` naming the cap; bad mime/base64 -> `IMAGE_INVALID`; fork caller -> `SHOW_IMAGE_NOT_ALLOWED`; unknown seat -> the entrance's `BELLTEAM_SEAT_UNRESOLVED` before any tool runs; a delivery that fails after accept reaches the sender seat through the existing failure notice |
+| browser tools | seat-mcp tools of `browser/mcp.mjs` | the calling seat's own isolated tab set | browser module | browser errors pass through as tool errors |
+
+States: none. `show_image` is one call to one delivery; a restart loses nothing it owns (the queue is durable in conversation). Self-exit: a refused call returns the error to the caller and queues nothing.
+
+Boundary: the body cap rises to 16 MiB only for the authenticated Bearer bridge (`grant.bridge`); loopback :4181, :4183 and `/api/seat-mcp` keep 4 MiB. The caps are constants in `mcp-show-image.mjs`, to be re-set after the Wave 2 acceptance measurement of attachments per message.
+
 ## 席のMCPのセッションと道具一覧の更新（C5）
 
 本体の更新を越えて動き続ける席のCLIが、古い道具一覧を持ち続けないための接続。`src/seat-mcp.mjs`の`/mcp`（内部入口と`/api/seat-mcp`の両方）が持つ。

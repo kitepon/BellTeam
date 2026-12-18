@@ -14,6 +14,7 @@ import { latticeTools, latticeToolHandlers } from './lattice/mcp.mjs'
 import { runningExclusionTools, callRunningExclusionTool } from './running-exclusions-mcp.mjs'
 import { authMediationTools, authMediationToolHandlers } from './auth-mediation/mcp.mjs'
 import { browserTools, callBrowserTool } from './browser/mcp.mjs'
+import { showImageTools, callShowImage } from './mcp-show-image.mjs'
 
 const ROOM_DEFINITION_READERS = new Set(['get_room', 'create_room', 'update_room', 'delete_room', 'invite_to_room', 'leave_room', 'list_room_messages'])
 
@@ -120,6 +121,7 @@ export const bellTeamTools = Object.freeze([
   ...runningExclusionTools,
   ...authMediationTools(objectSchema),
   ...browserTools,
+  ...showImageTools,
 ])
 
 // Owner 2026-11-10: a fork seat never writes inside any Bot project folder (/srv/bellteam/bots/*/), SQL stores included.
@@ -191,6 +193,7 @@ async function runBellTeamTool(context) {
     return authMediationToolHandlers[name]({ args, from, authExec: input => facade.exec(input), authDirectEntry: input => facade.directEntry(input) })
   }
   if (runningExclusionTools.some(tool => tool.name === name)) return callRunningExclusionTool({ name, args, from, registry, runningExclusions: context.runningExclusions?.() })
+  if (name === 'show_image') return callShowImage({ args, from, fork: context.fork, deliverMessage: deliverMessage ?? (value => messenger.sendmessage(value)) })
   if (browserTools.some(tool => tool.name === name)) return callBrowserTool({ name, args, from, browser: typeof context.browser === 'function' ? context.browser() : context.browser })
   if (terminalTools.some(tool => tool.name === name)) return callTerminalTool({ name, args, terminals: context.terminals, terminalKeys: context.terminalKeys })
   if ([...memberReadTools, ...memberWriteTools].some(tool => tool.name === name))
