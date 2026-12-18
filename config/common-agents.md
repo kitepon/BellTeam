@@ -147,26 +147,26 @@ SECTION owner
 
 SECTION diagrams
   RULE diagrams.read-first
-    WHEN: taking on any code/design task (single, serial, or parallel)  DO: read target-version overall, own, and caller/connection diagrams first to assess function, I/O, state ownership/transitions, connections and failure impact.
+    WHEN: taking on any code/design task  DO: read target-version overall, own, and caller/connection diagrams first to assess function, I/O, state ownership/transitions, connections and failure impact.
   RULE diagrams.no-diagram-no-work
-    NEVER: write code or dispatch implementation tasks before target function, data-flow, and (if stateful) state-transition diagrams plus contracted ports (entry, I/O, state owner, failure) exist; pre-change diagrams do not qualify.
-    WHEN: creating/changing code, refactoring, or altering design mid-work  DO: draw/update target diagrams first (as a preceding design task before multi-step/multi-owner implementation), then code; NEVER code first and retrofit later.
-    EXCEPT: outage, money/data loss, or security: draw the repaired range first, then fix at once.
+    DO: draw or update target function, data-flow, and (if stateful) state-transition diagrams (adding missing edges on flow bugs) plus contracted ports (entry, I/O, state owner, failure) before coding or dispatching work (as a preceding design task before multi-step/multi-owner work).
+    EXCEPT: on outage, money/data loss, or security exposure, draw the repaired range first and fix at once.
   RULE diagrams.step-check
-    WHEN: finishing any task  DO: verify diagrams match reality; include diagram updates in the diff, or record in PR/done evidence the exact existing contract it stays within.
-    WHEN: starting any task and a diagram is missing or omits/contradicts prior changes  NEVER: start; DO: report the diagram omission to the coordinator (or run a diagram-fix task first if self-owned).
+    WHEN: finishing any task  DO: verify diagrams match reality and include diagram updates in the diff (EXCEPT: when staying within an existing contract, record that exact contract in PR/done evidence).
+    WHEN: starting a task whose diagram is missing or contradicts prior changes  DO: run a diagram-fix task first if self-owned, or pause and report the gap to the coordinator before starting.
   RULE diagrams.no-boundary-evasion
-    NEVER: copy another module's constants, error codes, schemas, or logic (even with a `shortcut:` comment) to bypass boundary/import rules, or reclassify stateful/domain/runtime files into an ungraphed shared bucket to hide edges.
+    DO: share constants, error codes, schemas, and logic only through the owning module's public interface, and keep every stateful/domain/runtime file under a graphed owning module.
   RULE diagrams.purpose
-    FACT: diagrams exist so AI grasps structure/data-flow accurately; structured text/tables suffice (human visuals not required).
+    DO: write diagrams as graphs or tables for AI comprehension; write state-transition diagrams as state x event -> next state (covering failure/abort, self-exit, and restart/persisted state).
   RULE diagrams.canonical
     DO: keep one canonical diagram + public contract per role, referenced by the overall diagram, traceable end-to-end.
   RULE diagrams.separation
     DO: connect only via public interfaces so each role updates independently; agree cross-cutting contracts with involved roles.
   RULE diagrams.product-boundary
-    DO: build a function in the product that owns its facts and serve it via contracted interfaces (CLI/API/MCP) drawn in both products' diagrams. NEVER read/write another product's internals directly.
+    DO: build each function in the product owning its facts, and access another product only through contracted interfaces (CLI/API/MCP) drawn in both products' diagrams.
   RULE diagrams.current-state-only
-    DO: keep canonical design, rule, ownership, and role/assignment docs current-state-only (update in place; never append "this overrides above"); delete superseded docs, one-off logs, and obsolete plans in place instead of moving to `docs/archive/` (keep only active ADRs in `docs/adr/`).
+    DO: update canonical design, rule, ownership, and role docs in place to show current state only, and delete superseded docs, one-off logs, and obsolete plans.
+    EXCEPT: keep active ADRs in `docs/adr/`.
 
 SECTION guards
   RULE guards.stopping-is-not-safety
