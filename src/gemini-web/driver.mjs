@@ -11,6 +11,9 @@ export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
 // Gemini Web ends a turn after a cap of tool calls (measured 2026-12-18: 11 on 4-neon, 22 on 4-carbon) and the page shows nothing; only the seat's call count can hint at it.
 // shortcut: the threshold is the smallest measured cap, and the count is a lower bound (aggregator calls that bypass seat-mcp and Google search are not counted); re-measure per model and replace.
 export const CAP_SUSPECT_CALLS = 10
+export const KEEPALIVE_MS = 60_000 // the browser slot of a seat is stopped after 10 min without a CDP call: a long tool run pings the tab (gw57)
+// Runs fn while pinging the tab every ms, so a tool that runs for minutes does not let the slot stop under the turn.
+const withPing = async (page, ms, fn) => { const t = setInterval(() => page.ping?.(), ms); try { return await fn() } finally { clearInterval(t) } }
 export const CAP_CONTINUE = 'If your task is not finished, continue it from where you stopped. If it is finished, say so in one line.'
 const MODELS_DEADLINE_MS = 30_000
 const MODELS_TAB = 'gemini-web-models' // the one reserved tab listModels reads the picker in; never a Bot's chat tab
@@ -36,7 +39,7 @@ const output = result => (typeof result === 'string' ? result : result?.text ?? 
 export const CONNECTOR_MENTION = '@Bellteam Mcp'
 // The connector takes a required seatId: each seat tells Gemini its own botId (README §3).
 export const seatCue = botId => `(seatId: ${botId})`
-export function createDriver({ acquire, store, hubFor, callCount = null, log = console.info, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
+export function createDriver({ acquire, store, hubFor, callCount = null, keepAliveMs = KEEPALIVE_MS, log = console.info, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
   const stops = new Map()
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
@@ -101,7 +104,7 @@ export function createDriver({ acquire, store, hubFor, callCount = null, log = c
           if (runtimeMode === 'supervised' && !approve && calls.some(({ tool }) => hub.isMutating?.(tool))) throw fail('GEMINI_WEB_APPROVAL_UNAVAILABLE')
           const nextImages = [] // only this iteration's images go with the next send
           let newChat = false
-          const results = await Promise.all(calls.map(async ({ tool, arguments: args }) => {
+          const results = await withPing(page, keepAliveMs, () => Promise.all(calls.map(async ({ tool, arguments: args }) => {
             if (stop.stopped) return null
             const id = newId()
             emit({ kind: 'tool_use', id, name: tool, input: args })
@@ -112,7 +115,7 @@ export function createDriver({ acquire, store, hubFor, callCount = null, log = c
             else { if (result?.[NEW_CHAT]) newChat = true; shown = output(result) }
             emit({ kind: 'tool_result', id, output: shown })
             return formatResult(tool, shown)
-          }))
+          })))
           prompt = [...results.filter(Boolean), ...(invalid ? [REPAIR_HINT] : [])].join('\n')
           sendImages = nextImages.slice(-4)
           if (newChat && !stop.stopped) { // new_chat: forget the chat URL and continue in a blank chat

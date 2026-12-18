@@ -14,7 +14,7 @@ const CHROMIUM_BIN = process.env.CHROMIUM_BIN ?? '/usr/bin/chromium'
 const LISTEN = process.env.BELLTEAM_BROWSER_LISTEN ?? null // host:port; set by compose.browser-sidecar.yaml so the parent reaches us over the project network
 // The launcher's own CDP link leaves from this loopback address: entrypoint.sh lets only 127.0.0.2 -> 127.0.0.1 through lo, so page traffic to 127.0.0.1 is refused.
 const CDP_SOURCE = process.env.BELLTEAM_BROWSER_CDP_SOURCE ?? '127.0.0.2'
-const MAX_INSTANCES = Number(process.env.BELLTEAM_BROWSER_MAX_PROFILES ?? 8)
+const MAX_INSTANCES = Number(process.env.BELLTEAM_BROWSER_MAX_PROFILES ?? 16) // one slot per Gemini seat (~7) + owner + up to 8 Bot sessions; eviction kills a live slot, so size it above that
 const UPLOADS_ROOT = resolve(process.env.BELLTEAM_BROWSER_UPLOADS ?? '/tmp/bellteam-uploads')
 const DOWNLOADS_ROOT = resolve(process.env.BELLTEAM_BROWSER_DOWNLOADS ?? '/tmp/bellteam-downloads')
 const MAX_STAGE_BYTES = 64 * 1024 * 1024
@@ -52,26 +52,36 @@ async function fetchDebuggerUrl(port) {
   throw new Error('CHROMIUM_CDP_READY_TIMEOUT')
 }
 
+const releasing = new Map() // slot -> Promise: a Chromium still shutting down owns the profile dir, so ensure waits for it
+
+// Resolves once Chromium has exited (SIGKILL after 5 s): a new Chromium on the same profile dir while the old one is still closing would corrupt it.
 function releaseProfileInstance(rawSlot) {
   const slot = sanitizeSlot(rawSlot)
   const entry = instances.get(slot)
   void rm(join(UPLOADS_ROOT, slot), { recursive: true, force: true }).catch(() => {})
   void rm(join(DOWNLOADS_ROOT, slot), { recursive: true, force: true }).catch(() => {})
-  if (!entry) return { profileSlot: slot, released: false }
+  if (!entry) return Promise.resolve({ profileSlot: slot, released: false })
   instances.delete(slot)
-  try { entry.proc.kill('SIGTERM') } catch {}
-  try { entry.xvfb.kill('SIGTERM') } catch {}
-  return { profileSlot: slot, released: true }
+  const done = new Promise(resolve => {
+    const kill = setTimeout(() => { try { entry.proc.kill('SIGKILL') } catch {} }, 5000)
+    const finish = () => { clearTimeout(kill); try { entry.xvfb.kill('SIGTERM') } catch {}; releasing.delete(slot); resolve({ profileSlot: slot, released: true }) }
+    if (entry.proc.exitCode !== null) return finish()
+    entry.proc.once('exit', finish)
+    try { entry.proc.kill('SIGTERM') } catch { finish() }
+  })
+  releasing.set(slot, done)
+  return done
 }
 
 async function ensureProfileInstance(rawSlot) {
   const slot = sanitizeSlot(rawSlot)
+  await releasing.get(slot)
   const existing = instances.get(slot)
   if (existing && existing.proc.exitCode === null) return { profileSlot: slot, wsEndpoint: cdpPath(slot), downloadDir: join(DOWNLOADS_ROOT, slot) }
 
   if (instances.size >= MAX_INSTANCES) {
     const candidateKey = [...instances.keys()].find(k => k !== 'owner') ?? instances.keys().next().value
-    releaseProfileInstance(candidateKey)
+    void releaseProfileInstance(candidateKey) // the evicted slot's own ensure waits on `releasing`; this one uses another profile dir
   }
 
   const profileDir = join(PROFILES_ROOT, slot)
@@ -157,7 +167,7 @@ const onRequest = async (req, res) => {
       const chunks = []
       for await (const c of req) chunks.push(c)
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
-      const result = releaseProfileInstance(body.profileSlot)
+      const result = await releaseProfileInstance(body.profileSlot)
       res.writeHead(200, { 'content-type': 'application/json' })
       return res.end(JSON.stringify(result))
     }

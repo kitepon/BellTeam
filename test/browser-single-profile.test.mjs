@@ -38,7 +38,7 @@ test('drv-slot-reclaim non-owner slot drivers release when their last session cl
         profileSlot,
         onTargetEvent: () => () => {},
         createTab: async url => ({ targetId: `t-${++tabSeq}`, url, title: url }),
-        cdpForTarget: async () => ({ send: async () => ({ result: { value: { href: 'https://accounts.google.com/v3/signin', ready: true, email: true } } }), dispose() {} }),
+        cdpForTarget: async () => ({ send: async () => ({ result: { value: { href: 'https://accounts.google.com/v3/signin', top: true, ready: true, email: true } } }), dispose() {} }),
         closeTab: async () => {},
         release: async () => { released.push(profileSlot) },
         close: async () => {},

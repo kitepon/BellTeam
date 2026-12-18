@@ -208,7 +208,7 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
   assert.ok(received.some(m => m.type === 'frame' && m.data === 'ZmFrZWpwZWc='))
 
   // Popup closes after OAuth -> automatically switches back to opener tab!
-  sharedDriver.closePopup(popupId)
+  alphaDriver.closePopup(popupId)
   await new Promise(r => setTimeout(r, 60))
   const returnedState = received.filter(m => m.type === 'state').at(-1)
   assert.equal(returnedState.activeTargetId, alphaOpen.activeTargetId)

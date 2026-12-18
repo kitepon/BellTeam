@@ -89,3 +89,58 @@ test('gt-unavailable outside developer environments every call is GEMINI_TAB_UNA
   const { tab } = await setup(t, false)
   for (const call of [tab.acquire, tab.release, tab.requestOwnerLogin]) await assert.rejects(call({ botId: 'bot-a' }), { code: 'GEMINI_TAB_UNAVAILABLE' })
 })
+
+test('gt-seat-slot each Gemini seat gets its own sidecar slot, the login handoff stays in that slot, and release stops only that slot', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-gemini-slot-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const bots = new Map([['bot-a', { id: 'bot-a' }], ['bot-b', { id: 'bot-b' }]])
+  bots.refresh = async () => {}
+  const made = [], released = []
+  const browser = createBrowserService({ root, bots, driverFactory: async ({ profileSlot }) => { const d = fakeDriver(); d.release = async () => { released.push(profileSlot) }; made.push([profileSlot, d]); return d } })
+  await browser.initialize()
+  t.after(() => browser.close())
+  const tab = createGeminiTab({ browser, developerAccessAllowed: true, reconcileMs: 1e9 })
+  const a = await tab.acquire({ botId: 'bot-a' })
+  await tab.acquire({ botId: 'bot-b' })
+  assert.deepEqual(made.map(([slot]) => slot), ['gemini-bot-a', 'gemini-bot-b'])
+  await tab.requestOwnerLogin({ botId: 'bot-a' })
+  const [session] = browser.listSessions()
+  assert.equal(session.profileSlot, 'gemini-bot-a')
+  await browser.closeSession({ actorKind: 'owner', sessionId: session.sessionId })
+  assert.deepEqual(released, [], 'closing the Owner login session must not stop the seat Chromium (a Gemini slot has no sessions of its own)')
+  made[0][1].emit({ type: 'destroyed', targetId: a.tabId }) // Chromium reports the tab the Owner session closed
+  assert.notEqual((await tab.acquire({ botId: 'bot-a' })).tabId, a.tabId)
+  assert.equal(made.length, 2, 'the seat slot driver is reused, not rebuilt')
+  await tab.release({ botId: 'bot-b' })
+  assert.deepEqual(released, ['gemini-bot-b']) // gt-release-slot
+})
+
+test('gt-idle-release gt-idle-acquire a seat with no tab call for idleMs loses its tab and slot; a call or an Owner login keeps it; an acquire during the stop starts the slot again', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-gemini-idle-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const bots = new Map([['bot-a', { id: 'bot-a' }], ['bot-b', { id: 'bot-b' }]])
+  bots.refresh = async () => {}
+  const made = [], released = []
+  let gate = null
+  const browser = createBrowserService({ root, bots, driverFactory: async ({ profileSlot }) => { const d = fakeDriver(); d.release = async () => { await gate; released.push(profileSlot) }; made.push(profileSlot); return d } })
+  await browser.initialize()
+  t.after(() => browser.close())
+  let clock = 0
+  const tab = createGeminiTab({ browser, developerAccessAllowed: true, reconcileMs: 1e9, idleMs: 1000, now: () => clock })
+  const a = await tab.acquire({ botId: 'bot-a' })
+  const b = await tab.acquire({ botId: 'bot-b' })
+  await tab.requestOwnerLogin({ botId: 'bot-b' }) // the Owner is in bot-b's tab
+  clock = 900; await a.cdp.send('Runtime.evaluate', { expression: '1' }) // a turn at 900 ms
+  clock = 1500; await tab.reconcile()
+  assert.deepEqual(released, [], 'not idle yet (a call at 900), and bot-b is with the Owner')
+  clock = 2000; gate = new Promise(r => setTimeout(r, 30))
+  const stopped = tab.reconcile() // bot-a idle for 1100 ms: stop starts and waits on the gate
+  const back = await Promise.race([tab.acquire({ botId: 'bot-a' }).then(x => x, e => e), new Promise(r => setTimeout(() => r('waited'), 10))])
+  assert.equal(back, 'waited', 'acquire waits for the stop in flight')
+  await stopped
+  const again = await tab.acquire({ botId: 'bot-a' })
+  assert.deepEqual(released, ['gemini-bot-a'])
+  assert.deepEqual(made, ['gemini-bot-a', 'gemini-bot-b', 'gemini-bot-a']) // the stopped slot starts again on the next acquire
+  assert.notEqual(again.tabId, a.tabId)
+  assert.ok(b.tabId)
+})
