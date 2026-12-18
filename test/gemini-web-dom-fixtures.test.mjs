@@ -1,24 +1,28 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { ALWAYS_BTN, BUSY_OF, CONSENT_OF, FINISHED_OF, SEL } from '../src/gemini-web/gemini-page.mjs'
+import { ALWAYS_BTN, BUSY_OF, CONSENT_OF, FINISHED_OF, ITEMS_OF, REPLY_NEW, SEGMENT_TASK, SEL, SIGNED_OUT, createGeminiPage, modelOf } from '../src/gemini-web/gemini-page.mjs'
 
 // Replays the production page expressions against captured structural DOM (test/fixtures/gemini-web/*.json), not hand-made fakes.
 // shortcut: the selector matcher knows compound selectors only (tag, .class, [attr], [attr=v], [attr*=v], [attr^=v], :not([attr])); a selector with a descendant part matches nothing. Upgrade when an expression needs more.
-const load = async name => JSON.parse(await readFile(new URL(`./fixtures/gemini-web/${name}.json`, import.meta.url), 'utf8'))
+const dir = new URL('./fixtures/gemini-web/', import.meta.url)
+const load = async name => JSON.parse(await readFile(new URL(`${name}.json`, dir), 'utf8'))
 const attrTest = src => { const m = /^\[([\w-]+)(?:([*^]?=)"?([^"\]]*)"?)?\]$/u.exec(src); return el => { const v = el.getAttribute(m[1]); return m[2] === undefined ? v !== null : v !== null && (m[2] === '=' ? v === m[3] : m[2] === '*=' ? v.includes(m[3]) : v.startsWith(m[3])) } }
 const compound = sel => { const m = /^([a-z][\w-]*)?((?:\.[\w-]+)*)((?:\[[^\]]+\])*)((?::not\(\[[^\]]+\]\))*)$/u.exec(sel.trim()); if (!m) return () => false
   const classes = m[2].split('.').filter(Boolean), attrs = (m[3].match(/\[[^\]]+\]/gu) ?? []).map(attrTest), nots = (m[4].match(/:not\((\[[^\]]+\])\)/gu) ?? []).map(s => attrTest(s.slice(5, -1)))
   return el => (!m[1] || el.tagName === m[1]) && classes.every(c => el.className.split(/\s+/u).includes(c)) && attrs.every(f => f(el)) && !nots.some(f => f(el)) }
 const matcher = sel => { const list = sel.split(',').map(s => s.trim()).filter(s => !/\s/u.test(s)).map(compound); return el => list.some(f => f(el)) }
+// spec: t tag, a attributes, r [left, top, width, height], x own text, c children, v computed visibility, np true = offsetParent null
 const build = (spec, parentElement = null) => {
-  const attrs = spec.a ?? {}, [left, top, width, height] = spec.r ?? [0, 0, 10, 10]
-  const el = { tagName: spec.t, parentElement, className: attrs.class ?? '', getAttribute: n => attrs[n] ?? null, setAttribute() {}, scrollIntoView() {}, getBoundingClientRect: () => ({ left, top, width, height }), offsetParent: {} }
-  el.disabled = attrs.disabled !== undefined
+  const attrs = { ...(spec.a ?? {}) }, [left, top, width, height] = spec.r ?? [0, 0, 10, 10]
+  let typed = null
+  const el = { tagName: spec.t, parentElement, getAttribute: n => attrs[n] ?? null, setAttribute: (n, v) => { attrs[n] = String(v) }, scrollIntoView() {}, focus() {}, getBoundingClientRect: () => ({ left, top, width, height }), offsetParent: spec.np ? null : {}, visibility: spec.v ?? 'visible' }
+  Object.defineProperty(el, 'className', { get: () => attrs.class ?? '' })
+  Object.defineProperty(el, 'disabled', { get: () => attrs.disabled !== undefined })
   el.children = (spec.c ?? []).map(c => build(c, el))
   const own = spec.x ?? ''
-  Object.defineProperty(el, 'innerText', { get: () => [own, ...el.children.map(c => c.innerText)].filter(Boolean).join('\n') })
+  Object.defineProperty(el, 'innerText', { get: () => typed ?? [own, ...el.children.map(c => c.innerText)].filter(Boolean).join('\n'), set: v => { typed = v } })
   el.textContent = [own, ...el.children.map(c => c.textContent)].join('')
   el.all = () => el.children.flatMap(c => [c, ...c.all()])
   el.querySelectorAll = sel => el.all().filter(matcher(sel))
@@ -29,7 +33,7 @@ const build = (spec, parentElement = null) => {
 const page = async (name, edit = () => {}) => {
   const spec = await load(name); edit(spec)
   const root = build(spec)
-  return { root, sandbox: { reply: root.querySelector('section[data-test-id="model-response"]'), getComputedStyle: () => ({ visibility: 'visible' }), document: { querySelectorAll: s => root.querySelectorAll(s), querySelector: s => root.querySelector(s) } } }
+  return { root, sandbox: { reply: root.querySelector('section[data-test-id="model-response"]'), getComputedStyle: e => ({ visibility: e.visibility }), location: { hostname: 'gemini.google.com', href: 'https://gemini.google.com/app' }, document: { querySelectorAll: s => root.querySelectorAll(s), querySelector: s => root.querySelector(s) } } }
 }
 const findSpec = (spec, f) => (f(spec) ? spec : (spec.c ?? []).map(c => findSpec(c, f)).find(Boolean))
 
@@ -58,7 +62,55 @@ test('finished-reply-ghost-stop: a finished reply with a visible stop-button and
   const live = await page('finished-reply-ghost-stop', s => { const r = findSpec(s, e => e.a?.['data-test-id'] === 'model-response'); r.a['aria-busy'] = 'true'; r.c.pop() })
   assert.equal(runInNewContext(FINISHED_OF + '(reply)', live.sandbox), false)
   assert.equal(runInNewContext(BUSY_OF + '(reply)', live.sandbox), true)
-  // a hidden Stop is no Stop
+  // a Stop that is hidden by size or by computed visibility is no Stop
   const gone = await page('finished-reply-ghost-stop', s => { findSpec(s, e => e.a?.['data-test-id'] === 'stop-button').r = [0, 0, 0, 0] })
   assert.equal(runInNewContext('(' + BUSY_OF + ')(null)', gone.sandbox), false)
+  const invisible = await page('finished-reply-ghost-stop', s => { findSpec(s, e => e.a?.['data-test-id'] === 'stop-button').v = 'hidden' })
+  assert.equal(runInNewContext('(' + BUSY_OF + ')(null)', invisible.sandbox), false)
+})
+test('mode-picker: the real ITEMS_OF, SEGMENT_TASK and modelOf read data-mode-id, data-test-id, aria-checked and aria-pressed (fixture-mode-picker)', async () => {
+  const { sandbox } = await page('mode-picker')
+  const items = JSON.parse(JSON.stringify(runInNewContext(ITEMS_OF, sandbox))) // out of the vm realm
+  assert.deepEqual(items.map(i => [i.modeId, i.checked]), [['4-hydrogen', true], ['4-carbon', false]])
+  assert.deepEqual(items.map(i => modelOf(i).id), ['4-hydrogen', '4-carbon'])
+  assert.equal(sandbox.document.querySelectorAll(SEL.picker).length, 1)
+  const task = runInNewContext(SEGMENT_TASK, sandbox)
+  assert.equal(task.innerText, 'Task'); assert.equal(task.getAttribute('aria-pressed'), 'true')
+  const chat = await page('mode-picker', s => { findSpec(s, e => e.x === 'Task').a['aria-pressed'] = 'false' })
+  assert.equal(runInNewContext(SEGMENT_TASK, chat.sandbox).getAttribute('aria-pressed'), 'false')
+})
+test('signed-out-landing: the real SIGNED_OUT sees the sign-in link (href) even though the composer renders; a signed-in page is not signed out (fixture-signed-out)', async () => {
+  const out = await page('signed-out-landing')
+  assert.equal(out.sandbox.document.querySelectorAll(SEL.signin).length, 1)
+  assert.equal(runInNewContext(SIGNED_OUT, out.sandbox), true)
+  assert.ok(out.sandbox.document.querySelector(SEL.input), 'the composer is there too: it proves nothing about the login')
+  assert.equal(runInNewContext(SIGNED_OUT, (await page('composer-ready')).sandbox), false)
+})
+test('composer-ready: REPLY_NEW sees only the unmarked reply; the real send() pastes into the contenteditable composer and submits with Enter; a hidden send button is SELECTOR_BROKEN (fixture-send-composer)', async () => {
+  const run = async edit => {
+    const { root, sandbox } = await page('composer-ready', edit)
+    const composer = root.querySelector(SEL.input)
+    composer.dispatchEvent = () => { composer.innerText = 'hello'; return true }
+    Object.assign(sandbox, { atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} })
+    Object.assign(sandbox.document, { execCommand: (cmd) => { if (cmd === 'delete') composer.innerText = ''; return true }, elementFromPoint: () => null, body: { innerText: '' } })
+    const keys = []
+    const cdp = { send: async (m, p) => { if (m === 'Input.dispatchKeyEvent') { keys.push(p.type); if (p.type === 'keyDown') composer.innerText = '' } return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
+    return { root, sandbox, keys, page: createGeminiPage({ cdp, pollMs: 1, settleMs: 5 }) }
+  }
+  const ok = await run(() => {})
+  assert.equal(ok.root.querySelectorAll(REPLY_NEW).length, 1, 'one reply carries data-bt-seen')
+  await ok.page.send('hello')
+  assert.deepEqual(ok.keys, ['keyDown', 'keyUp'])
+  assert.equal(ok.root.querySelectorAll(REPLY_NEW).length, 0, 'send marks every reply on the page as seen')
+  const hidden = await run(s => { findSpec(s, e => (e.a?.class ?? '').includes('send-button')).np = true })
+  await assert.rejects(hidden.page.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN')
+})
+test('every fixture under test/fixtures/gemini-web is scrubbed: no real email, chat id, token or query string (fixture-no-pii)', async () => {
+  for (const name of await readdir(dir)) {
+    const text = await readFile(new URL(name, dir), 'utf8')
+    assert.deepEqual(text.match(/[\w.+-]+@(?!example\.test)[\w.-]+/gu) ?? [], [], name + ': email')
+    assert.deepEqual(text.match(/\/app\/[0-9a-f]{8,}/gu) ?? [], [], name + ': chat id')
+    assert.deepEqual(text.match(/https?:\/\/[^"\s]*[?#=][^"\s]*/gu) ?? [], [], name + ': url with query or fragment')
+    assert.deepEqual(text.match(/\b(?:ya29|AIza|eyJ)[\w-]{8,}/gu) ?? [], [], name + ': token')
+  }
 })
