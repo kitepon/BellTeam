@@ -16,12 +16,17 @@ export const SEL = {
   menuItem: '[role="menuitemradio"][data-test-id^="bard-mode-option-"], [data-test-id="bard-mode-desktop-gem-menu"] gem-menu-item[role="menuitemradio"][data-mode-id]',
 }
 // One picker item { text: '説明 | 4 | Hydrogen', checked } -> { id: '4-hydrogen', label: '4 Hydrogen', efforts: [] }; Task mode has no thinking level, so efforts is always [].
+const MODEL_NAME = /^[A-Z][A-Za-z]*$/u
+// shortcut: an English Auto item whose description is one capitalized word would read as a model; the live picker is Japanese, revisit if English shows it.
+const isModel = label => /^(?:\d+\s+)?[A-Z][A-Za-z]*$/u.test(label) && !/^auto$/iu.test(label)
+const bare = id => String(id).replace(/^\d+-/u, '') // a seat setting '4-carbon' still names 'carbon' (gw60)
 export const modelOf = ({ modeId, text, checked }) => {
-  const parts = String(text).split(/\s*\|\s*|\s*\n\s*/u).map(s => s.trim()).filter(Boolean)
+  const parts = String(text).split(/\s*\|\s*|\s*\n\s*/u).map(s => s.trim()).filter(p => p && !/^(?:New|新機能)$/iu.test(p))
   if (parts.length > 1 && /^[a-z][a-z_]*$/u.test(parts[0])) parts.shift() // the selected item starts with its icon's text (check_small)
   // The first part is the localized description (live innerText is 'desc\n4 Hydrogen', also seen as 'desc | 4 | Hydrogen'); a trailing New badge is not part of the name.
   // No part that starts with a digit (the Auto item, title first): the title is the name; the models read 'N Name' after their description.
-  const label = (parts.length > 1 && parts.some(p => /^\d/u.test(p)) ? parts.slice(1) : parts.slice(0, 1)).filter(p => !/^(?:New|新機能)$/iu.test(p)).join(' ').replace(/\s+(?:New|新機能)$/iu, '')
+  // gw60: live 2026-12-19 the names lost their version number ('description\nCarbon'): a model name is a last line of one capitalized word; the Auto item ends in its description, so its title (first line) is the name.
+  const label = (parts.length > 1 && parts.some(p => /^\d/u.test(p)) ? parts.slice(1) : parts.length > 1 && MODEL_NAME.test(parts.at(-1)) ? parts.slice(-1) : parts.slice(0, 1)).join(' ').replace(/\s+(?:New|新機能)$/iu, '')
   return { id: label.toLowerCase().replace(/\s+/gu, '-'), label, efforts: [], modeId, checked }
 }
 // A saved chat URL must name the chat (/app/<chatId>): the root /app opens a blank chat, so it is never a resumable URL.
@@ -122,7 +127,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
   const readMenu = async () => {
     if (!(await items()).length) await until(async () => (await evaluate(`!!document.querySelector(${q(SEL.picker)})`)) === true) // not mounted yet right after load
     if (!(await items()).length && !(await press(`document.querySelector(${q(SEL.picker)})`, async () => (await items()).length > 0))) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'mode picker did not open')
-    return (await items()).map(modelOf).filter(m => /^\d+\s/u.test(m.label)) // gw23: Auto is a mode, not one of the Task models
+    return (await items()).map(modelOf).filter(m => isModel(m.label)) // gw23: Auto is a mode, not one of the Task models
   }
   const page = {
     // -> [{ id, label, efforts }] live from the picker (Task mode)
@@ -137,7 +142,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       await ensureTask()
       if (!model && !reasoningEffort) return
       const models = await readMenu()
-      const target = model ? models.find(m => m.id === model) : models.find(m => m.checked)
+      const target = model ? models.find(m => bare(m.id) === bare(model)) : models.find(m => m.checked)
       // A selection miss never fails the delivery (no named protection): warn, close the menu, run on the model the picker shows.
       const miss = async why => { console.warn('gemini-web: model not selected', JSON.stringify({ why, target: model ?? 'current', effort: reasoningEffort, items: (await items()).map(i => [i.modeId, i.checked]), visibility: await evaluate('document.visibilityState').catch(() => null) })); await closeMenu() }
       if (!target || (reasoningEffort && !target.efforts.includes(reasoningEffort))) return miss('unavailable')

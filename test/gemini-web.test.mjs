@@ -967,7 +967,8 @@ test('gw20 D2: markdown escapes the renderer added to an unfenced call are remov
 // gw12: a fake Gemini page for the Chat/Task switch and the mode picker, shaped like the live signed-in Task-mode dump.
 const PICKER = [['56fdd199312815e2', '日々の暮らしをサポート | 4 | Hydrogen'], ['797f3d0293f288ad', '詳細な分析 | 4 | Neon'], ['95a4c0abcba24364', 'コードと複雑な作業 | 4 | Carbon']]
 const NEW_TEXT = { '56fdd199312815e2': '日々の暮らしをサポート\n4 Hydrogen', '797f3d0293f288ad': '詳細な分析\n4 Neon', '95a4c0abcba24364': 'コードと複雑な作業\n4 Carbon' }
-const pickerPage = async ({ newDom = false, task = false, noSegment = false, mouseWorks = true, clickWorks = true, join = ' | ', late = 0, href = 'https://gemini.google.com/app', tab = null, onCdp = null, foreground } = {}) => {
+const LIVE = [['1d44b34bcaa1c04d', '自動モード\nユーザーのニーズに適応'], ['56fdd199312815e2', '日々の暮らしをサポート\nHelium'], ['797f3d0293f288ad', '詳細な分析\nNeon'], ['95a4c0abcba24364', 'コードと複雑な作業\nCarbon']] // read live 2026-12-19 02:14 JST: no version number, no Chat/Task segment
+const pickerPage = async ({ live = false, newDom = false, task = false, noSegment = false, mouseWorks = true, clickWorks = true, join = ' | ', late = 0, href = 'https://gemini.google.com/app', tab = null, onCdp = null, foreground } = {}) => {
   const { runInNewContext } = await import('node:vm')
   const st = { task, open: false, selected: '95a4c0abcba24364', mouse: [], keys: [], clicks: 0 }
   const rect = (x, y) => ({ left: x - 10, top: y - 10, width: 20, height: 20 })
@@ -975,7 +976,7 @@ const pickerPage = async ({ newDom = false, task = false, noSegment = false, mou
   const chat = el(10, 10, { innerText: 'Chat', getAttribute: k => (k === 'aria-pressed' ? String(!st.task) : null), act() { st.task = false } })
   const taskBtn = el(40, 10, { innerText: 'Task', getAttribute: k => (k === 'aria-pressed' ? String(st.task) : null), act() { st.task = true } })
   const pickerBtn = el(300, 10, { act() { st.open = !st.open } })
-  const rows = newDom ? [['1d44b34bcaa1c04d', '自動モード\nユーザーのニーズに適応'], ...PICKER.map(([id]) => [id, NEW_TEXT[id]])] : PICKER
+  const rows = live ? LIVE : newDom ? [['1d44b34bcaa1c04d', '自動モード\nユーザーのニーズに適応'], ...PICKER.map(([id]) => [id, NEW_TEXT[id]])] : PICKER
   const items = () => (st.open ? rows.map(([id, text], i) => el(300, 60 + i * 30, { innerText: (newDom && st.selected === id ? 'check_small\n' : '') + text.replaceAll(' | ', join), getAttribute: k => (k === 'data-mode-id' ? (newDom ? null : id) : k === 'data-test-id' ? (newDom ? 'bard-mode-option-' + id : null) : k === 'aria-checked' ? String(st.selected === id) : null), act() { st.selected = id; st.open = false } })) : [])
   const idOf = i => i.getAttribute('data-mode-id') || i.getAttribute('data-test-id').replace('bard-mode-option-', '')
   const all = () => [...(noSegment ? [] : [chat, taskBtn]), pickerBtn, ...items()]
@@ -1049,6 +1050,15 @@ test('gw12: configure leaves the picker alone without a model, skips a missing T
   const c = await pickerPage(); await c.page.configure({}); assert.equal(c.st.task, true); assert.deepEqual(c.st.mouse.length, 3, 'only the Task press')
 })
 
+test('gw60: the live picker without version numbers lists Helium/Neon/Carbon (Auto left out), a seat id 4-carbon still selects Carbon, and the missing Task segment is a no-op (gw60-no-version)', async () => {
+  assert.equal(modelOf({ text: '日々の暮らしをサポート\nHelium' }).id, 'helium')
+  assert.equal(modelOf({ modeId: 'x', text: 'check_small\nコードと複雑な作業\nCarbon', checked: true }).id, 'carbon')
+  assert.equal(modelOf({ text: '詳細な分析\nNeon\nNew' }).id, 'neon')
+  const a = await pickerPage({ live: true, newDom: true, noSegment: true })
+  assert.deepEqual(await a.page.listModels(), [{ id: 'helium', label: 'Helium', efforts: [] }, { id: 'neon', label: 'Neon', efforts: [] }, { id: 'carbon', label: 'Carbon', efforts: [] }])
+  await a.page.configure({ model: '4-neon' }); assert.equal(a.st.selected, '797f3d0293f288ad'); assert.equal(a.st.open, false)
+  await a.page.configure({ model: 'carbon' }); assert.equal(a.st.selected, '95a4c0abcba24364')
+})
 test('gw56: an unknown model or an effort Task mode does not offer warns, closes the menu, changes nothing and does not throw', async () => {
   const a = await pickerPage()
   await a.page.configure({ model: '4-argon' })
