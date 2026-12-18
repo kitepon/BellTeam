@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T23:23:24Z",
-  "expiresAt": "2026-12-25T23:23:24Z",
+  "publishedAt": "2026-12-18T23:58:07Z",
+  "expiresAt": "2026-12-25T23:58:07Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "c507ccca67d98d909462b7c9ea2f65212a313835",
-      "versionId": "sha256:dbab9fb6c89cafbaa9733e825d369330bd997a845b69d7074de33529130f443b",
+      "sourceCommit": "d20684c670b5eaf6db3b9275a9fbca229894d37d",
+      "versionId": "sha256:c2e5cafb000a9e272dada1388858ea6f24f0eef1898f4bd1a3ca3b55abaf9b06",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dbab9fb6c89cafbaa9733e825d369330bd997a845b69d7074de33529130f443b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c2e5cafb000a9e272dada1388858ea6f24f0eef1898f4bd1a3ca3b55abaf9b06"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Google への自動サインインが、1Password の「ワンタイムパスワード」欄に入れた認証コードの種からでも通るようになります。"
+        "Gemini のログインが失敗し続けても、オーナーのログイン画面を開き直すのは 60 秒に 1 回までになります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "c507ccca67d98d909462b7c9ea2f65212a313835",
-      "versionId": "sha256:dbab9fb6c89cafbaa9733e825d369330bd997a845b69d7074de33529130f443b",
+      "sourceCommit": "d20684c670b5eaf6db3b9275a9fbca229894d37d",
+      "versionId": "sha256:c2e5cafb000a9e272dada1388858ea6f24f0eef1898f4bd1a3ca3b55abaf9b06",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dbab9fb6c89cafbaa9733e825d369330bd997a845b69d7074de33529130f443b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c2e5cafb000a9e272dada1388858ea6f24f0eef1898f4bd1a3ca3b55abaf9b06"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Google への自動サインインが、1Password の「ワンタイムパスワード」欄に入れた認証コードの種からでも通るようになります。"
+        "Gemini のログインが失敗し続けても、オーナーのログイン画面を開き直すのは 60 秒に 1 回までになります。"
       ]
     },
     {
