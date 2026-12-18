@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T02:27:28Z",
-  "expiresAt": "2026-12-25T02:27:28Z",
+  "publishedAt": "2026-12-18T03:05:37Z",
+  "expiresAt": "2026-12-25T03:05:37Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "13bef5eb7756d25e5d0e72de220deeac9c7b88d3",
-      "versionId": "sha256:efed15d43a4de35b04077daa467909487c2c8b6ef363086b56204e60893b5af9",
+      "sourceCommit": "611c4b226e56890ae3d0f572743e8288b1bb52ba",
+      "versionId": "sha256:622fd812b8bdf6ba7628022ea86aa5c2cb812ef152b1fee88be8aca5eeb727c2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efed15d43a4de35b04077daa467909487c2c8b6ef363086b56204e60893b5af9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:622fd812b8bdf6ba7628022ea86aa5c2cb812ef152b1fee88be8aca5eeb727c2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Google の自動ログインが、画面遷移の途中の読み取りで失敗せず、タブを前面に出し、失敗した段階を固定の語で記録するようにします。"
+        "Google の自動ログインが、送信直後のページ遷移を待ってから読み、入力が不正な欄を早く見切るようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "13bef5eb7756d25e5d0e72de220deeac9c7b88d3",
-      "versionId": "sha256:efed15d43a4de35b04077daa467909487c2c8b6ef363086b56204e60893b5af9",
+      "sourceCommit": "611c4b226e56890ae3d0f572743e8288b1bb52ba",
+      "versionId": "sha256:622fd812b8bdf6ba7628022ea86aa5c2cb812ef152b1fee88be8aca5eeb727c2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efed15d43a4de35b04077daa467909487c2c8b6ef363086b56204e60893b5af9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:622fd812b8bdf6ba7628022ea86aa5c2cb812ef152b1fee88be8aca5eeb727c2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Google の自動ログインが、画面遷移の途中の読み取りで失敗せず、タブを前面に出し、失敗した段階を固定の語で記録するようにします。"
+        "Google の自動ログインが、送信直後のページ遷移を待ってから読み、入力が不正な欄を早く見切るようにします。"
       ]
     },
     {
