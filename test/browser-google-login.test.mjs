@@ -27,7 +27,9 @@ function fakeCdp(pages, { focusOk = () => true } = {}) {
         log.expressions.push(params.expression)
         if (params.expression.includes('e.focus()')) return { result: { value: focusOk(current()) } }
         if (params.expression.includes('.click()')) { i = Math.min(i + 1, pages.length - 1); return { result: { value: true } } }
-        return { result: { value: current() } }
+        const v = current()
+        if (v instanceof Error) throw v // a destroyed execution context mid-navigation
+        return { result: { value: v } }
       }
       if (method === 'Page.navigate') { log.navigated.push(params.url); i = Math.min(i + 1, pages.length - 1); return {} }
       throw new Error('unexpected ' + method)
@@ -202,6 +204,25 @@ test('a /challenge/pwd or /totp that is still loading or rendering is waited out
   assert.deepEqual(never.result, { ok: false, reason: 'failed' })
   const captcha = await run([EMAIL, [page({ href: PWD_URL, captcha: true, ready: false })]]) // a visible CAPTCHA still stops at once
   assert.equal(captcha.result.reason, 'captcha_or_human_required')
+})
+
+test('reads that throw or return nothing during the navigation to /challenge/pwd are polled past; the tab is brought to front before typing', async () => {
+  const gone = new Error('Execution context was destroyed')
+  const r = await run([EMAIL, [gone, undefined, gone, PASSWORD], DONE])
+  assert.deepEqual(r.result, { ok: true, reason: 'logged_in' })
+  assert.deepEqual(r.cdp.log.typed, [SECRET.username, SECRET.password])
+  assert.ok(r.cdp.log.methods.includes('Page.bringToFront'))
+  const first = await run([[gone, EMAIL], PASSWORD, DONE]) // the very first read fails too
+  assert.equal(first.result.reason, 'logged_in')
+  noLeak(r)
+})
+
+test('a failure reports a fixed stage name (no URL, text or value) through onFail', async () => {
+  const stages = []
+  const cdp = fakeCdp([EMAIL, [new Error('boom ' + SECRET.password)]])
+  const login = createGoogleLogin({ googleAutoLogin: async () => ({ ok: true, ...SECRET }), sleep: async () => {}, settleMs: 1000, pollMs: 250, onFail: s => stages.push(s) })
+  assert.deepEqual(await login({ cdp }), { ok: false, reason: 'failed' })
+  assert.deepEqual(stages, ['settle'])
 })
 
 test('defect 3: account chooser picks the Owner row (matched in Node), another account only once', async () => {

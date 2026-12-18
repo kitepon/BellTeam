@@ -29,7 +29,7 @@ export function createBrowserService({
   const sessions = new Map() // sessionId -> session
   let reaperTimer = null
   const secretTargets = new Set() // tabs while credentials are typed: no DOM capture, screenshot or snapshot of them
-  const googleLogin = createGoogleLogin({ googleAutoLogin })
+  const googleLogin = createGoogleLogin({ googleAutoLogin, onFail: stage => console.warn('[browser] google auto-login stage:', stage) })
   const noSecretCapture = targetId => {
     if (secretTargets.has(targetId)) throw browserError('BROWSER_TARGET_SECRET_ENTRY', 409, 'Credentials are being entered in this tab')
   }

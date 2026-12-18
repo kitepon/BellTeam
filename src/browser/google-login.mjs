@@ -44,10 +44,16 @@ const signInTarget = state => { // only a Google sign-in URL, else the generic o
   return `${ORIGIN}/ServiceLogin?continue=${encodeURIComponent(state.href)}`
 }
 
-export function createGoogleLogin({ googleAutoLogin = null, sleep = ms => new Promise(r => setTimeout(r, ms)), settleMs = 15_000, pollMs = 250 } = {}) {
+export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep = ms => new Promise(r => setTimeout(r, ms)), settleMs = 15_000, pollMs = 250 } = {}) {
   return async function ensureGoogleLogin({ cdp }) {
+    let stage = 'start' // fixed names only: the one place that says where a failure happened
+    const res = await attempt()
+    if (!res.ok) onFail?.(stage)
+    return res
+    async function attempt() {
     const evaluate = async expression => (await cdp.send('Runtime.evaluate', { expression, returnByValue: true }))?.result?.value
-    const read = () => evaluate(STATE_EXPR)
+    // A full-page navigation destroys the old execution context: a throw or an empty value there is "not readable yet", never a failure.
+    const read = async () => { try { const s = await evaluate(STATE_EXPR); return s && typeof s.href === 'string' ? s : null } catch { return null } }
     const signature = s => JSON.stringify([s.href, s.email, s.password, s.totp, s.captcha, s.options, s.chooser, s.anotherWay])
     const onOrigin = s => new URL(s.href).origin === ORIGIN
     const classify = s => {
@@ -67,18 +73,22 @@ export function createGoogleLogin({ googleAutoLogin = null, sleep = ms => new Pr
       for (let i = 0; i < Math.max(1, Math.ceil(settleMs / pollMs)); i++) {
         await sleep(pollMs)
         const s = await read()
-        if ((before === null || signature(s) !== before) && classify(s) !== 'transient') return s
+        if (s && (before === null || signature(s) !== before) && classify(s) !== 'transient') return s
       }
       return null
     }
     const type = async (field, text) => {
+      stage = 'type'
+      await cdp.send('Page.bringToFront').catch(() => {})
       if (!await evaluate(focusExpr(field))) return false
       await cdp.send('Input.insertText', { text })
       for (const t of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type: t, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...(t === 'keyDown' ? { text: '\r' } : {}) })
       return true
     }
     try {
+      stage = 'read'
       let state = await read()
+      if (!state) { stage = 'settle'; state = await settle(null); if (!state) return fail('failed') }
       let url = new URL(state.href)
       let typed = false
       if (url.origin !== ORIGIN) {
@@ -86,6 +96,7 @@ export function createGoogleLogin({ googleAutoLogin = null, sleep = ms => new Pr
         if (!state.signInHref) return { ok: true, reason: 'already_signed_in' } // a Google page that offers no sign-in is signed in
         const before = signature(state)
         await cdp.send('Page.navigate', { url: signInTarget(state) })
+        stage = 'settle'
         state = await settle(before)
         if (!state) return fail('failed')
       } else if (classify(state) === 'transient') {
@@ -105,6 +116,7 @@ export function createGoogleLogin({ googleAutoLogin = null, sleep = ms => new Pr
         if (!creds?.ok) return fail('credentials_unavailable')
         const once = key => !done.has(key) && done.add(key)
         const before = signature(state)
+        stage = 'step_' + kind
 
         if (kind === 'field') {
           const field = state.password ? 'password' : state.totp ? 'totp' : 'email'
@@ -125,10 +137,12 @@ export function createGoogleLogin({ googleAutoLogin = null, sleep = ms => new Pr
           if (!state.options.includes(want)) return fail('captcha_or_human_required')
           if (!once('select' + want) || !await evaluate(clickOption(want))) return fail('failed')
         }
+        stage = 'settle'
         state = await settle(before)
         if (!state) return fail('failed')
       }
       return fail('failed')
     } catch { return fail('failed') } // an error message could echo a value: report the reason only
+    }
   }
 }
