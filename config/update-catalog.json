@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T22:56:26Z",
-  "expiresAt": "2026-12-25T22:56:26Z",
+  "publishedAt": "2026-12-18T23:23:24Z",
+  "expiresAt": "2026-12-25T23:23:24Z",
   "releases": [
     {
       "componentId": "usage",
@@ -889,8 +889,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97",
-      "versionId": "c6a88ad1355836deb85a1260ad05c2d67aa6c91d958f84580f7aa79ebea09d59",
+      "sourceCommit": "6178b3a77526a9f3f6338c573bb7d845e664de85",
+      "versionId": "a9d8fc4549a9d2682c3ac38e849e35375363a64ebc1b6552ef43b69d09dc08dc",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -898,16 +898,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T002314Z/auth-mediation-5d1c9d41c52cdacb0c588c016bf927e4526c2d97-linux-amd64.tar.gz",
-          "bytes": 3757754,
-          "sha256": "c6a88ad1355836deb85a1260ad05c2d67aa6c91d958f84580f7aa79ebea09d59"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T232303Z/auth-mediation-6178b3a77526a9f3f6338c573bb7d845e664de85-linux-amd64.tar.gz",
+          "bytes": 3758200,
+          "sha256": "a9d8fc4549a9d2682c3ac38e849e35375363a64ebc1b6552ef43b69d09dc08dc"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T002314Z/auth-mediation-5d1c9d41c52cdacb0c588c016bf927e4526c2d97-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11110,
-          "sha256": "826f508be1e1c1a8fb94fe2254a7f3aad939f2024c9a3153dc41419e3a98a729"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T232303Z/auth-mediation-6178b3a77526a9f3f6338c573bb7d845e664de85-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10984,
+          "sha256": "fa362004e0325f542092d839a199ee56aaeb4dec19ece55063b436f194f0fdbc"
         },
-        "signerCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97"
+        "signerCommit": "6178b3a77526a9f3f6338c573bb7d845e664de85"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -919,13 +919,13 @@
         }
       },
       "changes": [
-        "内蔵ブラウザの Google 自動ログインのために、親だけが呼べる browserLogin.acquire を加えます。"
+        "Google への自動サインインが、1Password の「ワンタイムパスワード」欄に入れた認証コードの種からでも通るようになります。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97",
-      "versionId": "92648d1b089e886ead03d9c85359cf140a569f3b1868c9bd350ebb17118fdca8",
+      "sourceCommit": "6178b3a77526a9f3f6338c573bb7d845e664de85",
+      "versionId": "d7c7d3e4133a67bc3ccb2db938c48008385c3e76e4866af05785532ed10b3936",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -933,16 +933,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T002314Z/auth-mediation-5d1c9d41c52cdacb0c588c016bf927e4526c2d97-linux-arm64.tar.gz",
-          "bytes": 3757753,
-          "sha256": "92648d1b089e886ead03d9c85359cf140a569f3b1868c9bd350ebb17118fdca8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T232303Z/auth-mediation-6178b3a77526a9f3f6338c573bb7d845e664de85-linux-arm64.tar.gz",
+          "bytes": 3758201,
+          "sha256": "d7c7d3e4133a67bc3ccb2db938c48008385c3e76e4866af05785532ed10b3936"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T002314Z/auth-mediation-5d1c9d41c52cdacb0c588c016bf927e4526c2d97-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11118,
-          "sha256": "43e81f39ddd79490b1a3753741eea3b6430a776b362e5cf3da796501e4e9a010"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T232303Z/auth-mediation-6178b3a77526a9f3f6338c573bb7d845e664de85-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10839,
+          "sha256": "032354e511e0d95a069d38e077b1dbf27d51fe18d944a58a6b41ca88d8a6d35b"
         },
-        "signerCommit": "5d1c9d41c52cdacb0c588c016bf927e4526c2d97"
+        "signerCommit": "6178b3a77526a9f3f6338c573bb7d845e664de85"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -954,7 +954,7 @@
         }
       },
       "changes": [
-        "内蔵ブラウザの Google 自動ログインのために、親だけが呼べる browserLogin.acquire を加えます。"
+        "Google への自動サインインが、1Password の「ワンタイムパスワード」欄に入れた認証コードの種からでも通るようになります。"
       ]
     }
   ],
