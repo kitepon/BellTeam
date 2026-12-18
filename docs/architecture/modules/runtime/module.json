@@ -148,6 +148,7 @@
     "scripts/install-notifications-release.py",
     "src/container-update-client.mjs",
     "scripts/container-update-host.py",
+    "scripts/browser-sidecar-service.json",
     "scripts/body-preflight.mjs",
     "scripts/module-update-service.py",
     "scripts/module-update-compose.mjs",
