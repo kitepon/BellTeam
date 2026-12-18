@@ -4,8 +4,10 @@ import { browserError } from './settings.mjs'
 
 export const GEMINI_URL = 'https://gemini.google.com/app'
 
-export function createGeminiTab({ browser, developerAccessAllowed, seatExists = () => true, reconcileMs = 60_000 }) {
-  const tabs = new Map() // botId -> { targetId, driver, cdp, unwatch }
+export function createGeminiTab({ browser, developerAccessAllowed, seatExists = () => true, reconcileMs = 60_000, idleMs = 600_000, now = () => Date.now() }) {
+  const tabs = new Map() // botId -> { targetId, driver, cdp, unwatch, handoff }
+  const lastUsed = new Map() // botId -> ms of the last acquire or CDP call through the tab handle
+  const stopping = new Map() // botId -> Promise: a stop in flight; acquire waits for it, then starts the slot again
 
   const slotFree = botId => browser.releaseGeminiSlot?.(botId)?.catch?.(() => {})
   const forget = botId => {
@@ -22,7 +24,18 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
     await tab.driver.closeTab(tab.targetId).catch(() => {})
   }
   // Seats deleted while their tab was open: nothing calls release for them.
-  const reconcile = async () => { for (const botId of [...tabs.keys()]) if (!seatExists(botId)) { await discard(botId); await slotFree(botId) } }
+  // Tab closed first, then the seat's Xvfb + Chromium stop; the profile dir stays on disk, so the Google login survives and the next acquire starts the slot again.
+  const stop = async botId => {
+    const p = (async () => { await discard(botId); await slotFree(botId); lastUsed.delete(botId) })()
+    stopping.set(botId, p)
+    try { await p } finally { stopping.delete(botId) }
+  }
+  // Seats deleted while their tab was open, and seats with no turn for idleMs (never while the Owner is handling a login in that tab).
+  const reconcile = async () => {
+    for (const [botId, tab] of [...tabs]) {
+      if (!seatExists(botId) || (!tab.handoff && now() - (lastUsed.get(botId) ?? 0) >= idleMs)) await stop(botId)
+    }
+  }
   let timer = null
   const check = botId => {
     if (developerAccessAllowed !== true) throw browserError('GEMINI_TAB_UNAVAILABLE', 403, 'Gemini Web seat tabs are available only in developer environments')
@@ -32,6 +45,8 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
   return {
     async acquire({ botId }) {
       check(botId)
+      await stopping.get(botId)
+      lastUsed.set(botId, now())
       const driver = await browser.geminiProfileDriver(botId)
       timer ??= setInterval(() => { void reconcile().catch(() => {}) }, reconcileMs).unref()
       await reconcile()
@@ -44,7 +59,9 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
         await discard(botId)
       }
       const created = await driver.createTab(GEMINI_URL)
-      const entry = { targetId: created.targetId, driver, cdp: await driver.cdpForTarget(created.targetId), unwatch: null }
+      const raw = await driver.cdpForTarget(created.targetId)
+      const cdp = { ...raw, send: (...args) => { lastUsed.set(botId, now()); return raw.send(...args) } }
+      const entry = { targetId: created.targetId, driver, cdp, unwatch: null, handoff: false }
       entry.unwatch = driver.onTargetEvent(event => {
         const gone = event.type === 'closed' || (event.type === 'destroyed' && event.targetId === entry.targetId)
         if (gone && tabs.get(botId) === entry) forget(botId)
@@ -55,8 +72,7 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
 
     async release({ botId }) {
       check(botId)
-      await discard(botId)
-      await slotFree(botId)
+      await stop(botId)
       return { ok: true }
     },
 
@@ -75,6 +91,7 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
       check(botId)
       const tab = tabs.get(botId)
       if (!tab) throw browserError('GEMINI_TAB_GONE', 409, 'No Gemini tab for this seat: acquire again')
+      tab.handoff = true // the Owner is in this tab: no idle stop until it closes
       await browser.adoptOwnerSession({ targetId: tab.targetId, url: GEMINI_URL, reason, botId })
       return { ok: true }
     },

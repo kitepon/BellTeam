@@ -128,7 +128,7 @@ test('gemini-tab passes its own tab to the engine, and reports unavailable witho
   await assert.rejects(tab.ensureGoogleLogin({ botId: 'bot-a' }), { code: 'GEMINI_TAB_GONE' })
   await tab.acquire({ botId: 'bot-a' })
   assert.deepEqual(await tab.ensureGoogleLogin({ botId: 'bot-a' }), { ok: true, reason: 'logged_in' })
-  assert.equal(seen[0].targetId, 't1'); assert.equal(seen[0].cdp, cdp)
+  assert.equal(seen[0].targetId, 't1'); assert.equal(typeof seen[0].cdp.send, 'function') // the tab handle wraps the driver's cdp: login calls count as activity for the idle stop
   const bare = mk(undefined)
   await bare.acquire({ botId: 'bot-a' })
   assert.equal((await bare.ensureGoogleLogin({ botId: 'bot-a' })).reason, 'credentials_unavailable')
