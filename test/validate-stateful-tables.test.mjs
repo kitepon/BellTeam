@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { evaluateDiff, extractTestTitles, globToRegExp, validateStateful, validateTable } from '../scripts/validate-stateful-tables.mjs'
+import { evaluateDiff, extractTestTitles, globToRegExp, scanFixtureText, validateStateful, validateTable } from '../scripts/validate-stateful-tables.mjs'
 
 const HEAD = '| Row ID | State | Event | Next State | Exit/Abort | Test ID |\n| --- | --- | --- | --- | --- | --- |\n'
 const table = (...rows) => ['intro', '<!-- stateful-table:start -->', HEAD + rows.join('\n'), '<!-- stateful-table:end -->', ''].join('\n')
@@ -41,12 +41,38 @@ test('stateful: a non-terminal state needs a bounded abort/stop/timeout/failure 
   // an abort word without a bounded exit does not count
   assert.match(check(table('| a | Sending | timeout | Waiting | - | t-send |')).join('\n'), /state Sending has no abort/u)
   // a named error code counts as bounded; terminal states need nothing
-  assert.deepEqual(check(table('| a | Sending | timeout | Waiting | GW_TIMEOUT | t-send |', '| b | Idle | go | Sending | - | t-stop |')), [])
+  assert.deepEqual(check(table('| a | Sending | timeout | Waiting | GW_TIMEOUT | t-send |', '| w | Waiting | stop signal | Stopped | - | t-send |', '| b | Idle | go | Sending | - | t-stop |')), [])
 })
 
 test('stateful: every Test ID must appear in a test()/it() title; - is rejected', () => {
   assert.match(check(table(...GOOD), ['t-send: sends']).join('\n'), /Test ID t-stop is in no test/u)
   assert.match(check(table(GOOD[0].replace('t-send', '-'), GOOD[1])).join('\n'), /row send-ok has no Test ID/u)
+})
+
+test('stateful: a Test ID matches on token boundaries, not as a substring', () => {
+  const one = table('| a | Sending | stop signal | Stopped | GW_STOP | t-send |')
+  assert.deepEqual(check(one, ['x t-send y']), [])
+  assert.match(check(one, ['t-send-2 longer id']).join('\n'), /Test ID t-send is in no test/u)
+  assert.match(check(one, ['not-t-send']).join('\n'), /Test ID t-send is in no test/u)
+  assert.match(check(one, ['t-sendx']).join('\n'), /Test ID t-send is in no test/u)
+})
+
+test('stateful: a non-terminal Next State must be a State of the table; module terminals extend the closed graph', () => {
+  const open = table('| a | Sending | stop signal | Stopped | GW_STOP | t-send |', '| b | Sending | reply | Reading | - | t-send |')
+  assert.match(check(open).join('\n'), /Next State Reading is neither a terminal/u)
+  const closed = table('| a | Sending | stop signal | Stopped | GW_STOP | t-send |', '| b | Sending | reply | Reading | - | t-send |', '| c | Reading | timeout | Stopped | GW_TIMEOUT | t-send |')
+  assert.deepEqual(check(closed), [])
+  const custom = table('| a | Waiting | stop signal | Resolved | - | t-send |')
+  assert.match(check(custom).join('\n'), /Next State Resolved is neither a terminal/u)
+  assert.deepEqual(validateTable({ module: 'm', markdown: custom, testTitles: titles, terminals: ['Resolved'] }), [])
+})
+
+test('stateful: fixtures reject real emails, chat ids and query secrets, and allow @example.test', () => {
+  assert.deepEqual(scanFixtureText('{"data-identifier":"user@example.test","href":"https://accounts.example.test/signin"}'), [])
+  assert.match(scanFixtureText('someone@gmail.com').join('\n'), /email someone@gmail.com/u)
+  assert.match(scanFixtureText('https://gemini.google.com/app/4c2fe8a968d50040').join('\n'), /chat id path/u)
+  assert.match(scanFixtureText('https://x.example.test/a?token=abcdef123456').join('\n'), /query secret/u)
+  assert.deepEqual(scanFixtureText('https://x.example.test/a?page=2&mode=dark'), [])
 })
 
 test('stateful: test titles are read from test() and it() calls only', () => {
@@ -68,38 +94,53 @@ test('stateful: validateStateful reads module.json, table file and declared test
     await mkdir(join(root, 'test'), { recursive: true })
     await writeFile(join(root, 'docs/architecture/modules/m/README.md'), table(...GOOD))
     await writeFile(join(root, 'test/m.test.mjs'), "test('t-send ok', () => {})\ntest('t-stop ok', () => {})\n")
-    const manifests = { m: { stateful: { tests: ['test/m*.test.mjs'] } }, other: {} }
+    const manifests = { m: { stateful: { watch: ['src/m/'], tests: ['test/m*.test.mjs'] } }, other: {} }
     assert.deepEqual(await validateStateful(root, { manifests, trackedFiles: ['test/m.test.mjs'] }), [])
     assert.match((await validateStateful(root, { manifests, trackedFiles: [] })).join('\n'), /matches no tracked file/u)
-    assert.match((await validateStateful(root, { manifests: { z: { stateful: {} } }, trackedFiles: [] })).join('\n'), /table file .* is missing/u)
+    assert.match((await validateStateful(root, { manifests: { z: { stateful: { watch: ['src/z/'] } } }, trackedFiles: [] })).join('\n'), /table file .* is missing/u)
+    assert.match((await validateStateful(root, { manifests: { m: { stateful: { tests: [] } } }, trackedFiles: [] })).join('\n'), /stateful\.watch must be a non-empty list/u)
+    assert.match((await validateStateful(root, { manifests: { m: { stateful: { watch: ['src/m/'], terminals: [] } } }, trackedFiles: [] })).join('\n'), /stateful\.terminals must be a non-empty list/u)
+    await mkdir(join(root, 'test/fixtures'), { recursive: true })
+    await writeFile(join(root, 'test/fixtures/leak.html'), '<a href="https://gemini.google.com/app/4c2fe8a968d50040">x</a>')
+    assert.match((await validateStateful(root, { manifests, trackedFiles: ['test/m.test.mjs', 'test/fixtures/leak.html'] })).join('\n'), /fixtures: test\/fixtures\/leak\.html holds chat id path/u)
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
 const manifests = {
-  gw: { title: 'g', owner: 'o', source: ['src/gw'], stateful: { tests: ['test/gw*.test.mjs'] } },
-  other: { title: 'o', owner: 'o', source: ['src/other'] },
+  gw: { title: 'g', owner: 'o', source: ['src/gw', 'Dockerfile'], stateful: { watch: ['src/gw/'], tests: ['test/gw*.test.mjs'] } },
+  other: { title: 'o', owner: 'o', source: ['src/other'], stateful: { watch: ['src/other/'], tests: ['test/other*.test.mjs'] } },
 }
 const evaluate = ({ changedFiles, base = table(...GOOD), head = base, prBody = '' }) =>
   evaluateDiff({ manifests, changedFiles, readBase: () => base, readHead: () => head, prBody })
 
-test('stateful gate: no source change in a stateful module, or only docs/tests/other modules, passes', () => {
-  assert.deepEqual(evaluate({ changedFiles: ['src/other/a.mjs', 'docs/architecture/modules/gw/README.md', 'test/gw.test.mjs'] }), [])
+test('stateful gate: no watched change in a stateful module, or only docs/tests/packaging/other modules, passes', () => {
+  assert.deepEqual(evaluate({ changedFiles: ['src/other-unrelated/a.mjs', 'Dockerfile', 'docs/architecture/modules/gw/README.md', 'test/gw.test.mjs'] }), [])
 })
 
 test('stateful gate: a changed table block passes without a PR body line', () => {
   assert.deepEqual(evaluate({ changedFiles: ['src/gw/a.mjs'], head: table(GOOD[0], GOOD[1], '| new | Sending | e | Idle | - | t-send |') }), [])
 })
 
-test('stateful gate: source change without table change or Stateful-Contract-Rows fails naming the module', () => {
+test('stateful gate: a watched change without table change or claim fails naming the module and printing the hint', () => {
   const errors = evaluate({ changedFiles: ['src/gw/a.mjs'] })
   assert.equal(errors.length, 1)
-  assert.match(errors[0], /^gw: source src\/gw\/a\.mjs changed without a change inside the stateful-table block/u)
+  assert.match(errors[0], /^gw: src\/gw\/a\.mjs changed without a change inside the stateful-table block/u)
+  assert.match(errors[0], /Stateful-Contract-Rows: gw\/send-ok$/u)
 })
 
-test('stateful gate: Stateful-Contract-Rows needs an existing row and a changed test file', () => {
-  const body = 'fix\nStateful-Contract-Rows: send-ok, send-stop\n'
+test('stateful gate: module-qualified Stateful-Contract-Rows need an existing row and a changed test file', () => {
+  const body = 'fix\nStateful-Contract-Rows: gw/send-ok, gw/send-stop\n'
   assert.deepEqual(evaluate({ changedFiles: ['src/gw/a.mjs', 'test/gw-page.test.mjs'], prBody: body }), [])
   assert.match(evaluate({ changedFiles: ['src/gw/a.mjs'], prBody: body }).join('\n'), /no file matching its declared tests/u)
-  assert.match(evaluate({ changedFiles: ['src/gw/a.mjs', 'test/gw-page.test.mjs'], prBody: 'Stateful-Contract-Rows: nope' }).join('\n'), /changed without a change inside/u)
-  assert.match(evaluate({ changedFiles: ['src/gw/a.mjs', 'test/gw-page.test.mjs'], prBody: body + 'Stateful-Contract-Rows: ghost' }).join('\n'), /ghost, which is no Row ID/u)
+  // an unqualified or unknown entry is rejected
+  assert.match(evaluate({ changedFiles: ['src/gw/a.mjs', 'test/gw-page.test.mjs'], prBody: 'Stateful-Contract-Rows: send-ok' }).join('\n'), /entry send-ok must be <module>\/<row-id>/u)
+  assert.match(evaluate({ changedFiles: ['src/gw/a.mjs', 'test/gw-page.test.mjs'], prBody: body + 'Stateful-Contract-Rows: gw/ghost' }).join('\n'), /entry gw\/ghost must be/u)
+  assert.match(evaluate({ changedFiles: ['src/gw/a.mjs', 'test/gw-page.test.mjs'], prBody: 'Stateful-Contract-Rows: other/send-ok' }).join('\n'), /gw: src\/gw\/a\.mjs changed without/u)
+})
+
+test('stateful gate: two modules changed in one PR are claimed independently by module-qualified rows', () => {
+  const body = 'Stateful-Contract-Rows: gw/send-ok, other/send-ok'
+  const changed = ['src/gw/a.mjs', 'src/other/b.mjs', 'test/gw-page.test.mjs', 'test/other-page.test.mjs']
+  assert.deepEqual(evaluate({ changedFiles: changed, prBody: body }), [])
+  assert.match(evaluate({ changedFiles: changed, prBody: 'Stateful-Contract-Rows: gw/send-ok' }).join('\n'), /^other: src\/other\/b\.mjs changed without/u)
 })
