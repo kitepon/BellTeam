@@ -313,6 +313,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'reply timeout ' + trace())
     },
     useSignal(s) { signal = s },
+    ping: () => raw('1').catch(() => {}), // activity for the seat's browser slot (gw57); raw: also after the stop signal
     consentPresses: () => pressed,
     async stop() { await raw(`document.querySelector(${q(SEL.stop)})?.click()`) }, // raw: it must also work after the stop signal fired
   }

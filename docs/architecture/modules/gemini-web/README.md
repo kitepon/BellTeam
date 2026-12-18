@@ -28,7 +28,7 @@ Antigravity や Claude のレート枠とは別プールの **`gemini.google.com
 
 ### 分離の範囲（G6）
 
-ツール呼び出しは席ごとの名義で分かれる。一方、全 Gemini 席のチャットは **同じ Chromium `owner` プロファイルと同じ Google アカウント** にある。Gemini 席のタブは `browser-gemini-tab` が自前の表で持ち、Bot 向けのセッション表には入れない（[browser の契約](../browser/README.md)）。これは分離の保証ではない。既存の `browser_open`（`profileMode: owner`、`src/browser/mcp.mjs:12,77`）は、どの Bot にも `owner` プロファイルの新しいセッションを開かせ、チャット URL へ移動させられる。この既存の境界は変えない。席どうしのチャット履歴は共有される前提で運用する。
+ツール呼び出しは席ごとの名義で分かれる。一方、Gemini 席のタブは、席ごとの Xvfb + Chromium スロット（`gemini-<botId>`、Google ログインのプロファイルはディスクに残る）にある（PR #4475）。席は 10 分間 CDP 呼び出しが無いと止められ、次の `acquire` で `/app` から起動し直される。毎回のターンの最初に、保存したチャット URL を開き直すので、同じチャットが続く。道具が長く走る間は 60 秒ごとに `ping` して、スロットが止まらないようにする（gw57）。Gemini 席のタブは `browser-gemini-tab` が自前の表で持ち、Bot 向けのセッション表には入れない（[browser の契約](../browser/README.md)）。これは分離の保証ではない。既存の `browser_open`（`profileMode: owner`、`src/browser/mcp.mjs:12,77`）は、どの Bot にも `owner` プロファイルの新しいセッションを開かせ、チャット URL へ移動させられる。この既存の境界は変えない。席どうしのチャット履歴は共有される前提で運用する。
 
 ## 2. 機能図（Function Diagram）
 
@@ -58,7 +58,7 @@ flowchart LR
   end
 
   subgraph SIDECAR["bellteam-browser サイドカー（無変更）"]
-    CHR["Chromium owner プロファイル"]
+    CHR["席ごとの Chromium スロット（プロファイルはディスクに残る）"]
   end
 
   GWEB["gemini.google.com"]
