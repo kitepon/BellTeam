@@ -1059,6 +1059,22 @@ test('gw60: the live picker without version numbers lists Helium/Neon/Carbon (Au
   await a.page.configure({ model: '4-neon' }); assert.equal(a.st.selected, '797f3d0293f288ad'); assert.equal(a.st.open, false)
   await a.page.configure({ model: 'carbon' }); assert.equal(a.st.selected, '95a4c0abcba24364')
 })
+test('gw61: a seat in login_required reports ready again after the retry window, so the next delivery reaches run and retries auto-login; inside the window it stays refused (gw61-login-retry)', async () => {
+  let clock = 1000, tries = 0, ok = false, signedIn = false; const warn = console.warn; console.warn = () => {}
+  try {
+    const port = createGeminiWebSeatPort({ driver: { run: async () => (signedIn ? { state: 'done', text: 'hi' } : { state: 'awaiting_login' }), stop: async () => {} }, instructions: async () => '', now: () => clock,
+      ensureGoogleLogin: async () => { tries++; signedIn = ok; return { ok, reason: 'totp_required' } } })
+    await assert.rejects(port.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    assert.equal(port.ready('b').state, 'login_required'); assert.equal(tries, 1)
+    clock += 59_000; assert.equal(port.ready('b').state, 'login_required', 'inside the window the delivery is still refused')
+    clock += 2_000; assert.equal(port.ready('b').state, 'ready', 'the window passed: the delivery may reach run')
+    ok = true; assert.deepEqual(await port.run({ botId: 'b', text: 'x' }), { text: 'hi' }); assert.equal(tries, 2)
+    assert.equal(port.ready('b').state, 'ready'); assert.equal(port.ready('other').state, 'ready')
+    const bare = createGeminiWebSeatPort({ driver: { run: async () => ({ state: 'awaiting_login' }), stop: async () => {} }, instructions: async () => '', now: () => clock })
+    await assert.rejects(bare.run({ botId: 'c', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' }); clock += 999_999
+    assert.equal(bare.ready('c').state, 'login_required', 'without auto-login only the Owner login clears it')
+  } finally { console.warn = warn }
+})
 test('gw56: an unknown model or an effort Task mode does not offer warns, closes the menu, changes nothing and does not throw', async () => {
   const a = await pickerPage()
   await a.page.configure({ model: '4-argon' })
