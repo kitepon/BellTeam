@@ -10,7 +10,7 @@ export const MAX_PASTE_CHARS = 15_000 // shortcut: guessed composer paste limit 
 export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
 // Gemini Web ends a turn after a cap of tool calls (measured 2026-12-18: 11 on 4-neon, 22 on 4-carbon) and the page shows nothing; only the seat's call count can hint at it.
 // shortcut: the threshold is the smallest measured cap, and the count is a lower bound (aggregator calls that bypass seat-mcp and Google search are not counted); re-measure per model and replace.
-export const CAP_SUSPECT_CALLS = 10, MAX_CAP_FOLLOWUPS = 4
+export const CAP_SUSPECT_CALLS = 10
 export const CAP_CONTINUE = 'If your task is not finished, continue it from where you stopped. If it is finished, say so in one line.'
 const MODELS_DEADLINE_MS = 30_000
 const MODELS_TAB = 'gemini-web-models' // the one reserved tab listModels reads the picker in; never a Bot's chat tab
@@ -90,8 +90,8 @@ export function createDriver({ acquire, store, hubFor, callCount = null, log = c
           if (!calls.length && !invalid) {
             if (bare && !repaired) { repaired = true; prompt = REPAIR_HINT; sendImages = []; continue }
             const used = callCount ? callCount(botId) - callsBefore : 0
-            // A turn that used >= CAP_SUSPECT_CALLS calls may have been cut by Gemini's per-turn cap: continue in the same chat, at most MAX_CAP_FOLLOWUPS times, until a round stays below it (README gw-wait-capped).
-            if (!pseudoMcp && callCount && !stop.stopped && used >= CAP_SUSPECT_CALLS && followUps < MAX_CAP_FOLLOWUPS) { followUps++; held = reply; prompt = CAP_CONTINUE; sendImages = []; continue }
+            // A turn that used >= CAP_SUSPECT_CALLS calls may have been cut by Gemini's per-turn cap: continue in the same chat until a round stays below it (no count limit: stopping while work may be unfinished is a give-up guard) (README gw-wait-capped).
+            if (!pseudoMcp && callCount && !stop.stopped && used >= CAP_SUSPECT_CALLS) { followUps++; held = reply; prompt = CAP_CONTINUE; sendImages = []; continue }
             if (held !== null && used === 0) reply = held // the follow-up only answered 'finished': the delivered text is the last substantive reply
             log('[gemini-web] turn end', JSON.stringify({ botId, replyLen: reply.length, trimmedLen: reply.trim().length, calls: used, followUps, consentPresses: (page.consentPresses?.() ?? 0) - allowedBefore }))
             await store.save(botId, { ...session, chatUrl: page.url?.() ?? url })
