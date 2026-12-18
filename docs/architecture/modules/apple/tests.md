@@ -116,6 +116,9 @@ BellBotTests 26ファイル、BellBotUITests 19ファイル、Tests 2ファイ�
 | testManySequentialLayoutsAreToldApartFromOneUnfinished | 20ms×300回 → sequential_layouts、1回ずつは短い、未完ではない |
 | testOversizedVisibleSetIsToldApartFromBoth | 1回で5000セル → oversized_pass |
 | testOrdinaryUseLeavesNothingToReport / testAKillRightAfterEnteringIsNotReportedAsAStall | 通常と1秒前の終了は報告なし。読んだ後は前の数値を繰り返さない |
+| testMainStallIsReportedWhateverThePhase / testShortSilenceOrLiveMainQueueIsNotReported | 主キューが3秒無応答のまま終了 → active／inactive／background のどれでも shape=main_stall、phase、main_silent_ms。1.5秒の無応答は報告しない |
+| testUnsentFiguresSurviveAnEarlyRelaunchUntilSent | 送信前に2回目の起動があっても前の数値が残り、clearRecovered の後は繰り返さない |
+| testRouteAndTopInsetAreRecordedAsNumbers | route_tab/depth/top、top_inset_cpt、inset_changes と各age（ms）が数値で載る |
 | testPayloadIsNumbersAndFixedWordsOnly | 全行が `名前=数値または固定語` |
 | testRecoveredFiguresReachTheExistingReportPath | configureが1起動1回だけ IOS_HANG(app) で送る |
 | testOrdinaryPathCostPerPass | 1回あたりの費用（Debug実測）を出力し20µs未満 |
