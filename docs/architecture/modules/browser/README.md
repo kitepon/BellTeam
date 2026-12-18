@@ -94,7 +94,21 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | 親が注入する資格情報 | `createBrowserService({ googleAutoLogin })`。`() => Promise<{ ok: true, username, password, totpCode: string \| null } \| { ok: false, outcome }>`。持ち主は auth-mediation（親が配線する。browser は秘密を保存・記録しない）。注入が無い、reject した（子の error code、`AUTH_MEDIATION_UNAVAILABLE`）、または `ok:false` なら `credentials_unavailable`。呼び出し側（gemini-web）はこれを受けて従来のオーナーハンドオフへ進む |
 | `google-login.mjs` | 手順の本体。タブの CDP ハンドルだけに触る（`Target.*` は元々拒否される） |
 
-状態遷移（1 回の呼び出し。再試行しない）。毎回ページを読んで次の6つに分類する: `done`（accounts.google.com を離れた）／`terminal`（CAPTCHA: reCAPTCHA の iframe・`#captchaimg`）／`field`（メール・パスワード・TOTP 欄）／`chooser`（アカウント選択 `[data-identifier]`）／`selection`（`/challenge/selection` の `[data-challengetype]` 一覧）／`another`（`/challenge/*` で「別の方法を試す」ボタンだけがある）／`transient`（accounts.google.com 上で、操作できるものが何も無い読み込み・`CheckCookie`・`SetSID` 中）。
+状態 × 事象の遷移表（1 回の呼び出し。再試行しない）。毎回ページを読んで、次の7つの状態のどれかに分類する: `done`（accounts.google.com を離れた）／`terminal`（見えている CAPTCHA: reCAPTCHA の iframe・`#captchaimg`・`input[name="ca"]`、または欄も一覧も無い未知の `/challenge/*`）／`field`（メール・パスワード・TOTP 欄）／`chooser`（アカウント選択 `[data-identifier]`）／`selection`（`/challenge/selection` の `[data-challengetype]` 一覧）／`another`（`/challenge/*` で「別の方法を試す」ボタンだけがある）／`transient`（読み込み中、`readyState !== 'complete'`、`CheckCookie`・`SetSID`、`/challenge/pwd|totp|selection` で欄・選択肢が未描画）。
+
+| 今の状態 ＼ 事象 | 読み取りの例外・値なし | 前と同じ欄が見えたまま（送信直後の途中変化） | 欄が消えた・別の状態へ | 入力不正（`aria-invalid="true"`） | 見えている CAPTCHA | `settleMs` 切れ |
+| --- | --- | --- | --- | --- | --- | --- |
+| 開始（accounts.google.com 以外の `*.google.com`） | 次の回へ（最初の読み取りも同じ） | — | ログイン用リンクが無ければ `already_signed_in`、有れば `Page.navigate` して待つ | — | — | `failed`（段階 `settle`） |
+| `transient` | 次の回へ | — | 分類し直す | — | `captcha_or_human_required` | `failed`（段階 `settle`） |
+| `field`（送信前） | — | — | 入力して Enter → 「送信後に待つ」へ | — | `captcha_or_human_required` | — |
+| 送信後に待つ（送信した欄を `submittedField` とする） | 次の回へ | **待ち続ける**（`settle` は返さない） | `submittedField` が消えたら次の状態へ。`done` なら `logged_in` | **すぐ返す**。次の周で同じ欄を再入力せず `failed`（段階 `step_field`） | `captcha_or_human_required` | `failed`（段階 `settle`） |
+| `chooser` | — | — | `username` の行を1回クリック（無ければ「別のアカウントを使用」を1回。それも無ければ `failed`）→ 待つ | — | — | — |
+| `another` | — | — | 「別の方法を試す」を1回クリック（無ければ `captcha_or_human_required`）→ 待つ | — | — | — |
+| `selection` | — | — | パスワード未入力なら `1`、入力済みなら `6`（`totpCode` 無しは `totp_required`）を1回クリック → 待つ | — | — | — |
+| TOTP 欄で `totpCode` 無し | — | — | `totp_required` | — | — | — |
+| 同じ欄・同じ選択が再び出た（`once` の再入） | — | — | `failed`（2 回目は打たない） | — | — | — |
+
+- **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。
 
 - **サインアウト中の Google ページ**（`gemini.google.com/app` などは accounts.google.com へ飛ばない）: accounts.google.com 以外の https `*.google.com` で、ログイン用リンク `a[href*="accounts.google.com/ServiceLogin"]` か「Sign in / ログイン」が見えるなら、そのリンク（origin が accounts.google.com の `/ServiceLogin` か `/v3/signin` のものだけ。無ければ `ServiceLogin?continue=<今の URL>`）へ `Page.navigate` し、落ち着くまで待つ。ログイン用の要素が無いページだけ `already_signed_in`（資格情報も取らない）。
 - **ページ遷移中の読み取りは失敗にしない**: メール・アカウント選択から `/challenge/pwd` への全面遷移の最中は、古い実行コンテキストが壊れて `Runtime.evaluate` が例外を投げる、または値を返さないことがある。読み取りの例外・値なし（`href` が文字列でない）はその回の確認を飛ばして次の回へ進み（`settle` の持ち時間 `settleMs` の中）、最初の読み取りも同じ扱いにする。入力の前には `Page.bringToFront` を呼んでタブを前面にする（失敗しても続ける）。失敗した時は、理由コードに加えて、どの段階で止まったかを示す固定の段階名（`start`・`read`・`settle`・`type`・`step_field`・`step_chooser`・`step_another`・`step_selection`）だけを `engine.mjs` が `console.warn` に出す（URL・本文・値・エラーメッセージは載せない）。
