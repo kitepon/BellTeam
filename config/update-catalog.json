@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T03:19:43Z",
-  "expiresAt": "2026-12-25T03:19:43Z",
+  "publishedAt": "2026-12-18T06:47:33Z",
+  "expiresAt": "2026-12-25T06:47:33Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "03f54c9091845db2de9348acbafaa658e79fb47c",
-      "versionId": "84166a5fd269363f1298c1bfd999cb559b512d0d48140e7dc380860e3ec4c789",
+      "sourceCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c",
+      "versionId": "eb06c29d83f7745998609baad27c7b8265dddc0e1643ad248c41bd41e103beac",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T030948Z/members-03f54c9091845db2de9348acbafaa658e79fb47c-linux-amd64.tar.gz",
-          "bytes": 5351372,
-          "sha256": "84166a5fd269363f1298c1bfd999cb559b512d0d48140e7dc380860e3ec4c789"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T064615Z/members-a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c-linux-amd64.tar.gz",
+          "bytes": 5352096,
+          "sha256": "eb06c29d83f7745998609baad27c7b8265dddc0e1643ad248c41bd41e103beac"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T030948Z/members-03f54c9091845db2de9348acbafaa658e79fb47c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10711,
-          "sha256": "bc47549a04ce322b8b7550b652f97da16ca32e08c401f8633141e433ecca1857"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T064615Z/members-a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10852,
+          "sha256": "ba594219c7ede64d203239f15c2dc3fef0a0f6ddb7d813dad64d5b4d5b8befe5"
         },
-        "signerCommit": "03f54c9091845db2de9348acbafaa658e79fb47c"
+        "signerCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "席に渡す共通の指示の「設計図」の節を改訂版にします。"
+        "他の Bot の docs を、読み取り専用で一覧・閲覧できるようにします（書き込みは自分の docs だけのままです）。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "03f54c9091845db2de9348acbafaa658e79fb47c",
-      "versionId": "94ce94b6497c47486aa512de53c7fdf99df9e9b0fa2ea2d0458db5afad4f24e0",
+      "sourceCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c",
+      "versionId": "3455cba3225061902213077bc3e9d937a7042261bf985dbdd3c996d4790ecc3b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T030948Z/members-03f54c9091845db2de9348acbafaa658e79fb47c-linux-arm64.tar.gz",
-          "bytes": 5351371,
-          "sha256": "94ce94b6497c47486aa512de53c7fdf99df9e9b0fa2ea2d0458db5afad4f24e0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T064615Z/members-a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c-linux-arm64.tar.gz",
+          "bytes": 5352096,
+          "sha256": "3455cba3225061902213077bc3e9d937a7042261bf985dbdd3c996d4790ecc3b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T030948Z/members-03f54c9091845db2de9348acbafaa658e79fb47c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10946,
-          "sha256": "46964ef9fe741f53130766b968276484d85d9a31d75e81711fbf925ebc6d7b28"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T064615Z/members-a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10903,
+          "sha256": "47f98961b3ae0a4bf2842670b3aa7c5de2de55024e91c9db4780fcfeba41d50f"
         },
-        "signerCommit": "03f54c9091845db2de9348acbafaa658e79fb47c"
+        "signerCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "席に渡す共通の指示の「設計図」の節を改訂版にします。"
+        "他の Bot の docs を、読み取り専用で一覧・閲覧できるようにします（書き込みは自分の docs だけのままです）。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "cde3f6aaa87b4828824b9912a290d90241584cc0",
-      "versionId": "sha256:f4b507e6fafcf34b11c1114f656a1e404205eb827dfc60ac9ee867def84ea9a3",
+      "sourceCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c",
+      "versionId": "sha256:7ec4c9138aad38926696fb1bf21c2fd7570e806ac61501d911cb8653ec473201",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f4b507e6fafcf34b11c1114f656a1e404205eb827dfc60ac9ee867def84ea9a3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7ec4c9138aad38926696fb1bf21c2fd7570e806ac61501d911cb8653ec473201"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,22 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Google の自動ログインが、送信直後のページ遷移を待ってから読み、入力が不正な欄を早く見切るようにします。",
-        "席に渡す共通の指示の「設計図」の節を改訂版にします。",
-        "休止中のリモート席を、行き止まりにせず起床させます。"
+        "他の Bot の docs を、読み取り専用で一覧・閲覧できるようにします。",
+        "Gemini Web の同意カードを日本語・英語で検出し、「常に許可」だけを上限つきで自動で押します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "cde3f6aaa87b4828824b9912a290d90241584cc0",
-      "versionId": "sha256:f4b507e6fafcf34b11c1114f656a1e404205eb827dfc60ac9ee867def84ea9a3",
+      "sourceCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c",
+      "versionId": "sha256:7ec4c9138aad38926696fb1bf21c2fd7570e806ac61501d911cb8653ec473201",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f4b507e6fafcf34b11c1114f656a1e404205eb827dfc60ac9ee867def84ea9a3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7ec4c9138aad38926696fb1bf21c2fd7570e806ac61501d911cb8653ec473201"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,9 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Google の自動ログインが、送信直後のページ遷移を待ってから読み、入力が不正な欄を早く見切るようにします。",
-        "席に渡す共通の指示の「設計図」の節を改訂版にします。",
-        "休止中のリモート席を、行き止まりにせず起床させます。"
+        "他の Bot の docs を、読み取り専用で一覧・閲覧できるようにします。",
+        "Gemini Web の同意カードを日本語・英語で検出し、「常に許可」だけを上限つきで自動で押します。"
       ]
     },
     {
