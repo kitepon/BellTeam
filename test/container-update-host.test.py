@@ -336,8 +336,9 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         module.atomic(self.prefix/'installation/normal.json',{'name':'bellteam','services':{'bellteam':{'image':self.current['imageId']},'bellteam-browser':dict(old)}})
         base,pulled=self.updater.command,[]
         def command(args,**options):
-            if '/bin/cat' in args:
-                if cat is None:raise subprocess.CalledProcessError(1,args)
+            if '/usr/local/bin/node' in args and 'run' in args:
+                if cat is None:raise module.subprocess.CalledProcessError(75,args)
+                if cat=='broken':raise module.subprocess.CalledProcessError(1,args)
                 return cat if isinstance(cat,bytes) else json.dumps(cat).encode()
             if args[1]=='pull':
                 pulled.append(args[2])
@@ -356,7 +357,7 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         previous=module.read_json(next(install.glob('.bellteam-compose.*'))/'previous-normal.json',os.getuid())['services']['bellteam-browser']
         self.assertEqual(previous,old)
         for cat,pull_fails,code in [({**pin,'image':'ghcr.io/evil/x@sha256:'+'2'*64},False,'HOST_UPDATE_SIDECAR_INVALID'),(b'not json',False,'HOST_UPDATE_SIDECAR_INVALID'),
-                                    (pin,True,'HOST_UPDATE_SIDECAR_UNAVAILABLE')]:
+                                    (pin,True,'HOST_UPDATE_SIDECAR_UNAVAILABLE'),('broken',False,'HOST_UPDATE_SIDECAR_UNAVAILABLE')]:
             self.setUp();install,old,pulled,directory=self.sidecar_case(cat,pull_fails)
             with self.assertRaises(module.Failure) as raised:module.execute_installer(self.updater,self.plan(),directory)
             self.assertEqual(raised.exception.code,code);self.assertFalse((install/'applied').exists())
@@ -368,6 +369,8 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         pin=json.loads((Path(__file__).resolve().parent.parent/'scripts/browser-sidecar-service.json').read_text())
         compose=(Path(__file__).resolve().parent.parent/'distribution/server/compose.browser-sidecar.yaml').read_text()
         self.assertTrue(module.SIDECAR_IMAGE.fullmatch(pin['image']))
+        # Centi 41842efe: the Body image is packaged from this allowlist; an unlisted file never reaches the image.
+        self.assertIn("'scripts/browser-sidecar-service.json'",(Path(__file__).resolve().parent.parent/'scripts/package-server.mjs').read_text())
         self.assertIn('mem_limit: '+pin['mem_limit']+' ',compose+' ');self.assertIn('shm_size: '+pin['shm_size']+'\n',compose)
     def test_body_change_during_preflight_applies_no_stale_plan(self):
         install=self.executor_fixture()
