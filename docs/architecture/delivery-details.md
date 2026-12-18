@@ -169,3 +169,25 @@ Aiterm 0.63.12 prefixes `AGENT_INPUT_NOT_READY` and `AGENT_INPUT_TARGET_UNAVAILA
 現branchでは追跡担当の同期決定を`followAcceptedDelivery`、回答取得を`readTurnAnswer`、画像保持の同期判定を`retainUntrackedImages`へ抽出した。全checkpoint、accepted/completionの所有、onTurnEnd/回答を出す分岐、削除awaitとactivity.releaseの位置はsubmitに残る。関連123件を局所確認し、本番/native再送はしていない。
 
 **失敗の段階の符号（chart-reminder-first-wake、2026-11-26）。** `dispatch`は起こす前に段階を`BOT_LAUNCH_FAILED`、文を打つ前に`BOT_SEND_FAILED`と置く。席が文を受けた（受領が返った）後は段階を外し、その後の待ちの失敗は`BOT_DELIVERY_FAILED`（受理済み・完了不明の追跡に残る）にする。以前は起こした直後に文が通った配送でも、待ちが失敗すると起動の失敗と記録され、画面には「起動に失敗」と出ていた（センチの実験、起こした席の最初の催促3631a06a）。
+
+## 受け付けた配送が後で失敗したら、送り手のBotへ一度だけ知らせる（t2-kiro-failed-delivery-notice、2026-12-18）
+
+Marian→Maxwellの送信は`delivery=queued`で受け付けられた後、ターンが`BOT_DELIVERY_FAILED`（原因`GEMINI_WEB_SELECTOR_BROKEN`）で終わったが、送り手には何も届かず、キューを読むまで分からなかった。失敗の状態は`onStatus('failed')`で会話の履歴へ保存されるだけで、送り手へ向かう辺が無かった。
+
+| 状態 × 出来事 | 次の状態 / 出口 |
+| --- | --- |
+| 受付済みの配送（`queue.from`が登録済みのBot、宛先と別）× ターンが失敗で終わる（`onStatus('failed')`の保存後） | `failureNotice`が送り手へ**一通**（scheduler名義の`sendmessage`、配送ID・宛先・段階・原因コード・「必要なら送り直す」）。再送は送り手の判断で、自動では送らない |
+| 同じ配送ID・段階で再び失敗（耐久受付の再試行、二重の呼び出し） | `filedDeliveryFailureNotices`の鍵で何もしない（`recordDeliveryFailure`と同じ一回の規則） |
+| 停止、起動前の待ち（`BOT_AWAITING_USER`、モジュール入れ替え、別端末の未開始の証明）、利用上限で配送済み扱い、画像・メモリの設計された断り | 知らせない（失敗ではない、または受付が続きを持つ） |
+| `queue.from`が利用者、scheduler、不明、または宛先自身 | 知らせない。通知自身の失敗も、送り手がschedulerなので連鎖しない |
+| `failureNotice`が無い、または送信が断られた | 配送の結果は変えない。標準エラー一行だけ |
+
+```mermaid
+flowchart LR
+  Fail[onStatus failed saved] --> Gate{from is a registered Bot, not target, not designed wait}
+  Gate -->|yes, first time for delivery+stage| Notice[failureNotice: scheduler sendmessage to the sender, once]
+  Gate -->|no| End[nothing]
+  Notice --> Sender[sender reads the failure and decides whether to resend]
+```
+
+実装：`src/aiterm-transport.mjs`の`noticeSenderOfFailure`。送信口はexecution内で既にある`continuation.messenger`（scheduler名義）を使い、新しいportは足さない。会話の履歴・配送状態は変えない（会話moduleの持ち物）。

@@ -224,6 +224,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     recover(context)
   }
   transport.continuation = continuation
+  if (ports.continuation?.messenger) transport.failureNotice = ({ from, message }) => ports.continuation.messenger.sendmessage({ from: 'scheduler', target: from, message })
   transport.accountRecoveryAllowed = () => phase === 'running'
   const originalWatch = transport.watchSeatTurns.bind(transport)
   transport.watchSeatTurns = (bots, options) => originalWatch(bots, { ...options, allowNew: () => phase === 'running' })
