@@ -1286,3 +1286,14 @@ test('connector mention: the answered message starts with @Bellteam Mcp (default
   const off = fakePage(['a']); await createFrozenDriver({ acquire: async () => off, store: createSessionStore(() => dir + 'y', () => localRun), connectorMention: '' }).run({ botId: 'd', text: 'hi' })
   assert.match(off.sent[0].text, /^\s*hi$/u)
 })
+
+test('gw52: configure closes the model menu with the tab in front, so a hidden seat tab gets the Escape (gw52-menu-front)', async () => {
+  const seq = []; const a = await pickerPage({ onCdp: (_t, m) => seq.push(m) }); await a.page.configure({ model: '4-neon' })
+  const i = seq.indexOf('Input.dispatchKeyEvent'); assert.ok(i > 0); assert.equal(seq[i - 1], 'Page.bringToFront')
+  assert.equal(a.st.open, false)
+})
+test('gw52: busy with no reply node yet keeps resetting the limit past replyTimeoutMs; the late answer is returned (gw52-busy-no-node)', async () => {
+  const busy = { count: 0, text: '', busy: true, href: 'h' }
+  const page = awaitPage([...Array(60).fill(busy), { count: 1, text: 'late answer', busy: false, href: 'h' }], { replyTimeoutMs: 40, pollMs: 2 })
+  await page.send('x'); assert.equal(await page.awaitReply(), 'late answer')
+})

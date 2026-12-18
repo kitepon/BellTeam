@@ -205,7 +205,7 @@ stateDiagram-v2
 実機（Eternity、2026-12-18 07:23Z〜07:49Z）：返信は終わっている（`thumb_up` あり、`aria-busy` なし）のに、Gemini が停止ボタンを画面に残した。`awaitReply` は停止ボタンが見えるたびに期限の基準時刻を戻していたため 26 分以上止まり、`driver.stop()` が停止ボタンを押して消えても、`awaitReply` は停止の信号を見ないので、空の本文を 10 分待ち続けた。
 
 - **停止の信号**：`driver.run()` は、ページに `useSignal(stop.abort.signal)` を渡す（終了時に `null` に戻す）。信号が立つと、`open` / `configure` / `send` / `awaitReply` の待ち（`sleep`・`until`・ページ内の評価）はすぐ `GEMINI_WEB_STOPPED` で終わり、`driver.run()` は `{ state: 'stopped' }` を返す。`stop()`（停止ボタンを押す）は信号が立ったあとも動く。
-- **進み具合**：`awaitReply` が期限の基準時刻を戻すのは、進みがあったときだけ。進み = 応答ノード数・返信の本文の長さ・`model-thoughts` の長さのどれかが変わったとき、または自動許可を押したとき。停止ボタンが見えているだけでは戻さない（DOM が固まったまま停止ボタンが残っても `replyTimeoutMs` で終わる）。
+- **進み具合**：`awaitReply` が期限の基準時刻を戻すのは、進みがあったときだけ。進み = 応答ノード数・返信の本文の長さ・`model-thoughts` の長さのどれかが変わったとき、または自動許可を押したとき。停止ボタンが見えているだけでは戻さない（返信ノードがある DOM が固まったまま停止ボタンが残っても `replyTimeoutMs` で終わる）。例外は、停止ボタンが見えていて返信ノードがまだ 1 つも無いとき（gw52）：長い思考・ツールの実行中で、判定する返信が無いので、見えている間は戻し続ける（実機 2026-12-18 12:53Z：この状態が 10 分続いたあとに答えが来た）。モデル選択のあとのメニューを閉じる Escape は、前面に出してから送る（`Page.bringToFront`。隠れた席のタブではキーが効かず、メニューが約 2 分開いたままだった）。選択の読み戻しで目的のモデルが選ばれていないときは、ピッカーの項目とタブの `visibilityState` を 1 行ログに出す（原因は調査中）。
 - **残った停止ボタン（ghost）**：未読の返信が終わっている（`thumb_up` あり・`aria-busy` なし）のに停止ボタンが見えている状態。
 
 ### 送信・待機・停止の状態遷移表（正本、gw46〜gw49）
@@ -234,7 +234,8 @@ stateDiagram-v2
 | gw-wait-allow | Waiting | 押せる `常に許可` / `Always allow` のカードが出た | Waiting | なし（押す→進みとして上限を数え直す） | gw47-await-allow, fixture-jp-consent, fixture-en-consent |
 | gw-wait-card-stuck | Waiting | カードが 2 回押しても残る／押せるボタンが無い／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（失敗） | gw47-stuck-card |
 | gw-wait-progress | Waiting | 進みがあった（ノード数・本文の長さ・`model-thoughts` の長さの変化） | Waiting | なし（上限の数え始めを今に戻す） | gw49-progress-limit |
-| gw-wait-timeout | Waiting | 進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（reply timeout・時間切れ） | gw49-frozen-stop-timeout |
+| gw-wait-timeout | Waiting | 返信ノードが 1 つ以上ある状態で、進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（reply timeout・時間切れ） | gw49-frozen-stop-timeout |
+| gw-wait-busy-nonode | Waiting | 停止ボタンが見えていて、返信ノードがまだ 1 つも無い（長い思考・ツールの実行中） | Waiting | なし（上限の数え始めを今に戻す。終わらせるのは停止の信号か、生成が止まったあとの `noReplyMs`） | gw52-busy-no-node |
 | gw-wait-done | Waiting | 本文が空でなく、生成中でなく、`settleMs` 変わらない | Done | なし（本文を返す） | gw20-wait-done |
 | gw-wait-ghost | Waiting | 返信は終わっている（`thumb_up` あり・`aria-busy` なし）が停止ボタンが残り、本文が `settleMs` 変わらない | Done | なし（停止ボタンを 1 回押して本文を返す） | gw49-await-ghost-stop, fixture-ghost-stop |
 | gw-wait-noreply | Waiting | 生成を見たあと止まり、返信ノードが 1 つも無いまま `noReplyMs`（20 秒）経過 | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（no reply after generation ended・時間切れ） | gw49-no-reply |
