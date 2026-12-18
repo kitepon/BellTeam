@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T13:27:02Z",
-  "expiresAt": "2026-12-25T13:27:02Z",
+  "publishedAt": "2026-12-18T14:23:12Z",
+  "expiresAt": "2026-12-25T14:23:12Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c",
-      "versionId": "eb06c29d83f7745998609baad27c7b8265dddc0e1643ad248c41bd41e103beac",
+      "sourceCommit": "272a652b85df671a72e765ea40b0bb11e74568b3",
+      "versionId": "2b60c5577c9d84eb99c7ea7072651afda2dd3b0dd5be07424a8af9d6ccfb4891",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T064615Z/members-a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c-linux-amd64.tar.gz",
-          "bytes": 5352096,
-          "sha256": "eb06c29d83f7745998609baad27c7b8265dddc0e1643ad248c41bd41e103beac"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T141114Z/members-272a652b85df671a72e765ea40b0bb11e74568b3-linux-amd64.tar.gz",
+          "bytes": 5364626,
+          "sha256": "2b60c5577c9d84eb99c7ea7072651afda2dd3b0dd5be07424a8af9d6ccfb4891"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T064615Z/members-a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10852,
-          "sha256": "ba594219c7ede64d203239f15c2dc3fef0a0f6ddb7d813dad64d5b4d5b8befe5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T141114Z/members-272a652b85df671a72e765ea40b0bb11e74568b3-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10993,
+          "sha256": "7dad35fb5b9305a73851b7245d984a209b57450bfcb061c004e1d24ff6406a25"
         },
-        "signerCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c"
+        "signerCommit": "272a652b85df671a72e765ea40b0bb11e74568b3"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "他の Bot の docs を、読み取り専用で一覧・閲覧できるようにします（書き込みは自分の docs だけのままです）。"
+        "Bot が自分の証跡フォルダを読み取り専用で一覧・読込・ハッシュ照合できる道具を足します。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c",
-      "versionId": "3455cba3225061902213077bc3e9d937a7042261bf985dbdd3c996d4790ecc3b",
+      "sourceCommit": "272a652b85df671a72e765ea40b0bb11e74568b3",
+      "versionId": "6e7efa02116c639f4d394a19d9f11dd5a9dfc728f7db0044ecfcdd0f064c3d7b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T064615Z/members-a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c-linux-arm64.tar.gz",
-          "bytes": 5352096,
-          "sha256": "3455cba3225061902213077bc3e9d937a7042261bf985dbdd3c996d4790ecc3b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T141114Z/members-272a652b85df671a72e765ea40b0bb11e74568b3-linux-arm64.tar.gz",
+          "bytes": 5364626,
+          "sha256": "6e7efa02116c639f4d394a19d9f11dd5a9dfc728f7db0044ecfcdd0f064c3d7b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T064615Z/members-a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10903,
-          "sha256": "47f98961b3ae0a4bf2842670b3aa7c5de2de55024e91c9db4780fcfeba41d50f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T141114Z/members-272a652b85df671a72e765ea40b0bb11e74568b3-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10852,
+          "sha256": "4fbbb24965ef9d6b6a65eb8fa71424e6ce26dd36bb27c43a3cabaf5435d94b98"
         },
-        "signerCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c"
+        "signerCommit": "272a652b85df671a72e765ea40b0bb11e74568b3"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "他の Bot の docs を、読み取り専用で一覧・閲覧できるようにします（書き込みは自分の docs だけのままです）。"
+        "Bot が自分の証跡フォルダを読み取り専用で一覧・読込・ハッシュ照合できる道具を足します。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "58c211cb507f02e0eada3d4144077d4bcfe2ccfe",
-      "versionId": "sha256:c275b6fded3fcc2322d69b11bd391f53067ab59dfcaa8bfd9e1ad748fb042311",
+      "sourceCommit": "8dcb9a9100b211240e085d6fd22b0d0eb8037fcf",
+      "versionId": "sha256:80bc591b230ac477405213136f76d6729c864244bcf60fa957a61d68287b27cb",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c275b6fded3fcc2322d69b11bd391f53067ab59dfcaa8bfd9e1ad748fb042311"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:80bc591b230ac477405213136f76d6729c864244bcf60fa957a61d68287b27cb"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,23 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web のモデルメニューを、タブを手前にして閉じ、ノードが無い忙しい状態でも止まらないようにします。",
-        "受け付けた Bot 間の配送があとで失敗したとき、送り手へ一度だけ知らせます。"
+        "席の MCP に show_image を足し、画像を呼び出した席への次のメッセージに添付して届けます。",
+        "内蔵ブラウザに browser_ux_audit を足し、状態表の宣言を整えます。",
+        "Bot が自分の証跡フォルダを読み取り専用で読める道具を足します。",
+        "内蔵ブラウザのライブ画面が、操作したタブを手前に出し、背景のタブで画面が止まって入力が効かない状態を直します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "58c211cb507f02e0eada3d4144077d4bcfe2ccfe",
-      "versionId": "sha256:c275b6fded3fcc2322d69b11bd391f53067ab59dfcaa8bfd9e1ad748fb042311",
+      "sourceCommit": "8dcb9a9100b211240e085d6fd22b0d0eb8037fcf",
+      "versionId": "sha256:80bc591b230ac477405213136f76d6729c864244bcf60fa957a61d68287b27cb",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c275b6fded3fcc2322d69b11bd391f53067ab59dfcaa8bfd9e1ad748fb042311"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:80bc591b230ac477405213136f76d6729c864244bcf60fa957a61d68287b27cb"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +747,10 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web のモデルメニューを、タブを手前にして閉じ、ノードが無い忙しい状態でも止まらないようにします。",
-        "受け付けた Bot 間の配送があとで失敗したとき、送り手へ一度だけ知らせます。"
+        "席の MCP に show_image を足し、画像を呼び出した席への次のメッセージに添付して届けます。",
+        "内蔵ブラウザに browser_ux_audit を足し、状態表の宣言を整えます。",
+        "Bot が自分の証跡フォルダを読み取り専用で読める道具を足します。",
+        "内蔵ブラウザのライブ画面が、操作したタブを手前に出し、背景のタブで画面が止まって入力が効かない状態を直します。"
       ]
     },
     {
