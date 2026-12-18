@@ -4,6 +4,7 @@ import { objectSchema } from '../mcp-schema.mjs'
 import { MEMBER_HARNESSES } from './harnesses.mjs'
 import { resolveBotImagePath } from '../bot-image-path.mjs'
 import { normalizeUserRules, userRulesDiff } from '../user-rules.mjs'
+import { listEvidence, readEvidenceText, verifySha256sums, readEvidenceImage } from '../member-docs.mjs'
 
 // A tool result may carry one image under this key. JSON.stringify skips symbols, so only the seat (seat-mcp.mjs) turns it into an MCP image block.
 export const MCP_IMAGE = Symbol.for('bellteam.mcp.image')
@@ -47,6 +48,26 @@ export const memberReadTools = [
     name: 'list_job_titles',
     description: '役職の一覧（最大10件、各役職のルール本文つき）、現在のversion、承認待ちの変更申請を返す。読むだけで何も変えない。',
     inputSchema: objectSchema({}),
+  },
+  {
+    name: 'list_evidence',
+    description: 'Botのdocs/evidence/配下の証拠ファイルを一覧する（読み取りのみ。最大2000件）。botId省略時は自分。pathでサブフォルダを指定できる。シークレット名のファイルとシンボリックリンクは出ない。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', maxLength: 4096 } }),
+  },
+  {
+    name: 'read_evidence_text',
+    description: 'Botのdocs/evidence/配下のテキストを読む（読み取りのみ）。pathはdocs/evidence/からの相対パス。maxBytes（既定64KiB、最大256KiB）で切り、truncatedで切れたかを返す。バイナリ、シークレット名、秘密鍵を含むファイルは断る。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 }, maxBytes: { type: 'integer', minimum: 1, maximum: 262144 } }, ['path']),
+  },
+  {
+    name: 'verify_sha256sums',
+    description: 'docs/evidence/配下のSHA256SUMSファイル（pathで指定）の各行を、同じフォルダ基準のファイルのsha256と突き合わせる（読み取りのみ）。行ごとにok/mismatch/missing/refused/malformedを返す。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 } }, ['path']),
+  },
+  {
+    name: 'read_evidence_image',
+    description: 'docs/evidence/配下のpng/jpeg/webp画像を読む（読み取りのみ、10MiBまで）。画像ブロックと、naturalWidth・naturalHeight・bytes・mimeTypeを返す。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 } }, ['path']),
   },
 ]
 
@@ -211,6 +232,15 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
     return { bot: mcpBot(await registry.update(botId, { [avatarKind(args.kind) === 'large' ? 'avatarLarge' : 'avatar']: image })) }
   }
   if (name === 'get_avatar') return getAvatar({ args, from, registry })
+  // Evidence reader (members/evidence-reader.md): read-only, <project of botId>/docs/evidence/**; the project folder comes from the registry.
+  if (['list_evidence', 'read_evidence_text', 'verify_sha256sums', 'read_evidence_image'].includes(name)) {
+    const project = requireBot(registry, args.botId ?? from).project
+    if (name === 'list_evidence') return listEvidence(project, args.path)
+    if (name === 'read_evidence_text') return readEvidenceText(project, args.path, args.maxBytes)
+    if (name === 'verify_sha256sums') return verifySha256sums(project, args.path)
+    const { meta, data } = await readEvidenceImage(project, args.path)
+    return { ...meta, [MCP_IMAGE]: { data, mimeType: meta.mimeType } }
+  }
   // C6: write is always the caller's own project (`from` is the ingress-resolved botId); list/read may name a peer's botId, validated by docs.* currentBot.
   if (name === 'list_member_docs') return { files: await registry.docs.list(args.botId ?? from) }
   if (name === 'read_member_doc') {
