@@ -39,6 +39,9 @@ const BUSY_OF = `(last => { const vis = e => { const r = e.getBoundingClientRect
 const CONSENT_ALL = `[...document.querySelectorAll('button')].filter(e => /^(?:今回のみ許可|常に許可|Allow once|Always allow)$/iu.test((e.innerText ?? '').trim()))`
 // gw43: an actionable card is a visible, enabled allow button, whenever it appeared. send() refuses to paste into a thread that still has one (the thread would answer with a canned refusal), awaitReply() ends the wait on one.
 export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0); return b.length ? (b[0].parentElement?.parentElement?.innerText ?? '').slice(0, 200) : '' })()`
+// gw47 (Owner K-V8SEGH): the only button pressed automatically is a visible, enabled 常に許可 / Always allow, scrolled into view; never 許可しない / Don't allow, never 今回のみ許可.
+const ALWAYS_BTN = `(() => { const b = ${CONSENT_ALL}.find(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0 && /^(?:常に許可|Always allow)$/iu.test((e.innerText ?? '').trim())); b?.scrollIntoView({ block: 'center' }); return b ?? null })()`
+const MAX_ALLOW_PER_TURN = 10, MAX_CLICKS_PER_CARD = 2
 const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -72,6 +75,20 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       await evaluate(`(${expr})?.click()`)
       return until(done, 6)
     })
+  }
+  // gw47: press the card's 常に許可 / Always allow with a trusted mouse press; bounded self-exit: 2 clicks per card episode and 10 per turn, then GEMINI_WEB_CONNECTOR_CONSENT (README section 4).
+  let allowed = 0
+  const allowConsent = async (card, tail) => {
+    const stuck = why => fail('GEMINI_WEB_CONNECTOR_CONSENT', `connector consent card ${why}${tail} ${JSON.stringify(card)}`)
+    for (let clicks = 0; ; clicks++) {
+      if (clicks >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
+      if (allowed >= MAX_ALLOW_PER_TURN) throw stuck('auto-allow limit reached')
+      if (!(await evaluate(`!!${ALWAYS_BTN}`))) throw stuck('has no 常に許可 / Always allow button')
+      allowed++
+      console.warn('[gemini-web] connector consent auto-allow')
+      if (await press(ALWAYS_BTN, async () => !(await evaluate(CONSENT_OF)))) return
+      if (!(card = await evaluate(CONSENT_OF))) return
+    }
   }
   const segmentTask = `[...document.querySelectorAll(${q(SEL.segment)})].find(b => /^Task$/i.test(b.innerText.trim()))`
   const isTask = () => evaluate(`${segmentTask}?.getAttribute('aria-pressed') === 'true'`)
@@ -166,7 +183,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       }
     },
     async send(text, images = []) {
-      const prep = await evaluate(`(async () => {
+      allowed = 0
+      const prepare = () => evaluate(`(async () => {
         for (const n of document.querySelectorAll(${q(SEL.reply)})) n.setAttribute('data-bt-seen', '1') // awaitReply reads only nodes without this mark
         const card = ${CONSENT_OF}
         if (card) return { consent: card }
@@ -191,7 +209,13 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
           await new Promise(r => setTimeout(r, 200))
         }
         return 'send' })()`)
-      if (prep?.consent) throw fail('GEMINI_WEB_CONNECTOR_CONSENT', 'unanswered connector consent card in the thread, nothing sent ' + JSON.stringify(prep.consent))
+      let prep = await prepare()
+      if (prep?.consent) { // an unanswered card poisons the thread: allow it, let the generation it resumes end, then paste into a clean thread
+        await allowConsent(prep.consent, ' in the thread, nothing sent')
+        await until(async () => !(await evaluate(`!!document.querySelector(${q(SEL.stop)})`)), 60)
+        prep = await prepare()
+        if (prep?.consent) throw fail('GEMINI_WEB_CONNECTOR_CONSENT', 'unanswered connector consent card in the thread, nothing sent ' + JSON.stringify(prep.consent))
+      }
       if (typeof prep === 'string' || !prep) throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[prep] ?? String(prep))
       // Submitted = the composer emptied or generation started; a click on a dead composer must not count as sent. Null when submitted, else the diagnostic.
       const verify = () => prep.inputLenBefore ? evaluate(`(async () => {
@@ -235,8 +259,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       while (Date.now() - busyAt < replyTimeoutMs) {
         state = await read()
         if (state.busy) busyAt = Date.now()
-        // Named protection: a consent card never ends by itself, so waiting on it would hang the Bot until someone clicks. Nothing is pressed here (the choice is the Owner's).
-        if (state.consent) throw fail('GEMINI_WEB_CONNECTOR_CONSENT', 'connector consent card ' + JSON.stringify(state.consent))
+        // Named protection: a consent card never ends by itself, so waiting on it would hang the Bot. Allow it (gw47), keep waiting for the real reply; a card that stays throws.
+        if (state.consent) { await allowConsent(state.consent, ''); busyAt = since = Date.now(); continue }
         if (state.login) return ''
         lastUrl = chatUrlOf(state.href) // send() moves the SPA to /app/<chatId>: remember it so the next turn reopens this chat
         // A running stop button is a new reply too, whatever the node count (live: stop appears right after a submit).

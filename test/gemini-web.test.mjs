@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
 import test from 'node:test'
+import { runInNewContext } from 'node:vm'
 import { SEL, createForegroundLock, modelOf, chatUrlOf, createDriver as createFrozenDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, createMcpBackend, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 
@@ -609,7 +610,7 @@ test('gw43: send fails fast with GEMINI_WEB_CONNECTOR_CONSENT, pasting nothing, 
   const { runInNewContext } = await import('node:vm')
   const { CONSENT_OF } = await import('../src/gemini-web/gemini-page.mjs')
   const btn = (text, { width = 50, disabled = false } = {}) => ({ innerText: text, disabled, parentElement: { parentElement: { innerText: 'Gemini に sendmessage の使用を許可しますか？' } }, getAttribute: () => null, getBoundingClientRect: () => ({ width }) })
-  const buttons = [btn('許可しない'), btn('今回のみ許可'), btn('常に許可')]
+  const buttons = [btn('許可しない'), btn('今回のみ許可')] // gw47: no 常に許可 here, so nothing can be auto-allowed and the card is the failure
   let pasted = 0
   const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { pasted++; input.innerText = 'x'; return true } }
   const sandbox = { document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '' },
@@ -629,10 +630,10 @@ test('gw43: send fails fast with GEMINI_WEB_CONNECTOR_CONSENT, pasting nothing, 
   await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_CONNECTOR_CONSENT'))
   assert.equal(pasted, 2, 'the Owner answered the card: sending works again')
 })
-test('gw46: English connector consent cards (Allow once / Always allow) are caught like the Japanese ones, in send and in awaitReply, and nothing is pressed', async () => {
+test('gw46: English connector consent cards (Allow once) are caught like the Japanese ones, in send and in awaitReply, and nothing is pressed', async () => {
   const { runInNewContext } = await import('node:vm')
   const btn = text => ({ innerText: text, disabled: false, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute: () => null, getBoundingClientRect: () => ({ width: 50 }), click() { throw new Error('must not press') } })
-  const buttons = [btn("Don't allow"), btn('Allow once'), btn('Always allow')]
+  const buttons = [btn("Don't allow"), btn('Allow once')] // gw47: no Always allow, so nothing can be auto-allowed
   let pasted = 0
   const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { pasted++; return true } }
   const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '' },
@@ -648,6 +649,52 @@ test('gw46: English connector consent cards (Allow once / Always allow) are caug
   await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_CONNECTOR_CONSENT'))
   assert.equal(pasted, 1, 'a deny-only or look-alike label is no card')
 })
+
+// gw47: fake page where a card has 許可しない / 今回のみ許可 / 常に許可 (or EN); a real mouse press on a button runs its onPress.
+const consentPage = (labels, { onAlways = () => {}, replyAfter = true } = {}) => {
+  
+  const state = { cards: [labels], pressed: [], pasted: 0, reply: null }
+  const mk = (text, i) => ({ innerText: text, disabled: false, i, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute: () => null, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect: () => ({ left: 100 * i, top: 10, width: 50, height: 20 }) })
+  const buttons = () => state.cards.flat().map(mk)
+  const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { state.pasted++; return true } }
+  const node = { cloneNode: () => ({ querySelectorAll: () => [], innerText: 'the real reply' }), querySelectorAll: () => [], querySelector: () => null, closest: () => null }
+  const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '', appendChild() {} }, createElement: () => ({ style: {}, appendChild() {}, remove() {} }),
+    querySelectorAll: s => (s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s.includes('send-button') ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
+    querySelector: s => (s.includes('ql-editor') ? input : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
+  const cdp = { send: async (m, p) => {
+    if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow)$/iu.test(b?.innerText)) onAlways(state) }
+    return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
+  return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs: 5 }) }
+}
+for (const labels of [['許可しない', '今回のみ許可', '常に許可'], ["Don't allow", 'Allow once', 'Always allow']]) {
+  test(`gw47: ${labels[2]}: awaitReply presses only the always-allow button, logs once, and keeps waiting for the real reply`, async () => {
+    const { state, page } = consentPage(labels, { onAlways: s => { s.cards = []; s.reply = true } })
+    const warn = console.warn, logged = []; console.warn = (...a) => logged.push(a.join(' '))
+    try { assert.equal(await page.awaitReply(), 'the real reply') } finally { console.warn = warn }
+    assert.deepEqual(state.pressed, [labels[2]], 'neither the deny button nor the allow-once button was pressed')
+    assert.ok(state.scrolled)
+    assert.deepEqual(logged.filter(l => l.includes('connector consent auto-allow')), ['[gemini-web] connector consent auto-allow'])
+  })
+  test(`gw47: ${labels[2]}: send allows a card already sitting in the thread, then pastes`, async () => {
+    const { state, page } = consentPage(labels, { onAlways: s => { s.cards = [] } })
+    const warn = console.warn; console.warn = () => {}
+    try { await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_CONNECTOR_CONSENT')) } finally { console.warn = warn } // the fake composer never empties: the submit check may fail, which is not the consent guard
+    assert.deepEqual(state.pressed.slice(0, 1), [labels[2]])
+    assert.equal(state.pasted, 1, 'the text went into the cleared thread')
+  })
+  test(`gw47: ${labels[2]}: a card that stays after two presses fails in send and awaitReply, never an endless press loop`, async () => {
+    const warn = console.warn; console.warn = () => {}
+    try {
+      const a = consentPage(labels)
+      await assert.rejects(a.page.send('hello'), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /nothing sent/u.test(err.message))
+      assert.equal(a.state.pasted, 0); assert.equal(a.state.pressed.filter(p => p === labels[2]).length, 2)
+      const b = consentPage(labels)
+      await assert.rejects(b.page.awaitReply(), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /sendmessage/u.test(err.message))
+      assert.equal(b.state.pressed.filter(p => p === labels[2]).length, 2)
+      assert.ok(!b.state.pressed.includes(labels[0]) && !b.state.pressed.includes(labels[1]))
+    } finally { console.warn = warn }
+  })
+}
 test('gw41: auto re-login runs at most once per logout event: success continues the turn, failure or absence falls back to the Owner login, no loop', async () => {
   const mk = (results, ensure) => { const calls = { run: 0, ensure: 0, login: [], args: [] }
     const port = createGeminiWebSeatPort({ driver: { run: async () => { calls.run++; return results.length > 1 ? results.shift() : results[0] }, listModels: async () => ({ state: 'done', models: [] }), stop: async () => {} }, instructions: async () => 'CTX', requestLogin: async o => { calls.login.push(o) },
