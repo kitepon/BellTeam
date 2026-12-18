@@ -138,17 +138,18 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       if (!model && !reasoningEffort) return
       const models = await readMenu()
       const target = model ? models.find(m => m.id === model) : models.find(m => m.checked)
-      if (!target || (reasoningEffort && !target.efforts.includes(reasoningEffort))) { await closeMenu(); throw fail('GEMINI_WEB_MODEL_UNAVAILABLE', `${model ?? 'current'}${reasoningEffort ? ' / ' + reasoningEffort : ''}`) }
+      // A selection miss never fails the delivery (no named protection): warn, close the menu, run on the model the picker shows.
+      const miss = async why => { console.warn('gemini-web: model not selected', JSON.stringify({ why, target: model ?? 'current', effort: reasoningEffort, items: (await items()).map(i => [i.modeId, i.checked]), visibility: await evaluate('document.visibilityState').catch(() => null) })); await closeMenu() }
+      if (!target || (reasoningEffort && !target.efforts.includes(reasoningEffort))) return miss('unavailable')
       if (!target.checked) {
         const item = `document.querySelector(${q(`[data-test-id="bard-mode-option-${target.modeId}"]`)})`
-        if (!(await press(item, async () => !(await items()).length || (await items()).some(i => i.modeId === target.modeId && i.checked)))) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'model ' + target.id + ' was not selected')
+        if (!(await press(item, async () => !(await items()).length || (await items()).some(i => i.modeId === target.modeId && i.checked)))) return miss('press')
         await closeMenu()
         // Read back: the picker must now show the target as the selected one.
         const now = await readMenu(); await closeMenu()
         if (!now.find(m => m.modeId === target.modeId)?.checked) {
           // Cause still open (live 2026-12-18 12:46Z): one line with what the picker showed, for the next capture.
           console.warn('gemini-web: model read-back failed', JSON.stringify({ target: target.id, items: now.map(m => [m.modeId, m.checked]), visibility: await evaluate('document.visibilityState').catch(() => null) }))
-          throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'model ' + target.id + ' is not selected')
         }
       } else await closeMenu()
     },

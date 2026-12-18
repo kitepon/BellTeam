@@ -94,7 +94,7 @@ sequenceDiagram
   Exec->>GW: run(botId, launchContext, text, files, mode)
   GW->>Tab: acquire({botId}) -> {tabId, cdp}
   Note over GW: SessionStore にチャット URL（`/app/<chatId>` の形のものだけ）があれば開き直し、入力欄と過去の応答が描画し終わるまで待つ。チャット URL が無ければ launchContext と Compact 目録を付ける
-  Note over GW: run が model / reasoningEffort を持つとき：Task モードにし、ピッカーでモデルを選ぶ（下の「モデル選択・Task モード・runtimeMode」）。選べなければ何も入力せず `GEMINI_WEB_MODEL_UNAVAILABLE`
+  Note over GW: run が model / reasoningEffort を持つとき：Task モードにし、ピッカーでモデルを選ぶ（下の「モデル選択・Task モード・runtimeMode」）。選べなくても失敗にせず、警告 1 行（対象・ピッカーの項目・タブの見え方）を出し、メニューを閉じて、ピッカーが示すモデルで依頼を進める
   GW->>Gemini: cdp: 入力 + DataTransfer 画像貼付 + 送信
   Note over GW: 凍結中は、このループに入らず最初の返答をそのまま最終回答にする（冒頭の「凍結中」）
   loop 応答に mcp_call が含まれる間（pseudoMcp: true のときだけ）
@@ -125,7 +125,7 @@ sequenceDiagram
 - **`id` と `label`**：項目の文字を `|` または改行で割り、**先頭の 1 つ（言語ごとの説明文）を捨てた残り**を空白でつないだものが `label`（例 `4 Carbon`。実機の文字は 2 行 `説明\n4 Carbon` で、3 つに割れる形 `説明 | 4 | Carbon` も同じ結果になる）。割った後ろにある `New` / `新機能` のバッジは `label` に入れない。`id` は `label` の小文字・空白を `-` にした slug（`4-carbon`）で、言語に依らない。`data-mode-id` は不透明な値なので外へ出さず、選ぶときの目印にだけ使う。Task モードの `efforts` は常に `[]`。
 - **描画待ち（hydration）**：空の `/app` では、入力欄が出てもモード切替とピッカーはまだ描画されていない（実機：`picker: null, segments: []` や、Task に切り替わらず Chat の `自動モード` が一覧に出た）。そこで、空の `/app` を開くときは入力欄に加えてピッカーが出るまで待ち（上限つき）、`Task` 切替の確認とピッカーを開く前にも、それぞれ要素が出るまで待つ（空の `/app` でだけ切替ボタンを待つ。開いたチャットは切り替えられないので待たない）。待っても出ないときだけ、切替は無いものとして進み、ピッカーは `GEMINI_WEB_SELECTOR_BROKEN` にする。モデル一覧（`listModels`、`GET /api/models` の経路）は会話の turn のように待たない：ページの待ちは短く（全体の期限の半分）、入力欄が描画されないときは画面の状態（URL・タイトル・本文の先頭）つきで `GEMINI_WEB_SELECTOR_BROKEN` にし、全体にも期限（30秒）を付けて `GEMINI_WEB_MODELS_TIMEOUT` にする（gw16：本番で 60 秒以上止まった）。送信（`send`）も、開いた直後や切替の直後に入力欄が描画し直されて一瞬無いことがあるため、入力欄が出るまで待ち（上限10秒）、それでも出ないときだけ `GEMINI_WEB_SELECTOR_BROKEN` にする（gw16：再起動直後の最初の turn で実機が失敗した）。
 - **`listModels`**：予約した 1 枚のタブ（Bot の会話タブではない）を `acquire` し、`/app` を開いて、ログイン切れなら `GEMINI_WEB_AUTH_REQUIRED`。Task を選び、ピッカーを開いて項目を読み、閉じる。読めなければ `GEMINI_WEB_SELECTOR_BROKEN`。キャッシュは持たない（キロのカタログが 60 秒持つ）。
-- **`run` の設定（Configuring）**：チャットを開いたあと最初の送信の前（Rollover・`new_chat` で開き直したあとも）に、(1) 毎回、Task が選択中でなければ `Task` を押す（切替ボタンが無い＝開いたチャットは切り替えられないので、そのまま進む）。`model` が来たときは続けて (2) ピッカーを開き、`id` が一致する項目が `aria-checked` でなければ押し、ピッカーの選択が変わったことを読み直して確かめる、(3) 一致する項目が無いとき、または `reasoningEffort` が来たのにそのモデルの `efforts` に無いときは、何も入力せずに `GEMINI_WEB_MODEL_UNAVAILABLE` で失敗する（静かに別のモデルへ落とさない）。`model` が来ないときは、ピッカーに触れない（`reasoningEffort` だけが来たときは、いま選択中のモデルの `efforts` で確かめる）。項目の文字は `|` または改行で割る（画面の文字の区切りは実機で未確認のため、どちらでも読めるようにする）。押す操作は CDP の本物のマウス入力で行い、確認で変わっていなければページ内の `click()` を 1 回試し、それでも変わらなければ `GEMINI_WEB_SELECTOR_BROKEN`（診断付き）。
+- **`run` の設定（Configuring）**：チャットを開いたあと最初の送信の前（Rollover・`new_chat` で開き直したあとも）に、(1) 毎回、Task が選択中でなければ `Task` を押す（切替ボタンが無い＝開いたチャットは切り替えられないので、そのまま進む）。`model` が来たときは続けて (2) ピッカーを開き、`id` が一致する項目が `aria-checked` でなければ押し、ピッカーの選択が変わったことを読み直す、(3) 一致する項目が無いとき、`reasoningEffort` がそのモデルの `efforts` に無いとき、押しても変わらないとき、読み直しで選ばれていないときは、どれも失敗にせず、警告 1 行を `console.warn` に出してメニューを閉じ、ピッカーが示すモデルで進める（選べなかったことが守るものは無いため。gw56）。`model` が来ないときは、ピッカーに触れない（`reasoningEffort` だけが来たときは、いま選択中のモデルの `efforts` で確かめる）。項目の文字は `|` または改行で割る（画面の文字の区切りは実機で未確認のため、どちらでも読めるようにする）。押す操作は CDP の本物のマウス入力で行い、確認で変わっていなければページ内の `click()` を 1 回試す。
 - **`runtimeMode`**：gemini-web が動かすのは **`turbo`（既定）だけ**で、全ツールをそのまま実行する（Ratchet と `bug-cause-lock` は従来どおり働く）。承認を待つ `supervised` は作らない。`supervised` が来たときは、変更を伴うツール（`SeatFs` の `bash` / `write_file` / `edit_file`、および MCP の `readOnlyHint` が無いツール）が 1 つでも 1 回の応答に入っていれば、その応答のツールを**1 つも実行せず** `GEMINI_WEB_APPROVAL_UNAVAILABLE` でターンを失敗させる（`turbo` として黙って実行しない。多重の防御として残す）。読み取りだけのツール（`list_dir` / `find_files` / `grep` / `read_file` / `read_image` / `expand_tools` / `new_chat`）は実行する。
 
 ## 4. 状態遷移図（G5）
@@ -147,7 +147,7 @@ stateDiagram-v2
   Acquiring --> AwaitingLogin: ログインページへ遷移を検知
   Acquiring --> Configuring: タブ確保・チャット URL 復元
   Configuring --> Sending: Task モード + モデル選択済み（model が無ければ Task だけ）
-  Configuring --> Failed: MODEL_UNAVAILABLE（何も入力していない）
+  Configuring --> Sending: モデルを選べなかった（警告 1 行・メニューを閉じ、ピッカーが示すモデルで進む）
   AwaitingLogin --> Acquiring: watch が ready を通知（オーナーがログイン）
   Sending --> Waiting: 入力・送信
   Waiting --> ToolRun: 応答に mcp_call
@@ -312,7 +312,7 @@ stateDiagram-v2
 
 - `GEMINI_WEB_AUTH_REQUIRED`：第 4 章の待つ・知らせる・続ける。
 - `GEMINI_WEB_SELECTOR_BROKEN`：Failed（第 4 章）。
-- `GEMINI_WEB_MODEL_UNAVAILABLE`：選んだモデル、またはそのモデルに無い思考レベルが、画面のピッカーに無い。何も入力せずに Failed。
+- `GEMINI_WEB_MODEL_UNAVAILABLE`：gw56 で `configure` は投げなくなった（選べなかったときは警告のみで進む）。
 - `GEMINI_WEB_APPROVAL_UNAVAILABLE`：`supervised` なのに承認の関数が無いまま、変更を伴うツールが呼ばれた。何も実行せずに Failed。
 - 並列：同時に動く turn の数は制限しない（席ごとに専用のタブを持ち、`awaitReply()` の待ちもツールの実行も重なってよい）。重なると困るのは、タブを前面に出して本物のマウス・キーを送る短い区間だけなので、**前面 UI ロックを 1 つ**（`createForegroundLock`、全タブで共有）置き、`Page.bringToFront` + マウス・キー入力（`send()` の Enter・ボタン押下と送信確認、`configure()` / `listModels()` のモード切替・ピッカー操作とメニューを閉じるキー）の区間を 1 つずつにする。入力欄への貼り付け、`open()` の待ち、`awaitReply()`、ツールの実行は**ロックの外**で、ロックは入力が済んだらすぐ放す。`stop()` は DOM の停止ボタンをページ内で押すだけなのでロックを待たない（別のタブがロックを持っていても止まる）。席の数の上限は置かない（タブは席ごとに `acquire` で 1 枚、`release` するまで残る。サイドカーの 1 タブあたりの使用量は実機で測っていない）。
 - 出力の整形：長い `bash` / `grep` の出力は上限バイトで切り詰める。裸の `{"tool":...}` は 1 回だけ正規形式を案内して自己修復する。

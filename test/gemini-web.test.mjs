@@ -1002,7 +1002,7 @@ test('gw23: the new picker DOM (no Chat/Task switch, role=menuitemradio items, c
   assert.equal(st.open, false)
   await page.configure({ model: '4-hydrogen' })
   assert.equal(st.selected, '56fdd199312815e2'); assert.equal(st.open, false)
-  await assert.rejects(page.configure({ model: '自動モード' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' })
+  await page.configure({ model: '自動モード' }); assert.equal(st.selected, '56fdd199312815e2'); assert.equal(st.open, false) // a miss does not throw
 })
 
 test('gw24: waitLogin sends a Google interstitial back to /app, leaves sign-in and SSO pages alone, reloads a stale signed-out Gemini tab, and ends once signed in', async () => {
@@ -1041,30 +1041,30 @@ test('gw12: configure leaves the picker alone without a model, skips a missing T
   const c = await pickerPage(); await c.page.configure({}); assert.equal(c.st.task, true); assert.deepEqual(c.st.mouse.length, 3, 'only the Task press')
 })
 
-test('gw12: an unknown model or an effort Task mode does not offer fails GEMINI_WEB_MODEL_UNAVAILABLE and changes nothing', async () => {
+test('gw56: an unknown model or an effort Task mode does not offer warns, closes the menu, changes nothing and does not throw', async () => {
   const a = await pickerPage()
-  await assert.rejects(a.page.configure({ model: '4-argon' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' })
+  await a.page.configure({ model: '4-argon' })
   assert.equal(a.st.selected, '95a4c0abcba24364'); assert.equal(a.st.open, false)
-  await assert.rejects(a.page.configure({ model: '4-neon', reasoningEffort: 'high' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' })
-  await assert.rejects(a.page.configure({ reasoningEffort: 'low' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' })
-  assert.equal(a.st.selected, '95a4c0abcba24364')
+  await a.page.configure({ model: '4-neon', reasoningEffort: 'high' })
+  await a.page.configure({ reasoningEffort: 'low' })
+  assert.equal(a.st.selected, '95a4c0abcba24364'); assert.equal(a.st.open, false)
 })
 
-test('gw12: when real mouse input does not act, one page click is tried; when neither acts it is SELECTOR_BROKEN', async () => {
+test('gw12: when real mouse input does not act, one page click is tried; when neither acts the Task switch is SELECTOR_BROKEN (unchanged by gw56)', async () => {
   const a = await pickerPage({ mouseWorks: false }); await a.page.configure({ model: '4-neon' })
   assert.equal(a.st.selected, '797f3d0293f288ad'); assert.ok(a.st.clicks >= 1)
   const b = await pickerPage({ mouseWorks: false, clickWorks: false })
   await assert.rejects(b.page.configure({ model: '4-neon' }), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
 })
 
-test('gw12: the driver configures every chat it opens, and a model the picker lacks sends nothing', async () => {
+test('gw12: the driver configures every chat it opens, and a configure failure sends nothing', async () => {
   const configured = []
   const page = Object.assign(fakePage(['<mcp_call>{"tool":"new_chat","arguments":{}}</mcp_call>', 'done']), { configure: async o => { configured.push(o) } })
   const a = await mk(page)
   await a.driver.run({ botId: 'b', text: 'hi', model: '4-neon', reasoningEffort: null })
   assert.deepEqual(configured, [{ model: '4-neon', reasoningEffort: null }, { model: '4-neon', reasoningEffort: null }]) // the first chat and the one new_chat opens
-  const bad = Object.assign(fakePage(['x']), { configure: async () => { throw Object.assign(new Error('GEMINI_WEB_MODEL_UNAVAILABLE'), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' }) } })
-  await assert.rejects((await mk(bad)).driver.run({ botId: 'b', text: 'hi', model: '4-argon' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' })
+  const bad = Object.assign(fakePage(['x']), { configure: async () => { throw Object.assign(new Error('GEMINI_WEB_SELECTOR_BROKEN'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) } })
+  await assert.rejects((await mk(bad)).driver.run({ botId: 'b', text: 'hi', model: '4-argon' }), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
   assert.deepEqual(bad.sent, [])
 })
 
