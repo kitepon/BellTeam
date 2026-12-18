@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { renderFeatureMap } from '../scripts/render-feature-map.mjs'
 import { loadModuleManifests, resolveFileOwners } from '../scripts/who-owns.mjs'
+import { validateStateful } from '../scripts/validate-stateful-tables.mjs'
 
 test('個別の接続を本体図と外部接点へ一度ずつ合成し、正本へ辿れる', () => {
   const modules = {
@@ -60,4 +61,9 @@ test('src/** と docs/architecture/modules/<mod>/** の全ファイルが所有�
     }
   }
   assert.deepEqual(missing, [])
+})
+
+test('"stateful" を宣言する全 module が単一の状態表・有限な脱出行・Test ID の 1 対 1 対応を満たす', async () => {
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+  assert.deepEqual(await validateStateful(repoRoot), [])
 })
