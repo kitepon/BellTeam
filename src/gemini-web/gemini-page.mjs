@@ -45,6 +45,7 @@ const MAX_ALLOW_PER_TURN = 10, MAX_CLICKS_PER_CARD = 2
 // gw49: a reply that has finished (thumb_up, no aria-busy) while Stop is still on screen is a ghost Stop; THOUGHTS_OF is part of the progress signature.
 export const FINISHED_OF = `(last => !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up') && !last.closest('[aria-busy="true"]') && !last.querySelector('[aria-busy="true"]'))`
 const THOUGHTS_OF = `[...document.querySelectorAll('model-thoughts')].reduce((a, e) => a + (e.innerText || '').length, 0)`
+const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
 const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -190,6 +191,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       }
     },
     async send(text, images = []) {
+      const files = images.map(i => { const mime = IMAGE_EXT[i?.mime] ? i.mime : 'image/png'; return { data: typeof i === 'string' ? i : i.data, mime, name: 'image.' + IMAGE_EXT[mime] } }) // g0e: { data, mime } or a legacy base64 string (png)
       allowed = 0
       // dry: only look (card / generating) and paste nothing. gw48: a generating thread has Stop where Send should be, so nothing is pasted until it is idle.
       const prepare = dry => evaluate(`(async () => {
@@ -203,7 +205,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         if (!input) return 'input'
         input.focus(); document.execCommand('selectAll'); document.execCommand('delete') // text left by a failed send must not join this message
         const data = new DataTransfer(); data.setData('text/plain', ${q(text)})
-        for (const b64 of ${q(images)}) { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); data.items.add(new File([bin], 'image.png', { type: 'image/png' })) }
+        for (const f of ${q(files)}) { const bin = Uint8Array.from(atob(f.data), c => c.charCodeAt(0)); data.items.add(new File([bin], f.name, { type: f.mime })) }
         input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
         await new Promise(r => setTimeout(r, 800))
         const len = () => (input.innerText || '').trim().length

@@ -39,7 +39,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
       signal?.addEventListener('abort', onAbort, { once: true })
       try {
         const launchContext = await instructions(botId)
-        const attached = await Promise.all(images.map(async path => (await readFile(path)).toString('base64')))
+        const attached = await Promise.all(images.map(async image => (typeof image === 'string' ? { data: (await readFile(image)).toString('base64'), mime: 'image/png' } : image))) // g0e: { data, mime } passes through; the caller's temp file is not readable here
         const go = () => driver.run({ botId, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) })
         let result = await go()
         if (result.state === 'awaiting_login' && await autoLogin(botId)) result = await go()
