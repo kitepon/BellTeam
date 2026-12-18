@@ -156,6 +156,10 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | lp-detach | LivePane.Foreground | last subscriber leaves, session closes or idle reaper fires | Stopped | stop: streams stopped, nothing left in front on purpose | lp-foreground |
 | lp-attach-closed | LivePane.Attached | session closed or the only subscriber left before the first bringToFront | Stopped | stop: nothing brought to front | lp-foreground |
 | lp-bring-fail | LivePane.Attached | bringToFront fails or the driver has none (external Chrome) | LivePane.Foreground | error: ignored, input still sent to the tab (best effort) | lp-foreground |
+| eg-install | Egress.Booting | entrypoint runs as root before Chromium exists | Egress.Guarded | none (OUTPUT flushed; lo open only to root, source 127.0.0.2 to 127.0.0.1 and Docker DNS; private, loopback, link-local, CGNAT, multicast and IPv6 internal ranges rejected; rules read back with iptables -C) | eg-rules |
+| eg-install-fail | Egress.Booting | any iptables or ip6tables command or the read-back fails | Failed | error: set -eu exits non-zero, Chromium never starts, the restart policy retries | eg-rules |
+| eg-container-stop | Egress.Guarded | container stops or restarts | Stopped | stop: nothing is persisted, the next entrypoint run rebuilds the rules | eg-rules |
+| eg-cdp-link | Egress.Guarded | launcher opens its CDP link to Chromium | Egress.Guarded | none (source 127.0.0.2 -> 127.0.0.1 is the one loopback flow of uid 1002) | eg-cdp-source |
 <!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。
@@ -201,6 +205,26 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | オーナーの `mouse`（`mousePressed`）・`key`・`insertText`・`domInput` | 入力の直前に同じタブを前面へ（毎回。前面なら何も起きない）。`mouseMoved`・`wheel` は呼ばない |
 
 状態の遷移は、正本表の `LivePane.*` の行。他の席が入力の間だけ前に出す短い窓（Gemini 席の foreground lock）とは競合しない: どちらも入力の直前に自分のタブを前へ出す。
+
+## サイドカーの出口規則（ループバックと IPv6、w2b2）
+
+ページの通信は、DNS の答えが何であっても、ループバック・リンクローカル・私的アドレス・内部 IPv6 へ出さない。URL の検査（`assertSafeNavigationUrl`）は名前とリテラルしか見ないので、公開名が 127.0.0.1 に解決されると通ってしまう。以前の `entrypoint.sh` は `-o lo -j ACCEPT` を 127.0.0.0/8 の REJECT より前に置いていたので、その REJECT は届かず、Chromium（uid 1002）はループバックの Chromium デバッグポート（認証なし）と、`0.0.0.0:7788` の launcher の中継（Origin を落とす）へつなげた。launcher の CDP 接続とページの通信は、uid・ポート・インターフェースのどれでも区別できないので、**送信元アドレス**で分ける。
+
+| 流れ | 規則 | 理由 |
+| --- | --- | --- |
+| 返信（確立済み） | `ESTABLISHED,RELATED` を受ける | Body → launcher の応答、launcher → Chromium の戻り |
+| root（docker のヘルスチェック） | `-o lo` かつ `--uid-owner 0` を受ける | Chromium と launcher は 1002 で root ではない |
+| launcher → Chromium の CDP | `-o lo -s 127.0.0.2 -d 127.0.0.1` を受ける | launcher は `127.0.0.2` に bind して `127.0.0.1` へつなぐ（`BELLTEAM_BROWSER_CDP_SOURCE`）。ページは送信元を選べず、`127.0.0.1` へつなげば送信元も `127.0.0.1`、`127.0.0.2` へつなげば宛先も `127.0.0.2` なので、どちらも当たらない |
+| Docker の DNS | `-o lo -d 127.0.0.11` かつ元の宛先ポート 53（udp・tcp） | 名前解決。元のポートで絞るので `127.0.0.11:7788` は通らない |
+| 上記以外のループバック | `127.0.0.0/8` を REJECT | ページ → デバッグポート・launcher を閉じる |
+| 私的・内部 | 10/8・172.16/12・192.168/16・169.254/16・100.64/10・0/8・224/4・240/4 を REJECT | 既存に 240/4 を追加 |
+| IPv6（スタックが有効な時だけ。無効なら何もしない） | `::/96`・`::ffff:0:0/96`・`64:ff9b::/96`・`2002::/16`・`2001::/32`（IPv4 を埋め込む形）・`fc00::/7`・`fe80::/10`・`fec0::/10`・`ff00::/8` を REJECT。`ip6tables` の失敗も終了 | compose の `disable_ipv6` だけに頼らない |
+
+失敗は `set -eu` で終了し、Chromium は起動しない（再起動方針が再試行する）。読み戻し（`iptables -C`）で 3 つの loopback 例外があること、`-o lo -j ACCEPT`（全部通す規則）が無いことを確かめてから起動する。
+
+URL 側（`settings.mjs`）: IPv6 リテラルは 8 つの 16 ビット群に開いて判定する（`::`・`::1`・`::a.b.c.d`・v4 写像 `::ffff:…`（16 進形も）・`fe80::/10`・`fec0::/10`・`fc00::/7`・`ff00::/8`・NAT64・6to4 は埋め込み IPv4 を私的判定、Teredo は拒否）。IPv4 は 224 以上（マルチキャスト・予約）も拒否する。
+
+実機の確認（デプロイ後）: `docker exec -u 1002 <sidecar> node /app/egress-check.mjs` が `{"pageToLoopbackRefused":true,"pageToOtherLoopbackRefused":true,"launcherCdpSourceAllowed":true,"dnsWorks":true}` を出して終了コード 0。状態の遷移は正本表の `Egress.*` の行。
 
 ## 映像に入った直後の1枚目
 

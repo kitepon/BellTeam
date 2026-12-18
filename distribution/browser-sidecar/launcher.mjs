@@ -10,6 +10,8 @@ const PROFILES_ROOT = process.env.BELLTEAM_BROWSER_PROFILES ?? '/srv/bellteam/st
 const SOCKET_PATH = process.env.BELLTEAM_BROWSER_SOCKET ?? '/run/bellteam-browser/sidecar.sock'
 const CHROMIUM_BIN = process.env.CHROMIUM_BIN ?? '/usr/bin/chromium'
 const LISTEN = process.env.BELLTEAM_BROWSER_LISTEN ?? null // host:port; set by compose.browser-sidecar.yaml so the parent reaches us over the project network
+// The launcher's own CDP link leaves from this loopback address: entrypoint.sh lets only 127.0.0.2 -> 127.0.0.1 through lo, so page traffic to 127.0.0.1 is refused.
+const CDP_SOURCE = process.env.BELLTEAM_BROWSER_CDP_SOURCE ?? '127.0.0.2'
 const MAX_INSTANCES = Number(process.env.BELLTEAM_BROWSER_MAX_PROFILES ?? 4)
 
 const instances = new Map() // slot -> { proc, xvfb, port, wsEndpoint, displayNum }
@@ -28,7 +30,7 @@ async function fetchDebuggerUrl(port) {
   for (let i = 0; i < 50; i++) {
     try {
       const data = await new Promise((resolve, reject) => {
-        const req = httpRequest({ hostname: '127.0.0.1', port, path: '/json/version', method: 'GET', timeout: 1000 }, res => {
+        const req = httpRequest({ hostname: '127.0.0.1', localAddress: CDP_SOURCE, port, path: '/json/version', method: 'GET', timeout: 1000 }, res => {
           const chunks = []
           res.on('data', c => chunks.push(c))
           res.once('end', () => {
@@ -142,7 +144,7 @@ const onUpgrade = (req, socket, head) => {
   const m = /^\/v1\/cdp\/([a-z0-9][a-z0-9_-]{0,63})$/u.exec(req.url ?? '')
   const entry = m && instances.get(m[1])
   if (!entry || entry.proc.exitCode !== null) { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n'); return }
-  const upstream = netConnect(entry.port, '127.0.0.1', () => {
+  const upstream = netConnect({ port: entry.port, host: '127.0.0.1', localAddress: CDP_SOURCE }, () => {
     const headers = Object.entries(req.headers).filter(([k]) => k !== 'origin' && k !== 'host')
     const lines = [`GET ${new URL(entry.wsEndpoint).pathname} HTTP/1.1`, `Host: 127.0.0.1:${entry.port}`, ...headers.map(([k, v]) => `${k}: ${v}`), '', '']
     upstream.write(lines.join('\r\n'))
