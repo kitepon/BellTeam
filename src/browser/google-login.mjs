@@ -16,7 +16,7 @@ const STATE_EXPR = `(() => {
   const byText = re => [...document.querySelectorAll('button, a, [role="button"], li')].some(e => vis(e) && re.test(e.innerText || ''))
   const signIn = [...document.querySelectorAll('a[href*="accounts.google.com/ServiceLogin"]')].find(vis)
   return {
-    href: location.href, top: window.top === window,
+    href: location.href, top: window.top === window, ready: document.readyState === 'complete',
     email: has(${JSON.stringify(FIELDS.email)}), password: has(${JSON.stringify(FIELDS.password)}), totp: has(${JSON.stringify(FIELDS.totp)}),
     captcha: has('iframe[src*="recaptcha"], iframe[title*="reCAPTCHA"], #captchaimg, input[name="ca"]'), // visible only: Google keeps a hidden input[name=ca] on every password page
     options: [...document.querySelectorAll('[data-challengetype]')].filter(vis).map(e => e.getAttribute('data-challengetype')),
@@ -53,10 +53,12 @@ export function createGoogleLogin({ googleAutoLogin = null, sleep = ms => new Pr
     const classify = s => {
       if (!onOrigin(s)) return 'done'
       if (s.captcha) return 'terminal'
+      if (!s.ready) return 'transient'
       if (s.password || s.totp || s.email) return 'field'
       if (s.chooser.length) return 'chooser'
       const challenge = /\/challenge\//u.test(new URL(s.href).pathname)
       if (challenge && s.options.length && /\/challenge\/selection/u.test(new URL(s.href).pathname)) return 'selection'
+      if (/\/challenge\/(pwd|totp|selection)(?:\/|$)/u.test(new URL(s.href).pathname)) return 'transient' // the field or options have not rendered yet
       if (challenge) return s.anotherWay ? 'another' : 'terminal'
       return 'transient'
     }

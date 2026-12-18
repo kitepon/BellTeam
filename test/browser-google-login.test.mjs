@@ -6,7 +6,7 @@ import { BrowserSettingsStore } from '../src/browser/settings.mjs'
 import { createGeminiTab } from '../src/browser/gemini-tab.mjs'
 
 const SECRET = { username: 'owner@example.test', password: 'pw-SECRET-1', totpCode: '246810' }
-const page = (over = {}) => ({ href: 'https://accounts.google.com/v3/signin/identifier', top: true, email: false, password: false, totp: false, captcha: false, options: [], chooser: [], anotherWay: false, anotherAccount: false, signInHref: '', ...over })
+const page = (over = {}) => ({ href: 'https://accounts.google.com/v3/signin/identifier', top: true, email: false, password: false, totp: false, captcha: false, options: [], chooser: [], anotherWay: false, anotherAccount: false, signInHref: '', ready: true, ...over })
 const EMAIL = page({ email: true })
 const PASSWORD = page({ href: 'https://accounts.google.com/v3/signin/challenge/pwd', password: true })
 const TOTP = page({ href: 'https://accounts.google.com/v3/signin/challenge/totp', totp: true })
@@ -187,6 +187,21 @@ test('defect 2: loading and CheckCookie pages are waited out, and accounts.googl
   assert.deepEqual(stuck.cdp.log.typed, [])
   const stuckAfter = await run([EMAIL, [LOADING]])
   assert.equal(stuckAfter.result.reason, 'failed')
+})
+
+test('a /challenge/pwd or /totp that is still loading or rendering is waited out, not reported as a human challenge', async () => {
+  const PWD_URL = 'https://accounts.google.com/v3/signin/challenge/pwd'
+  const RENDERING = page({ href: PWD_URL }) // URL changed, field not rendered yet
+  const NOT_READY = { ...PASSWORD, ready: false }
+  const r = await run([EMAIL, [RENDERING, NOT_READY, RENDERING, PASSWORD], DONE])
+  assert.deepEqual(r.result, { ok: true, reason: 'logged_in' })
+  assert.deepEqual(r.cdp.log.typed, [SECRET.username, SECRET.password])
+  const t = await run([EMAIL, PASSWORD, [page({ href: TOTP.href }), TOTP], DONE])
+  assert.equal(t.result.reason, 'logged_in')
+  const never = await run([EMAIL, [RENDERING]]) // never renders: failed, not a CAPTCHA claim
+  assert.deepEqual(never.result, { ok: false, reason: 'failed' })
+  const captcha = await run([EMAIL, [page({ href: PWD_URL, captcha: true, ready: false })]]) // a visible CAPTCHA still stops at once
+  assert.equal(captcha.result.reason, 'captcha_or_human_required')
 })
 
 test('defect 3: account chooser picks the Owner row (matched in Node), another account only once', async () => {
