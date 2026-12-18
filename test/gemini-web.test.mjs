@@ -651,7 +651,7 @@ test('gw46: English connector consent cards (Allow once) are caught like the Jap
 })
 
 // gw47: fake page where a card has 許可しない / 今回のみ許可 / 常に許可 (or EN); a real mouse press on a button runs its onPress.
-const consentPage = (labels, { onAlways = () => {}, settleMs = 5 } = {}) => {
+const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs } = {}) => {
   
   const state = { cards: [labels], pressed: [], pasted: 0, reply: null }
   const mk = (text, i) => ({ innerText: text, disabled: false, i, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute: () => null, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect: () => ({ left: 100 * i, top: 10, width: 50, height: 20 }) })
@@ -665,7 +665,7 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5 } = {}) => {
   const cdp = { send: async (m, p) => {
     if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
     return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
-  return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs }) }
+  return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs, ...(replyTimeoutMs ? { replyTimeoutMs } : {}) }) }
 }
 for (const labels of [['許可しない', '今回のみ許可', '常に許可'], ["Don't allow", 'Allow once', 'Always allow']]) {
   test(`gw47: ${labels[2]}: awaitReply presses only the always-allow button, logs once, and keeps waiting for the real reply`, async () => {
@@ -708,6 +708,12 @@ test('gw48: after an auto-allow Stop renders late: the gap is not idle, and the 
   try { await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_SELECTOR_BROKEN')) } finally { console.warn = warn }
   assert.equal(state.pasted, 1); assert.equal(state.pastedBusy, false)
   assert.ok(state.pastedAt >= state.until + 40, 'pasted only after the generation ended and the idle lasted settleMs, not in the startup gap')
+})
+test('gw48: a Stop button that never goes away ends the wait at replyTimeoutMs with a coded error and pastes nothing', async () => {
+  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { replyTimeoutMs: 60 })
+  state.cards = []; state.stopAt = () => true
+  await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /still busy/u.test(err.message))
+  assert.equal(state.pasted, 0)
 })
 test('gw48: a follow-up consent card in the resumed generation is allowed too before the paste', async () => {
   const warn = console.warn; console.warn = () => {}

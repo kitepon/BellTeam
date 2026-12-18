@@ -213,8 +213,10 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         }
         return 'send' })()`)
       // gw48: an unanswered card poisons the thread: allow it, then wait out the generation it resumes (follow-up cards are allowed too). Right after a click Stop is not rendered yet, so idle counts only once it has lasted settleMs.
+      const giveUpAt = Date.now() + replyTimeoutMs // self-exit: a Stop button that never goes away must not hang the seat turn
       let quietSince = Date.now(), afterClick = false, look = await prepare(true)
       while (look?.consent || look?.busy || (afterClick && Date.now() - quietSince < settleMs)) {
+        if (Date.now() >= giveUpAt) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'thread still busy after ' + replyTimeoutMs + 'ms, nothing sent')
         if (look?.consent) { await allowConsent(look.consent, ' in the thread, nothing sent'); afterClick = true }
         if (look?.consent || look?.busy) quietSince = Date.now()
         await sleep(pollMs)
