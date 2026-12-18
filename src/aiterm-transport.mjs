@@ -366,6 +366,8 @@ export class AitermTransport {
     this.accounts = accounts
     this.rateLimitFallback = rateLimitFallback
     this.filedDeliveryFailures = new Set()
+    this.filedDeliveryFailureNotices = new Set()
+    this.failureNotice = null // set by the assembly: ({ from, message }) => scheduler-scoped sendmessage to the sender
     this.remoteSeats = remoteSeats
     this.localSeatMcp = localSeatMcp
     // a451 (cli-not-installed.md): usage's harnessCli window. cliWaits: botId -> {code, action|null, terminalId, at}, a local Bot refused for a CLI that is not ready.
@@ -2022,6 +2024,7 @@ export class AitermTransport {
         try {
           await (limited ? onStatus?.('delivered') : onStatus?.(job.stopped ? 'stopped' : 'failed', statusFailure, ...tracking))
           failureStatusSaved = true
+          if (!limited && !job.stopped && !awaitingUser && !swapped && !remoteProof && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE') await this.noticeSenderOfFailure(info, bot, stage, error)
           if (!acknowledged && !job.stopped && !awaitingUser && !swapped && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE' && !remoteProof) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, aitermFailureCause(error))
         } catch (callbackError) { if (!conversationDelivery) throw callbackError }
         finally { if (!acknowledged) rejectAcceptance(error) }
@@ -2754,6 +2757,19 @@ export class AitermTransport {
     const delivery = (this.activity.dispatches.get(bot.id) ?? Promise.resolve()).then(run)
     this.activity.dispatches.track(bot.id, delivery.then(() => {}, () => {}))
     return delivery
+  }
+
+  // delivery-details.md "受け付けた配送が後で失敗したら": a queued Bot-to-Bot delivery that ends failed tells its sender once; never an automatic resend.
+  async noticeSenderOfFailure(info, bot, stage, error) {
+    const from = info?.from, deliveryId = info?.groupId
+    if (!this.failureNotice || typeof from !== 'string' || from === bot.id || !this.resolveBot?.(from) || typeof deliveryId !== 'string') return
+    const key = `${from}|${deliveryId}|${stage}`
+    if (this.filedDeliveryFailureNotices.has(key)) return
+    this.filedDeliveryFailureNotices.add(key)
+    // shortcut: oldest-first drop at 2000 keys, like filedDeliveryFailures; a very old delivery that fails again is told once more.
+    if (this.filedDeliveryFailureNotices.size > 2000) this.filedDeliveryFailureNotices.delete(this.filedDeliveryFailureNotices.values().next().value)
+    const message = `Your message to ${bot.id} (delivery ${deliveryId}) was accepted but then failed: ${stage}${error?.code ? ` (${error.code})` : ''}. It was not completed. Resend it if it is still needed.`
+    try { await this.failureNotice({ from, message }) } catch (noticeError) { process.stderr.write(`BellTeam failure notice error: ${noticeError?.code ?? String(noticeError?.message).split(':')[0]}\n`) }
   }
 
   // One filing per delivery and stage: a durable receipt re-asks a not-started launch every ~1 s, and each attempt filed again

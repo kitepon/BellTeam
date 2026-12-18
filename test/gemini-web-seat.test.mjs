@@ -53,6 +53,20 @@ test('images carrying bytes reach the port as {data, mime} and are never written
   assert.deepEqual(calls[0].images, [{ data: 'aGk=', mime: 'image/jpeg' }, { data: 'aGk=', mime: 'image/png' }])
 })
 
+test('an accepted delivery that fails tells its sending Bot once, and never a user, itself or a stopped turn', async () => {
+  const { transport } = fixture({ run: async () => { throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) } })
+  const sent = []
+  transport.failureNotice = async notice => { sent.push(notice) }
+  transport.resolveBot = id => (id === 'bot-sender' ? { id } : null)
+  for (const from of ['bot-sender', 'bot-sender', 'user', 'bot-gw']) {
+    await transport.notify(bot, 'hello', { queue: { from, groupId: from === 'bot-sender' ? 'd1' : 'd2' }, onStatus: () => {} }).catch(() => {})
+  }
+  await transport.idle(bot.id)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].from, 'bot-sender')
+  assert.match(sent[0].message, /d1.*BOT_DELIVERY_FAILED.*Resend/s)
+})
+
 test('displayFromStream true: no onAnswer item, stream flag true, the final ingest finishes before delivered; false: onAnswer and stream false', async () => {
   for (const display of [true, false]) {
     const order = []
