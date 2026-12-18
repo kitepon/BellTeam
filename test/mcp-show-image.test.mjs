@@ -40,10 +40,10 @@ test('show_image is listed and routed by the MCP tool entrance with the resolved
   assert.ok(bellTeamTools.some(tool => tool.name === showImageTools[0].name))
   sent.length = 0
   const registry = { refresh: async () => {}, get: id => (id === 'bot-aaaaaaaa' ? { id } : undefined) }
-  const result = await callBellTeamTool({ registry, name: 'show_image', from: 'bot-aaaaaaaa', arguments: { images: [{ data: png, mime: 'image/png' }] }, deliverMessage })
+  const result = await callBellTeamTool({ registry, name: 'show_image', from: 'bot-aaaaaaaa', arguments: { images: [{ data: png, mime: 'image/png' }] }, scheduledMessage: deliverMessage })
   assert.equal(result.queued, 1)
   assert.equal(sent[0].target, 'bot-aaaaaaaa')
-  await assert.rejects(() => callBellTeamTool({ registry, name: 'show_image', from: 'bot-aaaaaaaa', arguments: { images: [{ data: png, mime: 'image/png' }], target: 'bot-bbbbbbbb' }, deliverMessage }), /TOOL_ARGUMENT_INVALID/u)
+  await assert.rejects(() => callBellTeamTool({ registry, name: 'show_image', from: 'bot-aaaaaaaa', arguments: { images: [{ data: png, mime: 'image/png' }], target: 'bot-bbbbbbbb' }, scheduledMessage: deliverMessage }), /TOOL_ARGUMENT_INVALID/u)
 })
 
 test('the Bearer bridge entrance takes a body above 4 MiB while the default entrance refuses it', async t => {

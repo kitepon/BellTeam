@@ -367,6 +367,7 @@
     "test/machine-stream-parent.test.mjs",
     "test/mcp-tools.test.mjs",
     "test/mcp-show-image.test.mjs",
+    "test/mcp-show-image-conversation.test.mjs",
     "test/member-deletion.test.mjs",
     "test/members-assembly.test.mjs",
     "test/members-facade.test.mjs",
