@@ -94,19 +94,36 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | 親が注入する資格情報 | `createBrowserService({ googleAutoLogin })`。`() => Promise<{ ok: true, username, password, totpCode: string \| null } \| { ok: false, outcome }>`。持ち主は auth-mediation（親が配線する。browser は秘密を保存・記録しない）。注入が無い、reject した（子の error code、`AUTH_MEDIATION_UNAVAILABLE`）、または `ok:false` なら `credentials_unavailable`。呼び出し側（gemini-web）はこれを受けて従来のオーナーハンドオフへ進む |
 | `google-login.mjs` | 手順の本体。タブの CDP ハンドルだけに触る（`Target.*` は元々拒否される） |
 
-状態 × 事象の遷移表（1 回の呼び出し。再試行しない）。毎回ページを読んで、次の7つの状態のどれかに分類する: `done`（accounts.google.com を離れた）／`terminal`（見えている CAPTCHA: reCAPTCHA の iframe・`#captchaimg`・`input[name="ca"]`、または欄も一覧も無い未知の `/challenge/*`）／`field`（メール・パスワード・TOTP 欄）／`chooser`（アカウント選択 `[data-identifier]`）／`selection`（`/challenge/selection` の `[data-challengetype]` 一覧）／`another`（`/challenge/*` で「別の方法を試す」ボタンだけがある）／`transient`（読み込み中、`readyState !== 'complete'`、`CheckCookie`・`SetSID`、`/challenge/pwd|totp|selection` で欄・選択肢が未描画）。
+状態 × 事象の遷移表（正本。CI が `scripts/validate-stateful-tables.mjs` で検査する：Row ID は一意、非終端の状態ごとに停止・失敗・時間切れの出口、Test ID は `test/browser-*.test.mjs` の `test(...)` の題に含まれる）。状態の読み方: `Start`＝最初の読み取り／`Transient`＝読み込み中・読み取り不能／`Field`＝メール・パスワード・TOTP 欄（送信前）／`Submitting`＝欄を送信した直後（`submittedField`）／`Chooser`／`Another`／`Selection`／終端 `Done`・`Failed`・`Stopped`・`AwaitingLogin`（Owner ハンドオフ）。`Next State` が `Done` の行は `reason` を `Exit/Abort` に書く。実際の Google の /challenge/pwd の構造は `test/fixtures/browser/` に取り込み済み（`extract-dom-structure.mjs` で作る）で、本物の `STATE_EXPR` に当てて確かめる（`gl-fixture-pwd-passkey`・`gl-fixture-pwd-invalid`）。
 
-| 今の状態 ＼ 事象 | 読み取りの例外・値なし | 前と同じ欄が見えたまま（送信直後の途中変化） | 欄が消えた・別の状態へ | 入力不正（`aria-invalid="true"`） | 見えている CAPTCHA | `settleMs` 切れ |
-| --- | --- | --- | --- | --- | --- | --- |
-| 開始（accounts.google.com 以外の `*.google.com`） | 次の回へ（最初の読み取りも同じ） | — | ログイン用リンクが無ければ `already_signed_in`、有れば `Page.navigate` して待つ | — | — | `failed`（段階 `settle`） |
-| `transient` | 次の回へ | — | 分類し直す | — | `captcha_or_human_required` | `failed`（段階 `settle`） |
-| `field`（送信前） | — | — | 入力して Enter → 「送信後に待つ」へ | — | `captcha_or_human_required` | — |
-| 送信後に待つ（送信した欄を `submittedField` とする） | 次の回へ | **待ち続ける**（`settle` は返さない） | `submittedField` が消えたら次の状態へ。`done` なら `logged_in` | **すぐ返す**。次の周で同じ欄を再入力せず `failed`（段階 `step_field`） | `captcha_or_human_required` | `failed`（段階 `settle`） |
-| `chooser` | — | — | `username` の行を1回クリック（無ければ「別のアカウントを使用」を1回。それも無ければ `failed`）→ 待つ | — | — | — |
-| `another` | — | — | 「別の方法を試す」を1回クリック（無ければ `captcha_or_human_required`）→ 待つ | — | — | — |
-| `selection` | — | — | パスワード未入力なら `1`、入力済みなら `6`（`totpCode` 無しは `totp_required`）を1回クリック → 待つ | — | — | — |
-| TOTP 欄で `totpCode` 無し | — | — | `totp_required` | — | — | — |
-| 同じ欄・同じ選択が再び出た（`once` の再入） | — | — | `failed`（2 回目は打たない） | — | — | — |
+<!-- stateful-table:start -->
+| Row ID | State | Event | Next State | Exit/Abort | Test ID |
+| --- | --- | --- | --- | --- | --- |
+| gl-start-signed-in | Start | Google page with no sign-in link | Done | already_signed_in (nothing typed, credentials not requested) | gl-start-signed-in |
+| gl-start-navigate | Start | signed-out Google page with a sign-in link | Transient | Page.navigate to sign-in, then wait; settleMs timeout is gl-transient-timeout | gl-start-navigate |
+| gl-start-foreign-origin | Start | non-https, non-Google or non-top page | Failed | abort: failed (origin lock, never typed) | gl-start-foreign-origin |
+| gl-start-read-timeout | Start | first read throws or returns nothing until settleMs | Failed | timeout: failed (stage settle) | gl-start-read-timeout |
+| gl-transient-read-null | Transient | read throws or returns nothing mid-navigation | Transient | none (poll again within settleMs) | gl-transient-read-null |
+| gl-transient-loading | Transient | readyState not complete, CheckCookie or SetSID | Transient | none (poll again within settleMs) | gl-transient-loading |
+| gl-transient-render | Transient | /challenge/pwd, totp or selection with no field or options rendered yet | Transient | none (poll again within settleMs) | gl-transient-render |
+| gl-transient-timeout | Transient | settleMs elapsed while still transient | Failed | timeout: failed (stage settle), never already_signed_in | gl-transient-timeout |
+| gl-field-submit | Field | visible email, password or totp field, value present | Submitting | none (typed once via Input.insertText, then Enter) | gl-field-submit |
+| gl-field-no-creds | Field | credentials missing or acquire rejected | AwaitingLogin | abort: credentials_unavailable (Owner handoff) | gl-field-no-creds |
+| gl-field-totp | Field | totp field and no totpCode | AwaitingLogin | abort: totp_required | gl-field-totp |
+| gl-field-repeat | Field | the same field comes back after submit | Failed | failed (second entry refused, never retried) | gl-field-repeat |
+| gl-captcha-abort | Field | visible CAPTCHA or unknown /challenge/* with no field or list | Stopped | abort: captcha_or_human_required | gl-captcha-abort |
+| gl-submit-inflight | Submitting | same submitted field stays visible while URL, another-way or spinner mutates | Submitting | none (keep waiting, no early return) | gl-submit-inflight |
+| gl-submit-invalid | Submitting | submitted field has aria-invalid=true | Failed | failed (stage step_field, fast fail, never retyped) | gl-submit-invalid |
+| gl-submit-timeout | Submitting | submitted field never goes away within settleMs | Failed | timeout: failed (stage settle), no second entry | gl-submit-timeout |
+| gl-submit-cdp-error | Submitting | CDP error carrying a secret | Failed | error: failed (reason code only, no value in result or log) | gl-submit-cdp-error |
+| gl-submit-next | Submitting | submitted field gone, next state or leaves accounts.google.com | Done | logged_in on leaving accounts.google.com; otherwise the next state is classified again | gl-field-submit |
+| gl-chooser-pick | Chooser | data-identifier row matches username | Transient | none (one click, matched in Node) | gl-chooser-pick |
+| gl-chooser-fail | Chooser | no matching row and no another-account control, or a repeat | Failed | failed (each click once) | gl-chooser-pick |
+| gl-another-open | Another | challenge page with only a try-another-way button | Transient | none (one click) | gl-another-selection |
+| gl-another-fail | Another | button missing or already clicked | Stopped | abort: captcha_or_human_required | gl-another-selection |
+| gl-selection-pick | Selection | options list: 1 before password, 6 after | Transient | none (one click) | gl-another-selection |
+| gl-selection-fail | Selection | wanted option absent, repeated, or 6 without totpCode | Stopped | abort: captcha_or_human_required or totp_required | gl-another-selection |
+<!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。
 
