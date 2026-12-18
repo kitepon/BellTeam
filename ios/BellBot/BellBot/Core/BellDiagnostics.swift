@@ -321,7 +321,10 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
         // 前の起動が固まって終わった時の配置の数値を、次の起動でこの1回だけ送る（MetricKitの配信を待たない）。
         if !layoutReported, reportingURL != nil || onReport != nil {
             layoutReported = true
-            if let log = layoutWatch?.recoveredLog { send(code: "IOS_HANG", module: "app", version: Self.currentVersion, log: log) }
+            if let log = layoutWatch?.recoveredLog {
+                send(code: "IOS_HANG", module: "app", version: Self.currentVersion, log: log)
+                layoutWatch?.clearRecovered()
+            }
         }
     }
 
@@ -339,7 +342,6 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
             appStateChangedContinuousTick = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
             appStateRevision += 1
             if state == "background" { backgroundEntries += 1 }
-            layoutWatch?.phase(background: state == "background")
         }
         lock.unlock()
     }

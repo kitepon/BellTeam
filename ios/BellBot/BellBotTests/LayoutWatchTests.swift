@@ -12,12 +12,13 @@ final class LayoutWatchTests: XCTestCase {
         tick = 1_000_000_000
     }
 
-    override func tearDown() { try? FileManager.default.removeItem(atPath: path) }
+    override func tearDown() {
+        try? FileManager.default.removeItem(atPath: path)
+        try? FileManager.default.removeItem(atPath: path + ".pending")
+    }
 
     private func launch() throws -> LayoutWatch {
-        let watch = try XCTUnwrap(LayoutWatch(path: path, startsWatcher: false))
-        watch.now = { [unowned self] in tick }
-        return watch
+        try XCTUnwrap(LayoutWatch(path: path, startsWatcher: false, now: { [unowned self] in tick }))
     }
 
     private func pass(_ watch: LayoutWatch, ms: UInt64, applied: Int = 20, rows: Int = 100) {
@@ -115,24 +116,47 @@ final class LayoutWatchTests: XCTestCase {
         XCTAssertNil(try relaunch(), "1秒の目印が付く前の終了は固まりと見なさない")
     }
 
-    func testBackgroundKillWithSilentMainQueueIsReported() throws {
-        let watch = try launch()
-        watch.phase(background: true)
-        tick += 2_000_000_000; watch.watch() // the main queue never answers (blocked)
-        let log = try XCTUnwrap(try relaunch())
-        XCTAssertTrue(log.contains("shape=background_main_stall"))
-        XCTAssertTrue(log.contains("background_main_silent_ms=2000"))
+    func testMainStallIsReportedWhateverThePhase() throws {
+        for (phase, word) in [(LayoutWatch.Phase.background, "background"), (.inactive, "inactive"), (.active, "active")] {
+            let watch = try launch()
+            watch.phase(phase)
+            tick += 3_000_000_000; watch.watch() // the main queue never answers (blocked)
+            let log = try XCTUnwrap(try relaunch(), word)
+            XCTAssertTrue(log.contains("shape=main_stall"), log)
+            XCTAssertTrue(log.contains("phase=\(word)"), log)
+            XCTAssertTrue(log.contains("main_silent_ms=3000"), log)
+            XCTAssertTrue(log.contains("layout_in_progress=0"), "the stall is outside the conversation list's layout")
+            try launch().clearRecovered()
+        }
     }
 
-    func testBackgroundKillWithLiveMainQueueOrForegroundIsNotReported() throws {
+    func testShortSilenceOrLiveMainQueueIsNotReported() throws {
         let watch = try launch()
-        watch.phase(background: true)
-        tick += 500_000_000; watch.watch()
-        XCTAssertNil(try relaunch(), "main queue silent under 1 s")
-        let fg = try launch()
-        fg.phase(background: true); fg.phase(background: false)
-        tick += 2_000_000_000; fg.watch()
-        XCTAssertNil(try relaunch(), "back in the foreground")
+        watch.phase(.background)
+        tick += 1_500_000_000; watch.watch()
+        XCTAssertNil(try relaunch(), "one missed probe (a process suspended between a wake and its probe) is not a stall")
+    }
+
+    func testUnsentFiguresSurviveAnEarlyRelaunchUntilSent() throws {
+        let watch = try launch()
+        tick += 3_000_000_000; watch.watch()
+        XCTAssertNotNil(try relaunch(), "first relaunch (no server URL yet) reads them")
+        let second = try launch() // a second relaunch starts a new, empty record
+        XCTAssertTrue(try XCTUnwrap(second.recoveredLog).contains("shape=main_stall"), "the earlier figures are still there")
+        second.clearRecovered()
+        XCTAssertNil(try relaunch(), "sent: nothing is repeated")
+    }
+
+    func testRouteAndTopInsetAreRecordedAsNumbers() throws {
+        let watch = try launch()
+        watch.route(tab: 2, depth: 1, top: 1)
+        tick += 200_000_000
+        watch.topInset(9_800); watch.topInset(9_800); watch.topInset(11_200)
+        tick += 3_000_000_000; watch.watch()
+        let log = try XCTUnwrap(try relaunch())
+        for line in ["route_tab=2", "route_depth=1", "route_top=1", "route_age_ms=3200", "top_inset_cpt=11200", "inset_changes=2", "inset_change_age_ms=3000"] {
+            XCTAssertTrue(log.split(separator: "\n").contains(Substring(line)), "\(line) in \(log)")
+        }
     }
 
     func testPayloadIsNumbersAndFixedWordsOnly() throws {

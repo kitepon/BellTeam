@@ -141,12 +141,18 @@ final class AppStore: ObservableObject {
     private var refreshRetryTask: Task<Void, Never>?
     private var eventsError: String?
     private var notificationError: String?
-    @Published var selectedTab = 0 { didSet { if selectedTab != 0 { chatReturnTab = nil } } }
+    @Published var selectedTab = 0 { didSet { if selectedTab != 0 { chatReturnTab = nil }; noteRoute() } }
     @Published var chatPath: [ChatTarget] = [] {
         didSet {
             // 相関図から開いた会話で戻ると相関図のタブへ帰る（work-graph behavior-spec.md「Tap or click on a member」）。
             if chatPath.isEmpty { _ = returnFromConversation() }
+            noteRoute()
         }
+    }
+    /// Numbers only, for the layout record a watchdog kill leaves behind: tab, chat-stack depth, kind of the top chat (0 none, 1 member, 2 room).
+    private func noteRoute() {
+        let top = chatPath.last.map { if case .room = $0 { 2 } else { 1 } } ?? 0
+        LayoutWatch.shared?.route(tab: selectedTab, depth: chatPath.count, top: top)
     }
     private var chatReturnTab: Int?
     /// A chart to open from a member's 「AIと操作」 (iPad/Mac); `LatticeHomeView` takes it and clears it.
