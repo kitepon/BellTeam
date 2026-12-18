@@ -104,7 +104,8 @@
       "Stopped",
       "AwaitingLogin",
       "Running",
-      "Ready"
+      "Ready",
+      "GeminiTab.Absent"
     ]
   }
 }
