@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T16:36:44Z",
-  "expiresAt": "2026-12-25T16:36:44Z",
+  "publishedAt": "2026-12-18T17:09:28Z",
+  "expiresAt": "2026-12-25T17:09:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2460971d6a066ef297d639ad6b22f5083036fe79",
-      "versionId": "sha256:dc39d80d63378e2bc7abd589969ec538d490e963d1b0a7e758146547d968d45f",
+      "sourceCommit": "569468a4127f4ec56ae85f704978bfddac8a94b1",
+      "versionId": "sha256:c79363b87c8678715fb70378e5fe295894885c7fb37d0ceb1a3f849f0e106cc1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc39d80d63378e2bc7abd589969ec538d490e963d1b0a7e758146547d968d45f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c79363b87c8678715fb70378e5fe295894885c7fb37d0ceb1a3f849f0e106cc1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、ツール呼び出しの上限で止まったあとの続きの確認を、回数の上限なしで送れます。",
-        "Gemini Web でモデルの選択に失敗しても、失敗にせず警告を出して、ピッカーで選ばれているモデルで続けます。"
+        "内蔵ブラウザが、席ごとに別の Xvfb と Chromium を持つようになり、複数の席が同時に操作してもフォーカスを奪い合いません。使われていない席の枠は、自動で解放されます。",
+        "Gemini Web の席が、ツール実行中も画面のタブを生かしたままにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2460971d6a066ef297d639ad6b22f5083036fe79",
-      "versionId": "sha256:dc39d80d63378e2bc7abd589969ec538d490e963d1b0a7e758146547d968d45f",
+      "sourceCommit": "569468a4127f4ec56ae85f704978bfddac8a94b1",
+      "versionId": "sha256:c79363b87c8678715fb70378e5fe295894885c7fb37d0ceb1a3f849f0e106cc1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc39d80d63378e2bc7abd589969ec538d490e963d1b0a7e758146547d968d45f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c79363b87c8678715fb70378e5fe295894885c7fb37d0ceb1a3f849f0e106cc1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、ツール呼び出しの上限で止まったあとの続きの確認を、回数の上限なしで送れます。",
-        "Gemini Web でモデルの選択に失敗しても、失敗にせず警告を出して、ピッカーで選ばれているモデルで続けます。"
+        "内蔵ブラウザが、席ごとに別の Xvfb と Chromium を持つようになり、複数の席が同時に操作してもフォーカスを奪い合いません。使われていない席の枠は、自動で解放されます。",
+        "Gemini Web の席が、ツール実行中も画面のタブを生かしたままにします。"
       ]
     },
     {
