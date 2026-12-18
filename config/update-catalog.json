@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T14:23:12Z",
-  "expiresAt": "2026-12-25T14:23:12Z",
+  "publishedAt": "2026-12-18T15:02:22Z",
+  "expiresAt": "2026-12-25T15:02:22Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8dcb9a9100b211240e085d6fd22b0d0eb8037fcf",
-      "versionId": "sha256:80bc591b230ac477405213136f76d6729c864244bcf60fa957a61d68287b27cb",
+      "sourceCommit": "7a06118e0e01dfc6e14d24eff3ecd0a02de445f6",
+      "versionId": "sha256:5074b55faab0d1bf9b555b97b2c6b7d54517c968c9164b19500fa64ac4e66282",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:80bc591b230ac477405213136f76d6729c864244bcf60fa957a61d68287b27cb"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5074b55faab0d1bf9b555b97b2c6b7d54517c968c9164b19500fa64ac4e66282"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -723,22 +723,22 @@
       },
       "changes": [
         "席の MCP に show_image を足し、画像を呼び出した席への次のメッセージに添付して届けます。",
-        "内蔵ブラウザに browser_ux_audit を足し、状態表の宣言を整えます。",
+        "内蔵ブラウザに browser_ux_audit を足し、ライブ画面が操作したタブを手前に出すようにします。",
         "Bot が自分の証跡フォルダを読み取り専用で読める道具を足します。",
-        "内蔵ブラウザのライブ画面が、操作したタブを手前に出し、背景のタブで画面が止まって入力が効かない状態を直します。"
+        "Gemini Web の席が、ツール呼び出し数の上限で止まった可能性のあるターンのあと、一度だけ続きの確認を送ります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8dcb9a9100b211240e085d6fd22b0d0eb8037fcf",
-      "versionId": "sha256:80bc591b230ac477405213136f76d6729c864244bcf60fa957a61d68287b27cb",
+      "sourceCommit": "7a06118e0e01dfc6e14d24eff3ecd0a02de445f6",
+      "versionId": "sha256:5074b55faab0d1bf9b555b97b2c6b7d54517c968c9164b19500fa64ac4e66282",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:80bc591b230ac477405213136f76d6729c864244bcf60fa957a61d68287b27cb"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5074b55faab0d1bf9b555b97b2c6b7d54517c968c9164b19500fa64ac4e66282"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,9 +748,9 @@
       },
       "changes": [
         "席の MCP に show_image を足し、画像を呼び出した席への次のメッセージに添付して届けます。",
-        "内蔵ブラウザに browser_ux_audit を足し、状態表の宣言を整えます。",
+        "内蔵ブラウザに browser_ux_audit を足し、ライブ画面が操作したタブを手前に出すようにします。",
         "Bot が自分の証跡フォルダを読み取り専用で読める道具を足します。",
-        "内蔵ブラウザのライブ画面が、操作したタブを手前に出し、背景のタブで画面が止まって入力が効かない状態を直します。"
+        "Gemini Web の席が、ツール呼び出し数の上限で止まった可能性のあるターンのあと、一度だけ続きの確認を送ります。"
       ]
     },
     {
