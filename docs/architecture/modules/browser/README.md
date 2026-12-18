@@ -123,6 +123,16 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | gl-another-fail | Another | button missing or already clicked | Stopped | abort: captcha_or_human_required | gl-another-selection |
 | gl-selection-pick | Selection | options list: 1 before password, 6 after | Transient | none (one click) | gl-another-selection |
 | gl-selection-fail | Selection | wanted option absent, repeated, or 6 without totpCode | Stopped | abort: captcha_or_human_required or totp_required | gl-another-selection |
+| ux-invalid | UxAudit.Requested | url, viewports or zoomPercent out of range | Failed | error: BROWSER_UX_AUDIT_INVALID / BROWSER_URL_INVALID (no tab) | ux-input |
+| ux-ssrf-refused | UxAudit.Requested | internal host, private IP or non-http(s) URL | Failed | error: BROWSER_SSRF_BLOCKED / BROWSER_URL_SCHEME_FORBIDDEN (refused before any tab) | ux-ssrf-refused |
+| ux-unsupported | UxAudit.Requested | external Chrome driver (no isolated tab) | Failed | error: BROWSER_UX_AUDIT_UNSUPPORTED | ux-unsupported |
+| ux-capacity | UxAudit.Requested | two audits already running | Failed | limit: BROWSER_CAPACITY_REACHED | ux-unsupported |
+| ux-start | UxAudit.Requested | valid, safe URL and a free slot | UxAudit.Running | none (cookie-less tab in a fresh browser context) | ux-isolated-tab |
+| ux-ok | UxAudit.Running | every viewport measured, reduced-motion checked, first viewport shot taken | Done | none (tab and context closed, report plus image block) | ux-ok |
+| ux-load-timeout | UxAudit.Running | page not loaded within 20 s | Failed | timeout: BROWSER_UX_AUDIT_TIMEOUT (tab closed) | ux-load-timeout |
+| ux-total-timeout | UxAudit.Running | audit longer than 60 s (hung CDP call) | Failed | timeout: BROWSER_UX_AUDIT_TIMEOUT (tab closed) | ux-total-timeout |
+| ux-final-url-blocked | UxAudit.Running | redirect ended on an internal host | Failed | error: BROWSER_SSRF_BLOCKED (tab closed) | ux-ssrf-refused |
+| ux-secret-guard | UxAudit.Running | the tab is a secret-entry tab | Failed | abort: BROWSER_TARGET_SECRET_ENTRY (no measurement, no screenshot) | ux-secret-guard |
 <!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。
@@ -143,6 +153,21 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 - 秘密は CDP `Input.insertText` だけで入れる。`Runtime.evaluate` の式には入れない。エラー・戻り値・ログに入力値を載せない（失敗は理由コードだけ）。
 - 入力中はそのタブを `secretTargets` に入れ、DOM ミラーの撮影・最初の1枚（`sendFirstFrame`）・Screencast の `frame` イベントの配信・`browser_snapshot`・`browser_screenshot`（`BROWSER_TARGET_SECRET_ENTRY` 409）を止める。認証ホストは既存の `login_page` 規則で video 固定（Screencast ではパスワードは点で映る）。
 - サイドカー Chromium は `--password-store=basic` に加え `--disable-save-password-bubble` で保存の提案を出さない。
+
+## UX 監査（`browser_ux_audit`、Wave 2）
+
+`browser-mcp` への追加ツール。Gemini Web 席はコネクタ越しの画像ブロックを受け取れないので、画像は seat-mcp / 集約側が `show_image` で席へ届ける（契約: 統括の wave2-image-contract.md）。browser は画像ブロックを返すだけで、届け方は持たない。
+
+| 項目 | 内容 |
+| --- | --- |
+| 入力 | `url`（必須）、`viewports`（1〜4 個の `{width, height, zoomPercent?}`。省略時は 390x844@100% と 320x700@200%）、`zoomPercent`（自分の拡大率を持たない viewport の既定。50〜500）、`reducedMotion`（既定 true） |
+| 出力 | `status`（最後の Document 応答）・`lang`・`title`・`errors`（例外・console error・Log error。URL のクエリは落とす）・`failedRequests`・viewport ごとに `overflow`（横あふれと原因要素）・`contrast`（本文の WCAG 比。大きい文字は 3、他は 4.5。背景に画像があれば `unknown`）・`targets`（44x44 未満。行内リンクと disabled は除く）・`reducedMotion`（通常と `reduce` の実行中アニメーション数と `honored`）・先頭 viewport の PNG（MCP 画像ブロック。本文には mime と bytes だけ） |
+| 拡大率 | W×H の画面を Z% で見る = CSS 幅 W/Z・高さ H/Z、`devicePixelRatio` Z。`Emulation.setDeviceMetricsOverride` で当てる |
+| 隔離 | ドライバーの `createIsolatedTab()`（`Target.createBrowserContext` の新しい文脈の空タブ）。Cookie・保存領域・ログインを持たず、`closeTab` が文脈ごと捨てる。セッション表には載せない（パネルにも通知にも出ない）。外部（chrome-ops）ドライバーは持たないので `BROWSER_UX_AUDIT_UNSUPPORTED` |
+| SSRF | 既存の `assertSafeNavigationUrl`（navigate と同じ規則）を、タブを作る前と、読み込み後の最終 URL（リダイレクト先）の両方で通す。接続そのものはサイドカーの出口規則が止める |
+| 守り | 同時 2 件まで（`BROWSER_CAPACITY_REACHED`）。読み込み 20 秒・全体 60 秒で `BROWSER_UX_AUDIT_TIMEOUT`。測る前と撮る前に `noSecretCapture` を確認。ページの本文は返さず、数値と要素名（タグ・id・先頭の class）だけ |
+
+状態の遷移は、上の正本表の `UxAudit.*` の行。`src/browser/ux-audit.mjs`（測定。`pageAudit` はページ内で動く自己完結の関数）、`engine.uxAudit`（タブの確保と後始末）、`mcp.mjs`（入力スキーマと画像ブロック）。
 
 ## 映像に入った直後の1枚目
 

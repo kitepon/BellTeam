@@ -19,7 +19,7 @@ async function fakeSidecar(t, pages) {
     conn.on('message', raw => {
       const msg = JSON.parse(raw); log.push(msg)
       const result = msg.method === 'Target.getTargets' ? { targetInfos: [...pages, { targetId: 'bg', type: 'service_worker' }] }
-        : msg.method === 'Target.attachToTarget' ? { sessionId: 'S-' + msg.params.targetId } : {}
+        : msg.method === 'Target.createBrowserContext' ? { browserContextId: 'ctx1' } : msg.method === 'Target.createTarget' ? { targetId: 'iso1' } : msg.method === 'Target.attachToTarget' ? { sessionId: 'S-' + msg.params.targetId } : {}
       conn.send({ id: msg.id, result })
     })
   })
@@ -87,4 +87,13 @@ test('a seat that no longer exists loses its tab on the next acquire and on the 
   alive.delete('bot-b')
   await tab.reconcile()
   assert.deepEqual(driver.closedIds, [a.tabId, b.tabId])
+})
+
+test('ux-isolated-tab: an audit tab lives in its own browser context, which is disposed with the tab', async t => {
+  const sc = await fakeSidecar(t, [])
+  const driver = await sc.driver(); t.after(() => driver.close())
+  assert.deepEqual(await driver.createIsolatedTab(), { targetId: 'iso1' })
+  assert.deepEqual(sc.log.find(m => m.method === 'Target.createTarget').params, { url: 'about:blank', browserContextId: 'ctx1' })
+  await driver.closeTab('iso1')
+  assert.equal(sc.log.find(m => m.method === 'Target.disposeBrowserContext')?.params.browserContextId, 'ctx1')
 })
