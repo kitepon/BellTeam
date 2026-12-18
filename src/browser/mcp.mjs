@@ -54,6 +54,17 @@ export const browserTools = Object.freeze([
     annotations: { readOnlyHint: true },
   },
   {
+    name: 'browser_ux_audit',
+    description: 'URL の画面品質を測る（読み取り専用）。Cookie を持たない使い捨てタブで開き、HTTP status・html lang・title・console/ページエラー・横あふれ・文字のコントラスト比・44x44 未満の操作対象・prefers-reduced-motion の効き・先頭 viewport のスクリーンショット（画像ブロック）を返す。viewports 省略時は 390x844@100% と 320x700@200%。内部ホスト・非 http(s) は拒否する。',
+    inputSchema: objectSchema({
+      url: { type: 'string', minLength: 1, description: '測る http/https URL' },
+      viewports: { type: 'array', minItems: 1, maxItems: 4, items: objectSchema({ width: { type: 'integer', minimum: 200, maximum: 2000 }, height: { type: 'integer', minimum: 200, maximum: 3000 }, zoomPercent: { type: 'integer', minimum: 50, maximum: 500 } }, ['width', 'height']) },
+      zoomPercent: { type: 'integer', minimum: 50, maximum: 500, description: 'zoomPercent を持たない viewport の拡大率（既定 100）' },
+      reducedMotion: { type: 'boolean', description: 'prefers-reduced-motion: reduce を試す（既定 true）' },
+    }, ['url']),
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: 'browser_handoff_to_owner',
     description: 'ログインや2段階認証・CAPTCHA等でオーナーの手動操作が必要な時、ワークスペースのライブブラウザ枠へ操作引き継ぎを依頼する。',
     inputSchema: objectSchema({
@@ -93,6 +104,10 @@ export async function callBrowserTool({ name, args, from, browser }) {
         sessionId: args.sessionId, mime: shot.mime, bytes: Math.floor((shot.base64?.length ?? 0) * 0.75),
         ...(shot.base64 ? { [MCP_IMAGE]: { data: shot.base64, mimeType: shot.mime || 'image/jpeg' } } : {}),
       }
+    }
+    case 'browser_ux_audit': {
+      const { screenshot, ...report } = await browser.uxAudit({ botId: from, ...args })
+      return { ...report, screenshot: screenshot ? { mime: 'image/png', bytes: Math.floor(screenshot.length * 0.75) } : null, ...(screenshot ? { [MCP_IMAGE]: { data: screenshot, mimeType: 'image/png' } } : {}) }
     }
     case 'browser_handoff_to_owner':
       return browser.handoffToOwner({ botId: from, sessionId: args.sessionId, reason: args.reason })

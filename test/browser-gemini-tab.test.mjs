@@ -34,7 +34,7 @@ async function setup(t, developerAccessAllowed = true) {
   return { driver, browser, opened, handoffs, tab: createGeminiTab({ browser, developerAccessAllowed }) }
 }
 
-test('acquire is idempotent per bot, recreates a dead tab, and never enters the Bot-facing session table', async t => {
+test('gt-acquire acquire is idempotent per bot, recreates a dead tab, and never enters the Bot-facing session table', async t => {
   const { tab, browser, driver } = await setup(t)
   const a = await tab.acquire({ botId: 'bot-a' })
   assert.equal((await tab.acquire({ botId: 'bot-a' })).tabId, a.tabId)
@@ -44,7 +44,7 @@ test('acquire is idempotent per bot, recreates a dead tab, and never enters the 
   assert.notEqual((await tab.acquire({ botId: 'bot-a' })).tabId, a.tabId)
 })
 
-test('a destroyed target drops the table entry; release closes the tab', async t => {
+test('gt-target-destroyed a destroyed target drops the table entry; release closes the tab', async t => {
   const { tab, driver } = await setup(t)
   const a = await tab.acquire({ botId: 'bot-a' })
   driver.emit({ type: 'destroyed', targetId: a.tabId })
@@ -54,7 +54,7 @@ test('a destroyed target drops the table entry; release closes the tab', async t
   assert.deepEqual(driver.closed, [b.tabId])
 })
 
-test('requestOwnerLogin publishes an owner session (ownerBotId null) once; Bots cannot use it', async t => {
+test('gt-owner-login requestOwnerLogin publishes an owner session (ownerBotId null) once; Bots cannot use it', async t => {
   const { tab, browser, opened } = await setup(t)
   await assert.rejects(tab.requestOwnerLogin({ botId: 'bot-a' }), { code: 'GEMINI_TAB_GONE' })
   await tab.acquire({ botId: 'bot-a' })
@@ -85,7 +85,7 @@ test('every login expiry re-raises the handoff: first and repeat for the same ta
   assert.deepEqual(handoffs.map(h => [h.sessionId, h.reason]), [[sessionId, 'first expiry'], [sessionId, 'second expiry']])
 })
 
-test('outside developer environments every call is GEMINI_TAB_UNAVAILABLE', async t => {
+test('gt-unavailable outside developer environments every call is GEMINI_TAB_UNAVAILABLE', async t => {
   const { tab } = await setup(t, false)
   for (const call of [tab.acquire, tab.release, tab.requestOwnerLogin]) await assert.rejects(call({ botId: 'bot-a' }), { code: 'GEMINI_TAB_UNAVAILABLE' })
 })

@@ -56,6 +56,7 @@
     "src/browser/engine.mjs",
     "src/browser/gemini-tab.mjs",
     "src/browser/google-login.mjs",
+    "src/browser/ux-audit.mjs",
     "src/browser/mcp.mjs",
     "src/browser/http-api.mjs",
     "distribution/browser-sidecar/Dockerfile",
@@ -81,14 +82,32 @@
     "test/browser-sidecar-launcher.test.mjs",
     "test/browser-viewport-resize.test.mjs",
     "test/browser-webrtc.test.mjs",
+    "test/browser-ux-audit.test.mjs",
     "test/browser-google-login-fixtures.test.mjs",
     "test/fixtures/browser/extract-dom-structure.mjs",
     "test/fixtures/browser/replay-dom.mjs",
     "test/fixtures/browser/google-pwd-passkey.json",
-    "test/fixtures/browser/google-pwd-invalid.json"
+    "test/fixtures/browser/google-pwd-invalid.json",
+    "test/fixtures/browser/google-chooser.json",
+    "test/fixtures/browser/google-selection.json"
   ],
   "stateful": {
     "table": "README.md",
-    "tests": ["test/browser-*.test.mjs"]
+    "watch": [
+      "src/browser/"
+    ],
+    "tests": [
+      "test/browser-*.test.mjs"
+    ],
+    "terminals": [
+      "Idle",
+      "Done",
+      "Failed",
+      "Stopped",
+      "AwaitingLogin",
+      "Running",
+      "Ready",
+      "GeminiTab.Absent"
+    ]
   }
 }

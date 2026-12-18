@@ -19,7 +19,7 @@ async function fakeSidecar(t, pages) {
     conn.on('message', raw => {
       const msg = JSON.parse(raw); log.push(msg)
       const result = msg.method === 'Target.getTargets' ? { targetInfos: [...pages, { targetId: 'bg', type: 'service_worker' }] }
-        : msg.method === 'Target.attachToTarget' ? { sessionId: 'S-' + msg.params.targetId } : {}
+        : msg.method === 'Target.createBrowserContext' ? { browserContextId: 'ctx1' } : msg.method === 'Target.createTarget' ? { targetId: 'iso1' } : msg.method === 'Target.attachToTarget' ? { sessionId: 'S-' + msg.params.targetId } : {}
       conn.send({ id: msg.id, result })
     })
   })
@@ -36,7 +36,7 @@ test('sweepTabs closes every page outside keep and leaves other target types alo
   assert.deepEqual(closed(sc.log), ['a', 'c'])
 })
 
-test('sweepTabs keeps one blank page when every page is an orphan (Chromium exits with its last window)', async t => {
+test('drv-sweep-last-window sweepTabs keeps one blank page when every page is an orphan (Chromium exits with its last window)', async t => {
   const sc = await fakeSidecar(t, [{ targetId: 'a', type: 'page' }, { targetId: 'b', type: 'page' }])
   const driver = await sc.driver(); t.after(() => driver.close())
   assert.equal(await driver.sweepTabs([]), 1)
@@ -59,7 +59,7 @@ async function setup(t, options = {}) {
   return { driver, browser, tab: createGeminiTab({ browser, developerAccessAllowed: true, ...options }) }
 }
 
-test('a new driver is swept once before use, keeping only tabs of live sessions', async t => {
+test('drv-sweep a new driver is swept once before use, keeping only tabs of live sessions', async t => {
   const { driver, browser } = await setup(t)
   const { activeTargetId } = await browser.openSession({ actorKind: 'owner', profileMode: 'owner', url: 'https://example.org/' })
   await browser.ownerProfileDriver() // same cached driver: no second sweep
@@ -67,7 +67,7 @@ test('a new driver is swept once before use, keeping only tabs of live sessions'
   assert.ok(activeTargetId)
 })
 
-test('acquire closes the tab it drops when the liveness probe fails, instead of leaking it', async t => {
+test('gt-dead-recreate acquire closes the tab it drops when the liveness probe fails, instead of leaking it', async t => {
   const { tab, driver } = await setup(t)
   const a = await tab.acquire({ botId: 'bot-a' })
   driver.dead.add(a.tabId)
@@ -76,7 +76,7 @@ test('acquire closes the tab it drops when the liveness probe fails, instead of 
   assert.deepEqual(driver.closedIds, [a.tabId])
 })
 
-test('a seat that no longer exists loses its tab on the next acquire and on the periodic reconcile', async t => {
+test('gt-seat-gone a seat that no longer exists loses its tab on the next acquire and on the periodic reconcile', async t => {
   const alive = new Set(['bot-a', 'bot-b'])
   const { tab, driver } = await setup(t, { seatExists: id => alive.has(id), reconcileMs: 20 })
   const a = await tab.acquire({ botId: 'bot-a' })
@@ -87,4 +87,24 @@ test('a seat that no longer exists loses its tab on the next acquire and on the 
   alive.delete('bot-b')
   await tab.reconcile()
   assert.deepEqual(driver.closedIds, [a.tabId, b.tabId])
+})
+
+test('drv-create-fail: a driver that fails to start is dropped from the table, so the next call builds a new one', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-drv-fail-')); t.after(() => rm(root, { recursive: true, force: true }))
+  const bots = new Map([['bot-a', { id: 'bot-a' }]]); bots.refresh = async () => {}
+  let calls = 0
+  const browser = createBrowserService({ root, bots, driverFactory: async () => { if (++calls === 1) throw new Error('sidecar down'); return fakeDriver() } })
+  await browser.initialize(); t.after(() => browser.close())
+  await assert.rejects(browser.openSession({ actorKind: 'owner', profileMode: 'owner', url: 'https://example.org/' }))
+  assert.ok((await browser.openSession({ actorKind: 'owner', profileMode: 'owner', url: 'https://example.org/' })).activeTargetId)
+  assert.equal(calls, 2)
+})
+
+test('ux-isolated-tab: an audit tab lives in its own browser context, which is disposed with the tab', async t => {
+  const sc = await fakeSidecar(t, [])
+  const driver = await sc.driver(); t.after(() => driver.close())
+  assert.deepEqual(await driver.createIsolatedTab(), { targetId: 'iso1' })
+  assert.deepEqual(sc.log.find(m => m.method === 'Target.createTarget').params, { url: 'about:blank', browserContextId: 'ctx1' })
+  await driver.closeTab('iso1')
+  assert.equal(sc.log.find(m => m.method === 'Target.disposeBrowserContext')?.params.browserContextId, 'ctx1')
 })
