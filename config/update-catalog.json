@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T18:38:56Z",
-  "expiresAt": "2026-12-25T18:38:56Z",
+  "publishedAt": "2026-12-18T18:47:14Z",
+  "expiresAt": "2026-12-25T18:47:14Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2460971d6a066ef297d639ad6b22f5083036fe79",
-      "versionId": "sha256:dc39d80d63378e2bc7abd589969ec538d490e963d1b0a7e758146547d968d45f",
+      "sourceCommit": "0fcf905a27e697b12dfcd8c5d6d09392e5bdab2d",
+      "versionId": "sha256:dc656aef8bc8efe09b34898c9f84047797ce1b470bca52bbe549b58867fe41f5",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc39d80d63378e2bc7abd589969ec538d490e963d1b0a7e758146547d968d45f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc656aef8bc8efe09b34898c9f84047797ce1b470bca52bbe549b58867fe41f5"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,23 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、ツール呼び出しの上限で止まったあとの続きの確認を、回数の上限なしで送れます。",
-        "Gemini Web でモデルの選択に失敗しても、失敗にせず警告を出して、ピッカーで選ばれているモデルで続けます。"
+        "内蔵ブラウザが、席ごとに別の Xvfb と Chromium を持つようになり、複数の席が同時に操作してもフォーカスを奪い合いません。使われていない席の枠は、自動で解放されます。",
+        "内蔵ブラウザで、ページの要素を指定した操作、待機、ファイルのアップロードとダウンロードができます。",
+        "Gemini Web のモデル選択で、ラベルにバージョン番号が無くてもモデルを読み取れるようになります。",
+        "本体の更新のあと、ブラウザのサイドカーが古いままなら、同じ版をもう一度入れ替える提案が出て、サイドカーも固定された画像と上限へ入れ替わります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2460971d6a066ef297d639ad6b22f5083036fe79",
-      "versionId": "sha256:dc39d80d63378e2bc7abd589969ec538d490e963d1b0a7e758146547d968d45f",
+      "sourceCommit": "0fcf905a27e697b12dfcd8c5d6d09392e5bdab2d",
+      "versionId": "sha256:dc656aef8bc8efe09b34898c9f84047797ce1b470bca52bbe549b58867fe41f5",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc39d80d63378e2bc7abd589969ec538d490e963d1b0a7e758146547d968d45f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc656aef8bc8efe09b34898c9f84047797ce1b470bca52bbe549b58867fe41f5"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +747,10 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席が、ツール呼び出しの上限で止まったあとの続きの確認を、回数の上限なしで送れます。",
-        "Gemini Web でモデルの選択に失敗しても、失敗にせず警告を出して、ピッカーで選ばれているモデルで続けます。"
+        "内蔵ブラウザが、席ごとに別の Xvfb と Chromium を持つようになり、複数の席が同時に操作してもフォーカスを奪い合いません。使われていない席の枠は、自動で解放されます。",
+        "内蔵ブラウザで、ページの要素を指定した操作、待機、ファイルのアップロードとダウンロードができます。",
+        "Gemini Web のモデル選択で、ラベルにバージョン番号が無くてもモデルを読み取れるようになります。",
+        "本体の更新のあと、ブラウザのサイドカーが古いままなら、同じ版をもう一度入れ替える提案が出て、サイドカーも固定された画像と上限へ入れ替わります。"
       ]
     },
     {
