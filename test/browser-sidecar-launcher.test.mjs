@@ -14,7 +14,7 @@ const root = new URL('..', import.meta.url).pathname
 const freePort = () => new Promise(resolve => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)) }) })
 
 // stale = a profile left by a recreated container: Chromium's Singleton* symlinks point at the dead container's hostname.
-for (const stale of [false, true]) test(`sc-ensure-launch sc-relay-refused eg-cdp-source the sidecar answers ensure over TCP and relays a CDP WebSocket to its Chromium (Host rewritten, Origin dropped)${stale ? ' after stale Singleton locks from a previous container' : ''}`, async t => {
+for (const stale of [false, true]) test(`sc-ensure-launch sc-relay-refused sc-release-stop eg-cdp-source the sidecar answers ensure and release over TCP and relays a CDP WebSocket to its Chromium (Host rewritten, Origin dropped)${stale ? ' after stale Singleton locks from a previous container' : ''}`, async t => {
   const dir = mkdtempSync(join(tmpdir(), 'sidecar-'))
   if (stale) {
     const p = join(dir, 'profiles', 'shared'); mkdirSync(p, { recursive: true })
@@ -67,4 +67,8 @@ setInterval(() => {}, 1000)
   assert.equal(seen.path, '/devtools/browser/fake')
   if (process.platform === 'linux') assert.equal(seen.peer.replace('::ffff:', ''), '127.0.0.2') // the CDP link leaves from the one source address the sidecar's egress rules let through lo
   await assert.rejects(connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/unknown-slot')) // no instance: refused
+  await driver.release()
+  await assert.rejects(connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/shared')) // released slot: CDP relay closed and instance dropped
+  const again = await (await fetch(endpoint + '/v1/profiles/release', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profileSlot: 'shared' }) })).json()
+  assert.deepEqual(again, { profileSlot: 'shared', released: false })
 })

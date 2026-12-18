@@ -9,9 +9,9 @@ export const BROWSER_PROFILE_MODES = new Set(['owner', 'shared', 'per_bot'])
 
 export const BROWSER_DEFAULTS = Object.freeze({
   engine: 'builtin',
-  profileMode: 'owner',
+  profileMode: 'per_bot',
   externalTerminalId: '',
-  maxConcurrentSessions: 4,
+  maxConcurrentSessions: 8,
   idleTimeoutSec: 600,
 })
 
@@ -93,7 +93,7 @@ export function browserSettingsValuesValid(v) {
     && BROWSER_ENGINES.has(v.engine)
     && BROWSER_PROFILE_MODES.has(v.profileMode)
     && terminalIdValid(v.externalTerminalId)
-    && Number.isInteger(v.maxConcurrentSessions) && v.maxConcurrentSessions >= 1 && v.maxConcurrentSessions <= 8
+    && Number.isInteger(v.maxConcurrentSessions) && v.maxConcurrentSessions >= 1 && v.maxConcurrentSessions <= 16
     && Number.isInteger(v.idleTimeoutSec) && v.idleTimeoutSec >= 30 && v.idleTimeoutSec <= 86400
 }
 
@@ -118,7 +118,7 @@ export class BrowserSettingsStore {
     try {
       const raw = JSON.parse(await readFile(this.path, 'utf8'))
       if (raw?.schema === 'bellteam.browser-settings.v1' && (raw.revision === null || uuid(raw.revision)) && browserSettingsValuesValid(raw.settings)) {
-        this.record = { revision: raw.revision, settings: { ...raw.settings, profileMode: 'owner' } }
+        this.record = { revision: raw.revision, settings: { ...raw.settings } }
       }
     } catch (err) {
       if (err.code !== 'ENOENT') throw browserError('BROWSER_SETTINGS_STATE_INVALID', 500, 'Failed to read browser settings')
@@ -153,13 +153,14 @@ export class BrowserSettingsStore {
     const base = this.record.settings
     const over = botId ? this.botOverride(botId) : { engine: null, profileMode: null, externalTerminalId: null }
     const engine = callOverrides.engine ?? over.engine ?? base.engine
-    const profileMode = callOverrides.profileMode ?? over.profileMode ?? base.profileMode
-    if (!BROWSER_ENGINES.has(engine) || !BROWSER_PROFILE_MODES.has(profileMode)) {
+    const rawMode = callOverrides.profileMode ?? over.profileMode ?? base.profileMode
+    if (!BROWSER_ENGINES.has(engine) || !BROWSER_PROFILE_MODES.has(rawMode)) {
       throw browserError('BROWSER_SETTINGS_INPUT_INVALID', 400, 'Invalid browser engine or profileMode')
     }
+    const profileMode = rawMode === 'per_bot' && !botId ? 'owner' : rawMode
     return {
       engine,
-      profileMode: 'owner', // validated above for wire compatibility, then unified
+      profileMode,
       externalTerminalId: over.externalTerminalId ?? base.externalTerminalId,
       maxConcurrentSessions: base.maxConcurrentSessions,
       idleTimeoutSec: base.idleTimeoutSec,
@@ -179,7 +180,7 @@ export class BrowserSettingsStore {
         idleTimeoutSec: input.idleTimeoutSec ?? this.record.settings.idleTimeoutSec,
       }
       if (!browserSettingsValuesValid(nextSettings)) throw browserError('BROWSER_SETTINGS_INPUT_INVALID', 400)
-      const next = { revision: randomUUID(), settings: { ...nextSettings, profileMode: 'owner' } }
+      const next = { revision: randomUUID(), settings: { ...nextSettings } }
       await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
       await writeAtomic(this.path, { schema: 'bellteam.browser-settings.v1', ...next })
       this.record = next

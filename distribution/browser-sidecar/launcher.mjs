@@ -12,7 +12,7 @@ const CHROMIUM_BIN = process.env.CHROMIUM_BIN ?? '/usr/bin/chromium'
 const LISTEN = process.env.BELLTEAM_BROWSER_LISTEN ?? null // host:port; set by compose.browser-sidecar.yaml so the parent reaches us over the project network
 // The launcher's own CDP link leaves from this loopback address: entrypoint.sh lets only 127.0.0.2 -> 127.0.0.1 through lo, so page traffic to 127.0.0.1 is refused.
 const CDP_SOURCE = process.env.BELLTEAM_BROWSER_CDP_SOURCE ?? '127.0.0.2'
-const MAX_INSTANCES = Number(process.env.BELLTEAM_BROWSER_MAX_PROFILES ?? 4)
+const MAX_INSTANCES = Number(process.env.BELLTEAM_BROWSER_MAX_PROFILES ?? 8)
 
 const instances = new Map() // slot -> { proc, xvfb, port, wsEndpoint, displayNum }
 let nextDisplay = 20
@@ -47,17 +47,24 @@ async function fetchDebuggerUrl(port) {
   throw new Error('CHROMIUM_CDP_READY_TIMEOUT')
 }
 
+function releaseProfileInstance(rawSlot) {
+  const slot = sanitizeSlot(rawSlot)
+  const entry = instances.get(slot)
+  if (!entry) return { profileSlot: slot, released: false }
+  instances.delete(slot)
+  try { entry.proc.kill('SIGTERM') } catch {}
+  try { entry.xvfb.kill('SIGTERM') } catch {}
+  return { profileSlot: slot, released: true }
+}
+
 async function ensureProfileInstance(rawSlot) {
   const slot = sanitizeSlot(rawSlot)
   const existing = instances.get(slot)
   if (existing && existing.proc.exitCode === null) return { profileSlot: slot, wsEndpoint: cdpPath(slot) }
 
   if (instances.size >= MAX_INSTANCES) {
-    const oldestKey = instances.keys().next().value
-    const oldest = instances.get(oldestKey)
-    oldest?.proc.kill('SIGTERM')
-    oldest?.xvfb.kill('SIGTERM')
-    instances.delete(oldestKey)
+    const candidateKey = [...instances.keys()].find(k => k !== 'owner') ?? instances.keys().next().value
+    releaseProfileInstance(candidateKey)
   }
 
   const profileDir = join(PROFILES_ROOT, slot)
@@ -79,6 +86,9 @@ async function ensureProfileInstance(rawSlot) {
     ...(process.env.BELLTEAM_BROWSER_NO_SANDBOX === '1' ? ['--no-sandbox'] : []),
     '--no-first-run',
     '--no-default-browser-check',
+    '--disable-backgrounding-occluded-windows',
+    '--disable-renderer-backgrounding',
+    '--disable-background-timer-throttling',
     '--window-size=1280,800',
     // WebRTC video only when the deployment opted in (BELLTEAM_BROWSER_WEBRTC=1): lets the tab capture itself without a prompt.
     ...(process.env.BELLTEAM_BROWSER_WEBRTC === '1' ? ['--auto-accept-this-tab-capture'] : []),
@@ -128,6 +138,14 @@ const onRequest = async (req, res) => {
       for await (const c of req) chunks.push(c)
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
       const result = await ensureProfileInstance(body.profileSlot)
+      res.writeHead(200, { 'content-type': 'application/json' })
+      return res.end(JSON.stringify(result))
+    }
+    if (req.method === 'POST' && req.url === '/v1/profiles/release') {
+      const chunks = []
+      for await (const c of req) chunks.push(c)
+      const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
+      const result = releaseProfileInstance(body.profileSlot)
       res.writeHead(200, { 'content-type': 'application/json' })
       return res.end(JSON.stringify(result))
     }

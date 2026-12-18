@@ -135,18 +135,17 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
   const authHeaders = { authorization: 'Bearer owner-token', 'content-type': 'application/json' }
   const initCfg = await (await fetch(`${base}/api/settings/browser`, { headers: authHeaders })).json()
   assert.equal(initCfg.browser.settings.engine, 'builtin')
-  assert.equal(initCfg.browser.settings.profileMode, 'owner')
+  assert.equal(initCfg.browser.settings.profileMode, 'per_bot')
 
   const overrideRes = await fetch(`${base}/api/bots/bot-beta/browser`, {
     method: 'PATCH',
     headers: authHeaders,
-    body: JSON.stringify({ profileMode: 'per_bot' }),
+    body: JSON.stringify({ profileMode: 'shared' }),
   })
   assert.equal(overrideRes.status, 200)
-  // legacy per_bot is accepted on the wire but resolves to the one unified profile
-  assert.equal((await overrideRes.json()).effective.profileMode, 'owner')
+  assert.equal((await overrideRes.json()).effective.profileMode, 'shared')
 
-  // 2. Seat MCP: bot-alpha opens shared session; bot-beta MUST NOT access bot-alpha's session
+  // 2. Seat MCP: bot-alpha opens isolated per-seat session; bot-beta MUST NOT access bot-alpha's session
   const alphaOpen = await callBellTeamTool({
     name: 'browser_open',
     arguments: { url: 'https://example.com/dashboard' },
@@ -154,8 +153,8 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
     registry: bots,
     browser: () => browser,
   })
-  assert.equal(alphaOpen.profileMode, 'owner')
-  assert.equal(alphaOpen.profileSlot, 'owner')
+  assert.equal(alphaOpen.profileMode, 'per_bot')
+  assert.equal(alphaOpen.profileSlot, 'seat-bot-alpha')
 
   await assert.rejects(
     callBellTeamTool({
@@ -195,17 +194,17 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
   assert.ok(received.some(m => m.type === 'state' && m.activeTargetId === alphaOpen.activeTargetId))
 
   // 5. Option A OAuth popup auto-follow & auto-return on close + live insertText input!
-  const sharedDriver = driversBySlot.get('builtin:owner')
-  const popupId = sharedDriver.emitPopup(alphaOpen.activeTargetId, 'https://accounts.google.com/o/oauth2/v2/auth')
+  const alphaDriver = driversBySlot.get('builtin:seat-bot-alpha')
+  const popupId = alphaDriver.emitPopup(alphaOpen.activeTargetId, 'https://accounts.google.com/o/oauth2/v2/auth')
   await new Promise(r => setTimeout(r, 60))
   const popupState = received.filter(m => m.type === 'state').at(-1)
   assert.equal(popupState.activeTargetId, popupId)
   assert.equal(popupState.tabs.length, 2)
 
   wsClient.send({ type: 'insertText', text: 'quolu@kitepon.dev' })
-  sharedDriver.emitFrame(popupId, 'ZmFrZWpwZWc=')
+  alphaDriver.emitFrame(popupId, 'ZmFrZWpwZWc=')
   await new Promise(r => setTimeout(r, 60))
-  assert.ok(sharedDriver.inputs.some(i => i.targetId === popupId && i.text === 'quolu@kitepon.dev'))
+  assert.ok(alphaDriver.inputs.some(i => i.targetId === popupId && i.text === 'quolu@kitepon.dev'))
   assert.ok(received.some(m => m.type === 'frame' && m.data === 'ZmFrZWpwZWc='))
 
   // Popup closes after OAuth -> automatically switches back to opener tab!

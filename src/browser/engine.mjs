@@ -9,8 +9,13 @@ import { normalizeUxInput, runUxAudit } from './ux-audit.mjs'
 
 const MAX_UX_AUDITS = 2 // concurrent audits per Body: each one is a Chromium tab with its own context
 
-// One profile for everyone: the Owner's logged-in one. Old modes stay accepted on the wire only.
-export function profileSlotKey() {
+// Separate sidecar Xvfb + Chromium process per profile slot: 'seat-<botId>' for per_bot, 'shared', or 'owner' (also used by browser-gemini-tab).
+export function profileSlotKey(profileMode = 'owner', botId = null) {
+  if (profileMode === 'shared') return 'shared'
+  if (profileMode === 'per_bot' && typeof botId === 'string' && botId.trim()) {
+    const clean = botId.trim().toLowerCase().replace(/[^a-z0-9_-]+/gu, '-').replace(/^-+|-+$/gu, '').slice(0, 58)
+    if (clean) return `seat-${clean}`
+  }
   return 'owner'
 }
 
@@ -29,6 +34,7 @@ export function createBrowserService({
   now = () => Date.now(),
 } = {}) {
   const drivers = new Map() // driverKey -> Promise<driver>
+  const openingCounts = new Map() // driverKey -> in-flight openSession count (guards against premature slot reclaim)
   let uxAudits = 0
   const sessions = new Map() // sessionId -> session
   let reaperTimer = null
@@ -247,7 +253,7 @@ export function createBrowserService({
     broadcastState(session)
   }
 
-  // Built-in owner session landing on accounts.google.com: one auto-relogin attempt per visit (re-armed when the tab leaves), never beside the Owner's own typing once it failed.
+  // Built-in session landing on accounts.google.com: one auto-relogin attempt per visit on any builtin slot (owner, shared, or seat-<botId>), re-armed when the tab leaves.
   const autoLoginTried = new Set()
   async function ensureGoogleLogin({ targetId, cdp }) {
     secretTargets.add(targetId)
@@ -258,12 +264,13 @@ export function createBrowserService({
     } finally { secretTargets.delete(targetId) }
   }
   function maybeAutoLogin(session, targetId, url) {
-    if (!googleAutoLogin || session.engine !== 'builtin' || session.profileSlot !== 'owner' || session.handoffReason || typeof session.driver.cdpForTarget !== 'function') return
+    if (!googleAutoLogin || session.engine !== 'builtin' || session.handoffReason || typeof session.driver.cdpForTarget !== 'function') return
+    const loginKey = `${session.driverKey}:${targetId}`
     let onAccounts = false
     try { onAccounts = new URL(url).origin === 'https://accounts.google.com' } catch {}
-    if (!onAccounts) { autoLoginTried.delete(targetId); return }
-    if (autoLoginTried.has(targetId) || secretTargets.has(targetId)) return
-    autoLoginTried.add(targetId)
+    if (!onAccounts) { autoLoginTried.delete(loginKey); return }
+    if (autoLoginTried.has(loginKey) || secretTargets.has(targetId)) return
+    autoLoginTried.add(loginKey)
     void (async () => {
       const cdp = await session.driver.cdpForTarget(targetId)
       try {
@@ -370,6 +377,14 @@ export function createBrowserService({
     session.subscribers.clear()
     for (const targetId of session.allowedTargets.keys()) {
       await session.driver.closeTab(targetId).catch(() => {})
+    }
+    // Reclaim non-owner sidecar Xvfb + Chromium processes once their last session closes (owner stays resident for gemini-web and uxAudit).
+    if (session.engine === 'builtin' && session.profileSlot !== 'owner'
+      && (openingCounts.get(session.driverKey) ?? 0) === 0
+      && ![...sessions.values()].some(s => s.driverKey === session.driverKey)) {
+      drivers.delete(session.driverKey)
+      if (typeof session.driver.release === 'function') await session.driver.release().catch(() => {})
+      else await session.driver.close?.().catch(() => {})
     }
     return true
   }
@@ -479,8 +494,16 @@ export function createBrowserService({
 
       const slot = profileSlotKey(resolved.profileMode, botId)
       const driverKey = resolved.engine === 'external' ? `external:${resolved.externalTerminalId || 'local'}` : `builtin:${slot}`
-      const driver = await getDriver(resolved.engine, slot, resolved.externalTerminalId)
-      const created = await driver.createTab(safeUrl)
+      openingCounts.set(driverKey, (openingCounts.get(driverKey) ?? 0) + 1)
+      let driver, created
+      try {
+        driver = await getDriver(resolved.engine, slot, resolved.externalTerminalId)
+        created = await driver.createTab(safeUrl)
+      } finally {
+        const left = (openingCounts.get(driverKey) ?? 1) - 1
+        if (left <= 0) openingCounts.delete(driverKey)
+        else openingCounts.set(driverKey, left)
+      }
       const session = registerSession({ ownerBotId: actorKind === 'bot' ? botId : null, engine: resolved.engine, profileMode: resolved.profileMode, slot, driverKey, driver, created, safeUrl })
       maybeAutoLogin(session, created.targetId, session.currentUrl)
       const { sessionId } = session
