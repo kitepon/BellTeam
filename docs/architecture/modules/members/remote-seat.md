@@ -24,7 +24,7 @@ flowchart LR
   Launch -->|profile + shortTermMemory| Body[renderBotInstructions]
   Launch -->|project.composeInstructions, read-only| Runtime[runtime members-project: merge AGENTS.local.md]
   Launch -->|local docs directions, text and revision| Exec
-  Seat[remote seat via LAN MCP, from = resolved botId] -->|list/read/write_member_doc| Docs[members docs requests]
+  Seat[remote seat via LAN MCP, from = resolved botId; list/read may name another botId] -->|list/read/write_member_doc| Docs[members docs requests]
   Docs -->|project.docs.list/read/write| Runtime
   Runtime --> Project[(BellTeam project bots/id: docs/, AGENTS.local.md)]
 ```
@@ -66,11 +66,13 @@ It composes instructions without writing `previous-session.md`, `AGENTS.md` or `
 
 ## C6 member-scoped docs
 
+Read scope: `list_member_docs` and `read_member_doc` take an optional `botId` (any existing Bot; unknown -> `BOT_NOT_FOUND` from `docs.*`, which runs `currentBot`) so design audits can read a peer's canonical `docs/`; omitted = `from`. Same containment (`docs/` + `AGENTS.local.md`). `write_member_doc` is always `from` only and refuses a `botId` argument with `MEMBER_DOC_ARGS_INVALID`.
+
 | MCP tool (members) | Request -> runtime effect | Result |
 | --- | --- | --- |
-| `list_member_docs` {} | `docs.list` -> `project.docs.list` | `{files: [{path, size, modifiedAt}]}`: `AGENTS.local.md` if present and every regular file under `docs/` |
-| `read_member_doc` {path} | `docs.read` -> `project.docs.read` | `{path, content, modifiedAt}` |
-| `read_member_doc` {paths[1..20]} (instead of path) | one `docs.read` per path | `{files: [{path, content, modifiedAt} \| {path, error}]}`; one bad path does not lose the others |
+| `list_member_docs` {botId?} | `docs.list` -> `project.docs.list` | `{files: [{path, size, modifiedAt}]}`: `AGENTS.local.md` if present and every regular file under `docs/` |
+| `read_member_doc` {botId?, path} | `docs.read` -> `project.docs.read` | `{path, content, modifiedAt}` |
+| `read_member_doc` {botId?, paths[1..20]} (instead of path) | one `docs.read` per path | `{files: [{path, content, modifiedAt} \| {path, error}]}`; one bad path does not lose the others |
 | `write_member_doc` {path, edits[1..50] {old,new}} (instead of content) | `docs.read`, exact-match replace, `docs.write` | same as full write; an `old` found 0 or 2+ times in the current text refuses the whole call (`MEMBER_DOC_EDIT_NOT_FOUND` / `MEMBER_DOC_EDIT_AMBIGUOUS`, nothing saved). Read-then-write, so a concurrent writer between the two is overwritten. |
 | `write_member_doc` {path, content} | `docs.write` -> `project.docs.write` | `{path, size, modifiedAt}` after an atomic same-directory rename |
 
