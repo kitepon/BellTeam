@@ -25,7 +25,7 @@ function isPrivateOrInternalIpv4(ip) {
   const parts = ip.split('.').map(Number)
   if (parts.length !== 4 || parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return true
   const [a, b] = parts
-  if (a === 0 || a === 10 || a === 127) return true
+  if (a === 0 || a === 10 || a === 127 || a >= 224) return true // 224+: multicast and reserved
   if (a === 169 && b === 254) return true // link-local / cloud metadata
   if (a === 172 && b >= 16 && b <= 31) return true // RFC1918 + Docker bridges
   if (a === 192 && b === 168) return true // LAN (NAS / Rabbit / Pi5)
@@ -33,11 +33,28 @@ function isPrivateOrInternalIpv4(ip) {
   return false
 }
 
+// Eight 16-bit groups of an IPv6 literal (net.isIP has already vouched for the syntax; a trailing dotted IPv4 is folded into two groups).
+function ipv6Groups(ip) {
+  let s = ip.toLowerCase().split('%')[0]
+  const dotted = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/u.exec(s)
+  if (dotted) s = s.slice(0, -dotted[0].length) + ((dotted[1] << 8) | dotted[2]).toString(16) + ':' + ((dotted[3] << 8) | dotted[4]).toString(16)
+  const [head, tail] = s.split('::')
+  const h = head ? head.split(':') : []
+  const t = tail ? tail.split(':') : []
+  return [...h, ...(tail === undefined ? [] : Array(8 - h.length - t.length).fill('0')), ...t].map(x => parseInt(x, 16))
+}
+
 function isPrivateOrInternalIpv6(ip) {
-  const lower = ip.toLowerCase()
-  if (lower === '::' || lower === '::1') return true
-  if (lower.startsWith('fe80:') || lower.startsWith('fc') || lower.startsWith('fd')) return true
-  if (lower.startsWith('::ffff:')) return isPrivateOrInternalIpv4(lower.slice(7))
+  const g = ipv6Groups(ip)
+  if (g.length !== 8 || g.some(Number.isNaN)) return true
+  const v4 = (hi, lo) => isPrivateOrInternalIpv4([hi >> 8, hi & 255, lo >> 8, lo & 255].join('.'))
+  if (g.slice(0, 5).every(x => x === 0) && (g[5] === 0xffff || g[5] === 0)) return v4(g[6], g[7]) // ::, ::1, ::a.b.c.d and the v4-mapped ::ffff:a.b.c.d (in hex too)
+  if ((g[0] & 0xffc0) === 0xfe80 || (g[0] & 0xffc0) === 0xfec0) return true // fe80::/10 link-local, fec0::/10 site-local
+  if ((g[0] & 0xfe00) === 0xfc00) return true // fc00::/7 unique local
+  if ((g[0] & 0xff00) === 0xff00) return true // multicast
+  if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every(x => x === 0)) return v4(g[6], g[7]) // NAT64 embeds an IPv4
+  if (g[0] === 0x2002) return v4(g[1], g[2]) // 6to4 embeds an IPv4
+  if (g[0] === 0x2001 && g[1] === 0) return true // Teredo
   return false
 }
 

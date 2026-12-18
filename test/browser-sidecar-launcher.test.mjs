@@ -14,7 +14,7 @@ const root = new URL('..', import.meta.url).pathname
 const freePort = () => new Promise(resolve => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)) }) })
 
 // stale = a profile left by a recreated container: Chromium's Singleton* symlinks point at the dead container's hostname.
-for (const stale of [false, true]) test(`sc-ensure-launch sc-relay-refused the sidecar answers ensure over TCP and relays a CDP WebSocket to its Chromium (Host rewritten, Origin dropped)${stale ? ' after stale Singleton locks from a previous container' : ''}`, async t => {
+for (const stale of [false, true]) test(`sc-ensure-launch sc-relay-refused eg-cdp-source the sidecar answers ensure over TCP and relays a CDP WebSocket to its Chromium (Host rewritten, Origin dropped)${stale ? ' after stale Singleton locks from a previous container' : ''}`, async t => {
   const dir = mkdtempSync(join(tmpdir(), 'sidecar-'))
   if (stale) {
     const p = join(dir, 'profiles', 'shared'); mkdirSync(p, { recursive: true })
@@ -37,7 +37,7 @@ const server = createServer((req, res) => {
 })
 server.on('upgrade', (req, socket, head) => {
   const ws = acceptWebSocketUpgrade(req, socket, head)
-  ws?.on('message', text => ws.send(JSON.stringify({ id: JSON.parse(text).id, result: { host: req.headers.host, origin: req.headers.origin ?? null, path: req.url } })))
+  ws?.on('message', text => ws.send(JSON.stringify({ id: JSON.parse(text).id, result: { host: req.headers.host, origin: req.headers.origin ?? null, path: req.url, peer: req.socket.remoteAddress } })))
 })
 // Real Chromium exits at once when a Singleton* entry from another host is still there.
 for (const n of ['SingletonLock', 'SingletonSocket', 'SingletonCookie']) { try { lstatSync(join(dataDir, n)); process.exit(1) } catch {} }
@@ -47,7 +47,7 @@ setInterval(() => {}, 1000)
   const port = await freePort()
   const launcher = spawn(process.execPath, [join(root, 'distribution/browser-sidecar/launcher.mjs')], { stdio: 'ignore', env: {
     PATH: bin + ':' + process.env.PATH, CHROMIUM_BIN: join(bin, 'chromium'), WS_PROTOCOL: join(root, 'src/browser/ws-protocol.mjs'),
-    BELLTEAM_BROWSER_PROFILES: join(dir, 'profiles'), BELLTEAM_BROWSER_SOCKET: join(dir, 'run/sidecar.sock'), BELLTEAM_BROWSER_LISTEN: '127.0.0.1:' + port } })
+    BELLTEAM_BROWSER_PROFILES: join(dir, 'profiles'), BELLTEAM_BROWSER_SOCKET: join(dir, 'run/sidecar.sock'), BELLTEAM_BROWSER_LISTEN: '127.0.0.1:' + port, ...(process.platform === 'linux' ? {} : { BELLTEAM_BROWSER_CDP_SOURCE: '127.0.0.1' }) } })
   t.after(() => { launcher.kill('SIGKILL') })
   const endpoint = 'http://127.0.0.1:' + port
   for (let i = 0; i < 50; i++) {
@@ -65,5 +65,6 @@ setInterval(() => {}, 1000)
   assert.equal(seen.origin, null)
   assert.match(seen.host, /^127\.0\.0\.1:\d+$/u)
   assert.equal(seen.path, '/devtools/browser/fake')
+  if (process.platform === 'linux') assert.equal(seen.peer.replace('::ffff:', ''), '127.0.0.2') // the CDP link leaves from the one source address the sidecar's egress rules let through lo
   await assert.rejects(connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/unknown-slot')) // no instance: refused
 })
