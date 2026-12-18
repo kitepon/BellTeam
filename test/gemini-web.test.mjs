@@ -655,6 +655,40 @@ test('gw41: auto re-login runs at most once per logout event: success continues 
   const throws = createGeminiWebSeatPort({ driver: { run: async () => out, stop: async () => {} }, instructions: async () => '', ensureGoogleLogin: async () => { throw new Error('boom') } })
   await assert.rejects(throws.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
 })
+test('gw45: a failed listModels auto-login never blocks a seat turn; the mark self-exits on waitLogin settling or after the cooldown; the failure reason is logged as an enum only', async () => {
+  const out = { state: 'awaiting_login' }
+  let clock = 0, ensureCalls = []
+  const warns = []; const warn = console.warn; console.warn = (...a) => warns.push(a)
+  try {
+    const mk = (waitLogin, ensure) => createGeminiWebSeatPort({ driver: { run: async () => out, listModels: async () => out, stop: async () => {} }, instructions: async () => '', ...(waitLogin ? { waitLogin } : {}), now: () => clock,
+      ensureGoogleLogin: async arg => { ensureCalls.push(arg.botId); return ensure ?? { ok: false, reason: 'captcha_or_human_required', url: 'https://secret.example/x' } } })
+    const p = mk()
+    await assert.rejects(p.listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    await assert.rejects(p.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    assert.deepEqual(ensureCalls, ['gemini-web-models', 'b'], 'a failed listModels try does not skip the later turn auto-login')
+    await assert.rejects(p.run({ botId: 'b', text: 'y' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    assert.equal(ensureCalls.length, 2, 'inside the cooldown a second turn does not hammer Google')
+    clock += 60_001
+    await assert.rejects(p.run({ botId: 'b', text: 'z' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    assert.equal(ensureCalls.length, 3, 'the cooldown passed: the mark is gone')
+    assert.deepEqual(warns[0], ['[gemini-web] google auto-login:', 'captcha_or_human_required'], 'enum reason only, no url or text')
+    // waitLogin rejecting (the tab is gone) clears the mark at once
+    ensureCalls = []; let rejectWait; const w = mk(() => new Promise((_, rej) => { rejectWait = rej }))
+    await assert.rejects(w.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    await assert.rejects(w.run({ botId: 'b', text: 'y' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    assert.equal(ensureCalls.length, 1)
+    rejectWait(new Error('tab gone')); await new Promise(r => setImmediate(r))
+    await assert.rejects(w.run({ botId: 'b', text: 'z' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    assert.equal(ensureCalls.length, 2, 'waitLogin settled: the next turn may try again')
+    // no reason and a thrown error still log an enum
+    warns.length = 0
+    const n = createGeminiWebSeatPort({ driver: { run: async () => out, stop: async () => {} }, instructions: async () => '', ensureGoogleLogin: async () => ({ ok: false }), now: () => clock })
+    await assert.rejects(n.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    const th = createGeminiWebSeatPort({ driver: { run: async () => out, stop: async () => {} }, instructions: async () => '', ensureGoogleLogin: async () => { throw new Error('boom secret') }, now: () => clock })
+    await assert.rejects(th.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    assert.deepEqual(warns.map(x => x[1]), ['failed', 'threw'])
+  } finally { console.warn = warn }
+})
 test('gw22: busy counts aria-busy of a slow model, not only the stop button, and never the permanent .processing-state-visible class', async () => {
   const seen = []
   await awaitPage([{ count: 1, text: 'ok', busy: false, href: 'h' }], {}, seen).awaitReply()
