@@ -237,8 +237,8 @@ stateDiagram-v2
 | gw-wait-timeout | Waiting | 返信ノードが 1 つ以上ある状態で、進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（reply timeout・時間切れ） | gw49-frozen-stop-timeout |
 | gw-wait-busy-nonode | Waiting | 停止ボタンが見えていて、返信ノードがまだ 1 つも無い（長い思考・ツールの実行中） | Waiting | なし（上限の数え始めを今に戻す。終わらせるのは停止の信号か、生成が止まったあとの `noReplyMs`） | gw52-busy-no-node |
 | gw-wait-done | Waiting | 本文が空でなく、生成中でなく、`settleMs` 変わらない | Done | なし（本文を返す） | gw20-wait-done |
-| gw-wait-capped | Waiting | 返信が終わり、この往復で席が呼んだ道具が 10 回以上（`callCount`、下限値）で、続きの送信がこの依頼で 4 回未満 | Sending | 同じチャットへ中立な続き文を 1 通送る（Gemini の 1 ターンの上限は画面に出ない。実測：4-neon で 11 回、4-carbon で 22 回） | gw54-cap-followup |
-| gw-wait-capped-end | Waiting | 続きの往復が 10 回未満、または続きが 4 回に達した、または `callCount` が無い | Done | なし（続きが道具 0 回で「終わった」とだけ答えたときは、その前の中身のある返信を返す。ターンの終わりに `[gemini-web] turn end` を 1 行ログに出す） | gw54-cap-followup-end |
+| gw-wait-capped | Waiting | 返信が終わり、この往復で席が呼んだ道具が 10 回以上（`callCount`、下限値） | Sending | 同じチャットへ中立な続き文を 1 通送る（Gemini の 1 ターンの上限は画面に出ない。実測：4-neon で 11 回、4-carbon で 22 回） | gw54-cap-followup |
+| gw-wait-capped-end | Waiting | 続きの往復が 10 回未満、または `callCount` が無い（続きの回数に上限は無い） | Done | なし（続きが道具 0 回で「終わった」とだけ答えたときは、その前の中身のある返信を返す。ターンの終わりに `[gemini-web] turn end` を 1 行ログに出す） | gw54-cap-followup-end |
 | gw-wait-ghost | Waiting | 返信は終わっている（`thumb_up` あり・`aria-busy` なし）が停止ボタンが残り、本文が `settleMs` 変わらない | Done | なし（停止ボタンを 1 回押して本文を返す） | gw49-await-ghost-stop, fixture-ghost-stop |
 | gw-wait-noreply | Waiting | 生成を見たあと止まり、返信ノードが 1 つも無いまま `noReplyMs`（20 秒）経過 | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（no reply after generation ended・時間切れ） | gw49-no-reply |
 | gw-wait-login | Waiting | 未ログインの表示 | AwaitingLogin | なし（`''` を返し、ドライバが `awaiting_login` にする） | gw20-wait-login |

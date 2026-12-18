@@ -766,9 +766,9 @@ test('gw54: a round with >= 10 calls gets a same-chat follow-up until a round st
   assert.equal(page.sent.length, 3); assert.match(page.sent[1].text, /continue it from where you stopped/u); assert.match(page.sent[2].text, /continue it from where you stopped/u)
   assert.equal(lines.length, 1); assert.deepEqual(JSON.parse(lines[0].split('turn end ')[1]), { botId: 'b', replyLen: 13, trimmedLen: 13, calls: 0, followUps: 2, consentPresses: 0 })
 })
-test('gw54: below the threshold, with the follow-up limit reached, or without callCount no follow-up is sent (gw54-cap-followup-end)', async () => {
+test('gw54: below the threshold or without callCount no follow-up is sent; there is no count limit while rounds stay at the threshold (gw54-cap-followup-end)', async () => {
   const a = await capDriver(['plain'], [9]); assert.deepEqual(await a.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: 'plain' }); assert.equal(a.page.sent.length, 1)
-  const b = await capDriver(['1', '2', '3', '4', '5', '6'], [10, 10, 10, 10, 10]); assert.deepEqual(await b.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: '5' }); assert.equal(b.page.sent.length, 5) // 1 + 4 follow-ups
+  const b = await capDriver(['1', '2', '3', '4', '5', '6', '7'], [10, 10, 10, 10, 10, 10, 3]); assert.deepEqual(await b.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: '7' }); assert.equal(b.page.sent.length, 7) // 6 follow-ups, past the old limit of 4
   const page = fakePage(['x']); const { store } = await mk(page); assert.deepEqual(await createFrozenDriver({ acquire: async () => page, store, hubFor: async () => ({}) }).run({ botId: 'b', text: 't' }), { state: 'done', text: 'x' }); assert.equal(page.sent.length, 1)
 })
 test('gw48: send enters a generating thread: nothing is pasted while Stop is visible, the paste follows once it is idle (gw48-send-busy-entry)', async () => {
