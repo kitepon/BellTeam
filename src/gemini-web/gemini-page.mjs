@@ -104,6 +104,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
   const closeMenu = async () => {
     if (!(await items()).length) return
     await foreground(async () => {
+      await cdp.send('Page.bringToFront').catch(() => {}) // a hidden seat tab ignores the key (live 2026-12-18: the menu stayed open ~2 min)
       for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 }).catch(() => {})
       await until(async () => !(await items()).length, 6)
     })
@@ -141,7 +142,11 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         await closeMenu()
         // Read back: the picker must now show the target as the selected one.
         const now = await readMenu(); await closeMenu()
-        if (!now.find(m => m.modeId === target.modeId)?.checked) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'model ' + target.id + ' is not selected')
+        if (!now.find(m => m.modeId === target.modeId)?.checked) {
+          // Cause still open (live 2026-12-18 12:46Z): one line with what the picker showed, for the next capture.
+          console.warn('gemini-web: model read-back failed', JSON.stringify({ target: target.id, items: now.map(m => [m.modeId, m.checked]), visibility: await evaluate('document.visibilityState').catch(() => null) }))
+          throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'model ' + target.id + ' is not selected')
+        }
       } else await closeMenu()
     },
     // maxMs bounds the whole wait (a request path such as the model list must not hang a minute); the default is the turn's.
@@ -282,7 +287,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       while (Date.now() - busyAt < replyTimeoutMs) {
         state = await read()
         const sig = state.count + ':' + String(state.text ?? '').length + ':' + (state.thoughts ?? 0)
-        if (sig !== progress) { progress = sig; busyAt = Date.now() }
+        // Busy with no reply node yet (a long tool or thinking phase) is not a frozen page: nothing exists to judge as ghost (live 2026-12-18: 10 min of it, then the answer).
+        if (sig !== progress || (state.busy && !state.count)) { progress = sig; busyAt = Date.now() }
         // Named protection: a consent card never ends by itself, so waiting on it would hang the Bot. Allow it (gw47), keep waiting for the real reply; a card that stays throws.
         if (state.consent) { await allowConsent(state.consent, ''); busyAt = since = Date.now(); continue }
         if (state.login) return ''
