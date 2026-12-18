@@ -61,7 +61,8 @@ async function ensureProfileInstance(rawSlot) {
   const profileDir = join(PROFILES_ROOT, slot)
   await mkdir(profileDir, { recursive: true, mode: 0o700 })
   await chmod(profileDir, 0o700).catch(() => {})
-  await rm(join(profileDir, 'DevToolsActivePort'), { force: true }).catch(() => {})
+  // No live instance owns this slot: whatever Singleton* a dead process or a recreated container (new hostname) left would make Chromium exit at once.
+  for (const n of ['DevToolsActivePort', 'SingletonLock', 'SingletonSocket', 'SingletonCookie']) await rm(join(profileDir, n), { force: true }).catch(() => {})
 
   const display = `:${nextDisplay++}`
   const xvfb = spawn('Xvfb', [display, '-screen', '0', '1280x800x24', '-nolisten', 'tcp'], { stdio: 'ignore' })

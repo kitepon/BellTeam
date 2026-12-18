@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { chmodSync, lstatSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer, request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,8 +13,13 @@ import { connectWebSocketClient } from '../src/browser/ws-protocol.mjs'
 const root = new URL('..', import.meta.url).pathname
 const freePort = () => new Promise(resolve => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)) }) })
 
-test('the sidecar answers ensure over TCP and relays a CDP WebSocket to its Chromium (Host rewritten, Origin dropped)', async t => {
+// stale = a profile left by a recreated container: Chromium's Singleton* symlinks point at the dead container's hostname.
+for (const stale of [false, true]) test(`the sidecar answers ensure over TCP and relays a CDP WebSocket to its Chromium (Host rewritten, Origin dropped)${stale ? ' after stale Singleton locks from a previous container' : ''}`, async t => {
   const dir = mkdtempSync(join(tmpdir(), 'sidecar-'))
+  if (stale) {
+    const p = join(dir, 'profiles', 'shared'); mkdirSync(p, { recursive: true })
+    for (const n of ['SingletonLock', 'SingletonSocket', 'SingletonCookie']) symlinkSync('old-container-1234', join(p, n))
+  }
   const bin = join(dir, 'bin'); mkdirSync(bin)
   writeFileSync(join(bin, 'Xvfb'), '#!/bin/sh\nexec sleep 300\n'); chmodSync(join(bin, 'Xvfb'), 0o755)
   // Fake Chromium: --user-data-dir=<dir>; writes DevToolsActivePort, serves /json/version and a CDP echo that reports the Host/Origin it saw.
@@ -22,6 +27,7 @@ test('the sidecar answers ensure over TCP and relays a CDP WebSocket to its Chro
 import { createServer } from 'node:http'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { lstatSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 const { acceptWebSocketUpgrade } = await import(pathToFileURL(process.env.WS_PROTOCOL).href)
 const dataDir = process.argv.find(a => a.startsWith('--user-data-dir=')).slice(16)
@@ -33,6 +39,8 @@ server.on('upgrade', (req, socket, head) => {
   const ws = acceptWebSocketUpgrade(req, socket, head)
   ws?.on('message', text => ws.send(JSON.stringify({ id: JSON.parse(text).id, result: { host: req.headers.host, origin: req.headers.origin ?? null, path: req.url } })))
 })
+// Real Chromium exits at once when a Singleton* entry from another host is still there.
+for (const n of ['SingletonLock', 'SingletonSocket', 'SingletonCookie']) { try { lstatSync(join(dataDir, n)); process.exit(1) } catch {} }
 server.listen(0, '127.0.0.1', () => writeFileSync(join(dataDir, 'DevToolsActivePort'), server.address().port + '\\n/devtools/browser/fake\\n'))
 setInterval(() => {}, 1000)
 `); chmodSync(join(bin, 'chromium'), 0o755)
