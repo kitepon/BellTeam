@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T15:54:31Z",
-  "expiresAt": "2026-12-25T15:54:31Z",
+  "publishedAt": "2026-12-18T16:21:11Z",
+  "expiresAt": "2026-12-25T16:21:11Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "6f54055a8df89a569f11507a8e162b97ee1451bb",
-      "versionId": "sha256:51a4d1b85ced115584ec9c83a451afaa377eea8291b158924b73b5ef1f66be0f",
+      "sourceCommit": "d77af175801c34473305870d64dd5f0106633056",
+      "versionId": "sha256:46a1cfa43391edf0ee59003ac459d4eec0484e3854f8f6d9bd8abb9ea730c534",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:51a4d1b85ced115584ec9c83a451afaa377eea8291b158924b73b5ef1f66be0f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:46a1cfa43391edf0ee59003ac459d4eec0484e3854f8f6d9bd8abb9ea730c534"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,24 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザが、ループバックと内部の IPv6 宛てのページ通信を閉じます（SSRF 対策）。",
-        "席の MCP に show_image を足し、画像を呼び出した席への次のメッセージに添付して届けます。",
-        "内蔵ブラウザに browser_ux_audit を足し、ライブ画面が操作したタブを手前に出すようにします。",
-        "Bot が自分の証跡フォルダを読み取り専用で読める道具を足します。",
-        "Gemini Web の席が、ツール呼び出し数の上限で止まった可能性のあるターンのあと、一度だけ続きの確認を送ります。"
+        "Gemini Web の席が、ツール呼び出しの上限で止まったあとの続きの確認を、回数の上限なしで送れます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "6f54055a8df89a569f11507a8e162b97ee1451bb",
-      "versionId": "sha256:51a4d1b85ced115584ec9c83a451afaa377eea8291b158924b73b5ef1f66be0f",
+      "sourceCommit": "d77af175801c34473305870d64dd5f0106633056",
+      "versionId": "sha256:46a1cfa43391edf0ee59003ac459d4eec0484e3854f8f6d9bd8abb9ea730c534",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:51a4d1b85ced115584ec9c83a451afaa377eea8291b158924b73b5ef1f66be0f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:46a1cfa43391edf0ee59003ac459d4eec0484e3854f8f6d9bd8abb9ea730c534"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,17 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザが、ループバックと内部の IPv6 宛てのページ通信を閉じます（SSRF 対策）。",
-        "席の MCP に show_image を足し、画像を呼び出した席への次のメッセージに添付して届けます。",
-        "内蔵ブラウザに browser_ux_audit を足し、ライブ画面が操作したタブを手前に出すようにします。",
-        "Bot が自分の証跡フォルダを読み取り専用で読める道具を足します。",
-        "Gemini Web の席が、ツール呼び出し数の上限で止まった可能性のあるターンのあと、一度だけ続きの確認を送ります。"
+        "Gemini Web の席が、ツール呼び出しの上限で止まったあとの続きの確認を、回数の上限なしで送れます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "5baba6a85066241bfa714227925c48971c01b39e",
-      "versionId": "11861fb51f1efd37fa6656e6765905d65344bf202266ee92a66dc8218fd3c5c5",
+      "sourceCommit": "d77af175801c34473305870d64dd5f0106633056",
+      "versionId": "bcc0d2e34632bfba28983813ce3c1def88b6b9b32e2f21044999682341324784",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -766,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T150334Z/lattice-5baba6a85066241bfa714227925c48971c01b39e-linux-amd64.tar.gz",
-          "bytes": 15520381,
-          "sha256": "11861fb51f1efd37fa6656e6765905d65344bf202266ee92a66dc8218fd3c5c5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T161947Z/lattice-d77af175801c34473305870d64dd5f0106633056-linux-amd64.tar.gz",
+          "bytes": 15521177,
+          "sha256": "bcc0d2e34632bfba28983813ce3c1def88b6b9b32e2f21044999682341324784"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T150334Z/lattice-5baba6a85066241bfa714227925c48971c01b39e-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10758,
-          "sha256": "8c08526626b5d922de7d324fb28dd8f02f1a7d50ce4a16a65bf0fd70a79a164d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T161947Z/lattice-d77af175801c34473305870d64dd5f0106633056-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10899,
+          "sha256": "2673e1222c8ea5a7390ae670d9cda4fd89ae620d0a0f7ba2b4fb0ea39b2af68a"
         },
-        "signerCommit": "5baba6a85066241bfa714227925c48971c01b39e"
+        "signerCommit": "d77af175801c34473305870d64dd5f0106633056"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -787,13 +779,13 @@
         }
       },
       "changes": [
-        "lattice の冷間起動で、計画一覧の読み込みを共有の接続枠を通すように直します。"
+        "Lattice の工程表の読み書きが速くなり、画面と席の呼び出しが先に処理されます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "5baba6a85066241bfa714227925c48971c01b39e",
-      "versionId": "c2636c7ef6b31cd8f18bd4d963f8e18d4fb8bbe40e0dcf94d12c1ce34975dc69",
+      "sourceCommit": "d77af175801c34473305870d64dd5f0106633056",
+      "versionId": "580ca336e7e48a50cb5d96caa9ff31393f8e43176ac8a69ed810b345c1f9a982",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -801,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T150334Z/lattice-5baba6a85066241bfa714227925c48971c01b39e-linux-arm64.tar.gz",
-          "bytes": 15520383,
-          "sha256": "c2636c7ef6b31cd8f18bd4d963f8e18d4fb8bbe40e0dcf94d12c1ce34975dc69"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T161947Z/lattice-d77af175801c34473305870d64dd5f0106633056-linux-arm64.tar.gz",
+          "bytes": 15521180,
+          "sha256": "580ca336e7e48a50cb5d96caa9ff31393f8e43176ac8a69ed810b345c1f9a982"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T150334Z/lattice-5baba6a85066241bfa714227925c48971c01b39e-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10621,
-          "sha256": "be9766d8febca3288337b63cd8afba1b8316f0fb5dee9f6407ffefa625513069"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T161947Z/lattice-d77af175801c34473305870d64dd5f0106633056-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10899,
+          "sha256": "2d98c09c3958a19e9ffcbb8a26ca0b3416536f087d0315ee87824185f272a9ed"
         },
-        "signerCommit": "5baba6a85066241bfa714227925c48971c01b39e"
+        "signerCommit": "d77af175801c34473305870d64dd5f0106633056"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -822,7 +814,7 @@
         }
       },
       "changes": [
-        "lattice の冷間起動で、計画一覧の読み込みを共有の接続枠を通すように直します。"
+        "Lattice の工程表の読み書きが速くなり、画面と席の呼び出しが先に処理されます。"
       ]
     },
     {
