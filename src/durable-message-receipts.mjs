@@ -80,9 +80,11 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const deliveryId = this.deliveryId()
     if (images.length && !this.assets) fail('IMAGE_STORAGE_REQUIRED')
     if ((origin?.copy.length || files.length) && !this.assets) fail('IMAGE_STORAGE_REQUIRED')
-    const imageAssets = images.length ? await this.assets.saveAll({ owner: from, id: deliveryId, images }) : []
-    const fileAssets = files.length ? await this.assets.saveFiles({ owner: from, id: deliveryId, files }) : []
-    const copied = origin?.copy.length ? await this.assets.copyAll({ owner: from, id: deliveryId, sources: origin.copy }) : null
+    // 'scheduler' is no Bot: its assets live under the target's dir (see messenger.prepareDirect).
+    const owner = from === 'scheduler' ? target : from
+    const imageAssets = images.length ? await this.assets.saveAll({ owner, id: deliveryId, images }) : []
+    const fileAssets = files.length ? await this.assets.saveFiles({ owner, id: deliveryId, files }) : []
+    const copied = origin?.copy.length ? await this.assets.copyAll({ owner, id: deliveryId, sources: origin.copy }) : null
     if (copied) images = [...images, ...copied.images]
     // askerSeat is bound by the seat MCP (SK08); the saved from_seat makes the dispatch envelope read 「（分身）」.
     const fromSeat = input.askerSeat?.kind === 'fork' && typeof input.askerSeat.forkId === 'string' && input.askerSeat.forkId
