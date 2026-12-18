@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T00:33:15Z",
-  "expiresAt": "2026-12-25T00:33:15Z",
+  "publishedAt": "2026-12-18T01:25:55Z",
+  "expiresAt": "2026-12-25T01:25:55Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "13a600aea59e760e37fdffa543dce7e403417098",
-      "versionId": "sha256:daf2b73674b5f001422982e6025663646835a4e2da775a095e5da9fed26d9bdb",
+      "sourceCommit": "537d3ab66cda1eb1746a8c287d0ea811fe3b4449",
+      "versionId": "sha256:f29b666a4450b59d1bf51353906bb1bc81568023c297a063fba11146882817f8",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:daf2b73674b5f001422982e6025663646835a4e2da775a095e5da9fed26d9bdb"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f29b666a4450b59d1bf51353906bb1bc81568023c297a063fba11146882817f8"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証仲介の中継に odelic-bridge 用の呼び出しソケットを加えます。"
+        "Google の自動ログインが、入力欄の描画前に諦めず、失敗の印もサーバー再起動を待たず自分で消えるようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "13a600aea59e760e37fdffa543dce7e403417098",
-      "versionId": "sha256:daf2b73674b5f001422982e6025663646835a4e2da775a095e5da9fed26d9bdb",
+      "sourceCommit": "537d3ab66cda1eb1746a8c287d0ea811fe3b4449",
+      "versionId": "sha256:f29b666a4450b59d1bf51353906bb1bc81568023c297a063fba11146882817f8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:daf2b73674b5f001422982e6025663646835a4e2da775a095e5da9fed26d9bdb"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f29b666a4450b59d1bf51353906bb1bc81568023c297a063fba11146882817f8"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証仲介の中継に odelic-bridge 用の呼び出しソケットを加えます。"
+        "Google の自動ログインが、入力欄の描画前に諦めず、失敗の印もサーバー再起動を待たず自分で消えるようにします。"
       ]
     },
     {
