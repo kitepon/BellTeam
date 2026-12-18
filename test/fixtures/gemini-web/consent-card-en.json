@@ -1,0 +1,104 @@
+{
+  "t": "body",
+  "c": [
+    {
+      "t": "rich-textarea",
+      "c": [
+        {
+          "t": "div",
+          "a": {
+            "class": "ql-editor textarea",
+            "contenteditable": "true",
+            "role": "textbox"
+          },
+          "r": [
+            100,
+            700,
+            600,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "t": "div",
+      "a": {
+        "class": "connector-consent-card"
+      },
+      "r": [
+        100,
+        400,
+        600,
+        120
+      ],
+      "c": [
+        {
+          "t": "div",
+          "a": {
+            "class": "consent-message"
+          },
+          "x": "Let Gemini use sendmessage?",
+          "r": [
+            110,
+            410,
+            580,
+            30
+          ]
+        },
+        {
+          "t": "div",
+          "a": {
+            "class": "consent-actions"
+          },
+          "r": [
+            110,
+            450,
+            580,
+            40
+          ],
+          "c": [
+            {
+              "t": "button",
+              "a": {
+                "class": "mdc-button deny"
+              },
+              "x": "Don't allow",
+              "r": [
+                110,
+                450,
+                120,
+                36
+              ]
+            },
+            {
+              "t": "button",
+              "a": {
+                "class": "mdc-button allow-once"
+              },
+              "x": "Allow once",
+              "r": [
+                240,
+                450,
+                140,
+                36
+              ]
+            },
+            {
+              "t": "button",
+              "a": {
+                "class": "mdc-button always-allow"
+              },
+              "x": "Always allow",
+              "r": [
+                390,
+                450,
+                140,
+                36
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
