@@ -651,20 +651,21 @@ test('gw46: English connector consent cards (Allow once) are caught like the Jap
 })
 
 // gw47: fake page where a card has 許可しない / 今回のみ許可 / 常に許可 (or EN); a real mouse press on a button runs its onPress.
-const consentPage = (labels, { onAlways = () => {}, replyAfter = true } = {}) => {
+const consentPage = (labels, { onAlways = () => {}, settleMs = 5 } = {}) => {
   
   const state = { cards: [labels], pressed: [], pasted: 0, reply: null }
   const mk = (text, i) => ({ innerText: text, disabled: false, i, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute: () => null, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect: () => ({ left: 100 * i, top: 10, width: 50, height: 20 }) })
-  const buttons = () => state.cards.flat().map(mk)
-  const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { state.pasted++; return true } }
+  const buttons = () => [...state.cards.flat(), ...(state.late && !state.late.done && Date.now() >= state.late.at ? labels : [])].map(mk)
+  const stopEl = { getBoundingClientRect: () => ({ width: 5, height: 5 }) }
+  const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { state.pasted++; state.pastedAt = Date.now(); state.pastedBusy = !!state.stopAt?.(Date.now()); return true } }
   const node = { cloneNode: () => ({ querySelectorAll: () => [], innerText: 'the real reply' }), querySelectorAll: () => [], querySelector: () => null, closest: () => null }
-  const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '', appendChild() {} }, createElement: () => ({ style: {}, appendChild() {}, remove() {} }),
-    querySelectorAll: s => (s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s.includes('send-button') ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
+  const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, getComputedStyle: () => ({ visibility: 'visible' }), document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '', appendChild() {} }, createElement: () => ({ style: {}, appendChild() {}, remove() {} }),
+    querySelectorAll: s => (s === SEL.stop ? (state.stopAt?.(Date.now()) ? [stopEl] : []) : s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s.includes('send-button') ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
     querySelector: s => (s.includes('ql-editor') ? input : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => {
-    if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow)$/iu.test(b?.innerText)) onAlways(state) }
+    if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
     return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
-  return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs: 5 }) }
+  return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs }) }
 }
 for (const labels of [['許可しない', '今回のみ許可', '常に許可'], ["Don't allow", 'Allow once', 'Always allow']]) {
   test(`gw47: ${labels[2]}: awaitReply presses only the always-allow button, logs once, and keeps waiting for the real reply`, async () => {
@@ -695,6 +696,28 @@ for (const labels of [['許可しない', '今回のみ許可', '常に許可'],
     } finally { console.warn = warn }
   })
 }
+test('gw48: send enters a generating thread: nothing is pasted while Stop is visible, the paste follows once it is idle', async () => {
+  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
+  const until = Date.now() + 60; state.cards = []; state.stopAt = t => t < until
+  await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_SELECTOR_BROKEN'))
+  assert.equal(state.pasted, 1); assert.equal(state.pastedBusy, false); assert.ok(state.pastedAt >= until)
+})
+test('gw48: after an auto-allow Stop renders late: the gap is not idle, and the paste waits for the resumed generation and settleMs', async () => {
+  const warn = console.warn; console.warn = () => {}
+  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { settleMs: 60, onAlways: s => { s.cards = []; const t = Date.now(); s.from = t + 30; s.until = t + 90; s.stopAt = n => n >= s.from && n < s.until } })
+  try { await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_SELECTOR_BROKEN')) } finally { console.warn = warn }
+  assert.equal(state.pasted, 1); assert.equal(state.pastedBusy, false)
+  assert.ok(state.pastedAt >= state.until + 40, 'pasted only after the generation ended and the idle lasted settleMs, not in the startup gap')
+})
+test('gw48: a follow-up consent card in the resumed generation is allowed too before the paste', async () => {
+  const warn = console.warn; console.warn = () => {}
+  const labels = ["Don't allow", 'Allow once', 'Always allow']
+  const { state, page } = consentPage(labels, { settleMs: 40, onAlways: s => { if (s.late) return; s.cards = []; const t = Date.now(); s.stopAt = n => n < t + 120; s.late = { at: t + 50, done: false } } })
+  try { await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_SELECTOR_BROKEN')) } finally { console.warn = warn }
+  assert.equal(state.pressed.filter(p => p === 'Always allow').length, 2)
+  assert.ok(!state.pressed.includes("Don't allow") && !state.pressed.includes('Allow once'))
+  assert.equal(state.pasted, 1); assert.equal(state.pastedBusy, false)
+})
 test('gw41: auto re-login runs at most once per logout event: success continues the turn, failure or absence falls back to the Owner login, no loop', async () => {
   const mk = (results, ensure) => { const calls = { run: 0, ensure: 0, login: [], args: [] }
     const port = createGeminiWebSeatPort({ driver: { run: async () => { calls.run++; return results.length > 1 ? results.shift() : results[0] }, listModels: async () => ({ state: 'done', models: [] }), stop: async () => {} }, instructions: async () => 'CTX', requestLogin: async o => { calls.login.push(o) },
@@ -790,7 +813,7 @@ test('gw20 E4: send marks the replies on the page and awaitReply reads only unma
   const page = awaitPage([{ count: 1, text: 'fresh', busy: false, href: 'h' }], {}, seen)
   await page.send('x'); assert.equal(await page.awaitReply(), 'fresh')
   assert.ok(seen.some(e => e.includes('const input') && e.includes("setAttribute('data-bt-seen'")))
-  const read = seen.find(e => e.includes('busy:'))
+  const read = seen.find(e => e.includes('login:'))
   assert.ok(read.includes('section[data-test-id=\\"model-response\\"]:not([data-bt-seen])') && read.includes("querySelectorAll('button, [role=button], mat-icon')"), 'new reply section is read, action buttons are removed from the copy')
   assert.ok(read.includes(':not([data-bt-seen])') && read.includes("createTextNode('`'"), 'reads only unmarked nodes and keeps inline code as backticks')
 })
