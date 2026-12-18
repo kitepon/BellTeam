@@ -719,7 +719,7 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
   const node = { cloneNode: () => ({ querySelectorAll: () => [], innerText: 'the real reply' }), querySelectorAll: () => [], querySelector: () => null, closest: () => null }
   const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, getComputedStyle: () => ({ visibility: 'visible' }), document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '', appendChild() {} }, createElement: () => ({ style: {}, appendChild() {}, remove() {} }),
     querySelectorAll: s => (s === SEL.reply && state.ghostNode ? [ghostNode] : s === SEL.stop ? (state.stopAt?.(Date.now()) ? [stopEl] : []) : s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s.includes('send-button') ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
-    querySelector: s => (s.includes('ql-editor') ? input : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
+    querySelector: s => (s.includes('ql-editor') ? input : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class { constructor(_b, name, o) { (state.files ??= []).push({ name, type: o.type }) } }, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => {
     if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
     return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
@@ -781,6 +781,21 @@ test('gw48: a follow-up consent card in the resumed generation is allowed too be
   assert.equal(state.pressed.filter(p => p === 'Always allow').length, 2)
   assert.ok(!state.pressed.includes("Don't allow") && !state.pressed.includes('Allow once'))
   assert.equal(state.pasted, 1); assert.equal(state.pastedBusy, false)
+})
+test('g0e: seat-port passes { data, mime } images through without reading a file and still reads path strings as png (g0e-seat-port-images)', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  await writeFile(join(dir, 'p.png'), 'ABC')
+  let got
+  const port = createGeminiWebSeatPort({ driver: { run: async o => { got = o.images; return { state: 'done', text: 'T' } }, stop: async () => {} }, instructions: async () => 'CTX' })
+  await port.run({ botId: 'b', text: 'x', images: [{ data: 'QUJD', mime: 'image/jpeg' }, join(dir, 'p.png')] })
+  assert.deepEqual(got, [{ data: 'QUJD', mime: 'image/jpeg' }, { data: 'QUJD', mime: 'image/png' }])
+  await assert.rejects(port.run({ botId: 'b', text: 'x', images: [join(dir, 'missing.png')] }), { code: 'ENOENT' })
+})
+test('g0e: send pastes { data, mime } images with their real type and extension, and a legacy base64 string as png (g0e-page-image-mime)', async () => {
+  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
+  state.cards = []
+  await page.send('hello', [{ data: 'QUJD', mime: 'image/jpeg' }, 'QUJD', { data: 'UVJT', mime: 'image/webp' }, { data: 'QUJD', mime: 'text/html' }]).catch(() => {}) // the fake composer never empties: the submit check may fail, which is not under test
+  assert.deepEqual(state.files, [{ name: 'image.jpg', type: 'image/jpeg' }, { name: 'image.png', type: 'image/png' }, { name: 'image.webp', type: 'image/webp' }, { name: 'image.png', type: 'image/png' }])
 })
 test('gw41: auto re-login runs at most once per logout event: success continues the turn, failure or absence falls back to the Owner login, no loop', async () => {
   const mk = (results, ensure) => { const calls = { run: 0, ensure: 0, login: [], args: [] }
