@@ -732,7 +732,7 @@ for (const labels of [['許可しない', '今回のみ許可', '常に許可'],
     try { assert.equal(await page.awaitReply(), 'the real reply') } finally { console.warn = warn }
     assert.deepEqual(state.pressed, [labels[2]], 'neither the deny button nor the allow-once button was pressed')
     assert.ok(state.scrolled)
-    assert.deepEqual(logged.filter(l => l.includes('connector consent auto-allow')), ['[gemini-web] connector consent auto-allow'])
+    assert.equal(logged.filter(l => l.includes('connector consent auto-allow')).length, 1); assert.match(logged.join(), /"card":"Let Gemini use sendmessage\?"/u, 'the log line carries the card text (trail: ancestors)')
   })
   test(`gw47: ${labels[2]}: send allows a card already sitting in the thread, then pastes (gw47-send-auto-allow)`, async () => {
     const { state, page } = consentPage(labels, { onAlways: s => { s.cards = [] } })

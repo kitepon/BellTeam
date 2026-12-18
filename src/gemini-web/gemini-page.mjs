@@ -41,6 +41,8 @@ const CONSENT_ALL = `[...document.querySelectorAll('button')].filter(e => /^(?:�
 export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0); return b.length ? (b[0].parentElement?.parentElement?.innerText ?? '').slice(0, 200) : '' })()`
 // gw47 (Owner K-V8SEGH): the only button pressed automatically is a visible, enabled 常に許可 / Always allow, scrolled into view; never 許可しない / Don't allow, never 今回のみ許可.
 export const ALWAYS_BTN = `(() => { const b = ${CONSENT_ALL}.find(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0 && /^(?:常に許可|Always allow)$/iu.test((e.innerText ?? '').trim())); b?.scrollIntoView({ block: 'center' }); return b ?? null })()`
+// Diagnostic only (gw53): the pressed button's 4 ancestors as tag.class[data-test-id][aria-label], to learn the real card shape.
+export const CONSENT_TRAIL = `(() => { const b = ${ALWAYS_BTN}; const out = []; for (let e = b?.parentElement; e && out.length < 4; e = e.parentElement) out.push(e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).trim().replace(/\\s+/gu, '.') : '') + (e.getAttribute('data-test-id') ? '[data-test-id=' + e.getAttribute('data-test-id') + ']' : '') + (e.getAttribute('aria-label') ? '[aria-label=' + e.getAttribute('aria-label') + ']' : '')); return out })()`
 const MAX_ALLOW_PER_TURN = 10, MAX_CLICKS_PER_CARD = 2
 // gw49: a reply that has finished (thumb_up, no aria-busy) while Stop is still on screen is a ghost Stop; THOUGHTS_OF is part of the progress signature.
 export const FINISHED_OF = `(last => !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up') && !last.closest('[aria-busy="true"]') && !last.querySelector('[aria-busy="true"]'))`
@@ -95,7 +97,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       if (allowed >= MAX_ALLOW_PER_TURN) throw stuck('auto-allow limit reached')
       if (!(await evaluate(`!!${ALWAYS_BTN}`))) throw stuck('has no 常に許可 / Always allow button')
       allowed++
-      console.warn('[gemini-web] connector consent auto-allow')
+      console.warn('[gemini-web] connector consent auto-allow', JSON.stringify({ card, trail: await evaluate(CONSENT_TRAIL).catch(() => null) }))
       if (await press(ALWAYS_BTN, async () => !(await evaluate(CONSENT_OF)))) return
       if (!(card = await evaluate(CONSENT_OF))) return
     }
