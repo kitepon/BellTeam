@@ -104,6 +104,7 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
         state = await settle(before)
         if (!state) return fail('failed')
       } else if (classify(state) === 'transient') {
+        stage = 'settle'
         state = await settle(null)
         if (!state) return fail('failed') // still on accounts.google.com with nothing to act on: never "signed in"
       }

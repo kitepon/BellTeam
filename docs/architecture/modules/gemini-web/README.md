@@ -209,31 +209,38 @@ stateDiagram-v2
 
 ### 送信・待機・停止の状態遷移表（正本、gw46〜gw49）
 
-`send`（貼る前の待ちを含む）・`awaitReply`・停止を 1 つにまとめた表。上の文章は用語と根拠で、遷移はこの表だけが定める。
+`send`（貼る前の待ちを含む）・`awaitReply`・停止を 1 つにまとめた表。上の文章は用語と根拠で、遷移はこの表だけが定める。状態：`Sending`（貼る前の待ち）、`AllowWait`（許可を押した後の待ち）、`Submitting`（貼って送った直後）、`Waiting`（`awaitReply`）。終端：`Idle` / `Done` / `Failed` / `Stopped` / `AwaitingLogin`。どの非終端の状態にも、停止・時間切れ・失敗の出口の行がある。各行の `Test ID` は `test/gemini-web*.test.mjs` の題名に書いてある（CI の機械検査）。`fixture-*` は `test/fixtures/gemini-web/` の構造だけの DOM（`consent-card-jp` / `consent-card-en` / `finished-reply-ghost-stop`）に本番の式（`CONSENT_OF` / `ALWAYS_BTN` / `BUSY_OF` / `FINISHED_OF` / `SEL.stop` / `SEL.send`）を当てて確かめる。
 
-| 状態 | 事象 | 次の状態 |
-|---|---|---|
-| `send` 貼る前 | 押せる `常に許可` / `Always allow` つきのカードがある | 押す（スクロール＋実マウス）→ 許可後の待ち |
-| `send` 貼る前 | 押せるボタンが無い（`今回のみ許可` だけ）／同じカードが 2 回押しても残る／turn の上限 10 回 | 何も貼らず `GEMINI_WEB_CONNECTOR_CONSENT` |
-| `send` 貼る前 | 返信が生成中（停止ボタンが見え、直前の返信の本文か思考が変わる） | 待つ（貼ると停止ボタンが送信ボタンの場所を取る） |
-| `send` 貼る前 | 停止ボタンが残っている（直前の返信が `thumb_up` あり・`aria-busy` なしで終わり、本文と思考が `settleMs` 変わらない）（ghost） | 停止ボタンを押す（最大 2 回）→ 空き |
-| 許可後の待ち | 許可の直後（停止ボタンがまだ描画されていない隙間） | 空きと見ない。空きが `settleMs` 続くまで待つ |
-| 許可後の待ち | 再開した生成の途中で次のカードが出た | 同じ自動許可で押し、空きの計時をやり直す |
-| `send` 貼る前の待ち | `send` の開始から `replyTimeoutMs` を過ぎても空きにならない | 何も貼らず `GEMINI_WEB_SELECTOR_BROKEN`（thread still busy） |
-| `send` 貼る前 | 空き（カードなし・停止ボタンなし）、許可後は空きが `settleMs` 続いた | 応答ノードに印を付け、入力欄を全選択削除して貼り、Enter で送る |
-| `send` 貼る直前 | その瞬間に生成が始まっていた | `GEMINI_WEB_SELECTOR_BROKEN`（何も送らない） |
-| `send` 送信後 | 入力欄が空になった | 送信済み（`awaitReply` へ） |
-| `send` 送信後 | 入力欄に本文が残る（停止ボタンの有無に関わらず） | ボタンで再試行 → それでも残れば `GEMINI_WEB_SELECTOR_BROKEN`（send not submitted） |
-| `awaitReply` 待機中 | 押せる `常に許可` / `Always allow` のカードが出た | 押す → 進みとして上限を数え直し、本当の返信を待ち続ける |
-| `awaitReply` 待機中 | カードが 2 回押しても残る／押せるボタンが無い／turn の上限 10 回 | `GEMINI_WEB_CONNECTOR_CONSENT` |
-| `awaitReply` 待機中 | 進みがあった（ノード数・本文の長さ・`model-thoughts` の長さの変化） | 上限の数え始めを今に戻す |
-| `awaitReply` 待機中 | 進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | `GEMINI_WEB_SELECTOR_BROKEN`（reply timeout） |
-| `awaitReply` 待機中 | 本文が空でなく、生成中でなく、`settleMs` 変わらない | 本文を返す |
-| `awaitReply` 待機中 | 返信は終わっている（`thumb_up` あり・`aria-busy` なし）が停止ボタンが残り、本文が `settleMs` 変わらない（ghost） | 停止ボタンを 1 回押して本文を返す |
-| `awaitReply` 待機中 | 生成を見たあと止まり、返信ノードが 1 つも無いまま `noReplyMs`（20 秒）経過 | `GEMINI_WEB_SELECTOR_BROKEN`（no reply after generation ended） |
-| `awaitReply` 待機中 | 未ログインの表示 | `''` を返し、ドライバが `awaiting_login` にする |
-| どの待ちでも | 停止の信号が立つ（`driver.stop`） | すぐ `GEMINI_WEB_STOPPED`（1 秒未満）→ `run` は `{ state: 'stopped' }`。停止ボタンを押す `page.stop()` は信号のあとも動く |
-| 失敗後（カードが残る） | オーナーが押す／再送 | 押せばカードが消えて次の `send` が通る（自己復帰）。再送はまた同じ表に従う |
+<!-- stateful-table:start -->
+| Row ID | State | Event | Next State | Exit/Abort | Test ID |
+| --- | --- | --- | --- | --- | --- |
+| gw-send-allow | Sending | 押せる `常に許可` / `Always allow` つきのカードがある | AllowWait | なし（押す：スクロール＋実マウス） | gw47-send-auto-allow, fixture-jp-consent, fixture-en-consent |
+| gw-send-card-stuck | Sending | 押せるボタンが無い（`今回のみ許可` だけ）／同じカードが 2 回押しても残る／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（何も貼らない・失敗） | gw47-stuck-card |
+| gw-send-busy | Sending | 返信が生成中（停止ボタンが見え、直前の返信の本文か思考が変わる） | Sending | なし（待つ。貼ると停止ボタンが送信ボタンの場所を取る） | gw48-send-busy-entry |
+| gw-send-ghost | Sending | 停止ボタンが残っている（直前の返信が `thumb_up` あり・`aria-busy` なしで終わり、本文と思考が `settleMs` 変わらない） | Sending | なし（停止ボタンを押す・最大 2 回） | gw49-send-ghost-stop, fixture-ghost-stop |
+| gw-send-timeout | Sending | `send` の開始から `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（thread still busy・時間切れ） | gw48-send-timeout |
+| gw-send-stop | Sending | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED`（1 秒未満・何も貼らない） | gw49-send-stop-signal |
+| gw-send-idle | Sending | 空き（カードなし・停止ボタンなし） | Submitting | なし（応答ノードに印→入力欄を全選択削除→貼る→Enter） | gw48-send-busy-entry |
+| gw-send-race | Submitting | 貼る瞬間に生成が始まっていた | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（何も送らない・失敗） | gw48-paste-race |
+| gw-allow-gap | AllowWait | 許可の直後（停止ボタンがまだ描画されていない隙間） | AllowWait | なし（空きと見ない。空きが `settleMs` 続くまで待つ） | gw48-post-allow-gap |
+| gw-allow-followup | AllowWait | 再開した生成の途中で次のカードが出た | AllowWait | なし（同じ自動許可で押し、空きの計時をやり直す） | gw48-followup-card |
+| gw-allow-idle | AllowWait | 空きが `settleMs` 続いた | Submitting | なし | gw48-post-allow-gap |
+| gw-allow-timeout | AllowWait | `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（thread still busy・時間切れ） | gw48-send-timeout |
+| gw-allow-stop | AllowWait | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED`（1 秒未満） | gw49-allow-stop-signal |
+| gw-sub-ok | Submitting | 入力欄が空になった | Waiting | なし | gw49-verify-emptied |
+| gw-sub-fail | Submitting | 入力欄に本文が残る（停止ボタンの有無に関わらず）。ボタンでの再試行でも残る | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（send not submitted・失敗） | gw49-verify-emptied |
+| gw-sub-stop | Submitting | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED` | gw49-driver-stopped |
+| gw-wait-allow | Waiting | 押せる `常に許可` / `Always allow` のカードが出た | Waiting | なし（押す→進みとして上限を数え直す） | gw47-await-allow, fixture-jp-consent, fixture-en-consent |
+| gw-wait-card-stuck | Waiting | カードが 2 回押しても残る／押せるボタンが無い／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（失敗） | gw47-stuck-card |
+| gw-wait-progress | Waiting | 進みがあった（ノード数・本文の長さ・`model-thoughts` の長さの変化） | Waiting | なし（上限の数え始めを今に戻す） | gw49-progress-limit |
+| gw-wait-timeout | Waiting | 進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（reply timeout・時間切れ） | gw49-frozen-stop-timeout |
+| gw-wait-done | Waiting | 本文が空でなく、生成中でなく、`settleMs` 変わらない | Done | なし（本文を返す） | gw20-wait-done |
+| gw-wait-ghost | Waiting | 返信は終わっている（`thumb_up` あり・`aria-busy` なし）が停止ボタンが残り、本文が `settleMs` 変わらない | Done | なし（停止ボタンを 1 回押して本文を返す） | gw49-await-ghost-stop, fixture-ghost-stop |
+| gw-wait-noreply | Waiting | 生成を見たあと止まり、返信ノードが 1 つも無いまま `noReplyMs`（20 秒）経過 | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（no reply after generation ended・時間切れ） | gw49-no-reply |
+| gw-wait-login | Waiting | 未ログインの表示 | AwaitingLogin | なし（`''` を返し、ドライバが `awaiting_login` にする） | gw20-wait-login |
+| gw-wait-stop | Waiting | 停止の信号が立つ（`driver.stop`） | Stopped | `GEMINI_WEB_STOPPED`（1 秒未満）→ `run` は `{ state: 'stopped' }`。`page.stop()` は信号のあとも動く | gw49-stop-signal |
+| gw-idle-recover | Idle | オーナーが許可カードを押した後の次の `send`（失敗後にカードが残っていた場合） | Sending | なし（カードが消えているので表に従って通る） | gw43-self-recover |
+<!-- stateful-table:end -->
 
 ## 5. 席から使えるツールと出どころ（G4）
 
