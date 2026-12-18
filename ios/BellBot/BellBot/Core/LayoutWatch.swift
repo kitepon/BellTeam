@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import OSLog
+import UIKit
 
 /// Numeric record of the conversation list's layout passes, kept in a file the app maps shared.
 /// A watchdog kill (0x8BADF00D) leaves no code running, so the figures are stored as the pass runs and the next launch reads them.
@@ -38,13 +39,22 @@ struct LayoutRecord {
     var burstMeasuredPasses: UInt64 = 0
     /// Distance from the newest edge (hundredths of a point) the last pin move started from.
     var lastPinDistance: Int64 = 0
-    /// 1 while the app is in the background; `phaseTick` is when it last changed.
-    var background: UInt64 = 0
+    /// `LayoutWatch.Phase` raw value (0 active, 1 inactive, 2 background), from UIApplication notifications; `phaseTick` is when it last changed.
+    var phase: UInt64 = 0
     var phaseTick: UInt64 = 0
-    /// While in the background: last tick the main queue ran a block, and last tick the watcher woke. A watchdog kill with the main queue silent
-    /// for a second or more before it means the main thread was blocked; a kill with a live main queue means the wait was elsewhere.
+    /// In every phase: last tick the main queue ran a probe block, and last tick the watcher woke. A watchdog kill with the main queue silent
+    /// for two seconds or more before it means the main thread was blocked; a kill with a live main queue means the wait was elsewhere.
     var mainAliveTick: UInt64 = 0
     var watcherTick: UInt64 = 0
+    /// Where the app was: tab, depth of the chat stack, kind of the top chat (0 none, 1 member, 2 room); `routeTick` is when it last changed.
+    var routeTab: Int64 = 0
+    var routeDepth: Int64 = 0
+    var routeTop: Int64 = 0
+    var routeTick: UInt64 = 0
+    /// The conversation list's adjusted top inset (navigation bar plus top safe-area content) in hundredths of a point, how often it changed, and when it last did.
+    var topInsetCpt: Int64 = 0
+    var insetChanges: UInt64 = 0
+    var insetTick: UInt64 = 0
     /// Burst start tick, and passes within the burst that began with a different bounds width (a width change re-measures every cell; a height-only change does not).
     var burstStartTick: UInt64 = 0
     var burstWidthChanged: UInt64 = 0
@@ -52,9 +62,14 @@ struct LayoutRecord {
 
 final class LayoutWatch: @unchecked Sendable {
     static let shared = LayoutWatch(path: defaultPath)
-    static let magic: UInt64 = 0x4C41_594F_5554_3031
+    enum Phase: UInt64 { case active = 0, inactive, background }
+
+    /// The record layout changed: a file written by an earlier build is ignored.
+    static let magic: UInt64 = 0x4C41_594F_5554_3032
     static let burstGapNs: UInt64 = 250_000_000
     static let stallNs: UInt64 = 1_000_000_000
+    /// Two missed one-second probes: a process suspended between a wake and its probe loses at most one.
+    static let mainStallNs: UInt64 = 2_000_000_000
 
     static var defaultPath: String {
         (FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory)
@@ -64,11 +79,13 @@ final class LayoutWatch: @unchecked Sendable {
     /// What the previous launch left behind (zeros when there was none).
     let previous: LayoutRecord
     private let record: UnsafeMutablePointer<LayoutRecord>
+    private let pendingPath: String
     private var timer: DispatchSourceTimer?
     private var seen = (content: Int64(0), width: Int64(0), height: Int64(0), offset: Int64(0))
     var now: () -> UInt64 = { clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) }
 
-    init?(path: String, startsWatcher: Bool = true) {
+    init?(path: String, startsWatcher: Bool = true, now: (() -> UInt64)? = nil) {
+        if let now { self.now = now }
         let fd = open(path, O_RDWR | O_CREAT, 0o600)
         guard fd >= 0 else { Logger(subsystem: "app.bellteam.bellbot", category: "diagnostics").error("layout watch file not opened"); return nil }
         defer { close(fd) }
@@ -77,13 +94,21 @@ final class LayoutWatch: @unchecked Sendable {
             Logger(subsystem: "app.bellteam.bellbot", category: "diagnostics").error("layout watch file not mapped")
             return nil
         }
+        pendingPath = path + ".pending"
         record = map.bindMemory(to: LayoutRecord.self, capacity: 1)
         previous = record.pointee.magic == Self.magic ? record.pointee : LayoutRecord()
         record.pointee = LayoutRecord(magic: Self.magic, build: UInt64(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0)
-        if startsWatcher { startWatcher() }
+        let start = self.now()
+        record.pointee.mainAliveTick = start
+        record.pointee.watcherTick = start
+        record.pointee.phaseTick = start
+        // The previous run's figures go to a file of their own so a relaunch before the server is configured (or a second one) cannot overwrite them.
+        // shortcut: one slot, a newer incident replaces an unsent older one; upgrade if two unsent incidents ever matter.
+        if let log = Self.report(previous) { try? log.write(toFile: pendingPath, atomically: true, encoding: .utf8) }
+        if startsWatcher { startWatcher(); observePhases() }
     }
 
-    /// One wake a second; it only writes while a pass has been running for a second or more.
+    /// One wake a second; it writes the liveness ticks every time and the layout heartbeat only while a pass has run for a second or more.
     private func startWatcher() {
         let timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
         timer.schedule(deadline: .now() + 1, repeating: 1, leeway: .milliseconds(500))
@@ -94,20 +119,47 @@ final class LayoutWatch: @unchecked Sendable {
 
     func watch() {
         let t = now()
-        if record.pointee.background == 1 {
-            record.pointee.watcherTick = t
-            DispatchQueue.main.async { [self] in record.pointee.mainAliveTick = now() }
-        }
+        record.pointee.watcherTick = t
+        DispatchQueue.main.async { [self] in record.pointee.mainAliveTick = now() }
         guard record.pointee.inLayout == 1 else { return }
         if t &- record.pointee.enterTick >= Self.stallNs { record.pointee.heartbeatTick = t }
     }
 
-    /// Scene phase change (main thread). Entering the background starts the main-queue liveness record.
-    func phase(background: Bool) {
-        let t = now()
-        record.pointee.background = background ? 1 : 0
-        record.pointee.phaseTick = t
-        if background { record.pointee.mainAliveTick = t; record.pointee.watcherTick = t }
+    /// Phase change (main thread). UIApplication posts these notifications synchronously, before SwiftUI's scenePhase reaches the app.
+    func phase(_ phase: Phase) {
+        record.pointee.phase = phase.rawValue
+        record.pointee.phaseTick = now()
+    }
+
+    private func observePhases() {
+        let center = NotificationCenter.default
+        for (name, phase) in [(UIApplication.willResignActiveNotification, Phase.inactive), (UIApplication.didEnterBackgroundNotification, .background),
+                              (UIApplication.didBecomeActiveNotification, .active)] {
+            center.addObserver(forName: name, object: nil, queue: nil) { [weak self] _ in self?.phase(phase) }
+        }
+        DispatchQueue.main.async { [self] in
+            switch UIApplication.shared.applicationState {
+            case .background: self.phase(.background)
+            case .inactive: self.phase(.inactive)
+            default: self.phase(.active)
+            }
+        }
+    }
+
+    /// Tab, chat-stack depth and top chat kind (main thread).
+    func route(tab: Int, depth: Int, top: Int) {
+        record.pointee.routeTab = Int64(tab)
+        record.pointee.routeDepth = Int64(depth)
+        record.pointee.routeTop = Int64(top)
+        record.pointee.routeTick = now()
+    }
+
+    /// The conversation list's adjusted top inset in hundredths of a point (main thread); only a change is recorded.
+    func topInset(_ cpt: Int64) {
+        guard cpt != record.pointee.topInsetCpt else { return }
+        record.pointee.topInsetCpt = cpt
+        record.pointee.insetChanges &+= 1
+        record.pointee.insetTick = now()
     }
 
     func enter(rows: Int, contentHeight: CGFloat, offsetY: CGFloat, width: CGFloat, height: CGFloat, bottomInset: CGFloat) {
@@ -165,17 +217,12 @@ final class LayoutWatch: @unchecked Sendable {
     /// ran as many back-to-back passes as to cost a second, had a pass of a second or more, or applied attributes to hundreds of cells in one pass.
     static func report(_ r: LayoutRecord) -> String? {
         let ms: (UInt64) -> UInt64 = { $0 / 1_000_000 }
-        if r.background == 1, r.watcherTick &- r.mainAliveTick >= stallNs, r.watcherTick >= r.mainAliveTick {
-            return ["source=layout_watch", "shape=background_main_stall", "app_build=\(r.build)",
-                    "background_ms=\(ms(r.watcherTick &- r.phaseTick))", "background_main_silent_ms=\(ms(r.watcherTick &- r.mainAliveTick))",
-                    "layout_in_progress=\(r.inLayout)", "last_pass_rows=\(r.rows)", "passes_in_launch=\(r.passes)"].joined(separator: "\n")
-        }
-        guard r.passes > 0 else { return nil }
+        guard r.passes > 0 else { return mainStall(r) }
         let unfinished = r.inLayout == 1 && r.heartbeatTick > r.enterTick
         let sequential = r.burstPasses >= 20 && r.burstNs >= stallNs
         let oversized = r.maxApplied >= 300 || (unfinished && r.applied >= 300)
         let slow = r.maxPassNs >= stallNs
-        guard unfinished || sequential || oversized || slow else { return nil }
+        guard unfinished || sequential || oversized || slow else { return mainStall(r) }
         let shape = unfinished ? "unfinished_layout" : sequential ? "sequential_layouts" : oversized ? "oversized_pass" : "slow_pass"
         return [
             "source=layout_watch", "shape=\(shape)", "app_build=\(r.build)",
@@ -188,8 +235,32 @@ final class LayoutWatch: @unchecked Sendable {
             "max_pass_ms=\(ms(r.maxPassNs))", "max_applied_in_pass=\(r.maxApplied)", "max_measured_in_pass=\(r.maxMeasured)",
             "burst_content_changed=\(r.burstContentChanged)", "burst_bounds_changed=\(r.burstBoundsChanged)", "burst_width_changed=\(r.burstWidthChanged)", "burst_offset_changed=\(r.burstOffsetChanged)",
             "burst_pin_moves=\(r.burstPinMoves)", "burst_measured_passes=\(r.burstMeasuredPasses)", "last_pin_distance_cpt=\(r.lastPinDistance)",
-        ].joined(separator: "\n")
+        ].joined(separator: "\n") + "\n" + context(r)
     }
 
-    var recoveredLog: String? { Self.report(previous) }
+    /// A main queue silent for two seconds or more at the end, in any phase; layout shapes take precedence because they say more.
+    private static func mainStall(_ r: LayoutRecord) -> String? {
+        let ms: (UInt64) -> UInt64 = { $0 / 1_000_000 }
+        if r.watcherTick >= r.mainAliveTick, r.watcherTick - r.mainAliveTick >= mainStallNs {
+            let phase = Phase(rawValue: r.phase).map { "\($0)" } ?? "unknown"
+            return ["source=layout_watch", "shape=main_stall", "app_build=\(r.build)", "phase=\(phase)",
+                    "phase_ms=\(r.watcherTick >= r.phaseTick ? ms(r.watcherTick - r.phaseTick) : 0)", "main_silent_ms=\(ms(r.watcherTick - r.mainAliveTick))",
+                    "layout_in_progress=\(r.inLayout)", "last_pass_rows=\(r.rows)", "passes_in_launch=\(r.passes)"].joined(separator: "\n") + "\n" + context(r)
+        }
+        return nil
+    }
+
+    /// Route and top-inset figures, aged against the last moment the record shows the app alive.
+    private static func context(_ r: LayoutRecord) -> String {
+        let end = max(r.watcherTick, r.heartbeatTick, r.lastExitTick)
+        let age: (UInt64) -> UInt64 = { end >= $0 ? ($0 == 0 ? 0 : (end - $0) / 1_000_000) : 0 }
+        return ["route_tab=\(r.routeTab)", "route_depth=\(r.routeDepth)", "route_top=\(r.routeTop)", "route_age_ms=\(age(r.routeTick))",
+                "top_inset_cpt=\(r.topInsetCpt)", "inset_changes=\(r.insetChanges)", "inset_change_age_ms=\(age(r.insetTick))"].joined(separator: "\n")
+    }
+
+    /// The previous run's figures, kept until `clearRecovered`: a relaunch before the server is configured leaves them in place.
+    var recoveredLog: String? { try? String(contentsOfFile: pendingPath, encoding: .utf8) }
+
+    /// Called once the figures were handed to the report path.
+    func clearRecovered() { try? FileManager.default.removeItem(atPath: pendingPath) }
 }

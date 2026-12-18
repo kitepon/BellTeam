@@ -66,11 +66,14 @@ flowchart TD
   Layout["ConversationCollectionView.layoutSubviews&lt;br/&gt;enter（行数・内容高さ・位置・境界・下余白）→ super → exit"] --> Rec["LayoutWatch 記録&lt;br/&gt;Caches/layout-watch.bin（mmap共有）"]
   Cell["ConversationCell.apply / preferredLayoutAttributesFitting&lt;br/&gt;配置中の属性適用数・測定数を+1"] --> Rec
   Pin["ConversationList.Coordinator.schedulePinIfNeeded → ConversationCollectionView.pinToBottom&lt;br/&gt;layoutSubviews の外（次の主キュー）で1回へ束ねて移動。同一の(内容高さ・下余白・移動先)への再移動は行わず、動いた時だけ pinMoved(distance)"] --> Rec
-  Timer["1秒おきのタイマー&lt;br/&gt;配置が1秒以上続く間だけ heartbeat を書く。背景の間は主キューへ1行投げ、返った時刻（mainAliveTick）も書く"] --> Rec
-  Phase["BellDiagnostics.updateAppState（scenePhase）&lt;br/&gt;LayoutWatch.phase(background:)"] --> Rec
+  Timer["1秒おきのタイマー（全フェーズ）&lt;br/&gt;主キューへ1行投げ、返った時刻（mainAliveTick）と自分の起床時刻（watcherTick）を書く。配置が1秒以上続く間は heartbeat も書く"] --> Rec
+  Phase["UIApplication の willResignActive / didEnterBackground / didBecomeActive 通知（LayoutWatch が自分で購読）&lt;br/&gt;phase = active / inactive / background。SwiftUI の scenePhase は使わない（同じ主スレッドが塞がると届かない）"] --> Rec
+  Route["AppStore.selectedTab / chatPath の didSet&lt;br/&gt;LayoutWatch.route(tab, depth, top)"] --> Rec
+  Inset["ConversationCollectionView.adjustedContentInsetDidChange&lt;br/&gt;LayoutWatch.topInset（ナビゲーションバー＋上の safeAreaInset を含む上余白）"] --> Rec
   Rec -->|"終了（強制終了を含む）後の次の起動"| Open["LayoutWatch.init が前回の記録を previous に退避し新しい記録で始める"]
-  Open --> Rep["LayoutWatch.report&lt;br/&gt;未完 / 連続 / 多すぎる / 遅い配置の時だけ数値の行を作る"]
-  Rep --> Conf["BellDiagnostics.configure が1起動1回 send(IOS_HANG, app)"]
+  Open --> Rep["LayoutWatch.report&lt;br/&gt;主キュー停止 / 未完 / 連続 / 多すぎる / 遅い配置の時だけ数値の行を作る"]
+  Rep --> Pend["Caches/layout-watch.bin.pending に1枠だけ保存（次の起動が空の記録で始まっても残る）"]
+  Pend --> Conf["BellDiagnostics.configure が、接続先（または onReport）がある起動で send(IOS_HANG, app) を1回呼び、保存を消す"]
   Conf --> Srv["POST /api/diagnostics（既存のcode。サーバーの変更なし）"]
   MK["MetricKit MXDiagnosticPayload（既存）&lt;br/&gt;次の起動後〜約24時間・スレッドごとに1フレーム1行へ平らにして24KBで切る（BellDiagnostics.stackLog）"] --> Srv
 ```
@@ -81,10 +84,28 @@ flowchart TD
 | 事件ごとの項目 | 記録の行はその1回の終了の値（`shape`・`unfinished_*`・`last_pass_*`・`burst_*`・`max_*`）。MXSignpostMetricなどの集計（回数・分布）は使わず、事件ごとの値と混ぜない |
 | `shape` | `unfinished_layout`：配置が戻らないまま終わり、1秒以上走り続けた目印がある。`unfinished_min_ms`が下限、`unfinished_applied`／`unfinished_measured`がその1回の中の進み具合。`sequential_layouts`：250ms未満の間隔で続いた終了済みの配置が20回以上・合計1秒以上（`burst_passes`・`burst_ms`、1回ずつは`max_pass_ms`）。`oversized_pass`：1回の配置で属性を当てたセルが300以上（`max_applied_in_pass`を行数`last_pass_rows`と比べる）。`slow_pass`：1回が1秒以上 |
 | 連なりの引き金（`burst_*`、連なり内の回数） | `burst_content_changed`／`burst_bounds_changed`／`burst_offset_changed`：前の周より内容高さ／境界の大きさ／位置が違う状態で始まった周の数。`burst_pin_moves`：末尾へ寄せる処理が位置を動かした回数（`last_pin_distance_cpt`はその時の末尾までの距離、1/100pt）。位置の変化のうちピン以外（`burst_offset_changed` − `burst_pin_moves`）はレイアウト自身の補正か利用者の操作。`burst_width_changed`：そのうち幅が違った周の数（幅の変化はセル全部の測り直しを起こし、高さだけの変化（`burst_bounds_changed` − `burst_width_changed`）は起こさない）。`burst_wall_ms`：連なりの最初の配置の開始から最後の配置の終了までの実時間（`burst_ms`との比が主スレッドの塞がり具合）。`burst_measured_passes`：セルを測り直した周の数（内容高さが変わらず測り直しだけが続く＝自己再配置）。いずれも事件の記録に載るだけで、判定や制限には使わない |
-| 背景での主キュー停止 | `background_main_stall`：背景へ入った後に主キューが1秒以上応答しないまま終わった時（0x8BADF00D「終了を5秒待った」）。`background_ms`＝背景に入ってから最後の起床まで、`background_main_silent_ms`＝主キューの無応答の長さ、`layout_in_progress`＝その時配置の最中だったか。無応答が短ければ、待ちは主スレッドの外にある。前面へ戻ると記録を外す |
+| 主キュー停止 | `main_stall`：フェーズを問わず、主キューが2秒以上（1秒おきの探りが2回以上）応答しないまま終わった時（0x8BADF00D）。`phase`＝終わった時のフェーズ（active / inactive / background）、`phase_ms`＝そのフェーズに入ってから最後の起床まで、`main_silent_ms`＝主キューの無応答の長さ、`layout_in_progress`＝その時会話一覧の配置の最中だったか。無応答が短ければ、待ちは主スレッドの外にある。探りは常に動くので、前面での停止も同じ形で残る。配置の外（例：ナビゲーションバーの配置）で止まった時も残る。会話一覧の配置の形（未完など）にも当たる時は、より詳しいそちらを出す |
+| 経路と余白（全 shape 共通） | `route_tab`・`route_depth`・`route_top`：その時のタブ番号、会話の積み段数、一番上の会話の種類（0=なし／1=メンバー／2=ルーム）。`route_age_ms`＝最後の変更から記録の最後まで。`top_inset_cpt`・`inset_changes`・`inset_change_age_ms`：会話一覧の上余白（ナビゲーションバーと上の safeAreaInset を含む、1/100pt）の最後の値、変わった回数、最後の変更から記録の最後まで。いずれも数値だけで、事件の記録に載るだけ。判定や制限には使わない |
+| 保存と送信 | 読んだ記録の行は `layout-watch.bin.pending` に1枠だけ置く（新しい事件が次の起動までに起きれば置き換わる）。`configure` が接続先または `onReport` を持つ起動で `send` を呼んだ後に消す。接続先が無い早い再起動では消さず、次の起動へ残る。送信の成否は確かめない（従来どおり1回きり） |
 | 報告しない時 | 未完でも1秒の目印が付く前の終了、通常の配置だけの起動。読んだ後の起動は新しい記録から始まる |
 | 通常経路の重さ | 配置1回に時計1回・数値の書込み十数個、セルごとに加算1回、1秒おきの起床1回。診断の通信・ファイル読込みは配置の中で行わない |
 | 限界 | 配置が入れ子で再入すると内側のexitで外側の進行中が閉じる（計測では再入は無かった）。端末が電源断・OS更新で記録が消えた時は送れない |
+
+### 主キュー監視の State × Event
+
+| 状態（`phase`／探り） | イベント | 次の状態・書き込み |
+| --- | --- | --- |
+| 起動直後（active、`mainAliveTick`=`watcherTick`=起動時刻） | タイマー1秒 | `watcherTick`=今、主キューへ探りを1つ投げる。主キューが空いていれば`mainAliveTick`=その時刻 |
+| active | willResignActive | inactive、`phaseTick`=今 |
+| inactive | didEnterBackground | background、`phaseTick`=今 |
+| inactive / background | didBecomeActive | active、`phaseTick`=今 |
+| 任意 | 主キューが塞がる（配置・ナビゲーションバー・その他） | 探りが返らず`mainAliveTick`が止まる。`watcherTick`だけ進む（別スレッド） |
+| 任意 | OSが強制終了（0x8BADF00D） | 何も走らない。ファイルに最後の値が残る |
+| 次の起動 | `LayoutWatch.init` | 前回の記録を`previous`へ退避。`report(previous)`が行を作れば`.pending`へ置き、新しい記録で始める |
+| 次の起動 | `configure`（接続先または`onReport`あり） | `.pending`を読み`send(IOS_HANG)`を呼んで消す |
+| 次の起動 | `configure`（接続先なし） | 何もしない。`.pending`は残る |
+
+`main_stall`の条件は「`watcherTick` − `mainAliveTick` ≥ 2秒」。プロセスが中断された時は両方が同時に止まるので差は1秒余りで、条件に当たらない。
 
 試験：[LayoutWatchTests.swift](../../../../ios/BellBot/BellBotTests/LayoutWatchTests.swift)（合成入力）、[ConversationScrollUITests.testKilledStalledLayoutIsReportedNumericOnlyAtTheNextLaunch](../../../../ios/BellBot/BellBotUITests/ConversationScrollUITests.swift)（Debug専用の起動引数 `-bellbot-preview-layout-hang` で配置を止め、アプリを終了させ、再起動で送信を確認）。
 

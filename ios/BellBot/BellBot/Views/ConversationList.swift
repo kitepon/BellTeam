@@ -550,6 +550,7 @@ final class ConversationCollectionView: UICollectionView {
 
     override func adjustedContentInsetDidChange() {
         super.adjustedContentInsetDidChange()
+        LayoutWatch.shared?.topInset(Int64((adjustedContentInset.top * 100).rounded()))
         onInsetChange?()
     }
 
