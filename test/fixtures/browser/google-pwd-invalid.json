@@ -5,31 +5,37 @@
   "root": {
     "tag": "body",
     "attrs": {},
-    "rects": 1,
+    "clientRectsCount": 1,
     "rect": [
       1280,
       800
     ],
+    "visibility": "visible",
+    "offsetParent": true,
     "children": [
       {
         "tag": "form",
         "attrs": {},
-        "rects": 1,
+        "clientRectsCount": 1,
         "rect": [
           500,
           400
         ],
+        "visibility": "visible",
+        "offsetParent": true,
         "children": [
           {
             "tag": "div",
             "attrs": {
               "class": "passkey-notice"
             },
-            "rects": 1,
+            "clientRectsCount": 1,
             "rect": [
               400,
               60
             ],
+            "visibility": "visible",
+            "offsetParent": true,
             "children": [
               {
                 "tag": "span",
@@ -37,21 +43,25 @@
                   "role": "img",
                   "aria-hidden": "true"
                 },
-                "rects": 1,
+                "clientRectsCount": 1,
                 "rect": [
                   24,
                   24
                 ],
+                "visibility": "visible",
+                "offsetParent": true,
                 "children": []
               },
               {
                 "tag": "div",
                 "attrs": {},
-                "rects": 1,
+                "clientRectsCount": 1,
                 "rect": [
                   360,
                   40
                 ],
+                "visibility": "visible",
+                "offsetParent": true,
                 "children": []
               }
             ]
@@ -61,13 +71,15 @@
             "attrs": {
               "type": "email",
               "name": "identifier",
-              "class": "hidden-field"
+              "id": "identifierId"
             },
-            "rects": 0,
+            "clientRectsCount": 0,
             "rect": [
               0,
               0
             ],
+            "visibility": "visible",
+            "offsetParent": false,
             "children": []
           },
           {
@@ -75,14 +87,18 @@
             "attrs": {
               "type": "password",
               "name": "Passwd",
+              "id": "password-input",
+              "aria-label": "Enter your password",
               "aria-invalid": "true",
               "aria-describedby": "pwd-error"
             },
-            "rects": 1,
+            "clientRectsCount": 1,
             "rect": [
               300,
               48
             ],
+            "visibility": "visible",
+            "offsetParent": true,
             "children": []
           },
           {
@@ -90,13 +106,16 @@
             "attrs": {
               "id": "pwd-error",
               "role": "alert",
-              "class": "field-error"
+              "class": "field-error",
+              "aria-live": "polite"
             },
-            "rects": 1,
+            "clientRectsCount": 1,
             "rect": [
               300,
               20
             ],
+            "visibility": "visible",
+            "offsetParent": true,
             "children": []
           },
           {
@@ -105,11 +124,13 @@
               "type": "hidden",
               "name": "ca"
             },
-            "rects": 0,
+            "clientRectsCount": 0,
             "rect": [
               0,
               0
             ],
+            "visibility": "visible",
+            "offsetParent": false,
             "children": []
           },
           {
@@ -117,24 +138,30 @@
             "attrs": {
               "type": "button"
             },
-            "rects": 1,
+            "clientRectsCount": 1,
             "rect": [
               120,
               36
             ],
+            "visibility": "visible",
+            "offsetParent": true,
             "text": "Try another way",
             "children": []
           },
           {
             "tag": "button",
             "attrs": {
-              "type": "button"
+              "type": "button",
+              "disabled": "true",
+              "aria-disabled": "true"
             },
-            "rects": 1,
+            "clientRectsCount": 1,
             "rect": [
               80,
               36
             ],
+            "visibility": "visible",
+            "offsetParent": true,
             "text": "Next",
             "children": []
           }

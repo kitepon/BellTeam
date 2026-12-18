@@ -1,0 +1,74 @@
+{
+  "path": "/v3/signin/challenge/selection",
+  "readyState": "complete",
+  "top": true,
+  "root": {
+    "tag": "body",
+    "attrs": {},
+    "clientRectsCount": 1,
+    "rect": [
+      1280,
+      800
+    ],
+    "visibility": "visible",
+    "offsetParent": true,
+    "children": [
+      {
+        "tag": "form",
+        "attrs": {},
+        "clientRectsCount": 1,
+        "rect": [
+          500,
+          400
+        ],
+        "visibility": "visible",
+        "offsetParent": true,
+        "children": [
+          {
+            "tag": "ul",
+            "attrs": {},
+            "clientRectsCount": 1,
+            "rect": [
+              400,
+              160
+            ],
+            "visibility": "visible",
+            "offsetParent": true,
+            "children": [
+              {
+                "tag": "li",
+                "attrs": {
+                  "data-challengetype": "1",
+                  "role": "link"
+                },
+                "clientRectsCount": 1,
+                "rect": [
+                  400,
+                  60
+                ],
+                "visibility": "visible",
+                "offsetParent": true,
+                "children": []
+              },
+              {
+                "tag": "li",
+                "attrs": {
+                  "data-challengetype": "6",
+                  "role": "link"
+                },
+                "clientRectsCount": 1,
+                "rect": [
+                  400,
+                  60
+                ],
+                "visibility": "visible",
+                "offsetParent": true,
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

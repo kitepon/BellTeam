@@ -94,35 +94,52 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | 親が注入する資格情報 | `createBrowserService({ googleAutoLogin })`。`() => Promise<{ ok: true, username, password, totpCode: string \| null } \| { ok: false, outcome }>`。持ち主は auth-mediation（親が配線する。browser は秘密を保存・記録しない）。注入が無い、reject した（子の error code、`AUTH_MEDIATION_UNAVAILABLE`）、または `ok:false` なら `credentials_unavailable`。呼び出し側（gemini-web）はこれを受けて従来のオーナーハンドオフへ進む |
 | `google-login.mjs` | 手順の本体。タブの CDP ハンドルだけに触る（`Target.*` は元々拒否される） |
 
-状態 × 事象の遷移表（正本。CI が `scripts/validate-stateful-tables.mjs` で検査する：Row ID は一意、非終端の状態ごとに停止・失敗・時間切れの出口、Test ID は `test/browser-*.test.mjs` の `test(...)` の題に含まれる）。状態の読み方: `Start`＝最初の読み取り／`Transient`＝読み込み中・読み取り不能／`Field`＝メール・パスワード・TOTP 欄（送信前）／`Submitting`＝欄を送信した直後（`submittedField`）／`Chooser`／`Another`／`Selection`／終端 `Done`・`Failed`・`Stopped`・`AwaitingLogin`（Owner ハンドオフ）。`Next State` が `Done` の行は `reason` を `Exit/Abort` に書く。実際の Google の /challenge/pwd の構造は `test/fixtures/browser/` に取り込み済み（`extract-dom-structure.mjs` で作る）で、本物の `STATE_EXPR` に当てて確かめる（`gl-fixture-pwd-passkey`・`gl-fixture-pwd-invalid`）。
+状態 × 事象の遷移表（正本。CI が `scripts/validate-stateful-tables.mjs` で検査する：Row ID は一意、非終端の状態ごとに停止・失敗・時間切れの出口、Test ID は `test/browser-*.test.mjs` の `test(...)` の題に含まれる）。状態は系ごとに名前を分ける。`Autologin.*`（`Start`＝最初の読み取り／`Transient`＝読み込み中・読み取り不能／`Field`＝メール・パスワード・TOTP 欄（送信前）／`Submitting`＝欄を送信した直後（`submittedField`）／`Chooser`／`Another`／`Selection`）、`Sidecar.*`（サイドカーのスロット）、`Driver.*`（本体の driver）、`GeminiTab.*`（Gemini タブ表）。再起動・永続状態からの回復は `sc-ensure-launch`（`Singleton*` の掃除）と `drv-sweep`（`sweepTabs`）の行。終端は `module.json` の `stateful.terminals`（`Done`・`Failed`・`Stopped`・`AwaitingLogin`＝Owner ハンドオフ・`Running`・`Ready`＝この表の外で動く定常状態・`Idle`）。`Next State` が `Done` の行は `reason` を `Exit/Abort` に書く。実際の Google の /challenge/pwd の構造は `test/fixtures/browser/` に取り込み済み（`extract-dom-structure.mjs` で作る）で、本物の `STATE_EXPR` に当てて確かめる（`gl-fixture-pwd-passkey`・`gl-fixture-pwd-invalid`）。
 
 <!-- stateful-table:start -->
 | Row ID | State | Event | Next State | Exit/Abort | Test ID |
 | --- | --- | --- | --- | --- | --- |
-| gl-start-signed-in | Start | Google page with no sign-in link | Done | already_signed_in (nothing typed, credentials not requested) | gl-start-signed-in |
-| gl-start-navigate | Start | signed-out Google page with a sign-in link | Transient | Page.navigate to sign-in, then wait; settleMs timeout is gl-transient-timeout | gl-start-navigate |
-| gl-start-foreign-origin | Start | non-https, non-Google or non-top page | Failed | abort: failed (origin lock, never typed) | gl-start-foreign-origin |
-| gl-start-read-timeout | Start | first read throws or returns nothing until settleMs | Failed | timeout: failed (stage settle) | gl-start-read-timeout |
-| gl-transient-read-null | Transient | read throws or returns nothing mid-navigation | Transient | none (poll again within settleMs) | gl-transient-read-null |
-| gl-transient-loading | Transient | readyState not complete, CheckCookie or SetSID | Transient | none (poll again within settleMs) | gl-transient-loading |
-| gl-transient-render | Transient | /challenge/pwd, totp or selection with no field or options rendered yet | Transient | none (poll again within settleMs) | gl-transient-render |
-| gl-transient-timeout | Transient | settleMs elapsed while still transient | Failed | timeout: failed (stage settle), never already_signed_in | gl-transient-timeout |
-| gl-field-submit | Field | visible email, password or totp field, value present | Submitting | none (typed once via Input.insertText, then Enter) | gl-field-submit |
-| gl-field-no-creds | Field | credentials missing or acquire rejected | AwaitingLogin | abort: credentials_unavailable (Owner handoff) | gl-field-no-creds |
-| gl-field-totp | Field | totp field and no totpCode | AwaitingLogin | abort: totp_required | gl-field-totp |
-| gl-field-repeat | Field | the same field comes back after submit | Failed | failed (second entry refused, never retried) | gl-field-repeat |
-| gl-captcha-abort | Field | visible CAPTCHA or unknown /challenge/* with no field or list | Stopped | abort: captcha_or_human_required | gl-captcha-abort |
-| gl-submit-inflight | Submitting | same submitted field stays visible while URL, another-way or spinner mutates | Submitting | none (keep waiting, no early return) | gl-submit-inflight |
-| gl-submit-invalid | Submitting | submitted field has aria-invalid=true | Failed | failed (stage step_field, fast fail, never retyped) | gl-submit-invalid |
-| gl-submit-timeout | Submitting | submitted field never goes away within settleMs | Failed | timeout: failed (stage settle), no second entry | gl-submit-timeout |
-| gl-submit-cdp-error | Submitting | CDP error carrying a secret | Failed | error: failed (reason code only, no value in result or log) | gl-submit-cdp-error |
-| gl-submit-next | Submitting | submitted field gone, next state or leaves accounts.google.com | Done | logged_in on leaving accounts.google.com; otherwise the next state is classified again | gl-field-submit |
-| gl-chooser-pick | Chooser | data-identifier row matches username | Transient | none (one click, matched in Node) | gl-chooser-pick |
-| gl-chooser-fail | Chooser | no matching row and no another-account control, or a repeat | Failed | failed (each click once) | gl-chooser-pick |
-| gl-another-open | Another | challenge page with only a try-another-way button | Transient | none (one click) | gl-another-selection |
-| gl-another-fail | Another | button missing or already clicked | Stopped | abort: captcha_or_human_required | gl-another-selection |
-| gl-selection-pick | Selection | options list: 1 before password, 6 after | Transient | none (one click) | gl-another-selection |
-| gl-selection-fail | Selection | wanted option absent, repeated, or 6 without totpCode | Stopped | abort: captcha_or_human_required or totp_required | gl-another-selection |
+| gl-start-signed-in | Autologin.Start | Google page with no sign-in link | Done | already_signed_in (nothing typed, credentials not requested) | gl-start-signed-in |
+| gl-start-navigate | Autologin.Start | signed-out Google page with a sign-in link | Autologin.Transient | Page.navigate to sign-in, then wait | gl-start-navigate |
+| gl-start-field | Autologin.Start | accounts.google.com page already readable (field, chooser or list) | Autologin.Field | none (the classified state is acted on; chooser, another and selection start the same way) | gl-field-submit |
+| gl-start-foreign-origin | Autologin.Start | non-https, non-Google or non-top page | Failed | abort: failed (origin lock, never typed) | gl-start-foreign-origin |
+| gl-start-read-timeout | Autologin.Start | first read throws or returns nothing until settleMs | Failed | timeout: failed (stage settle) | gl-start-read-timeout |
+| gl-transient-read-null | Autologin.Transient | read throws or returns nothing mid-navigation | Autologin.Transient | none (poll again within settleMs) | gl-transient-read-null |
+| gl-transient-loading | Autologin.Transient | readyState not complete, CheckCookie or SetSID | Autologin.Transient | none (poll again within settleMs) | gl-transient-loading |
+| gl-transient-render | Autologin.Transient | /challenge/pwd, totp or selection with no field or options rendered yet | Autologin.Transient | none (poll again within settleMs) | gl-transient-render |
+| gl-transient-field | Autologin.Transient | settled to a visible email, password or totp field | Autologin.Field | none | gl-transient-render |
+| gl-transient-chooser | Autologin.Transient | settled to an account chooser list | Autologin.Chooser | none | gl-chooser-pick |
+| gl-transient-another | Autologin.Transient | settled to a challenge page with only a try-another-way button | Autologin.Another | none | gl-another-selection |
+| gl-transient-selection | Autologin.Transient | settled to a /challenge/selection list | Autologin.Selection | none | gl-another-selection |
+| gl-transient-timeout | Autologin.Transient | settleMs elapsed while still transient | Failed | timeout: failed (stage settle), never already_signed_in | gl-transient-timeout |
+| gl-field-submit | Autologin.Field | visible email, password or totp field, value present | Autologin.Submitting | none (typed once via Input.insertText, then Enter) | gl-field-submit |
+| gl-field-no-creds | Autologin.Field | credentials missing or acquire rejected | AwaitingLogin | abort: credentials_unavailable (Owner handoff) | gl-field-no-creds |
+| gl-field-totp | Autologin.Field | totp field and no totpCode | AwaitingLogin | abort: totp_required | gl-field-totp |
+| gl-field-repeat | Autologin.Field | the same field comes back after submit | Failed | failed (second entry refused, never retried) | gl-field-repeat |
+| gl-captcha-abort | Autologin.Field | visible CAPTCHA or unknown /challenge/* with no field or list | Stopped | abort: captcha_or_human_required | gl-captcha-abort |
+| gl-submit-inflight | Autologin.Submitting | same submitted field stays visible while URL, another-way or spinner mutates | Autologin.Submitting | none (keep waiting, no early return) | gl-submit-inflight |
+| gl-submit-next-field | Autologin.Submitting | submitted field gone, the next field is shown (email then password then totp) | Autologin.Field | none | gl-field-submit |
+| gl-submit-next | Autologin.Submitting | page left accounts.google.com | Done | logged_in | gl-field-submit |
+| gl-submit-invalid | Autologin.Submitting | submitted field has aria-invalid=true | Failed | failed (stage step_field, fast fail, never retyped) | gl-submit-invalid |
+| gl-submit-timeout | Autologin.Submitting | submitted field never goes away within settleMs | Failed | timeout: failed (stage settle), no second entry | gl-submit-timeout |
+| gl-submit-cdp-error | Autologin.Submitting | CDP error carrying a secret | Failed | error: failed (reason code only, no value in result or log) | gl-submit-cdp-error |
+| gl-chooser-pick | Autologin.Chooser | data-identifier row matches username | Autologin.Transient | none (one click, matched in Node) | gl-chooser-pick |
+| gl-chooser-fail | Autologin.Chooser | no matching row and no another-account control, or a repeat | Failed | failed (each click once) | gl-chooser-pick |
+| gl-another-open | Autologin.Another | challenge page with only a try-another-way button | Autologin.Transient | none (one click) | gl-another-selection |
+| gl-another-fail | Autologin.Another | button missing or already clicked | Stopped | abort: captcha_or_human_required | gl-another-selection |
+| gl-selection-pick | Autologin.Selection | options list: 1 before password, 6 after | Autologin.Transient | none (one click) | gl-another-selection |
+| gl-selection-fail | Autologin.Selection | wanted option absent, repeated, or 6 without totpCode | Stopped | abort: captcha_or_human_required or totp_required | gl-another-selection |
+| sc-ensure-launch | Sidecar.Absent | ensure for a profile slot (first start, or container recreated with Singleton* and DevToolsActivePort left in the persisted profile) | Running | none (stale SingletonLock, SingletonSocket, SingletonCookie and DevToolsActivePort removed before Chromium starts) | sc-ensure-launch |
+| sc-relay-refused | Sidecar.Absent | CDP relay for a slot that has no instance | Failed | error: upgrade refused, nothing started | sc-relay-refused |
+| drv-sweep | Driver.Connecting | new driver after a Body restart or sidecar reconnect (Chromium kept the old tabs) | Ready | none (sweepTabs closes every page no live session owns, once, before first use) | drv-sweep |
+| drv-sweep-last-window | Driver.Connecting | every listed page is an orphan | Ready | limit: one page is navigated to about:blank and kept, because Chromium exits with its last window | drv-sweep-last-window |
+| drv-create-fail | Driver.Connecting | driver factory rejects (sidecar unreachable) | Failed | error: rejected, driver dropped from the table so the next call retries | drv-create-fail |
+| gt-acquire | GeminiTab.Absent | acquire for a Bot (developer environment) | GeminiTab.Held | none (idempotent per Bot; a dead tab is recreated) | gt-acquire |
+| gt-unavailable | GeminiTab.Absent | call outside a developer environment | Failed | error: GEMINI_TAB_UNAVAILABLE | gt-unavailable |
+| gt-dead-recreate | GeminiTab.Held | liveness probe fails or times out on acquire | GeminiTab.Absent | error: the dropped tab is closed first (no leak), then recreated | gt-dead-recreate |
+| gt-target-destroyed | GeminiTab.Held | target destroyed, or release | GeminiTab.Absent | stop: table entry dropped, release closes the tab | gt-target-destroyed |
+| gt-seat-gone | GeminiTab.Held | seat no longer exists (next acquire or the 60 s reconcile) | GeminiTab.Absent | stop: tab closed | gt-seat-gone |
+| gt-owner-login | GeminiTab.Held | requestOwnerLogin (login or CAPTCHA) | GeminiTab.Held | none (one Owner session per tab; every call updates the handoff reason); closing the Owner session ends it as gt-target-destroyed | gt-owner-login |
 <!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。

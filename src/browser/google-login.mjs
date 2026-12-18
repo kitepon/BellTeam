@@ -10,7 +10,7 @@ const FIELDS = {
 const ANOTHER_WAY = '/try another way|別の方法を試す/i'
 const ANOTHER_ACCOUNT = '/use another account|別のアカウントを使用/i'
 const SIGN_IN = '/^\\s*(sign in|log in|ログイン)\\s*$/i'
-const STATE_EXPR = `(() => {
+export const STATE_EXPR = `(() => {
   const vis = e => !!e && e.getClientRects().length > 0
   const has = s => [...document.querySelectorAll(s)].some(vis)
   const byText = re => [...document.querySelectorAll('button, a, [role="button"], li')].some(e => vis(e) && re.test(e.innerText || ''))

@@ -1,0 +1,104 @@
+{
+  "path": "/v3/signin/accountchooser",
+  "readyState": "complete",
+  "top": true,
+  "root": {
+    "tag": "body",
+    "attrs": {},
+    "clientRectsCount": 1,
+    "rect": [
+      1280,
+      800
+    ],
+    "visibility": "visible",
+    "offsetParent": true,
+    "children": [
+      {
+        "tag": "form",
+        "attrs": {},
+        "clientRectsCount": 1,
+        "rect": [
+          500,
+          400
+        ],
+        "visibility": "visible",
+        "offsetParent": true,
+        "children": [
+          {
+            "tag": "ul",
+            "attrs": {
+              "role": "list"
+            },
+            "clientRectsCount": 1,
+            "rect": [
+              400,
+              160
+            ],
+            "visibility": "visible",
+            "offsetParent": true,
+            "children": [
+              {
+                "tag": "li",
+                "attrs": {
+                  "data-identifier": "user@example.test",
+                  "aria-label": "[label]"
+                },
+                "clientRectsCount": 1,
+                "rect": [
+                  400,
+                  60
+                ],
+                "visibility": "visible",
+                "offsetParent": true,
+                "children": [
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "role": "link"
+                    },
+                    "clientRectsCount": 1,
+                    "rect": [
+                      300,
+                      40
+                    ],
+                    "visibility": "visible",
+                    "offsetParent": true,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "tag": "li",
+                "attrs": {},
+                "clientRectsCount": 1,
+                "rect": [
+                  400,
+                  60
+                ],
+                "visibility": "visible",
+                "offsetParent": true,
+                "children": [
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "role": "link"
+                    },
+                    "clientRectsCount": 1,
+                    "rect": [
+                      300,
+                      40
+                    ],
+                    "visibility": "visible",
+                    "offsetParent": true,
+                    "children": []
+                  }
+                ],
+                "text": "Use another account"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
