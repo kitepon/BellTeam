@@ -1049,6 +1049,12 @@ test('gw12: configure leaves the picker alone without a model, skips a missing T
   const c = await pickerPage(); await c.page.configure({}); assert.equal(c.st.task, true); assert.deepEqual(c.st.mouse.length, 3, 'only the Task press')
 })
 
+test('gw59: when no picker item reads as a model, and on a selection miss, the warn line carries the raw item text (gw59-picker-text)', async () => {
+  const warns = []; const warn = console.warn; console.warn = (...a) => warns.push(a.join(' '))
+  try {
+    const a = await pickerPage(); await a.page.configure({ model: '4-argon' })
+    assert.ok(warns.some(w => /model not selected/u.test(w) && /Carbon/u.test(w)), 'miss line has the item text')  } finally { console.warn = warn }
+})
 test('gw56: an unknown model or an effort Task mode does not offer warns, closes the menu, changes nothing and does not throw', async () => {
   const a = await pickerPage()
   await a.page.configure({ model: '4-argon' })

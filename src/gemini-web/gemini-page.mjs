@@ -122,7 +122,9 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
   const readMenu = async () => {
     if (!(await items()).length) await until(async () => (await evaluate(`!!document.querySelector(${q(SEL.picker)})`)) === true) // not mounted yet right after load
     if (!(await items()).length && !(await press(`document.querySelector(${q(SEL.picker)})`, async () => (await items()).length > 0))) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'mode picker did not open')
-    return (await items()).map(modelOf).filter(m => /^\d+\s/u.test(m.label)) // gw23: Auto is a mode, not one of the Task models
+    const raw = await items(), models = raw.map(modelOf).filter(m => /^\d+\s/u.test(m.label)) // gw23: Auto is a mode, not one of the Task models
+    if (raw.length && !models.length) console.warn('gemini-web: no picker item reads as a model', JSON.stringify(raw.map(i => [i.modeId, i.checked, String(i.text).slice(0, 160)]))) // gw59: live catalog was empty; the raw text shows why
+    return models
   }
   const page = {
     // -> [{ id, label, efforts }] live from the picker (Task mode)
@@ -139,7 +141,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       const models = await readMenu()
       const target = model ? models.find(m => m.id === model) : models.find(m => m.checked)
       // A selection miss never fails the delivery (no named protection): warn, close the menu, run on the model the picker shows.
-      const miss = async why => { console.warn('gemini-web: model not selected', JSON.stringify({ why, target: model ?? 'current', effort: reasoningEffort, items: (await items()).map(i => [i.modeId, i.checked]), visibility: await evaluate('document.visibilityState').catch(() => null) })); await closeMenu() }
+      const miss = async why => { console.warn('gemini-web: model not selected', JSON.stringify({ why, target: model ?? 'current', effort: reasoningEffort, items: (await items()).map(i => [i.modeId, i.checked, String(i.text).slice(0, 160)]), visibility: await evaluate('document.visibilityState').catch(() => null) })); await closeMenu() }
       if (!target || (reasoningEffort && !target.efforts.includes(reasoningEffort))) return miss('unavailable')
       if (!target.checked) {
         const item = `document.querySelector(${q(`[data-test-id="bard-mode-option-${target.modeId}"]`)})`
