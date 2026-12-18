@@ -4,6 +4,7 @@ import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, sanitizeMirrorHtml } from './do
 import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { createGoogleLogin } from './google-login.mjs'
+import { allocateBotDownloadPath, resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
 import { normalizeUxInput, runUxAudit } from './ux-audit.mjs'
 
@@ -551,17 +552,64 @@ export function createBrowserService({
       return { sessionId, currentUrl: safeUrl }
     },
 
-    async snapshot({ actorKind, botId = null, sessionId, maxInteractive, maxText }) {
+    async snapshot({ actorKind, botId = null, sessionId, maxInteractive, maxText, includeBoxes }) {
       const session = requireSessionForActor(sessionId, { actorKind, botId })
       if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
       noSecretCapture(session.activeTargetId)
-      return session.driver.snapshot(session.activeTargetId, { maxInteractive, maxText })
+      return session.driver.snapshot(session.activeTargetId, {
+        maxInteractive,
+        maxText,
+        ...(includeBoxes !== undefined ? { includeBoxes: Boolean(includeBoxes) } : {}),
+      })
     },
 
     async interact({ actorKind, botId = null, sessionId, ...payload }) {
       const session = requireSessionForActor(sessionId, { actorKind, botId })
       if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
       return session.driver.interact(session.activeTargetId, payload)
+    },
+
+    async waitFor({ actorKind, botId = null, sessionId, text, selector, state = 'visible', timeoutMs = 15_000 }) {
+      const session = requireSessionForActor(sessionId, { actorKind, botId })
+      if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
+      noSecretCapture(session.activeTargetId)
+      if (typeof session.driver.waitFor !== 'function') throw browserError('BROWSER_WAIT_UNSUPPORTED', 501, 'waitFor requires the built-in browser')
+      const texts = Array.isArray(text) ? text.map(String).filter(Boolean) : (typeof text === 'string' && text ? [text] : [])
+      if (!texts.length && !(typeof selector === 'string' && selector.trim())) {
+        throw browserError('BROWSER_WAIT_INVALID', 400, 'browser_wait_for requires text or selector')
+      }
+      return session.driver.waitFor(session.activeTargetId, { texts, selector: typeof selector === 'string' ? selector.trim() : '', state, timeoutMs })
+    },
+
+    async upload({ actorKind, botId = null, sessionId, filePath, uid, selector, text }) {
+      const session = requireSessionForActor(sessionId, { actorKind, botId })
+      if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
+      noSecretCapture(session.activeTargetId)
+      if (typeof session.driver.uploadFile !== 'function') throw browserError('BROWSER_UPLOAD_UNSUPPORTED', 501, 'File upload requires the built-in browser')
+      if (!uid && !selector && !text) throw browserError('BROWSER_INTERACT_NO_TARGET', 400, 'browser_upload requires uid, selector, or text of the file input or upload button')
+      const checked = await resolveBotUploadFile(bots, botId, filePath)
+      return session.driver.uploadFile(session.activeTargetId, {
+        uid,
+        selector,
+        text,
+        localPath: checked.realPath,
+        fileName: checked.fileName,
+        bytes: checked.bytes,
+      })
+    },
+
+    async download({ actorKind, botId = null, sessionId, uid, selector, text, x, y, guid, saveDir, fileName, timeoutMs = 60_000 }) {
+      const session = requireSessionForActor(sessionId, { actorKind, botId })
+      if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
+      noSecretCapture(session.activeTargetId)
+      if (typeof session.driver.downloadFile !== 'function') throw browserError('BROWSER_DOWNLOAD_UNSUPPORTED', 501, 'Download collection requires the built-in browser')
+      const hasTrigger = Boolean((typeof uid === 'string' && uid) || (typeof selector === 'string' && selector) || (typeof text === 'string' && text) || (typeof x === 'number' && typeof y === 'number'))
+      return session.driver.downloadFile(session.activeTargetId, {
+        trigger: hasTrigger ? { uid, selector, text, x, y } : null,
+        guid: typeof guid === 'string' && guid ? guid : null,
+        timeoutMs,
+        allocateDest: suggested => allocateBotDownloadPath(bots, botId, { saveDir, fileName: fileName || suggested }),
+      })
     },
 
     // browser_ux_audit (README "UX 監査"): measures one page in a cookie-less tab of the builtin Chromium. Not a session: nothing reaches the Owner panel, and the tab is closed before this returns.

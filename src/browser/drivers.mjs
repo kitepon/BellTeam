@@ -1,7 +1,19 @@
+import { createReadStream, createWriteStream } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { request as httpRequest } from 'node:http'
+import { pipeline } from 'node:stream/promises'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { seatCommandSpec } from '../seat-command.mjs'
+import {
+  boxFromQuad,
+  extractAxInteractiveCandidates,
+  FILL_ELEMENT_FN_SOURCE,
+  fillSelectorExpression,
+  parseKeyCombo,
+  shadowSnapshotExpression,
+  waitForConditionExpression,
+} from './ax-snapshot.mjs'
 import { DOM_CAPTURE_EXPRESSION, DOM_WATCHER_SOURCE, domFocusExpression, domSetValueExpression, domTargetExpression, domWatchExpression } from './dom-mirror.mjs'
 import { CLICK_ERRORS, clickTargetExpression } from './interact.mjs'
 import { PASSKEY_SHIM_SOURCE } from './login.mjs'
@@ -9,19 +21,20 @@ import { browserError } from './settings.mjs'
 import { WEBRTC_BINDING, WEBRTC_HOST_SOURCE, WEBRTC_WORLD, webrtcCall } from './webrtc.mjs'
 import { connectWebSocketClient } from './ws-protocol.mjs'
 
+function sidecarHttpOpts(endpoint, method, path, headers = {}) {
+  return endpoint.startsWith('http://') || endpoint.startsWith('https://')
+    ? (() => {
+        const u = new URL(path, endpoint)
+        return { hostname: u.hostname, port: u.port, path: u.pathname + u.search, method, headers }
+      })()
+    : { socketPath: endpoint, path, method, headers }
+}
+
 function sidecarJsonRequest(endpoint, method, path, body = null) {
   return new Promise((resolve, reject) => {
     const payload = body ? Buffer.from(JSON.stringify(body), 'utf8') : null
-    const opts = endpoint.startsWith('http://') || endpoint.startsWith('https://')
-      ? (() => {
-          const u = new URL(path, endpoint)
-          return { hostname: u.hostname, port: u.port, path: u.pathname + u.search, method }
-        })()
-      : { socketPath: endpoint, path, method }
-    const req = httpRequest({
-      ...opts,
-      headers: payload ? { 'content-type': 'application/json', 'content-length': payload.length } : {},
-    }, res => {
+    const headers = payload ? { 'content-type': 'application/json', 'content-length': payload.length } : {}
+    const req = httpRequest(sidecarHttpOpts(endpoint, method, path, headers), res => {
       const chunks = []
       res.on('data', c => chunks.push(c))
       res.once('end', () => {
@@ -34,6 +47,46 @@ function sidecarJsonRequest(endpoint, method, path, body = null) {
     req.once('error', () => reject(browserError('BROWSER_SIDECAR_UNAVAILABLE', 503, 'Builtin Chromium sidecar is not reachable')))
     if (payload) req.end(payload)
     else req.end()
+  })
+}
+
+function sidecarStageFile(endpoint, slot, localPath, fileName, bytes) {
+  return new Promise((resolve, reject) => {
+    const path = `/v1/files/stage?slot=${encodeURIComponent(slot)}&name=${encodeURIComponent(fileName)}`
+    const req = httpRequest(sidecarHttpOpts(endpoint, 'POST', path, { 'content-type': 'application/octet-stream', 'content-length': bytes }), res => {
+      const chunks = []
+      res.on('data', c => chunks.push(c))
+      res.once('end', () => {
+        let parsed = null
+        try { parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')) } catch {}
+        if (res.statusCode >= 200 && res.statusCode < 300 && parsed?.stagedPath) resolve(parsed)
+        else reject(browserError(parsed?.error ?? 'BROWSER_UPLOAD_STAGE_FAILED', res.statusCode || 502, 'Sidecar could not stage upload file'))
+      })
+    })
+    req.once('error', () => reject(browserError('BROWSER_UPLOAD_STAGE_FAILED', 502, 'Sidecar upload stream failed')))
+    const stream = createReadStream(localPath)
+    stream.once('error', err => { req.destroy(); reject(browserError('BROWSER_UPLOAD_STAGE_FAILED', 500, err.message)) })
+    stream.pipe(req)
+  })
+}
+
+function sidecarTakeDownloadToFile(endpoint, slot, guid, destPath) {
+  return new Promise((resolve, reject) => {
+    const path = `/v1/downloads/take?slot=${encodeURIComponent(slot)}&guid=${encodeURIComponent(guid)}`
+    const req = httpRequest(sidecarHttpOpts(endpoint, 'GET', path), res => {
+      if (res.statusCode !== 200) {
+        res.resume()
+        reject(browserError('BROWSER_DOWNLOAD_TRANSFER_FAILED', res.statusCode || 502, `Sidecar download transfer failed (${res.statusCode})`))
+        return
+      }
+      const out = createWriteStream(destPath, { mode: 0o600 })
+      pipeline(res, out).then(resolve, async err => {
+        await rm(destPath, { force: true }).catch(() => {})
+        reject(browserError('BROWSER_DOWNLOAD_TRANSFER_FAILED', 502, err.message || 'Failed writing downloaded file'))
+      })
+    })
+    req.once('error', () => reject(browserError('BROWSER_DOWNLOAD_TRANSFER_FAILED', 502, 'Sidecar download stream unreachable')))
+    req.end()
   })
 }
 
@@ -86,10 +139,38 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
   }
 
   const targetSessions = new Map() // targetId -> cdpSessionId
+  const targetUidMaps = new Map() // targetId -> Map<uid, { backendNodeId?, centerX?, centerY?, index? }>
+  const downloads = new Map() // guid -> { guid, suggestedFilename, url, state, totalBytes, receivedBytes, updatedAt }
+  const downloadWaiters = new Set()
   const isolatedContexts = new Map() // targetId -> browserContextId: tabs of a cookie-less context, disposed with the tab (browser_ux_audit)
   const domWatched = new Set() // targets with the watcher script installed
   const rtcWorlds = new Map() // targetId -> isolated-world execution context holding the WebRTC peers
+  const downloadDir = `/tmp/bellteam-downloads/${profileSlot}`
   await sendCdp('Target.setDiscoverTargets', { discover: true })
+  await sendCdp('Browser.setDownloadBehavior', { behavior: 'allowAndName', downloadPath: downloadDir, eventsEnabled: true }).catch(() => {})
+
+  eventListeners.add(msg => {
+    if (msg.method === 'Browser.downloadWillBegin' && msg.params?.guid) {
+      const { guid, suggestedFilename = 'download.bin', url = '' } = msg.params
+      const prev = downloads.get(guid)
+      downloads.set(guid, {
+        guid,
+        suggestedFilename: suggestedFilename || prev?.suggestedFilename || 'download.bin',
+        url,
+        state: prev?.state ?? 'inProgress',
+        totalBytes: prev?.totalBytes ?? 0,
+        receivedBytes: prev?.receivedBytes ?? 0,
+        updatedAt: Date.now(),
+      })
+      if (downloads.size > 64) downloads.delete(downloads.keys().next().value)
+      for (const wake of downloadWaiters) wake()
+    } else if (msg.method === 'Browser.downloadProgress' && msg.params?.guid) {
+      const { guid, state = 'inProgress', totalBytes = 0, receivedBytes = 0 } = msg.params
+      const prev = downloads.get(guid) ?? { guid, suggestedFilename: 'download.bin', url: '' }
+      downloads.set(guid, { ...prev, state, totalBytes, receivedBytes, updatedAt: Date.now() })
+      for (const wake of downloadWaiters) wake()
+    }
+  })
 
   async function ensureAttached(targetId) {
     if (targetSessions.has(targetId)) return targetSessions.get(targetId)
@@ -97,9 +178,31 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
     targetSessions.set(targetId, sessionId)
     await sendCdp('Page.enable', {}, sessionId)
     await sendCdp('Runtime.enable', {}, sessionId)
+    await sendCdp('Emulation.setFocusEmulationEnabled', { enabled: true }, sessionId).catch(() => {})
     await sendCdp('Page.addScriptToEvaluateOnNewDocument', { source: PASSKEY_SHIM_SOURCE }, sessionId)
     await sendCdp('Runtime.evaluate', { expression: PASSKEY_SHIM_SOURCE }, sessionId).catch(() => {})
     return sessionId
+  }
+
+  async function resolveUidEntry(sid, targetId, uid) {
+    const table = targetUidMaps.get(targetId)
+    const entry = table?.get(uid)
+    if (!entry) {
+      throw browserError('BROWSER_UID_STALE', 409, `Element uid "${uid}" is unknown or stale; call browser_snapshot to refresh uids`)
+    }
+    if (Number.isInteger(entry.backendNodeId)) {
+      await sendCdp('DOM.scrollIntoViewIfNeeded', { backendNodeId: entry.backendNodeId }, sid).catch(() => {})
+      const boxRes = await sendCdp('DOM.getBoxModel', { backendNodeId: entry.backendNodeId }, sid).catch(() => null)
+      const box = boxFromQuad(boxRes?.model?.content)
+      if (!box) {
+        throw browserError('BROWSER_UID_STALE', 409, `Element uid "${uid}" is no longer visible; call browser_snapshot to refresh uids`)
+      }
+      return { backendNodeId: entry.backendNodeId, x: box.centerX, y: box.centerY, box }
+    }
+    if (Number.isFinite(entry.centerX) && Number.isFinite(entry.centerY)) {
+      return { backendNodeId: null, x: entry.centerX, y: entry.centerY, box: entry.box ?? null }
+    }
+    throw browserError('BROWSER_UID_STALE', 409, `Element uid "${uid}" has no visible box; call browser_snapshot to refresh uids`)
   }
 
   return {
@@ -190,35 +293,79 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
       if (sid) await sendCdp('Page.stopScreencast', {}, sid).catch(() => {})
     },
 
-    // Visible elements first, so a heavy SPA's hidden controls do not crowd the real buttons out of the cap.
-    async snapshot(targetId, { maxInteractive = 80, maxText = 12000 } = {}) {
+    // Accessibility-tree + open-Shadow-DOM snapshot with stable per-snapshot uids and optional viewport boxes.
+    async snapshot(targetId, { maxInteractive = 80, maxText = 12000, includeBoxes = false } = {}) {
       const sid = await ensureAttached(targetId)
       const limit = Math.min(300, Math.max(1, Math.round(Number(maxInteractive) || 80)))
       const textLimit = Math.min(50_000, Math.max(200, Math.round(Number(maxText) || 12000)))
       const evalRes = await sendCdp('Runtime.evaluate', {
-        expression: `(() => {
-          const shown = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
-          const all = Array.from(document.querySelectorAll('a,button,input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="checkbox"],[onclick]'))
-          const picked = all.filter(shown).concat(all.filter(el => !shown(el))).slice(0, ${limit})
-          return {
-            url: location.href,
-            title: document.title,
-            text: (document.body?.innerText || '').slice(0, ${textLimit}),
-            totalInteractive: all.length,
-            interactive: picked.map((el, i) => ({
-              index: i,
-              tag: el.tagName.toLowerCase(),
-              type: el.getAttribute('type') || '',
-              text: (el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('placeholder') || '').trim().slice(0, 80),
-              id: el.id || '',
-              name: el.getAttribute('name') || '',
-              visible: shown(el)
-            }))
-          }
-        })()`,
+        expression: shadowSnapshotExpression({ limit, textLimit }),
         returnByValue: true,
       }, sid)
-      return evalRes?.result?.value ?? { url: '', title: '', text: '', interactive: [] }
+      const domSnap = evalRes?.result?.value ?? { url: '', title: '', text: '', interactive: [] }
+      const uidMap = new Map()
+
+      const axTree = await sendCdp('Accessibility.getFullAXTree', {}, sid).catch(() => null)
+      const axCandidates = Array.isArray(axTree?.nodes) ? extractAxInteractiveCandidates(axTree.nodes) : []
+      if (axCandidates.length > 0) {
+        const enriched = []
+        for (const cand of axCandidates.slice(0, limit * 2)) {
+          const boxRes = await sendCdp('DOM.getBoxModel', { backendNodeId: cand.backendNodeId }, sid).catch(() => null)
+          const box = boxFromQuad(boxRes?.model?.content)
+          enriched.push({ ...cand, visible: Boolean(box), box })
+        }
+        const ordered = enriched.filter(e => e.visible).concat(enriched.filter(e => !e.visible)).slice(0, limit)
+        const interactive = ordered.map((item, i) => {
+          const uid = `e${i + 1}`
+          uidMap.set(uid, {
+            backendNodeId: item.backendNodeId,
+            centerX: item.box?.centerX,
+            centerY: item.box?.centerY,
+            box: item.box,
+          })
+          return {
+            index: i,
+            uid,
+            tag: item.role,
+            role: item.role,
+            type: item.type,
+            text: item.text.slice(0, 80),
+            ...(item.value ? { value: item.value.slice(0, 80) } : {}),
+            id: '',
+            name: '',
+            visible: item.visible,
+            ...(item.disabled ? { disabled: true } : {}),
+            ...(item.checked !== undefined ? { checked: item.checked } : {}),
+            ...(item.expanded !== undefined ? { expanded: item.expanded } : {}),
+            ...(includeBoxes && item.box ? { box: { x: item.box.x, y: item.box.y, width: item.box.width, height: item.box.height } } : {}),
+          }
+        })
+        targetUidMaps.set(targetId, uidMap)
+        return {
+          url: domSnap.url ?? '',
+          title: domSnap.title ?? '',
+          text: domSnap.text ?? '',
+          totalInteractive: axCandidates.length,
+          interactive,
+        }
+      }
+
+      const fallbackItems = Array.isArray(domSnap.interactive) ? domSnap.interactive.map((item, i) => {
+        const uid = item.uid || `dom-${i}`
+        if (item.box) {
+          uidMap.set(uid, {
+            backendNodeId: null,
+            centerX: Math.round(item.box.x + item.box.width / 2),
+            centerY: Math.round(item.box.y + item.box.height / 2),
+            box: item.box,
+          })
+        }
+        const out = { ...item, uid }
+        if (!includeBoxes) delete out.box
+        return out
+      }) : []
+      targetUidMaps.set(targetId, uidMap)
+      return { ...domSnap, interactive: fallbackItems }
     },
 
     // DOM mirror (Phase 1). The watcher only reports while __btWatch is true, so a stopped mirror costs nothing.
@@ -304,31 +451,229 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
         if (res?.exceptionDetails) throw browserError('BROWSER_INTERACT_FAILED', 422, res.exceptionDetails.exception?.description ?? res.exceptionDetails.text ?? 'Page script failed')
         return res?.result?.value
       }
-      const clickAt = async (x, y) => {
-        for (const type of ['mousePressed', 'mouseReleased']) await sendCdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }, sid)
+      const resolvePoint = async ({ uid, selector, text, x, y }, label = 'action') => {
+        if (typeof uid === 'string' && uid.trim()) return resolveUidEntry(sid, targetId, uid.trim())
+        if ((typeof selector === 'string' && selector) || (typeof text === 'string' && text)) {
+          const target = await evaluate(clickTargetExpression({ selector, text }))
+          if (!target || target.error) throw browserError(`BROWSER_INTERACT_${target?.error ?? 'NOT_FOUND'}`, 404, CLICK_ERRORS[target?.error] ?? CLICK_ERRORS.NOT_FOUND)
+          return { backendNodeId: null, x: target.x, y: target.y }
+        }
+        if (typeof x === 'number' && typeof y === 'number') return { backendNodeId: null, x, y }
+        throw browserError('BROWSER_INTERACT_NO_TARGET', 400, `${label} needs uid, selector, text, or x and y`)
+      }
+      const pressKeyCombo = async rawKey => {
+        const parsed = parseKeyCombo(rawKey)
+        const base = {
+          key: parsed.key,
+          ...(parsed.code ? { code: parsed.code } : {}),
+          windowsVirtualKeyCode: parsed.windowsVirtualKeyCode,
+          ...(parsed.modifiers ? { modifiers: parsed.modifiers } : {}),
+        }
+        await sendCdp('Input.dispatchKeyEvent', { type: 'keyDown', ...base, ...(parsed.text ? { text: parsed.text } : {}) }, sid)
+        await sendCdp('Input.dispatchKeyEvent', { type: 'keyUp', ...base }, sid)
+      }
+      const clickAt = async (x, y, { button = 'left', dblClick = false } = {}) => {
+        const clicks = dblClick ? [1, 2] : [1]
+        for (const clickCount of clicks) {
+          for (const type of ['mousePressed', 'mouseReleased']) {
+            await sendCdp('Input.dispatchMouseEvent', { type, x, y, button, clickCount }, sid)
+          }
+        }
       }
       if (payload.action === 'click') {
-        if ((typeof payload.selector === 'string' && payload.selector) || (typeof payload.text === 'string' && payload.text)) {
-          const target = await evaluate(clickTargetExpression(payload))
-          if (!target || target.error) throw browserError(`BROWSER_INTERACT_${target?.error ?? 'NOT_FOUND'}`, 404, CLICK_ERRORS[target?.error] ?? CLICK_ERRORS.NOT_FOUND)
-          await clickAt(target.x, target.y)
-        } else if (typeof payload.x === 'number' && typeof payload.y === 'number') {
-          await clickAt(payload.x, payload.y)
-        } else throw browserError('BROWSER_INTERACT_NO_TARGET', 400, 'click needs selector, text, or x and y')
+        const pt = await resolvePoint(payload, 'click')
+        await clickAt(pt.x, pt.y, { button: payload.button || 'left', dblClick: Boolean(payload.dblClick) })
+      } else if (payload.action === 'hover') {
+        const pt = await resolvePoint(payload, 'hover')
+        await sendCdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pt.x, y: pt.y, button: 'none' }, sid)
+      } else if (payload.action === 'drag') {
+        const fromPt = await resolvePoint(payload, 'drag source')
+        const toPt = await resolvePoint({ uid: payload.toUid, selector: payload.toSelector, text: payload.toText, x: payload.toX, y: payload.toY }, 'drag destination')
+        const steps = 8
+        await sendCdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: fromPt.x, y: fromPt.y, button: 'none' }, sid)
+        await sendCdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: fromPt.x, y: fromPt.y, button: 'left', clickCount: 1 }, sid)
+        for (let i = 1; i <= steps; i++) {
+          const x = Math.round(fromPt.x + ((toPt.x - fromPt.x) * i) / steps)
+          const y = Math.round(fromPt.y + ((toPt.y - fromPt.y) * i) / steps)
+          await sendCdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1 }, sid)
+        }
+        await sendCdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: toPt.x, y: toPt.y, button: 'left', clickCount: 1 }, sid)
+      } else if (payload.action === 'fill') {
+        const val = String(payload.value ?? payload.text ?? '')
+        if (typeof payload.uid === 'string' && payload.uid.trim()) {
+          const entry = await resolveUidEntry(sid, targetId, payload.uid.trim())
+          if (Number.isInteger(entry.backendNodeId)) {
+            const resolved = await sendCdp('DOM.resolveNode', { backendNodeId: entry.backendNodeId }, sid).catch(() => null)
+            const objectId = resolved?.object?.objectId
+            if (!objectId) throw browserError('BROWSER_UID_STALE', 409, `Element uid "${payload.uid}" could not be resolved; call browser_snapshot`)
+            const callRes = await sendCdp('Runtime.callFunctionOn', {
+              objectId,
+              functionDeclaration: FILL_ELEMENT_FN_SOURCE,
+              arguments: [{ value: val }],
+              returnByValue: true,
+            }, sid)
+            const out = callRes?.result?.value
+            if (out?.error) throw browserError(`BROWSER_INTERACT_${out.error}`, 404, out.error)
+          } else {
+            await clickAt(entry.x, entry.y)
+            await pressKeyCombo('Control+A')
+            await pressKeyCombo('Backspace')
+            if (val) await sendCdp('Input.insertText', { text: val }, sid)
+          }
+        } else if (typeof payload.selector === 'string' && payload.selector) {
+          const out = await evaluate(fillSelectorExpression(payload.selector, val))
+          if (!out || out.error) throw browserError(`BROWSER_INTERACT_${out?.error ?? 'NOT_FOUND'}`, 404, CLICK_ERRORS[out?.error] ?? out?.error ?? CLICK_ERRORS.NOT_FOUND)
+        } else {
+          throw browserError('BROWSER_INTERACT_NO_TARGET', 400, 'fill needs uid or selector')
+        }
       } else if (payload.action === 'type') {
-        if (typeof payload.selector === 'string' && payload.selector) {
+        if (typeof payload.uid === 'string' && payload.uid.trim()) {
+          const pt = await resolveUidEntry(sid, targetId, payload.uid.trim())
+          if (Number.isInteger(pt.backendNodeId)) await sendCdp('DOM.focus', { backendNodeId: pt.backendNodeId }, sid).catch(() => clickAt(pt.x, pt.y))
+          else await clickAt(pt.x, pt.y)
+        } else if (typeof payload.selector === 'string' && payload.selector) {
           const found = await evaluate(`(() => { let el; try { el = document.querySelector(${JSON.stringify(payload.selector)}) } catch { return 'INVALID_SELECTOR' } if (!el) return 'NOT_FOUND'; el.focus(); el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); return 'ok' })()`)
           if (found !== 'ok') throw browserError(`BROWSER_INTERACT_${found}`, 404, CLICK_ERRORS[found] ?? CLICK_ERRORS.NOT_FOUND)
         }
         if (typeof payload.text === 'string') await sendCdp('Input.insertText', { text: payload.text }, sid)
+        if (typeof payload.submitKey === 'string' && payload.submitKey) await pressKeyCombo(payload.submitKey)
       } else if (payload.action === 'press') {
-        const key = String(payload.key || 'Enter')
-        await sendCdp('Input.dispatchKeyEvent', { type: 'keyDown', key, windowsVirtualKeyCode: key === 'Enter' ? 13 : 0 }, sid)
-        await sendCdp('Input.dispatchKeyEvent', { type: 'keyUp', key, windowsVirtualKeyCode: key === 'Enter' ? 13 : 0 }, sid)
+        await pressKeyCombo(payload.key || 'Enter')
       } else if (payload.action === 'scroll') {
-        await sendCdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: payload.x ?? 400, y: payload.y ?? 300, deltaX: payload.deltaX ?? 0, deltaY: payload.deltaY ?? 300 }, sid)
+        let sx = payload.x ?? 400, sy = payload.y ?? 300
+        if (typeof payload.uid === 'string' && payload.uid.trim()) {
+          const pt = await resolveUidEntry(sid, targetId, payload.uid.trim())
+          sx = pt.x; sy = pt.y
+        }
+        await sendCdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: sx, y: sy, deltaX: payload.deltaX ?? 0, deltaY: payload.deltaY ?? 300 }, sid)
       }
       return { ok: true }
+    },
+
+    async waitFor(targetId, { texts = [], selector = '', state = 'visible', timeoutMs = 15_000 } = {}) {
+      const sid = await ensureAttached(targetId)
+      const cap = Math.min(120_000, Math.max(200, Number(timeoutMs) || 15_000))
+      const deadline = Date.now() + cap
+      const expr = waitForConditionExpression({ texts, selector, state })
+      while (Date.now() <= deadline) {
+        const res = await sendCdp('Runtime.evaluate', { expression: expr, returnByValue: true }, sid).catch(() => null)
+        const val = res?.result?.value
+        if (val?.error === 'INVALID_SELECTOR') throw browserError('BROWSER_INTERACT_INVALID_SELECTOR', 400, CLICK_ERRORS.INVALID_SELECTOR)
+        if (val?.satisfied) return { ok: true, state, matchedBy: val.matchedBy ?? null }
+        if (Date.now() + 200 > deadline) break
+        await new Promise(r => setTimeout(r, 200))
+      }
+      throw browserError('BROWSER_WAIT_TIMEOUT', 504, `Timed out after ${cap}ms waiting for ${state}: ${selector || texts.join(', ')}`)
+    },
+
+    async uploadFile(targetId, { uid, selector, text, localPath, fileName, bytes }) {
+      const sid = await ensureAttached(targetId)
+      const staged = await sidecarStageFile(sidecarEndpoint, profileSlot, localPath, fileName, bytes)
+      try {
+        if (typeof uid === 'string' && uid.trim()) {
+          const entry = await resolveUidEntry(sid, targetId, uid.trim())
+          if (Number.isInteger(entry.backendNodeId)) {
+            const desc = await sendCdp('DOM.describeNode', { backendNodeId: entry.backendNodeId }, sid).catch(() => null)
+            const attrs = desc?.node?.attributes ?? []
+            const isFileInput = String(desc?.node?.nodeName ?? '').toLowerCase() === 'input'
+              && attrs.some((a, idx) => idx % 2 === 0 && a.toLowerCase() === 'type' && String(attrs[idx + 1] ?? '').toLowerCase() === 'file')
+            if (isFileInput) {
+              await sendCdp('DOM.setFileInputFiles', { files: [staged.stagedPath], backendNodeId: entry.backendNodeId }, sid)
+              return { ok: true, mode: 'direct_input', fileName, bytes }
+            }
+          }
+        } else if (typeof selector === 'string' && selector && !text) {
+          await sendCdp('DOM.enable', {}, sid).catch(() => {})
+          const doc = await sendCdp('DOM.getDocument', { depth: 1 }, sid).catch(() => null)
+          const q = doc?.root?.nodeId ? await sendCdp('DOM.querySelector', { nodeId: doc.root.nodeId, selector }, sid).catch(() => null) : null
+          if (q?.nodeId) {
+            const desc = await sendCdp('DOM.describeNode', { nodeId: q.nodeId }, sid).catch(() => null)
+            const attrs = desc?.node?.attributes ?? []
+            const isFileInput = String(desc?.node?.nodeName ?? '').toLowerCase() === 'input'
+              && attrs.some((a, idx) => idx % 2 === 0 && a.toLowerCase() === 'type' && String(attrs[idx + 1] ?? '').toLowerCase() === 'file')
+            if (isFileInput) {
+              await sendCdp('DOM.setFileInputFiles', { files: [staged.stagedPath], nodeId: q.nodeId }, sid)
+              return { ok: true, mode: 'direct_input', fileName, bytes }
+            }
+          }
+        }
+
+        // Non-input button or hidden file input: intercept the opened FileChooser dialog and inject the staged file.
+        await sendCdp('Page.setInterceptFileChooserDialog', { enabled: true }, sid)
+        try {
+          const chooserPromise = new Promise((resolveChooser, rejectChooser) => {
+            const timer = setTimeout(() => {
+              eventListeners.delete(onChooser)
+              rejectChooser(browserError('BROWSER_UPLOAD_CHOOSER_TIMEOUT', 504, 'Target did not open a file chooser within 5s; pass the file input or upload button uid/selector'))
+            }, 5_000)
+            timer.unref?.()
+            function onChooser(msg) {
+              if (msg.method === 'Page.fileChooserOpened' && msg.sessionId === sid) {
+                clearTimeout(timer)
+                eventListeners.delete(onChooser)
+                resolveChooser(msg.params ?? {})
+              }
+            }
+            eventListeners.add(onChooser)
+          })
+          await this.interact(targetId, { action: 'click', uid, selector, text })
+          const chooser = await chooserPromise
+          if (!Number.isInteger(chooser.backendNodeId)) {
+            throw browserError('BROWSER_UPLOAD_CHOOSER_UNSUPPORTED', 422, 'File chooser opened without a backing DOM input node')
+          }
+          await sendCdp('DOM.setFileInputFiles', { files: [staged.stagedPath], backendNodeId: chooser.backendNodeId }, sid)
+          return { ok: true, mode: 'file_chooser', fileName, bytes }
+        } finally {
+          await sendCdp('Page.setInterceptFileChooserDialog', { enabled: false }, sid).catch(() => {})
+        }
+      } finally {
+        await sidecarJsonRequest(sidecarEndpoint, 'POST', '/v1/files/unstage', { stagedPath: staged.stagedPath }).catch(() => {})
+      }
+    },
+
+    async downloadFile(targetId, { trigger = null, guid = null, allocateDest, timeoutMs = 60_000 }) {
+      await ensureAttached(targetId)
+      const cap = Math.min(300_000, Math.max(500, Number(timeoutMs) || 60_000))
+      const knownCompletedBefore = new Set([...downloads.values()].filter(d => d.state === 'completed').map(d => d.guid))
+      if (trigger) await this.interact(targetId, { action: 'click', ...trigger })
+
+      const deadline = Date.now() + cap
+      const pick = () => {
+        if (guid) return downloads.get(guid) ?? null
+        const items = [...downloads.values()]
+        if (trigger) return items.reverse().find(d => !knownCompletedBefore.has(d.guid)) ?? null
+        return items.at(-1) ?? null
+      }
+
+      let found = pick()
+      while (!found || found.state === 'inProgress') {
+        const remaining = deadline - Date.now()
+        if (remaining <= 0) {
+          throw browserError('BROWSER_DOWNLOAD_TIMEOUT', 504, `Download did not complete within ${cap}ms`)
+        }
+        await new Promise(resolveWait => {
+          const timer = setTimeout(() => { downloadWaiters.delete(wake); resolveWait() }, Math.min(250, remaining))
+          timer.unref?.()
+          function wake() { clearTimeout(timer); downloadWaiters.delete(wake); resolveWait() }
+          downloadWaiters.add(wake)
+        })
+        found = pick()
+      }
+      if (found.state !== 'completed') {
+        throw browserError('BROWSER_DOWNLOAD_CANCELED', 409, `Browser download ${found.guid} ended in state: ${found.state}`)
+      }
+      downloads.delete(found.guid)
+      const allocated = await allocateDest(found.suggestedFilename || 'download.bin')
+      await sidecarTakeDownloadToFile(sidecarEndpoint, profileSlot, found.guid, allocated.destPath)
+      return {
+        ok: true,
+        guid: found.guid,
+        suggestedFilename: found.suggestedFilename,
+        fileName: allocated.fileName,
+        savedPath: allocated.destPath,
+        relativePath: allocated.relativePath,
+        bytes: found.totalBytes || found.receivedBytes || 0,
+      }
     },
 
     async dispatchLiveInput(targetId, msg) {
@@ -378,6 +723,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
 
     async closeTab(targetId) {
       targetSessions.delete(targetId)
+      targetUidMaps.delete(targetId)
       await sendCdp('Target.closeTarget', { targetId }).catch(() => {})
       const ctx = isolatedContexts.get(targetId)
       if (ctx) { isolatedContexts.delete(targetId); await sendCdp('Target.disposeBrowserContext', { browserContextId: ctx }).catch(() => {}) }
