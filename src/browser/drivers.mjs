@@ -395,6 +395,11 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
       return orphans.length
     },
 
+    async release() {
+      ws.close()
+      await sidecarJsonRequest(sidecarEndpoint, 'POST', '/v1/profiles/release', { profileSlot }).catch(() => {})
+    },
+
     async close() {
       ws.close()
     },

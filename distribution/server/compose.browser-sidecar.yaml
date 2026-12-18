@@ -8,8 +8,8 @@ services:
     init: true
     restart: unless-stopped
     read_only: true
-    mem_limit: 4g
-    shm_size: 1gb
+    mem_limit: 16g # measured on rabbit: ~0.42 GB per light slot (5 slots 2.1 GB cgroup); logged-in Gemini pages are heavier
+    shm_size: 4gb
     # Root only inside entrypoint.sh to install the egress rules, then uid 1002 with an empty capability set.
     cap_drop: [ALL]
     # SETPCAP: entrypoint.sh drops the bounding set (setpriv --bounding-set=-all) before Chromium exists.

@@ -766,6 +766,14 @@ test('gw54: a round with >= 10 calls gets a same-chat follow-up until a round st
   assert.equal(page.sent.length, 3); assert.match(page.sent[1].text, /continue it from where you stopped/u); assert.match(page.sent[2].text, /continue it from where you stopped/u)
   assert.equal(lines.length, 1); assert.deepEqual(JSON.parse(lines[0].split('turn end ')[1]), { botId: 'b', replyLen: 13, trimmedLen: 13, calls: 0, followUps: 2, consentPresses: 0 })
 })
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+test('gw57: a tool that runs longer than the keep-alive interval pings the tab meanwhile, and stops pinging after (gw57-keepalive)', async () => {
+  const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":1}}</mcp_call>', 'done']); let pings = 0; page.ping = () => { pings++ }
+  const dir = await mkdtemp(join(tmpdir(), 'gw-')); const hub = createToolHub([{ names: () => ['echo'], call: async () => { await sleep(60); return 'x' } }])
+  const driver = createDriver({ acquire: async () => page, store: createSessionStore(() => dir, () => localRun), hubFor: async () => ({ hub }), keepAliveMs: 10 })
+  assert.deepEqual(await driver.run({ botId: 'b', text: 't' }), { state: 'done', text: 'done' })
+  assert.ok(pings >= 3, 'pinged during the tool'); const n = pings; await sleep(40); assert.equal(pings, n)
+})
 test('gw54: below the threshold or without callCount no follow-up is sent; there is no count limit while rounds stay at the threshold (gw54-cap-followup-end)', async () => {
   const a = await capDriver(['plain'], [9]); assert.deepEqual(await a.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: 'plain' }); assert.equal(a.page.sent.length, 1)
   const b = await capDriver(['1', '2', '3', '4', '5', '6', '7'], [10, 10, 10, 10, 10, 10, 3]); assert.deepEqual(await b.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: '7' }); assert.equal(b.page.sent.length, 7) // 6 follow-ups, past the old limit of 4

@@ -1,6 +1,6 @@
 # 内蔵ブラウザ（browser）
 
-担当：インク（`bot-16925e6c`）。BellTeam のオンデマンド隔離 Chromium サイドカー制御、`builtin` / `external` 切替、単一のプロファイル（`owner`。サイドカーのスロット `owner` = 保存先 `/srv/bellteam/state/browser-profiles/owner`。オーナーのログイン済みセッションを全タブで共有する。Bot 別・共有の分離は防御にならず不便なだけなので持たない。旧値 `shared` / `per_bot` は配線互換のため受け付けるが、解決結果は常に `owner`）、Bot 向けブラウザ操作 MCP（`seat-mcp` 相乗り）、および指揮官向けライブ映像配信・操作引き継ぎ（案A：CDP Screencast ＋ パネル側アドレスバー・タブ切替・OAuth ポップアップ自動追従）を所有する。
+担当：インク（`bot-16925e6c`）。BellTeam のオンデマンド隔離 Chromium サイドカー制御、`builtin` / `external` 切替、プロファイル＆プロセス分離（`per_bot`＝Bot ごとに独立した Xvfb ＋ Chromium プロセス `seat-<botId>` でフォーカス・描画・クラッシュ競合を防止／`shared`＝共有プロセス `shared`／`owner`＝オーナー常駐プロセス `owner`、Gemini 席は席ごとの独立プロセス `gemini-<botId>`、保存先 `/srv/bellteam/state/browser-profiles/<slot>`）、Bot 向けブラウザ操作 MCP（`seat-mcp` 相乗り）、および指揮官向けライブ映像配信・操作引き継ぎ（案A：CDP Screencast ＋ パネル側アドレスバー・タブ切替・OAuth ポップアップ自動追従）を所有する。
 
 全体計画とデータフローは [workspace-files-and-html-preview-plan.md](../../workspace-files-and-html-preview-plan.md) を参照。接続情報は [module.json](module.json) から [全体機能図](../../feature-map.md) へ合成する。
 
@@ -8,13 +8,13 @@
 
 | 公開窓口 | 入力 | 出力・所有 |
 | --- | --- | --- |
-| `browser-mcp` | 内部 `seat-mcp` 経由の `browser_open`, `browser_navigate`, `browser_snapshot`, `browser_interact`, `browser_screenshot`, `browser_handoff_to_owner`, `browser_close` | `builtin \| external` を解決し（`profileMode` は `owner` / `shared` / `per_bot` を受け付けるが、すべて `owner` に正規化）、タブ所有権バインディングの下でページ操作を実行 |
+| `browser-mcp` | 内部 `seat-mcp` 経由の `browser_open`, `browser_navigate`, `browser_snapshot`, `browser_interact`, `browser_screenshot`, `browser_ux_audit`, `browser_handoff_to_owner`, `browser_close` | `builtin \| external` と `profileMode`（`per_bot` 既定→`seat-<botId>`、`shared`→`shared`、`owner`→`owner`）を解決し、独立 Xvfb＋Chromium プロセスとタブ所有権バインディングの下でページ操作を実行。非 `owner` スロットは最後のセッション終了時にサイドカープロセスごと自動回収 |
 | `browser-live-ws` | オーナー認証済み `/api/browser/sessions*` および `WS /api/browser/sessions/:id/ws` | CDP Screencast フレーム配信、マウス／キー／タッチ／1行テキスト流し込み入力、URL・戻る/進む・タブ切替（OAuth ポップアップ追従）、プロファイル 1（`owner`）の直接ログイン起動を提供。ルーム右ペイン（`roomId` 付きパネル）では workspace がメンバー Bot の `ownerBotId` を持つセッションとオーナー/共有セッションをセッションタブに並べ、WS は選択中の1本だけを開く（切替で前の WS を閉じ、サーバーは購読者0で screencast を止める。Chromium・メモリは増えない）。公開契約・データの流れは不変。クライアントは WS が開いている間、約20秒ごとに `{type:"ping"}` を送り、サーバーは `{type:"pong"}` を返して活動として数える（途中のプロキシ・ゲートウェイの遊休切断を防ぐ。切れた時の同一セッションへの再接続と「再接続中」表示はパネル側の責務）。各セッションは直近の1フレーム（`lastFrame`）を持ち、後から接続した端末へ接続直後に送る（静止ページでも空白にならない）。アクティブなタブが変わった時・購読者が0になった時・セッション終了時に破棄し、古い絵は出さない。セッション開始時は既存のオーナー通知ストリーム（`GET /api/events`、`event: messages`）へ `type: "browser_session_opened"` を足すだけの追加通知を流す（`sessionId` / `ownerBotId` / `currentUrl` / `previousCountForBot` / `activeCountForBot` / `previousTotalCount` / `activeTotalCount`。Botごとの 0→1 が自動表示の合図）。流す口は `application-services` の既存 `notify` で、ストリーム自体は会話モジュールのもの |
 | `ws-binary-upgrade` | `acceptWebSocketUpgrade(request, socket, head, { binary, maxPayload })` in `src/browser/ws-protocol.mjs` (Integration uses it for the private auth-mediation provider route) | With `binary: true` the endpoint is binary-only: text frames close the socket, records over `maxPayload` close it, `message` events carry Buffers, `send()` writes opcode 0x02. Without it the text behavior the live viewer uses is unchanged |
-| `browser-gemini-tab` | 本体内のファサード `src/browser/gemini-tab.mjs`（HTTP/MCP ではなく同一プロセス呼び出し。呼び出し元は `gemini-web` だけ、`developerAccessAllowed === true` の時だけ登録）。`acquire({botId}) -> {tabId, cdp}`（`owner` プロファイルのスロットに botId 専用タブを 1 つ作る。冪等、死んだタブは作り直す。URL は `https://gemini.google.com/app` 固定で呼び出し側は渡せない）、`cdp: {send, onEvent, dispose}`（そのタブの targetId だけに限定。`Target.*` や他タブは拒否）、`release({botId})`、`requestOwnerLogin({botId}) -> {ok}`（ログイン・CAPTCHA 時にタブを `ownerBotId=null` のオーナーセッションとして `browser-live-ws` に出し、既存の `browser_session_opened` 通知を流す。呼ぶたびにオーナーセッションの `handoffReason` を更新して状態を配信し、`onHandoff`（`browser_handoff_to_owner` と同じ質問通知、`botId` は席の Bot）を鳴らす。同じタブへの2回目以降はセッションを増やさず、`browser_session_opened` も流さない） | ページ内容・cookie・スクリーンショットは返さない。**タブ表 `Map<botId,{targetId}>` と CDP 接続（`createCdpSidecarDriver` 再利用）は browser が持つ**。会話・turn の状態は gemini-web が持つ。Gemini タブはエンジンのセッション表（`engine.mjs` の sessions / allowedTargets）へ入れないため、`browser_navigate` 等は `BROWSER_SESSION_NOT_FOUND` になる（これは分離の保証ではない。`browser_open` の `profileMode: owner` で Bot が `owner` プロファイルの新しいセッションを開ける既存の境界は不変）。失敗：`GEMINI_TAB_UNAVAILABLE`（開発者環境以外、403）／`BROWSER_SIDECAR_INVALID`・`UNAVAILABLE`（サイドカー停止。ポート内で再試行しない）／`GEMINI_TAB_GONE`（呼び出し側が `acquire` し直す）。CDP 切断で保留中の呼び出しは拒否し、タブ表の項目を捨てて次の `acquire` で作り直す。終了：`release`、席の削除（`seatExists(botId)` が偽になった席のタブを、次の `acquire` と約60秒ごとの見回りが閉じる。`release` を呼ぶ側は無いので、これが削除の経路）、オーナーがログイン用セッションを閉じた時（タブも閉じ、次の `acquire` が作り直す）、サイドカーの遊休回収。**漏れの止め方**：`acquire` が表の項目を捨てる時（死活確認の失敗・`BROWSER_CDP_TIMEOUT` を含む、またはサイドカー接続の差し替え）は、捨てる前にそのタブを閉じる（閉じずに作り直すと Chromium にタブが溜まる）。本体再起動で表は空になるが、サイドカーの Chromium はタブを持ち続ける。そのため、本体がサイドカーへ接続し直すたびに（`engine.mjs` の driver 生成時、他の誰も driver を使う前）、`driver.sweepTabs(keepIds)`（CDP `Target.getTargets` の page を、今のセッション表が持つ targetId 以外すべて閉じる。全部が孤児なら Chromium が最後のウィンドウで終了するので、1枚だけ `about:blank` にして残す）を呼ぶ。外部（chrome-ops）ドライバーは `sweepTabs` を持たず何もしない。サイドカーの SSRF iptables は変更しない。Google 自動再ログインの入口 `ensureGoogleLogin({ botId })` を持つ（「Google 自動再ログイン」）|
-| `browser-settings` | `GET/PATCH /api/settings/browser` および Bot 個別 `browser` 上書き設定 | 共通ブラウザ設定（既定 `builtin` × `owner`。保存済みの `shared` / `per_bot` は読み込み・保存時に `owner` へ正規化）と Bot 単位の上書きスキーマ・検証 |
+| `browser-gemini-tab` | 本体内のファサード `src/browser/gemini-tab.mjs`（HTTP/MCP ではなく同一プロセス呼び出し。呼び出し元は `gemini-web` だけ、`developerAccessAllowed === true` の時だけ登録）。`acquire({botId}) -> {tabId, cdp}`（botId 専用のスロット `gemini-<botId>`（席ごとの Xvfb + Chromium）に専用タブを 1 つ作る。冪等、死んだタブは作り直す。URL は `https://gemini.google.com/app` 固定で呼び出し側は渡せない）、`cdp: {send, onEvent, dispose}`（そのタブの targetId だけに限定。`Target.*` や他タブは拒否）、`release({botId})`、`requestOwnerLogin({botId}) -> {ok}`（ログイン・CAPTCHA 時にタブを `ownerBotId=null` のオーナーセッションとして `browser-live-ws` に出し、既存の `browser_session_opened` 通知を流す。呼ぶたびにオーナーセッションの `handoffReason` を更新して状態を配信し、`onHandoff`（`browser_handoff_to_owner` と同じ質問通知、`botId` は席の Bot）を鳴らす。同じタブへの2回目以降はセッションを増やさず、`browser_session_opened` も流さない） | ページ内容・cookie・スクリーンショットは返さない。**タブ表 `Map<botId,{targetId}>` と CDP 接続（`createCdpSidecarDriver` 再利用）は browser が持つ**。会話・turn の状態は gemini-web が持つ。Gemini タブはエンジンのセッション表（`engine.mjs` の sessions / allowedTargets）へ入れないため、`browser_navigate` 等は `BROWSER_SESSION_NOT_FOUND` になる（これは分離の保証ではない。`browser_open` の `profileMode: owner` で Bot が `owner` プロファイルの新しいセッションを開ける既存の境界は不変）。失敗：`GEMINI_TAB_UNAVAILABLE`（開発者環境以外、403）／`BROWSER_SIDECAR_INVALID`・`UNAVAILABLE`（サイドカー停止。ポート内で再試行しない）／`GEMINI_TAB_GONE`（呼び出し側が `acquire` し直す）。CDP 切断で保留中の呼び出しは拒否し、タブ表の項目を捨てて次の `acquire` で作り直す。アイドル停止：席の `acquire` / タブへの CDP 呼び出しが `idleMs`（既定 10 分、60 秒ごとの見回りで判定）なく、オーナーがそのタブでログイン操作中でもなければ、タブを閉じてから席のスロット（Xvfb + Chromium）を止める（プロファイルはディスクに残るので Google ログインは保たれ、次の `acquire` がスロットを起こし直す。停止中の `acquire` は停止の完了を待つ。起こし直したタブは `https://gemini.google.com/app` で始まるので、同じ会話へ戻すのは `gemini-web` が保存した URL へ移動して行う）。終了：`release`、席の削除（`seatExists(botId)` が偽になった席のタブを、次の `acquire` と約60秒ごとの見回りが閉じる。`release` を呼ぶ側は無いので、これが削除の経路）、オーナーがログイン用セッションを閉じた時（タブも閉じ、次の `acquire` が作り直す）、サイドカーの遊休回収。**漏れの止め方**：`acquire` が表の項目を捨てる時（死活確認の失敗・`BROWSER_CDP_TIMEOUT` を含む、またはサイドカー接続の差し替え）は、捨てる前にそのタブを閉じる（閉じずに作り直すと Chromium にタブが溜まる）。本体再起動で表は空になるが、サイドカーの Chromium はタブを持ち続ける。そのため、本体がサイドカーへ接続し直すたびに（`engine.mjs` の driver 生成時、他の誰も driver を使う前）、`driver.sweepTabs(keepIds)`（CDP `Target.getTargets` の page を、今のセッション表が持つ targetId 以外すべて閉じる。全部が孤児なら Chromium が最後のウィンドウで終了するので、1枚だけ `about:blank` にして残す）を呼ぶ。外部（chrome-ops）ドライバーは `sweepTabs` を持たず何もしない。サイドカーの SSRF iptables は変更しない。Google 自動再ログインの入口 `ensureGoogleLogin({ botId })` を持つ（「Google 自動再ログイン」）|
+| `browser-settings` | `GET/PATCH /api/settings/browser` および Bot 個別 `browser` 上書き設定 | 共通ブラウザ設定（既定 `builtin` × `per_bot`、`maxConcurrentSessions: 8`）と Bot 単位の上書き（`owner` / `shared` / `per_bot`）スキーマ・検証 |
 
-開発者専用の `Gemini` 席ハーネス（`developerAccessAllowed === true` 限定、担当：フリージア）が `owner` プロファイルの CDP 中継を使う設計と責任境界は [gemini-web/README.md](../gemini-web/README.md) を参照（サイドカーの `entrypoint.sh` SSRF 防御は変更しない）。
+開発者専用の `Gemini` 席ハーネス（`developerAccessAllowed === true` 限定、担当：フリージア）が席ごとの `gemini-<botId>` スロットの CDP 中継を使う設計と責任境界は [gemini-web/README.md](../gemini-web/README.md) を参照（サイドカーの `entrypoint.sh` SSRF 防御は変更しない）。
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
 
@@ -86,7 +86,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 
 ## Google 自動再ログイン（内部ポート `google-autologin`）
 
-`owner` プロファイルのセッションが切れた時、パスワード（と任意の TOTP）で `accounts.google.com` へ入り直す。**公開面ではない**。`browser-mcp`・HTTP API・`browser-live-ws` には出さない。
+`builtin` の各プロファイルスロット（`owner`・`shared`・`seat-<botId>`）で Google セッションが未ログインまたは切れた時、パスワード（と任意の TOTP）で `accounts.google.com` へ入り直す。**公開面ではない**。`browser-mcp`・HTTP API・`browser-live-ws` には出さない。
 
 | 部品 | 内容 |
 | --- | --- |
@@ -131,14 +131,21 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | gl-selection-fail | Autologin.Selection | wanted option absent, repeated, or 6 without totpCode | Stopped | abort: captcha_or_human_required or totp_required | gl-another-selection |
 | sc-ensure-launch | Sidecar.Absent | ensure for a profile slot (first start, or container recreated with Singleton* and DevToolsActivePort left in the persisted profile) | Running | none (stale SingletonLock, SingletonSocket, SingletonCookie and DevToolsActivePort removed before Chromium starts) | sc-ensure-launch |
 | sc-relay-refused | Sidecar.Absent | CDP relay for a slot that has no instance | Failed | error: upgrade refused, nothing started | sc-relay-refused |
+| sc-release-absent | Sidecar.Absent | release for a slot with no live instance | Stopped | stop: idempotent released false | sc-release-stop |
+| sc-release-stop | Sidecar.Running | release for an active non-owner slot | Stopped | stop: terminates the slot Chromium (SIGKILL after 5 s) and its Xvfb, answers only after Chromium exited, and a later ensure for that slot waits for it, so two Chromium never share a profile dir | sc-release-stop |
 | drv-sweep | Driver.Connecting | new driver after a Body restart or sidecar reconnect (Chromium kept the old tabs) | Ready | none (sweepTabs closes every page no live session owns, once, before first use) | drv-sweep |
 | drv-sweep-last-window | Driver.Connecting | every listed page is an orphan | Ready | limit: one page is navigated to about:blank and kept, because Chromium exits with its last window | drv-sweep-last-window |
 | drv-create-fail | Driver.Connecting | driver factory rejects (sidecar unreachable) | Failed | error: rejected, driver dropped from the table so the next call retries | drv-create-fail |
+| drv-slot-reclaim | Driver.Ready | last session of a non-owner builtin slot closes or expires while no open is in flight | Stopped | stop: evicts cached driver and releases sidecar profile process while owner stays resident | drv-slot-reclaim |
 | gt-acquire | GeminiTab.Absent | acquire for a Bot (developer environment) | GeminiTab.Held | none (idempotent per Bot; a dead tab is recreated) | gt-acquire |
 | gt-unavailable | GeminiTab.Absent | call outside a developer environment | Failed | error: GEMINI_TAB_UNAVAILABLE | gt-unavailable |
 | gt-dead-recreate | GeminiTab.Held | liveness probe fails or times out on acquire | GeminiTab.Absent | error: the dropped tab is closed first (no leak), then recreated | gt-dead-recreate |
 | gt-target-destroyed | GeminiTab.Held | target destroyed, or release | GeminiTab.Absent | stop: table entry dropped, release closes the tab | gt-target-destroyed |
-| gt-seat-gone | GeminiTab.Held | seat no longer exists (next acquire or the 60 s reconcile) | GeminiTab.Absent | stop: tab closed | gt-seat-gone |
+| gt-seat-gone | GeminiTab.Held | seat no longer exists (next acquire or the 60 s reconcile) | GeminiTab.Absent | stop: tab closed and the seat's gemini slot (Xvfb + Chromium) released | gt-seat-gone |
+| gt-release-slot | GeminiTab.Held | release for a Bot | GeminiTab.Absent | stop: tab closed, then only that seat's gemini slot released; the Owner login session closing never stops the slot | gt-seat-slot |
+| gt-idle-release | GeminiTab.Held | no acquire or CDP call through the tab handle for idleMs (default 10 min, checked by the 60 s reconcile) and no Owner login open in the tab | GeminiTab.Stopping | stop: tab closed first, then the seat's gemini slot (Xvfb + Chromium) released; the profile dir stays on disk so the Google login survives | gt-idle-release |
+| gt-idle-done | GeminiTab.Stopping | slot release finished (a failed release is ignored: the launcher kills Chromium after 5 s) | GeminiTab.Absent | stop: memory returned; the next acquire starts the slot again | gt-idle-release |
+| gt-idle-acquire | GeminiTab.Stopping | acquire while the stop is in flight | GeminiTab.Held | none (acquire waits for the stop, then creates the slot and tab again; never two Chromium on one profile dir) | gt-idle-acquire |
 | gt-owner-login | GeminiTab.Held | requestOwnerLogin (login or CAPTCHA) | GeminiTab.Held | none (one Owner session per tab; every call updates the handoff reason); closing the Owner session ends it as gt-target-destroyed | gt-owner-login |
 | ux-invalid | UxAudit.Requested | url, viewports or zoomPercent out of range | Failed | error: BROWSER_UX_AUDIT_INVALID / BROWSER_URL_INVALID (no tab) | ux-input |
 | ux-ssrf-refused | UxAudit.Requested | internal host, private IP or non-http(s) URL | Failed | error: BROWSER_SSRF_BLOCKED / BROWSER_URL_SCHEME_FORBIDDEN (refused before any tab) | ux-ssrf-refused |
@@ -150,7 +157,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | ux-total-timeout | UxAudit.Running | audit longer than 60 s (hung CDP call) | Failed | timeout: BROWSER_UX_AUDIT_TIMEOUT (tab closed) | ux-total-timeout |
 | ux-final-url-blocked | UxAudit.Running | redirect ended on an internal host | Failed | error: BROWSER_SSRF_BLOCKED (tab closed) | ux-ssrf-refused |
 | ux-secret-guard | UxAudit.Running | the tab is a secret-entry tab | Failed | abort: BROWSER_TARGET_SECRET_ENTRY (no measurement, no screenshot) | ux-secret-guard |
-| lp-attach | LivePane.Attached | first subscriber attaches to a session tab (the shared owner Chromium window also holds Gemini seat tabs) | LivePane.Foreground | none (Page.bringToFront, best effort) | lp-foreground |
+| lp-attach | LivePane.Attached | first subscriber attaches to a session tab (the shared owner Chromium window holds the Owner's own tabs) | LivePane.Foreground | none (Page.bringToFront, best effort) | lp-foreground |
 | lp-input | LivePane.Foreground | Owner mouse press, key, insertText or domInput on the session tab | LivePane.Foreground | none (tab brought to front first; a failing bringToFront never blocks the input) | lp-foreground |
 | lp-tab-switch | LivePane.Foreground | activateTab to another tab of the session | LivePane.Foreground | none (the new tab is brought to front) | lp-foreground |
 | lp-detach | LivePane.Foreground | last subscriber leaves, session closes or idle reaper fires | Stopped | stop: streams stopped, nothing left in front on purpose | lp-foreground |
@@ -173,7 +180,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 - **操作**（資格情報は最初に必要になった時に1回だけ取る）: `field` は入力して Enter（メール→パスワード→TOTP）。`chooser` は `data-identifier` の一覧を読み、Node 側で `username` と大小無視で比べて、その行をインデックスでクリックする（無ければ「別のアカウントを使用」を1回。それも無ければ `failed`）。`another` は「別の方法を試す」を1回だけクリックする（なお、これが無い `/challenge/*` は `captcha_or_human_required`）。`selection` はパスワード未入力なら `data-challengetype="1"`、入力済みなら `"6"`（認証アプリ。`totpCode` が無ければ `totp_required`）を選ぶ。無ければ `captcha_or_human_required`。
 - TOTP を求められ `totpCode` が無ければ `totp_required`。同じ欄・同じ選択がもう一度出た（誤入力）時は `failed`（2 回目は打たない）。
 
-**エンジンの自動起動**（`engine.mjs`）: `builtin` の `owner` セッションで、`handoffReason` が無く、タブが `https://accounts.google.com/` に開いた／遷移した時（`Target.targetInfoChanged`）、そのタブへ `ensureGoogleLogin` を1回だけ呼ぶ（待たずに、`secretTargets` の下で）。タブが accounts.google.com を離れるまで再発火しない（ループ・オーナーの手入力との競合を避ける）。失敗しても何も変えず、オーナーはライブ画面で続ける。
+**エンジンの自動起動**（`engine.mjs`）: `builtin` の全スロット（`owner`・`shared`・`seat-<botId>`）のセッションで、`handoffReason` が無く、タブが `https://accounts.google.com/` に開いた／遷移した時（`Target.targetInfoChanged`）、そのタブへ `ensureGoogleLogin` を1回だけ呼ぶ（待たずに、`secretTargets` の下で）。タブが accounts.google.com を離れるまで再発火しない（ループ・オーナーの手入力との競合を避ける）。失敗しても何も変えず、オーナーはライブ画面で続ける。
 
 守り（名前付きの保護：秘密の漏えい、誤った相手への入力）:
 - 打つ直前に毎回、トップフレームの `location.origin === 'https://accounts.google.com'` を、フォーカスと同じ `Runtime.evaluate` の中で確かめる（iframe・http・別オリジンは打たずに `failed`）。
@@ -197,7 +204,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 状態の遷移は、上の正本表の `UxAudit.*` の行。`src/browser/ux-audit.mjs`（測定。`pageAudit` はページ内で動く自己完結の関数）、`engine.uxAudit`（タブの確保と後始末）、`mcp.mjs`（入力スキーマと画像ブロック）。
 ## ライブ画面のタブを前面に出す（オーナー操作の引き継ぎ）
 
-`owner` プロファイルの Chromium は 1 つのウィンドウを全員で使う（Gemini 席のタブ・自動再ログインのタブ・Bot のセッションのタブ）。背景のタブは描画されず、Screencast のフレームも止まり、CDP の入力も無視される（Gemini 席側は入力の前に `Page.bringToFront` を呼ぶのはこのため）。以前の browser はセッションのタブを前面に出さなかったので、別のタブが前に出た後は、パネルの絵が固まり、クリックもキーも効かなかった（2026-12-18 Discord ログインの引き継ぎ）。
+`owner` プロファイルの Chromium は 1 つのウィンドウを全員で使う（オーナーのタブ・`owner` を選んだ Bot のセッションのタブ。Gemini 席は席ごとの `gemini-<botId>` スロットで、この窓を使わない）。背景のタブは描画されず、Screencast のフレームも止まり、CDP の入力も無視される（Gemini 席側は入力の前に `Page.bringToFront` を呼ぶのはこのため）。以前の browser はセッションのタブを前面に出さなかったので、別のタブが前に出た後は、パネルの絵が固まり、クリックもキーも効かなかった（2026-12-18 Discord ログインの引き継ぎ）。
 
 | 事象 | 動き |
 | --- | --- |
@@ -255,7 +262,7 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 
 | 接続 | 内容 |
 | --- | --- |
-| 本体 → サイドカー | `BELLTEAM_BROWSER_SIDECAR`（既定 unix ソケット `/run/bellteam-browser/sidecar.sock`、任意配布では `http://bellteam-browser:7788`）。`/v1/profiles/ensure`、`/healthz`、CDP の WebSocket 中継 `/v1/cdp/<slot>`（Host を loopback に直し、Origin は落とす） |
+| 本体 → サイドカー | `BELLTEAM_BROWSER_SIDECAR`（既定 unix ソケット `/run/bellteam-browser/sidecar.sock`、任意配布では `http://bellteam-browser:7788`）。`/v1/profiles/ensure`、`/v1/profiles/release`、`/healthz`、CDP の WebSocket 中継 `/v1/cdp/<slot>`（Host を loopback に直し、Origin は落とす） |
 | サイドカー → 外 | 起動時に `entrypoint.sh` が iptables の OUTPUT で 10/8・172.16/12・192.168/16・169.254/16・100.64/10・127/8（lo 以外）・0/8・multicast を拒否し、確認してから uid 1002・権限なしに落とす。失敗すれば終了する（規則なしで Chromium は起動しない） |
 | 配布 | `distribution/server/compose.browser-sidecar.yaml` を `COMPOSE_FILE` へ足す（既定オフ）。画像 `ghcr.io/kitepon/bellteam-browser` は `publish-browser-sidecar.yml`（main の手動実行）。本体のサービスへは環境変数1つだけで、保存先は足さない（更新側の保存先検査は `bellteam` サービスだけを読む）。プロファイルは専用 volume `browser-profiles` |
 
