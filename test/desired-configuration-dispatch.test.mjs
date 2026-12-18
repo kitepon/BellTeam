@@ -278,8 +278,12 @@ test('a Claude in-turn apply that Aiterm refuses while the turn runs is applied 
   f.bot.model = 'opus'
   f.refuseConfigure = 1
   const requestId = 'ab1c2d3e-4a5b-4c6d-8e7f-0123456789ab'
+  // The turn may end only after the transport has handled the refusal (its stderr line); a fixed sleep lost this race under host load.
+  const handled = Promise.withResolvers(), write = process.stderr.write
+  process.stderr.write = function (chunk, ...rest) { if (String(chunk).includes('not applied while a turn runs')) handled.resolve(); return write.call(this, chunk, ...rest) }
+  t.after(() => { process.stderr.write = write })
   const change = f.transport.reconfigure(old, f.bot, { requestId })
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await handled.promise
   assert.equal(f.calls.filter(c => c.name === 'agent_configure' && c.args.action === 'apply').length, 1, 'refused mid-turn')
   wait.resolve()
   await change
