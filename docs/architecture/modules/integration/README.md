@@ -230,7 +230,7 @@ Gemini Web drops MCP image blocks on the official connector, so a tool image the
 flowchart LR
   A[aggregator Bearer bridge, X-Bellteam-Seat] -- show_image images --> H[seat-mcp handle: bridge body cap 16 MiB]
   H -- seat resolved, never an argument --> T[mcp-tools runBellTeamTool: show_image]
-  T -- callShowImage: validate mime/base64, count and byte caps --> D[deliverMessage from scheduler, target = caller seat, images]
+  T -- callShowImage: validate mime/base64, count and byte caps --> D[tools.scheduledMessage: conversationAssembly.run kind scheduler, messenger.sendmessage from scheduler, target = caller seat, images]
   D -- conversation :: messages sendmessage --> Q[conversation queue] --> X[execution turn] --> P[seat-port data,mime] --> G[Gemini Web composer]
   T -- text result queued n, deliveryId --> A
 ```
@@ -240,9 +240,29 @@ flowchart LR
 | `show_image` | seat-mcp tool (`src/mcp-show-image.mjs`) | `images: [{data base64, mime png/jpeg/webp, label}]` -> `{queued: n, deliveryId}` | the conversation queue (existing); this tool keeps none | over cap (8 images, 4 MiB each, 9 MiB total) -> `IMAGE_LIMIT` naming the cap; bad mime/base64 -> `IMAGE_INVALID`; fork caller -> `SHOW_IMAGE_NOT_ALLOWED`; unknown seat -> the entrance's `BELLTEAM_SEAT_UNRESOLVED` before any tool runs; a delivery that fails after accept reaches the sender seat through the existing failure notice |
 | browser tools | seat-mcp tools of `browser/mcp.mjs` | the calling seat's own isolated tab set | browser module | browser errors pass through as tool errors |
 
+The follow-up runs in the scheduler actor scope (`tools.scheduledMessage`, built in `application-runtime.mjs`), never in the calling seat's bot scope: a bot actor may send only as itself (`CONVERSATION_SENDER_FORBIDDEN`, conversation-assembly captureReceipt), which is what failed on rabbit with a stub-only test. `test/mcp-show-image-conversation.test.mjs` pins both with the real assembly.
+
 States: none. `show_image` is one call to one delivery; a restart loses nothing it owns (the queue is durable in conversation). Self-exit: a refused call returns the error to the caller and queues nothing.
 
 Boundary: the body cap rises to 16 MiB only for the authenticated Bearer bridge (`grant.bridge`); loopback :4181, :4183 and `/api/seat-mcp` keep 4 MiB. The caps are constants in `mcp-show-image.mjs`, to be re-set after the Wave 2 acceptance measurement of attachments per message.
+
+## Seat tool-call counter port `callCount` (t1m, 2026-12-18)
+
+Gemini Web stops a turn at a tool-call cap (11 on 4-neon, 22 on 4-carbon) that is invisible in the page. The gemini-web driver (gemini-web README) reads `callCount(botId)` before a send and after the reply to learn whether the turn may have been capped.
+
+```mermaid
+flowchart LR
+  C[tools/call on seat-mcp handle] -- resolved Bot id, not fork, not owner --> K[calls map in createSeatMcp, +1 on arrival, failures included]
+  K -- seatMcp.callCount botId --> R[application-runtime: services.bindSeatMcpCallCount]
+  R -- late-bound closure --> S[application-services: createGeminiWebSeat callCount]
+  S --> D[gemini-web driver: count before send, after awaitReply]
+```
+
+| Port | Provider | User | Input -> output | State owner | Failure |
+|---|---|---|---|---|---|
+| `callCount(botId)` | integration / seat-mcp (Molly) | gemini-web driver (Freesia) | Bot id -> non-negative integer, monotonic | `createSeatMcp` memory, reset by a body restart | unknown seat -> 0; never throws |
+
+Counted: every non-fork, non-owner `tools/call` resolved to that Bot, on arrival. Not counted (a lower bound): aggregator calls that bypass seat-mcp (RepoPeek) and Google search calls; forks. A restart resets the count, so the consumer treats a lower value than before as a reset.
 
 ## 席のMCPのセッションと道具一覧の更新（C5）
 

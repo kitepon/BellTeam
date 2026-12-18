@@ -165,7 +165,7 @@ export async function callBellTeamTool({ internalUrl = '', ...context }) {
 }
 
 async function runBellTeamTool(context) {
-  const { name, arguments: args = {}, from, registry, botView = bot => bot, bugHubSecurity, messenger, store, rooms, memory, ownerProfile, userRules, deliverMessage, deliverForkInquiry, listQueued, restart, remove, configure, getModels } = context
+  const { name, arguments: args = {}, from, registry, botView = bot => bot, bugHubSecurity, messenger, store, rooms, memory, ownerProfile, userRules, scheduledMessage, deliverMessage, deliverForkInquiry, listQueued, restart, remove, configure, getModels } = context
   const tool = bellTeamTools.find(item => item.name === name)
   if (!tool) throw new Error(`TOOL_NOT_FOUND: ${name}`)
   assertKeys(args, Object.keys(tool.inputSchema.properties))
@@ -193,7 +193,7 @@ async function runBellTeamTool(context) {
     return authMediationToolHandlers[name]({ args, from, authExec: input => facade.exec(input), authDirectEntry: input => facade.directEntry(input) })
   }
   if (runningExclusionTools.some(tool => tool.name === name)) return callRunningExclusionTool({ name, args, from, registry, runningExclusions: context.runningExclusions?.() })
-  if (name === 'show_image') return callShowImage({ args, from, fork: context.fork, deliverMessage: deliverMessage ?? (value => messenger.sendmessage(value)) })
+  if (name === 'show_image') return callShowImage({ args, from, fork: context.fork, deliverMessage: scheduledMessage ?? (value => messenger.sendmessage(value)) })
   if (browserTools.some(tool => tool.name === name)) return callBrowserTool({ name, args, from, browser: typeof context.browser === 'function' ? context.browser() : context.browser })
   if (terminalTools.some(tool => tool.name === name)) return callTerminalTool({ name, args, terminals: context.terminals, terminalKeys: context.terminalKeys })
   if ([...memberReadTools, ...memberWriteTools].some(tool => tool.name === name))

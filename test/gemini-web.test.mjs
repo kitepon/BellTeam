@@ -754,6 +754,23 @@ for (const labels of [['許可しない', '今回のみ許可', '常に許可'],
     } finally { console.warn = warn }
   })
 }
+const capDriver = async (replies, usedPerRound) => {
+  const page = fakePage(replies); const dir = await mkdtemp(join(tmpdir(), 'gw-')); let n = 0, round = 0; const lines = []
+  const send = page.send; page.send = async (t, i) => { await send(t, i); n += usedPerRound[round++] ?? 0 } // the seat's calls land while the reply is generated
+  const driver = createFrozenDriver({ acquire: async () => page, store: createSessionStore(() => dir, () => localRun), hubFor: async () => ({}), callCount: () => n, log: (...a) => lines.push(a.join(' ')) })
+  return { page, driver, lines }
+}
+test('gw54: a round with >= 10 calls gets a same-chat follow-up until a round stays below it; the last substantive reply is delivered, one turn-end line is logged (gw54-cap-followup)', async () => {
+  const { page, driver, lines } = await capDriver(['cut at the cap', 'did more work', 'finished'], [11, 12, 0])
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'task' }), { state: 'done', text: 'did more work' })
+  assert.equal(page.sent.length, 3); assert.match(page.sent[1].text, /continue it from where you stopped/u); assert.match(page.sent[2].text, /continue it from where you stopped/u)
+  assert.equal(lines.length, 1); assert.deepEqual(JSON.parse(lines[0].split('turn end ')[1]), { botId: 'b', replyLen: 13, trimmedLen: 13, calls: 0, followUps: 2, consentPresses: 0 })
+})
+test('gw54: below the threshold, with the follow-up limit reached, or without callCount no follow-up is sent (gw54-cap-followup-end)', async () => {
+  const a = await capDriver(['plain'], [9]); assert.deepEqual(await a.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: 'plain' }); assert.equal(a.page.sent.length, 1)
+  const b = await capDriver(['1', '2', '3', '4', '5', '6'], [10, 10, 10, 10, 10]); assert.deepEqual(await b.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: '5' }); assert.equal(b.page.sent.length, 5) // 1 + 4 follow-ups
+  const page = fakePage(['x']); const { store } = await mk(page); assert.deepEqual(await createFrozenDriver({ acquire: async () => page, store, hubFor: async () => ({}) }).run({ botId: 'b', text: 't' }), { state: 'done', text: 'x' }); assert.equal(page.sent.length, 1)
+})
 test('gw48: send enters a generating thread: nothing is pasted while Stop is visible, the paste follows once it is idle (gw48-send-busy-entry)', async () => {
   const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
   const until = Date.now() + 60; state.cards = []; state.stopAt = t => t < until
