@@ -135,6 +135,8 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 
 ## Chromium サイドカー（任意の配布、モリー）
 
+**プロファイルのロックの回復**: プロファイル（`/srv/bellteam/state/browser-profiles/*`）はコンテナを作り直しても残るが、Docker のホスト名は変わる。前のコンテナのホスト名を指す `SingletonLock`・`SingletonSocket`・`SingletonCookie` が残ると、Chromium は起動してすぐ終了し、`CHROMIUM_PORT_DISCOVERY_FAILED`（配送では `BOT_DELIVERY_FAILED`）になる。`launcher.mjs` の `ensureProfileInstance` は、そのスロットを持つ生きたインスタンスが無い時だけ、`DevToolsActivePort` と合わせてこの3つを消してから Chromium を起動する（生きたインスタンスがあれば何も消さず、そのまま返す）。
+
 内蔵ブラウザの `builtin` は、別コンテナ `bellteam-browser`（Xvfb ＋ GUI Chromium）へ `POST /v1/profiles/ensure` して、そのプロファイルの CDP 入口を得る。入れない設置では `BROWSER_SIDECAR_UNAVAILABLE`（503）を返し、他の機能は変わらない。
 
 | 接続 | 内容 |
