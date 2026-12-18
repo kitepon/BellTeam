@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T07:44:58Z",
-  "expiresAt": "2026-12-25T07:44:58Z",
+  "publishedAt": "2026-12-18T08:09:48Z",
+  "expiresAt": "2026-12-25T08:09:48Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "fe6038c583626ebcb7b46776d49d2a5b4be469b0",
-      "versionId": "sha256:ef13623490ceaccfd813960a864db84cf99e430ef9e75421cc7a7b955d9a66df",
+      "sourceCommit": "d0fb2783c8117f7d1a79c6fac0fbc49a1a08bd6e",
+      "versionId": "sha256:998d87cddc99f9f6a1535b3081b4ff144a0041d1e52ef7db7cfa16328f602467",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ef13623490ceaccfd813960a864db84cf99e430ef9e75421cc7a7b955d9a66df"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:998d87cddc99f9f6a1535b3081b4ff144a0041d1e52ef7db7cfa16328f602467"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の送信が、処理中のスレッドや、許可後に再開した生成を、期限つきで待ち切ってから貼り付けるようにします。"
+        "Gemini Web の送信が、処理中のスレッドや、許可後に再開した生成を、期限つきで待ち切ってから貼り付けます。",
+        "返信が終わっても残る停止ボタンを押して解き、停止の合図で待ちをすぐ終えます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "fe6038c583626ebcb7b46776d49d2a5b4be469b0",
-      "versionId": "sha256:ef13623490ceaccfd813960a864db84cf99e430ef9e75421cc7a7b955d9a66df",
+      "sourceCommit": "d0fb2783c8117f7d1a79c6fac0fbc49a1a08bd6e",
+      "versionId": "sha256:998d87cddc99f9f6a1535b3081b4ff144a0041d1e52ef7db7cfa16328f602467",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ef13623490ceaccfd813960a864db84cf99e430ef9e75421cc7a7b955d9a66df"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:998d87cddc99f9f6a1535b3081b4ff144a0041d1e52ef7db7cfa16328f602467"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の送信が、処理中のスレッドや、許可後に再開した生成を、期限つきで待ち切ってから貼り付けるようにします。"
+        "Gemini Web の送信が、処理中のスレッドや、許可後に再開した生成を、期限つきで待ち切ってから貼り付けます。",
+        "返信が終わっても残る停止ボタンを押して解き、停止の合図で待ちをすぐ終えます。"
       ]
     },
     {
