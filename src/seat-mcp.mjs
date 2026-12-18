@@ -26,6 +26,8 @@ export const CALLER_ID_HEADER = 'X-Call-Bridge-Caller-Id'
 export const REMOTE_SEAT_MCP_PATH = '/api/seat-mcp'
 // The Owner's seat name on the Bearer bridge only (integration README C4b-owner); no other ingress passes the grant, so the name never resolves there.
 export const OWNER_SEAT = 'owner'
+// The Bearer bridge's body cap (the default is 4 MiB): show_image carries base64 images; the internal API's JSON cap is the same 16 MiB.
+export const BRIDGE_BODY_BYTES = 16 * 1024 * 1024
 
 // SM06: the tool list is frozen per process, so its digest changes only with a body restart (integration README C5).
 export const SEAT_TOOLS_DIGEST = createHash('sha256').update(JSON.stringify(bellTeamTools)).digest('hex')
@@ -161,7 +163,8 @@ export function createMcpBridgeServer({ tokenSha256, seatMcp }) {
       // 401, never 403 (see handle: Claude Code caches 403 as needs-auth).
       if (!token || !timingSafeEqual(createHash('sha256').update(token).digest(), want)) return reply(response, 401, { error: 'BRIDGE_UNAUTHORIZED' })
       delete request.headers.authorization
-      const grant = request.headers[SEAT_HEADER.toLowerCase()] === OWNER_SEAT ? { owner: true } : null
+      // bridge: the aggregator's authenticated calls may carry show_image payloads (Wave 2), so only this entrance takes the larger body.
+      const grant = request.headers[SEAT_HEADER.toLowerCase()] === OWNER_SEAT ? { owner: true } : { bridge: true }
       return await seatMcp()(request, response, url, null, grant)
     } catch (error) {
       if (!response.headersSent) reply(response, error?.status ?? 500, { error: error?.code ?? 'INTERNAL_ERROR' })
@@ -258,6 +261,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
   // fork: {botId} from a remote fork credential (SK03); otherwise the local registry is asked first (SK01).
   const handle = async (request, response, url, fork = null, grant = null) => {
     const owner = grant?.owner === true
+    const bodyLimit = grant?.bridge === true ? BRIDGE_BODY_BYTES : undefined
     if (url.pathname !== BELLTEAM_MCP_PATH && url.pathname !== CALL_BRIDGE_MCP_PATH) return reply(response, 404, { error: 'NOT_FOUND' })
     // The Owner seat exists only on the Bearer bridge's /mcp; any other path, or the bare header elsewhere, is never the Owner.
     if (owner && url.pathname !== BELLTEAM_MCP_PATH) return reply(response, 404, { error: 'NOT_FOUND' })
@@ -298,10 +302,10 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
       // SM03: unknown (body restarted, closed) or another seat's id -> 404; the client initializes again and re-lists.
       if (!session || session.seat !== seat) return reply(response, 404, { jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null })
       session.lastSeen = now()
-      return session.transport.handleRequest(request, response, request.method === 'POST' ? await readBody(request) : undefined)
+      return session.transport.handleRequest(request, response, request.method === 'POST' ? await readBody(request, bodyLimit) : undefined)
     }
     if (request.method !== 'POST') return reply(response, 405, { error: 'METHOD_NOT_ALLOWED' }, { allow: 'POST' })
-    const body = await readBody(request)
+    const body = await readBody(request, bodyLimit)
     const server = createServer({ from, fork, executionSource, owner })
     if (isInitializeRequest(body)) {
       // SM01: a session per initialize.
@@ -400,11 +404,11 @@ async function readBytes(request, maxBytes = 4 * 1024 * 1024) {
   return Buffer.concat(chunks)
 }
 
-async function readBody(request) {
+async function readBody(request, maxBytes) {
   // This low-level Server does not apply McpServer's maxToolInputElements.
   let elements = 0
   try {
-    return JSON.parse((await readBytes(request)).toString('utf8'), (key, value) => {
+    return JSON.parse((await readBytes(request, maxBytes)).toString('utf8'), (key, value) => {
       if (++elements > 10_000) throw Object.assign(new Error('REQUEST_TOO_LARGE'), { code: 'REQUEST_TOO_LARGE', status: 413 })
       return value
     })
