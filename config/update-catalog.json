@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T15:02:22Z",
-  "expiresAt": "2026-12-25T15:02:22Z",
+  "publishedAt": "2026-12-18T15:54:31Z",
+  "expiresAt": "2026-12-25T15:54:31Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "7a06118e0e01dfc6e14d24eff3ecd0a02de445f6",
-      "versionId": "sha256:5074b55faab0d1bf9b555b97b2c6b7d54517c968c9164b19500fa64ac4e66282",
+      "sourceCommit": "6f54055a8df89a569f11507a8e162b97ee1451bb",
+      "versionId": "sha256:51a4d1b85ced115584ec9c83a451afaa377eea8291b158924b73b5ef1f66be0f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5074b55faab0d1bf9b555b97b2c6b7d54517c968c9164b19500fa64ac4e66282"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:51a4d1b85ced115584ec9c83a451afaa377eea8291b158924b73b5ef1f66be0f"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,6 +722,7 @@
         "containerUpdate": 1
       },
       "changes": [
+        "内蔵ブラウザが、ループバックと内部の IPv6 宛てのページ通信を閉じます（SSRF 対策）。",
         "席の MCP に show_image を足し、画像を呼び出した席への次のメッセージに添付して届けます。",
         "内蔵ブラウザに browser_ux_audit を足し、ライブ画面が操作したタブを手前に出すようにします。",
         "Bot が自分の証跡フォルダを読み取り専用で読める道具を足します。",
@@ -730,15 +731,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "7a06118e0e01dfc6e14d24eff3ecd0a02de445f6",
-      "versionId": "sha256:5074b55faab0d1bf9b555b97b2c6b7d54517c968c9164b19500fa64ac4e66282",
+      "sourceCommit": "6f54055a8df89a569f11507a8e162b97ee1451bb",
+      "versionId": "sha256:51a4d1b85ced115584ec9c83a451afaa377eea8291b158924b73b5ef1f66be0f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5074b55faab0d1bf9b555b97b2c6b7d54517c968c9164b19500fa64ac4e66282"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:51a4d1b85ced115584ec9c83a451afaa377eea8291b158924b73b5ef1f66be0f"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -747,6 +748,7 @@
         "containerUpdate": 1
       },
       "changes": [
+        "内蔵ブラウザが、ループバックと内部の IPv6 宛てのページ通信を閉じます（SSRF 対策）。",
         "席の MCP に show_image を足し、画像を呼び出した席への次のメッセージに添付して届けます。",
         "内蔵ブラウザに browser_ux_audit を足し、ライブ画面が操作したタブを手前に出すようにします。",
         "Bot が自分の証跡フォルダを読み取り専用で読める道具を足します。",
