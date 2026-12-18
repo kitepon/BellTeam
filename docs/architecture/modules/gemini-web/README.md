@@ -238,6 +238,7 @@ stateDiagram-v2
 | gw-wait-busy-nonode | Waiting | 停止ボタンが見えていて、返信ノードがまだ 1 つも無い（長い思考・ツールの実行中） | Waiting | なし（上限の数え始めを今に戻す。終わらせるのは停止の信号か、生成が止まったあとの `noReplyMs`） | gw52-busy-no-node |
 | gw-wait-done | Waiting | 本文が空でなく、生成中でなく、`settleMs` 変わらない | Done | なし（本文を返す） | gw20-wait-done |
 | gw-pick-no-version | Opening | ピッカーの項目名に版番号が無い（本番 2026-12-19: `説明\nCarbon`・Auto は題が先）／席の設定が `4-carbon` | Opening | 名前は「最後の行が大文字始まりの 1 語」の項目だけをモデルとして読む（id は `carbon`）。席の id は先頭の `数字-` を外して比べるので `4-carbon` は Carbon に当たる。Task の切り替えが無いページは何もしない（gw60） | gw60-no-version |
+| gw-login-retry | AwaitingLogin | 自動ログインが使える席で、前回の試行から `retryAfterMs`（60 秒）が過ぎた（試行がまだ無い場合も） | Opening | `ready()` が `ready` を返し、次の配送が `run` に届いて自動ログインを再試行する（成功なら `loginDone` で解除、失敗ならまた待つ。60 秒の間は `login_required` のまま連打しない。gw61） | gw61-login-retry |
 | gw-wait-capped | Waiting | 返信が終わり、この往復で席が呼んだ道具が 10 回以上（`callCount`、下限値） | Sending | 同じチャットへ中立な続き文を 1 通送る（Gemini の 1 ターンの上限は画面に出ない。実測：4-neon で 11 回、4-carbon で 22 回） | gw54-cap-followup |
 | gw-wait-capped-end | Waiting | 続きの往復が 10 回未満、または `callCount` が無い（続きの回数に上限は無い） | Done | なし（続きが道具 0 回で「終わった」とだけ答えたときは、その前の中身のある返信を返す。ターンの終わりに `[gemini-web] turn end` を 1 行ログに出す） | gw54-cap-followup-end |
 | gw-tool-keepalive | Waiting | 旧方式（pseudoMcp）で、返信にあった道具呼び出しの実行中に 60 秒が経つ（道具が終わる、または停止の信号が立つまで） | Waiting | 60 秒ごとにタブへ `ping`（席のブラウザスロットは 10 分間 CDP 呼び出しが無いと止められるため）。道具が終わる・停止・失敗で止める | gw57-keepalive |

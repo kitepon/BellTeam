@@ -29,7 +29,8 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     for (const listener of listeners) listener({ botId, state: needed ? 'login_required' : 'ready' })
   }
   return {
-    ready: botId => (login.get(botId) ? { state: 'login_required', notice: NOTICE } : { state: 'ready', notice: null }),
+    // gw61: login_required refuses a delivery before run, and auto-login runs only inside run: once the no-hammering mark has expired the seat reports ready so the next delivery reaches run and retries (self-exit). The mark stays: inside retryAfterMs nothing is retried.
+    ready: botId => (login.get(botId) && !(ensureGoogleLogin && (triedAt.turn === null || now() - triedAt.turn >= retryAfterMs)) ? { state: 'login_required', notice: NOTICE } : { state: 'ready', notice: null }),
     watch(listener) { listeners.add(listener); return () => listeners.delete(listener) },
     // The page adapter calls this when it sees the Owner has logged in (tab URL left accounts.google.com).
     loginDone: botId => { clearTried(); set(botId, false) },
