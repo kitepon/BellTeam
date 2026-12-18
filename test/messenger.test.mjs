@@ -154,6 +154,7 @@ test('scheduler画像送信はstate/bots/schedulerを作らず宛先Bot配下に
   const record = JSON.parse((await readFile(join(root, 'logs/direct.jsonl'), 'utf8')).trim().split('\n')[0])
   assert.equal(record.image_assets[0].owner, 'bot-a')
   assert.ok((await readFile(join(root, 'bots/bot-a/messages/assets/delivery-sched-1-1.png'))).length)
+  assert.ok(await new MessageAssets({ root }).open(record.image_assets[0].owner, record.image_assets[0].file))
   await assert.rejects(readdir(join(root, 'bots/scheduler')), { code: 'ENOENT' })
 })
 
