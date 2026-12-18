@@ -34,6 +34,19 @@ test('grant: password-only item answers username and password and null totp; aud
   assert.doesNotMatch(JSON.stringify(t.lines), /SECRET|quolu@example/u)
 })
 
+test('totp: a native 1Password OTP field (otpauth URI, any label) works; unsupported URI is error', async () => {
+  const secret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', uri = `otpauth://totp/Google:q%40example.test?secret=${secret}&issuer=Google`
+  const run = async value => { const policy = { ...emptyPolicy(), vault: 'v', units: { [WHO]: { grants: [{ command: ITEM }] } } }, lines = [] // the item is a real 1Password shape: the OTP field has type OTP and a free label
+    const json = JSON.stringify({ fields: [...Object.entries(GOOD).map(([label, v]) => ({ label, value: v })), { label: '2FA', type: 'OTP', value }] })
+    const core = createAuthCore({ store: { read: async () => structuredClone(policy), write: async () => {} }, items: createItemCache({ runOp: async () => json }), audit: l => lines.push(l), roots: () => ({}), now: () => new Date(59_000) })
+    return { answer: await core.browserLogin({ item: ITEM, origin: ORIGIN }), lines } }
+  const ok = await run(uri)
+  assert.deepEqual(ok.answer, { ok: true, username: GOOD.username, password: GOOD.password, totpCode: '287082' })
+  assert.doesNotMatch(JSON.stringify(ok), new RegExp(secret, 'u')); assert.equal(ok.lines.at(-1).hasTotp, true)
+  assert.equal((await run(uri + '&digits=8')).answer.totpCode, '94287082') // RFC 6238 8-digit vector at T=59
+  assert.deepEqual((await run('otpauth://hotp/x?secret=' + secret)).answer, { ok: false, outcome: 'error' })
+})
+
 test('totp: the code is computed inside; totp_secret never leaves and is not in the audit', async () => {
   const secret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
   const t = setup({ item: { ...GOOD, totp_secret: secret }, now: new Date(59_000) })
