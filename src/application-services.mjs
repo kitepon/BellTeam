@@ -420,6 +420,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   // SM10: the seat MCP is created after the services; the runtime binds its seen read here.
   let seatMcpSeen = () => null
   const bindSeatMcpSeen = read => { seatMcpSeen = read }
+  // t1m: the seat MCP is built after the services; the gemini-web driver reads its per-seat tool-call count through this late-bound closure.
+  let seatMcpCallCount = () => 0
+  const bindSeatMcpCallCount = read => { seatMcpCallCount = read }
   const seatCredential = Object.freeze({
     async issue({ botId, sessionName, terminalId, kind = 'main' }) {
       if (!await seatCredentialMatches({ botId, sessionName, kind }, name => transport.forkSeat?.(name)))
@@ -452,7 +455,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     launchContext: botId => geminiLaunchText(bots)(botId),
     // The conversation store is built below; the closure reads it on the first new thread, long after that.
     summary: geminiSummary({ timeline: botId => conversationAssembly ? conversationAssembly.run({ kind: 'observer' }, () => (store.timelineView ?? store.timeline).call(store, botId)) : (store.timelineView ?? store.timeline).call(store, botId) }),
-    projectRoot: botId => join(root, 'bots', botId), internalPort, callBridgeEnabled: settings.configuration('callBridge').enabled === true })
+    projectRoot: botId => join(root, 'bots', botId), internalPort, callBridgeEnabled: settings.configuration('callBridge').enabled === true,
+    callCount: botId => seatMcpCallCount(botId) })
   models.attachGeminiWeb?.(() => geminiSeat()) // the catalog lists Gemini Web's live picker; MEMBER_HARNESSES (the developer gate) still decides whether it is served
   if (executionFactory) {
     const selection = adoptionFactory({ root }), selected = await selection.read()
@@ -786,7 +790,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     notifications, secretRequests, ownerQuestions, machineStream, bots, rooms,
     roomMessenger, messenger, store, transport, memory,
     ownerProfile, userRules, characterSheets, assets,
-    scheduler, processWaits, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller,
+    bindSeatMcpCallCount, scheduler, processWaits, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller,
     // Saved direct input drains after listen (Z-c). Starting before the hold release is safe and needs no bound:
     // executionReady is false while held, and the release's hold.watch → requestDrain drains it.
     lifecycle: { ...execution?.lifecycle,
