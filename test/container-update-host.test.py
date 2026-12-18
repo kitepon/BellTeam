@@ -377,6 +377,9 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         self.updater.command=command
         write(old);self.assertFalse(self.updater.sidecar_converged(self.current))   # older updater swapped the Body only
         write({k:pin[k] for k in ('image','mem_limit','shm_size')});self.assertTrue(self.updater.sidecar_converged(self.current))
+        # Centi dc656aef: Compose saves the limits as bytes, which must count as the pin's 16g/4gb
+        write({'image':pin['image'],'mem_limit':'17179869184','shm_size':'4294967296'});self.assertTrue(self.updater.sidecar_converged(self.current))
+        write({'image':pin['image'],'mem_limit':'17179869184','shm_size':'1073741824'});self.assertFalse(self.updater.sidecar_converged(self.current))
         write(None);self.assertTrue(self.updater.sidecar_converged(self.current))     # no sidecar installed
         write(old);cat[0]=None;self.assertTrue(self.updater.sidecar_converged(self.current))  # running Body ships no pin
         cat[0]=pin;(self.prefix/'installation/normal.json').write_text('x');self.assertTrue(self.updater.sidecar_converged(self.current))  # unreadable normal
