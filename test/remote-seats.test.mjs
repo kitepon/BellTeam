@@ -641,6 +641,26 @@ test('a443: after a timed-out launch, a second delivery to a live idle seat with
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
+test('a remote hibernated seat refused with AGENT_RESUME_SECRETS_REQUIRED wakes (wake_hibernated) even with a reachability notice held', async () => {
+  const { root, calls, transport, member, remote } = await transportFixture()
+  try {
+    transport.client.call = async (name, args, callOptions) => { calls.push({ name, args, options: callOptions }); return { content: [], structuredContent: {} } }
+    remote.seats.terminals.connection.observe = () => {}
+    remote.seats.launchFailed(member, code('UNREACHABLE'))
+    transport.observeForDispatch = async () => ({ exists: true, state: 'hibernated', pane_alive: false })
+    let sends = 0
+    transport.sendToSession = async () => { throw Object.assign(new Error('AGENT_RESUME_SECRETS_REQUIRED: login needed'), { code: 'AGENT_RESUME_SECRETS_REQUIRED', aitermResponseReturned: true }) }
+    transport.sendToWokenSession = async () => { sends++; return { structuredContent: { mode: 'agent_dispatch' } } }
+    let woken = 0
+    transport.wake = async () => { woken++; return 'bot-aaaa1111' }
+    calls.length = 0
+    await transport.dispatch(member, 'hello', [])
+    assert.equal(woken, 1, 'the hibernated seat is woken (agent_launch path)')
+    assert.equal(sends, 1)
+    assert.equal(calls.some(call => call.name === 'pty_close'), false, 'nothing is closed')
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
 test('a442b: a Claude launch asks for Code Mode; a too-old terminal or the confirm screen gets one launch without it, never a loop', async () => {
   for (const refusal of ['REMOTE_AITERM_TOO_OLD', 'AGENT_STARTUP_BLOCKED']) {
     const { root, calls, transport, member, remote } = await transportFixture()
