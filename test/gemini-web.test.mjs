@@ -594,10 +594,66 @@ test('gw21: an empty reply with no stop button is waited on until replyTimeoutMs
   await page.send('x')
   await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout/u.test(err.message) && !/empty after/u.test(err.message))
 })
-test('gw30: a reply still generating past replyTimeoutMs is waited on; the limit counts from the last busy moment', async () => {
-  const busy = { count: 1, text: 'part', busy: true, href: 'h' }
-  const page = awaitPage([...Array(60).fill(busy), { count: 1, text: 'part', busy: false, href: 'h' }], { replyTimeoutMs: 20, pollMs: 2 })
-  await page.send('x'); assert.equal(await page.awaitReply(), 'part')
+test('gw30/gw49: a reply still generating past replyTimeoutMs is waited on; the limit counts from the last progress (text or thoughts growing), not from a visible Stop', async () => {
+  const grow = i => ({ count: 1, text: 'part' + '.'.repeat(i), thoughts: i, busy: true, href: 'h' })
+  const page = awaitPage([...Array.from({ length: 60 }, (_, i) => grow(i)), { count: 1, text: 'part' + '.'.repeat(59), thoughts: 59, busy: false, href: 'h' }], { replyTimeoutMs: 20, pollMs: 2 })
+  await page.send('x'); assert.equal(await page.awaitReply(), 'part' + '.'.repeat(59))
+})
+test('gw49: send presses a ghost Stop on a finished reply once the page is quiet for settleMs, then pastes; a reply that is still changing is never pressed', async () => {
+  const warn = console.warn; console.warn = () => {}
+  try {
+    const a = consentPage(['許可しない', '今回のみ許可', '常に許可'], { settleMs: 20, replyTimeoutMs: 400 })
+    a.state.cards = []; a.state.ghostNode = true; a.state.stopAt = () => true
+    await a.page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_SELECTOR_BROKEN'))
+    assert.equal(a.state.clicks, 1); assert.equal(a.state.pasted, 1); assert.equal(a.state.pastedBusy, false)
+    const b = consentPage(['許可しない', '今回のみ許可', '常に許可'], { settleMs: 20, replyTimeoutMs: 400 })
+    const until = Date.now() + 100; b.state.cards = []; b.state.ghostNode = true; b.state.grow = true; b.state.stopAt = t => t < until
+    await b.page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_SELECTOR_BROKEN'))
+    assert.equal(b.state.clicks ?? 0, 0, 'a changing reply is not a ghost'); assert.equal(b.state.pasted, 1)
+  } finally { console.warn = warn }
+})
+test('gw49: a Stop button alone does not prove the send: the composer must have emptied', async () => {
+  const warn = console.warn; console.warn = () => {}
+  try {
+    const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
+    state.cards = []; state.keepText = true; state.stopAt = () => state.pasted > 0
+    await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /not submitted/u.test(err.message))
+  } finally { console.warn = warn }
+})
+test('gw49: driver.run passes its stop signal to the page and a GEMINI_WEB_STOPPED from a wait ends the turn as stopped', async () => {
+  const page = fakePage(['x'])
+  let got = null
+  page.useSignal = s => { got ??= s }
+  const { driver } = await mk(page)
+  page.awaitReply = async () => { await driver.stop('b'); throw Object.assign(new Error('GEMINI_WEB_STOPPED: stopped'), { code: 'GEMINI_WEB_STOPPED' }) }
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'hi' }), { state: 'stopped' })
+  assert.ok(got instanceof AbortSignal && got.aborted)
+})
+test('gw49: a Stop button on a frozen page (no progress) ends awaitReply at replyTimeoutMs; it never resets the limit by itself', async () => {
+  const page = awaitPage([{ count: 1, text: 'part', busy: true, href: 'h' }], { replyTimeoutMs: 40, pollMs: 2 })
+  await page.send('x'); await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout/u.test(err.message))
+})
+test('gw49: a finished reply with a ghost Stop settles: Stop is pressed once and the text is returned', async () => {
+  const seen = []
+  const page = awaitPage([{ count: 1, text: 'done text', busy: true, ghost: true, href: 'h' }], { replyTimeoutMs: 5_000 }, seen)
+  await page.send('x'); assert.equal(await page.awaitReply(), 'done text')
+  assert.equal(seen.filter(e => e.includes('?.click()') && e.includes('stop')).length, 1)
+})
+test('gw49: generation ended and no reply node ever appeared fails after noReplyMs, not replyTimeoutMs', async () => {
+  const page = awaitPage([{ count: 0, text: '', busy: true, href: 'h' }, { count: 0, text: '', busy: false, href: 'h' }], { replyTimeoutMs: 5_000, noReplyMs: 30, pollMs: 2 })
+  await page.send('x')
+  const t = Date.now(); await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /no reply after generation ended/u.test(err.message))
+  assert.ok(Date.now() - t < 1000)
+})
+test('gw49: the stop signal ends awaitReply at once with GEMINI_WEB_STOPPED, and the driver reports { state: stopped }', async () => {
+  const ac = new AbortController()
+  const page = awaitPage([{ count: 1, text: 'part', busy: true, thoughts: 1, href: 'h' }], { replyTimeoutMs: 600_000, pollMs: 50 })
+  page.useSignal(ac.signal)
+  await page.send('x'); setTimeout(() => ac.abort(), 30)
+  const t = Date.now(); await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_STOPPED')
+  assert.ok(Date.now() - t < 500)
+  await page.stop() // still works after the signal fired
+  page.useSignal(null)
 })
 test('gw30: a connector consent card ends the wait at once with GEMINI_WEB_CONNECTOR_CONSENT, never a hang; send clears the composer first', async () => {
   const seen = []
@@ -657,11 +713,13 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
   const mk = (text, i) => ({ innerText: text, disabled: false, i, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute: () => null, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect: () => ({ left: 100 * i, top: 10, width: 50, height: 20 }) })
   const buttons = () => [...state.cards.flat(), ...(state.late && !state.late.done && Date.now() >= state.late.at ? labels : [])].map(mk)
   const stopEl = { getBoundingClientRect: () => ({ width: 5, height: 5 }) }
-  const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { state.pasted++; state.pastedAt = Date.now(); state.pastedBusy = !!state.stopAt?.(Date.now()); return true } }
+  let grown = 0
+  const ghostNode = { get innerText() { return 'finished answer' + 'x'.repeat(state.grow ? grown++ : 0) }, setAttribute() {}, querySelectorAll: () => [{ textContent: 'thumb_up' }], querySelector: () => null, closest: () => null }
+  const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { state.pasted++; if (state.keepText) input.innerText = 'hello'; state.pastedAt = Date.now(); state.pastedBusy = !!state.stopAt?.(Date.now()); return true } }
   const node = { cloneNode: () => ({ querySelectorAll: () => [], innerText: 'the real reply' }), querySelectorAll: () => [], querySelector: () => null, closest: () => null }
   const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, getComputedStyle: () => ({ visibility: 'visible' }), document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '', appendChild() {} }, createElement: () => ({ style: {}, appendChild() {}, remove() {} }),
-    querySelectorAll: s => (s === SEL.stop ? (state.stopAt?.(Date.now()) ? [stopEl] : []) : s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s.includes('send-button') ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
-    querySelector: s => (s.includes('ql-editor') ? input : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
+    querySelectorAll: s => (s === SEL.reply && state.ghostNode ? [ghostNode] : s === SEL.stop ? (state.stopAt?.(Date.now()) ? [stopEl] : []) : s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s.includes('send-button') ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
+    querySelector: s => (s.includes('ql-editor') ? input : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => {
     if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
     return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }

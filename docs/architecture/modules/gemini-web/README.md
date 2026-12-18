@@ -174,15 +174,15 @@ stateDiagram-v2
   2. execution は N2 と同じく `BOT_AWAITING_USER`（reason `GEMINI_WEB_LOGIN`）で turn を永続レシートに残す。
   3. オーナーがログインすると、ドライバがタブの URL 変化を見て `watch` を `ready` で発火し、execution が既存の queue edge で turn を流し直す。待ち続ける期限は設けない。
 - **サイドカー・本体の再起動（ループ途中）**：タブ表は消えるが chat URL は `SessionStore` に残る。turn は execution の永続レシートが未完了のまま残るので、再起動後に流し直す。ドライバは `acquire` → chat URL を開き直し、同じ turn を再送する。`shortcut: 再起動前に実行済みのツール（sendmessage 等）は再実行され得る、実害が出たら tool call id の記録を足す`。
-- **停止ボタン（ループ途中）**：`stop` を受けたら Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中の SeatFs のコマンド（bash など）は seat-process の中止の合図で止める。実行中の MCP ツール呼び出しは完了を待つ。結果は返信せず Idle へ。
+- **停止ボタン（ループ途中、gw49）**：`stop` を受けたら、実行中の turn の停止の信号を立て（`open` / `configure` / `send` / `awaitReply` の待ちはすぐ `GEMINI_WEB_STOPPED` で終わり、`run` は `{ state: 'stopped' }` を返す）、Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中の SeatFs のコマンド（bash など）は seat-process の中止の合図で止める。実行中の MCP ツール呼び出しは完了を待つ。結果は返信せず Idle へ。
 - **新しいスレッドの引き継ぎ（どの入り口でも同じ）**：新しいチャットを始める 5 つの入り口（初回、保存した URL が空の `/app` に落ちた、`SessionStore` の使用量が上限を超えた・Gemini が長さを理由に応答を拒んだ Rollover、行頭の `/new`、`new_chat` ツール）は、すべて同じ最初のプロンプト（起動文脈（members の `launchContext`。短期記憶は空で渡す）+ Compact 目録 + `summary(botId)`）で始める。`/new` だけ要約を省く、といった差は付けない。`summary` はドライバに渡す関数で、いまは親が何も渡さないので空（Throughline への接続は別の設計。ここでは差し込み口を全入り口で揃えるだけ）。上限値は実装時に実測して決める。
 - **明示のリセット（`reset(botId)`）**：ドライバと `seat-port` が持つ、親だけが呼ぶ入口（`listModels` と同じく `exactPort` には載せず、execution は呼ばない）。`stop(botId)` で走っている turn を止め、その turn が終わるのを待ってから、`session.json` を `{ chatUrl: null, chars: 0, turns: 0 }` に戻す。次の turn は空のチャットを起動文脈 + `summary(botId)` で始める。`restart_session` の明示の再起動だけが使い、本体の再起動のあとの再開（保存した chat URL を開き直す）やモデルの変更には影響しない。
-- **送信の確認（`send`）**：送信が実際に Gemini へ届いたことを確かめる（gw10n：2 ターン目で `send()` が空の入力欄に対し 1.7 秒で `ok` を返し、新しい応答が始まらないまま待った。実機の警告行 `{count:3, baseline:3, busy:false}` が根拠）。(1) 貼り付け後に入力欄が空なら `execCommand('insertText')` で本文を入れ直す。(2) 送信したあと、入力欄が空になる（または停止ボタンが現れる）まで最大 5 秒待つ。どちらも起きなければ `GEMINI_WEB_SELECTOR_BROKEN: send not submitted {…}` で失敗し、空振りの待ちに入らない。
+- **送信の確認（`send`）**：送信が実際に Gemini へ届いたことを確かめる（gw10n：2 ターン目で `send()` が空の入力欄に対し 1.7 秒で `ok` を返し、新しい応答が始まらないまま待った。実機の警告行 `{count:3, baseline:3, busy:false}` が根拠）。(1) 貼り付け後に入力欄が空なら `execCommand('insertText')` で本文を入れ直す。(2) 送信したあと、入力欄が空になるまで最大 5 秒待つ（停止ボタンが見えるだけでは送信済みとしない：残った停止ボタンが、送れていない送信を成功に見せた、gw49）。空にならなければ `GEMINI_WEB_SELECTOR_BROKEN: send not submitted {…}` で失敗し、空振りの待ちに入らない。
 - **送信は入力欄の Enter で行う（実機の CDP プローブで確認済み、gw10p）**：2 ターン目の実機の記録（`probe-gemini-turn2.mjs`、sidecar ソケット経由）。貼り付けは入力欄に入り（`len: 31`、`hasFocus: true`）、見える有効な `Send message` ボタンも現れる（`disabled: false`、`topInsideSend: true`）。しかし、そのボタンへの本物の CDP マウス入力（`mouseMoved` + `mousePressed` + `mouseReleased`）でも送信されない（`len: 31`、`stop: false`）。一方、入力欄をクリックしてから CDP `Input.dispatchKeyEvent` の `keyDown`（`key`/`code: Enter`、`windowsVirtualKeyCode: 13`、`nativeVirtualKeyCode: 13`、`text: '\r'`）と `keyUp` を送ると、すぐ送信される（`len: 0`、`stop: true`）。gw10o が失敗したのは、`rawKeyDown` に `text: '\r'` と `nativeVirtualKeyCode` が無く、入力欄もクリックしていなかったため。`send()` は、`Page.bringToFront`、入力欄の中心のクリック、`keyDown` + `keyUp` の順で送るのを主経路にする（`src/browser/drivers.mjs` のキー入力と同じ形）。
-- **送信ボタンの押下は二番手**：主経路で入力欄が空にならず停止ボタンも出なければ、見えていて（幅・高さが正、`offsetParent` あり）有効な（`disabled` / `aria-disabled` / クラス名の `disabled` でない）`SEL.send` ボタンの中心を CDP のマウス入力（`mouseMoved` + `mousePressed` + `mouseReleased`）で押す。`Input.*` が使えない CDP ハンドルでは、ページ内の `click()` に戻す（`shortcut: Input.* の無いハンドルでは合成クリックで、効かない可能性がある。そのようなハンドルは今は無い`）。単一タブの CDP ハンドルは `Target.*` だけを拒否するので `Input.*` は通る（`src/browser/drivers.mjs` の `cdpForTarget`）。それでも送れなければ、失敗の前に `console.warn('gemini-web: send not submitted', {mouseErr, keyErr, prep, topEl, inputText, bodyTail})` を 1 回、切り詰めずに出し（`topEl` はボタン中心の `elementFromPoint` の `outerHTML` 先頭 160 字、`bodyTail` はページ本文の末尾 300 字）、`send not submitted {…}` で失敗する。
+- **送信ボタンの押下は二番手**：主経路で入力欄が空にならなければ、見えていて（幅・高さが正、`offsetParent` あり）有効な（`disabled` / `aria-disabled` / クラス名の `disabled` でない）`SEL.send` ボタンの中心を CDP のマウス入力（`mouseMoved` + `mousePressed` + `mouseReleased`）で押す。`Input.*` が使えない CDP ハンドルでは、ページ内の `click()` に戻す（`shortcut: Input.* の無いハンドルでは合成クリックで、効かない可能性がある。そのようなハンドルは今は無い`）。単一タブの CDP ハンドルは `Target.*` だけを拒否するので `Input.*` は通る（`src/browser/drivers.mjs` の `cdpForTarget`）。それでも送れなければ、失敗の前に `console.warn('gemini-web: send not submitted', {mouseErr, keyErr, prep, topEl, inputText, bodyTail})` を 1 回、切り詰めずに出し（`topEl` はボタン中心の `elementFromPoint` の `outerHTML` 先頭 160 字、`bodyTail` はページ本文の末尾 300 字）、`send not submitted {…}` で失敗する。
 - **新しい応答の見分け（E4）**：`send()` が、送信前にある応答ノードすべてに `data-bt-seen="1"` を付ける。`awaitReply()` は `:not([data-bt-seen])` の応答ノードだけを読む。ノード数の差（baseline）は使わない（描画の間引きでずれ、前のターンの応答を読むため）。未読のノードが現れたとき、または停止ボタンが現れた（生成が始まった）ときを、新しい応答が始まったと見る（実機でも、送信直後に `stop: true` になる）。新しい応答が見えないまま 60 秒たつと、`console.warn` で `{ count, busy, href, lastTextLen }` を 1 回出し、timeout のエラーにも同じ状態を入れる。
-- **確定の条件（E1・E3）**：確定するのは、未読の応答ノードの本文が `trim()` で空でなく、`settleMs` 変わらなかったときだけ。空の本文では確定しない（Task モードの途中経過は `.markdown` を使わないため、停止ボタンが一瞬消えると空文字を完了とみなしていた）。空の間は待ち続け、上限は `replyTimeoutMs` だけにする（gw30：コネクタの許可カード「…の使用を許可しますか？／今回のみ許可／常に許可」が出ると、人が押すまで生成中のままなので、`awaitReply` はすぐ `GEMINI_WEB_CONNECTOR_CONSENT` で失敗する（gw47：押せる `常に許可` / `Always allow` だけ自動で押す。下の表）。答えのない許可カードがページに残ったまま送らない（gw43、オーナー承認 2026-12-17 14:20 JST、案 b：チャットの自動切替は無し。自動の「常に許可」は gw47 で再採用した）：`send` は貼る前に、見えて有効な許可ボタン（`今回のみ許可` / `常に許可`）を探し、あれば、gw47 の表のとおり自動で許可してから送る（許可できなければカードの文言を付けて、何も送らずに `GEMINI_WEB_CONNECTOR_CONSENT` で失敗する）。カードが残ったスレッドへ送ると、Gemini は未解決の道具呼び出しのまま定型の断り文を返し、配達は「成功」に見えて何も実行されない（実機 2026-12-17：Enikk のチャット b4c8444b717a4018、`sendmessage` のカードが未回答のまま 2 回の催促に断り文）。カードはオーナーが押せば消えるので、その後の送信は通る（自己復帰）。gw40 の「履歴のカードに印を付けて無視する」は廃止した（印は返信ノードにだけ付ける）。`awaitReply` は、見えて有効な許可ボタンが出た時点で、gw47 の表のとおり自動で許可する（許可できなければ失敗する、gw30）。`send` は貼る前に入力欄を全選択削除し、失敗した送信の残りが次の本文に混ざらないようにする。その数え始めは最後に生成中だった時刻。生成中の間は打ち切らない。実機で busy:true のまま 10 分で打ち切ると、次の送信が停止ボタンに当たって送信ボタンを見失った）（gw21：遅いモデル 4-carbon は、停止ボタンが無いまま空の `.markdown` を出して処理する。30 秒の `emptyMs` で打ち切ると、健全な生成を失敗にした。ページ内にエラーを示す目印は見つかっていないので、早期失敗は置かない）。生成中の判定（`busy`）は、停止ボタンに加え `[aria-busy="true"]` も見る（実機の 4-carbon の生成中で確認）。`.processing-state-visible` は見ない：完了済みの返信ノードに付いたまま残り（実機の待機中のチャットで 10 個）、常に生成中と判定して返信が確定しなくなる（gw22）。
-- **生成中の判定は返信ノードに絞る（gw25）**：`busy` をページ全体で見ると、見えない停止ボタンや、無関係な `aria-busy="true"`（読み込み中の一覧など）が残っているだけで、完了した返信が確定せず 10 分待った（実機：返信は完了し `thumb_up` などが見えているのに `busy: true`）。`busy` は、(1) **見えている**停止ボタン（幅・高さが正で `visibility` が `hidden` でない）、または (2) 未読の返信ノード自身・その子孫・その祖先の `aria-busy="true"`、のどれかだけとする。さらに、未読の返信ノードの中に `thumb_up` ボタン（完了後にだけ出る操作列）があれば、その返信は完了とみなし、`aria-busy` は無視する（見えている停止ボタンだけは生成中のまま）。
+- **確定の条件（E1・E3）**：確定するのは、未読の応答ノードの本文が `trim()` で空でなく、`settleMs` 変わらなかったときだけ。空の本文では確定しない（Task モードの途中経過は `.markdown` を使わないため、停止ボタンが一瞬消えると空文字を完了とみなしていた）。空の間は待ち続け、上限は `replyTimeoutMs` だけにする（gw30：コネクタの許可カード「…の使用を許可しますか？／今回のみ許可／常に許可」が出ると、人が押すまで生成中のままなので、`awaitReply` はすぐ `GEMINI_WEB_CONNECTOR_CONSENT` で失敗する（gw47：押せる `常に許可` / `Always allow` だけ自動で押す。下の表）。答えのない許可カードがページに残ったまま送らない（gw43、オーナー承認 2026-12-17 14:20 JST、案 b：チャットの自動切替は無し。自動の「常に許可」は gw47 で再採用した）：`send` は貼る前に、見えて有効な許可ボタン（`今回のみ許可` / `常に許可`）を探し、あれば、gw47 の表のとおり自動で許可してから送る（許可できなければカードの文言を付けて、何も送らずに `GEMINI_WEB_CONNECTOR_CONSENT` で失敗する）。カードが残ったスレッドへ送ると、Gemini は未解決の道具呼び出しのまま定型の断り文を返し、配達は「成功」に見えて何も実行されない（実機 2026-12-17：Enikk のチャット b4c8444b717a4018、`sendmessage` のカードが未回答のまま 2 回の催促に断り文）。カードはオーナーが押せば消えるので、その後の送信は通る（自己復帰）。gw40 の「履歴のカードに印を付けて無視する」は廃止した（印は返信ノードにだけ付ける）。`awaitReply` は、見えて有効な許可ボタンが出た時点で、gw47 の表のとおり自動で許可する（許可できなければ失敗する、gw30）。`send` は貼る前に入力欄を全選択削除し、失敗した送信の残りが次の本文に混ざらないようにする。上限の数え始めは最後に進みがあった時刻（gw49：進み = 応答ノード数・返信の本文の長さ・`model-thoughts` の長さの変化、または自動許可の押下。停止ボタンが見えているだけでは数え直さない）。本物の長い思考は `model-thoughts` が増え続けるので打ち切られず、固まったページに残った停止ボタンは `replyTimeoutMs` で終わる。上限で打ち切ると次の送信が停止ボタンに当たって送信ボタンを見失うので、残った停止ボタンは下の表のとおり片付ける）（gw21：遅いモデル 4-carbon は、停止ボタンが無いまま空の `.markdown` を出して処理する。30 秒の `emptyMs` で打ち切ると、健全な生成を失敗にした。ページ内にエラーを示す目印は見つかっていないので、早期失敗は置かない）。生成中の判定（`busy`）は、停止ボタンに加え `[aria-busy="true"]` も見る（実機の 4-carbon の生成中で確認）。`.processing-state-visible` は見ない：完了済みの返信ノードに付いたまま残り（実機の待機中のチャットで 10 個）、常に生成中と判定して返信が確定しなくなる（gw22）。
+- **生成中の判定は返信ノードに絞る（gw25）**：`busy` をページ全体で見ると、見えない停止ボタンや、無関係な `aria-busy="true"`（読み込み中の一覧など）が残っているだけで、完了した返信が確定せず 10 分待った（実機：返信は完了し `thumb_up` などが見えているのに `busy: true`）。`busy` は、(1) **見えている**停止ボタン（幅・高さが正で `visibility` が `hidden` でない）、または (2) 未読の返信ノード自身・その子孫・その祖先の `aria-busy="true"`、のどれかだけとする。さらに、未読の返信ノードの中に `thumb_up` ボタン（完了後にだけ出る操作列）があれば、その返信は完了とみなし、`aria-busy` は無視する。このとき停止ボタンが見えたままなら残り物（ghost）で、本文が `settleMs` 変わらなければ `awaitReply` は停止ボタンを 1 回押して本文を返す（gw49、実機 2026-12-18：返信は完了し `thumb_up` あり・`aria-busy` なしなのに停止ボタンが 25 分残った）。
 - **待ちの途中のログアウト（E2）**：`awaitReply()` は、`accounts.google.com` への遷移に加え、ログイン切れの検知と同じ未ログイン判定（`/app` の Sign in）でも `''` を返し、ドライバが `awaiting_login` にする。gw10m の「古い応答ノードが描画から外れる」という仮説は、この診断の行（`count` が `baseline` のまま `busy: false`）で否定された。実際の原因は、送信されていなかったこと（gw10n、gw10p）。
 - **チャット URL の保存**：Gemini は送信後に SPA の `pushState` で `/app/<chatId>` へ移るので、応答完了のたびに `location.href` を読み直す。ルート `/app`（`<chatId>` なし）は空のチャットを開くだけなので保存せず `chatUrl: null` とし、次のターンは起動文脈（preamble）を付けて始める。
 - **保存したチャットを開く（`open(url)`）**：タブがすでに同じ `/app/<chatId>` にあり入力欄があるときは `Page.navigate` しない（再読込は描画中のチャットを空の `/app` に落とすことがある）。開いた結果の URL の `<chatId>` が保存した URL と同じときだけ「再開」とし、違う（空の `/app` に落ちた）ときは保存した `chatUrl` を捨てて新規扱いにするので、起動文脈（preamble）を付け直して送る。
@@ -199,21 +199,41 @@ stateDiagram-v2
 
 自動許可（gw47、オーナー承認 2026-12-18 15:25 JST `K-V8SEGH`：前回中止した「自動の常に許可」を再採用。Gemini Web は、ツールを「許可」にしてあっても確認カードを出す）：押すのは、見えて有効な `常に許可` / `Always allow` だけ。ボタンを `scrollIntoView` で画面内に入れ、`foreground` の中で CDP の実マウス（`isTrusted: true`）で押す。`今回のみ許可` / `Allow once` しか無いカードは押さない（自動許可の対象外）。押すたびに `[gemini-web] connector consent auto-allow` を 1 行出す。1 つの turn（`send` の開始から次の `send` まで）で押す回数は 10 回まで。同じカードが 2 回押しても残るなら失敗にする（無限に押さない）。
 
-| 場所の状態 | 事象 | 次の状態 |
+### 停止の信号と、消えない停止ボタン（gw49）
+
+実機（Eternity、2026-12-18 07:23Z〜07:49Z）：返信は終わっている（`thumb_up` あり、`aria-busy` なし）のに、Gemini が停止ボタンを画面に残した。`awaitReply` は停止ボタンが見えるたびに期限の基準時刻を戻していたため 26 分以上止まり、`driver.stop()` が停止ボタンを押して消えても、`awaitReply` は停止の信号を見ないので、空の本文を 10 分待ち続けた。
+
+- **停止の信号**：`driver.run()` は、ページに `useSignal(stop.abort.signal)` を渡す（終了時に `null` に戻す）。信号が立つと、`open` / `configure` / `send` / `awaitReply` の待ち（`sleep`・`until`・ページ内の評価）はすぐ `GEMINI_WEB_STOPPED` で終わり、`driver.run()` は `{ state: 'stopped' }` を返す。`stop()`（停止ボタンを押す）は信号が立ったあとも動く。
+- **進み具合**：`awaitReply` が期限の基準時刻を戻すのは、進みがあったときだけ。進み = 応答ノード数・返信の本文の長さ・`model-thoughts` の長さのどれかが変わったとき、または自動許可を押したとき。停止ボタンが見えているだけでは戻さない（DOM が固まったまま停止ボタンが残っても `replyTimeoutMs` で終わる）。
+- **残った停止ボタン（ghost）**：未読の返信が終わっている（`thumb_up` あり・`aria-busy` なし）のに停止ボタンが見えている状態。
+
+### 送信・待機・停止の状態遷移表（正本、gw46〜gw49）
+
+`send`（貼る前の待ちを含む）・`awaitReply`・停止を 1 つにまとめた表。上の文章は用語と根拠で、遷移はこの表だけが定める。
+
+| 状態 | 事象 | 次の状態 |
 |---|---|---|
-| `send`：貼る前、押せる `常に許可` / `Always allow` つきのカードあり | 送信 | 押す → カードが消えるのを待つ → 「許可後の待ち」（下）へ |
-| `send`：貼る前、スレッドが生成中（停止ボタンが見える） | 送信 | 何も貼らず待つ（停止ボタンが送信ボタンの場所を取るため、貼ると `GEMINI_WEB_SELECTOR_BROKEN`）。生成が終わったら貼る |
-| 許可後の待ち：許可の直後（停止ボタンがまだ描画されていない隙間） | ポーリング | 隙間を「空き」とみなさない：空きが `settleMs` 続くまで待つ |
-| 許可後の待ち：再開した生成が続いている | ポーリング | 待ち続ける（途中で打ち切らない）。生成中は空きの計時をやり直す |
-| 許可後の待ち：再開した生成の途中で次のカードが出た | ポーリング | 同じ自動許可（`allowConsent`、上限は turn あたり 10 回）で押し、空きの計時をやり直す |
-| 待ち全体（生成中の待ち・許可後の待ち）：`send` の開始から `replyTimeoutMs` を過ぎても空きにならない（停止ボタンが残り続ける、カードが次々出る） | ポーリング | 何も貼らず `GEMINI_WEB_SELECTOR_BROKEN`（「thread still busy」）で失敗する（自己復帰：停止ボタンが消えれば次の `send` は通る） |
-| 許可後の待ち：空きが `settleMs` 続いた | ポーリング | 応答ノードに印を付け直して、入力欄を確かめて貼って送る（その瞬間に生成が始まっていたら `GEMINI_WEB_SELECTOR_BROKEN`） |
-| `send`：カードが消えない（2 回押しても残る）、または押せるボタンが無い（`今回のみ許可` だけ）、または turn の上限 10 回 | 送信 | 何も貼らず `GEMINI_WEB_CONNECTOR_CONSENT`（カード文言つき） |
-| `send`：カードなし、または非表示・無効のみ | 送信 | 通常どおり貼って送る |
-| `awaitReply`：待機中、押せるカードが出た | ポーリング | 押す → 生成中の基準時刻（`busyAt`）を今に戻し、本当の返信を待ち続ける |
-| `awaitReply`：カードが消えない（2 回押しても残る）、押せるボタンが無い、または turn の上限 10 回 | ポーリング | `GEMINI_WEB_CONNECTOR_CONSENT`（押し続けない） |
-| `awaitReply`：待機中、カードなし | ポーリング | 従来どおり（確定・生成中・timeout） |
-| 失敗後（カードが残っている） | オーナーが押す | カードが消え、次の `send` が通る（自己復帰） |
+| `send` 貼る前 | 押せる `常に許可` / `Always allow` つきのカードがある | 押す（スクロール＋実マウス）→ 許可後の待ち |
+| `send` 貼る前 | 押せるボタンが無い（`今回のみ許可` だけ）／同じカードが 2 回押しても残る／turn の上限 10 回 | 何も貼らず `GEMINI_WEB_CONNECTOR_CONSENT` |
+| `send` 貼る前 | 返信が生成中（停止ボタンが見え、直前の返信の本文か思考が変わる） | 待つ（貼ると停止ボタンが送信ボタンの場所を取る） |
+| `send` 貼る前 | 停止ボタンが残っている（直前の返信が `thumb_up` あり・`aria-busy` なしで終わり、本文と思考が `settleMs` 変わらない）（ghost） | 停止ボタンを押す（最大 2 回）→ 空き |
+| 許可後の待ち | 許可の直後（停止ボタンがまだ描画されていない隙間） | 空きと見ない。空きが `settleMs` 続くまで待つ |
+| 許可後の待ち | 再開した生成の途中で次のカードが出た | 同じ自動許可で押し、空きの計時をやり直す |
+| `send` 貼る前の待ち | `send` の開始から `replyTimeoutMs` を過ぎても空きにならない | 何も貼らず `GEMINI_WEB_SELECTOR_BROKEN`（thread still busy） |
+| `send` 貼る前 | 空き（カードなし・停止ボタンなし）、許可後は空きが `settleMs` 続いた | 応答ノードに印を付け、入力欄を全選択削除して貼り、Enter で送る |
+| `send` 貼る直前 | その瞬間に生成が始まっていた | `GEMINI_WEB_SELECTOR_BROKEN`（何も送らない） |
+| `send` 送信後 | 入力欄が空になった | 送信済み（`awaitReply` へ） |
+| `send` 送信後 | 入力欄に本文が残る（停止ボタンの有無に関わらず） | ボタンで再試行 → それでも残れば `GEMINI_WEB_SELECTOR_BROKEN`（send not submitted） |
+| `awaitReply` 待機中 | 押せる `常に許可` / `Always allow` のカードが出た | 押す → 進みとして上限を数え直し、本当の返信を待ち続ける |
+| `awaitReply` 待機中 | カードが 2 回押しても残る／押せるボタンが無い／turn の上限 10 回 | `GEMINI_WEB_CONNECTOR_CONSENT` |
+| `awaitReply` 待機中 | 進みがあった（ノード数・本文の長さ・`model-thoughts` の長さの変化） | 上限の数え始めを今に戻す |
+| `awaitReply` 待機中 | 進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | `GEMINI_WEB_SELECTOR_BROKEN`（reply timeout） |
+| `awaitReply` 待機中 | 本文が空でなく、生成中でなく、`settleMs` 変わらない | 本文を返す |
+| `awaitReply` 待機中 | 返信は終わっている（`thumb_up` あり・`aria-busy` なし）が停止ボタンが残り、本文が `settleMs` 変わらない（ghost） | 停止ボタンを 1 回押して本文を返す |
+| `awaitReply` 待機中 | 生成を見たあと止まり、返信ノードが 1 つも無いまま `noReplyMs`（20 秒）経過 | `GEMINI_WEB_SELECTOR_BROKEN`（no reply after generation ended） |
+| `awaitReply` 待機中 | 未ログインの表示 | `''` を返し、ドライバが `awaiting_login` にする |
+| どの待ちでも | 停止の信号が立つ（`driver.stop`） | すぐ `GEMINI_WEB_STOPPED`（1 秒未満）→ `run` は `{ state: 'stopped' }`。停止ボタンを押す `page.stop()` は信号のあとも動く |
+| 失敗後（カードが残る） | オーナーが押す／再送 | 押せばカードが消えて次の `send` が通る（自己復帰）。再送はまた同じ表に従う |
 
 ## 5. 席から使えるツールと出どころ（G4）
 
