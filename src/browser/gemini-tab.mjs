@@ -1,4 +1,4 @@
-// browser-gemini-tab: one dedicated owner-profile tab per Gemini seat, driven by gemini-web through a tab-scoped CDP handle.
+// browser-gemini-tab: one dedicated tab per Gemini seat, each seat in its own sidecar slot (Xvfb + Chromium `gemini-<botId>`), driven by gemini-web through a tab-scoped CDP handle.
 // Tabs live only in this table, never in the engine's session map, so browser_navigate/snapshot/... answer BROWSER_SESSION_NOT_FOUND for them.
 import { browserError } from './settings.mjs'
 
@@ -7,6 +7,7 @@ export const GEMINI_URL = 'https://gemini.google.com/app'
 export function createGeminiTab({ browser, developerAccessAllowed, seatExists = () => true, reconcileMs = 60_000 }) {
   const tabs = new Map() // botId -> { targetId, driver, cdp, unwatch }
 
+  const slotFree = botId => browser.releaseGeminiSlot?.(botId)?.catch?.(() => {})
   const forget = botId => {
     const tab = tabs.get(botId)
     if (!tab) return
@@ -21,7 +22,7 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
     await tab.driver.closeTab(tab.targetId).catch(() => {})
   }
   // Seats deleted while their tab was open: nothing calls release for them.
-  const reconcile = async () => { for (const botId of [...tabs.keys()]) if (!seatExists(botId)) await discard(botId) }
+  const reconcile = async () => { for (const botId of [...tabs.keys()]) if (!seatExists(botId)) { await discard(botId); await slotFree(botId) } }
   let timer = null
   const check = botId => {
     if (developerAccessAllowed !== true) throw browserError('GEMINI_TAB_UNAVAILABLE', 403, 'Gemini Web seat tabs are available only in developer environments')
@@ -31,7 +32,7 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
   return {
     async acquire({ botId }) {
       check(botId)
-      const driver = await browser.ownerProfileDriver()
+      const driver = await browser.geminiProfileDriver(botId)
       timer ??= setInterval(() => { void reconcile().catch(() => {}) }, reconcileMs).unref()
       await reconcile()
       let tab = tabs.get(botId)
@@ -55,6 +56,7 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
     async release({ botId }) {
       check(botId)
       await discard(botId)
+      await slotFree(botId)
       return { ok: true }
     },
 

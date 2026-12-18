@@ -123,7 +123,7 @@ test('gemini-tab passes its own tab to the engine, and reports unavailable witho
   const cdp = {}
   const seen = []
   const driver = { createTab: async () => ({ targetId: 't1' }), cdpForTarget: async () => cdp, onTargetEvent: () => () => {}, closeTab: async () => {} }
-  const mk = ensure => createGeminiTab({ developerAccessAllowed: true, reconcileMs: 1e9, browser: { ownerProfileDriver: async () => driver, ensureGoogleLogin: ensure } })
+  const mk = ensure => createGeminiTab({ developerAccessAllowed: true, reconcileMs: 1e9, browser: { geminiProfileDriver: async () => driver, ensureGoogleLogin: ensure } })
   const tab = mk(async input => { seen.push(input); return { ok: true, reason: 'logged_in' } })
   await assert.rejects(tab.ensureGoogleLogin({ botId: 'bot-a' }), { code: 'GEMINI_TAB_GONE' })
   await tab.acquire({ botId: 'bot-a' })
