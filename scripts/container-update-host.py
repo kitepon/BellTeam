@@ -1111,6 +1111,38 @@ def body_preflight(updater, ref, normal, directory):
     return result['result']
 
 
+SIDECAR_SERVICE = 'bellteam-browser'
+SIDECAR_IMAGE = re.compile('ghcr\\.io/kitepon/bellteam-browser@sha256:[a-f0-9]{64}')
+SIDECAR_LIMIT = re.compile('[1-9][0-9]{0,5}(b|k|m|g)?b?')
+
+
+def sidecar_pin(updater, ref):
+    """The sidecar image and limits the target Body ships (t2s); None when the target predates the file."""
+    config = updater.config
+    try:
+        raw = updater.command([config['docker'], 'run', '--rm', '--pull', 'never', '--network', 'none', '--read-only', '--entrypoint', '/bin/cat',
+                               ref, '/app/scripts/browser-sidecar-service.json'], timeout=120)
+    except Exception:
+        return None  # an older Body has no file: the sidecar stays as installed
+    try: pin = decode(raw)
+    except Failure: raise Failure('HOST_UPDATE_SIDECAR_INVALID')
+    check(type(pin) is dict and exact(pin, 'schema,image,mem_limit,shm_size') and pin['schema'] == 'bellteam.browser-sidecar-service.v1'
+          and type(pin['image']) is str and SIDECAR_IMAGE.fullmatch(pin['image'])
+          and all(type(pin[key]) is str and SIDECAR_LIMIT.fullmatch(pin[key]) for key in ('mem_limit', 'shm_size')), 'HOST_UPDATE_SIDECAR_INVALID')
+    return pin
+
+
+def apply_sidecar(updater, ref, normal):
+    """Move the installed sidecar service with the Body swap; fails before any change (no half Body/sidecar pair)."""
+    service = normal['services'].get(SIDECAR_SERVICE)
+    if service is None: return
+    pin = sidecar_pin(updater, ref)
+    if pin is None: return
+    try: updater.command([updater.config['docker'], 'pull', pin['image']], timeout=900)
+    except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
+    service['image'], service['mem_limit'], service['shm_size'] = pin['image'], pin['mem_limit'], pin['shm_size']
+
+
 def execute_installer(updater, plan, directory):
     config = updater.config
     release = updater.code_root
@@ -1142,6 +1174,7 @@ def execute_installer(updater, plan, directory):
     atomic(inputs / 'previous-normal.json', previous_normal, CATALOG_LIMIT)
     atomic(inputs / 'previous-runtime.json', {'Id': plan['expected']['containerId'], 'Image': plan['expected']['imageId']})
     normal['services']['bellteam']['image'] = ref
+    apply_sidecar(updater, ref, normal)
     normal_file = inputs / 'input-normal.json'; atomic(normal_file, normal, CATALOG_LIMIT)
     env = {**updater.env, 'COMPOSE_FILE': str(normal_file), 'COMPOSE_PROJECT_NAME': config['projectName'],
            'COMPOSE_DISABLE_ENV_FILE': 'true', 'BELLTEAM_INSTALL_DIR': str(install_root), 'BELLTEAM_SERVER_IMAGE': ref,

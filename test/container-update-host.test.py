@@ -330,6 +330,45 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         self.assertFalse((install/'applied').exists());self.assertEqual(module.read_json(directory/'preflight.json',os.getuid())['result'],'fail')
         verdict='not json';second=self.prefix/'state/fixture-result-2';second.mkdir()
         self.assertEqual(module.execute_installer(self.updater,self.plan(),second)['verification'],'succeeded')
+    def sidecar_case(self,cat,pull_fails=False):
+        install=self.executor_fixture()
+        old={'image':'ghcr.io/kitepon/bellteam-browser@sha256:'+'1'*64,'mem_limit':'4g','shm_size':'1gb'}
+        module.atomic(self.prefix/'installation/normal.json',{'name':'bellteam','services':{'bellteam':{'image':self.current['imageId']},'bellteam-browser':dict(old)}})
+        base,pulled=self.updater.command,[]
+        def command(args,**options):
+            if '/bin/cat' in args:
+                if cat is None:raise subprocess.CalledProcessError(1,args)
+                return cat if isinstance(cat,bytes) else json.dumps(cat).encode()
+            if args[1]=='pull':
+                pulled.append(args[2])
+                if pull_fails and 'bellteam-browser' in args[2]:raise subprocess.CalledProcessError(1,args)
+            return base(args,**options)
+        self.updater.command=command
+        directory=self.prefix/'state/fixture-result';directory.mkdir()
+        return install,old,pulled,directory
+    def test_sidecar_moves_with_the_body_swap_and_stays_when_unavailable_or_invalid(self):
+        pin={'schema':'bellteam.browser-sidecar-service.v1','image':'ghcr.io/kitepon/bellteam-browser@sha256:'+'2'*64,'mem_limit':'16g','shm_size':'4gb'}
+        install,old,pulled,directory=self.sidecar_case(pin)
+        self.assertEqual(module.execute_installer(self.updater,self.plan(),directory)['verification'],'succeeded')
+        service=module.read_json(self.prefix/'installation/normal.json',os.getuid())['services']['bellteam-browser']
+        self.assertEqual(service,{'image':pin['image'],'mem_limit':'16g','shm_size':'4gb'});self.assertIn(pin['image'],pulled)
+        # the previous generation keeps the old sidecar for the recovery run
+        previous=module.read_json(next(install.glob('.bellteam-compose.*'))/'previous-normal.json',os.getuid())['services']['bellteam-browser']
+        self.assertEqual(previous,old)
+        for cat,pull_fails,code in [({**pin,'image':'ghcr.io/evil/x@sha256:'+'2'*64},False,'HOST_UPDATE_SIDECAR_INVALID'),(b'not json',False,'HOST_UPDATE_SIDECAR_INVALID'),
+                                    (pin,True,'HOST_UPDATE_SIDECAR_UNAVAILABLE')]:
+            self.setUp();install,old,pulled,directory=self.sidecar_case(cat,pull_fails)
+            with self.assertRaises(module.Failure) as raised:module.execute_installer(self.updater,self.plan(),directory)
+            self.assertEqual(raised.exception.code,code);self.assertFalse((install/'applied').exists())
+            self.assertEqual(module.read_json(self.prefix/'installation/normal.json',os.getuid())['services']['bellteam-browser'],old)
+        self.setUp();install,old,pulled,directory=self.sidecar_case(None)  # an older Body ships no file
+        self.assertEqual(module.execute_installer(self.updater,self.plan(),directory)['verification'],'succeeded')
+        self.assertEqual(module.read_json(self.prefix/'installation/normal.json',os.getuid())['services']['bellteam-browser'],old)
+    def test_shipped_sidecar_pin_matches_the_compose_limits(self):
+        pin=json.loads((Path(__file__).resolve().parent.parent/'scripts/browser-sidecar-service.json').read_text())
+        compose=(Path(__file__).resolve().parent.parent/'distribution/server/compose.browser-sidecar.yaml').read_text()
+        self.assertTrue(module.SIDECAR_IMAGE.fullmatch(pin['image']))
+        self.assertIn('mem_limit: '+pin['mem_limit']+' ',compose+' ');self.assertIn('shm_size: '+pin['shm_size']+'\n',compose)
     def test_body_change_during_preflight_applies_no_stale_plan(self):
         install=self.executor_fixture()
         module.atomic(self.prefix/'installation/normal.json',{'name':'bellteam','volumes':{'server-state':{'name':'bellteam-server-state'}},

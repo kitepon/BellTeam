@@ -46,6 +46,82 @@ workerは固定image/entry/元UUIDの別Docker containerとして起動し、res
 
 `execute_installer`は既code_root差し替えを使ってimage内の固定installerを実行し、追加serviceを含むnormalを保持する。旧Host側のcode_root/trust/root closureは既定のまま。新normalの保存と実source/image/healthy/storage本人性確認後だけcompleted、起動失敗/recover/cleanup分離は既実装を維持し追加戻し機能は作らない。
 
+## Browser sidecar moves with the Body swap (t2s, Molly 2026-12-18 JST)
+
+Why: `execute_installer` changed only `services.bellteam.image` of the frozen `installation/normal.json`; `services.bellteam-browser` (image digest and limits, frozen at install time) never moved, and the signed catalog has no sidecar row, so an installed host never got a sidecar security fix or the compose limits of a Body release. Constraint: no catalog schema change (every validator uses `exact()` field lists) and no hand edit of `normal.json`.
+
+Contract: the Body image carries `/app/scripts/browser-sidecar-service.json` = `{schema:"bellteam.browser-sidecar-service.v1", image:"ghcr.io/kitepon/bellteam-browser@sha256:<index>", mem_limit, shm_size}`. The Body image is selected by a signed catalog row (digest-pinned), so the pin inherits that trust.
+
+| state | event | next state |
+|---|---|---|
+| normal has no `bellteam-browser` service | swap | unchanged (sidecar not installed) |
+| target image has no `browser-sidecar-service.json` (older Body) | swap | sidecar unchanged |
+| `browser-sidecar-service.json` invalid (schema, image not `ghcr.io/kitepon/bellteam-browser@sha256:<64 hex>`, limits not `^[0-9]+(b\|k\|m\|g)b?# 公開箱の本体更新serviceと独立worker
+
+所有エピネル。公開受付/親ledger/DIは[integration](../integration/README.md)、正式target/catalogは[distribution](../distribution/update-catalog.md)、既Hostの同protocolは[container-update](container-update.md)。Rootの2026-11-04専用service裁定内のsource実装。本番導入/公開Docker製品受入は別結果へ結ぶ。
+
+```mermaid
+flowchart TD
+  Install[公開2file + 標準.env/Compose追加構成] --> Freeze[既installer / 全通常構成を固定]
+  Freeze --> Normal[bellteam + 既追加service / 保存先継続]
+  Freeze --> Module[既module-installer / Docker socket無し]
+  Freeze --> Model[別container-updater model / 同image固定]
+  Normal --> Socket[専用socket親volume RO / peer1001]
+  Socket --> Admission[container-updater / 閉NDJSON受付]
+  Model --> Admission
+  Admission --> Catalog[既公式catalog/verifier / 鮮度と失効]
+  Admission --> Ledger[専用root volume / 元UUID plan claim ACK result]
+  Admission --> Docker[専用serviceだけのDocker操作]
+  Docker --> Worker[同固定imageの別container / restart no / 一回claim]
+  Worker --> Installer[既execute_installer / 停止・保守・起動]
+  Installer --> Quiesce[stop直前: exact旧本体へ固定helperで一度quiesce / 300s期限]
+  Quiesce --> Stop[結果に関わらず同exact CIDをdocker stop --time 30]
+  Installer --> Verify[実CID/image/source/health・保存先照合]
+  Verify --> Ledger
+  Normal --> Get[同UUID GET / 再接続・再実行無し]
+  Get --> Admission
+  Worker --> Workspace[専用volumeをdaemonの実絶対pathにもmount]
+  Workspace --> Helpers[既保守/Cursor/metadata helper / 固定入口]
+```
+
+## 公開入力と権限
+
+既Owner認証済みGET/plan/start/get、元UUID、明示containerRestart確認、既NDJSONの64KiB/5秒/16接続を維持。任意shell/path/env/URL/image/Docker引数やDocker API proxyを公開しない。container targetは既正式catalogのOCI index/source/platform/containerUpdate1だけ。module catalog/planは専用module backendへ残す。
+
+`container-update-compose.mjs`はnormalのbellteam image ID/projectから別modelを作る。normalへ専用socket親をRO mountし、module socketを維持。専用serviceだけrootでDocker socketと専用root/socket volumeを持つ。任意利用者environment/mount/port/service/entryを転送せず、readonly image・cap drop ALL/CHOWN/DAC_OVERRIDE/FOWNER・no-new-privileges・固定resource上限・TCP公開無し。古い明示Host socket構成は既Hostを維持し、この別serviceを重複導入しない。
+
+Docker socket保持はHost相当の強い権限を持つ。閉RPCでその権限自体が弱くなるとは扱わない。本体/Bot/module-installerにはDocker socketを与えない。Docker公式CLIとCompose pluginを同imageへ収録するため、Hostへの追加package/systemd/daemon変更や手SSHは不要。本番でこの権限を新設する判断はRootが既Owner条件で行う。
+
+## 状態所有と起動
+
+専用root volume `<project>-container-updater` は凍結normal/config、公式catalog、plan/operation/claim/ACK、結果、作業用世代を持つ。socketは別volume `<project>-container-socket`。normal/config/logは秘密を含み得るためroot private fileのまま、公開DTOへ自由本文や環境値を投影しない。
+
+installerは本体とmodule backendの正常起動後、選択imageの`--configure`へ最終normalをstdinで渡す。実project/CID/image/source/healthy/mount bindingと、固定名local/no-options/Compose所属の専用volumeを照合してからconfig/normalを保存。受付はconfigを起動時に一度だけ読むため、専用serviceは同じimageでも`--force-recreate`で作り直してから起動/healthまで待ち（同image再実行の`.env`変更、例えば`BELLTEAM_UPDATE_CHANNEL`を受付へ反映。更新workerは別containerなので寿命は分かれたまま）、失敗は`CONTAINER_UPDATER_START_FAILED`で非0。本体の到達点と保存世代を保持する。
+
+workerは固定image/entry/元UUIDの別Docker containerとして起動し、restart no/自動除去を指定。保存intent後だけ一回起動、実container ID/image/StartedAt/固定project・UUID labelを記録し、排他claimと永続ACKの後だけaccepted。本体/受付の置換から寿命を分ける。新しい受付imageからも保存済みworkerの旧image/ID/出生を照合し、更新中workerを誤って消失扱いしない。terminal保存後のworkerはDockerが自己回収する。
+
+作業世代は専用volumeの`installation/work`。workerはそのvolumeを固定prefixに加えてDocker inspectの実Mountpointへもmountする。TMPDIR/保存世代をdaemonにも同じ絶対pathで見せ、container内だけの/tmpをHost bind元へ渡さない。data/home/runtime/private stateをworkerへ直接mountしない。runtime directory作成とpathのcanonical化は既固定Docker helperへ委ね、既全writer検査と保守lockをそのまま通す。workerの存在をwriter検査の例外にしない。
+
+`execute_installer`は既code_root差し替えを使ってimage内の固定installerを実行し、追加serviceを含むnormalを保持する。旧Host側のcode_root/trust/root closureは既定のまま。新normalの保存と実source/image/healthy/storage本人性確認後だけcompleted、起動失敗/recover/cleanup分離は既実装を維持し追加戻し機能は作らない。
+) | swap | job fails `HOST_UPDATE_SIDECAR_INVALID` before any change (no half Body/sidecar pair) |
+| valid, sidecar pull fails | swap | job fails `HOST_UPDATE_SIDECAR_UNAVAILABLE` before any change; retry from the update screen |
+| valid, pulled | swap | input normal gets `image`, `mem_limit`, `shm_size` of `bellteam-browser`; install.sh recreates the sidecar with the Body |
+| install or verification fails | recover | `previous-normal.json` (copied before the edit) restores the old sidecar image and limits with the old Body |
+| same pin as running | swap | no-op recreate (compose sees no change) |
+
+```mermaid
+flowchart LR
+  Row[signed catalog container row / digest] --> Ref[target Body image]
+  Ref -->|docker run cat| Pin[service.json: sidecar image + limits]
+  Pin --> Check{valid and pulled?}
+  Check -->|no| Fail[job fails before any change]
+  Check -->|yes| Normal[input-normal.json: bellteam image + bellteam-browser image/limits]
+  Prev[previous-normal.json: old pair, copied first] -.->|recover| Install
+  Normal --> Install[install.sh --no-pull]
+```
+
+Ports: entry `execute_installer(updater, plan, directory)` (runtime owner); input the target image file above; state owner `installation/normal.json` (written only from the saved generation after verification, as before); failure codes above. Release step (Molly): after publishing the sidecar image, update `scripts/browser-sidecar-service.json` in a normal main PR before the Body that carries it is built. The first Body with this file moves the sidecar only after the root updater code of that Body is installed (root code path), because the running updater is still the old code.
+
 ## 再接続・後続の公開installer
 
 `createUpdateClients()`とMolly親DIはcontainer専用socketと既module socketを分ける。専用mountが無い旧Hostのみ同clientへ戻り、専用service起動待ちや通信欠測で別backendへfallbackしない。保存UUIDのGETだけを再開し、worker不在/未受領/作用不明を推測で再起動しない。
