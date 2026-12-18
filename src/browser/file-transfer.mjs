@@ -1,5 +1,5 @@
 // Strict Bot-workspace file confinement for browser_upload and browser_download (zero host/other-Bot traversal).
-import { mkdir, open, realpath, stat } from 'node:fs/promises'
+import { lstat, mkdir, open, realpath, stat } from 'node:fs/promises'
 import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { browserError } from './settings.mjs'
 
@@ -14,7 +14,7 @@ export const MAX_DOWNLOAD_CHUNK_BYTES = 4 * 1024 * 1024
 const insideRoot = (rootReal, targetReal) =>
   targetReal === rootReal || targetReal.startsWith(rootReal.endsWith(sep) ? rootReal : rootReal + sep)
 
-export async function resolveBotWorkspaceRoot(bots, botId, { allowRemoteSeat = false } = {}) {
+export async function resolveBotWorkspaceRoot(bots, botId, { allowRemoteSeat = false, create = false } = {}) {
   if (typeof botId !== 'string' || !botId) {
     throw browserError('BROWSER_FILE_WORKSPACE_UNAVAILABLE', 400, 'Bot workspace is required for browser file transfer')
   }
@@ -26,7 +26,7 @@ export async function resolveBotWorkspaceRoot(bots, botId, { allowRemoteSeat = f
   if (bot.terminalId && !allowRemoteSeat) {
     throw browserError('BROWSER_REMOTE_SEAT_FILE_UNSUPPORTED', 501, 'Remote terminal seats cannot use server-local filePath; pass contentBase64 + fileName instead')
   }
-  if (bot.terminalId) {
+  if (bot.terminalId && create) { // only write paths create the remote seat's workspace; reads never touch the filesystem layout
     await mkdir(bot.project, { recursive: true, mode: 0o700 })
   }
   try {
@@ -101,7 +101,7 @@ export function sanitizeTransferFileName(rawName, fallback = 'download.bin') {
 }
 
 export async function allocateBotDownloadPath(bots, botId, { saveDir = 'work/downloads', fileName = 'download.bin' } = {}) {
-  const rootReal = await resolveBotWorkspaceRoot(bots, botId, { allowRemoteSeat: true })
+  const rootReal = await resolveBotWorkspaceRoot(bots, botId, { allowRemoteSeat: true, create: true })
   const isRemoteSeat = Boolean(bots?.get?.(botId)?.terminalId)
   const dirText = typeof saveDir === 'string' && saveDir.trim() ? saveDir.trim() : 'work/downloads'
   const dirCandidate = isAbsolute(dirText) ? resolve(dirText) : resolve(rootReal, dirText)
@@ -113,8 +113,11 @@ export async function allocateBotDownloadPath(bots, botId, { saveDir = 'work/dow
   let walk = rootReal
   for (const part of relParts) {
     walk = join(walk, part)
-    const existingReal = await realpath(walk).catch(() => null)
-    if (existingReal && !insideRoot(rootReal, existingReal)) {
+    const ls = await lstat(walk).catch(() => null)
+    if (!ls) break // first missing component: mkdir creates the rest as real directories
+    // A dangling symlink has no realpath, yet mkdir/open would follow it to its target: treat it as an escape.
+    const existingReal = ls.isSymbolicLink() ? await realpath(walk).catch(() => null) : walk
+    if (!existingReal || !insideRoot(rootReal, existingReal)) {
       throw browserError('BROWSER_FILE_PATH_FORBIDDEN', 403, 'Download saveDir symlink escapes your Bot workspace')
     }
   }
@@ -128,7 +131,7 @@ export async function allocateBotDownloadPath(bots, botId, { saveDir = 'work/dow
   const stem = ext ? safeName.slice(0, -ext.length) : safeName
   let destPath = join(dirReal, safeName)
   for (let n = 1; n < 1000; n++) {
-    const exists = await stat(destPath).then(() => true, () => false)
+    const exists = await lstat(destPath).then(() => true, () => false) // lstat: a dangling symlink counts as taken
     if (!exists) break
     destPath = join(dirReal, `${stem} (${n})${ext}`)
   }

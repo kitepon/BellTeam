@@ -128,7 +128,7 @@ export const bellTeamTools = Object.freeze([
 // These tools always do (AGENTS.md/CLAUDE.md rewrite, docs, previous-session.md, project create/remove);
 // the store writers only in scope personal. Everything else stays open to a fork.
 // use_secret runs a command in the Bot's project.
-const PROJECT_WRITERS = new Set(['use_secret', 'write_member_doc', 'update_self', 'update_bot', 'set_avatar', 'set_fast_mode', 'restart_session', 'create_bot', 'delete_bot'])
+const PROJECT_WRITERS = new Set(['use_secret', 'write_member_doc', 'update_self', 'update_bot', 'set_avatar', 'set_fast_mode', 'restart_session', 'create_bot', 'delete_bot', 'browser_download'])
 const PERSONAL_STORE_WRITERS = new Set(['remember', 'revise_memory', 'pin_memory', 'consolidate_growth', 'record_knowledge'])
 export const forkWritesProject = (name, args = {}) =>
   PROJECT_WRITERS.has(name) || (PERSONAL_STORE_WRITERS.has(name) && args?.scope !== 'shared')

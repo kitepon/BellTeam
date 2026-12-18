@@ -83,7 +83,7 @@ function sidecarTakeDownloadToFile(endpoint, slot, guid, destPath) {
         reject(browserError('BROWSER_DOWNLOAD_TRANSFER_FAILED', res.statusCode || 502, `Sidecar download transfer failed (${res.statusCode})`))
         return
       }
-      const out = createWriteStream(destPath, { mode: 0o600 })
+      const out = createWriteStream(destPath, { mode: 0o600, flags: 'wx' })
       pipeline(res, out).then(resolve, async err => {
         await rm(destPath, { force: true }).catch(() => {})
         reject(browserError('BROWSER_DOWNLOAD_TRANSFER_FAILED', 502, err.message || 'Failed writing downloaded file'))
@@ -93,6 +93,8 @@ function sidecarTakeDownloadToFile(endpoint, slot, guid, destPath) {
     req.end()
   })
 }
+
+const INPUT_AX_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'spinbutton'])
 
 export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdpTimeoutMs = 20_000 }) {
   const launched = await sidecarJsonRequest(sidecarEndpoint, 'POST', '/v1/profiles/ensure', { profileSlot })
@@ -144,7 +146,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
 
   const targetSessions = new Map() // targetId -> cdpSessionId
   const targetUidMaps = new Map() // targetId -> Map<uid, { backendNodeId?, centerX?, centerY?, index? }>
-  const downloads = new Map() // guid -> { guid, suggestedFilename, url, state, totalBytes, receivedBytes, updatedAt }
+  const downloads = new Map() // guid -> { guid, frameId, suggestedFilename, url, state, totalBytes, receivedBytes, updatedAt }; frameId attributes it to a tab (shared/owner slots hold several seats' tabs)
   const downloadWaiters = new Set()
   const isolatedContexts = new Map() // targetId -> browserContextId: tabs of a cookie-less context, disposed with the tab (browser_ux_audit)
   const domWatched = new Set() // targets with the watcher script installed
@@ -155,10 +157,11 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
 
   eventListeners.add(msg => {
     if (msg.method === 'Browser.downloadWillBegin' && msg.params?.guid) {
-      const { guid, suggestedFilename = 'download.bin', url = '' } = msg.params
+      const { guid, suggestedFilename = 'download.bin', url = '', frameId = null } = msg.params
       const prev = downloads.get(guid)
       downloads.set(guid, {
         guid,
+        frameId,
         suggestedFilename: suggestedFilename || prev?.suggestedFilename || 'download.bin',
         url,
         state: prev?.state ?? 'inProgress',
@@ -316,7 +319,15 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
         for (const cand of axCandidates.slice(0, limit * 2)) {
           const boxRes = await sendCdp('DOM.getBoxModel', { backendNodeId: cand.backendNodeId }, sid).catch(() => null)
           const box = boxFromQuad(boxRes?.model?.content)
-          enriched.push({ ...cand, visible: Boolean(box), box })
+          // The AX tree exposes no input type: ask the backing DOM node, and never let a password's value reach the snapshot (text falls back to value when unnamed).
+          let secret = false
+          if (INPUT_AX_ROLES.has(cand.role.toLowerCase())) {
+            const desc = await sendCdp('DOM.describeNode', { backendNodeId: cand.backendNodeId }, sid).catch(() => null)
+            const attrs = desc?.node?.attributes ?? []
+            secret = String(desc?.node?.nodeName ?? '').toLowerCase() === 'input'
+              && attrs.some((a, idx) => idx % 2 === 0 && a.toLowerCase() === 'type' && String(attrs[idx + 1] ?? '').toLowerCase() === 'password')
+          }
+          enriched.push({ ...(secret ? { ...cand, value: '', text: cand.name, type: 'password' } : cand), visible: Boolean(box), box })
         }
         const ordered = enriched.filter(e => e.visible).concat(enriched.filter(e => !e.visible)).slice(0, limit)
         const interactive = ordered.map((item, i) => {
@@ -635,21 +646,33 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
       }
     },
 
-    async downloadFile(targetId, { trigger = null, guid = null, allocateDest, timeoutMs = 60_000 }) {
+    async downloadFile(targetId, { trigger = null, guid = null, allocateDest, timeoutMs = 60_000, allowedTargets = [targetId] }) {
       await ensureAttached(targetId)
       const cap = Math.min(300_000, Math.max(500, Number(timeoutMs) || 60_000))
-      const knownCompletedBefore = new Set([...downloads.values()].filter(d => d.state === 'completed').map(d => d.guid))
+      // A download belongs to the caller only when its frame is a frame of one of the caller's own tabs (main frame id == targetId; subframes via the frame tree). Unattributed downloads are never takeable.
+      const ownFrames = new Set()
+      const refreshOwnFrames = async () => {
+        const walk = node => { if (node?.frame?.id) ownFrames.add(node.frame.id); for (const child of node?.childFrames ?? []) walk(child) }
+        for (const id of allowedTargets) {
+          ownFrames.add(id)
+          try { walk((await sendCdp('Page.getFrameTree', {}, await ensureAttached(id))).frameTree) } catch { /* tab gone: main frame id already counted */ }
+        }
+      }
+      const mine = () => [...downloads.values()].filter(d => d.frameId && ownFrames.has(d.frameId))
+      await refreshOwnFrames()
+      const knownCompletedBefore = new Set(mine().filter(d => d.state === 'completed').map(d => d.guid))
       if (trigger) await this.interact(targetId, { action: 'click', ...trigger })
 
       const deadline = Date.now() + cap
-      const pick = () => {
-        if (guid) return downloads.get(guid) ?? null
-        const items = [...downloads.values()]
+      const pick = async () => {
+        if (downloads.size) await refreshOwnFrames()
+        const items = mine()
+        if (guid) return items.find(d => d.guid === guid) ?? null
         if (trigger) return items.reverse().find(d => !knownCompletedBefore.has(d.guid)) ?? null
         return items.at(-1) ?? null
       }
 
-      let found = pick()
+      let found = await pick()
       while (!found || found.state === 'inProgress') {
         const remaining = deadline - Date.now()
         if (remaining <= 0) {
@@ -661,7 +684,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
           function wake() { clearTimeout(timer); downloadWaiters.delete(wake); resolveWait() }
           downloadWaiters.add(wake)
         })
-        found = pick()
+        found = await pick()
       }
       if (found.state !== 'completed') {
         throw browserError('BROWSER_DOWNLOAD_CANCELED', 409, `Browser download ${found.guid} ended in state: ${found.state}`)

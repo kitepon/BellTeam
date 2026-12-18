@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { chmodSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { createServer, request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -9,7 +9,7 @@ import test from 'node:test'
 import { parseKeyCombo } from '../src/browser/ax-snapshot.mjs'
 import { createCdpSidecarDriver } from '../src/browser/drivers.mjs'
 import { createBrowserService } from '../src/browser/engine.mjs'
-import { decodeInlineUploadPayload, MAX_INLINE_UPLOAD_BYTES } from '../src/browser/file-transfer.mjs'
+import { allocateBotDownloadPath, decodeInlineUploadPayload, MAX_INLINE_UPLOAD_BYTES, readBotDownloadChunk } from '../src/browser/file-transfer.mjs'
 import { callBrowserTool } from '../src/browser/mcp.mjs'
 import { acceptWebSocketUpgrade } from '../src/browser/ws-protocol.mjs'
 
@@ -49,7 +49,9 @@ test('AX-tree uid snapshot, focus emulation, hover, drag, controlled fill, stale
             nodes: [
               { backendDOMNodeId: 101, role: { value: 'button' }, name: { value: 'Generate video' }, properties: [] },
               { backendDOMNodeId: 102, role: { value: 'slider' }, name: { value: 'Duration' }, value: { value: '5' }, properties: [] },
-              { backendDOMNodeId: 103, role: { value: 'textbox' }, name: { value: 'Secret' }, value: { value: 'hunter2' }, properties: [{ name: 'inputType', value: { value: 'password' } }] },
+              { backendDOMNodeId: 103, role: { value: 'textbox' }, name: { value: 'Secret' }, value: { value: 'hunter2' }, properties: [] },
+              { backendDOMNodeId: 104, role: { value: 'textbox' }, name: { value: '' }, value: { value: 'unlabeled-secret' }, properties: [] },
+              { backendDOMNodeId: 105, role: { value: 'textbox' }, name: { value: '' }, value: { value: 'plain text' }, properties: [] },
             ],
           },
         })
@@ -60,6 +62,10 @@ test('AX-tree uid snapshot, focus emulation, hover, drag, controlled fill, stale
           : b === 102 ? [300, 400, 500, 400, 500, 420, 300, 420]
             : [10, 10, 90, 10, 90, 30, 10, 30]
         return conn.send({ id: msg.id, result: { model: { content: quad } } })
+      }
+      if (msg.method === 'DOM.describeNode') {
+        const pw = msg.params.backendNodeId === 103 || msg.params.backendNodeId === 104
+        return conn.send({ id: msg.id, result: { node: { nodeName: 'INPUT', attributes: ['id', 'x', 'TYPE', pw ? 'Password' : 'text'] } } })
       }
       if (msg.method === 'DOM.resolveNode') return conn.send({ id: msg.id, result: { object: { objectId: 'obj-102' } } })
       if (msg.method === 'Runtime.callFunctionOn') return conn.send({ id: msg.id, result: { result: { value: { ok: true, kind: 'input' } } } })
@@ -76,7 +82,7 @@ test('AX-tree uid snapshot, focus emulation, hover, drag, controlled fill, stale
   assert.ok(log.some(m => m.method === 'Emulation.setFocusEmulationEnabled' && m.params.enabled === true))
 
   const snap = await driver.snapshot('T1', { includeBoxes: true })
-  assert.equal(snap.interactive.length, 3)
+  assert.equal(snap.interactive.length, 5)
   assert.deepEqual(snap.interactive[0], {
     index: 0, uid: 'e1', tag: 'button', role: 'button', type: '', text: 'Generate video', id: '', name: '', visible: true,
     box: { x: 100, y: 200, width: 100, height: 40 },
@@ -84,6 +90,10 @@ test('AX-tree uid snapshot, focus emulation, hover, drag, controlled fill, stale
   // Password values in AX tree are redacted.
   assert.equal(snap.interactive[2].value, undefined)
   assert.equal(snap.interactive[2].text, 'Secret')
+  assert.equal(snap.interactive[3].value, undefined)
+  assert.equal(snap.interactive[3].text, '')
+  assert.ok(!JSON.stringify(snap).includes('secret'), 'no password value anywhere in the snapshot')
+  assert.equal(snap.interactive[4].text, 'plain text') // non-password unlabeled textbox keeps the value fallback
 
   await driver.interact('T1', { action: 'hover', uid: 'e1' })
   assert.deepEqual(log.filter(m => m.method === 'Input.dispatchMouseEvent').at(-1).params, { type: 'mouseMoved', x: 150, y: 220, button: 'none' })
@@ -159,12 +169,12 @@ server.on('upgrade', (req, socket, head) => {
         const guid = 'guid-' + Date.now()
         mkdirSync(process.env.DL_LAST_DIR, { recursive: true })
         writeFileSync(process.env.DL_LAST_DIR + '/' + guid, 'MP4_VIDEO_PAYLOAD')
-        ws.send(JSON.stringify({ method: 'Browser.downloadWillBegin', params: { guid, suggestedFilename: 'veo-clip.mp4', url: 'https://flow.google.com/v.mp4' } }))
+        ws.send(JSON.stringify({ method: 'Browser.downloadWillBegin', params: { guid, frameId: 'T1', suggestedFilename: 'veo-clip.mp4', url: 'https://flow.google.com/v.mp4' } }))
         ws.send(JSON.stringify({ method: 'Browser.downloadProgress', params: { guid, state: 'completed', totalBytes: 17, receivedBytes: 17 } }))
       }
       if (msg.params.y === 415) {
         const guid = 'missing-guid'
-        ws.send(JSON.stringify({ method: 'Browser.downloadWillBegin', params: { guid, suggestedFilename: 'broken.mp4', url: 'https://flow.google.com/b.mp4' } }))
+        ws.send(JSON.stringify({ method: 'Browser.downloadWillBegin', params: { guid, frameId: 'T1', suggestedFilename: 'broken.mp4', url: 'https://flow.google.com/b.mp4' } }))
         ws.send(JSON.stringify({ method: 'Browser.downloadProgress', params: { guid, state: 'completed', totalBytes: 5, receivedBytes: 5 } }))
       }
       return reply({})
@@ -290,4 +300,81 @@ test('up-inline-cap contentBase64 above what the 4 MiB seat-mcp body can carry i
   assert.equal(decodeInlineUploadPayload(ok, 'a.png').bytes, MAX_INLINE_UPLOAD_BYTES)
   assert.ok(ok.length + 1024 < 4 * 1024 * 1024, 'the largest accepted file still fits a 4 MiB request body with its JSON')
   assert.throws(() => decodeInlineUploadPayload(Buffer.alloc(MAX_INLINE_UPLOAD_BYTES + 1, 1).toString('base64'), 'a.png'), { code: 'BROWSER_FILE_TOO_LARGE' })
+})
+
+test('dl-own-tab-only downloads of another tab in the same slot are never taken, by guid, trigger or plain wait', async t => {
+  const conns = []
+  let nextTab = 1
+  const server = createServer((req, res) => {
+    req.resume()
+    req.on('end', () => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ wsEndpoint: 'ws://sidecar/v1/cdp/shared' })) })
+  })
+  server.on('upgrade', (req, socket, head) => {
+    const conn = acceptWebSocketUpgrade(req, socket, head)
+    conns.push(conn)
+    conn.on('message', raw => {
+      const msg = JSON.parse(raw)
+      if (msg.method === 'Target.createTarget') return conn.send({ id: msg.id, result: { targetId: 'T' + nextTab++ } })
+      if (msg.method === 'Target.attachToTarget') return conn.send({ id: msg.id, result: { sessionId: 'S-' + msg.params.targetId } })
+      if (msg.method === 'Page.getFrameTree') {
+        const tab = msg.sessionId.slice(2)
+        return conn.send({ id: msg.id, result: { frameTree: { frame: { id: tab }, childFrames: [{ frame: { id: tab + '-sub' } }] } } })
+      }
+      conn.send({ id: msg.id, result: {} })
+    })
+  })
+  await new Promise(r => server.listen(0, '127.0.0.1', r))
+  t.after(() => { server.closeAllConnections?.(); server.close() })
+  const driver = await createCdpSidecarDriver({ sidecarEndpoint: `http://127.0.0.1:${server.address().port}`, profileSlot: 'shared' })
+  t.after(() => driver.close())
+  await driver.createTab('https://example.com/a') // T1 (bot-a)
+  await driver.createTab('https://example.com/b') // T2 (bot-b)
+  const emit = (guid, frameId) => {
+    const params = frameId ? { guid, frameId, suggestedFilename: guid + '.bin', url: 'https://example.com/f' } : { guid, suggestedFilename: guid + '.bin', url: 'https://example.com/f' }
+    for (const c of conns) { c.send({ method: 'Browser.downloadWillBegin', params }); c.send({ method: 'Browser.downloadProgress', params: { guid, state: 'completed', totalBytes: 1, receivedBytes: 1 } }) }
+  }
+  const reached = new Error('allocateDest reached')
+  const allocateDest = async () => { throw reached }
+  emit('t1-main', 'T1'); emit('t1-sub', 'T1-sub'); emit('t2-main', 'T2'); emit('orphan', null)
+  await new Promise(r => setTimeout(r, 50))
+  const take = (targetId, extra) => driver.downloadFile(targetId, { allocateDest, timeoutMs: 600, allowedTargets: [targetId], ...extra })
+  // bot-b (T2) cannot take bot-a's downloads in any of the three pick modes, nor an unattributed one.
+  await assert.rejects(take('T2', { guid: 't1-main' }), { code: 'BROWSER_DOWNLOAD_TIMEOUT' })
+  await assert.rejects(take('T2', { guid: 't1-sub' }), { code: 'BROWSER_DOWNLOAD_TIMEOUT' })
+  await assert.rejects(take('T2', { guid: 'orphan' }), { code: 'BROWSER_DOWNLOAD_TIMEOUT' })
+  await assert.rejects(take('T1', { guid: 't2-main' }), { code: 'BROWSER_DOWNLOAD_TIMEOUT' })
+  // Plain wait: T1 only ever sees its own (main frame or subframe), never the newest one overall.
+  await assert.rejects(take('T1'), reached)
+  assert.equal((await take('T1', { guid: 't1-main' }).catch(e => e)), reached)
+  // Trigger mode: only a new download of the caller's own tab matches; another tab's new download never does.
+  const trigger = { x: 5, y: 5 }
+  const foreign = take('T2', { trigger })
+  setTimeout(() => emit('t1-late', 'T1'), 80)
+  await assert.rejects(foreign, { code: 'BROWSER_DOWNLOAD_TIMEOUT' })
+  const own = take('T1', { trigger, timeoutMs: 3000 })
+  setTimeout(() => emit('t1-new', 'T1'), 400)
+  await assert.rejects(own, reached)
+})
+
+test('dl-dangling-symlink saveDir and file name symlinks are never followed; reads never create the workspace', async t => {
+  const base = await mkdtemp(join(tmpdir(), 'bt-dl-sym-'))
+  t.after(() => rm(base, { recursive: true, force: true }))
+  const project = join(base, 'bots', 'bot-r')
+  const outside = join(base, 'outside')
+  await mkdir(join(project, 'work'), { recursive: true })
+  await symlink(join(outside, 'nowhere'), join(project, 'work', 'dangling')) // target missing
+  const bots = new Map([['bot-r', { id: 'bot-r', project, terminalId: 'fox-windows' }]])
+  bots.refresh = async () => {}
+  await assert.rejects(allocateBotDownloadPath(bots, 'bot-r', { saveDir: 'work/dangling/sub' }), { code: 'BROWSER_FILE_PATH_FORBIDDEN' })
+  await assert.rejects(readFile(join(outside, 'nowhere', 'sub')), { code: 'ENOENT' }) // mkdir did not create anything through the link
+  // A dangling symlink as the file itself counts as taken, so the download gets a fresh name.
+  await mkdir(join(project, 'work', 'downloads'), { recursive: true })
+  await symlink(join(outside, 'victim.bin'), join(project, 'work', 'downloads', 'a.bin'))
+  const alloc = await allocateBotDownloadPath(bots, 'bot-r', { fileName: 'a.bin' })
+  assert.equal(alloc.relativePath, 'work/downloads/a (1).bin')
+  // Reads do not create the remote seat's workspace.
+  const ghost = new Map([['bot-g', { id: 'bot-g', project: join(base, 'bots', 'bot-g'), terminalId: 'fox-windows' }]])
+  ghost.refresh = async () => {}
+  await assert.rejects(readBotDownloadChunk(ghost, 'bot-g', { relativePath: 'work/downloads/x.bin' }), { code: 'BROWSER_FILE_WORKSPACE_UNAVAILABLE' })
+  await assert.rejects(readdir(join(base, 'bots', 'bot-g')), { code: 'ENOENT' })
 })

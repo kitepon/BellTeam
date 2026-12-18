@@ -59,7 +59,7 @@ test('fork seat: lists every tool and refuses only project-folder writes (Owner 
   const call = (name, args) => fork.callTool({ name, arguments: args }).catch(error => ({ isError: true, content: [{ text: error.message }] }))
   for (const [name, args] of [['remember', { content: 'x' }], ['record_knowledge', { title: 't', content: 'c', scope: 'personal' }], ['write_member_doc', { path: 'docs/a.md', content: 'x' }],
     ['update_self', { model: 'm' }], ['update_bot', { botId: 'bot-b', model: 'm' }], ['set_avatar', { botId: 'bot-b', path: 'a.png' }], ['set_fast_mode', { enabled: false }],
-    ['restart_session', { botId: 'bot-b' }], ['create_bot', { name: 'n' }], ['delete_bot', { botId: 'bot-b' }]]) {
+    ['restart_session', { botId: 'bot-b' }], ['create_bot', { name: 'n' }], ['delete_bot', { botId: 'bot-b' }], ['browser_download', { sessionId: 's' }]]) {
     const refused = await call(name, args)
     assert.equal(refused.isError, true, name)
     assert.match(refused.content[0].text, new RegExp(`FORK_PROJECT_WRITE_REFUSED: ${name}`, 'u'))

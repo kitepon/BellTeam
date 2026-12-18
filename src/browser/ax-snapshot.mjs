@@ -57,6 +57,7 @@ export function extractAxInteractiveCandidates(nodes = []) {
       backendNodeId,
       role: role || 'generic',
       type: inputType,
+      name,
       text: name || value,
       value,
       disabled: props.get('disabled') === true,

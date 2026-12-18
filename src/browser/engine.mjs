@@ -633,6 +633,7 @@ export function createBrowserService({
         trigger: hasTrigger ? { uid, selector, text, x, y } : null,
         guid: typeof guid === 'string' && guid ? guid : null,
         timeoutMs,
+        allowedTargets: [...session.allowedTargets.keys()],
         allocateDest: suggested => allocateBotDownloadPath(bots, botId, { saveDir, fileName: fileName || suggested }),
       })
     },
