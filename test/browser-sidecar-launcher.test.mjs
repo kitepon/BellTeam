@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { chmodSync, lstatSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { createServer, request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -74,4 +74,24 @@ setInterval(() => {}, 1000)
   const re = await (await fetch(endpoint + '/v1/profiles/ensure', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profileSlot: 'shared' }) })).json()
   assert.equal(re.profileSlot, 'shared') // a slot can be ensured again right after its release (the old Chromium has exited by then)
   const back = await connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/shared'); back.close()
+})
+
+test('sc-stale-sweep files nobody took are removed from the sidecar tmp after the stale age, fresh ones stay', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'sidecar-sweep-'))
+  const uploads = join(dir, 'uploads'), downloads = join(dir, 'downloads')
+  mkdirSync(join(uploads, 'shared'), { recursive: true }); mkdirSync(join(downloads, 'owner'), { recursive: true })
+  const stale = join(downloads, 'owner', 'guid-old'), fresh = join(uploads, 'shared', 'fresh')
+  writeFileSync(stale, 'x'); writeFileSync(join(uploads, 'shared', 'old-up'), 'x')
+  const old = new Date(Date.now() - 60_000)
+  utimesSync(stale, old, old); utimesSync(join(uploads, 'shared', 'old-up'), old, old)
+  const launcher = spawn(process.execPath, [join(root, 'distribution/browser-sidecar/launcher.mjs')], { stdio: 'ignore', env: {
+    PATH: process.env.PATH, BELLTEAM_BROWSER_PROFILES: join(dir, 'profiles'), BELLTEAM_BROWSER_SOCKET: join(dir, 'run/sidecar.sock'),
+    BELLTEAM_BROWSER_UPLOADS: uploads, BELLTEAM_BROWSER_DOWNLOADS: downloads, BELLTEAM_BROWSER_STALE_FILE_MS: '2000' } })
+  t.after(() => launcher.kill('SIGKILL'))
+  await new Promise(r => setTimeout(r, 400))
+  writeFileSync(fresh, 'x') // after the first sweep tick: young, must stay
+  for (let i = 0; i < 40 && (existsSync(stale) || existsSync(join(uploads, 'shared', 'old-up'))); i++) await new Promise(r => setTimeout(r, 100))
+  assert.equal(existsSync(stale), false)
+  assert.equal(existsSync(join(uploads, 'shared', 'old-up')), false)
+  assert.equal(existsSync(fresh), true)
 })

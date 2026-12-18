@@ -73,11 +73,11 @@ export const browserTools = Object.freeze([
   },
   {
     name: 'browser_upload',
-    description: '自分の Bot ワークスペース内のファイル（filePath、最大 64 MiB）またはインライン Base64 データ（contentBase64 + fileName、fox 等のリモート端末席対応・最大 16 MiB）をブラウザの <input type="file"> またはファイル選択ダイアログを開くボタン（uid / selector / text）へアップロードする。',
+    description: '自分の Bot ワークスペース内のファイル（filePath、最大 64 MiB）またはインライン Base64 データ（contentBase64 + fileName、fox 等のリモート端末席対応・最大約 3 MiB: seat-mcp の本文上限 4 MiB が Base64 で 4/3 になるため。これ以上は本体サーバー上の席の filePath を使う）をブラウザの <input type="file"> またはファイル選択ダイアログを開くボタン（uid / selector / text）へアップロードする。',
     inputSchema: objectSchema({
       sessionId: { type: 'string', minLength: 1 },
       filePath: { type: 'string', minLength: 1, description: 'サーバー上の自席ワークスペース内の相対/絶対パス（リモート端末席は contentBase64 を使う）' },
-      contentBase64: { type: 'string', minLength: 1, description: 'リモート端末席などから直接送る場合の Base64 エンコード内容（最大 16 MiB）' },
+      contentBase64: { type: 'string', minLength: 1, description: 'リモート端末席などから直接送る場合の Base64 エンコード内容（デコード後 約 3 MiB まで。seat-mcp の本文上限 4 MiB による）' },
       fileName: { type: 'string', minLength: 1, description: 'contentBase64 利用時のファイル名（例: "frame.png"）' },
       uid: { type: 'string', description: 'input[type=file] またはアップロードボタンの uid' },
       selector: { type: 'string' },

@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { createReadStream, createWriteStream } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 import { connect as netConnect } from 'node:net'
-import { chmod, mkdir, readFile, rm, stat } from 'node:fs/promises'
+import { chmod, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 
 const PROFILES_ROOT = process.env.BELLTEAM_BROWSER_PROFILES ?? '/srv/bellteam/state/browser-profiles'
@@ -274,6 +274,21 @@ const onUpgrade = (req, socket, head) => {
   socket.once('error', () => upstream.destroy())
   socket.once('close', () => upstream.destroy())
 }
+// Named protection: files nobody took (a download the page started on its own, an upload whose Body died) sit on the 1 GiB /tmp tmpfs, which is memory; the owner slot is never released, so sweep by age.
+const STALE_FILE_MS = Number(process.env.BELLTEAM_BROWSER_STALE_FILE_MS ?? 15 * 60_000)
+const sweepStaleFiles = async () => {
+  const cutoff = Date.now() - STALE_FILE_MS
+  for (const root of [UPLOADS_ROOT, DOWNLOADS_ROOT]) {
+    for (const slot of await readdir(root).catch(() => [])) {
+      for (const name of await readdir(join(root, slot)).catch(() => [])) {
+        const file = join(root, slot, name)
+        const st = await stat(file).catch(() => null)
+        if (st?.isFile() && st.mtimeMs < cutoff) await rm(file, { force: true }).catch(() => {})
+      }
+    }
+  }
+}
+setInterval(() => { void sweepStaleFiles() }, Math.min(60_000, Math.max(100, STALE_FILE_MS / 2))).unref()
 const serve = () => createServer(onRequest).on('upgrade', onUpgrade)
 
 // The parent runs as another user in another container and has no shared group, so the socket must be connectable by it.

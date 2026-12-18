@@ -131,6 +131,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | gl-selection-fail | Autologin.Selection | wanted option absent, repeated, or 6 without totpCode | Stopped | abort: captcha_or_human_required or totp_required | gl-another-selection |
 | sc-ensure-launch | Sidecar.Absent | ensure for a profile slot (first start, or container recreated with Singleton* and DevToolsActivePort left in the persisted profile) | Running | none (stale SingletonLock, SingletonSocket, SingletonCookie and DevToolsActivePort removed before Chromium starts) | sc-ensure-launch |
 | sc-relay-refused | Sidecar.Absent | CDP relay for a slot that has no instance | Failed | error: upgrade refused, nothing started | sc-relay-refused |
+| sc-stale-sweep | Sidecar.Running | a staged upload or an untaken download older than 15 min sits in the sidecar /tmp tmpfs (memory) | Sidecar.Running | stop: the file is removed by the sweep (every 60 s), the slot keeps running | sc-stale-sweep |
 | sc-release-absent | Sidecar.Absent | release for a slot with no live instance | Stopped | stop: idempotent released false | sc-release-stop |
 | sc-release-stop | Sidecar.Running | release for an active non-owner slot | Stopped | stop: terminates the slot Chromium (SIGKILL after 5 s) and its Xvfb, answers only after Chromium exited, and a later ensure for that slot waits for it, so two Chromium never share a profile dir | sc-release-stop |
 | drv-sweep | Driver.Connecting | new driver after a Body restart or sidecar reconnect (Chromium kept the old tabs) | Ready | none (sweepTabs closes every page no live session owns, once, before first use) | drv-sweep |
@@ -168,7 +169,8 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | eg-container-stop | Egress.Guarded | container stops or restarts | Stopped | stop: nothing is persisted, the next entrypoint run rebuilds the rules | eg-rules |
 | eg-cdp-link | Egress.Guarded | launcher opens its CDP link to Chromium | Egress.Guarded | none (source 127.0.0.2 -> 127.0.0.1 is the one loopback flow of uid 1002) | eg-cdp-source |
 | up-path-forbidden | Upload.Requested | file path outside Bot workspace, symlink escape, or remote seat | Failed | error: BROWSER_FILE_PATH_FORBIDDEN (nothing staged) | up-path-forbidden |
-| up-stage | Upload.Requested | valid regular file inside Bot workspace within 64 MiB | Upload.Staging | none (streamed to sidecar tmp) | up-direct-input |
+| up-inline-cap | Upload.Requested | contentBase64 decodes to more than 3 MiB - 4 KiB (the 4 MiB remote-seat seat-mcp body carries base64 at 4/3) | Failed | error: BROWSER_FILE_TOO_LARGE (nothing staged); larger files use a server-local filePath | up-inline-cap |
+| up-stage | Upload.Requested | valid regular file inside Bot workspace within 64 MiB (protects the 1 GiB sidecar /tmp tmpfs) | Upload.Staging | none (streamed to sidecar tmp) | up-direct-input |
 | up-complete | Upload.Staging | direct input or intercepted FileChooser receives staged file | Done | uploaded (staged file removed from sidecar tmp) | up-direct-input, up-chooser-intercept |
 | up-chooser-timeout | Upload.Staging | button opens no FileChooser within 5 s | Failed | timeout: BROWSER_UPLOAD_CHOOSER_TIMEOUT (staged file removed) | up-chooser-timeout |
 | dl-wait | Download.Waiting | trigger clicked or active download reaches completed | Download.Transferring | none (Browser.downloadProgress completed) | dl-collect-ok |
