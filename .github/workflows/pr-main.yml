@@ -22,11 +22,10 @@ jobs:
         with:
           node-version: '26'
       - run: node --test test/feature-map.test.mjs
-      # A changed source file of a "stateful" module needs a change in its state table, or Stateful-Contract-Rows in the PR body plus a changed test.
+      # A changed stateful.watch path of a "stateful" module needs a change in its state table, or Stateful-Contract-Rows: <module>/<row-id> in the PR body plus a changed test.
+      # The script reads the body from GITHUB_EVENT_PATH itself; nothing from the event is interpolated into the shell.
       - name: Stateful PR diff gate
         if: github.event_name == 'pull_request'
-        env:
-          PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/validate-stateful-tables.mjs --diff "origin/${{ github.base_ref }}"
 
   unit-tests:

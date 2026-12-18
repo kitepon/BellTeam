@@ -2,7 +2,7 @@
 // shortcut: selector subset (tag, #id, [attr], [attr="v"], [attr*="v"], comma lists), no combinators; upgrade to a real DOM library when a selector needs more.
 const flat = n => [n, ...n.children.flatMap(flat)]
 const wrap = n => ({
-  getClientRects: () => Array.from({ length: n.rects }),
+  getClientRects: () => Array.from({ length: n.clientRectsCount }),
   getAttribute: k => n.attrs[k] ?? null,
   hasAttribute: k => k in n.attrs,
   get innerText() { return n.text ?? '' },

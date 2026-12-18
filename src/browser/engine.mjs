@@ -5,6 +5,9 @@ import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { createGoogleLogin } from './google-login.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
+import { normalizeUxInput, runUxAudit } from './ux-audit.mjs'
+
+const MAX_UX_AUDITS = 2 // concurrent audits per Body: each one is a Chromium tab with its own context
 
 // One profile for everyone: the Owner's logged-in one. Old modes stay accepted on the wire only.
 export function profileSlotKey() {
@@ -26,6 +29,7 @@ export function createBrowserService({
   now = () => Date.now(),
 } = {}) {
   const drivers = new Map() // driverKey -> Promise<driver>
+  let uxAudits = 0
   const sessions = new Map() // sessionId -> session
   let reaperTimer = null
   const secretTargets = new Set() // tabs while credentials are typed: no DOM capture, screenshot or snapshot of them
@@ -533,6 +537,28 @@ export function createBrowserService({
       const session = requireSessionForActor(sessionId, { actorKind, botId })
       if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
       return session.driver.interact(session.activeTargetId, payload)
+    },
+
+    // browser_ux_audit (README "UX 監査"): measures one page in a cookie-less tab of the builtin Chromium. Not a session: nothing reaches the Owner panel, and the tab is closed before this returns.
+    async uxAudit({ botId, url, viewports, zoomPercent, reducedMotion, ...timeouts }) {
+      const input = normalizeUxInput({ url, viewports, zoomPercent, reducedMotion })
+      const assertSafe = u => assertSafeNavigationUrl(u, { allowInternalPreviewOrigin })
+      assertSafe(input.url) // refused before any tab exists
+      const resolved = settingsStore.resolveForBot(botId, {})
+      if (resolved.engine === 'external') throw browserError('BROWSER_UX_AUDIT_UNSUPPORTED', 501, 'UX audit needs the built-in browser')
+      if (uxAudits >= MAX_UX_AUDITS) throw browserError('BROWSER_CAPACITY_REACHED', 429, 'Too many UX audits are running')
+      uxAudits++
+      let driver, targetId
+      try {
+        driver = await getDriver('builtin', 'owner')
+        if (typeof driver.createIsolatedTab !== 'function' || typeof driver.cdpForTarget !== 'function') throw browserError('BROWSER_UX_AUDIT_UNSUPPORTED', 501, 'UX audit needs the built-in browser')
+        ;({ targetId } = await driver.createIsolatedTab())
+        const cdp = await driver.cdpForTarget(targetId)
+        try { return await runUxAudit({ cdp, input, assertSafe, guard: () => noSecretCapture(targetId), ...timeouts }) } finally { cdp.dispose() }
+      } finally {
+        uxAudits--
+        if (targetId) await driver.closeTab(targetId).catch(() => {})
+      }
     },
 
     async screenshot({ actorKind, botId = null, sessionId }) {

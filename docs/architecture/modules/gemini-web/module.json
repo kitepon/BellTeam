@@ -66,12 +66,25 @@
     "test/fixtures/gemini-web/consent-card-jp.json",
     "test/fixtures/gemini-web/consent-card-en.json",
     "test/fixtures/gemini-web/finished-reply-ghost-stop.json",
+    "test/fixtures/gemini-web/composer-ready.json",
+    "test/fixtures/gemini-web/mode-picker.json",
+    "test/fixtures/gemini-web/signed-out-landing.json",
     "test/fixtures/gemini-web/README.md"
   ],
   "stateful": {
     "table": "README.md",
+    "watch": [
+      "src/gemini-web/"
+    ],
     "tests": [
       "test/gemini-web*.test.mjs"
+    ],
+    "terminals": [
+      "Idle",
+      "Done",
+      "Failed",
+      "Stopped",
+      "AwaitingLogin"
     ]
   }
 }

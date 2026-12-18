@@ -1,0 +1,94 @@
+{
+  "t": "body",
+  "c": [
+    {
+      "t": "section",
+      "a": {
+        "data-test-id": "model-response",
+        "data-bt-seen": "1"
+      },
+      "r": [
+        100,
+        100,
+        600,
+        200
+      ],
+      "c": [
+        {
+          "t": "div",
+          "a": {
+            "class": "markdown"
+          },
+          "x": "<reply text omitted>",
+          "r": [
+            100,
+            100,
+            600,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "t": "section",
+      "a": {
+        "data-test-id": "model-response"
+      },
+      "r": [
+        100,
+        320,
+        600,
+        200
+      ],
+      "c": [
+        {
+          "t": "div",
+          "a": {
+            "class": "markdown"
+          },
+          "x": "<reply text omitted>",
+          "r": [
+            100,
+            320,
+            600,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "t": "rich-textarea",
+      "c": [
+        {
+          "t": "div",
+          "a": {
+            "class": "ql-editor textarea",
+            "contenteditable": "true",
+            "role": "textbox",
+            "aria-label": "Enter a prompt"
+          },
+          "r": [
+            100,
+            700,
+            600,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "t": "button",
+      "a": {
+        "class": "send-button submit",
+        "aria-label": "Send message",
+        "type": "button"
+      },
+      "r": [
+        720,
+        700,
+        36,
+        36
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@ const root = new URL('..', import.meta.url).pathname
 const freePort = () => new Promise(resolve => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)) }) })
 
 // stale = a profile left by a recreated container: Chromium's Singleton* symlinks point at the dead container's hostname.
-for (const stale of [false, true]) test(`the sidecar answers ensure over TCP and relays a CDP WebSocket to its Chromium (Host rewritten, Origin dropped)${stale ? ' after stale Singleton locks from a previous container' : ''}`, async t => {
+for (const stale of [false, true]) test(`sc-ensure-launch sc-relay-refused the sidecar answers ensure over TCP and relays a CDP WebSocket to its Chromium (Host rewritten, Origin dropped)${stale ? ' after stale Singleton locks from a previous container' : ''}`, async t => {
   const dir = mkdtempSync(join(tmpdir(), 'sidecar-'))
   if (stale) {
     const p = join(dir, 'profiles', 'shared'); mkdirSync(p, { recursive: true })
