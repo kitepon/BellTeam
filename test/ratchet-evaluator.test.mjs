@@ -6,6 +6,9 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+// Hermetic: the hook reads the running seat's bug-cause-lock through BELLTEAM_PROJECT; only the lock tests set it, per spawn.
+delete process.env.BELLTEAM_PROJECT
+
 // Runs the registered hook commands of harness-entries.json as the harness would: the BellTeam wrapper over the unmodified upstream binary.
 // The binary comes from integrations/ratchet/install.sh --in-tree (not in git).
 const mod = join(dirname(fileURLToPath(import.meta.url)), '..', 'integrations', 'ratchet')
