@@ -55,7 +55,8 @@ Contract: the Body image carries `/app/scripts/browser-sidecar-service.json` = `
 | state | event | next state |
 |---|---|---|
 | normal has no `bellteam-browser` service | swap | unchanged (sidecar not installed) |
-| target image has no `browser-sidecar-service.json` (older Body) | swap | sidecar unchanged |
+| target image has no `browser-sidecar-service.json` (older Body; the image read exits 75) | swap | sidecar unchanged |
+| the image read fails any other way | swap | job fails `HOST_UPDATE_SIDECAR_UNAVAILABLE` before any change (never mistaken for an older Body) |
 | `browser-sidecar-service.json` invalid (schema, image not `ghcr.io/kitepon/bellteam-browser@sha256:<64 hex>`, limits not `^[0-9]+(b\|k\|m\|g)b?# 公開箱の本体更新serviceと独立worker
 
 所有エピネル。公開受付/親ledger/DIは[integration](../integration/README.md)、正式target/catalogは[distribution](../distribution/update-catalog.md)、既Hostの同protocolは[container-update](container-update.md)。Rootの2026-11-04専用service裁定内のsource実装。本番導入/公開Docker製品受入は別結果へ結ぶ。
@@ -120,7 +121,7 @@ flowchart LR
   Normal --> Install[install.sh --no-pull]
 ```
 
-Ports: entry `execute_installer(updater, plan, directory)` (runtime owner); input the target image file above; state owner `installation/normal.json` (written only from the saved generation after verification, as before); failure codes above. Release step (Molly): after publishing the sidecar image, update `scripts/browser-sidecar-service.json` in a normal main PR before the Body that carries it is built. The first Body with this file moves the sidecar only after the root updater code of that Body is installed (root code path), because the running updater is still the old code.
+Ports: entry `execute_installer(updater, plan, directory)` (runtime owner); input the target image file above; state owner `installation/normal.json` (written only from the saved generation after verification, as before); failure codes above. Release step (Molly): after publishing the sidecar image, update `scripts/browser-sidecar-service.json` in a normal main PR before the Body that carries it is built. The file must be in `scripts/package-server.mjs` (the Body image is packaged from that allowlist; Centi 41842efe found it missing). On a bundled install the container-updater runs from the Body image, so the sidecar moves on the swap done by the NEW updater (the second swap); on a host updater the root code is installed first and the first swap moves it. The first Body with this file moves the sidecar only after the root updater code of that Body is installed (root code path), because the running updater is still the old code.
 
 ## 再接続・後続の公開installer
 

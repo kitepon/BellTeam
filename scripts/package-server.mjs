@@ -37,7 +37,7 @@ try {
     'scripts/module-update-service.py', 'scripts/module-update-compose.mjs', 'scripts/module-worker-termination.py', 'scripts/body-preflight.mjs',
     'scripts/container-update-service.py', 'scripts/container-update-compose.mjs',
     'scripts/read-container-update-normal.mjs', 'scripts/body-quiesce-helper.mjs',
-    'scripts/container-update-host.py', 'scripts/install-container-update-code.py', 'scripts/cleanup-deploy-images.py', 'scripts/save-deploy-restore-point.py',
+    'scripts/container-update-host.py', 'scripts/browser-sidecar-service.json', 'scripts/install-container-update-code.py', 'scripts/cleanup-deploy-images.py', 'scripts/save-deploy-restore-point.py',
     'scripts/emergency-body.py',
   ], { cwd: root })
   await exec('tar', ['-xf', archive, '-C', output])

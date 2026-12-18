@@ -26,6 +26,7 @@ on:
       - scripts/module-update-service.py
       - scripts/module-update-compose.mjs
       - scripts/container-update-host.py
+      - scripts/browser-sidecar-service.json
       - scripts/container-update-service.py
       - scripts/container-update-compose.mjs
       - scripts/read-container-update-normal.mjs

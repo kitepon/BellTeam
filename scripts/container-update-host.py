@@ -1120,10 +1120,12 @@ def sidecar_pin(updater, ref):
     """The sidecar image and limits the target Body ships (t2s); None when the target predates the file."""
     config = updater.config
     try:
-        raw = updater.command([config['docker'], 'run', '--rm', '--pull', 'never', '--network', 'none', '--read-only', '--entrypoint', '/bin/cat',
-                               ref, '/app/scripts/browser-sidecar-service.json'], timeout=120)
-    except Exception:
-        return None  # an older Body has no file: the sidecar stays as installed
+        # exit 75 = the file is absent (an older Body); any other failure must not look like an older Body (t2s: Centi 41842efe).
+        raw = updater.command([config['docker'], 'run', '--rm', '--pull', 'never', '--network', 'none', '--read-only', '--entrypoint', '/usr/local/bin/node', ref, '-e',
+                               "try{process.stdout.write(require('fs').readFileSync('/app/scripts/browser-sidecar-service.json'))}catch(e){process.exit(e.code==='ENOENT'?75:1)}"], timeout=120)
+    except subprocess.CalledProcessError as error:
+        if error.returncode == 75: return None
+        raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
     try: pin = decode(raw)
     except Failure: raise Failure('HOST_UPDATE_SIDECAR_INVALID')
     check(type(pin) is dict and exact(pin, 'schema,image,mem_limit,shm_size') and pin['schema'] == 'bellteam.browser-sidecar-service.v1'
