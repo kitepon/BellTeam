@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T06:47:33Z",
-  "expiresAt": "2026-12-25T06:47:33Z",
+  "publishedAt": "2026-12-18T07:44:58Z",
+  "expiresAt": "2026-12-25T07:44:58Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c",
-      "versionId": "sha256:7ec4c9138aad38926696fb1bf21c2fd7570e806ac61501d911cb8653ec473201",
+      "sourceCommit": "fe6038c583626ebcb7b46776d49d2a5b4be469b0",
+      "versionId": "sha256:ef13623490ceaccfd813960a864db84cf99e430ef9e75421cc7a7b955d9a66df",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7ec4c9138aad38926696fb1bf21c2fd7570e806ac61501d911cb8653ec473201"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ef13623490ceaccfd813960a864db84cf99e430ef9e75421cc7a7b955d9a66df"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "他の Bot の docs を、読み取り専用で一覧・閲覧できるようにします。",
-        "Gemini Web の同意カードを日本語・英語で検出し、「常に許可」だけを上限つきで自動で押します。"
+        "Gemini Web の送信が、処理中のスレッドや、許可後に再開した生成を、期限つきで待ち切ってから貼り付けるようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "a7ae9043edc7713c58c9ed78bfbe40a4d31cc90c",
-      "versionId": "sha256:7ec4c9138aad38926696fb1bf21c2fd7570e806ac61501d911cb8653ec473201",
+      "sourceCommit": "fe6038c583626ebcb7b46776d49d2a5b4be469b0",
+      "versionId": "sha256:ef13623490ceaccfd813960a864db84cf99e430ef9e75421cc7a7b955d9a66df",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7ec4c9138aad38926696fb1bf21c2fd7570e806ac61501d911cb8653ec473201"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ef13623490ceaccfd813960a864db84cf99e430ef9e75421cc7a7b955d9a66df"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "他の Bot の docs を、読み取り専用で一覧・閲覧できるようにします。",
-        "Gemini Web の同意カードを日本語・英語で検出し、「常に許可」だけを上限つきで自動で押します。"
+        "Gemini Web の送信が、処理中のスレッドや、許可後に再開した生成を、期限つきで待ち切ってから貼り付けるようにします。"
       ]
     },
     {
