@@ -2903,7 +2903,8 @@ export class AitermTransport {
           // An unreadable native identity (Aiterm reason identity_unknown) is not a replaced seat: nothing typed, so it is neither closed nor relaunched.
           if (turnRunning || refusal.agentResumeResult?.reason === 'identity_unknown') { recoveryExit(bot, turnRunning ? 'turn_running' : 'identity_unknown_kept', refusal, observed); throw refusal }
           // a443: a live seat of a terminal that is not answering is kept (RemoteSeats.holdLiveSeat); its turn may only be frozen by the host.
-          const held = live && isRemoteBot(bot) ? this.remoteSeats?.holdLiveSeat(bot, refusal) : null
+          // A hibernated record has no turn to freeze: it takes wake_hibernated below (delivery-details.md, bug-ad25bad2bdce-r5).
+          const held = live && observed.state !== 'hibernated' && isRemoteBot(bot) ? this.remoteSeats?.holdLiveSeat(bot, refusal) : null
           if (held) { recoveryExit(bot, 'remote_seat_held', refusal, observed); throw held }
           // Close what Aiterm still holds: a live terminal, or a launch record kept after its terminal vanished
           // (2026-11-08 body swap). An unreadable observation closes nothing; agent_launch refuses a live seat.
