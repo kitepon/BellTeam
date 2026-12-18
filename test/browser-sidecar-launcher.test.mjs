@@ -71,4 +71,7 @@ setInterval(() => {}, 1000)
   await assert.rejects(connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/shared')) // released slot: CDP relay closed and instance dropped
   const again = await (await fetch(endpoint + '/v1/profiles/release', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profileSlot: 'shared' }) })).json()
   assert.deepEqual(again, { profileSlot: 'shared', released: false })
+  const re = await (await fetch(endpoint + '/v1/profiles/ensure', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profileSlot: 'shared' }) })).json()
+  assert.equal(re.profileSlot, 'shared') // a slot can be ensured again right after its release (the old Chromium has exited by then)
+  const back = await connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/shared'); back.close()
 })
