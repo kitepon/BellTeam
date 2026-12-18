@@ -86,6 +86,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
   }
 
   const targetSessions = new Map() // targetId -> cdpSessionId
+  const isolatedContexts = new Map() // targetId -> browserContextId: tabs of a cookie-less context, disposed with the tab (browser_ux_audit)
   const domWatched = new Set() // targets with the watcher script installed
   const rtcWorlds = new Map() // targetId -> isolated-world execution context holding the WebRTC peers
   await sendCdp('Target.setDiscoverTargets', { discover: true })
@@ -134,6 +135,20 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
       const sid = await ensureAttached(targetId)
       await sendCdp('Page.navigate', { url }, sid)
       return { targetId, url, title: url }
+    },
+
+    // A blank tab in a fresh browser context: no cookies, storage or logins of the shared profile. The caller navigates it over cdpForTarget.
+    async createIsolatedTab() {
+      const { browserContextId } = await sendCdp('Target.createBrowserContext')
+      try {
+        const { targetId } = await sendCdp('Target.createTarget', { url: 'about:blank', browserContextId })
+        isolatedContexts.set(targetId, browserContextId)
+        await ensureAttached(targetId)
+        return { targetId }
+      } catch (e) {
+        await sendCdp('Target.disposeBrowserContext', { browserContextId }).catch(() => {})
+        throw e
+      }
     },
 
     async navigate(targetId, url) {
@@ -359,6 +374,8 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
     async closeTab(targetId) {
       targetSessions.delete(targetId)
       await sendCdp('Target.closeTarget', { targetId }).catch(() => {})
+      const ctx = isolatedContexts.get(targetId)
+      if (ctx) { isolatedContexts.delete(targetId); await sendCdp('Target.disposeBrowserContext', { browserContextId: ctx }).catch(() => {}) }
     },
 
     // Closes every page tab not in keep: tabs a previous Body process left in this Chromium (nothing else can reach them). Chromium quits with its last window, so if
