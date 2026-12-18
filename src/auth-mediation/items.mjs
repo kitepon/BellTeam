@@ -9,7 +9,7 @@ export function createItemCache({ runOp, now = Date.now }) {
     const mine = epoch
     let out
     try { out = await runOp(['item', 'get', name, '--vault', vault, '--reveal', '--format', 'json']) } catch { return null }
-    const fields = Object.fromEntries((JSON.parse(out).fields ?? []).filter(f => f.value && f.purpose !== 'NOTES').map(f => [f.label, f.value]))
+    const fields = Object.fromEntries((JSON.parse(out).fields ?? []).filter(f => f.value && f.purpose !== 'NOTES').map(f => [f.type === 'OTP' ? 'totp_secret' : f.label, f.value])) // a native 1Password One-Time Password field (any label) is the item's totp_secret
     // Per key: an item field `cache_seconds` (whole seconds, 0 = never kept) decided by what the key protects; else the policy's. The lower-case label never leaves the module.
     const own = /^\d{1,5}$/u.test(fields.cache_seconds ?? '') && Number(fields.cache_seconds) <= 86400 ? Number(fields.cache_seconds) : undefined
     if (mine === epoch && own !== 0) cache.set(name, { fields, at: now(), ttl: own }) // a flush during the read drops its result
