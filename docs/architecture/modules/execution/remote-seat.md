@@ -59,6 +59,8 @@ Protects: nothing is blocked by this step. Exit: a failed read or write is one s
 
 ## Seat binding (execution-owned, existing identity)
 
+**BELLTEAM_ROOT (remote-seat-approval-box-origin-20261218).** The Approval Box connector attaches `source.requester_bot_id` only when the seat env has both `BELLTEAM_ROOT` and `AITERM_SESSION_ID`; container seats inherit `BELLTEAM_ROOT=/srv/bellteam`, remote seats did not, so their cards fell to the 外部から tab. `RemoteSeats.prepare` now adds `BELLTEAM_ROOT` = the terminal's workspace root to `privateEnv` (names and values, like the git identity; not secret): the parent of `botDir.shared` from `connection.workspace`, else (a fork on its parent's cwd, which skips workspace) the parent of `<root>/bots/<botId>`. The split accepts `/` and `\\` so Mac (`/Users/u/BellTeam`), Linux (`/home/u/BellTeam`) and Windows (`C:\Users\u\BellTeam`) each give their native root. An old body without `workspace` and a legacy cwd outside `bots/` pass nothing (unchanged).
+
 Every remote launch passes `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` in `privateEnv` so Claude Code Auto-Memory is disabled for the Bot process only, without modifying the terminal user's global CLI config or personal project memories.
 
 | Field | Source | Notes |

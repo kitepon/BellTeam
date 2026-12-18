@@ -14,6 +14,11 @@ const RATCHET_HOOK = '/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ra
 
 // SEC-111: a terminal seat commits as the same noreply identity as a container seat (env beats `git -c user.email`).
 // shortcut: a body without BOT_GIT_IDENTITY (older than #2607) gives {} and the seat keeps its old behaviour; drop the guard once every body has it.
+// The terminal's BellTeam workspace root (remote-seat.md "BELLTEAM_ROOT"): the parent of `<root>/shared`, else of `<root>/bots/<botId>`; any OS separator. null when neither shape matches (old body), so nothing is passed.
+export const workspaceRootFor = (shared, projectRoot) =>
+  (typeof shared === 'string' ? /^(.+?)[\\/]shared[\\/]?$/u.exec(shared)?.[1] : null)
+  ?? (typeof projectRoot === 'string' ? /^(.+?)[\\/]bots[\\/][^\\/]+[\\/]?$/u.exec(projectRoot)?.[1] : null) ?? null
+
 const gitIdentityEnv = () => {
   const id = botEnvironment.BOT_GIT_IDENTITY
   const memory = botEnvironment.SEAT_HARNESS_MEMORY_ENV ?? { CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' }
@@ -179,7 +184,8 @@ export class RemoteSeats {
       // Owner ruling: the Owner's 1st/2nd login applies only on the Owner's terminals; others use the terminal's own login.
       // One login per slot (harness-accounts.md 2026-11-11): every slot, the 1st too, so no host login is needed.
       const claudeLogin = accountOwner === 'owner' && slot ? slot : null
-      const extraEnv = { ...gitIdentityEnv(), ...(typeof codexHome === 'string' && codexHome ? { CODEX_HOME: codexHome } : {}) }
+      const root = workspaceRootFor(shared, projectRoot)
+      const extraEnv = { ...gitIdentityEnv(), ...(root ? { BELLTEAM_ROOT: root } : {}), ...(typeof codexHome === 'string' && codexHome ? { CODEX_HOME: codexHome } : {}) }
       return {
         args: { ...args, ...(route ? { remote: route.remote } : { terminal }), cwd, append_system_prompt: text,
           mcp_config: { mcpServers: { ...userServers, bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } } },
