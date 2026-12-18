@@ -6,7 +6,7 @@ import { BrowserSettingsStore } from '../src/browser/settings.mjs'
 import { createGeminiTab } from '../src/browser/gemini-tab.mjs'
 
 const SECRET = { username: 'owner@example.test', password: 'pw-SECRET-1', totpCode: '246810' }
-const page = (over = {}) => ({ href: 'https://accounts.google.com/v3/signin/identifier', top: true, email: false, password: false, totp: false, captcha: false, options: [], chooser: [], anotherWay: false, anotherAccount: false, signInHref: '', ready: true, ...over })
+const page = (over = {}) => ({ href: 'https://accounts.google.com/v3/signin/identifier', top: true, email: false, password: false, totp: false, captcha: false, options: [], chooser: [], anotherWay: false, anotherAccount: false, signInHref: '', ready: true, invalid: false, ...over })
 const EMAIL = page({ email: true })
 const PASSWORD = page({ href: 'https://accounts.google.com/v3/signin/challenge/pwd', password: true })
 const TOTP = page({ href: 'https://accounts.google.com/v3/signin/challenge/totp', totp: true })
@@ -222,6 +222,34 @@ test('a failure reports a fixed stage name (no URL, text or value) through onFai
   const cdp = fakeCdp([EMAIL, [new Error('boom ' + SECRET.password)]])
   const login = createGoogleLogin({ googleAutoLogin: async () => ({ ok: true, ...SECRET }), sleep: async () => {}, settleMs: 1000, pollMs: 250, onFail: s => stages.push(s) })
   assert.deepEqual(await login({ cdp }), { ok: false, reason: 'failed' })
+  assert.deepEqual(stages, ['settle'])
+})
+
+test('after Enter on the password page, in-flight page changes with the field still visible are waited out until the redirect', async () => {
+  const PWD = 'https://accounts.google.com/v3/signin/challenge/pwd'
+  const MUTATING = [{ ...PASSWORD, href: PWD + '?x=1' }, { ...PASSWORD, anotherWay: true }, { ...PASSWORD, href: PWD + '?x=2', anotherWay: true }]
+  const GEMINI = page({ href: 'https://gemini.google.com/app?pli=1' })
+  const r = await run([EMAIL, PASSWORD, [...MUTATING, GEMINI]])
+  assert.deepEqual(r.result, { ok: true, reason: 'logged_in' })
+  assert.deepEqual(r.cdp.log.typed, [SECRET.username, SECRET.password])
+  noLeak(r)
+})
+
+test('a wrong password (aria-invalid) fails at once at step_field and is never retyped', async () => {
+  const stages = []
+  const cdp = fakeCdp([EMAIL, PASSWORD, [{ ...PASSWORD, invalid: true }]])
+  const login = createGoogleLogin({ googleAutoLogin: async () => ({ ok: true, ...SECRET }), sleep: async () => {}, settleMs: 1000, pollMs: 250, onFail: s => stages.push(s) })
+  assert.deepEqual(await login({ cdp }), { ok: false, reason: 'failed' })
+  assert.deepEqual(cdp.log.typed, [SECRET.username, SECRET.password])
+  assert.deepEqual(stages, ['step_field'])
+})
+
+test('a submitted field that never goes away fails after settleMs (stage settle), without a second entry', async () => {
+  const stages = []
+  const cdp = fakeCdp([EMAIL, PASSWORD, [PASSWORD]])
+  const login = createGoogleLogin({ googleAutoLogin: async () => ({ ok: true, ...SECRET }), sleep: async () => {}, settleMs: 1000, pollMs: 250, onFail: s => stages.push(s) })
+  assert.equal((await login({ cdp })).reason, 'failed')
+  assert.deepEqual(cdp.log.typed, [SECRET.username, SECRET.password])
   assert.deepEqual(stages, ['settle'])
 })
 

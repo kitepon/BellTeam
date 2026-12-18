@@ -18,6 +18,7 @@ const STATE_EXPR = `(() => {
   return {
     href: location.href, top: window.top === window, ready: document.readyState === 'complete',
     email: has(${JSON.stringify(FIELDS.email)}), password: has(${JSON.stringify(FIELDS.password)}), totp: has(${JSON.stringify(FIELDS.totp)}),
+    invalid: has('input[aria-invalid="true"]'),
     captcha: has('iframe[src*="recaptcha"], iframe[title*="reCAPTCHA"], #captchaimg, input[name="ca"]'), // visible only: Google keeps a hidden input[name=ca] on every password page
     options: [...document.querySelectorAll('[data-challengetype]')].filter(vis).map(e => e.getAttribute('data-challengetype')),
     chooser: [...document.querySelectorAll('[data-identifier]')].filter(vis).map(e => e.getAttribute('data-identifier') || ''),
@@ -54,7 +55,7 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
     const evaluate = async expression => (await cdp.send('Runtime.evaluate', { expression, returnByValue: true }))?.result?.value
     // A full-page navigation destroys the old execution context: a throw or an empty value there is "not readable yet", never a failure.
     const read = async () => { try { const s = await evaluate(STATE_EXPR); return s && typeof s.href === 'string' ? s : null } catch { return null } }
-    const signature = s => JSON.stringify([s.href, s.email, s.password, s.totp, s.captcha, s.options, s.chooser, s.anotherWay])
+    const signature = s => JSON.stringify([s.href, s.email, s.password, s.totp, s.captcha, s.options, s.chooser, s.anotherWay, s.invalid])
     const onOrigin = s => new URL(s.href).origin === ORIGIN
     const classify = s => {
       if (!onOrigin(s)) return 'done'
@@ -69,10 +70,12 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
       return 'transient'
     }
     // Polls until the page differs from `before` and is no longer a loading/CheckCookie intermediate; null when settleMs runs out.
-    const settle = async before => {
+    // submittedField: a field just submitted. While that same field stays visible (Google mutates the page in flight) and is neither invalid nor a CAPTCHA, keep waiting.
+    const settle = async (before, submittedField = null) => {
       for (let i = 0; i < Math.max(1, Math.ceil(settleMs / pollMs)); i++) {
         await sleep(pollMs)
         const s = await read()
+        if (s && submittedField && s[submittedField] && !s.invalid && classify(s) === 'field') continue
         if (s && (before === null || signature(s) !== before) && classify(s) !== 'transient') return s
       }
       return null
@@ -91,6 +94,7 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
       if (!state) { stage = 'settle'; state = await settle(null); if (!state) return fail('failed') }
       let url = new URL(state.href)
       let typed = false
+      let submitted = null
       if (url.origin !== ORIGIN) {
         if (url.protocol !== 'https:' || !/(^|\.)google\.com$/u.test(url.hostname)) return fail('failed')
         if (!state.signInHref) return { ok: true, reason: 'already_signed_in' } // a Google page that offers no sign-in is signed in
@@ -117,6 +121,7 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
         const once = key => !done.has(key) && done.add(key)
         const before = signature(state)
         stage = 'step_' + kind
+        submitted = null
 
         if (kind === 'field') {
           const field = state.password ? 'password' : state.totp ? 'totp' : 'email'
@@ -125,6 +130,7 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
           if (!once(field)) return fail('failed') // the same field came back: wrong value, never retried
           if (!await type(field, value)) return fail('failed')
           typed = true
+          submitted = field
         } else if (kind === 'chooser') {
           const i = state.chooser.findIndex(id => id.toLowerCase() === String(creds.username).toLowerCase())
           if (i >= 0) { if (!once('chooser') || !await evaluate(clickChooser(i))) return fail('failed') }
@@ -138,7 +144,7 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
           if (!once('select' + want) || !await evaluate(clickOption(want))) return fail('failed')
         }
         stage = 'settle'
-        state = await settle(before)
+        state = await settle(before, submitted)
         if (!state) return fail('failed')
       }
       return fail('failed')
