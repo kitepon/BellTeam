@@ -365,6 +365,21 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         self.setUp();install,old,pulled,directory=self.sidecar_case(None)  # an older Body ships no file
         self.assertEqual(module.execute_installer(self.updater,self.plan(),directory)['verification'],'succeeded')
         self.assertEqual(module.read_json(self.prefix/'installation/normal.json',os.getuid())['services']['bellteam-browser'],old)
+    def test_same_body_is_planned_again_until_the_installed_sidecar_matches_its_pin(self):
+        pin={'schema':'bellteam.browser-sidecar-service.v1','image':'ghcr.io/kitepon/bellteam-browser@sha256:'+'2'*64,'mem_limit':'16g','shm_size':'4gb'}
+        old={'image':'ghcr.io/kitepon/bellteam-browser@sha256:'+'1'*64,'mem_limit':'4g','shm_size':'1gb'}
+        (self.prefix/'installation').mkdir(mode=0o700)
+        write=lambda service:module.atomic(self.prefix/'installation/normal.json',{'name':'bellteam','services':{'bellteam':{'image':self.current['imageId']},**({'bellteam-browser':service} if service else {})}})
+        cat=[pin];self.updater.config['docker']='docker'
+        def command(args,**options):
+            if cat[0] is None:raise module.subprocess.CalledProcessError(75,args)
+            return json.dumps(cat[0]).encode()
+        self.updater.command=command
+        write(old);self.assertFalse(self.updater.sidecar_converged(self.current))   # older updater swapped the Body only
+        write({k:pin[k] for k in ('image','mem_limit','shm_size')});self.assertTrue(self.updater.sidecar_converged(self.current))
+        write(None);self.assertTrue(self.updater.sidecar_converged(self.current))     # no sidecar installed
+        write(old);cat[0]=None;self.assertTrue(self.updater.sidecar_converged(self.current))  # running Body ships no pin
+        cat[0]=pin;(self.prefix/'installation/normal.json').write_text('x');self.assertTrue(self.updater.sidecar_converged(self.current))  # unreadable normal
     def test_shipped_sidecar_pin_matches_the_compose_limits(self):
         pin=json.loads((Path(__file__).resolve().parent.parent/'scripts/browser-sidecar-service.json').read_text())
         compose=(Path(__file__).resolve().parent.parent/'distribution/server/compose.browser-sidecar.yaml').read_text()

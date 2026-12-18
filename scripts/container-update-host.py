@@ -375,7 +375,18 @@ class HostUpdater:
         if self.config['workerImage'] != current['imageId']: return False
         ids = self.command([self.config['docker'], 'ps', '--no-trunc', '--filter', 'label=com.docker.compose.project=' + self.config['projectName'],
                             '--filter', 'label=com.docker.compose.service=module-installer', '--format', '{{.ID}}']).decode().split()
-        return len(ids) == 1
+        if len(ids) != 1: return False
+        return self.sidecar_converged(current)
+
+    def sidecar_converged(self, current):
+        """t2s: the installed sidecar service still differs from the pin the running Body ships (the first swap was done by an older updater),
+        so the same Body is planned once more and apply_sidecar moves it. Unreadable pin or normal: no extra swap."""
+        try:
+            service = read_json(self.prefix / 'installation/normal.json', self.uid, CATALOG_LIMIT)['services'].get(SIDECAR_SERVICE)
+            pin = sidecar_pin(self, current['imageId']) if service else None
+        except Exception:
+            return True
+        return pin is None or all(service.get(key) == pin[key] for key in ('image', 'mem_limit', 'shm_size'))
 
     def storage_metadata(self, identifier):
         docker = self.config['docker']
