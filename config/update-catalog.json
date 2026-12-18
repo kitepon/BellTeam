@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T20:29:59Z",
-  "expiresAt": "2026-12-25T20:29:59Z",
+  "publishedAt": "2026-12-18T22:56:26Z",
+  "expiresAt": "2026-12-25T22:56:26Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "7b48fa67750b734704744bcbb0b6a29f26755a32",
-      "versionId": "sha256:d4ddfee1bf2407a219ab79df2dedf97dc98199cf9b6d96e3ff7ac5721bde5332",
+      "sourceCommit": "c507ccca67d98d909462b7c9ea2f65212a313835",
+      "versionId": "sha256:dbab9fb6c89cafbaa9733e825d369330bd997a845b69d7074de33529130f443b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d4ddfee1bf2407a219ab79df2dedf97dc98199cf9b6d96e3ff7ac5721bde5332"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dbab9fb6c89cafbaa9733e825d369330bd997a845b69d7074de33529130f443b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "新しい Gemini 用のブラウザ枠でも、Google へ自動でサインインできるようになります。メールアドレス欄の検出と「別のアカウントを使用」の押下を直しました。"
+        "Google への自動サインインが、1Password の「ワンタイムパスワード」欄に入れた認証コードの種からでも通るようになります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "7b48fa67750b734704744bcbb0b6a29f26755a32",
-      "versionId": "sha256:d4ddfee1bf2407a219ab79df2dedf97dc98199cf9b6d96e3ff7ac5721bde5332",
+      "sourceCommit": "c507ccca67d98d909462b7c9ea2f65212a313835",
+      "versionId": "sha256:dbab9fb6c89cafbaa9733e825d369330bd997a845b69d7074de33529130f443b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d4ddfee1bf2407a219ab79df2dedf97dc98199cf9b6d96e3ff7ac5721bde5332"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dbab9fb6c89cafbaa9733e825d369330bd997a845b69d7074de33529130f443b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "新しい Gemini 用のブラウザ枠でも、Google へ自動でサインインできるようになります。メールアドレス欄の検出と「別のアカウントを使用」の押下を直しました。"
+        "Google への自動サインインが、1Password の「ワンタイムパスワード」欄に入れた認証コードの種からでも通るようになります。"
       ]
     },
     {
