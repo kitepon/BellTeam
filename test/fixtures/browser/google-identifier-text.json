@@ -1,0 +1,92 @@
+{
+  "path": "/v3/signin/identifier",
+  "readyState": "complete",
+  "top": true,
+  "root": {
+    "tag": "body",
+    "attrs": {},
+    "clientRectsCount": 1,
+    "rect": [
+      1280,
+      800
+    ],
+    "visibility": "visible",
+    "offsetParent": true,
+    "children": [
+      {
+        "tag": "form",
+        "attrs": {},
+        "clientRectsCount": 1,
+        "rect": [
+          500,
+          400
+        ],
+        "visibility": "visible",
+        "offsetParent": true,
+        "children": [
+          {
+            "tag": "input",
+            "attrs": {
+              "type": "text",
+              "name": "identifier",
+              "id": "identifierId"
+            },
+            "clientRectsCount": 1,
+            "rect": [
+              300,
+              40
+            ],
+            "visibility": "visible",
+            "offsetParent": true,
+            "children": []
+          },
+          {
+            "tag": "input",
+            "attrs": {
+              "type": "password",
+              "name": "hiddenPassword"
+            },
+            "clientRectsCount": 0,
+            "rect": [
+              0,
+              0
+            ],
+            "visibility": "hidden",
+            "offsetParent": false,
+            "children": []
+          },
+          {
+            "tag": "input",
+            "attrs": {
+              "type": "text",
+              "name": "ca"
+            },
+            "clientRectsCount": 0,
+            "rect": [
+              0,
+              0
+            ],
+            "visibility": "hidden",
+            "offsetParent": false,
+            "children": []
+          },
+          {
+            "tag": "button",
+            "attrs": {
+              "type": "button"
+            },
+            "clientRectsCount": 1,
+            "rect": [
+              300,
+              40
+            ],
+            "visibility": "visible",
+            "offsetParent": true,
+            "text": "[label]",
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

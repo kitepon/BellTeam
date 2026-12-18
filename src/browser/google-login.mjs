@@ -3,7 +3,7 @@
 
 const ORIGIN = 'https://accounts.google.com'
 const FIELDS = {
-  email: 'input[type="email"]',
+  email: 'input[type="email"], input[name="identifier"]', // Google now renders the identifier field as type="text" name="identifier"
   password: 'input[type="password"]',
   totp: 'input[name="totpPin"], input#totpPin',
 }
