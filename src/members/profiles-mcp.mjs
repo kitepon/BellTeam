@@ -141,13 +141,13 @@ export const memberWriteTools = [
   },
   {
     name: 'list_member_docs',
-    description: '自分のBellTeamプロジェクトにある手順書（docs/配下）とAGENTS.local.mdの一覧を返す。リモート席でもBellTeam側の正本を読む。',
-    inputSchema: objectSchema({}),
+    description: '自分のBellTeamプロジェクトにある手順書（docs/配下）とAGENTS.local.mdの一覧を返す。リモート席でもBellTeam側の正本を読む。botIdを渡すと他のBotの一覧を読む（読み取りのみ）。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 } }),
   },
   {
     name: 'read_member_doc',
-    description: '自分のBellTeamプロジェクトの手順書を読む。pathはAGENTS.local.mdかdocs/からの相対パス。pathの代わりにpaths（最大20件）を渡すと、複数を1回で読む（{files:[{path,content,modifiedAt}|{path,error}]}）。pathとpathsは同時に渡さない。',
-    inputSchema: objectSchema({ path: { type: 'string', minLength: 1, maxLength: 4096 }, paths: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'string', minLength: 1, maxLength: 4096 } } }),
+    description: '自分のBellTeamプロジェクトの手順書を読む。botIdを渡すと他のBotの手順書を読む（読み取りのみ。省略時は自分）。pathはAGENTS.local.mdかdocs/からの相対パス。pathの代わりにpaths（最大20件）を渡すと、複数を1回で読む（{files:[{path,content,modifiedAt}|{path,error}]}）。pathとpathsは同時に渡さない。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 }, paths: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'string', minLength: 1, maxLength: 4096 } } }),
   },
   {
     name: 'write_member_doc',
@@ -211,16 +211,18 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
     return { bot: mcpBot(await registry.update(botId, { [avatarKind(args.kind) === 'large' ? 'avatarLarge' : 'avatar']: image })) }
   }
   if (name === 'get_avatar') return getAvatar({ args, from, registry })
-  // C6: always the caller's own project; `from` is the ingress-resolved botId, never an argument.
-  if (name === 'list_member_docs') return { files: await registry.docs.list(from) }
+  // C6: write is always the caller's own project (`from` is the ingress-resolved botId); list/read may name a peer's botId, validated by docs.* currentBot.
+  if (name === 'list_member_docs') return { files: await registry.docs.list(args.botId ?? from) }
   if (name === 'read_member_doc') {
     if (Array.isArray(args.paths) === (args.path !== undefined)) throw refused('MEMBER_DOC_ARGS_INVALID', 'give exactly one of path or paths')
-    if (!Array.isArray(args.paths)) return registry.docs.read(from, args.path)
+    const target = args.botId ?? from
+    if (!Array.isArray(args.paths)) return registry.docs.read(target, args.path)
     if (args.paths.length < 1 || args.paths.length > 20) throw refused('MEMBER_DOC_ARGS_INVALID', 'paths takes 1 to 20 files')
     // One bad path does not lose the others; each entry says what happened to it.
-    return { files: await Promise.all(args.paths.map(path => registry.docs.read(from, path).catch(error => ({ path, error: error.code ?? error.message })))) }
+    return { files: await Promise.all(args.paths.map(path => registry.docs.read(target, path).catch(error => ({ path, error: error.code ?? error.message })))) }
   }
   if (name === 'write_member_doc') {
+    if (args.botId !== undefined) throw refused('MEMBER_DOC_ARGS_INVALID', 'write_member_doc writes only your own docs')
     if (!Array.isArray(args.edits)) return registry.docs.write(from, args.path, args.content)
     if (args.content !== undefined || args.edits.length < 1 || args.edits.length > 50) throw refused('MEMBER_DOC_ARGS_INVALID', 'give content or 1 to 50 edits, not both')
     // shortcut: read-then-write, so a concurrent writer of the same file between the two is overwritten; upgrade if two seats edit one doc.
