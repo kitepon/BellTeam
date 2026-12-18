@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T08:09:48Z",
-  "expiresAt": "2026-12-25T08:09:48Z",
+  "publishedAt": "2026-12-18T11:50:36Z",
+  "expiresAt": "2026-12-25T11:50:36Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "03f54c9091845db2de9348acbafaa658e79fb47c",
-      "versionId": "ac0716b6f12feeb9e718d2a8b996fdb1feb6db53a0fbee122ff81070fa27f401",
+      "sourceCommit": "c96831c95146043d39f17858d529584dbf7420ee",
+      "versionId": "38403ffba9bf362f09492574fff3a523a902cafa8c55558dc5c31373fff4f209",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T031040Z/execution-03f54c9091845db2de9348acbafaa658e79fb47c-linux-amd64.tar.gz",
-          "bytes": 4086673,
-          "sha256": "ac0716b6f12feeb9e718d2a8b996fdb1feb6db53a0fbee122ff81070fa27f401"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T114644Z/execution-c96831c95146043d39f17858d529584dbf7420ee-linux-amd64.tar.gz",
+          "bytes": 4086799,
+          "sha256": "38403ffba9bf362f09492574fff3a523a902cafa8c55558dc5c31373fff4f209"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T031040Z/execution-03f54c9091845db2de9348acbafaa658e79fb47c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10845,
-          "sha256": "44b72920d65fb436ffde50b9f4472f0d60568aa21121d8966a6cc4feafa19fea"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T114644Z/execution-c96831c95146043d39f17858d529584dbf7420ee-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11017,
+          "sha256": "5d0c8f2485aac6d9271b2e7bb79aedb3f0be35971c6370ee9084b483e9a403f0"
         },
-        "signerCommit": "03f54c9091845db2de9348acbafaa658e79fb47c"
+        "signerCommit": "c96831c95146043d39f17858d529584dbf7420ee"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "休止中のリモート席が再開の秘密を求めたとき、行き止まりにせず、休止からの起床へ回します。"
+        "Gemini Web 席へ渡す画像を、一時ファイルではなくメモリ上の内容と種類で渡します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "03f54c9091845db2de9348acbafaa658e79fb47c",
-      "versionId": "ef14dd27e684e2e553e71b363d29e364a3e28d8717550b42257e021b318ee6ab",
+      "sourceCommit": "c96831c95146043d39f17858d529584dbf7420ee",
+      "versionId": "9c02cca51699bc7450a1ef7d344a59d3516336c826d825df0e332c28b77bcb37",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T031040Z/execution-03f54c9091845db2de9348acbafaa658e79fb47c-linux-arm64.tar.gz",
-          "bytes": 4086673,
-          "sha256": "ef14dd27e684e2e553e71b363d29e364a3e28d8717550b42257e021b318ee6ab"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T114644Z/execution-c96831c95146043d39f17858d529584dbf7420ee-linux-arm64.tar.gz",
+          "bytes": 4086799,
+          "sha256": "9c02cca51699bc7450a1ef7d344a59d3516336c826d825df0e332c28b77bcb37"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T031040Z/execution-03f54c9091845db2de9348acbafaa658e79fb47c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10892,
-          "sha256": "9ecc7e3027dd9ec47d969793c897dd5f0695599b99a66a9b95986e7f3acf3895"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T114644Z/execution-c96831c95146043d39f17858d529584dbf7420ee-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11174,
+          "sha256": "c786c6da75b63161e132f6c85b242942c7b0c36cac410fe5fbc11898076882d1"
         },
-        "signerCommit": "03f54c9091845db2de9348acbafaa658e79fb47c"
+        "signerCommit": "c96831c95146043d39f17858d529584dbf7420ee"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "休止中のリモート席が再開の秘密を求めたとき、行き止まりにせず、休止からの起床へ回します。"
+        "Gemini Web 席へ渡す画像を、一時ファイルではなくメモリ上の内容と種類で渡します。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d0fb2783c8117f7d1a79c6fac0fbc49a1a08bd6e",
-      "versionId": "sha256:998d87cddc99f9f6a1535b3081b4ff144a0041d1e52ef7db7cfa16328f602467",
+      "sourceCommit": "c96831c95146043d39f17858d529584dbf7420ee",
+      "versionId": "sha256:8c93df2cd292b98c186c1eb18a4300f34027d954516f65a1cd512d41fd6ef98d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:998d87cddc99f9f6a1535b3081b4ff144a0041d1e52ef7db7cfa16328f602467"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8c93df2cd292b98c186c1eb18a4300f34027d954516f65a1cd512d41fd6ef98d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の送信が、処理中のスレッドや、許可後に再開した生成を、期限つきで待ち切ってから貼り付けます。",
-        "返信が終わっても残る停止ボタンを押して解き、停止の合図で待ちをすぐ終えます。"
+        "Gemini Web の画像が、ファイルの権限に阻まれず席へ届くようにします（メモリ上の内容と種類で渡します）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d0fb2783c8117f7d1a79c6fac0fbc49a1a08bd6e",
-      "versionId": "sha256:998d87cddc99f9f6a1535b3081b4ff144a0041d1e52ef7db7cfa16328f602467",
+      "sourceCommit": "c96831c95146043d39f17858d529584dbf7420ee",
+      "versionId": "sha256:8c93df2cd292b98c186c1eb18a4300f34027d954516f65a1cd512d41fd6ef98d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:998d87cddc99f9f6a1535b3081b4ff144a0041d1e52ef7db7cfa16328f602467"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8c93df2cd292b98c186c1eb18a4300f34027d954516f65a1cd512d41fd6ef98d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の送信が、処理中のスレッドや、許可後に再開した生成を、期限つきで待ち切ってから貼り付けます。",
-        "返信が終わっても残る停止ボタンを押して解き、停止の合図で待ちをすぐ終えます。"
+        "Gemini Web の画像が、ファイルの権限に阻まれず席へ届くようにします（メモリ上の内容と種類で渡します）。"
       ]
     },
     {
