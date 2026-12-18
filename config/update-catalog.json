@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T01:25:55Z",
-  "expiresAt": "2026-12-25T01:25:55Z",
+  "publishedAt": "2026-12-18T02:27:28Z",
+  "expiresAt": "2026-12-25T02:27:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "537d3ab66cda1eb1746a8c287d0ea811fe3b4449",
-      "versionId": "sha256:f29b666a4450b59d1bf51353906bb1bc81568023c297a063fba11146882817f8",
+      "sourceCommit": "13bef5eb7756d25e5d0e72de220deeac9c7b88d3",
+      "versionId": "sha256:efed15d43a4de35b04077daa467909487c2c8b6ef363086b56204e60893b5af9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f29b666a4450b59d1bf51353906bb1bc81568023c297a063fba11146882817f8"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efed15d43a4de35b04077daa467909487c2c8b6ef363086b56204e60893b5af9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Google の自動ログインが、入力欄の描画前に諦めず、失敗の印もサーバー再起動を待たず自分で消えるようにします。"
+        "Google の自動ログインが、画面遷移の途中の読み取りで失敗せず、タブを前面に出し、失敗した段階を固定の語で記録するようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "537d3ab66cda1eb1746a8c287d0ea811fe3b4449",
-      "versionId": "sha256:f29b666a4450b59d1bf51353906bb1bc81568023c297a063fba11146882817f8",
+      "sourceCommit": "13bef5eb7756d25e5d0e72de220deeac9c7b88d3",
+      "versionId": "sha256:efed15d43a4de35b04077daa467909487c2c8b6ef363086b56204e60893b5af9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f29b666a4450b59d1bf51353906bb1bc81568023c297a063fba11146882817f8"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efed15d43a4de35b04077daa467909487c2c8b6ef363086b56204e60893b5af9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Google の自動ログインが、入力欄の描画前に諦めず、失敗の印もサーバー再起動を待たず自分で消えるようにします。"
+        "Google の自動ログインが、画面遷移の途中の読み取りで失敗せず、タブを前面に出し、失敗した段階を固定の語で記録するようにします。"
       ]
     },
     {
