@@ -184,10 +184,13 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     },
     async send(text, images = []) {
       allowed = 0
-      const prepare = () => evaluate(`(async () => {
-        for (const n of document.querySelectorAll(${q(SEL.reply)})) n.setAttribute('data-bt-seen', '1') // awaitReply reads only nodes without this mark
+      // dry: only look (card / generating) and paste nothing. gw48: a generating thread has Stop where Send should be, so nothing is pasted until it is idle.
+      const prepare = dry => evaluate(`(async () => {
         const card = ${CONSENT_OF}
         if (card) return { consent: card }
+        if ((${BUSY_OF})(null)) return { busy: true }
+        if (${!!dry}) return {}
+        for (const n of document.querySelectorAll(${q(SEL.reply)})) n.setAttribute('data-bt-seen', '1') // awaitReply reads only nodes without this mark
         // The composer can be absent for a moment after open() returned (the page re-renders it while it hydrates and after a mode switch): wait for it, bounded, before calling the selector broken.
         const input = await (async () => { let el = document.querySelector(${q(SEL.input)}); for (let i = 0; !el && i < 50; i++) { await new Promise(r => setTimeout(r, 200)); el = document.querySelector(${q(SEL.input)}) } return el })()
         if (!input) return 'input'
@@ -209,13 +212,19 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
           await new Promise(r => setTimeout(r, 200))
         }
         return 'send' })()`)
-      let prep = await prepare()
-      if (prep?.consent) { // an unanswered card poisons the thread: allow it, let the generation it resumes end, then paste into a clean thread
-        await allowConsent(prep.consent, ' in the thread, nothing sent')
-        await until(async () => !(await evaluate(`!!document.querySelector(${q(SEL.stop)})`)), 60)
-        prep = await prepare()
-        if (prep?.consent) throw fail('GEMINI_WEB_CONNECTOR_CONSENT', 'unanswered connector consent card in the thread, nothing sent ' + JSON.stringify(prep.consent))
+      // gw48: an unanswered card poisons the thread: allow it, then wait out the generation it resumes (follow-up cards are allowed too). Right after a click Stop is not rendered yet, so idle counts only once it has lasted settleMs.
+      const giveUpAt = Date.now() + replyTimeoutMs // self-exit: a Stop button that never goes away must not hang the seat turn
+      let quietSince = Date.now(), afterClick = false, look = await prepare(true)
+      while (look?.consent || look?.busy || (afterClick && Date.now() - quietSince < settleMs)) {
+        if (Date.now() >= giveUpAt) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'thread still busy after ' + replyTimeoutMs + 'ms, nothing sent')
+        if (look?.consent) { await allowConsent(look.consent, ' in the thread, nothing sent'); afterClick = true }
+        if (look?.consent || look?.busy) quietSince = Date.now()
+        await sleep(pollMs)
+        look = await prepare(true)
       }
+      const prep = await prepare(false)
+      if (prep?.consent) throw fail('GEMINI_WEB_CONNECTOR_CONSENT', 'unanswered connector consent card in the thread, nothing sent ' + JSON.stringify(prep.consent))
+      if (prep?.busy) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'the thread started generating before the paste')
       if (typeof prep === 'string' || !prep) throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[prep] ?? String(prep))
       // Submitted = the composer emptied or generation started; a click on a dead composer must not count as sent. Null when submitted, else the diagnostic.
       const verify = () => prep.inputLenBefore ? evaluate(`(async () => {
