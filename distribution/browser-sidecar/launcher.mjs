@@ -67,7 +67,7 @@ function releaseProfileInstance(rawSlot) {
 async function ensureProfileInstance(rawSlot) {
   const slot = sanitizeSlot(rawSlot)
   const existing = instances.get(slot)
-  if (existing && existing.proc.exitCode === null) return { profileSlot: slot, wsEndpoint: cdpPath(slot) }
+  if (existing && existing.proc.exitCode === null) return { profileSlot: slot, wsEndpoint: cdpPath(slot), downloadDir: join(DOWNLOADS_ROOT, slot) }
 
   if (instances.size >= MAX_INSTANCES) {
     const candidateKey = [...instances.keys()].find(k => k !== 'owner') ?? instances.keys().next().value
@@ -129,7 +129,7 @@ async function ensureProfileInstance(rawSlot) {
   const entry = { proc, xvfb, port, wsEndpoint }
   instances.set(slot, entry)
   proc.once('exit', () => { xvfb.kill('SIGTERM'); if (instances.get(slot) === entry) instances.delete(slot) })
-  return { profileSlot: slot, wsEndpoint: cdpPath(slot) }
+  return { profileSlot: slot, wsEndpoint: cdpPath(slot), downloadDir: join(DOWNLOADS_ROOT, slot) }
 }
 
 await mkdir(dirname(SOCKET_PATH), { recursive: true })

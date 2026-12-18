@@ -149,7 +149,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
   const isolatedContexts = new Map() // targetId -> browserContextId: tabs of a cookie-less context, disposed with the tab (browser_ux_audit)
   const domWatched = new Set() // targets with the watcher script installed
   const rtcWorlds = new Map() // targetId -> isolated-world execution context holding the WebRTC peers
-  const downloadDir = `/tmp/bellteam-downloads/${profileSlot}`
+  const downloadDir = launched.downloadDir ?? `/tmp/bellteam-downloads/${profileSlot}`
   await sendCdp('Target.setDiscoverTargets', { discover: true })
   await sendCdp('Browser.setDownloadBehavior', { behavior: 'allowAndName', downloadPath: downloadDir, eventsEnabled: true }).catch(() => {})
 

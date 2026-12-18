@@ -113,7 +113,7 @@ test('up-path-forbidden up-direct-input up-chooser-intercept up-chooser-timeout 
   // Fake Chromium supporting AX snapshot, direct file input, FileChooser interception, and download events.
   writeFileSync(join(bin, 'chromium'), `#!/usr/bin/env node
 import { createServer } from 'node:http'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 const { acceptWebSocketUpgrade } = await import(pathToFileURL(process.env.WS_PROTOCOL).href)
@@ -156,6 +156,7 @@ server.on('upgrade', (req, socket, head) => {
       }
       if (msg.params.y === 405) {
         const guid = 'guid-' + Date.now()
+        mkdirSync(process.env.DL_LAST_DIR, { recursive: true })
         writeFileSync(process.env.DL_LAST_DIR + '/' + guid, 'MP4_VIDEO_PAYLOAD')
         ws.send(JSON.stringify({ method: 'Browser.downloadWillBegin', params: { guid, suggestedFilename: 'veo-clip.mp4', url: 'https://flow.google.com/v.mp4' } }))
         ws.send(JSON.stringify({ method: 'Browser.downloadProgress', params: { guid, state: 'completed', totalBytes: 17, receivedBytes: 17 } }))
