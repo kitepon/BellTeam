@@ -61,6 +61,17 @@
     "src/gemini-web/gemini-page.mjs",
     "src/gemini-web/assemble.mjs",
     "src/gemini-web/user-tools.mjs",
-    "test/gemini-web.test.mjs"
-  ]
+    "test/gemini-web.test.mjs",
+    "test/gemini-web-dom-fixtures.test.mjs",
+    "test/fixtures/gemini-web/consent-card-jp.json",
+    "test/fixtures/gemini-web/consent-card-en.json",
+    "test/fixtures/gemini-web/finished-reply-ghost-stop.json",
+    "test/fixtures/gemini-web/README.md"
+  ],
+  "stateful": {
+    "table": "README.md",
+    "tests": [
+      "test/gemini-web*.test.mjs"
+    ]
+  }
 }
