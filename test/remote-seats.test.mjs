@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { RemoteSeats, pieces, remoteSeatNotStarted } from '../src/remote-seats.mjs'
+import { RemoteSeats, pieces, remoteSeatNotStarted, workspaceRootFor } from '../src/remote-seats.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { BOT_GIT_IDENTITY } from '../src/bot-environment.mjs'
 
@@ -40,6 +40,20 @@ function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {
 }
 
 const launchArgs = { harness: 'claude-code', cwd: '/srv/bellteam/bots/bot-aaaa1111', session_name: 'bot-aaaa1111-2nd-x1', model: 'opus' }
+
+test('prepare passes BELLTEAM_ROOT = the terminal workspace root on Mac, Linux and Windows, and nothing without a workspace', async () => {
+  for (const [root, sep] of [['/Users/quo/BellTeam', '/'], ['/home/quo/BellTeam', '/'], [String.raw`C:\Users\quo\BellTeam`, '\\']]) {
+    const { seats } = fixture()
+    seats.terminals.connection.workspace = async () => ({ reason: null, workspaceRevision: '1'.repeat(16), botDir: { path: `${root}${sep}bots${sep}${bot.id}`, shared: `${root}${sep}shared`, ready: true } })
+    const prepared = await seats.prepare(bot, launchArgs, { harness: 'claude-code' })
+    assert.ok(prepared.privateEnv.names.includes('BELLTEAM_ROOT'))
+    assert.equal((await prepared.privateEnv.resolve()).BELLTEAM_ROOT, root)
+  }
+  const none = await fixture().seats.prepare(bot, launchArgs, { harness: 'claude-code' })
+  assert.equal(none.privateEnv.names.includes('BELLTEAM_ROOT'), false)
+  assert.equal(workspaceRootFor(undefined, String.raw`C:\Users\quo\BellTeam\bots\bot-x`), String.raw`C:\Users\quo\BellTeam`)
+  assert.equal(workspaceRootFor(undefined, '/Users/quo/work/app'), null)
+})
 
 test('prepare: the same agent_launch args plus terminal target, folder, context and MCP names; 2nd login only on the Owner terminal', async () => {
   const { seats, log } = fixture()
