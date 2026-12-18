@@ -629,6 +629,25 @@ test('gw43: send fails fast with GEMINI_WEB_CONNECTOR_CONSENT, pasting nothing, 
   await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_CONNECTOR_CONSENT'))
   assert.equal(pasted, 2, 'the Owner answered the card: sending works again')
 })
+test('gw46: English connector consent cards (Allow once / Always allow) are caught like the Japanese ones, in send and in awaitReply, and nothing is pressed', async () => {
+  const { runInNewContext } = await import('node:vm')
+  const btn = text => ({ innerText: text, disabled: false, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute: () => null, getBoundingClientRect: () => ({ width: 50 }), click() { throw new Error('must not press') } })
+  const buttons = [btn("Don't allow"), btn('Allow once'), btn('Always allow')]
+  let pasted = 0
+  const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { pasted++; return true } }
+  const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '' },
+    querySelectorAll: s => (s === 'button' ? buttons : []), querySelector: s => (s.includes('ql-editor') ? input : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
+  const cdp = { send: async (m, p) => (m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {}) }
+  const page = createGeminiPage({ cdp, pollMs: 1, settleMs: 5 })
+  await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /sendmessage/u.test(err.message) && /nothing sent/u.test(err.message))
+  assert.equal(pasted, 0)
+  await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /sendmessage/u.test(err.message))
+  buttons.splice(0, buttons.length, btn("Don't allow"), btn('ALLOW ONCE '))
+  await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT', 'case and surrounding spaces do not matter')
+  buttons.splice(0, buttons.length, btn("Don't allow"), btn('Allowed'))
+  await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_CONNECTOR_CONSENT'))
+  assert.equal(pasted, 1, 'a deny-only or look-alike label is no card')
+})
 test('gw41: auto re-login runs at most once per logout event: success continues the turn, failure or absence falls back to the Owner login, no loop', async () => {
   const mk = (results, ensure) => { const calls = { run: 0, ensure: 0, login: [], args: [] }
     const port = createGeminiWebSeatPort({ driver: { run: async () => { calls.run++; return results.length > 1 ? results.shift() : results[0] }, listModels: async () => ({ state: 'done', models: [] }), stop: async () => {} }, instructions: async () => 'CTX', requestLogin: async o => { calls.login.push(o) },

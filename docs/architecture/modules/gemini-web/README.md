@@ -193,6 +193,19 @@ stateDiagram-v2
 - **復元したチャットの描画待ち**：`readyState` が complete でも Angular はまだ描画していない。入力欄が現れ、既存の応答数が `settleMs` 変わらなくなるまで待ってから送る（古い応答を新しい応答と取り違えない）。応答の取得は Thinking モデルの `model-thoughts` を除き、最終回答だけを読む。
 - **UI 変更（`GEMINI_WEB_SELECTOR_BROKEN`）**：空応答や無限待機にせず Failed とし、BugHub 提出と execution への失敗返却（既存の失敗経路）にする。
 
+### コネクタ許可カードの検出（gw46：日本語と英語、押さない）
+
+許可ボタンは、見えて有効な `button` のうち、`innerText` を `trim()` した全体が次のどれかに一致するもの（大文字小文字は無視）。`今回のみ許可` / `常に許可` / `Allow once` / `Always allow`。拒否側（`許可しない` / `Don't allow`）は数えない。Gemini は表示言語で文言を変える（実機 2026-12-18 03:56Z、Eternity：英語のカード「Let Gemini use sendmessage?」に `Don't allow` / `Allow once` / `Always allow`）。日本語だけを見ていたため、`awaitReply` はカードを見逃し、カードの本文を「返信」として `delivered` にした。カードの検出は `CONSENT_ALL` 1 か所にまとめ、`send` と `awaitReply` が同じ式（`CONSENT_OF`）を使う。どの状態でもボタンは押さない（押すかどうかはオーナーの判断）。
+
+| 場所の状態 | 事象 | 次の状態 |
+|---|---|---|
+| `send`：貼る前、見えて有効な許可ボタン（JP または EN）あり | 送信 | 何も貼らず `GEMINI_WEB_CONNECTOR_CONSENT`（カード文言つき） |
+| `send`：許可ボタンなし、または非表示・無効のみ | 送信 | 通常どおり貼って送る |
+| `awaitReply`：待機中、許可ボタン（JP または EN）が出た | ポーリング | 即 `GEMINI_WEB_CONNECTOR_CONSENT`（停止ボタンが出ていても待たない） |
+| `awaitReply`：待機中、許可ボタンなし | ポーリング | 従来どおり（確定・生成中・timeout） |
+| 失敗後（カードが残っている） | オーナーが押す | カードが消え、次の `send` が通る（自己復帰） |
+| 失敗後（カードが残っている） | 再送 | `send` が再び `GEMINI_WEB_CONNECTOR_CONSENT`（本体は止めない：誰も何も壊れない） |
+
 ## 5. 席から使えるツールと出どころ（G4）
 
 `SeatToolHub` は初回プロンプトに Compact 目録を渡し、詳細スキーマは `expand_tools` で展開する。
