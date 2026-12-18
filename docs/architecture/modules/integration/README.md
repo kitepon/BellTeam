@@ -246,6 +246,24 @@ States: none. `show_image` is one call to one delivery; a restart loses nothing 
 
 Boundary: the body cap rises to 16 MiB only for the authenticated Bearer bridge (`grant.bridge`); loopback :4181, :4183 and `/api/seat-mcp` keep 4 MiB. The caps are constants in `mcp-show-image.mjs`, to be re-set after the Wave 2 acceptance measurement of attachments per message.
 
+## Seat tool-call counter port `callCount` (t1m, 2026-12-18)
+
+Gemini Web stops a turn at a tool-call cap (11 on 4-neon, 22 on 4-carbon) that is invisible in the page. The gemini-web driver (gemini-web README) reads `callCount(botId)` before a send and after the reply to learn whether the turn may have been capped.
+
+```mermaid
+flowchart LR
+  C[tools/call on seat-mcp handle] -- resolved Bot id, not fork, not owner --> K[calls map in createSeatMcp, +1 on arrival, failures included]
+  K -- seatMcp.callCount botId --> R[application-runtime: services.bindSeatMcpCallCount]
+  R -- late-bound closure --> S[application-services: createGeminiWebSeat callCount]
+  S --> D[gemini-web driver: count before send, after awaitReply]
+```
+
+| Port | Provider | User | Input -> output | State owner | Failure |
+|---|---|---|---|---|---|
+| `callCount(botId)` | integration / seat-mcp (Molly) | gemini-web driver (Freesia) | Bot id -> non-negative integer, monotonic | `createSeatMcp` memory, reset by a body restart | unknown seat -> 0; never throws |
+
+Counted: every non-fork, non-owner `tools/call` resolved to that Bot, on arrival. Not counted (a lower bound): aggregator calls that bypass seat-mcp (RepoPeek) and Google search calls; forks. A restart resets the count, so the consumer treats a lower value than before as a reset.
+
 ## 席のMCPのセッションと道具一覧の更新（C5）
 
 本体の更新を越えて動き続ける席のCLIが、古い道具一覧を持ち続けないための接続。`src/seat-mcp.mjs`の`/mcp`（内部入口と`/api/seat-mcp`の両方）が持つ。

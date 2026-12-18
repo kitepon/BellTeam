@@ -136,6 +136,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     },
   })
   services.bindSeatMcpSeen?.(seatMcp.seen)
+  services.bindSeatMcpCallCount?.(seatMcp.callCount)
   // Opt-in Bearer bridge for the standalone BellTeamMCP container; an invalid setting leaves it off (never open) and is logged.
   const bridgeConfig = mcpBridgeConfig(environment)
   const mcpBridgeServer = bridgeConfig?.tokenSha256 ? createMcpBridgeServer({ tokenSha256: bridgeConfig.tokenSha256, seatMcp: () => seatMcp }) : null

@@ -219,6 +219,9 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
   const sessions = new Map()
   // SM10: seat name -> last request that passed seat resolution (ms); memory only, so a body restart empties it.
   const seen = new Map()
+  // t1m: Bot id -> tools/call handled for that seat since this process started (Gemini Web caps a turn's tool calls, 11 on 4-neon / 22 on 4-carbon, invisibly); memory only, so a body restart resets it.
+  // shortcut: a lower bound: aggregator calls that bypass seat-mcp (RepoPeek) and Google search are not counted; upgrade if the driver needs exact counts.
+  const calls = new Map()
   const createServer = ({ from, fork, executionSource, owner = false }) => {
     // SM08: the session keeps only the capability advertisement; each call re-selects the current execution generation.
     const scoped = () => ({ ...tools, ...toolsForSource(executionSource), fork: Boolean(fork) })
@@ -233,6 +236,8 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
         const value = await runOwner(() => callOwnerSeatTool({ ...tools, name: call.params.name, arguments: call.params.arguments }))
         return { content: [{ type: 'text', text: JSON.stringify(value) }] }
       }
+      // Counted on arrival, failures included; a fork is not the seat's turn and the Owner seat has no Bot, so neither counts.
+      if (!fork) calls.set(from, (calls.get(from) ?? 0) + 1)
       if (fork && forkWritesProject(call.params.name, call.params.arguments)) throw new Error(`FORK_PROJECT_WRITE_REFUSED: ${call.params.name}`)
       let handoffMetadata = null
       const scopedTools = scoped()
@@ -324,6 +329,8 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
   }
   // 応答が流れている途中の中継は自分からは終わらない。本体を止める時にここで終え、セッションも閉じる（SM07）。
   handle.seen = name => seen.get(name) ?? null
+  // Port for the gemini-web driver: monotonic per Bot id, 0 for an unknown seat.
+  handle.callCount = botId => calls.get(botId) ?? 0
   handle.close = () => {
     for (const end of relays) end()
     for (const [id, session] of sessions) { sessions.delete(id); session.transport.close().catch(() => {}) }
