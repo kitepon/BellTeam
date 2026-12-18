@@ -67,7 +67,9 @@ export class GeminiWebSeats {
       await previous
       check()
       this.gate(bot)
-      temporary = await this.imageFiles(images, files)
+      // Images with bytes go to the port in memory: a 0600 /tmp file of this uid is unreadable to the port's uid (EACCES). Only path-only images and non-image files use temporary files.
+      const inline = images.filter(image => typeof image.data === 'string').map(image => ({ data: image.data, mime: image.mime || 'image/png' }))
+      temporary = await this.imageFiles(images.filter(image => typeof image.data !== 'string'), files)
       const startedAt = this.now()
       job.inputMayHaveStarted = true
       const stream = this.stream(bot.id)
@@ -79,7 +81,7 @@ export class GeminiWebSeats {
       let result
       try {
         result = await this.port.run({ botId: bot.id, projectRoot: bot.projectRoot, text: sendText(message, temporary, { paths: false }),
-          images: temporary.filter(file => !file.attachment).map(file => file.path),
+          images: [...inline, ...temporary.filter(file => !file.attachment).map(file => file.path)],
           files: temporary.filter(file => file.attachment).map(file => ({ path: file.path, ...file.attachment })),
           mode: 'main', ...settingsOf(bot), signal: job.controller.signal, emit: event => { if (!started) accept(); this.project(stream, event) } })
       } catch (error) {
