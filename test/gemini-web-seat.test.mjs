@@ -45,6 +45,14 @@ test('attached files reach the port as files and the text names them without any
   assert.deepEqual(calls[0].images, ['/tmp/aiterm-x/pic.png'])
 })
 
+test('images carrying bytes reach the port as {data, mime} and are never written to a temporary file', async () => {
+  const { transport, calls } = fixture()
+  transport.writeTemporaryImage = async () => { throw new Error('image bytes must not be written to /tmp') }
+  await transport.notify(bot, 'hello', { images: [{ data: 'aGk=', mime: 'image/jpeg' }, { data: 'aGk=' }] })
+  await transport.idle(bot.id)
+  assert.deepEqual(calls[0].images, [{ data: 'aGk=', mime: 'image/jpeg' }, { data: 'aGk=', mime: 'image/png' }])
+})
+
 test('displayFromStream true: no onAnswer item, stream flag true, the final ingest finishes before delivered; false: onAnswer and stream false', async () => {
   for (const display of [true, false]) {
     const order = []
