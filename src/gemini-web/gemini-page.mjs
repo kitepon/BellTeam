@@ -60,7 +60,7 @@ export function createForegroundLock() {
   return fn => { const run = tail.then(fn); tail = run.then(() => {}, () => {}); return run }
 }
 
-export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000, noReplyMs = 20_000 }) {
+export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000, noReplyMs = 20_000, tag = '' }) {
   let lastUrl = null, signal = null // gw49: driver.run() hands over its stop signal; a stopped turn ends every wait at once
   const stopped = () => fail('GEMINI_WEB_STOPPED', 'stopped')
   const sleep = ms => new Promise((resolve, reject) => { if (signal?.aborted) return reject(stopped()); const onAbort = () => { clearTimeout(t); reject(stopped()) }; const t = setTimeout(() => { signal?.removeEventListener('abort', onAbort); resolve() }, ms); signal?.addEventListener('abort', onAbort, { once: true }) })
@@ -88,15 +88,15 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     })
   }
   // gw47: press the card's 常に許可 / Always allow with a trusted mouse press; bounded self-exit: 2 clicks per card episode and 10 per turn, then GEMINI_WEB_CONNECTOR_CONSENT (README section 4).
-  let allowed = 0
+  let allowed = 0, pressed = 0 // pressed: all auto-allow presses of this tab, for the turn-end diagnostic line
   const allowConsent = async (card, tail) => {
     const stuck = why => fail('GEMINI_WEB_CONNECTOR_CONSENT', `connector consent card ${why}${tail} ${JSON.stringify(card)}`)
     for (let clicks = 0; ; clicks++) {
       if (clicks >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
       if (allowed >= MAX_ALLOW_PER_TURN) throw stuck('auto-allow limit reached')
       if (!(await evaluate(`!!${ALWAYS_BTN}`))) throw stuck('has no 常に許可 / Always allow button')
-      allowed++
-      console.warn('[gemini-web] connector consent auto-allow')
+      allowed++; pressed++
+      console.warn('[gemini-web] connector consent auto-allow' + (tag ? ' ' + tag : ''))
       if (await press(ALWAYS_BTN, async () => !(await evaluate(CONSENT_OF)))) return
       if (!(card = await evaluate(CONSENT_OF))) return
     }
@@ -313,6 +313,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'reply timeout ' + trace())
     },
     useSignal(s) { signal = s },
+    consentPresses: () => pressed,
     async stop() { await raw(`document.querySelector(${q(SEL.stop)})?.click()`) }, // raw: it must also work after the stop signal fired
   }
   return page
