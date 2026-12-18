@@ -215,6 +215,24 @@ stateDiagram-v2
 | `awaitReply`：待機中、カードなし | ポーリング | 従来どおり（確定・生成中・timeout） |
 | 失敗後（カードが残っている） | オーナーが押す | カードが消え、次の `send` が通る（自己復帰） |
 
+### 停止の信号と、消えない停止ボタン（gw49）
+
+実機（Eternity、2026-12-18 07:23Z〜07:49Z）：返信は終わっている（`thumb_up` あり、`aria-busy` なし）のに、Gemini が停止ボタンを画面に残した。`awaitReply` は停止ボタンが見えるたびに期限の基準時刻を戻していたため 26 分以上止まり、`driver.stop()` が停止ボタンを押して消えても、`awaitReply` は停止の信号を見ないので、空の本文を 10 分待ち続けた。
+
+- **停止の信号**：`driver.run()` は、ページに `useSignal(stop.abort.signal)` を渡す（終了時に `null` に戻す）。信号が立つと、`open` / `configure` / `send` / `awaitReply` の待ち（`sleep`・`until`・ページ内の評価）はすぐ `GEMINI_WEB_STOPPED` で終わり、`driver.run()` は `{ state: 'stopped' }` を返す。`stop()`（停止ボタンを押す）は信号が立ったあとも動く。
+- **進み具合**：`awaitReply` が期限の基準時刻を戻すのは、進みがあったときだけ。進み = 応答ノード数・返信の本文の長さ・`model-thoughts` の長さのどれかが変わったとき、または自動許可を押したとき。停止ボタンが見えているだけでは戻さない（DOM が固まったまま停止ボタンが残っても `replyTimeoutMs` で終わる）。
+- **残った停止ボタン（ghost）**：未読の返信が終わっている（`thumb_up` あり・`aria-busy` なし）のに停止ボタンが見えている状態。
+
+| 場所の状態 | 事象 | 次の状態 |
+|---|---|---|
+| どこでも待機中 | 停止の信号が立つ | すぐ `GEMINI_WEB_STOPPED`（< 1 秒）→ `run` は `{ state: 'stopped' }` |
+| `awaitReply`：待機中、停止ボタンあり、DOM に進みなし | `replyTimeoutMs` 経過 | `GEMINI_WEB_SELECTOR_BROKEN`（reply timeout） |
+| `awaitReply`：未読の返信が終わっていて停止ボタンが残る（ghost）、本文が `settleMs` 変わらない | ポーリング | 停止ボタンを 1 回押して本文を返す |
+| `awaitReply`：生成を見たあと止まり、返信ノードが 1 つも無い | `noReplyMs`（20 秒）経過 | `GEMINI_WEB_SELECTOR_BROKEN`（no reply after generation ended） |
+| `send` の貼る前の待ち：直前の返信が終わっていて停止ボタンが残る（ghost）、本文と思考が `settleMs` 変わらない | ポーリング | 停止ボタンを押す（最大 2 回）→ 空きと見て貼る |
+| `send` の貼る前の待ち：返信がまだ生成中（本文か思考が変わる） | ポーリング | 待つ（gw48） |
+| `send`：貼ったあと、入力欄に本文が残っている | 停止ボタンだけが見える | 送信とみなさない（入力欄が空になったときだけ送信済み）。ボタンでの再試行 → 失敗は `GEMINI_WEB_SELECTOR_BROKEN`（send not submitted） |
+
 ## 5. 席から使えるツールと出どころ（G4）
 
 `SeatToolHub` は初回プロンプトに Compact 目録を渡し、詳細スキーマは `expand_tools` で展開する。

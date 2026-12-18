@@ -45,6 +45,7 @@ export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connec
         const { hub, close = async () => {} } = pseudoMcp ? await hubFor(botId, mode, stop.abort.signal) : {}
         stop.close = close
         const page = stop.page = await acquire(botId)
+        page.useSignal?.(stop.abort.signal) // a stop ends open / configure / send / awaitReply at once (README gw49)
         // A /new at the start of a line starts a blank chat (README §3). A Bot DM arrives under an envelope line, so the first line is not the message.
         const fresh = NEW.test(text)
         if (fresh) { text = text.replace(NEW, '$1'); session.chatUrl = null; session.chars = 0 }
@@ -110,7 +111,10 @@ export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connec
           }
           await store.save(botId, { ...session, chatUrl: newChat ? null : page.url?.() ?? url })
         }
-      } finally { stops.delete(botId); await stop.close?.(); finish() }
+      } catch (e) {
+        if (e?.code === 'GEMINI_WEB_STOPPED' && stop.stopped) return { state: 'stopped' }
+        throw e
+      } finally { stop.page?.useSignal?.(null); stops.delete(botId); await stop.close?.(); finish() }
     },
     // -> { state: 'done', models } | { state: 'awaiting_login' }
     // Read on a request path (GET /api/models), so it never waits like a turn: the page wait is short and the whole read has a deadline (production hung >60 s here).
