@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { checkSeatArgs } from './cli.mjs'
+import { checkSeatArgs, urgently } from './cli.mjs'
 import { isPlanList, latticeError, latticeRunReads } from '../lattice-protocol.mjs'
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
@@ -208,12 +208,12 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       }
     }
     // Let the root response go out before refreshing even a purely in-memory projection.
-    const completion = new Promise(resolve => setImmediate(resolve)).then(refresh)
+    const completion = new Promise(resolve => setImmediate(resolve)).then(() => urgently(refresh, false))
       .catch(() => log('lattice-list-refresh failed')).finally(() => { listRefresh = undefined })
     listRefresh = { controller, completion }
   }
 
-  return {
+  const api = {
     epoch,
     resumeListRefresh() { listPaused = false },
     async stopListRefresh() {
@@ -446,6 +446,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       return answer(unblockOutcome({ exitCode: result.exitCode, out, err: parse(result.stderr) }))
     }),
   }
+  // Calls made for a seat or a screen take a free CLI slot ahead of the background reads (README L3); the rest (refresh, nudge, deliver, blockers) wait their turn.
+  const FOREGROUND = ['charts', 'chart', 'history', 'run', 'ownerTask', 'unblock', 'link']
+  return Object.fromEntries(Object.entries(api).map(([name, value]) => [name, FOREGROUND.includes(name) ? (...args) => urgently(() => api[name](...args)) : value]))
   async function runOnce({ from, sender = from, projectId, args, input, name, ids = {} }, effect, read = false) {
     if (isPlanList(args) && name === undefined && input == null) {
       if (!read) await mustExist(projectId)

@@ -6,7 +6,7 @@ import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { checkSeatArgs, createLatticeCli } from '../src/lattice/cli.mjs'
+import { checkSeatArgs, createLatticeCli, urgently } from '../src/lattice/cli.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { createLatticeApi } from '../src/lattice/http-api.mjs'
 import { latticeToolHandlers, latticeTools } from '../src/lattice/mcp.mjs'
@@ -889,6 +889,53 @@ test('cli: at most maxChildren CLI children run at once, the rest wait, and a sl
   const broken = fakeSpawn(child => child.emit('error', new Error('ENOENT')))
   const one = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: broken.impl, maxChildren: 1 })
   assert.deepEqual((await Promise.all([1, 2, 3].map(() => one.run({ id: 'alpha', args: ['status'] })))).map(result => result.stderr), Array(3).fill('LATTICE_CLI_SPAWN_FAILED'))
+})
+
+test('cli: probes still waiting for a slot merge into one process; one that has started is not joined (bug-875b8287f496-r11)', async t => {
+  const chartsRoot = await chartsWithAlpha(t)
+  const open = []
+  const spawn = fakeSpawn(child => { open.push(child) })
+  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl, maxChildren: 1 })
+  const settle = () => new Promise(resolve => setTimeout(resolve, 15))
+  const answer = (child, body) => { child.stdout.emit('data', Buffer.from(body)); child.emit('close', 0) }
+  const occupied = cli.run({ id: 'alpha', args: ['status'] })
+  await settle()
+  const [a, b, exists] = [cli.sources(['alpha']), cli.sources(['beta', 'alpha']), cli.exists('alpha')]
+  const lists = [cli.list(), cli.list()]
+  await settle()
+  assert.equal(spawn.calls.length, 1) // everything waits behind the occupied slot
+  open[0].emit('close', 0)
+  await settle()
+  assert.deepEqual(spawn.calls.slice(1).map(call => call.args.slice(1)), [['charts', 'source', '--project', 'alpha', '--project', 'beta', '--json']])
+  const late = cli.sources(['alpha']) // the merged child has started: this call opens its own
+  answer(open[1], '{"charts":{"alpha":"s1","beta":null}}')
+  assert.deepEqual([[...await a], [...await b], await exists], [[['alpha', 's1']], [['beta', null], ['alpha', 's1']], true])
+  await settle()
+  assert.deepEqual(spawn.calls[2].args.slice(1, 3), ['charts', 'list']) // the two list calls share one child, queued before the late probe
+  answer(open[2], '{"charts":[]}')
+  await settle()
+  answer(open[3], '{"charts":{"alpha":"s2"}}')
+  assert.deepEqual([await Promise.all(lists), [...await late], spawn.calls.length], [[[], []], [['alpha', 's2']], 4])
+  await occupied
+})
+
+test('cli: a foreground call takes the next free slot ahead of waiting background calls (bug-875b8287f496-r11)', async t => {
+  const chartsRoot = await chartsWithAlpha(t)
+  const open = []
+  const spawn = fakeSpawn(child => { open.push(child) })
+  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl, maxChildren: 1 })
+  const settle = () => new Promise(resolve => setTimeout(resolve, 15))
+  const calls = [cli.run({ id: 'alpha', args: ['status', 'first'] })]
+  await settle()
+  calls.push(cli.run({ id: 'alpha', args: ['status', 'background-1'] }))
+  await settle()
+  calls.push(cli.run({ id: 'alpha', args: ['status', 'background-2'] }))
+  await settle()
+  calls.push(urgently(() => cli.run({ id: 'alpha', args: ['status', 'seat-write'] })))
+  await settle()
+  for (let i = 0; i < 4; i++) { open[i].emit('close', 0); await settle() }
+  assert.deepEqual(spawn.calls.map(call => call.args.at(-1)), ['first', 'seat-write', 'background-1', 'background-2'])
+  await Promise.all(calls)
 })
 
 test('cli: concurrent catalogue calls bypass saturated ordinary slots in one process', async t => {
