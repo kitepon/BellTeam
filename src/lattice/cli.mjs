@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { lstat, mkdir, mkdtemp, open, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -12,6 +13,9 @@ const SEAT_COMMANDS = ['plan', 'todo', 'status', 'session-context', 'help', '--h
 const STDOUT_LIMIT = 64 * 1024 * 1024, STDERR_LIMIT = 64 * 1024
 // At most this many Lattice CLI children at once (README L3): 3 x 540 MB, against 8 x 430 MB seen on 2026-11-19 (a466).
 const CHILDREN_MAX = 3
+// Calls made for a seat or a screen run in this context and take the next free slot ahead of background reads (refresh tick, nudge, list hydration); README L3.
+const foreground = new AsyncLocalStorage()
+export const urgently = (fn, urgent = true) => foreground.run(urgent, fn)
 
 // Named protection: Lattice's host commands (setup, hooks, bridge, dashboard, run, sensor, charts, chart) would act as the server uid.
 // The module calls its own host commands (K1, K2, K4, K7) through `host`, never through a seat's args.
@@ -64,22 +68,38 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   const failed = (error, missing = ['ENOENT', 'ENOTDIR']) => { if (missing.includes(error?.code)) return null; throw Object.assign(latticeError(/^[A-Z0-9]{1,16}$/u.test(error?.code) ? `LATTICE_IO_${error.code}` : 'LATTICE_IO_FAILED', 503), { detail: error?.code ?? 'EIO' }) }
 
   // Spawn gate (a466f): one child on bellteam is 451-540 MB, and 8 at once pushed the box over its memory bound. A slot is held only while the child runs; waiters go in arrival order.
+  // shortcut: foreground waiters always go first, so a flood of them can hold back the background tick; upgrade if the tick is seen starving.
   let running = 0
-  const waiting = []
+  const waiting = [], waitingUrgent = []
   const acquire = signal => {
     signal?.throwIfAborted()
     if (running < maxChildren) { running++; return Promise.resolve() }
+    const queue = foreground.getStore() === true ? waitingUrgent : waiting
     return new Promise((resolve, reject) => {
       const enter = () => { signal?.removeEventListener('abort', cancel); resolve() }
       const cancel = () => {
-        waiting.splice(waiting.indexOf(enter), 1)
+        queue.splice(queue.indexOf(enter), 1)
         reject(signal.reason)
       }
-      waiting.push(enter)
+      queue.push(enter)
       signal?.addEventListener('abort', cancel, { once: true })
     })
   }
-  const release = () => { const next = waiting.shift(); if (next) next(); else running-- }
+  const release = () => { const next = waitingUrgent.shift() ?? waiting.shift(); if (next) next(); else running-- }
+  // A probe still waiting for its slot takes the ids of every later caller of the same kind: one process answers them all, and its observation still follows each caller's request.
+  // Once its child starts the next caller opens a new one, so an answer is never older than its call. Foreground and background probes stay apart, so a merge never demotes a foreground call.
+  const queuedProbes = new Map()
+  function joinQueued(kind, ids, run) {
+    const key = `${kind}:${foreground.getStore() === true}`
+    let entry = queuedProbes.get(key)
+    if (!entry) {
+      const wanted = new Set()
+      entry = { wanted, done: (async () => { await acquire(); queuedProbes.delete(key); try { return await run([...wanted]) } finally { release() } })() }
+      queuedProbes.set(key, entry)
+    }
+    for (const id of ids) entry.wanted.add(id)
+    return entry.done
+  }
   const spawnRun = async (args, cwd, env, limitMs, signal) => {
     await acquire(signal)
     try { return await spawnOne(args, cwd, env, limitMs, signal) } finally { release() }
@@ -123,7 +143,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   async function sources(list) {
     const wanted = list.filter(id => LATTICE_PROJECT_ID.test(id))
     if (!wanted.length) return new Map()
-    const value = await host(null, ['charts', 'source', ...wanted.flatMap(id => ['--project', id]), '--json'])
+    const value = await joinQueued('source', wanted, ids => host(null, ['charts', 'source', ...ids.flatMap(id => ['--project', id]), '--json'], {}, undefined, spawnOne))
     return new Map(wanted.map(id => [id, value.charts?.[id] ?? null]))
   }
 
@@ -138,7 +158,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   return {
     // K1: every chart under the root in one process: [{id, name, createdBy, source}] (README K1).
     list({ forSummary = false } = {}) {
-      if (!forSummary) return readCatalogue()
+      if (!forSummary) return joinQueued('list', [], () => readCatalogue(spawnOne))
       // Share only summary requests. After a write, a detail read needs its own observation.
       return catalogue ??= readCatalogue(spawnOne).finally(() => { catalogue = undefined })
     },
