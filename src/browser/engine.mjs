@@ -245,7 +245,11 @@ export function createBrowserService({
   const autoLoginTried = new Set()
   async function ensureGoogleLogin({ targetId, cdp }) {
     secretTargets.add(targetId)
-    try { return await googleLogin({ cdp }) } finally { secretTargets.delete(targetId) }
+    try {
+      const res = await googleLogin({ cdp })
+      if (!res?.ok) console.warn('[browser] google auto-login:', res?.reason ?? 'failed') // the enum only: no URL, text or credential
+      return res
+    } finally { secretTargets.delete(targetId) }
   }
   function maybeAutoLogin(session, targetId, url) {
     if (!googleAutoLogin || session.engine !== 'builtin' || session.profileSlot !== 'owner' || session.handoffReason || typeof session.driver.cdpForTarget !== 'function') return
@@ -257,8 +261,7 @@ export function createBrowserService({
     void (async () => {
       const cdp = await session.driver.cdpForTarget(targetId)
       try {
-        const res = await ensureGoogleLogin({ targetId, cdp })
-        if (!res?.ok) console.warn('[browser] google auto-login:', res?.reason ?? 'failed') // the enum only: no URL, text or credential
+        await ensureGoogleLogin({ targetId, cdp })
       } finally { cdp.dispose() }
     })().catch(() => {})
   }
