@@ -36,7 +36,7 @@ async function open(t, options) {
   const session = await browser.openSession({ actorKind: 'owner', url: 'https://example.org/' })
   const s = env.sub()
   browser.attachLiveSubscriber(session.sessionId, s)
-  return { ...env, s, send: msg => s.handlers.message(JSON.stringify(msg)) }
+  return { ...env, s, env, browser, sessionId: session.sessionId, send: msg => s.handlers.message(JSON.stringify(msg)) }
 }
 const lastState = s => s.got.filter(m => m.type === 'state').at(-1)
 
@@ -74,4 +74,34 @@ test('video中はScreencastを新しい大きさで再開する。setViewportの
   fixed.send({ type: 'resize', width: 800, height: 1000 })
   await new Promise(r => setTimeout(r, 300))
   assert.deepEqual(lastState(fixed.s).viewport, { width: 1280, height: 800 })
+})
+
+test('lp-foreground: the live pane brings the session tab to front on attach, tab switch and input (press, key, text, domInput), not on move or wheel; a failing bringToFront never blocks the input', async t => {
+  const e = await open(t)
+  const fronts = []
+  const inputs = []
+  e.driver.bringToFront = async id => { fronts.push(id); if (fronts.length === 3) throw new Error('no window') }
+  e.driver.dispatchLiveInput = async (_id, msg) => { inputs.push(msg.type + ':' + (msg.action ?? '')) }
+  e.driver.domInput = async () => {}
+  e.send({ type: 'mouse', action: 'mouseMoved', x: 1, y: 1 })
+  e.send({ type: 'wheel', x: 1, y: 1, deltaY: 5 })
+  await until(() => inputs.length === 2)
+  assert.deepEqual(fronts, [])
+  e.send({ type: 'mouse', action: 'mousePressed', x: 1, y: 1 })
+  e.send({ type: 'insertText', text: 'a' })
+  e.send({ type: 'key', key: 'Enter' })
+  await until(() => inputs.length === 5)
+  assert.deepEqual(fronts, ['t1', 't1', 't1'])
+  assert.deepEqual(inputs.slice(2), ['mouse:mousePressed', 'insertText:', 'key:']) // the third bringToFront threw, the key still went through
+  const attached = e.s
+  const second = e.env.sub(); e.browser.attachLiveSubscriber(e.sessionId, second)
+  await until(() => fronts.length === 4)
+})
+
+test('lp-foreground-external: a driver without bringToFront (external Chrome) still gets every input', async t => {
+  const e = await open(t)
+  const inputs = []
+  e.driver.dispatchLiveInput = async (_id, msg) => { inputs.push(msg.type) }
+  e.send({ type: 'insertText', text: 'x' })
+  await until(() => inputs.length === 1)
 })

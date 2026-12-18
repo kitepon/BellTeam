@@ -99,6 +99,8 @@ export function createBrowserService({
     else if (!needed && session.screencasting) { session.screencasting = false; session.lastFrame = null; void quiet(session.driver.stopScreencast(id)) }
   }
   const quiet = promise => Promise.resolve(promise).catch(() => {})
+  // Owner live pane (README "ライブ画面のタブを前面に出す"): best effort, never blocks the input; external Chrome has no bringToFront.
+  const front = session => session.activeTargetId && typeof session.driver.bringToFront === 'function' ? quiet(session.driver.bringToFront(session.activeTargetId)) : Promise.resolve()
 
   function startStream(session) {
     const id = session.activeTargetId
@@ -600,6 +602,7 @@ export function createBrowserService({
     attachLiveSubscriber(sessionId, wsConn) {
       const session = requireSessionForActor(sessionId, { actorKind: 'owner' })
       session.subscribers.add(wsConn)
+      void front(session)
       if (session.subscribers.size === 1) startStream(session)
       broadcastState(session)
       wsConn.send(modeMessage(session))
@@ -626,6 +629,7 @@ export function createBrowserService({
             session.activeTargetId = msg.targetId
             session.currentUrl = session.allowedTargets.get(msg.targetId)?.url ?? session.currentUrl
             switchStream(session, prev)
+            void front(session)
             broadcastState(session)
           } else if (msg.type === 'history' && Number.isInteger(msg.delta)) {
             await session.driver.history(session.activeTargetId, msg.delta)
@@ -675,6 +679,7 @@ export function createBrowserService({
             }
           } else if (msg.type === 'domInput' && ['click', 'input', 'key', 'scroll'].includes(msg.action)) {
             if (session.renderMode !== 'dom' || !supportsDom(session)) return
+            await front(session)
             const num = value => Number.isFinite(value) ? value : undefined
             await session.driver.domInput(session.activeTargetId, { action: msg.action,
               btId: typeof msg.btId === 'string' ? msg.btId : undefined, x: num(msg.x), y: num(msg.y),
@@ -684,6 +689,7 @@ export function createBrowserService({
           } else if (msg.type === 'ping') {
             wsConn.send({ type: 'pong' }) // client heartbeat: keeps idle proxies/gateways from dropping the WS (touch() above already counted it)
           } else if (['insertText', 'key', 'mouse', 'wheel'].includes(msg.type)) {
+            if (msg.type !== 'wheel' && !(msg.type === 'mouse' && msg.action !== 'mousePressed')) await front(session)
             await session.driver.dispatchLiveInput(session.activeTargetId, msg)
           }
         })().catch(err => {

@@ -150,6 +150,12 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | ux-total-timeout | UxAudit.Running | audit longer than 60 s (hung CDP call) | Failed | timeout: BROWSER_UX_AUDIT_TIMEOUT (tab closed) | ux-total-timeout |
 | ux-final-url-blocked | UxAudit.Running | redirect ended on an internal host | Failed | error: BROWSER_SSRF_BLOCKED (tab closed) | ux-ssrf-refused |
 | ux-secret-guard | UxAudit.Running | the tab is a secret-entry tab | Failed | abort: BROWSER_TARGET_SECRET_ENTRY (no measurement, no screenshot) | ux-secret-guard |
+| lp-attach | LivePane.Attached | first subscriber attaches to a session tab (the shared owner Chromium window also holds Gemini seat tabs) | LivePane.Foreground | none (Page.bringToFront, best effort) | lp-foreground |
+| lp-input | LivePane.Foreground | Owner mouse press, key, insertText or domInput on the session tab | LivePane.Foreground | none (tab brought to front first; a failing bringToFront never blocks the input) | lp-foreground |
+| lp-tab-switch | LivePane.Foreground | activateTab to another tab of the session | LivePane.Foreground | none (the new tab is brought to front) | lp-foreground |
+| lp-detach | LivePane.Foreground | last subscriber leaves, session closes or idle reaper fires | Stopped | stop: streams stopped, nothing left in front on purpose | lp-foreground |
+| lp-attach-closed | LivePane.Attached | session closed or the only subscriber left before the first bringToFront | Stopped | stop: nothing brought to front | lp-foreground |
+| lp-bring-fail | LivePane.Attached | bringToFront fails or the driver has none (external Chrome) | LivePane.Foreground | error: ignored, input still sent to the tab (best effort) | lp-foreground |
 <!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。
@@ -185,6 +191,16 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | 守り | 同時 2 件まで（`BROWSER_CAPACITY_REACHED`）。読み込み 20 秒・全体 60 秒で `BROWSER_UX_AUDIT_TIMEOUT`。測る前と撮る前に `noSecretCapture` を確認。ページの本文は返さず、数値と要素名（タグ・id・先頭の class）だけ |
 
 状態の遷移は、上の正本表の `UxAudit.*` の行。`src/browser/ux-audit.mjs`（測定。`pageAudit` はページ内で動く自己完結の関数）、`engine.uxAudit`（タブの確保と後始末）、`mcp.mjs`（入力スキーマと画像ブロック）。
+## ライブ画面のタブを前面に出す（オーナー操作の引き継ぎ）
+
+`owner` プロファイルの Chromium は 1 つのウィンドウを全員で使う（Gemini 席のタブ・自動再ログインのタブ・Bot のセッションのタブ）。背景のタブは描画されず、Screencast のフレームも止まり、CDP の入力も無視される（Gemini 席側は入力の前に `Page.bringToFront` を呼ぶのはこのため）。以前の browser はセッションのタブを前面に出さなかったので、別のタブが前に出た後は、パネルの絵が固まり、クリックもキーも効かなかった（2026-12-18 Discord ログインの引き継ぎ）。
+
+| 事象 | 動き |
+| --- | --- |
+| 最初の購読者がつながる／`activateTab` | ドライバーの `bringToFront(targetId)`（CDP `Page.bringToFront`）をそのタブへ。失敗・未対応（外部 Chrome）でも続ける |
+| オーナーの `mouse`（`mousePressed`）・`key`・`insertText`・`domInput` | 入力の直前に同じタブを前面へ（毎回。前面なら何も起きない）。`mouseMoved`・`wheel` は呼ばない |
+
+状態の遷移は、正本表の `LivePane.*` の行。他の席が入力の間だけ前に出す短い窓（Gemini 席の foreground lock）とは競合しない: どちらも入力の直前に自分のタブを前へ出す。
 
 ## 映像に入った直後の1枚目
 

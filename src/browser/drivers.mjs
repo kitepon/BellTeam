@@ -180,6 +180,11 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
       await sendCdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 }, sid)
     },
 
+    // Owner live pane: a background tab of the shared window renders nothing and ignores CDP input, so the tab the Owner is working in is brought to front.
+    async bringToFront(targetId) {
+      await sendCdp('Page.bringToFront', {}, await ensureAttached(targetId))
+    },
+
     async stopScreencast(targetId) {
       const sid = targetSessions.get(targetId)
       if (sid) await sendCdp('Page.stopScreencast', {}, sid).catch(() => {})
