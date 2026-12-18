@@ -707,7 +707,7 @@ test('gw46: English connector consent cards (Allow once) are caught like the Jap
 })
 
 // gw47: fake page where a card has 許可しない / 今回のみ許可 / 常に許可 (or EN); a real mouse press on a button runs its onPress.
-const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs } = {}) => {
+const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs, consentOk } = {}) => {
   
   const state = { cards: [labels], pressed: [], pasted: 0, reply: null }
   const mk = (text, i) => ({ innerText: text, disabled: false, i, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute: () => null, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect: () => ({ left: 100 * i, top: 10, width: 50, height: 20 }) })
@@ -723,7 +723,7 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
   const cdp = { send: async (m, p) => {
     if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
     return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
-  return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs, ...(replyTimeoutMs ? { replyTimeoutMs } : {}) }) }
+  return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs, ...(replyTimeoutMs ? { replyTimeoutMs } : {}), ...(consentOk ? { consentOk } : {}) }) }
 }
 for (const labels of [['許可しない', '今回のみ許可', '常に許可'], ["Don't allow", 'Allow once', 'Always allow']]) {
   test(`gw47: ${labels[2]}: awaitReply presses only the always-allow button, logs once, and keeps waiting for the real reply (gw47-await-allow)`, async () => {
@@ -754,6 +754,22 @@ for (const labels of [['許可しない', '今回のみ許可', '常に許可'],
     } finally { console.warn = warn }
   })
 }
+test('gw53: a consent card that names no tool of the seat is never pressed, in send and awaitReply, and the card text is in the error (gw53-consent-scope)', async () => {
+  const { consentNamesTool } = await import('../src/gemini-web/assemble.mjs')
+  const ok = consentNamesTool(['sendmessage', 'list_bots'])
+  assert.deepEqual(['Let Gemini use sendmessage?', 'Gemini に list_bots の使用を許可しますか？', 'Let Bellteam Mcp run?'].map(ok), [true, true, true])
+  assert.deepEqual(['Let Gemini use chrome_ops_click?', 'Let Gemini use sendmessage2?', ''].map(ok), [false, false, false])
+  const labels = ['Don\'t allow', 'Allow once', 'Always allow'], warn = console.warn; console.warn = () => {}
+  try {
+    const a = consentPage(labels, { consentOk: consentNamesTool(['other_tool']) })
+    await assert.rejects(a.page.send('hello'), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /nothing sent/u.test(err.message) && /sendmessage/u.test(err.message))
+    const b = consentPage(labels, { consentOk: consentNamesTool(['other_tool']) })
+    await assert.rejects(b.page.awaitReply(), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT')
+    assert.deepEqual([a.state.pressed, b.state.pressed, a.state.pasted], [[], [], 0])
+    const c = consentPage(labels, { consentOk: ok, onAlways: s => { s.cards = []; s.reply = true } })
+    assert.equal(await c.page.awaitReply(), 'the real reply'); assert.deepEqual(c.state.pressed, ['Always allow'])
+  } finally { console.warn = warn }
+})
 test('gw48: send enters a generating thread: nothing is pasted while Stop is visible, the paste follows once it is idle (gw48-send-busy-entry)', async () => {
   const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
   const until = Date.now() + 60; state.cards = []; state.stopAt = t => t < until

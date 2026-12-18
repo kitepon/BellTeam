@@ -216,7 +216,7 @@ stateDiagram-v2
 | Row ID | State | Event | Next State | Exit/Abort | Test ID |
 | --- | --- | --- | --- | --- | --- |
 | gw-send-allow | Sending | 押せる `常に許可` / `Always allow` つきのカードがある | AllowWait | なし（押す：スクロール＋実マウス） | gw47-send-auto-allow, fixture-jp-consent, fixture-en-consent |
-| gw-send-card-stuck | Sending | 押せるボタンが無い（`今回のみ許可` だけ）／同じカードが 2 回押しても残る／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（何も貼らない・失敗） | gw47-stuck-card |
+| gw-send-card-stuck | Sending | カードの文が、席のツール名（Bellteam Mcp を含む）を 1 つも名指ししていない（押さない）／押せるボタンが無い（`今回のみ許可` だけ）／同じカードが 2 回押しても残る／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（何も貼らない・失敗） | gw47-stuck-card, gw53-consent-scope |
 | gw-send-busy | Sending | 返信が生成中（停止ボタンが見え、直前の返信の本文か思考が変わる） | Sending | なし（待つ。貼ると停止ボタンが送信ボタンの場所を取る） | gw48-send-busy-entry |
 | gw-send-ghost | Sending | 停止ボタンが残っている（直前の返信が `thumb_up` あり・`aria-busy` なしで終わり、本文と思考が `settleMs` 変わらない） | Sending | なし（停止ボタンを押す・最大 2 回） | gw49-send-ghost-stop, fixture-ghost-stop |
 | gw-send-timeout | Sending | `send` の開始から `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（thread still busy・時間切れ） | gw48-send-timeout |
@@ -232,7 +232,7 @@ stateDiagram-v2
 | gw-sub-fail | Submitting | 入力欄に本文が残る（停止ボタンの有無に関わらず）。ボタンでの再試行でも残る | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（send not submitted・失敗） | gw49-verify-emptied |
 | gw-sub-stop | Submitting | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED` | gw49-driver-stopped |
 | gw-wait-allow | Waiting | 押せる `常に許可` / `Always allow` のカードが出た | Waiting | なし（押す→進みとして上限を数え直す） | gw47-await-allow, fixture-jp-consent, fixture-en-consent |
-| gw-wait-card-stuck | Waiting | カードが 2 回押しても残る／押せるボタンが無い／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（失敗） | gw47-stuck-card |
+| gw-wait-card-stuck | Waiting | カードの文が席のツール名を 1 つも名指ししていない（押さない）／カードが 2 回押しても残る／押せるボタンが無い／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（失敗） | gw47-stuck-card, gw53-consent-scope |
 | gw-wait-progress | Waiting | 進みがあった（ノード数・本文の長さ・`model-thoughts` の長さの変化） | Waiting | なし（上限の数え始めを今に戻す） | gw49-progress-limit |
 | gw-wait-timeout | Waiting | 返信ノードが 1 つ以上ある状態で、進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（reply timeout・時間切れ） | gw49-frozen-stop-timeout |
 | gw-wait-busy-nonode | Waiting | 停止ボタンが見えていて、返信ノードがまだ 1 つも無い（長い思考・ツールの実行中） | Waiting | なし（上限の数え始めを今に戻す。終わらせるのは停止の信号か、生成が止まったあとの `noReplyMs`） | gw52-busy-no-node |

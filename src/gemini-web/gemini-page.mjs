@@ -57,7 +57,7 @@ export function createForegroundLock() {
   return fn => { const run = tail.then(fn); tail = run.then(() => {}, () => {}); return run }
 }
 
-export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000, noReplyMs = 20_000 }) {
+export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000, noReplyMs = 20_000, consentOk = () => true }) {
   let lastUrl = null, signal = null // gw49: driver.run() hands over its stop signal; a stopped turn ends every wait at once
   const stopped = () => fail('GEMINI_WEB_STOPPED', 'stopped')
   const sleep = ms => new Promise((resolve, reject) => { if (signal?.aborted) return reject(stopped()); const onAbort = () => { clearTimeout(t); reject(stopped()) }; const t = setTimeout(() => { signal?.removeEventListener('abort', onAbort); resolve() }, ms); signal?.addEventListener('abort', onAbort, { once: true }) })
@@ -88,6 +88,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
   let allowed = 0
   const allowConsent = async (card, tail) => {
     const stuck = why => fail('GEMINI_WEB_CONNECTOR_CONSENT', `connector consent card ${why}${tail} ${JSON.stringify(card)}`)
+    // Named protection: never grant a permanent allow to a connector the seat did not offer (wrong target / privilege escalation); the card stays for the Owner, the next send passes once it is answered.
+    if (!consentOk(String(card))) throw stuck('names no tool of this seat, not pressed')
     for (let clicks = 0; ; clicks++) {
       if (clicks >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
       if (allowed >= MAX_ALLOW_PER_TURN) throw stuck('auto-allow limit reached')

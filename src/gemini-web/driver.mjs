@@ -44,7 +44,7 @@ export function createDriver({ acquire, store, hubFor, pseudoMcp = false, connec
         const session = await store.load(botId)
         const { hub, close = async () => {} } = pseudoMcp ? await hubFor(botId, mode, stop.abort.signal) : {}
         stop.close = close
-        const page = stop.page = await acquire(botId)
+        const page = stop.page = await acquire(botId, hub)
         page.useSignal?.(stop.abort.signal) // a stop ends open / configure / send / awaitReply at once (README gw49)
         // A /new at the start of a line starts a blank chat (README §3). A Bot DM arrives under an envelope line, so the first line is not the message.
         const fresh = NEW.test(text)

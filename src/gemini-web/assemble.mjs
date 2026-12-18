@@ -28,6 +28,8 @@ export function bindRatchet(r, botId, project) {
   }
 }
 
+// A consent card is pressed only when its text names Bellteam Mcp or a tool this seat's hub offers (whole word).
+export const consentNamesTool = names => card => /bellteam[\s_-]*mcp/iu.test(card) || names.some(n => new RegExp(`(?<![\\w-])${n.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}(?![\\w-])`, 'u').test(card))
 export function createGeminiWebSeat({ pseudoMcp = false, connectorMention, geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, mcpBackend = createMcpBackend, loginPollMs = 3000, ensureGoogleLogin = geminiTab?.ensureGoogleLogin?.bind(geminiTab), userTools = createUserToolBackends, ratchet = loadRatchet, seatRunner = project => createSeatProcessRunner(project) }) {
   let port
   // Every file read and command of a seat runs as the seat user (runtime seat-process); a failed command is a result, not a throw.
@@ -50,7 +52,7 @@ export function createGeminiWebSeat({ pseudoMcp = false, connectorMention, gemin
   }
   const driver = createDriver({
     store, hubFor, pseudoMcp, connectorMention, summary,
-    acquire: async botId => { const { cdp } = await geminiTab.acquire({ botId }); return createGeminiPage({ cdp, foreground, onLoginDone: () => port.loginDone(botId) }) },
+    acquire: async (botId, hub) => { const { cdp } = await geminiTab.acquire({ botId }); return createGeminiPage({ cdp, foreground, onLoginDone: () => port.loginDone(botId), ...(hub && { consentOk: consentNamesTool(hub.names()) }) }) },
   })
   port = createGeminiWebSeatPort({ driver, instructions: launchContext, requestLogin: ({ botId }) => geminiTab.requestOwnerLogin({ botId }), ensureGoogleLogin,
     waitLogin: async botId => {
