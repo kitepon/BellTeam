@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T17:09:28Z",
-  "expiresAt": "2026-12-25T17:09:28Z",
+  "publishedAt": "2026-12-18T17:37:50Z",
+  "expiresAt": "2026-12-25T17:37:50Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "569468a4127f4ec56ae85f704978bfddac8a94b1",
-      "versionId": "sha256:c79363b87c8678715fb70378e5fe295894885c7fb37d0ceb1a3f849f0e106cc1",
+      "sourceCommit": "cbc0a594ee55d24da502f3cfdb5f57a7049159aa",
+      "versionId": "sha256:41842efe7cccd3705868418f1c7c27e549b201136b46527ee49eb85ca2b1c453",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c79363b87c8678715fb70378e5fe295894885c7fb37d0ceb1a3f849f0e106cc1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:41842efe7cccd3705868418f1c7c27e549b201136b46527ee49eb85ca2b1c453"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -723,20 +723,21 @@
       },
       "changes": [
         "内蔵ブラウザが、席ごとに別の Xvfb と Chromium を持つようになり、複数の席が同時に操作してもフォーカスを奪い合いません。使われていない席の枠は、自動で解放されます。",
-        "Gemini Web の席が、ツール実行中も画面のタブを生かしたままにします。"
+        "Gemini Web のモデル選択で、ラベルにバージョン番号が無くてもモデルを読み取れるようになります。",
+        "本体の更新と一緒に、ブラウザのサイドカーも、固定された画像と上限へ入れ替わります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "569468a4127f4ec56ae85f704978bfddac8a94b1",
-      "versionId": "sha256:c79363b87c8678715fb70378e5fe295894885c7fb37d0ceb1a3f849f0e106cc1",
+      "sourceCommit": "cbc0a594ee55d24da502f3cfdb5f57a7049159aa",
+      "versionId": "sha256:41842efe7cccd3705868418f1c7c27e549b201136b46527ee49eb85ca2b1c453",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c79363b87c8678715fb70378e5fe295894885c7fb37d0ceb1a3f849f0e106cc1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:41842efe7cccd3705868418f1c7c27e549b201136b46527ee49eb85ca2b1c453"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,7 +747,8 @@
       },
       "changes": [
         "内蔵ブラウザが、席ごとに別の Xvfb と Chromium を持つようになり、複数の席が同時に操作してもフォーカスを奪い合いません。使われていない席の枠は、自動で解放されます。",
-        "Gemini Web の席が、ツール実行中も画面のタブを生かしたままにします。"
+        "Gemini Web のモデル選択で、ラベルにバージョン番号が無くてもモデルを読み取れるようになります。",
+        "本体の更新と一緒に、ブラウザのサイドカーも、固定された画像と上限へ入れ替わります。"
       ]
     },
     {
