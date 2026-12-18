@@ -50,7 +50,7 @@ function sidecarJsonRequest(endpoint, method, path, body = null) {
   })
 }
 
-function sidecarStageFile(endpoint, slot, localPath, fileName, bytes) {
+function sidecarStageFile(endpoint, slot, { localPath = null, buffer = null, fileName, bytes }) {
   return new Promise((resolve, reject) => {
     const path = `/v1/files/stage?slot=${encodeURIComponent(slot)}&name=${encodeURIComponent(fileName)}`
     const req = httpRequest(sidecarHttpOpts(endpoint, 'POST', path, { 'content-type': 'application/octet-stream', 'content-length': bytes }), res => {
@@ -64,9 +64,13 @@ function sidecarStageFile(endpoint, slot, localPath, fileName, bytes) {
       })
     })
     req.once('error', () => reject(browserError('BROWSER_UPLOAD_STAGE_FAILED', 502, 'Sidecar upload stream failed')))
-    const stream = createReadStream(localPath)
-    stream.once('error', err => { req.destroy(); reject(browserError('BROWSER_UPLOAD_STAGE_FAILED', 500, err.message)) })
-    stream.pipe(req)
+    if (Buffer.isBuffer(buffer)) {
+      req.end(buffer)
+    } else {
+      const stream = createReadStream(localPath)
+      stream.once('error', err => { req.destroy(); reject(browserError('BROWSER_UPLOAD_STAGE_FAILED', 500, err.message)) })
+      stream.pipe(req)
+    }
   })
 }
 
@@ -566,9 +570,9 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
       throw browserError('BROWSER_WAIT_TIMEOUT', 504, `Timed out after ${cap}ms waiting for ${state}: ${selector || texts.join(', ')}`)
     },
 
-    async uploadFile(targetId, { uid, selector, text, localPath, fileName, bytes }) {
+    async uploadFile(targetId, { uid, selector, text, localPath = null, buffer = null, fileName, bytes }) {
       const sid = await ensureAttached(targetId)
-      const staged = await sidecarStageFile(sidecarEndpoint, profileSlot, localPath, fileName, bytes)
+      const staged = await sidecarStageFile(sidecarEndpoint, profileSlot, { localPath, buffer, fileName, bytes })
       try {
         if (typeof uid === 'string' && uid.trim()) {
           const entry = await resolveUidEntry(sid, targetId, uid.trim())
@@ -672,6 +676,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
         fileName: allocated.fileName,
         savedPath: allocated.destPath,
         relativePath: allocated.relativePath,
+        remoteSeat: Boolean(allocated.remoteSeat),
         bytes: found.totalBytes || found.receivedBytes || 0,
       }
     },

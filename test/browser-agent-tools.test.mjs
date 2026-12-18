@@ -156,7 +156,7 @@ server.on('upgrade', (req, socket, head) => {
       }
       if (msg.params.y === 405) {
         const guid = 'guid-' + Date.now()
-        writeFileSync(join(process.env.DL_SLOT_DIR, guid), 'MP4_VIDEO_PAYLOAD')
+        writeFileSync(process.env.DL_LAST_DIR + '/' + guid, 'MP4_VIDEO_PAYLOAD')
         ws.send(JSON.stringify({ method: 'Browser.downloadWillBegin', params: { guid, suggestedFilename: 'veo-clip.mp4', url: 'https://flow.google.com/v.mp4' } }))
         ws.send(JSON.stringify({ method: 'Browser.downloadProgress', params: { guid, state: 'completed', totalBytes: 17, receivedBytes: 17 } }))
       }
@@ -165,6 +165,10 @@ server.on('upgrade', (req, socket, head) => {
         ws.send(JSON.stringify({ method: 'Browser.downloadWillBegin', params: { guid, suggestedFilename: 'broken.mp4', url: 'https://flow.google.com/b.mp4' } }))
         ws.send(JSON.stringify({ method: 'Browser.downloadProgress', params: { guid, state: 'completed', totalBytes: 5, receivedBytes: 5 } }))
       }
+      return reply({})
+    }
+    if (msg.method === 'Browser.setDownloadBehavior' && msg.params.downloadPath) {
+      process.env.DL_LAST_DIR = msg.params.downloadPath
       return reply({})
     }
     if (msg.method === 'DOM.setFileInputFiles') {
@@ -214,7 +218,7 @@ setInterval(() => {}, 1000)
 
   const bots = new Map([
     ['bot-bei', { id: 'bot-bei', project: beiProject }],
-    ['bot-remote', { id: 'bot-remote', project: beiProject, terminalId: 'fox' }],
+    ['bot-remote', { id: 'bot-remote', project: join(stateRoot, 'bots', 'bot-remote'), terminalId: 'fox-windows' }],
   ])
   bots.refresh = async () => {}
 
@@ -226,11 +230,27 @@ setInterval(() => {}, 1000)
   const opened = await call('browser_open', { url: 'https://flow.google.com/' })
   const sid = opened.sessionId
 
-  // Path confinement: ../ escape, symlink escape, and remote seat are rejected before staging.
+  // Path confinement: ../ escape, symlink escape, and remote seat server-local filePath are rejected before staging.
   await assert.rejects(call('browser_upload', { sessionId: sid, filePath: '../../outside-secret.txt', uid: 'e1' }), { code: 'BROWSER_FILE_PATH_FORBIDDEN' })
   await assert.rejects(call('browser_upload', { sessionId: sid, filePath: 'assets/escape.png', uid: 'e1' }), { code: 'BROWSER_FILE_PATH_FORBIDDEN' })
   const remoteOpen = await call('browser_open', { url: 'https://flow.google.com/' }, 'bot-remote')
   await assert.rejects(call('browser_upload', { sessionId: remoteOpen.sessionId, filePath: 'assets/frame.png', uid: 'e1' }, 'bot-remote'), { code: 'BROWSER_REMOTE_SEAT_FILE_UNSUPPORTED' })
+
+  // Remote terminal seat (e.g. Bei on fox-windows) can upload via contentBase64 and pull downloaded MP4 chunks via browser_read_download!
+  const remoteUp = await call('browser_upload', {
+    sessionId: remoteOpen.sessionId,
+    contentBase64: Buffer.from('FOX_REMOTE_FRAME').toString('base64'),
+    fileName: 'fox-frame.png',
+    uid: 'e1',
+  }, 'bot-remote')
+  assert.equal(remoteUp.mode, 'direct_input')
+  assert.equal(remoteUp.page.text, 'FOX_REMOTE_FRAME')
+  const remoteDl = await call('browser_download', { sessionId: remoteOpen.sessionId, uid: 'e4' }, 'bot-remote')
+  assert.equal(remoteDl.remoteSeat, true)
+  const chunk = await call('browser_read_download', { relativePath: remoteDl.relativePath, offset: 0, maxBytes: 1024 }, 'bot-remote')
+  assert.equal(Buffer.from(chunk.base64, 'base64').toString('utf8'), 'MP4_VIDEO_PAYLOAD')
+  assert.equal(chunk.eof, true)
+  await assert.rejects(call('browser_read_download', { relativePath: '../../outside-secret.txt' }, 'bot-remote'), { code: 'BROWSER_FILE_PATH_FORBIDDEN' })
 
   // 1. Direct <input type="file"> upload (e1) + automatic sidecar tmp cleanup.
   const up1 = await call('browser_upload', { sessionId: sid, filePath: 'assets/frame.png', uid: 'e1' })

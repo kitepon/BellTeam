@@ -73,19 +73,21 @@ export const browserTools = Object.freeze([
   },
   {
     name: 'browser_upload',
-    description: '自分の Bot ワークスペース内のファイルをブラウザの <input type="file"> またはファイル選択ダイアログを開くボタン（uid / selector / text）へアップロードする。サイドカーへの一時転送と直後の削除は自動で行われる。',
+    description: '自分の Bot ワークスペース内のファイル（filePath、最大 64 MiB）またはインライン Base64 データ（contentBase64 + fileName、fox 等のリモート端末席対応・最大 16 MiB）をブラウザの <input type="file"> またはファイル選択ダイアログを開くボタン（uid / selector / text）へアップロードする。',
     inputSchema: objectSchema({
       sessionId: { type: 'string', minLength: 1 },
-      filePath: { type: 'string', minLength: 1, description: 'Bot ワークスペース内の相対パスまたは絶対パス（最大 64 MiB）' },
+      filePath: { type: 'string', minLength: 1, description: 'サーバー上の自席ワークスペース内の相対/絶対パス（リモート端末席は contentBase64 を使う）' },
+      contentBase64: { type: 'string', minLength: 1, description: 'リモート端末席などから直接送る場合の Base64 エンコード内容（最大 16 MiB）' },
+      fileName: { type: 'string', minLength: 1, description: 'contentBase64 利用時のファイル名（例: "frame.png"）' },
       uid: { type: 'string', description: 'input[type=file] またはアップロードボタンの uid' },
       selector: { type: 'string' },
       text: { type: 'string' },
       includeSnapshot: { type: 'boolean', description: '完了後の page snapshot を応答に含める（既定 true）' },
-    }, ['sessionId', 'filePath']),
+    }, ['sessionId']),
   },
   {
     name: 'browser_download',
-    description: 'ブラウザのダウンロードを実行（uid / selector / text / x,y をクリック、または進行中・完了済みダウンロードを待機）し、完了したファイルをサイドカーから自分の Bot ワークスペース（既定 work/downloads/）へ回収して保存先パスを返す。',
+    description: 'ブラウザのダウンロードを実行（uid / selector / text / x,y をクリック、または進行中・完了済みダウンロードを待機）し、完了したファイルをサイドカーから自席サーバーワークスペース（既定 work/downloads/）へ回収する。fox 等のリモート端末席は返却された relativePath を browser_read_download で手元へ取得できる。',
     inputSchema: objectSchema({
       sessionId: { type: 'string', minLength: 1 },
       uid: { type: 'string', description: 'ダウンロードを開始するボタン・リンクの uid（省略時は既存ダウンロードを回収）' },
@@ -98,6 +100,16 @@ export const browserTools = Object.freeze([
       fileName: { type: 'string', description: '保存ファイル名の上書き（省略時はブラウザの推奨ファイル名）' },
       timeoutMs: { type: 'integer', minimum: 500, maximum: 300000, description: '完了待機ミリ秒（既定 60000、最大 300000）' },
     }, ['sessionId']),
+  },
+  {
+    name: 'browser_read_download',
+    description: 'browser_download が保存したファイルをチャンク単位（Base64、最大 4 MiB/回）で読み出す。fox 等のリモート端末席が内蔵ブラウザで生成・ダウンロードした MP4 動画や画像を手元マシンへ回収するために使う。',
+    inputSchema: objectSchema({
+      relativePath: { type: 'string', minLength: 1, description: 'browser_download が返した relativePath（例: "work/downloads/veo-clip.mp4"）' },
+      offset: { type: 'integer', minimum: 0, description: '読み出し開始バイト位置（既定 0）' },
+      maxBytes: { type: 'integer', minimum: 1024, maximum: 4194304, description: '1回あたりの最大読み出しバイト数（既定 2097152、最大 4194304）' },
+    }, ['relativePath']),
+    annotations: { readOnlyHint: true },
   },
   {
     name: 'browser_screenshot',
@@ -165,6 +177,8 @@ export async function callBrowserTool({ name, args, from, browser }) {
     }
     case 'browser_download':
       return { sessionId: args.sessionId, ...(await browser.download({ actorKind: 'bot', botId: from, ...args })) }
+    case 'browser_read_download':
+      return browser.readDownload({ botId: from, relativePath: args.relativePath, offset: args.offset, maxBytes: args.maxBytes })
     case 'browser_screenshot': {
       const shot = await browser.screenshot({ actorKind: 'bot', botId: from, sessionId: args.sessionId })
       return {

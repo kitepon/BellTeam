@@ -1,14 +1,16 @@
 // Strict Bot-workspace file confinement for browser_upload and browser_download (zero host/other-Bot traversal).
-import { mkdir, realpath, stat } from 'node:fs/promises'
+import { mkdir, open, realpath, stat } from 'node:fs/promises'
 import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { browserError } from './settings.mjs'
 
-export const MAX_BROWSER_UPLOAD_BYTES = 64 * 1024 * 1024 // 64 MiB
+export const MAX_BROWSER_UPLOAD_BYTES = 64 * 1024 * 1024 // 64 MiB (local filePath)
+export const MAX_INLINE_UPLOAD_BYTES = 16 * 1024 * 1024 // 16 MiB (inline base64 from remote terminal seats)
+export const MAX_DOWNLOAD_CHUNK_BYTES = 4 * 1024 * 1024 // 4 MiB per MCP chunk read
 
 const insideRoot = (rootReal, targetReal) =>
   targetReal === rootReal || targetReal.startsWith(rootReal.endsWith(sep) ? rootReal : rootReal + sep)
 
-export async function resolveBotWorkspaceRoot(bots, botId) {
+export async function resolveBotWorkspaceRoot(bots, botId, { allowRemoteSeat = false } = {}) {
   if (typeof botId !== 'string' || !botId) {
     throw browserError('BROWSER_FILE_WORKSPACE_UNAVAILABLE', 400, 'Bot workspace is required for browser file transfer')
   }
@@ -17,13 +19,38 @@ export async function resolveBotWorkspaceRoot(bots, botId) {
   if (!bot?.project) {
     throw browserError('BROWSER_FILE_WORKSPACE_UNAVAILABLE', 404, `Workspace not found for ${botId}`)
   }
+  if (bot.terminalId && !allowRemoteSeat) {
+    throw browserError('BROWSER_REMOTE_SEAT_FILE_UNSUPPORTED', 501, 'Remote terminal seats cannot use server-local filePath; pass contentBase64 + fileName instead')
+  }
   if (bot.terminalId) {
-    throw browserError('BROWSER_REMOTE_SEAT_FILE_UNSUPPORTED', 501, 'Remote terminal seats cannot stage files through the server sidecar')
+    await mkdir(bot.project, { recursive: true, mode: 0o700 })
   }
   try {
     return await realpath(bot.project)
   } catch {
     throw browserError('BROWSER_FILE_WORKSPACE_UNAVAILABLE', 404, `Workspace directory does not exist for ${botId}`)
+  }
+}
+
+export function decodeInlineUploadPayload(contentBase64, rawFileName = 'upload.bin') {
+  if (typeof contentBase64 !== 'string' || !contentBase64.trim()) {
+    throw browserError('BROWSER_FILE_PATH_INVALID', 400, 'filePath or contentBase64 is required')
+  }
+  const clean = contentBase64.trim().replace(/^data:[^;]+;base64,/iu, '')
+  if (!/^[A-Za-z0-9+/=\s]+$/u.test(clean)) {
+    throw browserError('BROWSER_FILE_BASE64_INVALID', 400, 'contentBase64 is not valid base64')
+  }
+  const buffer = Buffer.from(clean, 'base64')
+  if (buffer.length === 0) {
+    throw browserError('BROWSER_FILE_PATH_INVALID', 400, 'Decoded contentBase64 is empty')
+  }
+  if (buffer.length > MAX_INLINE_UPLOAD_BYTES) {
+    throw browserError('BROWSER_FILE_TOO_LARGE', 413, `Inline upload exceeds ${MAX_INLINE_UPLOAD_BYTES} bytes`)
+  }
+  return {
+    buffer,
+    fileName: sanitizeTransferFileName(rawFileName, 'upload.bin'),
+    bytes: buffer.length,
   }
 }
 
@@ -70,7 +97,8 @@ export function sanitizeTransferFileName(rawName, fallback = 'download.bin') {
 }
 
 export async function allocateBotDownloadPath(bots, botId, { saveDir = 'work/downloads', fileName = 'download.bin' } = {}) {
-  const rootReal = await resolveBotWorkspaceRoot(bots, botId)
+  const rootReal = await resolveBotWorkspaceRoot(bots, botId, { allowRemoteSeat: true })
+  const isRemoteSeat = Boolean(bots?.get?.(botId)?.terminalId)
   const dirText = typeof saveDir === 'string' && saveDir.trim() ? saveDir.trim() : 'work/downloads'
   const dirCandidate = isAbsolute(dirText) ? resolve(dirText) : resolve(rootReal, dirText)
   if (!insideRoot(rootReal, dirCandidate)) {
@@ -105,5 +133,54 @@ export async function allocateBotDownloadPath(bots, botId, { saveDir = 'work/dow
     destPath,
     relativePath: relative(rootReal, destPath).replaceAll('\\', '/'),
     fileName: basename(destPath),
+    remoteSeat: isRemoteSeat,
+  }
+}
+
+export async function readBotDownloadChunk(bots, botId, { relativePath, offset = 0, maxBytes = 2 * 1024 * 1024 } = {}) {
+  if (typeof relativePath !== 'string' || !relativePath.trim()) {
+    throw browserError('BROWSER_FILE_PATH_INVALID', 400, 'relativePath is required')
+  }
+  const rootReal = await resolveBotWorkspaceRoot(bots, botId, { allowRemoteSeat: true })
+  const candidate = isAbsolute(relativePath.trim()) ? resolve(relativePath.trim()) : resolve(rootReal, relativePath.trim())
+  if (!insideRoot(rootReal, candidate)) {
+    throw browserError('BROWSER_FILE_PATH_FORBIDDEN', 403, 'Download read path must reside inside your Bot workspace')
+  }
+  let targetReal
+  try {
+    targetReal = await realpath(candidate)
+  } catch {
+    throw browserError('BROWSER_FILE_NOT_FOUND', 404, `Downloaded file not found: ${relativePath}`)
+  }
+  if (!insideRoot(rootReal, targetReal)) {
+    throw browserError('BROWSER_FILE_PATH_FORBIDDEN', 403, 'Download read symlink escapes your Bot workspace')
+  }
+  const st = await stat(targetReal)
+  if (!st.isFile()) {
+    throw browserError('BROWSER_FILE_PATH_INVALID', 400, 'relativePath must point to a regular file')
+  }
+  const start = Math.max(0, Math.floor(Number(offset) || 0))
+  const cap = Math.min(MAX_DOWNLOAD_CHUNK_BYTES, Math.max(1024, Math.floor(Number(maxBytes) || 2 * 1024 * 1024)))
+  if (start >= st.size) {
+    return { relativePath: relative(rootReal, targetReal).replaceAll('\\', '/'), offset: start, bytesRead: 0, totalBytes: st.size, eof: true, base64: '' }
+  }
+  const toRead = Math.min(cap, st.size - start)
+  const fh = await open(targetReal, 'r')
+  try {
+    const buf = Buffer.allocUnsafe(toRead)
+    const { bytesRead } = await fh.read(buf, 0, toRead, start)
+    const slice = bytesRead === buf.length ? buf : buf.subarray(0, bytesRead)
+    const nextOffset = start + bytesRead
+    return {
+      relativePath: relative(rootReal, targetReal).replaceAll('\\', '/'),
+      offset: start,
+      nextOffset,
+      bytesRead,
+      totalBytes: st.size,
+      eof: nextOffset >= st.size,
+      base64: slice.toString('base64'),
+    }
+  } finally {
+    await fh.close()
   }
 }

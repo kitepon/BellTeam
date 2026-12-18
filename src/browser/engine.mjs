@@ -4,7 +4,7 @@ import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, sanitizeMirrorHtml } from './do
 import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { createGoogleLogin } from './google-login.mjs'
-import { allocateBotDownloadPath, resolveBotUploadFile } from './file-transfer.mjs'
+import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChunk, resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
 import { normalizeUxInput, runUxAudit } from './ux-audit.mjs'
 
@@ -581,12 +581,18 @@ export function createBrowserService({
       return session.driver.waitFor(session.activeTargetId, { texts, selector: typeof selector === 'string' ? selector.trim() : '', state, timeoutMs })
     },
 
-    async upload({ actorKind, botId = null, sessionId, filePath, uid, selector, text }) {
+    async upload({ actorKind, botId = null, sessionId, filePath, contentBase64, fileName, uid, selector, text }) {
       const session = requireSessionForActor(sessionId, { actorKind, botId })
       if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
       noSecretCapture(session.activeTargetId)
       if (typeof session.driver.uploadFile !== 'function') throw browserError('BROWSER_UPLOAD_UNSUPPORTED', 501, 'File upload requires the built-in browser')
       if (!uid && !selector && !text) throw browserError('BROWSER_INTERACT_NO_TARGET', 400, 'browser_upload requires uid, selector, or text of the file input or upload button')
+      if (typeof contentBase64 === 'string' && contentBase64.trim()) {
+        const inline = decodeInlineUploadPayload(contentBase64, fileName || filePath || 'upload.bin')
+        return session.driver.uploadFile(session.activeTargetId, {
+          uid, selector, text, buffer: inline.buffer, fileName: inline.fileName, bytes: inline.bytes,
+        })
+      }
       const checked = await resolveBotUploadFile(bots, botId, filePath)
       return session.driver.uploadFile(session.activeTargetId, {
         uid,
@@ -610,6 +616,10 @@ export function createBrowserService({
         timeoutMs,
         allocateDest: suggested => allocateBotDownloadPath(bots, botId, { saveDir, fileName: fileName || suggested }),
       })
+    },
+
+    async readDownload({ botId = null, relativePath, offset = 0, maxBytes }) {
+      return readBotDownloadChunk(bots, botId, { relativePath, offset, maxBytes })
     },
 
     // browser_ux_audit (README "UX 監査"): measures one page in a cookie-less tab of the builtin Chromium. Not a session: nothing reaches the Owner panel, and the tab is closed before this returns.
