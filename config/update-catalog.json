@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T14:49:46Z",
-  "expiresAt": "2026-12-26T14:49:46Z",
+  "publishedAt": "2026-12-19T16:08:45Z",
+  "expiresAt": "2026-12-26T16:08:45Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2",
-      "versionId": "sha256:a493aec931d4dd9c31dd6abea84aa000ea5d71025906b8aa72ae9681279113e4",
+      "sourceCommit": "be7a203fee973d466ba128d6735f662aa06f855c",
+      "versionId": "sha256:a5690912290bca563bda4f80a7de27abb0afdca4f7a2c7e180a9b7fc49fa6746",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a493aec931d4dd9c31dd6abea84aa000ea5d71025906b8aa72ae9681279113e4"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a5690912290bca563bda4f80a7de27abb0afdca4f7a2c7e180a9b7fc49fa6746"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -723,20 +723,21 @@
       },
       "changes": [
         "更新画面に「ブラウザ実行環境」の行が加わり、詰まったときはアプリから再起動できます（本体は止まりません）。",
-        "ブラウザ実行環境の状態を監視し、本体の入れ替えでサイドカーも新しい版に作り直されます。"
+        "ブラウザ実行環境の状態を監視し、本体の入れ替えでサイドカーも新しい版に作り直されます。",
+        "更新画面の再起動ジョブが、本体の入れ替えと同じ流れで最後まで進むようになります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2",
-      "versionId": "sha256:a493aec931d4dd9c31dd6abea84aa000ea5d71025906b8aa72ae9681279113e4",
+      "sourceCommit": "be7a203fee973d466ba128d6735f662aa06f855c",
+      "versionId": "sha256:a5690912290bca563bda4f80a7de27abb0afdca4f7a2c7e180a9b7fc49fa6746",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a493aec931d4dd9c31dd6abea84aa000ea5d71025906b8aa72ae9681279113e4"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a5690912290bca563bda4f80a7de27abb0afdca4f7a2c7e180a9b7fc49fa6746"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,13 +747,14 @@
       },
       "changes": [
         "更新画面に「ブラウザ実行環境」の行が加わり、詰まったときはアプリから再起動できます（本体は止まりません）。",
-        "ブラウザ実行環境の状態を監視し、本体の入れ替えでサイドカーも新しい版に作り直されます。"
+        "ブラウザ実行環境の状態を監視し、本体の入れ替えでサイドカーも新しい版に作り直されます。",
+        "更新画面の再起動ジョブが、本体の入れ替えと同じ流れで最後まで進むようになります。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "da4465eee2607f977218ebc66ffdd1c0e6471a25",
-      "versionId": "3aab55bdc374ab47b28f53b804b2adf8bbff3f3bf4af4f408d65326cba2683fe",
+      "sourceCommit": "be7a203fee973d466ba128d6735f662aa06f855c",
+      "versionId": "e7721467ae27812290f3776d7c7c5771a6259f1795f6d6995a3ab05068b4ca24",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -760,16 +762,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T093530Z/lattice-da4465eee2607f977218ebc66ffdd1c0e6471a25-linux-amd64.tar.gz",
-          "bytes": 15527089,
-          "sha256": "3aab55bdc374ab47b28f53b804b2adf8bbff3f3bf4af4f408d65326cba2683fe"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T160437Z/lattice-be7a203fee973d466ba128d6735f662aa06f855c-linux-amd64.tar.gz",
+          "bytes": 15527958,
+          "sha256": "e7721467ae27812290f3776d7c7c5771a6259f1795f6d6995a3ab05068b4ca24"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T093530Z/lattice-da4465eee2607f977218ebc66ffdd1c0e6471a25-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10852,
-          "sha256": "409de0d44a8d320462c93b269098caa76247b3466869c1325454290c25f4905a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T160437Z/lattice-be7a203fee973d466ba128d6735f662aa06f855c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10715,
+          "sha256": "ff1130fcae84b6b14761019b41c3f0f1263e351bd522ac27bc803586114f4214"
         },
-        "signerCommit": "da4465eee2607f977218ebc66ffdd1c0e6471a25"
+        "signerCommit": "be7a203fee973d466ba128d6735f662aa06f855c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -781,13 +783,13 @@
         }
       },
       "changes": [
-        "チャート 1 本の読み取りが、全チャートではなく、関係するチャートだけを調べるようになり、速くなります。"
+        "オレンジ色の木の並びが、重さの順、次に最古のゴールの順にそろいます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "da4465eee2607f977218ebc66ffdd1c0e6471a25",
-      "versionId": "32033f700125116adfb18c7e3dd1af7e775d0e3449fc2cd8e1ee369d8a113132",
+      "sourceCommit": "be7a203fee973d466ba128d6735f662aa06f855c",
+      "versionId": "026a38504cca49df15d3d8d0e192fa9c30e79df5d2107e52a94865106eebd606",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -795,16 +797,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T093530Z/lattice-da4465eee2607f977218ebc66ffdd1c0e6471a25-linux-arm64.tar.gz",
-          "bytes": 15527091,
-          "sha256": "32033f700125116adfb18c7e3dd1af7e775d0e3449fc2cd8e1ee369d8a113132"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T160437Z/lattice-be7a203fee973d466ba128d6735f662aa06f855c-linux-arm64.tar.gz",
+          "bytes": 15527972,
+          "sha256": "026a38504cca49df15d3d8d0e192fa9c30e79df5d2107e52a94865106eebd606"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T093530Z/lattice-da4465eee2607f977218ebc66ffdd1c0e6471a25-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10758,
-          "sha256": "9b79b8370ee25644948042d9783f3558da364e4479e272845435044f3854490c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T160437Z/lattice-be7a203fee973d466ba128d6735f662aa06f855c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10621,
+          "sha256": "2fa5b3f94e85cbba65ef7ccd6ec46461828bcd0199a5cfd3fded2ea50c1af0a3"
         },
-        "signerCommit": "da4465eee2607f977218ebc66ffdd1c0e6471a25"
+        "signerCommit": "be7a203fee973d466ba128d6735f662aa06f855c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -816,7 +818,7 @@
         }
       },
       "changes": [
-        "チャート 1 本の読み取りが、全チャートではなく、関係するチャートだけを調べるようになり、速くなります。"
+        "オレンジ色の木の並びが、重さの順、次に最古のゴールの順にそろいます。"
       ]
     },
     {
