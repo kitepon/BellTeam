@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T10:49:14Z",
-  "expiresAt": "2026-12-26T10:49:14Z",
+  "publishedAt": "2026-12-19T11:27:02Z",
+  "expiresAt": "2026-12-26T11:27:02Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a",
-      "versionId": "3bf3f2957c0b7305c4a9e0f06e1066ec86ae683c1e50018861ea14fe169cac64",
+      "sourceCommit": "4d80142ad3095abca75f203b87c0038e897bef35",
+      "versionId": "aa2902e7394e7845a48441f3bd96bd7dad4a44e60cfe1827362938fac4afb558",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T070508Z/execution-3572cc2a11b22c44ef8fac2d728ca024d884678a-linux-amd64.tar.gz",
-          "bytes": 4087741,
-          "sha256": "3bf3f2957c0b7305c4a9e0f06e1066ec86ae683c1e50018861ea14fe169cac64"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T112502Z/execution-4d80142ad3095abca75f203b87c0038e897bef35-linux-amd64.tar.gz",
+          "bytes": 4087740,
+          "sha256": "aa2902e7394e7845a48441f3bd96bd7dad4a44e60cfe1827362938fac4afb558"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T070508Z/execution-3572cc2a11b22c44ef8fac2d728ca024d884678a-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10708,
-          "sha256": "32d0dd91c93d46e4a82ae84c1ec32fd8a85f43d89a343268ae7bf29f55c64715"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T112502Z/execution-4d80142ad3095abca75f203b87c0038e897bef35-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10751,
+          "sha256": "5479815426269f2d1b0d19ef302bbe4579fd8ac3fd85db854f0a59a30550f430"
         },
-        "signerCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a"
+        "signerCommit": "4d80142ad3095abca75f203b87c0038e897bef35"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "使用中の Gemini Web の席は、2 つめの配達を断り、受信は「待ち」のまま残ります。"
+        "モデル一覧の取得で、各ハーネスの読み取りごとに開始・終了・所要時間・結果を 1 行ずつ記録します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a",
-      "versionId": "dcf2b11c72f68267b1e8f6f3727e9333a20202214894e07af0ff8ea049f85d07",
+      "sourceCommit": "4d80142ad3095abca75f203b87c0038e897bef35",
+      "versionId": "67b22764027ba3e36140f1c96f53237b8db13ce70727972abb97a406c869a485",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T070508Z/execution-3572cc2a11b22c44ef8fac2d728ca024d884678a-linux-arm64.tar.gz",
-          "bytes": 4087741,
-          "sha256": "dcf2b11c72f68267b1e8f6f3727e9333a20202214894e07af0ff8ea049f85d07"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T112502Z/execution-4d80142ad3095abca75f203b87c0038e897bef35-linux-arm64.tar.gz",
+          "bytes": 4087740,
+          "sha256": "67b22764027ba3e36140f1c96f53237b8db13ce70727972abb97a406c869a485"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T070508Z/execution-3572cc2a11b22c44ef8fac2d728ca024d884678a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10688,
-          "sha256": "4781c61b665931e2aacb914e081ea0bba8fcc417eeafda00abda1ed1867671e7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T112502Z/execution-4d80142ad3095abca75f203b87c0038e897bef35-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10708,
+          "sha256": "2035af7fcf979218e93bea9f3bc100e00c5eeb7b7403dd38af4b6b489863ae60"
         },
-        "signerCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a"
+        "signerCommit": "4d80142ad3095abca75f203b87c0038e897bef35"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "使用中の Gemini Web の席は、2 つめの配達を断り、受信は「待ち」のまま残ります。"
+        "モデル一覧の取得で、各ハーネスの読み取りごとに開始・終了・所要時間・結果を 1 行ずつ記録します。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "763aa1b0fe5c46c37c1caf563d0e01d1a2838710",
-      "versionId": "sha256:3817ed67554e2bdc6d800271dcd129277c06e71911fbbaa58d3166289d7ef0d1",
+      "sourceCommit": "4d80142ad3095abca75f203b87c0038e897bef35",
+      "versionId": "sha256:587c63e0ef1f984eabee34c79940bdfcbcc27778cf2b845284221e412da92409",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3817ed67554e2bdc6d800271dcd129277c06e71911fbbaa58d3166289d7ef0d1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:587c63e0ef1f984eabee34c79940bdfcbcc27778cf2b845284221e412da92409"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,22 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "返信の待ち時間が切れたあと、詰まった Gemini のスレッドを手放し、次の会話を新しいチャットで始めます。",
-        "ブラウザの画面監査が、測定用の画面でスクロールバーを隠し、実際の見た目と合うようになります。",
-        "Claudeの2つ目のアカウントを登録するときに、認証コードを貼り付ける欄が表示されます。"
+        "モデル一覧の取得で、各ハーネスの読み取りごとに開始・終了・所要時間・結果を 1 行ずつ記録します（遅延の原因を追うための診断）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "763aa1b0fe5c46c37c1caf563d0e01d1a2838710",
-      "versionId": "sha256:3817ed67554e2bdc6d800271dcd129277c06e71911fbbaa58d3166289d7ef0d1",
+      "sourceCommit": "4d80142ad3095abca75f203b87c0038e897bef35",
+      "versionId": "sha256:587c63e0ef1f984eabee34c79940bdfcbcc27778cf2b845284221e412da92409",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3817ed67554e2bdc6d800271dcd129277c06e71911fbbaa58d3166289d7ef0d1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:587c63e0ef1f984eabee34c79940bdfcbcc27778cf2b845284221e412da92409"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,9 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "返信の待ち時間が切れたあと、詰まった Gemini のスレッドを手放し、次の会話を新しいチャットで始めます。",
-        "ブラウザの画面監査が、測定用の画面でスクロールバーを隠し、実際の見た目と合うようになります。",
-        "Claudeの2つ目のアカウントを登録するときに、認証コードを貼り付ける欄が表示されます。"
+        "モデル一覧の取得で、各ハーネスの読み取りごとに開始・終了・所要時間・結果を 1 行ずつ記録します（遅延の原因を追うための診断）。"
       ]
     },
     {
