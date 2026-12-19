@@ -321,7 +321,7 @@ function rig(extra = {}) {
     },
     async sources(ids) { cli.calls.push(`${SOURCE} ${ids.join(',')}`); if (cli.fail.has('source')) throw new Error('probe'); return new Map(ids.map(id => [id, cli.charts.includes(id) ? String(cli.tokens[id]) : null])) },
     exists: async id => cli.charts.includes(id),
-    async setName(id, name, from) { cli.named.push([id, name, from]); cli.metas[id] = { ...cli.metas[id], name } },
+    async setName(id, name, from) { cli.named.push([id, name, from]); cli.metas[id] = { ...cli.metas[id], name }; cli.tokens[id] = Number(cli.tokens[id] ?? 0) + 1 }, // K1: an identity change moves the token
     async migrateLegacy() { return { names: 0, record: false } },
     news: {}, async readNewsRecord() { return cli.news }, async writeNewsRecord(value) { cli.news = JSON.parse(JSON.stringify(value)) },
     async run({ id, args, env, input }) {
@@ -374,7 +374,7 @@ test('core: a chart name is set by a seat, read beside the store, and a failed n
   await assert.rejects(x.core.run({ from: 'bot-a', projectId: 'alpha', args: [], input: null }), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE' })
   await assert.rejects(x.core.run({ from: 'bot-a', projectId: 'nochart', args: [], input: null, name: '名前' }), { code: 'LATTICE_CHART_NOT_FOUND', status: 404 })
   assert.deepEqual([x.cli.named.some(([id]) => id === 'nochart'), 'nochart' in x.cli.metas], [false, false], 'a rename of a missing chart writes nothing')
-  x.cli.fail.add('name'); x.cli.tokens.alpha = 2
+  x.cli.fail.add('name'); x.cli.tokens.alpha += 1
   const failed = await x.chart()
   assert.deepEqual([failed.name, failed.degraded], ['Lattice組込', ['lattice-read']])
   x.cli.fail.delete('name')
@@ -1320,4 +1320,16 @@ test('core: the snapshot focus passes Lattice focus_plan_key / focus_goal_card_i
   x.cli.tokens.alpha = 4; x.cli.reads.alpha = chartRead({ status: 'done' }); x.cli.ready.alpha = ['t2']; x.cli.focus = { alpha: fields }
   assert.deepEqual((await x.chart()).focus, { planKey: 'p2', goalCardIds: ['p2/t9'], cardIds: ['p1/t2', 'p2/t9'] })
   assert.throws(() => validateLatticeResult('chart', { ...none, focus: { planKey: 'p1', cardIds: [] } }), undefined, 'a focus without goalCardIds is refused')
+})
+
+test('core: a cold one-chart read is one probe and one open read; the catalogue is listed once for names, never per chart (owner scan, 2026-12-19: ~7 s a chart on 215 charts)', async () => {
+  const x = rig()
+  x.cli.charts = ['alpha', 'beta']; x.cli.tokens.beta = 1; x.cli.reads.beta = chartRead(); x.cli.metas.beta = { name: 'B', createdBy: 'bot-b' }
+  const read = id => x.core.chart({ projectId: id }, x.effect)
+  x.cli.calls.length = 0
+  assert.equal((await read('alpha')).projectId, 'alpha')
+  assert.equal((await read('beta')).name, 'B')
+  const listed = x.cli.calls.filter(call => call === 'list'), probes = x.cli.calls.filter(call => call.startsWith(SOURCE))
+  assert.deepEqual([listed.length, probes.length], [1, 2], x.cli.calls.join(' | '))
+  await assert.rejects(read('gone'), { code: 'LATTICE_CHART_NOT_FOUND' })
 })

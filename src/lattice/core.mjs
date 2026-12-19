@@ -79,8 +79,13 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       goal: typeof task?.goal_created_at === 'string' && !Number.isNaN(Date.parse(task.goal_created_at)) ? task.goal_created_at : null }]))
   }
   // A chart's name and creator are Lattice's (K1/K4); a caller that already listed passes its row.
+  // The last catalogue rows by id. A single-chart read whose K2 token equals the kept row's token takes name and creator from it: the token moves on an identity change (K1), so the row is exact.
+  // Without it every chart read listed every chart, and an owner scan cost ~7 s a chart on 215 charts (2026-12-19).
+  const catalogueRows = new Map()
+  const remember = rows => { catalogueRows.clear(); for (const row of rows) catalogueRows.set(row.id, row) }
   const metaOf = async (id, row) => {
-    const found = row && 'name' in row ? row : (await cli.list()).find(item => item.id === id)
+    const kept = catalogueRows.get(id)
+    const found = row && 'name' in row ? row : row?.source != null && kept?.source === row.source ? kept : (remember(await cli.list()), catalogueRows.get(id))
     if (!found) throw Object.assign(new Error('meta'), { code: 'LATTICE_CHART_GONE' })
     return { name: found.name, createdBy: found.createdBy }
   }
@@ -165,7 +170,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     const members = rosterReader(effect)
     return pool(ids, id => sync(id, members, rows.get(id), byId, live))
   }
-  const listed = async options => { const rows = await cli.list(options); return { ids: rows.map(row => row.id), rows: new Map(rows.map(row => [row.id, row])) } }
+  const listed = async options => { const rows = await cli.list(options); remember(rows); return { ids: rows.map(row => row.id), rows: new Map(rows.map(row => [row.id, row])) } }
   const mustExist = async id => { if (!await cli.exists(id)) throw latticeError('LATTICE_CHART_NOT_FOUND', 404) }
   // Dead schedule 接続 check (README L28): at most every 5 min; a dead wait is told only when two checks in a row saw it, so a schedule created a moment after its 接続 is never reported.
   // null = not checked (a failed read of either side is never "dead"; the told records stay).
@@ -261,8 +266,11 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       return { schema: 'bellteam.lattice-charts.v1', at: iso(now()), charts }
     },
     async chart({ projectId }, effect) {
-      await mustExist(projectId)
-      const [memo] = await syncAll([projectId], effect)
+      // One K2 probe answers both the existence check and the read's change token.
+      const sources = await cli.sources([projectId, ...othersOf(memos.get(projectId) ?? {})]).catch(() => null) // the chart and its external predecessors in one process, as the round does
+      if (!sources) await mustExist(projectId) // a failed probe: the existence check reports it as before
+      else if (sources.get(projectId) == null) throw latticeError('LATTICE_CHART_NOT_FOUND', 404)
+      const [memo] = sources ? await syncAll([projectId], effect, new Map([[projectId, { id: projectId, source: sources.get(projectId) }]]), sources) : await syncAll([projectId], effect)
       return snapshotOf(projectId, memo)
     },
     // One page of the closed trees' finished cards, read from Lattice only now (README L24, a457); nothing is kept, so a closed card never sits in the memo.
