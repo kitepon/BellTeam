@@ -2,10 +2,10 @@ import { createModuleEndpoint } from './module-ipc.mjs'
 import { queueStore } from './auth-mediation/queue-store.mjs'
 import { AUTH_MEDIATION_STATE_COMPATIBILITY, AUTH_MEDIATION_PROTOCOL_VERSION, validAuthMediationGeneration, authMediationError, authMediationObject,
   validateAuthMediationRequest, validateAuthMediationEffect, validateAuthMediationEffectResult, validateAuthMediationControl,
-  validateAuthMediationControlResult, validateAuthMediationReady, validateAuthMediationResult, authMediationWireError, AUTH_LINE_MAX, AUTH_REPLY_MAX } from './auth-mediation-protocol.mjs'
+  validateAuthMediationControlResult, validateAuthMediationReady, validateAuthMediationResult, authMediationWireError, HTTP_LINE_CEILING } from './auth-mediation-protocol.mjs'
 
-// An http call carries a base64 body (a full show_image call) in and a base64 body (an evidence image) out: the business payload cap of this module's IPC follows the larger.
-const PAYLOAD_LIMIT = Math.max(AUTH_LINE_MAX, AUTH_REPLY_MAX)
+// An http call carries a base64 body in and a base64 body out: the business payload ceiling of this module's IPC is the one http line ceiling (protocol file).
+const PAYLOAD_LIMIT = HTTP_LINE_CEILING
 
 const failure = (code, outcome = 'unknown', status = 503) => Object.assign(new Error(code), { code, outcome, status })
 const check = value => { if (!value) throw failure('AUTH_MEDIATION_IPC_INVALID') }

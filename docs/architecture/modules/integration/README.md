@@ -228,7 +228,7 @@ Gemini Web drops MCP image blocks on the official connector, so a tool image the
 
 ```mermaid
 flowchart LR
-  A[aggregator Bearer bridge, X-Bellteam-Seat] -- show_image images --> H[seat-mcp handle: bridge body cap SHOW_IMAGE_BODY_BYTES]
+  A[aggregator Bearer bridge, X-Bellteam-Seat] -- show_image images --> H[seat-mcp handle: body ceiling SEAT_MCP_BODY_BYTES]
   H -- seat resolved, never an argument --> T[mcp-tools runBellTeamTool: show_image]
   T -- callShowImage: validate mime/base64, count and byte caps --> D[tools.scheduledMessage: conversationAssembly.run kind scheduler, messenger.sendmessage from scheduler, target = caller seat, images]
   D -- conversation :: messages sendmessage --> Q[conversation queue] --> X[execution turn] --> P[seat-port data,mime] --> G[Gemini Web composer]
@@ -237,14 +237,14 @@ flowchart LR
 
 | Port | Entry | Input -> output | State owner | Failure |
 |---|---|---|---|---|
-| `show_image` | seat-mcp tool (`src/mcp-show-image.mjs`) | `images: [{data base64, mime png/jpeg/webp, label}]` -> `{queued: n, deliveryId}` | the conversation queue (existing); this tool keeps none | over cap (8 images, 10 MiB each = `EVIDENCE_IMAGE_MAX`, 20 MiB total) -> `IMAGE_LIMIT` naming the cap; bad mime/base64 -> `IMAGE_INVALID`; fork caller -> `SHOW_IMAGE_NOT_ALLOWED`; unknown seat -> the entrance's `BELLTEAM_SEAT_UNRESOLVED` before any tool runs; a delivery that fails after accept reaches the sender seat through the existing failure notice |
+| `show_image` | seat-mcp tool (`src/mcp-show-image.mjs`) | `images: [{data base64, mime png/jpeg/webp, label}]` -> `{queued: n, deliveryId}` | the conversation queue (existing); this tool keeps none | no count, per-image or per-call cap (Trony ruling 2026-12-19); a request body over the one ceiling -> 413 `REQUEST_TOO_LARGE` for that request alone; bad mime/base64 -> `IMAGE_INVALID`; fork caller -> `SHOW_IMAGE_NOT_ALLOWED`; unknown seat -> the entrance's `BELLTEAM_SEAT_UNRESOLVED` before any tool runs; a delivery that fails after accept reaches the sender seat through the existing failure notice |
 | browser tools | seat-mcp tools of `browser/mcp.mjs` | the calling seat's own isolated tab set | browser module | browser errors pass through as tool errors |
 
 The follow-up runs in the scheduler actor scope (`tools.scheduledMessage`, built in `application-runtime.mjs`), never in the calling seat's bot scope: a bot actor may send only as itself (`CONVERSATION_SENDER_FORBIDDEN`, conversation-assembly captureReceipt), which is what failed on rabbit with a stub-only test. `test/mcp-show-image-conversation.test.mjs` pins both with the real assembly.
 
 States: none. `show_image` is one call to one delivery; a restart loses nothing it owns (the queue is durable in conversation). Self-exit: a refused call returns the error to the caller and queues nothing.
 
-Boundary: every seat-mcp ingress (Bearer bridge, loopback :4181, :4183, `/api/seat-mcp`) takes `SEAT_MCP_BODY_BYTES` = `SHOW_IMAGE_BODY_BYTES` (20 MiB of images as base64 plus 1 MiB of JSON, about 28 MiB), because a seat's built-in MCP reaches `show_image` through a non-bridge ingress (Trony ruling g3). The caps are constants in `mcp-show-image.mjs`, to be re-set after the Wave 2 acceptance measurement of attachments per message.
+Boundary: every seat-mcp ingress (Bearer bridge, loopback :4181, :4183, `/api/seat-mcp`) takes one body ceiling, `SEAT_MCP_BODY_BYTES` = message-assets `MESSAGE_MAX_BYTES` (the Owner-ruled 100 MiB image as base64 plus JSON), named "protects the body parent from out-of-memory (INC-OOM 2026-11-10)": the parent holds the whole request for every seat. A request over it alone gets 413 and the process keeps serving. The auth-mediation relay frame and the auth-mediation module IPC carry the same ceiling from the module's own export (`HTTP_LINE_CEILING`); `MODULE_BUFFER_LIMIT` is unchanged. What Gemini Web accepts as an attachment is the platform's own error, returned to the seat.
 
 ## Seat tool-call counter port `callCount` (t1m, 2026-12-18)
 

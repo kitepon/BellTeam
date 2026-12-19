@@ -7,13 +7,11 @@ import { isIP } from 'node:net'
 import { connect as tlsConnect } from 'node:tls'
 import { Readable } from 'node:stream'
 import { dirname } from 'node:path'
-import { HTTP_REQUEST_BODY_MAX, HTTP_RESPONSE_BODY_MAX } from '../auth-mediation-protocol.mjs'
+import { HTTP_BODY_CEILING } from '../auth-mediation-protocol.mjs'
 const METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']
 const SAFE_REQUEST_HEADER = /^(?:accept|accept-language|content-type|idempotency-key|if-match|if-none-match|if-modified-since|user-agent|stripe-version|x-request-id|x-correlation-id)$/u
 const SHOWN_RESPONSE_HEADERS = ['content-type', 'content-length', 'etag', 'location', 'retry-after', 'last-modified', 'cache-control', 'x-request-id', 'request-id', 'content-range', 'accept-ranges']
 const SHOWN_RATE_HEADER = /^(?:x-)?ratelimit-[a-z-]{1,40}$/u // quota headers the caller needs for its own backoff
-// Caps come from the image contract in the protocol file (a 20 MiB-image call in, a 10 MiB image out).
-export const REQUEST_BODY_MAX = HTTP_REQUEST_BODY_MAX, RESPONSE_BODY_MAX = HTTP_RESPONSE_BODY_MAX
 const TOKEN_BODY_MAX = 65536, TOKEN_DEFAULT_SECONDS = 3000
 const refuse = message => Object.assign(new Error(message), { code: 'HTTP_REFUSED' })
 
@@ -372,7 +370,8 @@ export async function callHttp(fields, request, fetchImpl = fetch, rotation = nu
       for (const [name, value] of Object.entries(extra ?? {})) if (/^[A-Za-z0-9-]{1,64}$/u.test(name) && typeof value === 'string' && !/[\r\n\0]/u.test(value) && !/^(?:host|content-length|transfer-encoding)$/iu.test(name)) { headers[name.toLowerCase()] = value; secrets.push(value) }
     }
   }
-  if (body && (body.length > REQUEST_BODY_MAX || ['GET', 'HEAD'].includes(request.method))) throw refuse('The body is not allowed.')
+  if (body && body.length > HTTP_BODY_CEILING) throw refuse('The body is too large.') // the one in-memory ceiling (protocol file); this request alone is refused
+  if (body && ['GET', 'HEAD'].includes(request.method)) throw refuse('The body is not allowed.')
   function applyQts(sid) { // the module's session id: a form field for a body, a query field for a GET; the caller cannot set it
     const type = (headers['content-type'] ?? 'application/x-www-form-urlencoded').split(';')[0].trim().toLowerCase()
     if (['GET', 'HEAD'].includes(request.method) || type !== 'application/x-www-form-urlencoded') { url.searchParams.set('sid', sid); return } // a multipart upload (File Station) keeps its body byte for byte: the sid goes in the query
@@ -389,12 +388,12 @@ export async function callHttp(fields, request, fetchImpl = fetch, rotation = nu
     catch (error) { throw Object.assign(new Error(error?.name === 'TimeoutError' ? 'The request timed out.' : 'The request failed.'), { code: 'HTTP_FAILED' }) }
   }
   const read = async response => {
-    const chunks = []; let size = 0, truncated = false
+    const chunks = []; let size = 0
     if (response.body) for await (const chunk of response.body) {
-      if (size + chunk.length > RESPONSE_BODY_MAX) { chunks.push(chunk.subarray(0, RESPONSE_BODY_MAX - size)); truncated = true; break }
+      if (size + chunk.length > HTTP_BODY_CEILING) throw refuse('The response is too large.') // refused, never cut: a cut body is a corrupt one
       chunks.push(chunk); size += chunk.length
     }
-    return { buffer: Buffer.concat(chunks), truncated }
+    return { buffer: Buffer.concat(chunks), truncated: false }
   }
   const showHeaders = (response, secrets) => Object.fromEntries([...response.headers].filter(([name]) => SHOWN_RESPONSE_HEADERS.includes(name) || SHOWN_RATE_HEADER.test(name) || (streamMode && /^(?:mcp-session-id|mcp-protocol-version)$/u.test(name))).map(([name, value]) => [name, scrubAll(value, secrets)]))
   if (streamMode) { // the body is not read here: the caller pipes it on (SSE, streamable HTTP); one renewal on 401 before any byte goes out

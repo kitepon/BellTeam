@@ -50,7 +50,7 @@ test('an admin request also carries the peer program (read by the relay); an exe
   } finally { r.stop() }
 })
 
-test('framing: bad JSON, not an object and over 64 KiB all end as Bad request', async () => {
+test('framing: bad JSON, not an object and a long non-JSON line all end as Bad request', async () => {
   const r = await start()
   try {
     for (const text of ['nope\n', '[1]\n', 'x'.repeat(70000) + '\n'])
@@ -121,35 +121,3 @@ test('caller sockets: an ordinary caller is 0666 in a 0755 folder; a restricted 
   } finally { relay.kill('SIGTERM'); body.close() }
 })
 
-test('relay: unfinished request lines are capped in memory; beyond the cap a caller gets busy (and can retry), a finished line frees its share', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'relay-')), bodyPath = join(dir, 'body.sock')
-  const body = createServer(c => { let buf = ''; c.on('data', d => { buf += d; if (buf.includes('\n')) c.end(JSON.stringify({ outcome: 'granted' }) + '\n') }) })
-  await new Promise(r => body.listen(bodyPath, r))
-  const relay = spawn(RELAY, [], { env: { ...process.env, AUTH_RELAY_DIR: join(dir, 'share'), AUTH_RELAY_BODY: bodyPath, AUTH_RELAY_SEAT_UID: String(process.getuid()), AUTH_RELAY_MAX_PENDING: '200000' } })
-  const holders = []
-  try {
-    await new Promise(resolve => relay.stdout.once('data', resolve))
-    const open = () => new Promise(resolve => { const c = connect(join(dir, 'share', 'container.sock')); c.on('connect', () => { c.write('x'.repeat(150000)); setTimeout(() => resolve(c), 150) }); c.on('error', () => {}) })
-    holders.push(await open()) // 150000 unfinished
-    const second = await open(); holders.push(second); let answer = ''; second.on('data', d => { answer += d }); await new Promise(r => setTimeout(r, 300))
-    assert.match(answer, /busy/u) // 300000 > 200000
-    holders[0].destroy(); await new Promise(r => setTimeout(r, 300)) // the share is freed
-    const ok = await new Promise((resolve, reject) => { const c = connect(join(dir, 'share', 'container.sock')); let out = ''; c.on('connect', () => c.write(line({ op: 'exec', command: ['a'], cwd: '/' }))); c.on('data', d => { out += d }); c.on('end', () => resolve(out)); c.on('error', reject) })
-    assert.equal(JSON.parse(ok).outcome, 'granted')
-  } finally { holders.forEach(c => c.destroy()); relay.kill('SIGTERM'); body.close() }
-})
-
-test('relay: a client that trickles a request line is cut at the total deadline and frees its share of the cap', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'relay-')), bodyPath = join(dir, 'body.sock')
-  const relay = spawn(RELAY, [], { env: { ...process.env, AUTH_RELAY_DIR: join(dir, 'share'), AUTH_RELAY_BODY: bodyPath, AUTH_RELAY_SEAT_UID: String(process.getuid()), AUTH_RELAY_MAX_PENDING: '100000', AUTH_RELAY_TOTAL_SECONDS: '1' } })
-  let trickle
-  try {
-    await new Promise(resolve => relay.stdout.once('data', resolve))
-    const slow = connect(join(dir, 'share', 'container.sock')); let closed = false; slow.on('close', () => { closed = true }); slow.on('error', () => {})
-    await new Promise(r => slow.on('connect', r)); slow.write('x'.repeat(90000)); trickle = setInterval(() => slow.write('y'), 200)
-    await new Promise(r => setTimeout(r, 2200))
-    assert.ok(closed) // cut at 1 s although bytes kept coming
-    const ask = () => new Promise((resolve, reject) => { const c = connect(join(dir, 'share', 'container.sock')); let out = ''; c.on('connect', () => c.write(line({ op: 'exec', command: ['a'], cwd: '/' }))); c.on('data', d => { out += d }); c.on('end', () => resolve(out)); c.on('error', reject) })
-    assert.doesNotMatch(await ask(), /busy/u) // the share is free again (no body here: module not running, not busy)
-  } finally { clearInterval(trickle); relay.kill('SIGTERM') }
-})
