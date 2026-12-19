@@ -440,6 +440,54 @@ final class UpdateViewTests: XCTestCase {
         XCTAssertNil(lenient.failure)
     }
 
+    /// 契約 m4: browser-runtimeの行。再起動は status.actionRequired && action == "restart" の間だけ。版・スロット・固まりは詳細。
+    func testBrowserRuntimeRowShowsRestartOnlyWhileServerRequiresIt() async throws {
+        var example = try XCTUnwrap(try UpdateFixtures.examples()["no_update"])
+        var components = try XCTUnwrap(example["components"] as? [[String: Any]])
+        func row(state: String, tone: String, required: Bool) -> [String: Any] {
+            ["id": "browser-runtime", "name": "ブラウザ実行環境", "description": "d",
+             "current": ["version": "1.2.3", "sourceCommit": NSNull(), "digest": "sha256:aa", "origin": "container"],
+             "published": ["version": "1.2.3", "sourceCommit": NSNull(), "digest": "sha256:aa", "origin": "container"],
+             "publication": NSNull(), "comparison": ["state": "up_to_date", "reason": NSNull()], "changes": [],
+             "capability": ["supported": true, "reason": NSNull()], "availability": ["available": true, "reason": NSNull()],
+             "status": ["line": "line", "tone": tone, "actionRequired": required, "action": required ? "restart" : NSNull(),
+                        "latestJob": ["jobId": "33333333-3333-4333-8333-333333333333", "kind": "companion", "state": "ready", "outcome": "succeeded", "at": "2026-12-19T01:00:00Z", "reason": NSNull()]],
+             "browserRuntime": ["state": state, "since": "2026-12-19T01:00:00Z", "converged": true,
+                                "build": ["version": "1.2.3", "chromium": "156.0"],
+                                "slots": [["slot": "gemini-bot-x", "state": "wedged", "clients": 1], ["slot": "s2", "state": "future", "clients": 0]],
+                                "lastWedge": ["slot": "gemini-bot-x", "at": "2026-12-19T00:59:00Z", "reason": "cdp_unanswered"],
+                                "probe": ["at": "2026-12-19T01:00:00Z", "ok": false]]]
+        }
+        components.append(row(state: "unreachable", tone: "attention", required: true))
+        example["components"] = components
+        let broken = try await store(json: example)
+        let runtime = try XCTUnwrap(broken.inventory?.components.last?.browserRuntime)
+        XCTAssertEqual(runtime.state, .unreachable)
+        XCTAssertEqual(runtime.slots.map(\.state), [.wedged, .unknown], "未知のスロット状態はunknown、元の文字列はprojectedValueで読める")
+        XCTAssertEqual(runtime.slots[1].$state, "future")
+        XCTAssertEqual(runtime.lastWedge?.reason, "cdp_unanswered")
+        XCTAssertEqual(broken.inventory?.components.last?.status?.latestJob?.kind, .companion)
+        let content = UpdateContent(updates: broken)
+        XCTAssertEqual(content.restartParts.map(\.id), ["browser-runtime"])
+        XCTAssertEqual(content.badge(for: try XCTUnwrap(broken.inventory?.components.last)), .needsAttention)
+
+        components[components.count - 1] = row(state: "ready", tone: "ok", required: false)
+        example["components"] = components
+        let healthy = try await store(json: example)
+        XCTAssertTrue(UpdateContent(updates: healthy).restartParts.isEmpty, "actionRequiredでない間は押すものを出さない")
+        XCTAssertEqual(UpdateContent(updates: healthy).badge(for: try XCTUnwrap(healthy.inventory?.components.last)), .normal)
+
+        var plan = try XCTUnwrap((try XCTUnwrap(try UpdateFixtures.examples()["restart_required"])["plans"] as? [[String: Any]])?[0])
+        plan["action"] = "restart"; plan["componentId"] = "browser-runtime"
+        components[components.count - 1] = row(state: "unreachable", tone: "attention", required: true)
+        example["components"] = components
+        let restarting = try await store(json: example, plan: .json(200, ["plan": plan]))
+        await restarting.makePlan(componentID: "browser-runtime", action: "restart")
+        XCTAssertEqual(try UpdateProtocol.requests.last?.json() as? [String: String], ["scope": "component", "componentId": "browser-runtime", "action": "restart"])
+        XCTAssertEqual(restarting.plan?.action, .restart)
+        XCTAssertEqual(UpdateContent.planWording(try XCTUnwrap(restarting.plan)).button, String(localized: "再起動する"))
+    }
+
     func testPartStatusLineReplacesTheJobListOnlyWhenTheServerSendsIt() async throws {
         var example = try XCTUnwrap(try UpdateFixtures.examples()["running"])
         let plain = try await store(json: example)

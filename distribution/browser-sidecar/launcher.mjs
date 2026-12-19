@@ -7,6 +7,7 @@ import { createServer, request as httpRequest } from 'node:http'
 import { connect as netConnect } from 'node:net'
 import { chmod, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
+import { createStuckSlots, previousBoot, probeBrowserWs, readBootRecord, selfExitAllowed, stopProcess, writeBootRecord } from './runtime.mjs'
 
 const PROFILES_ROOT = process.env.BELLTEAM_BROWSER_PROFILES ?? '/srv/bellteam/state/browser-profiles'
 const SOCKET_PATH = process.env.BELLTEAM_BROWSER_SOCKET ?? '/run/bellteam-browser/sidecar.sock'
@@ -19,8 +20,26 @@ const UPLOADS_ROOT = resolve(process.env.BELLTEAM_BROWSER_UPLOADS ?? '/tmp/bellt
 const DOWNLOADS_ROOT = resolve(process.env.BELLTEAM_BROWSER_DOWNLOADS ?? '/tmp/bellteam-downloads')
 const MAX_STAGE_BYTES = 64 * 1024 * 1024
 
-const instances = new Map() // slot -> { proc, xvfb, port, wsEndpoint, displayNum }
+const instances = new Map() // slot -> { proc, xvfb, port, wsEndpoint, clients, lastActiveAt, startedAt, lastCdpOkAt, misses, probing, wedged }
 let nextDisplay = 20
+
+// Slot watchdog and self-recovery (browser README "Managed browser runtime": L1 slot probe, L3 bounded self-exit). Knobs are env-overridable for tests only.
+const PROBE_INTERVAL_MS = Number(process.env.BELLTEAM_BROWSER_PROBE_INTERVAL_MS ?? 15_000)
+const PROBE_TIMEOUT_MS = Number(process.env.BELLTEAM_BROWSER_PROBE_TIMEOUT_MS ?? 5_000)
+const PROBE_MISS_LIMIT = 3
+const STUCK_AFTER_KILL_MS = Number(process.env.BELLTEAM_BROWSER_STUCK_AFTER_KILL_MS ?? 30_000)
+const SELF_EXIT_MIN_UPTIME_MS = Number(process.env.BELLTEAM_BROWSER_SELF_EXIT_MIN_UPTIME_MS ?? 60_000)
+const SELF_EXIT_COOLDOWN_MS = Number(process.env.BELLTEAM_BROWSER_SELF_EXIT_COOLDOWN_MS ?? 600_000)
+const BOOT_FILE = join(PROFILES_ROOT, '.boot.json') // leading dot: sanitizeSlot never yields it
+const bootId = randomUUID(), startedAt = new Date()
+let previous = { endedAt: null, reason: 'unknown' }
+let l3Suppressed = false
+let chromiumVersion = null // the Browser field of the first slot's /json/version; no extra process is started to ask
+let lastWedge = null // { slot, at, reason }
+const wedgeBySlot = new Map()
+const starting = new Set() // slots with Xvfb + Chromium coming up
+const stuck = createStuckSlots() // a Chromium still alive 30 s after SIGKILL (kernel D-state): isolated, other slots keep running
+let ensureFailures = [] // launcher-side ensure failures in a row, by slot (L3 input); any success clears it
 
 // Chromium's CDP port is loopback-only inside this container; callers get this socket-relative URL instead.
 const cdpPath = slot => `ws://sidecar/v1/cdp/${slot}`
@@ -45,7 +64,7 @@ async function fetchDebuggerUrl(port) {
         req.once('error', reject)
         req.end()
       })
-      if (data?.webSocketDebuggerUrl) return data.webSocketDebuggerUrl
+      if (data?.webSocketDebuggerUrl) { chromiumVersion ??= String(data.Browser ?? '').replace(/^\w*\//u, '') || null; return data.webSocketDebuggerUrl }
     } catch {}
     await new Promise(r => setTimeout(r, 150))
   }
@@ -62,20 +81,36 @@ function releaseProfileInstance(rawSlot) {
   void rm(join(DOWNLOADS_ROOT, slot), { recursive: true, force: true }).catch(() => {})
   if (!entry) return Promise.resolve({ profileSlot: slot, released: false })
   instances.delete(slot)
-  const done = new Promise(resolve => {
-    const kill = setTimeout(() => { try { entry.proc.kill('SIGKILL') } catch {} }, 5000)
-    const finish = () => { clearTimeout(kill); try { entry.xvfb.kill('SIGTERM') } catch {}; releasing.delete(slot); resolve({ profileSlot: slot, released: true }) }
-    if (entry.proc.exitCode !== null) return finish()
-    entry.proc.once('exit', finish)
-    try { entry.proc.kill('SIGTERM') } catch { finish() }
-  })
+  // rts-kill-fail: SIGKILL did not take within STUCK_AFTER_KILL_MS: isolate the slot (its ensure answers BROWSER_SLOT_STUCK); a late exit frees it again.
+  const done = stopProcess(entry.proc, { giveUpMs: STUCK_AFTER_KILL_MS,
+    onStuck: () => { stuck.mark(slot); releasing.delete(slot); if (stuck.size() >= 3) selfExit('stuck_slots') },
+    onExit: () => { stuck.clear(slot); try { entry.xvfb.kill('SIGTERM') } catch {}; releasing.delete(slot) } })
+    .then(r => ({ profileSlot: slot, released: !r.stuck, ...(r.stuck ? { stuck: true } : {}) }))
   releasing.set(slot, done)
+  void done.then(() => { if (releasing.get(slot) === done) releasing.delete(slot) }) // an already-exited process resolves before the set above
   return done
 }
 
 async function ensureProfileInstance(rawSlot) {
   const slot = sanitizeSlot(rawSlot)
+  starting.add(slot)
+  try {
+    const result = await startProfileInstance(slot)
+    ensureFailures = []
+    return result
+  } catch (err) {
+    // Only launcher-side failures count towards L3 (caller errors and one corrupt profile do not): 3 in a row on different slots.
+    if (['CHROMIUM_PORT_DISCOVERY_FAILED', 'CHROMIUM_CDP_READY_TIMEOUT'].includes(err?.message)) {
+      ensureFailures = [...ensureFailures.filter(s => s !== slot), slot]
+      if (ensureFailures.length >= 3) selfExit('ensure_failures')
+    }
+    throw err
+  } finally { starting.delete(slot) }
+}
+
+async function startProfileInstance(slot) {
   await releasing.get(slot)
+  stuck.assertFree(slot)
   const existing = instances.get(slot)
   if (existing && existing.proc.exitCode === null) {
     existing.lastActiveAt = Date.now()
@@ -141,15 +176,69 @@ async function ensureProfileInstance(rawSlot) {
   }
 
   const wsEndpoint = await fetchDebuggerUrl(port)
-  const entry = { proc, xvfb, port, wsEndpoint, clients: 0, lastActiveAt: Date.now() }
+  const entry = { proc, xvfb, port, wsEndpoint, clients: 0, lastActiveAt: Date.now(), startedAt: new Date().toISOString(), lastCdpOkAt: new Date().toISOString(), misses: 0, probing: false, wedged: false }
   instances.set(slot, entry)
   proc.once('exit', () => { xvfb.kill('SIGTERM'); if (instances.get(slot) === entry) instances.delete(slot) })
   return { profileSlot: slot, wsEndpoint: cdpPath(slot), downloadDir: join(DOWNLOADS_ROOT, slot) }
 }
 
+// rts-wedge: a slot whose Chromium UI thread does not answer 3 probes in a row is released; the next ensure starts it fresh (profile dir and Google login stay).
+function probeSlots() {
+  for (const [slot, entry] of [...instances]) {
+    if (entry.probing || entry.proc.exitCode !== null) continue
+    entry.probing = true
+    void probeBrowserWs({ port: entry.port, path: new URL(entry.wsEndpoint).pathname, source: CDP_SOURCE, timeoutMs: PROBE_TIMEOUT_MS }).then(ok => {
+      entry.probing = false
+      if (ok) { entry.misses = 0; entry.lastCdpOkAt = new Date().toISOString(); return }
+      entry.misses++
+      if (entry.misses < PROBE_MISS_LIMIT || instances.get(slot) !== entry) return
+      entry.wedged = true
+      lastWedge = { slot, at: new Date().toISOString(), reason: 'cdp_unanswered' }
+      wedgeBySlot.set(slot, { at: lastWedge.at, reason: lastWedge.reason })
+      void releaseProfileInstance(slot).catch(() => {})
+    })
+  }
+}
+setInterval(probeSlots, PROBE_INTERVAL_MS).unref()
+
+// L3: the launcher cannot serve (ensure fails on 3 different slots, or 3 slots stuck): record why and exit; the compose policy recreates the process. Bounded by selfExitAllowed.
+let exiting = false
+const cooldownOnly = () => !selfExitAllowed({ now: Date.now(), startedAtMs: 0, previous, minUptimeMs: 0, cooldownMs: SELF_EXIT_COOLDOWN_MS })
+function selfExit(code) {
+  if (exiting) return
+  if (!selfExitAllowed({ now: Date.now(), startedAtMs: startedAt.getTime(), previous, minUptimeMs: SELF_EXIT_MIN_UPTIME_MS, cooldownMs: SELF_EXIT_COOLDOWN_MS })) { l3Suppressed = true; return }
+  exiting = true
+  void writeBootRecord(BOOT_FILE, { id: bootId, startedAt: startedAt.toISOString(), previous, endedAt: new Date().toISOString(), reason: 'self_exit:' + code }).catch(() => {}).finally(() => process.exit(70))
+}
+// A requested stop (operator restart) is recorded as such instead of 'unknown'.
+process.once('SIGTERM', () => {
+  exiting = true
+  void writeBootRecord(BOOT_FILE, { id: bootId, startedAt: startedAt.toISOString(), previous, endedAt: new Date().toISOString(), reason: 'sigterm' }).catch(() => {}).finally(() => process.exit(0))
+})
+
+// GET /v1/status (schema bellteam.browser-runtime.status.v1): closed enums and slot names only, no URLs, titles or file names.
+function statusBody() {
+  const slots = [
+    ...[...starting].filter(s => !instances.has(s)).map(slot => ({ slot, state: 'starting', pid: null, startedAt: null, clients: 0, lastCdpOkAt: null })),
+    ...[...instances].map(([slot, e]) => ({ slot, state: e.wedged ? 'wedged' : 'ready', pid: e.proc.pid ?? null, startedAt: e.startedAt, clients: e.clients, lastCdpOkAt: e.lastCdpOkAt })),
+    ...[...releasing.keys()].filter(s => !stuck.has(s)).map(slot => ({ slot, state: 'releasing', pid: null, startedAt: null, clients: 0, lastCdpOkAt: null })),
+    ...stuck.keys().map(slot => ({ slot, state: 'stuck', pid: null, startedAt: null, clients: 0, lastCdpOkAt: null })),
+  ].map(s => ({ ...s, lastWedge: wedgeBySlot.get(s.slot) ?? null }))
+  return {
+    schema: 'bellteam.browser-runtime.status.v1',
+    build: { version: process.env.BELLTEAM_BROWSER_BUILD_VERSION ?? 'unknown', imageDigest: process.env.BELLTEAM_BROWSER_IMAGE_DIGEST ?? null, chromium: chromiumVersion },
+    boot: { id: bootId, startedAt: startedAt.toISOString(), previous, l3Suppressed: l3Suppressed || cooldownOnly() },
+    limits: { maxProfiles: MAX_INSTANCES, idleProfileMs: IDLE_PROFILE_MS },
+    slots,
+    lastWedge,
+  }
+}
+
 await mkdir(dirname(SOCKET_PATH), { recursive: true })
 await rm(SOCKET_PATH, { force: true }).catch(() => {})
 await mkdir(PROFILES_ROOT, { recursive: true, mode: 0o700 })
+previous = previousBoot(await readBootRecord(BOOT_FILE))
+await writeBootRecord(BOOT_FILE, { id: bootId, startedAt: startedAt.toISOString(), previous }).catch(() => {})
 await mkdir(UPLOADS_ROOT, { recursive: true, mode: 0o700 })
 await mkdir(DOWNLOADS_ROOT, { recursive: true, mode: 0o700 })
 
@@ -159,6 +248,10 @@ const onRequest = async (req, res) => {
     if (req.method === 'GET' && parsedUrl.pathname === '/healthz') {
       res.writeHead(200, { 'content-type': 'application/json' })
       return res.end(JSON.stringify({ ok: true, activeProfiles: instances.size }))
+    }
+    if (req.method === 'GET' && parsedUrl.pathname === '/v1/status') {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      return res.end(JSON.stringify(statusBody()))
     }
     if (req.method === 'POST' && parsedUrl.pathname === '/v1/profiles/ensure') {
       const chunks = []

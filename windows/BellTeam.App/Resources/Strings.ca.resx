@@ -946,6 +946,9 @@ Vull configurar-ho</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Caduca: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Resultats desats</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Admissió: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Entorn del navegador: {0} / Versió {1} / Chromium {2} / Coincideix amb el Body: {3} / Última comprovació: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Ranura {0}: {1} / Clients: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Últim bloqueig: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Error de lectura: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Servidor: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>En ús: {0} / Publicada: {1}</value></data>

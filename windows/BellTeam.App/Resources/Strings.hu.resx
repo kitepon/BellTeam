@@ -946,6 +946,9 @@ Szeretném ezt beállítani.</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Lejárat: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Tárolt műveleti eredmények</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Fogadás: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Böngészőkörnyezet: {0} / Verzió {1} / Chromium {2} / Egyezik a Body-val: {3} / Utolsó ellenőrzés: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Slot {0}: {1} / Kliensek: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Utolsó elakadás: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Lekérési hiba: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Szerver: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Futó: {0} / Kiadott: {1}</value></data>

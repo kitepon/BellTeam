@@ -49,7 +49,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
   if (typeof authorize !== 'function') throw new Error('BELLTEAM_AUTHORIZER_REQUIRED')
   // SK07: execution's live fork registry; engines without it have no forks.
   const forkSeat = typeof transport?.forkSeat === 'function' ? name => transport.forkSeat(name) : null
-  const events = createMessageEvents({ store, secretRequests, ownerQuestions, machineStream, seatApprovals, rooms, bots, transport, aiControl, updateCenter: internal ? null : updateCenter, eventKeepalive, messageEventWindow })
+  const events = createMessageEvents({ store, secretRequests, ownerQuestions, machineStream, seatApprovals, browserRuntime: internal ? null : browser?.runtime ?? null, rooms, bots, transport, aiControl, updateCenter: internal ? null : updateCenter, eventKeepalive, messageEventWindow })
   const { sources, timeline, messagePage } = createMessageViews({ rooms, store, secretRequests, ownerQuestions, machineStream,
     ownerSecretGuide: internal ? null : ownerSecretGuide })
 

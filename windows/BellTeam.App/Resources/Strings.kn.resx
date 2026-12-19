@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>ಮಾನ್ಯತೆ ಮುಗಿಯುವುದು: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>ಉಳಿಸಿದ ಕಾರ್ಯಫಲಿತಾಂಶಗಳು</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / ಸ್ವೀಕಾರ: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>ಬ್ರೌಸರ್ ರನ್‌ಟೈಮ್: {0} / ಆವೃತ್ತಿ {1} / Chromium {2} / Body ಜೊತೆ ಹೊಂದುತ್ತದೆ: {3} / ಕೊನೆಯ ಪರಿಶೀಲನೆ: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>ಸ್ಲಾಟ್ {0}: {1} / ಕ್ಲೈಂಟ್‌ಗಳು: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>ಕೊನೆಯ ಸ್ತಬ್ಧತೆ: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>ಪಡೆಯುವಲ್ಲಿ ದೋಷ: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>ಸರ್ವರ್: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>ಚಾಲ್ತಿಯಲ್ಲಿ: {0} / ಬಿಡುಗಡೆ: {1}</value></data>

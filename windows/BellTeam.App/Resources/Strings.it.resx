@@ -946,6 +946,9 @@ Vorrei configurarlo</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Scadenza: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Esiti registrati</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Accettazione: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Ambiente del browser: {0} / Versione {1} / Chromium {2} / Corrisponde al Body: {3} / Ultimo controllo: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Slot {0}: {1} / Client: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Ultimo blocco: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Errore di lettura: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>In uso: {0} / Pubblicata: {1}</value></data>

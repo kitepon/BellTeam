@@ -322,7 +322,7 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null } = {}) {
+  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null } = {}) {
     this.launchGate = launchGate
     this.backgroundSummary = backgroundSummary
     this.summaryJobs = new Set()
@@ -351,6 +351,7 @@ export class AitermTransport {
     this.requireAccess = requireAccess
     this.assertWorkAllowed = assertWorkAllowed
     this.assertInputAllowed = assertInputAllowed
+    this.assertBrowserInputAllowed = assertBrowserInputAllowed
     this.captureRuntime = captureRuntime
     this.runtimeLaunchesPath = runtimeLaunchesPath
     this.runningExclusionsPath = runningExclusionsPath
@@ -382,7 +383,7 @@ export class AitermTransport {
     this.machineNotices = new Map() // botId -> {code, action, at}: a471 machine launch that started the old way
     this.cliUnsubscribe = harnessCli?.watch?.(change => this.cliChanged(change)) ?? null
     // gw05 (gemini-web-seat.md): a gemini-web seat's turn runs in the gemini-web module; null port = every such turn is refused GEMINI_WEB_UNAVAILABLE.
-    this.geminiWebSeats = new GeminiWebSeats({ port: geminiWebSeat, seatStream, emitQueue: item => this.emitQueue(item),
+    this.geminiWebSeats = new GeminiWebSeats({ port: geminiWebSeat, seatStream, assertBrowserInput: () => this.assertBrowserInputAllowed(), emitQueue: item => this.emitQueue(item),
       emitChange: () => this.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] }),
       imageFiles: (images, files) => this.imageFiles(images, files), removeImages: files => this.removeTemporaryImages(files),
       jobsOf: botId => [...this.activity.jobs].filter(job => job.bot.id === botId),
@@ -1449,7 +1450,7 @@ export class AitermTransport {
     const own = bots.filter(bot => this.geminiWebSeats.owns(bot))
     if (own.length) {
       const rest = bots.filter(bot => !own.includes(bot))
-      const done = Promise.all(own.map(bot => this.geminiWebSeats.stop(bot).then(() => null, () => bot.id)))
+      const done = Promise.all(own.map(bot => this.geminiWebSeats.stop(bot).then(() => this.geminiWebSeats.unwound(bot.id)).then(() => null, () => bot.id)))
       const other = rest.length ? (this.requestStop ? sendStopOperations(this.seat, rest, options) : Promise.reject(Object.assign(new Error('STOP_REQUEST_REQUIRED'), { code: 'BOT_STOP_UNCONFIRMED' }))) : Promise.resolve({ requestSent: false, cascade: { status: 'sent', targets: [] }, unconfirmedBotIds: [] })
       return Promise.all([done, other]).then(([failed, result]) => ({ ...result, requestSent: true, unconfirmedBotIds: [...result.unconfirmedBotIds, ...failed.filter(Boolean)] }))
     }

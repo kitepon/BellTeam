@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { goalFailureCause } from './execution-failure-report.mjs'
 import { TurnReports, judgeOwnerReport } from './turn-reports.mjs'
@@ -78,6 +79,8 @@ import { createModuleUpdateCatalog } from './update-module-catalog.mjs'
 import { createModuleUpdateExecutor } from './update-module-executor.mjs'
 import { createModuleUpdateAdapters } from './update-module-adapters.mjs'
 import { createUpdateCenter } from './update-center.mjs'
+import { createBrowserRuntimeUpdate } from './browser-runtime-update.mjs'
+import { createRuntimeMonitor, readSidecarPin } from './browser/runtime-monitor.mjs'
 import { createUpdateJobReader } from './update-job-reader.mjs'
 import { captureRuntime } from './runtime-selection.mjs'
 import { Subscriptions } from './subscriptions.mjs'
@@ -736,8 +739,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     // Until the Owner has linked the one connection (or after he removes it) P1 answers UNAVAILABLE: nothing is filed and the entry stays in-app only.
     decisions: approvalBoxPort })
   const workspace = createWorkspaceService({ bots, rooms: () => rooms, seatRun, terminals: () => terminals, messenger, conversationAssembly })
+  // browser-runtime: absent (no BELLTEAM_BROWSER_SIDECAR) is a normal install; the pin is the one the Body image ships (t2s).
+  const browserRuntime = createRuntimeMonitor({ endpoint: environment.BELLTEAM_BROWSER_SIDECAR ?? null, pin: await readSidecarPin(environment.BELLTEAM_BROWSER_SIDECAR_PIN ?? '/app/scripts/browser-sidecar-service.json') })
   browser = createBrowserService({
     root,
+    runtime: browserRuntime,
     bots,
     seatRunFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : undefined,
     sidecarEndpoint: environment.BELLTEAM_BROWSER_SIDECAR ?? '/run/bellteam-browser/sidecar.sock',
@@ -755,7 +761,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const moduleExecutor = await createModuleUpdateExecutor({ root, catalog: moduleCatalog, host: hostUpdate, moduleHost: updateClients.module,
     adapters: createModuleUpdateAdapters({ gateway, builtinSourceCommit, notifications, members, memory: seatRuntime?.memoryModule, diagnostics: diagnosticsModule,
       prepareDiagnostics, workGraph: workGraphModule, prepareWorkGraph, lattice: latticeModule, prepareLattice, approvals: approvalsModule, prepareApprovals, authMediation: authMediationModule, prepareAuthMediation, usage: usageAssembly?.controller, prepareUsage, conversation: conversationAssembly?.controller, prepareConversation: (versionId, options) => prepareModuleRelease('conversation', versionId, options), execution: execution?.controller, prepareExecution }), notify: change => updateCenter?.notify(change) })
-  updateCenter = createUpdateCenter({ gateway, builtinSourceCommit, notifications, members, host: hostUpdate, moduleCatalog, moduleExecutor,
+  // Restart job: the scoped browser hold first (execution H7-H10), then the monitor refuses new browser work; both end when the job ends (the monitor then judges by one probe).
+  const browserHold = { jobId: null,
+    async acquire() { const jobId = randomUUID(); await execution?.lifecycle?.holdBrowser?.({ jobId }); this.jobId = jobId; browserRuntime.beginUpdate() },
+    async release() { const jobId = this.jobId; this.jobId = null; try { if (jobId) await execution?.lifecycle?.releaseBrowser?.(jobId) } finally { await browserRuntime.endUpdate() } } }
+  updateCenter = createUpdateCenter({ browserRuntime: createBrowserRuntimeUpdate({ monitor: browserRuntime, client: updateClients.container, hold: browserHold }), gateway, builtinSourceCommit, notifications, members, host: hostUpdate, moduleCatalog, moduleExecutor,
     onCatalogCheckError: error => { void Promise.resolve(diagnostics.record({ code: 'UPDATE_CATALOG_CHECK_FAILED', module: 'update', diagnostic_log: /^[A-Z][A-Z0-9_]{0,99}$/.test(error?.code ?? '') ? error.code : 'UNKNOWN' })).catch(() => {}) }, jobReader: createUpdateJobReader(updateClients), problemReader: async () => moduleRestartLimitProblems(await diagnostics.list('all', 1000)), memory: seatRuntime?.memoryModule, diagnostics: diagnosticsModule, workGraph: workGraphModule, lattice: latticeModule, approvals: approvalsModule, authMediation: authMediationModule, usage: usageAssembly?.controller, conversation: conversationAssembly?.controller, execution: execution?.controller, captureRuntime })
   Object.assign(usageServices, { bots, rooms, transport, messenger, notifications, settings, updateCenter, conversationAssembly, backgroundSummary, accounts, terminals, geminiWebReady: geminiWebReady({ bots, seat: geminiSeat, mounted: () => geminiWebMounted, harnesses: MEMBER_HARNESSES }) })
   if (usageAssembly) await usageAssembly.initializeServices()

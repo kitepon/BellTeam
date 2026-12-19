@@ -12,7 +12,7 @@ const idempotencyKey = { type: 'string', minLength: 1, maxLength: 128, pattern: 
 const jobState = enumeration(['queued', 'downloading', 'verifying', 'swapping', 'ready', 'failed'])
 const nanoseconds = { type: 'string', pattern: '^[0-9]+$' }
 export const updateJobSchema = object({ schema: { const: 'bellteam.update-job.v1' }, jobId: uuid, idempotencyKey,
-  kind: enumeration(['container', 'module', 'runtime']), target: object({ catalogSha256: nullable({ type: 'string', pattern: '^[a-f0-9]{64}$' }), moduleId: text, versionId: text }),
+  kind: enumeration(['container', 'module', 'runtime', 'companion']), target: object({ catalogSha256: nullable({ type: 'string', pattern: '^[a-f0-9]{64}$' }), moduleId: text, versionId: text }),
   state: jobState, reason: nullable(object({ code: text, message: text })),
   transitions: list(object({ state: jobState, atNs: nanoseconds })), updatedAtNs: nanoseconds })
 updateJobSchema.allOf = [{ if: { properties: { state: { const: 'failed' } } },
@@ -33,6 +33,9 @@ export const updateComponents = [
   ['auth-mediation', '認証仲介', '許可された固定のコマンド1つにだけ、秘密を渡します。'],
 ]
 
+// Companion row: listed only when the install has the browser sidecar (src/update-center.mjs adds it from the injected monitor).
+export const browserRuntimeComponent = ['browser-runtime', 'ブラウザ実行環境', 'Geminiなどのブラウザ操作を動かす別コンテナ。本体の版に合わせて入れ替えます。']
+
 // Z-b2 slice D: runtime rows reach only readers that opt in with runtime=1 (docs/architecture/modules/runtime/runtime-updates.md).
 const runtimeNames = { 'runtime-aiterm-mcp': 'Aiterm MCP', 'runtime-codex': 'Codex CLI', 'runtime-claude-code': 'Claude Code', 'runtime-throughline': 'Throughline' }
 export const runtimeUpdateComponents = Object.keys(RUNTIME_COMPONENTS).map(id => [id, runtimeNames[id], 'AIの席が使う実行部品。次回起動から適用。実行中の席は現在の版を継続します。'])
@@ -46,7 +49,7 @@ const target = object({ componentId: text, current: nullable(version), published
 const plan = object({ planId: uuid, scope: enumeration(['all', 'component']), componentId: nullable(text), expiresAt: date,
   targets: list(target), compatibility: object({ compatible: { type: 'boolean' }, reason: nullable(text) }),
   impact: object({ containerRestart: { type: 'boolean' }, description: text }), capability })
-plan.properties.action = enumeration(['update', 'rollback'])
+plan.properties.action = enumeration(['update', 'rollback', 'restart'])
 const operation = object({ requestId: uuid, plan, admission: enumeration(['pending', 'accepted', 'rejected', 'unknown']),
   phase: enumeration(['preparing', 'applying', 'reconnecting', 'verifying', 'completed', 'failed', 'unknown']),
   execution: enumeration(['pending', 'succeeded', 'failed', 'unknown']), verification: enumeration(['pending', 'succeeded', 'failed', 'unknown']),
@@ -69,8 +72,14 @@ updatesSchema.properties.components.items.properties.runtimeApplication = object
 // Optional on older servers: one plain-Japanese status per part (docs/architecture/modules/integration/update-jobs.md).
 updatesSchema.properties.components.items.properties.status = object({ line: text, tone: enumeration(['ok', 'updating', 'attention']),
   actionRequired: { type: 'boolean' }, action: nullable(text),
-  latestJob: nullable(object({ jobId: uuid, kind: enumeration(['container', 'module', 'runtime']), state: jobState,
+  latestJob: nullable(object({ jobId: uuid, kind: enumeration(['container', 'module', 'runtime', 'companion']), state: jobState,
     outcome: enumeration(['running', 'succeeded', 'failed']), at: date, reason: nullable(object({ code: text, message: text })) })) })
+// Optional; present only on the browser-runtime row (docs/architecture/modules/runtime/browser-runtime-update.md). The row itself is absent when the install has no sidecar.
+updatesSchema.properties.components.items.properties.browserRuntime = nullable(object({
+  state: enumeration(['unknown', 'ready', 'degraded', 'unreachable', 'recovering', 'updating']), since: nullable(date), converged: { type: 'boolean' }, actionRequired: { type: 'boolean' },
+  build: object({ version: text, chromium: nullable(text) }),
+  slots: list(object({ slot: text, state: enumeration(['starting', 'ready', 'wedged', 'releasing', 'stuck']), clients: { type: 'integer', minimum: 0 } })),
+  lastWedge: nullable(object({ slot: text, at: date, reason: text })), probe: nullable(object({ at: date, ok: { type: 'boolean' } })) }))
 // Optional on older snapshots; notification eligibility is decided by the server.
 updatesSchema.properties.notificationCandidates = list(object({ componentId: enumeration(updateComponents.map(([id]) => id)), id: { type: 'string', pattern: '^[a-f0-9]{64}$' } }))
 updatesSchema.properties.jobs = list(updateJobSchema)
@@ -80,7 +89,7 @@ updatesSchema.properties.problems = list(object({ fingerprint: { type: 'string',
   lastExit: object({ code: nullable({ type: 'integer' }), signal: nullable(text) }),
   lastReason: enumeration(['process_exit', 'ready_timeout', 'ready_probe_failed', 'recovery_failed']) }))
 export const updateRequestSchemas = {
-  plan: { oneOf: [object({ scope: { const: 'all' } }), object({ scope: { const: 'component' }, componentId: enumeration([...updateComponents.map(([id]) => id), ...runtimeComponentIds]) })].map(schema => ({ ...schema, properties: { ...schema.properties, action: enumeration(['update', 'rollback']) } })) },
+  plan: { oneOf: [object({ scope: { const: 'all' } }), object({ scope: { const: 'component' }, componentId: enumeration([...updateComponents.map(([id]) => id), ...runtimeComponentIds, browserRuntimeComponent[0]]) })].map(schema => ({ ...schema, properties: { ...schema.properties, action: enumeration(['update', 'rollback', 'restart']) } })) },
   operation: object({ planId: uuid, requestId: uuid, confirmContainerRestart: { type: 'boolean' } }),
   requestId: uuid,
 }

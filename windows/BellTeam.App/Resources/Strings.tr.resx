@@ -946,6 +946,9 @@ Bunu kurmak istiyorum</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Geçerlilik sonu: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Kayıtlı işlem sonuçları</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Kabul: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Tarayıcı ortamı: {0} / Sürüm {1} / Chromium {2} / Body ile eşleşiyor: {3} / Son kontrol: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Yuva {0}: {1} / İstemciler: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Son takılma: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Alma hatası: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Sunucu: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Çalışan: {0} / Yayımlanan: {1}</value></data>

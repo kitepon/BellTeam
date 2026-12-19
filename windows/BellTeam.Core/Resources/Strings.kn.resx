@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Update ಪ್ರಾರಂಭಿಸಿ</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>ಸರ್ವರ್ ಯೋಜನೆ ಪರಿಶೀಲಿಸಿ</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>ಚಲಾಯಿಸಿ</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>ಬ್ರೌಸರ್ ಮರುಪ್ರಾರಂಭಿಸಿ</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>ಮರುಪ್ರಾರಂಭಿಸಿ</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>ಆವೃತ್ತಿ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>ಮೊದಲೇ ಅಳವಡಿಸಿದ ಆವೃತ್ತಿ</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>ಆವೃತ್ತಿ {0}</value></data>

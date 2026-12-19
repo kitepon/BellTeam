@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>更新を始める</value><comment> | sites: UpdateScreen.cs:106 PlanWording: statement | ja chars: 6</comment></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>サーバーの計画を確認</value><comment> | sites: UpdateScreen.cs:108 PlanWording: statement | ja chars: 10</comment></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>実行する</value><comment> | sites: UpdateScreen.cs:108 PlanWording: statement | ja chars: 4</comment></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>ブラウザを再起動</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>再起動</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>版を確認できません</value><comment> | sites: UpdateScreen.cs:88 VersionName: statement | ja chars: 9</comment></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>最初から入っている版</value><comment> | sites: UpdateScreen.cs:89 VersionName: statement | ja chars: 10</comment></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>版 {0}</value><comment>{0} = current.Version;  | sites: UpdateScreen.cs:91 VersionName: statement | ja chars: 5</comment></data>

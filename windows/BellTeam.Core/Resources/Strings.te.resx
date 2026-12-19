@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>అప్‌డేట్ ప్రారంభించు</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>సర్వర్ ప్రణాళికను తనిఖీ చేయి</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>అమలు చేయి</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>బ్రౌజర్‌ను రీస్టార్ట్ చేయండి</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>రీస్టార్ట్</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>వెర్షన్‌ను నిర్ధారించలేం</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>మొదటినుంచి ఉన్న వెర్షన్</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>వెర్షన్ {0}</value></data>

@@ -98,6 +98,7 @@ export function createContainerUpdateClient(path = socketPath) {
     memoryInfo: () => call('memoryInfo', {}),
     applyMemoryLimit: params => call('applyMemoryLimit', params),
     memoryLimitOperation: requestId => call('get', { requestId }),
+    restartCompanion: params => call('restartCompanion', params),
     admitJob: async params => checkedJob(await call('admitJob', params)),
     job: async jobId => checkedJob(await call('getJob', { jobId })),
     jobs: async (limit = 16) => {

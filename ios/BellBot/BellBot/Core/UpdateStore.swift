@@ -124,7 +124,7 @@ final class UpdateStore: ObservableObject {
     func discardPlan() { plan = nil }
 
     /// `componentID`がnilなら全体。
-    func makePlan(componentID: String?) async {
+    func makePlan(componentID: String?, action: String? = nil) async {
         guard !busy else { return }
         let started = epoch
         busy = true
@@ -132,7 +132,7 @@ final class UpdateStore: ObservableObject {
         message = nil
         defer { if started == epoch { busy = false } }
         do {
-            let request = UpdatePlanRequest(scope: componentID == nil ? .all : .component, componentId: componentID)
+            let request = UpdatePlanRequest(scope: componentID == nil ? .all : .component, componentId: componentID, action: action)
             let response: UpdatePlanResponse = try await api.post("/api/updates/plans", body: request)
             guard started == epoch else { return }
             plan = response.plan

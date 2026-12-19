@@ -6,12 +6,17 @@ export function createBrowserApi({ browser, bots, messenger = null, internal = f
     const botBrowserMatch = /^\/api\/bots\/([a-z0-9-]+)\/browser$/u.exec(url.pathname)
     const isSettingsRoute = url.pathname === '/api/settings/browser'
     const isSessionsRoute = url.pathname === '/api/browser/sessions' || url.pathname.startsWith('/api/browser/sessions/')
-    if (!botBrowserMatch && !isSettingsRoute && !isSessionsRoute) return false
+    const isRuntimeRoute = url.pathname === '/api/browser/runtime'
+    if (!botBrowserMatch && !isSettingsRoute && !isSessionsRoute && !isRuntimeRoute) return false
 
     if (internal) return json(response, 403, { error: 'BROWSER_OWNER_REQUIRED' })
     if (!browser) return json(response, 503, { error: 'BROWSER_UNAVAILABLE' })
 
     try {
+      if (isRuntimeRoute) {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        return json(response, 200, (await browser.runtime?.snapshot()) ?? { state: 'absent' })
+      }
       if (isSettingsRoute) {
         if (request.method === 'GET') return json(response, 200, { browser: browser.settingsStore.configuration() })
         if (request.method === 'PATCH') {

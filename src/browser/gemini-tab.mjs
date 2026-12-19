@@ -30,7 +30,11 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
     stopping.set(botId, p)
     try { await p } finally { stopping.delete(botId) }
   }
-  const isCdpWedge = err => err?.code === 'BROWSER_CDP_TIMEOUT' || err?.code === 'BROWSER_CDP_CLOSED'
+  const isCdpWedge = err => {
+    const wedge = err?.code === 'BROWSER_CDP_TIMEOUT' || err?.code === 'BROWSER_CDP_CLOSED'
+    if (wedge) browser.runtimeHint?.()
+    return wedge
+  }
   // Seats deleted while their tab was open, and seats with no turn for idleMs (never while the Owner is handling a login in that tab, and never the id being acquired right now).
   const reconcile = async (skipBotId = null) => {
     for (const [botId, tab] of [...tabs]) {

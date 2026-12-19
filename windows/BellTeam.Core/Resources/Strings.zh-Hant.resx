@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>開始更新</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>確認伺服器計畫</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>執行</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>重新啟動瀏覽器</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>重新啟動</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>無法確認版本</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>原始內建版本</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>版本 {0}</value></data>

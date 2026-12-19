@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Začni posodobitev</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Preveri načrt strežnika</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Izvedi</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Znova zaženi brskalnik</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Znova zaženi</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Različice ni mogoče preveriti</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Prednameščena različica</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Različica {0}</value></data>

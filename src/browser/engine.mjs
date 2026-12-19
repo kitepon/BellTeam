@@ -37,6 +37,7 @@ export function createBrowserService({
   driverFactory = null,
   onHandoff = null,
   onSessionOpened = null,
+  runtime = null, // runtime-monitor (browser README "Managed browser runtime"); null in tests and installs without a sidecar
   googleAutoLogin = null, // parent-injected, internal only: () => {ok:true, username, password, totpCode} | {ok:false, outcome}
   webrtc = webrtcConfig(),
   allowInternalPreviewOrigin = null,
@@ -53,8 +54,12 @@ export function createBrowserService({
     if (secretTargets.has(targetId)) throw browserError('BROWSER_TARGET_SECRET_ENTRY', 409, 'Credentials are being entered in this tab')
   }
 
+  // The restart job was admitted: close every cached driver so no session keeps talking to the Chromium that is about to go (new work is refused by assertUsable).
+  runtime?.onUpdating(() => { for (const d of [...drivers.values()]) void Promise.resolve(d).then(x => x.close?.()).catch(() => {}); drivers.clear() })
+
   async function getDriver(engine, slot, externalTerminalId) {
     const key = engine === 'external' ? `external:${externalTerminalId || 'local'}` : `builtin:${slot}`
+    if (engine !== 'external') runtime?.assertUsable()
     if (!drivers.has(key)) {
       const creating = (async () => {
         const driver = driverFactory
@@ -70,7 +75,12 @@ export function createBrowserService({
         })
         return driver
       })()
-      creating.catch(() => drivers.delete(key))
+      creating.catch(err => {
+        drivers.delete(key)
+        // The seat's error text names the runtime state, so a wedged runtime reads differently from a Google login problem.
+        if (/^BROWSER_(SIDECAR|CDP)_/u.test(err?.code ?? '') && runtime?.note()) err.message += runtime.note()
+        if (err?.code === 'BROWSER_CDP_TIMEOUT' || err?.code === 'BROWSER_CDP_CLOSED') runtime?.hint()
+      })
       drivers.set(key, creating)
     }
     return drivers.get(key)
@@ -466,9 +476,13 @@ export function createBrowserService({
 
   return {
     settingsStore,
+    runtime,
+    runtimeHint: () => runtime?.hint(),
+    assertRuntimeUsable: () => runtime?.assertUsable(),
 
     async initialize() {
       await settingsStore.initialize()
+      runtime?.start()
       reaperTimer = setInterval(() => {
         const idleTimeoutMs = settingsStore.configuration().settings.idleTimeoutSec * 1000
         const current = now()
@@ -813,6 +827,7 @@ export function createBrowserService({
     },
 
     async close() {
+      runtime?.stop()
       if (reaperTimer) { clearInterval(reaperTimer); reaperTimer = null }
       for (const sid of [...sessions.keys()]) await closeSessionInternal(sid)
       for (const drv of drivers.values()) await Promise.resolve(drv).then(d => d.close()).catch(() => {})

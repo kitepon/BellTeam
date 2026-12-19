@@ -30,7 +30,7 @@ function sidecarHttpOpts(endpoint, method, path, headers = {}) {
     : { socketPath: endpoint, path, method, headers }
 }
 
-function sidecarJsonRequest(endpoint, method, path, body = null) {
+export function sidecarJsonRequest(endpoint, method, path, body = null) {
   return new Promise((resolve, reject) => {
     const payload = body ? Buffer.from(JSON.stringify(body), 'utf8') : null
     const headers = payload ? { 'content-type': 'application/json', 'content-length': payload.length } : {}

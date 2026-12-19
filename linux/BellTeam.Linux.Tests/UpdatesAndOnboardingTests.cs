@@ -19,6 +19,35 @@ public sealed class UpdatesAndOnboardingTests
          "comparison":{"state":"COMPARISON"},"changes":["機能を更新します。"],"capability":{"supported":true},"availability":{"available":true},"publication":{}}]}
         """.Replace("COMPARISON", comparison);
 
+    private static string BrowserRuntime(bool actionRequired) => """
+        {"schema":"bellteam.updates.v1","notice":{"state":"attention","message":"確認できました"},"plans":[],"operation":null,"previousOperation":null,
+         "components":[{"id":"browser-runtime","name":"ブラウザ","description":"ブラウザ","current":{"version":"1.2.3","origin":"container"},"published":null,
+         "comparison":{"state":"update_available"},"changes":["内部の差分"],"capability":{"supported":true},"availability":{"available":true},"publication":{},
+         "status":{"line":"ブラウザの一部が応答しません。","tone":"attention","actionRequired":ACTION,"action":ACTIONNAME,"latestJob":null},
+         "browserRuntime":{"state":"degraded","since":SINCE,"converged":true,"build":{"version":"1.2.3","chromium":"156.0"},
+           "slots":[{"slot":"gemini-bot-x","state":"wedged","clients":1}],"lastWedge":{"slot":"gemini-bot-x","at":"2026-12-19T09:30:00Z","reason":"cdp_unanswered"},"probe":{"at":"2026-12-19T10:00:00Z","ok":true}}}]}
+        """.Replace("SINCE", actionRequired ? "\"2026-12-19T09:00:00Z\"" : "null").Replace("ACTIONNAME", actionRequired ? "\"restart\"" : "null").Replace("ACTION", actionRequired ? "true" : "false");
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task BrowserRuntimeRowOffersRestartOnlyWhileActionRequiredAndKeepsSlotsInTheClosedDetails(bool actionRequired) => Ui.Run(async () =>
+    {
+        var window = Open(new Server(updates: BrowserRuntime(actionRequired)), out var workspace);
+        await window.ConnectAsync("http://localhost:1/");
+        await window.UpdateNoticeReady; Dispatcher.UIThread.RunJobs();
+        window.ShowUpdates(); await window.SheetReady;
+        var sheet = window.UpdateSheet!; sheet.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        static IEnumerable<string> Texts(Avalonia.Visual root) => root.GetVisualDescendants().OfType<TextBlock>().Where(block => block.IsEffectivelyVisible).Select(block => block.Text ?? "");
+        Assert.NotEqual(UpdateKind.Available, sheet.Kind); // restart is not an update: the row never makes the screen offer one
+        Assert.Equal(actionRequired, sheet.GetVisualDescendants().OfType<Button>().Any(button => Avalonia.Automation.AutomationProperties.GetAutomationId(button) == "update-runtime-restart"));
+        Assert.DoesNotContain(Texts(sheet), text => text.Contains("slot gemini-bot-x"));
+        sheet.DetailsOpen = true; sheet.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Assert.Contains(Texts(sheet), text => text.Contains("slot gemini-bot-x: wedged clients=1"));
+        Assert.Contains(Texts(sheet), text => text.Contains("reason=cdp_unanswered"));
+        window.Close(); workspace.Dispose();
+    });
+
     // The L1 fake server, with the setup and update answers this group needs.
     private sealed class Server(string? setup = null, string? updates = null) : HttpMessageHandler
     {

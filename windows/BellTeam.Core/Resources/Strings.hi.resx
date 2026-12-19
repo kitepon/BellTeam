@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>अपडेट शुरू करें</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>सर्वर योजना जाँचें</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>चलाएँ</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>ब्राउज़र रीस्टार्ट करें</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>रीस्टार्ट करें</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>संस्करण सत्यापित नहीं हुआ</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>पहले से मौजूद संस्करण</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>संस्करण {0}</value></data>

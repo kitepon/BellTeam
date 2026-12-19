@@ -13,11 +13,12 @@ const loginRefusal = notice => Object.assign(new Error(notice ?? NOTICE),
 
 export class GeminiWebSeats {
   // port: {ready, watch, run, stop} or null; seatStream: conversation's {ingest} or null; jobsOf(botId): the running DeliveryJobs of that Bot.
-  constructor({ port = null, seatStream = null, emitQueue = () => {}, emitChange = () => {}, imageFiles, removeImages, jobsOf = () => [], onWork = () => {}, now = () => new Date().toISOString() } = {}) {
-    Object.assign(this, { port, seatStream, emitQueue, emitChange, imageFiles, removeImages, jobsOf, onWork, now })
+  constructor({ port = null, seatStream = null, assertBrowserInput = () => {}, emitQueue = () => {}, emitChange = () => {}, imageFiles, removeImages, jobsOf = () => [], onWork = () => {}, now = () => new Date().toISOString() } = {}) {
+    Object.assign(this, { port, seatStream, assertBrowserInput, emitQueue, emitChange, imageFiles, removeImages, jobsOf, onWork, now })
     this.running = new Set() // botIds whose port.run is in flight: the one fact AitermTransport.runningState reads (this seat has no Aiterm observation)
     this.waits = new Map() // botId -> {code, action, terminalId: null, at}: the Owner has not logged in to Gemini yet
     this.tails = new Set() // botIds with a turn in flight (one turn at a time per Bot)
+    this.ends = new Map() // botId -> promise settled when that turn's finally has cleared tails/running (BR-N2: a drain after a stop must not meet SEAT_TURN_RUNNING)
     this.refused = new Set() // botIds that turned a delivery away while busy: the turn's end re-drains the queue
     this.streams = new Map() // botId -> {launch, n, cursor, tail}
     this.unwatch = port?.watch?.(change => this.changed(change)) ?? null
@@ -58,12 +59,16 @@ export class GeminiWebSeats {
   async turn(job, message, { check, images = [], files = [], onStatus, onAnswer, onTurnEnd, transcript, accepted }) {
     const bot = job.bot
     if (!this.port) throw unavailable('Gemini Webの席はこの本体では使えません')
+    // browser-runtime restart hold (update-hold.md H8): refused before anything is typed, the row stays queued.
+    this.assertBrowserInput()
     // A busy seat refuses at once like an Aiterm seat with a running turn: the durable row stays queued (waiting here would hold it dispatching, orphaned by a Body swap).
     if (this.tails.has(bot.id)) {
       this.refused.add(bot.id)
       throw Object.assign(new Error('この席は前のターンを実行中です。終わってから届けます'), { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: 'SEAT_TURN_RUNNING' })
     }
     this.tails.add(bot.id)
+    let end
+    this.ends.set(bot.id, new Promise(resolve => { end = resolve }))
     let temporary = []
     try {
       check()
@@ -103,8 +108,15 @@ export class GeminiWebSeats {
     } finally {
       await this.removeImages(temporary).catch(() => {})
       this.tails.delete(bot.id)
+      this.ends.delete(bot.id); end()
       if (this.refused.delete(bot.id)) this.emitQueue({ bot: { id: bot.id } })
     }
+  }
+
+  // BR-N2 (update-hold.md H9): resolves when the Bot's turn has fully unwound, or after ms (a stuck turn must not hold a browser job).
+  async unwound(botId, ms = 5_000) {
+    let timer
+    try { await Promise.race([this.ends.get(botId), new Promise(resolve => { timer = setTimeout(resolve, ms) })]) } finally { clearTimeout(timer) }
   }
 
   // Stop: the driver presses Gemini's stop button; the running turns end as stopped.

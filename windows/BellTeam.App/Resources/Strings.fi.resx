@@ -946,6 +946,9 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Voimassa asti: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Tallennetut tulokset</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Vastaanotto: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Selainympäristö: {0} / Versio {1} / Chromium {2} / Vastaa Bodya: {3} / Viimeisin tarkistus: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Paikka {0}: {1} / Asiakkaat: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Viimeisin jumi: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Hakuvirhe: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Palvelin: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Käytössä: {0} / Julkaistu: {1}</value></data>

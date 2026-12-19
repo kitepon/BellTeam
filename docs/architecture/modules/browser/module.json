@@ -9,7 +9,8 @@
     "browser-live-ws",
     "browser-settings",
     "ws-binary-upgrade",
-    "browser-gemini-tab"
+    "browser-gemini-tab",
+    "browser-runtime-status"
   ],
   "uses": [
     {
@@ -58,11 +59,13 @@
     "src/browser/engine.mjs",
     "src/browser/gemini-tab.mjs",
     "src/browser/google-login.mjs",
+    "src/browser/runtime-monitor.mjs",
     "src/browser/ux-audit.mjs",
     "src/browser/mcp.mjs",
     "src/browser/http-api.mjs",
     "distribution/browser-sidecar/Dockerfile",
     "distribution/browser-sidecar/launcher.mjs",
+    "distribution/browser-sidecar/runtime.mjs",
     "distribution/browser-sidecar/entrypoint.sh",
     "distribution/browser-sidecar/egress-check.mjs",
     "distribution/server/compose.browser-sidecar.yaml",
@@ -83,6 +86,8 @@
     "test/browser-session-opened-event.test.mjs",
     "test/browser-sidecar-compose.test.mjs",
     "test/browser-sidecar-launcher.test.mjs",
+    "test/browser-runtime-launcher.test.mjs",
+    "test/browser-runtime-monitor.test.mjs",
     "test/browser-viewport-resize.test.mjs",
     "test/browser-webrtc.test.mjs",
     "test/browser-ux-audit.test.mjs",
@@ -116,7 +121,9 @@
       "AwaitingLogin",
       "Running",
       "Ready",
-      "GeminiTab.Absent"
+      "GeminiTab.Absent",
+      "Slot.Absent",
+      "Runtime.Absent"
     ]
   }
 }

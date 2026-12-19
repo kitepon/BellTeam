@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Έναρξη ενημέρωσης</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Έλεγχος σχεδίου διακομιστή</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Εκτέλεση</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Επανεκκίνηση του προγράμματος περιήγησης</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Επανεκκίνηση</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Άγνωστη έκδοση</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Προεγκατεστημένη έκδοση</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Έκδοση {0}</value></data>

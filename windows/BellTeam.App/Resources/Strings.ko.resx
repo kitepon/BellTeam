@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>만료: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>보관된 작업 결과</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / 접수: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>브라우저 실행 환경: {0} / 버전 {1} / Chromium {2} / 본체 버전과 일치: {3} / 마지막 확인: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>슬롯 {0}: {1} / 연결 수: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>마지막 멈춤: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>조회 오류: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>서버: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>가동 중: {0} / 공개 버전: {1}</value></data>
