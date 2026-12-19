@@ -207,7 +207,6 @@ export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null 
       socket.once('close', finishClose)
       socket.once('error', err => { if (emitter.listenerCount('error') > 0) emitter.emit('error', err); finishClose() })
       resolve(Object.assign(emitter, {
-        get closed() { return closed || socket.destroyed },
         send(data) {
           if (closed || socket.destroyed) return false
           const raw = typeof data === 'string' ? Buffer.from(data, 'utf8') : Buffer.from(JSON.stringify(data), 'utf8')
@@ -219,6 +218,8 @@ export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null 
           finishClose()
         },
       }))
+      // defineProperty, not a getter in Object.assign (assign would copy the value once, false forever)
+      Object.defineProperty(emitter, 'closed', { get: () => closed || socket.destroyed })
       // frames that arrive in the same chunk as the 101 must not be parsed before the caller has attached its 'message' listener
       if (head?.length) queueMicrotask(() => { if (!closed && !socket.destroyed) socket.emit('data', head) })
     })
