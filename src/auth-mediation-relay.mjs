@@ -4,10 +4,11 @@ import { chmod, lstat, mkdir, rm } from 'node:fs/promises'
 import { dirname, join, posix } from 'node:path'
 import { createModuleChildRestart } from './module-child-restart.mjs'
 import { seatCommandSpec } from './seat-command.mjs'
-import { HTTP_LINE_CEILING } from './auth-mediation-protocol.mjs'
+import { HTTP_ANSWER_SECONDS, HTTP_LINE_CEILING } from './auth-mediation-protocol.mjs'
 
 // Body side of the auth-mediation socket relay (docs/architecture/modules/runtime/auth-mediation-child.md, "The sockets").
 // The relay (scripts/auth-mediation/relay.py, Rai) runs as the seat uid, because only that uid owns host.sock for the main-server user and can read a seat's cwd.
+// An op 'http' call waits for the module's own bound (HTTP_ANSWER_SECONDS: headers wait and body silence); every other op keeps ANSWER_MS, so no hop cuts a live http answer first.
 // It frames one client line per connection, adds the peer's identity and asks this endpoint over ONE unix socket the body owns; the reply line is the child's answer, unchanged.
 export const RELAY_SOCKET = 'auth-mediation-relay.sock'
 export const RELAY_SCRIPT = '/app/scripts/auth-mediation/relay.py'
@@ -109,7 +110,7 @@ export async function relayAnswer(frame, facade, refused = new Set()) {
 }
 
 export function createAuthMediationRelay({ root, facade, hostedUnits = async () => new Set(), relayScript = RELAY_SCRIPT, spawn = nodeSpawn, specFor = seatCommandSpec, onModuleRestartLimit,
-  setTimer = setTimeout, clearTimer = clearTimeout, answerMs = ANSWER_MS }) {
+  setTimer = setTimeout, clearTimer = clearTimeout, answerMs = ANSWER_MS, httpAnswerMs = HTTP_ANSWER_SECONDS * 1000 }) {
   const path = join(root, 'state', RELAY_SOCKET)
   let server = null, opening = null, child = null, closed = false, started = false
   const open = new Set()
@@ -134,7 +135,7 @@ export function createAuthMediationRelay({ root, facade, hostedUnits = async () 
         else {
           const frame = JSON.parse(data.subarray(0, end).toString('utf8'))
           let guard
-          const slow = new Promise(resolve => { guard = setTimer(() => resolve({ outcome: 'error', error: 'Timed out.' }), answerMs); guard?.unref?.() })
+          const slow = new Promise(resolve => { guard = setTimer(() => resolve({ outcome: 'error', error: 'Timed out.' }), frame?.request?.op === 'http' ? httpAnswerMs : answerMs); guard?.unref?.() })
           reply = await Promise.race([relayAnswer(frame, facade, await hostedUnits()), slow]).finally(() => clearTimer(guard))
         }
       } catch { reply = bad() }

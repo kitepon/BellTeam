@@ -8,6 +8,7 @@ DIR = os.environ.get("AUTH_RELAY_DIR", "/srv/bellteam/shared/tools/auth-mediatio
 BODY = os.environ.get("AUTH_RELAY_BODY", "/srv/bellteam/state/auth-mediation-relay.sock")
 SEAT_UID = int(os.environ.get("AUTH_RELAY_SEAT_UID", "1000"))
 READ_SECONDS, BODY_SECONDS = 10, 45
+HTTP_ANSWER_SECONDS = 3600  # op http waits this long for the answer: no fixed total deadline (src/auth-mediation-protocol.mjs HTTP_ANSWER_SECONDS, a test keeps them equal)
 # One ceiling per in-memory read of a line: it protects this relay from out-of-memory (INC-OOM 2026-11-10; Trony ruling 2026-12-19, "Image path guards"). The same number as
 # src/auth-mediation-protocol.mjs HTTP_LINE_CEILING (a test keeps them equal): the Owner-ruled message ceiling (100 MiB image as base64 + 4 MiB JSON) as base64 plus 1 MiB.
 # A line over it is refused for that request alone ("The request is too large."); the relay keeps serving.
@@ -143,8 +144,9 @@ def handle(conn, via, unit=None):
         listener = path = None
         held_stream = False
         try:
+            answer_seconds = HTTP_ANSWER_SECONDS if request.get("op") == "http" else BODY_SECONDS
             body = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-            body.settimeout(BODY_SECONDS)
+            body.settimeout(answer_seconds)
             for wait in range(50):  # a full queue on the body socket answers EAGAIN at once on a socket with a timeout (same as the client's ask()); wait up to 5 s
                 try:
                     body.connect(BODY)
@@ -164,7 +166,7 @@ def handle(conn, via, unit=None):
                     listener, path = open_run_listener()  # the module child joins this socket; the client's line cannot name it
                     frame["stream"] = path
                 body.sendall(json.dumps(frame).encode() + b"\n")
-                line = read_line(body, MAX_REPLY, BODY_SECONDS)
+                line = read_line(body, MAX_REPLY, answer_seconds)
             conn.sendall(line + b"\n")
             if listener and json.loads(line).get("outcome") == "granted":
                 listener.settimeout(10)

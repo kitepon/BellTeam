@@ -7,7 +7,7 @@ import { isIP } from 'node:net'
 import { connect as tlsConnect } from 'node:tls'
 import { Readable } from 'node:stream'
 import { dirname } from 'node:path'
-import { HTTP_BODY_CEILING } from '../auth-mediation-protocol.mjs'
+import { HTTP_BODY_CEILING, HTTP_IDLE_MS } from '../auth-mediation-protocol.mjs'
 const METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']
 const SAFE_REQUEST_HEADER = /^(?:accept|accept-language|content-type|idempotency-key|if-match|if-none-match|if-modified-since|user-agent|stripe-version|x-request-id|x-correlation-id)$/u
 const SHOWN_RESPONSE_HEADERS = ['content-type', 'content-length', 'etag', 'location', 'retry-after', 'last-modified', 'cache-control', 'x-request-id', 'request-id', 'content-range', 'accept-ranges']
@@ -316,7 +316,7 @@ const scrubText = (text, secret) => secret.length < 6 ? text : [secret, Buffer.f
 const scrubAll = (text, secrets) => secrets.reduce((out, s) => scrubText(out, s), text)
 const scrub = (buffer, secrets) => Buffer.from(scrubAll(buffer.toString('latin1'), secrets), 'latin1')
 
-export async function callHttp(fields, request, fetchImpl = fetch, rotation = null, proxyDeps = {}, streamMode = null) {
+export async function callHttp(fields, request, fetchImpl = fetch, rotation = null, proxyDeps = {}, streamMode = null, idleMs = HTTP_IDLE_MS) {
   const directFetch = fetchImpl // token requests go direct even when the request itself goes through a proxy
   if (fields.http_rotate_path !== undefined) {
     if (!rotation || !/^\/[^\s#?\\]*$/u.test(fields.http_rotate_path)) throw refuse('The key item cannot be refreshed here.')
@@ -383,15 +383,26 @@ export async function callHttp(fields, request, fetchImpl = fetch, rotation = nu
     Object.assign(headers, sigv4({ method: request.method, url, headers, body, accessKey: fields.http_aws_access_key, secret: fields.http_secret, region, service, date: new Date() }))
     delete headers.host // fetch sets it itself, from the same URL
   }
+  const timedOut = () => Object.assign(new Error('The request timed out.'), { code: 'HTTP_FAILED' })
+  // No total deadline: timeoutSec (default 30 s) bounds only the wait for the response headers; the body is bounded by silence (idleMs), see the protocol file.
   const send = async () => {
-    try { return await fetchImpl(url, { method: request.method, headers, ...(body ? { body } : {}), redirect: 'manual', signal: streamMode?.signal ?? AbortSignal.timeout((request.timeoutSec ?? 30) * 1000) }) }
-    catch (error) { throw Object.assign(new Error(error?.name === 'TimeoutError' ? 'The request timed out.' : 'The request failed.'), { code: 'HTTP_FAILED' }) }
+    const control = new AbortController(), timer = streamMode ? null : setTimeout(() => control.abort(), (request.timeoutSec ?? 30) * 1000)
+    try { return await fetchImpl(url, { method: request.method, headers, ...(body ? { body } : {}), redirect: 'manual', signal: streamMode?.signal ?? control.signal }) }
+    catch (error) { throw Object.assign(new Error(control.signal.aborted || error?.name === 'TimeoutError' ? 'The request timed out.' : 'The request failed.'), { code: 'HTTP_FAILED' }) }
+    finally { clearTimeout(timer) }
   }
   const read = async response => {
     const chunks = []; let size = 0
-    if (response.body) for await (const chunk of response.body) {
-      if (size + chunk.length > HTTP_BODY_CEILING) throw refuse('The response is too large.') // refused, never cut: a cut body is a corrupt one
-      chunks.push(chunk); size += chunk.length
+    if (response.body) {
+      const chunksOf = response.body[Symbol.asyncIterator]()
+      for (;;) {
+        let timer
+        const next = await Promise.race([chunksOf.next(), new Promise((resolve, reject) => { timer = setTimeout(() => reject(timedOut()), idleMs) })])
+          .catch(error => { void Promise.resolve(chunksOf.return?.()).catch(() => {}); throw error?.name === 'AbortError' || error?.name === 'TimeoutError' ? timedOut() : error }).finally(() => clearTimeout(timer))
+        if (next.done) break
+        if (size + next.value.length > HTTP_BODY_CEILING) { void Promise.resolve(chunksOf.return?.()).catch(() => {}); throw refuse('The response is too large.') } // refused, never cut: a cut body is a corrupt one
+        chunks.push(next.value); size += next.value.length
+      }
     }
     return { buffer: Buffer.concat(chunks), truncated: false }
   }
