@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T08:15:17Z",
-  "expiresAt": "2026-12-26T08:15:17Z",
+  "publishedAt": "2026-12-19T08:56:38Z",
+  "expiresAt": "2026-12-26T08:56:38Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "f593d435a0fe8fe4eb283f090958962826d91554",
-      "versionId": "sha256:e5c32ee7cb78a8d40edacc6fcf521114b00f04f17f11e5b4964454dfdaa67fa2",
+      "sourceCommit": "8895c0ae24f9e4f8740eb733f4f47836e602f45f",
+      "versionId": "sha256:1cfc14014917650d92ba5c3dc925d54aeb8115c9c1306ec03c0934a15fc36ae3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5c32ee7cb78a8d40edacc6fcf521114b00f04f17f11e5b4964454dfdaa67fa2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1cfc14014917650d92ba5c3dc925d54aeb8115c9c1306ec03c0934a15fc36ae3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "チャートの読み取りが、1 回の調べと保持した一覧の行で済み、Owner の確認の読み取りが速くなります。"
+        "返信の待ち時間が切れたあと、詰まった Gemini のスレッドを手放し、次の会話を新しいチャットで始めます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "f593d435a0fe8fe4eb283f090958962826d91554",
-      "versionId": "sha256:e5c32ee7cb78a8d40edacc6fcf521114b00f04f17f11e5b4964454dfdaa67fa2",
+      "sourceCommit": "8895c0ae24f9e4f8740eb733f4f47836e602f45f",
+      "versionId": "sha256:1cfc14014917650d92ba5c3dc925d54aeb8115c9c1306ec03c0934a15fc36ae3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5c32ee7cb78a8d40edacc6fcf521114b00f04f17f11e5b4964454dfdaa67fa2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1cfc14014917650d92ba5c3dc925d54aeb8115c9c1306ec03c0934a15fc36ae3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "チャートの読み取りが、1 回の調べと保持した一覧の行で済み、Owner の確認の読み取りが速くなります。"
+        "返信の待ち時間が切れたあと、詰まった Gemini のスレッドを手放し、次の会話を新しいチャットで始めます。"
       ]
     },
     {
