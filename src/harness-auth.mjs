@@ -78,8 +78,8 @@ export class HarnessAuth {
 
   // gemini-web (README §6/§7): a row only the parent can allow, built on request and never held in the projection; no CLI, so no install,
   // relogin or start/input (require() refuses the id).
-  buildGeminiWebRow(login) {
-    return { id: 'gemini-web', name: 'Gemini Web', members: [...this.bots.values()].filter(bot => bot.harness === 'gemini-web').length,
+  buildGeminiWebRow(login, members = [...this.bots.values()].filter(bot => bot.harness === 'gemini-web').length) {
+    return { id: 'gemini-web', name: 'Gemini Web', members,
       startWarning: null, reloginSupported: false, ...(login ? { login } : {}) }
   }
 
