@@ -18,7 +18,7 @@ function setup({ item = ITEM, grants = ['http stripe'], answer } = {}) {
   const store = { policy: { ...emptyPolicy(), vault: 'v', units: { [UNIT]: { grants: grants.map(command => ({ command })) } }, bots: { 'bot-a': { grants: grants.map(command => ({ command })) } } }, read: async () => structuredClone(store.policy) }
   const items = createItemCache({ runOp: async args => { if (args[2] !== 'http stripe') throw new Error('x'); return itemJson(item) } })
   const core = createAuthCore({ store, items, audit: l => lines.push(l), roots: () => ({ 'bot-a': CWD }), fetchImpl })
-  return { core, seen, lines, store }
+  return { core, seen, lines, store, deps: { store, items, audit: l => lines.push(l), roots: () => ({ 'bot-a': CWD }), fetchImpl } }
 }
 const ask = (t, extra = {}) => t.core.http({ name: 'stripe', method: 'GET', path: '/v1/charges?limit=3', via: 'host-socket', cwd: UNIT, unit: UNIT, ...extra })
 const text = r => Buffer.from(r.body, 'base64').toString()
@@ -409,4 +409,15 @@ test('http exact base with a query: "/?wait=true" sends the stored URL with that
   assert.equal(r.outcome, 'granted'); assert.equal(t.seen[0].url, hook + '?wait=true')
   assert.equal((await ask(t, { method: 'POST', path: '/', body: Buffer.from('{}').toString('base64') })).outcome, 'granted'); assert.equal(t.seen[1].url, hook)
   assert.equal((await ask(t, { method: 'POST', path: '/other?wait=true' })).outcome, 'error')
+})
+
+// Sin c5r: RepoPeek sends the headers at once and clones before the body; a fixed total deadline (30 s) cut that answer into 'The request failed.'.
+const slowBody = (delayMs, { signal } = {}) => new ReadableStream({ start(c) { signal?.addEventListener('abort', () => c.error(new DOMException('aborted', 'AbortError'))); if (delayMs !== null) setTimeout(() => { try { c.enqueue(Buffer.from('the answer')); c.close() } catch {} }, delayMs) } })
+
+test('http: no total deadline: headers at once, the body after longer than timeoutSec still returns; only silence ends a call, as "The request timed out."', async () => {
+  const late = setup({ answer: (url, options) => new Response(slowBody(1500, options), { status: 200 }) })
+  const r = await ask(late, { timeoutSec: 1 }) // timeoutSec bounds the wait for headers only; the body comes at 1.5 s
+  assert.equal(r.outcome, 'granted'); assert.equal(text(r), 'the answer')
+  const stalled = setup({ answer: (url, options) => new Response(slowBody(null, options), { status: 200 }) }); stalled.core = createAuthCore({ ...stalled.deps, httpIdleMs: 300 })
+  const t0 = Date.now(); assert.deepEqual(await ask(stalled), { outcome: 'error', error: 'The request timed out.' }); assert.ok(Date.now() - t0 < 3000)
 })

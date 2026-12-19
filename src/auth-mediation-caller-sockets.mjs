@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { chmod, lstat, mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { relayAnswer } from './auth-mediation-relay.mjs'
-import { HTTP_LINE_CEILING } from './auth-mediation-protocol.mjs'
+import { HTTP_LINE_CEILING, HTTP_ANSWER_SECONDS } from './auth-mediation-protocol.mjs'
 
 // Caller sockets served BY THE BODY (docs/architecture/modules/auth-mediation/README.md, "Body-hosted caller sockets").
 // The relay is uid 1000, the same uid as every seat and every worker container, so nothing it owns can be kept from a seat. Here the body (its own uid) owns the folder and the
@@ -66,7 +66,7 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
         joined = new Promise((resolve, reject) => { listener.once('connection', socket => { clearTimer(waiting); resolve(socket) }); const waiting = setTimer(() => reject(new Error('no stream')), ACCEPT_MS) })
         joined.catch(() => {})
       }
-      let guard; const slow = new Promise(resolve => { guard = setTimer(() => resolve({ outcome: 'error', error: 'Timed out.' }), ANSWER_MS); guard?.unref?.() })
+      let guard; const slow = new Promise(resolve => { guard = setTimer(() => resolve({ outcome: 'error', error: 'Timed out.' }), request.op === 'http' ? HTTP_ANSWER_SECONDS * 1000 : ANSWER_MS); guard?.unref?.() })
       const reply = await Promise.race([relayAnswer(frame, facade), slow]).catch(bad).finally(() => clearTimer(guard))
       if (listener && reply?.outcome === 'granted') {
         connection.write(JSON.stringify(reply) + '\n')

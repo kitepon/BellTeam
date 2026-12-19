@@ -14,7 +14,7 @@ import { relayAnswer } from '../src/auth-mediation-relay.mjs'
 import { createAuthMediationChildChannel, createAuthMediationParentChannel } from '../src/auth-mediation-ipc.mjs'
 import { createAuthMediationDispatcher } from '../src/auth-mediation-dispatcher.mjs'
 import { MESSAGE_MAX_BYTES } from '../src/message-assets.mjs'
-import { HTTP_BODY_CEILING, HTTP_LINE_CEILING, validateAuthMediationRequest, validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
+import { HTTP_ANSWER_SECONDS, HTTP_BODY_CEILING, HTTP_LINE_CEILING, validateAuthMediationRequest, validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
 
 // The http op carries full-size tool images (no count, per-call or per-image cap of its own): the only limit is one in-memory ceiling per read (OOM protection, Owner-ruled image ceiling).
 const MiB = 1 << 20, RELAY = new URL('../scripts/auth-mediation/relay.py', import.meta.url).pathname
@@ -32,8 +32,8 @@ const params = () => ({ name: 'bt', method: 'POST', path: '/show', via: 'caller-
 
 test('the one ceiling is the Owner-ruled message ceiling, and relay.py holds the same number', () => {
   assert.equal(HTTP_BODY_CEILING, MESSAGE_MAX_BYTES) // this module writes the number itself (it ships alone); the owner's number is pinned here
-  const py = spawnSync('python3', ['-I', '-c', 'import importlib.util as u,sys; s=u.spec_from_file_location("r", sys.argv[1]); m=u.module_from_spec(s); s.loader.exec_module(m); print(m.MAX_REQUEST, m.MAX_REPLY)', RELAY], { encoding: 'utf8' })
-  assert.equal(py.stdout.trim(), HTTP_LINE_CEILING + ' ' + HTTP_LINE_CEILING)
+  const py = spawnSync('python3', ['-I', '-c', 'import importlib.util as u,sys; s=u.spec_from_file_location("r", sys.argv[1]); m=u.module_from_spec(s); s.loader.exec_module(m); print(m.MAX_REQUEST, m.MAX_REPLY, m.HTTP_ANSWER_SECONDS)', RELAY], { encoding: 'utf8' })
+  assert.equal(py.stdout.trim(), HTTP_LINE_CEILING + ' ' + HTTP_LINE_CEILING + ' ' + HTTP_ANSWER_SECONDS)
 })
 
 test('http op: a call of three 15 MiB images goes in and a 15 MiB image comes back whole, through the protocol checks', async () => {

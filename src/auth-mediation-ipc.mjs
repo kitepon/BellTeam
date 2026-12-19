@@ -2,7 +2,7 @@ import { createModuleEndpoint } from './module-ipc.mjs'
 import { queueStore } from './auth-mediation/queue-store.mjs'
 import { AUTH_MEDIATION_STATE_COMPATIBILITY, AUTH_MEDIATION_PROTOCOL_VERSION, validAuthMediationGeneration, authMediationError, authMediationObject,
   validateAuthMediationRequest, validateAuthMediationEffect, validateAuthMediationEffectResult, validateAuthMediationControl,
-  validateAuthMediationControlResult, validateAuthMediationReady, validateAuthMediationResult, authMediationWireError, HTTP_LINE_CEILING } from './auth-mediation-protocol.mjs'
+  validateAuthMediationControlResult, validateAuthMediationReady, validateAuthMediationResult, authMediationWireError, HTTP_LINE_CEILING, HTTP_ANSWER_SECONDS } from './auth-mediation-protocol.mjs'
 
 // An http call carries a base64 body in and a base64 body out: the business payload ceiling of this module's IPC is the one http line ceiling (protocol file).
 const PAYLOAD_LIMIT = HTTP_LINE_CEILING
@@ -19,7 +19,7 @@ const acknowledged = value => authMediationObject(value, ['acknowledged']) && va
 // A root call may legitimately last as long as the MCP run it carries (timeoutSec) plus the runner's own start and stop; every other call stays short.
 // direct-entry waits for the provider (up to the reservation's 120 s); provider-open lives as long as its session (F26 closes an idle one after 150 s).
 const WAITS = new Set(['direct-entry', 'provider-open', 'provider-data', 'provider-close'])
-const LONG = { 'direct-entry': 150000, 'provider-open': 200000 }
+const LONG = { 'direct-entry': 150000, 'provider-open': 200000, http: HTTP_ANSWER_SECONDS * 1000 } // http: no fixed total deadline (protocol file); the child bounds a silent upstream
 export const authMediationRootTimeout = (method, params) => LONG[method] ?? (method === 'resolve' && params?.via === 'mcp' ? ((params.timeoutSec ?? 600) * 1000) + 30000 : 60000)
 // The only effect that waits on a command is seat.run, which already carries its own deadline (timeoutMs).
 const MAX_QUEUED = 256 // accepted root calls (running + waiting); beyond it the call is refused at once

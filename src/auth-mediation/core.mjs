@@ -24,7 +24,7 @@ const ENTRY_ONLY = ['grant', 'revoke', 'import', 'entry.register', 'entry.remove
 const REFUSALS = { stopped: 'This command is stopped by the operator.', denied: 'This command is not permitted.' }
 
 // store: {read, write}; items: createItemCache; audit: line => Promise; roots: () => {botId: absoluteRoot}.
-export function createAuthCore({ directEntry: entryDeps = null, store, items: itemCache, tokenState = null, runner = startRun, runHost = null, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, mailConnect, imapConnect }) {
+export function createAuthCore({ directEntry: entryDeps = null, store, items: itemCache, tokenState = null, runner = startRun, runHost = null, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, httpIdleMs, mailConnect, imapConnect }) {
   // A flush (stop, revoke, flush, a new token) also drops the OAuth tokens the http op keeps in memory: the key is a hash of the item, so all of them go (cost: one new token).
   const items = { ...itemCache, get: (...a) => itemCache.get(...a), flush: name => { itemCache.flush(name); forgetTokens(); stopRuns(name); void runHost?.stop(name).catch(() => {}) } }
   // An audit failure never refuses a request (the diagnostic is the caller's); it is swallowed here by design.
@@ -160,7 +160,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
       } catch (error) { clearTimeout(timer); record(rec, 'error', { cache: found.hit ? 'hit' : 'miss' }); return { outcome: 'error', error: error?.code?.startsWith?.('HTTP_') ? error.message : 'The request failed.' } }
     }
     try {
-      const result = await callHttp(found.fields, request, fetchImpl, tokenState && { state: tokenState, item, audit: extra => record({ ...rec, request_id: randomUUID(), method: undefined, path: undefined }, extra.rotated ? 'rotated' : 'rotation-failed') })
+      const result = await callHttp(found.fields, request, fetchImpl, tokenState && { state: tokenState, item, audit: extra => record({ ...rec, request_id: randomUUID(), method: undefined, path: undefined }, extra.rotated ? 'rotated' : 'rotation-failed') }, {}, null, httpIdleMs)
       record(rec, 'granted', { cache: found.hit ? 'hit' : 'miss', status: result.status })
       return { outcome: 'granted', ...result }
     } catch (error) { record(rec, 'error', { cache: found.hit ? 'hit' : 'miss' }); return { outcome: 'error', error: error?.code?.startsWith?.('HTTP_') ? error.message : 'The request failed.' } }
