@@ -16,7 +16,7 @@ public sealed class QrGuidanceTests
         return Task.CompletedTask;
     });
 
-    // login-billing 1.60: the library's join code stands in the QR block, selectable, with a copy button; none given, the QR's own text stands there instead (11.12).
+    // login-billing 1.60 / 11.13: the library's join code stands in the QR block, selectable, with a copy button; a keyed request gives none until BoundCodeAsync, and the QR's own #lbq4 text is never shown as the code.
     [Fact]
     public Task TheTextCodeIsBesideTheQr() => Ui.Run(() =>
     {
@@ -28,8 +28,8 @@ public sealed class QrGuidanceTests
         Assert.Contains(BellTeam.Core.LocalFormText.CodeHint, Texts(with));
         Assert.Contains(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(with).OfType<Button>(), button => (string?)button.Content == BellTeam.Core.LocalFormText.CodeCopy);
         var without = card.QrBlock(link);
-        Assert.Contains(link, Texts(without));
-        Assert.Contains(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(without).OfType<Button>(), button => (string?)button.Content == BellTeam.Core.LocalFormText.CodeCopy);
+        Assert.DoesNotContain(link, Texts(without));
+        Assert.DoesNotContain(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(without).OfType<Button>(), button => (string?)button.Content == BellTeam.Core.LocalFormText.CodeCopy);
         return Task.CompletedTask;
     });
 
