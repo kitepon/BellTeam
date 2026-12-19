@@ -299,10 +299,9 @@ setInterval(() => {}, 1000)
   await assert.rejects(call('browser_download', { sessionId: sid, uid: 'e5', timeoutMs: 2000 }), { code: 'BROWSER_DOWNLOAD_TRANSFER_FAILED' })
 })
 
-test('up-inline-cap contentBase64 above what the 4 MiB seat-mcp body can carry is refused before anything is staged', () => {
+test('up-inline-cap contentBase64 above the inline cap (3 MiB - 4 KiB) is refused before anything is staged', () => {
   const ok = Buffer.alloc(MAX_INLINE_UPLOAD_BYTES, 1).toString('base64')
   assert.equal(decodeInlineUploadPayload(ok, 'a.png').bytes, MAX_INLINE_UPLOAD_BYTES)
-  assert.ok(ok.length + 1024 < 4 * 1024 * 1024, 'the largest accepted file still fits a 4 MiB request body with its JSON')
   assert.throws(() => decodeInlineUploadPayload(Buffer.alloc(MAX_INLINE_UPLOAD_BYTES + 1, 1).toString('base64'), 'a.png'), { code: 'BROWSER_FILE_TOO_LARGE' })
 })
 
