@@ -158,7 +158,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
             if (status === 'failed' && error) { if (tracking) reportOnce(error, 'status', true); else held ??= error }
             return notificationCallbacks.onStatus(status, error, tracking, mark)
           }, membersLease, admissionCheck: check,
-          ...(executionSource ? { executionSource } : {}) }
+          // Kilo i2: this receipt requeues a seat awaiting its user, so execution must not write 'failed' first.
+          durableReceipt: true, ...(executionSource ? { executionSource } : {}) }
         if (record.from === 'user') {
           invoked = true
           const completion = transport.turn(bot, userEnvelope(record.from_identity ?? record.from, record.message, { replyTo: record.reply_to, origin: record.origin }), options)

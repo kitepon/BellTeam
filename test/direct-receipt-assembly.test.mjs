@@ -541,10 +541,11 @@ test('each failed-delivery stage files under its own code and fingerprint; accep
 
 // a413 (durable-receipt.md "A seat awaiting its user"): an open question dialog is a seat waiting on its user, not a dead seat.
 test('a seat awaiting its user keeps the saved ID queued without a failed row or a report, is not asked again until its turn ends, then is delivered once', async t => {
+  const durable = []
   let awaiting = true, idle = false, notified = 0, listener = () => {}
   const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => idle, watchQueue: fn => { listener = fn; return () => {} }, async close() {},
     async notify(_bot, _envelope, options) {
-      notified++
+      notified++; durable.push(options.durableReceipt)
       if (awaiting) throw Object.assign(new Error('このBotは質問の画面で答えを待っています。'), { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started' })
       await options.onStatus('running'); await options.onStatus('delivered'); return { delivery: 'delivered' }
     } }) })
@@ -555,6 +556,7 @@ test('a seat awaiting its user keeps the saved ID queued without a failed row or
   // Other drains (any queue change, an explicit request) skip the Bot while it awaits its user.
   f.direct.requestDrain(); await new Promise(resolve => setTimeout(resolve, 20)); f.direct.requestDrain(); await new Promise(resolve => setTimeout(resolve, 20))
   assert.equal(notified, 1)
+  assert.deepEqual(durable, [true]) // execution is told the receipt holds the ID, so it writes no failed row
   const rows = (await f.direct.receipts.store.records()).filter(row => row.delivery_id === saved.delivery_id).map(row => row.delivery)
   assert.equal(rows.includes('failed'), false)
   assert.deepEqual(f.errors, [])
