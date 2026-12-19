@@ -133,3 +133,18 @@ test('browser hold saved by the replaced box holds until releaseStartup, which a
   f.hold.assertBrowserInput()
   assert.deepEqual(f.released, [{ released: true, scope: 'browser', reason: 'startup' }])
 })
+
+// H11: the body quiesce stops running gemini-web turns after the hold is saved (no row starts meanwhile); a shutdown that was not answered stops them too, before the browser closes.
+test('H11: quiesce saves the hold, then stops running gemini-web turns with reason update, then answers; shutdown stops them as well', async t => {
+  const calls = []
+  let f
+  f = await fixture(t, { active: () => [{ id: 'j', botId: 'bot-gw', groupId: 'd1', status: 'running', startedAt: 'T' }],
+    browserTurns: () => [{ botId: 'bot-gw', deliveryId: 'd1', startedAt: 'T' }],
+    stopBrowserTurns: async (ids, options) => { calls.push({ ids, options, held: f.hold.held, saved: (await f.read()).requestId }) } })
+  assert.deepEqual(await f.hold.quiesce({ requestId: 'r1', deadline: f.clock + 300_000 }), { result: 'deadline' })
+  assert.deepEqual(calls, [{ ids: ['bot-gw'], options: { reason: 'update' }, held: true, saved: 'r1' }])
+  assert.deepEqual((await f.read()).interrupted, [{ botId: 'bot-gw', deliveryId: 'd1', startedAt: 'T' }])
+  await f.hold.onShutdownSignal()
+  assert.equal(calls.length, 2)
+  assert.deepEqual(calls[1].options, { reason: 'update' })
+})

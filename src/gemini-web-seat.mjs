@@ -5,6 +5,7 @@ import { sendText } from './execution-transport.mjs'
 
 export const GEMINI_WEB = 'gemini-web'
 export const GEMINI_WEB_LOGIN = 'GEMINI_WEB_LOGIN'
+export const UPDATE_STOP_NOTICE = 'BellTeamの更新で、このターンを中断しました。入力は届いている可能性があるため、自動では送り直しません。'
 const NOTICE = 'Gemini Webにログインしてください。ログインが済むと続きを送ります'
 
 const unavailable = message => Object.assign(new Error(message), { code: 'GEMINI_WEB_UNAVAILABLE', status: 503, effect: 'not_started' })
@@ -120,9 +121,17 @@ export class GeminiWebSeats {
   }
 
   // Stop: the driver presses Gemini's stop button; the running turns end as stopped.
-  async stop(bot) {
-    for (const job of this.jobsOf(bot.id)) job.requestStop(Promise.resolve())
+  // reason 'update' (H11): the row also says a BellTeam update interrupted it, and stop waits (bounded) until each job's stopped status is saved, so a caller answering after it never races the write.
+  async stop(bot, { reason } = {}) {
+    const jobs = this.jobsOf(bot.id)
+    for (const job of jobs) { if (reason === 'update') job.stopNotice = UPDATE_STOP_NOTICE; job.requestStop(Promise.resolve()) }
     try { await this.port?.stop(bot.id) } finally { for (const job of this.jobsOf(bot.id)) job.markStopped() }
+    if (reason === 'update') await this.settled(jobs)
+  }
+
+  async settled(jobs, ms = 5_000) {
+    let timer
+    try { await Promise.race([Promise.allSettled(jobs.map(job => job.completion)), new Promise(resolve => { timer = setTimeout(resolve, ms) })]) } finally { clearTimeout(timer) }
   }
 
   stream(botId) {

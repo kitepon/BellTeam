@@ -12,7 +12,7 @@ export function createExecutionAssembly({ ports, loadFactory, onAdopt, backgroun
     active: () => { try { return controller.project({ method: 'transport.queueItems', args: [] }) } catch { return [] } },
     browserPath: join(dirname(ports.configurationStorage.root), 'execution-browser-hold.json'),
     browserTurns: () => hold.activeDeliveries().filter(item => ports.bots.get(item.botId)?.harness === 'gemini-web'),
-    stopBrowserTurns: botIds => { const bots = botIds.map(id => ports.bots.get(id)).filter(Boolean); return bots.length ? controller.dispatch({ method: 'transport.interruptMany', args: [bots] }) : Promise.resolve() },
+    stopBrowserTurns: (botIds, options) => { const bots = botIds.map(id => ports.bots.get(id)).filter(Boolean); return bots.length ? controller.dispatch({ method: 'transport.interruptMany', args: [bots, options] }) : Promise.resolve() },
     report: error => ports.diagnostics?.record?.({ code: 'UPDATE_HOLD_RELEASE_FAILED', module: 'execution', diagnostic_log: String(error?.code ?? error?.message ?? '') }) })
   const gatedPorts = { ...ports, access: { ...ports.access, assertInput: () => hold.assertInput() } }
   // H8: passed only to an engine that exports EXECUTION_BROWSER_HOLD_GATE (an older one rejects the unknown key).

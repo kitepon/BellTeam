@@ -5,6 +5,8 @@ import { writeAtomic } from './json-file.mjs'
 export const UPDATE_HOLD_STOP_WINDOW_MS = 120_000 // installer answer→SIGTERM is ≤ 30 s (container-update-bundled.md)
 const SCHEMA = 'bellteam.update-hold.v1'
 const BROWSER_SCHEMA = 'bellteam.browser-hold.v1'
+// A gemini-web turn the Body update (or the shutdown it ends in) stops: the row is stopped, never a delivery failure (update-hold.md H9, H11).
+const UPDATE_STOP = Object.freeze({ reason: 'update' })
 export const BROWSER_HOLD_LEASE_MS = 180_000 // Update Center browser-runtime job budget (update-hold.md H7)
 
 export const updateHoldError = () => Object.assign(new Error('BOT_UPDATE_HOLD'), { code: 'BOT_UPDATE_HOLD', status: 503, effect: 'not_started',
@@ -47,7 +49,7 @@ export class UpdateHold {
     this.clearBrowserExpiry()
     try {
       await this.saveBrowser()
-      await this.stopBrowserTurns(running.map(item => item.botId)).catch(error => this.report(error))
+      await this.stopBrowserTurns(running.map(item => item.botId), UPDATE_STOP).catch(error => this.report(error))
     } catch (error) { await this.releaseBrowser(jobId, 'hold_failed').catch(() => {}); throw error }
     // bh-lease: a job that hangs past its budget does not keep the seats held.
     this.browserExpiry = this.setTimer(() => { this.releaseBrowser(jobId, 'expired').catch(error => this.report(error)) }, leaseMs)
@@ -107,6 +109,8 @@ export class UpdateHold {
       await this.save()
       // Owner 2026-11-08: never wait for running work; it is recorded as interrupted and resumed after the swap.
       const running = this.activeDeliveries()
+      // H11: the hold is saved, so no queued row starts now; running gemini-web turns end stopped here, before the installer's SIGTERM closes the browser under them.
+      await this.stopBrowserTurns(this.browserTurns().map(item => item.botId), UPDATE_STOP).catch(error => this.report(error))
       Object.assign(this.state, { answeredAt: this.now(), result: running.length ? 'deadline' : 'drained', interrupted: running })
       await this.save()
       // Lease exit: a body still alive after the stop window was not replaced (aborted update).
@@ -123,9 +127,12 @@ export class UpdateHold {
 
   // Shutdown before an answer (or without quiesce): keep what is still running as interrupted.
   async onShutdownSignal() {
-    if (!this.state || this.state.answeredAt) return
-    this.state.interrupted = this.activeDeliveries()
-    await this.save()
+    const unanswered = this.state && !this.state.answeredAt
+    if (unanswered) this.state.interrupted = this.activeDeliveries()
+    // H11: this runs before services.browser.close(); a turn still running would die as BROWSER_CDP_CLOSED / BOT_DELIVERY_FAILED instead.
+    const stopping = this.stopBrowserTurns(this.browserTurns().map(item => item.botId), UPDATE_STOP).catch(error => this.report(error))
+    if (unanswered) await this.save()
+    await stopping
   }
 
   async release(reason) {

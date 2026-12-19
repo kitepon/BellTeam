@@ -1450,7 +1450,7 @@ export class AitermTransport {
     const own = bots.filter(bot => this.geminiWebSeats.owns(bot))
     if (own.length) {
       const rest = bots.filter(bot => !own.includes(bot))
-      const done = Promise.all(own.map(bot => this.geminiWebSeats.stop(bot).then(() => this.geminiWebSeats.unwound(bot.id)).then(() => null, () => bot.id)))
+      const done = Promise.all(own.map(bot => this.geminiWebSeats.stop(bot, options).then(() => this.geminiWebSeats.unwound(bot.id)).then(() => null, () => bot.id)))
       const other = rest.length ? (this.requestStop ? sendStopOperations(this.seat, rest, options) : Promise.reject(Object.assign(new Error('STOP_REQUEST_REQUIRED'), { code: 'BOT_STOP_UNCONFIRMED' }))) : Promise.resolve({ requestSent: false, cascade: { status: 'sent', targets: [] }, unconfirmedBotIds: [] })
       return Promise.all([done, other]).then(([failed, result]) => ({ ...result, requestSent: true, unconfirmedBotIds: [...result.unconfirmedBotIds, ...failed.filter(Boolean)] }))
     }
@@ -2027,6 +2027,8 @@ export class AitermTransport {
         const limited = error.turnCompleted === true && Boolean(job.receipt) && !job.stopped
           && (error.waitOutcome === 'rate_limited' || error.failureCategory === 'rate_limited')
         try {
+          // update-hold.md H11: a Body update stopped this turn; the stopped row carries no delivery_error, so say why in words.
+          if (job.stopped && job.stopNotice) { try { await onInterim?.([{ text: job.stopNotice, kind: 'error' }]) } catch { /* the notice is best effort; the stopped status below is the record */ } }
           await (limited ? onStatus?.('delivered') : onStatus?.(job.stopped ? 'stopped' : 'failed', statusFailure, ...tracking))
           failureStatusSaved = true
           if (!limited && !job.stopped && !awaitingUser && !swapped && !remoteProof && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE') await this.noticeSenderOfFailure(info, bot, stage, error)
