@@ -128,7 +128,9 @@ export class SeatActivity {
   }
 
   emit(item) {
-    const change = { all: !item?.bot?.id, topics: ['queue'], botIds: item?.bot?.id ? [item.bot.id] : [], roomIds: item?.info?.context === 'room' && item.info.contextId ? [item.info.contextId] : [] }
+    const change = { all: !item?.bot?.id, topics: ['queue'], botIds: item?.bot?.id ? [item.bot.id] : [], roomIds: item?.info?.context === 'room' && item.info.contextId ? [item.info.contextId] : [],
+      // The job was refused before any input because the seat waits on its user: its own release is not a turn end, so a receipt must not re-drain on it.
+      ...(item?.awaitRefused ? { awaitRefused: true } : {}) }
     for (const listener of this.listeners) listener(change)
   }
 }
