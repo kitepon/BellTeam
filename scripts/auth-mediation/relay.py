@@ -8,12 +8,10 @@ DIR = os.environ.get("AUTH_RELAY_DIR", "/srv/bellteam/shared/tools/auth-mediatio
 BODY = os.environ.get("AUTH_RELAY_BODY", "/srv/bellteam/state/auth-mediation-relay.sock")
 SEAT_UID = int(os.environ.get("AUTH_RELAY_SEAT_UID", "1000"))
 READ_SECONDS, BODY_SECONDS = 10, 45
-# Line caps derived from the http image contract (10 MiB per image, 20 MiB per call; the same formulas as src/auth-mediation-protocol.mjs AUTH_LINE_MAX / AUTH_REPLY_MAX, a test keeps them equal).
-def _b64(n):
-    return -(-n // 3) * 4
-_HEADROOM = 1 << 20
-MAX_REQUEST = _b64(_b64(20 << 20) + _HEADROOM) + _HEADROOM  # a client line: an http body of up to 20 MiB of images as base64, as base64 again
-MAX_REPLY = _b64(_b64(10 << 20) + _HEADROOM) + _HEADROOM  # a reply line: a 10 MiB image as base64 in the response body, as base64 again
+# One ceiling per in-memory read of a line: it protects this relay from out-of-memory (INC-OOM 2026-11-10; Trony ruling 2026-12-19, "Image path guards"). The same number as
+# src/auth-mediation-protocol.mjs HTTP_LINE_CEILING (a test keeps them equal): the Owner-ruled message ceiling (100 MiB image as base64 + 4 MiB JSON) as base64 plus 1 MiB.
+# A line over it is refused for that request alone ("The request is too large."); the relay keeps serving.
+MAX_REQUEST = MAX_REPLY = -(-(-(-(100 << 20) // 3) * 4 + (4 << 20)) // 3) * 4 + (1 << 20)
 SOCKETS = (("container-socket", "container.sock", 0o666), ("host-socket", "host.sock", 0o600))
 # One socket per container caller of key use (wrap / unwrap): callers/<name>/<name>.sock. Whoever can open it is that caller. A new caller is a body train, on purpose.
 CALLERS = ("mmobank", "auctionbot", "reminderbot", "reminderbot-public", "yuihome", "forklore-web", "forklore-mcp", "poly-daily", "ip-mcp", "call-bridge", "x-article-mcp", "bingo", "bellteam-push", "bughub", "approval-box", "approval-box-test", "books", "bellteam-body", "moomoo-live", "moomoo-japan", "moomoo-manual", "repopeek-mcp", "repopatch-mcp", "bellteam-mcp", "odelic-bridge")
@@ -22,46 +20,29 @@ CALLERS = ("mmobank", "auctionbot", "reminderbot", "reminderbot-public", "yuihom
 RESTRICTED = {"bellteam-push": 0o660, "bellteam-body": 0o660, "moomoo-live": 0o660, "moomoo-japan": 0o660, "moomoo-manual": 0o660}  # moomoo-*: the OpenD unlock run, one socket per worker container (host prepares each folder: group = the worker's service group)
 
 
-# A client line can be ~38 MiB and every connection has its own thread: what clients hold in memory at one moment is capped (two full lines of unfinished request lines) and so are the open run streams (8).
-# Beyond it the caller gets "busy" and may retry; nothing is lost or half done. Stops many slow big lines from filling the relay's memory.
-TOTAL_SECONDS = int(os.environ.get("AUTH_RELAY_TOTAL_SECONDS", 30))
-MAX_PENDING_BYTES, MAX_STREAMS = int(os.environ.get("AUTH_RELAY_MAX_PENDING", 2 * MAX_REQUEST)), 8  # room for two full lines
-pending, pending_lock, streams = 0, threading.Lock(), threading.BoundedSemaphore(MAX_STREAMS)
+# Open run streams are capped at 8 (not on the http image path; each holds a module child stream slot).
+MAX_STREAMS = 8
+streams = threading.BoundedSemaphore(MAX_STREAMS)
 
 
-class Busy(Exception):
+class TooLong(ValueError):
     pass
 
 
-def read_line(conn, limit, seconds, charge=False):
-    global pending
-    parts, size, held, deadline = [], 0, 0, time.monotonic() + (TOTAL_SECONDS if charge else seconds * 10)  # a total deadline: a client that trickles bytes cannot keep its share of the cap for ever
-    try:
-        while True:  # only the new chunk is scanned and the parts joined once: re-joining per chunk is quadratic
-            left = deadline - time.monotonic()
-            if left <= 0:
-                raise ValueError("too slow")
-            conn.settimeout(min(seconds, left))
-            chunk = conn.recv(65536)
-            if not chunk:
-                raise ValueError("closed")
-            size += len(chunk)
-            if size > limit:
-                raise ValueError("too long")
-            end = chunk.find(b"\n")
-            parts.append(chunk if end < 0 else chunk[:end])
-            if charge:
-                with pending_lock:
-                    if pending + len(chunk) > MAX_PENDING_BYTES:
-                        raise Busy()
-                    pending += len(chunk)
-                held += len(chunk)
-            if end >= 0:
-                return b"".join(parts)
-    finally:
-        if held:
-            with pending_lock:
-                pending -= held
+def read_line(conn, limit, seconds):
+    parts, size = [], 0
+    while True:  # only the new chunk is scanned and the parts joined once: re-joining per chunk is quadratic
+        conn.settimeout(seconds)  # idle timeout: no bytes for this long ends the read; a big line on a slow link is not cut
+        chunk = conn.recv(65536)
+        if not chunk:
+            raise ValueError("closed")
+        size += len(chunk)
+        if size > limit:
+            raise TooLong()
+        end = chunk.find(b"\n")
+        parts.append(chunk if end < 0 else chunk[:end])
+        if end >= 0:
+            return b"".join(parts)
 
 
 def drain(conn):
@@ -139,11 +120,11 @@ def open_run_listener():
 def handle(conn, via, unit=None):
     with conn:
         try:
-            request = json.loads(read_line(conn, MAX_REQUEST, READ_SECONDS, charge=True))
+            request = json.loads(read_line(conn, MAX_REQUEST, READ_SECONDS))
             if not isinstance(request, dict):
                 raise ValueError("not an object")
-        except Busy:
-            reply(conn, {"outcome": "error", "error": "The module is busy; try again."})
+        except TooLong:
+            reply(conn, {"outcome": "error", "error": "The request is too large."})
             drain(conn)  # read and drop what the client still sends, so closing does not reset the connection before it reads the answer
             return
         except (ValueError, OSError):

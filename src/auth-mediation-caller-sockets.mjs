@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { chmod, lstat, mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { relayAnswer } from './auth-mediation-relay.mjs'
-import { AUTH_LINE_MAX } from './auth-mediation-protocol.mjs'
+import { HTTP_LINE_CEILING } from './auth-mediation-protocol.mjs'
 
 // Caller sockets served BY THE BODY (docs/architecture/modules/auth-mediation/README.md, "Body-hosted caller sockets").
 // The relay is uid 1000, the same uid as every seat and every worker container, so nothing it owns can be kept from a seat. Here the body (its own uid) owns the folder and the
@@ -13,12 +13,12 @@ import { AUTH_LINE_MAX } from './auth-mediation-protocol.mjs'
 export const CALLER_ROOT = '/srv/bellteam/shared/tools/auth-mediation/callers' // logical units
 export const PROTECTED_ROOT = '/srv/bellteam-auth-callers' // physical sockets
 export const BODY_CALLERS = Object.freeze(['books', 'bellteam-push', 'moomoo-live', 'moomoo-japan', 'moomoo-manual', 'license-server'])
-const MAX_LINE = AUTH_LINE_MAX, LINE_MS = 10000, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8, MAX_PENDING = 2 * AUTH_LINE_MAX // room for two full lines at once
+const MAX_LINE = HTTP_LINE_CEILING, LINE_MS = 10000, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8 // MAX_LINE: the one in-memory ceiling of a request line (protocol file); LINE_MS: no bytes for this long ends the read
 const bad = () => ({ outcome: 'error', error: 'Bad request.' })
 
 export function createAuthMediationCallerSockets({ facade, onFailure = (name, reason) => process.stderr.write(JSON.stringify({ component: 'auth-mediation-caller-sockets', event: 'listener-failed', caller: name, reason }) + '\n'), root = CALLER_ROOT, physicalRoot = PROTECTED_ROOT, names = BODY_CALLERS, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const servers = new Map(), open = new Set()
-  let pending = 0, streams = 0, closed = false
+  let streams = 0, closed = false
   const unitOf = name => join(root, name, name + '.sock') // logical identity
   const pathOf = name => join(physicalRoot, name, name + '.sock') // where the socket is
   // Activated = the host gave this caller a protected folder owned by this uid. Decided once, before any listener is up, and kept for the life of the process: from that moment the logical
@@ -35,22 +35,21 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
   // One connection: one request line in, one answer line out; a run / http-stream then pumps raw bytes between the caller and the module child, as the relay does.
   async function handle(connection, name) {
     open.add(connection); connection.on('error', () => connection.destroy()); connection.on('close', () => open.delete(connection))
-    let held = 0, listener = null, streamPath = null, taken = false, joined = null
+    let listener = null, streamPath = null, taken = false, joined = null
     try {
       const line = await new Promise((resolve, reject) => {
-        const parts = []; let total = 0; const timer = setTimer(() => reject(new Error('slow')), LINE_MS)
+        const parts = []; let total = 0, timer
+        const arm = () => { clearTimer(timer); timer = setTimer(() => reject(new Error('slow')), LINE_MS) } // idle timer: re-armed by every chunk, so a big line on a slow link is not cut
         const give = () => { connection.off('data', onData); clearTimer(timer) }
         const onData = chunk => {
-          if (pending + chunk.length > MAX_PENDING) { give(); return reject(new Error('busy')) }
-          pending += chunk.length; held += chunk.length
-          const end = chunk.indexOf(10) // only the new chunk is scanned and joined once at the newline: re-joining per chunk is quadratic (a 36 MiB line then misses LINE_MS)
+          const end = chunk.indexOf(10) // only the new chunk is scanned and joined once at the newline: re-joining per chunk is quadratic
           total += end >= 0 ? end : chunk.length
           if (total > MAX_LINE) { give(); return reject(new Error('long')) }
           parts.push(end >= 0 ? chunk.subarray(0, end) : chunk)
-          if (end >= 0) { give(); resolve(Buffer.concat(parts)) }
+          if (end >= 0) { give(); resolve(Buffer.concat(parts)) } else arm()
         }
-        connection.on('data', onData); connection.once('close', () => reject(new Error('closed')))
-      }).finally(() => { pending -= held; held = 0 })
+        arm(); connection.on('data', onData); connection.once('close', () => reject(new Error('closed')))
+      })
       let request; try { request = JSON.parse(line.toString('utf8')) } catch { request = null }
       if (!request || typeof request !== 'object' || Array.isArray(request)) return void connection.end(JSON.stringify(bad()) + '\n')
       const frame = { via: 'caller-socket', peer: null, unit: unitOf(name), request }
@@ -77,10 +76,9 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
         await new Promise(resolve => other.once('close', resolve))
         connection.destroy()
       } else if (!connection.destroyed) connection.end(JSON.stringify(reply) + '\n')
-    } catch {
-      if (!connection.destroyed) connection.end(JSON.stringify(bad()) + '\n')
+    } catch (error) {
+      if (!connection.destroyed) { connection.end(JSON.stringify(error?.message === 'long' ? { outcome: 'error', error: 'The request is too large.' } : bad()) + '\n'); connection.resume() } // resume: drop what the client still sends so the answer is not reset away
     } finally {
-      pending -= held
       if (taken) streams--
       if (listener) { listener.close(); if (streamPath) rm(streamPath, { force: true }).catch(() => {}) }
     }
