@@ -113,7 +113,7 @@ public sealed partial class SettingsWindow : EditorWindow
         try
         {
             var harness = (await new HarnessAuthenticationApi(workspace.Management.Api).ListAsync(Token)).Harnesses.FirstOrDefault(item => item.Id == id);
-            if (harness is null) return;
+            if (harness is null || harness.Inline) return;
             var entry = aiEntries?.FirstOrDefault(item => item.HarnessId == id && item.Slot == route.Slot);
             await OpenLoginAsync(harness, route.Slot, entry?.Name ?? harness.Name, entry?.AccountLabel, entry?.LimitLine, entry?.SignedOut ?? false);
         }
@@ -293,6 +293,7 @@ public sealed partial class SettingsWindow : EditorWindow
     }
     private async Task<AIAuthEntry> ReadEntryAsync(HarnessAuthenticationApi auth, HarnessAuthenticationOption harness, string? slot, string name, bool signedOut, string? label, string? limitLine)
     {
+        if (harness.Login is { } inline) return new AIAuthEntry(harness.Id, name, slot, AuthenticationProgress.FromLogin(inline)) { AccountLabel = label, LimitLine = limitLine };
         var progress = AuthenticationProgress.From(null, loaded: true);
         // An AI that is not installed has no login to read (the server answers 409 HARNESS_NOT_INSTALLED); the summary says it from Install.
         if (HarnessCliInstall.Ready(harness.Install))

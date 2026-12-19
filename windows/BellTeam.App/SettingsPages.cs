@@ -312,6 +312,14 @@ public sealed partial class SettingsWindow
         row.Children.Add(names); row.Children.Add(badge); row.Children.Add(install); row.Children.Add(action); row.Children.Add(chevron);
         System.Windows.Automation.AutomationProperties.SetName(row, name); System.Windows.Automation.AutomationProperties.SetName(action, name);
         System.Windows.Automation.AutomationProperties.SetName(install, name + " " + HarnessCliInstall.DefaultLabel); System.Windows.Automation.AutomationProperties.SetAutomationId(install, "harness-install-" + harness.Id);
+        if (harness.Login is { } inline)
+        {
+            // Inline row: its state comes with the list, nothing to read, install or open.
+            var progress = AuthenticationProgress.FromLogin(inline);
+            badge.Content = SettingsUi.Badge(progress.Badge, progress.Tone); action.Visibility = Visibility.Collapsed; chevron.Visibility = Visibility.Collapsed; row.Cursor = System.Windows.Input.Cursors.Arrow;
+            if (!string.IsNullOrEmpty(inline.Notice)) names.Children.Add(Text(inline.Notice, 12, Orange, null, new Thickness(0, 2, 0, 0)));
+            return (row, Task.CompletedTask);
+        }
         var runner = new HarnessInstallRunner(api, harness.Id, harness.Install, token);
         var authRead = false;
         void Show(AuthenticationProgress value)
