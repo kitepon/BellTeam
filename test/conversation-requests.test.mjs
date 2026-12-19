@@ -26,6 +26,7 @@ const examples = {
   'direct.post': { from: 'bot-a', target: 'user', ...post }, 'fork.ask': { from: 'bot-a', target: 'bot-b', message: 'Q' },
   'history.workInput': { botId: 'bot-a', sessionId: 'session-a', launchId: 'launch-a', inputRevision: 'revision-a', deliveryId: 'delivery-a', context: 'direct', contextId: 'bot-a' }, 'user.post': { target: 'bot-a', ...post },
   'user.turn': { target: 'bot-a', ...post }, 'room.post': { from: 'user', room: 'room-a', ...post },
+  'room.route': { from: 'user', room: 'room-a', message: 'M' },
   'assets.save': { owner: 'user', id: 'image-a', image: { path: '/fixed/parent-validated/image.png' } },
   'assets.saveAll': { owner: 'user', id: 'image-a', images: [{ mime: 'image/png', data: 'iVBORw0KGgo=' }] },
   'delivery.resume': { deliveryId: 'delivery-a', target: launch },

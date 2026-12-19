@@ -35,6 +35,7 @@ const samples = {
   'user.turn': { ...post, delivery: 'delivered', reply: null },
   'delivery.closeLaunch': { closureId: 'closure-a', delivery_id: 'delivery-a', from: 'bot-a', target: 'bot-b' },
   'room.post': { ok: true, room: room.id, mode: 'all', recipients: ['bot-a', 'bot-b'], routedBy: 'all', deliveries: [{ target: 'bot-a', delivery: 'running', delivery_id: 'delivery-a' }], failed: [{ target: 'bot-b', code: 'BOT_STOPPED' }] },
+  'room.route': { room: room.id, mode: 'auto', recipients: ['bot-b'], routedBy: 'jev' },
   'assets.save': asset, 'assets.saveAll': [asset], 'call.receive': { delivery: 'running', delivery_id: 'delivery-a', target: 'bot-a' },
   'observation.poll': { applied: true }, 'fork.sweep': { relayed: 0, owed: 0 }, 'history.recent': { message: { id: 'row-a', at: '2026-11-04T08:00:00+09:00' } },
 }

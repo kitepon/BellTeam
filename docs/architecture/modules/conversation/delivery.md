@@ -133,10 +133,10 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  Http["POST /api/rooms/:id/messages (Owner)"] --> Facade["親 roomMessenger.sendroommessage"]
+  Http["POST /api/rooms/:id/messages (Owner)"] --> Facade["親 roomMessenger.sendroommessage (directMessages.messenger を持つ層)"]
   Facade -->|"from=scheduler"| Old["子 room.post (従来どおり)"]
   Facade -->|"from=user"| Route["子 room.route: 検証・宛先・Jev (保存も送信もしない)"]
-  Route --> Each["宛先ごと: 親 messenger.enqueueUserTurn (executionSource捕捉)"]
+  Route --> Each["宛先ごと: directMessages.messenger.enqueueUserTurn (executionSource捕捉)"]
   Each --> Rcpt["DurableMessageReceipts.receive: 同ID direct JSONL queued + fsync"]
   Rcpt --> Drain["drainTarget → dispatch (既存)"]
   Drain -->|"BOT_AWAITING_USER not_started"| Wait["queued のまま; awaiting[target]; 失敗行0"]
@@ -146,7 +146,7 @@ flowchart LR
 
 | 口 | 所有者 | 入力 → 出力・状態 | 失敗 |
 | --- | --- | --- | --- |
-| 子 `room.route`（新・Ownerのみ。`room.post`と同じ入力） | N102（`RoomMessenger.route`） | 検証・宛先選定（Jev含む）だけ行う → `{room, mode, recipients, routedBy}`。行も送信も作らない | `room.post`と同じコード（`ROOM_NOT_FOUND`等）。全体停止はここで止める |
+| 子 `room.route`（新・Ownerのみ。入力は`from`/`room`/`message`/`mode`/`targetBotId`/`targets`。`images`/`files`は持たない） | N102（`RoomMessenger.route`） | 検証・宛先選定（Jev含む）だけ行う → `{room, mode, recipients, routedBy}`。行も送信も作らない | `room.post`と同じコード（`ROOM_NOT_FOUND`等）。AI全体停止では止めない（直接投稿と同じく`queued`で受け、再開後に配送）。`auto`のJevは`usage.routing.read`を使うので、`conversation-ipc.mjs`の許可（モリー）に`room.route`が要る |
 | `postResult(route, results)`（`room-messenger.mjs`の公開関数） | N102 | 宛先ごとの受領結果の配列 → `room.post`と同じ形の返却。`id`は最初に保存できた宛先の`<botId>:<delivery_id>` | 全員失敗の時だけ最初の拒否を投げる（従来どおり） |
 | 親 `sendroommessage`（Ownerの経路） | モリー（親の組立） | `route`の後、宛先ごとに既存の`messenger.enqueueUserTurn({target,message,images,replyTo,replyQuote,forward,share,files})`（`capture('user.post')`を含む）→ `postResult`。予定は従来の子`room.post` | 受領保存失敗はその宛先の`failed`。受領は`delivery:'queued'`（`running`を捏造しない） |
 | execution の断り（キロ） | キロ | `turn`/`notify`/`submit`の新オプション`durableReceipt`（既定false）。trueの時、`BOT_AWAITING_USER`（`not_started`、入力0）は`onStatus`を一度も呼ばず、同じエラーを投げる（`failed`行・通知・起票0。`BOT_RATE_LIMIT_WAIT`と同じ早期脱出）。親の`dispatch()`のoptionsへ`durableReceipt: true`を足すのはモリー | オプション無し（他の`notify`・resume等）は従来どおり一時的な`failed`。席のターン終了の`emitQueue`は変わらない（branch `kilo/i2-awaiting-durable` 564862c2） |

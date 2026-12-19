@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { RoomMessenger } from '../src/room-messenger.mjs'
+import { RoomMessenger, postResult } from '../src/room-messenger.mjs'
 import { chooseRoomMember } from '../src/room-routing.mjs'
 import { validateConversationResult } from '../src/conversation/results.mjs'
 
@@ -106,4 +106,26 @@ test('a Jev call that never answers falls back to the default recipient after th
   const result = await choose(hung)
   assert.deepEqual(result, { botId: 'bot-a', routedBy: 'jev-fallback' })
   assert.ok(performance.now() - started < 3000)
+})
+
+test('route picks the recipients only: nothing is sent and the AI-global-pause check is skipped (the Owner post queues like a direct post)', async () => {
+  const paused = () => { throw Object.assign(new Error('AI_GLOBAL_PAUSED'), { code: 'AI_GLOBAL_PAUSED' }) }
+  const f = fixture({ dependencies: { requireAccess: paused } })
+  const route = await f.messenger.route({ from: 'user', room: room.id, message: 'x', mode: 'auto' })
+  assert.deepEqual(route, { room: room.id, mode: 'auto', recipients: ['bot-b'], routedBy: 'jev' })
+  assert.equal(f.sent.length, 0)
+  validateConversationResult('room.route', route)
+  await assert.rejects(post(f), { code: 'AI_GLOBAL_PAUSED' }) // the scheduler-side room.post keeps the check
+  await assert.rejects(f.messenger.route({ from: 'user', room: 'none', message: 'x' }), { code: 'ROOM_NOT_FOUND', status: 404 })
+  await assert.rejects(f.messenger.route({ from: 'user', room: room.id, message: 'x', targetBotId: 'bot-x' }), { code: 'ROOM_TARGET_INVALID' })
+})
+
+test('postResult: queued receipts, partial failure kept, all-rejected rethrows the first reason intact', () => {
+  const route = { room: room.id, mode: 'all', recipients: ['bot-a', 'bot-b'], routedBy: 'all' }
+  const ok = { status: 'fulfilled', value: { delivery: 'queued', delivery_id: 'q1' } }
+  const result = postResult(route, [ok, { status: 'rejected', reason: Object.assign(new Error('x'), { code: 'BOT_STOPPED' }) }])
+  assert.deepEqual([result.id, result.deliveries, result.failed], ['bot-a:q1', [{ target: 'bot-a', delivery: 'queued', delivery_id: 'q1' }], [{ target: 'bot-b', code: 'BOT_STOPPED' }]])
+  validateConversationResult('room.post', result)
+  const reason = Object.assign(new Error('MESSAGE_REQUIRED'), { code: 'MESSAGE_REQUIRED', status: 400 })
+  assert.throws(() => postResult(route, [{ status: 'rejected', reason }, { status: 'rejected', reason: new Error('y') }]), error => error === reason)
 })

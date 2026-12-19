@@ -106,6 +106,8 @@ export function validateConversationInput(method, params, actor) {
       mode: oneOf('default', 'member', 'all', 'auto'), targetBotId: id, targets: nullable(array(id)),
       replyTo: validReplyTo, replyQuote: validReplyQuote, forward: validForward, share: validShare, files: validFilesShape,
     })
+    // Owner only: recipients, no attachments (the parent saves them in the durable receipt).
+    case 'room.route': return fields(params, { from: id, room: roomId, message: text }, { mode: oneOf('default', 'member', 'all', 'auto'), targetBotId: id, targets: nullable(array(id)) })
     case 'assets.save': return fields(params, { owner: id, id, image })
     case 'assets.saveAll': return fields(params, { owner: id, id, images: array(image) })
     case 'delivery.resume': case 'delivery.closeLaunch': return fields(params, { deliveryId: nonempty, target: launch })
