@@ -37,3 +37,46 @@ DFD: installer → body-quiesce socket → `lifecycle.quiesce` → hold file →
 | Hold refuses new input | duplicate or lost input across the box replacement | release at new-box `afterListenReady`, or answeredAt + 120 s in a body that was not stopped (aborted update) |
 
 Limits: an active delivery is a queue item of the selected engine (`transport.queueItems`). A CLI turn that the CLI started by itself, with no delivery, is not counted as running.
+
+## Browser-runtime restart hold (H7-H10; design 2026-12-19, not implemented)
+
+Source: [browser README "Managed browser runtime"](../browser/README.md) (Ink, branch `ink/browser-managed-r2` dbeced8f), BR-04: while a `browser-runtime` Update Center job drains, a turn must not fail as `BOT_DELIVERY_FAILED`. The Body stays alive through this job (only the Chromium container is recreated), so the hold of H1-H6 cannot be reused as is: its exit is the box replacement (H3 lease from `answeredAt`) and it refuses every seat. This section adds a second, scoped hold. The Body-swap hold is unchanged.
+
+| ID | Function: input → output | Code (to build) |
+| --- | --- | --- |
+| H7 | `holdBrowser {jobId, leaseMs}` (parent, only from the Update Center `restart` job, before the host step) → saves `<state>/execution-browser-hold.json` `{schema:"bellteam.browser-hold.v1", jobId, startedAt, leaseUntil}` and answers at once; same `jobId` returns the saved answer. The parent passes `leaseMs` = the job budget, 180 s | `UpdateHold.holdBrowser` |
+| H8 | While the browser hold exists, a delivery to a seat whose harness is `gemini-web` is refused at the same gate as H2 (`ports.access.assertInput`) with `BOT_UPDATE_HOLD` (503, `effect: not_started`). The refusal takes the existing `not_started` path (`GeminiWebSeats.turn` refuses before it touches `inputMayHaveStarted`), so the durable row stays `queued`: no failed row, no filing. Every other harness is not gated by this hold | `UpdateHold.assertInput`; `GeminiWebSeats.turn` |
+| H9 | A `gemini-web` turn already running at H7 is not waited for (Owner rule, H1): the seat's `port.stop` is called, the delivery is saved as an interrupted marker and ends accepted/unknown (input may already be typed), never `BOT_DELIVERY_FAILED`, never filed. The Bot's next delivery after release starts a fresh turn | `UpdateHold.holdBrowser`; `GeminiWebSeats.stop` |
+| H10 | Release: the hold file is removed (in-process hold cleared first) and `hold.watch` fires `{released:true}` once, which makes `emitQueue` drain the queued rows in saved order | `UpdateHold.releaseBrowser` |
+
+Scope. Only `gemini-web` seats are held: they are the only seats whose turn needs the browser to run. The `builtin` browser tool is a tool call inside a turn of another harness, not a turn: its refusal is the browser module's `BROWSER_RUNTIME_UPDATING` (503, no side effect, step 2 of the browser README), and execution neither gates nor requeues it. If Ink wants Aiterm seats held for a browser job, say so: that is the broad hold of H1 and stops every Bot.
+
+Who sets and clears. The parent (Body, Update Center job runner) is the one setter and the one clearer: `holdBrowser(jobId)` before the host step, `releaseBrowser(jobId)` when the job reaches `ready` or `failed` (browser README rows rt-update-ok, rt-update-fail-degraded, rt-update-fail-unreach all release). Execution never starts or ends a job and never reads the runtime state. Two holds can exist together (Body swap during a browser job); each is released only by its own id.
+
+```mermaid
+flowchart LR
+  UC[Update Center restart job, parent] -->|holdBrowser jobId, 180 s| BH[UpdateHold: browser hold file]
+  BH -->|assertInput: gemini-web seat| Ref[BOT_UPDATE_HOLD, not_started]
+  Ref --> Q[durable row stays queued]
+  BH -->|running gemini-web turn| Stop[port.stop, interrupted marker, accepted/unknown]
+  UC -->|job ready or failed| Rel[releaseBrowser jobId]
+  Lease[leaseUntil reached] --> Rel
+  Boot[Body start finds the file] --> Rel
+  Rel -->|hold.watch released| Drain[emitQueue drains queued rows]
+```
+
+| Row | From | Trigger | To | Effect / exit |
+| --- | --- | --- | --- | --- |
+| bh-hold | BrowserHold none | holdBrowser(jobId) | BrowserHold active | file saved, answer at once; running gemini-web turns stopped (H9) |
+| bh-hold-again | BrowserHold active | holdBrowser(same jobId) | BrowserHold active | saved answer returned, lease not extended |
+| bh-hold-other | BrowserHold active | holdBrowser(other jobId) | BrowserHold active | refused `BROWSER_HOLD_BUSY` (409) with the holder's jobId; one browser job at a time (the Update Center admits one job per component) |
+| bh-refuse | BrowserHold active | delivery to a gemini-web seat | BrowserHold active | `BOT_UPDATE_HOLD` not_started, row stays `queued` |
+| bh-release-job | BrowserHold active | releaseBrowser(jobId), job ready or failed | BrowserHold none | file removed, `released` fires, queued rows drain |
+| bh-release-wrong | BrowserHold active | releaseBrowser(other jobId) | BrowserHold active | ignored, answer `not_holder` |
+| bh-lease | BrowserHold active | leaseUntil reached (job hung, parent alive) | BrowserHold none | self-exit: released as bh-release-job; the job record, not the hold, says the job is still running; a turn started after this fails at the browser as a visible `BOT_DELIVERY_FAILED` and is filed once, which is the accepted cost of a job that overruns its 180 s budget |
+| bh-restart | BrowserHold active | Body starts and finds the file (parent restarted mid-job) | BrowserHold none | released at `afterListenReady` as H4; the Update Center ledger resumes or fails the job on its own |
+| bh-release-none | BrowserHold none | releaseBrowser(any) | BrowserHold none | no-op, `not_holder` |
+
+Named protection: the hold prevents a gemini-web turn from typing into a page of a Chromium that is about to be recreated (a lost or doubled input, BR-04). Self-exit is proven by the rows: every active state leaves through bh-release-job (the parent on every job end), bh-lease (hung job) or bh-restart (crashed parent). A browser hold does not survive a box replacement either: a Body swap has its own H1 hold, whose H4 release at the new box also removes a stale browser hold.
+
+Contract with other modules (for the audit). Update Center (Molly, m3) calls `holdBrowser` / `releaseBrowser` from the job runner only; the browser module (Ink) refuses its own tool calls with `BROWSER_RUNTIME_UPDATING` after the hold is saved and never calls execution; gemini-web (Freesia) is unchanged: its seat is held and stopped through the existing `geminiWebSeat` port (`stop`), no new port call.

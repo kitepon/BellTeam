@@ -30,6 +30,7 @@ bootstrap、席側短命処理、CLI登録、状態移行、backup/restore、設
 - [アプリからcontainerを更新するHost受付とworker](container-update.md)
 - [Process wait hosting in the Body parent: runner, bootId, AiControl, rollout order (2026-12-16)](process-wait-hosting.md)
 - [箱同梱の本体更新serviceとDocker独立worker](container-update-bundled.md)（source実装、正式供給・公開実物は別工程）
+- [Browser runtime as an Update Center component](browser-runtime-update.md)（design m3, 2026-12-19; not implemented）
 - [本体が起動しないときの緊急の入れ替え](emergency-body.md)（a505: 起動中の本体を窓口にせず、同じinstallerで本体を入れる。公開手順はdistribution/server/README.md）
 - [Aiterm H1のoffline保存・起動前採用の接続候補](resume.md)
 - [Web受付固定資材の配置とdescriptor](web-gateway-release.md)
