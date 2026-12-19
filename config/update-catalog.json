@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T08:56:38Z",
-  "expiresAt": "2026-12-26T08:56:38Z",
+  "publishedAt": "2026-12-19T09:09:43Z",
+  "expiresAt": "2026-12-26T09:09:43Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8895c0ae24f9e4f8740eb733f4f47836e602f45f",
-      "versionId": "sha256:1cfc14014917650d92ba5c3dc925d54aeb8115c9c1306ec03c0934a15fc36ae3",
+      "sourceCommit": "3800b0f934aac6a1fac9f983e6b53fb6d2bbf047",
+      "versionId": "sha256:7b09c6d7b78f89db43a1067ae39992770662ab1403a0c2330c06383f55d75fd9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1cfc14014917650d92ba5c3dc925d54aeb8115c9c1306ec03c0934a15fc36ae3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b09c6d7b78f89db43a1067ae39992770662ab1403a0c2330c06383f55d75fd9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "返信の待ち時間が切れたあと、詰まった Gemini のスレッドを手放し、次の会話を新しいチャットで始めます。"
+        "返信の待ち時間が切れたあと、詰まった Gemini のスレッドを手放し、次の会話を新しいチャットで始めます。",
+        "ブラウザの画面監査が、測定用の画面でスクロールバーを隠し、実際の見た目と合うようになります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8895c0ae24f9e4f8740eb733f4f47836e602f45f",
-      "versionId": "sha256:1cfc14014917650d92ba5c3dc925d54aeb8115c9c1306ec03c0934a15fc36ae3",
+      "sourceCommit": "3800b0f934aac6a1fac9f983e6b53fb6d2bbf047",
+      "versionId": "sha256:7b09c6d7b78f89db43a1067ae39992770662ab1403a0c2330c06383f55d75fd9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1cfc14014917650d92ba5c3dc925d54aeb8115c9c1306ec03c0934a15fc36ae3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b09c6d7b78f89db43a1067ae39992770662ab1403a0c2330c06383f55d75fd9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "返信の待ち時間が切れたあと、詰まった Gemini のスレッドを手放し、次の会話を新しいチャットで始めます。"
+        "返信の待ち時間が切れたあと、詰まった Gemini のスレッドを手放し、次の会話を新しいチャットで始めます。",
+        "ブラウザの画面監査が、測定用の画面でスクロールバーを隠し、実際の見た目と合うようになります。"
       ]
     },
     {
