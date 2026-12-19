@@ -165,6 +165,8 @@ stateDiagram-v2
 
 一覧の行（`HarnessAuthenticationRow`・`ClaudeAccountsCard`の各slot行）と認証画面の状態文は、すべて`AuthenticationProgress`（`Core/AuthenticationProgress.swift`）1か所で決める。入力はサーバーの`GET /api/harness-auth/:harness[?slot=2nd]`の`auth`（`status`・`auth_ui.stage`・`session_id`・`message`）、Claudeのslotは`/api/accounts`の`signedOutAt`、画面ではコード送信中のローカル状態だけ。`/api/accounts`の`loggedIn`は段階の判定に使わない（期限切れの旧資格情報で真を返した実例 2026-11-11 20:0x JST：サーバーは`paste_code`で待っているのに行が「認証済み」）。
 
+**gemini-webの行（gw06b/c/e、[usage/harness-accounts](../usage/harness-accounts.md)）**：`GET /api/harness-auth`の項目だけが状態を持つ。`HarnessAuthenticationOption.login`（`{state: ready|login_required, notice}`、旧本体では無い。読めない形は無いものとして扱う）があれば、行の段階は`AuthenticationProgress(login:)`（ready=認証済み、login_required=ログインが必要、未知の値=確認できません）で決め、`GET /api/harness-auth/gemini-web`は送らない（契約で404）。行は押せず（CLIもログイン画面も無い。ログインはOwnerが右ペインのブラウザで行う）、`notice`をそのまま添える。ログインが必要は他のAIの未ログインと同じく、AI行の要対応には数えない。
+
 ```mermaid
 stateDiagram-v2
   [*] --> checking: 行・画面を開く（GET）
