@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
 import test from 'node:test'
 import { createRuntimeMonitor } from '../src/browser/runtime-monitor.mjs'
 import { callBrowserTool } from '../src/browser/mcp.mjs'
@@ -105,4 +106,17 @@ test('rt-api the projection carries closed fields only, the runtime state is app
   await c.probe(); assert.equal(seen.length, 1); assert.deepEqual(seen[0], { all: false, topics: ['browser'], botIds: [], roomIds: [] })
   await failTimes(c, 3); assert.equal(c.monitor.note(), ' [browser runtime: unreachable]'); assert.equal(seen.length, 2)
   assert.equal((await callBrowserTool({ name: 'browser_runtime_status', args: {}, from: 'bot-a', browser: { runtime: c.monitor } })).state, 'unreachable')
+})
+
+test('rt-legacy a runtime image without /v1/status but with /healthz is Ready, never converged, and offers the restart; one that answers neither is a failed read', async t => {
+  let healthy = true
+  const server = createServer((req, res) => { const ok = req.url === '/healthz' && healthy; res.writeHead(ok ? 200 : 404, { 'content-type': 'application/json' }); res.end(JSON.stringify(ok ? { ok: true } : { error: 'NOT_FOUND' })) })
+  await new Promise(r => server.listen(0, '127.0.0.1', r)); t.after(() => server.close())
+  const monitor = createRuntimeMonitor({ endpoint: 'http://127.0.0.1:' + server.address().port, pin: 'sha256:' + 'a'.repeat(64), probeTimeoutMs: 500 })
+  await monitor.probeNow()
+  const s = await monitor.snapshot()
+  assert.equal(s.state, 'ready'); assert.equal(s.build.version, 'legacy'); assert.equal(s.converged, false); assert.equal(s.actionRequired, true)
+  healthy = false
+  await monitor.probeNow(); await monitor.probeNow(); await monitor.probeNow()
+  assert.equal(monitor.state(), 'unreachable')
 })
