@@ -63,10 +63,12 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
       if (s.captcha) return 'terminal'
       if (!s.ready) return 'transient'
       if (s.password || s.totp || s.email) return 'field'
+      const path = new URL(s.href).pathname
+      const challenge = /\/challenge\//u.test(path)
+      if (challenge && s.options.length && /\/challenge\/selection/u.test(path)) return 'selection'
+      // Before the chooser rule: right after a chooser click the pwd page still carries the old rows ([data-identifier], visible) while its field renders; reading them as a chooser again spends the one click and fails at step_chooser.
+      if (/\/challenge\/(pwd|totp|selection)(?:\/|$)/u.test(path)) return 'transient' // the field or options have not rendered yet
       if (s.chooser.length) return 'chooser'
-      const challenge = /\/challenge\//u.test(new URL(s.href).pathname)
-      if (challenge && s.options.length && /\/challenge\/selection/u.test(new URL(s.href).pathname)) return 'selection'
-      if (/\/challenge\/(pwd|totp|selection)(?:\/|$)/u.test(new URL(s.href).pathname)) return 'transient' // the field or options have not rendered yet
       if (challenge) return s.anotherWay ? 'another' : 'terminal'
       return 'transient'
     }
