@@ -120,3 +120,10 @@ test('rt-legacy a runtime image without /v1/status but with /healthz is Ready, n
   await monitor.probeNow(); await monitor.probeNow(); await monitor.probeNow()
   assert.equal(monitor.state(), 'unreachable')
 })
+
+test('rt-degraded-stuck the browser topic fires again when an unchanged Degraded crosses 10 min (actionRequired flips)', async () => {
+  const c = setup(); const seen = []; c.monitor.watch(change => seen.push(change))
+  c.set(status({ slots: [wedgedSlot] })); await c.probe(); const before = seen.length
+  await c.probe(); assert.equal(seen.length, before, 'nothing changed: no event')
+  c.tick(11 * 60_000); await c.probe(); assert.equal(seen.length, before + 1)
+})
