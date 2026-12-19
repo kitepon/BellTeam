@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { SEAT_MCP_BODY_BYTES } from '../src/seat-mcp.mjs'
 import { SHOW_IMAGE_LIMITS, callShowImage, showImageTools } from '../src/mcp-show-image.mjs'
 import { bellTeamTools, callBellTeamTool } from '../src/mcp-tools.mjs'
 
@@ -46,7 +47,7 @@ test('show_image is listed and routed by the MCP tool entrance with the resolved
   await assert.rejects(() => callBellTeamTool({ registry, name: 'show_image', from: 'bot-aaaaaaaa', arguments: { images: [{ data: png, mime: 'image/png' }], target: 'bot-bbbbbbbb' }, scheduledMessage: deliverMessage }), /TOOL_ARGUMENT_INVALID/u)
 })
 
-test('the Bearer bridge entrance takes a body above 4 MiB while the default entrance refuses it', async t => {
+test('every entrance takes a body above 4 MiB and refuses one above the show_image cap', async t => {
   const { createServer } = await import('node:http')
   const { once } = await import('node:events')
   const { createSeatMcp, SEAT_HEADER } = await import('../src/seat-mcp.mjs')
@@ -62,11 +63,12 @@ test('the Bearer bridge entrance takes a body above 4 MiB while the default entr
       headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', [SEAT_HEADER]: 'bot-fixture' }, body }))
   }
   const big = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_self', arguments: { text: 'x'.repeat(5 * 1024 * 1024) } } })
-  assert.equal((await (await open(null))(big)).status, 413)
-  assert.notEqual((await (await open({ bridge: true }))(big)).status, 413)
+  for (const grant of [null, { bridge: true }]) assert.notEqual((await (await open(grant))(big)).status, 413)
+  const over = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_self', arguments: { text: 'x'.repeat(SEAT_MCP_BODY_BYTES) } } })
+  assert.equal((await (await open(null))(over)).status, 413)
 })
 
-test('show_image takes every image read_evidence_image can return, through the Bearer bridge body', async t => {
+test('show_image takes every image read_evidence_image can return, through the seat-mcp body of every entrance', async t => {
   const { createServer } = await import('node:http')
   const { once } = await import('node:events')
   const { createSeatMcp, SEAT_HEADER } = await import('../src/seat-mcp.mjs')
@@ -76,7 +78,7 @@ test('show_image takes every image read_evidence_image can return, through the B
   const got = []
   const handle = createSeatMcp({ bots, tools: { registry: { async refresh() {}, get: id => bots.get(id) }, scheduledMessage: async value => { got.push(value.images.map(image => image.data.length)); return { delivery_id: 'd-big' } } } })
   const server = createServer(async (request, response) => {
-    try { await handle(request, response, new URL(request.url, 'http://x'), null, { bridge: true }) } catch (error) { response.writeHead(error.status ?? 500).end() }
+    try { await handle(request, response, new URL(request.url, 'http://x'), null, null) } catch (error) { response.writeHead(error.status ?? 500).end() }
   })
   server.listen(0, '127.0.0.1'); await once(server, 'listening')
   t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections() }))

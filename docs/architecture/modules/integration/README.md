@@ -244,7 +244,7 @@ The follow-up runs in the scheduler actor scope (`tools.scheduledMessage`, built
 
 States: none. `show_image` is one call to one delivery; a restart loses nothing it owns (the queue is durable in conversation). Self-exit: a refused call returns the error to the caller and queues nothing.
 
-Boundary: the body cap rises to `SHOW_IMAGE_BODY_BYTES` (20 MiB of images as base64 plus 1 MiB of JSON, about 28 MiB) only for the authenticated Bearer bridge (`grant.bridge`); loopback :4181, :4183 and `/api/seat-mcp` keep 4 MiB. The caps are constants in `mcp-show-image.mjs`, to be re-set after the Wave 2 acceptance measurement of attachments per message.
+Boundary: every seat-mcp ingress (Bearer bridge, loopback :4181, :4183, `/api/seat-mcp`) takes `SEAT_MCP_BODY_BYTES` = `SHOW_IMAGE_BODY_BYTES` (20 MiB of images as base64 plus 1 MiB of JSON, about 28 MiB), because a seat's built-in MCP reaches `show_image` through a non-bridge ingress (Trony ruling g3). The caps are constants in `mcp-show-image.mjs`, to be re-set after the Wave 2 acceptance measurement of attachments per message.
 
 ## Seat tool-call counter port `callCount` (t1m, 2026-12-18)
 
