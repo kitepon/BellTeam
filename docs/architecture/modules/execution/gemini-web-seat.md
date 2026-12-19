@@ -31,6 +31,7 @@ flowchart LR
   Run -->|emit text, tool_use, tool_result| Proj[envelope to seatStream.ingest]
   Run -->|answer text| Cb[onStatus running -> onAnswer -> delivered, onTurnEnd]
   Run -->|"GEMINI_WEB_AUTH_REQUIRED before the first event (the port's sent event)"| Wait
+  Run -->|"GEMINI_WEB_REFUSED (gw65): the driver saw Gemini's own canned refusal, a reply of at most 200 chars that matches the measured text with 0 seat calls and no follow-up; the chat is saved, nothing is resent"| Fail
   Run -->|"GEMINI_WEB_AUTH_REQUIRED after it: the typed text is in the chat, so no resend"| Fail
   Run -->|other error| Fail[failed status + BugHub filing path as any delivery]
   Watch[port.watch ready] --> Clear[clear notice + emitQueue botId] --> Conv
