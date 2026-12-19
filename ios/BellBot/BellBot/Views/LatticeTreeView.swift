@@ -51,7 +51,8 @@ struct LatticeIconMap: View {
         return ScrollView(.horizontal, showsIndicators: false) {
             ZStack(alignment: .topLeading) {
                 Color.clear.contentShape(Rectangle()).onTapGesture { withAnimation(spring) { peek = nil } }
-                LatticeEdgesLayer(snapshot: snapshot, layout: layout, lookup: lookup, highlighted: highlighted, animate: animate)
+                LatticeEdgesLayer(snapshot: snapshot, layout: layout, lookup: lookup, highlighted: highlighted,
+                                  oldest: snapshot.oldestGoalIDs, animate: animate)
                     .frame(width: layout.size.width, height: layout.size.height)
                     .allowsHitTesting(false)
                 ForEach(snapshot.cardList) { card in
@@ -60,13 +61,14 @@ struct LatticeIconMap: View {
                 if let shown {
                     let card = shown.0, frame = shown.1
                     LatticeCardView(card: card, producer: lookup(card.owner), selected: true, now: now,
-                                    completedAt: completedAt[card.id], reduceMotion: reduceMotion)
+                                    completedAt: completedAt[card.id], reduceMotion: reduceMotion,
+                                    oldest: snapshot.oldestGoalIDs.contains(card.id))
                         .frame(width: frame.width, height: frame.height)
                         .shadow(color: .black.opacity(0.14), radius: 14, y: 6)
                         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .onTapGesture { open(card.id) }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(LatticeText.cardLabel(card, producer: lookup(card.owner)))
+                        .accessibilityLabel(LatticeText.cardLabel(card, producer: lookup(card.owner), oldest: snapshot.oldestGoalIDs.contains(card.id)))
                         .accessibilityHint("詳細を開きます")
                         .accessibilityAddTraits(.isButton)
                         .accessibilityIdentifier("lattice-tree-peek")
@@ -100,7 +102,7 @@ struct LatticeIconMap: View {
                 .contentShape(Circle().inset(by: -6))
                 .onTapGesture { withAnimation(spring) { peek = peek == card.id ? nil : card.id } }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(LatticeText.cardLabel(card, producer: producer))
+                .accessibilityLabel(LatticeText.cardLabel(card, producer: producer, oldest: snapshot.oldestGoalIDs.contains(card.id)))
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAddTraits(peek == card.id ? .isSelected : [])
                 .accessibilityIdentifier("lattice-tree-icon-\(card.id)")
@@ -135,6 +137,7 @@ struct LatticeIconMap: View {
             if card.status == .inProgress {
                 LatticeWorkingArc(color: LatticePalette.accent(producer), diameter: side + 8, line: 2, reduceMotion: reduceMotion)
             }
+            if snapshot.oldestGoalIDs.contains(card.id) { Circle().stroke(LatticePalette.oldest, lineWidth: 3.5).frame(width: side + 8, height: side + 8) }
             if peek == card.id { Circle().stroke(BellTheme.violet, lineWidth: 2.5).frame(width: side + 12, height: side + 12) }
         }
         .overlay(alignment: .topTrailing) {

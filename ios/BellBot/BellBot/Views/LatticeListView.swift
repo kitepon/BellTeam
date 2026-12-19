@@ -14,6 +14,8 @@ enum LatticePalette {
     static let lane = dynamic(light: (0.94, 0.93, 0.98), dark: (0.15, 0.145, 0.2))
     static let line = dynamic(light: (0.86, 0.85, 0.92), dark: (0.27, 0.26, 0.34))
     static let red = Color(red: 0.878, green: 0.325, blue: 0.239)
+    /// The branch to the oldest goal (Owner 2026-12-19: orange).
+    static let oldest = Color(red: 0.96, green: 0.52, blue: 0.08)
     static let amber = Color(red: 0.91, green: 0.62, blue: 0.28)
     static let live = Color(red: 0.2, green: 0.72, blue: 0.45)
     static let unknown = Color(red: 0.6, green: 0.6, blue: 0.66)

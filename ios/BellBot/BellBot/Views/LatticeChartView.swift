@@ -446,13 +446,14 @@ struct LatticeChartScreen: View {
                                     .position(x: 8 + (layout.size.width - 16) / 2, y: lane.y + lane.height / 2)
                             }
                             LatticeEdgesLayer(snapshot: snapshot, layout: layout, lookup: lookup, highlighted: highlighted,
-                                              animate: !reduceMotion && model.connection == .live)
+                                              oldest: snapshot.oldestGoalIDs, animate: !reduceMotion && model.connection == .live)
                                 .frame(width: layout.size.width, height: layout.size.height)
                                 .allowsHitTesting(false)
                             ForEach(snapshot.cardList) { card in
                                 if let frame = layout.frames[card.id] {
                                     cardButton(card, producer: lookup(card.owner), frame: frame, highlighted: highlighted, now: now,
-                                               identifier: tree ? "lattice-tree-box-\(card.id)" : "lattice-card-\(card.id)")
+                                               identifier: tree ? "lattice-tree-box-\(card.id)" : "lattice-card-\(card.id)",
+                                               oldest: snapshot.oldestGoalIDs.contains(card.id))
                                 }
                             }
                             ForEach(chips, id: \.id) { chip in
@@ -519,9 +520,9 @@ struct LatticeChartScreen: View {
     }
 
     private func cardButton(_ card: LatticeCard, producer: LatticePerson?, frame: CGRect, highlighted: Set<String>?, now: Date,
-                            identifier: String) -> some View {
+                            identifier: String, oldest: Bool) -> some View {
         LatticeCardView(card: card, producer: producer, selected: selected == card.id, now: now,
-                        completedAt: model.completedAt[card.id], reduceMotion: reduceMotion)
+                        completedAt: model.completedAt[card.id], reduceMotion: reduceMotion, oldest: oldest)
             .frame(width: frame.width, height: frame.height)
             .background {
                 // 選ばれていない札だけが、詳細の面へ育つ元の形を持つ（matchedGeometryEffect）。
@@ -533,7 +534,7 @@ struct LatticeChartScreen: View {
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .onTapGesture { select(selected == card.id ? nil : card.id) }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(LatticeText.cardLabel(card, producer: producer))
+            .accessibilityLabel(LatticeText.cardLabel(card, producer: producer, oldest: oldest))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { select(card.id) }
             .accessibilityIdentifier(identifier)
@@ -730,10 +731,11 @@ struct LatticeChartScreen: View {
                     Text(group.title).font(.system(size: 12, weight: .semibold)).foregroundStyle(LatticePalette.muted).padding(.leading, 36)
                     ForEach(group.cards) { card in
                         LatticeRailRow(card: card, producer: lookup(card.owner), selected: selected == card.id, now: now,
-                                       completedAt: model.completedAt[card.id], reduceMotion: reduceMotion)
+                                       completedAt: model.completedAt[card.id], reduceMotion: reduceMotion,
+                                       oldest: snapshot.oldestGoalIDs.contains(card.id))
                             .onTapGesture { select(card.id) }
                             .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(LatticeText.cardLabel(card, producer: lookup(card.owner)))
+                            .accessibilityLabel(LatticeText.cardLabel(card, producer: lookup(card.owner), oldest: snapshot.oldestGoalIDs.contains(card.id)))
                             .accessibilityAddTraits(.isButton)
                             .accessibilityAction { select(card.id) }
                             .accessibilityIdentifier("lattice-card-\(card.id)")
@@ -925,6 +927,7 @@ struct LatticeCardView: View {
     let now: Date
     let completedAt: Date?
     let reduceMotion: Bool
+    var oldest = false
 
     private var status: LatticeTaskState { card.status }
     private var accent: Color { LatticePalette.accent(producer) }
@@ -936,6 +939,19 @@ struct LatticeCardView: View {
             .background(tint, in: shape)
             .background(LatticePalette.surface.opacity(status.finished ? 0.7 : 1), in: shape)
             .overlay(outline)
+            .overlay {
+                if oldest { shape.strokeBorder(LatticePalette.oldest, lineWidth: 4) }
+            }
+            .overlay(alignment: .topLeading) {
+                // Never colour alone: the mark is hung on the top edge like the 接続 chip below.
+                if oldest {
+                    Text(LatticeText.oldestGoal).font(.system(size: 11, weight: .bold)).lineLimit(1).fixedSize()
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8).padding(.vertical, 2)
+                        .background(LatticePalette.oldest, in: Capsule())
+                        .offset(x: 10, y: -10)
+                }
+            }
             .overlay(alignment: .bottomTrailing) {
                 // 接続 is never a line: it is this chip (hung on the card's lower edge so the title and note keep their width) and the 接続 area (a161).
                 if let chip = LatticeText.connectionChip(card) {
@@ -1031,6 +1047,7 @@ struct LatticeRailRow: View {
     let now: Date
     let completedAt: Date?
     let reduceMotion: Bool
+    var oldest = false
 
     private var status: LatticeTaskState { card.status }
     private var accent: Color { LatticePalette.accent(producer) }
@@ -1046,6 +1063,9 @@ struct LatticeRailRow: View {
                 .overlay(Circle().stroke(status == .done ? BellTheme.mint.opacity(0.6) : tone.opacity(0.6), lineWidth: 1.2))
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
+                    if oldest {
+                        Text(LatticeText.oldestGoal).font(.system(size: 11, weight: .bold)).foregroundStyle(LatticePalette.oldest)
+                    }
                     Text(card.title).font(.system(size: 14.5, weight: status.finished ? .regular : .semibold))
                         .foregroundStyle(status.finished ? LatticePalette.muted : LatticePalette.ink)
                         .strikethrough(status == .retired)
@@ -1059,6 +1079,9 @@ struct LatticeRailRow: View {
             .padding(.horizontal, 12).padding(.vertical, status.finished ? 9 : 12)
             .background(background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(border, style: borderStyle))
+            .overlay {
+                if oldest { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(LatticePalette.oldest, lineWidth: 4) }
+            }
             .overlay {
                 if selected { RoundedRectangle(cornerRadius: 17, style: .continuous).stroke(BellTheme.violet, lineWidth: 2).padding(-3) }
             }
@@ -1179,6 +1202,7 @@ struct LatticeEdgesLayer: View {
     let layout: LatticeLayout
     let lookup: (String?) -> LatticePerson?
     let highlighted: Set<String>?
+    var oldest: Set<String> = []
     let animate: Bool
 
     var body: some View {
@@ -1196,23 +1220,26 @@ struct LatticeEdgesLayer: View {
             let curve = LatticeCurve(from: from, to: to)
             let lit = highlighted == nil || highlighted!.contains(edge.from) || highlighted!.contains(edge.to)
             let fade = lit ? 1.0 : 0.18
+            let onBranch = oldest.contains(edge.from) && oldest.contains(edge.to)
             guard edge.waiting else {
-                context.stroke(curve.path, with: .color(LatticePalette.muted.opacity(0.35 * fade)), lineWidth: 1.3)
+                if onBranch { context.stroke(curve.path, with: .color(LatticePalette.oldest.opacity(0.6 * fade)), lineWidth: 2.5) }
+                else { context.stroke(curve.path, with: .color(LatticePalette.muted.opacity(0.35 * fade)), lineWidth: 1.3) }
                 continue
             }
             let blocked = cards[edge.from]?.status == .blocked
             let producer = blocked ? LatticePalette.red : LatticePalette.accent(lookup(cards[edge.from]?.owner))
             let waiter = blocked ? LatticePalette.red.opacity(0.75) : LatticePalette.accent(lookup(cards[edge.to]?.owner))
-            let gradient = Gradient(colors: [producer.opacity(0.85 * fade), waiter.opacity(0.85 * fade)])
+            let gradient = onBranch ? Gradient(colors: [LatticePalette.oldest.opacity(fade), LatticePalette.oldest.opacity(fade)])
+                : Gradient(colors: [producer.opacity(0.85 * fade), waiter.opacity(0.85 * fade)])
             context.stroke(curve.path, with: .linearGradient(gradient, startPoint: curve.p0, endPoint: curve.p3),
-                           style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                           style: StrokeStyle(lineWidth: onBranch ? 4.5 : 3, lineCap: .round))
             // 待つ側の札へ入る小さな矢じり。
             var head = Path()
             head.move(to: CGPoint(x: curve.p3.x - 1, y: curve.p3.y))
             head.addLine(to: CGPoint(x: curve.p3.x - 8, y: curve.p3.y - 4.5))
             head.addLine(to: CGPoint(x: curve.p3.x - 8, y: curve.p3.y + 4.5))
             head.closeSubpath()
-            context.fill(head, with: .color(waiter.opacity(fade)))
+            context.fill(head, with: .color(onBranch ? LatticePalette.oldest.opacity(fade) : waiter.opacity(fade)))
             guard animate else { continue }
             for t in LatticeFlow.positions(now: now, slow: blocked) {
                 let point = curve.point(CGFloat(t))
