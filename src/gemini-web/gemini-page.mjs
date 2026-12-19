@@ -240,7 +240,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       // gw49: Stop can stay on screen after the reply has finished (ghost): when the last reply is finished and the page has not changed for settleMs, press Stop (2 tries).
       let quietSince = Date.now(), afterClick = false, look = await prepare(true), ghostSig = null, ghostSince = 0, ghostPresses = 0
       while (look?.consent || look?.busy || (afterClick && Date.now() - quietSince < settleMs)) {
-        if (Date.now() >= giveUpAt) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'thread still busy after ' + replyTimeoutMs + 'ms, nothing sent')
+        if (Date.now() >= giveUpAt) throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'thread still busy after ' + replyTimeoutMs + 'ms, nothing sent')
         if (look?.consent) { await allowConsent(look.consent, ' in the thread, nothing sent'); afterClick = true }
         if (look?.consent || look?.busy) quietSince = Date.now()
         if (look?.busy && look.ghost) {
@@ -316,7 +316,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         if (seenBusy && !state.busy && !state.count && !text.trim()) { noReplySince ??= Date.now(); if (Date.now() - noReplySince >= noReplyMs) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'no reply after generation ended ' + trace()) } else noReplySince = null
         await sleep(pollMs)
       }
-      throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'reply timeout ' + trace())
+      throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'reply timeout ' + trace())
     },
     useSignal(s) { signal = s },
     ping: () => raw('1').catch(() => {}), // activity for the seat's browser slot (gw57); raw: also after the stop signal

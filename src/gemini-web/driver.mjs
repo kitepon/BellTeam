@@ -23,7 +23,7 @@ export const CAP_CONTINUE = 'If your task is not finished, continue it from wher
 const MODELS_DEADLINE_MS = 30_000
 export const MODELS_TAB = 'gemini-web-models' // the one reserved tab listModels reads the picker in; never a Bot's chat tab
 const fail = code => Object.assign(new Error(code), { code })
-const STUCK_THREAD = /reply timeout|thread still busy/u
+export const GEMINI_WEB_REPLY_TIMEOUT = 'GEMINI_WEB_REPLY_TIMEOUT' // gw66: Gemini did not finish (a hung generation or a thread that stays busy): not a broken selector
 
 // Parts of at most max chars, cut at a line break when one lies in the second half of the window.
 export function splitMessage(text, max = MAX_PASTE_CHARS) {
@@ -137,7 +137,7 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
       } catch (e) {
         if (e?.code === 'GEMINI_WEB_STOPPED' && stop.stopped) return { state: 'stopped' }
         // gw62: a thread that stays busy is abandoned (Stop pressed, saved chat dropped): the next turn starts a blank chat instead of reopening the same stuck one (live 2026-12-19: after a reply timeout every later delivery waited 10 min and failed 'thread still busy').
-        if (e?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && STUCK_THREAD.test(e.message) && session) {
+        if (e?.code === GEMINI_WEB_REPLY_TIMEOUT && session) {
           try { await stop.page?.stop?.(); await store.save(botId, { ...session, chatUrl: null, chars: 0 }) } catch { /* the original failure is the one to report */ }
         }
         throw e

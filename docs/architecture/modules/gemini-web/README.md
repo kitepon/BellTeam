@@ -219,14 +219,14 @@ stateDiagram-v2
 | gw-send-card-stuck | Sending | 押せるボタンが無い（`今回のみ許可` だけ）／同じカードが 2 回押しても残る／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（何も貼らない・失敗） | gw47-stuck-card |
 | gw-send-busy | Sending | 返信が生成中（停止ボタンが見え、直前の返信の本文か思考が変わる） | Sending | なし（待つ。貼ると停止ボタンが送信ボタンの場所を取る） | gw48-send-busy-entry |
 | gw-send-ghost | Sending | 停止ボタンが残っている（直前の返信が `thumb_up` あり・`aria-busy` なしで終わり、本文と思考が `settleMs` 変わらない） | Sending | なし（停止ボタンを押す・最大 2 回） | gw49-send-ghost-stop, fixture-ghost-stop |
-| gw-send-timeout | Sending | `send` の開始から `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（thread still busy・時間切れ） | gw48-send-timeout |
+| gw-send-timeout | Sending | `send` の開始から `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（thread still busy・時間切れ） | gw48-send-timeout |
 | gw-send-stop | Sending | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED`（1 秒未満・何も貼らない） | gw49-send-stop-signal |
 | gw-send-idle | Sending | 空き（カードなし・停止ボタンなし） | Submitting | なし（応答ノードに印→入力欄を全選択削除→貼る→Enter） | gw48-send-busy-entry |
 | gw-send-race | Submitting | 貼る瞬間に生成が始まっていた | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（何も送らない・失敗） | gw48-paste-race |
 | gw-allow-gap | AllowWait | 許可の直後（停止ボタンがまだ描画されていない隙間） | AllowWait | なし（空きと見ない。空きが `settleMs` 続くまで待つ） | gw48-post-allow-gap |
 | gw-allow-followup | AllowWait | 再開した生成の途中で次のカードが出た | AllowWait | なし（同じ自動許可で押し、空きの計時をやり直す） | gw48-followup-card |
 | gw-allow-idle | AllowWait | 空きが `settleMs` 続いた | Submitting | なし | gw48-post-allow-gap |
-| gw-allow-timeout | AllowWait | `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（thread still busy・時間切れ） | gw48-send-timeout |
+| gw-allow-timeout | AllowWait | `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（thread still busy・時間切れ） | gw48-send-timeout |
 | gw-allow-stop | AllowWait | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED`（1 秒未満） | gw49-allow-stop-signal |
 | gw-sub-ok | Submitting | 入力欄が空になった | Waiting | なし | gw49-verify-emptied |
 | gw-sub-fail | Submitting | 入力欄に本文が残る（停止ボタンの有無に関わらず）。ボタンでの再試行でも残る | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（send not submitted・失敗） | gw49-verify-emptied |
@@ -234,8 +234,8 @@ stateDiagram-v2
 | gw-wait-allow | Waiting | 押せる `常に許可` / `Always allow` のカードが出た | Waiting | なし（押す→進みとして上限を数え直す） | gw47-await-allow, fixture-jp-consent, fixture-en-consent |
 | gw-wait-card-stuck | Waiting | カードが 2 回押しても残る／押せるボタンが無い／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（失敗） | gw47-stuck-card |
 | gw-wait-progress | Waiting | 進みがあった（ノード数・本文の長さ・`model-thoughts` の長さの変化） | Waiting | なし（上限の数え始めを今に戻す） | gw49-progress-limit |
-| gw-wait-timeout | Waiting | 返信ノードが 1 つ以上ある状態で、進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（reply timeout・時間切れ） | gw49-frozen-stop-timeout |
-| gw-stuck-exit | Failed | `gw-send-timeout` / `gw-allow-timeout` / `gw-wait-timeout` で終わった turn（thread still busy・reply timeout） | Idle | 停止ボタンを 1 回押し、保存した chat URL を捨てる（`chars` も 0）。次の turn は `gw-newchat` と同じく空のチャットを起動文脈つきで開く。固まったスレッドを開き直して毎回 10 分待つ出口なしを断つ（本番 2026-12-19 08:31 の reply timeout のあと、次の配送は 08:41 まで `thread still busy` で待って失敗した。gw62） | gw62-stuck-thread-exit |
+| gw-wait-timeout | Waiting | 返信ノードが 1 つ以上ある状態で、進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（reply timeout・時間切れ） | gw49-frozen-stop-timeout |
+| gw-stuck-exit | Failed | `gw-send-timeout` / `gw-allow-timeout` / `gw-wait-timeout` で終わった turn（コード `GEMINI_WEB_REPLY_TIMEOUT`。gw66 で `GEMINI_WEB_SELECTOR_BROKEN` から分けた：Gemini が終わらせなかった時間切れで、画面の部品の故障ではない。停止はこのコードだけで判定し、文言は見ない） | Idle | 停止ボタンを 1 回押し、保存した chat URL を捨てる（`chars` も 0）。次の turn は `gw-newchat` と同じく空のチャットを起動文脈つきで開く。固まったスレッドを開き直して毎回 10 分待つ出口なしを断つ（本番 2026-12-19 08:31 の reply timeout のあと、次の配送は 08:41 まで `thread still busy` で待って失敗した。gw62） | gw62-stuck-thread-exit |
 | gw-wait-busy-nonode | Waiting | 停止ボタンが見えていて、返信ノードがまだ 1 つも無い（長い思考・ツールの実行中） | Waiting | なし（上限の数え始めを今に戻す。終わらせるのは停止の信号か、生成が止まったあとの `noReplyMs`） | gw52-busy-no-node |
 | gw-wait-done | Waiting | 本文が空でなく、生成中でなく、`settleMs` 変わらない | Done | なし（本文を返す） | gw20-wait-done |
 | gw-pick-no-version | Opening | ピッカーの項目名に版番号が無い（本番 2026-12-19: `説明\nCarbon`・Auto は題が先）／席の設定が `4-carbon` | Opening | 名前は「最後の行が大文字始まりの 1 語」の項目だけをモデルとして読む（id は `carbon`）。席の id は先頭の `数字-` を外して比べるので `4-carbon` は Carbon に当たる。Task の切り替えが無いページは何もしない（gw60） | gw60-no-version |
