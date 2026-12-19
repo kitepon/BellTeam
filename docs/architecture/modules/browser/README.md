@@ -209,9 +209,9 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 
 | 項目 | 内容 |
 | --- | --- |
-| 測定の画面 | 拡大率 Z% は「幅 W/Z × 高さ H/Z の CSS 画面を devicePixelRatio Z」で作る。`mobile` は常に false（Chromium の mobile 表示は内容に合わせて画面を広げ、横あふれが消える。メタ viewport ありなら innerWidth が内容幅、なしなら 980 になる） |
+| 測定の画面 | 拡大率 Z% は「幅 W/Z × 高さ H/Z の CSS 画面を devicePixelRatio Z」で作る。スクロールバーは `Emulation.setScrollbarsHidden` で隠す（サイドカーの Chromium は 15px の従来型バーで画面を狭め、390→375 のように折り返しが変わる）。`mobile` は常に false（Chromium の mobile 表示は内容に合わせて画面を広げ、横あふれが消える。メタ viewport ありなら innerWidth が内容幅、なしなら 980 になる） |
 | 入力 | `url`（必須）、`viewports`（1〜4 個の `{width, height, zoomPercent?}`。省略時は 390x844@100% と 320x700@200%）、`zoomPercent`（自分の拡大率を持たない viewport の既定。50〜500）、`reducedMotion`（既定 true） |
-| 出力 | `status`（最後の Document 応答）・`lang`・`title`・`errors`（例外・console error・Log error。URL のクエリは落とす）・`failedRequests`・viewport ごとに `overflow`（横あふれと原因要素）・`contrast`（本文の WCAG 比。大きい文字は 3、他は 4.5。背景に画像があれば `unknown`）・`targets`（44x44 未満。行内リンクと disabled は除く）・`reducedMotion`（通常と `reduce` の実行中アニメーション数と `honored`）・先頭 viewport の PNG（MCP 画像ブロック。本文には mime と bytes だけ） |
+| 出力 | `status`（最後の Document 応答）・`lang`・`title`・`errors`（例外・console error・Log error。URL のクエリは落とす）・`failedRequests`・viewport ごとに `overflow`（横あふれと原因要素）・`contrast`（本文の WCAG 比。大きい文字は 3、他は 4.5。グラデーション背景は色の止め位置ごとに重ねて最悪値で判定。`url()` 画像など読めない背景だけ `unknown`）・`targets`（44x44 未満。行内リンクと disabled は除く）・`reducedMotion`（通常と `reduce` の実行中アニメーション数と `honored`）・先頭 viewport の PNG（MCP 画像ブロック。本文には mime と bytes だけ） |
 | 拡大率 | W×H の画面を Z% で見る = CSS 幅 W/Z・高さ H/Z、`devicePixelRatio` Z。`Emulation.setDeviceMetricsOverride` で当てる |
 | 隔離 | ドライバーの `createIsolatedTab()`（`Target.createBrowserContext` の新しい文脈の空タブ）。Cookie・保存領域・ログインを持たず、`closeTab` が文脈ごと捨てる。セッション表には載せない（パネルにも通知にも出ない）。外部（chrome-ops）ドライバーは持たないので `BROWSER_UX_AUDIT_UNSUPPORTED` |
 | SSRF | 既存の `assertSafeNavigationUrl`（navigate と同じ規則）を、タブを作る前と、読み込み後の最終 URL（リダイレクト先）の両方で通す。接続そのものはサイドカーの出口規則が止める |

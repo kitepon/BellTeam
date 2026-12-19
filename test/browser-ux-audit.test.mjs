@@ -57,6 +57,7 @@ test('ux-ok: every viewport is measured with the browser-zoom equivalent metrics
   const r = await run(cdp)
   const metrics = cdp.log.filter(c => c.method === 'Emulation.setDeviceMetricsOverride').map(c => c.params)
   assert.deepEqual(metrics, [{ width: 390, height: 844, deviceScaleFactor: 1, mobile: false }, { width: 160, height: 350, deviceScaleFactor: 2, mobile: false }])
+  assert.deepEqual(cdp.log.filter(c => c.method === 'Emulation.setScrollbarsHidden').map(c => c.params), [{ hidden: true }]) // classic scrollbars would narrow the layout by 15px
   assert.equal(cdp.log.filter(c => c.method === 'Page.captureScreenshot').length, 1)
   assert.equal(r.screenshot, 'AAAA')
   assert.deepEqual([r.status, r.lang, r.title, r.failedRequests, r.url], [200, 'ja', 'T', 1, 'https://example.org/'])
@@ -128,15 +129,17 @@ test('ux-page-audit: contrast (large-text threshold, image backdrops unknown), 4
     { id: 'grey', text: 'SENTINEL-LOW', style: { color: 'rgb(153, 153, 153)' } },
     { text: 'SENTINEL-BIG', style: { color: 'rgb(130, 130, 130)', fontSize: '28px' } },
     { text: 'on image', style: { backgroundImage: 'url(x.png)' } },
+    { text: 'on gradient ok', style: { color: 'rgb(0, 0, 0)', backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.5), rgba(0, 0, 0, 0))' } },
+    { id: 'grad-bad', text: 'SENTINEL-GRAD', style: { color: 'rgb(0, 0, 0)', backgroundImage: 'linear-gradient(rgb(255, 255, 255), rgb(10, 10, 10))' } },
     { tag: 'button', id: 'tiny', interactive: true, rect: { width: 30, height: 30, right: 30 } },
     { tag: 'button', interactive: true, rect: { width: 48, height: 48, right: 48 } },
     { tag: 'a', interactive: true, style: { display: 'inline' }, rect: { width: 20, height: 12, right: 20 } },
     { tag: 'button', interactive: true, disabled: true, rect: { width: 10, height: 10, right: 10 } },
     { id: 'wide', rect: { width: 600, height: 20, right: 600 } },
   ])
-  assert.deepEqual([r.contrast.checked, r.contrast.failures, r.contrast.unknown], [3, 1, 1])
-  assert.deepEqual(r.contrast.worst.map(w => [w.el, w.required]), [['div#grey', 4.5]])
-  assert.ok(r.contrast.worst[0].ratio > 2.8 && r.contrast.worst[0].ratio < 2.9)
+  assert.deepEqual([r.contrast.checked, r.contrast.failures, r.contrast.unknown], [5, 2, 1]) // gradient stops are measured, the worst stop decides
+  assert.deepEqual(r.contrast.worst.map(w => [w.el, w.required]), [['div#grad-bad', 4.5], ['div#grey', 4.5]])
+  assert.ok(r.contrast.worst[1].ratio > 2.8 && r.contrast.worst[1].ratio < 2.9 && r.contrast.worst[0].ratio < 1.1)
   assert.deepEqual([r.targets.checked, r.targets.small, r.targets.list[0].el], [2, 1, 'button#tiny'])
   assert.deepEqual([r.overflow.overflowX, r.overflow.offenders.map(o => o.el)], [true, ['div#wide']])
   assert.deepEqual([r.lang, r.title], ['en', 'Stub'])
