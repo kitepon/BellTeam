@@ -66,13 +66,13 @@ test('答えないCDP呼び出しはBROWSER_CDP_TIMEOUTで終わる', async t =>
 
 test('drv-cdp-closed: 閉じたCDP接続への送信と途中の切断は20秒待たず即座にBROWSER_CDP_CLOSEDで終わる', async t => {
   const sc = await fakeSidecar(t, (msg, { conn }) => {
-    if (msg.method === 'Runtime.evaluate') { conn.close(); return undefined }
+    if (msg.method === 'Page.reload') { conn.close(); return undefined }
     return base(msg) ?? {}
   })
   const driver = await sc.driver({ cdpTimeoutMs: 5000 })
   await driver.createTab('https://example.org/')
   const t0 = Date.now()
-  await assert.rejects(driver.snapshot('T1'), { code: 'BROWSER_CDP_CLOSED', status: 502 })
+  await assert.rejects(driver.reload('T1'), { code: 'BROWSER_CDP_CLOSED', status: 502 })
   await assert.rejects(driver.createTab('https://example.org/'), { code: 'BROWSER_CDP_CLOSED', status: 502 })
   assert.ok(Date.now() - t0 < 1000)
 })
