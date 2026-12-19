@@ -7,6 +7,7 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { SEL, createForegroundLock, modelOf, chatUrlOf, createDriver as createFrozenDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, createMcpBackend, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
+import { GEMINI_REFUSAL_NOTICE } from '../src/gemini-web/driver.mjs'
 
 // The tool-loop tests below run the old loop on purpose (pseudoMcp: true); the frozen default is tested at the end.
 const createDriver = options => createFrozenDriver({ pseudoMcp: true, connectorMention: '', ...options })
@@ -770,10 +771,11 @@ test('gw65: a follow-up that worked is delivered together with the held round-1 
   const { driver } = await capDriver(['the real answer', 'closing line'], [11, 5])
   assert.deepEqual(await driver.run({ botId: 'b', text: 'task' }), { state: 'done', text: 'the real answer\n\nclosing line' })
 })
-test('gw65: Gemini\'s canned refusal with no seat call is a typed GEMINI_WEB_REFUSED, sent once, never retried (gw65-refusal)', async () => {
+test('gw65: Gemini\'s canned refusal with no seat call is delivered as a notice (state done), logged, sent once, never retried (gw65-refusal)', async () => {
   const { page, driver, lines } = await capDriver(['私は大規模言語モデルとしてまだ学習中です。そのため、そのご質問にはお答えできません。'], [0])
-  await assert.rejects(driver.run({ botId: 'b', text: 'task' }), err => err.code === 'GEMINI_WEB_REFUSED' && /メンバーの返答ではありません/u.test(err.message) && /学習中/u.test(err.refusalText))
-  assert.equal(page.sent.length, 1); assert.equal(lines.length, 1)
+  const out = await driver.run({ botId: 'b', text: 'task' })
+  assert.deepEqual(out, { state: 'done', text: GEMINI_REFUSAL_NOTICE }); assert.match(out.text, /メンバーの返答ではありません/u)
+  assert.equal(page.sent.length, 1); assert.equal(lines.length, 1); assert.match(JSON.parse(lines[0].split('turn end ')[1]).refused, /学習中/u)
 })
 test('gw65: the same words after seat calls, or inside a long answer, are the member\'s answer (gw65-refusal-not)', async () => {
   const a = await capDriver(['私は大規模言語モデルとしてまだ学習中です'], [3])

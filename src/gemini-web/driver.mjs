@@ -13,7 +13,7 @@ export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
 export const CAP_SUSPECT_CALLS = 10
 // gw65: Gemini Web's own canned refusal (live 2026-12-20 01:03:54 JST, turn 93240cb3: 5.9 s, 0 seat calls, the reply was this refusal) is Google's text, not the member's answer.
 // shortcut: one measured refusal text, matched on its stable clause and only for a short reply that made no seat call; add the other wordings when they are seen live.
-export const GEMINI_WEB_REFUSED = 'GEMINI_WEB_REFUSED'
+export const GEMINI_REFUSAL_NOTICE = '（Geminiがこの依頼への返答を断りました。Googleの定型の断り文で、メンバーの返答ではありません。言い方を変えて送り直してください。）'
 export const GEMINI_REFUSAL = /大規模言語モデルとして.{0,12}学習中/u
 export const GEMINI_REFUSAL_MAX_CHARS = 200
 export const KEEPALIVE_MS = 60_000 // the browser slot of a seat is stopped after 10 min without a CDP call: a long tool run pings the tab (gw57)
@@ -105,10 +105,9 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
             // The round-1 answer is the member's real reply: a follow-up that only said 'finished' (no calls) adds nothing, one that worked (gw65) is delivered after it.
             if (held !== null) reply = used === 0 ? held : `${held}\n\n${reply}`
             else if (!pseudoMcp && used === 0 && reply.trim().length <= GEMINI_REFUSAL_MAX_CHARS && GEMINI_REFUSAL.test(reply)) refused = true
-            log('[gemini-web] turn end', JSON.stringify({ botId, replyLen: reply.length, trimmedLen: reply.trim().length, calls: used, followUps, consentPresses: (page.consentPresses?.() ?? 0) - allowedBefore }))
+            log('[gemini-web] turn end', JSON.stringify({ botId, replyLen: reply.length, trimmedLen: reply.trim().length, calls: used, followUps, consentPresses: (page.consentPresses?.() ?? 0) - allowedBefore, ...(refused && { refused: reply.trim() }) }))
             await store.save(botId, { ...session, chatUrl: page.url?.() ?? url })
-            if (refused) throw Object.assign(new Error('Geminiが、この依頼に答えることを断りました（Googleの定型の断り文です。メンバーの返答ではありません）'), { code: GEMINI_WEB_REFUSED, refusalText: reply })
-            return { state: 'done', text: reply }
+            return { state: 'done', text: refused ? GEMINI_REFUSAL_NOTICE : reply } // the delivery succeeded and the turn ran: a notice, not a failed row; the refusal stays in the turn-end log
           }
           // supervised without an approval function: nothing of this reply runs (reads are fine, a change is not).
           if (runtimeMode === 'supervised' && !approve && calls.some(({ tool }) => hub.isMutating?.(tool))) throw fail('GEMINI_WEB_APPROVAL_UNAVAILABLE')

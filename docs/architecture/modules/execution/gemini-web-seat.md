@@ -29,9 +29,8 @@ flowchart LR
   Busy -->|yes| Refuse[BOT_AWAITING_USER reason SEAT_TURN_RUNNING, 409, not_started: the receipt stays queued, no failed row, no filing; the turn's end emitQueue re-delivers one by one]
   Busy -->|no| Run[port.run: one whole turn]
   Run -->|emit text, tool_use, tool_result| Proj[envelope to seatStream.ingest]
-  Run -->|answer text| Cb[onStatus running -> onAnswer -> delivered, onTurnEnd]
+  Run -->|"answer text; Gemini's own canned refusal (gw65) arrives as a notice text with state done, so the row is delivered, not failed"| Cb[onStatus running -> onAnswer -> delivered, onTurnEnd]
   Run -->|"GEMINI_WEB_AUTH_REQUIRED before the first event (the port's sent event)"| Wait
-  Run -->|"GEMINI_WEB_REFUSED (gw65): the driver saw Gemini's own canned refusal, a reply of at most 200 chars that matches the measured text with 0 seat calls and no follow-up; the chat is saved, nothing is resent"| Fail
   Run -->|"GEMINI_WEB_AUTH_REQUIRED after it: the typed text is in the chat, so no resend"| Fail
   Run -->|other error| Fail[failed status + BugHub filing path as any delivery]
   Watch[port.watch ready] --> Clear[clear notice + emitQueue botId] --> Conv
