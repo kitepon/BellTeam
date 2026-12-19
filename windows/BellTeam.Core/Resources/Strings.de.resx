@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Update starten</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Serverplan prüfen</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Ausführen</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Browser neu starten</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Neu starten</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Version nicht ermittelbar</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Mitgelieferte Version</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Version {0}</value></data>

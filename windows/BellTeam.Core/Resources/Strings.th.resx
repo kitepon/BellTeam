@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>เริ่มอัปเดต</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>ตรวจสอบแผนของเซิร์ฟเวอร์</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>เรียกใช้</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>เริ่มเบราว์เซอร์ใหม่</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>เริ่มใหม่</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>ตรวจสอบเวอร์ชันไม่ได้</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>เวอร์ชันที่ติดตั้งมา</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>เวอร์ชัน {0}</value></data>

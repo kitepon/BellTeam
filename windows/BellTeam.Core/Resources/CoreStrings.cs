@@ -1000,6 +1000,8 @@ internal static class CoreStrings
     public static string UpdateScreen_PlanWording_4 => Get("UpdateScreen_PlanWording_4");
     public static string UpdateScreen_PlanWording_5 => Get("UpdateScreen_PlanWording_5");
     public static string UpdateScreen_PlanWording_6 => Get("UpdateScreen_PlanWording_6");
+    public static string UpdateScreen_PlanWording_7 => Get("UpdateScreen_PlanWording_7");
+    public static string UpdateScreen_PlanWording_8 => Get("UpdateScreen_PlanWording_8");
     public static string UpdateScreen_VersionName_1 => Get("UpdateScreen_VersionName_1");
     public static string UpdateScreen_VersionName_2 => Get("UpdateScreen_VersionName_2");
     public static string UpdateScreen_VersionName_3(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("UpdateScreen_VersionName_3"), a0);

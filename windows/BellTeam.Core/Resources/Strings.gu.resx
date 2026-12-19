@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>અપડેટ શરૂ કરો</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>સર્વરની યોજના તપાસો</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>ચલાવો</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>બ્રાઉઝર ફરી શરૂ કરો</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>ફરી શરૂ કરો</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>આવૃત્તિ ચકાસી શકાઈ નહીં</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>પહેલેથી સ્થાપિત આવૃત્તિ</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>આવૃત્તિ {0}</value></data>

@@ -75,7 +75,7 @@ public sealed class UpdateContent : UserControl, IDisposable
     private async Task PlanAsync(string componentId)
     {
         choosing = false; plan = null; actionMessage = null; Busy = true; Render();
-        try { plan = await center.PlanAsync(componentId, Token); confirmedRestart = false; }
+        try { plan = await center.PlanAsync(componentId, token: Token); confirmedRestart = false; }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
         catch (Exception error) { actionMessage = AppStrings.UpdateContent_PlanAsync_1(error.Message); }
         finally { Busy = false; Render(); }

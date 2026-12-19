@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Inicia l'actualització</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Revisa el pla del servidor</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Executa</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Reinicia el navegador</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Reinicia</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>No es pot comprovar la versió</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Versió inclosa inicialment</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Versió {0}</value></data>

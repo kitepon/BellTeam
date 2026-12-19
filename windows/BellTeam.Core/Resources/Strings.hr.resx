@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Pokreni ažuriranje</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Pregledaj plan poslužitelja</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Izvrši</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Ponovno pokreni preglednik</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Ponovno pokreni</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Verziju nije moguće potvrditi</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Izvorno ugrađena verzija</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Verzija {0}</value></data>

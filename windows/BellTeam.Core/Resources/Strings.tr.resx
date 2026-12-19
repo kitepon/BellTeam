@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Güncellemeyi başlat</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Sunucu planını doğrula</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Çalıştır</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Tarayıcıyı yeniden başlat</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Yeniden başlat</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Sürüm doğrulanamıyor</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Ön yüklü sürüm</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Sürüm {0}</value></data>
