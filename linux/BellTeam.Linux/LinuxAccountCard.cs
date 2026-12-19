@@ -166,7 +166,9 @@ public sealed class LinuxAccountCard : StackPanel
     }
 
     // Contract 1.60 / 11.13 (SEC-116): a keyed request has no plain Code; the lbc1 code is made on demand by BoundCodeAsync. The QR text (#lbq4) is not a join code and never stands in for it.
-    private Control? JoinCode(string? plain) => plain is not null ? JoinCodeView.Create(plain, LocalFormText.CodeHint) : request is { } open ? ApprovalsWindow.BoundJoinCode(open.BoundCodeAsync, LocalFormText.CodeHint) : null;
+    // The second sign-in (SEC-116) can fail like the first: cancelling is the person's own choice and says nothing; any other failure gets its sentence.
+    private static string? BoundCodeFailure(Exception ex) => ex switch { LoginBillingException { Code: "signin_cancelled" } => null, LoginBillingException e => LocalFormText.Failure(e.Code, e.Status, e.Detail), _ => ChildJoinText.FailedLine(null) };
+    private Control? JoinCode(string? plain) => plain is not null ? JoinCodeView.Create(plain, LocalFormText.CodeHint) : request is { } open ? ApprovalsWindow.BoundJoinCode(open.BoundCodeAsync, LocalFormText.CodeHint, SignInText.Waiting, BoundCodeFailure) : null;
 
     private static Control Waiting(string words)
     {
