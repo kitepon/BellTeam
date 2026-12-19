@@ -26,6 +26,8 @@ export function createRuntimeMonitor({ endpoint = null, pin = null, fetchStatus 
     if (next === 'updating') for (const fn of updatingWatchers) try { fn() } catch {}
   }
   const converged = () => !pin || !last?.build?.imageDigest || last.build.imageDigest === pin
+  // The one contract for offering restart (Trony ruling 2026-12-19): Unreachable, or not converged, or Degraded for actionAfterMs (L1 self-recovery gets its time first). The Update Center row and GET /api/browser/runtime both read this.
+  const actionRequired = () => state === 'unreachable' || (state !== 'absent' && !converged()) || (state === 'degraded' && now() - since >= actionAfterMs)
   const publish = () => {
     const next = JSON.stringify([state, converged(), lastRecovery, (last?.slots ?? []).map(s => [s.slot, s.state])])
     if (next === fingerprint) return
@@ -94,10 +96,9 @@ export function createRuntimeMonitor({ endpoint = null, pin = null, fetchStatus 
     async snapshot() {
       if (state === 'absent') return null
       const slots = (last?.slots ?? []).map(s => ({ slot: s.slot, state: s.state, clients: s.clients ?? 0 }))
-      const stuckFor = state === 'degraded' || state === 'unreachable' ? now() - since : 0
       return { state, since: iso(since), converged: converged(), installedDigest: last?.build?.imageDigest ?? null, pin,
         build: { version: last?.build?.version ?? 'unknown', chromium: last?.build?.chromium ?? null }, slots, lastWedge: lastWedge && { slot: lastWedge.slot, at: lastWedge.at, reason: lastWedge.reason },
-        lastRecovery, probe, actionRequired: stuckFor >= actionAfterMs || (!converged() && state === 'ready') }
+        lastRecovery, probe, actionRequired: actionRequired() }
     },
   }
   return monitor
