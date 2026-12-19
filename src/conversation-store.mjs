@@ -80,6 +80,12 @@ export class ConversationStore {
     const state = await this.snapshot()
     return state.entries.filter(ref => ref.interest).map(ref => record(state, ref))
   }
+  // Direct rows a process before `at` left running/steered: nothing in this process holds their callbacks (stream rows are the machine seat's own).
+  async unsettledBefore(at) {
+    const state = await this.snapshot()
+    return state.entries.filter(ref => ref.schema === DIRECT && !ref.stream && ref.at < at
+      && ['running', 'steered'].includes((state.statuses.get(ref.id) ?? ref).delivery)).map(ref => ref.id)
+  }
   async deliveryAnchor({ deliveryId, target, context, contextId }) {
     await this.snapshot()
     const state = this.read
