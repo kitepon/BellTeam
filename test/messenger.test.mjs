@@ -490,3 +490,22 @@ test('a Bot-to-Bot send registers onSummary; the summary becomes one record and 
   assert.deepEqual(log.filter(row => row.schema === 'bellteam.delivery-summary.v1').map(row => [row.delivery_id, row.request_summary]), [[sent.delivery_id, '表示幅の修正を頼む']])
   for (const bot of ['bot-a', 'bot-b']) assert.equal((await messenger.store.timeline(bot)).find(item => item.kind === 'peer').requestSummary, '表示幅の修正を頼む')
 })
+
+test('a direct row a previous process left running ends as accepted/completion-unknown after restart; this process\'s own rows are untouched', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'interrupted-rows-')); t.after(() => rm(root, { recursive: true, force: true }))
+  const logPath = join(root, 'direct.jsonl')
+  const sender = { id: 'bot-a', name: 'A' }, target = { id: 'bot-b', name: 'B' }, bots = new Map([[sender.id, sender], [target.id, target]])
+  const transport = { async notify() { return { delivery: 'running' } } }
+  let n = 0
+  const first = new BellTeamMessenger({ bots, transport, logPath, now: () => '2026-12-19T04:27:03.000Z', deliveryId: () => `old-${++n}` })
+  await first.sendmessage({ from: sender.id, target: target.id, message: 'long turn' }) // the Body restarts here: its callbacks are gone
+  const second = new BellTeamMessenger({ bots, transport, logPath, deliveryId: () => 'new-1' })
+  await second.sendmessage({ from: sender.id, target: target.id, message: 'after restart' }) // live in this process
+  await second.sweepForkNotices()
+  await second.sweepForkNotices()
+  const rows = (await readFile(logPath, 'utf8')).trim().split('\n').map(line => JSON.parse(line))
+  const ends = rows.filter(row => row.schema === 'bellteam.delivery-status.v1')
+  assert.deepEqual(ends.map(row => [row.delivery_id, row.delivery, row.delivery_tracking?.completion]), [['old-1', 'failed', 'unknown']], 'one end row, only for the old delivery, written once')
+  assert.equal(ends[0].delivery_tracking.admission, 'accepted')
+  assert.equal((await second.store.records()).find(row => row.delivery_id === 'old-1').delivery, 'failed')
+})

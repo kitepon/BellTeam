@@ -54,6 +54,7 @@ export class BellTeamMessenger extends ConversationWriter {
     // fork-inquiry.md "Owed notice": inquiries whose ONE notice this process holds (live) or still owes (owed).
     // refused: pre-accept refusals whose terminal status write failed; each sweep retries them and they stay live until it succeeds.
     this.forkNotices = { live: new Set(), owed: new Map(), refused: new Map(), scanned: false }
+    this.startedAt = now()
   }
 
   // Botの送信（MCP）は画像1枚の `image`、ユーザーの送信は複数枚の `images` で渡す。
@@ -222,6 +223,9 @@ export class BellTeamMessenger extends ConversationWriter {
       // A row left running by a lost process never gets its status from a callback.
       for (const { deliveryId, delivery } of unsettledForkInquiries(entries)) if (!notices.live.has(deliveryId))
         await this.appendDeliveryStatus(deliveryId, delivery, delivery === 'failed' ? { code: 'FORK_FAILED' } : null)
+      // Any other row an earlier process left running/steered has lost its callbacks: end it as accepted, completion unknown (never delivered).
+      for (const deliveryId of await this.store.unsettledBefore(this.startedAt)) if (!notices.live.has(deliveryId))
+        await this.appendDeliveryStatus(deliveryId, 'failed', null, { schema: 'bellteam.delivery-tracking.v1', admission: 'accepted', completion: 'unknown' })
       notices.scanned = true
     }
     let relayed = 0

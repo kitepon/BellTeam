@@ -245,3 +245,13 @@ flowchart LR
 | 表示 | peer行（送る側・受ける側の両方）に`requestSummary`。要約が無い間・失敗・古い本体では項目なし。Ownerの行・interim・分身の行には付かない |
 | 範囲 | 新しい行だけ。取り込み直しはしない |
 | 失敗 | callbackの失敗は配送を変えない（実行側が無視する）。部屋の書き込み失敗は診断のみ |
+
+## 再起動で切れた配送の終端
+
+| 状態 | 事象 | 次の状態 |
+| --- | --- | --- |
+| direct行 `running`/`steered`（前のprocessのcallbackが所有） | 本体/会話子のprocessが替わる | 新processの最初の`fork.sweep`（`Messenger.sweepForkNotices`の初回走査）が、このprocessの開始時刻より前の行だけを`failed` + `delivery_tracking{admission:'accepted',completion:'unknown'}`で終える（`ConversationStore.unsettledBefore`）。`delivered`にはしない（届いたか不明のため） |
+| 同process内の行 | 初回走査 | 触らない（callbackが生きている） |
+| 終えた行 | 次の走査 | `failed`は対象外なので再書込みなし |
+
+分身の問い合わせ（fork）の行は[fork-inquiry.md](fork-inquiry.md)の既存の終端が先に処理する。execution側のupdate-holdの`interrupted`一覧は、この終端の入力にしない（行の状態が正本）。
