@@ -17,6 +17,8 @@ const deferred = () => {
 }
 const turn = () => new Promise(resolve => setImmediate(resolve))
 // A recovery attempt reads its adoption file from the real disk, so a fixed count of turns can end before it settles (flaked 1 in 3 under load): wait for the observable outcome.
+// Recovery reads real files (readAdoption), so a fixed count of loop turns or a fixed sleep races the thread pool; wait on the state instead.
+const eventually = async (condition, what) => { for (let i = 0; i < 3000; i++) { if (condition()) return; await new Promise(resolve => setTimeout(resolve, 10)) } assert.fail(`timed out waiting for ${what}`) }
 const until = async (condition, what) => { for (let i = 0; i < 5000; i++) { if (condition()) return; await turn() } assert.fail(`timed out waiting for ${what}`) }
 async function fixture(t, options = {}) {
   const component = options.component ?? 'diagnostics'
@@ -367,8 +369,7 @@ test('automatic recovery waits for asynchronous reaping and does not replay requ
   f.reap(f.children[0]); await turn()
   assert.equal(f.children[0].reaped, undefined)
   assert.equal(f.process.snapshot().available, false)
-  done.resolve(); await new Promise(resolve => setTimeout(resolve, 1100))
-  assert.equal(f.children.length, 2)
+  done.resolve(); await eventually(() => f.children.length === 2 && f.process.snapshot().available, 'recovery after reaping')
   assert.equal(f.children[0].reaped, true)
   assert.equal(f.process.snapshot().available, true)
   assert.notEqual(f.process.snapshot().generation, old)
@@ -392,7 +393,7 @@ test('automatic recovery uses real generation recovery once then closed candidat
   await assert.rejects(gate.callbacks(delivery).onInterim(['old']), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
   gate.finish(delivery); gate.finish(root); await turn()
   f.behavior.initialize = () => { if (f.children.length === 2) throw new Error('candidate initialization failure') }
-  f.reap(f.children[0]); await new Promise(resolve => setTimeout(resolve, 3300))
+  f.reap(f.children[0]); await eventually(() => f.children.length === 3 && f.process.snapshot().available, 'second recovery')
   assert.equal(f.children.length, 3)
   assert.equal(f.process.snapshot().available, true)
   assert.equal(gate.snapshot().unconfirmed, false)
@@ -408,7 +409,7 @@ test('automatic recovery never replays an accepted request and waits its real co
   assert.equal(await f.process.request('record', {}), 'accepted')
   f.reap(f.children[0]); await new Promise(resolve => setTimeout(resolve, 1100))
   assert.equal(f.children.length, 1)
-  done.resolve(); await turn(); await turn()
+  done.resolve(); await eventually(() => f.children.length === 2, 'recovery after request completion')
   assert.equal(f.children.length, 2)
   assert.equal(f.requests.length, 1)
 })
@@ -472,9 +473,7 @@ test('conversation restarts after observed death without admission ceremonies or
   f.reap(f.children[0])
   for (let n = 0; n < 10; n++) await turn()
   t.mock.timers.tick(1000)
-  for (let n = 0; n < 20; n++) await turn()
-  assert.equal(f.children.length, 2)
-  assert.equal(f.process.snapshot().available, true)
+  await until(() => f.children.length === 2 && f.process.snapshot().available, 'conversation restart')
   assert.notEqual(f.process.snapshot().generation, generation)
   assert.equal(f.requests.length, 1, 'the lost business request is never replayed')
   pending.resolve('old operation terminal'); await old
