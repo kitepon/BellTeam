@@ -5,7 +5,7 @@ export const MESSAGE_EVENT_WINDOW_MS = 50
 // Update Center texts follow each subscriber's Accept-Language (update-center-messages.mjs); other topics carry no localized text.
 import { localizeUpdateJson } from './update-center-messages.mjs'
 
-export function createMessageEvents({ store, secretRequests, ownerQuestions, machineStream = null, seatApprovals = null, rooms, bots, transport, aiControl, updateCenter, eventKeepalive, messageEventWindow }) {
+export function createMessageEvents({ store, secretRequests, ownerQuestions, machineStream = null, seatApprovals = null, browserRuntime = null, rooms, bots, transport, aiControl, updateCenter, eventKeepalive, messageEventWindow }) {
   const subscribers = new Set(), languages = new WeakMap()
   let closeWatch = null
   let pendingNotify = null
@@ -38,7 +38,7 @@ export function createMessageEvents({ store, secretRequests, ownerQuestions, mac
   const notifyNow = data => writeEvent({ at: new Date().toISOString(), topics: data.type ? [data.type] : [], botIds: [], roomIds: [], ...data, all: true })
   const startMessageWatch = async () => {
     if (closeWatch) return
-    const knownTopics = new Set(['timeline', 'queue', 'bots', 'rooms', 'owner', 'settings', 'requests', 'questions', 'ai-control', 'setup', 'schedules', 'seat_approvals', 'job-titles'])
+    const knownTopics = new Set(['timeline', 'queue', 'bots', 'rooms', 'owner', 'settings', 'requests', 'questions', 'ai-control', 'setup', 'schedules', 'seat_approvals', 'job-titles', 'browser'])
     let changes = null
     const notify = change => {
       changes ??= { all: false, topics: new Set(), botIds: new Set(), roomIds: new Set() }
@@ -73,6 +73,7 @@ export function createMessageEvents({ store, secretRequests, ownerQuestions, mac
       if (ownerQuestions) stops.push(ownerQuestions.watch(notify))
       if (machineStream) stops.push(machineStream.watch(notify))
       if (seatApprovals) stops.push(seatApprovals.watch(notify))
+      if (browserRuntime) stops.push(browserRuntime.watch(notify))
       if (rooms?.watch) stops.push(await rooms.watch(notify))
       if (bots?.watch) stops.push(bots.watch(notify))
       if (transport?.watchQueue) stops.push(transport.watchQueue(notify))

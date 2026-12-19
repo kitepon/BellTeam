@@ -10,11 +10,15 @@ RUN apt-get update \
   && install -d -o 1002 -g 1002 -m 0700 /srv/bellteam/state/browser-profiles
 
 WORKDIR /app
-COPY distribution/browser-sidecar/launcher.mjs distribution/browser-sidecar/entrypoint.sh distribution/browser-sidecar/egress-check.mjs /app/
+COPY distribution/browser-sidecar/launcher.mjs distribution/browser-sidecar/runtime.mjs distribution/browser-sidecar/entrypoint.sh distribution/browser-sidecar/egress-check.mjs /app/
 RUN chown -R root:root /app && chmod 0755 /app/launcher.mjs /app/entrypoint.sh
 
+# The source commit is the build version /v1/status reports (the image digest cannot be known inside the image: it is read from BELLTEAM_BROWSER_IMAGE_DIGEST when the host sets it).
+ARG BUILD_VERSION=unknown
+
 # Starts as root only to install the egress rules; entrypoint.sh drops to uid 1002 with no capabilities.
-ENV HOME=/home/browser \
+ENV BELLTEAM_BROWSER_BUILD_VERSION=$BUILD_VERSION \
+    HOME=/home/browser \
     BELLTEAM_BROWSER_PROFILES=/srv/bellteam/state/browser-profiles \
     BELLTEAM_BROWSER_SOCKET=/run/bellteam-browser/sidecar.sock
 ENTRYPOINT ["/app/entrypoint.sh"]

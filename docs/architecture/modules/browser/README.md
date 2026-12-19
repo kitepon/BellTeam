@@ -129,12 +129,12 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | gl-another-fail | Autologin.Another | button missing or already clicked | Stopped | abort: captcha_or_human_required | gl-another-selection |
 | gl-selection-pick | Autologin.Selection | options list: 1 before password, 6 after | Autologin.Transient | none (one click) | gl-another-selection |
 | gl-selection-fail | Autologin.Selection | wanted option absent, repeated, or 6 without totpCode | Stopped | abort: captcha_or_human_required or totp_required | gl-another-selection |
-| sc-ensure-launch | Sidecar.Absent | ensure for a profile slot (first start, or container recreated with Singleton* and DevToolsActivePort left in the persisted profile) | Running | none (stale SingletonLock, SingletonSocket, SingletonCookie and DevToolsActivePort removed before Chromium starts) | sc-ensure-launch |
-| sc-relay-refused | Sidecar.Absent | CDP relay for a slot that has no instance | Failed | error: upgrade refused, nothing started | sc-relay-refused |
-| sc-stale-sweep | Sidecar.Running | a staged upload or an untaken download older than 15 min sits in the sidecar /tmp tmpfs (memory) | Sidecar.Running | stop: the file is removed by the sweep (every 60 s), the slot keeps running | sc-stale-sweep |
-| sc-idle-reclaim | Sidecar.Running | non-owner slot has zero CDP connections for idleProfileMs after a Body restart or disconnect | Stopped | stop: slot Chromium and Xvfb released while profile dir stays on disk; owner and connected slots stay | sc-idle-reclaim |
-| sc-release-absent | Sidecar.Absent | release for a slot with no live instance | Stopped | stop: idempotent released false | sc-release-stop |
-| sc-release-stop | Sidecar.Running | release for an active non-owner slot | Stopped | stop: terminates the slot Chromium (SIGKILL after 5 s) and its Xvfb, answers only after Chromium exited, and a later ensure for that slot waits for it, so two Chromium never share a profile dir | sc-release-stop |
+| sc-ensure-launch | Slot.Absent | ensure for a profile slot (first start, or container recreated with Singleton* and DevToolsActivePort left in the persisted profile) | Slot.Starting | none (stale SingletonLock, SingletonSocket, SingletonCookie and DevToolsActivePort removed before Chromium starts) | sc-ensure-launch |
+| sc-relay-refused | Slot.Absent | CDP relay for a slot that has no instance | Failed | error: upgrade refused, nothing started | sc-relay-refused |
+| sc-stale-sweep | Slot.Ready | a staged upload or an untaken download older than 15 min sits in the sidecar /tmp tmpfs (memory) | Slot.Ready | stop: the file is removed by the sweep (every 60 s), the slot keeps running | sc-stale-sweep |
+| sc-idle-reclaim | Slot.Ready | non-owner slot has zero CDP connections for idleProfileMs after a Body restart or disconnect | Stopped | stop: slot Chromium and Xvfb released while profile dir stays on disk; owner and connected slots stay | sc-idle-reclaim |
+| sc-release-absent | Slot.Absent | release for a slot with no live instance | Stopped | stop: idempotent released false | sc-release-stop |
+| sc-release-stop | Slot.Ready | release for an active non-owner slot | Stopped | stop: terminates the slot Chromium (SIGKILL after 5 s) and its Xvfb, answers only after Chromium exited, and a later ensure for that slot waits for it, so two Chromium never share a profile dir | sc-release-stop |
 | drv-sweep | Driver.Connecting | new driver after a Body restart or sidecar reconnect (Chromium kept the old tabs) | Ready | none (sweepTabs closes every page no live session owns, once, before first use) | drv-sweep |
 | drv-sweep-last-window | Driver.Connecting | every listed page is an orphan | Ready | limit: one page is navigated to about:blank and kept, because Chromium exits with its last window | drv-sweep-last-window |
 | drv-create-fail | Driver.Connecting | driver factory rejects (sidecar unreachable) | Failed | error: rejected, driver dropped from the table so the next call retries | drv-create-fail |
@@ -185,6 +185,39 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | lv-uid-never-reused | Interact.Requested | uid of an element a later snapshot no longer lists (removed, or renumbered by position before) | Failed | error: BROWSER_UID_STALE (a uid names one element for the life of the tab; new elements get new numbers) | lv-uid-never-reused |
 | lv-wait-visible-hidden-text | Wait.Polling | text present only inside a display:none descendant of a shown element | Wait.Polling | none (visibility is judged on innerText, never textContent; ends as BROWSER_WAIT_TIMEOUT) | lv-wait-visible-hidden-text |
 | lv-upload-file-survives-submit | Upload.Staging | direct input already holds the staged file and the page form is submitted | Done | the file is read from the sidecar tmp at submit time | up-direct-input |
+| rt-absent | Runtime.Absent | any browser call | Runtime.Absent | error: BROWSER_SIDECAR_UNAVAILABLE (503), no probe, nothing else changes | rt-absent |
+| rt-unknown-ok | Runtime.Unknown | first /v1/status answers, no slot wedged | Runtime.Ready | projection published | rt-unknown-ok |
+| rt-unknown-fail | Runtime.Unknown | 3 probes (15 s apart) fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE (503) for new work; the Body keeps serving every other module | rt-unknown-fail |
+| rt-ready-wedge | Runtime.Ready | status shows a slot wedged, releasing or stuck, or a CDP wedge hint from a driver | Runtime.Degraded | lastWedge recorded; the launcher's L1 already acts | rt-ready-wedge |
+| rt-ready-unreach | Runtime.Ready | 3 probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE for new work; open sessions end as today | rt-ready-unreach |
+| rt-ready-update | Runtime.Ready | restart job admitted | Runtime.Updating | holdBrowser called, new browser calls refused with BROWSER_RUNTIME_UPDATING | rt-ready-update |
+| rt-degraded-heal | Runtime.Degraded | every slot ready again | Runtime.Ready | lastRecovery{rung L1 or L2, at} recorded | rt-degraded-heal |
+| rt-degraded-stuck | Runtime.Degraded | same slot wedged or stuck for 10 min | Runtime.Degraded | timeout: actionRequired set, BROWSER_RUNTIME_DEGRADED in the row; the restart operation (Owner, or coordinator after approval) is offered; no automatic restart from the Body | rt-degraded-stuck |
+| rt-degraded-unreach | Runtime.Degraded | 3 probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE | rt-degraded-unreach |
+| rt-degraded-update | Runtime.Degraded | restart job admitted | Runtime.Updating | holdBrowser called, refusal as rt-ready-update | rt-degraded-update |
+| rt-unreach-boot | Runtime.Unreachable | probe ok with a new boot.id | Runtime.Recovering | lastRecovery{rung L3 or unknown} recorded from boot.previous | rt-unreach-boot |
+| rt-unreach-ok | Runtime.Unreachable | probe ok, same boot.id | Runtime.Ready | transient network fault ended | rt-unreach-ok |
+| rt-unreach-wait | Runtime.Unreachable | probe fails again | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE; probes continue every 15 s; actionRequired set after 10 min | rt-unreach-wait |
+| rt-unreach-update | Runtime.Unreachable | restart job admitted | Runtime.Updating | holdBrowser called, refusal as rt-ready-update | rt-unreach-update |
+| rt-recover-ok | Runtime.Recovering | probe ok | Runtime.Ready | drivers reconnect, sweepTabs on the new drivers (existing) | rt-recover-ok |
+| rt-recover-fail | Runtime.Recovering | 3 probes fail | Runtime.Unreachable | timeout: BROWSER_RUNTIME_UNREACHABLE | rt-recover-fail |
+| rt-update-ok | Runtime.Updating | job ready and build.imageDigest equals the pin | Runtime.Ready | releaseBrowser called, drivers reconnect | rt-update-ok |
+| rt-update-fail-degraded | Runtime.Updating | job failed (health or verify failure), slots not all ready | Runtime.Degraded | error: BROWSER_RUNTIME_UPDATE_FAILED shown from the job record; releaseBrowser called; no automatic retry | rt-update-fail-degraded |
+| rt-update-fail-unreach | Runtime.Updating | job failed and probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UPDATE_FAILED; releaseBrowser called; no automatic retry | rt-update-fail-unreach |
+| rts-start-fail | Slot.Starting | no debugging port within the start limit, or exit | Slot.Absent | error: CHROMIUM_PORT_DISCOVERY_FAILED to the caller | rts-start-fail |
+| rts-ready | Slot.Starting | port answers | Slot.Ready | lastCdpOkAt set | rts-ready |
+| rts-self-exit | Slot.Ready | Chromium exits by itself | Slot.Absent | stop: next ensure starts it fresh | rts-self-exit |
+| rts-probe-miss | Slot.Ready | probe unanswered 5 s | Slot.Ready | miss counted; an answer resets it | rts-probe-miss |
+| rts-wedge | Slot.Ready | 3 consecutive misses | Slot.Wedged | lastWedge{slot,at,reason cdp_unanswered} recorded | rts-wedge |
+| rts-wedge-release | Slot.Wedged | at once | Slot.Releasing | stop: SIGTERM, SIGKILL after 5 s; open CDP clients get a closed socket, so the Body fails fast with BROWSER_CDP_CLOSED | rts-wedge-release |
+| rts-released | Slot.Releasing | Chromium exited | Slot.Absent | stop: profile dir and login kept; the next ensure starts fresh | sc-release-stop |
+| rts-kill-fail | Slot.Releasing | alive 30 s after SIGKILL | Slot.Stuck | error: BROWSER_SLOT_STUCK recorded; other slots untouched | rts-kill-fail |
+| rts-stuck-ensure | Slot.Stuck | ensure for that slot | Slot.Stuck | error: BROWSER_SLOT_STUCK (503); profile dir stays locked | rts-stuck-ensure |
+| rts-stuck-exit | Slot.Stuck | the launcher process exits (L3 with 3 stuck slots, or the restart operation) | Slot.Absent | stop: the recreated container starts with no instances | rts-stuck-exit |
+| rt-unknown-wedge | Runtime.Unknown | first /v1/status answers with a slot wedged, releasing or stuck | Runtime.Degraded | lastWedge recorded; the launcher's L1 already acts | rt-unknown-wedge |
+| l3-ensure-fail | Launcher.Serving | ensure fails on 3 different slots for launcher-side reasons (CHROMIUM_PORT_DISCOVERY_FAILED, CHROMIUM_CDP_READY_TIMEOUT), or 3 slots are stuck, and the bound allows it (uptime 60 s, no self-exit within 10 min) | Stopped | stop: self_exit:<reason> written to .boot.json, exit 70, the compose policy recreates the process | l3-ensure-fail |
+| l3-suppressed | Launcher.Serving | the same condition within 10 min of the previous self-exit, or before 60 s uptime | Launcher.Serving | limit: no exit (l3Suppressed true, status stays Degraded); the restart operation is the way out | l3-suppressed, rts-self-exit-bound |
+| l3-sigterm | Launcher.Serving | SIGTERM (operator restart, docker stop) | Stopped | stop: reason sigterm written to .boot.json, exit 0 | l3-sigterm |
 <!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。
@@ -443,27 +476,6 @@ stateDiagram-v2
   Updating --> Unreachable: job failed and probes fail
 ```
 
-| Row | From | Trigger | To | Effect / exit | Test (named in the train) |
-| --- | --- | --- | --- | --- | --- |
-| rt-absent | Runtime.Absent | any browser call | Runtime.Absent | error: BROWSER_SIDECAR_UNAVAILABLE (503), no probe, nothing else changes | - |
-| rt-unknown-ok | Runtime.Unknown | first /v1/status answers, no slot wedged | Runtime.Ready | projection published | - |
-| rt-unknown-fail | Runtime.Unknown | 3 probes (15 s apart) fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE (503) for new work; the Body keeps serving every other module | - |
-| rt-ready-wedge | Runtime.Ready | status shows a slot wedged, releasing or stuck, or a CDP wedge hint from a driver | Runtime.Degraded | lastWedge recorded; the launcher's L1 already acts | - |
-| rt-ready-unreach | Runtime.Ready | 3 probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE for new work; open sessions end as today | - |
-| rt-ready-update | Runtime.Ready | restart job admitted | Runtime.Updating | holdBrowser called, new browser calls refused with BROWSER_RUNTIME_UPDATING | - |
-| rt-degraded-heal | Runtime.Degraded | every slot ready again | Runtime.Ready | lastRecovery{rung L1 or L2, at} recorded | - |
-| rt-degraded-stuck | Runtime.Degraded | same slot wedged or stuck for 10 min | Runtime.Degraded | timeout: actionRequired set, BROWSER_RUNTIME_DEGRADED in the row; the restart operation (Owner, or coordinator after approval) is offered; no automatic restart from the Body | - |
-| rt-degraded-unreach | Runtime.Degraded | 3 probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE | - |
-| rt-degraded-update | Runtime.Degraded | restart job admitted | Runtime.Updating | holdBrowser called, refusal as rt-ready-update | - |
-| rt-unreach-boot | Runtime.Unreachable | probe ok with a new boot.id | Runtime.Recovering | lastRecovery{rung L3 or unknown} recorded from boot.previous | - |
-| rt-unreach-ok | Runtime.Unreachable | probe ok, same boot.id | Runtime.Ready | transient network fault ended | - |
-| rt-unreach-wait | Runtime.Unreachable | probe fails again | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE; probes continue every 15 s; actionRequired set after 10 min | - |
-| rt-unreach-update | Runtime.Unreachable | restart job admitted | Runtime.Updating | holdBrowser called, refusal as rt-ready-update | - |
-| rt-recover-ok | Runtime.Recovering | probe ok | Runtime.Ready | drivers reconnect, sweepTabs on the new drivers (existing) | - |
-| rt-recover-fail | Runtime.Recovering | 3 probes fail | Runtime.Unreachable | timeout: BROWSER_RUNTIME_UNREACHABLE | - |
-| rt-update-ok | Runtime.Updating | job ready and build.imageDigest equals the pin | Runtime.Ready | releaseBrowser called, drivers reconnect | - |
-| rt-update-fail-degraded | Runtime.Updating | job failed (health or verify failure), slots not all ready | Runtime.Degraded | error: BROWSER_RUNTIME_UPDATE_FAILED shown from the job record; releaseBrowser called; no automatic retry | - |
-| rt-update-fail-unreach | Runtime.Updating | job failed and probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UPDATE_FAILED; releaseBrowser called; no automatic retry | - |
 
 Slot state (the launcher owns it; reported in P1):
 
@@ -483,21 +495,6 @@ stateDiagram-v2
   Ready --> Absent: Chromium exits by itself
 ```
 
-| Row | From | Trigger | To | Effect / exit | Test |
-| --- | --- | --- | --- | --- | --- |
-| rts-ensure | Slot.Absent | ensure | Slot.Starting | Xvfb + Chromium start, stale Singleton* removed (sc-ensure-launch) | existing |
-| rts-start-fail | Slot.Starting | no debugging port within the start limit, or exit | Slot.Absent | error: CHROMIUM_PORT_DISCOVERY_FAILED to the caller | existing |
-| rts-ready | Slot.Starting | port answers | Slot.Ready | lastCdpOkAt set | existing |
-| rts-self-exit | Slot.Ready | Chromium exits by itself | Slot.Absent | stop: next ensure starts it fresh | existing |
-| rts-probe-miss | Slot.Ready | probe unanswered 5 s | Slot.Ready | miss counted; an answer resets it | new |
-| rts-wedge | Slot.Ready | 3 consecutive misses | Slot.Wedged | lastWedge{slot,at,reason cdp_unanswered} recorded | new |
-| rts-wedge-release | Slot.Wedged | at once | Slot.Releasing | stop: SIGTERM, SIGKILL after 5 s; open CDP clients get a closed socket, so the Body fails fast with BROWSER_CDP_CLOSED | new |
-| rts-idle | Slot.Ready | 0 relay clients for idleProfileMs (non-owner) | Slot.Releasing | stop: sc-idle-reclaim (merged in #4551; ships with the next sidecar image) | merged |
-| rts-evict | Slot.Ready | max profiles reached, new ensure | Slot.Releasing | limit: a zero-client non-owner slot first (merged in #4551) | merged |
-| rts-released | Slot.Releasing | Chromium exited | Slot.Absent | stop: profile dir and login kept; the next ensure starts fresh | existing |
-| rts-kill-fail | Slot.Releasing | alive 30 s after SIGKILL | Slot.Stuck | error: BROWSER_SLOT_STUCK recorded; other slots untouched | new |
-| rts-stuck-ensure | Slot.Stuck | ensure for that slot | Slot.Stuck | error: BROWSER_SLOT_STUCK (503); profile dir stays locked | new |
-| rts-stuck-exit | Slot.Stuck | the launcher process exits (L3 with 3 stuck slots, or the restart operation) | Slot.Absent | stop: the recreated container starts with no instances | new |
 
 The owner slot is never idle-reclaimed; it is probed like any slot and may be wedge-released (`Slot.Ready` → `Slot.Releasing` by L1).
 
