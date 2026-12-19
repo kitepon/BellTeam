@@ -100,10 +100,10 @@ public sealed class UpdateContent : UserControl, IDisposable
         }
     }
 
-    private async Task PlanAsync(string componentId)
+    private async Task PlanAsync(string componentId, string? action = null)
     {
         choosing = false; plan = null; actionMessage = null; Busy = true; Render();
-        try { plan = await center.PlanAsync(componentId, Token); confirmedRestart = false; }
+        try { plan = await center.PlanAsync(componentId, action, Token); confirmedRestart = false; }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
         catch (Exception error) { actionMessage = LinuxStrings.UpdateContent_PlanAsync_1(error.Message); }
         finally { Busy = false; if (!disposed) Render(); }
@@ -322,6 +322,7 @@ public sealed class UpdateContent : UserControl, IDisposable
     }
     private Control PartRow(UpdateComponent component)
     {
+        var runtime = component.Id == UpdateScreen.BrowserRuntimeId;
         var badge = UpdateScreen.Badge(component, current);
         var tint = badge switch { UpdateBadge.UpToDate => MintColor, UpdateBadge.Available or UpdateBadge.Updating => VioletColor, UpdateBadge.Failed => RedColor, _ => GreyColor };
         var grid = new Grid { Margin = new Thickness(14, 10), ColumnDefinitions = new ColumnDefinitions("34,*,Auto") };
@@ -329,9 +330,17 @@ public sealed class UpdateContent : UserControl, IDisposable
         grid.Children.Add(tile);
         var texts = new StackPanel { Margin = new Thickness(12, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
         texts.Children.Add(Label(component.Name, 14, BellTheme.Ink, FontWeight.Medium));
-        texts.Children.Add(Label(string.Join(" · ", new[] { UpdateScreen.VersionName(component), UpdateScreen.LastUpdated(component) }.OfType<string>()), 12, BellTheme.Secondary, margin: new Thickness(0, 2, 0, 0)));
+        // browser-runtime is restarted, never updated: its row shows the server's one-line state, not a version comparison.
+        texts.Children.Add(Label(runtime ? component.Part?.Line ?? "" : string.Join(" · ", new[] { UpdateScreen.VersionName(component), UpdateScreen.LastUpdated(component) }.OfType<string>()), 12, BellTheme.Secondary, margin: new Thickness(0, 2, 0, 0)));
+        if (runtime && UpdateScreen.Restartable(inventory) is not null)
+        {
+            var restart = Capsule(CoreStrings.UpdateScreen_PlanWording_8, Tint(VioletColor, .12), BellTheme.Violet, 14, 12, new Thickness(12, 5));
+            restart.HorizontalAlignment = HorizontalAlignment.Left; restart.Margin = new Thickness(0, 6, 0, 0); restart.IsEnabled = CanStartPlan;
+            restart.Click += (_, _) => _ = PlanAsync(component.Id, "restart"); AutomationProperties.SetAutomationId(restart, "update-runtime-restart"); texts.Children.Add(restart);
+        }
         Grid.SetColumn(texts, 1); grid.Children.Add(texts);
         var content = new StackPanel { Orientation = Orientation.Horizontal };
+        if (runtime && badge != UpdateBadge.Updating) { AutomationProperties.SetAutomationId(grid, "update-part-" + component.Id); return grid; }
         if (badge == UpdateBadge.Updating) { var spin = new Spinner(Solid(tint), 11) { Margin = new Thickness(0, 0, 5, 0) }; content.Children.Add(spin); }
         content.Children.Add(Label(UpdateScreen.BadgeText(badge), 11.5, Solid(tint), FontWeight.SemiBold));
         var pill = StatusTag(content, tint, new Thickness(9, 3)); Grid.SetColumn(pill, 2); grid.Children.Add(pill);
@@ -399,6 +408,12 @@ public sealed class UpdateContent : UserControl, IDisposable
             Line(LinuxStrings.UpdateContent_Details_5(UpdateScreen.ComparisonText(component.Comparison.State), Reason(component.Comparison.Reason)));
             if (component.Capability.Reason is { } why) Line(LinuxStrings.UpdateContent_Details_6(why));
             if (component.Availability.Available == false) Line(LinuxStrings.UpdateContent_Details_7(Reason(component.Availability.Reason)));
+            if (component.Runtime is { } rt)
+            {
+                Line($"state={rt.State} since={rt.Since:u} converged={rt.Converged}"); Line($"build={rt.Build.Version} chromium={rt.Build.Chromium ?? "-"}"); Line($"probe={(rt.Probe.Ok ? "ok" : "failed")} at={rt.Probe.At:u}");
+                foreach (var slot in rt.Slots) Line($"slot {slot.Slot}: {slot.State} clients={slot.Clients}");
+                if (rt.LastWedge is { } wedge) Line($"lastWedge {wedge.Slot} at={wedge.At:u} reason={wedge.Reason}");
+            }
             if (component.Part?.LatestJob is { } job) { Line(LinuxStrings.UpdateContent_Details_8(job.JobId, job.Kind, job.State, job.Outcome, job.At)); if (job.Reason is { } reason) Line(reason.Code + " / " + reason.Message); }
         }
         if (Parts().Length > 0 && jobs.Length > 0) { Line(LinuxStrings.UpdateContent_Details_9, true); foreach (var row in JobRows(jobs)) lines.Children.Add(row); }
