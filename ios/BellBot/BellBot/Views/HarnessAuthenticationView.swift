@@ -112,6 +112,28 @@ private struct HarnessAuthenticationRow: View {
     }
 
     var body: some View {
+        if let login = harness.login { loginRow(login) } else { navigableRow }
+    }
+
+    /// gemini-web: state inline from the list, no CLI and no login screen (the login is the Owner's in the browser pane).
+    private func loginRow(_ login: HarnessLogin) -> some View {
+        let progress = AuthenticationProgress(login: login)
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(harness.name).foregroundStyle(BellTheme.ink)
+                    Text(harness.usageText).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
+                }
+                Spacer()
+                BellBadge(text: progress.badge, tone: progress.tone).accessibilityIdentifier("harness-auth-state-\(harness.id)")
+            }.padding(.vertical, 6)
+            if let notice = login.notice, !notice.isEmpty { Text(notice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("harness-auth-\(harness.id)")
+    }
+
+    private var navigableRow: some View {
         VStack(alignment: .leading, spacing: 4) {
             SettingsNavLink(title: harness.name) {
                 HarnessAuthenticationView(harness: harness, api: store.api)

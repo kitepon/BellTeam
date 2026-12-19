@@ -843,6 +843,12 @@ struct SetupResponse: Decodable {
 }
 struct HarnessSelection: Encodable { let harness: String }
 struct SetupEmptyBody: Encodable {}
+/// The gemini-web row carries its login inline (usage/harness-accounts.md gw06b/c/e): no CLI, no per-id route.
+struct HarnessLogin: Decodable, Equatable {
+    enum State: String, UnknownDecodable { case ready, loginRequired = "login_required", unknown; static let unknownCase = State.unknown }
+    @ServerValue var state: State
+    let notice: String?
+}
 struct HarnessAuthenticationOption: Decodable, Identifiable {
     let id: String
     let name: String
@@ -851,17 +857,20 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
     let reloginSupported: Bool?
     /// a451: nil from a server that does not return it.
     let install: CLIInstall?
+    /// Only the gemini-web row. When present the state comes from here and nothing else is read for the row.
+    let login: HarnessLogin?
 
-    init(id: String, name: String, members: Int, startWarning: String?, reloginSupported: Bool? = nil, install: CLIInstall? = nil) {
+    init(id: String, name: String, members: Int, startWarning: String?, reloginSupported: Bool? = nil, install: CLIInstall? = nil, login: HarnessLogin? = nil) {
         self.id = id
         self.name = name
         self.members = members
         self.startWarning = startWarning
         self.reloginSupported = reloginSupported
         self.install = install
+        self.login = login
     }
 
-    private enum CodingKeys: String, CodingKey { case id, name, members, startWarning, reloginSupported, install }
+    private enum CodingKeys: String, CodingKey { case id, name, members, startWarning, reloginSupported, install, login }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)
@@ -871,6 +880,7 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
         reloginSupported = try c.decodeIfPresent(Bool.self, forKey: .reloginSupported)
         // A body this app cannot read reads as absent (an older server), never as a failed list.
         install = try? c.decodeIfPresent(CLIInstall.self, forKey: .install)
+        login = try? c.decodeIfPresent(HarnessLogin.self, forKey: .login)
     }
 
     var usageText: String { members > 0 ? String(localized: "\(members)人が使用") : String(localized: "使用していません") }

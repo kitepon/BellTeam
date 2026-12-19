@@ -175,7 +175,9 @@ final class SettingsHomeState: ObservableObject {
             for target in targets {
                 let path = "/api/harness-auth/\(target.option.id)" + (target.slot == "2nd" ? "?slot=2nd" : "")
                 var progress = AuthenticationProgress.unknown
-                if let install = target.option.install, install.isMissing {
+                if let login = target.option.login {
+                    progress = AuthenticationProgress(login: login)
+                } else if let install = target.option.install, install.isMissing {
                     progress = .notInstalled(install)
                 } else {
                     do {
