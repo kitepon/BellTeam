@@ -214,7 +214,7 @@ class HostUpdater:
             value = read_json(path, self.uid)
             check(exact(value, 'schema,jobId,idempotencyKey,kind,target,state,reason,transitions,updatedAtNs')
                   and value['schema'] == 'bellteam.update-job.v1' and value['jobId'] == identifier
-                  and value['state'] in JOB_STATES and value['kind'] in {'container', 'module', 'runtime'}
+                  and value['state'] in JOB_STATES and value['kind'] in {'container', 'module', 'runtime', 'companion'}
                   and type(value['idempotencyKey']) is str and re.fullmatch(r'[\x20-\x7e]{1,128}', value['idempotencyKey'])
                   and exact(value['target'], 'catalogSha256,moduleId,versionId')
                   and type(value['transitions']) is list and 1 <= len(value['transitions']) <= 6
@@ -329,7 +329,7 @@ class HostUpdater:
         with locked(self.state / 'ledger.lock', wait=True):
             job = self.read_job(identifier)
             operation_path = self.state / 'operations' / identifier / 'operation.json'
-            if job['kind'] in {'container', 'runtime'}:  # parent may close only a step the worker never accepted
+            if job['kind'] in {'container', 'runtime', 'companion'}:  # parent may close only a step the worker never accepted
                 check(job['state'] == 'queued' and params['state'] == 'failed'
                       and not os.path.lexists(operation_path) and not os.path.lexists(operation_path.parent / 'claimed'),
                       'HOST_UPDATE_JOB_CONFLICT', 409)

@@ -4,8 +4,9 @@ export function createUpdateJobReader(clients) {
   return {
     async job(kind, jobId) {
       validateUpdateRequest('requestId', jobId)
-      const client = clients[kind]
-      if (!['module', 'container'].includes(kind) || !client)
+      // companion jobs are written and read by the container host (restart_companion).
+      const client = clients[kind === 'companion' ? 'container' : kind]
+      if (!['module', 'container', 'companion'].includes(kind) || !client)
         throw Object.assign(new Error('UPDATE_INPUT_INVALID'), { code: 'UPDATE_INPUT_INVALID', status: 400 })
       const value = { job: await client.job(jobId) }
       validateUpdateResponse('job', value)

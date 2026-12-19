@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createUpdateCenter } from '../src/update-center.mjs'
 import { createBrowserRuntimeUpdate } from '../src/browser-runtime-update.mjs'
+import { createUpdateJobReader } from '../src/update-job-reader.mjs'
 
 const state = { state: 'degraded', converged: true, actionRequired: true, installedDigest: 'sha256:' + 'a'.repeat(64), pin: 'sha256:' + 'a'.repeat(64), build: { version: '1.0.0', chromium: null },
   slots: [{ slot: 'gemini-web', state: 'wedged', clients: 1 }], lastWedge: null, probe: { at: '2026-12-19T00:00:00.000Z', ok: false } }
@@ -35,4 +36,12 @@ test('restart job holds the browser, runs the host operation once, and releases 
   // restart is the operator path even when nothing requires it; only an absent sidecar refuses
   await createBrowserRuntimeUpdate({ monitor: { snapshot: async () => ({ ...state, state: 'ready', actionRequired: false }) }, client }).plan({ action: 'restart' })
   await assert.rejects(createBrowserRuntimeUpdate({ monitor: { snapshot: async () => null }, client }).plan({ action: 'restart' }), { code: 'UPDATE_COMPONENT_NOT_INSTALLED' })
+})
+
+test('a companion job is read through the container client by kind companion', async () => {
+  const jobId = '55555555-5555-4555-8555-555555555555', at = String(1_796_800_000_000_000_000n)
+  const job = { schema: 'bellteam.update-job.v1', jobId, idempotencyKey: jobId, kind: 'companion', target: { catalogSha256: '0'.repeat(64), moduleId: 'browser-runtime', versionId: 'sha256:' + 'b'.repeat(64) },
+    state: 'queued', reason: null, transitions: [{ state: 'queued', atNs: at }], updatedAtNs: at }
+  const reader = createUpdateJobReader({ container: { job: async () => job }, module: { job: async () => { throw new Error('wrong client') } } })
+  assert.equal((await reader.job('companion', jobId)).job.kind, 'companion')
 })

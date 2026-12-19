@@ -38,6 +38,16 @@ class HostTest(unittest.TestCase):
         self.assertEqual(raised.exception.code,'HOST_UPDATE_ALREADY_CURRENT')
         self.updater.converged=lambda current:False
         self.assertEqual(self.plan()['target']['artifact']['reference'],self.current['imageRef'])
+    def test_companion_restart_job_is_admitted_and_reads_back(self):
+        # Centi c1: the host rejected the companion job record it had just written (read_job kind whitelist), so every restart was unreadable.
+        (self.prefix/'installation').mkdir(mode=0o700)
+        module.atomic(self.prefix/'installation/normal.json',{'name':'bellteam','services':{'bellteam':{},'bellteam-browser':{}}})
+        identifier='33333333-3333-4333-8333-333333333333'
+        view=self.updater.restart_companion({'requestId':identifier})
+        self.assertEqual((view['job']['kind'],view['state'],view['target']['componentId']),('companion','queued','browser-runtime'))
+        self.assertEqual(self.updater.job(identifier)['kind'],'companion')
+        with self.assertRaises(module.Failure) as raised:self.updater.restart_companion({'requestId':'44444444-4444-4444-8444-444444444444'})
+        self.assertEqual(raised.exception.code,'HOST_UPDATE_IN_PROGRESS')
     def test_converged_needs_this_updaters_config_for_the_body_and_a_running_module_installer(self):
         self.updater.config.update(workerImage=self.current['imageId'],docker='docker')
         ids=[];self.updater.command=lambda args,**_:('\n'.join(ids)+'\n').encode()
