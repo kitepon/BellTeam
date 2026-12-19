@@ -157,7 +157,12 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
       if (!bot) throw usageError('BOT_NOT_FOUND', 404)
       return onboarding.prepareStartup(bot)
     },
-    'auth.geminiWebRow': async () => { const { listed, login, members } = await callEffect('auth.geminiWebReady', {}); return listed ? harnessAuth.buildGeminiWebRow(login, members) : null },
+    'auth.geminiWebRow': async () => { const asked = await callEffect('auth.geminiWebReady', { members: true }).catch(error => {
+      // A body older than the members flag refuses it before running; ask the plain question and keep usage's own count.
+      if (error?.code !== 'USAGE_IPC_INVALID' || error.outcome !== 'not_accepted') throw error
+      return callEffect('auth.geminiWebReady', {})
+    })
+    return asked.listed ? harnessAuth.buildGeminiWebRow(asked.login, asked.members) : null },
     'auth.list': options => harnessAuth.list(options), 'auth.status': ({ harness, slot, terminalId }) => harnessAuth.status(harness, { slot, terminalId }),
     'auth.start': ({ harness, ...options }) => harnessAuth.start(harness, options), 'auth.input': ({ harness, input, slot, terminalId }) => harnessAuth.input(harness, input, { slot, terminalId }),
     'auth.cancel': ({ harness, slot, terminalId }) => harnessAuth.cancel(harness, { slot, terminalId }),

@@ -246,10 +246,31 @@ test('gemini-web row: owner-only usage method, one private effect, the parent sa
   const bots = new Map([['a', { harness: 'gemini-web' }], ['b', { harness: 'gemini-web' }], ['c', { harness: 'claude' }]]); bots.refresh = async () => {}
   const services = { bots, geminiWebReady: () => ({ listed: true, login: { state: 'ready', secret: 'drop-me' } }) }
   const effect = createUsageParentEffects({ getServices: () => services })
-  assert.deepEqual(await effect('auth.geminiWebReady', {}, ctx), { listed: true, login: { state: 'ready', notice: null }, members: 2 })
+  // mixed versions: a new body answers members only when asked, so an older usage (exact listed,login) still accepts the answer
+  assert.deepEqual(await effect('auth.geminiWebReady', {}, ctx), { listed: true, login: { state: 'ready', notice: null } })
+  assert.deepEqual(await effect('auth.geminiWebReady', { members: true }, ctx), { listed: true, login: { state: 'ready', notice: null }, members: 2 })
+  assert.equal(usageEffectValid('auth.geminiWebReady', { members: true }, ctx, {}), true)
+  assert.equal(usageEffectValid('auth.geminiWebReady', { members: false }, ctx, {}), false)
   services.geminiWebReady = () => ({ listed: false, login })
   assert.deepEqual(await effect('auth.geminiWebReady', {}, ctx), { listed: false, login: null })
   delete services.geminiWebReady
   assert.deepEqual(await effect('auth.geminiWebReady', {}, ctx), { listed: false, login: null })
   await assert.rejects(effect('auth.geminiWebReady', {}, context), { code: 'USAGE_EFFECT_INVALID' })
+})
+
+test('gemini-web members: a new usage asks with members:true, and a body that refuses the flag gets the plain question and usage keeps its own count', async () => {
+  for (const old of [false, true]) {
+    const root = await mkdtemp(join(tmpdir(), 'bellteam-gemini-members-usage-'))
+    const calls = []
+    const service = createUsageServices({ root, bots: new Map([['a', { id: 'a', name: 'A', harness: 'gemini-web' }]]), rooms: new Map(), effect: async (method, params) => {
+      if (method !== 'auth.geminiWebReady') return
+      calls.push(params)
+      if (old && params.members) throw Object.assign(new Error('USAGE_IPC_INVALID'), { code: 'USAGE_IPC_INVALID', outcome: 'not_accepted', status: 503 })
+      return { listed: true, login: null, ...(params.members ? { members: 3 } : {}) }
+    } })
+    await service.initializeSettings(); await service.initialize()
+    const row = await service.request('auth.geminiWebRow', {}, owner)
+    assert.equal(row.members, old ? 1 : 3)
+    assert.equal(calls.filter(p => p.members === undefined).length, old ? 1 : 0)
+  }
 })

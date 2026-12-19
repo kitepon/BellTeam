@@ -94,10 +94,12 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         // The parent answers (gw06d): listed = MEMBER_HARNESSES has gemini-web, login = geminiWebSeat.ready. Without the reader: not listed.
         const answer = services.geminiWebReady ? await complete(services.geminiWebReady()) : null
         const listed = answer?.listed === true
-        // members.read drops gemini-web for old-archive compatibility, so usage's own map never holds them: count from the parent's refreshed registry here.
-        if (listed) await complete(bots.refresh(context))
+        // members.read drops gemini-web for old-archive compatibility, so usage's own map never holds them: count from the parent's refreshed registry,
+        // only when the child asks (an older usage validates exactly listed,login and would drop the whole row).
+        const wantMembers = listed && params.members === true
+        if (wantMembers) await complete(bots.refresh(context))
         result = { listed, login: listed && answer.login ? { state: answer.login.state, notice: answer.login.notice ?? null } : null,
-          ...(listed ? { members: [...bots.values()].filter(bot => bot.harness === 'gemini-web').length } : {}) }
+          ...(wantMembers ? { members: [...bots.values()].filter(bot => bot.harness === 'gemini-web').length } : {}) }
         break
       }
       case 'auth.listAccounts': {

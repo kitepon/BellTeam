@@ -60,7 +60,7 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
   if (method === 'auth.prepareAccount') return (exact(params, 'harness,slot') || exact(params, 'harness,slot,tokenFile') && params.tokenFile === true) && params.harness === 'claude'
     && ['1st', '2nd'].includes(params.slot) && params.harness === rootParams.harness && params.slot === (rootParams.slot ?? '1st')
     && ['auth.start', 'auth.status', 'auth.input', 'auth.cancel'].includes(context.method) && !Object.hasOwn(rootParams, 'terminalId')
-  if (method === 'auth.geminiWebReady') return exact(params, '') && context.method === 'auth.geminiWebRow'
+  if (method === 'auth.geminiWebReady') return (exact(params, '') || exact(params, 'members') && params.members === true) && context.method === 'auth.geminiWebRow'
   if (method === 'auth.listAccounts') return exact(params, '')
     && ['auth.start', 'auth.status', 'auth.input'].includes(context.method) && rootParams.harness === 'claude' && !Object.hasOwn(rootParams, 'terminalId')
   if (method === 'auth.call') return named(params, ['harness', 'action'], ['session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId'])
