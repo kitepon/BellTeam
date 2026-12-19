@@ -17,6 +17,8 @@ test('browser-runtime row appears only with a sidecar, offers restart only when 
   assert.equal((await ready.snapshot()).components.find(item => item.id === 'browser-runtime').status.action, null)
   const plan = await center.plan({ scope: 'component', componentId: 'browser-runtime', action: 'restart' })
   assert.equal(plan.impact.containerRestart, false)
+  const noDigest = await createBrowserRuntimeUpdate({ monitor: { snapshot: async () => ({ ...state, installedDigest: null }) }, client: {} }).plan({ action: 'restart' })
+  assert.equal(noDigest.targets[0].current.version, '1.0.0')
 })
 
 test('restart job holds the browser, runs the host operation once, and releases the hold when the job ends', async () => {

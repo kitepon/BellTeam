@@ -4,7 +4,8 @@ import { randomUUID } from 'node:crypto'
 const COMPONENT = 'browser-runtime'
 const PLAN_TTL_MS = 300000
 const refuse = (code, status) => Object.assign(new Error(code), { code, status })
-const version = (digest, origin) => ({ version: digest ?? 'unknown', sourceCommit: null, digest: /^sha256:[a-f0-9]{64}$/.test(digest ?? '') ? digest : null, origin })
+// fallback: the build version the monitor read from /v1/status, shown when the host did not record an image digest.
+const version = (digest, origin, fallback = null) => ({ version: digest ?? fallback ?? 'unknown', sourceCommit: null, digest: /^sha256:[a-f0-9]{64}$/.test(digest ?? '') ? digest : null, origin })
 
 export function createBrowserRuntimeUpdate({ monitor, client, hold = null, now = Date.now }) {
   const plans = new Map(), operations = new Map()
@@ -28,7 +29,7 @@ export function createBrowserRuntimeUpdate({ monitor, client, hold = null, now =
       if (!state) throw refuse('UPDATE_COMPONENT_NOT_INSTALLED', 409)
       const planId = randomUUID(), pin = version(state.pin, 'published')
       const plan = { planId, scope: 'component', componentId: COMPONENT, action: 'restart', expiresAt: new Date(now() + PLAN_TTL_MS).toISOString(),
-        targets: [{ componentId: COMPONENT, current: version(state.installedDigest, 'container'), published: pin }],
+        targets: [{ componentId: COMPONENT, current: version(state.installedDigest, 'container', state.build?.version), published: pin }],
         compatibility: { compatible: true, reason: null }, impact: { containerRestart: false, description: '' }, capability: { supported: true, reason: null } }
       plans.set(planId, plan)
       return plan
