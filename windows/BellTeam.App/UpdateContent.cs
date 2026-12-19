@@ -72,10 +72,10 @@ public sealed class UpdateContent : UserControl, IDisposable
         }
     }
 
-    private async Task PlanAsync(string componentId)
+    private async Task PlanAsync(string componentId, string? action = null)
     {
         choosing = false; plan = null; actionMessage = null; Busy = true; Render();
-        try { plan = await center.PlanAsync(componentId, Token); confirmedRestart = false; }
+        try { plan = await center.PlanAsync(componentId, action, Token); confirmedRestart = false; }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
         catch (Exception error) { actionMessage = AppStrings.UpdateContent_PlanAsync_1(error.Message); }
         finally { Busy = false; Render(); }
@@ -178,7 +178,7 @@ public sealed class UpdateContent : UserControl, IDisposable
         if (kind == UpdateKind.Updating) { plan = null; choosing = false; poll.Start(); } else poll.Stop();
         stack.Children.Clear();
         Add(HeroCard());
-        var attention = Parts().Where(part => part.Status.Tone == "attention").ToArray();
+        var attention = Parts().Where(part => part.Status.Tone == "attention" || part.Component.Id == UpdateScreen.BrowserRuntimeId && part.Status.ActionRequired).ToArray();
         if (attention.Length > 0) Add(AttentionBanner(attention));
         if (plan is { } selected) Add(Confirmation(selected));
         else if (choosing && candidates.Length > 1) Add(Chooser());
@@ -278,6 +278,12 @@ public sealed class UpdateContent : UserControl, IDisposable
             if (part.Status.Action is { } action)
             {
                 var hint = Label("☞  " + action, 13, Solid(RedColor), FontWeights.SemiBold, new Thickness(0, 4, 0, 0)); hint.FontFamily = new FontFamily("Yu Gothic UI, Segoe UI Symbol"); item.Children.Add(hint);
+            }
+            // The browser runtime is restarted, not updated: the button shows only while the server asks for it (status.actionRequired and action restart).
+            if (plan is null && UpdateScreen.Restartable(inventory)?.Id == part.Component.Id)
+            {
+                var restart = Pill(CoreStrings.UpdateScreen_PlanWording_8, true, () => _ = PlanAsync(part.Component.Id, "restart"), CanStartPlan); restart.Margin = new Thickness(0, 10, 0, 0);
+                System.Windows.Automation.AutomationProperties.SetAutomationId(restart, "update-restart-browser-runtime"); item.Children.Add(restart);
             }
             System.Windows.Automation.AutomationProperties.SetAutomationId(item, "update-attention-" + part.Component.Id); column.Children.Add(item);
         }
@@ -384,6 +390,13 @@ public sealed class UpdateContent : UserControl, IDisposable
             if (component.Capability.Reason is { } why) Line(AppStrings.UpdateContent_Details_6(why));
             if (component.Availability.Available == false) Line(AppStrings.UpdateContent_Details_7(Reason(component.Availability.Reason)));
             if (component.Part?.LatestJob is { } job) { Line(AppStrings.UpdateContent_Details_8(job.JobId, job.Kind, job.State, job.Outcome, job.At)); if (job.Reason is { } reason) Line(reason.Code + " / " + reason.Message); }
+            if (component.Runtime is { } runtime)
+            {
+                var probe = runtime.Probe is { } checkedAt ? (UpdateScreen.Moment(checkedAt.At.ToString("O")) ?? "-") + (checkedAt.Ok ? " ok" : " failed") : "-";
+                Line(AppStrings.UpdateContent_Details_20(runtime.State, runtime.Build.Version, runtime.Build.Chromium ?? "-", runtime.Converged ? "true" : "false", probe));
+                foreach (var slot in runtime.Slots) Line(AppStrings.UpdateContent_Details_21(slot.Slot, slot.State, slot.Clients));
+                if (runtime.LastWedge is { } wedge) Line(AppStrings.UpdateContent_Details_22(wedge.Slot, UpdateScreen.Moment(wedge.At.ToString("O")) ?? "-", wedge.Reason));
+            }
         }
         if (Parts().Length > 0 && jobs.Length > 0) { Line(AppStrings.UpdateContent_Details_9, true); foreach (var row in JobRows(jobs)) lines.Children.Add(row); }
         void Operation(UpdateOperation? value, string title)

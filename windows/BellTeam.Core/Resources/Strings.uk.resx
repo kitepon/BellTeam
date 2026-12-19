@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Почати оновлення</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Перевірити план сервера</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Виконати</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Перезапустити браузер</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Перезапустити</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Версію не визначено</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Попередньо встановлена версія</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Версія {0}</value></data>

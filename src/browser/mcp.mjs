@@ -139,6 +139,12 @@ export const browserTools = Object.freeze([
     }, ['sessionId', 'reason']),
   },
   {
+    name: 'browser_runtime_status',
+    description: '内蔵ブラウザの実行環境（Chromiumを動かす別コンテナ）の状態を読む（読み取り専用・引数なし）。state（ready/degraded/unreachable/recovering/updating/unknown）、版と本体の版への一致、枠ごとの状態、直近の詰まりと立て直し、確認時刻を返す。再起動はできない（更新センターの操作だけ）。このインストールにブラウザ実行環境が無ければ state は absent。',
+    inputSchema: objectSchema({}, []),
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: 'browser_close',
     description: '自分が開いたブラウザセッションを閉じてリソースを解放する。',
     inputSchema: objectSchema({
@@ -156,6 +162,8 @@ async function withPage(browser, from, result, includeSnapshot = true) {
 
 export async function callBrowserTool({ name, args, from, browser }) {
   if (!browser) throw Object.assign(new Error('BROWSER_UNAVAILABLE'), { code: 'BROWSER_UNAVAILABLE', status: 503 })
+  if (name === 'browser_runtime_status') return (await browser.runtime?.snapshot()) ?? { state: 'absent' }
+  browser.assertRuntimeUsable?.() // BROWSER_RUNTIME_UPDATING while the restart job runs: the turn sees a tool error and continues
   switch (name) {
     case 'browser_open':
       return withPage(browser, from, await browser.openSession({ actorKind: 'bot', botId: from, url: args.url, profileMode: args.profileMode, engine: args.engine }))

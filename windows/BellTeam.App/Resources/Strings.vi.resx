@@ -946,6 +946,9 @@ Muốn cài cái này</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Hết hạn: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Kết quả thao tác đã lưu</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Tiếp nhận: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Môi trường trình duyệt: {0} / Phiên bản {1} / Chromium {2} / Khớp với Body: {3} / Lần kiểm tra cuối: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Slot {0}: {1} / Máy khách: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Lần treo cuối: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Lỗi tải: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Máy chủ: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Đang chạy: {0} / Bản phát hành: {1}</value></data>

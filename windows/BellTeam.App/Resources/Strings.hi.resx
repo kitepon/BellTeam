@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>मान्य है: {0} तक</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>सहेजे गए नतीजे</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / स्वीकृति: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>ब्राउज़र रनटाइम: {0} / संस्करण {1} / Chromium {2} / Body से मेल खाता है: {3} / अंतिम जाँच: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>स्लॉट {0}: {1} / क्लाइंट: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>अंतिम अटकाव: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>डेटा नहीं मिला: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>सर्वर: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>चालू: {0} / जारी संस्करण: {1}</value></data>

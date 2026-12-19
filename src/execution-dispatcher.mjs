@@ -22,6 +22,8 @@ import { runWaitProcess } from './aiterm-wait-process.mjs'
 export const EXECUTION_STATE_COMPATIBILITY = 'bellteam.execution-state.v1'
 // This engine accepts ports.access.assertInput (Z-c update hold); a parent passes it only when this is true.
 export const EXECUTION_UPDATE_HOLD_GATE = true
+// This engine accepts ports.access.assertBrowserInput (browser-runtime restart hold, gemini-web seats only); a parent passes it only when this is true.
+export const EXECUTION_BROWSER_HOLD_GATE = true
 // This engine accepts ports.terminals and ports.ingress (remote-seat.md); a parent passes them only when this is true.
 export const EXECUTION_REMOTE_SEATS = true
 // remote-seat.md "Resume after the route came back": this engine accepts ports.ingress.seatMcp (SM10).
@@ -84,7 +86,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     || typeof handoff.generation !== 'string')) throw failure('EXECUTION_STATE_INCOMPATIBLE')
   const groups = {
     configurationStorage: ['root', 'trustedAnchor', 'ownerUid'],
-    access: ['assertWorkAllowed', 'admitWork', 'requireMember', 'requireAccess', 'assertInput'],
+    access: ['assertWorkAllowed', 'admitWork', 'requireMember', 'requireAccess', 'assertInput', 'assertBrowserInput'],
     storage: ['prepareStartup', 'updateSession', 'updateFastMode', 'deliveryAnchor'],
     seat: ['waitProcess', 'handoffContext', 'seatActivity', 'writeTemporaryImage', 'removeTemporaryImage', 'tempRoot'],
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
@@ -201,6 +203,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     requireAccess: ports.access.requireAccess,
     assertWorkAllowed: () => { alive(); ports.access.assertWorkAllowed() },
     assertInputAllowed: () => ports.access.assertInput?.(),
+    assertBrowserInputAllowed: () => ports.access.assertBrowserInput?.(),
     reportError: report => { alive(); return track(ports.diagnostics?.record?.(report)) },
   })
   const administration = new BotAdministration({ bots: ports.bots, rooms: ports.rooms, transport, moduleOperations: ports.moduleOperations,

@@ -946,6 +946,9 @@ Dit wil ik instellen</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Geldig tot: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Opgeslagen resultaten</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Acceptatie: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Browseromgeving: {0} / Versie {1} / Chromium {2} / Komt overeen met de Body: {3} / Laatste controle: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Slot {0}: {1} / Clients: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Laatste vastloper: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Ophaalfout: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Actief: {0} / Gepubliceerd: {1}</value></data>

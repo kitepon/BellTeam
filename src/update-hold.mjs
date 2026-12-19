@@ -4,15 +4,24 @@ import { writeAtomic } from './json-file.mjs'
 
 export const UPDATE_HOLD_STOP_WINDOW_MS = 120_000 // installer answer→SIGTERM is ≤ 30 s (container-update-bundled.md)
 const SCHEMA = 'bellteam.update-hold.v1'
+const BROWSER_SCHEMA = 'bellteam.browser-hold.v1'
+export const BROWSER_HOLD_LEASE_MS = 180_000 // Update Center browser-runtime job budget (update-hold.md H7)
 
 export const updateHoldError = () => Object.assign(new Error('BOT_UPDATE_HOLD'), { code: 'BOT_UPDATE_HOLD', status: 503, effect: 'not_started',
   publicMessage: 'BellTeam本体の更新中のため、このメッセージは保留しました。更新後に順番どおり届けます。' })
 
+// H8: a gemini-web seat only; same code and not_started effect, so durable receipts keep the row queued.
+export const browserHoldError = () => Object.assign(new Error('BOT_UPDATE_HOLD'), { code: 'BOT_UPDATE_HOLD', status: 503, effect: 'not_started',
+  publicMessage: 'ブラウザの更新中のため、このメッセージは保留しました。更新後に順番どおり届けます。' })
+
 export class UpdateHold {
   constructor({ path, active = () => [], now = () => Date.now(),
     setTimer = (callback, ms) => { const timer = setTimeout(callback, ms); timer.unref?.(); return timer }, clearTimer = clearTimeout,
-    stopWindow = UPDATE_HOLD_STOP_WINDOW_MS, report = () => {} } = {}) {
-    Object.assign(this, { path, active, now, setTimer, clearTimer, stopWindow, report })
+    stopWindow = UPDATE_HOLD_STOP_WINDOW_MS, report = () => {},
+    browserPath = null, browserTurns = () => [], stopBrowserTurns = async () => {} } = {}) {
+    Object.assign(this, { path, active, now, setTimer, clearTimer, stopWindow, report, browserPath, browserTurns, stopBrowserTurns })
+    this.browser = null // H7: the scoped browser-runtime hold, independent of the body hold
+    this.browserExpiry = null
     this.state = null
     this.quiescing = null
     this.expiry = null
@@ -23,8 +32,55 @@ export class UpdateHold {
 
   assertInput() { if (this.state) throw updateHoldError() }
 
+  assertBrowserInput() { if (this.browser) throw browserHoldError() }
+
+  // H7: the parent's Update Center job runner calls this before the host step. Same jobId answers again; another jobId is refused.
+  async holdBrowser({ jobId, leaseMs = BROWSER_HOLD_LEASE_MS }) {
+    if (typeof jobId !== 'string' || !jobId) throw Object.assign(new Error('BROWSER_HOLD_INVALID'), { code: 'BROWSER_HOLD_INVALID', status: 400 })
+    if (this.browser) {
+      if (this.browser.jobId === jobId) return { result: 'held', interrupted: this.browser.interrupted }
+      throw Object.assign(new Error('BROWSER_HOLD_BUSY'), { code: 'BROWSER_HOLD_BUSY', status: 409, holder: this.browser.jobId })
+    }
+    // H9: running gemini-web turns are not waited for; they are stopped and recorded (the stop ends them as BOT_STOPPED, never a delivery failure).
+    const running = this.browserTurns()
+    this.browser = { schema: BROWSER_SCHEMA, jobId, startedAt: this.now(), leaseUntil: this.now() + leaseMs, interrupted: running }
+    this.clearBrowserExpiry()
+    try {
+      await this.saveBrowser()
+      await this.stopBrowserTurns(running.map(item => item.botId)).catch(error => this.report(error))
+    } catch (error) { await this.releaseBrowser(jobId, 'hold_failed').catch(() => {}); throw error }
+    // bh-lease: a job that hangs past its budget does not keep the seats held.
+    this.browserExpiry = this.setTimer(() => { this.releaseBrowser(jobId, 'expired').catch(error => this.report(error)) }, leaseMs)
+    return { result: 'held', interrupted: running }
+  }
+
+  // H10: only the holder's jobId releases; everything else is a no-op.
+  async releaseBrowser(jobId, reason = 'job_end') {
+    if (!this.browser || (jobId !== null && this.browser.jobId !== jobId)) return { result: 'not_holder' }
+    this.clearBrowserExpiry()
+    this.browser = null
+    if (this.browserPath) await rm(this.browserPath, { force: true }).catch(error => this.report(error))
+    for (const listener of [...this.listeners]) { try { listener({ released: true, scope: 'browser', reason }) } catch (error) { this.report(error) } }
+    return { result: 'released' }
+  }
+
+  async saveBrowser() { if (this.browserPath) await writeAtomic(this.browserPath, this.browser) }
+
+  clearBrowserExpiry() { if (this.browserExpiry) { this.clearTimer(this.browserExpiry); this.browserExpiry = null } }
+
+  // Both holds saved by the replaced box end here (bh-restart / H4).
+  async releaseStartup() { await this.releaseBrowser(null, 'startup'); return this.release('startup') }
+
   // A hold saved by the previous box stays active until afterListenReady releases it.
   async initialize() {
+    if (this.browserPath) {
+      try {
+        const value = JSON.parse(await readFile(this.browserPath, 'utf8'))
+        this.browser = value?.schema === BROWSER_SCHEMA ? value : { schema: BROWSER_SCHEMA, jobId: null, startedAt: this.now(), leaseUntil: null, interrupted: [] }
+      } catch (error) {
+        if (error.code !== 'ENOENT') this.browser = { schema: BROWSER_SCHEMA, jobId: null, startedAt: this.now(), leaseUntil: null, interrupted: [] }
+      }
+    }
     try {
       const value = JSON.parse(await readFile(this.path, 'utf8'))
       this.state = value?.schema === SCHEMA ? value : { schema: SCHEMA, requestId: null, startedAt: this.now(), answeredAt: null, result: null, interrupted: [] }
@@ -90,5 +146,5 @@ export class UpdateHold {
     return () => this.listeners.delete(listener)
   }
 
-  close() { this.clearExpiry(); this.listeners.clear() }
+  close() { this.clearExpiry(); this.clearBrowserExpiry(); this.listeners.clear() }
 }

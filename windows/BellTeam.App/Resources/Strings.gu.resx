@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>માન્યતા: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>સાચવેલાં પરિણામો</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / સ્વીકાર: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>બ્રાઉઝર રનટાઇમ: {0} / સંસ્કરણ {1} / Chromium {2} / Body સાથે મેળ ખાય છે: {3} / છેલ્લી તપાસ: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>સ્લોટ {0}: {1} / ક્લાયન્ટ: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>છેલ્લું અટકવું: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>મેળવવામાં ભૂલ: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>સર્વર: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>ચાલુ: {0} / પ્રકાશિત: {1}</value></data>

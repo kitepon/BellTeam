@@ -278,3 +278,26 @@ test('member deletion: the driver is stopped, the login notice is dropped, and n
   assert.equal(f.transport.seatLaunch(bot.id), null)
   assert.deepEqual(f.aiterm, [])
 })
+
+test('browser-runtime restart hold: a gemini-web delivery is refused as BOT_UPDATE_HOLD not_started before anything is typed, then runs once released', async () => {
+  const { transport, calls } = fixture()
+  let held = true
+  transport.geminiWebSeats.assertBrowserInput = () => { if (held) throw Object.assign(new Error('BOT_UPDATE_HOLD'), { code: 'BOT_UPDATE_HOLD', status: 503, effect: 'not_started' }) }
+  await assert.rejects(transport.notify(bot, 'hello', {}), { code: 'BOT_UPDATE_HOLD', effect: 'not_started' })
+  assert.equal(calls.length, 0)
+  held = false
+  await transport.notify(bot, 'hello', {}); await transport.idle(bot.id)
+  assert.equal(calls.length, 1)
+})
+
+test('BR-N2: interruptMany on a gemini-web seat resolves only after the stopped turn has cleared tails and running, so a drain cannot meet SEAT_TURN_RUNNING', async () => {
+  let release
+  const { transport, calls } = fixture({ run: ({ signal }) => new Promise((resolve, reject) => { release = () => reject(Object.assign(new Error('abort'), { code: 'ABORT_ERR' })); signal.addEventListener('abort', release) }), stop: async () => {} })
+  const first = transport.notify(bot, 'long', {}).catch(error => error)
+  while (!calls.length) await new Promise(resolve => setTimeout(resolve, 5))
+  assert.ok(transport.geminiWebSeats.tails.has(bot.id))
+  await transport.interruptMany([bot])
+  assert.equal(transport.geminiWebSeats.tails.has(bot.id), false)
+  assert.equal(transport.geminiWebSeats.running.has(bot.id), false)
+  await first
+})

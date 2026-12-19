@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>గడువు: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>నిల్వలోని ఫలితం</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / స్వీకరణ: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>బ్రౌజర్ రన్‌టైమ్: {0} / వెర్షన్ {1} / Chromium {2} / Bodyతో సరిపోతుంది: {3} / చివరి తనిఖీ: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>స్లాట్ {0}: {1} / క్లయింట్లు: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>చివరి స్తంభన: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>పొందడంలో లోపం: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>సర్వర్: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>నడుస్తున్న వెర్షన్: {0} / విడుదల: {1}</value></data>

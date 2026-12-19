@@ -946,6 +946,9 @@ Chci to nastavit</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Platí do: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Uložené výsledky operací</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Přijetí: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Prostředí prohlížeče: {0} / Verze {1} / Chromium {2} / Odpovídá Body: {3} / Poslední kontrola: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Slot {0}: {1} / Klienti: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Poslední zaseknutí: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Chyba načítání: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>V provozu: {0} / Vydaná verze: {1}</value></data>

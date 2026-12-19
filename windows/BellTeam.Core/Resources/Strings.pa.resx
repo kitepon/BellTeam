@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>ਅੱਪਡੇਟ ਸ਼ੁਰੂ ਕਰੋ</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>ਸਰਵਰ ਯੋਜਨਾ ਜਾਂਚੋ</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>ਚਲਾਓ</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>ਬ੍ਰਾਊਜ਼ਰ ਨੂੰ ਮੁੜ ਚਾਲੂ ਕਰੋ</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>ਮੁੜ ਚਾਲੂ ਕਰੋ</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>ਵਰਜਨ ਤਸਦੀਕ ਨਹੀਂ ਹੋ ਸਕਿਆ</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>ਪਹਿਲਾਂ ਤੋਂ ਸ਼ਾਮਲ ਵਰਜਨ</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>ਵਰਜਨ {0}</value></data>

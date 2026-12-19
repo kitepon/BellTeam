@@ -946,6 +946,9 @@ Jeg vil sette opp dette</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Utløper: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Lagrede resultater</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Mottak: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Nettlesermiljø: {0} / Versjon {1} / Chromium {2} / Samsvarer med Body: {3} / Siste kontroll: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Plass {0}: {1} / Klienter: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Siste fastlåsing: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Hentefeil: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>I drift: {0} / Utgitt: {1}</value></data>

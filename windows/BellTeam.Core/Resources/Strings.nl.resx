@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Update starten</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Serverplan controleren</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Uitvoeren</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Browser opnieuw starten</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Opnieuw starten</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Versie onbekend</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Vooraf geïnstalleerde versie</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Versie {0}</value></data>

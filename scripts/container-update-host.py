@@ -32,12 +32,12 @@ JOB_RETAIN = 256
 MODULES = {'web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'conversation', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'}
 # Z-b2 fixed runtime targets; same set as runtime_update.COMPONENTS (docs/architecture/modules/runtime/runtime-updates.md).
 RUNTIMES = {'runtime-aiterm-mcp', 'runtime-codex', 'runtime-claude-code', 'runtime-throughline'}
-POINTERS = ['current.json', 'module-current.json', 'runtime-current.json', 'memory-limit-current.json']
+POINTERS = ['current.json', 'module-current.json', 'runtime-current.json', 'memory-limit-current.json', 'companion-current.json']
 MEMORY_LIMIT_MIN_GB = 4
 MEMORY_LIMIT_HOST_SHARE = 0.95
 
 def job_kind(component):
-    return 'container' if component in {'container', 'container-memory'} else 'runtime' if component in RUNTIMES else 'module'
+    return 'companion' if component == 'browser-runtime' else 'container' if component in {'container', 'container-memory'} else 'runtime' if component in RUNTIMES else 'module'
 
 class Failure(Exception):
     def __init__(self, code, status=503, outcome='not_accepted', *, path=None, reason=None):
@@ -481,7 +481,7 @@ class HostUpdater:
 
     def planned_target(self, plan):
         target = plan['target']
-        if target['componentId'] == 'container-memory':
+        if target['componentId'] in {'container-memory', 'browser-runtime'}:
             return target
         return (self.target(plan['catalogSha256'], target['versionId']) if target['componentId'] == 'container'
                 else self.module_target(plan['catalogSha256'], target['componentId'], target['versionId']))
@@ -692,7 +692,7 @@ class HostUpdater:
                 if value['phase'] == 'failed':
                     code = value['error'] or 'HOST_UPDATE_EXECUTION_FAILED'
                     self.set_job(identifier, 'failed', {'code': code, 'message': code})
-                elif job_kind(plan['target']['componentId']) in {'container', 'runtime'}:
+                elif job_kind(plan['target']['componentId']) in {'container', 'runtime', 'companion'}:
                     # Runtime selection is committed and read back by install(); there is no parent activation step.
                     self.set_job(identifier, 'ready')
 
@@ -831,6 +831,62 @@ class HostUpdater:
                     self.set_job(identifier, 'failed', {'code': code, 'message': code})
         return self.get(identifier)
 
+    def restart_companion(self, params):
+        """Closed operation: replace only the compose service bellteam-browser (profiles volume kept); no Body swap, no free argument."""
+        check(exact(params, 'requestId') or exact(params, 'requestId,idempotencyKey'))
+        identifier = request_id(params['requestId'])
+        key = params.get('idempotencyKey', identifier)
+        check(type(key) is str and re.fullmatch(r'[\x20-\x7e]{1,128}', key))
+        with locked(self.state / 'ledger.lock', wait=True):
+            for path in (self.state / 'jobs').glob('*.json'):
+                job = self.read_job(path.stem)
+                if job['idempotencyKey'] == key or job['jobId'] == identifier:
+                    check(job['idempotencyKey'] == key, 'HOST_UPDATE_REQUEST_CONFLICT', 409)
+                    existing = self.read_operation(job['jobId'])
+                    check(existing['target'].get('componentId') == 'browser-runtime', 'HOST_UPDATE_REQUEST_CONFLICT', 409)
+                    return self.view(existing)
+            directory = self.state / 'operations' / identifier
+            check(not directory.exists(), 'HOST_UPDATE_REQUEST_CONFLICT', 409)
+            for name in POINTERS:
+                path = self.state / name
+                active = read_json(path, self.uid) if path.exists() else {'current': None}
+                if active['current']:
+                    check(not self.operation_pending(active['current']), 'HOST_UPDATE_IN_PROGRESS', 409)
+            normal = read_json(self.prefix / 'installation/normal.json', self.uid, CATALOG_LIMIT)
+            check(SIDECAR_SERVICE in normal.get('services', {}), 'UPDATE_COMPONENT_NOT_INSTALLED', 409)
+            current = self.inspect()
+            target = {'componentId': 'browser-runtime', 'versionId': current['imageId'], 'sourceCommit': current['sourceCommit']}
+            plan = {'schema': 'bellteam.host-update.plan.v1', 'planId': identifier, 'catalogSha256': '0' * 64, 'target': target, 'expected': current,
+                    'expiresAt': dt.datetime.fromtimestamp(time.time() + 300, dt.timezone.utc).isoformat(), 'impact': {'containerRestart': False}}
+            atomic(self.state / 'plans' / (identifier + '.json'), plan)
+            directory.mkdir(mode=0o700)
+            value = {'schema': 'bellteam.host-update.operation.v1', 'requestId': identifier, 'planId': identifier, 'target': target, 'admission': 'accepted',
+                     'phase': 'preparing', 'execution': 'pending', 'verification': 'pending', 'cleanup': 'not_needed', 'rollback': 'not_needed',
+                     'observed': None, 'error': None, 'worker': None, 'updatedAt': stamp()}
+            atomic(directory / 'operation.json', value)
+            descriptor = os.open(directory.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try: os.fsync(descriptor)
+            finally: os.close(descriptor)
+            at = str(time.time_ns())
+            atomic(self.state / 'jobs' / (identifier + '.json'), {'schema': 'bellteam.update-job.v1', 'jobId': identifier, 'idempotencyKey': key, 'kind': 'companion',
+                   'target': {'catalogSha256': '0' * 64, 'moduleId': 'browser-runtime', 'versionId': current['imageId']},
+                   'state': 'queued', 'reason': None, 'transitions': [{'state': 'queued', 'atNs': at}], 'updatedAtNs': at})
+            pointer_path = self.state / 'companion-current.json'
+            pointer = read_json(pointer_path, self.uid) if pointer_path.exists() else {'current': None, 'previous': None}
+            atomic(pointer_path, {'current': identifier, 'previous': pointer['current']})
+            self.prune_jobs()
+        try:
+            self.launcher(identifier)
+        except Exception:
+            with locked(self.state / 'ledger.lock', wait=True):
+                value = self.read_operation(identifier)
+                if value['worker'] is None and self.read_job(identifier)['state'] == 'queued':
+                    code = 'HOST_UPDATE_HANDOFF_FAILED'
+                    value.update(phase='failed', execution='failed', verification='failed', error=code, updatedAt=stamp())
+                    atomic(directory / 'operation.json', value)
+                    self.set_job(identifier, 'failed', {'code': code, 'message': code})
+        return self.get(identifier)
+
     def dispatch(self, frame):
         check(exact(frame, 'operation,params') and type(frame['params']) is dict)
         action, params = frame['operation'], frame['params']
@@ -840,6 +896,8 @@ class HostUpdater:
             check(params == {}); return self.memory_info()
         if action == 'applyMemoryLimit':
             return self.apply_memory_limit(params)
+        if action == 'restartCompanion':
+            return self.restart_companion(params)
         if action == 'catalog':
             check(exact(params, 'componentId') and type(params['componentId']) is str
                   and params['componentId'] in MODULES | RUNTIMES | {'container'})
@@ -873,6 +931,8 @@ class HostUpdater:
         check(plan['target']['componentId'] not in RUNTIMES, 'HOST_RUNTIME_UPDATE_UNSUPPORTED')
         if plan['target']['componentId'] == 'container-memory':
             return execute_memory_limit(self, plan, directory)
+        if plan['target']['componentId'] == 'browser-runtime':
+            return execute_companion_restart(self, plan, directory)
         return (execute_installer(self, plan, directory) if plan['target']['componentId'] == 'container'
                 else execute_module_installer(self, plan, directory))
 
@@ -1149,6 +1209,14 @@ def sidecar_pin(updater, ref):
     return pin
 
 
+def pin_sidecar_digest(service, image):
+    """The image cannot know its own digest: the service carries it so the sidecar status can report the installed build (Ink i2)."""
+    value, name = service.get('environment'), 'BELLTEAM_BROWSER_IMAGE_DIGEST'
+    digest = image.split('@', 1)[1]
+    if isinstance(value, list): service['environment'] = [item for item in value if not str(item).startswith(name + '=')] + [name + '=' + digest]
+    else: service['environment'] = {**(value or {}), name: digest}
+
+
 def apply_sidecar(updater, ref, normal):
     """Move the installed sidecar service with the Body swap; fails before any change (no half Body/sidecar pair)."""
     service = normal['services'].get(SIDECAR_SERVICE)
@@ -1158,6 +1226,7 @@ def apply_sidecar(updater, ref, normal):
     try: updater.command([updater.config['docker'], 'pull', pin['image']], timeout=900)
     except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
     service['image'], service['mem_limit'], service['shm_size'] = pin['image'], pin['mem_limit'], pin['shm_size']
+    pin_sidecar_digest(service, pin['image'])
 
 
 def execute_installer(updater, plan, directory):
@@ -1348,6 +1417,49 @@ def apply_compose_memory_limits(service, limit_gb, expected_bytes):
     new_swap = expected_bytes + swap_delta
     gib = 1024 ** 3
     service['memswap_limit'] = f'{new_swap // gib}g' if new_swap % gib == 0 else str(new_swap)
+
+def execute_companion_restart(updater, plan, directory):
+    """Force-recreate only bellteam-browser at the running Body's pin (pulled by digest when the installed service differs); profiles volume kept.
+    Verified by compose --wait (the sidecar healthcheck) plus the container's image equal to the pin. Failure leaves the previous container if the pull fails."""
+    config = updater.config
+    install_root = Path(config['installRoot'])
+    trusted(install_root, updater.uid, directory=True)
+    normal = read_json(updater.prefix / 'installation/normal.json', updater.uid, CATALOG_LIMIT)
+    check(normal.get('name') == config['projectName'] and type(normal.get('services')) is dict and SIDECAR_SERVICE in normal['services'], 'UPDATE_COMPONENT_NOT_INSTALLED')
+    updater.progress(directory, 'verifying')
+    check(updater.inspect_current() == plan['expected'], 'HOST_UPDATE_CURRENT_CHANGED')
+    pin = sidecar_pin(updater, plan['expected']['imageId'])
+    check(pin is not None, 'HOST_UPDATE_SIDECAR_UNAVAILABLE')
+    docker = config['docker']
+    updater.progress(directory, 'downloading')
+    service = normal['services'][SIDECAR_SERVICE]
+    if service.get('image') != pin['image']:
+        try: updater.command([docker, 'pull', pin['image']], timeout=900)
+        except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
+    service['image'], service['mem_limit'], service['shm_size'] = pin['image'], pin['mem_limit'], pin['shm_size']
+    pin_sidecar_digest(service, pin['image'])
+    inputs = updater.prefix / 'installation/operations' / plan['planId']
+    inputs.mkdir(mode=0o700, parents=True, exist_ok=True)
+    normal_file = inputs / 'input-normal.json'; atomic(normal_file, normal, CATALOG_LIMIT)
+    env = {**updater.env, 'COMPOSE_FILE': str(normal_file), 'COMPOSE_PROJECT_NAME': config['projectName'], 'COMPOSE_DISABLE_ENV_FILE': 'true',
+           'BELLTEAM_INSTALL_DIR': str(install_root), 'BELLTEAM_SERVER_IMAGE': plan['expected']['imageId']}
+    updater.progress(directory, 'swapping')
+    # The updater's own command() has no env hook, so run compose directly with the closed argument list.
+    with (directory / 'installer.log').open('wb') as log:
+        result = subprocess.run([docker, 'compose', '--project-directory', str(install_root), 'up', '-d', '--force-recreate', '--no-deps', '--pull', 'never',
+                                 '--wait', '--wait-timeout', '120', SIDECAR_SERVICE], cwd=install_root, env=env, stdin=subprocess.DEVNULL,
+                                stdout=log, stderr=subprocess.STDOUT, timeout=180, close_fds=True)
+    check(result.returncode == 0, 'HOST_UPDATE_SIDECAR_RECREATE_FAILED')
+    ids = updater.command([docker, 'ps', '--no-trunc', '--filter', 'label=com.docker.compose.project=' + config['projectName'],
+                           '--filter', 'label=com.docker.compose.service=' + SIDECAR_SERVICE, '--format', '{{.ID}}']).decode().split()
+    check(len(ids) == 1, 'HOST_UPDATE_SIDECAR_RECREATE_FAILED')
+    image = updater.command([docker, 'inspect', '--format', '{{.Config.Image}} {{.State.Health.Status}}', ids[0]]).decode().split()
+    ok = image == [pin['image'], 'healthy']
+    # Persist the converged service only after it is proven, so sidecar_converged() reads true afterwards.
+    if ok: atomic(updater.prefix / 'installation/normal.json', normal, CATALOG_LIMIT)
+    return {'execution': 'succeeded' if ok else 'failed', 'verification': 'succeeded' if ok else 'failed', 'observed': None, 'cleanup': 'not_needed',
+            'rollback': 'not_needed', 'error': None if ok else 'HOST_UPDATE_SIDECAR_VERIFY_FAILED'}
+
 
 def execute_memory_limit(updater, plan, directory):
     """Apply a new mem_limit to the running bellteam container via install.sh --no-pull, rolling back on health/limit failure."""

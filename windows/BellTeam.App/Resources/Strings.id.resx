@@ -946,6 +946,9 @@ Mau siapkan ini</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Berlaku hingga: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Hasil operasi tersimpan</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Penerimaan: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Lingkungan peramban: {0} / Versi {1} / Chromium {2} / Sesuai dengan Body: {3} / Pemeriksaan terakhir: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Slot {0}: {1} / Klien: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Hang terakhir: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Gagal memuat: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Aktif: {0} / Rilis: {1}</value></data>

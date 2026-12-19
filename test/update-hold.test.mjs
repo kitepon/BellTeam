@@ -94,3 +94,42 @@ test('input is refused before typing: facade guard and the transport check gate,
     && error.executionError?.code === 'EXECUTION_STALE_GENERATION' && error.executionError.effect === 'not_started')
   assert.equal(native.includes('pty_send'), false)
 })
+
+test('browser hold (H7-H10): scoped refusal, idempotent job id, busy for another job, stops running gemini-web turns, release by the holder only, lease self-exit', async t => {
+  const stopped = []
+  const f = await fixture(t, { browserPath: join(await mkdtemp(join(tmpdir(), 'browser-hold-')), 'execution-browser-hold.json'),
+    browserTurns: () => [{ botId: 'bot-gw', deliveryId: 'd1', startedAt: 'T' }], stopBrowserTurns: async ids => { stopped.push(ids) } })
+  const answer = await f.hold.holdBrowser({ jobId: 'job-1' })
+  assert.deepEqual(answer, { result: 'held', interrupted: [{ botId: 'bot-gw', deliveryId: 'd1', startedAt: 'T' }] })
+  assert.deepEqual(stopped, [['bot-gw']])
+  assert.equal(f.timer.ms, 180_000)
+  assert.equal(JSON.parse(await readFile(f.hold.browserPath, 'utf8')).jobId, 'job-1')
+  // Only gemini-web seats are refused, and the body hold is not set.
+  assert.throws(() => f.hold.assertBrowserInput(), { code: 'BOT_UPDATE_HOLD', effect: 'not_started', status: 503 })
+  f.hold.assertInput(); assert.equal(f.hold.held, false)
+  assert.deepEqual(await f.hold.holdBrowser({ jobId: 'job-1' }), answer); assert.equal(stopped.length, 1)
+  await assert.rejects(f.hold.holdBrowser({ jobId: 'job-2' }), { code: 'BROWSER_HOLD_BUSY', status: 409, holder: 'job-1' })
+  assert.deepEqual(await f.hold.releaseBrowser('job-2'), { result: 'not_holder' })
+  assert.throws(() => f.hold.assertBrowserInput(), { code: 'BOT_UPDATE_HOLD' })
+  assert.deepEqual(await f.hold.releaseBrowser('job-1'), { result: 'released' })
+  f.hold.assertBrowserInput()
+  await assert.rejects(readFile(f.hold.browserPath), { code: 'ENOENT' })
+  assert.deepEqual(f.released, [{ released: true, scope: 'browser', reason: 'job_end' }])
+  assert.deepEqual(await f.hold.releaseBrowser('job-1'), { result: 'not_holder' })
+  // bh-lease: a hung job does not keep seats held.
+  await f.hold.holdBrowser({ jobId: 'job-3' })
+  f.timer.callback()
+  while (f.released.length < 2) await new Promise(resolve => setTimeout(resolve, 5))
+  f.hold.assertBrowserInput()
+  assert.equal(f.released[1].reason, 'expired')
+})
+
+test('browser hold saved by the replaced box holds until releaseStartup, which also releases the body hold', async t => {
+  const f = await fixture(t, { browserPath: join(await mkdtemp(join(tmpdir(), 'browser-hold-')), 'execution-browser-hold.json') })
+  await writeFile(f.hold.browserPath, JSON.stringify({ schema: 'bellteam.browser-hold.v1', jobId: 'old', leaseUntil: 1, interrupted: [] }))
+  await f.hold.initialize()
+  assert.throws(() => f.hold.assertBrowserInput(), { code: 'BOT_UPDATE_HOLD' })
+  assert.equal(await f.hold.releaseStartup(), false)
+  f.hold.assertBrowserInput()
+  assert.deepEqual(f.released, [{ released: true, scope: 'browser', reason: 'startup' }])
+})

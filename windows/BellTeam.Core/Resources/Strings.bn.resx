@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>আপডেট শুরু করুন</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>সার্ভারের পরিকল্পনা যাচাই</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>চালান</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>ব্রাউজার রিস্টার্ট করুন</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>রিস্টার্ট</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>সংস্করণ যাচাই করা যায়নি</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>অন্তর্নির্মিত সংস্করণ</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>সংস্করণ {0}</value></data>

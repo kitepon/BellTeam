@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Mulai pembaruan</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Tinjau rencana server</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Jalankan</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Mulai ulang browser</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Mulai ulang</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Versi tak dapat dipastikan</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Versi bawaan awal</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Versi {0}</value></data>

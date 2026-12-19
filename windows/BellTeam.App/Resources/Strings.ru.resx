@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Действует до: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Сохранённый результат операции</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Приём: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Среда браузера: {0} / Версия {1} / Chromium {2} / Совпадает с Body: {3} / Последняя проверка: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Слот {0}: {1} / Клиенты: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Последний сбой: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Ошибка получения данных: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Сервер: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>В работе: {0} / Выпуск: {1}</value></data>

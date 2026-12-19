@@ -946,6 +946,9 @@ Vreau să configurez asta</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Expiră la: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Rezultate păstrate</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Acceptare: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Mediul browserului: {0} / Versiune {1} / Chromium {2} / Corespunde cu Body: {3} / Ultima verificare: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Slot {0}: {1} / Clienți: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Ultima blocare: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Eroare la citire: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Activă: {0} / Publicată: {1}</value></data>

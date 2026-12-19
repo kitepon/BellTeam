@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Start oppdatering</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Kontroller serverplanen</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Kjør</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Start nettleseren på nytt</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Start på nytt</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Kan ikke kontrollere versjonen</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Opprinnelig versjon</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Versjon {0}</value></data>

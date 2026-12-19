@@ -352,7 +352,7 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         install,old,pulled,directory=self.sidecar_case(pin)
         self.assertEqual(module.execute_installer(self.updater,self.plan(),directory)['verification'],'succeeded')
         service=module.read_json(self.prefix/'installation/normal.json',os.getuid())['services']['bellteam-browser']
-        self.assertEqual(service,{'image':pin['image'],'mem_limit':'16g','shm_size':'4gb'});self.assertIn(pin['image'],pulled)
+        self.assertEqual(service,{'image':pin['image'],'mem_limit':'16g','shm_size':'4gb','environment':{'BELLTEAM_BROWSER_IMAGE_DIGEST':pin['image'].split('@')[1]}});self.assertIn(pin['image'],pulled)
         # the previous generation keeps the old sidecar for the recovery run
         previous=module.read_json(next(install.glob('.bellteam-compose.*'))/'previous-normal.json',os.getuid())['services']['bellteam-browser']
         self.assertEqual(previous,old)

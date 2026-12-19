@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Starta uppdateringen</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Granska serverns plan</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Kör</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Starta om webbläsaren</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Starta om</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Versionen kan inte verifieras</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Förinstallerad version</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Version {0}</value></data>

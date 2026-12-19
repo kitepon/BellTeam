@@ -47,7 +47,7 @@
         },
         {
           "name": "同じsourceからイメージを作る",
-          "run": "docker build --file distribution/browser-sidecar/Dockerfile --label \"org.opencontainers.image.revision=$GITHUB_SHA\" --tag \"$IMAGE:$GITHUB_SHA-${{ matrix.arch }}\" ."
+          "run": "docker build --file distribution/browser-sidecar/Dockerfile --build-arg BUILD_VERSION=$GITHUB_SHA --label \"org.opencontainers.image.revision=$GITHUB_SHA\" --tag \"$IMAGE:$GITHUB_SHA-${{ matrix.arch }}\" ."
         },
         {
           "name": "出口の規則が入り、規則なしでは起動しない（NET_ADMINなし）ことを確かめる",

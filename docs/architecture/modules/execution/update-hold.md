@@ -38,16 +38,16 @@ DFD: installer → body-quiesce socket → `lifecycle.quiesce` → hold file →
 
 Limits: an active delivery is a queue item of the selected engine (`transport.queueItems`). A CLI turn that the CLI started by itself, with no delivery, is not counted as running.
 
-## Browser-runtime restart hold (H7-H10; design 2026-12-19, not implemented)
+## Browser-runtime restart hold (H7-H10; implemented in branch kilo/browser-hold-impl, 2026-12-19)
 
 Source: [browser README "Managed browser runtime"](../browser/README.md) (Ink, branch `ink/browser-managed-r2` dbeced8f), BR-04: while a `browser-runtime` Update Center job drains, a turn must not fail as `BOT_DELIVERY_FAILED`. The Body stays alive through this job (only the Chromium container is recreated), so the hold of H1-H6 cannot be reused as is: its exit is the box replacement (H3 lease from `answeredAt`) and it refuses every seat. This section adds a second, scoped hold. The Body-swap hold is unchanged.
 
 | ID | Function: input → output | Code (to build) |
 | --- | --- | --- |
 | H7 | `holdBrowser {jobId, leaseMs}` (parent, only from the Update Center `restart` job, before the host step) → saves `<state>/execution-browser-hold.json` `{schema:"bellteam.browser-hold.v1", jobId, startedAt, leaseUntil}` and answers at once; same `jobId` returns the saved answer. The parent passes `leaseMs` = the job budget, 180 s | `UpdateHold.holdBrowser` |
-| H8 | While the browser hold exists, a delivery to a seat whose harness is `gemini-web` is refused at the same gate as H2 (`ports.access.assertInput`) with `BOT_UPDATE_HOLD` (503, `effect: not_started`). The refusal takes the existing `not_started` path (`GeminiWebSeats.turn` refuses before it touches `inputMayHaveStarted`), so the durable row stays `queued`: no failed row, no filing. Every other harness is not gated by this hold | `UpdateHold.assertInput`; `GeminiWebSeats.turn` |
-| H9 | A `gemini-web` turn already running at H7 is not waited for (Owner rule, H1): the seat's `port.stop` is called, the delivery is saved as an interrupted marker and ends accepted/unknown (input may already be typed), never `BOT_DELIVERY_FAILED`, never filed. The Bot's next delivery after release starts a fresh turn | `UpdateHold.holdBrowser`; `GeminiWebSeats.stop` |
-| H10 | Release: the hold file is removed (in-process hold cleared first) and `hold.watch` fires `{released:true}` once, which makes `emitQueue` drain the queued rows in saved order | `UpdateHold.releaseBrowser` |
+| H8 | While the browser hold exists, a delivery to a seat whose harness is `gemini-web` is refused with `BOT_UPDATE_HOLD`, by its own port key `ports.access.assertBrowserInput` (`assertInput` takes no seat, so it cannot be scoped). The parent passes the key only to an engine that exports `EXECUTION_BROWSER_HOLD_GATE` (loader flag `supportsBrowserHold`, Molly's `execution-loader.mjs`; an older engine rejects an unknown key and is simply not gated). `GeminiWebSeats.turn` calls it first, before the busy refusal, so a delivery arriving while a stopped turn unwinds gets `BOT_UPDATE_HOLD`, never `SEAT_TURN_RUNNING` (BR-N2) (503, `effect: not_started`). The refusal takes the existing `not_started` path (`GeminiWebSeats.turn` refuses before it touches `inputMayHaveStarted`), so the durable row stays `queued`: no failed row, no filing. Every other harness is not gated by this hold | `UpdateHold.assertInput`; `GeminiWebSeats.turn` |
+| H9 | A `gemini-web` turn already running at H7 is not waited for (Owner rule, H1): the hold is saved first, then `transport.interruptMany` stops the seat (`port.stop`) and waits, bounded to 5 s, until `GeminiWebSeats.unwound(botId)` says the turn's `finally` has cleared `tails` and `running` (BR-N2). The stopped delivery ends with the existing stop outcome `BOT_STOPPED` (status `stopped`: not retried, not `BOT_DELIVERY_FAILED`, not filed); the hold file records it as interrupted. The Bot's next delivery after release starts a fresh turn | `UpdateHold.holdBrowser`; `AitermTransport.interruptMany`; `GeminiWebSeats.stop/unwound` |
+| H10 | Release: the in-process hold is cleared first, the hold file removed, and `hold.watch` fires `{released:true, scope:'browser'}` last, once (so queued rows drain only after input is admitted again), which makes `emitQueue` drain the queued rows in saved order | `UpdateHold.releaseBrowser` |
 
 Scope. Only `gemini-web` seats are held: they are the only seats whose turn needs the browser to run. The `builtin` browser tool is a tool call inside a turn of another harness, not a turn: its refusal is the browser module's `BROWSER_RUNTIME_UPDATING` (503, no side effect, step 2 of the browser README), and execution neither gates nor requeues it. If Ink wants Aiterm seats held for a browser job, say so: that is the broad hold of H1 and stops every Bot.
 
@@ -58,7 +58,7 @@ flowchart LR
   UC[Update Center restart job, parent] -->|holdBrowser jobId, 180 s| BH[UpdateHold: browser hold file]
   BH -->|assertInput: gemini-web seat| Ref[BOT_UPDATE_HOLD, not_started]
   Ref --> Q[durable row stays queued]
-  BH -->|running gemini-web turn| Stop[port.stop, interrupted marker, accepted/unknown]
+  BH -->|running gemini-web turn| Stop[interruptMany, wait unwound, BOT_STOPPED, interrupted marker]
   UC -->|job ready or failed| Rel[releaseBrowser jobId]
   Lease[leaseUntil reached] --> Rel
   Boot[Body start finds the file] --> Rel

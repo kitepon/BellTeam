@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Spustiť aktualizáciu</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Skontrolovať plán servera</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Vykonať</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Reštartovať prehliadač</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Reštartovať</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Verziu nemožno zistiť</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Pôvodne nainštalovaná verzia</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Verzia {0}</value></data>

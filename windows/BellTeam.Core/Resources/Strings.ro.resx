@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Începe actualizarea</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Verifică planul serverului</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Execută</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Repornește browserul</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Repornește</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Versiune necunoscută</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Versiune inclusă</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Versiunea {0}</value></data>

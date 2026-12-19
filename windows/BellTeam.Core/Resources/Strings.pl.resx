@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Rozpocznij aktualizację</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Sprawdź plan serwera</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Wykonaj</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Uruchom ponownie przeglądarkę</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Uruchom ponownie</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Nie można ustalić wersji</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Wersja wbudowana</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Wersja {0}</value></data>

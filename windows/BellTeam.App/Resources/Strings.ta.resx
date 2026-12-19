@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>காலாவதி: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>சேமித்த செயல் முடிவுகள்</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / ஏற்பு: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>உலாவி இயக்கச்சூழல்: {0} / பதிப்பு {1} / Chromium {2} / Body உடன் பொருந்துகிறது: {3} / கடைசிச் சோதனை: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>ஸ்லாட் {0}: {1} / கிளையன்ட்கள்: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>கடைசி முடக்கம்: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>பெறுவதில் பிழை: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>சேவையகம்: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>இயக்கத்தில்: {0} / வெளியீடு: {1}</value></data>
