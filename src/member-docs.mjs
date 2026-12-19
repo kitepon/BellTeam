@@ -7,7 +7,6 @@ import { join } from 'node:path'
 
 export const EVIDENCE_TEXT_DEFAULT = 64 * 1024
 export const EVIDENCE_TEXT_MAX = 256 * 1024
-export const EVIDENCE_IMAGE_MAX = 10 * 1024 * 1024
 export const EVIDENCE_HASH_MAX = 64 * 1024 * 1024
 const LIST_MAX = 2000
 const SUMS_MAX_LINES = 5000
@@ -148,7 +147,7 @@ export async function readEvidenceImage(project, path) {
   const segments = evidenceSegments(path)
   const mimeType = IMAGE_MIME.get(segments.at(-1).split('.').pop().toLowerCase())
   if (!mimeType) throw refuse('EVIDENCE_NOT_IMAGE', 'png, jpeg or webp')
-  const { fd, info } = await openRegular(project, segments, EVIDENCE_IMAGE_MAX)
+  const { fd, info } = await openRegular(project, segments, Number.MAX_SAFE_INTEGER)
   try {
     const buffer = await fd.readFile()
     const size = dimensions(buffer, mimeType)

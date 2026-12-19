@@ -63,5 +63,11 @@ test('read_evidence_image returns an image block plus natural size and bytes', a
     assert.equal(out[MCP_IMAGE].mimeType, 'image/png')
     assert.equal(Buffer.from(out[MCP_IMAGE].data, 'base64').length, 33)
     await assert.rejects(f.run('read_evidence_image', { botId: 'b', path: 'note.txt' }), { code: 'EVIDENCE_NOT_IMAGE' })
+    // No size cap: a 15 MiB PNG comes back whole.
+    const big = Buffer.concat([png(7000, 5000), Buffer.alloc(15 * 1024 * 1024)])
+    await writeFile(join(f.root, 'b/docs/evidence/big.png'), big)
+    const huge = await f.run('read_evidence_image', { botId: 'b', path: 'big.png' })
+    assert.equal(huge.bytes, big.length)
+    assert.equal(Buffer.from(huge[MCP_IMAGE].data, 'base64').length, big.length)
   } finally { await rm(f.root, { recursive: true, force: true }) }
 })
