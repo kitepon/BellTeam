@@ -25,7 +25,9 @@ flowchart LR
   Sub -->|"bot.harness === gemini-web"| GWS[GeminiWebSeats.submit]
   GWS --> Gate{ready(botId)}
   Gate -->|login_required| Wait[BOT_AWAITING_USER reason GEMINI_WEB_LOGIN, not_started, notice on seatLaunch]
-  Gate -->|ready| Run[port.run: one whole turn]
+  Gate -->|ready| Busy{turn of this Bot in flight?}
+  Busy -->|yes| Refuse[BOT_AWAITING_USER reason SEAT_TURN_RUNNING, 409, not_started: the receipt stays queued, no failed row, no filing; the turn's end emitQueue re-delivers one by one]
+  Busy -->|no| Run[port.run: one whole turn]
   Run -->|emit text, tool_use, tool_result| Proj[envelope to seatStream.ingest]
   Run -->|answer text| Cb[onStatus running -> onAnswer -> delivered, onTurnEnd]
   Run -->|"GEMINI_WEB_AUTH_REQUIRED before the first event (the port's sent event)"| Wait
@@ -37,13 +39,13 @@ flowchart LR
 
 ## Working state (the member-list dot and the 相関図 glow)
 
-A gemini-web seat has no Aiterm observation, so `workState` never says `working` for it. `GeminiWebSeats.running` (botIds whose `port.run` is in flight; turns of one Bot are serialised, so a Set is enough) is the one fact: `AitermTransport.runningState(botId)` answers `working` while it holds the Bot (the one running judgment of [current-work.md](current-work.md), unchanged for every other harness), and `currentWork(bot).state` follows it. Set when the turn's `port.run` starts, removed in `finally` (done, failed, login wait or stop), and each change calls `onWork(botId)` = `activity.emit({ bot: { id } })`, the same notification the Aiterm seats use. A turn waiting in the queue behind another, or refused at the login gate, is not running.
+A gemini-web seat has no Aiterm observation, so `workState` never says `working` for it. `GeminiWebSeats.running` (botIds whose `port.run` is in flight; a later delivery is refused while one runs, so a Set is enough) is the one fact: `AitermTransport.runningState(botId)` answers `working` while it holds the Bot (the one running judgment of [current-work.md](current-work.md), unchanged for every other harness), and `currentWork(bot).state` follows it. Set when the turn's `port.run` starts, removed in `finally` (done, failed, login wait or stop), and each change calls `onWork(botId)` = `activity.emit({ bot: { id } })`, the same notification the Aiterm seats use. A delivery refused because a turn runs (`SEAT_TURN_RUNNING`), or refused at the login gate, is not running. Refusing instead of waiting keeps the durable row `queued` (only `queued` rows are redelivered after a Body restart; a row held `dispatching` behind a long turn was orphaned by a swap).
 
 ## State (owner: execution, memory only)
 
 | State | Where | Exit |
 | --- | --- | --- |
-| `running` per botId (one turn at a time; a later turn waits for the earlier one) | `GeminiWebSeats.turns` | The turn's end, failure or stop |
+| `tails` per botId (one turn at a time; a delivery arriving meanwhile is refused, not waited for) | `GeminiWebSeats.tails` | The turn's end, failure or stop; if a delivery was refused meanwhile, `emitQueue` then drains the queue |
 | `loginWaits` botId -> {action, at} | `GeminiWebSeats.waits` | `watch` ready for that bot, or a later `ready` answer of `ready` |
 | stream counter per botId | `GeminiWebSeats.streams` | The body restarts (counter restarts; `seatStream.ingest` answers `resync` and execution adopts the returned cursor) |
 

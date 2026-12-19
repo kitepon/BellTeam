@@ -117,6 +117,25 @@ test('events become Claude stream-json shaped seatStream envelopes with a counti
   assert.equal(ingested[0].session, 'gemini-web:bot-gw')
 })
 
+test('a busy seat refuses a second delivery at once (queued, not dispatching); 12 behind a running turn are delivered one by one, none lost', async () => {
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  const f = fixture({ run: async ({ text }) => { if (text === 'm0') await gate; return { text: 'ok' } } })
+  const statuses = []
+  const first = f.transport.notify(bot, 'm0', { onStatus: s => statuses.push(s) })
+  while (!f.calls.length) await new Promise(resolve => setImmediate(resolve))
+  const pending = Array.from({ length: 11 }, (_, n) => 'm' + (n + 1))
+  for (const text of pending) {
+    await assert.rejects(f.transport.notify(bot, text, { onStatus: s => statuses.push(s) }), { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: 'SEAT_TURN_RUNNING' })
+  }
+  assert.ok(!statuses.includes('delivered'), 'a refused delivery is not reported delivered (the receipt keeps it queued, as for the login wait)')
+  assert.deepEqual(f.queued, [])
+  release(); await first; await f.transport.idle(bot.id)
+  assert.deepEqual(f.queued, [bot.id], 'the turn end re-drains the queue')
+  for (const text of pending) await f.transport.notify(bot, text, {})
+  assert.deepEqual(f.calls.map(c => c.text), ['m0', ...pending])
+})
+
 test('login required: BOT_AWAITING_USER not_started with a notice, nothing run; watch ready clears it and drains the queue', async () => {
   const f = fixture({ ready: { state: 'login_required', notice: 'ログインしてください' } })
   await assert.rejects(f.transport.notify(bot, 'hello', {}), { code: 'BOT_AWAITING_USER', effect: 'not_started', awaitingReason: 'GEMINI_WEB_LOGIN' })

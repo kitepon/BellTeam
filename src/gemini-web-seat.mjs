@@ -17,7 +17,8 @@ export class GeminiWebSeats {
     Object.assign(this, { port, seatStream, emitQueue, emitChange, imageFiles, removeImages, jobsOf, onWork, now })
     this.running = new Set() // botIds whose port.run is in flight: the one fact AitermTransport.runningState reads (this seat has no Aiterm observation)
     this.waits = new Map() // botId -> {code, action, terminalId: null, at}: the Owner has not logged in to Gemini yet
-    this.tails = new Map() // botId -> promise of the last queued turn (one turn at a time per Bot)
+    this.tails = new Set() // botIds with a turn in flight (one turn at a time per Bot)
+    this.refused = new Set() // botIds that turned a delivery away while busy: the turn's end re-drains the queue
     this.streams = new Map() // botId -> {launch, n, cursor, tail}
     this.unwatch = port?.watch?.(change => this.changed(change)) ?? null
   }
@@ -57,14 +58,14 @@ export class GeminiWebSeats {
   async turn(job, message, { check, images = [], files = [], onStatus, onAnswer, onTurnEnd, transcript, accepted }) {
     const bot = job.bot
     if (!this.port) throw unavailable('Gemini Webの席はこの本体では使えません')
-    const previous = this.tails.get(bot.id) ?? Promise.resolve()
-    let release
-    const mine = new Promise(resolve => { release = resolve })
-    const tail = previous.then(() => mine)
-    this.tails.set(bot.id, tail)
+    // A busy seat refuses at once like an Aiterm seat with a running turn: the durable row stays queued (waiting here would hold it dispatching, orphaned by a Body swap).
+    if (this.tails.has(bot.id)) {
+      this.refused.add(bot.id)
+      throw Object.assign(new Error('この席は前のターンを実行中です。終わってから届けます'), { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: 'SEAT_TURN_RUNNING' })
+    }
+    this.tails.add(bot.id)
     let temporary = []
     try {
-      await previous
       check()
       this.gate(bot)
       // Images with bytes go to the port in memory: a 0600 /tmp file of this uid is unreadable to the port's uid (EACCES). Only path-only images and non-image files use temporary files.
@@ -101,8 +102,8 @@ export class GeminiWebSeats {
       return transcript ? text : { delivery: 'delivered' }
     } finally {
       await this.removeImages(temporary).catch(() => {})
-      release()
-      if (this.tails.get(bot.id) === tail) this.tails.delete(bot.id)
+      this.tails.delete(bot.id)
+      if (this.refused.delete(bot.id)) this.emitQueue({ bot: { id: bot.id } })
     }
   }
 
