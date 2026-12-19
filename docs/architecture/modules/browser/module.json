@@ -94,6 +94,7 @@
     "test/fixtures/browser/replay-dom.mjs",
     "test/fixtures/browser/google-pwd-passkey.json",
     "test/fixtures/browser/google-pwd-invalid.json",
+    "test/fixtures/browser/google-pwd-loading-stale-chooser.json",
     "test/fixtures/browser/google-identifier-text.json",
     "test/fixtures/browser/google-chooser-signed-out.json",
     "test/fixtures/browser/google-chooser.json",
