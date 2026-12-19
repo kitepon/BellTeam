@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T06:26:43Z",
-  "expiresAt": "2026-12-26T06:26:43Z",
+  "publishedAt": "2026-12-19T06:48:59Z",
+  "expiresAt": "2026-12-26T06:48:59Z",
   "releases": [
     {
       "componentId": "usage",
@@ -819,8 +819,8 @@
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42",
-      "versionId": "cc494412bd80a49f558b6cb4e37ccb4750fe3b6be0d373aac2865231fb6410fb",
+      "sourceCommit": "5c2a801f3d4f2464b44e3bc05ddc244cf96f926b",
+      "versionId": "f819f25bc0d620292c8396ba22b70d8afb259000b0e7d58c8f38bbfa6ee0cd14",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -828,16 +828,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064240Z/approval-box-extension-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-amd64.tar.gz",
-          "bytes": 3732399,
-          "sha256": "cc494412bd80a49f558b6cb4e37ccb4750fe3b6be0d373aac2865231fb6410fb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T064847Z/approval-box-extension-5c2a801f3d4f2464b44e3bc05ddc244cf96f926b-linux-amd64.tar.gz",
+          "bytes": 3733050,
+          "sha256": "f819f25bc0d620292c8396ba22b70d8afb259000b0e7d58c8f38bbfa6ee0cd14"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064240Z/approval-box-extension-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11321,
-          "sha256": "58e916e1f8417d00996da2bb2283655da4094c5ee51447278dca9d9c74b0c014"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T064847Z/approval-box-extension-5c2a801f3d4f2464b44e3bc05ddc244cf96f926b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10905,
+          "sha256": "167a9bb6c5db8930da7a6b84ccfe5bae92b9ce8f265f86c3cf3d9e6082e69104"
         },
-        "signerCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42"
+        "signerCommit": "5c2a801f3d4f2464b44e3bc05ddc244cf96f926b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -849,13 +849,14 @@
         }
       },
       "changes": [
-        "決裁箱の案内を、Gemini Web 席には自然文で出します。"
+        "Owner が申請の直後に出した答えが、その申請の工程を閉じるようになります。",
+        "再起動後の Owner の確認の読み取りが、先読みで速くなります。"
       ]
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42",
-      "versionId": "e8830d1cb0bff1e5fc1ced8fcbd241b545125a22136376f532ccd3fcf573c67f",
+      "sourceCommit": "5c2a801f3d4f2464b44e3bc05ddc244cf96f926b",
+      "versionId": "8ce20ca25cabc1454ac6faa7e8be14afbbccae089801054c92eaf3c2be5d70eb",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -863,16 +864,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064240Z/approval-box-extension-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-arm64.tar.gz",
-          "bytes": 3732400,
-          "sha256": "e8830d1cb0bff1e5fc1ced8fcbd241b545125a22136376f532ccd3fcf573c67f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T064847Z/approval-box-extension-5c2a801f3d4f2464b44e3bc05ddc244cf96f926b-linux-arm64.tar.gz",
+          "bytes": 3733050,
+          "sha256": "8ce20ca25cabc1454ac6faa7e8be14afbbccae089801054c92eaf3c2be5d70eb"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261217T064240Z/approval-box-extension-d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11184,
-          "sha256": "b998374aefb118eed8be114cca7ac892dc00829b19b5b8934aaeae8b48fa2528"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T064847Z/approval-box-extension-5c2a801f3d4f2464b44e3bc05ddc244cf96f926b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10948,
+          "sha256": "591cf81c78a21ce2a16c738f8ad4b24f7b0e0b845c18a67deea94085c1a2551b"
         },
-        "signerCommit": "d2eb8a9e0a792e66b4f029a5fda63197a5fbdb42"
+        "signerCommit": "5c2a801f3d4f2464b44e3bc05ddc244cf96f926b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -884,7 +885,8 @@
         }
       },
       "changes": [
-        "決裁箱の案内を、Gemini Web 席には自然文で出します。"
+        "Owner が申請の直後に出した答えが、その申請の工程を閉じるようになります。",
+        "再起動後の Owner の確認の読み取りが、先読みで速くなります。"
       ]
     },
     {
