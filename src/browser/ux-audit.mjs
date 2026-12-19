@@ -116,6 +116,7 @@ export async function runUxAudit({ cdp, input, guard = () => {}, assertSafe, sle
   const run = async () => {
     for (const d of ['Page', 'Network', 'Runtime', 'Log']) await cdp.send(d + '.enable')
     await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] })
+    await cdp.send('Emulation.setScrollbarsHidden', { hidden: true }) // the sidecar Chromium draws a classic 15px scrollbar that narrows the layout (390 -> 375) and re-wraps the page; Playwright's baseline has none
     guard()
     await cdp.send('Page.navigate', { url: assertSafe(url) })
     let loadTimer
@@ -128,7 +129,6 @@ export async function runUxAudit({ cdp, input, guard = () => {}, assertSafe, sle
       const z = v.zoomPercent / 100
       // Browser zoom Z% on a W x H device viewport is a W/Z x H/Z CSS viewport at devicePixelRatio Z. Never mobile: Chromium's mobile mode widens the layout viewport to the content (innerWidth = content width, or 980 without a meta viewport), which hides horizontal overflow.
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: Math.round(v.width / z), height: Math.round(v.height / z), deviceScaleFactor: z, mobile: false })
-      await cdp.send('Emulation.setScrollbarsHidden', { hidden: true }) // the sidecar Chromium draws a classic 15px scrollbar that narrows the layout (390 -> 375) and re-wraps the page; Playwright's baseline has none
       await sleep(300)
       const m = await evaluate(PAGE_AUDIT_EXPR)
       results.push({ viewport: v, ...m })

@@ -57,7 +57,7 @@ test('ux-ok: every viewport is measured with the browser-zoom equivalent metrics
   const r = await run(cdp)
   const metrics = cdp.log.filter(c => c.method === 'Emulation.setDeviceMetricsOverride').map(c => c.params)
   assert.deepEqual(metrics, [{ width: 390, height: 844, deviceScaleFactor: 1, mobile: false }, { width: 160, height: 350, deviceScaleFactor: 2, mobile: false }])
-  assert.deepEqual(cdp.log.filter(c => c.method === 'Emulation.setScrollbarsHidden').map(c => c.params), [{ hidden: true }, { hidden: true }]) // classic scrollbars would narrow the layout by 15px
+  assert.deepEqual(cdp.log.filter(c => c.method === 'Emulation.setScrollbarsHidden').map(c => c.params), [{ hidden: true }]) // classic scrollbars would narrow the layout by 15px
   assert.equal(cdp.log.filter(c => c.method === 'Page.captureScreenshot').length, 1)
   assert.equal(r.screenshot, 'AAAA')
   assert.deepEqual([r.status, r.lang, r.title, r.failedRequests, r.url], [200, 'ja', 'T', 1, 'https://example.org/'])
