@@ -10,5 +10,5 @@ fetch() {
     echo "$3  packages-local/$FILE" | sha256sum -c - || { rm -f "packages-local/$FILE"; exit 1; }
 }
 
-fetch Android 0.31.10 64ed05cb304187ab4ad06bde4109c6127ef283c64bdd067e2863cd77468492a7
-fetch Desktop 0.31.10 9459303ed692ddc1415d0e85b9b1f7233ed2521ad7754e6eaa92cc0d1c616017
+fetch Android 0.31.11 4166790c51c0111b200b894c96c1c4c5457b7235531a2a08bc1806f0f6a823dc
+fetch Desktop 0.31.11 0620fb54c876f129454156b29a77d4beb87795b50dd4478c33c81af4cc272937
