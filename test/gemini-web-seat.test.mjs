@@ -313,3 +313,20 @@ test('BR-N2: interruptMany on a gemini-web seat resolves only after the stopped 
   assert.equal(transport.geminiWebSeats.running.has(bot.id), false)
   await first
 })
+
+// update-hold.md H11 (img03, 2026-12-19): a Body update stops a running turn; it ends stopped with the update notice (no delivery_error survives on a stopped row), never BOT_DELIVERY_FAILED, and the stop returns only after the stopped status is saved.
+test('H11: interruptMany with reason update ends the turn stopped, says a BellTeam update interrupted it, files no failure, and returns after the stopped status', async () => {
+  let release
+  const { transport, calls } = fixture({ run: ({ signal }) => new Promise((resolve, reject) => { release = () => reject(Object.assign(new Error('abort'), { code: 'ABORT_ERR' })); signal.addEventListener('abort', release) }), stop: async () => {} })
+  const statuses = [], words = [], reports = []
+  transport.reportError = error => reports.push(error)
+  const first = transport.notify(bot, 'long', { onStatus: s => statuses.push(s), onInterim: w => { words.push(...w.map(item => item.text)) } }).catch(error => error)
+  while (!calls.length) await new Promise(resolve => setTimeout(resolve, 5))
+  await transport.interruptMany([bot], { reason: 'update' })
+  assert.equal(statuses.at(-1), 'stopped', 'the stopped status is saved before the stop returns')
+  assert.ok(!statuses.includes('failed'))
+  assert.equal(words.length, 1)
+  assert.match(words[0], /BellTeamの更新/)
+  assert.deepEqual(reports, [])
+  await first
+})
