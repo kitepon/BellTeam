@@ -30,6 +30,7 @@ flowchart LR
   Busy -->|no| Run[port.run: one whole turn]
   Run -->|emit text, tool_use, tool_result| Proj[envelope to seatStream.ingest]
   Run -->|"answer text; Gemini's own canned refusal (gw65) arrives as a notice text with state done, so the row is delivered, not failed"| Cb[onStatus running -> onAnswer -> delivered, onTurnEnd]
+  Sent["port's first event (sent)"] -->|"onStatus running, then accepted: never before port.run, so a receipt that saw running did start"| Cb
   Run -->|"GEMINI_WEB_AUTH_REQUIRED before the first event (the port's sent event)"| Wait
   Run -->|"GEMINI_WEB_AUTH_REQUIRED after it: the typed text is in the chat, so no resend"| Fail
   Run -->|other error| Fail[failed status + BugHub filing path as any delivery]
