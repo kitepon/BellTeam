@@ -92,7 +92,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
     }).catch(report).finally(() => { draining = null; if (requested) requestDrain() })
   }
   const queueChanged = change => {
-    if (closed || !Array.isArray(change?.botIds)) return
+    // Eternity RP-02: the release of a job refused with BOT_AWAITING_USER is not the seat's turn end; only an unflagged change wakes the receipt.
+    if (closed || !Array.isArray(change?.botIds) || change.awaitRefused === true) return
     for (const botId of change.botIds) {
       try {
         if (transport.isIdle(botId)) { releaseAwaiting(botId); requestDrain(); return }
@@ -158,7 +159,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
             if (status === 'failed' && error) { if (tracking) reportOnce(error, 'status', true); else held ??= error }
             return notificationCallbacks.onStatus(status, error, tracking, mark)
           }, membersLease, admissionCheck: check,
-          ...(executionSource ? { executionSource } : {}) }
+          // Kilo i2: this receipt requeues a seat awaiting its user, so execution must not write 'failed' first.
+          durableReceipt: true, ...(executionSource ? { executionSource } : {}) }
         if (record.from === 'user') {
           invoked = true
           const completion = transport.turn(bot, userEnvelope(record.from_identity ?? record.from, record.message, { replyTo: record.reply_to, origin: record.origin }), options)
