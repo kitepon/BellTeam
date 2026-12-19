@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-18T23:58:07Z",
-  "expiresAt": "2026-12-25T23:58:07Z",
+  "publishedAt": "2026-12-19T00:25:01Z",
+  "expiresAt": "2026-12-26T00:25:01Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d20684c670b5eaf6db3b9275a9fbca229894d37d",
-      "versionId": "sha256:c2e5cafb000a9e272dada1388858ea6f24f0eef1898f4bd1a3ca3b55abaf9b06",
+      "sourceCommit": "2b65ada284b2046a93cbc0d3ead59d2372023f13",
+      "versionId": "sha256:f043d566f7e03c113264c8f6ae4d47008e24c4cf1f823cf73467c21563b71da5",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c2e5cafb000a9e272dada1388858ea6f24f0eef1898f4bd1a3ca3b55abaf9b06"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f043d566f7e03c113264c8f6ae4d47008e24c4cf1f823cf73467c21563b71da5"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini のログインが失敗し続けても、オーナーのログイン画面を開き直すのは 60 秒に 1 回までになります。"
+        "BellTeam の「次にやること」の催促が、一番古い目標のタスクから先に勧めるようになります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d20684c670b5eaf6db3b9275a9fbca229894d37d",
-      "versionId": "sha256:c2e5cafb000a9e272dada1388858ea6f24f0eef1898f4bd1a3ca3b55abaf9b06",
+      "sourceCommit": "2b65ada284b2046a93cbc0d3ead59d2372023f13",
+      "versionId": "sha256:f043d566f7e03c113264c8f6ae4d47008e24c4cf1f823cf73467c21563b71da5",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c2e5cafb000a9e272dada1388858ea6f24f0eef1898f4bd1a3ca3b55abaf9b06"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f043d566f7e03c113264c8f6ae4d47008e24c4cf1f823cf73467c21563b71da5"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini のログインが失敗し続けても、オーナーのログイン画面を開き直すのは 60 秒に 1 回までになります。"
+        "BellTeam の「次にやること」の催促が、一番古い目標のタスクから先に勧めるようになります。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "d77af175801c34473305870d64dd5f0106633056",
-      "versionId": "bcc0d2e34632bfba28983813ce3c1def88b6b9b32e2f21044999682341324784",
+      "sourceCommit": "2b65ada284b2046a93cbc0d3ead59d2372023f13",
+      "versionId": "c6af7a1b6ad055b10f36e7f3042b6ef7d1b36d72ed86910b74b1cbce61e2b765",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T161947Z/lattice-d77af175801c34473305870d64dd5f0106633056-linux-amd64.tar.gz",
-          "bytes": 15521177,
-          "sha256": "bcc0d2e34632bfba28983813ce3c1def88b6b9b32e2f21044999682341324784"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T002431Z/lattice-2b65ada284b2046a93cbc0d3ead59d2372023f13-linux-amd64.tar.gz",
+          "bytes": 15522398,
+          "sha256": "c6af7a1b6ad055b10f36e7f3042b6ef7d1b36d72ed86910b74b1cbce61e2b765"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T161947Z/lattice-d77af175801c34473305870d64dd5f0106633056-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "2673e1222c8ea5a7390ae670d9cda4fd89ae620d0a0f7ba2b4fb0ea39b2af68a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T002431Z/lattice-2b65ada284b2046a93cbc0d3ead59d2372023f13-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10762,
+          "sha256": "17672ec98f74a2c327e7dbe1a250efd4cc5549008a42a46fb458e6bd16f93d24"
         },
-        "signerCommit": "d77af175801c34473305870d64dd5f0106633056"
+        "signerCommit": "2b65ada284b2046a93cbc0d3ead59d2372023f13"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "Lattice の工程表の読み書きが速くなり、画面と席の呼び出しが先に処理されます。"
+        "BellTeam の「次にやること」の催促が、一番古い目標のタスクから先に勧めるようになります。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "d77af175801c34473305870d64dd5f0106633056",
-      "versionId": "580ca336e7e48a50cb5d96caa9ff31393f8e43176ac8a69ed810b345c1f9a982",
+      "sourceCommit": "2b65ada284b2046a93cbc0d3ead59d2372023f13",
+      "versionId": "ab1d0948de09939f5ac6ca080fa50b101d2ea160d424606835f1bc521f768b86",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T161947Z/lattice-d77af175801c34473305870d64dd5f0106633056-linux-arm64.tar.gz",
-          "bytes": 15521180,
-          "sha256": "580ca336e7e48a50cb5d96caa9ff31393f8e43176ac8a69ed810b345c1f9a982"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T002431Z/lattice-2b65ada284b2046a93cbc0d3ead59d2372023f13-linux-arm64.tar.gz",
+          "bytes": 15522404,
+          "sha256": "ab1d0948de09939f5ac6ca080fa50b101d2ea160d424606835f1bc521f768b86"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T161947Z/lattice-d77af175801c34473305870d64dd5f0106633056-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "2d98c09c3958a19e9ffcbb8a26ca0b3416536f087d0315ee87824185f272a9ed"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T002431Z/lattice-2b65ada284b2046a93cbc0d3ead59d2372023f13-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10695,
+          "sha256": "364e4f1bc398ae886278f65f428cfb2b40b6d0eda1c0adfef9b67ea1d4f914df"
         },
-        "signerCommit": "d77af175801c34473305870d64dd5f0106633056"
+        "signerCommit": "2b65ada284b2046a93cbc0d3ead59d2372023f13"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "Lattice の工程表の読み書きが速くなり、画面と席の呼び出しが先に処理されます。"
+        "BellTeam の「次にやること」の催促が、一番古い目標のタスクから先に勧めるようになります。"
       ]
     },
     {
