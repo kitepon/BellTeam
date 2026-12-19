@@ -10,6 +10,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema, isInitializeRequest } fr
 import { bellTeamTools, callBellTeamTool, callOwnerSeatTool, forkWritesProject, ownerSeatTools } from './mcp-tools.mjs'
 import { MCP_IMAGE } from './members/profiles-mcp.mjs'
 import { readJson } from './http-response.mjs'
+import { SHOW_IMAGE_BODY_BYTES } from './mcp-show-image.mjs'
 import { hostRefusal } from './server-address.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 
@@ -26,8 +27,8 @@ export const CALLER_ID_HEADER = 'X-Call-Bridge-Caller-Id'
 export const REMOTE_SEAT_MCP_PATH = '/api/seat-mcp'
 // The Owner's seat name on the Bearer bridge only (integration README C4b-owner); no other ingress passes the grant, so the name never resolves there.
 export const OWNER_SEAT = 'owner'
-// The Bearer bridge's body cap (the default is 4 MiB): show_image carries base64 images; the internal API's JSON cap is the same 16 MiB.
-export const BRIDGE_BODY_BYTES = 16 * 1024 * 1024
+// Every seat-mcp ingress (Bearer bridge, loopback, remote seat) takes the body of a full show_image call (mcp-show-image.mjs SHOW_IMAGE_BODY_BYTES); a seat's built-in MCP reaches show_image through a non-bridge ingress (Trony ruling g3, 2026-12-19).
+export const SEAT_MCP_BODY_BYTES = SHOW_IMAGE_BODY_BYTES
 
 // SM06: the tool list is frozen per process, so its digest changes only with a body restart (integration README C5).
 export const SEAT_TOOLS_DIGEST = createHash('sha256').update(JSON.stringify(bellTeamTools)).digest('hex')
@@ -266,7 +267,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
   // fork: {botId} from a remote fork credential (SK03); otherwise the local registry is asked first (SK01).
   const handle = async (request, response, url, fork = null, grant = null) => {
     const owner = grant?.owner === true
-    const bodyLimit = grant?.bridge === true ? BRIDGE_BODY_BYTES : undefined
+    const bodyLimit = SEAT_MCP_BODY_BYTES
     if (url.pathname !== BELLTEAM_MCP_PATH && url.pathname !== CALL_BRIDGE_MCP_PATH) return reply(response, 404, { error: 'NOT_FOUND' })
     // The Owner seat exists only on the Bearer bridge's /mcp; any other path, or the bare header elsewhere, is never the Owner.
     if (owner && url.pathname !== BELLTEAM_MCP_PATH) return reply(response, 404, { error: 'NOT_FOUND' })

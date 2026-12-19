@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import test from 'node:test'
 import { createBellTeamServer } from '../src/http-server.mjs'
-import { createSeatMcp, SEAT_HEADER } from '../src/seat-mcp.mjs'
+import { createSeatMcp, SEAT_HEADER, SEAT_MCP_BODY_BYTES } from '../src/seat-mcp.mjs'
 
 async function fixture(t) {
   const bots = new Map([['bot-fixture', { id: 'bot-fixture' }]])
@@ -35,7 +35,7 @@ test('MCP rejects excessive array elements below the byte limit before invoking 
 
 test('MCP rejects a large scalar body before invoking a tool and remains usable', async t => {
   const f = await fixture(t)
-  const response = await f.call({ text: 'x'.repeat(4 * 1024 * 1024) })
+  const response = await f.call({ text: 'x'.repeat(SEAT_MCP_BODY_BYTES) })
   assert.equal(response.status, 413)
   assert.equal(f.invoked(), 0)
   const next = await f.call({})
