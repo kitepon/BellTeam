@@ -324,6 +324,8 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Kunne ikke åpne i en annen app. Fant ingen app som kan åpne bildet. Last ned og åpne det lagrede bildet.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Lagre bilde</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Koblinger {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Eldste mål</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Eldste måls tre</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Kunne ikke lese svaret om varselinnstillinger fra BellTeam.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Planinnstillinger</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Tilbake til listen</value></data>

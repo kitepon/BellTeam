@@ -324,6 +324,8 @@
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>ほかのアプリで開けませんでした。この画像を開けるアプリが見つかりません。ダウンロードして、保存した画像を開いてください。</value><comment> | sites: ImageViewer.cs:132 OpenWithMissing: - | ja chars: 60</comment></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>画像を保存</value><comment> | sites: ImageViewer.cs:112 SaveAsync: Title = ...; {} | ja chars: 5</comment></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>接続 {0}</value><comment>{0} = open;  | sites: LatticeBoard.cs:191 CardView: Text(10.5) ; LatticeWindow.cs:185 ListCard: Text(12) ; LatticeWindow.cs:600 RenderRail: Join() ; LatticeWindow.cs:623 RenderWaits: Text(12) | ja chars: 6</comment></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ 最古ゴール</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>最古ゴールの木</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>BellTeamからの催促設定の応答を読み取れませんでした。</value><comment> | sites: LatticeReminderSettings.cs:192 Confirm: new BellApiException() | ja chars: 30</comment></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>工程表の設定</value><comment> | sites: LatticeReminderSettings.cs:14 Heading: - | ja chars: 6</comment></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>一覧へ戻る</value><comment> | sites: LatticeReminderSettings.cs:52 LatticeReminderSettings: LinkButton() ; LatticeWindow.cs:405 Render: Notice() ; LatticeWindow.cs:408 Render: Notice() | ja chars: 5</comment></data>

@@ -324,6 +324,8 @@ Tampoc no s'ha pogut completar el tancament de les notificacions. {0}</value></d
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>No s'ha pogut obrir amb una altra aplicació. No s'ha trobat cap aplicació que pugui obrir aquesta imatge. Baixeu-la i obriu la imatge desada.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Desa la imatge</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Connexions {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Objectiu més antic</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Arbre de l’objectiu més antic</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>No s'ha pogut llegir la resposta de configuració dels avisos de BellTeam.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Configuració del diagrama</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Torna a la llista</value></data>

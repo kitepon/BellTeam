@@ -324,6 +324,8 @@ Impossibile completare anche l'arresto delle notifiche. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Impossibile aprire con un'altra app. Nessuna app può aprire questa immagine. Scaricala e apri l'immagine salvata.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Salva immagine</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Connessioni {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Obiettivo più vecchio</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Albero dell’obiettivo più vecchio</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Impossibile leggere la risposta di BellTeam alle impostazioni dei solleciti.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Impostazioni diagramma</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Torna all'elenco</value></data>

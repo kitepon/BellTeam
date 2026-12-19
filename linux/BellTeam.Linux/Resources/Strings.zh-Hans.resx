@@ -324,6 +324,8 @@
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>无法用其他应用打开。未找到可打开此图片的应用。请下载后打开已保存的图片。</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>保存图片</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>连接 {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ 最旧的目标</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>最旧目标的树</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>无法读取 BellTeam 的提醒设置响应。</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>计划图设置</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>返回列表</value></data>

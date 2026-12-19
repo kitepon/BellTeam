@@ -324,6 +324,8 @@
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>మరో యాప్‌లో తెరవలేకపోయాం. ఈ చిత్రాన్ని తెరవగల యాప్ కనిపించలేదు. డౌన్‌లోడ్ చేసి, సేవ్ చేసిన చిత్రాన్ని తెరవండి.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>చిత్రాన్ని సేవ్ చేయి</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>కనెక్షన్ {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ అత్యంత పాత లక్ష్యం</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>అత్యంత పాత లక్ష్యం యొక్క చెట్టు</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>BellTeam నుంచి రిమైండర్ సెట్టింగ్‌ల స్పందనను చదవలేకపోయాం.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>చార్ట్ సెట్టింగ్‌లు</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>జాబితాకు తిరుగు</value></data>

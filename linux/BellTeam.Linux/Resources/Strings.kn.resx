@@ -324,6 +324,8 @@
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>ಬೇರೆ ಆ್ಯಪ್‌ನಲ್ಲಿ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಈ ಚಿತ್ರವನ್ನು ತೆರೆಯಬಲ್ಲ ಆ್ಯಪ್ ಕಂಡುಬಂದಿಲ್ಲ. ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ, ಉಳಿಸಿದ ಚಿತ್ರವನ್ನು ತೆರೆಯಿರಿ.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>ಚಿತ್ರ ಉಳಿಸಿ</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>ಸಂಪರ್ಕ {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ ಅತ್ಯಂತ ಹಳೆಯ ಗುರಿ</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>ಅತ್ಯಂತ ಹಳೆಯ ಗುರಿಯ ಮರ</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>BellTeam ಜ್ಞಾಪನೆ ಸೆಟ್ಟಿಂಗ್ ಪ್ರತಿಕ್ರಿಯೆ ಓದಲಾಗಲಿಲ್ಲ.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>ಚಾರ್ಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>ಪಟ್ಟಿಗೆ ಹಿಂತಿರುಗಿ</value></data>

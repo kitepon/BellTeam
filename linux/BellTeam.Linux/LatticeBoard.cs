@@ -86,8 +86,8 @@ internal sealed class LatticeBoard : Canvas
         var ownerOf = LatticeChart.Owner(next);
         foreach (var card in next.Cards.Where(card => Layout.Cards.ContainsKey(card.Id)))
         {
-            var at = Layout.Cards[card.Id]; var owner = ownerOf(card); var view = CardView(card, owner, now);
-            var button = Plain(view, LatticeChart.CardLabel(card, owner)); button.Width = at.Width; button.Height = at.Height; button.Tag = card.Id;
+            var at = Layout.Cards[card.Id]; var owner = ownerOf(card); var view = CardView(card, owner, now, LatticeChart.Oldest(next, card.Id));
+            var button = Plain(view, OldestName(LatticeChart.Oldest(next, card.Id), LatticeChart.CardLabel(card, owner))); button.Width = at.Width; button.Height = at.Height; button.Tag = card.Id;
             button.Click += (_, _) => CardOpened?.Invoke(card.Id);
             AutomationProperties.SetAutomationId(button, "lattice-card");
             SetLeft(button, at.X); SetTop(button, at.Y); Children.Add(button); cards[card.Id] = button;
@@ -137,7 +137,7 @@ internal sealed class LatticeBoard : Canvas
         edges.InvalidateVisual();
     }
 
-    private Control CardView(LatticeCard card, LatticePerson? producer, DateTimeOffset now)
+    private Control CardView(LatticeCard card, LatticePerson? producer, DateTimeOffset now, string? oldest)
     {
         var accent = producer is { Known: true } ? Accent(producer.Color) : Violet; var info = LatticeChart.StateInfo(card.State);
         var shell = new Border { CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1.2), Padding = new Thickness(11, 9, 11, 9) };
@@ -166,7 +166,7 @@ internal sealed class LatticeBoard : Canvas
             var title = Text(LatticeChart.Title(card), 12.5, card.State == "done" ? Color.FromRgb(0x4F, 0x5E, 0x59) : Muted);
             if (card.State == "retired") title.TextDecorations = TextDecorations.Strikethrough;
             shell.Child = Row(StateGlyph(card.State, 18, accent), Spaced(new StackPanel { Children = { title, Text(info.Badge, 10.5, Muted) } }, 8));
-            return grid;
+            MarkOldest(grid, oldest, 25); return grid;
         }
         // Card body (screen-spec): badge row, title up to 2 lines, note line, stacked so the note never overlaps the title.
         var stack = new StackPanel();
@@ -193,7 +193,7 @@ internal sealed class LatticeBoard : Canvas
             stack.Children.Add(bottom);
         }
         shell.Child = stack;
-        return grid;
+        MarkOldest(grid, oldest, 14); return grid;
     }
 
     /// <summary>Edges under the cards: satisfied ones thin and faint, 前工程 still being made a thicker accent gradient with particles flowing toward the later card.</summary>
@@ -216,6 +216,7 @@ internal sealed class LatticeBoard : Canvas
                     open.EndFigure(false);
                 }
                 var dim = board.highlight is { } on && !Lit(on, edge);
+                if (LatticeChart.Oldest(snapshot, edge.From) is not null && LatticeChart.Oldest(snapshot, edge.To) is not null) { context.DrawGeometry(null, new Pen(Brush(Orange, dim ? (byte)0x40 : (byte)0xE6), 3, null, PenLineCap.Round), geometry); continue; }
                 if (!edge.Waiting) { context.DrawGeometry(null, new Pen(Brush(Muted, dim ? (byte)0x1A : (byte)0x40), 1.2), geometry); continue; }
                 var color = ownerOf(producers.GetValueOrDefault(edge.From)) is { Known: true } person ? Accent(person.Color) : Violet;
                 var opacity = dim ? .22 : 1;

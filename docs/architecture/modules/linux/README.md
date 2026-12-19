@@ -21,5 +21,6 @@
 - **Gemini Web席（gw07c、2026-12-13）：** 開発者環境限定のハーネス `gemini-web`（[設計](../gemini-web/README.md) §7）。メンバー編集のCLI選択は、サーバーの `/api/models` が `gemini-web` を返した時だけ「Gemini Web」を出す（既にその席なら常に出す）。バッジは `HarnessBadge` の `gemini-web`。設定のAI一覧はサーバーの一覧どおりで、クライアントは出し分けない。Androidは同じLinux画面部品を共用する。表示名の共通部品 `BotProfileText.HarnessName`（Core、アニス所有）は `gemini-web` を知らないので、プロフィールの一行はIDのまま出る。
 - **決裁箱の秘密入力（t03c、2026-12-16）：** `input_mode: "secret"` の決裁は、答えの段に伏せ字の欄と「答える」「入力を断る」を出す。口は `IApprovalSource.IsSecret` / `AnswerSecretAsync`、部品は Kitepon.ApprovalBox.Client 0.10.0（/v1だけ。ピアは `secret_unsupported`）。値は画面の欄の1つだけが持ち、送信後は結果によらず空にする。Androidは同じ画面を共用する。詳細は[Linuxアーキテクチャ](../../../linux-architecture.md)。
 - **更新画面のブラウザ行（n1、2026-12-19）：** サーバーの更新の部品 `browser-runtime`（種別 `companion`）を1行で出し、「再起動」は `status.actionRequired` が真で `action` が `restart` の時だけ。版・スロット・直近の詰まりは閉じた「詳細」の中。Coreの計画と読み取りはアニス所有（a2c）。詳細は[Linuxアーキテクチャ](../../../linux-architecture.md)。
+- **最古ゴールの木（n2、2026-12-19）：** Coreの `LatticeSnapshot.Focus`（アニス a3、配線は不変）から `LatticeChart.Oldest` が goal／tree／なしを返し、盤面と木の札に橙の太枠と「最古ゴール／最古ゴールの木」の札、木の内側の線に橙を描く（色だけにしない）。Androidは同じ画面部品を共用する。
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)

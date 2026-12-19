@@ -324,6 +324,8 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Imaginea nu a putut fi deschisă în altă aplicație. Nu s-a găsit nicio aplicație compatibilă. Descărcați-o și deschideți fișierul salvat.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Salvează imaginea</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Conexiuni {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Cel cel mai vechi</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Arborele celui mai vechi cel</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Răspunsul BellTeam pentru setările mementourilor nu a putut fi citit.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Setări plan</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Înapoi la listă</value></data>

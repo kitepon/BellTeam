@@ -324,6 +324,8 @@ Proses menutup pemberitahuan juga gagal. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Gagal dibuka dalam aplikasi lain. Tiada aplikasi yang boleh membuka imej ini. Muat turun dan buka imej yang disimpan.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Simpan imej</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Sambungan {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Matlamat tertua</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Pokok matlamat tertua</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Respons tetapan peringatan daripada BellTeam tidak dapat dibaca.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Tetapan carta</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Kembali ke senarai</value></data>
