@@ -209,11 +209,11 @@ test('a sweep relay says how old it is; overlapping sweeps relay it once; an err
   await callbacks.onAnswer('Old answer.')
   await settle()
   // New process 10 h later: two ticks overlap while the first relay is still being handed over.
-  const notified = [], release = Promise.withResolvers()
+  const notified = [], release = Promise.withResolvers(), entered = Promise.withResolvers()
   const second = new BellTeamMessenger({ bots: first.messenger.bots, logPath: first.messenger.store.logPath, now: () => '2026-11-11T21:51:00.000Z',
-    transport: { async notify(bot, text) { notified.push(text); await release.promise; throw Object.assign(new Error('TIMEOUT'), { code: 'TIMEOUT' }) } } })
+    transport: { async notify(bot, text) { notified.push(text); entered.resolve(); await release.promise; throw Object.assign(new Error('TIMEOUT'), { code: 'TIMEOUT' }) } } })
   const a = second.sweepForkNotices()
-  await settle()
+  await entered.promise // observed: the first sweep is inside notify; a fixed sleep let the second sweep reach notify first and wait on release forever
   assert.deepEqual(await second.sweepForkNotices(), { relayed: 0, owed: 0 }, 'claimed by the sweep in flight')
   release.resolve()
   assert.deepEqual(await a, { relayed: 1, owed: 0 }, 'handed over: the relay row is the issued notice, the timeout is not resent')
