@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T11:27:02Z",
-  "expiresAt": "2026-12-26T11:27:02Z",
+  "publishedAt": "2026-12-19T12:15:15Z",
+  "expiresAt": "2026-12-26T12:15:15Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "4d80142ad3095abca75f203b87c0038e897bef35",
-      "versionId": "sha256:587c63e0ef1f984eabee34c79940bdfcbcc27778cf2b845284221e412da92409",
+      "sourceCommit": "5255a2972eda0814ef4d78ff20f8a9dc77749bde",
+      "versionId": "sha256:3adc6e7c63c04aa06eceae3c57d623ae62e54141472152151781cfcbbdcbdc4e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:587c63e0ef1f984eabee34c79940bdfcbcc27778cf2b845284221e412da92409"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3adc6e7c63c04aa06eceae3c57d623ae62e54141472152151781cfcbbdcbdc4e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "モデル一覧の取得で、各ハーネスの読み取りごとに開始・終了・所要時間・結果を 1 行ずつ記録します（遅延の原因を追うための診断）。"
+        "Google への自動ログインが、パスワード読み込み中の画面で古いアカウント選択を選び直さなくなり、Gemini Web の席が再びサインインできます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "4d80142ad3095abca75f203b87c0038e897bef35",
-      "versionId": "sha256:587c63e0ef1f984eabee34c79940bdfcbcc27778cf2b845284221e412da92409",
+      "sourceCommit": "5255a2972eda0814ef4d78ff20f8a9dc77749bde",
+      "versionId": "sha256:3adc6e7c63c04aa06eceae3c57d623ae62e54141472152151781cfcbbdcbdc4e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:587c63e0ef1f984eabee34c79940bdfcbcc27778cf2b845284221e412da92409"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3adc6e7c63c04aa06eceae3c57d623ae62e54141472152151781cfcbbdcbdc4e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "モデル一覧の取得で、各ハーネスの読み取りごとに開始・終了・所要時間・結果を 1 行ずつ記録します（遅延の原因を追うための診断）。"
+        "Google への自動ログインが、パスワード読み込み中の画面で古いアカウント選択を選び直さなくなり、Gemini Web の席が再びサインインできます。"
       ]
     },
     {
