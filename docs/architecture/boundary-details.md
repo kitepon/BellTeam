@@ -4,7 +4,7 @@
 
 ## モデル一覧は保存台帳ではなく、その時の実行環境への問い合わせ
 
-`HTTP / MCP → LiveModelCatalog.list → forHarness → AitermClient.call(agent_models)`。`list`はCLIごとにallSettledし、一つのCLIの失敗を他の候補へ広げない。`forHarness`は短命clientを作り、schema/harness/efforts/models/fast_unavailableを確認してfinallyでcloseする。close自体の失敗も上位へ返り得る。
+`HTTP / MCP → LiveModelCatalog.list → forHarness → AitermClient.call(agent_models)`。`list`はCLIごとにallSettledし、一つのCLIの失敗を他の候補へ広げない。`forHarness`は短命clientを作り、読み取りごとにBodyのstdoutへ1行（harness・start・end・ms・outcome、失敗時はcodeとmessage、子の終了があればexit_code/signal）を出し（2026-12-19: GET /api/modelsが125秒かかり、どのCLIか特定できなかった。次の遅い読み取りがCLIと段階を名指しする。期限は証明前なので入れない。子のstderrはBodyのstderrへ継承済み）、schema/harness/efforts/models/fast_unavailableを確認してfinallyでcloseする。close自体の失敗も上位へ返り得る。
 
 Claudeの一覧は、席と同じログインで取る（Trony a04、2026-11-12）。Aitermの既定ログイン（`~/.claude/.credentials.json`）は席の枠ログイン（1st/2nd の`CLAUDE_CODE_OAUTH_TOKEN`）と別アカウントで、一覧が食い違った（既定：`claude-fable-5-1[1m]`、枠：`fable`＝Fable 5.2、`claude-fable-5-1`）。`agent_configure`は席の`/model`画面で選ぶので、一覧に出ても適用できなかった。
 
