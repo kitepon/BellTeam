@@ -576,7 +576,7 @@ Memo per chart (`core.mjs` `sync`, every `charts` / `chart` / `refresh` / `nudge
 
 | From | Condition (checked in order) | To | Cost |
 | --- | --- | --- | --- |
-| none | first observation | Read | one display read (CLI); name and creator from K1 (from the caller's list, else one `charts list`) |
+| none | first observation | Read | one display read (CLI); name and creator from K1 (from the caller's list, else the kept catalogue row when its K1 `source` equals the K2 token just probed (the token moves on an identity change, so the row is exact), else one `charts list` that refreshes the kept rows: a one-chart read of an unchanged chart never lists every chart) |
 | any | token `null` (source failed) or memo dirty (after a run, unblock or a failed read) | Read | the same |
 | Current | token differs from the memo's | Read | the same |
 | Current | token same, view key differs (roster, or the memo version of a chart it has an external predecessor, connection or waiter on) | Re-projected | none: projection of the kept read with the new roster and the other charts' names, titles and producers |
