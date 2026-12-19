@@ -49,7 +49,7 @@ A gemini-web seat has no Aiterm observation, so `workState` never says `working`
 | `loginWaits` botId -> {action, at} | `GeminiWebSeats.waits` | `watch` ready for that bot, or a later `ready` answer of `ready` |
 | stream counter per botId | `GeminiWebSeats.streams` | The body restarts (counter restarts; `seatStream.ingest` answers `resync` and execution adopts the returned cursor) |
 
-The durable receipt owns the retry of a waiting turn (same as N2 in [cli-not-installed.md](cli-not-installed.md)): `BOT_AWAITING_USER` leaves it queued, no failed row, no filing. Exit: the Owner logs in, `watch` fires, `emitQueue` drains the same ID. No deadline. A body restart in the middle of a turn leaves the receipt unfinished and the turn is sent again (gemini-web README section 4).
+The durable receipt owns the retry of a waiting turn (same as N2 in [cli-not-installed.md](cli-not-installed.md)): `BOT_AWAITING_USER` leaves it queued, no failed row, no filing. A caller that holds a durable receipt passes `durableReceipt: true` on `turn`/`notify`/`submit` (set by the parent's direct-receipt-assembly dispatch, the only holder): for it the `not_started` `BOT_AWAITING_USER` refusal throws before any `onStatus` (no `failed` row, not even a transient one), like `BOT_RATE_LIMIT_WAIT`; calls without it (other `notify`, resume) keep the transient `failed`. The turn end still emits `emitQueue`, so the receipt re-drains. Exit: the Owner logs in, `watch` fires, `emitQueue` drains the same ID. No deadline. A body restart in the middle of a turn leaves the receipt unfinished and the turn is sent again (gemini-web README section 4).
 
 ## seatStream projection
 

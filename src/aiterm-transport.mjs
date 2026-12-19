@@ -1693,8 +1693,8 @@ export class AitermTransport {
     return this.activity.configurationChanges.track(bot.id, previous.then(run, run))
   }
 
-  turn(bot, message, { images = [], files = [], queue = {}, onStatus = null, onInterim = null, onStreamReply = null, admissionCheck = () => {}, membersLease, conversationDelivery, summaryAuthority } = {}) {
-    return this.submit(bot, message, { summaryAuthority, images, files, info: queue, onStatus, onInterim, onStreamReply, admissionCheck, transcript: true, membersLease, conversationDelivery })
+  turn(bot, message, { images = [], files = [], queue = {}, onStatus = null, onInterim = null, onStreamReply = null, admissionCheck = () => {}, membersLease, conversationDelivery, summaryAuthority, durableReceipt = false } = {}) {
+    return this.submit(bot, message, { summaryAuthority, images, files, info: queue, onStatus, onInterim, onStreamReply, admissionCheck, transcript: true, membersLease, conversationDelivery, durableReceipt })
   }
 
   // BellTeamが追っているターンの合間の言葉を、完了まで数秒おきにAitermから受け取る。
@@ -1766,9 +1766,9 @@ export class AitermTransport {
   // onTurnEndは、差し込みではなく新しく始まったターンが終わった時だけ、その時間の幅を渡して呼ぶ。
   notify(bot, message, options = {}) { return this.#notify(bot, message, options) }
 
-  async #notify(bot, message, { images = [], files = [], queue = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onSummary = null, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, summaryAuthority } = {}, report = false) {
+  async #notify(bot, message, { images = [], files = [], queue = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onSummary = null, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, summaryAuthority, durableReceipt = false } = {}, report = false) {
     const accountContinuation = await this.claimContinuation(bot, message, queue)
-    const completion = this.submit(bot, message, { summaryAuthority, images, files, info: queue, onStatus, onInterim, onAnswer, onTurnEnd, onSummary, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, accountContinuation })
+    const completion = this.submit(bot, message, { summaryAuthority, images, files, info: queue, onStatus, onInterim, onAnswer, onTurnEnd, onSummary, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, accountContinuation, durableReceipt })
     completion.catch(error => process.stderr.write(`BellTeam Aiterm delivery error: ${error.stack ?? error.message}\n`))
     if (!report) return completion.accepted
     return completion.accepted.catch(async error => {
@@ -1810,7 +1810,7 @@ export class AitermTransport {
 
   // 一回の配送。受付（Aitermの受理）までと、受理したターンの終わりまでを一つのjobとして進める。
   // 続けてよいかはjobの停止結論と席の状態に聞き、停止の結論を決めるのはjob（DeliveryJob）だけ。
-  submit(bot, message, { images = [], files = [], info = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onSummary = null, onStreamReply = null, transcript = false, setupTest = false, admissionCheck = () => {}, executionSource, recoveredExecution = null, membersLease, conversationDelivery, summaryAuthority = null, accountContinuation = null } = {}) {
+  submit(bot, message, { images = [], files = [], info = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onSummary = null, onStreamReply = null, transcript = false, setupTest = false, admissionCheck = () => {}, executionSource, recoveredExecution = null, membersLease, conversationDelivery, summaryAuthority = null, accountContinuation = null, durableReceipt = false } = {}) {
     const recoveryVersion = this.captureStopVersion(bot)
     let recoverySession = this.session(bot)
     if (membersLease) this.membersAdmission.assertLease(membersLease)
@@ -1987,8 +1987,9 @@ export class AitermTransport {
         const error = await job.failure(cause)
         originalFailure = error
         // The receipt owns the retry for this pre-input wait. A failed status would be saved before it can hold the receipt.
-        if (!acknowledged && !job.receipt && !job.stopped && !job.inputMayHaveStarted
-          && error.code === 'BOT_RATE_LIMIT_WAIT' && error.effect === 'not_started') {
+        // A caller holding a durable receipt (durableReceipt) owns the same retry for a seat waiting on its user (BOT_AWAITING_USER): no failed status at all.
+        if (!acknowledged && !job.receipt && !job.stopped && !job.inputMayHaveStarted && error.effect === 'not_started'
+          && (error.code === 'BOT_RATE_LIMIT_WAIT' || (durableReceipt && error.code === 'BOT_AWAITING_USER'))) {
           rejectAcceptance(error)
           throw error
         }

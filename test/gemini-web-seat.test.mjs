@@ -130,6 +130,12 @@ test('a busy seat refuses a second delivery at once (queued, not dispatching); 1
   }
   assert.ok(!statuses.includes('delivered'), 'a refused delivery is not reported delivered (the receipt keeps it queued, as for the login wait)')
   assert.deepEqual(f.queued, [])
+  // A caller holding a durable receipt (durableReceipt) gets the refusal with no failed status at all; one without keeps the transient failed.
+  const held = [], plain = []
+  await assert.rejects(f.transport.notify(bot, 'r', { durableReceipt: true, onStatus: s => held.push(s) }), { code: 'BOT_AWAITING_USER' })
+  await assert.rejects(f.transport.notify(bot, 'p', { onStatus: s => plain.push(s) }), { code: 'BOT_AWAITING_USER' })
+  assert.deepEqual(held, [])
+  assert.deepEqual(plain, ['failed'])
   release(); await first; await f.transport.idle(bot.id)
   assert.deepEqual(f.queued, [bot.id], 'the turn end re-drains the queue')
   for (const text of pending) await f.transport.notify(bot, text, {})
