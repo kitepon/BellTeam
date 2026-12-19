@@ -115,14 +115,14 @@ DFD: saved receipt (from, target, delivery_id) → actor/rootMethod mapping (no 
 
 ## Owner room posts through the parent durable receipt (BOT_AWAITING_USER, 2026-12-20; child contract: conversation/delivery.md "Ownerの部屋投稿は親の耐久受領へ通す")
 
-Owner of this seam: Molly (parent assembly, `src/conversation-facade.mjs` `roomMessenger.sendroommessage`). Child (N102) provides `room.route` and `postResult`; execution (Kiro) stops failing `BOT_AWAITING_USER` for receipt-bearing calls.
+Owner of this seam: Molly (parent assembly: `src/application-services.mjs` wraps the conversation's `roomMessenger` where `directMessages.messenger` exists; Eternity RP-01: `conversation-facade.mjs` `messenger.enqueueUserTurn` is the child's non-durable `user.post`, so the seam must not live there). Child (N102) provides `room.route` and `postResult`; execution (Kiro) stops failing `BOT_AWAITING_USER` for receipt-bearing calls.
 
 ```mermaid
 flowchart LR
   Http["POST /api/rooms/:id/messages (Owner)"] --> Send["parent roomMessenger.sendroommessage(input)"]
   Send -->|"from=scheduler"| Post["child room.post (unchanged)"]
   Send -->|"from=user"| Route["child room.route: validate, recipients, Jev; saves and sends nothing"]
-  Route --> Each["per recipient: messenger.enqueueUserTurn({target,message,images,replyTo,replyQuote,forward,share,files}) via user('user.post')"]
+  Route --> Each["per recipient: messenger.enqueueUserTurn({target,message,images,replyTo,replyQuote,forward,share,files}) as directMessages.messenger.enqueueUserTurn (durable; capture('user.post') inside)"]
   Each --> Rcpt["DurableMessageReceipts.receive: same-ID direct JSONL queued, fsync"]
   Rcpt --> Drain["drainTarget -> dispatch (existing)"]
   Each --> Res["postResult(route, per-recipient receipt results) = room.post-shaped result"]
@@ -137,3 +137,4 @@ flowchart LR
 Why in the parent: only the parent owns the durable receipt, the executionSource capture (`capture('user.post')`) and the Body-swap re-drain; the child path had none, so a seat refusal wrote `failed` with nothing to return it to `queued`.
 State and self-exit: the per-recipient row follows the existing receipt table in durable-receipt.md (queued, dispatching, running); an awaiting seat stays `queued` and re-drains on queue change, 60 s, or the first drain after a Body swap. No new guard here.
 Implementation (i1) waits for N102's `room.route`/`postResult` on main; the facade change is one function plus a test that a user room post with a busy seat leaves `queued` rows and no `failed` row.
+Eternity a1 audit, binding on this seam: (RP-01) the from=user branch is an application-services wrapper of `roomMessenger.sendroommessage` that holds `directMessages.messenger`: child `room.route` (no execution.assertAccess, no images/files over IPC, RP-04) -> `directMessages.messenger.enqueueUserTurn` per recipient -> `postResult`; from=scheduler stays on the child `room.post`. (RP-05) `postResult` rethrows `results[0].reason` intact when every recipient is refused, so `http-room-api` `originFailure` keeps 4xx. (RP-02, Kilo) a pre-acceptance `BOT_AWAITING_USER` refusal must not wake its own drain through the `release(job)` queue change; exits are the real turn end, login-ready `emitQueue` and the 60 s `awaitUser` timer. g1 verifies on a Body: a room post during a running gemini-web turn and during GEMINI_WEB_LOGIN stays `queued`, no `failed` row, no spin, delivered afterwards.
