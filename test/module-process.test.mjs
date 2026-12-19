@@ -452,8 +452,9 @@ test('unavailable enters shared backoff and relaunches without replay after term
   const boot = await fixture(t, { initialize: async () => { if (firstStart) { firstStart = false; throw Error('transient bootstrap failure') } } })
   let booted = false
   const startup = boot.process.start().then(() => { booted = true })
-  await settled(); assert.equal(booted, false)
-  t.mock.timers.tick(1000); await settled(); await startup
+  // The failed bootstrap reads the adoption file first; tick only after its backoff timer exists, or the tick is lost and startup never ends.
+  await until(() => logs.filter(x => x.code === 'MODULE_LIFECYCLE_STATE' && x.state === 'backoff').length === 2, 'bootstrap backoff'); assert.equal(booted, false)
+  t.mock.timers.tick(1000); await startup
   assert.equal(booted, true); assert.equal(boot.process.snapshot().available, true)
   assert.equal(boot.children.length, 2, 'bootstrap waits for the same lifecycle instead of restarting the container')
 
