@@ -24,9 +24,9 @@ public sealed class UpdatesAndOnboardingTests
          "components":[{"id":"browser-runtime","name":"ブラウザ","description":"ブラウザ","current":{"version":"1.2.3","origin":"container"},"published":null,
          "comparison":{"state":"update_available"},"changes":["内部の差分"],"capability":{"supported":true},"availability":{"available":true},"publication":{},
          "status":{"line":"ブラウザの一部が応答しません。","tone":"attention","actionRequired":ACTION,"action":ACTIONNAME,"latestJob":null},
-         "browserRuntime":{"state":"degraded","since":"2026-12-19T09:00:00Z","converged":true,"build":{"version":"1.2.3","chromium":"156.0"},
+         "browserRuntime":{"state":"degraded","since":SINCE,"converged":true,"build":{"version":"1.2.3","chromium":"156.0"},
            "slots":[{"slot":"gemini-bot-x","state":"wedged","clients":1}],"lastWedge":{"slot":"gemini-bot-x","at":"2026-12-19T09:30:00Z","reason":"cdp_unanswered"},"probe":{"at":"2026-12-19T10:00:00Z","ok":true}}}]}
-        """.Replace("ACTIONNAME", actionRequired ? "\"restart\"" : "null").Replace("ACTION", actionRequired ? "true" : "false");
+        """.Replace("SINCE", actionRequired ? "\"2026-12-19T09:00:00Z\"" : "null").Replace("ACTIONNAME", actionRequired ? "\"restart\"" : "null").Replace("ACTION", actionRequired ? "true" : "false");
 
     [Theory]
     [InlineData(true)]

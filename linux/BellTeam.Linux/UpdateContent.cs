@@ -410,7 +410,7 @@ public sealed class UpdateContent : UserControl, IDisposable
             if (component.Availability.Available == false) Line(LinuxStrings.UpdateContent_Details_7(Reason(component.Availability.Reason)));
             if (component.Runtime is { } rt)
             {
-                Line($"state={rt.State} since={rt.Since:u} converged={rt.Converged}"); Line($"build={rt.Build.Version} chromium={rt.Build.Chromium ?? "-"}"); Line($"probe={(rt.Probe.Ok ? "ok" : "failed")} at={rt.Probe.At:u}");
+                Line($"state={rt.State} since={rt.Since?.ToString("u") ?? "-"} converged={rt.Converged}"); Line($"build={rt.Build.Version} chromium={rt.Build.Chromium ?? "-"}"); Line(rt.Probe is { } probe ? $"probe={(probe.Ok ? "ok" : "failed")} at={probe.At:u}" : "probe=-");
                 foreach (var slot in rt.Slots) Line($"slot {slot.Slot}: {slot.State} clients={slot.Clients}");
                 if (rt.LastWedge is { } wedge) Line($"lastWedge {wedge.Slot} at={wedge.At:u} reason={wedge.Reason}");
             }
