@@ -66,6 +66,7 @@
   "error.incompleteSaved": "Posodobitve ni bilo mogoče dokončati. Preverite shranjeni rezultat.",
   "error.executorUnavailable": "Na tej namestitvi posodobitve še ni mogoče zagnati iz aplikacije.",
   "error.messageHeld": "Jedro BellTeam se posodablja, zato je bilo to sporočilo zadržano. Po posodobitvi bo dostavljeno po vrsti.",
+  "error.browserMessageHeld": "Brskalnik se posodablja, zato je bilo to sporočilo zadržano. Po posodobitvi bo dostavljeno po vrsti.",
   "change.example": "Posodobi funkcijo.",
   "change.generic": "Vključuje najnovejše posodobitve.",
   "job.queued": "Čaka na vrsto za posodobitev",

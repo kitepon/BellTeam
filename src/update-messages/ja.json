@@ -66,6 +66,7 @@
   "error.incompleteSaved": "更新を完了できませんでした。保存された結果を確認してください。",
   "error.executorUnavailable": "この設置では、まだアプリから更新を実行できません。",
   "error.messageHeld": "BellTeam本体の更新中のため、このメッセージは保留しました。更新後に順番どおり届けます。",
+  "error.browserMessageHeld": "ブラウザの更新中のため、このメッセージは保留しました。更新後に順番どおり届けます。",
   "change.example": "機能を更新します。",
   "change.generic": "最新の更新が含まれています。",
   "job.queued": "更新の順番を待っています",
