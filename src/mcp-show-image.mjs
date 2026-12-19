@@ -2,14 +2,17 @@ import { objectSchema } from './mcp-schema.mjs'
 
 // Wave 2 (integration README, show_image): a tool image the model must see reaches a gemini-web seat only as composer attachments of a follow-up message.
 // show_image queues that message to the calling seat over the conversation port (messenger.sendmessage, sender 'scheduler').
-// shortcut: caps are fixed constants sized to the Bearer bridge body (16 MiB, base64 x4/3) and the internal API (16 MiB); re-set them after the w2z attachment measurement.
-export const SHOW_IMAGE_LIMITS = Object.freeze({ count: 8, imageBytes: 4 * 1024 * 1024, totalBytes: 9 * 1024 * 1024 })
+// Trony ruling 2026-12-19 (g3): every image read_evidence_image can return (EVIDENCE_IMAGE_MAX, 10 MiB) passes at full resolution, never downscaled.
+// shortcut: totalBytes is two such images per call; re-set it after the gemini-web composer attachment measurement.
+export const SHOW_IMAGE_LIMITS = Object.freeze({ count: 8, imageBytes: 10 * 1024 * 1024, totalBytes: 20 * 1024 * 1024 })
+// The Bearer bridge body that carries a full call: totalBytes as base64 (x4/3) plus 1 MiB of JSON around it.
+export const SHOW_IMAGE_BODY_BYTES = Math.ceil(SHOW_IMAGE_LIMITS.totalBytes / 3) * 4 + 1024 * 1024
 const MIMES = ['image/png', 'image/jpeg', 'image/webp']
 const BASE64 = /^[a-z0-9+/]+={0,2}$/iu
 
 export const showImageTools = Object.freeze([{
   name: 'show_image',
-  description: '画像を、呼び出した席自身への次のメッセージに添付して届ける。結果は文字だけで、何枚が次のメッセージで届くかを返す。1回の上限: 8枚、1枚4MiB、合計9MiB（超えるとIMAGE_LIMIT）。png/jpeg/webpのbase64だけ。',
+  description: '画像を、呼び出した席自身への次のメッセージに添付して届ける。結果は文字だけで、何枚が次のメッセージで届くかを返す。1回の上限: 8枚、1枚10MiB、合計20MiB（超えるとIMAGE_LIMIT）。png/jpeg/webpのbase64だけ。',
   inputSchema: objectSchema({
     images: {
       type: 'array', minItems: 1, maxItems: SHOW_IMAGE_LIMITS.count,

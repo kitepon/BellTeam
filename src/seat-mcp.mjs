@@ -10,6 +10,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema, isInitializeRequest } fr
 import { bellTeamTools, callBellTeamTool, callOwnerSeatTool, forkWritesProject, ownerSeatTools } from './mcp-tools.mjs'
 import { MCP_IMAGE } from './members/profiles-mcp.mjs'
 import { readJson } from './http-response.mjs'
+import { SHOW_IMAGE_BODY_BYTES } from './mcp-show-image.mjs'
 import { hostRefusal } from './server-address.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 
@@ -26,8 +27,8 @@ export const CALLER_ID_HEADER = 'X-Call-Bridge-Caller-Id'
 export const REMOTE_SEAT_MCP_PATH = '/api/seat-mcp'
 // The Owner's seat name on the Bearer bridge only (integration README C4b-owner); no other ingress passes the grant, so the name never resolves there.
 export const OWNER_SEAT = 'owner'
-// The Bearer bridge's body cap (the default is 4 MiB): show_image carries base64 images; the internal API's JSON cap is the same 16 MiB.
-export const BRIDGE_BODY_BYTES = 16 * 1024 * 1024
+// The Bearer bridge's body cap (the default is 4 MiB): it carries a full show_image call (mcp-show-image.mjs SHOW_IMAGE_BODY_BYTES).
+export const BRIDGE_BODY_BYTES = SHOW_IMAGE_BODY_BYTES
 
 // SM06: the tool list is frozen per process, so its digest changes only with a body restart (integration README C5).
 export const SEAT_TOOLS_DIGEST = createHash('sha256').update(JSON.stringify(bellTeamTools)).digest('hex')
