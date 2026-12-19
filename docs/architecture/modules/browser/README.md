@@ -330,7 +330,7 @@ Phase 2 (only if the Owner wants runtime releases independent of Body releases):
 flowchart LR
   Owner[Owner: update screen in the 4 native apps] -->|operation restart on browser-runtime| UC[Update Center: /api/updates, six job states]
   Coord[Coordinator] -->|Owner Approval Box approval first, then the same operation| UC
-  UC -->|parent: execution hold, then host step| HU[host updater / container-updater: Docker socket, closed RPC]
+  UC -->|parent: holdBrowser, then host step| HU[host updater / container-updater: Docker socket, closed RPC]
   BodySwap[Body swap job] -->|t2s: pin differs| HU
   HU -->|recreate exact service bellteam-browser at the running Body's pin| RT[browser-runtime container: launcher, slots, watchdog]
   subgraph Body[Body: browser module, control plane]
@@ -349,7 +349,7 @@ flowchart LR
 | --- | --- |
 | Ink (browser) | launcher `/v1/status` + slot watchdog + boot record; runtime-monitor; `GET /api/browser/runtime` and the read-only MCP `browser_runtime_status`; gemini-tab wedge recovery (merged in #4551); this design |
 | Molly (runtime / Update Center / container) | component row `browser-runtime` in the inventory and the `bellteam.updates.v1` contract (`src/update-center-contract.mjs`: component, kind, `restart` action, 43-locale messages `src/update-messages/*.json` i02); host operation `restart_companion` (recreate the exact service at the running Body's pin); job-ledger kind; compose default; publish workflow in the release train. Detail: [runtime/browser-runtime-update.md](../runtime/browser-runtime-update.md) (m3, Molly) |
-| Kiro (execution) | the in-process hold with a job-length lease (below) |
+| Kiro (execution) | the scoped browser hold H7-H10 (`holdBrowser` / `releaseBrowser`, lease 180 s) |
 | Conversation owner (N102) | add `'browser'` to `knownTopics` in `src/http-events.mjs` (one line) |
 | Apple (Rapi), Windows (Anis), Linux/Android (Neon) | the row in the update screen: standard face shows "browser runtime: normal / needs attention", versions and slot details only in the closed "details" section (apple/update.md rule); the `restart` button only while `actionRequired` |
 | Trony / Eternity | rulings; audit (a1) after Gemini Web is live again |
@@ -380,14 +380,14 @@ Closed enums only; no URLs, tab titles, page text or file names. The boot record
 
 ### Hold, drain and refusal (BR-04)
 
-The restart is a hold-first operation, the same pattern as a Body swap and consistent with the Owner's rule that updates never wait for long work (update-hold.md H1: the answer is durable at once; running deliveries are saved as interrupted markers and resumed after the swap):
+The restart is a hold-first operation and never waits for long work (Owner 2026-11-08, update-hold.md H1). The Body stays alive through it, so it does **not** use the Body-swap hold: execution has a second, scoped hold, [update-hold.md H7-H10](../execution/update-hold.md) (Kiro, 2026-12-19; stored in `execution-browser-hold.json`, independent of the Body-swap hold):
 
-1. The parent (Body) calls execution's `UpdateHold.quiesce({requestId: jobId, deadline: 30 s})` **before** the host step. From then on every new delivery, including a warm `gemini-web` turn on a cached driver, is refused with `BOT_UPDATE_HOLD` (503, `effect: not_started`) and requeued by the durable receipts, so no turn starts mid-swap. Running turns are interrupted and resumed after the swap; the browser does not wait for them.
-2. The browser module then refuses new `browser_*` tool calls and live-ws opens with `BROWSER_RUNTIME_UPDATING` (503, no side effect) and closes its drivers.
-3. Host step recreates the service; the monitor probes until `Ready` (or the job fails).
-4. The parent releases the hold (H5) and drivers reconnect (`sweepTabs` on the new driver).
+1. The parent (Update Center job runner) calls `holdBrowser(jobId, 180 s)` **before** the host step and `releaseBrowser(jobId)` when the job reaches `ready` or `failed` (the one setter and the one clearer; a different jobId is refused `BROWSER_HOLD_BUSY`).
+2. While the hold exists, a delivery to a `gemini-web` seat, including a warm turn on a cached driver, is refused `BOT_UPDATE_HOLD` (503, `effect: not_started`): the durable row stays `queued` (no failed row, nothing filed) and drains on release. A `gemini-web` turn already running is stopped (`port.stop`), saved as an interrupted marker and ends accepted/unknown, never `BOT_DELIVERY_FAILED`.
+3. Only `gemini-web` seats are held: they are the seats whose turn needs this Chromium. The `builtin` browser tools are tool calls inside another harness's turn: after the hold is saved the browser module refuses new `browser_*` calls and live-ws opens with `BROWSER_RUNTIME_UPDATING` (503, no side effect, the turn sees a tool error and continues) and closes its drivers. Aiterm seats are not held (the broad H1 hold would stop every Bot for a browser restart).
+4. Host step recreates the service; the monitor probes until `Ready` (or the job fails). The parent releases the hold and drivers reconnect (`sweepTabs` on the new driver).
 
-Requirement on Kiro: the in-process hold takes a lease for the job's budget (180 s) released by the parent at job end; today's lease (H3: answeredAt + 120 s) assumes the box is replaced. During a Body swap that also moves the sidecar (t2s) nothing new is needed: the existing Body hold already covers it.
+Self-exit of the hold: release on every job end, lease expiry at 180 s (the job budget is 150 s: swapping 120 s + ready probe 30 s, so a healthy job always releases first), release at Body start for a crashed parent. A job that overruns 180 s releases the hold; a gemini-web turn started after that meets the recovering runtime and fails visibly at the browser (Kiro's row bh-lease: the accepted cost). During a Body swap that also moves the sidecar (t2s) nothing new is needed: the Body-swap hold covers it.
 
 ### Data flow
 
@@ -450,20 +450,20 @@ stateDiagram-v2
 | rt-unknown-fail | Runtime.Unknown | 3 probes (15 s apart) fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE (503) for new work; the Body keeps serving every other module | - |
 | rt-ready-wedge | Runtime.Ready | status shows a slot wedged, releasing or stuck, or a CDP wedge hint from a driver | Runtime.Degraded | lastWedge recorded; the launcher's L1 already acts | - |
 | rt-ready-unreach | Runtime.Ready | 3 probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE for new work; open sessions end as today | - |
-| rt-ready-update | Runtime.Ready | restart job admitted | Runtime.Updating | hold requested, new browser calls refused with BROWSER_RUNTIME_UPDATING | - |
+| rt-ready-update | Runtime.Ready | restart job admitted | Runtime.Updating | holdBrowser called, new browser calls refused with BROWSER_RUNTIME_UPDATING | - |
 | rt-degraded-heal | Runtime.Degraded | every slot ready again | Runtime.Ready | lastRecovery{rung L1 or L2, at} recorded | - |
 | rt-degraded-stuck | Runtime.Degraded | same slot wedged or stuck for 10 min | Runtime.Degraded | timeout: actionRequired set, BROWSER_RUNTIME_DEGRADED in the row; the restart operation (Owner, or coordinator after approval) is offered; no automatic restart from the Body | - |
 | rt-degraded-unreach | Runtime.Degraded | 3 probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE | - |
-| rt-degraded-update | Runtime.Degraded | restart job admitted | Runtime.Updating | hold requested, refusal as rt-ready-update | - |
+| rt-degraded-update | Runtime.Degraded | restart job admitted | Runtime.Updating | holdBrowser called, refusal as rt-ready-update | - |
 | rt-unreach-boot | Runtime.Unreachable | probe ok with a new boot.id | Runtime.Recovering | lastRecovery{rung L3 or unknown} recorded from boot.previous | - |
 | rt-unreach-ok | Runtime.Unreachable | probe ok, same boot.id | Runtime.Ready | transient network fault ended | - |
 | rt-unreach-wait | Runtime.Unreachable | probe fails again | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE; probes continue every 15 s; actionRequired set after 10 min | - |
-| rt-unreach-update | Runtime.Unreachable | restart job admitted | Runtime.Updating | hold requested, refusal as rt-ready-update | - |
+| rt-unreach-update | Runtime.Unreachable | restart job admitted | Runtime.Updating | holdBrowser called, refusal as rt-ready-update | - |
 | rt-recover-ok | Runtime.Recovering | probe ok | Runtime.Ready | drivers reconnect, sweepTabs on the new drivers (existing) | - |
 | rt-recover-fail | Runtime.Recovering | 3 probes fail | Runtime.Unreachable | timeout: BROWSER_RUNTIME_UNREACHABLE | - |
-| rt-update-ok | Runtime.Updating | job ready and build.imageDigest equals the pin | Runtime.Ready | hold released, drivers reconnect | - |
-| rt-update-fail-degraded | Runtime.Updating | job failed (health or verify failure), slots not all ready | Runtime.Degraded | error: BROWSER_RUNTIME_UPDATE_FAILED shown from the job record; hold released; no automatic retry | - |
-| rt-update-fail-unreach | Runtime.Updating | job failed and probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UPDATE_FAILED; hold released; no automatic retry | - |
+| rt-update-ok | Runtime.Updating | job ready and build.imageDigest equals the pin | Runtime.Ready | releaseBrowser called, drivers reconnect | - |
+| rt-update-fail-degraded | Runtime.Updating | job failed (health or verify failure), slots not all ready | Runtime.Degraded | error: BROWSER_RUNTIME_UPDATE_FAILED shown from the job record; releaseBrowser called; no automatic retry | - |
+| rt-update-fail-unreach | Runtime.Updating | job failed and probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UPDATE_FAILED; releaseBrowser called; no automatic retry | - |
 
 Slot state (the launcher owns it; reported in P1):
 
@@ -514,10 +514,10 @@ Only Update Center operations restart the runtime (`restart` on `browser-runtime
 1. Launcher: `/v1/status`, WebSocket probe + slot watchdog, stuck-slot isolation, bounded self-exit, `.boot.json`, version/digest baked at build (Ink).
 2. Body: runtime-monitor, `GET /api/browser/runtime`, `browser_runtime_status`, refusal during the hold, error text (Ink).
 3. Contract and host: `bellteam.updates.v1` component/kind/`restart` + locales; host operation `restart_companion`; job-ledger kind `companion`; sidecar service in the default compose created at install (Molly, m3).
-4. Execution: in-process hold lease for the job (Kiro). Conversation: `knownTopics` gets `browser` (N102).
+4. Execution: the scoped browser hold H7-H10 (Kiro). Conversation: `knownTopics` gets `browser` (N102).
 5. The row in the native apps (Rapi, Anis, Neon).
 6. Audit by Eternity after Gemini Web is live again.
 
 ### Settled (m3 confirmed 2026-12-19)
 
-Starters of `restart` (Trony ruling above); hold-first drain with Kiro's in-process hold, lease 180 s = job budget (swapping 120 s + ready probe 30 s = 150 s; at the deadline the job fails and the parent releases the hold); version truth stays with t2s's pin (phase 1), restart targets the running Body's pin; the Update Center row is a projection; `companion` in the job ledger; `restart_companion`; compose default at install, `Absent` + `UPDATE_COMPONENT_NOT_INSTALLED` for installs without the service. Phase 2 (a catalog row owning the digest, `build.protocol` only if it needs one) is described last in Molly's file and is not part of this train.
+Starters of `restart` (Trony ruling above); hold-first drain with Kiro's scoped browser hold (H7-H10), lease 180 s = job budget (swapping 120 s + ready probe 30 s = 150 s; at the deadline the job fails and the parent releases the hold); version truth stays with t2s's pin (phase 1), restart targets the running Body's pin; the Update Center row is a projection; `companion` in the job ledger; `restart_companion`; compose default at install, `Absent` + `UPDATE_COMPONENT_NOT_INSTALLED` for installs without the service. Phase 2 (a catalog row owning the digest, `build.protocol` only if it needs one) is described last in Molly's file and is not part of this train.
