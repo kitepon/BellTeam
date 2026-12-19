@@ -30,6 +30,7 @@ export function geminiSlotKey(botId) {
 export function createBrowserService({
   root,
   bots,
+  seatRunFor = undefined, // project -> seat-process runner (uid 1000): the Body never writes a seat workspace itself
   settingsStore = new BrowserSettingsStore({ root }),
   sidecarEndpoint = process.env.BELLTEAM_BROWSER_SIDECAR ?? '/run/bellteam-browser/sidecar.sock',
   externalClientFactory = null,
@@ -634,12 +635,12 @@ export function createBrowserService({
         guid: typeof guid === 'string' && guid ? guid : null,
         timeoutMs,
         allowedTargets: [...session.allowedTargets.keys()],
-        allocateDest: suggested => allocateBotDownloadPath(bots, botId, { saveDir, fileName: fileName || suggested }),
+        allocateDest: suggested => allocateBotDownloadPath(bots, botId, { saveDir, fileName: fileName || suggested }, seatRunFor),
       })
     },
 
     async readDownload({ botId = null, relativePath, offset = 0, maxBytes }) {
-      return readBotDownloadChunk(bots, botId, { relativePath, offset, maxBytes })
+      return readBotDownloadChunk(bots, botId, { relativePath, offset, maxBytes }, seatRunFor)
     },
 
     // browser_ux_audit (README "UX 監査"): measures one page in a cookie-less tab of the builtin Chromium. Not a session: nothing reaches the Owner panel, and the tab is closed before this returns.

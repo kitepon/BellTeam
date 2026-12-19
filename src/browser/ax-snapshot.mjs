@@ -265,7 +265,7 @@ export function waitForConditionExpression({ texts = [], selector = '', state = 
         if (visibleText.includes(t)) { matched = true; matchedBy = t; break }
         for (const r of roots) {
           const hit = [...(r.querySelectorAll?.('[aria-label],[placeholder],button,a,span,div,h1,h2,h3,p,label') || [])].find(el =>
-            shown(el) && ((el.getAttribute?.('aria-label') || '').includes(t) || (el.textContent || '').includes(t))
+            shown(el) && ((el.getAttribute?.('aria-label') || '').includes(t) || (el.innerText || '').includes(t))
           )
           if (hit) { matched = true; matchedBy = t; break }
         }

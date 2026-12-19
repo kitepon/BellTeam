@@ -89,6 +89,7 @@
     "test/browser-ssrf.test.mjs",
     "test/browser-agent-tools.test.mjs",
     "test/browser-google-login-fixtures.test.mjs",
+    "test/browser-live-defects.test.mjs",
     "test/fixtures/browser/extract-dom-structure.mjs",
     "test/fixtures/browser/replay-dom.mjs",
     "test/fixtures/browser/google-pwd-passkey.json",
