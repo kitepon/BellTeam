@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T09:36:08Z",
-  "expiresAt": "2026-12-26T09:36:08Z",
+  "publishedAt": "2026-12-19T10:49:14Z",
+  "expiresAt": "2026-12-26T10:49:14Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "3800b0f934aac6a1fac9f983e6b53fb6d2bbf047",
-      "versionId": "sha256:7b09c6d7b78f89db43a1067ae39992770662ab1403a0c2330c06383f55d75fd9",
+      "sourceCommit": "763aa1b0fe5c46c37c1caf563d0e01d1a2838710",
+      "versionId": "sha256:3817ed67554e2bdc6d800271dcd129277c06e71911fbbaa58d3166289d7ef0d1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b09c6d7b78f89db43a1067ae39992770662ab1403a0c2330c06383f55d75fd9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3817ed67554e2bdc6d800271dcd129277c06e71911fbbaa58d3166289d7ef0d1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -723,20 +723,21 @@
       },
       "changes": [
         "返信の待ち時間が切れたあと、詰まった Gemini のスレッドを手放し、次の会話を新しいチャットで始めます。",
-        "ブラウザの画面監査が、測定用の画面でスクロールバーを隠し、実際の見た目と合うようになります。"
+        "ブラウザの画面監査が、測定用の画面でスクロールバーを隠し、実際の見た目と合うようになります。",
+        "Claudeの2つ目のアカウントを登録するときに、認証コードを貼り付ける欄が表示されます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "3800b0f934aac6a1fac9f983e6b53fb6d2bbf047",
-      "versionId": "sha256:7b09c6d7b78f89db43a1067ae39992770662ab1403a0c2330c06383f55d75fd9",
+      "sourceCommit": "763aa1b0fe5c46c37c1caf563d0e01d1a2838710",
+      "versionId": "sha256:3817ed67554e2bdc6d800271dcd129277c06e71911fbbaa58d3166289d7ef0d1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b09c6d7b78f89db43a1067ae39992770662ab1403a0c2330c06383f55d75fd9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3817ed67554e2bdc6d800271dcd129277c06e71911fbbaa58d3166289d7ef0d1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,7 +747,8 @@
       },
       "changes": [
         "返信の待ち時間が切れたあと、詰まった Gemini のスレッドを手放し、次の会話を新しいチャットで始めます。",
-        "ブラウザの画面監査が、測定用の画面でスクロールバーを隠し、実際の見た目と合うようになります。"
+        "ブラウザの画面監査が、測定用の画面でスクロールバーを隠し、実際の見た目と合うようになります。",
+        "Claudeの2つ目のアカウントを登録するときに、認証コードを貼り付ける欄が表示されます。"
       ]
     },
     {
