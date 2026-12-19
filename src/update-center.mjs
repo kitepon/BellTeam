@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events'
-import { runtimeComponentIds, runtimeUpdateComponents, updateComponents, validateUpdates, validateUpdateRequest } from './update-center-contract.mjs'
+import { browserRuntimeComponent, runtimeComponentIds, runtimeUpdateComponents, updateComponents, validateUpdates, validateUpdateRequest } from './update-center-contract.mjs'
 const unavailable = () => Object.assign(new Error('UPDATE_EXECUTOR_UNAVAILABLE'), { code: 'UPDATE_EXECUTOR_UNAVAILABLE', status: 503,
   publicMessage: 'この設置では、まだアプリから更新を実行できません。' }) // literals here are keys of src/update-messages/ja.json (update-center-messages.mjs)
 const sourceValid = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value)
@@ -24,9 +24,19 @@ const versionName = version => [version?.sourceCommit, version?.version].find(va
 // Owner reads JST (owner rule voice.time); `at` stays ISO for clients that reformat.
 const jst = at => new Date(at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 // One line per part: installed version, update availability, and only the latest job for that part.
+// browser-runtime row: one line from the monitor state; the restart button shows only while the part needs it.
+function browserRuntimeStatus(component, job) {
+  const state = component.browserRuntime.state, needs = ['degraded', 'unreachable'].includes(state) || (!component.browserRuntime.converged && state === 'ready')
+  const outcome = !job ? null : job.state === 'ready' ? 'succeeded' : job.state === 'failed' ? 'failed' : 'running'
+  const line = { ready: 'ブラウザ実行環境は正常に動いています。', degraded: 'ブラウザ実行環境の一部の枠が詰まっています。再起動で直せます。', unreachable: 'ブラウザ実行環境に接続できません。再起動で直せます。',
+    recovering: 'ブラウザ実行環境を立て直しています。', updating: 'ブラウザ実行環境を入れ替えています。', unknown: 'ブラウザ実行環境の状態を確認できません。' }[state]
+  return { line, tone: ['recovering', 'updating'].includes(state) ? 'updating' : needs ? 'attention' : 'ok', actionRequired: needs, action: needs ? 'restart' : null,
+    latestJob: job && { jobId: job.jobId, kind: job.kind, state: job.state, outcome, at: new Date(Number(BigInt(job.updatedAtNs) / 1000000n)).toISOString(), reason: job.reason } }
+}
 export function componentStatus(component, jobs = []) {
   const job = jobs.filter(item => item.target.moduleId === component.id)
     .reduce((latest, item) => !latest || BigInt(item.updatedAtNs) > BigInt(latest.updatedAtNs) ? item : latest, null)
+  if (component.browserRuntime) return browserRuntimeStatus(component, job)
   const outcome = !job ? null : job.state === 'ready' ? 'succeeded' : job.state === 'failed' ? 'failed' : 'running'
   const at = job && new Date(Number(BigInt(job.updatedAtNs) / 1000000n)).toISOString()
   const name = versionName(component.current)
@@ -73,7 +83,24 @@ const runtimeRows = async captureRuntime => {
   })
 }
 
-export function createUpdateCenter({ gateway = () => null, builtinSourceCommit = null, notifications = null, members = null, host = null, moduleCatalog = null, moduleExecutor = null, jobReader = null, problemReader = null, onCatalogCheckError = () => {}, memory = null, diagnostics = null, workGraph = null, lattice = null, approvals = null, authMediation = null, usage = null, execution = null, conversation = null, captureRuntime = null } = {}) {
+export function createUpdateCenter({ browserRuntime = null, gateway = () => null, builtinSourceCommit = null, notifications = null, members = null, host = null, moduleCatalog = null, moduleExecutor = null, jobReader = null, problemReader = null, onCatalogCheckError = () => {}, memory = null, diagnostics = null, workGraph = null, lattice = null, approvals = null, authMediation = null, usage = null, execution = null, conversation = null, captureRuntime = null } = {}) {
+  // Companion row: the injected monitor answers null when this install has no sidecar, and the row is then absent.
+  const addCompanion = async value => {
+    const state = await browserRuntime.snapshot().catch(() => null)
+    if (!state) return value
+    const [id, name, description] = browserRuntimeComponent
+    const digest = state.installedDigest ?? null, pin = state.pin ?? null
+    const row = { id, name, description, current: { version: state.build?.version ?? 'unknown', sourceCommit: null, digest, origin: 'container' },
+      published: pin && { version: pin, sourceCommit: null, digest: pin, origin: 'published' }, publication: null, changes: [],
+      comparison: { state: !pin ? 'unavailable' : state.converged ? 'up_to_date' : 'update_available', reason: pin ? null : 'PUBLISHED_RELEASE_UNAVAILABLE' },
+      capability: { supported: true, reason: null }, availability: { available: state.state === 'ready' || state.state === 'degraded', reason: null },
+      browserRuntime: { state: state.state, since: state.since ?? null, converged: state.converged, build: { version: state.build?.version ?? 'unknown', chromium: state.build?.chromium ?? null },
+        slots: state.slots ?? [], lastWedge: state.lastWedge ?? null, probe: state.probe ?? null } }
+    row.status = componentStatus(row, value.jobs)
+    const next = { ...value, components: [...value.components, row] }
+    if (!validateUpdates(next).valid) throw new Error('UPDATE_SNAPSHOT_INVALID')
+    return next
+  }
   const events = new EventEmitter(), notified = new Map()
   let notificationTimer = null, notificationRead = null, notificationsClosed = false, lastCandidates = null
   const checkNotifications = () => {
@@ -170,11 +197,12 @@ export function createUpdateCenter({ gateway = () => null, builtinSourceCommit =
           .then(([jobs, problems]) => withStatus({ ...result, ...(jobs && visibleJobs(jobs, runtime)), ...(problems ? { problems } : {}),
             ...(jobsUnreadable && result.notice?.state !== 'attention' ? { notice: { state: 'attention', code: 'UPDATE_RESULT_UNAVAILABLE', message: '更新結果を確認できません。少し待ってから、もう一度開いてください。' } } : {}) })) : withStatus(result)
       }
-      return result?.then ? result.then(project) : project(result)
+      const done = result?.then ? result.then(project) : project(result)
+      return browserRuntime ? Promise.resolve(done).then(addCompanion) : done
     },
-    plan(input) { validateUpdateRequest('plan', input); if (moduleExecutor) return Promise.resolve(this.snapshot({ runtime: runtimeComponentIds.includes(input.componentId) })).then(value => moduleExecutor.plan(input, value)); if (host && (!input.action || input.action === 'update')) return host.plan(input); throw unavailable() },
-    start(input) { validateUpdateRequest('operation', input); if ((moduleExecutor?.hasPlan(input.planId) || moduleExecutor?.hasOperation(input.requestId))) return moduleExecutor.start(input); if (host) return host.start(input).finally(() => events.emit('change')); throw unavailable() },
-    operation(requestId) { validateUpdateRequest('requestId', requestId); if (moduleExecutor?.hasOperation(requestId)) return moduleExecutor.operation(requestId); if (host) return host.operation(requestId); throw unavailable() },
+    plan(input) { validateUpdateRequest('plan', input); if (input.componentId === browserRuntimeComponent[0]) { if (!browserRuntime) throw unavailable(); return Promise.resolve(browserRuntime.plan(input)).then(plan => ({ ...plan, impact: { containerRestart: false, description: 'ブラウザ実行環境だけを再起動します。本体は止まらず、Geminiなどのブラウザ操作は数十秒中断します。' } })) } if (moduleExecutor) return Promise.resolve(this.snapshot({ runtime: runtimeComponentIds.includes(input.componentId) })).then(value => moduleExecutor.plan(input, value)); if (host && (!input.action || input.action === 'update')) return host.plan(input); throw unavailable() },
+    start(input) { validateUpdateRequest('operation', input); if (browserRuntime?.hasPlan(input.planId)) return browserRuntime.start(input).finally(() => events.emit('change')); if ((moduleExecutor?.hasPlan(input.planId) || moduleExecutor?.hasOperation(input.requestId))) return moduleExecutor.start(input); if (host) return host.start(input).finally(() => events.emit('change')); throw unavailable() },
+    operation(requestId) { validateUpdateRequest('requestId', requestId); if (browserRuntime?.hasOperation(requestId)) return browserRuntime.operation(requestId); if (moduleExecutor?.hasOperation(requestId)) return moduleExecutor.operation(requestId); if (host) return host.operation(requestId); throw unavailable() },
     installReconciliation(requestId, installRequestId) {
       if (!moduleExecutor) throw unavailable()
       return moduleExecutor.installReconciliation(requestId, installRequestId)
