@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T04:03:36Z",
-  "expiresAt": "2026-12-26T04:03:36Z",
+  "publishedAt": "2026-12-19T05:16:16Z",
+  "expiresAt": "2026-12-26T05:16:16Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "fde31af0c67ccafb5e45e74e5983ce7bfaf218ab",
-      "versionId": "bb0278f659c29bcba14b5d742ec2dfb403019ea97e52f2df4615c66b76970d27",
+      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
+      "versionId": "d359d5e3d870441d457cc2bded51a7328047a1b61a63b6759071839e58df2ca8",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T005204Z/conversation-fde31af0c67ccafb5e45e74e5983ce7bfaf218ab-linux-amd64.tar.gz",
-          "bytes": 3814891,
-          "sha256": "bb0278f659c29bcba14b5d742ec2dfb403019ea97e52f2df4615c66b76970d27"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051524Z/conversation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-amd64.tar.gz",
+          "bytes": 3815327,
+          "sha256": "d359d5e3d870441d457cc2bded51a7328047a1b61a63b6759071839e58df2ca8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T005204Z/conversation-fde31af0c67ccafb5e45e74e5983ce7bfaf218ab-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10936,
-          "sha256": "fc637ecd442bf418fdd67b948f756639ccf5b276302c3589b565613b70fb9a5f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051524Z/conversation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11265,
+          "sha256": "a72163f2ca0d9b299d09ee784159acca8a78d9c05b3168adbff4b93e3b3e2d78"
         },
-        "signerCommit": "fde31af0c67ccafb5e45e74e5983ce7bfaf218ab"
+        "signerCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "スケジューラの画像資産が、対象の Bot の下に保存されるようになります。"
+        "Body の再起動で途中のまま残った直接のやりとりの行が、「失敗（受信済み・完了は不明）」として終わるようになります。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "fde31af0c67ccafb5e45e74e5983ce7bfaf218ab",
-      "versionId": "f661afaf5f8008ffc5c45a1d4ab10ced980061c469e14d43885dba42181f162e",
+      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
+      "versionId": "c61fb2c6ebd6f476f19b58bd36b7931293f9bd42f645891206b48a4ac954fd47",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T005204Z/conversation-fde31af0c67ccafb5e45e74e5983ce7bfaf218ab-linux-arm64.tar.gz",
-          "bytes": 3814888,
-          "sha256": "f661afaf5f8008ffc5c45a1d4ab10ced980061c469e14d43885dba42181f162e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051524Z/conversation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-arm64.tar.gz",
+          "bytes": 3815332,
+          "sha256": "c61fb2c6ebd6f476f19b58bd36b7931293f9bd42f645891206b48a4ac954fd47"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T005204Z/conversation-fde31af0c67ccafb5e45e74e5983ce7bfaf218ab-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11077,
-          "sha256": "98d3a5f835ef20dc60933da94eb1e84a4ce6883b5ea6039d5d35c20ab0d0bb42"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051524Z/conversation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11187,
+          "sha256": "f23163e49454f072eece5020f2edaa4e419e0283250a5397a58ce6b7b93af094"
         },
-        "signerCommit": "fde31af0c67ccafb5e45e74e5983ce7bfaf218ab"
+        "signerCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "スケジューラの画像資産が、対象の Bot の下に保存されるようになります。"
+        "Body の再起動で途中のまま残った直接のやりとりの行が、「失敗（受信済み・完了は不明）」として終わるようになります。"
       ]
     },
     {
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "018ed6297ac65a805f4e8d71a98d048005e33794",
-      "versionId": "bfc9f0bf4fcb83b3c21acce7f4c91814184da104963a77c5050a41b7664441dc",
+      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
+      "versionId": "8efc92619f252bdefb04ca3a443d5658a09604fe77cc2f1357ab994f87927784",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040259Z/members-018ed6297ac65a805f4e8d71a98d048005e33794-linux-amd64.tar.gz",
-          "bytes": 5387693,
-          "sha256": "bfc9f0bf4fcb83b3c21acce7f4c91814184da104963a77c5050a41b7664441dc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051511Z/members-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-amd64.tar.gz",
+          "bytes": 5387685,
+          "sha256": "8efc92619f252bdefb04ca3a443d5658a09604fe77cc2f1357ab994f87927784"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040259Z/members-018ed6297ac65a805f4e8d71a98d048005e33794-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11040,
-          "sha256": "25fdf6e0a778c8b92f0e93aeb5091e489d10a836200341b67eb6ccbf3b10def2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051511Z/members-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11134,
+          "sha256": "1da4f26e6b5233ecea0b8b5cdebd1007b723f541243b136ecd1f3d5088bd657d"
         },
-        "signerCommit": "018ed6297ac65a805f4e8d71a98d048005e33794"
+        "signerCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "検証用の SHA256SUMS の行が「./名前」で始まっていても、確認できるようになります。"
+        "エビデンス画像の大きさの上限をなくしました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "018ed6297ac65a805f4e8d71a98d048005e33794",
-      "versionId": "a7a69642b2fa01c6cb502915697df8b28a8ec77da0200b821ddadb42b9004ec1",
+      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
+      "versionId": "b0b0580731d3a95e24399fff839d4da7e0a0ed66c1ea150ba63d4692c5f2a6b3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040259Z/members-018ed6297ac65a805f4e8d71a98d048005e33794-linux-arm64.tar.gz",
-          "bytes": 5387693,
-          "sha256": "a7a69642b2fa01c6cb502915697df8b28a8ec77da0200b821ddadb42b9004ec1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051511Z/members-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-arm64.tar.gz",
+          "bytes": 5387686,
+          "sha256": "b0b0580731d3a95e24399fff839d4da7e0a0ed66c1ea150ba63d4692c5f2a6b3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040259Z/members-018ed6297ac65a805f4e8d71a98d048005e33794-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11024,
-          "sha256": "e1d38f2b318d9a083c1bfd2e93122a9622bbc4d6a1bc33b682a84980b9328ea5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051511Z/members-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11228,
+          "sha256": "702556d46a3d390ae058694ea20082e7e7bba603655a799f468b9621ad8ca742"
         },
-        "signerCommit": "018ed6297ac65a805f4e8d71a98d048005e33794"
+        "signerCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "検証用の SHA256SUMS の行が「./名前」で始まっていても、確認できるようになります。"
+        "エビデンス画像の大きさの上限をなくしました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "018ed6297ac65a805f4e8d71a98d048005e33794",
-      "versionId": "sha256:9f4a9ab1c22afb89e735509e6abb65d70798c5c40eae59ea8e71d61bcaddaac0",
+      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
+      "versionId": "sha256:e6ec31e2bf14a550d1da2c644e4b1a561f137ba7eead5a06f912dcc757badb5e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9f4a9ab1c22afb89e735509e6abb65d70798c5c40eae59ea8e71d61bcaddaac0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e6ec31e2bf14a550d1da2c644e4b1a561f137ba7eead5a06f912dcc757badb5e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,22 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "エビデンス画像を最大 10 MiB まで表示できるようになります（1回 20 MiB まで）。",
-        "ブラウザの UX 監査が、拡大表示のときの横あふれを正しく見つけるようになります。",
-        "検証用の SHA256SUMS の行が「./名前」で始まっていても、確認できるようになります。"
+        "show_image と read_evidence_image が、画像の枚数と大きさの上限なしで画像を渡せるようになります。",
+        "Body の再起動で途中のまま残った直接のやりとりの行が、「失敗（受信済み・完了は不明）」として終わるようになります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "018ed6297ac65a805f4e8d71a98d048005e33794",
-      "versionId": "sha256:9f4a9ab1c22afb89e735509e6abb65d70798c5c40eae59ea8e71d61bcaddaac0",
+      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
+      "versionId": "sha256:e6ec31e2bf14a550d1da2c644e4b1a561f137ba7eead5a06f912dcc757badb5e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9f4a9ab1c22afb89e735509e6abb65d70798c5c40eae59ea8e71d61bcaddaac0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e6ec31e2bf14a550d1da2c644e4b1a561f137ba7eead5a06f912dcc757badb5e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,9 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "エビデンス画像を最大 10 MiB まで表示できるようになります（1回 20 MiB まで）。",
-        "ブラウザの UX 監査が、拡大表示のときの横あふれを正しく見つけるようになります。",
-        "検証用の SHA256SUMS の行が「./名前」で始まっていても、確認できるようになります。"
+        "show_image と read_evidence_image が、画像の枚数と大きさの上限なしで画像を渡せるようになります。",
+        "Body の再起動で途中のまま残った直接のやりとりの行が、「失敗（受信済み・完了は不明）」として終わるようになります。"
       ]
     },
     {
@@ -895,8 +893,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "673c62ed2b77dc5b750ed5418eb07ecdd88ad8db",
-      "versionId": "961b86f364752ed6a9480335a2c1697fc4604ddb1f868e1ce198c6944c12d7de",
+      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
+      "versionId": "8e1429116ff123ba55759e95982200e4345abafbae475b3a6fc4b21b38226169",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -904,16 +902,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040311Z/auth-mediation-673c62ed2b77dc5b750ed5418eb07ecdd88ad8db-linux-amd64.tar.gz",
-          "bytes": 3759058,
-          "sha256": "961b86f364752ed6a9480335a2c1697fc4604ddb1f868e1ce198c6944c12d7de"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051518Z/auth-mediation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-amd64.tar.gz",
+          "bytes": 3758913,
+          "sha256": "8e1429116ff123ba55759e95982200e4345abafbae475b3a6fc4b21b38226169"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040311Z/auth-mediation-673c62ed2b77dc5b750ed5418eb07ecdd88ad8db-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11172,
-          "sha256": "84a57ad3bdb4cb13ed84bdfb5aa71f919a0c27d600e7021a0e22738558cc6826"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051518Z/auth-mediation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11364,
+          "sha256": "3124ea6245fb250b53928a84daa04ebf979b43bae3bd36f7ea30b17c4269e525"
         },
-        "signerCommit": "673c62ed2b77dc5b750ed5418eb07ecdd88ad8db"
+        "signerCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -925,13 +923,13 @@
         }
       },
       "changes": [
-        "認証仲介の http が、最大 10 MiB の画像を往復して扱えるようになります。"
+        "認証仲介の http が、画像の大きさの上限なしで画像を往復して扱えるようになります。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "673c62ed2b77dc5b750ed5418eb07ecdd88ad8db",
-      "versionId": "18a0c775d82140e6bcbb29b93518865b144b178035c75d043866f67e693bc068",
+      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
+      "versionId": "763f120ab94e3d9b6d240678341f966de769845108c52afd9c0f1c147dff6336",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -939,16 +937,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040311Z/auth-mediation-673c62ed2b77dc5b750ed5418eb07ecdd88ad8db-linux-arm64.tar.gz",
-          "bytes": 3759058,
-          "sha256": "18a0c775d82140e6bcbb29b93518865b144b178035c75d043866f67e693bc068"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051518Z/auth-mediation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-arm64.tar.gz",
+          "bytes": 3758912,
+          "sha256": "763f120ab94e3d9b6d240678341f966de769845108c52afd9c0f1c147dff6336"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040311Z/auth-mediation-673c62ed2b77dc5b750ed5418eb07ecdd88ad8db-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10937,
-          "sha256": "902dba7795cbc32ed9e534a786227a2bda2c138b8e284185756282686b2fd151"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051518Z/auth-mediation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11262,
+          "sha256": "18dde52aa6c57b873d8dd6d26882f27959c08cc050488965f18c28eb49b9b3e9"
         },
-        "signerCommit": "673c62ed2b77dc5b750ed5418eb07ecdd88ad8db"
+        "signerCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -960,7 +958,7 @@
         }
       },
       "changes": [
-        "認証仲介の http が、最大 10 MiB の画像を往復して扱えるようになります。"
+        "認証仲介の http が、画像の大きさの上限なしで画像を往復して扱えるようになります。"
       ]
     }
   ],
