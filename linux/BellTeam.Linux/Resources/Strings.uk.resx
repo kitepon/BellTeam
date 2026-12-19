@@ -324,6 +324,8 @@
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Не вдалося відкрити в іншій програмі. Програму для цього зображення не знайдено. Завантажте й відкрийте збережене зображення.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Зберегти зображення</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>З’єднання {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Найстаріша мета</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Дерево найстарішої мети</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Не вдалося прочитати відповідь BellTeam про налаштування нагадувань.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Налаштування плану</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Назад до списку</value></data>

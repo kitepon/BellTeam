@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>다른 AI의 설치 상태가 반환됐습니다.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>시작 중…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>연결 {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ 가장 오래된 목표</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>가장 오래된 목표의 트리</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>BellTeam의 알림 설정 응답을 읽지 못했습니다.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>켜짐</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>꺼짐</value></data>

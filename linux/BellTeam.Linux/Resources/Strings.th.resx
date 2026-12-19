@@ -324,6 +324,8 @@
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>เปิดด้วยแอปอื่นไม่ได้ ไม่พบแอปที่เปิดรูปภาพนี้ได้ โปรดดาวน์โหลดแล้วเปิดรูปภาพที่บันทึกไว้</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>บันทึกรูป</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>เชื่อมต่อ {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ เป้าหมายที่เก่าที่สุด</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>ต้นไม้ของเป้าหมายที่เก่าที่สุด</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>อ่านการตอบกลับการตั้งค่าการเตือนจาก BellTeam ไม่ได้</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>ตั้งค่าแผนภูมิ</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>กลับไปรายการ</value></data>

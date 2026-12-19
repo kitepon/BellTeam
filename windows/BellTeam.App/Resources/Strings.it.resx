@@ -284,6 +284,8 @@ Impossibile anche completare l’arresto delle notifiche. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Lo stato di installazione ricevuto riguarda un’altra AI.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Avvio…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Connessioni {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Obiettivo più vecchio</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Albero dell’obiettivo più vecchio</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Risposta di BellTeam sulle impostazioni dei promemoria illeggibile.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>On</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Off</value></data>

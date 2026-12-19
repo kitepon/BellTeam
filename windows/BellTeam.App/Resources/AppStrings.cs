@@ -284,6 +284,8 @@ internal static class AppStrings
     public static string HarnessAuthenticationWindow_Render_7 => Get("HarnessAuthenticationWindow_Render_7");
     public static string HarnessInstallRunner_Apply_1 => Get("HarnessInstallRunner_Apply_1");
     public static string HarnessInstallRunner_PressLabel_1 => Get("HarnessInstallRunner_PressLabel_1");
+    public static string Lattice_OldestGoal => Get("Lattice_OldestGoal");
+    public static string Lattice_OldestTree => Get("Lattice_OldestTree");
     public static string LatticeBoard_CardView_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LatticeBoard_CardView_1"), a0);
     public static string LatticeReminders_Confirm_1 => Get("LatticeReminders_Confirm_1");
     public static string LatticeReminders_Draw_1 => Get("LatticeReminders_Draw_1");

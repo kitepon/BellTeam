@@ -28,6 +28,20 @@ public sealed class LatticeWindowTests
         LatticeWindow.Current!.Close();
     });
 
+    // Oldest goal (screen-spec "Card states"): a marked card gets the orange frame and the text capsule, an unmarked one nothing, and the spoken name carries the text.
+    [Fact]
+    public Task OldestGoalMarksTheCardWithFrameAndText() => Ui.Run(() =>
+    {
+        var grid = new Avalonia.Controls.Grid(); LatticeLook.MarkOldest(grid, null, 14);
+        Assert.Empty(grid.Children);
+        LatticeLook.MarkOldest(grid, "tree", 14);
+        Assert.Equal(2, grid.Children.Count);
+        Assert.Equal(LinuxStrings.Lattice_OldestTree, ((Avalonia.Controls.TextBlock)((Avalonia.Controls.Border)grid.Children[1]).Child!).Text);
+        Assert.Equal($"{LinuxStrings.Lattice_OldestGoal.TrimStart('◆', ' ')}, x", LatticeLook.OldestName("goal", "x"));
+        Assert.Equal("x", LatticeLook.OldestName(null, "x"));
+        return Task.CompletedTask;
+    });
+
     // 0/0 charts are not listed, and they do not count for the one-chart shortcut (screen-spec 一覧, task a107).
     [Theory]
     [InlineData("list", 5, false)]

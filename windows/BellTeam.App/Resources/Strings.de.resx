@@ -284,6 +284,8 @@ Auch das Beenden der Benachrichtigungen schlug fehl. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Installationsstatus einer anderen KI erhalten.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Startet…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Verbindungen {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Ältestes Ziel</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Baum des ältesten Ziels</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Antwort von BellTeam zu den Erinnerungen unlesbar.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>An</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Aus</value></data>

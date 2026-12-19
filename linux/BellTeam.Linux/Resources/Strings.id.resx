@@ -324,6 +324,8 @@ Proses penghentian notifikasi juga gagal diselesaikan. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Gagal membuka dengan aplikasi lain. Tidak ditemukan aplikasi yang dapat membuka gambar ini. Unduh lalu buka gambar yang disimpan.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Simpan gambar</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Koneksi {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Tujuan tertua</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Pohon tujuan tertua</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Respons pengaturan pengingat dari BellTeam tidak dapat dibaca.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Pengaturan bagan</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Kembali ke daftar</value></data>

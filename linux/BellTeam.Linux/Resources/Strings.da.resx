@@ -324,6 +324,8 @@ Afslutning af notifikationer kunne heller ikke fuldføres. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Kunne ikke åbne i en anden app. Ingen app til dette billede blev fundet. Download billedet, og åbn den gemte fil.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Gem billede</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Forbindelse {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Ældste mål</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Ældste måls træ</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Svaret på påmindelsesindstillinger fra BellTeam kunne ikke læses.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Planindstillinger</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Tilbage til listen</value></data>

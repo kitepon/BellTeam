@@ -23,6 +23,18 @@ public sealed class LatticeChartTests
     private static LatticeExternal Other(string id, string? state, string? producer, string? title = "題", string? chart = "別") => new(id, id[..id.IndexOf(':')], id[(id.IndexOf(':') + 1)..], chart, title, state, false, producer);
 
     [Fact]
+    public void FocusMarksTheOldestGoalAndItsTreeAndReadsOlderBodies()
+    {
+        LatticeSnapshot Read(string focus) => System.Text.Json.JsonSerializer.Deserialize<LatticeSnapshot>($$"""{"projectId":"p","cards":[{"id":"g/a"},{"id":"g/b"},{"id":"g/c"}]{{focus}}}""", BellApi.Json)!;
+        var full = Read(""","focus":{"planKey":"g","goalCardIds":["g/a"],"cardIds":["g/a","g/b"]}""");
+        Assert.Equal(["goal", "tree", null], new[] { "g/a", "g/b", "g/c" }.Select(id => LatticeChart.Oldest(full, id)));
+        Assert.Equal("tree", LatticeChart.Oldest(Read(""","focus":{"planKey":"g","cardIds":["g/a"]}"""), "g/a"));   // a Body without goalCardIds names the tree only
+        Assert.Null(LatticeChart.Oldest(Read(""","focus":{"planKey":"g","goalCardIds":null,"cardIds":null}"""), "g/a"));
+        Assert.Null(LatticeChart.Oldest(Read(""","focus":null"""), "g/a"));
+        Assert.Null(LatticeChart.Oldest(Read(""), "g/a"));
+    }
+
+    [Fact]
     public void TheChartNameNeverFallsBackToTheProjectId()
     {
         Assert.Equal("Lattice組込", LatticeChart.ChartName("Lattice組込", "bot-a", _ => "アドミ"));

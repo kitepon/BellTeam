@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>返回了其他 AI 的安装状态。</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>正在启动…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>连接 {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ 最旧的目标</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>最旧目标的树</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>无法读取 BellTeam 返回的提醒设置。</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>开启</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>关闭</value></data>

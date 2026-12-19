@@ -21,6 +21,17 @@ internal static class LatticeLook
         Violet = Color.FromRgb(0x61, 0x47, 0xD4), Red = Color.FromRgb(0xC0, 0x43, 0x2E), Done = Color.FromRgb(0x4F, 0x7F, 0x6E), Amber = Color.FromRgb(0x9A, 0x5A, 0x00), Slate = Color.FromRgb(0x4A, 0x5B, 0x70);
     public static IBrush Brush(Color color, byte alpha = 255) => new ImmutableSolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B));
     public static Color Accent(string? color) => BellColors.Accent(color);
+    // Oldest goal (screen-spec "Card states"): thick orange frame on every focus.cardIds card, the text on a capsule at its top edge, never colour alone.
+    public static readonly Color Orange = Color.FromRgb(0xF5, 0x82, 0x0A);
+    public static string OldestText(string kind) => kind == "goal" ? LinuxStrings.Lattice_OldestGoal : LinuxStrings.Lattice_OldestTree;
+    public static string OldestName(string? kind, string label) => kind is null ? label : $"{OldestText(kind).TrimStart('◆', ' ')}, {label}";
+    public static void MarkOldest(Grid grid, string? kind, double radius, double size = 10.5)
+    {
+        if (kind is null) return;
+        grid.Children.Add(new Border { BorderBrush = Brush(Orange), BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(radius), IsHitTestVisible = false });
+        var text = new TextBlock { Text = OldestText(kind), FontSize = size, FontWeight = FontWeight.Bold, Foreground = Brush(Color.FromRgb(0xB3, 0x5A, 0x00)) };
+        grid.Children.Add(new Border { Child = text, Background = Brush(Colors.White), BorderBrush = Brush(Orange), BorderThickness = new Thickness(1.2), CornerRadius = new CornerRadius(99), Padding = new Thickness(7, 0, 7, 1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, -4, 0, 0), IsHitTestVisible = false });
+    }
     // Linux has no system-wide "animations off" setting to read, so motion is on except for the render modes (screenshots are taken at a fixed clock).
     public static bool Motion { get; set; } = true;
 

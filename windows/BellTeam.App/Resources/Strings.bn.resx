@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>অন্য AI-এর ইনস্টলের অবস্থা এসেছে।</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>শুরু হচ্ছে…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>সংযোগ {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ সবচেয়ে পুরোনো লক্ষ্য</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>সবচেয়ে পুরোনো লক্ষ্যের গাছ</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>স্মরণবার্তার সেটিংস নিয়ে BellTeam-এর উত্তর পড়া যায়নি।</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>চালু</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>বন্ধ</value></data>

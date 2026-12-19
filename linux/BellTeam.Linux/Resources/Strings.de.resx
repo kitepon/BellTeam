@@ -324,6 +324,8 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Konnte nicht in einer anderen App geöffnet werden. Keine App zum Öffnen dieses Bildes gefunden. Laden Sie das Bild herunter und öffnen Sie die gespeicherte Datei.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Bild speichern</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Verbindungen {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Ältestes Ziel</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Baum des ältesten Ziels</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Die Antwort von BellTeam zu den Erinnerungseinstellungen konnte nicht gelesen werden.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Plan-Einstellungen</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Zurück zur Liste</value></data>

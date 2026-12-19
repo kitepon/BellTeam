@@ -284,6 +284,8 @@ Tampoco se pudo completar el cierre de las notificaciones. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Se recibió el estado de instalación de otra IA.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Iniciando…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Conexión {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Objetivo más antiguo</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Árbol del objetivo más antiguo</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>No se pudo leer la respuesta de BellTeam sobre los recordatorios.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Sí</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>No</value></data>

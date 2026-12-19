@@ -324,6 +324,8 @@ Az értesítések leállítása sem fejeződött be. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Nem sikerült másik alkalmazásban megnyitni. Nem található alkalmazás ehhez a képhez. Töltse le, majd nyissa meg a mentett képet.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Kép mentése</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Kapcsolat {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Legrégebbi cél</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>A legrégebbi cél fája</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Nem sikerült értelmezni a BellTeam emlékeztető-beállításainak válaszát.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Terv beállításai</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Vissza a listához</value></data>

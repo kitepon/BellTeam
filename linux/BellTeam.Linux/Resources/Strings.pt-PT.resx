@@ -324,6 +324,8 @@ Também não foi possível concluir o encerramento das notificações. {0}</valu
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Não foi possível abrir noutra aplicação. Não foi encontrada uma aplicação compatível. Transfira e abra a imagem guardada.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Guardar imagem</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Ligação {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Objetivo mais antigo</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Árvore do objetivo mais antigo</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Não foi possível ler a resposta às definições de lembretes do BellTeam.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Definições do gráfico</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Voltar à lista</value></data>

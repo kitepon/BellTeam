@@ -326,6 +326,8 @@ internal static class LinuxStrings
     public static string ImageViewer_OpenWithFailed_1 => Get("ImageViewer_OpenWithFailed_1");
     public static string ImageViewer_OpenWithMissing_1 => Get("ImageViewer_OpenWithMissing_1");
     public static string ImageViewer_SaveAsync_1 => Get("ImageViewer_SaveAsync_1");
+    public static string Lattice_OldestGoal => Get("Lattice_OldestGoal");
+    public static string Lattice_OldestTree => Get("Lattice_OldestTree");
     public static string LatticeBoard_CardView_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LatticeBoard_CardView_1"), a0);
     public static string LatticeReminderSettings_Confirm_1 => Get("LatticeReminderSettings_Confirm_1");
     public static string LatticeReminderSettings_Heading_1 => Get("LatticeReminderSettings_Heading_1");

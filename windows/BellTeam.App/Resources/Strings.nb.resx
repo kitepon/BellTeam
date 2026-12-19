@@ -284,6 +284,8 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Fikk installasjonsstatus for en annen AI.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Starter…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Koblinger {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Eldste mål</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Eldste måls tre</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Kunne ikke lese svaret fra BellTeam om påminnelser.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>På</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Av</value></data>

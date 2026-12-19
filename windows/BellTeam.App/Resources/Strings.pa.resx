@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>ਕਿਸੇ ਹੋਰ AI ਦੀ ਇੰਸਟਾਲੇਸ਼ਨ ਸਥਿਤੀ ਮਿਲੀ।</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>ਸ਼ੁਰੂ ਕਰ ਰਹੇ ਹਾਂ…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>ਜੋੜ {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ ਸਭ ਤੋਂ ਪੁਰਾਣਾ ਟੀਚਾ</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>ਸਭ ਤੋਂ ਪੁਰਾਣੇ ਟੀਚੇ ਦਾ ਰੁੱਖ</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>ਰੀਮਾਈਂਡਰ ਸੈਟਿੰਗਾਂ ਬਾਰੇ BellTeam ਦਾ ਜਵਾਬ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>ਚਾਲੂ</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>ਬੰਦ</value></data>

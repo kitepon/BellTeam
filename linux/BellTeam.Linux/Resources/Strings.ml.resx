@@ -324,6 +324,8 @@
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>മറ്റൊരു ആപ്പിൽ തുറക്കാനായില്ല. ഈ ചിത്രം തുറക്കാവുന്ന ആപ്പ് കണ്ടെത്തിയില്ല. ഡൗൺലോഡ് ചെയ്ത് സംരക്ഷിച്ച ചിത്രം തുറക്കുക.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>ചിത്രം സേവ്</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>കണക്ഷൻ {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ ഏറ്റവും പഴയ ലക്ഷ്യം</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>ഏറ്റവും പഴയ ലക്ഷ്യത്തിന്റെ മരം</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>BellTeam-ൽ നിന്നുള്ള ഓർമ്മിപ്പിക്കൽ ക്രമീകരണ പ്രതികരണം വായിക്കാനായില്ല.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>ചാർട്ട് ക്രമീകരണം</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>പട്ടികയിലേക്ക് മടങ്ങുക</value></data>

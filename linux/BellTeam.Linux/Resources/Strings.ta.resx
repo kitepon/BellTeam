@@ -324,6 +324,8 @@
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>வேறு செயலியில் திறக்க முடியவில்லை. இந்தப் படத்தைத் திறக்கக்கூடிய செயலி கிடைக்கவில்லை. பதிவிறக்கி, சேமித்த படத்தைத் திறக்கவும்.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>படத்தைச் சேமி</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>இணைப்பு {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ மிகப் பழைய இலக்கு</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>மிகப் பழைய இலக்கின் மரம்</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>BellTeam நினைவூட்டல் அமைப்புகளின் பதிலைப் படிக்க முடியவில்லை.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>வரைபட அமைப்புகள்</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>பட்டியலுக்குத் திரும்பு</value></data>

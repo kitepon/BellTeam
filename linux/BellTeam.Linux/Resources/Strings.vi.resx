@@ -324,6 +324,8 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Không thể mở bằng ứng dụng khác. Không tìm thấy ứng dụng có thể mở hình ảnh này. Hãy tải xuống rồi mở hình ảnh đã lưu.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Lưu ảnh</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Kết nối {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Mục tiêu cũ nhất</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Cây của mục tiêu cũ nhất</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Không đọc được phản hồi cài đặt nhắc nhở từ BellTeam.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Cài đặt biểu đồ</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Về danh sách</value></data>

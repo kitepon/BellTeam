@@ -324,6 +324,8 @@ La fermeture des notifications a aussi échoué. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Impossible d’ouvrir dans une autre application. Aucune application compatible n’a été trouvée. Téléchargez l’image, puis ouvrez le fichier enregistré.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Enregistrer l’image</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Connexion {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Objectif le plus ancien</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Arbre de l’objectif le plus ancien</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Impossible de lire la réponse de BellTeam sur les rappels.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Paramètres du plan</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Retour à la liste</value></data>

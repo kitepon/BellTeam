@@ -324,6 +324,8 @@
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>दुसऱ्या अॅपमध्ये उघडता आले नाही. ही प्रतिमा उघडणारे अॅप सापडले नाही. डाउनलोड करून जतन केलेली प्रतिमा उघडा.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>प्रतिमा जतन करा</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>जोडणी {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ सर्वात जुने ध्येय</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>सर्वात जुन्या ध्येयाचे झाड</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>BellTeamच्या स्मरण सेटिंग्जचा प्रतिसाद वाचता आला नाही.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>चार्ट सेटिंग्ज</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>सूचीकडे परत</value></data>

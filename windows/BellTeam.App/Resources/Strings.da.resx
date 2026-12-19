@@ -284,6 +284,8 @@ Kunne heller ikke afslutte notifikationerne korrekt. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Fik installationsstatus for en anden AI.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Starter…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Forbindelser {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Ældste mål</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Ældste måls træ</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Kunne ikke læse BellTeams svar om påmindelser.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Til</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Fra</value></data>

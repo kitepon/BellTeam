@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Получен статус установки другого ИИ.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Запускаем…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Связи {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Самая старая цель</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Дерево самой старой цели</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Не удалось прочитать ответ BellTeam о настройках напоминаний.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Вкл.</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Выкл.</value></data>

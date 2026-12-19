@@ -324,6 +324,8 @@
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>ਕਿਸੇ ਹੋਰ ਐਪ ਵਿੱਚ ਨਹੀਂ ਖੁੱਲ੍ਹੀ। ਇਹ ਤਸਵੀਰ ਖੋਲ੍ਹਣ ਵਾਲੀ ਐਪ ਨਹੀਂ ਮਿਲੀ। ਡਾਊਨਲੋਡ ਕਰਕੇ ਸੇਵ ਕੀਤੀ ਤਸਵੀਰ ਖੋਲ੍ਹੋ।</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>ਤਸਵੀਰ ਸੰਭਾਲੋ</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>ਕਨੈਕਸ਼ਨ {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ ਸਭ ਤੋਂ ਪੁਰਾਣਾ ਟੀਚਾ</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>ਸਭ ਤੋਂ ਪੁਰਾਣੇ ਟੀਚੇ ਦਾ ਰੁੱਖ</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>BellTeam ਤੋਂ ਯਾਦ-ਦਿਹਾਨੀ ਸੈਟਿੰਗਾਂ ਦਾ ਜਵਾਬ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>ਚਾਰਟ ਸੈਟਿੰਗਾਂ</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>ਸੂਚੀ 'ਤੇ ਵਾਪਸ</value></data>

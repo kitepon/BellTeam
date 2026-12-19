@@ -50,7 +50,8 @@ internal sealed class LatticeTreeView : Canvas
         }
         foreach (var arc in Layout.Arcs)
         {
-            var path = Curve(arc.X0, arc.Y0, arc.Bulge, arc.Y0, arc.Bulge, arc.Y1, arc.X1, arc.Y1, Brush(arc.Waiting ? Violet : Muted, arc.Waiting ? (byte)0xE6 : (byte)0x40), arc.Waiting ? 2 : 1.2);
+            var inTree = LatticeChart.Oldest(next, arc.From) is not null && LatticeChart.Oldest(next, arc.To) is not null;
+            var path = Curve(arc.X0, arc.Y0, arc.Bulge, arc.Y0, arc.Bulge, arc.Y1, arc.X1, arc.Y1, inTree ? Brush(Orange, 0xE6) : Brush(arc.Waiting ? Violet : Muted, arc.Waiting ? (byte)0xE6 : (byte)0x40), inTree ? 3 : arc.Waiting ? 2 : 1.2);
             Children.Add(path);
             Path? head = null;
             // The arrow points left, into the waiter's right edge.
@@ -60,7 +61,7 @@ internal sealed class LatticeTreeView : Canvas
         var ownerOf = LatticeChart.Owner(next);
         foreach (var node in Layout.Nodes)
         {
-            Control box = node.Kind switch { "card" => CardBox(node, ownerOf(node.Card)), "phase" => PhaseBox(node), _ => RootBox(node) };
+            Control box = node.Kind switch { "card" => CardBox(node, ownerOf(node.Card), LatticeChart.Oldest(next, node.Card!.Id)), "phase" => PhaseBox(node), _ => RootBox(node) };
             box.Width = node.Width; box.Height = node.Height; SetLeft(box, node.X); SetTop(box, node.Y); Children.Add(box);
         }
     }
@@ -84,7 +85,7 @@ internal sealed class LatticeTreeView : Canvas
         AutomationProperties.SetName(box, LinuxStrings.LatticeTreeView_PhaseBox_1(node.Label, LatticeChart.StateInfo(node.Tone).Badge, node.Done, node.Total));
         return box;
     }
-    private Control CardBox(LatticeTreeNode node, LatticePerson? owner)
+    private Control CardBox(LatticeTreeNode node, LatticePerson? owner, string? oldest)
     {
         var card = node.Card!; var accent = owner is { Known: true } ? Accent(owner.Color) : Violet;
         var dock = new DockPanel();
@@ -105,8 +106,8 @@ internal sealed class LatticeTreeView : Canvas
         };
         var grid = new Grid();
         if (card.State == "pending") { shell.BorderThickness = default; grid.Children.Add(new Rectangle { RadiusX = 10, RadiusY = 10, Stroke = Brush(Muted, 0x99), StrokeThickness = 1.2, StrokeDashArray = [4, 3], IsHitTestVisible = false }); }
-        grid.Children.Add(shell);
-        var button = Plain(grid, LatticeChart.CardLabel(card, owner)); button.Tag = card.Id; ToolTip.SetTip(button, LatticeChart.Title(card));
+        grid.Children.Add(shell); MarkOldest(grid, oldest, 10, 9.5);
+        var button = Plain(grid, OldestName(oldest, LatticeChart.CardLabel(card, owner))); button.Tag = card.Id; ToolTip.SetTip(button, LatticeChart.Title(card));
         button.Click += (_, _) => CardOpened?.Invoke(card.Id);
         AutomationProperties.SetAutomationId(button, "lattice-tree-card");
         cards[card.Id] = button;

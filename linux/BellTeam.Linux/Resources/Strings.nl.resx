@@ -324,6 +324,8 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Openen in een andere app is mislukt. Er is geen app gevonden die deze afbeelding kan openen. Download en open de opgeslagen afbeelding.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Afbeelding opslaan</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Verbinding {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Oudste doel</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Boom van het oudste doel</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Kon het antwoord op de herinneringsinstellingen van BellTeam niet lezen.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Planninginstellingen</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Terug naar overzicht</value></data>

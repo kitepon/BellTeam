@@ -14,6 +14,17 @@ internal static class LatticeLook
         Violet = Color.FromRgb(0x61, 0x47, 0xD4), Red = Color.FromRgb(0xE0, 0x53, 0x3D), Done = Color.FromRgb(0x5E, 0x8F, 0x7E), Amber = Color.FromRgb(0xB8, 0x6E, 0x00), Slate = Color.FromRgb(0x4A, 0x5B, 0x70);
     public static SolidColorBrush Brush(Color color, byte alpha = 255) { var brush = new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B)); brush.Freeze(); return brush; }
     public static Color Accent(string? color) => BellColors.Accent(color);
+    // Oldest goal (screen-spec "Card states"): thick orange frame on every focus.cardIds card, the text on a capsule at its top edge, never colour alone.
+    public static readonly Color Orange = Color.FromRgb(0xF5, 0x82, 0x0A);
+    public static string OldestText(string kind) => kind == "goal" ? AppStrings.Lattice_OldestGoal : AppStrings.Lattice_OldestTree;
+    public static string OldestName(string? kind, string label) => kind is null ? label : $"{OldestText(kind).TrimStart('◆', ' ')}, {label}";
+    public static void MarkOldest(Grid grid, string? kind, double radius, double size = 10.5)
+    {
+        if (kind is null) return;
+        grid.Children.Add(new Border { BorderBrush = Brush(Orange), BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(radius), IsHitTestVisible = false });
+        var text = new TextBlock { Text = OldestText(kind), FontSize = size, FontWeight = FontWeights.Bold, Foreground = Brush(Color.FromRgb(0xB3, 0x5A, 0x00)) };
+        grid.Children.Add(new Border { Child = text, Background = Brush(Colors.White), BorderBrush = Brush(Orange), BorderThickness = new Thickness(1.2), CornerRadius = new CornerRadius(99), Padding = new Thickness(7, 0, 7, 1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, -4, 0, 0), IsHitTestVisible = false });
+    }
     public static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
     // Motion is off when Windows' "Animation effects" is off (screen-spec "Reduce Motion": no particles, no rotation, no bloom; cross-fade only).
     public static bool Motion => SystemParameters.ClientAreaAnimation;

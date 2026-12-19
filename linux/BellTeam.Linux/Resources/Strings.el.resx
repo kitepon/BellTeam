@@ -324,6 +324,8 @@
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Δεν άνοιξε σε άλλη εφαρμογή. Δεν βρέθηκε εφαρμογή για αυτήν την εικόνα. Κατεβάστε την και ανοίξτε το αποθηκευμένο αρχείο.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Αποθήκευση εικόνας</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Σύνδεση {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Παλαιότερος στόχος</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Δέντρο του παλαιότερου στόχου</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της απόκρισης του BellTeam για τις ρυθμίσεις υπενθύμισης.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Ρυθμίσεις διαγράμματος</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Πίσω στη λίστα</value></data>

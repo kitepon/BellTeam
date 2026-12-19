@@ -284,6 +284,8 @@ Nepodarilo sa ani dokončiť vypínanie oznámení. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Odpoveď obsahuje stav inštalácie inej AI.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Spúšťa sa…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Prepojenia {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Najstarší cieľ</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Strom najstaršieho cieľa</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Odpoveď BellTeam k nastaveniu pripomienok sa nepodarilo prečítať.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Zap.</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Vyp.</value></data>

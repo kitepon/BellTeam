@@ -284,6 +284,8 @@ Gagal juga menuntaskan penghentian notifikasi. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Status pemasangan yang diterima milik AI lain.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Memulai…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Koneksi {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Tujuan tertua</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Pohon tujuan tertua</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Respons BellTeam untuk pengaturan pengingat gagal dibaca.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Aktif</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Nonaktif</value></data>

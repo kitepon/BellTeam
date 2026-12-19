@@ -324,6 +324,8 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Başka bir uygulamada açılamadı. Bu görseli açabilecek bir uygulama bulunamadı. İndirip kaydedilen görseli açın.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Görseli kaydet</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Bağlantı {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ En eski hedef</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>En eski hedefin ağacı</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>BellTeam hatırlatma ayarı yanıtı okunamadı.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Çizelge ayarları</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Listeye dön</value></data>

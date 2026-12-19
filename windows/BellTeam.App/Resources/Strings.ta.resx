@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>வேறொரு AI-க்கான நிறுவல் நிலை வந்தது.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>தொடங்குகிறது…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>இணைப்பு {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ மிகப் பழைய இலக்கு</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>மிகப் பழைய இலக்கின் மரம்</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>நினைவூட்டல் அமைப்பு குறித்த BellTeam பதிலைப் படிக்க முடியவில்லை.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>இயக்கம்</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>நிறுத்தம்</value></data>

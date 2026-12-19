@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Επιστράφηκε κατάσταση εγκατάστασης για άλλο AI.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Έναρξη…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Σύνδεση {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Παλαιότερος στόχος</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Δέντρο του παλαιότερου στόχου</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Αδυναμία ανάγνωσης της απάντησης του BellTeam για τις ρυθμίσεις υπενθυμίσεων.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Ενεργό</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Ανενεργό</value></data>

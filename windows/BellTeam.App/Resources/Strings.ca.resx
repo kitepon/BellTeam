@@ -284,6 +284,8 @@ Tampoc s’ha pogut acabar d’aturar les notificacions.{0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>S'ha rebut l'estat d'instal·lació d'una altra IA.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Iniciant…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Connexió {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Objectiu més antic</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Arbre de l’objectiu més antic</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>No s'ha pogut llegir la resposta de BellTeam sobre els recordatoris.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Actiu</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Inactiu</value></data>

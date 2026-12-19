@@ -284,6 +284,8 @@ Nici oprirea notificărilor nu s-a finalizat.{0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Răspunsul conține starea instalării altei AI.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Se pornește…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Conex. {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Cel cel mai vechi</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Arborele celui mai vechi cel</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Nu s-a putut citi răspunsul BellTeam privind setările mementourilor.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Activ</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Inactiv</value></data>

@@ -324,6 +324,8 @@ Nepodařilo se ani dokončit ukončení oznámení. {0}</value></data>
   <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>V jiné aplikaci ho nelze otevřít. Nebyla nalezena aplikace, která tento obrázek umí otevřít. Stáhněte ho a otevřete uložený obrázek.</value></data>
   <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Uložit obrázek</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Připojení {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Nejstarší cíl</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Strom nejstaršího cíle</value></data>
   <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Odpověď nastavení připomenutí BellTeam nelze přečíst.</value></data>
   <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Nastavení plánu</value></data>
   <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Zpět na seznam</value></data>
