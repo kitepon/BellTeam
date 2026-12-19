@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T03:02:21Z",
-  "expiresAt": "2026-12-26T03:02:21Z",
+  "publishedAt": "2026-12-19T04:03:36Z",
+  "expiresAt": "2026-12-26T04:03:36Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "272a652b85df671a72e765ea40b0bb11e74568b3",
-      "versionId": "2b60c5577c9d84eb99c7ea7072651afda2dd3b0dd5be07424a8af9d6ccfb4891",
+      "sourceCommit": "018ed6297ac65a805f4e8d71a98d048005e33794",
+      "versionId": "bfc9f0bf4fcb83b3c21acce7f4c91814184da104963a77c5050a41b7664441dc",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T141114Z/members-272a652b85df671a72e765ea40b0bb11e74568b3-linux-amd64.tar.gz",
-          "bytes": 5364626,
-          "sha256": "2b60c5577c9d84eb99c7ea7072651afda2dd3b0dd5be07424a8af9d6ccfb4891"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040259Z/members-018ed6297ac65a805f4e8d71a98d048005e33794-linux-amd64.tar.gz",
+          "bytes": 5387693,
+          "sha256": "bfc9f0bf4fcb83b3c21acce7f4c91814184da104963a77c5050a41b7664441dc"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T141114Z/members-272a652b85df671a72e765ea40b0bb11e74568b3-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10993,
-          "sha256": "7dad35fb5b9305a73851b7245d984a209b57450bfcb061c004e1d24ff6406a25"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040259Z/members-018ed6297ac65a805f4e8d71a98d048005e33794-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11040,
+          "sha256": "25fdf6e0a778c8b92f0e93aeb5091e489d10a836200341b67eb6ccbf3b10def2"
         },
-        "signerCommit": "272a652b85df671a72e765ea40b0bb11e74568b3"
+        "signerCommit": "018ed6297ac65a805f4e8d71a98d048005e33794"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "Bot が自分の証跡フォルダを読み取り専用で一覧・読込・ハッシュ照合できる道具を足します。"
+        "検証用の SHA256SUMS の行が「./名前」で始まっていても、確認できるようになります。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "272a652b85df671a72e765ea40b0bb11e74568b3",
-      "versionId": "6e7efa02116c639f4d394a19d9f11dd5a9dfc728f7db0044ecfcdd0f064c3d7b",
+      "sourceCommit": "018ed6297ac65a805f4e8d71a98d048005e33794",
+      "versionId": "a7a69642b2fa01c6cb502915697df8b28a8ec77da0200b821ddadb42b9004ec1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T141114Z/members-272a652b85df671a72e765ea40b0bb11e74568b3-linux-arm64.tar.gz",
-          "bytes": 5364626,
-          "sha256": "6e7efa02116c639f4d394a19d9f11dd5a9dfc728f7db0044ecfcdd0f064c3d7b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040259Z/members-018ed6297ac65a805f4e8d71a98d048005e33794-linux-arm64.tar.gz",
+          "bytes": 5387693,
+          "sha256": "a7a69642b2fa01c6cb502915697df8b28a8ec77da0200b821ddadb42b9004ec1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T141114Z/members-272a652b85df671a72e765ea40b0bb11e74568b3-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10852,
-          "sha256": "4fbbb24965ef9d6b6a65eb8fa71424e6ce26dd36bb27c43a3cabaf5435d94b98"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040259Z/members-018ed6297ac65a805f4e8d71a98d048005e33794-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11024,
+          "sha256": "e1d38f2b318d9a083c1bfd2e93122a9622bbc4d6a1bc33b682a84980b9328ea5"
         },
-        "signerCommit": "272a652b85df671a72e765ea40b0bb11e74568b3"
+        "signerCommit": "018ed6297ac65a805f4e8d71a98d048005e33794"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "Bot が自分の証跡フォルダを読み取り専用で一覧・読込・ハッシュ照合できる道具を足します。"
+        "検証用の SHA256SUMS の行が「./名前」で始まっていても、確認できるようになります。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "0949156279333aeca66819f1029b9c2367755ec2",
-      "versionId": "sha256:726d466b55de980af85a7738349f0f7ae8b3bd43bdd9fbb10e3218950b84d705",
+      "sourceCommit": "018ed6297ac65a805f4e8d71a98d048005e33794",
+      "versionId": "sha256:9f4a9ab1c22afb89e735509e6abb65d70798c5c40eae59ea8e71d61bcaddaac0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:726d466b55de980af85a7738349f0f7ae8b3bd43bdd9fbb10e3218950b84d705"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9f4a9ab1c22afb89e735509e6abb65d70798c5c40eae59ea8e71d61bcaddaac0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,22 +722,22 @@
         "containerUpdate": 1
       },
       "changes": [
-        "フローラさんのチャートの「焦点」が、催促が最初に勧める一番古い目標と同じ目標を指すようになります。",
-        "goal_created_at が、工程表の改訂のあとも、目標の作成時刻のままになります。",
-        "再開した Claude の席が、中断したターンの続きで受けたメッセージを、断らずにそのまま差し込むようになります。"
+        "エビデンス画像を最大 10 MiB まで表示できるようになります（1回 20 MiB まで）。",
+        "ブラウザの UX 監査が、拡大表示のときの横あふれを正しく見つけるようになります。",
+        "検証用の SHA256SUMS の行が「./名前」で始まっていても、確認できるようになります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "0949156279333aeca66819f1029b9c2367755ec2",
-      "versionId": "sha256:726d466b55de980af85a7738349f0f7ae8b3bd43bdd9fbb10e3218950b84d705",
+      "sourceCommit": "018ed6297ac65a805f4e8d71a98d048005e33794",
+      "versionId": "sha256:9f4a9ab1c22afb89e735509e6abb65d70798c5c40eae59ea8e71d61bcaddaac0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:726d466b55de980af85a7738349f0f7ae8b3bd43bdd9fbb10e3218950b84d705"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9f4a9ab1c22afb89e735509e6abb65d70798c5c40eae59ea8e71d61bcaddaac0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,9 +746,9 @@
         "containerUpdate": 1
       },
       "changes": [
-        "フローラさんのチャートの「焦点」が、催促が最初に勧める一番古い目標と同じ目標を指すようになります。",
-        "goal_created_at が、工程表の改訂のあとも、目標の作成時刻のままになります。",
-        "再開した Claude の席が、中断したターンの続きで受けたメッセージを、断らずにそのまま差し込むようになります。"
+        "エビデンス画像を最大 10 MiB まで表示できるようになります（1回 20 MiB まで）。",
+        "ブラウザの UX 監査が、拡大表示のときの横あふれを正しく見つけるようになります。",
+        "検証用の SHA256SUMS の行が「./名前」で始まっていても、確認できるようになります。"
       ]
     },
     {
@@ -895,8 +895,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "6178b3a77526a9f3f6338c573bb7d845e664de85",
-      "versionId": "a9d8fc4549a9d2682c3ac38e849e35375363a64ebc1b6552ef43b69d09dc08dc",
+      "sourceCommit": "673c62ed2b77dc5b750ed5418eb07ecdd88ad8db",
+      "versionId": "961b86f364752ed6a9480335a2c1697fc4604ddb1f868e1ce198c6944c12d7de",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -904,16 +904,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T232303Z/auth-mediation-6178b3a77526a9f3f6338c573bb7d845e664de85-linux-amd64.tar.gz",
-          "bytes": 3758200,
-          "sha256": "a9d8fc4549a9d2682c3ac38e849e35375363a64ebc1b6552ef43b69d09dc08dc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040311Z/auth-mediation-673c62ed2b77dc5b750ed5418eb07ecdd88ad8db-linux-amd64.tar.gz",
+          "bytes": 3759058,
+          "sha256": "961b86f364752ed6a9480335a2c1697fc4604ddb1f868e1ce198c6944c12d7de"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T232303Z/auth-mediation-6178b3a77526a9f3f6338c573bb7d845e664de85-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10984,
-          "sha256": "fa362004e0325f542092d839a199ee56aaeb4dec19ece55063b436f194f0fdbc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040311Z/auth-mediation-673c62ed2b77dc5b750ed5418eb07ecdd88ad8db-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11172,
+          "sha256": "84a57ad3bdb4cb13ed84bdfb5aa71f919a0c27d600e7021a0e22738558cc6826"
         },
-        "signerCommit": "6178b3a77526a9f3f6338c573bb7d845e664de85"
+        "signerCommit": "673c62ed2b77dc5b750ed5418eb07ecdd88ad8db"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -925,13 +925,13 @@
         }
       },
       "changes": [
-        "Google への自動サインインが、1Password の「ワンタイムパスワード」欄に入れた認証コードの種からでも通るようになります。"
+        "認証仲介の http が、最大 10 MiB の画像を往復して扱えるようになります。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "6178b3a77526a9f3f6338c573bb7d845e664de85",
-      "versionId": "d7c7d3e4133a67bc3ccb2db938c48008385c3e76e4866af05785532ed10b3936",
+      "sourceCommit": "673c62ed2b77dc5b750ed5418eb07ecdd88ad8db",
+      "versionId": "18a0c775d82140e6bcbb29b93518865b144b178035c75d043866f67e693bc068",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -939,16 +939,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T232303Z/auth-mediation-6178b3a77526a9f3f6338c573bb7d845e664de85-linux-arm64.tar.gz",
-          "bytes": 3758201,
-          "sha256": "d7c7d3e4133a67bc3ccb2db938c48008385c3e76e4866af05785532ed10b3936"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040311Z/auth-mediation-673c62ed2b77dc5b750ed5418eb07ecdd88ad8db-linux-arm64.tar.gz",
+          "bytes": 3759058,
+          "sha256": "18a0c775d82140e6bcbb29b93518865b144b178035c75d043866f67e693bc068"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261218T232303Z/auth-mediation-6178b3a77526a9f3f6338c573bb7d845e664de85-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10839,
-          "sha256": "032354e511e0d95a069d38e077b1dbf27d51fe18d944a58a6b41ca88d8a6d35b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T040311Z/auth-mediation-673c62ed2b77dc5b750ed5418eb07ecdd88ad8db-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10937,
+          "sha256": "902dba7795cbc32ed9e534a786227a2bda2c138b8e284185756282686b2fd151"
         },
-        "signerCommit": "6178b3a77526a9f3f6338c573bb7d845e664de85"
+        "signerCommit": "673c62ed2b77dc5b750ed5418eb07ecdd88ad8db"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -960,7 +960,7 @@
         }
       },
       "changes": [
-        "Google への自動サインインが、1Password の「ワンタイムパスワード」欄に入れた認証コードの種からでも通るようになります。"
+        "認証仲介の http が、最大 10 MiB の画像を往復して扱えるようになります。"
       ]
     }
   ],
