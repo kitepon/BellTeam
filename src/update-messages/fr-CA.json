@@ -66,6 +66,7 @@
   "error.incompleteSaved": "La mise à jour n'a pas pu être terminée. Vérifiez le résultat enregistré.",
   "error.executorUnavailable": "Sur cette installation, la mise à jour ne peut pas encore être lancée depuis l'application.",
   "error.messageHeld": "Le noyau BellTeam est en cours de mise à jour ; ce message a été mis en attente. Il sera remis dans l'ordre après la mise à jour.",
+  "error.browserMessageHeld": "Le navigateur est en cours de mise à jour ; ce message a été mis en attente. Il sera remis dans l'ordre après la mise à jour.",
   "change.example": "Met à jour une fonctionnalité.",
   "change.generic": "Inclut les dernières mises à jour.",
   "job.queued": "attend son tour pour la mise à jour",

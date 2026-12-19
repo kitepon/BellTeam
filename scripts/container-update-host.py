@@ -1209,6 +1209,14 @@ def sidecar_pin(updater, ref):
     return pin
 
 
+def pin_sidecar_digest(service, image):
+    """The image cannot know its own digest: the service carries it so the sidecar status can report the installed build (Ink i2)."""
+    value, name = service.get('environment'), 'BELLTEAM_BROWSER_IMAGE_DIGEST'
+    digest = image.split('@', 1)[1]
+    if isinstance(value, list): service['environment'] = [item for item in value if not str(item).startswith(name + '=')] + [name + '=' + digest]
+    else: service['environment'] = {**(value or {}), name: digest}
+
+
 def apply_sidecar(updater, ref, normal):
     """Move the installed sidecar service with the Body swap; fails before any change (no half Body/sidecar pair)."""
     service = normal['services'].get(SIDECAR_SERVICE)
@@ -1218,6 +1226,7 @@ def apply_sidecar(updater, ref, normal):
     try: updater.command([updater.config['docker'], 'pull', pin['image']], timeout=900)
     except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
     service['image'], service['mem_limit'], service['shm_size'] = pin['image'], pin['mem_limit'], pin['shm_size']
+    pin_sidecar_digest(service, pin['image'])
 
 
 def execute_installer(updater, plan, directory):
@@ -1428,6 +1437,7 @@ def execute_companion_restart(updater, plan, directory):
         try: updater.command([docker, 'pull', pin['image']], timeout=900)
         except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
     service['image'], service['mem_limit'], service['shm_size'] = pin['image'], pin['mem_limit'], pin['shm_size']
+    pin_sidecar_digest(service, pin['image'])
     inputs = updater.prefix / 'installation/operations' / plan['planId']
     inputs.mkdir(mode=0o700, parents=True, exist_ok=True)
     normal_file = inputs / 'input-normal.json'; atomic(normal_file, normal, CATALOG_LIMIT)

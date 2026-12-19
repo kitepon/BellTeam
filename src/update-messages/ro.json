@@ -66,6 +66,7 @@
   "error.incompleteSaved": "Actualizarea nu a putut fi finalizată. Verificați rezultatul salvat.",
   "error.executorUnavailable": "În această instalare, actualizarea nu se poate încă rula din aplicație.",
   "error.messageHeld": "Nucleul BellTeam se actualizează, așa că acest mesaj a fost reținut. Va fi livrat în ordine după actualizare.",
+  "error.browserMessageHeld": "Browserul se actualizează, așa că acest mesaj a fost reținut. Va fi livrat în ordine după actualizare.",
   "change.example": "Actualizează funcția.",
   "change.generic": "Include cele mai recente actualizări.",
   "job.queued": "Așteaptă rândul la actualizare",

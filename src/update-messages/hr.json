@@ -66,6 +66,7 @@
   "error.incompleteSaved": "Ažuriranje nije dovršeno. Provjerite spremljeni rezultat.",
   "error.executorUnavailable": "Na ovoj instalaciji ažuriranje se još ne može pokrenuti iz aplikacije.",
   "error.messageHeld": "Ova je poruka zadržana jer se jezgra BellTeama ažurira. Isporučit će se redom nakon ažuriranja.",
+  "error.browserMessageHeld": "Ova je poruka zadržana jer se preglednik ažurira. Isporučit će se redom nakon ažuriranja.",
   "change.example": "Ažurira značajku.",
   "change.generic": "Uključuje najnovija ažuriranja.",
   "job.queued": "Čeka red za ažuriranje",

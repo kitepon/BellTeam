@@ -66,6 +66,7 @@
   "error.incompleteSaved": "No s'ha pogut completar l'actualització. Comproveu el resultat desat.",
   "error.executorUnavailable": "En aquesta instal·lació, encara no es pot executar l'actualització des de l'aplicació.",
   "error.messageHeld": "Aquest missatge s'ha retingut perquè el nucli de BellTeam s'està actualitzant. Arribarà per ordre després de l'actualització.",
+  "error.browserMessageHeld": "Aquest missatge s'ha retingut perquè el navegador s'està actualitzant. Arribarà per ordre després de l'actualització.",
   "change.example": "Actualitza la funció.",
   "change.generic": "Inclou les darreres actualitzacions.",
   "job.queued": "Esperant el torn d'actualització",

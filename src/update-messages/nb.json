@@ -66,6 +66,7 @@
   "error.incompleteSaved": "Oppdateringen kunne ikke fullføres. Kontroller det lagrede resultatet.",
   "error.executorUnavailable": "På denne installasjonen kan oppdateringer ennå ikke kjøres fra appen.",
   "error.messageHeld": "BellTeam-kjernen oppdateres, så denne meldingen ble holdt tilbake. Den leveres i rekkefølge etter oppdateringen.",
+  "error.browserMessageHeld": "Nettleseren oppdateres, så denne meldingen ble holdt tilbake. Den leveres i rekkefølge etter oppdateringen.",
   "change.example": "Oppdaterer funksjonen.",
   "change.generic": "Inneholder de nyeste oppdateringene.",
   "job.queued": "Venter på tur til oppdatering",

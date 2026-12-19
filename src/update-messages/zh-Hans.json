@@ -66,6 +66,7 @@
   "error.incompleteSaved": "未能完成更新。请确认已保存的结果。",
   "error.executorUnavailable": "此安装环境尚无法从应用执行更新。",
   "error.messageHeld": "BellTeam 主程序正在更新，因此此消息已暂缓。更新后将按顺序送达。",
+  "error.browserMessageHeld": "浏览器正在更新，因此此消息已暂缓。更新后将按顺序送达。",
   "change.example": "更新功能。",
   "change.generic": "包含最新更新。",
   "job.queued": "正在等待更新的顺序",
