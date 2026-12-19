@@ -58,6 +58,7 @@ struct UpdateContent: View {
         VStack(alignment: .leading, spacing: 22) {
             hero
             if !attentionParts.isEmpty { attentionBanner }
+            if updates.plan == nil, !restartParts.isEmpty { restartOffer }
             if let plan = updates.plan { confirmation(plan) }
             else if choosing, candidates.count > 1 { chooser }
             if !(updates.inventory?.components ?? []).isEmpty { partList }
@@ -260,6 +261,7 @@ struct UpdateContent: View {
     /// 計画の検証と責任はサーバーが持つので、確認すれば実行できる。
     static func planWording(_ plan: UpdatePlan) -> (title: String, button: String, serverPlan: String?) {
         guard plan.action == .unknown || plan.scope == .unknown else {
+            if plan.action == .restart { return (String(localized: "再起動の前に"), String(localized: "再起動する"), nil) }
             return plan.action == .rollback ? (String(localized: "戻す前の確認"), String(localized: "戻す"), nil) : (String(localized: "更新の前に"), String(localized: "更新を始める"), nil)
         }
         let targets = plan.targets.map { "\($0.componentId): \(Self.label($0.current)) → \(Self.label($0.published))" }
@@ -303,7 +305,7 @@ struct UpdateContent: View {
     // MARK: 機能ごとの行（アイコン・名前・版・状態の印・最後の更新）
 
     enum PartBadge: Equatable {
-        case upToDate, available, updating, failed, incompatible, unknown
+        case upToDate, available, updating, failed, incompatible, unknown, normal, needsAttention
         var text: String {
             switch self {
             case .upToDate: String(localized: "最新")
@@ -312,13 +314,15 @@ struct UpdateContent: View {
             case .updating: String(localized: "更新中")
             case .failed: String(localized: "失敗")
             case .unknown: String(localized: "確認できません")
+            case .normal: String(localized: "正常")
+            case .needsAttention: String(localized: "要対応")
             }
         }
         var tint: Color {
             switch self {
-            case .upToDate: BellTheme.mint
+            case .upToDate, .normal: BellTheme.mint
             case .available, .updating: BellTheme.violet
-            case .failed: .red
+            case .failed, .needsAttention: .red
             case .incompatible, .unknown: .secondary
             }
         }
@@ -330,6 +334,10 @@ struct UpdateContent: View {
             // unknown admission/phase is an unknown result (the header says 確認中), not a running job
             if operation.admission != .unknown && operation.phase != .unknown { return .updating }
             return component.status?.tone == .attention ? .failed : .unknown
+        }
+        // browser-runtimeは版の比較でなくサーバーの1行のtoneが状態そのもの（契約 m4）。
+        if component.browserRuntime != nil, let tone = component.status?.tone {
+            switch tone { case .ok: return .normal; case .updating: return .updating; case .attention: return .needsAttention }
         }
         switch component.status?.tone {
         case .updating?: return .updating
@@ -387,6 +395,7 @@ struct UpdateContent: View {
         case "members": "person.2.fill"
         case "memory": "brain"
         case "diagnostics": "stethoscope"
+        case "browser-runtime": "safari.fill"
         case "usage": "chart.bar.fill"
         case "execution": "bolt.fill"
         case "conversation": "bubble.left.and.bubble.right.fill"
@@ -407,7 +416,7 @@ struct UpdateContent: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(part.component.name).font(.subheadline.weight(.semibold))
                     Text(part.status.line).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                    if let action = part.status.action {
+                    if let action = part.status.action, action != "restart" {
                         Label(action, systemImage: "hand.point.right.fill").font(.subheadline.weight(.semibold))
                             .foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
                     }
@@ -420,6 +429,30 @@ struct UpdateContent: View {
         .padding(16)
         .background(Color.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.red.opacity(0.35)))
+    }
+
+    /// 再起動はサーバーが`actionRequired`かつaction "restart"と言う間だけ出す（比較の結果では決めない）。
+    var restartParts: [UpdateComponent] {
+        partStatuses.filter { $0.status.actionRequired && $0.status.action == "restart" }.map(\.component)
+    }
+
+    private var restartOffer: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(restartParts) { component in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(component.name).font(.subheadline.weight(.semibold))
+                    if let line = component.status?.line { Text(line).font(.subheadline).fixedSize(horizontal: false, vertical: true) }
+                    Button { Task { await updates.makePlan(componentID: component.id, action: "restart") } } label: {
+                        Text("再起動する").foregroundStyle(.white).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bellPrimary)
+                    .disabled(!updates.canStartPlan)
+                    .accessibilityIdentifier("update-restart-\(component.id)")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18).background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var partList: some View {
@@ -442,11 +475,11 @@ struct UpdateContent: View {
             Image(systemName: Self.icon(for: component.id))
                 .font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
                 .frame(width: 34, height: 34)
-                .background(badge == .failed ? Color.red : BellTheme.violet, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(badge == .failed || badge == .needsAttention ? Color.red : BellTheme.violet, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(component.name).font(.body.weight(.medium))
-                Text(Self.versionLine(component))
+                Text(component.browserRuntime != nil ? (component.status?.line ?? Self.versionLine(component)) : Self.versionLine(component))
                     .font(.footnote).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
@@ -521,6 +554,7 @@ struct UpdateContent: View {
                         Text("比較: \(Self.comparison[component.comparison.state] ?? "")\(Self.reason(component.comparison.reason))")
                         if let reason = component.capability.reason { Text("更新: できません（\(reason)）") }
                         if component.availability.available == false { Text("利用: できません\(Self.reason(component.availability.reason))") }
+                        if let runtime = component.browserRuntime { Self.browserRuntimeDetail(runtime) }
                         if let job = component.status?.latestJob {
                             Text("最新のジョブ: \(job.jobId) / \(job.kind.rawValue) / \(job.state.rawValue) / \(job.outcome.rawValue) / \(job.at)")
                             if let reason = job.reason { Text("\(reason.code) / \(reason.message)") }
@@ -580,6 +614,17 @@ struct UpdateContent: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("update-operation-\(title == String(localized: "前回の更新") ? "previous" : "current")")
+    }
+
+    /// 版・状態・スロット・最後の固まりは詳細だけ。値はサーバーのまま（unknownは元の文字列）。
+    @ViewBuilder private static func browserRuntimeDetail(_ runtime: BrowserRuntime) -> some View {
+        Text(verbatim: "state: \(runtime.$state) / converged: \(runtime.converged) / since: \(runtime.since ?? "-")")
+        Text(verbatim: "version: \(runtime.build.version) / chromium: \(runtime.build.chromium ?? "-")")
+        if let probe = runtime.probe { Text(verbatim: "probe: \(probe.ok ? "ok" : "failed") / \(probe.at)") }
+        ForEach(runtime.slots, id: \.slot) { slot in
+            Text(verbatim: "slot \(slot.slot): \(slot.$state) / clients: \(slot.clients)")
+        }
+        if let wedge = runtime.lastWedge { Text(verbatim: "lastWedge: \(wedge.slot) / \(wedge.at) / \(wedge.reason)") }
     }
 
     private static func label(_ version: UpdateVersion?) -> String {

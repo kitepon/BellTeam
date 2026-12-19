@@ -134,7 +134,7 @@ struct UpdateComponent: Decodable, Equatable, Identifiable {
     struct PartStatus: Decodable, Equatable {
         enum Tone: String, Decodable { case ok, updating, attention }
         struct LatestJob: Decodable, Equatable {
-            enum Kind: String, Decodable { case container, module, runtime }
+            enum Kind: String, Decodable { case container, module, runtime, companion }
             enum Outcome: String, Decodable { case running, succeeded, failed }
             let jobId: String
             let kind: Kind
@@ -154,6 +154,8 @@ struct UpdateComponent: Decodable, Equatable, Identifiable {
     let name: String
     let description: String
     @LenientField var status: PartStatus?
+    /// `browser-runtime`の行だけが持つ（契約 m4）。旧サーバー・他の機能には無い。読めない時はnil。
+    @LenientField var browserRuntime: BrowserRuntime?
     @NullableField var current: UpdateVersion?
     @NullableField var published: UpdateVersion?
     let comparison: Comparison
@@ -163,9 +165,30 @@ struct UpdateComponent: Decodable, Equatable, Identifiable {
     let availability: Availability
 }
 
+/// `browser-runtime`の状態（bellteam.updates.v1 の行の`browserRuntime`）。値は作り替えず、詳細に出す。
+struct BrowserRuntime: Decodable, Equatable {
+    enum State: String, UnknownDecodable { case ready, degraded, unreachable, recovering, updating, unknown; static let unknownCase = State.unknown }
+    struct Build: Decodable, Equatable { let version: String; @NullableField var chromium: String? }
+    struct Slot: Decodable, Equatable {
+        enum State: String, UnknownDecodable { case starting, ready, wedged, releasing, stuck, unknown; static let unknownCase = State.unknown }
+        let slot: String
+        @ServerValue var state: State
+        let clients: Int
+    }
+    struct Wedge: Decodable, Equatable { let slot: String; let at: String; let reason: String }
+    struct Probe: Decodable, Equatable { let at: String; let ok: Bool }
+    @ServerValue var state: State
+    @NullableField var since: String?
+    let converged: Bool
+    let build: Build
+    let slots: [Slot]
+    @NullableField var lastWedge: Wedge?
+    @NullableField var probe: Probe?
+}
+
 struct UpdatePlan: Decodable, Equatable {
     enum Scope: String, UnknownDecodable { case all, component, unknown; static let unknownCase = Scope.unknown }
-    enum Action: String, UnknownDecodable { case update, rollback, unknown; static let unknownCase = Action.unknown }
+    enum Action: String, UnknownDecodable { case update, rollback, restart, unknown; static let unknownCase = Action.unknown }
     struct Target: Decodable, Equatable {
         let componentId: String
         @NullableField var current: UpdateVersion?
@@ -217,7 +240,7 @@ struct UpdateOperation: Decodable, Equatable {
 /// runtimeの`bellteam.update-job.v1`。値は作り替えず、そのまま表示する。
 struct UpdateJob: Decodable, Equatable, Identifiable {
     enum Schema: String, Decodable { case v1 = "bellteam.update-job.v1" }
-    enum Kind: String, UnknownDecodable { case module, container, unknown; static let unknownCase = Kind.unknown }
+    enum Kind: String, UnknownDecodable { case module, container, companion, unknown; static let unknownCase = Kind.unknown }
     enum State: String, UnknownDecodable {
         case queued, downloading, verifying, swapping, ready, failed, unknown
         static let unknownCase = State.unknown
@@ -262,6 +285,8 @@ struct UpdatePlanRequest: Encodable {
     enum Scope: String, Encodable { case all, component }
     let scope: Scope
     let componentId: String?
+    /// nilなら送らない（サーバーの既定のupdate）。`browser-runtime`の再起動だけ"restart"。
+    let action: String?
 }
 
 struct UpdateOperationRequest: Encodable {
