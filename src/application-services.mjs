@@ -80,6 +80,7 @@ import { createModuleUpdateExecutor } from './update-module-executor.mjs'
 import { createModuleUpdateAdapters } from './update-module-adapters.mjs'
 import { createUpdateCenter } from './update-center.mjs'
 import { createBrowserRuntimeUpdate } from './browser-runtime-update.mjs'
+import { createOwnerRoomPost } from './owner-room-post.mjs'
 import { createRuntimeMonitor, readSidecarPin } from './browser/runtime-monitor.mjs'
 import { createUpdateJobReader } from './update-job-reader.mjs'
 import { captureRuntime } from './runtime-selection.mjs'
@@ -610,7 +611,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     seatTurns: null, selfTurns: { start() { if (!pollTimer) { tick(); pollTimer = setInterval(tick, 5000) } },
       async stop() { clearInterval(pollTimer); pollTimer = null; await Promise.all([pollWork, sweepForks.inFlight()]) } } } : await conversation.initialize()
   rooms = conversationServices.rooms
-  const { selfTurns, seatTurns, roomMessenger } = conversationServices
+  const { selfTurns, seatTurns } = conversationServices
+  // Eternity RP-01: the Owner's room posts are saved by the durable direct messenger, not the child's user.post.
+  const roomMessenger = conversationAssembly ? createOwnerRoomPost({ roomMessenger: conversationServices.roomMessenger, messenger }) : conversationServices.roomMessenger
   const commandRunner = seatRuntime ? request => runShellCommand(request, { seatProject: request.cwd }) : runShellCommand
   // Notices use the scheduler conversation context like BotScheduler's: members' sendmessage refuses a call without it (CONVERSATION_CONTEXT_REQUIRED).
   const waitMessenger = conversationAssembly ? { sendmessage: input => conversationAssembly.run({ kind: 'scheduler' }, () => conversationAssembly.moduleOperations.withContext(options => messenger.sendmessage(input, options))) } : messenger

@@ -135,7 +135,8 @@ export function createConversationFacade({ getController, context, memberScoped 
     appendInterimWords: (botId, groupId, words, options) => invoke('display.words', { botId, groupId, words }, options, undefined, true),
   }
   return { rooms, store, messenger,
-    roomMessenger: { sendroommessage: (input, options) =>
+    roomMessenger: { route: (input, options) => invoke('room.route', { from: input.from, room: input.room, message: input.message, ...pick(input, ['mode', 'targetBotId', 'targets']) }, options),
+      sendroommessage: (input, options) =>
       invoke('room.post', { from: input.from, room: input.room, message: input.message, images: images(input), ...pick(input, ['mode', 'targetBotId', 'targets', 'replyTo', 'replyQuote', 'forward', 'share', 'files']) }, options) },
     assets: { save: (input, options) => invoke('assets.save', input, options), saveAll: (input, options) => invoke('assets.saveAll', input, options) },
     selfTurns: { poll: options => invoke('observation.poll', {}, options) },
