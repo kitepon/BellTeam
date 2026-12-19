@@ -24,7 +24,7 @@ async function fakeSidecar(t, script) {
       const msg = JSON.parse(raw)
       log.push(msg)
       const reply = result => conn.send({ id: msg.id, result })
-      const outcome = script(msg, { reply, event: e => conn.send(e) })
+      const outcome = script(msg, { reply, event: e => conn.send(e), conn })
       if (outcome !== undefined) reply(outcome)
     })
   })
@@ -62,6 +62,19 @@ test('答えないCDP呼び出しはBROWSER_CDP_TIMEOUTで終わる', async t =>
   await driver.createTab('https://example.org/')
   await assert.rejects(driver.snapshot('T1'), { code: 'BROWSER_CDP_TIMEOUT', status: 504 })
   await driver.close()
+})
+
+test('drv-cdp-closed: 閉じたCDP接続への送信と途中の切断は20秒待たず即座にBROWSER_CDP_CLOSEDで終わる', async t => {
+  const sc = await fakeSidecar(t, (msg, { conn }) => {
+    if (msg.method === 'Page.reload') { conn.close(); return undefined }
+    return base(msg) ?? {}
+  })
+  const driver = await sc.driver({ cdpTimeoutMs: 5000 })
+  await driver.createTab('https://example.org/')
+  const t0 = Date.now()
+  await assert.rejects(driver.reload('T1'), { code: 'BROWSER_CDP_CLOSED', status: 502 })
+  await assert.rejects(driver.createTab('https://example.org/'), { code: 'BROWSER_CDP_CLOSED', status: 502 })
+  assert.ok(Date.now() - t0 < 1000)
 })
 
 test('clickは見つからない・ページ内エラー・指定なしをエラーで返し、見つかれば実マウスで押す。snapshotは件数を受ける', async t => {

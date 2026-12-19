@@ -1,6 +1,6 @@
 // geminiWebSeat: the port execution (Kilo) consumes (execution/gemini-web-seat.md). Wraps the driver: ready/watch, run with emit and error codes, stop.
 import { readFile } from 'node:fs/promises'
-import { GEMINI_WEB_AUTH_REQUIRED } from './driver.mjs'
+import { GEMINI_WEB_AUTH_REQUIRED, MODELS_TAB } from './driver.mjs'
 
 const fail = code => Object.assign(new Error(code), { code })
 const NOTICE = 'Geminiにログインしていません。右ペインのブラウザでログインしてください'
@@ -54,7 +54,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     // The Owner profile is one, so the list is read in a reserved tab whatever botId is given (none from the catalog).
     async listModels() {
       const result = await driver.listModels() // gw63: one deadline (the driver's 30 s); no auto-login on this request path (a failing login made one list call 32-125 s live 2026-12-19)
-      if (result.state === 'awaiting_login') { await requestLogin({ botId: 'gemini-web-models' }); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
+      if (result.state === 'awaiting_login') { await requestLogin({ botId: MODELS_TAB }); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
       return { models: result.models.map(({ id, label, efforts }) => ({ id, label, efforts })) }
     },
     stop: botId => driver.stop(botId),

@@ -30,9 +30,11 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
     stopping.set(botId, p)
     try { await p } finally { stopping.delete(botId) }
   }
-  // Seats deleted while their tab was open, and seats with no turn for idleMs (never while the Owner is handling a login in that tab).
-  const reconcile = async () => {
+  const isCdpWedge = err => err?.code === 'BROWSER_CDP_TIMEOUT' || err?.code === 'BROWSER_CDP_CLOSED'
+  // Seats deleted while their tab was open, and seats with no turn for idleMs (never while the Owner is handling a login in that tab, and never the id being acquired right now).
+  const reconcile = async (skipBotId = null) => {
     for (const [botId, tab] of [...tabs]) {
+      if (botId === skipBotId) continue
       if (!seatExists(botId) || (!tab.handoff && now() - (lastUsed.get(botId) ?? 0) >= idleMs)) await stop(botId)
     }
   }
@@ -47,22 +49,53 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
       check(botId)
       await stopping.get(botId)
       lastUsed.set(botId, now())
-      const driver = await browser.geminiProfileDriver(botId)
       timer ??= setInterval(() => { void reconcile().catch(() => {}) }, reconcileMs).unref()
-      await reconcile()
-      let tab = tabs.get(botId)
-      if (tab && tab.driver !== driver) { await discard(botId); tab = null } // the sidecar connection was replaced
-      if (tab) {
-        // A tab Chromium or the Owner closed is recreated here (the destroyed event below usually already dropped it).
-        const alive = await tab.cdp.send('Runtime.evaluate', { expression: '1' }).then(() => true, () => false)
-        if (alive) return { tabId: tab.targetId, cdp: tab.cdp }
-        await discard(botId)
+      await reconcile(botId)
+      const openFresh = async () => {
+        const drv = await browser.geminiProfileDriver(botId)
+        const created = await drv.createTab(GEMINI_URL)
+        const raw = await drv.cdpForTarget(created.targetId)
+        return { driver: drv, created, raw }
       }
-      const created = await driver.createTab(GEMINI_URL)
-      const raw = await driver.cdpForTarget(created.targetId)
+      const recoverAndOpen = async () => {
+        forget(botId)
+        await slotFree(botId)
+        return openFresh()
+      }
+      let driver
+      try {
+        driver = await browser.geminiProfileDriver(botId)
+      } catch (err) {
+        if (!isCdpWedge(err)) throw err
+        driver = null
+      }
+      let tab = tabs.get(botId)
+      if (tab && driver && tab.driver !== driver) { await discard(botId); tab = null } // the sidecar connection was replaced
+      let opened = null
+      if (tab && driver) {
+        // A tab Chromium or the Owner closed is recreated here; a wedged/closed CDP link releases the slot at once instead of waiting another 20 s on closeTab.
+        let probeErr = null
+        const alive = await tab.cdp.send('Runtime.evaluate', { expression: '1' }).then(() => true, err => { probeErr = err; return false })
+        if (alive) return { tabId: tab.targetId, cdp: tab.cdp }
+        if (isCdpWedge(probeErr)) opened = await recoverAndOpen()
+        else await discard(botId)
+      } else if (!driver) {
+        opened = await recoverAndOpen()
+      }
+      if (!opened) {
+        try {
+          const created = await driver.createTab(GEMINI_URL)
+          const raw = await driver.cdpForTarget(created.targetId)
+          opened = { driver, created, raw }
+        } catch (err) {
+          if (!isCdpWedge(err)) throw err
+          opened = await recoverAndOpen()
+        }
+      }
+      const { driver: activeDriver, created, raw } = opened
       const cdp = { ...raw, send: (...args) => { lastUsed.set(botId, now()); return raw.send(...args) } }
-      const entry = { targetId: created.targetId, driver, cdp, unwatch: null, handoff: false }
-      entry.unwatch = driver.onTargetEvent(event => {
+      const entry = { targetId: created.targetId, driver: activeDriver, cdp, unwatch: null, handoff: false }
+      entry.unwatch = activeDriver.onTargetEvent(event => {
         const gone = event.type === 'closed' || (event.type === 'destroyed' && event.targetId === entry.targetId)
         if (gone && tabs.get(botId) === entry) forget(botId)
       })

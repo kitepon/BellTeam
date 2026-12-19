@@ -95,3 +95,55 @@ test('sc-stale-sweep files nobody took are removed from the sidecar tmp after th
   assert.equal(existsSync(join(uploads, 'shared', 'old-up')), false)
   assert.equal(existsSync(fresh), true)
 })
+
+test('sc-idle-reclaim non-owner slots with zero CDP clients stop after BELLTEAM_BROWSER_IDLE_PROFILE_MS while owner and connected slots stay', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'sidecar-idle-'))
+  const bin = join(dir, 'bin'); mkdirSync(bin)
+  writeFileSync(join(bin, 'Xvfb'), '#!/bin/sh\nexec sleep 300\n'); chmodSync(join(bin, 'Xvfb'), 0o755)
+  writeFileSync(join(bin, 'chromium'), `#!/usr/bin/env node
+import { createServer } from 'node:http'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+const { acceptWebSocketUpgrade } = await import(pathToFileURL(process.env.WS_PROTOCOL).href)
+const dataDir = process.argv.find(a => a.startsWith('--user-data-dir=')).slice(16)
+const server = createServer((req, res) => {
+  if (req.url === '/json/version') { res.end(JSON.stringify({ webSocketDebuggerUrl: 'ws://127.0.0.1:' + server.address().port + '/devtools/browser/fake' })); return }
+  res.writeHead(404); res.end()
+})
+server.on('upgrade', (req, socket, head) => {
+  const ws = acceptWebSocketUpgrade(req, socket, head)
+  ws?.on('message', text => ws.send(JSON.stringify({ id: JSON.parse(text).id, result: { ok: true } })))
+})
+server.listen(0, '127.0.0.1', () => writeFileSync(join(dataDir, 'DevToolsActivePort'), server.address().port + '\\n/devtools/browser/fake\\n'))
+setInterval(() => {}, 1000)
+`); chmodSync(join(bin, 'chromium'), 0o755)
+  const port = await freePort()
+  const launcher = spawn(process.execPath, [join(root, 'distribution/browser-sidecar/launcher.mjs')], { stdio: 'ignore', env: {
+    PATH: bin + ':' + process.env.PATH, CHROMIUM_BIN: join(bin, 'chromium'), WS_PROTOCOL: join(root, 'src/browser/ws-protocol.mjs'),
+    BELLTEAM_BROWSER_PROFILES: join(dir, 'profiles'), BELLTEAM_BROWSER_SOCKET: join(dir, 'run/sidecar.sock'),
+    BELLTEAM_BROWSER_LISTEN: '127.0.0.1:' + port, BELLTEAM_BROWSER_IDLE_PROFILE_MS: '1000',
+    ...(process.platform === 'linux' ? {} : { BELLTEAM_BROWSER_CDP_SOURCE: '127.0.0.1' }) } })
+  t.after(() => launcher.kill('SIGKILL'))
+  const endpoint = 'http://127.0.0.1:' + port
+  for (let i = 0; i < 50; i++) {
+    const ok = await new Promise(resolve => { const r = request(endpoint + '/healthz', res => { res.resume(); resolve(res.statusCode === 200) }); r.on('error', () => resolve(false)); r.end() })
+    if (ok) break
+    await new Promise(r => setTimeout(r, 100))
+  }
+  for (const profileSlot of ['owner', 'gemini-orphan', 'gemini-connected']) {
+    const r = await fetch(endpoint + '/v1/profiles/ensure', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profileSlot }) })
+    assert.equal(r.status, 200)
+  }
+  const conn = await connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/gemini-connected')
+  t.after(() => conn.close())
+  let active = 3
+  for (let i = 0; i < 50 && active !== 2; i++) {
+    await new Promise(r => setTimeout(r, 100))
+    active = (await (await fetch(endpoint + '/healthz')).json()).activeProfiles
+  }
+  assert.equal(active, 2)
+  await assert.rejects(connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/gemini-orphan'))
+  const ownerConn = await connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/owner')
+  ownerConn.close()
+})

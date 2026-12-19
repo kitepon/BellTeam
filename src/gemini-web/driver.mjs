@@ -16,7 +16,7 @@ export const KEEPALIVE_MS = 60_000 // the browser slot of a seat is stopped afte
 const withPing = async (page, ms, fn) => { const t = setInterval(() => page.ping?.(), ms); try { return await fn() } finally { clearInterval(t) } }
 export const CAP_CONTINUE = 'If your task is not finished, continue it from where you stopped. If it is finished, say so in one line.'
 const MODELS_DEADLINE_MS = 30_000
-const MODELS_TAB = 'gemini-web-models' // the one reserved tab listModels reads the picker in; never a Bot's chat tab
+export const MODELS_TAB = 'gemini-web-models' // the one reserved tab listModels reads the picker in; never a Bot's chat tab
 const fail = code => Object.assign(new Error(code), { code })
 const STUCK_THREAD = /reply timeout|thread still busy/u
 

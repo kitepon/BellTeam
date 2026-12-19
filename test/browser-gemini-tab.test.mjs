@@ -144,3 +144,54 @@ test('gt-idle-release gt-idle-acquire a seat with no tab call for idleMs loses i
   assert.notEqual(again.tabId, a.tabId)
   assert.ok(b.tabId)
 })
+
+test('gt-wedge-recover acquire never kills its own slot during reconcile, and a wedged slot (BROWSER_CDP_TIMEOUT) is released and retried once', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-gemini-wedge-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const alive = new Set(['bot-a'])
+  const bots = new Map([['bot-a', { id: 'bot-a' }]])
+  bots.refresh = async () => {}
+  const made = [], released = []
+  let wedgeNextCreate = false
+  let alwaysWedge = false
+  const cdpTimeout = () => Object.assign(new Error('Chromium did not answer Target.createTarget within 20s'), { code: 'BROWSER_CDP_TIMEOUT' })
+  const browser = createBrowserService({
+    root,
+    bots,
+    driverFactory: async ({ profileSlot }) => {
+      const d = fakeDriver()
+      let dead = false
+      const origCreate = d.createTab
+      d.createTab = async url => {
+        if (dead) throw Object.assign(new Error('closed'), { code: 'BROWSER_CDP_CLOSED' })
+        if (alwaysWedge || wedgeNextCreate) { wedgeNextCreate = false; throw cdpTimeout() }
+        return origCreate(url)
+      }
+      d.release = async () => { dead = true; released.push(profileSlot) }
+      made.push(profileSlot)
+      return d
+    },
+  })
+  await browser.initialize()
+  t.after(() => browser.close())
+  const tab = createGeminiTab({ browser, developerAccessAllowed: true, reconcileMs: 1e9, seatExists: id => id === 'gemini-web-models' || alive.has(id) })
+
+  // Reserved gemini-web-models survives acquire + reconcile (regression for 2026-12-19 31s createTarget hang).
+  const m1 = await tab.acquire({ botId: 'gemini-web-models' })
+  await tab.reconcile()
+  const m2 = await tab.acquire({ botId: 'gemini-web-models' })
+  assert.equal(m2.tabId, m1.tabId)
+  assert.deepEqual(released, [])
+
+  // A wedged slot on createTab is released once and recreated on a fresh driver.
+  wedgeNextCreate = true
+  const recovered = await tab.acquire({ botId: 'bot-a' })
+  assert.ok(recovered.tabId)
+  assert.deepEqual(released, ['gemini-bot-a'])
+  assert.equal(made.filter(s => s === 'gemini-bot-a').length, 2)
+
+  // Bounded self-exit: if the fresh driver is also wedged, acquire fails without looping.
+  await tab.release({ botId: 'bot-a' })
+  alwaysWedge = true
+  await assert.rejects(tab.acquire({ botId: 'bot-a' }), { code: 'BROWSER_CDP_TIMEOUT' })
+})

@@ -88,7 +88,7 @@ import { createRemoteSeatListener, remoteSeatPort } from './remote-seat-port.mjs
 import { createWorkspaceService } from './workspace/http-api.mjs'
 import { createBrowserService } from './browser/engine.mjs'
 import { createGeminiTab } from './browser/gemini-tab.mjs'
-import { createGeminiWebSeat } from './gemini-web/assemble.mjs'
+import { createGeminiWebSeat, MODELS_TAB } from './gemini-web/assemble.mjs'
 import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebReady, geminiResetBeforeRestart } from './gemini-web-mount.mjs'
 import { MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { developerAccessAllowed } from './distribution-profile.mjs'
@@ -451,7 +451,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   // gw05b: one gemini-web seat for every execution generation, built on first mount. The browser service is created later in this function, so its two calls go through the variable.
   let geminiWebSeat = null, geminiWebMounted = false
   const geminiSeat = () => geminiWebSeat ??= createGeminiWebSeat({
-    geminiTab: createGeminiTab({ developerAccessAllowed, seatExists: botId => bots.has(botId), browser: { geminiProfileDriver: botId => browser.geminiProfileDriver(botId), releaseGeminiSlot: botId => browser.releaseGeminiSlot(botId), adoptOwnerSession: input => browser.adoptOwnerSession(input), ensureGoogleLogin: input => browser.ensureGoogleLogin(input) } }),
+    geminiTab: createGeminiTab({ developerAccessAllowed, seatExists: botId => botId === MODELS_TAB || bots.has(botId), browser: { geminiProfileDriver: botId => browser.geminiProfileDriver(botId), releaseGeminiSlot: botId => browser.releaseGeminiSlot(botId), adoptOwnerSession: input => browser.adoptOwnerSession(input), ensureGoogleLogin: input => browser.ensureGoogleLogin(input) } }),
     launchContext: botId => geminiLaunchText(bots)(botId),
     // The conversation store is built below; the closure reads it on the first new thread, long after that.
     summary: geminiSummary({ timeline: botId => conversationAssembly ? conversationAssembly.run({ kind: 'observer' }, () => (store.timelineView ?? store.timeline).call(store, botId)) : (store.timelineView ?? store.timeline).call(store, botId) }),

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { createCdpSidecarDriver, createExternalChromeOpsDriver } from './drivers.mjs'
+import { createCdpSidecarDriver, createExternalChromeOpsDriver, releaseSidecarProfile } from './drivers.mjs'
 import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, sanitizeMirrorHtml } from './dom-mirror.mjs'
 import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
@@ -65,7 +65,9 @@ export function createBrowserService({
         driver.onTargetEvent?.(event => handleDriverEvent(key, event))
         // Nobody holds this driver yet, so every page it lists that no session owns is a leftover of a previous process (browser README: browser-gemini-tab).
         const owned = [...sessions.values()].filter(s => s.driverKey === key).flatMap(s => [...s.allowedTargets.keys()])
-        await driver.sweepTabs?.(owned).catch(() => {})
+        await driver.sweepTabs?.(owned).catch(err => {
+          if (err?.code === 'BROWSER_CDP_TIMEOUT' || err?.code === 'BROWSER_CDP_CLOSED') { driver.close?.(); throw err }
+        })
         return driver
       })()
       creating.catch(() => drivers.delete(key))
@@ -529,15 +531,18 @@ export function createBrowserService({
     // browser-gemini-tab only (src/browser/gemini-tab.mjs): the owner-profile driver, and a Gemini tab shown to the Owner as an Owner session (ownerBotId null, so no Bot can name it).
     ownerProfileDriver: () => getDriver('builtin', 'owner'),
     geminiProfileDriver: botId => getDriver('builtin', geminiSlotKey(botId)),
-    // The seat's Gemini slot goes away (seat deleted or released): drop the cached driver and stop its Xvfb + Chromium.
+    // The seat's Gemini slot goes away (seat deleted, idle, or wedged): drop the cached driver and stop its Xvfb + Chromium.
     async releaseGeminiSlot(botId) {
-      const key = `builtin:${geminiSlotKey(botId)}`
+      const slot = geminiSlotKey(botId)
+      const key = `builtin:${slot}`
       const pending = drivers.get(key)
-      if (!pending) return
       drivers.delete(key)
-      const driver = await pending.catch(() => null)
+      const driver = pending ? await pending.catch(() => null) : null
       if (typeof driver?.release === 'function') await driver.release().catch(() => {})
-      else await driver?.close?.().catch(() => {})
+      else {
+        await driver?.close?.().catch(() => {})
+        if (!driverFactory) await releaseSidecarProfile(sidecarEndpoint, slot).catch(() => {})
+      }
     },
 
     // Internal only (browser README "Google 自動再ログイン"): never on browser-mcp or the HTTP API. cdp is the tab-scoped handle.

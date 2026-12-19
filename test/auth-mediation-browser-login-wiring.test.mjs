@@ -33,5 +33,6 @@ test('browserLogin is named only by the parent wiring and the auth-mediation chi
   assert.ok(users.includes('application-services.mjs') && users.includes('auth-mediation-facade.mjs'))
   const services = readFileSync(new URL('../src/application-services.mjs', import.meta.url), 'utf8')
   assert.match(services, /googleAutoLogin: \(\) => authMediationBrowserLogin \? authMediationBrowserLogin\.browserLogin\(\{ item: 'browser-login google-quolu', origin: 'https:\/\/accounts\.google\.com' \}\)/u)
+  assert.match(services, /seatExists:\s*botId\s*=>\s*botId\s*===\s*MODELS_TAB\s*\|\|\s*bots\.has\(botId\)/u)
   assert.doesNotMatch(services, /authMediation\.browserLogin/u)
 })

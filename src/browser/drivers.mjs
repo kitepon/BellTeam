@@ -50,6 +50,9 @@ function sidecarJsonRequest(endpoint, method, path, body = null) {
   })
 }
 
+export const releaseSidecarProfile = (endpoint, profileSlot) =>
+  sidecarJsonRequest(endpoint, 'POST', '/v1/profiles/release', { profileSlot })
+
 function sidecarStageFile(endpoint, slot, { localPath = null, buffer = null, fileName, bytes }) {
   return new Promise((resolve, reject) => {
     const path = `/v1/files/stage?slot=${encodeURIComponent(slot)}&name=${encodeURIComponent(fileName)}`
@@ -130,12 +133,13 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
     }
   })
   ws.on('close', () => {
-    for (const { reject } of pending.values()) reject(new Error('CDP connection closed'))
+    for (const { reject } of pending.values()) reject(browserError('BROWSER_CDP_CLOSED', 502, `CDP connection to ${profileSlot} closed`))
     pending.clear()
     for (const fn of eventListeners) { try { fn({ method: '__closed' }) } catch {} }
   })
 
   function sendCdp(method, params = {}, sessionId = undefined) {
+    if (ws.closed) return Promise.reject(browserError('BROWSER_CDP_CLOSED', 502, `CDP connection to ${profileSlot} is closed`))
     const id = nextId++
     return new Promise((resolve, reject) => {
       // A CDP call that never answers must end in an error the caller can read, not in the tool's own 60s timeout.
@@ -159,8 +163,13 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
   const domWatched = new Set() // targets with the watcher script installed
   const rtcWorlds = new Map() // targetId -> isolated-world execution context holding the WebRTC peers
   const downloadDir = launched.downloadDir ?? `/tmp/bellteam-downloads/${profileSlot}`
-  await sendCdp('Target.setDiscoverTargets', { discover: true })
-  await sendCdp('Browser.setDownloadBehavior', { behavior: 'allowAndName', downloadPath: downloadDir, eventsEnabled: true }).catch(() => {})
+  try {
+    await sendCdp('Target.setDiscoverTargets', { discover: true })
+    await sendCdp('Browser.setDownloadBehavior', { behavior: 'allowAndName', downloadPath: downloadDir, eventsEnabled: true }).catch(() => {})
+  } catch (err) {
+    ws.close()
+    throw err
+  }
 
   eventListeners.add(msg => {
     if (msg.method === 'Browser.downloadWillBegin' && msg.params?.guid) {
@@ -790,7 +799,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
 
     async release() {
       ws.close()
-      await sidecarJsonRequest(sidecarEndpoint, 'POST', '/v1/profiles/release', { profileSlot }).catch(() => {})
+      await releaseSidecarProfile(sidecarEndpoint, profileSlot).catch(() => {})
     },
 
     async close() {
