@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, symlink, truncate, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { MAX_IMAGE_BYTES } from '../src/message-assets.mjs'
 import { callMemberTool, MCP_IMAGE } from '../src/members/profiles-mcp.mjs'
 
 const png = (w, h) => { const b = Buffer.alloc(33); Buffer.from('89504e470d0a1a0a', 'hex').copy(b); b.writeUInt32BE(13, 8); b.write('IHDR', 12); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); return b }
@@ -63,11 +64,14 @@ test('read_evidence_image returns an image block plus natural size and bytes', a
     assert.equal(out[MCP_IMAGE].mimeType, 'image/png')
     assert.equal(Buffer.from(out[MCP_IMAGE].data, 'base64').length, 33)
     await assert.rejects(f.run('read_evidence_image', { botId: 'b', path: 'note.txt' }), { code: 'EVIDENCE_NOT_IMAGE' })
-    // No size cap: a 15 MiB PNG comes back whole.
+    // Under the one OOM ceiling (MAX_IMAGE_BYTES, 100 MiB): a 15 MiB PNG comes back whole; over it only that request is refused with 413.
     const big = Buffer.concat([png(7000, 5000), Buffer.alloc(15 * 1024 * 1024)])
     await writeFile(join(f.root, 'b/docs/evidence/big.png'), big)
     const huge = await f.run('read_evidence_image', { botId: 'b', path: 'big.png' })
     assert.equal(huge.bytes, big.length)
     assert.equal(Buffer.from(huge[MCP_IMAGE].data, 'base64').length, big.length)
+    await truncate(join(f.root, 'b/docs/evidence/big.png'), MAX_IMAGE_BYTES + 1)
+    await assert.rejects(f.run('read_evidence_image', { botId: 'b', path: 'big.png' }), { code: 'EVIDENCE_TOO_LARGE', status: 413 })
+    assert.equal((await f.run('read_evidence_image', { botId: 'b', path: 'shot.png' })).naturalWidth, 640)
   } finally { await rm(f.root, { recursive: true, force: true }) }
 })

@@ -4,8 +4,10 @@ import { createHash } from 'node:crypto'
 import { constants } from 'node:fs'
 import { lstat, open, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { MAX_IMAGE_BYTES } from './message-assets.mjs'
 
 export const EVIDENCE_TEXT_DEFAULT = 64 * 1024
+// Image reads hold the whole file in the body process: one ceiling, the Owner-ruled MAX_IMAGE_BYTES of message-assets (INC-OOM 2026-11-10).
 export const EVIDENCE_TEXT_MAX = 256 * 1024
 export const EVIDENCE_HASH_MAX = 64 * 1024 * 1024
 const LIST_MAX = 2000
@@ -48,7 +50,7 @@ async function openRegular(project, segments, maxBytes) {
   try {
     const info = await fd.stat()
     if (!info.isFile()) throw refuse('EVIDENCE_PATH_INVALID')
-    if (info.size > maxBytes) throw refuse('EVIDENCE_TOO_LARGE', info.size + ' > ' + maxBytes)
+    if (info.size > maxBytes) throw Object.assign(refuse('EVIDENCE_TOO_LARGE', info.size + ' bytes is over the ' + maxBytes + ' byte limit'), { status: 413 })
     return { fd, info }
   } catch (error) { await fd.close(); throw error }
 }
@@ -147,7 +149,7 @@ export async function readEvidenceImage(project, path) {
   const segments = evidenceSegments(path)
   const mimeType = IMAGE_MIME.get(segments.at(-1).split('.').pop().toLowerCase())
   if (!mimeType) throw refuse('EVIDENCE_NOT_IMAGE', 'png, jpeg or webp')
-  const { fd, info } = await openRegular(project, segments, Number.MAX_SAFE_INTEGER)
+  const { fd, info } = await openRegular(project, segments, MAX_IMAGE_BYTES)
   try {
     const buffer = await fd.readFile()
     const size = dimensions(buffer, mimeType)
