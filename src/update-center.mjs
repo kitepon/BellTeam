@@ -26,7 +26,8 @@ const jst = at => new Date(at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo',
 // One line per part: installed version, update availability, and only the latest job for that part.
 // browser-runtime row: one line from the monitor state; the restart button shows only while the part needs it.
 function browserRuntimeStatus(component, job) {
-  const state = component.browserRuntime.state, needs = ['degraded', 'unreachable'].includes(state) || (!component.browserRuntime.converged && state === 'ready')
+  // The monitor owns actionRequired (Trony ruling); the row never re-derives it.
+  const state = component.browserRuntime.state, needs = component.browserRuntime.actionRequired
   const outcome = !job ? null : job.state === 'ready' ? 'succeeded' : job.state === 'failed' ? 'failed' : 'running'
   const line = { ready: 'ブラウザ実行環境は正常に動いています。', degraded: 'ブラウザ実行環境の一部の枠が詰まっています。再起動で直せます。', unreachable: 'ブラウザ実行環境に接続できません。再起動で直せます。',
     recovering: 'ブラウザ実行環境を立て直しています。', updating: 'ブラウザ実行環境を入れ替えています。', unknown: 'ブラウザ実行環境の状態を確認できません。' }[state]
@@ -94,7 +95,7 @@ export function createUpdateCenter({ browserRuntime = null, gateway = () => null
       published: pin && { version: pin, sourceCommit: null, digest: pin, origin: 'published' }, publication: null, changes: [],
       comparison: { state: !pin ? 'unavailable' : state.converged ? 'up_to_date' : 'update_available', reason: pin ? null : 'PUBLISHED_RELEASE_UNAVAILABLE' },
       capability: { supported: true, reason: null }, availability: { available: state.state === 'ready' || state.state === 'degraded', reason: null },
-      browserRuntime: { state: state.state, since: state.since ?? null, converged: state.converged, build: { version: state.build?.version ?? 'unknown', chromium: state.build?.chromium ?? null },
+      browserRuntime: { state: state.state, since: state.since ?? null, converged: state.converged, actionRequired: state.actionRequired === true, build: { version: state.build?.version ?? 'unknown', chromium: state.build?.chromium ?? null },
         slots: state.slots ?? [], lastWedge: state.lastWedge ?? null, probe: state.probe ?? null } }
     row.status = componentStatus(row, value.jobs)
     const next = { ...value, components: [...value.components, row] }
