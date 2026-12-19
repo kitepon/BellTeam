@@ -8,13 +8,12 @@ const NOTICE = 'Geminiにログインしていません。右ペインのブラ�
 // driver = createDriver(...) with page events; instructions(botId) -> launchContext text; login(botId) -> { ok } opens the owner login (browser-gemini-tab requestOwnerLogin).
 // waitLogin(botId) resolves when the Owner has logged in (polls the tab); it rejects when the tab is gone, which clears the wait so the next run tries again.
 export function createGeminiWebSeatPort({ driver, instructions, requestLogin = async () => ({ ok: true }), waitLogin = null, ensureGoogleLogin = null, retryAfterMs = 60_000, now = Date.now }) {
-  // gw41/gw45: no hammering Google's login while a failed try is unresolved. Two marks (listModels never blocks a seat's turn); each clears on a working login, on waitLogin settling, or after retryAfterMs, so nothing locks a seat out until restart.
-  const triedAt = { models: null, turn: null }
-  const clearTried = () => { triedAt.models = triedAt.turn = null }
+  // gw41/gw63: no hammering Google's login while a failed try is unresolved. One mark, set only by a seat turn (the model list never logs in: GET /api/models answers within its own deadline); it clears on a working login, on waitLogin settling, or after retryAfterMs, so nothing locks a seat out until restart.
+  let triedAt = null
+  const clearTried = () => { triedAt = null }
   const autoLogin = async botId => {
-    const key = botId === 'gemini-web-models' ? 'models' : 'turn'
-    if (!ensureGoogleLogin || (triedAt[key] !== null && now() - triedAt[key] < retryAfterMs)) return false
-    triedAt[key] = now()
+    if (!ensureGoogleLogin || (triedAt !== null && now() - triedAt < retryAfterMs)) return false
+    triedAt = now()
     try {
       const res = await ensureGoogleLogin({ botId })
       if (res?.ok !== true) console.warn('[gemini-web] google auto-login:', res?.reason ?? 'failed')
@@ -30,7 +29,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
   }
   return {
     // gw61: login_required refuses a delivery before run, and auto-login runs only inside run: once the no-hammering mark has expired the seat reports ready so the next delivery reaches run and retries (self-exit). The mark stays: inside retryAfterMs nothing is retried.
-    ready: botId => (login.get(botId) && !(ensureGoogleLogin && (triedAt.turn === null || now() - triedAt.turn >= retryAfterMs)) ? { state: 'login_required', notice: NOTICE } : { state: 'ready', notice: null }),
+    ready: botId => (login.get(botId) && !(ensureGoogleLogin && (triedAt === null || now() - triedAt >= retryAfterMs)) ? { state: 'login_required', notice: NOTICE } : { state: 'ready', notice: null }),
     watch(listener) { listeners.add(listener); return () => listeners.delete(listener) },
     // The page adapter calls this when it sees the Owner has logged in (tab URL left accounts.google.com).
     loginDone: botId => { clearTried(); set(botId, false) },
@@ -54,9 +53,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     },
     // The Owner profile is one, so the list is read in a reserved tab whatever botId is given (none from the catalog).
     async listModels() {
-      let result = await driver.listModels()
-      if (result.state === 'awaiting_login' && await autoLogin('gemini-web-models')) result = await driver.listModels()
-      if (result.state !== 'awaiting_login') clearTried()
+      const result = await driver.listModels() // gw63: one deadline (the driver's 30 s); no auto-login on this request path (a failing login made one list call 32-125 s live 2026-12-19)
       if (result.state === 'awaiting_login') { await requestLogin({ botId: 'gemini-web-models' }); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
       return { models: result.models.map(({ id, label, efforts }) => ({ id, label, efforts })) }
     },

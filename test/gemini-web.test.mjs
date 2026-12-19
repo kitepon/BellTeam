@@ -878,7 +878,7 @@ test('gw41: auto re-login runs at most once per logout event: success continues 
   const throws = createGeminiWebSeatPort({ driver: { run: async () => out, stop: async () => {} }, instructions: async () => '', ensureGoogleLogin: async () => { throw new Error('boom') } })
   await assert.rejects(throws.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
 })
-test('gw45: a failed listModels auto-login never blocks a seat turn; the mark self-exits on waitLogin settling or after the cooldown; the failure reason is logged as an enum only', async () => {
+test('gw45/gw63: listModels never auto-logs-in; a failed turn auto-login is not repeated inside the cooldown; the mark self-exits on waitLogin settling or after the cooldown; the failure reason is logged as an enum only', async () => {
   const out = { state: 'awaiting_login' }
   let clock = 0, ensureCalls = []
   const warns = []; const warn = console.warn; console.warn = (...a) => warns.push(a)
@@ -888,12 +888,12 @@ test('gw45: a failed listModels auto-login never blocks a seat turn; the mark se
     const p = mk()
     await assert.rejects(p.listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
     await assert.rejects(p.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
-    assert.deepEqual(ensureCalls, ['gemini-web-models', 'b'], 'a failed listModels try does not skip the later turn auto-login')
+    assert.deepEqual(ensureCalls, ['b'], 'listModels does not call ensureGoogleLogin (gw63); the turn still does')
     await assert.rejects(p.run({ botId: 'b', text: 'y' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
-    assert.equal(ensureCalls.length, 2, 'inside the cooldown a second turn does not hammer Google')
+    assert.equal(ensureCalls.length, 1, 'inside the cooldown a second turn does not hammer Google')
     clock += 60_001
     await assert.rejects(p.run({ botId: 'b', text: 'z' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
-    assert.equal(ensureCalls.length, 3, 'the cooldown passed: the mark is gone')
+    assert.equal(ensureCalls.length, 2, 'the cooldown passed: the mark is gone')
     assert.deepEqual(warns[0], ['[gemini-web] google auto-login:', 'captcha_or_human_required'], 'enum reason only, no url or text')
     // waitLogin rejecting (the tab is gone) clears the mark at once
     ensureCalls = []; let rejectWait; const w = mk(() => new Promise((_, rej) => { rejectWait = rej }))
