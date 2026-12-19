@@ -70,20 +70,31 @@ internal sealed partial class ApprovalsWindow
         column.Children.Add(Wide(Action(ChildJoinText.LeaveNo, null), cancel));
     }
 
-    internal static Control BoundJoinCode(Func<CancellationToken, Task<string>> boundCode, string hint)
+    // waitingText: this platform's code needs a second sign-in elsewhere (Linux: a browser tab, SEC-116); say so beside the button, with やめる to stop the wait. failure: one line for an exception, null for a quiet cancel. Both null = the shared (Android, 決裁箱) behaviour.
+    internal static Control BoundJoinCode(Func<CancellationToken, Task<string>> boundCode, string hint, string? waitingText = null, Func<Exception, string?>? failure = null)
     {
         var panel = new StackPanel { Spacing = 6 };
         var show = Action(ChildJoinText.CodeLabel, null);
         var error = Text(ChildJoinText.FailedLine(null), 13, Red, wrap: true);
         error.IsVisible = false;
+        CancellationTokenSource? current = null;
+        var waiting = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, IsVisible = false };
+        if (waitingText is not null)
+        {
+            waiting.Children.Add(Spinner(14)); waiting.Children.Add(Text(waitingText, 13, Muted));
+            var stop = Action(SignInText.Cancel, null); stop.Click += (_, _) => current?.Cancel(); waiting.Children.Add(stop);
+        }
         panel.Children.Add(show);
+        panel.Children.Add(waiting);
         panel.Children.Add(error);
         show.Click += async (_, _) =>
         {
             using var request = new CancellationTokenSource();
+            current = request;
             void Detached(object? sender, VisualTreeAttachmentEventArgs args) => request.Cancel();
             panel.DetachedFromVisualTree += Detached;
             show.IsEnabled = false;
+            waiting.IsVisible = waitingText is not null;
             error.IsVisible = false;
             try
             {
@@ -95,14 +106,17 @@ internal sealed partial class ApprovalsWindow
                 }
             }
             catch (OperationCanceledException) { }
-            catch (Exception ex) when (ex is ChildJoinException or InvalidOperationException)
+            catch (Exception ex) when (ex is ChildJoinException or InvalidOperationException || failure is not null)
             {
-                error.IsVisible = !request.IsCancellationRequested;
+                var line = failure is null ? error.Text : failure(ex);
+                error.Text = line; error.IsVisible = !request.IsCancellationRequested && !string.IsNullOrEmpty(line);
             }
             finally
             {
                 panel.DetachedFromVisualTree -= Detached;
+                current = null;
                 show.IsEnabled = true;
+                waiting.IsVisible = false;
             }
         };
         return panel;

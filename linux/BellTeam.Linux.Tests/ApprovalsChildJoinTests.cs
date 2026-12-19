@@ -228,4 +228,30 @@ public sealed class ApprovalsChildJoinTests
         window.Show(); for (var wait = 0; wait < 100 && !window.Settled; wait++) await Task.Delay(20);
         try { Assert.False(Has(window, ChildJoinText.Title)); } finally { window.Close(); }
     });
+
+    // A code that needs a second sign-in elsewhere (Linux, SEC-116): the wait is named beside the button with やめる, and a cancel or a failure frees the button; a quiet failure (null) shows no line.
+    [Fact]
+    public Task TheBoundCodeWaitIsNamedCancellableAndItsFailuresAreHandled() => Ui.Run(async () =>
+    {
+        var pending = new TaskCompletionSource<string>(); var calls = 0;
+        var panel = ApprovalsWindow.BoundJoinCode(token => { calls++; return calls == 1 ? Task.Delay(Timeout.Infinite, token).ContinueWith<string>(_ => "", token) : pending.Task; }, "hint", SignInText.Waiting, ex => ex is TimeoutException ? null : "failed-line");
+        var window = new Window { Content = panel }; window.Show();
+        try
+        {
+            Assert.True(Find(window, ChildJoinText.CodeLabel)!.IsEnabled);
+            Click(Find(window, ChildJoinText.CodeLabel)!);
+            Assert.False(Find(window, ChildJoinText.CodeLabel)!.IsEnabled);
+            Assert.True(Has(window, SignInText.Waiting));
+            Click(Find(window, SignInText.Cancel)!);
+            for (var wait = 0; wait < 100 && !Find(window, ChildJoinText.CodeLabel)!.IsEnabled; wait++) { await Task.Delay(20); Avalonia.Threading.Dispatcher.UIThread.RunJobs(); }
+            Assert.True(Find(window, ChildJoinText.CodeLabel)!.IsEnabled);
+            Assert.False(Has(window, "failed-line"));
+            Click(Find(window, ChildJoinText.CodeLabel)!);
+            pending.SetException(new TimeoutException());
+            for (var wait = 0; wait < 100 && !Find(window, ChildJoinText.CodeLabel)!.IsEnabled; wait++) { await Task.Delay(20); Avalonia.Threading.Dispatcher.UIThread.RunJobs(); }
+            Assert.True(Find(window, ChildJoinText.CodeLabel)!.IsEnabled);
+            Assert.False(Has(window, "failed-line"));
+        }
+        finally { window.Close(); }
+    });
 }
