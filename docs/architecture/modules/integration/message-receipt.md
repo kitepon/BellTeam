@@ -112,3 +112,28 @@ DFD: saved receipt (from, target, delivery_id) → actor/rootMethod mapping (no 
 ## One filing per delivery and stage (BugHub 3beb1932)
 
 `reportOnce` in the assembly's `dispatch` is per dispatch attempt. A refused launch is asked again by the receipt with a growing wait (conversation/durable-receipt.md "Not-started launch refusal"), so the assembly also keeps `filed`, a memory-only set of `deliveryId:stage:accepted` keys (at most 1000, oldest dropped): the same delivery files the same stage once, however many times it is asked. A different stage or an accepted-then-lost failure of that delivery still files its own diagnostic. A restart empties the set; one more filing per delivery may follow, then the same wait applies. No new port, state or stored record.
+
+## Owner room posts through the parent durable receipt (BOT_AWAITING_USER, 2026-12-20; child contract: conversation/delivery.md "Ownerの部屋投稿は親の耐久受領へ通す")
+
+Owner of this seam: Molly (parent assembly, `src/conversation-facade.mjs` `roomMessenger.sendroommessage`). Child (N102) provides `room.route` and `postResult`; execution (Kiro) stops failing `BOT_AWAITING_USER` for receipt-bearing calls.
+
+```mermaid
+flowchart LR
+  Http["POST /api/rooms/:id/messages (Owner)"] --> Send["parent roomMessenger.sendroommessage(input)"]
+  Send -->|"from=scheduler"| Post["child room.post (unchanged)"]
+  Send -->|"from=user"| Route["child room.route: validate, recipients, Jev; saves and sends nothing"]
+  Route --> Each["per recipient: messenger.enqueueUserTurn({target,message,images,replyTo,replyQuote,forward,share,files}) via user('user.post')"]
+  Each --> Rcpt["DurableMessageReceipts.receive: same-ID direct JSONL queued, fsync"]
+  Rcpt --> Drain["drainTarget -> dispatch (existing)"]
+  Each --> Res["postResult(route, per-recipient receipt results) = room.post-shaped result"]
+```
+
+| Port | Owner | Input -> output | Failure |
+| --- | --- | --- | --- |
+| `roomMessenger.sendroommessage` (from=user) | Molly | `invoke('room.route', same params as room.post)`, then `enqueueUserTurn` once per `route.recipients` (sequential, so ids and order are stable), then `postResult(route, results)` | `room.route` refusal is returned as is (nothing saved). One recipient's receipt-save failure is that recipient's `failed`; all failed throws the first refusal (postResult) |
+| `roomMessenger.sendroommessage` (from=scheduler) | Molly | unchanged: child `room.post` | unchanged |
+| receipt delivery value | Molly | `queued` from the receipt; never a made-up `running` | execution accept/steer later moves the row, as for direct chat |
+
+Why in the parent: only the parent owns the durable receipt, the executionSource capture (`capture('user.post')`) and the Body-swap re-drain; the child path had none, so a seat refusal wrote `failed` with nothing to return it to `queued`.
+State and self-exit: the per-recipient row follows the existing receipt table in durable-receipt.md (queued, dispatching, running); an awaiting seat stays `queued` and re-drains on queue change, 60 s, or the first drain after a Body swap. No new guard here.
+Implementation (i1) waits for N102's `room.route`/`postResult` on main; the facade change is one function plus a test that a user room post with a busy seat leaves `queued` rows and no `failed` row.
