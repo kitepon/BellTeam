@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T21:29:01Z",
-  "expiresAt": "2026-12-26T21:29:01Z",
+  "publishedAt": "2026-12-19T22:20:46Z",
+  "expiresAt": "2026-12-26T22:20:46Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b51ebfdf540a0dc815fdc25496f15c05abb158f2",
-      "versionId": "3fa71efa424f41164cd8bc587a2e43a4072459b0090667f301db241ab42038eb",
+      "sourceCommit": "2d7b73e2b45d9c9ed6fc832717743aa76737da6b",
+      "versionId": "547f223881249aace630edab7262a4ec06372638b0209bc6a3735fdb4c79b6f1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T212532Z/execution-b51ebfdf540a0dc815fdc25496f15c05abb158f2-linux-amd64.tar.gz",
-          "bytes": 4088657,
-          "sha256": "3fa71efa424f41164cd8bc587a2e43a4072459b0090667f301db241ab42038eb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T221050Z/execution-2d7b73e2b45d9c9ed6fc832717743aa76737da6b-linux-amd64.tar.gz",
+          "bytes": 4088820,
+          "sha256": "547f223881249aace630edab7262a4ec06372638b0209bc6a3735fdb4c79b6f1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T212532Z/execution-b51ebfdf540a0dc815fdc25496f15c05abb158f2-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10943,
-          "sha256": "b6fe5a8f982fcf52ddb7705fd800aeffd543ad2e9624963624b8dc321a302c0e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T221050Z/execution-2d7b73e2b45d9c9ed6fc832717743aa76737da6b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10849,
+          "sha256": "471cb918f49b1f36ac15472e45df1e862449bdc8780535a21169bd2f26658f19"
         },
-        "signerCommit": "b51ebfdf540a0dc815fdc25496f15c05abb158f2"
+        "signerCommit": "2d7b73e2b45d9c9ed6fc832717743aa76737da6b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Body 更新中に動いているGemini Webのターンを止めて終わらせ、応答のタイムアウトに専用のコードを付けました。"
+        "Gemini Webの席が、送信が始まった時点で実行中と報告されるようになり、ログインが切れても実行中のまま残らなくなります。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b51ebfdf540a0dc815fdc25496f15c05abb158f2",
-      "versionId": "666f271a11ba9898c32175037487c7fcfd41eaa3fa839763ca86b36066c00b59",
+      "sourceCommit": "2d7b73e2b45d9c9ed6fc832717743aa76737da6b",
+      "versionId": "0c314581da036e6c230f7c79804ea659db0fb4ec31e362cbe39f8ad785048f23",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T212532Z/execution-b51ebfdf540a0dc815fdc25496f15c05abb158f2-linux-arm64.tar.gz",
-          "bytes": 4088657,
-          "sha256": "666f271a11ba9898c32175037487c7fcfd41eaa3fa839763ca86b36066c00b59"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T221050Z/execution-2d7b73e2b45d9c9ed6fc832717743aa76737da6b-linux-arm64.tar.gz",
+          "bytes": 4088820,
+          "sha256": "0c314581da036e6c230f7c79804ea659db0fb4ec31e362cbe39f8ad785048f23"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T212532Z/execution-b51ebfdf540a0dc815fdc25496f15c05abb158f2-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10802,
-          "sha256": "dab4638a75e4c28916796d498ac310e0aee4d133768893e9c2d619cb482b31ff"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T221050Z/execution-2d7b73e2b45d9c9ed6fc832717743aa76737da6b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10798,
+          "sha256": "da520be0d7df75b4c3a037d53a015510ac09c29eb35028688359b0a47ff2b739"
         },
-        "signerCommit": "b51ebfdf540a0dc815fdc25496f15c05abb158f2"
+        "signerCommit": "2d7b73e2b45d9c9ed6fc832717743aa76737da6b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Body 更新中に動いているGemini Webのターンを止めて終わらせ、応答のタイムアウトに専用のコードを付けました。"
+        "Gemini Webの席が、送信が始まった時点で実行中と報告されるようになり、ログインが切れても実行中のまま残らなくなります。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e9697706edb5402a4e77cbb691cab15f5db5c150",
-      "versionId": "sha256:8456dc76d989b4d598b86edcf3db3fa2b6b0cf897dd1ea1848633083a16f919e",
+      "sourceCommit": "2d7b73e2b45d9c9ed6fc832717743aa76737da6b",
+      "versionId": "sha256:e99536779c138395ffaf1a835f59a58771ce99f60e0d999dc8b951d717933e63",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8456dc76d989b4d598b86edcf3db3fa2b6b0cf897dd1ea1848633083a16f919e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e99536779c138395ffaf1a835f59a58771ce99f60e0d999dc8b951d717933e63"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Bodyの更新でGemini Webの実行中ターンが失われないようにし、応答のタイムアウトを専用のコードで示すようにしました。"
+        "Gemini Webの自動ログインの連打防止の印を席ごとに分け、送信開始で実行中と報告するようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e9697706edb5402a4e77cbb691cab15f5db5c150",
-      "versionId": "sha256:8456dc76d989b4d598b86edcf3db3fa2b6b0cf897dd1ea1848633083a16f919e",
+      "sourceCommit": "2d7b73e2b45d9c9ed6fc832717743aa76737da6b",
+      "versionId": "sha256:e99536779c138395ffaf1a835f59a58771ce99f60e0d999dc8b951d717933e63",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8456dc76d989b4d598b86edcf3db3fa2b6b0cf897dd1ea1848633083a16f919e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e99536779c138395ffaf1a835f59a58771ce99f60e0d999dc8b951d717933e63"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Bodyの更新でGemini Webの実行中ターンが失われないようにし、応答のタイムアウトを専用のコードで示すようにしました。"
+        "Gemini Webの自動ログインの連打防止の印を席ごとに分け、送信開始で実行中と報告するようにしました。"
       ]
     },
     {
