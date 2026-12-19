@@ -10,7 +10,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema, isInitializeRequest } fr
 import { bellTeamTools, callBellTeamTool, callOwnerSeatTool, forkWritesProject, ownerSeatTools } from './mcp-tools.mjs'
 import { MCP_IMAGE } from './members/profiles-mcp.mjs'
 import { readJson } from './http-response.mjs'
-import { SHOW_IMAGE_BODY_BYTES } from './mcp-show-image.mjs'
+import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 import { hostRefusal } from './server-address.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 
@@ -27,8 +27,10 @@ export const CALLER_ID_HEADER = 'X-Call-Bridge-Caller-Id'
 export const REMOTE_SEAT_MCP_PATH = '/api/seat-mcp'
 // The Owner's seat name on the Bearer bridge only (integration README C4b-owner); no other ingress passes the grant, so the name never resolves there.
 export const OWNER_SEAT = 'owner'
-// Every seat-mcp ingress (Bearer bridge, loopback, remote seat) takes the body of a full show_image call (mcp-show-image.mjs SHOW_IMAGE_BODY_BYTES); a seat's built-in MCP reaches show_image through a non-bridge ingress (Trony ruling g3, 2026-12-19).
-export const SEAT_MCP_BODY_BYTES = SHOW_IMAGE_BODY_BYTES
+// The one in-memory ceiling of every seat-mcp ingress (Bearer bridge, loopback, remote seat): protects the body parent from out-of-memory (INC-OOM 2026-11-10),
+// because it holds the whole request for every seat. It is the Owner-ruled message ceiling of message-assets (100 MiB image as base64 + JSON), not a number of this module.
+// A request over it alone gets 413 REQUEST_TOO_LARGE; the process keeps serving (Trony ruling 2026-12-19, image path guards).
+export const SEAT_MCP_BODY_BYTES = MESSAGE_MAX_BYTES
 
 // SM06: the tool list is frozen per process, so its digest changes only with a body restart (integration README C5).
 export const SEAT_TOOLS_DIGEST = createHash('sha256').update(JSON.stringify(bellTeamTools)).digest('hex')

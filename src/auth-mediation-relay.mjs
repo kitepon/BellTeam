@@ -4,7 +4,7 @@ import { chmod, lstat, mkdir, rm } from 'node:fs/promises'
 import { dirname, join, posix } from 'node:path'
 import { createModuleChildRestart } from './module-child-restart.mjs'
 import { seatCommandSpec } from './seat-command.mjs'
-import { SHOW_IMAGE_BODY_BYTES } from './mcp-show-image.mjs'
+import { HTTP_LINE_CEILING } from './auth-mediation-protocol.mjs'
 
 // Body side of the auth-mediation socket relay (docs/architecture/modules/runtime/auth-mediation-child.md, "The sockets").
 // The relay (scripts/auth-mediation/relay.py, Rai) runs as the seat uid, because only that uid owns host.sock for the main-server user and can read a seat's cwd.
@@ -12,9 +12,8 @@ import { SHOW_IMAGE_BODY_BYTES } from './mcp-show-image.mjs'
 export const RELAY_SOCKET = 'auth-mediation-relay.sock'
 export const RELAY_SCRIPT = '/app/scripts/auth-mediation/relay.py'
 export const SEAT_UID = 1000
-// A full show_image call (SHOW_IMAGE_BODY_BYTES) is the largest http body on this hop; the frame carries it as base64 again (x4/3) plus 1 MiB of headroom (Trony g3, 2026-12-19).
-export const RELAY_MAX_FRAME_BYTES = Math.ceil(SHOW_IMAGE_BODY_BYTES / 3) * 4 + 1024 * 1024
-const MAX_FRAME = RELAY_MAX_FRAME_BYTES,
+// The one in-memory ceiling of a frame: protects the body parent from out-of-memory (INC-OOM 2026-11-10). It is the auth-mediation module's own line ceiling (the Owner-ruled message ceiling as base64), taken from its export, not a number of this file.
+const MAX_FRAME = HTTP_LINE_CEILING,
    FRAME_MS = 5000, ANSWER_MS = 75000, READY_MS = 15000, STOP_MS = 5000
 const bad = () => ({ outcome: 'error', error: 'Bad request.' })
 const words = value => Array.isArray(value) && value.length >= 1 && value.length <= 64 && value.every(word => typeof word === 'string' && word.length >= 1 && word.length <= 1024 && !word.includes('\0'))

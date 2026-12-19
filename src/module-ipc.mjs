@@ -19,8 +19,8 @@ const size = value => { try { return Buffer.byteLength(JSON.stringify(value)) } 
 // These credits cover unsent frames and received frames waiting to enter a dispatcher.
 export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDisconnect, afterResponse = async () => {},
   afterResult, streamed = false, errorPrefix = 'MODULE', statusCodes, payloadLimit = MODULE_PAYLOAD_LIMIT }) {
-  // Per-endpoint business payload cap (auth-mediation carries a base64-wrapped show_image call, Trony g3); the default keeps every other module as it was.
-  // The queued-bytes credit grows by one extra full request and one extra reply, for this endpoint only.
+  // Per-endpoint business payload ceiling: the one in-memory ceiling of an endpoint that carries a whole image (auth-mediation http op, 100 MiB as base64): protects the body parent from out-of-memory (INC-OOM 2026-11-10).
+  // The default keeps every other module as it was; the queued-bytes credit grows by one extra full request and one extra reply, for this endpoint only.
   if (!Number.isSafeInteger(payloadLimit) || payloadLimit < MODULE_PAYLOAD_LIMIT) throw new Error('MODULE_PAYLOAD_LIMIT_INVALID')
   const MEMBERS_PAYLOAD_LIMIT = payloadLimit, MEMBERS_BUFFER_LIMIT = MODULE_BUFFER_LIMIT + 2 * (payloadLimit - MODULE_PAYLOAD_LIMIT)
   const membersError = (code, outcome = 'unknown', status = 503) => Object.assign(new Error(code.replace(/^MEMBERS/u, errorPrefix)), { code: code.replace(/^MEMBERS/u, errorPrefix), outcome, status })
