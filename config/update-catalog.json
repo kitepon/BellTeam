@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T07:05:29Z",
-  "expiresAt": "2026-12-26T07:05:29Z",
+  "publishedAt": "2026-12-19T07:31:17Z",
+  "expiresAt": "2026-12-26T07:31:17Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a",
-      "versionId": "sha256:3cdefc3cb95c5a34e72f3f8cdcbdaad2acf2aa23c087ec4ba35eeb6506aea8a0",
+      "sourceCommit": "f593d435a0fe8fe4eb283f090958962826d91554",
+      "versionId": "sha256:e5c32ee7cb78a8d40edacc6fcf521114b00f04f17f11e5b4964454dfdaa67fa2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3cdefc3cb95c5a34e72f3f8cdcbdaad2acf2aa23c087ec4ba35eeb6506aea8a0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5c32ee7cb78a8d40edacc6fcf521114b00f04f17f11e5b4964454dfdaa67fa2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "使用中の Gemini Web の席は、2 つめの配達を断り、受信は「待ち」のまま残ります。"
+        "チャートの読み取りが、1 回の調べと保持した一覧の行で済み、Owner の確認の読み取りが速くなります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a",
-      "versionId": "sha256:3cdefc3cb95c5a34e72f3f8cdcbdaad2acf2aa23c087ec4ba35eeb6506aea8a0",
+      "sourceCommit": "f593d435a0fe8fe4eb283f090958962826d91554",
+      "versionId": "sha256:e5c32ee7cb78a8d40edacc6fcf521114b00f04f17f11e5b4964454dfdaa67fa2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3cdefc3cb95c5a34e72f3f8cdcbdaad2acf2aa23c087ec4ba35eeb6506aea8a0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5c32ee7cb78a8d40edacc6fcf521114b00f04f17f11e5b4964454dfdaa67fa2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "使用中の Gemini Web の席は、2 つめの配達を断り、受信は「待ち」のまま残ります。"
+        "チャートの読み取りが、1 回の調べと保持した一覧の行で済み、Owner の確認の読み取りが速くなります。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
-      "versionId": "49ad3b32e9f4a5a90f826bdea9dc789f5989b6125b57012720c399f4b15c7639",
+      "sourceCommit": "f593d435a0fe8fe4eb283f090958962826d91554",
+      "versionId": "2b42bfc41bbc8b391db3fdfdaf00163eae68af19d793cb6ba4c978cba4502e61",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055807Z/lattice-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-amd64.tar.gz",
-          "bytes": 15524474,
-          "sha256": "49ad3b32e9f4a5a90f826bdea9dc789f5989b6125b57012720c399f4b15c7639"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T073055Z/lattice-f593d435a0fe8fe4eb283f090958962826d91554-linux-amd64.tar.gz",
+          "bytes": 15524867,
+          "sha256": "2b42bfc41bbc8b391db3fdfdaf00163eae68af19d793cb6ba4c978cba4502e61"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055807Z/lattice-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "dd5443a773f8cf504175300776dafc455adc039be312d50ba37ae45235d95231"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T073055Z/lattice-f593d435a0fe8fe4eb283f090958962826d91554-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10711,
+          "sha256": "698d912827feb2c7ec5e2689a6adb884786fb3c9db3d8e49e807fdce2ffb969f"
         },
-        "signerCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756"
+        "signerCommit": "f593d435a0fe8fe4eb283f090958962826d91554"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "チャートの「最古ゴール」が、木の右端のゴールとその木になります（Lattice 0.134.0）。"
+        "チャートの読み取りが、1 回の調べと保持した一覧の行で済み、Owner の確認の読み取りが速くなります。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
-      "versionId": "49b4382aba13fb74827db65d5f161decca1a59c3b64d3e74545c5ea1928e50bb",
+      "sourceCommit": "f593d435a0fe8fe4eb283f090958962826d91554",
+      "versionId": "6276a3e0c5914ef2fe8044fe41d320e0fb5fb66cd21fd2ab24627597676ddfee",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055807Z/lattice-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-arm64.tar.gz",
-          "bytes": 15524486,
-          "sha256": "49b4382aba13fb74827db65d5f161decca1a59c3b64d3e74545c5ea1928e50bb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T073055Z/lattice-f593d435a0fe8fe4eb283f090958962826d91554-linux-arm64.tar.gz",
+          "bytes": 15524876,
+          "sha256": "6276a3e0c5914ef2fe8044fe41d320e0fb5fb66cd21fd2ab24627597676ddfee"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055807Z/lattice-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10993,
-          "sha256": "8e39376b83257c6168be2dd38b4d9142d94b685c3c5dcb560b20197162e45fc3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T073055Z/lattice-f593d435a0fe8fe4eb283f090958962826d91554-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10617,
+          "sha256": "610537efb73cbc487cd30b77066443987790040f6a612b5ba075b342f02630d5"
         },
-        "signerCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756"
+        "signerCommit": "f593d435a0fe8fe4eb283f090958962826d91554"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "チャートの「最古ゴール」が、木の右端のゴールとその木になります（Lattice 0.134.0）。"
+        "チャートの読み取りが、1 回の調べと保持した一覧の行で済み、Owner の確認の読み取りが速くなります。"
       ]
     },
     {
