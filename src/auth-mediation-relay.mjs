@@ -4,6 +4,7 @@ import { chmod, lstat, mkdir, rm } from 'node:fs/promises'
 import { dirname, join, posix } from 'node:path'
 import { createModuleChildRestart } from './module-child-restart.mjs'
 import { seatCommandSpec } from './seat-command.mjs'
+import { SHOW_IMAGE_BODY_BYTES } from './mcp-show-image.mjs'
 
 // Body side of the auth-mediation socket relay (docs/architecture/modules/runtime/auth-mediation-child.md, "The sockets").
 // The relay (scripts/auth-mediation/relay.py, Rai) runs as the seat uid, because only that uid owns host.sock for the main-server user and can read a seat's cwd.
@@ -11,7 +12,9 @@ import { seatCommandSpec } from './seat-command.mjs'
 export const RELAY_SOCKET = 'auth-mediation-relay.sock'
 export const RELAY_SCRIPT = '/app/scripts/auth-mediation/relay.py'
 export const SEAT_UID = 1000
-const MAX_FRAME = 13 * 1024 * 1024, // an http line may carry a 9 MiB body as base64
+// A full show_image call (SHOW_IMAGE_BODY_BYTES) is the largest http body on this hop; the frame carries it as base64 again (x4/3) plus 1 MiB of headroom (Trony g3, 2026-12-19).
+export const RELAY_MAX_FRAME_BYTES = Math.ceil(SHOW_IMAGE_BODY_BYTES / 3) * 4 + 1024 * 1024
+const MAX_FRAME = RELAY_MAX_FRAME_BYTES,
    FRAME_MS = 5000, ANSWER_MS = 75000, READY_MS = 15000, STOP_MS = 5000
 const bad = () => ({ outcome: 'error', error: 'Bad request.' })
 const words = value => Array.isArray(value) && value.length >= 1 && value.length <= 64 && value.every(word => typeof word === 'string' && word.length >= 1 && word.length <= 1024 && !word.includes('\0'))
@@ -114,15 +117,17 @@ export function createAuthMediationRelay({ root, facade, hostedUnits = async () 
 
   const serve = connection => {
     open.add(connection)
-    let data = Buffer.alloc(0), answered = false
+    // Chunks are joined once, at the newline: re-joining on every chunk is quadratic and a ~37 MiB frame would outlast FRAME_MS.
+    const chunks = []; let length = 0, answered = false
     const done = () => { open.delete(connection); connection.destroy() }
     const timer = setTimer(done, FRAME_MS); timer?.unref?.()
     connection.on('error', done); connection.on('close', () => { clearTimer(timer); open.delete(connection) })
     connection.on('data', async chunk => {
       if (answered) return
-      data = Buffer.concat([data, chunk])
-      const end = data.indexOf(10)
-      if (end < 0 && data.length <= MAX_FRAME) return
+      chunks.push(chunk); length += chunk.length
+      const newline = chunk.indexOf(10)
+      if (newline < 0 && length <= MAX_FRAME) return
+      const data = Buffer.concat(chunks), end = newline < 0 ? -1 : length - chunk.length + newline
       answered = true; clearTimer(timer)
       let reply
       try {

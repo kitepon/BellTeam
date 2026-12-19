@@ -6,7 +6,7 @@ import { createConnection } from 'node:net'
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createAuthMediationRelay, relayAnswer, RELAY_SOCKET } from '../src/auth-mediation-relay.mjs'
+import { createAuthMediationRelay, relayAnswer, RELAY_MAX_FRAME_BYTES, RELAY_SOCKET } from '../src/auth-mediation-relay.mjs'
 
 const recorder = () => {
   const seen = []
@@ -58,8 +58,10 @@ test('the endpoint answers one frame per connection on its unix socket (0666), r
   assert.equal((await stat(relay.path)).mode & 0o777, 0o666)
   const ok = JSON.parse(await ask(relay.path, JSON.stringify({ via: 'container-socket', peer, request: { op: 'exec', command: ['gh'] } }) + '\n'))
   assert.equal(ok.outcome, 'granted')
+  // a show_image-sized call (base64 twice) is one frame, read within FRAME_MS
+  assert.equal(JSON.parse(await ask(relay.path, JSON.stringify({ via: 'container-socket', peer, request: { op: 'exec', command: ['gh'], pad: 'x'.repeat(RELAY_MAX_FRAME_BYTES - 1024 * 1024) } }) + '\n')).outcome, 'granted')
   assert.deepEqual(JSON.parse(await ask(relay.path, 'not json\n')), { outcome: 'error', error: 'Bad request.' })
-  assert.deepEqual(JSON.parse(await ask(relay.path, 'x'.repeat(13 * 1024 * 1024 + 1024))), { outcome: 'error', error: 'Bad request.' })
+  assert.deepEqual(JSON.parse(await ask(relay.path, 'x'.repeat(RELAY_MAX_FRAME_BYTES + 1024))), { outcome: 'error', error: 'Bad request.' })
   assert.deepEqual(JSON.parse(await ask(relay.path, JSON.stringify({ via: 'host-socket', peer: null, request: { op: 'exec', command: ['d'], cwd: '/h' } }) + '\n')), { outcome: 'error', error: 'Timed out.' })
   assert.deepEqual(relay.status(), { listening: true, relay: false })
 })
