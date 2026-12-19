@@ -1,6 +1,6 @@
 {
   "schema": "bellteam.browser-sidecar-service.v1",
-  "image": "ghcr.io/kitepon/bellteam-browser@sha256:48f6420f17e973d86756a083e9a8ab1f84f53ae966555d0a43126ea62aa63543",
+  "image": "ghcr.io/kitepon/bellteam-browser@sha256:2fbf761a9a5e57bff1e8c6b034177613913537494c9c00613e72c9e39b5a81f0",
   "mem_limit": "16g",
   "shm_size": "4gb"
 }
