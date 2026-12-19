@@ -6,8 +6,8 @@ import { browserError } from './settings.mjs'
 
 // Named protection: the sidecar stages uploads and holds downloads on its 1 GiB /tmp tmpfs (memory); one file must not fill it.
 export const MAX_BROWSER_UPLOAD_BYTES = 64 * 1024 * 1024
-// Transport limit: a remote terminal seat reaches seat-mcp through the remote-seat listener, whose request body cap is 4 MiB (src/seat-mcp.mjs readBytes default; only the Bearer bridge has 16 MiB).
-// base64 inflates by 4/3, so the decoded file is at most 3 MiB minus the JSON around it. Larger files need a different transport (server-local filePath, or a raised remote-seat body cap), not a bigger number here.
+// Named protection: an inline upload travels as base64 inside one MCP call and is held in Body memory; the browser's own cap keeps that call small (3 MiB minus the JSON around it).
+// Larger files use a server-local filePath (up to 64 MiB), not a bigger number here. This is the browser module's decision, independent of the seat-mcp body limit.
 export const MAX_INLINE_UPLOAD_BYTES = 3 * 1024 * 1024 - 4096
 // Named protection: Body memory and one MCP result per browser_read_download call; the caller pages through the file with offset.
 export const MAX_DOWNLOAD_CHUNK_BYTES = 4 * 1024 * 1024

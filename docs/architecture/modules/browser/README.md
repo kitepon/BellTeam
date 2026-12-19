@@ -169,7 +169,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | eg-container-stop | Egress.Guarded | container stops or restarts | Stopped | stop: nothing is persisted, the next entrypoint run rebuilds the rules | eg-rules |
 | eg-cdp-link | Egress.Guarded | launcher opens its CDP link to Chromium | Egress.Guarded | none (source 127.0.0.2 -> 127.0.0.1 is the one loopback flow of uid 1002) | eg-cdp-source |
 | up-path-forbidden | Upload.Requested | file path outside Bot workspace, symlink escape, or remote seat | Failed | error: BROWSER_FILE_PATH_FORBIDDEN (nothing staged) | up-path-forbidden |
-| up-inline-cap | Upload.Requested | contentBase64 decodes to more than 3 MiB - 4 KiB (the 4 MiB remote-seat seat-mcp body carries base64 at 4/3) | Failed | error: BROWSER_FILE_TOO_LARGE (nothing staged); larger files use a server-local filePath | up-inline-cap |
+| up-inline-cap | Upload.Requested | contentBase64 decodes to more than 3 MiB - 4 KiB (the browser's own inline cap: one MCP call carries the file as base64 and the Body holds it in memory) | Failed | error: BROWSER_FILE_TOO_LARGE (nothing staged); larger files use a server-local filePath | up-inline-cap |
 | up-stage | Upload.Requested | valid regular file inside Bot workspace within 64 MiB (protects the 1 GiB sidecar /tmp tmpfs) | Upload.Staging | none (streamed to sidecar tmp) | up-direct-input |
 | up-complete | Upload.Staging | direct input or intercepted FileChooser receives staged file | Done | uploaded (the staged file stays: Chromium reads it when the form is submitted; the next upload on the slot or the sidecar's 15 min age sweep removes it) | up-direct-input, up-chooser-intercept, lv-upload-file-survives-submit |
 | up-chooser-timeout | Upload.Staging | button opens no FileChooser within 5 s | Failed | timeout: BROWSER_UPLOAD_CHOOSER_TIMEOUT (nothing was attached: staged file removed) | up-chooser-timeout |
@@ -209,6 +209,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 
 | 項目 | 内容 |
 | --- | --- |
+| 測定の画面 | 拡大率 Z% は「幅 W/Z × 高さ H/Z の CSS 画面を devicePixelRatio Z」で作る。`mobile` は常に false（Chromium の mobile 表示は内容に合わせて画面を広げ、横あふれが消える。メタ viewport ありなら innerWidth が内容幅、なしなら 980 になる） |
 | 入力 | `url`（必須）、`viewports`（1〜4 個の `{width, height, zoomPercent?}`。省略時は 390x844@100% と 320x700@200%）、`zoomPercent`（自分の拡大率を持たない viewport の既定。50〜500）、`reducedMotion`（既定 true） |
 | 出力 | `status`（最後の Document 応答）・`lang`・`title`・`errors`（例外・console error・Log error。URL のクエリは落とす）・`failedRequests`・viewport ごとに `overflow`（横あふれと原因要素）・`contrast`（本文の WCAG 比。大きい文字は 3、他は 4.5。背景に画像があれば `unknown`）・`targets`（44x44 未満。行内リンクと disabled は除く）・`reducedMotion`（通常と `reduce` の実行中アニメーション数と `honored`）・先頭 viewport の PNG（MCP 画像ブロック。本文には mime と bytes だけ） |
 | 拡大率 | W×H の画面を Z% で見る = CSS 幅 W/Z・高さ H/Z、`devicePixelRatio` Z。`Emulation.setDeviceMetricsOverride` で当てる |

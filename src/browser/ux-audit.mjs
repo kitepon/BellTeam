@@ -120,8 +120,8 @@ export async function runUxAudit({ cdp, input, guard = () => {}, assertSafe, sle
     let shot = null
     for (const v of viewports) {
       const z = v.zoomPercent / 100
-      // Browser zoom Z% on a W x H device viewport is a W/Z x H/Z CSS viewport at devicePixelRatio Z.
-      await cdp.send('Emulation.setDeviceMetricsOverride', { width: Math.round(v.width / z), height: Math.round(v.height / z), deviceScaleFactor: z, mobile: v.width < 600 })
+      // Browser zoom Z% on a W x H device viewport is a W/Z x H/Z CSS viewport at devicePixelRatio Z. Never mobile: Chromium's mobile mode widens the layout viewport to the content (innerWidth = content width, or 980 without a meta viewport), which hides horizontal overflow.
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: Math.round(v.width / z), height: Math.round(v.height / z), deviceScaleFactor: z, mobile: false })
       await sleep(300)
       const m = await evaluate(PAGE_AUDIT_EXPR)
       results.push({ viewport: v, ...m })
