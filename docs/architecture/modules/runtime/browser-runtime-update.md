@@ -66,6 +66,17 @@ flowchart LR
 
 Contract and 43 locale files accept `restart`/`companion` and reject unknown values; the planner offers `restart` only for `browser-runtime` while `actionRequired`; `restart_companion` touches only `bellteam-browser` and keeps `browser-profiles`; converge case ends with `converged` true; failed pull leaves the container; hold released on every end; Centi's rabbit run: real restart job `ready`, `/v1/status` digest equals the pin, Body `StartedAt` unchanged.
 
+## Audit findings BR-01..06 and where this file settles them
+
+| Finding | Settled by |
+| --- | --- |
+| BR-01 dual pin / t2s conflict | Phase 1 keeps t2s as the single digest source; restart targets the running Body pin; a catalog row only in phase 2, where t2s's pin read is removed in the same change |
+| BR-02 contract, surfaces, SSE | `bellteam.updates.v1`: component `browser-runtime`, kind `companion`, new plan action `restart` (not a same-digest `update`), 43 locale texts (i02); the row and button are in the four native apps (Apple, Windows, Linux/Android), button only while `actionRequired` even when everything else is up to date; the `browser` topic needs `knownTopics` in src/http-events.mjs (conversation, N102) |
+| BR-03 launcher probe, L3 blast radius | Ink (launcher); not in this file |
+| BR-04 drain and hold | Kiro's in-process hold, lease 180 s released by the parent at job end; the job budget (150 s) stays inside it; the browser refuses new work with `BROWSER_RUNTIME_UPDATING` only after the hold, so execution requeues instead of recording a delivery failure |
+| BR-05 compose and Absent | default compose creates `bellteam-browser` at install; an existing install without the service stays `Absent` until the installer is re-run (no Body swap adds it); `Absent` also when `BELLTEAM_BROWSER_SIDECAR` is unset |
+| BR-06 who starts | Owner on the update screen, or a coordinator through the same /api/updates operation after an Owner Approval Box approval (`confirmContainerRestart` rule); no docker restart, no token, no bypass |
+
 ## Phase 2 (not now): a catalog row owns the digest
 
 Only if the Owner wants runtime releases independent of Body releases: one new `componentId` `browser-runtime` (two rows amd64/arm64, `versionId` = OCI index digest, `artifact` `{kind:"oci-index", reference:"ghcr.io/kitepon/bellteam-browser@"+versionId}`, validator prefix check like the container row, added to `CATALOG_COMPONENTS`), an `update` action next to `restart`, and t2s's pin read removed in the same change so two digest owners never coexist (BR-01).
