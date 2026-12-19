@@ -207,6 +207,7 @@ export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null 
       socket.once('close', finishClose)
       socket.once('error', err => { if (emitter.listenerCount('error') > 0) emitter.emit('error', err); finishClose() })
       resolve(Object.assign(emitter, {
+        get closed() { return closed || socket.destroyed },
         send(data) {
           if (closed || socket.destroyed) return false
           const raw = typeof data === 'string' ? Buffer.from(data, 'utf8') : Buffer.from(JSON.stringify(data), 'utf8')

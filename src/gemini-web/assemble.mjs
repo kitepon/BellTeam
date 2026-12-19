@@ -1,6 +1,7 @@
 // Assembly: the one place the real backends meet the driver (README §2). execution (Kilo) receives the port this returns.
 import { readFileSync } from 'node:fs'
-import { createDriver } from './driver.mjs'
+import { createDriver, MODELS_TAB } from './driver.mjs'
+export { MODELS_TAB }
 import { createForegroundLock, createGeminiPage } from './gemini-page.mjs'
 import { createMcpBackend } from './mcp-backend.mjs'
 import { createSeatFs } from './seat-fs.mjs'

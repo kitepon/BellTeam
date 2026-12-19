@@ -77,10 +77,15 @@ async function ensureProfileInstance(rawSlot) {
   const slot = sanitizeSlot(rawSlot)
   await releasing.get(slot)
   const existing = instances.get(slot)
-  if (existing && existing.proc.exitCode === null) return { profileSlot: slot, wsEndpoint: cdpPath(slot), downloadDir: join(DOWNLOADS_ROOT, slot) }
+  if (existing && existing.proc.exitCode === null) {
+    existing.lastActiveAt = Date.now()
+    return { profileSlot: slot, wsEndpoint: cdpPath(slot), downloadDir: join(DOWNLOADS_ROOT, slot) }
+  }
 
   if (instances.size >= MAX_INSTANCES) {
-    const candidateKey = [...instances.keys()].find(k => k !== 'owner') ?? instances.keys().next().value
+    const candidateKey = [...instances.keys()].find(k => k !== 'owner' && instances.get(k)?.clients === 0)
+      ?? [...instances.keys()].find(k => k !== 'owner')
+      ?? instances.keys().next().value
     void releaseProfileInstance(candidateKey) // the evicted slot's own ensure waits on `releasing`; this one uses another profile dir
   }
 
@@ -136,7 +141,7 @@ async function ensureProfileInstance(rawSlot) {
   }
 
   const wsEndpoint = await fetchDebuggerUrl(port)
-  const entry = { proc, xvfb, port, wsEndpoint }
+  const entry = { proc, xvfb, port, wsEndpoint, clients: 0, lastActiveAt: Date.now() }
   instances.set(slot, entry)
   proc.once('exit', () => { xvfb.kill('SIGTERM'); if (instances.get(slot) === entry) instances.delete(slot) })
   return { profileSlot: slot, wsEndpoint: cdpPath(slot), downloadDir: join(DOWNLOADS_ROOT, slot) }
@@ -262,6 +267,15 @@ const onUpgrade = (req, socket, head) => {
   const m = /^\/v1\/cdp\/([a-z0-9][a-z0-9_-]{0,63})$/u.exec(req.url ?? '')
   const entry = m && instances.get(m[1])
   if (!entry || entry.proc.exitCode !== null) { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n'); return }
+  entry.clients++
+  entry.lastActiveAt = Date.now()
+  let detached = false
+  const detach = () => {
+    if (detached) return
+    detached = true
+    entry.clients = Math.max(0, entry.clients - 1)
+    entry.lastActiveAt = Date.now()
+  }
   const upstream = netConnect({ port: entry.port, host: '127.0.0.1', localAddress: CDP_SOURCE }, () => {
     const headers = Object.entries(req.headers).filter(([k]) => k !== 'origin' && k !== 'host')
     const lines = [`GET ${new URL(entry.wsEndpoint).pathname} HTTP/1.1`, `Host: 127.0.0.1:${entry.port}`, ...headers.map(([k, v]) => `${k}: ${v}`), '', '']
@@ -270,12 +284,15 @@ const onUpgrade = (req, socket, head) => {
     upstream.pipe(socket)
     socket.pipe(upstream)
   })
-  upstream.once('error', () => socket.destroy())
-  socket.once('error', () => upstream.destroy())
-  socket.once('close', () => upstream.destroy())
+  upstream.once('error', () => { detach(); socket.destroy() })
+  upstream.once('close', detach)
+  socket.once('error', () => { detach(); upstream.destroy() })
+  socket.once('close', () => { detach(); upstream.destroy() })
 }
 // Named protection: files nobody took (a download the page started on its own, an upload whose Body died) sit on the 1 GiB /tmp tmpfs, which is memory; the owner slot is never released, so sweep by age.
 const STALE_FILE_MS = Number(process.env.BELLTEAM_BROWSER_STALE_FILE_MS ?? 15 * 60_000)
+// Named protection: a Body restart drops its in-memory driver table while the sidecar stays up; non-owner slots with zero CDP clients for IDLE_PROFILE_MS stop so orphan Chromiums cannot leak RAM and slots across deploys.
+const IDLE_PROFILE_MS = Number(process.env.BELLTEAM_BROWSER_IDLE_PROFILE_MS ?? 10 * 60_000)
 const sweepStaleFiles = async () => {
   const cutoff = Date.now() - STALE_FILE_MS
   for (const root of [UPLOADS_ROOT, DOWNLOADS_ROOT]) {
@@ -288,7 +305,13 @@ const sweepStaleFiles = async () => {
     }
   }
 }
-setInterval(() => { void sweepStaleFiles() }, Math.min(60_000, Math.max(100, STALE_FILE_MS / 2))).unref()
+const sweepIdleProfiles = async () => {
+  const cutoff = Date.now() - IDLE_PROFILE_MS
+  for (const [slot, entry] of [...instances]) {
+    if (slot !== 'owner' && entry.clients === 0 && entry.lastActiveAt <= cutoff) await releaseProfileInstance(slot).catch(() => {})
+  }
+}
+setInterval(() => { void sweepStaleFiles(); void sweepIdleProfiles() }, Math.min(60_000, Math.max(100, Math.min(STALE_FILE_MS, IDLE_PROFILE_MS) / 2))).unref()
 const serve = () => createServer(onRequest).on('upgrade', onUpgrade)
 
 // The parent runs as another user in another container and has no shared group, so the socket must be connectable by it.
