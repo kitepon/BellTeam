@@ -27,7 +27,7 @@ public sealed record UpdateComponent(string Id, string Name, string Description,
         get
         {
             if (BrowserRuntime.ValueKind != JsonValueKind.Object) return null;
-            try { var value = BrowserRuntime.Deserialize<BrowserRuntime>(BellApi.Json); return value is { Build: not null, Slots: not null, Probe: not null } && value.State is "unknown" or "ready" or "degraded" or "unreachable" or "recovering" or "updating" ? value : null; }
+            try { var value = BrowserRuntime.Deserialize<BrowserRuntime>(BellApi.Json); return value is { Build: not null, Slots: not null } && value.State is "unknown" or "ready" or "degraded" or "unreachable" or "recovering" or "updating" ? value : null; }
             catch (JsonException) { return null; }
         }
     }
@@ -47,7 +47,7 @@ public sealed record BrowserRuntimeSlot(string Slot, string State, int Clients);
 public sealed record BrowserRuntimeWedge(string Slot, DateTimeOffset At, string Reason);
 public sealed record BrowserRuntimeBuild(string Version, string? Chromium);
 public sealed record BrowserRuntimeProbe(DateTimeOffset At, bool Ok);
-public sealed record BrowserRuntime(string State, DateTimeOffset Since, bool Converged, BrowserRuntimeBuild Build, BrowserRuntimeSlot[] Slots, BrowserRuntimeWedge? LastWedge, BrowserRuntimeProbe Probe);
+public sealed record BrowserRuntime(string State, DateTimeOffset? Since, bool Converged, BrowserRuntimeBuild Build, BrowserRuntimeSlot[] Slots, BrowserRuntimeWedge? LastWedge, BrowserRuntimeProbe? Probe);
 public sealed record UpdateCandidate(string ComponentId, string Id);
 public sealed record UpdateNotificationSeen(string Server, string ComponentId, string Id);
 public sealed record UpdateInventory(string Schema, UpdateNotice Notice, UpdateComponent[] Components, UpdatePlan[] Plans, UpdateOperation? Operation, UpdateOperation? PreviousOperation, UpdateCandidate[]? NotificationCandidates = null, UpdateJob[]? Jobs = null, UpdateProblem[]? Problems = null);

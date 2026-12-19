@@ -347,6 +347,9 @@ public sealed class UpdateCenterTests
         Assert.Null(without.Components.FirstOrDefault(item => item.Id == "browser-runtime"));
         var nulled = Inventory("update-center-mixed", node => node["components"]!.AsArray().Add(RuntimeRow(true, null)));
         Assert.Null(nulled.Components[^1].Runtime); Assert.NotNull(UpdateScreen.Restartable(nulled));
+        var sparse = RuntimeDetail(); sparse["since"] = null; sparse["probe"] = null; sparse["lastWedge"] = null; // nullable in the contract
+        var sparseRow = Inventory("update-center-mixed", node => node["components"]!.AsArray().Add(RuntimeRow(true, sparse))).Components[^1].Runtime;
+        Assert.Equal(("degraded", null, null, null), (sparseRow!.State, sparseRow.Since, sparseRow.Probe, sparseRow.LastWedge));
         var bad = RuntimeDetail(); bad["state"] = "exploded";
         Assert.Null(Inventory("update-center-mixed", node => node["components"]!.AsArray().Add(RuntimeRow(true, bad))).Components[^1].Runtime);
         var wrongType = RuntimeDetail(); wrongType["slots"] = "none";
