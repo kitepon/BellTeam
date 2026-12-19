@@ -568,7 +568,7 @@ test('gw10m: awaitReply sees a new reply by the stop button when no unmarked nod
   console.warn = (...a) => warns.push(a.join(' '))
   try {
     const silent = mk([{ count: 0, text: 'old', busy: false, href: 'https://gemini.google.com/app/abc' }], { replyTimeoutMs: 60, warnAfterMs: 20 }); await silent.send('x')
-    await assert.rejects(silent.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout .*"count":0,"busy":false.*"lastTextLen":3/u.test(err.message))
+    await assert.rejects(silent.awaitReply(), err => err.code === 'GEMINI_WEB_REPLY_TIMEOUT' && /reply timeout .*"count":0,"busy":false.*"lastTextLen":3/u.test(err.message))
   } finally { console.warn = realWarn }
   assert.equal(warns.length, 1); assert.match(warns[0], /no new reply yet .*"count":0/u)
 })
@@ -593,7 +593,7 @@ test('gw20 E1: an empty reply never settles, however long the stop button is gon
 test('gw21: an empty reply with no stop button is waited on until replyTimeoutMs, never cut short as "empty after generation"', async () => {
   const page = awaitPage([{ count: 1, text: '', busy: true, href: 'h' }, { count: 1, text: '', busy: false, href: 'h' }], { replyTimeoutMs: 80 })
   await page.send('x')
-  await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout/u.test(err.message) && !/empty after/u.test(err.message))
+  await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_REPLY_TIMEOUT' && /reply timeout/u.test(err.message) && !/empty after/u.test(err.message))
 })
 test('gw30/gw49: a reply still generating past replyTimeoutMs is waited on; the limit counts from the last progress (text or thoughts growing), not from a visible Stop (gw49-progress-limit)', async () => {
   const grow = i => ({ count: 1, text: 'part' + '.'.repeat(i), thoughts: i, busy: true, href: 'h' })
@@ -632,7 +632,7 @@ test('gw49: driver.run passes its stop signal to the page and a GEMINI_WEB_STOPP
 })
 test('gw49: a Stop button on a frozen page (no progress) ends awaitReply at replyTimeoutMs; it never resets the limit by itself (gw49-frozen-stop-timeout)', async () => {
   const page = awaitPage([{ count: 1, text: 'part', busy: true, href: 'h' }], { replyTimeoutMs: 40, pollMs: 2 })
-  await page.send('x'); await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /reply timeout/u.test(err.message))
+  await page.send('x'); await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_REPLY_TIMEOUT' && /reply timeout/u.test(err.message))
 })
 test('gw49: a finished reply with a ghost Stop settles: Stop is pressed once and the text is returned (gw49-await-ghost-stop)', async () => {
   const seen = []
@@ -812,7 +812,7 @@ test('gw48: after an auto-allow Stop renders late: the gap is not idle, and the 
 test('gw48: a Stop button that never goes away ends the wait at replyTimeoutMs with a coded error and pastes nothing (gw48-send-timeout)', async () => {
   const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { replyTimeoutMs: 60 })
   state.cards = []; state.stopAt = () => true
-  await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /still busy/u.test(err.message))
+  await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_REPLY_TIMEOUT' && /still busy/u.test(err.message))
   assert.equal(state.pasted, 0)
 })
 test('gw48: a follow-up consent card in the resumed generation is allowed too before the paste (gw48-followup-card)', async () => {
@@ -1377,13 +1377,13 @@ test('gw52: busy with no reply node yet keeps resetting the limit past replyTime
 })
 
 test('gw62: a stuck thread (reply timeout / thread still busy) is abandoned: Stop is pressed, the saved chat is dropped, and the next turn starts a blank chat with the preamble (gw62-stuck-thread-exit)', async () => {
-  for (const message of ['GEMINI_WEB_SELECTOR_BROKEN: reply timeout {"count":1,"busy":true}', 'GEMINI_WEB_SELECTOR_BROKEN: thread still busy after 600000ms, nothing sent']) {
+  for (const message of ['reply timeout {"count":1,"busy":true}', 'thread still busy after 600000ms, nothing sent']) {
     const dir = await mkdtemp(join(tmpdir(), 'gw-'))
     const store = createSessionStore(() => dir, () => localRun)
     await store.save('b', { chatUrl: 'https://gemini.google.com/app/stuck', chars: 9, turns: 4 })
-    const page = { ...fakePage([]), awaitReply: async () => { throw Object.assign(new Error(message), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) } }
+    const page = { ...fakePage([]), awaitReply: async () => { throw Object.assign(new Error(message), { code: 'GEMINI_WEB_REPLY_TIMEOUT' }) } }
     const driver = createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }) })
-    await assert.rejects(driver.run({ botId: 'b', text: 'x' }), /SELECTOR_BROKEN/u)
+    await assert.rejects(driver.run({ botId: 'b', text: 'x' }), /reply timeout|thread still busy/u)
     assert.equal(page.stopped, true, 'Stop is pressed on the stuck thread')
     assert.equal((await store.load('b')).chatUrl, null, 'the stuck chat is not reopened')
     const next = fakePage(['ok'])
