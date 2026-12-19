@@ -123,6 +123,19 @@ test('agent_models retries once without claude_login only on CLAUDE_LOGIN_UNAVAI
   }
 })
 
+test('each harness read logs one line: harness, start, end, ms and outcome, plus the child exit on failure', async () => {
+  const lines = []
+  const catalog = new LiveModelCatalog({ log: line => lines.push(line), client: () => ({
+    call: async (_, { harness }) => { if (harness === 'claude-code') throw new Error('Request timed out'); return response(harness, 'm') },
+    close: async () => {},
+  }) })
+  await catalog.list()
+  assert.equal(lines.length, 5)
+  const claude = lines.find(line => line.includes('harness=claude '))
+  assert.match(claude, /^model-catalog harness=claude start=\S+ end=\S+ ms=\d+ outcome=error code=UNKNOWN message="[^"]*Request timed out/u)
+  assert.match(lines.find(line => line.includes('harness=codex ')), /ms=\d+ outcome=ok$/u)
+})
+
 test('F47: listCached reads Aiterm once inside the ttl (5 connections, not 5 per call); list stays live', async () => {
   let opened = 0, clock = 0
   const catalog = new LiveModelCatalog({ client: () => ({
