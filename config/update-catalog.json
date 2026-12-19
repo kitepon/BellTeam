@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T05:58:46Z",
-  "expiresAt": "2026-12-26T05:58:46Z",
+  "publishedAt": "2026-12-19T06:26:43Z",
+  "expiresAt": "2026-12-26T06:26:43Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
-      "versionId": "8efc92619f252bdefb04ca3a443d5658a09604fe77cc2f1357ab994f87927784",
+      "sourceCommit": "d624bd2b7445333d592d1e9ebc9f306f504d3c17",
+      "versionId": "8e16eca2d08fbed833d77884e31ad3d8f2039192769926ff6beee097299241f7",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051511Z/members-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-amd64.tar.gz",
-          "bytes": 5387685,
-          "sha256": "8efc92619f252bdefb04ca3a443d5658a09604fe77cc2f1357ab994f87927784"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T062626Z/members-d624bd2b7445333d592d1e9ebc9f306f504d3c17-linux-amd64.tar.gz",
+          "bytes": 5389044,
+          "sha256": "8e16eca2d08fbed833d77884e31ad3d8f2039192769926ff6beee097299241f7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051511Z/members-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11134,
-          "sha256": "1da4f26e6b5233ecea0b8b5cdebd1007b723f541243b136ecd1f3d5088bd657d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T062626Z/members-d624bd2b7445333d592d1e9ebc9f306f504d3c17-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10711,
+          "sha256": "2e3fdd4cb5d15c1ce6063f7a678cb12690dc47b17f00520c4c8e9071a5fa8820"
         },
-        "signerCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a"
+        "signerCommit": "d624bd2b7445333d592d1e9ebc9f306f504d3c17"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "エビデンス画像の大きさの上限をなくしました。"
+        "証拠画像を読むと、検査したファイルをそのまま会話へ添付で届けます（画像のバイトは道具の答えに入りません）。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
-      "versionId": "b0b0580731d3a95e24399fff839d4da7e0a0ed66c1ea150ba63d4692c5f2a6b3",
+      "sourceCommit": "d624bd2b7445333d592d1e9ebc9f306f504d3c17",
+      "versionId": "978b3511a6a3c46931df08daddd214854984193932e042eb51157b841f75cac9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051511Z/members-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-arm64.tar.gz",
-          "bytes": 5387686,
-          "sha256": "b0b0580731d3a95e24399fff839d4da7e0a0ed66c1ea150ba63d4692c5f2a6b3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T062626Z/members-d624bd2b7445333d592d1e9ebc9f306f504d3c17-linux-arm64.tar.gz",
+          "bytes": 5389044,
+          "sha256": "978b3511a6a3c46931df08daddd214854984193932e042eb51157b841f75cac9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051511Z/members-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11228,
-          "sha256": "702556d46a3d390ae058694ea20082e7e7bba603655a799f468b9621ad8ca742"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T062626Z/members-d624bd2b7445333d592d1e9ebc9f306f504d3c17-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10664,
+          "sha256": "3e67a5e29351cf2bf02a18ab5b834217b945abb13ada9ba2b9d07bf845477f09"
         },
-        "signerCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a"
+        "signerCommit": "d624bd2b7445333d592d1e9ebc9f306f504d3c17"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "エビデンス画像の大きさの上限をなくしました。"
+        "証拠画像を読むと、検査したファイルをそのまま会話へ添付で届けます（画像のバイトは道具の答えに入りません）。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
-      "versionId": "sha256:00c4f87a79f112e8c14e4536cbd79e1c693fd1ae9d3b698527f54b998b4367aa",
+      "sourceCommit": "adfa83070cc7ee801077f6fa594d0d3373c777fc",
+      "versionId": "sha256:4549bbfdb484da3c43c33b4912bf4cf77412efb25e13864f412f2a335093e895",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:00c4f87a79f112e8c14e4536cbd79e1c693fd1ae9d3b698527f54b998b4367aa"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4549bbfdb484da3c43c33b4912bf4cf77412efb25e13864f412f2a335093e895"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "アプリのチャートで、最古ゴールの木がオレンジで表示されます。",
-        "認証仲介の http の答えを、75 秒で切らずに待ちます。"
+        "証拠画像を読むと、検査したファイルをそのまま会話へ添付で届けます（base64 にしません）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
-      "versionId": "sha256:00c4f87a79f112e8c14e4536cbd79e1c693fd1ae9d3b698527f54b998b4367aa",
+      "sourceCommit": "adfa83070cc7ee801077f6fa594d0d3373c777fc",
+      "versionId": "sha256:4549bbfdb484da3c43c33b4912bf4cf77412efb25e13864f412f2a335093e895",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:00c4f87a79f112e8c14e4536cbd79e1c693fd1ae9d3b698527f54b998b4367aa"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4549bbfdb484da3c43c33b4912bf4cf77412efb25e13864f412f2a335093e895"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "アプリのチャートで、最古ゴールの木がオレンジで表示されます。",
-        "認証仲介の http の答えを、75 秒で切らずに待ちます。"
+        "証拠画像を読むと、検査したファイルをそのまま会話へ添付で届けます（base64 にしません）。"
       ]
     },
     {
