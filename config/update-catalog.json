@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T07:31:17Z",
-  "expiresAt": "2026-12-26T07:31:17Z",
+  "publishedAt": "2026-12-19T08:15:17Z",
+  "expiresAt": "2026-12-26T08:15:17Z",
   "releases": [
     {
       "componentId": "usage",
@@ -749,8 +749,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "f593d435a0fe8fe4eb283f090958962826d91554",
-      "versionId": "2b42bfc41bbc8b391db3fdfdaf00163eae68af19d793cb6ba4c978cba4502e61",
+      "sourceCommit": "7655f31c4312772575fdb48dbf30876af1949c88",
+      "versionId": "d459dd08bc0140b403e8f6c6274ff9bd43652bda4a4558d703030ccadf8a42ff",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T073055Z/lattice-f593d435a0fe8fe4eb283f090958962826d91554-linux-amd64.tar.gz",
-          "bytes": 15524867,
-          "sha256": "2b42bfc41bbc8b391db3fdfdaf00163eae68af19d793cb6ba4c978cba4502e61"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T081432Z/lattice-7655f31c4312772575fdb48dbf30876af1949c88-linux-amd64.tar.gz",
+          "bytes": 15525317,
+          "sha256": "d459dd08bc0140b403e8f6c6274ff9bd43652bda4a4558d703030ccadf8a42ff"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T073055Z/lattice-f593d435a0fe8fe4eb283f090958962826d91554-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10711,
-          "sha256": "698d912827feb2c7ec5e2689a6adb884786fb3c9db3d8e49e807fdce2ffb969f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T081432Z/lattice-7655f31c4312772575fdb48dbf30876af1949c88-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10809,
+          "sha256": "f321f6936d55ee0786a873bfeec707675702d71680774de7873e4f9d6256fd39"
         },
-        "signerCommit": "f593d435a0fe8fe4eb283f090958962826d91554"
+        "signerCommit": "7655f31c4312772575fdb48dbf30876af1949c88"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "チャートの読み取りが、1 回の調べと保持した一覧の行で済み、Owner の確認の読み取りが速くなります。"
+        "最古のゴールの印が、動かせない木を飛ばして、動かせる木を選ぶようになります。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "f593d435a0fe8fe4eb283f090958962826d91554",
-      "versionId": "6276a3e0c5914ef2fe8044fe41d320e0fb5fb66cd21fd2ab24627597676ddfee",
+      "sourceCommit": "7655f31c4312772575fdb48dbf30876af1949c88",
+      "versionId": "d3251b9331c87fe2448ac45b1c68e6e4c108398e4c87e27874eb3d43730b5a82",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T073055Z/lattice-f593d435a0fe8fe4eb283f090958962826d91554-linux-arm64.tar.gz",
-          "bytes": 15524876,
-          "sha256": "6276a3e0c5914ef2fe8044fe41d320e0fb5fb66cd21fd2ab24627597676ddfee"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T081432Z/lattice-7655f31c4312772575fdb48dbf30876af1949c88-linux-arm64.tar.gz",
+          "bytes": 15525314,
+          "sha256": "d3251b9331c87fe2448ac45b1c68e6e4c108398e4c87e27874eb3d43730b5a82"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T073055Z/lattice-f593d435a0fe8fe4eb283f090958962826d91554-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10617,
-          "sha256": "610537efb73cbc487cd30b77066443987790040f6a612b5ba075b342f02630d5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T081432Z/lattice-7655f31c4312772575fdb48dbf30876af1949c88-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10758,
+          "sha256": "d3b9745d46d701e98ce1a240443971a85d400f0cf628c3f619c0dc4b007cd101"
         },
-        "signerCommit": "f593d435a0fe8fe4eb283f090958962826d91554"
+        "signerCommit": "7655f31c4312772575fdb48dbf30876af1949c88"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "チャートの読み取りが、1 回の調べと保持した一覧の行で済み、Owner の確認の読み取りが速くなります。"
+        "最古のゴールの印が、動かせない木を飛ばして、動かせる木を選ぶようになります。"
       ]
     },
     {
