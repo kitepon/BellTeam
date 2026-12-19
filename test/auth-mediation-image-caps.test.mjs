@@ -8,6 +8,8 @@ import test from 'node:test'
 import { EventEmitter } from 'node:events'
 import { relayAnswer, RELAY_MAX_FRAME_BYTES } from '../src/auth-mediation-relay.mjs'
 import { createAuthMediationChildChannel, createAuthMediationParentChannel } from '../src/auth-mediation-ipc.mjs'
+import { SHOW_IMAGE_BODY_BYTES } from '../src/mcp-show-image.mjs'
+import { EVIDENCE_IMAGE_MAX } from '../src/member-docs.mjs'
 import { createAuthMediationDispatcher } from '../src/auth-mediation-dispatcher.mjs'
 import { createAuthMediationCallerSockets } from '../src/auth-mediation-caller-sockets.mjs'
 import { createAuthCore } from '../src/auth-mediation/core.mjs'
@@ -21,6 +23,7 @@ const image = bytes => Buffer.alloc(bytes, 7).toString('base64') // a "bytes"-lo
 const exchange = (path, text) => new Promise((resolve, reject) => { const c = connect(path), parts = []; c.on('error', reject); c.on('data', d => parts.push(d)); c.on('end', () => resolve(Buffer.concat(parts).toString())); c.on('connect', () => c.write(text)) })
 
 test('caps: derived from the contract, relay.py uses the same numbers', () => {
+  assert.equal(HTTP_REQUEST_BODY_MAX, SHOW_IMAGE_BODY_BYTES); assert.equal(HTTP_RESPONSE_BODY_MAX, Math.ceil(EVIDENCE_IMAGE_MAX / 3) * 4 + MiB) // the owners' numbers; this module declares its own
   assert.equal(AUTH_LINE_MAX, RELAY_MAX_FRAME_BYTES) // the body-side relay frame derives the same way from SHOW_IMAGE_BODY_BYTES
   assert.ok(HTTP_REQUEST_BODY_MAX >= 27 * MiB && HTTP_RESPONSE_BODY_MAX >= 14 * MiB && AUTH_LINE_MAX >= 36 * MiB)
   const py = spawnSync('python3', ['-I', '-c', 'import importlib.util as u,sys; s=u.spec_from_file_location("r", sys.argv[1]); m=u.module_from_spec(s); s.loader.exec_module(m); print(m.MAX_REQUEST, m.MAX_REPLY)', RELAY], { encoding: 'utf8' })
