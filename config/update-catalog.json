@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T00:52:33Z",
-  "expiresAt": "2026-12-26T00:52:33Z",
+  "publishedAt": "2026-12-19T03:02:21Z",
+  "expiresAt": "2026-12-26T03:02:21Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "fde31af0c67ccafb5e45e74e5983ce7bfaf218ab",
-      "versionId": "sha256:00112797bf44b280b6d961bb8b85beaf41b232bfab5e16d3d72f1c5467835866",
+      "sourceCommit": "0949156279333aeca66819f1029b9c2367755ec2",
+      "versionId": "sha256:726d466b55de980af85a7738349f0f7ae8b3bd43bdd9fbb10e3218950b84d705",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:00112797bf44b280b6d961bb8b85beaf41b232bfab5e16d3d72f1c5467835866"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:726d466b55de980af85a7738349f0f7ae8b3bd43bdd9fbb10e3218950b84d705"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,22 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザで、ダウンロードの権限エラー、アップロードしたファイルが送信時に消える不具合など、実環境で見つかった4つの不具合が直ります。",
-        "席が入力を断っている間にターンが走っていても、同じ配信が待ち行列に残り、あとで届くようになります。"
+        "フローラさんのチャートの「焦点」が、催促が最初に勧める一番古い目標と同じ目標を指すようになります。",
+        "goal_created_at が、工程表の改訂のあとも、目標の作成時刻のままになります。",
+        "再開した Claude の席が、中断したターンの続きで受けたメッセージを、断らずにそのまま差し込むようになります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "fde31af0c67ccafb5e45e74e5983ce7bfaf218ab",
-      "versionId": "sha256:00112797bf44b280b6d961bb8b85beaf41b232bfab5e16d3d72f1c5467835866",
+      "sourceCommit": "0949156279333aeca66819f1029b9c2367755ec2",
+      "versionId": "sha256:726d466b55de980af85a7738349f0f7ae8b3bd43bdd9fbb10e3218950b84d705",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:00112797bf44b280b6d961bb8b85beaf41b232bfab5e16d3d72f1c5467835866"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:726d466b55de980af85a7738349f0f7ae8b3bd43bdd9fbb10e3218950b84d705"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,14 +746,15 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザで、ダウンロードの権限エラー、アップロードしたファイルが送信時に消える不具合など、実環境で見つかった4つの不具合が直ります。",
-        "席が入力を断っている間にターンが走っていても、同じ配信が待ち行列に残り、あとで届くようになります。"
+        "フローラさんのチャートの「焦点」が、催促が最初に勧める一番古い目標と同じ目標を指すようになります。",
+        "goal_created_at が、工程表の改訂のあとも、目標の作成時刻のままになります。",
+        "再開した Claude の席が、中断したターンの続きで受けたメッセージを、断らずにそのまま差し込むようになります。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "2b65ada284b2046a93cbc0d3ead59d2372023f13",
-      "versionId": "c6af7a1b6ad055b10f36e7f3042b6ef7d1b36d72ed86910b74b1cbce61e2b765",
+      "sourceCommit": "7408c67997268e052dd8ad0a82275c5e901328b5",
+      "versionId": "bdec62e53de3842d34b92113f495a8aebf7c970f63dacf2181b4d2f0e1508272",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -760,16 +762,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T002431Z/lattice-2b65ada284b2046a93cbc0d3ead59d2372023f13-linux-amd64.tar.gz",
-          "bytes": 15522398,
-          "sha256": "c6af7a1b6ad055b10f36e7f3042b6ef7d1b36d72ed86910b74b1cbce61e2b765"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T030128Z/lattice-7408c67997268e052dd8ad0a82275c5e901328b5-linux-amd64.tar.gz",
+          "bytes": 15523576,
+          "sha256": "bdec62e53de3842d34b92113f495a8aebf7c970f63dacf2181b4d2f0e1508272"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T002431Z/lattice-2b65ada284b2046a93cbc0d3ead59d2372023f13-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10762,
-          "sha256": "17672ec98f74a2c327e7dbe1a250efd4cc5549008a42a46fb458e6bd16f93d24"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T030128Z/lattice-7408c67997268e052dd8ad0a82275c5e901328b5-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10852,
+          "sha256": "c468da7e99e38607293d0339e09d1555e61c1cd1c293742c1a89fe66ce036d08"
         },
-        "signerCommit": "2b65ada284b2046a93cbc0d3ead59d2372023f13"
+        "signerCommit": "7408c67997268e052dd8ad0a82275c5e901328b5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -781,13 +783,14 @@
         }
       },
       "changes": [
-        "BellTeam の「次にやること」の催促が、一番古い目標のタスクから先に勧めるようになります。"
+        "フローラさんのチャートの「焦点」が、催促が最初に勧める一番古い目標と同じ目標を指すようになります。",
+        "goal_created_at が、工程表の改訂のあとも、目標の作成時刻のままになります。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "2b65ada284b2046a93cbc0d3ead59d2372023f13",
-      "versionId": "ab1d0948de09939f5ac6ca080fa50b101d2ea160d424606835f1bc521f768b86",
+      "sourceCommit": "7408c67997268e052dd8ad0a82275c5e901328b5",
+      "versionId": "36045282cff14d9c81b0d72f46ef2204b8fd20c9fff97109b9e2a02b6de92221",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -795,16 +798,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T002431Z/lattice-2b65ada284b2046a93cbc0d3ead59d2372023f13-linux-arm64.tar.gz",
-          "bytes": 15522404,
-          "sha256": "ab1d0948de09939f5ac6ca080fa50b101d2ea160d424606835f1bc521f768b86"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T030128Z/lattice-7408c67997268e052dd8ad0a82275c5e901328b5-linux-arm64.tar.gz",
+          "bytes": 15523572,
+          "sha256": "36045282cff14d9c81b0d72f46ef2204b8fd20c9fff97109b9e2a02b6de92221"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T002431Z/lattice-2b65ada284b2046a93cbc0d3ead59d2372023f13-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10695,
-          "sha256": "364e4f1bc398ae886278f65f428cfb2b40b6d0eda1c0adfef9b67ea1d4f914df"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T030128Z/lattice-7408c67997268e052dd8ad0a82275c5e901328b5-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10813,
+          "sha256": "db217e03e8b0ef7a51a234fcdd29af89cc256808cd8bdaf07316204096ddf5ee"
         },
-        "signerCommit": "2b65ada284b2046a93cbc0d3ead59d2372023f13"
+        "signerCommit": "7408c67997268e052dd8ad0a82275c5e901328b5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -816,7 +819,8 @@
         }
       },
       "changes": [
-        "BellTeam の「次にやること」の催促が、一番古い目標のタスクから先に勧めるようになります。"
+        "フローラさんのチャートの「焦点」が、催促が最初に勧める一番古い目標と同じ目標を指すようになります。",
+        "goal_created_at が、工程表の改訂のあとも、目標の作成時刻のままになります。"
       ]
     },
     {
