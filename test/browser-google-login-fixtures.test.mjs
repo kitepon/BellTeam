@@ -42,6 +42,26 @@ test('gl-fixture-pwd-invalid: aria-invalid on the password input fails at step_f
   assert.deepEqual(stages, ['step_field'])
 })
 
+test('gl-fixture-pwd-loading-stale-chooser: a pwd page whose field is not rendered yet but still shows the clicked chooser rows waits instead of picking the chooser a second time', async () => {
+  const pages = [load('google-chooser-signed-out.json'), load('google-pwd-loading-stale-chooser.json'), load('google-pwd-passkey.json'), load('google-pwd-invalid.json')]
+  let at = 0, reads = 0
+  const typed = [], stages = [], clicks = []
+  const cdp = { send: async (method, params = {}) => {
+    if (method === 'Input.insertText') typed.push(params.text)
+    if (method === 'Input.dispatchKeyEvent' && params.type === 'keyUp') at = 3
+    if (method !== 'Runtime.evaluate') return {}
+    if (params.expression === STATE_EXPR) { if (at === 1 && ++reads > 2) at = 2; return { result: { value: readState(pages[at]) } } } // the stale rows stay for two polls
+    if (params.expression.includes('[data-identifier]')) { clicks.push(params.expression); at = 1 }
+    return { result: { value: true } }
+  } }
+  const login = createGoogleLogin({ googleAutoLogin: async () => ({ ok: true, ...SECRET, username: 'user@example.test' }), sleep: async () => {}, settleMs: 2000, pollMs: 250, onFail: s => stages.push(s) })
+  await login({ cdp })
+  assert.equal(readState(pages[1]).chooser.length, 1) // the stale rows are really read
+  assert.equal(clicks.length, 1) // the chooser is clicked once, not again on the loading pwd page
+  assert.deepEqual(typed, [SECRET.password])
+  assert.deepEqual(stages, ['step_field']) // the invalid page ends it, never step_chooser
+})
+
 test('gl-fixture-chooser-selection: the account chooser and the challenge list read through the real expression', () => {
   const c = readState(load('google-chooser.json'))
   assert.deepEqual([c.chooser, c.anotherAccount], [['user@example.test'], true])
