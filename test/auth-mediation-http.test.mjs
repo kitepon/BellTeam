@@ -6,7 +6,7 @@ import { createItemCache } from '../src/auth-mediation/items.mjs'
 import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
 import { validateAuthMediationRequest, validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
 import { relayAnswer } from '../src/auth-mediation-relay.mjs'
-import { REQUEST_BODY_MAX, RESPONSE_BODY_MAX } from '../src/auth-mediation/http.mjs'
+import { HTTP_BODY_CEILING } from '../src/auth-mediation-protocol.mjs'
 
 const SECRET = 'sk_live_abcdef123456', UNIT = '/home/kite/soda', CWD = '/srv/bellteam/bots/bot-a'
 const itemJson = fields => JSON.stringify({ fields: Object.entries(fields).map(([label, value]) => ({ label, value })) })
@@ -47,7 +47,7 @@ test('http: the path cannot leave the item\'s origin and prefix; the method must
     assert.equal((await ask(t, { path })).outcome, 'error', path)
   assert.equal(t.seen.length, 0)
   assert.equal((await ask(t, { method: 'DELETE' })).outcome, 'error'); assert.equal((await ask(t, { method: 'GET', body: Buffer.from('x').toString('base64') })).outcome, 'error')
-  assert.equal((await ask(t, { method: 'POST', body: Buffer.alloc(REQUEST_BODY_MAX + 1).toString('base64') })).outcome, 'error')
+  assert.deepEqual(await ask(t, { method: 'POST', body: Buffer.alloc(HTTP_BODY_CEILING + 1).toString('base64') }), { outcome: 'error', error: 'The body is too large.' }); assert.equal(t.seen.length, 0) // the one in-memory ceiling: this request alone is refused
   assert.equal((await ask(t, { method: 'POST', body: Buffer.from('a=1').toString('base64') })).outcome, 'granted'); assert.equal(String(t.seen[0].body), 'a=1')
   const redirect = setup({ answer: () => new Response('', { status: 302, headers: { location: 'https://evil.com/' } }) }); const r = await ask(redirect)
   assert.equal(r.status, 302); assert.equal(r.headers.location, 'https://evil.com/'); assert.equal(redirect.seen.length, 1)
@@ -71,9 +71,11 @@ test('http: a path that hides a separator is refused (%2f %5c %00 %2e, any case,
   assert.equal((await ask(t, { path: '/v1/items/a%20b' })).outcome, 'granted')
 })
 
-test('http: a response is cut at RESPONSE_BODY_MAX and any copy of the credential in it is replaced; the audit never holds headers, bodies or the credential', async () => {
-  const big = setup({ answer: () => new Response('a'.repeat(RESPONSE_BODY_MAX + 1048576)) }); const r = await ask(big)
-  assert.equal(r.truncated, true); assert.equal(Buffer.from(r.body, 'base64').length, RESPONSE_BODY_MAX)
+test('http: a response over the one ceiling is refused, never cut; any copy of the credential in a response is replaced; the audit never holds headers, bodies or the credential', async () => {
+  const chunk = Buffer.alloc(1 << 20, 97), over = setup({ answer: () => new Response(new ReadableStream({ start(c) { for (let n = 0; n <= HTTP_BODY_CEILING / chunk.length; n++) c.enqueue(chunk); c.close() } })) })
+  assert.deepEqual(await ask(over), { outcome: 'error', error: 'The response is too large.' })
+  const fine = setup({ answer: () => new Response('b'.repeat(3 << 20)) }); const r = await ask(fine)
+  assert.equal(r.truncated, false); assert.equal(Buffer.from(r.body, 'base64').length, 3 << 20)
   const echo = setup({ answer: () => new Response('your key is ' + SECRET + '!') }); const e = await ask(echo, { path: '/v1/echo?token=1&b=2' })
   assert.equal(text(e), 'your key is [redacted]!')
   await new Promise(r => setImmediate(r)); const log = JSON.stringify(echo.lines)

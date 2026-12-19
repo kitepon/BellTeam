@@ -1,14 +1,13 @@
 import { ENTRY_STATUSES } from './auth-mediation/direct-entry.mjs'
 import { BROWSER_ITEM, BROWSER_ORIGIN } from './auth-mediation/browser-login.mjs'
 export const AUTH_MEDIATION_PROTOCOL_VERSION = 1
-// Http body caps of this module, from the contract it serves: a full show_image call (20 MiB of images as base64 in JSON plus 1 MiB) goes in, one read_evidence_image image (10 MiB, as base64
-// in JSON plus 1 MiB) comes out; base64 is applied again at each hop: the http op's `body`, then the client line. Explicit numbers on purpose: this file ships in the auth-mediation payload and
-// must not import another module's code. test/auth-mediation-image-caps.test.mjs pins them to SHOW_IMAGE_BODY_BYTES and EVIDENCE_IMAGE_MAX.
-// The relay (relay.py; auth-mediation-relay.mjs RELAY_MAX_FRAME_BYTES is the same number), the caller sockets and the child IPC (payloadLimit) take their caps from here.
-const b64 = bytes => Math.ceil(bytes / 3) * 4, HEADROOM = 1 << 20, IMAGES_PER_CALL = 20 << 20, IMAGE = 10 << 20
-export const HTTP_REQUEST_BODY_MAX = b64(IMAGES_PER_CALL) + HEADROOM, HTTP_RESPONSE_BODY_MAX = b64(IMAGE) + HEADROOM // raw bytes: ~27.7 MiB in, ~14.3 MiB out
-export const HTTP_REQUEST_B64_MAX = b64(HTTP_REQUEST_BODY_MAX), HTTP_RESPONSE_B64_MAX = b64(HTTP_RESPONSE_BODY_MAX) // the same bodies as base64 text in the child IPC
-export const AUTH_LINE_MAX = HTTP_REQUEST_B64_MAX + HEADROOM, AUTH_REPLY_MAX = HTTP_RESPONSE_B64_MAX + HEADROOM // one client line / one reply line (~37.9 / ~20.1 MiB)
+// One ceiling per in-memory read of an http body (Trony ruling 2026-12-19, "Image path guards"): it protects the auth-mediation child, the body and the relay from out-of-memory
+// (INC-OOM 2026-11-10) when one caller sends, or one upstream returns, a huge body. It is the Owner-ruled message ceiling (message-assets.mjs MESSAGE_MAX_BYTES: a 100 MiB image as base64
+// plus 4 MiB of JSON), written as a number because this file ships in the auth-mediation payload and must not import another module; test/auth-mediation-image-caps.test.mjs pins it.
+// A body over it is refused for that request alone (never cut), and the process keeps serving.
+export const HTTP_BODY_CEILING = 144004440
+// The same body as base64 text (the http op's `body`, the client line, the reply line) plus 1 MiB of JSON around it.
+export const HTTP_LINE_CEILING = Math.ceil(HTTP_BODY_CEILING / 3) * 4 + (1 << 20)
 export const AUTH_MEDIATION_STATE_COMPATIBILITY = Object.freeze({ state: 'policy-v2' })
 export const AUTH_MEDIATION_METHODS = Object.freeze(['resolve', 'admin', 'keyuse', 'http', 'mail', 'gmail', 'run', 'direct-entry', 'browserLogin.acquire', 'provider-open', 'provider-data', 'provider-close', 'status'])
 export const AUTH_MEDIATION_EFFECTS = Object.freeze(['members.roots', 'secret.get', 'secret.put', 'secret.erase', 'seat.run', 'provider.frame'])
@@ -104,7 +103,7 @@ export function validateAuthMediationRequest(method, params, context) {
     && (params.via === 'caller-socket' ? params.unit !== undefined : params.cwd !== undefined) && (params.cwd === undefined || path(params.cwd)) && (params.unit === undefined || path(params.unit))
     && (params.botId === undefined || botId(params.botId)) && (params.timeoutSec === undefined || Number.isInteger(params.timeoutSec) && params.timeoutSec >= 1 && params.timeoutSec <= 60)
     && (params.stream === undefined || /^\/[^\0]{1,400}\/runs\/[a-f0-9-]{36}\.sock$/u.test(params.stream))
-    && (params.body === undefined || text(params.body, HTTP_REQUEST_B64_MAX) && /^[A-Za-z0-9+/]*={0,2}$/u.test(params.body))
+    && (params.body === undefined || str(params.body) && /^[A-Za-z0-9+/]*={0,2}$/u.test(params.body))
     && (params.headers === undefined || params.headers && typeof params.headers === 'object' && !Array.isArray(params.headers) && Object.keys(params.headers).length <= 16
       && Object.entries(params.headers).every(([name, value]) => text(name, 64) && text(value, 1024))))
   else check(authMediationObject(params, []))
@@ -187,7 +186,7 @@ export function validateAuthMediationResult(method, value) {
   else if (method === 'run') need(authMediationObject(value, ['outcome'], ['error']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error)))
   else if (method === 'http') need(authMediationObject(value, ['outcome'], ['error', 'status', 'headers', 'body', 'truncated']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error))
     && (value.status === undefined || Number.isInteger(value.status) && value.status >= 100 && value.status <= 599) && (value.truncated === undefined || typeof value.truncated === 'boolean')
-    && (value.body === undefined || str(value.body) && value.body.length <= HTTP_RESPONSE_B64_MAX)
+    && (value.body === undefined || str(value.body))
     && (value.headers === undefined || value.headers && typeof value.headers === 'object' && Object.values(value.headers).every(str)))
   else if (method === 'status') need(authMediationObject(value, ['state']) && ['ready', 'no-token'].includes(value.state))
   else invalid()
