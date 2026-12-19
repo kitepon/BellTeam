@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>കാലാവധി: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>സൂക്ഷിച്ച ഫലം</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / സ്വീകരണം: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>ബ്രൗസർ റൺടൈം: {0} / പതിപ്പ് {1} / Chromium {2} / Body-യുമായി പൊരുത്തപ്പെടുന്നു: {3} / അവസാന പരിശോധന: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>സ്ലോട്ട് {0}: {1} / ക്ലയന്റുകൾ: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>അവസാന സ്തംഭനം: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>വിവരം ലഭിച്ചില്ല: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>സെർവർ: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>സജീവ പതിപ്പ്: {0} / പുറത്തിറങ്ങിയ പതിപ്പ്: {1}</value></data>

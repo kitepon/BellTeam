@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>ਮਿਆਦ: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>ਸੰਭਾਲੇ ਨਤੀਜੇ</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / ਸਵੀਕ੍ਰਿਤੀ: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>ਬ੍ਰਾਊਜ਼ਰ ਰਨਟਾਈਮ: {0} / ਵਰਜਨ {1} / Chromium {2} / Body ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ: {3} / ਆਖਰੀ ਜਾਂਚ: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>ਸਲਾਟ {0}: {1} / ਕਲਾਇੰਟ: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>ਆਖਰੀ ਅਟਕਣ: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>ਪ੍ਰਾਪਤੀ ਵਿੱਚ ਗਲਤੀ: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>ਸਰਵਰ: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>ਚਾਲੂ: {0} / ਜਾਰੀ ਵਰਜਨ: {1}</value></data>

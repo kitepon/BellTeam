@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>หมดอายุ: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>ผลการดำเนินการที่บันทึกไว้</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / รับคำขอ: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>สภาพแวดล้อมเบราว์เซอร์: {0} / เวอร์ชัน {1} / Chromium {2} / ตรงกับ Body: {3} / ตรวจสอบล่าสุด: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>สล็อต {0}: {1} / ไคลเอนต์: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>การค้างล่าสุด: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>ดึงข้อมูลไม่สำเร็จ: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>เซิร์ฟเวอร์: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>ใช้งานอยู่: {0} / รุ่นที่เผยแพร่: {1}</value></data>

@@ -946,6 +946,9 @@ Quiero configurar esto</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Caduca: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Resultados guardados</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Admisión: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Entorno del navegador: {0} / Versión {1} / Chromium {2} / Coincide con el Body: {3} / Última comprobación: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Ranura {0}: {1} / Clientes: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Último bloqueo: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Error de consulta: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Servidor: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>En uso: {0} / Publicada: {1}</value></data>

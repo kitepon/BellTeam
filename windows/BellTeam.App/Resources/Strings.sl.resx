@@ -946,6 +946,9 @@ To želim nastaviti</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Velja do: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Shranjeni rezultati operacij</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Sprejem: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Okolje brskalnika: {0} / Različica {1} / Chromium {2} / Ustreza Body: {3} / Zadnji pregled: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Reža {0}: {1} / Odjemalci: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Zadnja zagozditev: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Napaka pri pridobivanju: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Strežnik: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>V uporabi: {0} / Objavljena: {1}</value></data>

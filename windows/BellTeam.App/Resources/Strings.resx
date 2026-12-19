@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>有効期限: {0}</value><comment>{0} = open.ExpiresAt.LocalDateTime;  | sites: UpdateContent.cs:395 Details: Line() | ja chars: 9</comment></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>保持している操作結果</value><comment> | sites: UpdateContent.cs:398 Details: Line() | ja chars: 10</comment></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / 受付: {1}</value><comment>{0} = UpdateScreen.PhaseText(result.Phase); {1} = UpdateScreen.AdmissionText(result.Admission);  | sites: UpdateContent.cs:402 Details: Line() | ja chars: 13</comment></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>ブラウザ実行環境: {0} / 版 {1} / Chromium {2} / 本体の版と一致: {3} / 最後の確認: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>スロット {0}: {1} / 接続数: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>最後の詰まり: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>取得エラー: {0}</value><comment>{0} = readError;  | sites: UpdateContent.cs:375 Details: Line() | ja chars: 10</comment></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>サーバー: {0}{1}</value><comment>{0} = notice.Message; {1} = Reason(notice.Code);  | sites: UpdateContent.cs:376 Details: Line() | ja chars: 12</comment></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>稼働中: {0} / 公開版: {1}</value><comment>{0} = UpdateScreen.Label(component.Current); {1} = UpdateScreen.Label(component.Published);  | sites: UpdateContent.cs:380 Details: Line() | ja chars: 19</comment></data>

@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Діє до: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Збережені результати</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Прийом: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Середовище браузера: {0} / Версія {1} / Chromium {2} / Збігається з Body: {3} / Остання перевірка: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Слот {0}: {1} / Клієнти: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Останній збій: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Помилка отримання: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Сервер: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Активна версія: {0} / Опублікована: {1}</value></data>

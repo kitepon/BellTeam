@@ -946,6 +946,9 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Vrijedi do: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Spremljeni ishodi radnji</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Prijam: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Okruženje preglednika: {0} / Verzija {1} / Chromium {2} / Odgovara Body: {3} / Posljednja provjera: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Slot {0}: {1} / Klijenti: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Posljednje zaglavljivanje: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Greška pri dohvaćanju: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Poslužitelj: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Aktivna: {0} / Objavljena: {1}</value></data>

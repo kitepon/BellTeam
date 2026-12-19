@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>মেয়াদ: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>সংরক্ষিত ফলাফল</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / গ্রহণ: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>ব্রাউজার রানটাইম: {0} / সংস্করণ {1} / Chromium {2} / Body-র সাথে মিলেছে: {3} / সর্বশেষ পরীক্ষা: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>স্লট {0}: {1} / ক্লায়েন্ট: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>সর্বশেষ আটকে যাওয়া: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>তথ্য আনতে ত্রুটি: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>সার্ভার: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>চলতি: {0} / প্রকাশিত: {1}</value></data>
