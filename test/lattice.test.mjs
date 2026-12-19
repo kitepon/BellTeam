@@ -328,7 +328,7 @@ function rig(extra = {}) {
       const key = args.join(' ')
       cli.calls.push(key === READ ? `${key} ${id}` : key)
       if (key.startsWith('todo display history --json')) return cli.fail.has('history') ? { exitCode: cli.historyExit, stdout: '', stderr: 'boom' } : reply(cli.historyReply)
-      if (key === 'todo status --json') return cli.fail.has('status') ? { exitCode: 1, stdout: '', stderr: 'boom' } : reply({ schema: 'lattice.todo_status_result.v11', focus_plan_key: cli.focus?.[id] ?? null, next_ready: (cli.ready[id] ?? []).map(task => ({ plan_key: 'p1', task_id: task })) })
+      if (key === 'todo status --json') return cli.fail.has('status') ? { exitCode: 1, stdout: '', stderr: 'boom' } : reply({ schema: 'lattice.todo_status_result.v12', ...cli.focus?.[id] ?? { focus_plan_key: null }, next_ready: (cli.ready[id] ?? []).map(task => ({ plan_key: 'p1', task_id: task })) })
       if (key === READ) return cli.fail.has('read') ? { exitCode: 1, stdout: '', stderr: 'boom' } : cli.fail.has('json') ? { exitCode: 0, stdout: 'nope', stderr: '' } : reply(cli.reads[id])
       cli.runs.push({ id, args, env, input })
       // A store-creating command makes the chart, and Lattice records the creator from LATTICE_SEAT_ID (K5).
@@ -1291,33 +1291,33 @@ test('cold list: slow chart reads overlap, so the first list answers inside the 
   await x.core.stopListRefresh()
 })
 
-test('projection: the oldest-goal branch is the focus plan open cards plus every open card leading into them; Lattice names the plan, nothing else does', () => {
-  // p2 is the focus plan: x waits on p1/v (another plan, open), p1/v waits on p1/u (open) and p1/w (done); p1/z is open but leads nowhere into p2; y is done.
-  const p1 = planMember({ plan: 'p1', tasks: [{ task_id: 'u' }, { task_id: 'v' }, { task_id: 'w' }, { task_id: 'z' }], states: [['u', 'pending'], ['v', 'pending'], ['w', 'done'], ['z', 'pending']],
-    deps: [{ from: ref('p1', 'u'), to: ref('p1', 'v') }, { from: ref('p1', 'w'), to: ref('p1', 'v') }],
-    scoped: [{ kind: 'cross_plan_dependency', event_digest: 'd1', payload: { from: ref('p1', 'v'), to: ref('p2', 'x') } }] })
-  const p2 = planMember({ plan: 'p2', tasks: [{ task_id: 'x' }, { task_id: 'y' }], states: [['x', 'pending'], ['y', 'done']] })
-  const read = readOf([p1, p2])
-  assert.deepEqual(projectChart({ read, focusPlanKey: 'p2', members: [] }).oldestGoal, { planKey: 'p2', cardIds: ['p1/u', 'p1/v', 'p2/x'] })
-  assert.deepEqual(projectChart({ read, focusPlanKey: 'p1', members: [] }).oldestGoal, { planKey: 'p1', cardIds: ['p1/u', 'p1/v', 'p1/z'] }, 'only open cards; the done upstream card is not in the branch')
-  for (const none of [null, undefined, '']) assert.equal(projectChart({ read, focusPlanKey: none, members: [] }).oldestGoal, null, 'Lattice named no plan: no focus')
-  assert.deepEqual(projectChart({ read: { ...read, state: 'unverified' }, focusPlanKey: 'p2', members: [] }).oldestGoal, null, 'an unverified store has no focus')
-  assert.deepEqual(projectChart({ read, focusPlanKey: 'ghost', members: [] }).oldestGoal, { planKey: 'ghost', cardIds: [] }, "Lattice's plan with no open card on this read still names the goal")
+test('projection: the oldest-goal focus is Lattice\'s {planKey, goalCardIds, cardIds} carried as read, never walked here', () => {
+  const p1 = planMember({ plan: 'p1', tasks: [{ task_id: 'u' }, { task_id: 'v' }], states: [['u', 'pending'], ['v', 'pending']], deps: [{ from: ref('p1', 'u'), to: ref('p1', 'v') }] })
+  const read = readOf([p1]), focus = { planKey: 'p1', goalCardIds: ['p1/v'], cardIds: ['p1/u', 'p1/v'] }
+  assert.deepEqual(projectChart({ read, focus, members: [] }).oldestGoal, focus)
+  // A card Lattice does not list is not coloured, whatever the edges say.
+  assert.deepEqual(projectChart({ read, focus: { ...focus, cardIds: ['p1/v'] }, members: [] }).oldestGoal.cardIds, ['p1/v'])
+  for (const none of [null, undefined]) assert.equal(projectChart({ read, focus: none, members: [] }).oldestGoal, null, 'Lattice named no focus')
+  assert.equal(projectChart({ read: { ...read, state: 'unverified' }, focus, members: [] }).oldestGoal, null, 'an unverified store has no focus')
 })
 
-test('core: the snapshot focus comes from Lattice focus_plan_key (open read, or todo status on an older Lattice), moves the version when it changes, and validates', async () => {
+test('core: the snapshot focus passes Lattice focus_plan_key / focus_goal_card_ids / focus_tree_card_ids through (open read, or todo status on an older Lattice), moves the version when it changes, and validates', async () => {
   const x = rig()
-  const withFocus = key => ({ ...chartRead({ status: 'done' }), schema: 'lattice.todo_display_open_result.v2', next_ready: [{ plan_key: 'p1', task_id: 't2' }], ...key === undefined ? {} : { focus_plan_key: key } })
-  x.cli.reads.alpha = withFocus('p1')
+  const fields = { focus_plan_key: 'p2', focus_goal_card_ids: ['p2/t9'], focus_tree_card_ids: ['p1/t2', 'p2/t9'] }
+  const withFocus = extra => ({ ...chartRead({ status: 'done' }), schema: 'lattice.todo_display_open_result.v2', next_ready: [{ plan_key: 'p1', task_id: 't2' }], ...extra })
+  x.cli.reads.alpha = withFocus(fields)
   const first = await x.chart()
-  assert.deepEqual(first.focus, { planKey: 'p1', cardIds: ['p1/t2'] })
+  assert.deepEqual(first.focus, { planKey: 'p2', goalCardIds: ['p2/t9'], cardIds: ['p1/t2', 'p2/t9'] }, 'the goal may sit in another plan than the cards it is fed by')
   validateLatticeResult('chart', first)
-  x.cli.tokens.alpha = 2; x.cli.reads.alpha = withFocus(null)
+  x.cli.tokens.alpha = 2; x.cli.reads.alpha = withFocus({ focus_plan_key: null, focus_goal_card_ids: [], focus_tree_card_ids: [] })
   const none = await x.chart()
   assert.deepEqual([none.focus, none.version], [null, first.version + 1], 'a focus change is a new version')
   validateLatticeResult('chart', none)
+  // Lattice 0.133.x names the plan only: no goal/tree lists, no focus (never a guess).
+  x.cli.tokens.alpha = 3; x.cli.reads.alpha = withFocus({ focus_plan_key: 'p1' })
+  assert.equal((await x.chart()).focus, null)
   // An older Lattice (no next_ready on a verified read): todo status answers both the ready set and the focus.
-  x.cli.tokens.alpha = 3; x.cli.reads.alpha = chartRead({ status: 'done' }); x.cli.ready.alpha = ['t2']; x.cli.focus = { alpha: 'p1' }
-  assert.deepEqual((await x.chart()).focus, { planKey: 'p1', cardIds: ['p1/t2'] })
-  assert.throws(() => validateLatticeResult('chart', { ...none, focus: { planKey: 'p1' } }), undefined, 'a focus without cardIds is refused')
+  x.cli.tokens.alpha = 4; x.cli.reads.alpha = chartRead({ status: 'done' }); x.cli.ready.alpha = ['t2']; x.cli.focus = { alpha: fields }
+  assert.deepEqual((await x.chart()).focus, { planKey: 'p2', goalCardIds: ['p2/t9'], cardIds: ['p1/t2', 'p2/t9'] })
+  assert.throws(() => validateLatticeResult('chart', { ...none, focus: { planKey: 'p1', cardIds: [] } }), undefined, 'a focus without goalCardIds is refused')
 })

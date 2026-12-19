@@ -196,7 +196,7 @@ const snapshot = value => latticeObject(value, ['schema', 'epoch', 'version', 'a
   && typeof value.coordinator === 'boolean'
   && DISPLAY_STATES.includes(value.state) && strOrNull(value.verifiedAt) && list(value.degraded, item => ['lattice-read', 'members'].includes(item))
   && list(value.members, member) && list(value.cards, card) && list(value.edges, edge) && list(value.waits, wait)
-  && (value.focus === undefined || value.focus === null || (latticeObject(value.focus, ['planKey', 'cardIds']) && str(value.focus.planKey) && list(value.focus.cardIds, str)))
+  && (value.focus === undefined || value.focus === null || (latticeObject(value.focus, ['planKey', 'goalCardIds', 'cardIds']) && str(value.focus.planKey) && list(value.focus.goalCardIds, str) && list(value.focus.cardIds, str)))
   && (value.phases === undefined || list(value.phases, phase)) && (value.externals === undefined || list(value.externals, external))
   && (value.history === undefined || (latticeObject(value.history, ['closed']) && count(value.history.closed)))
 const historyPage = value => latticeObject(value, ['schema', 'projectId', 'at', 'state', 'closed', 'members', 'cards', 'next']) && value.schema === 'bellteam.lattice-history.v1'
