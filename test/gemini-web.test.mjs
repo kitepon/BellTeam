@@ -878,7 +878,7 @@ test('gw41: auto re-login runs at most once per logout event: success continues 
   const throws = createGeminiWebSeatPort({ driver: { run: async () => out, stop: async () => {} }, instructions: async () => '', ensureGoogleLogin: async () => { throw new Error('boom') } })
   await assert.rejects(throws.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
 })
-test('gw45/gw63: listModels never auto-logs-in; a failed turn auto-login is not repeated inside the cooldown; the mark self-exits on waitLogin settling or after the cooldown; the failure reason is logged as an enum only', async () => {
+test('gw45/gw64: a failed listModels auto-login never blocks a seat turn; a failed turn auto-login is not repeated inside the cooldown; the mark self-exits on waitLogin settling or after the cooldown; the failure reason is logged as an enum only', async () => {
   const out = { state: 'awaiting_login' }
   let clock = 0, ensureCalls = []
   const warns = []; const warn = console.warn; console.warn = (...a) => warns.push(a)
@@ -886,14 +886,14 @@ test('gw45/gw63: listModels never auto-logs-in; a failed turn auto-login is not 
     const mk = (waitLogin, ensure) => createGeminiWebSeatPort({ driver: { run: async () => out, listModels: async () => out, stop: async () => {} }, instructions: async () => '', ...(waitLogin ? { waitLogin } : {}), now: () => clock,
       ensureGoogleLogin: async arg => { ensureCalls.push(arg.botId); return ensure ?? { ok: false, reason: 'captcha_or_human_required', url: 'https://secret.example/x' } } })
     const p = mk()
-    await assert.rejects(p.listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    await assert.rejects(p.listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' }); await new Promise(r => setImmediate(r))
     await assert.rejects(p.run({ botId: 'b', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
-    assert.deepEqual(ensureCalls, ['b'], 'listModels does not call ensureGoogleLogin (gw63); the turn still does')
+    assert.deepEqual(ensureCalls, ['gemini-web-models', 'b'], 'a failed listModels try does not skip the later turn auto-login')
     await assert.rejects(p.run({ botId: 'b', text: 'y' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
-    assert.equal(ensureCalls.length, 1, 'inside the cooldown a second turn does not hammer Google')
+    assert.equal(ensureCalls.length, 2, 'inside the cooldown a second turn does not hammer Google')
     clock += 60_001
     await assert.rejects(p.run({ botId: 'b', text: 'z' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
-    assert.equal(ensureCalls.length, 2, 'the cooldown passed: the mark is gone')
+    assert.equal(ensureCalls.length, 3, 'the cooldown passed: the mark is gone')
     assert.deepEqual(warns[0], ['[gemini-web] google auto-login:', 'captcha_or_human_required'], 'enum reason only, no url or text')
     // waitLogin rejecting (the tab is gone) clears the mark at once
     ensureCalls = []; let rejectWait; const w = mk(() => new Promise((_, rej) => { rejectWait = rej }))
@@ -1379,4 +1379,33 @@ test('gw62: a stuck thread (reply timeout / thread still busy) is abandoned: Sto
   const page = { ...fakePage([]), awaitReply: async () => { throw Object.assign(new Error('GEMINI_WEB_SELECTOR_BROKEN: send not submitted'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) } }
   await assert.rejects(createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }) }).run({ botId: 'c', text: 'x' }), /not submitted/u)
   assert.equal((await store.load('c')).chatUrl, 'https://gemini.google.com/app/keep')
+})
+
+test('gw64: signed out, listModels answers at once while the models-tab auto-login runs in the background; the next call lists the models; the Owner pane opens only when the login failed or is off (gw64-models-background-login)', async () => {
+  let clock = 0, signedOut = true, release, started = 0; const logins = []
+  const gate = new Promise(r => { release = r })
+  const mk = ensure => createGeminiWebSeatPort({ driver: { run: async () => ({ state: 'done', text: 'T' }), stop: async () => {}, listModels: async () => (signedOut ? { state: 'awaiting_login' } : { state: 'done', models: [{ id: 'carbon', label: 'Carbon', efforts: [] }] }) },
+    instructions: async () => '', now: () => clock, requestLogin: async arg => { logins.push(arg.botId) }, ...(ensure ? { ensureGoogleLogin: ensure } : {}) })
+  const p = mk(async () => { started++; await gate; signedOut = false; return { ok: true } })
+  await assert.rejects(p.listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' }) // returns although the login has not finished
+  await assert.rejects(p.listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  assert.equal(started, 1, 'one background login at a time'); assert.deepEqual(logins, [], 'no Owner pane while the auto-login runs')
+  release(); await new Promise(r => setImmediate(r))
+  assert.deepEqual(await p.listModels(), { models: [{ id: 'carbon', label: 'Carbon', efforts: [] }] })
+  // a failed login opens the Owner pane, and is not repeated inside the cooldown
+  signedOut = true; let tries = 0
+  const f = mk(async () => { tries++; return { ok: false, reason: 'captcha_or_human_required' } })
+  const warn = console.warn; console.warn = () => {}
+  try {
+    await assert.rejects(f.listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' }); await new Promise(r => setImmediate(r))
+    assert.equal(tries, 1); assert.deepEqual(logins, ['gemini-web-models'])
+    await assert.rejects(f.listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' }); await new Promise(r => setImmediate(r))
+    assert.equal(tries, 1, 'inside the cooldown'); clock += 60_001
+    await assert.rejects(f.listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' }); await new Promise(r => setImmediate(r))
+    assert.equal(tries, 2, 'the cooldown passed')
+  } finally { console.warn = warn }
+  // no ensureGoogleLogin: the Owner pane opens at once (old path)
+  logins.length = 0
+  await assert.rejects(mk(null).listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' }); await new Promise(r => setImmediate(r))
+  assert.deepEqual(logins, ['gemini-web-models'])
 })
