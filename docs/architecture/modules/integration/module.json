@@ -366,6 +366,7 @@
     "test/listener-host-guard.test.mjs",
     "test/machine-stream-parent.test.mjs",
     "test/mcp-tools.test.mjs",
+    "test/mcp-evidence-file-delivery.test.mjs",
     "test/mcp-show-image.test.mjs",
     "test/seat-mcp-call-count.test.mjs",
     "test/mcp-show-image-conversation.test.mjs",
