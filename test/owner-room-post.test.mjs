@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createOwnerRoomPost } from '../src/owner-room-post.mjs'
+import { validateConversationInput } from '../src/conversation/requests.mjs'
 
 const route = { room: 'room-a', mode: 'all', recipients: ['bot-a', 'bot-b'], routedBy: 'rule' }
 
@@ -21,4 +22,20 @@ test('one refused recipient is its own failure; all refused rethrows the first r
   assert.deepEqual((await only.sendroommessage({ from: 'user', room: 'room-a', message: 'x' })).failed, [{ target: 'bot-a', code: 'BOT_NOT_FOUND' }])
   const none = createOwnerRoomPost({ roomMessenger: { route: async () => route }, messenger: { enqueueUserTurn: async () => { throw refuse('BOT_NOT_FOUND') } } })
   await assert.rejects(none.sendroommessage({ from: 'user', room: 'room-a', message: 'x' }), { code: 'BOT_NOT_FOUND', status: 404 })
+})
+
+// Centi pre-acceptance of 6b0d159d: a mock messenger hid that the real validator rejects keys present as undefined.
+test('every enqueued turn passes the real conversation request validator, with and without optional keys', async () => {
+  const seen = []
+  const post = createOwnerRoomPost({ roomMessenger: { route: async () => route }, messenger: { enqueueUserTurn: async input => (seen.push(input), validateConversationInput('user.post', input, { kind: 'owner' }), { delivery: 'queued', delivery_id: 'd' }) } })
+  await post.sendroommessage({ from: 'user', room: 'room-a', message: 'plain' })
+  await post.sendroommessage({ from: 'user', room: 'room-a', message: 'quoted', replyTo: 'bot-a:d1', replyQuote: { text: 'q' } })
+  assert.equal(seen.length, 4); assert.equal(Object.hasOwn(seen[0], 'replyTo'), false); assert.equal(seen[2].replyTo, 'bot-a:d1')
+})
+
+test('a child that refuses room.route (old conversation row after a Body swap) keeps the old room.post path; other refusals pass through', async () => {
+  const old = createOwnerRoomPost({ roomMessenger: { route: async () => { throw Object.assign(new Error('x'), { code: 'CONVERSATION_METHOD_FORBIDDEN', status: 403 }) }, sendroommessage: async () => ({ ok: true, viaChild: true }) }, messenger: { enqueueUserTurn: async () => { throw new Error('not reached') } } })
+  assert.equal((await old.sendroommessage({ from: 'user', room: 'room-a', message: 'x' })).viaChild, true)
+  const missing = createOwnerRoomPost({ roomMessenger: { route: async () => { throw Object.assign(new Error('x'), { code: 'ROOM_NOT_FOUND', status: 404 }) } }, messenger: {} })
+  await assert.rejects(missing.sendroommessage({ from: 'user', room: 'r', message: 'x' }), { code: 'ROOM_NOT_FOUND' })
 })
