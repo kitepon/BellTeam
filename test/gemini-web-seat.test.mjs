@@ -144,7 +144,7 @@ test('a busy seat refuses a second delivery at once (queued, not dispatching); 1
   assert.deepEqual(plain, ['failed'])
   release(); await first; await f.transport.idle(bot.id)
   assert.deepEqual(f.queued, [bot.id], 'the turn end re-drains the queue')
-  for (const text of pending) await f.transport.notify(bot, text, {})
+  for (const text of pending) { await f.transport.notify(bot, text, {}); await f.transport.idle(bot.id) } // acceptance now follows the running status, so wait for the turn's unwind like the receipt's queue-change drain does
   assert.deepEqual(f.calls.map(c => c.text), ['m0', ...pending])
 })
 
@@ -329,4 +329,17 @@ test('H11: interruptMany with reason update ends the turn stopped, says a BellTe
   assert.match(words[0], /BellTeamの更新/)
   assert.deepEqual(reports, [])
   await first
+})
+
+// stuck-running (2026-12-20): 'running' is reported at the port's first event, never before port.run, so a pre-send login refusal leaves no 'running' for the receipt to count as started (it stays queued).
+test('a login refusal before the port sent anything reports no running status and names the seat; a turn that sent reports running before delivered', async () => {
+  const refused = fixture({ run: async () => { throw Object.assign(new Error('auth'), { code: 'GEMINI_WEB_AUTH_REQUIRED' }) } })
+  const statuses = []
+  await assert.rejects(refused.transport.notify(bot, 'hi', { durableReceipt: true, onStatus: s => statuses.push(s) }), { code: 'BOT_AWAITING_USER', effect: 'not_started', message: new RegExp(bot.id) })
+  assert.deepEqual(statuses, [], 'no running before the first event: the receipt keeps the row queued')
+  const sent = fixture({ run: async ({ emit }) => { emit({ kind: 'sent' }); return { text: 'ok' } } })
+  const seen = []
+  await sent.transport.notify(bot, 'hi', { onStatus: s => seen.push(s) })
+  await sent.transport.idle(bot.id)
+  assert.deepEqual(seen, ['running', 'delivered'])
 })

@@ -9,7 +9,7 @@ export const UPDATE_STOP_NOTICE = 'BellTeamの更新で、このターンを中�
 const NOTICE = 'Gemini Webにログインしてください。ログインが済むと続きを送ります'
 
 const unavailable = message => Object.assign(new Error(message), { code: 'GEMINI_WEB_UNAVAILABLE', status: 503, effect: 'not_started' })
-const loginRefusal = notice => Object.assign(new Error(notice ?? NOTICE),
+const loginRefusal = (notice, botId) => Object.assign(new Error(`${notice ?? NOTICE} (${botId})`),
   { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: GEMINI_WEB_LOGIN })
 
 export class GeminiWebSeats {
@@ -43,7 +43,7 @@ export class GeminiWebSeats {
     const held = this.waits.get(bot.id), action = ready.notice ?? NOTICE
     this.waits.set(bot.id, { code: GEMINI_WEB_LOGIN, action, terminalId: null, at: held?.action === action ? held.at : this.now() })
     if (held?.action !== action) this.emitChange()
-    throw loginRefusal(action)
+    throw loginRefusal(action, bot.id)
   }
 
   clear(botId) { if (this.waits.delete(botId)) this.emitChange() }
@@ -65,7 +65,7 @@ export class GeminiWebSeats {
     // A busy seat refuses at once like an Aiterm seat with a running turn: the durable row stays queued (waiting here would hold it dispatching, orphaned by a Body swap).
     if (this.tails.has(bot.id)) {
       this.refused.add(bot.id)
-      throw Object.assign(new Error('この席は前のターンを実行中です。終わってから届けます'), { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: 'SEAT_TURN_RUNNING' })
+      throw Object.assign(new Error(`この席は前のターンを実行中です。終わってから届けます (${bot.id})`), { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: 'SEAT_TURN_RUNNING' })
     }
     this.tails.add(bot.id)
     let end
@@ -82,9 +82,13 @@ export class GeminiWebSeats {
       const stream = this.stream(bot.id)
       this.running.add(bot.id); this.onWork(bot.id)
       // Accepted at the first event, and the port's `sent` event is the first one (the page is open and signed in, the text goes in next): a login lost before that is not counted as sent and the receipt queues it (README section 4). No timer: a cold page can take longer than any bound to find itself signed out.
-      await onStatus?.('running')
-      let started = false
-      const accept = () => { started = true; accepted() }
+      // 'running' is reported only once the port has sent (the first event), never before port.run: a receipt that saw 'running' counts the delivery as started and would not re-queue a pre-send login refusal (orphaned running rows).
+      let started = false, running = null
+      const accept = () => {
+        started = true
+        running = Promise.resolve(onStatus?.('running')).then(() => accepted())
+        running.catch(() => {}) // surfaced at the await below once the turn ends; a refused status write must not become an unhandled rejection
+      }
       let result
       try {
         result = await this.port.run({ botId: bot.id, projectRoot: bot.projectRoot, text: sendText(message, temporary, { paths: false }),
@@ -96,11 +100,12 @@ export class GeminiWebSeats {
         if (error?.code === 'GEMINI_WEB_AUTH_REQUIRED') {
           this.waits.set(bot.id, { code: GEMINI_WEB_LOGIN, action: NOTICE, terminalId: null, at: this.now() }); this.emitChange()
           // Before the first event or 3 s nothing counts as sent and the receipt queues it. After that tools may have run: it fails visibly, never sent twice.
-          if (!started) { job.inputMayHaveStarted = false; throw loginRefusal() }
+          if (!started) { job.inputMayHaveStarted = false; throw loginRefusal(undefined, bot.id) }
         }
         throw error
       } finally { this.running.delete(bot.id); this.onWork(bot.id); this.project(stream, null); await stream.tail }
-      accept()
+      if (!started) accept()
+      await running
       const text = typeof result?.text === 'string' ? result.text : ''
       if (!transcript && onAnswer && !this.displays() && text.trim()) await onAnswer(text)
       await onStatus?.('delivered')
