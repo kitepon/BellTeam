@@ -309,7 +309,7 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 
 ## Chromium サイドカー（任意の配布、モリー）
 
-> Target state (design d1, 2026-12-19): the sidecar becomes the managed component `browser-runtime`; see [Managed browser runtime](#managed-browser-runtime-browser-runtime-design-d1-2026-12-19). This section describes what runs today.
+> The sidecar is the managed component `browser-runtime` (implemented 2026-12-19, i2): see [Managed browser runtime](#managed-browser-runtime-browser-runtime-design-d1-2026-12-19). This section describes the container itself.
 
 **プロファイルのロックの回復**: プロファイル（`/srv/bellteam/state/browser-profiles/*`）はコンテナを作り直しても残るが、Docker のホスト名は変わる。前のコンテナのホスト名を指す `SingletonLock`・`SingletonSocket`・`SingletonCookie` が残ると、Chromium は起動してすぐ終了し、`CHROMIUM_PORT_DISCOVERY_FAILED`（配送では `BOT_DELIVERY_FAILED`）になる。`launcher.mjs` の `ensureProfileInstance` は、そのスロットを持つ生きたインスタンスが無い時だけ、`DevToolsActivePort` と合わせてこの3つを消してから Chromium を起動する（生きたインスタンスがあれば何も消さず、そのまま返す）。
 
@@ -323,9 +323,9 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 
 既知の限り：Chromium のサンドボックスは Docker 既定の seccomp で動かないため `--no-sandbox`（コンテナを境界とする）。同じ Compose ネットワーク上の他コンテナは制御口へ届く（本体とサイドカーだけの網）。
 
-## Managed browser runtime `browser-runtime` (design d1, 2026-12-19; revised after audit BR-01..06 and Trony's BR-06 ruling)
+## Managed browser runtime `browser-runtime` (design d1, implemented i2, 2026-12-19; audit BR-01..06 and Trony's BR-06 ruling)
 
-Status: **design, not implemented**. Owner ruling 2026-12-19 (relayed by Trony): the browser must not be a separate box a coordinator resets by hand; BellTeam must see and manage its state. This section is the target state of the Chromium sidecar section above; the implementation train replaces that section's "optional distribution" wording and moves the tables below into the canonical stateful block (with Test IDs). Until then the tables are design tables: their headers avoid the State/Event pair on purpose (the CI gate allows one canonical table), and every row is already written one state to one state so the move needs no rewrite.
+Status: **implemented** (launcher `/v1/status`, slot watchdog, stuck isolation, bounded self-exit, `.boot.json`; Body runtime-monitor, `GET /api/browser/runtime`, MCP `browser_runtime_status`, topic `browser`, refusal and Update Center wiring). Owner ruling 2026-12-19 (relayed by Trony): the browser must not be a separate box a coordinator resets by hand; BellTeam must see and manage its state. The state tables are in the canonical stateful block above (rows `rt-*` Runtime, `rts-*`/`sc-*` Slot, `l3-*` Launcher). Not yet verified on a real host: the host operation `restart_companion` (Centi, rabbit run) and the live probe against real Chromium.
 
 ### Facts that force the change (2026-12-19, primary)
 
@@ -403,7 +403,7 @@ The browser Web app was retired 2026-11-22; Milk's Workspace panel has no Update
   "lastWedge": { "slot": "string", "at": "ISO", "reason": "string" } | null }
 ```
 
-Closed enums only; no URLs, tab titles, page text or file names. The boot record is one file on the profiles volume named `.boot.json` (leading dot, so it can never be a slot name: `sanitizeSlot` requires `^[a-z0-9]`), written by temp file and rename. A hard kill leaves `previous.reason` as `unknown`. Build version and digest are baked at image build (no network). The digest in `build.imageDigest` is compared with the Body's pin; a difference is the existing "not converged" fact, never a second target.
+Closed enums only; no URLs, tab titles, page text or file names. The boot record is one file on the profiles volume named `.boot.json` (leading dot, so it can never be a slot name: `sanitizeSlot` requires `^[a-z0-9]`), written by temp file and rename. A hard kill leaves `previous.reason` as `unknown`. Build version is the source commit passed as a build argument (`BELLTEAM_BROWSER_BUILD_VERSION`, no network). An image cannot know its own digest, so `build.imageDigest` is `null` unless the host sets `BELLTEAM_BROWSER_IMAGE_DIGEST` on the service; with `null` the Body treats the runtime as converged (it never claims a difference it cannot see) and the host's `sidecar_converged` plus the restart job's `image == pin` check remain the digest truth. When the digest is known and differs from the Body's pin, that is the existing "not converged" fact, never a second target.
 
 **P2 `browser-runtime-status` (browser module provides).** `GET /api/browser/runtime` (Owner-authenticated) and the read-only MCP tool `browser_runtime_status` (no arguments; coordinators and Bots read, nobody can restart through it) return the monitor's projection: `{ state, since, build, converged, job, slots[], lastWedge, lastRecovery, probe: { at, ok } }`; `state` is one of the Runtime states below. A change publishes one message on the notify stream, topic `browser`, deduplicated by fingerprint; publishing is **forbidden until `knownTopics` lists `browser`** (an unknown topic sets `all: true` and reloads every client). The same projection feeds the Update Center row. A failed status read shows as `Unreachable`, never as a fabricated `Ready`.
 
@@ -508,7 +508,7 @@ Only Update Center operations restart the runtime (`restart` on `browser-runtime
 
 ### Implementation train (separate from the wedge-fix train #4551; nothing here holds it)
 
-1. Launcher: `/v1/status`, WebSocket probe + slot watchdog, stuck-slot isolation, bounded self-exit, `.boot.json`, version/digest baked at build (Ink).
+1. Launcher: `/v1/status`, WebSocket probe + slot watchdog, stuck-slot isolation, bounded self-exit, `.boot.json`, build version from the source commit (Ink, done).
 2. Body: runtime-monitor, `GET /api/browser/runtime`, `browser_runtime_status`, refusal during the hold, error text (Ink).
 3. Contract and host: `bellteam.updates.v1` component/kind/`restart` + locales; host operation `restart_companion`; job-ledger kind `companion`; sidecar service in the default compose created at install (Molly, m3).
 4. Execution: the scoped browser hold H7-H10 (Kiro). Conversation: `knownTopics` gets `browser` (N102).
