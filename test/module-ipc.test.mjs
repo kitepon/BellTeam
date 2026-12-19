@@ -200,3 +200,17 @@ test('a result this side cannot read fails that call only and the channel keeps 
   assert.deepEqual(await a.call('root', 'read', {}, { generation: 'fixture' }), { ok: true })
   assert.deepEqual(disconnected, [])
 })
+
+test('a per-endpoint payloadLimit carries a business message above 16 MiB, the default endpoint still refuses it, and the limit cannot go below the default', async t => {
+  const big = { text: 'x'.repeat(20 * 1024 * 1024) }, limit = 40 * 1024 * 1024
+  for (const [payloadLimit, accepted] of [[limit, true], [undefined, false]]) {
+    const [parent, child] = pair()
+    const a = createModuleEndpoint(parent, { errorPrefix: 'FIX', validateResult: () => true, onRequest: () => assert.fail(), ...(payloadLimit ? { payloadLimit } : {}) })
+    const b = createModuleEndpoint(child, { errorPrefix: 'FIX', validateResult: () => true, onRequest: message => () => ({ length: message.params.text.length }), ...(payloadLimit ? { payloadLimit } : {}) })
+    t.after(() => { a.reaped(); b.reaped() })
+    const request = a.call('root', 'echo', big, { generation: 'fixture' })
+    if (accepted) assert.deepEqual(await request, { length: big.text.length })
+    else await assert.rejects(request, { code: 'FIX_IPC_MESSAGE_LIMIT' })
+  }
+  assert.throws(() => createModuleEndpoint(pair()[0], { validateResult: () => true, onRequest: () => assert.fail(), payloadLimit: 1024 }), /MODULE_PAYLOAD_LIMIT_INVALID/u)
+})
