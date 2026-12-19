@@ -9,12 +9,13 @@ const NOTICE = 'Geminiにログインしていません。右ペインのブラ�
 // waitLogin(botId) resolves when the Owner has logged in (polls the tab); it rejects when the tab is gone, which clears the wait so the next run tries again.
 export function createGeminiWebSeatPort({ driver, instructions, requestLogin = async () => ({ ok: true }), waitLogin = null, ensureGoogleLogin = null, retryAfterMs = 60_000, now = Date.now, listBudgetMs = 30_000 }) {
   // gw41/gw45/gw64: no hammering Google's login while a failed try is unresolved. Two marks (a models-tab try never blocks a seat's turn); each clears on a working login, on waitLogin settling, or after retryAfterMs, so nothing locks a seat out until restart.
-  const triedAt = { models: null, turn: null }
-  const clearTried = () => { triedAt.models = triedAt.turn = null }
+  // gw67: one mark per botId (the models tab is its own key): every seat has its own browser profile, so another seat's try or success must never skip or clear this seat's login.
+  const triedAt = new Map()
+  const clearTried = botId => triedAt.delete(botId)
   const autoLogin = async botId => {
-    const key = botId === MODELS_TAB ? 'models' : 'turn'
-    if (!ensureGoogleLogin || (triedAt[key] !== null && now() - triedAt[key] < retryAfterMs)) return false
-    triedAt[key] = now()
+    const last = triedAt.get(botId)
+    if (!ensureGoogleLogin || (last !== undefined && now() - last < retryAfterMs)) return false
+    triedAt.set(botId, now())
     try {
       const res = await ensureGoogleLogin({ botId })
       if (res?.ok !== true) console.warn('[gemini-web] google auto-login:', res?.reason ?? 'failed')
@@ -31,10 +32,10 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
   }
   return {
     // gw61: login_required refuses a delivery before run, and auto-login runs only inside run: once the no-hammering mark has expired the seat reports ready so the next delivery reaches run and retries (self-exit). The mark stays: inside retryAfterMs nothing is retried.
-    ready: botId => (login.get(botId) && !(ensureGoogleLogin && (triedAt.turn === null || now() - triedAt.turn >= retryAfterMs)) ? { state: 'login_required', notice: NOTICE } : { state: 'ready', notice: null }),
+    ready: botId => (login.get(botId) && !(ensureGoogleLogin && (!triedAt.has(botId) || now() - triedAt.get(botId) >= retryAfterMs)) ? { state: 'login_required', notice: NOTICE } : { state: 'ready', notice: null }),
     watch(listener) { listeners.add(listener); return () => listeners.delete(listener) },
     // The page adapter calls this when it sees the Owner has logged in (tab URL left accounts.google.com).
-    loginDone: botId => { clearTried(); set(botId, false) },
+    loginDone: botId => { clearTried(botId); set(botId, false) },
     async run({ botId, text, images = [], files = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', signal, emit = () => {} }) {
       if (signal?.aborted) throw fail('ABORT_ERR')
       const onAbort = () => driver.stop(botId)
@@ -45,9 +46,9 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
         const go = () => driver.run({ botId, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) })
         let result = await go()
         if (result.state === 'awaiting_login' && await autoLogin(botId)) result = await go()
-        if (result.state !== 'awaiting_login') clearTried()
+        if (result.state !== 'awaiting_login') clearTried(botId)
         if (result.state === 'stopped') throw fail('ABORT_ERR')
-        if (result.state === 'awaiting_login') { set(botId, true); await requestLogin({ botId }); waitLogin?.(botId).then(() => { clearTried(); set(botId, false) }, () => { clearTried(); set(botId, false) }); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
+        if (result.state === 'awaiting_login') { set(botId, true); await requestLogin({ botId }); waitLogin?.(botId).then(() => { clearTried(botId); set(botId, false) }, () => { clearTried(botId); set(botId, false) }); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
         set(botId, false)
         emit({ kind: 'text', text: result.text })
         return { text: result.text }
@@ -65,7 +66,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
         if (await within(modelsLogin) === true) result = await driver.listModels({ deadlineMs: left() })
       }
       if (result.state === 'awaiting_login') throw fail(GEMINI_WEB_AUTH_REQUIRED)
-      triedAt.models = null
+      clearTried(MODELS_TAB)
       return { models: result.models.map(({ id, label, efforts }) => ({ id, label, efforts })) }
     },
     stop: botId => driver.stop(botId),

@@ -1092,6 +1092,22 @@ test('gw61: a seat in login_required reports ready again after the retry window,
     assert.equal(bare.ready('c').state, 'login_required', 'without auto-login only the Owner login clears it')
   } finally { console.warn = warn }
 })
+test('gw67: the auto-login mark is per seat: a second cold seat inside the window still gets its own ensureGoogleLogin, and one seat success does not clear another seat login state (gw67-per-seat-mark)', async () => {
+  let clock = 1000; const tried = [], signed = new Set(); const warn = console.warn; console.warn = () => {}
+  try {
+    const port = createGeminiWebSeatPort({ driver: { run: async ({ botId }) => (signed.has(botId) ? { state: 'done', text: 'hi ' + botId } : { state: 'awaiting_login' }), stop: async () => {} }, instructions: async () => '', now: () => clock,
+      ensureGoogleLogin: async ({ botId }) => { tried.push(botId); if (botId !== 'miranda') signed.add(botId); return { ok: signed.has(botId) } } })
+    assert.deepEqual(await port.run({ botId: 'ingrid', text: 'x' }), { text: 'hi ingrid' })
+    clock += 16_000 // Miranda's cold slot arrives 16 s later, inside Ingrid's 60 s window
+    await assert.rejects(port.run({ botId: 'miranda', text: 'x' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+    assert.deepEqual(tried, ['ingrid', 'miranda'], 'Miranda got her own attempt')
+    assert.equal(port.ready('miranda').state, 'login_required', 'inside her own window she stays refused')
+    clock += 5_000; assert.deepEqual(await port.run({ botId: 'ingrid', text: 'again' }), { text: 'hi ingrid' }) // Ingrid's success ...
+    assert.equal(port.ready('miranda').state, 'login_required', '... does not clear Miranda\'s mark or login state')
+    port.loginDone('ingrid'); assert.equal(port.ready('miranda').state, 'login_required')
+    clock += 61_000; assert.equal(port.ready('miranda').state, 'ready', 'only her own window ends it')
+  } finally { console.warn = warn }
+})
 test('gw56: an unknown model or an effort Task mode does not offer warns, closes the menu, changes nothing and does not throw', async () => {
   const a = await pickerPage()
   await a.page.configure({ model: '4-argon' })
