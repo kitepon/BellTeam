@@ -7,12 +7,13 @@ import { isIP } from 'node:net'
 import { connect as tlsConnect } from 'node:tls'
 import { Readable } from 'node:stream'
 import { dirname } from 'node:path'
+import { HTTP_REQUEST_BODY_MAX, HTTP_RESPONSE_BODY_MAX } from '../auth-mediation-protocol.mjs'
 const METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']
 const SAFE_REQUEST_HEADER = /^(?:accept|accept-language|content-type|idempotency-key|if-match|if-none-match|if-modified-since|user-agent|stripe-version|x-request-id|x-correlation-id)$/u
 const SHOWN_RESPONSE_HEADERS = ['content-type', 'content-length', 'etag', 'location', 'retry-after', 'last-modified', 'cache-control', 'x-request-id', 'request-id', 'content-range', 'accept-ranges']
 const SHOWN_RATE_HEADER = /^(?:x-)?ratelimit-[a-z-]{1,40}$/u // quota headers the caller needs for its own backoff
-// 9 MiB in, 11 MiB out (raw): base64 of either stays under the 16 MiB module payload limit.
-export const REQUEST_BODY_MAX = 9 << 20, RESPONSE_BODY_MAX = 11 << 20
+// Caps come from the image contract in the protocol file (a 20 MiB-image call in, a 10 MiB image out).
+export const REQUEST_BODY_MAX = HTTP_REQUEST_BODY_MAX, RESPONSE_BODY_MAX = HTTP_RESPONSE_BODY_MAX
 const TOKEN_BODY_MAX = 65536, TOKEN_DEFAULT_SECONDS = 3000
 const refuse = message => Object.assign(new Error(message), { code: 'HTTP_REFUSED' })
 

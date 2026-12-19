@@ -1,6 +1,15 @@
 import { ENTRY_STATUSES } from './auth-mediation/direct-entry.mjs'
 import { BROWSER_ITEM, BROWSER_ORIGIN } from './auth-mediation/browser-login.mjs'
+import { SHOW_IMAGE_BODY_BYTES } from './mcp-show-image.mjs'
+import { EVIDENCE_IMAGE_MAX } from './member-docs.mjs'
 export const AUTH_MEDIATION_PROTOCOL_VERSION = 1
+// Http body caps, derived from the owners' contract constants: a full show_image call (SHOW_IMAGE_BODY_BYTES: 20 MiB of images as base64 in JSON plus 1 MiB) goes in, one read_evidence_image
+// image (EVIDENCE_IMAGE_MAX, 10 MiB, as base64 in JSON plus 1 MiB) comes out; base64 is applied again at each hop: the http op's `body`, then the client line.
+// The relay (relay.py; auth-mediation-relay.mjs RELAY_MAX_FRAME_BYTES is the same number), the caller sockets and the child IPC (payloadLimit) take their caps from here.
+const b64 = bytes => Math.ceil(bytes / 3) * 4, HEADROOM = 1 << 20
+export const HTTP_REQUEST_BODY_MAX = SHOW_IMAGE_BODY_BYTES, HTTP_RESPONSE_BODY_MAX = b64(EVIDENCE_IMAGE_MAX) + HEADROOM // raw bytes: ~27.7 MiB in, ~14.3 MiB out
+export const HTTP_REQUEST_B64_MAX = b64(HTTP_REQUEST_BODY_MAX), HTTP_RESPONSE_B64_MAX = b64(HTTP_RESPONSE_BODY_MAX) // the same bodies as base64 text in the child IPC
+export const AUTH_LINE_MAX = HTTP_REQUEST_B64_MAX + HEADROOM, AUTH_REPLY_MAX = HTTP_RESPONSE_B64_MAX + HEADROOM // one client line / one reply line (~37.9 / ~20.1 MiB)
 export const AUTH_MEDIATION_STATE_COMPATIBILITY = Object.freeze({ state: 'policy-v2' })
 export const AUTH_MEDIATION_METHODS = Object.freeze(['resolve', 'admin', 'keyuse', 'http', 'mail', 'gmail', 'run', 'direct-entry', 'browserLogin.acquire', 'provider-open', 'provider-data', 'provider-close', 'status'])
 export const AUTH_MEDIATION_EFFECTS = Object.freeze(['members.roots', 'secret.get', 'secret.put', 'secret.erase', 'seat.run', 'provider.frame'])
@@ -96,7 +105,7 @@ export function validateAuthMediationRequest(method, params, context) {
     && (params.via === 'caller-socket' ? params.unit !== undefined : params.cwd !== undefined) && (params.cwd === undefined || path(params.cwd)) && (params.unit === undefined || path(params.unit))
     && (params.botId === undefined || botId(params.botId)) && (params.timeoutSec === undefined || Number.isInteger(params.timeoutSec) && params.timeoutSec >= 1 && params.timeoutSec <= 60)
     && (params.stream === undefined || /^\/[^\0]{1,400}\/runs\/[a-f0-9-]{36}\.sock$/u.test(params.stream))
-    && (params.body === undefined || text(params.body, 12583000) && /^[A-Za-z0-9+/]*={0,2}$/u.test(params.body))
+    && (params.body === undefined || text(params.body, HTTP_REQUEST_B64_MAX) && /^[A-Za-z0-9+/]*={0,2}$/u.test(params.body))
     && (params.headers === undefined || params.headers && typeof params.headers === 'object' && !Array.isArray(params.headers) && Object.keys(params.headers).length <= 16
       && Object.entries(params.headers).every(([name, value]) => text(name, 64) && text(value, 1024))))
   else check(authMediationObject(params, []))
@@ -179,7 +188,7 @@ export function validateAuthMediationResult(method, value) {
   else if (method === 'run') need(authMediationObject(value, ['outcome'], ['error']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error)))
   else if (method === 'http') need(authMediationObject(value, ['outcome'], ['error', 'status', 'headers', 'body', 'truncated']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error))
     && (value.status === undefined || Number.isInteger(value.status) && value.status >= 100 && value.status <= 599) && (value.truncated === undefined || typeof value.truncated === 'boolean')
-    && (value.body === undefined || str(value.body) && value.body.length <= 15400000)
+    && (value.body === undefined || str(value.body) && value.body.length <= HTTP_RESPONSE_B64_MAX)
     && (value.headers === undefined || value.headers && typeof value.headers === 'object' && Object.values(value.headers).every(str)))
   else if (method === 'status') need(authMediationObject(value, ['state']) && ['ready', 'no-token'].includes(value.state))
   else invalid()

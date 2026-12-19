@@ -2,7 +2,10 @@ import { createModuleEndpoint } from './module-ipc.mjs'
 import { queueStore } from './auth-mediation/queue-store.mjs'
 import { AUTH_MEDIATION_STATE_COMPATIBILITY, AUTH_MEDIATION_PROTOCOL_VERSION, validAuthMediationGeneration, authMediationError, authMediationObject,
   validateAuthMediationRequest, validateAuthMediationEffect, validateAuthMediationEffectResult, validateAuthMediationControl,
-  validateAuthMediationControlResult, validateAuthMediationReady, validateAuthMediationResult, authMediationWireError } from './auth-mediation-protocol.mjs'
+  validateAuthMediationControlResult, validateAuthMediationReady, validateAuthMediationResult, authMediationWireError, AUTH_LINE_MAX, AUTH_REPLY_MAX } from './auth-mediation-protocol.mjs'
+
+// An http call carries a base64 body (a full show_image call) in and a base64 body (an evidence image) out: the business payload cap of this module's IPC follows the larger.
+const PAYLOAD_LIMIT = Math.max(AUTH_LINE_MAX, AUTH_REPLY_MAX)
 
 const failure = (code, outcome = 'unknown', status = 503) => Object.assign(new Error(code), { code, outcome, status })
 const check = value => { if (!value) throw failure('AUTH_MEDIATION_IPC_INVALID') }
@@ -28,7 +31,7 @@ export function createAuthMediationParentChannel(child, { generation, onEffect }
   let readySeen = false, channel
   const fail = () => ready.reject(failure('AUTH_MEDIATION_IPC_DISCONNECTED'))
   channel = createModuleEndpoint(child, {
-    errorPrefix: 'AUTH_MEDIATION',
+    errorPrefix: 'AUTH_MEDIATION', payloadLimit: PAYLOAD_LIMIT,
     validateResult: (kind, method, value) => {
       if (kind === 'control') { validateAuthMediationControlResult(method, value); return true }
       check(kind === 'root')
@@ -96,7 +99,7 @@ export function createAuthMediationChildChannel({ dispatcher, event = process, v
       .finally(() => { clearTimeout(timer); channel.close() })
   }
   channel = createModuleEndpoint(event, {
-    errorPrefix: 'AUTH_MEDIATION',
+    errorPrefix: 'AUTH_MEDIATION', payloadLimit: PAYLOAD_LIMIT,
     validateResult: (kind, method, value) => kind === 'effect' ? (validateAuthMediationEffectResult(method, value), true)
       : kind === 'control' && method === 'ready' && acknowledged(value),
     onDisconnect: orphan,

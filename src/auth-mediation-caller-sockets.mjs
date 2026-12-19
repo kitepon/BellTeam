@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { chmod, lstat, mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { relayAnswer } from './auth-mediation-relay.mjs'
+import { AUTH_LINE_MAX } from './auth-mediation-protocol.mjs'
 
 // Caller sockets served BY THE BODY (docs/architecture/modules/auth-mediation/README.md, "Body-hosted caller sockets").
 // The relay is uid 1000, the same uid as every seat and every worker container, so nothing it owns can be kept from a seat. Here the body (its own uid) owns the folder and the
@@ -12,7 +13,7 @@ import { relayAnswer } from './auth-mediation-relay.mjs'
 export const CALLER_ROOT = '/srv/bellteam/shared/tools/auth-mediation/callers' // logical units
 export const PROTECTED_ROOT = '/srv/bellteam-auth-callers' // physical sockets
 export const BODY_CALLERS = Object.freeze(['books', 'bellteam-push', 'moomoo-live', 'moomoo-japan', 'moomoo-manual', 'license-server'])
-const MAX_LINE = 13 * 1024 * 1024, LINE_MS = 10000, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8, MAX_PENDING = 64 * 1024 * 1024
+const MAX_LINE = AUTH_LINE_MAX, LINE_MS = 10000, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8, MAX_PENDING = 2 * AUTH_LINE_MAX // room for two full lines at once
 const bad = () => ({ outcome: 'error', error: 'Bad request.' })
 
 export function createAuthMediationCallerSockets({ facade, onFailure = (name, reason) => process.stderr.write(JSON.stringify({ component: 'auth-mediation-caller-sockets', event: 'listener-failed', caller: name, reason }) + '\n'), root = CALLER_ROOT, physicalRoot = PROTECTED_ROOT, names = BODY_CALLERS, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout }) {
@@ -37,13 +38,16 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
     let held = 0, listener = null, streamPath = null, taken = false, joined = null
     try {
       const line = await new Promise((resolve, reject) => {
-        let data = Buffer.alloc(0); const timer = setTimer(() => reject(new Error('slow')), LINE_MS)
+        const parts = []; let total = 0; const timer = setTimer(() => reject(new Error('slow')), LINE_MS)
         const give = () => { connection.off('data', onData); clearTimer(timer) }
         const onData = chunk => {
           if (pending + chunk.length > MAX_PENDING) { give(); return reject(new Error('busy')) }
-          pending += chunk.length; held += chunk.length; data = Buffer.concat([data, chunk])
-          const end = data.indexOf(10)
-          if (end >= 0) { give(); resolve(data.subarray(0, end)) } else if (data.length > MAX_LINE) { give(); reject(new Error('long')) }
+          pending += chunk.length; held += chunk.length
+          const end = chunk.indexOf(10) // only the new chunk is scanned and joined once at the newline: re-joining per chunk is quadratic (a 36 MiB line then misses LINE_MS)
+          total += end >= 0 ? end : chunk.length
+          if (total > MAX_LINE) { give(); return reject(new Error('long')) }
+          parts.push(end >= 0 ? chunk.subarray(0, end) : chunk)
+          if (end >= 0) { give(); resolve(Buffer.concat(parts)) }
         }
         connection.on('data', onData); connection.once('close', () => reject(new Error('closed')))
       }).finally(() => { pending -= held; held = 0 })
