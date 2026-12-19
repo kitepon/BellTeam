@@ -225,14 +225,14 @@ test('real Lattice: a predecessor on another chart holds the prompt until it is 
   assert.deepEqual(sent.map(item => item.target), ['bot-a'], 'beta is ready but OFF; a deleted chart is ignored')
   // f1 on the real Lattice (>= 0.133.0): the open read's next_ready carries the order data, and the message names the task to start first.
   const open = JSON.parse((await cli.run({ id: 'alpha', args: ['todo', 'display', 'read', '--json', '--open'] })).stdout)
-  assert.deepEqual([open.next_ready.length, open.next_ready[0].severity_rank, typeof open.next_ready[0].goal_created_at], [1, 2, 'string'])
+  assert.deepEqual([open.next_ready.length, open.next_ready[0].severity_rank, typeof open.next_ready[0].goal_created_at, open.next_ready[0].tree_rank, open.next_ready[0].tree_severity_rank], [1, 2, 'string', 0, 2])
   // Oldest-goal focus on the real Lattice: the snapshot carries the open read's goal and tree as read (Lattice >= 0.134.0); a Lattice that names only the plan gives no focus.
   assert.equal(open.focus_plan_key, 'p1')
   const real = await core.chart({ projectId: 'alpha' }, effect)
   assert.deepEqual(real.focus, open.focus_tree_card_ids ? { planKey: 'p1', goalCardIds: open.focus_goal_card_ids, cardIds: open.focus_tree_card_ids } : null)
   if (open.focus_tree_card_ids) assert.deepEqual([open.focus_goal_card_ids, open.focus_tree_card_ids], [['p1/t1'], ['p1/t1']])
   validateLatticeResult('chart', real)
-  assert.ok(sent[0].message.includes('Start this one first (oldest goal first): p1/t1 「p1 one」 (chart alpha)'), sent[0].message)
+  assert.match(sent[0].message, /Start this one first \(first tree in the shared order: severity, then oldest goal\): p1\/t1 「p1 one」 \(chart alpha\)/)
   sent.length = 0
   await run('bot-a', 'alpha', ['todo', 'start', '--plan', 'p1', '--task', 't1'])
   const connect = await run('bot-b', 'beta', ['todo', 'dependency', 'connect', '--from-project', 'alpha', '--from-plan', 'p1', '--from-task', 't1', '--to-plan', 'p1', '--to-task', 't1', '--reason', 'waits on alpha'])
@@ -529,12 +529,12 @@ test('nudge oldest goal first (f1): startable tasks of every chart are sorted by
   const order = [...text.matchAll(/^- p1\/(t\d) 「[^」]*」: (in progress|can start)/gm)].map(match => match[1] + ':' + (match[2] === 'can start' ? 'ready' : 'working'))
   // [FATAL]/[HIGH] bugs first (beta/t1), then the oldest goal (t2 and t5 share a date: task id), then newer, undated last; in-progress tasks follow.
   assert.deepEqual(order, ['t1:ready', 't2:ready', 't5:ready', 't1:ready', 't4:ready', 't3:working'])
-  assert.ok(text.includes('Start this one first (oldest goal first): p1/t1 「T1」 (chart beta) -> `lattice todo start --plan p1 --task t1`'), text)
+  assert.ok(text.includes('Start this one first (severity first, then oldest goal): p1/t1 「T1」 (chart beta) -> `lattice todo start --plan p1 --task t1`'), text)
   assert.ok(text.indexOf('Start this one first') < text.indexOf('Chart alpha'))
   // A web seat gets plain words, never a command; a Bot with only in-progress tasks gets no "start" line; a read without order data ranks 2 and undated (plan, task).
-  assert.match(nudgeMessage([{ projectId: 'beta', card: card('t1', 'ready', 'bot-a'), focus: f(1, null) }], true), /Start this one first \(oldest goal first\): p1\/t1 「T1」 \(chart beta\) -> start it now/)
+  assert.match(nudgeMessage([{ projectId: 'beta', card: card('t1', 'ready', 'bot-a'), focus: f(1, null) }], true), /Start this one first \(severity first, then oldest goal\): p1\/t1 「T1」 \(chart beta\) -> start it now/)
   assert.equal(nudgeMessage([{ projectId: 'a', card: card('t2', 'in-progress', 'bot-a') }]).includes('Start this one first'), false)
-  assert.match(nudgeMessage([{ projectId: 'a', card: card('t9', 'ready', 'bot-a') }, { projectId: 'a', card: card('t2', 'ready', 'bot-a') }]), /first \(oldest goal first\): p1\/t2 /)
+  assert.match(nudgeMessage([{ projectId: 'a', card: card('t9', 'ready', 'bot-a') }, { projectId: 'a', card: card('t2', 'ready', 'bot-a') }]), /first \(severity first, then oldest goal\): p1\/t2 /)
 })
 
 test('core.nudge f1: the order data of Lattice open read next_ready reaches the message; an older Lattice read without it still sends', async () => {
@@ -553,10 +553,46 @@ test('core.nudge f1: the order data of Lattice open read next_ready reaches the 
     return sent[0]?.message
   }
   const dated = await run([{ plan_key: 'pnew', task_id: 'a', severity_rank: 2, goal_created_at: '2026-12-18T00:00:00Z' }, { plan_key: 'pold', task_id: 'b', severity_rank: 2, goal_created_at: '2026-11-01T00:00:00Z' }])
-  assert.ok(dated.includes('first (oldest goal first): pold/b '), dated)
+  assert.ok(dated.includes('first (severity first, then oldest goal): pold/b '), dated)
   assert.ok(dated.indexOf('pold/b 「B」: can start') < dated.indexOf('pnew/a 「A」: can start'), dated)
   const bug = await run([{ plan_key: 'pnew', task_id: 'a', severity_rank: 0, goal_created_at: '2026-12-18T00:00:00Z' }, { plan_key: 'pold', task_id: 'b', severity_rank: 2, goal_created_at: '2026-11-01T00:00:00Z' }])
-  assert.ok(bug.includes('first (oldest goal first): pnew/a '), bug)
+  assert.ok(bug.includes('first (severity first, then oldest goal): pnew/a '), bug)
   const older = await run([{ plan_key: 'pnew', task_id: 'a' }, { plan_key: 'pold', task_id: 'b' }])
-  assert.ok(older.includes('first (oldest goal first): pnew/a ') && older.indexOf('pnew/a 「A」: can start') < older.indexOf('pold/b 「B」: can start'), older)
+  assert.ok(older.includes('first (severity first, then oldest goal): pnew/a ') && older.indexOf('pnew/a 「A」: can start') < older.indexOf('pold/b 「B」: can start'), older)
+})
+
+test('nudge tree order (i1): across charts (tree_severity_rank, tree_goal_created_at null last, tree_rank, projectId, plan, task) decides, so a [HIGH] tree of a side chart beats a rank-0 normal tree; the line names the shared order', () => {
+  const f = (severity, goal, rank) => ({ rank: 2, goal, tree: { severity, goal, rank } })
+  const names = entries => nudgeMessage(entries).match(/first tree in the shared order: severity, then oldest goal\): (\S+) /)?.[1]
+  const e = (projectId, id, focus) => ({ projectId, card: card(id, 'ready', 'bot-a'), focus })
+  // alpha's orange tree is a new normal one (rank 0); beta's rank-1 tree holds a [HIGH] card and wins; undated trees go last; ties fall to tree_rank then chart.
+  assert.equal(names([e('alpha', 't1', f(2, '2026-12-18T00:00:00Z', 0)), e('beta', 't2', f(1, '2026-12-19T00:00:00Z', 1))]), 'p1/t2')
+  assert.equal(names([e('alpha', 't1', f(2, null, 0)), e('beta', 't2', f(2, '2026-12-19T00:00:00Z', 3))]), 'p1/t2')
+  assert.equal(names([e('beta', 't1', f(2, '2026-12-01T00:00:00Z', 1)), e('alpha', 't2', f(2, '2026-12-01T00:00:00Z', 1))]), 'p1/t2')
+  assert.equal(names([e('beta', 't1', f(2, '2026-12-01T00:00:00Z', 1)), e('alpha', 't2', f(2, '2026-12-01T00:00:00Z', 0))]), 'p1/t2')
+  // One entry without tree data (older Lattice) makes the whole message use the previous key and its own wording.
+  assert.match(nudgeMessage([e('alpha', 't1', f(2, null, 0)), e('beta', 't2', { rank: 2, goal: null, tree: null })]), /first \(severity first, then oldest goal\)/)
+})
+
+test('core.nudge i1: tree_rank / tree_severity_rank / tree_goal_created_at of the open read next_ready reach the message; an older read falls back', async () => {
+  const run = async nextReady => {
+    const sent = []
+    const plan = (key, id) => ({ plan: { plan_key: key, tasks: [{ task_id: id, title: id.toUpperCase(), lane: 'bot-a' }], hard_dependencies: [], joins: [] },
+      tasks: [{ task_id: id, status: 'pending' }], coordination: { mode: 'conversation', declared_by: { agent: 'bot-a' } }, activity: { first: { at: '2026-12-03T00:00:00Z', agent: 'bot-a' }, last_at: null, tasks: [] } })
+    const read = { state: 'verified', next_ready: nextReady, store: { members: [plan('pnew', 'a'), plan('pold', 'b')] } }
+    const cli = { list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok' }], sources: async ids => new Map(ids.map(id => [id, 'tok'])),
+      readNewsRecord: async () => ({}), writeNewsRecord: async () => {}, readOwnerRecord: async () => ({}), writeOwnerRecord: async () => {},
+      run: async () => ({ exitCode: 0, stdout: JSON.stringify(read), stderr: '' }) }
+    const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
+    const effect = async (method, params) => method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
+      : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : method === 'schedules.read' ? { schedules: [] } : (sent.push(params), { delivery: 'running' })
+    await core.nudge({ projectIds: ['alpha'] }, effect)
+    return sent[0]?.message
+  }
+  // pnew holds a [HIGH] card (tree severity 1) and is newer than pold's normal tree: it is first although pold is the orange (rank 0) task in the old key.
+  const tree = await run([{ plan_key: 'pold', task_id: 'b', severity_rank: 2, goal_created_at: '2026-11-01T00:00:00Z', tree_rank: 1, tree_severity_rank: 2, tree_goal_created_at: '2026-11-01T00:00:00Z' },
+    { plan_key: 'pnew', task_id: 'a', severity_rank: 2, goal_created_at: '2026-12-18T00:00:00Z', tree_rank: 0, tree_severity_rank: 1, tree_goal_created_at: '2026-12-18T00:00:00Z' }])
+  assert.ok(tree.includes('first (first tree in the shared order: severity, then oldest goal): pnew/a '), tree)
+  const older = await run([{ plan_key: 'pnew', task_id: 'a', severity_rank: 2 }, { plan_key: 'pold', task_id: 'b', severity_rank: 2 }])
+  assert.ok(older.includes('first (severity first, then oldest goal): pnew/a '), older)
 })

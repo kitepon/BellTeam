@@ -71,12 +71,13 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   }
   const tokensOf = rows => Object.assign(new Map([...rows].map(([id, row]) => [id, row.source ?? null])), { complete: true })
   // Lattice's own answer to which tasks can start (K9 `next_ready`, a448; of the open read, or of `todo status` for an older Lattice). Only a verified store has one: for any other state no card is ready; a verified chart whose status read failed is a failed read.
-  // Oldest goal first (README L13, Lattice >= 0.133.0): each entry also carries Lattice's severity_rank and goal_created_at; a Map id -> order data, absent fields rank 2 / no date.
+  // Tree order (README L13, Lattice >= 0.136.0): each entry also carries Lattice's severity_rank / goal_created_at and tree_rank / tree_severity_rank / tree_goal_created_at; a Map id -> order data, absent fields rank 2 / no date, `tree` null when Lattice sends no tree_rank.
   const readyOf = (read, status) => {
     if (read?.state !== 'verified') return null
     if (!Array.isArray(status?.next_ready)) throw status instanceof Error ? status : Object.assign(new Error('read'), { code: 'LATTICE_CLI_BAD_JSON' })
-    return new Map(status.next_ready.map(task => [`${task?.plan_key}/${task?.task_id}`, { rank: Number.isInteger(task?.severity_rank) ? task.severity_rank : 2,
-      goal: typeof task?.goal_created_at === 'string' && !Number.isNaN(Date.parse(task.goal_created_at)) ? task.goal_created_at : null }]))
+    const when = value => typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : null
+    return new Map(status.next_ready.map(task => [`${task?.plan_key}/${task?.task_id}`, { rank: Number.isInteger(task?.severity_rank) ? task.severity_rank : 2, goal: when(task?.goal_created_at),
+      tree: Number.isInteger(task?.tree_rank) ? { rank: task.tree_rank, severity: Number.isInteger(task?.tree_severity_rank) ? task.tree_severity_rank : 2, goal: when(task?.tree_goal_created_at) } : null }]))
   }
   // A chart's name and creator are Lattice's (K1/K4); a caller that already listed passes its row.
   // The last catalogue rows by id. A single-chart read whose K2 token equals the kept row's token takes name and creator from it: the token moves on an identity change (K1), so the row is exact.
