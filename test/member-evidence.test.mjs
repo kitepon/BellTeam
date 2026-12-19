@@ -27,7 +27,7 @@ async function fixture() {
   await symlink(root, join(peer, 'docs/evidence/dirlink'))
   const bots = { a: { project: own }, b: { project: peer } }
   const registry = { get: id => bots[id] }
-  return { root, run: (name, args) => callMemberTool({ name, args, from: 'a', registry }) }
+  return { root, registry, run: (name, args) => callMemberTool({ name, args, from: 'a', registry }) }
 }
 
 test('list/read text: peer botId, own default, caps, refusals', async () => {
@@ -54,24 +54,34 @@ test('verify_sha256sums reports each line; traversal entry is refused, not read'
   } finally { await rm(f.root, { recursive: true, force: true }) }
 })
 
-test('read_evidence_image returns an image block plus natural size and bytes', async () => {
+test('read_evidence_image delivers the checked file as an attachment and answers metadata only', async () => {
   const f = await fixture()
+  const sent = []
+  const run = (name, args, extra = {}) => callMemberTool({ name, args, from: 'a', registry: f.registry, deliverAttachment: async value => { sent.push(value); return { delivery_id: 'd-1' } }, ...extra })
   try {
-    const out = await f.run('read_evidence_image', { botId: 'b', path: 'shot.png' })
-    assert.equal(out.naturalWidth, 640)
-    assert.equal(out.naturalHeight, 480)
-    assert.equal(out.bytes, 33)
-    assert.equal(out[MCP_IMAGE].mimeType, 'image/png')
-    assert.equal(Buffer.from(out[MCP_IMAGE].data, 'base64').length, 33)
-    await assert.rejects(f.run('read_evidence_image', { botId: 'b', path: 'note.txt' }), { code: 'EVIDENCE_NOT_IMAGE' })
-    // Under the one OOM ceiling (MAX_IMAGE_BYTES, 100 MiB): a 15 MiB PNG comes back whole; over it only that request is refused with 413.
-    const big = Buffer.concat([png(7000, 5000), Buffer.alloc(15 * 1024 * 1024)])
-    await writeFile(join(f.root, 'b/docs/evidence/big.png'), big)
-    const huge = await f.run('read_evidence_image', { botId: 'b', path: 'big.png' })
-    assert.equal(huge.bytes, big.length)
-    assert.equal(Buffer.from(huge[MCP_IMAGE].data, 'base64').length, big.length)
+    const out = await run('read_evidence_image', { botId: 'b', path: 'shot.png' })
+    assert.deepEqual({ ...out, modifiedAt: undefined }, { path: 'shot.png', mimeType: 'image/png', bytes: 33, naturalWidth: 640, naturalHeight: 480, modifiedAt: undefined, deliveryId: 'd-1' })
+    assert.equal(out[MCP_IMAGE], undefined)
+    assert.equal(sent.length, 1)
+    assert.equal(sent[0].target, 'a')
+    assert.deepEqual(sent[0].images, [{ path: join(f.root, 'b/docs/evidence/shot.png') }])
+    assert.ok(!JSON.stringify(sent).includes('data'))
+    // JPEG and WebP sizes come from the header without loading the file.
+    await writeFile(join(f.root, 'b/docs/evidence/p.jpg'), Buffer.concat([Buffer.from('ffd8ffe000104a46494600010100000100010000', 'hex'), Buffer.from('ffc0000b08', 'hex'), Buffer.from([0x01, 0xe0, 0x02, 0x80, 0x01, 0x01])]))
+    assert.deepEqual((await run('read_evidence_image', { botId: 'b', path: 'p.jpg' })).naturalWidth, 640)
+    const webp = Buffer.alloc(30); webp.write('RIFF', 0); webp.write('WEBP', 8); webp.write('VP8X', 12); webp.writeUIntLE(799, 24, 3); webp.writeUIntLE(599, 27, 3)
+    await writeFile(join(f.root, 'b/docs/evidence/p.webp'), webp)
+    assert.equal((await run('read_evidence_image', { botId: 'b', path: 'p.webp' })).naturalHeight, 600)
+    // Refusals deliver nothing; no delivery channel is a refusal, never a base64 fallback.
+    sent.length = 0
+    for (const path of ['note.txt', 'link.txt', '../x', '.env']) await assert.rejects(run('read_evidence_image', { botId: 'b', path }))
+    await assert.rejects(callMemberTool({ name: 'read_evidence_image', args: { botId: 'b', path: 'shot.png' }, from: 'a', registry: f.registry }), { code: 'EVIDENCE_DELIVERY_UNAVAILABLE' })
+    assert.equal(sent.length, 0)
+    // Over the one ceiling (MAX_IMAGE_BYTES) only that request is refused with 413; the next works. A 15 MiB file passes without being read.
+    await writeFile(join(f.root, 'b/docs/evidence/big.png'), Buffer.concat([png(7000, 5000), Buffer.alloc(15 * 1024 * 1024)]))
+    assert.equal((await run('read_evidence_image', { botId: 'b', path: 'big.png' })).bytes, 33 + 15 * 1024 * 1024)
     await truncate(join(f.root, 'b/docs/evidence/big.png'), MAX_IMAGE_BYTES + 1)
-    await assert.rejects(f.run('read_evidence_image', { botId: 'b', path: 'big.png' }), { code: 'EVIDENCE_TOO_LARGE', status: 413 })
-    assert.equal((await f.run('read_evidence_image', { botId: 'b', path: 'shot.png' })).naturalWidth, 640)
+    await assert.rejects(run('read_evidence_image', { botId: 'b', path: 'big.png' }), { code: 'EVIDENCE_TOO_LARGE', status: 413 })
+    assert.equal((await run('read_evidence_image', { botId: 'b', path: 'shot.png' })).naturalWidth, 640)
   } finally { await rm(f.root, { recursive: true, force: true }) }
 })

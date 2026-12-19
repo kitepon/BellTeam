@@ -66,7 +66,7 @@ export const memberReadTools = [
   },
   {
     name: 'read_evidence_image',
-    description: 'docs/evidence/配下のpng/jpeg/webp画像を読む（読み取りのみ、10MiBまで）。画像ブロックと、naturalWidth・naturalHeight・bytes・mimeTypeを返す。',
+    description: 'docs/evidence/配下のpng/jpeg/webp画像を、呼び出した席自身の会話へ添付ファイルとしてそのまま届ける（読み取りのみ、100MiBまで）。結果は文字だけで、path・mimeType・bytes・naturalWidth・naturalHeight・deliveryIdを返す。',
     inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 } }, ['path']),
   },
 ]
@@ -190,7 +190,7 @@ function refuseJobTitleInput(args) {
   if (Object.hasOwn(args, 'position')) throw refused('BOT_UPDATE_FIELD_INVALID', 'position was renamed; use assignment')
 }
 
-export async function callMemberTool({ name, args = {}, from, registry, botView = bot => bot, configure, memory, ownerProfile, userRules, jobTitles = userRules?.jobTitles, store, deliverMessage }) {
+export async function callMemberTool({ name, args = {}, from, registry, botView = bot => bot, configure, memory, ownerProfile, userRules, jobTitles = userRules?.jobTitles, store, deliverMessage, deliverAttachment }) {
   if (name === 'list_bots') {
     // The ingress already refreshed the registry (mcp-tools callBellTeamTool / callOwnerSeatTool).
     const query = typeof args.query === 'string' ? args.query.trim().toLowerCase() : ''
@@ -238,8 +238,11 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
     if (name === 'list_evidence') return listEvidence(project, args.path)
     if (name === 'read_evidence_text') return readEvidenceText(project, args.path, args.maxBytes)
     if (name === 'verify_sha256sums') return verifySha256sums(project, args.path)
-    const { meta, data } = await readEvidenceImage(project, args.path)
-    return { ...meta, [MCP_IMAGE]: { data, mimeType: meta.mimeType } }
+    // The file is delivered as an attachment of the caller's own conversation (same delivery as show_image); the answer is metadata only, no bytes and no image block.
+    if (!deliverAttachment) throw Object.assign(new Error('EVIDENCE_DELIVERY_UNAVAILABLE: this seat cannot receive an attachment'), { code: 'EVIDENCE_DELIVERY_UNAVAILABLE', status: 403 })
+    const { path, meta } = await readEvidenceImage(project, args.path)
+    const receipt = await deliverAttachment({ from: 'scheduler', target: from, message: 'Evidence image ' + meta.path + ' (' + meta.naturalWidth + 'x' + meta.naturalHeight + ', ' + meta.bytes + ' bytes), attached.', images: [{ path }] })
+    return { ...meta, deliveryId: receipt?.delivery_id ?? receipt?.deliveryId ?? null }
   }
   // C6: write is always the caller's own project (`from` is the ingress-resolved botId); list/read may name a peer's botId, validated by docs.* currentBot.
   if (name === 'list_member_docs') return { files: await registry.docs.list(args.botId ?? from) }

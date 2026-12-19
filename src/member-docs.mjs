@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { MAX_IMAGE_BYTES } from './message-assets.mjs'
 
 export const EVIDENCE_TEXT_DEFAULT = 64 * 1024
-// Image reads hold the whole file in the body process: one ceiling, the Owner-ruled MAX_IMAGE_BYTES of message-assets (INC-OOM 2026-11-10).
+// The one image ceiling is the Owner-ruled MAX_IMAGE_BYTES of message-assets (INC-OOM 2026-11-10), the same size its delivery accepts; this reader never loads the image.
 export const EVIDENCE_TEXT_MAX = 256 * 1024
 export const EVIDENCE_HASH_MAX = 64 * 1024 * 1024
 const LIST_MAX = 2000
@@ -123,19 +123,31 @@ export async function verifySha256sums(project, path) {
   return { path: sums.join('/'), ok: results.length - failed, failed, results }
 }
 
-function dimensions(buffer, mime) {
-  if (mime === 'image/png') return buffer.length >= 24 && buffer.toString('latin1', 1, 4) === 'PNG' ? [buffer.readUInt32BE(16), buffer.readUInt32BE(20)] : null
-  if (mime === 'image/jpeg') {
-    for (let at = 2; at + 9 < buffer.length;) {
-      if (buffer[at] !== 0xff) { at++; continue }
-      const marker = buffer[at + 1]
-      if (marker === 0xff) { at++; continue }
-      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return [buffer.readUInt16BE(at + 7), buffer.readUInt16BE(at + 5)]
-      at += 2 + buffer.readUInt16BE(at + 2)
-    }
-    return null
+const IMAGE_MIME = new Map([['png', 'image/png'], ['jpg', 'image/jpeg'], ['jpeg', 'image/jpeg'], ['webp', 'image/webp']])
+
+// Natural size from the file header with positional reads, so the image itself is never loaded here (it is delivered as the file).
+async function dimensions(fd, mime) {
+  const read = async (at, length) => { const buffer = Buffer.alloc(length); const { bytesRead } = await fd.read(buffer, 0, length, at); return bytesRead === length ? buffer : null }
+  if (mime === 'image/png') {
+    const buffer = await read(0, 24)
+    return buffer && buffer.toString('latin1', 1, 4) === 'PNG' ? [buffer.readUInt32BE(16), buffer.readUInt32BE(20)] : null
   }
-  if (buffer.length < 30 || buffer.toString('latin1', 0, 4) !== 'RIFF' || buffer.toString('latin1', 8, 12) !== 'WEBP') return null
+  if (mime === 'image/jpeg') {
+    if ((await read(0, 2))?.readUInt16BE(0) !== 0xffd8) return null
+    for (let at = 2; ;) {
+      const segment = await read(at, 4)
+      if (!segment || segment[0] !== 0xff) return null
+      const marker = segment[1]
+      if (marker === 0xff) { at++; continue }
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+        const frame = await read(at + 4, 5)
+        return frame && [frame.readUInt16BE(3), frame.readUInt16BE(1)]
+      }
+      at += 2 + segment.readUInt16BE(2)
+    }
+  }
+  const buffer = await read(0, 30)
+  if (!buffer || buffer.toString('latin1', 0, 4) !== 'RIFF' || buffer.toString('latin1', 8, 12) !== 'WEBP') return null
   const kind = buffer.toString('latin1', 12, 16)
   if (kind === 'VP8X') return [1 + buffer.readUIntLE(24, 3), 1 + buffer.readUIntLE(27, 3)]
   if (kind === 'VP8L') { const bits = buffer.readUInt32LE(21); return [1 + (bits & 0x3fff), 1 + ((bits >> 14) & 0x3fff)] }
@@ -143,17 +155,16 @@ function dimensions(buffer, mime) {
   return null
 }
 
-const IMAGE_MIME = new Map([['png', 'image/png'], ['jpg', 'image/jpeg'], ['jpeg', 'image/jpeg'], ['webp', 'image/webp']])
-
+// Returns the checked file's absolute path plus metadata; the caller delivers the file itself, no bytes pass through here.
+// shortcut: the delivery re-opens the path with O_NOFOLLOW (message-assets); a regular file swapped in between the two opens is delivered as it is, upgrade if evidence folders get a second writer.
 export async function readEvidenceImage(project, path) {
   const segments = evidenceSegments(path)
   const mimeType = IMAGE_MIME.get(segments.at(-1).split('.').pop().toLowerCase())
   if (!mimeType) throw refuse('EVIDENCE_NOT_IMAGE', 'png, jpeg or webp')
   const { fd, info } = await openRegular(project, segments, MAX_IMAGE_BYTES)
   try {
-    const buffer = await fd.readFile()
-    const size = dimensions(buffer, mimeType)
+    const size = await dimensions(fd, mimeType)
     if (!size) throw refuse('EVIDENCE_NOT_IMAGE', 'unreadable header')
-    return { meta: { path: segments.join('/'), mimeType, bytes: buffer.length, naturalWidth: size[0], naturalHeight: size[1], modifiedAt: info.mtime.toISOString() }, data: buffer.toString('base64') }
+    return { path: join(project, 'docs', 'evidence', ...segments), meta: { path: segments.join('/'), mimeType, bytes: info.size, naturalWidth: size[0], naturalHeight: size[1], modifiedAt: info.mtime.toISOString() } }
   } finally { await fd.close() }
 }

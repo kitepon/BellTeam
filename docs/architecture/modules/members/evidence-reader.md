@@ -10,8 +10,9 @@ flowchart LR
   Tool -->|registry.get botId .project| Reader[src/member-docs.mjs]
   Reader -->|lstat each component, O_NOFOLLOW open| FS[(bots/id/docs/evidence/**, read-only)]
   Reader -->|text / listing / digests| Tool
-  Reader -->|image: meta + base64| Tool
-  Tool -->|JSON text + MCP_IMAGE symbol| Seat
+  Reader -->|image: checked absolute path + metadata, no bytes| Tool
+  Tool -->|deliverAttachment from=scheduler target=from images:[path]| Conv[conversation messenger / message-assets]
+  Tool -->|JSON text only: path, mimeType, bytes, naturalWidth, naturalHeight, deliveryId| Seat
 ```
 
 ## Ports (all provided by members, used by seat-mcp)
@@ -21,7 +22,7 @@ flowchart LR
 | `list_evidence` | `botId?`, `path?` (sub folder) | `{files:[{path,size,modifiedAt}], truncated}`, at most 2000 entries, secret-named files skipped, symlinks never followed | `EVIDENCE_PATH_INVALID`, `BOT_NOT_FOUND` |
 | `read_evidence_text` | `botId?`, `path`, `maxBytes?` (default 64 KiB, max 256 KiB) | `{path,size,bytes,truncated,content,modifiedAt}` | `EVIDENCE_NOT_TEXT` (NUL byte), `EVIDENCE_SECRET_REFUSED` (name or private-key header), `EVIDENCE_PATH_INVALID` |
 | `verify_sha256sums` | `botId?`, `path` of a sums file | `{path,ok,failed,results:[{name,status:ok\|mismatch\|missing\|refused\|malformed,expected,actual}]}`; names resolve relative to the sums file (a leading `./`, as `sha256sum ./*` prints, is dropped) and take the same checks; one bad entry does not stop the rest; file cap 64 MiB, 5000 entries | `EVIDENCE_TOO_LARGE` |
-| `read_evidence_image` | `botId?`, `path` (png/jpg/jpeg/webp; up to message-assets `MAX_IMAGE_BYTES` (100 MiB), the one ceiling that protects the body process from out-of-memory, INC-OOM 2026-11-10; no other size cap, ruling 2026-12-19) | JSON `{path,mimeType,bytes,naturalWidth,naturalHeight}` plus an MCP image block (`MCP_IMAGE`) | `EVIDENCE_NOT_IMAGE`; over the ceiling: `EVIDENCE_TOO_LARGE` (413, that request only) |
+| `read_evidence_image` | `botId?`, `path` (png/jpg/jpeg/webp; Owner 2026-12-19 "send the file as it is") | The checked file is delivered as an attachment of the caller's own conversation (same delivery as `show_image`, target = caller, `images:[{path}]`, opened again with O_NOFOLLOW by message-assets). Answer: JSON `{path,mimeType,bytes,naturalWidth,naturalHeight,modifiedAt,deliveryId}` only: no bytes, no base64, no image block. Size ceiling: message-assets `MAX_IMAGE_BYTES` (100 MiB, INC-OOM 2026-11-10), the same one delivery enforces; 413 for that request only | `EVIDENCE_NOT_IMAGE`, `EVIDENCE_TOO_LARGE`, `EVIDENCE_DELIVERY_UNAVAILABLE` (no delivery channel, e.g. a fork seat: never a base64 fallback) |
 
 Scope: `<project of botId>/docs/evidence/**`. `path` is relative to `docs/evidence/` (a leading `docs/evidence/` is accepted). Refused: empty / `.` / `..` segments, backslash, NUL, any symlink component or non-regular file, any segment matching the secret pattern (`.env`, secret(s), credential(s), token(s), password, api key, private key, id_rsa, id_ed25519, kdbx, .pem/.key/.p12/.pfx/.keystore/.jks). `botId` is optional and read-only (default = caller); the project directory comes from the registry, never from the argument.
 
