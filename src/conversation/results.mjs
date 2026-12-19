@@ -69,6 +69,7 @@ export function validateConversationResult(method, value) {
     case 'room.post': return fields(value, { ok: v => v === true, room: id, mode: oneOf('default', 'member', 'all', 'auto'), recipients: array(id),
       routedBy: oneOf('default', 'member', 'jev', 'jev-fallback', 'all'),
       deliveries: array(item => fields(item, { target: id, delivery: text, delivery_id: text })) }, { failed: failedTargets, id: nonempty })
+    case 'room.route': return fields(value, { room: id, mode: oneOf('default', 'member', 'all', 'auto'), recipients: array(id), routedBy: oneOf('default', 'member', 'jev', 'jev-fallback', 'all') })
     case 'assets.save': if (!asset(value)) invalid(); return true
     case 'assets.saveAll': if (!array(asset)(value)) invalid(); return true
     case 'call.receive': return fields(value, { delivery: oneOf('queued', 'running', 'steered', 'delivered'), delivery_id: nonempty, target: id })

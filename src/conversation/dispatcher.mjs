@@ -273,6 +273,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
       case 'fork.sweep': return messenger.sweepForkNotices()
       case 'user.post': case 'user.turn': return userPost(method, params)
       case 'room.post': return roomMessenger.sendroommessage(params)
+      case 'room.route': return roomMessenger.route(params)
       case 'assets.save': return assets.save(params)
       case 'assets.saveAll': return assets.saveAll(params)
       case 'delivery.resume': return messenger.resumeDelivery(params.deliveryId, params.target)

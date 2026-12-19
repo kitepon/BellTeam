@@ -122,10 +122,46 @@ flowchart TD
 | --- | --- | --- |
 | 検証 | `RoomMessenger.sendroommessage` | 部屋なし404、Bot投稿は`ROOM_SENDER_INVALID`、本文が文字列でなければ`MESSAGE_REQUIRED`、modeが不正/memberで宛先なしは`ROOM_MODE_INVALID`、メンバー外は`ROOM_TARGET_INVALID`、メンバー無しは409 `ROOM_NO_RECIPIENT`。旧`kind`/`schedule`は受けて無視する（予定投稿の廃止まで） |
 | 宛先 | 同上 | 省略は`default`（旧`targets`は`member`）。`auto`は自動選択が無効でも既定の宛先へ送る（止めない） |
-| 送信 | `send` | Ownerは直接のuser turn（画像・返信・転送・ファイルも通常の直接送信と同じ検証）、予定は`sendmessage`。宛先ごとに独立。一部の失敗は`failed`に残し、全員失敗の時だけ最初の拒否を返す |
+| 送信 | 親の`sendroommessage`（Ownerは宛先ごとに親の`DurableMessageReceipts.enqueueUserTurn`、予定は子の`room.post`→`sendmessage`） | Ownerの宛先は直接チャットと同じ耐久受領（画像・返信・転送・ファイルも同じ検証）。宛先ごとに独立。一部の失敗は`failed`に残し、全員失敗の時だけ最初の拒否を返す。席が使用中・ログイン待ちでも受領は`queued`のまま（`failed`にしない） |
 | 選定 | `chooseRoomMember` | 問いは「担当が一人に決まるか」と「誰の役割か」の二つだけ。決まらない/確信0.6未満/不正な答え/HTTPや例外/キー無し/メンバー一人は`jev-fallback` |
 
 部屋専用の返信担当・silent・routing状態・部屋ごとの配送状態行は無い。各宛先の配送結果は、その宛先の通常の会話の配送状態である。
+
+### Ownerの部屋投稿は親の耐久受領へ通す（BOT_AWAITING_USER、2026-12-20）
+
+原因（Enikk、トロニー再確認）: Ownerの部屋投稿は子の `userPost('user.post')` → 子の`messenger.userTurn`を通り、耐久受領が無かった。席が使用中（`BOT_AWAITING_USER` / `SEAT_TURN_RUNNING`、`not_started`）で断ると、execution が `failed` を書き、`queued`へ戻す持ち主が無く、行は配達失敗のまま残った（Marianへの01:04:21 JSTの投稿）。直接チャットの`user.post`は親の受領を通るので戻る。契約: Ownerのメッセージは、直接でも部屋でも、席が使用中という理由では`failed`にしない。`queued`のまま、実行中のターンの後、Body交換をまたいで届ける。
+
+```mermaid
+flowchart LR
+  Http["POST /api/rooms/:id/messages (Owner)"] --> Facade["親 roomMessenger.sendroommessage (directMessages.messenger を持つ層)"]
+  Facade -->|"from=scheduler"| Old["子 room.post (従来どおり)"]
+  Facade -->|"from=user"| Route["子 room.route: 検証・宛先・Jev (保存も送信もしない)"]
+  Route --> Each["宛先ごと: directMessages.messenger.enqueueUserTurn (executionSource捕捉)"]
+  Each --> Rcpt["DurableMessageReceipts.receive: 同ID direct JSONL queued + fsync"]
+  Rcpt --> Drain["drainTarget → dispatch (既存)"]
+  Drain -->|"BOT_AWAITING_USER not_started"| Wait["queued のまま; awaiting[target]; 失敗行0"]
+  Wait -->|"席のqueue change / 60秒 / Body swap後の起動"| Drain
+  Facade --> Result["postResult(route, 受領結果) = {ok, room, id, mode, recipients, routedBy, deliveries, failed?}"]
+```
+
+| 口 | 所有者 | 入力 → 出力・状態 | 失敗 |
+| --- | --- | --- | --- |
+| 子 `room.route`（新・Ownerのみ。入力は`from`/`room`/`message`/`mode`/`targetBotId`/`targets`。`images`/`files`は持たない） | N102（`RoomMessenger.route`） | 検証・宛先選定（Jev含む）だけ行う → `{room, mode, recipients, routedBy}`。行も送信も作らない | `room.post`と同じコード（`ROOM_NOT_FOUND`等）。AI全体停止では止めない（直接投稿と同じく`queued`で受け、再開後に配送）。`auto`のJevは`usage.routing.read`を使うので、`conversation-ipc.mjs`の許可（モリー）に`room.route`が要る |
+| `postResult(route, results)`（`room-messenger.mjs`の公開関数） | N102 | 宛先ごとの受領結果の配列 → `room.post`と同じ形の返却。`id`は最初に保存できた宛先の`<botId>:<delivery_id>` | 全員失敗の時だけ最初の拒否を投げる（従来どおり） |
+| 親 `sendroommessage`（Ownerの経路） | モリー（親の組立） | `route`の後、宛先ごとに既存の`messenger.enqueueUserTurn({target,message,images,replyTo,replyQuote,forward,share,files})`（`capture('user.post')`を含む）→ `postResult`。予定は従来の子`room.post` | 受領保存失敗はその宛先の`failed`。受領は`delivery:'queued'`（`running`を捏造しない） |
+| execution の断り（キロ） | キロ | `turn`/`notify`/`submit`の新オプション`durableReceipt`（既定false）。trueの時、`BOT_AWAITING_USER`（`not_started`、入力0）は`onStatus`を一度も呼ばず、同じエラーを投げる（`failed`行・通知・起票0。`BOT_RATE_LIMIT_WAIT`と同じ早期脱出）。親の`dispatch()`のoptionsへ`durableReceipt: true`を足すのはモリー | オプション無し（他の`notify`・resume等）は従来どおり一時的な`failed`。席のターン終了の`emitQueue`は変わらない（branch `kilo/i2-awaiting-durable` 564862c2） |
+
+状態×事象（宛先ごとの受領。既存の[親安定の耐久受領](durable-receipt.md#a-seat-awaiting-its-user-a413-bughub-7681-follow-up-trony-2026-11-18)と同じ表）:
+
+| 状態 \ 事象 | 席が`BOT_AWAITING_USER` | 席のターン終了（queue change）/ 60秒 | Body交換・再起動 | 宛先Bot削除 | 受理（accepted） |
+| --- | --- | --- | --- | --- | --- |
+| queued | queued（`awaiting`で60秒skip、失敗行0） | drain → dispatching | queued のまま。起動後の最初のdrainで再送 | `BOT_NOT_FOUND`で`failed`を一度 | — |
+| dispatching | queued（not_started） | — | unknown相当（自動再入力0。既存規則） | failed（一度） | running / steered |
+| running | — | — | 既存の追跡不明の規則 | — | — |
+
+Self-exit: 席のqueue change、60秒の再確認、受理、終端状態、宛先削除のどれかで`awaiting`は消える。席が開いたままのダイアログ・ログイン待ちは、受領が`queued`のまま「待ち」として見え、1分に1回だけ断られる。守るもの（named protection）は、入力の二重送信（unknownは再送しない）だけ。
+
+Not done: 予定の部屋投稿（`scheduler`）は従来の子の経路のまま（Ownerの文ではない）。
 
 ## Saved image and call delivery recovery
 

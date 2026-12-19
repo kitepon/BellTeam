@@ -565,6 +565,27 @@ test('a seat awaiting its user keeps the saved ID queued without a failed row or
   assert.deepEqual(f.errors, [])
 })
 
+// Eternity RP-02: an idle seat (login wait) refuses, then its own release emits a queue change; that flagged change must not re-drain the receipt.
+test('a refused awaiting-user job\'s own release (awaitRefused) does not re-drain; the unflagged turn end or login ready delivers once', async t => {
+  let notified = 0, awaiting = true, listener
+  const durable = []
+  const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => true, watchQueue: fn => { listener = fn; return () => {} }, async close() {},
+    async notify(_bot, _envelope, options) {
+      notified++; durable.push(options.durableReceipt)
+      if (awaiting) throw Object.assign(new Error('GEMINI_WEB_LOGIN'), { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started' })
+      await options.onStatus('running'); await options.onStatus('delivered'); return { delivery: 'delivered' }
+    } }) })
+  f.direct.start(); f.aiControl.enable()
+  const status = async id => (await f.direct.receipts.store.durableReceipts()).find(row => row.delivery_id === id)?.delivery
+  const saved = await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'while login is open' }))
+  await settled(async () => notified === 1 && await status(saved.delivery_id) === 'queued')
+  listener({ botIds: ['bot-quincy'], awaitRefused: true }); await new Promise(resolve => setTimeout(resolve, 40))
+  assert.equal(notified, 1)
+  awaiting = false; listener({ botIds: ['bot-quincy'] })
+  await settled(async () => notified === 2 && await status(saved.delivery_id) === 'delivered')
+  assert.deepEqual(durable, [true, true]); assert.deepEqual(f.errors, [])
+})
+
 // harness-accounts.md "Known-limited hold": BOT_RATE_LIMIT_WAIT (thrown after invoked=true) is a refusal before any input: no report, not failed.
 test('a known-limited wait (BOT_RATE_LIMIT_WAIT) files no report and no failed row', async t => {
   let notified = 0
