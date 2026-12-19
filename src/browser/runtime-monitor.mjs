@@ -13,7 +13,14 @@ export async function readSidecarPin(path) {
   try { return /@(sha256:[a-f0-9]{64})$/u.exec(JSON.parse(await readFile(path, 'utf8')).image)?.[1] ?? null } catch { return null }
 }
 
-const defaultFetch = endpoint => sidecarJsonRequest(endpoint, 'GET', '/v1/status')
+// A runtime image older than the managed runtime answers /healthz but has no /v1/status (404 NOT_FOUND): that is "legacy", not unreachable. It is never converged (the pin is newer), so the restart is offered and pulls the pin.
+const defaultFetch = async endpoint => {
+  try { return await sidecarJsonRequest(endpoint, 'GET', '/v1/status') } catch (err) {
+    if (err?.code !== 'NOT_FOUND') throw err
+    await sidecarJsonRequest(endpoint, 'GET', '/healthz')
+    return { schema: SCHEMA, legacy: true, build: { version: 'legacy', imageDigest: null, chromium: null }, boot: null, slots: [], lastWedge: null }
+  }
+}
 
 export function createRuntimeMonitor({ endpoint = null, pin = null, fetchStatus = defaultFetch, now = Date.now, intervalMs = 15_000, probeTimeoutMs = 5_000, failLimit = 3, actionAfterMs = 600_000 } = {}) {
   let state = endpoint ? 'unknown' : 'absent' // absent | unknown | ready | degraded | unreachable | recovering | updating
@@ -25,7 +32,7 @@ export function createRuntimeMonitor({ endpoint = null, pin = null, fetchStatus 
     state = next; since = now()
     if (next === 'updating') for (const fn of updatingWatchers) try { fn() } catch {}
   }
-  const converged = () => !pin || !last?.build?.imageDigest || last.build.imageDigest === pin
+  const converged = () => !last?.legacy && (!pin || !last?.build?.imageDigest || last.build.imageDigest === pin)
   // The one contract for offering restart (Trony ruling 2026-12-19): Unreachable, or not converged, or Degraded for actionAfterMs (L1 self-recovery gets its time first). The Update Center row and GET /api/browser/runtime both read this.
   const actionRequired = () => state === 'unreachable' || (state !== 'absent' && !converged()) || (state === 'degraded' && now() - since >= actionAfterMs)
   const publish = () => {
