@@ -95,10 +95,12 @@ public sealed class ApprovalsChildJoinTests
             Assert.True(Has(window, ChildJoinText.WaitingTitle));
             Assert.False(Assert.Single(tokens).IsCancellationRequested);
             Assert.False(Find(window, ChildJoinText.CodeLabel)!.IsEnabled);
+            Assert.True(Has(window, SignInText.Waiting));
 
             first.SetResult(firstCode);
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
             Assert.True(Has(window, firstCode));
+            Assert.False(Has(window, SignInText.Waiting));
             Assert.NotNull(Find(window, LocalFormText.CodeCopy));
 
             device.Refresh();

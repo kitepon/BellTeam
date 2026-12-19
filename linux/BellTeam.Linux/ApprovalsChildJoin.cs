@@ -76,7 +76,11 @@ internal sealed partial class ApprovalsWindow
         var show = Action(ChildJoinText.CodeLabel, null);
         var error = Text(ChildJoinText.FailedLine(null), 13, Red, wrap: true);
         error.IsVisible = false;
+        // The code needs a second browser sign-in (SEC-116): say so beside the button while it waits (contract 11.12, 1.73).
+        var waiting = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, IsVisible = false };
+        waiting.Children.Add(Spinner(14)); waiting.Children.Add(Text(SignInText.Waiting, 13, Muted));
         panel.Children.Add(show);
+        panel.Children.Add(waiting);
         panel.Children.Add(error);
         show.Click += async (_, _) =>
         {
@@ -84,6 +88,7 @@ internal sealed partial class ApprovalsWindow
             void Detached(object? sender, VisualTreeAttachmentEventArgs args) => request.Cancel();
             panel.DetachedFromVisualTree += Detached;
             show.IsEnabled = false;
+            waiting.IsVisible = true;
             error.IsVisible = false;
             try
             {
@@ -103,6 +108,7 @@ internal sealed partial class ApprovalsWindow
             {
                 panel.DetachedFromVisualTree -= Detached;
                 show.IsEnabled = true;
+                waiting.IsVisible = false;
             }
         };
         return panel;
