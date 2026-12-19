@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T06:48:59Z",
-  "expiresAt": "2026-12-26T06:48:59Z",
+  "publishedAt": "2026-12-19T07:05:29Z",
+  "expiresAt": "2026-12-26T07:05:29Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "fde31af0c67ccafb5e45e74e5983ce7bfaf218ab",
-      "versionId": "0c6e07ca10882ac7a19e0a035b98191aad24ebf71e2e08c132a582d6dbd6e166",
+      "sourceCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a",
+      "versionId": "3bf3f2957c0b7305c4a9e0f06e1066ec86ae683c1e50018861ea14fe169cac64",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T005151Z/execution-fde31af0c67ccafb5e45e74e5983ce7bfaf218ab-linux-amd64.tar.gz",
-          "bytes": 4087411,
-          "sha256": "0c6e07ca10882ac7a19e0a035b98191aad24ebf71e2e08c132a582d6dbd6e166"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T070508Z/execution-3572cc2a11b22c44ef8fac2d728ca024d884678a-linux-amd64.tar.gz",
+          "bytes": 4087741,
+          "sha256": "3bf3f2957c0b7305c4a9e0f06e1066ec86ae683c1e50018861ea14fe169cac64"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T005151Z/execution-fde31af0c67ccafb5e45e74e5983ce7bfaf218ab-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11127,
-          "sha256": "d1a71ed3ee5da6b96276e93f3774b1cdabe8bbd649e61d309721bc4f4d1cf6aa"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T070508Z/execution-3572cc2a11b22c44ef8fac2d728ca024d884678a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10708,
+          "sha256": "32d0dd91c93d46e4a82ae84c1ec32fd8a85f43d89a343268ae7bf29f55c64715"
         },
-        "signerCommit": "fde31af0c67ccafb5e45e74e5983ce7bfaf218ab"
+        "signerCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席が入力を断っている間にターンが走っていても、同じ配信が待ち行列に残り、あとで届くようになります。"
+        "使用中の Gemini Web の席は、2 つめの配達を断り、受信は「待ち」のまま残ります。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "fde31af0c67ccafb5e45e74e5983ce7bfaf218ab",
-      "versionId": "3dcfecca42afabe624aa1e6e73121518c78df3c8bb590ef40d2ff2ccbf0c6e5d",
+      "sourceCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a",
+      "versionId": "dcf2b11c72f68267b1e8f6f3727e9333a20202214894e07af0ff8ea049f85d07",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T005151Z/execution-fde31af0c67ccafb5e45e74e5983ce7bfaf218ab-linux-arm64.tar.gz",
-          "bytes": 4087411,
-          "sha256": "3dcfecca42afabe624aa1e6e73121518c78df3c8bb590ef40d2ff2ccbf0c6e5d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T070508Z/execution-3572cc2a11b22c44ef8fac2d728ca024d884678a-linux-arm64.tar.gz",
+          "bytes": 4087741,
+          "sha256": "dcf2b11c72f68267b1e8f6f3727e9333a20202214894e07af0ff8ea049f85d07"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T005151Z/execution-fde31af0c67ccafb5e45e74e5983ce7bfaf218ab-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10970,
-          "sha256": "695071e5edda2abc87c5b626f8d39410a9633096b56ba43793c330af519bbb93"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T070508Z/execution-3572cc2a11b22c44ef8fac2d728ca024d884678a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10688,
+          "sha256": "4781c61b665931e2aacb914e081ea0bba8fcc417eeafda00abda1ed1867671e7"
         },
-        "signerCommit": "fde31af0c67ccafb5e45e74e5983ce7bfaf218ab"
+        "signerCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席が入力を断っている間にターンが走っていても、同じ配信が待ち行列に残り、あとで届くようになります。"
+        "使用中の Gemini Web の席は、2 つめの配達を断り、受信は「待ち」のまま残ります。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "adfa83070cc7ee801077f6fa594d0d3373c777fc",
-      "versionId": "sha256:4549bbfdb484da3c43c33b4912bf4cf77412efb25e13864f412f2a335093e895",
+      "sourceCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a",
+      "versionId": "sha256:3cdefc3cb95c5a34e72f3f8cdcbdaad2acf2aa23c087ec4ba35eeb6506aea8a0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4549bbfdb484da3c43c33b4912bf4cf77412efb25e13864f412f2a335093e895"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3cdefc3cb95c5a34e72f3f8cdcbdaad2acf2aa23c087ec4ba35eeb6506aea8a0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "証拠画像を読むと、検査したファイルをそのまま会話へ添付で届けます（base64 にしません）。"
+        "使用中の Gemini Web の席は、2 つめの配達を断り、受信は「待ち」のまま残ります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "adfa83070cc7ee801077f6fa594d0d3373c777fc",
-      "versionId": "sha256:4549bbfdb484da3c43c33b4912bf4cf77412efb25e13864f412f2a335093e895",
+      "sourceCommit": "3572cc2a11b22c44ef8fac2d728ca024d884678a",
+      "versionId": "sha256:3cdefc3cb95c5a34e72f3f8cdcbdaad2acf2aa23c087ec4ba35eeb6506aea8a0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4549bbfdb484da3c43c33b4912bf4cf77412efb25e13864f412f2a335093e895"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3cdefc3cb95c5a34e72f3f8cdcbdaad2acf2aa23c087ec4ba35eeb6506aea8a0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "証拠画像を読むと、検査したファイルをそのまま会話へ添付で届けます（base64 にしません）。"
+        "使用中の Gemini Web の席は、2 つめの配達を断り、受信は「待ち」のまま残ります。"
       ]
     },
     {
