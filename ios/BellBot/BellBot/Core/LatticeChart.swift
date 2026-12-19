@@ -125,6 +125,12 @@ struct LatticeExternal: Decodable, Equatable {
     var producer: String?
 }
 
+/// README `focus` (2026-12-19): the oldest goal's plan and the open cards on the branch to it. Missing = no mark.
+struct LatticeFocus: Decodable, Equatable {
+    let planKey: String
+    let cardIds: [String]
+}
+
 struct LatticeChartSnapshot: Decodable, Equatable {
     let epoch: String
     let version: Int
@@ -139,6 +145,7 @@ struct LatticeChartSnapshot: Decodable, Equatable {
     var members: [LatticeMember]?
     var cards: [LatticeCard]?
     var edges: [LatticeEdge]?
+    var focus: LatticeFocus?
     var externals: [LatticeExternal]?
     var phases: [LatticePhase]?
     /// a457: the finished tasks of closed trees, which are not in `cards` (missing = 0; read through the history route).
@@ -157,6 +164,8 @@ struct LatticeChartSnapshot: Decodable, Equatable {
         return copy
     }
     var edgeList: [LatticeEdge] { edges ?? [] }
+    /// The cards drawn as the oldest goal's branch (orange frame + 最古ゴール).
+    var oldestGoalIDs: Set<String> { Set(focus?.cardIds ?? []) }
     var externalList: [LatticeExternal] { externals ?? [] }
     var phaseList: [LatticePhase] { phases ?? [] }
 }
@@ -557,8 +566,11 @@ enum LatticeText {
         }
     }
 
-    static func cardLabel(_ card: LatticeCard, producer: LatticePerson?) -> String {
-        String(localized: "\(card.title)、\(card.status.badge)、つくっている \(latticeName(producer))")
+    static var oldestGoal: String { String(localized: "◆ 最古ゴール") }
+
+    static func cardLabel(_ card: LatticeCard, producer: LatticePerson?, oldest: Bool = false) -> String {
+        let label = String(localized: "\(card.title)、\(card.status.badge)、つくっている \(latticeName(producer))")
+        return oldest ? String(localized: "最古ゴールの枝、\(label)") : label
     }
 }
 

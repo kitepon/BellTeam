@@ -125,6 +125,17 @@ final class LatticeChartTests: XCTestCase {
         XCTAssertEqual(LatticeCounts(old).connections, 0)
     }
 
+    /// README `focus`: the oldest goal's branch ids; an older server (no field) marks nothing.
+    func testOldestGoalFocusDecodesAndLabelsTheCard() throws {
+        let with = try JSONDecoder().decode(LatticeChartSnapshot.self, from: Data(#"{"epoch":"e","version":1,"projectId":"p","state":"verified","cards":[{"id":"g/a","title":"A","state":"ready"}],"focus":{"planKey":"g","cardIds":["g/a"]}}"#.utf8))
+        XCTAssertEqual(with.oldestGoalIDs, ["g/a"])
+        let none = try JSONDecoder().decode(LatticeChartSnapshot.self, from: Data(#"{"epoch":"e","version":1,"projectId":"p","state":"verified","focus":null}"#.utf8))
+        XCTAssertTrue(none.oldestGoalIDs.isEmpty)
+        let card = with.cardList[0]
+        XCTAssertTrue(LatticeText.cardLabel(card, producer: nil, oldest: true).hasPrefix("最古ゴールの枝、"))
+        XCTAssertFalse(LatticeText.cardLabel(card, producer: nil).contains("最古ゴール"))
+    }
+
     /// README "Owner on screen": producer, else the authored lane text as written, else 担当なし — in lanes, rows and notes.
     func testAuthoredLaneTextIsTheOwnerWhenNoOneHasStarted() throws {
         let json = """
