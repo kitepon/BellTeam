@@ -43,6 +43,7 @@ test('gemini-web の行は、親が許した時だけ HarnessAuth が作り、�
   assert.ok(!auth.list().harnesses.some(item => item.id === 'gemini-web'))
   assert.deepEqual(auth.buildGeminiWebRow(), { id: 'gemini-web', name: 'Gemini Web', members: 1, startWarning: null, reloginSupported: false })
   assert.deepEqual(auth.buildGeminiWebRow({ state: 'ready', notice: null }).login, { state: 'ready', notice: null })
+  assert.equal(auth.buildGeminiWebRow(null, 4).members, 4)
   await assert.rejects(auth.start('gemini-web'), { code: 'HARNESS_AUTH_HARNESS_INVALID' })
 })
 

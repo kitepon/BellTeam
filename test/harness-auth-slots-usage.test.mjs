@@ -239,12 +239,14 @@ test('gemini-web row: owner-only usage method, one private effect, the parent sa
   assert.equal(usageEffectValid('auth.geminiWebReady', {}, ctx, {}), true)
   assert.equal(usageEffectValid('auth.geminiWebReady', {}, context, {}), false)
   assert.equal(usageEffectValid('auth.geminiWebReady', { botId: 'x' }, ctx, {}), false)
-  for (const ok of [{ listed: false, login: null }, { listed: true, login }]) assert.equal(usageEffectResultValid('auth.geminiWebReady', ok), true)
+  for (const ok of [{ listed: false, login: null }, { listed: true, login }, { listed: true, login, members: 2 }]) assert.equal(usageEffectResultValid('auth.geminiWebReady', ok), true)
+  for (const bad of [{ listed: true, login, members: -1 }, { listed: true, login, members: 1.5 }]) assert.equal(usageEffectResultValid('auth.geminiWebReady', bad), false)
   assert.equal(usageEffectResultValid('auth.geminiWebReady', { login }), false)
   assert.equal(usageEffectResultValid('auth.geminiWebReady', { listed: true, login: { state: 'ready', notice: null, extra: 1 } }), false)
-  const services = { geminiWebReady: () => ({ listed: true, login: { state: 'ready', secret: 'drop-me' } }) }
+  const bots = new Map([['a', { harness: 'gemini-web' }], ['b', { harness: 'gemini-web' }], ['c', { harness: 'claude' }]]); bots.refresh = async () => {}
+  const services = { bots, geminiWebReady: () => ({ listed: true, login: { state: 'ready', secret: 'drop-me' } }) }
   const effect = createUsageParentEffects({ getServices: () => services })
-  assert.deepEqual(await effect('auth.geminiWebReady', {}, ctx), { listed: true, login: { state: 'ready', notice: null } })
+  assert.deepEqual(await effect('auth.geminiWebReady', {}, ctx), { listed: true, login: { state: 'ready', notice: null }, members: 2 })
   services.geminiWebReady = () => ({ listed: false, login })
   assert.deepEqual(await effect('auth.geminiWebReady', {}, ctx), { listed: false, login: null })
   delete services.geminiWebReady

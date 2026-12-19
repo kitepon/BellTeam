@@ -107,7 +107,7 @@ export function usageEffectResultValid(method, value) {
   if (method === 'rooms.read') return Array.isArray(value) && value.every(room => object(room) && text(room.id) && Array.isArray(room.memberIds) && room.memberIds.every(text))
   if (method === 'auth.prepareAccount') return named(value, ['configurationRoot'], ['tokenFile'])
     && [value.configurationRoot, value.tokenFile ?? '/'].every(path => typeof path === 'string' && isAbsolute(path) && !path.includes('\0'))
-  if (method === 'auth.geminiWebReady') return exact(value, 'listed,login') && typeof value.listed === 'boolean' && (value.login === null || exact(value.login, 'state,notice') && ['ready', 'login_required'].includes(value.login.state) && (value.login.notice === null || typeof value.login.notice === 'string'))
+  if (method === 'auth.geminiWebReady') return named(value, ['listed', 'login'], ['members']) && typeof value.listed === 'boolean' && (value.members === undefined || Number.isInteger(value.members) && value.members >= 0) && (value.login === null || exact(value.login, 'state,notice') && ['ready', 'login_required'].includes(value.login.state) && (value.login.notice === null || typeof value.login.notice === 'string'))
   if (method === 'auth.listAccounts') return exact(value, 'harnesses') && Array.isArray(value.harnesses) && value.harnesses.length <= 1
     && value.harnesses.every(row => exact(row, 'harness,slots') && row.harness === 'claude' && Array.isArray(row.slots) && row.slots.length <= 2
       && row.slots.every(slot => exact(slot, 'slot,loggedIn,label') && ['1st', '2nd'].includes(slot.slot)

@@ -93,7 +93,11 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         if (context.kind !== 'root' || context.method !== 'auth.geminiWebRow') throw usageError('USAGE_EFFECT_INVALID')
         // The parent answers (gw06d): listed = MEMBER_HARNESSES has gemini-web, login = geminiWebSeat.ready. Without the reader: not listed.
         const answer = services.geminiWebReady ? await complete(services.geminiWebReady()) : null
-        result = { listed: answer?.listed === true, login: answer?.listed === true && answer.login ? { state: answer.login.state, notice: answer.login.notice ?? null } : null }
+        const listed = answer?.listed === true
+        // members.read drops gemini-web for old-archive compatibility, so usage's own map never holds them: count from the parent's refreshed registry here.
+        if (listed) await complete(bots.refresh(context))
+        result = { listed, login: listed && answer.login ? { state: answer.login.state, notice: answer.login.notice ?? null } : null,
+          ...(listed ? { members: [...bots.values()].filter(bot => bot.harness === 'gemini-web').length } : {}) }
         break
       }
       case 'auth.listAccounts': {
