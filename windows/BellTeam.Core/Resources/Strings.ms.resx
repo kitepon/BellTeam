@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Mulakan kemas kini</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Semak pelan pelayan</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Jalankan</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Mulakan semula pelayar</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Mulakan semula</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Versi tidak dapat disahkan</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Versi asal terbina dalam</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Versi {0}</value></data>

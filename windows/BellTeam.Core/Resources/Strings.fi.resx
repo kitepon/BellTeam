@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Aloita päivitys</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Tarkista palvelimen suunnitelma</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Suorita</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Käynnistä selain uudelleen</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Käynnistä uudelleen</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Versiota ei voitu tarkistaa</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Esiasennettu versio</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Versio {0}</value></data>

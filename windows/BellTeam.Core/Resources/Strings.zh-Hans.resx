@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>开始更新</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>查看服务器计划</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>执行</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>重启浏览器</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>重启</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>无法确认版本</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>预装版本</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>版本 {0}</value></data>

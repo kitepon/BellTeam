@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Avvia aggiornamento</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Controlla il piano del server</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Esegui</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>Riavvia il browser</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Riavvia</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Versione non verificabile</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Versione preinstallata</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Versione {0}</value></data>

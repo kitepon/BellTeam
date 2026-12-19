@@ -312,4 +312,61 @@ public sealed class UpdateCenterTests
         var unknownPlan = UpdateScreen.PlanWording(plan with { Action = "pause" });
         Assert.Equal(("サーバーの計画を確認", "実行する"), (unknownPlan.Title, unknownPlan.Button)); Assert.StartsWith("action: pause / scope: component", unknownPlan.ServerPlan);
     }
+
+    private static JsonObject RuntimeRow(bool actionRequired, JsonNode? runtime) => new()
+    {
+        ["id"] = "browser-runtime", ["name"] = "ブラウザ", ["description"] = "d", ["current"] = new JsonObject { ["version"] = "1.2.3", ["sourceCommit"] = null, ["digest"] = "sha256:" + new string('c', 64), ["origin"] = "container" }, ["published"] = null,
+        ["publication"] = null, ["comparison"] = new JsonObject { ["state"] = "update_available", ["reason"] = null }, ["changes"] = new JsonArray(), ["capability"] = new JsonObject { ["supported"] = true, ["reason"] = null }, ["availability"] = new JsonObject { ["available"] = true, ["reason"] = null },
+        ["status"] = new JsonObject { ["line"] = "要対応", ["tone"] = "attention", ["actionRequired"] = actionRequired, ["action"] = actionRequired ? "restart" : null, ["latestJob"] = new JsonObject { ["jobId"] = "j1", ["kind"] = "companion", ["state"] = "failed", ["outcome"] = "failed", ["at"] = "2026-12-19T10:00:00Z", ["reason"] = null } },
+        ["browserRuntime"] = runtime
+    };
+    private static JsonObject RuntimeDetail() => new()
+    {
+        ["state"] = "degraded", ["since"] = "2026-12-19T09:00:00Z", ["converged"] = true, ["build"] = new JsonObject { ["version"] = "1.2.3", ["chromium"] = null },
+        ["slots"] = new JsonArray(new JsonObject { ["slot"] = "gemini-bot-x", ["state"] = "wedged", ["clients"] = 1 }),
+        ["lastWedge"] = new JsonObject { ["slot"] = "gemini-bot-x", ["at"] = "2026-12-19T09:30:00Z", ["reason"] = "cdp_unanswered" }, ["probe"] = new JsonObject { ["at"] = "2026-12-19T10:00:00Z", ["ok"] = true }
+    };
+
+    [Fact]
+    public void BrowserRuntimeRowIsRestartedNeverUpdatedAndReadsLeniently()
+    {
+        var withRow = Inventory("update-center-mixed", node => node["components"]!.AsArray().Add(RuntimeRow(true, RuntimeDetail())));
+        var without = Inventory("update-center-mixed");
+        // The row never joins the update verdict, candidates or change list, even though its comparison says update_available.
+        Assert.Equal(UpdateScreen.Kind(without, false, null, false), UpdateScreen.Kind(withRow, false, null, false));
+        Assert.Equal(UpdateScreen.Candidates(without).Select(item => item.Id), UpdateScreen.Candidates(withRow).Select(item => item.Id));
+        Assert.Equal(UpdateScreen.Changes(without), UpdateScreen.Changes(withRow));
+        var row = withRow.Components[^1];
+        var runtime = Assert.IsType<BrowserRuntime>(row.Runtime);
+        Assert.Equal(("degraded", true, "1.2.3", null), (runtime.State, runtime.Converged, runtime.Build.Version, runtime.Build.Chromium));
+        Assert.Equal(("gemini-bot-x", "wedged", 1), (runtime.Slots[0].Slot, runtime.Slots[0].State, runtime.Slots[0].Clients)); Assert.Equal("cdp_unanswered", runtime.LastWedge!.Reason);
+        Assert.Equal("companion", row.Part!.LatestJob!.Kind);
+        Assert.Same(row, UpdateScreen.Restartable(withRow));
+        // The button follows status.actionRequired only; absent, null or malformed details never break the row.
+        Assert.Null(UpdateScreen.Restartable(Inventory("update-center-mixed", node => node["components"]!.AsArray().Add(RuntimeRow(false, RuntimeDetail())))));
+        Assert.Null(without.Components.FirstOrDefault(item => item.Id == "browser-runtime"));
+        var nulled = Inventory("update-center-mixed", node => node["components"]!.AsArray().Add(RuntimeRow(true, null)));
+        Assert.Null(nulled.Components[^1].Runtime); Assert.NotNull(UpdateScreen.Restartable(nulled));
+        var sparse = RuntimeDetail(); sparse["since"] = null; sparse["probe"] = null; sparse["lastWedge"] = null; // nullable in the contract
+        var sparseRow = Inventory("update-center-mixed", node => node["components"]!.AsArray().Add(RuntimeRow(true, sparse))).Components[^1].Runtime;
+        Assert.Equal(("degraded", null, null, null), (sparseRow!.State, sparseRow.Since, sparseRow.Probe, sparseRow.LastWedge));
+        var bad = RuntimeDetail(); bad["state"] = "exploded";
+        Assert.Null(Inventory("update-center-mixed", node => node["components"]!.AsArray().Add(RuntimeRow(true, bad))).Components[^1].Runtime);
+        var wrongType = RuntimeDetail(); wrongType["slots"] = "none";
+        Assert.Null(Inventory("update-center-mixed", node => node["components"]!.AsArray().Add(RuntimeRow(true, wrongType))).Components[^1].Runtime);
+    }
+
+    [Fact]
+    public async Task RestartPlanSendsTheActionAndOnlyAcceptsItBack()
+    {
+        var plan = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "fixtures", "update-center.json")))!["plans"]![0]!.DeepClone();
+        plan["componentId"] = "browser-runtime"; plan["targets"]![0]!["componentId"] = "browser-runtime"; plan["action"] = "restart"; plan["impact"]!["containerRestart"] = false;
+        string? sent = null;
+        using var api = new BellApi(new("http://localhost/"), new StubHandler(async (request, token) => { sent = await request.Content!.ReadAsStringAsync(token); return StubHandler.Json(new JsonObject { ["plan"] = plan.DeepClone() }.ToJsonString()); }));
+        var center = new UpdateCenter(api, new SettingsStore(Path.GetTempPath()));
+        var restart = await center.PlanAsync("browser-runtime", "restart");
+        Assert.Equal("restart", restart.Action); Assert.False(restart.Impact.ContainerRestart); Assert.Contains("\"action\":\"restart\"", sent);
+        Assert.Equal(("ブラウザを再起動", "再起動"), (UpdateScreen.PlanWording(restart).Title, UpdateScreen.PlanWording(restart).Button));
+        await Assert.ThrowsAsync<BellApiException>(() => center.PlanAsync("browser-runtime")); // a restart plan answers a plain update request: refused
+    }
 }

@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Frissítés indítása</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Szerverterv áttekintése</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Futtatás</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>A böngésző újraindítása</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>Újraindítás</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>A verzió nem ellenőrizhető</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Beépített verzió</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Verzió: {0}</value></data>

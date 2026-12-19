@@ -999,6 +999,8 @@
   <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>अपडेट सुरू करा</value></data>
   <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>सर्व्हर योजना तपासा</value></data>
   <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>चालवा</value></data>
+  <data name="UpdateScreen_PlanWording_7" xml:space="preserve"><value>ब्राउझर रीस्टार्ट करा</value></data>
+  <data name="UpdateScreen_PlanWording_8" xml:space="preserve"><value>रीस्टार्ट करा</value></data>
   <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>आवृत्ती तपासता आली नाही</value></data>
   <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>मूळ अंतर्निहित आवृत्ती</value></data>
   <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>आवृत्ती {0}</value></data>

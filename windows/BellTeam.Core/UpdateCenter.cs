@@ -20,8 +20,17 @@ public sealed record UpdatePartStatus(string Line, string Tone, bool ActionRequi
 public sealed record UpdateLastExit(int? Code, string? Signal);
 public sealed record UpdateProblem(string Fingerprint, string Status, string Kind, string ModuleId, int Count, int WindowSeconds, UpdateLastExit LastExit, string LastReason);
 // Status is read leniently (like the Mac LenientField): an unreadable per-part status only drops that part's status line.
-public sealed record UpdateComponent(string Id, string Name, string Description, UpdateVersion? Current, UpdateVersion? Published, UpdateComparison Comparison, string[] Changes, UpdateCapability Capability, UpdateAvailability Availability, JsonElement Publication, JsonElement Status = default)
+public sealed record UpdateComponent(string Id, string Name, string Description, UpdateVersion? Current, UpdateVersion? Published, UpdateComparison Comparison, string[] Changes, UpdateCapability Capability, UpdateAvailability Availability, JsonElement Publication, JsonElement Status = default, JsonElement BrowserRuntime = default)
 {
+    public BrowserRuntime? Runtime
+    {
+        get
+        {
+            if (BrowserRuntime.ValueKind != JsonValueKind.Object) return null;
+            try { var value = BrowserRuntime.Deserialize<BrowserRuntime>(BellApi.Json); return value is { Build: not null, Slots: not null } && value.State is "unknown" or "ready" or "degraded" or "unreachable" or "recovering" or "updating" ? value : null; }
+            catch (JsonException) { return null; }
+        }
+    }
     public UpdatePartStatus? Part
     {
         get
@@ -33,6 +42,12 @@ public sealed record UpdateComponent(string Id, string Name, string Description,
     }
     public string? PublishedAt => Publication.ValueKind == JsonValueKind.Object && Publication.TryGetProperty("catalog", out var catalog) && catalog.ValueKind == JsonValueKind.Object && catalog.TryGetProperty("publishedAt", out var at) && at.ValueKind == JsonValueKind.String ? at.GetString() : null;
 }
+// Row detail of component browser-runtime (bellteam.updates.v1 components[].browserRuntime); read leniently like Status.
+public sealed record BrowserRuntimeSlot(string Slot, string State, int Clients);
+public sealed record BrowserRuntimeWedge(string Slot, DateTimeOffset At, string Reason);
+public sealed record BrowserRuntimeBuild(string Version, string? Chromium);
+public sealed record BrowserRuntimeProbe(DateTimeOffset At, bool Ok);
+public sealed record BrowserRuntime(string State, DateTimeOffset? Since, bool Converged, BrowserRuntimeBuild Build, BrowserRuntimeSlot[] Slots, BrowserRuntimeWedge? LastWedge, BrowserRuntimeProbe? Probe);
 public sealed record UpdateCandidate(string ComponentId, string Id);
 public sealed record UpdateNotificationSeen(string Server, string ComponentId, string Id);
 public sealed record UpdateInventory(string Schema, UpdateNotice Notice, UpdateComponent[] Components, UpdatePlan[] Plans, UpdateOperation? Operation, UpdateOperation? PreviousOperation, UpdateCandidate[]? NotificationCandidates = null, UpdateJob[]? Jobs = null, UpdateProblem[]? Problems = null);
@@ -50,13 +65,13 @@ public sealed class UpdateCenter(BellApi api, SettingsStore store)
         if (value.Schema != "bellteam.updates.v1" || value.Notice is null || value.Notice.State is not ("ready" or "unavailable" or "updating" or "attention") || string.IsNullOrEmpty(value.Notice.Message) || value.Components is null || value.Plans is null || value.Components.Any(item => item is null || string.IsNullOrEmpty(item.Id) || string.IsNullOrEmpty(item.Name) || item.Comparison is null || item.Comparison.State is not ("up_to_date" or "update_available" or "unavailable" or "incompatible" or "unknown") || item.Changes is null || item.Capability is null || item.Availability is null)) throw new BellApiException(CoreStrings.UpdateCenter_InventoryAsync_1);
         return value;
     }
-    public async Task<UpdatePlan> PlanAsync(string? componentId, CancellationToken token = default)
+    public async Task<UpdatePlan> PlanAsync(string? componentId, string? action = null, CancellationToken token = default)
     {
-        object request = componentId is null ? new { scope = "all" } : new { scope = "component", componentId };
+        object request = componentId is null ? new { scope = "all" } : action is null ? new { scope = "component", componentId } : new { scope = "component", componentId, action };
         var response = await api.PostAsync<JsonElement>("/api/updates/plans", request, token);
         if (!response.TryGetProperty("plan", out var json)) throw new BellApiException(CoreStrings.UpdateCenter_PlanAsync_1);
         var plan = DecodePlan(json);
-        if (plan.Scope != (componentId is null ? "all" : "component") || plan.ComponentId != componentId || plan.Action is not (null or "update") || plan.Scope == "component" && (plan.Targets.Length != 1 || plan.Targets[0].ComponentId != componentId)) throw new BellApiException(CoreStrings.UpdateCenter_PlanAsync_2);
+        if (plan.Scope != (componentId is null ? "all" : "component") || plan.ComponentId != componentId || (action is null ? plan.Action is not (null or "update") : plan.Action != action) || plan.Scope == "component" && (plan.Targets.Length != 1 || plan.Targets[0].ComponentId != componentId)) throw new BellApiException(CoreStrings.UpdateCenter_PlanAsync_2);
         if (Requests.Any(item => item.PlanId == plan.PlanId && (item.Result is null && item.Rejection is null || item.Result?.Admission == "unknown" || item.Result?.Phase == "unknown"))) throw new BellApiException(CoreStrings.UpdateCenter_PlanAsync_3);
         return plan;
     }

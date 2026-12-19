@@ -21,7 +21,13 @@ public static class UpdateScreen
         => requests.Where(item => item.Result is not null && !Settled(item.Result)).LastOrDefault()?.Result ?? inventory?.Operation;
     public static bool HasUnreadRequest(UpdateRequest[] requests) => requests.Any(item => item.Rejection is null && item.Result is null);
 
-    public static UpdateComponent[] Candidates(UpdateInventory? inventory) => inventory?.Components.Where(item => item.Comparison.State == "update_available" && item.Capability.Supported).ToArray() ?? [];
+    public const string BrowserRuntimeId = "browser-runtime";
+    // browser-runtime is restarted, never updated: it takes no part in the update verdict, candidates or change list.
+    public static UpdateComponent[] Updatable(UpdateInventory? inventory) => inventory?.Components.Where(item => item.Id != BrowserRuntimeId).ToArray() ?? [];
+    // The restart button shows only while the server says so (status.actionRequired and action restart), never from the comparison.
+    public static UpdateComponent? Restartable(UpdateInventory? inventory) => inventory?.Components.FirstOrDefault(item => item.Id == BrowserRuntimeId && item.Part is { ActionRequired: true, Action: "restart" });
+
+    public static UpdateComponent[] Candidates(UpdateInventory? inventory) => Updatable(inventory).Where(item => item.Comparison.State == "update_available" && item.Capability.Supported).ToArray();
 
     // A verified-or-absent publication check. A check that the server reports as failed or unconfirmed is not "latest".
     private static bool Unverified(UpdateComponent item) => item.Publication.ValueKind == System.Text.Json.JsonValueKind.Object && !(item.Publication.TryGetProperty("check", out var check) && check.ValueKind == System.Text.Json.JsonValueKind.Object && check.TryGetProperty("status", out var status) && status.GetString() == "verified");
@@ -34,13 +40,13 @@ public static class UpdateScreen
         if (current is { Phase: "failed" } or { Execution: "failed" } or { Verification: "failed" }) return UpdateKind.Failed;
         if (Candidates(inventory).Length > 0) return UpdateKind.Available;
         if (current is not null && Completed(current)) return UpdateKind.Completed;
-        if (inventory.Components.Length > 0 && inventory.Components.All(item => item.Comparison.State == "up_to_date" && !Unverified(item))) return UpdateKind.UpToDate;
+        if (Updatable(inventory) is { Length: > 0 } parts && parts.All(item => item.Comparison.State == "up_to_date" && !Unverified(item))) return UpdateKind.UpToDate;
         // Mac Status.waiting: everything else is current and these parts have no version for this body yet.
-        if (Waiting(inventory).Length > 0 && inventory.Components.All(item => item.Comparison.State == "incompatible" || item.Comparison.State == "up_to_date" && !Unverified(item))) return UpdateKind.Waiting;
+        if (Waiting(inventory).Length > 0 && Updatable(inventory).All(item => item.Comparison.State == "incompatible" || item.Comparison.State == "up_to_date" && !Unverified(item))) return UpdateKind.Waiting;
         return UpdateKind.Unknown;
     }
 
-    public static UpdateComponent[] Waiting(UpdateInventory? inventory) => inventory?.Components.Where(item => item.Comparison.State == "incompatible").ToArray() ?? [];
+    public static UpdateComponent[] Waiting(UpdateInventory? inventory) => Updatable(inventory).Where(item => item.Comparison.State == "incompatible").ToArray();
 
     public static string PhaseText(string phase) => phase switch
     {
@@ -95,7 +101,7 @@ public static class UpdateScreen
     public static string? LastUpdated(UpdateComponent component) => component.Part?.LatestJob is { Outcome: "succeeded" } job && Moment(job.At) is { } at ? CoreStrings.UpdateScreen_LastUpdated_1(at) : null;
 
     public static string[] Changes(UpdateInventory? inventory)
-        => (inventory?.Components ?? []).Where(item => item.Comparison.State == "update_available").SelectMany(item => item.Changes).Distinct().ToArray();
+        => Updatable(inventory).Where(item => item.Comparison.State == "update_available").SelectMany(item => item.Changes).Distinct().ToArray();
 
     public static UpdateJob[] Jobs(UpdateInventory? inventory, UpdateOperation? current)
         => (current?.Jobs ?? []).Concat(inventory?.Operation?.Jobs ?? []).Concat(inventory?.Jobs ?? []).DistinctBy(job => job.Kind + ":" + job.JobId).ToArray();
@@ -103,6 +109,7 @@ public static class UpdateScreen
     // Known plans use plain wording. An unknown action or scope is shown as the server sent it.
     public static (string Title, string Button, string? ServerPlan) PlanWording(UpdatePlan plan)
     {
+        if (plan.Action == "restart" && plan.Scope == "component") return (CoreStrings.UpdateScreen_PlanWording_7, CoreStrings.UpdateScreen_PlanWording_8, null);
         if (plan.Action is null or "update" or "rollback" && plan.Scope is "all" or "component") return plan.Action == "rollback" ? (CoreStrings.UpdateScreen_PlanWording_1, CoreStrings.UpdateScreen_PlanWording_2, null) : (CoreStrings.UpdateScreen_PlanWording_3, CoreStrings.UpdateScreen_PlanWording_4, null);
         var targets = plan.Targets.Select(target => $"{target.ComponentId}: {Label(target.Current)} → {Label(target.Published)}");
         return (CoreStrings.UpdateScreen_PlanWording_5, CoreStrings.UpdateScreen_PlanWording_6, string.Join("\n", new[] { $"action: {plan.Action ?? CoreStrings.OnePassword_ConnectionLine_2} / scope: {plan.Scope}", $"containerRestart: {plan.Impact.ContainerRestart}" }.Concat(targets)));
