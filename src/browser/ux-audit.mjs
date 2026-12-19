@@ -30,15 +30,21 @@ export function pageAudit() {
   const over = (top, bottom) => ({ r: top.r * top.a + bottom.r * (1 - top.a), g: top.g * top.a + bottom.g * (1 - top.a), b: top.b * top.a + bottom.b * (1 - top.a), a: 1 })
   const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b) }
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
-  const backdrop = el => { // layers from the element up to the first opaque one, composited over white; an image on the way makes it unknowable
+  // Backdrops an element can sit on: layers from the element up to the first opaque colour, composited over white. A gradient contributes each of its colour stops as an alternative (the text is judged against the worst one); a url() image, or a gradient with no readable stop, makes it unknowable (null).
+  const backdrops = el => {
     const layers = []
     for (let e = el; e; e = e.parentElement) {
       const s = getComputedStyle(e)
-      if (s.backgroundImage && s.backgroundImage !== 'none') return null
+      const img = s.backgroundImage
+      if (img && img !== 'none') {
+        const stops = /gradient\(/.test(img) && !/url\(/.test(img) ? (img.match(/rgba?\([^)]*\)/g) || []).map(parse).filter(Boolean) : []
+        if (!stops.length) return null
+        layers.push(stops)
+      }
       const c = parse(s.backgroundColor)
-      if (c && c.a > 0) { layers.push(c); if (c.a === 1) break }
+      if (c && c.a > 0) { layers.push([c]); if (c.a === 1) break }
     }
-    return layers.reduceRight((under, c) => over(c, under), { r: 255, g: 255, b: 255, a: 1 })
+    return layers.reduceRight((unders, alts) => { const out = []; for (const u of unders) for (const a of alts) { const k = over(a, u); if (!out.some(o => Math.abs(o.r - k.r) + Math.abs(o.g - k.g) + Math.abs(o.b - k.b) < 1)) out.push(k) } return out.slice(0, 64) }, [{ r: 255, g: 255, b: 255, a: 1 }])
   }
 
   const overflow = { overflowX: rootEl.scrollWidth > innerWidth + 1, scrollWidth: rootEl.scrollWidth, innerWidth, offenders: [] }
@@ -56,11 +62,11 @@ export function pageAudit() {
     const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
     if (!own || !visible(e)) continue
     const s = getComputedStyle(e)
-    const fg = parse(s.color), bg = backdrop(e)
-    if (!fg || !bg) { contrast.unknown++; continue }
+    const fg = parse(s.color), bgs = backdrops(e)
+    if (!fg || !bgs) { contrast.unknown++; continue }
     const size = parseFloat(s.fontSize), large = size >= 24 || (size >= 18.66 && Number(s.fontWeight) >= 700)
     const need = large ? 3 : 4.5
-    const got = ratio(over({ ...fg, a: fg.a * (Number(s.opacity) || 1) }, bg), bg)
+    const got = Math.min(...bgs.map(bg => ratio(over({ ...fg, a: fg.a * (Number(s.opacity) || 1) }, bg), bg)))
     contrast.checked++
     if (got < need) { contrast.failures++; contrast.worst.push({ el: label(e), ratio: Math.round(got * 100) / 100, required: need, fontSize: Math.round(size) }) }
   }
@@ -122,6 +128,7 @@ export async function runUxAudit({ cdp, input, guard = () => {}, assertSafe, sle
       const z = v.zoomPercent / 100
       // Browser zoom Z% on a W x H device viewport is a W/Z x H/Z CSS viewport at devicePixelRatio Z. Never mobile: Chromium's mobile mode widens the layout viewport to the content (innerWidth = content width, or 980 without a meta viewport), which hides horizontal overflow.
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: Math.round(v.width / z), height: Math.round(v.height / z), deviceScaleFactor: z, mobile: false })
+      await cdp.send('Emulation.setScrollbarsHidden', { hidden: true }) // the sidecar Chromium draws a classic 15px scrollbar that narrows the layout (390 -> 375) and re-wraps the page; Playwright's baseline has none
       await sleep(300)
       const m = await evaluate(PAGE_AUDIT_EXPR)
       results.push({ viewport: v, ...m })
