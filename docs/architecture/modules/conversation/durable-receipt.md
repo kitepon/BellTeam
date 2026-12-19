@@ -85,6 +85,8 @@ flowchart LR
 | Self-exit | Any queue change of the Bot, or the 60 s timer (`requestDrain`), clears it: the message is asked again when the dialog may be gone. A dialog that stays open keeps the receipt queued (visible as waiting), one `pty_send` refusal per minute, no relaunch. |
 | Not done | The dialog is never answered or closed by BellTeam; Owner/Bot answer it on the seat's screen (screen input). |
 
+Room posts (2026-12-20): the Owner's room post reaches this same receipt per recipient (parent `enqueueUserTurn` after the child `room.route`), so a busy seat (`SEAT_TURN_RUNNING`) or login wait leaves it `queued` like a direct post. Before this the room path used the child `userTurn` with no receipt and `failed` stayed. See [delivery.md](delivery.md#ownerの部屋投稿は親の耐久受領へ通すbot_awaiting_user2026-12-20).
+
 Guard kept: "unknown is never replayed" protects against duplicate input. The proof is the remote case's self-exit; a terminal that never becomes available leaves the receipt queued (visible as waiting, with execution's `seatLaunch` notice saying why).
 
 既子 direct append → direct.log.append（既registered effect/lease）→ 同親append → 保存ACK → 子の既emit一回。子はdirect JSONLへ書かない。親の既direct log writer一個をMollyが組み立てgetServices.directReceiptsへ供給する。新口未接続はCONVERSATION_EFFECT_UNAVAILABLEで拒否しローカル第二writerへ退避しない。
