@@ -1358,3 +1358,25 @@ test('gw52: busy with no reply node yet keeps resetting the limit past replyTime
   const page = awaitPage([...Array(60).fill(busy), { count: 1, text: 'late answer', busy: false, href: 'h' }], { replyTimeoutMs: 40, pollMs: 2 })
   await page.send('x'); assert.equal(await page.awaitReply(), 'late answer')
 })
+
+test('gw62: a stuck thread (reply timeout / thread still busy) is abandoned: Stop is pressed, the saved chat is dropped, and the next turn starts a blank chat with the preamble (gw62-stuck-thread-exit)', async () => {
+  for (const message of ['GEMINI_WEB_SELECTOR_BROKEN: reply timeout {"count":1,"busy":true}', 'GEMINI_WEB_SELECTOR_BROKEN: thread still busy after 600000ms, nothing sent']) {
+    const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+    const store = createSessionStore(() => dir, () => localRun)
+    await store.save('b', { chatUrl: 'https://gemini.google.com/app/stuck', chars: 9, turns: 4 })
+    const page = { ...fakePage([]), awaitReply: async () => { throw Object.assign(new Error(message), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) } }
+    const driver = createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }) })
+    await assert.rejects(driver.run({ botId: 'b', text: 'x' }), /SELECTOR_BROKEN/u)
+    assert.equal(page.stopped, true, 'Stop is pressed on the stuck thread')
+    assert.equal((await store.load('b')).chatUrl, null, 'the stuck chat is not reopened')
+    const next = fakePage(['ok'])
+    await createDriver({ acquire: async () => next, store, hubFor: async () => ({ hub: createToolHub([]) }) }).run({ botId: 'b', text: 'again', launchContext: 'CTX' })
+    assert.match(next.sent[0].text, /CTX/u, 'a blank chat carries the start context')
+  }
+  // other selector failures keep the saved chat
+  const dir = await mkdtemp(join(tmpdir(), 'gw-')); const store = createSessionStore(() => dir, () => localRun)
+  await store.save('c', { chatUrl: 'https://gemini.google.com/app/keep', chars: 1, turns: 1 })
+  const page = { ...fakePage([]), awaitReply: async () => { throw Object.assign(new Error('GEMINI_WEB_SELECTOR_BROKEN: send not submitted'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) } }
+  await assert.rejects(createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }) }).run({ botId: 'c', text: 'x' }), /not submitted/u)
+  assert.equal((await store.load('c')).chatUrl, 'https://gemini.google.com/app/keep')
+})

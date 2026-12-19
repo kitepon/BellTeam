@@ -18,6 +18,7 @@ export const CAP_CONTINUE = 'If your task is not finished, continue it from wher
 const MODELS_DEADLINE_MS = 30_000
 const MODELS_TAB = 'gemini-web-models' // the one reserved tab listModels reads the picker in; never a Bot's chat tab
 const fail = code => Object.assign(new Error(code), { code })
+const STUCK_THREAD = /reply timeout|thread still busy/u
 
 // Parts of at most max chars, cut at a line break when one lies in the second half of the window.
 export function splitMessage(text, max = MAX_PASTE_CHARS) {
@@ -47,8 +48,9 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
     async run({ botId, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {}, onSent = () => {} }) {
       let finish; const stop = { stopped: false, page: null, close: null, abort: new AbortController(), done: new Promise(resolve => { finish = resolve }) } // abort ends a running tool (a bash that never ends) when the turn is stopped
       stops.set(botId, stop)
+      let session = null
       try {
-        const session = await store.load(botId)
+        session = await store.load(botId)
         const { hub, close = async () => {} } = pseudoMcp ? await hubFor(botId, mode, stop.abort.signal) : {}
         stop.close = close
         const page = stop.page = await acquire(botId)
@@ -127,6 +129,10 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
         }
       } catch (e) {
         if (e?.code === 'GEMINI_WEB_STOPPED' && stop.stopped) return { state: 'stopped' }
+        // gw62: a thread that stays busy is abandoned (Stop pressed, saved chat dropped): the next turn starts a blank chat instead of reopening the same stuck one (live 2026-12-19: after a reply timeout every later delivery waited 10 min and failed 'thread still busy').
+        if (e?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && STUCK_THREAD.test(e.message) && session) {
+          try { await stop.page?.stop?.(); await store.save(botId, { ...session, chatUrl: null, chars: 0 }) } catch { /* the original failure is the one to report */ }
+        }
         throw e
       } finally { stop.page?.useSignal?.(null); stops.delete(botId); await stop.close?.(); finish() }
     },

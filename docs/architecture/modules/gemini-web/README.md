@@ -235,6 +235,7 @@ stateDiagram-v2
 | gw-wait-card-stuck | Waiting | カードが 2 回押しても残る／押せるボタンが無い／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（失敗） | gw47-stuck-card |
 | gw-wait-progress | Waiting | 進みがあった（ノード数・本文の長さ・`model-thoughts` の長さの変化） | Waiting | なし（上限の数え始めを今に戻す） | gw49-progress-limit |
 | gw-wait-timeout | Waiting | 返信ノードが 1 つ以上ある状態で、進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（reply timeout・時間切れ） | gw49-frozen-stop-timeout |
+| gw-stuck-exit | Failed | `gw-send-timeout` / `gw-allow-timeout` / `gw-wait-timeout` で終わった turn（thread still busy・reply timeout） | Idle | 停止ボタンを 1 回押し、保存した chat URL を捨てる（`chars` も 0）。次の turn は `gw-newchat` と同じく空のチャットを起動文脈つきで開く。固まったスレッドを開き直して毎回 10 分待つ出口なしを断つ（本番 2026-12-19 08:31 の reply timeout のあと、次の配送は 08:41 まで `thread still busy` で待って失敗した。gw62） | gw62-stuck-thread-exit |
 | gw-wait-busy-nonode | Waiting | 停止ボタンが見えていて、返信ノードがまだ 1 つも無い（長い思考・ツールの実行中） | Waiting | なし（上限の数え始めを今に戻す。終わらせるのは停止の信号か、生成が止まったあとの `noReplyMs`） | gw52-busy-no-node |
 | gw-wait-done | Waiting | 本文が空でなく、生成中でなく、`settleMs` 変わらない | Done | なし（本文を返す） | gw20-wait-done |
 | gw-pick-no-version | Opening | ピッカーの項目名に版番号が無い（本番 2026-12-19: `説明\nCarbon`・Auto は題が先）／席の設定が `4-carbon` | Opening | 名前は「最後の行が大文字始まりの 1 語」の項目だけをモデルとして読む（id は `carbon`）。席の id は先頭の `数字-` を外して比べるので `4-carbon` は Carbon に当たる。Task の切り替えが無いページは何もしない（gw60） | gw60-no-version |
