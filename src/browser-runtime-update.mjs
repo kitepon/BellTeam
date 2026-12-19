@@ -26,7 +26,6 @@ export function createBrowserRuntimeUpdate({ monitor, client, hold = null, now =
       if (input.action !== 'restart') throw refuse('UPDATE_ACTION_UNSUPPORTED', 409)
       const state = await monitor.snapshot()
       if (!state) throw refuse('UPDATE_COMPONENT_NOT_INSTALLED', 409)
-      if (state.actionRequired !== true) throw refuse('UPDATE_NOT_REQUIRED', 409)
       const planId = randomUUID(), pin = version(state.pin, 'published')
       const plan = { planId, scope: 'component', componentId: COMPONENT, action: 'restart', expiresAt: new Date(now() + PLAN_TTL_MS).toISOString(),
         targets: [{ componentId: COMPONENT, current: version(state.installedDigest, 'container'), published: pin }],
