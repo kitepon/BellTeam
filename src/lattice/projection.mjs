@@ -21,7 +21,7 @@ export function laneResolver(members) {
 // elsewhere(projectId, cardId) -> {chartName, title, producer} | null: the other chart's memo, if the child holds one (core.mjs).
 // A 接続 (Lattice 0.104.0 `connections`: another chart's task, a schedule, a Bot's 優先接続) is never an edge or a wait: it only rides on its card.
 // ready: Map (a Set also works, with no order data) of `plan/task` ids -> {rank, goal} from Lattice's `todo status` `next_ready` (K9), or null when Lattice gave no answer. Whether a task can start is Lattice's fact (a448): this file never works it out from edges.
-export function projectChart({ read, ready = null, members = [], previous = null, elsewhere = () => null }) {
+export function projectChart({ read, ready = null, focusPlanKey = null, members = [], previous = null, elsewhere = () => null }) {
   const state = DISPLAY.includes(read?.state) ? read.state : 'unavailable'
   const raw = state === 'unverified'
   const assigned = laneResolver(members)
@@ -171,7 +171,14 @@ export function projectChart({ read, ready = null, members = [], previous = null
   const all = [...cards.values()], counted = all.filter(card => card.counted), count = state => counted.filter(card => card.state === state).length
   // `closed` (Lattice's open read, a457): the finished tasks of closed trees, which this read does not carry.
   const closedTasks = Number.isInteger(read?.closed?.tasks) && read.closed.tasks >= 0 ? read.closed.tasks : 0
-  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, focus: ready instanceof Map ? ready : new Map(), cards: all, edges, waits, phases, auditPending, externals: [...externals.values()], news,
+  // Oldest goal (README, Oldest-goal focus): Lattice's focus_plan_key names the plan; the branch is that plan's open cards plus every open card leading into them through the edges shown.
+  let oldestGoal = null
+  if (state === 'verified' && typeof focusPlanKey === 'string' && focusPlanKey) {
+    const branch = new Set(all.filter(card => card.plan === focusPlanKey && !finished(card)).map(card => card.id))
+    for (const queue = [...branch]; queue.length;) for (const from of before.get(queue.shift()) ?? []) if (!branch.has(from) && !finished(cards.get(from))) { branch.add(from); queue.push(from) }
+    oldestGoal = { planKey: focusPlanKey, cardIds: [...branch].sort() }
+  }
+  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, oldestGoal, focus: ready instanceof Map ? ready : new Map(), cards: all, edges, waits, phases, auditPending, externals: [...externals.values()], news,
     memberIds: [...new Set([...all.map(card => card.producer), ...waits.map(wait => wait.waiter), ...[...externals.values()].map(item => item.producer),
       ...all.flatMap(card => card.connections.map(entry => entry.agent))].filter(id => id && id !== 'owner'))].sort(),
     counts: { total: counted.length, done: count('done') + count('retired'), working: count('in-progress'), blocked: count('blocked'),

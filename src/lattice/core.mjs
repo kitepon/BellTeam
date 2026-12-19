@@ -113,13 +113,16 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     // A roster change or another chart's new memo version only re-projects the kept read; no CLI.
     if (same) return project(id, memo, memo.read, memo.meta, rosterBad, viewKey)
     if (live && memo.content && now() - memo.readAt < Math.max(READ_GAP_MS, READ_GAP_FACTOR * memo.readMs)) return memo
-    let read, meta, ready
+    let read, meta, ready, focusKey = null
     const began = now(), previousRead = memo.read
     try {
       ;[read, meta] = await Promise.all([lattice(id, ['todo', 'display', 'read', '--json', '--open'], signal), metaOf(id, row)])
       if (signal?.aborted) return memo
       // Open read v2 (Lattice 0.114.0) carries next_ready; a verified read without it is an older Lattice: ask `todo status` as before.
-      ready = readyOf(read, read?.state === 'verified' && !Array.isArray(read.next_ready) ? await lattice(id, ['todo', 'status', '--json'], signal).catch(error => error) : read)
+      const answer = read?.state === 'verified' && !Array.isArray(read.next_ready) ? await lattice(id, ['todo', 'status', '--json'], signal).catch(error => error) : read
+      ready = readyOf(read, answer)
+      // Lattice's own focus_plan_key (oldest open goal), from the same answer as next_ready; never worked out here.
+      focusKey = typeof answer?.focus_plan_key === 'string' ? answer.focus_plan_key : null
     } catch (error) {
       if (signal?.aborted || signal && previousRead !== memo.read) return memo
       memo.dirty = true
@@ -130,7 +133,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       return memo
     }
     if (signal?.aborted || signal && previousRead !== memo.read) return memo
-    Object.assign(memo, { token: current, dirty: false, logged: null, read, meta, ready, readAt: now(), readMs: now() - began })
+    Object.assign(memo, { token: current, dirty: false, logged: null, read, meta, ready, focusKey, readAt: now(), readMs: now() - began })
     return project(id, memo, read, meta, rosterBad, viewKey)
   }
   function project(id, memo, read, meta, rosterBad, viewKey) {
@@ -139,7 +142,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       const other = memos.get(projectId)?.content, card = other?.cards?.find(item => item.id === cardId)
       return other && { chartName: other.name, title: card?.title ?? null, producer: card?.producer ?? null }
     }
-    const projection = projectChart({ read, ready: memo.ready, members: roster, previous: memo.projection, elsewhere })
+    const projection = projectChart({ read, ready: memo.ready, focusPlanKey: memo.focusKey, members: roster, previous: memo.projection, elsewhere })
     const known = new Map(roster.filter(member => !member.deleting).map(member => [member.id, member]))
     Object.assign(memo, { projection, view: viewKey })
     const createdBy = meta.createdBy ?? projection.createdBy
@@ -147,7 +150,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       degraded: rosterBad ? ['members'] : [],
       members: projection.memberIds.filter(botId => known.has(botId)).map(botId => ({ botId, name: known.get(botId).name, color: known.get(botId).color,
         avatarVersion: known.get(botId).avatarVersion })),
-      cards: projection.cards, edges: projection.edges, waits: projection.waits, phases: projection.phases, externals: projection.externals, history: { closed: projection.closedTasks } })
+      cards: projection.cards, edges: projection.edges, waits: projection.waits, phases: projection.phases, externals: projection.externals, history: { closed: projection.closedTasks }, focus: projection.oldestGoal })
     return memo
   }
 
