@@ -149,7 +149,7 @@ flowchart LR
 | 子 `room.route`（新・Ownerのみ。`room.post`と同じ入力） | N102（`RoomMessenger.route`） | 検証・宛先選定（Jev含む）だけ行う → `{room, mode, recipients, routedBy}`。行も送信も作らない | `room.post`と同じコード（`ROOM_NOT_FOUND`等）。全体停止はここで止める |
 | `postResult(route, results)`（`room-messenger.mjs`の公開関数） | N102 | 宛先ごとの受領結果の配列 → `room.post`と同じ形の返却。`id`は最初に保存できた宛先の`<botId>:<delivery_id>` | 全員失敗の時だけ最初の拒否を投げる（従来どおり） |
 | 親 `sendroommessage`（Ownerの経路） | モリー（親の組立） | `route`の後、宛先ごとに既存の`messenger.enqueueUserTurn({target,message,images,replyTo,replyQuote,forward,share,files})`（`capture('user.post')`を含む）→ `postResult`。予定は従来の子`room.post` | 受領保存失敗はその宛先の`failed`。受領は`delivery:'queued'`（`running`を捏造しない） |
-| execution の断り（キロ） | キロ | `BOT_AWAITING_USER`（`not_started`、入力0）を、耐久受領が持つ呼び出しでは`onStatus('failed')`にしない | 受領を持たない呼び出し（`notify`・resume等）の従来の扱いは変えない |
+| execution の断り（キロ） | キロ | `turn`/`notify`/`submit`の新オプション`durableReceipt`（既定false）。trueの時、`BOT_AWAITING_USER`（`not_started`、入力0）は`onStatus`を一度も呼ばず、同じエラーを投げる（`failed`行・通知・起票0。`BOT_RATE_LIMIT_WAIT`と同じ早期脱出）。親の`dispatch()`のoptionsへ`durableReceipt: true`を足すのはモリー | オプション無し（他の`notify`・resume等）は従来どおり一時的な`failed`。席のターン終了の`emitQueue`は変わらない（branch `kilo/i2-awaiting-durable` 564862c2） |
 
 状態×事象（宛先ごとの受領。既存の[親安定の耐久受領](durable-receipt.md#a-seat-awaiting-its-user-a413-bughub-7681-follow-up-trony-2026-11-18)と同じ表）:
 
