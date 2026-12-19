@@ -125,11 +125,16 @@ struct LatticeExternal: Decodable, Equatable {
     var producer: String?
 }
 
-/// README `focus` (2026-12-19): the oldest goal's plan and the open cards on the branch to it. Missing = no mark.
+/// README `focus` (2026-12-19): the oldest goal's plan, its goal cards (open cards with no open successor) and the whole open tree leading into them. Missing = no mark.
 struct LatticeFocus: Decodable, Equatable {
     let planKey: String
+    /// Missing on a Body older than the goal-tree contract: the tree is then drawn without a goal badge.
+    var goalCardIds: [String]?
     let cardIds: [String]
 }
+
+/// How a card sits in the oldest goal's tree: the goal itself (badge 最古ゴール), another card of the tree (最古ゴールの木), or outside it.
+enum LatticeOldest { case none, tree, goal }
 
 struct LatticeChartSnapshot: Decodable, Equatable {
     let epoch: String
@@ -164,8 +169,11 @@ struct LatticeChartSnapshot: Decodable, Equatable {
         return copy
     }
     var edgeList: [LatticeEdge] { edges ?? [] }
-    /// The cards drawn as the oldest goal's branch (orange frame + 最古ゴール).
-    var oldestGoalIDs: Set<String> { Set(focus?.cardIds ?? []) }
+    /// Every card of the oldest goal's tree (orange frame; edges between two of them are orange).
+    var oldestTreeIDs: Set<String> { Set(focus?.cardIds ?? []) }
+    func oldest(_ id: String) -> LatticeOldest {
+        (focus?.goalCardIds ?? []).contains(id) ? .goal : (focus?.cardIds ?? []).contains(id) ? .tree : .none
+    }
     var externalList: [LatticeExternal] { externals ?? [] }
     var phaseList: [LatticePhase] { phases ?? [] }
 }
@@ -568,9 +576,15 @@ enum LatticeText {
 
     static var oldestGoal: String { String(localized: "◆ 最古ゴール") }
 
-    static func cardLabel(_ card: LatticeCard, producer: LatticePerson?, oldest: Bool = false) -> String {
+    static var oldestTree: String { String(localized: "最古ゴールの木") }
+
+    static func cardLabel(_ card: LatticeCard, producer: LatticePerson?, oldest: LatticeOldest = .none) -> String {
         let label = String(localized: "\(card.title)、\(card.status.badge)、つくっている \(latticeName(producer))")
-        return oldest ? String(localized: "最古ゴールの枝、\(label)") : label
+        switch oldest {
+        case .goal: return String(localized: "最古ゴール、\(label)")
+        case .tree: return String(localized: "最古ゴールの木、\(label)")
+        case .none: return label
+        }
     }
 }
 

@@ -226,10 +226,11 @@ test('real Lattice: a predecessor on another chart holds the prompt until it is 
   // f1 on the real Lattice (>= 0.133.0): the open read's next_ready carries the order data, and the message names the task to start first.
   const open = JSON.parse((await cli.run({ id: 'alpha', args: ['todo', 'display', 'read', '--json', '--open'] })).stdout)
   assert.deepEqual([open.next_ready.length, open.next_ready[0].severity_rank, typeof open.next_ready[0].goal_created_at], [1, 2, 'string'])
-  // Oldest-goal focus on the real Lattice: the open read names the plan, and the snapshot carries it with its open branch.
+  // Oldest-goal focus on the real Lattice: the snapshot carries the open read's goal and tree as read (Lattice >= 0.134.0); a Lattice that names only the plan gives no focus.
   assert.equal(open.focus_plan_key, 'p1')
   const real = await core.chart({ projectId: 'alpha' }, effect)
-  assert.deepEqual(real.focus, { planKey: 'p1', cardIds: ['p1/t1'] })
+  assert.deepEqual(real.focus, open.focus_tree_card_ids ? { planKey: 'p1', goalCardIds: open.focus_goal_card_ids, cardIds: open.focus_tree_card_ids } : null)
+  if (open.focus_tree_card_ids) assert.deepEqual([open.focus_goal_card_ids, open.focus_tree_card_ids], [['p1/t1'], ['p1/t1']])
   validateLatticeResult('chart', real)
   assert.ok(sent[0].message.includes('Start this one first (oldest goal first): p1/t1 「p1 one」 (chart alpha)'), sent[0].message)
   sent.length = 0
