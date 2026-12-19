@@ -7,6 +7,7 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { SEL, createForegroundLock, modelOf, chatUrlOf, createDriver as createFrozenDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, createMcpBackend, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
+import { GEMINI_REFUSAL_NOTICE } from '../src/gemini-web/driver.mjs'
 
 // The tool-loop tests below run the old loop on purpose (pseudoMcp: true); the frozen default is tested at the end.
 const createDriver = options => createFrozenDriver({ pseudoMcp: true, connectorMention: '', ...options })
@@ -766,6 +767,22 @@ test('gw54: a round with >= 10 calls gets a same-chat follow-up until a round st
   assert.equal(page.sent.length, 3); assert.match(page.sent[1].text, /continue it from where you stopped/u); assert.match(page.sent[2].text, /continue it from where you stopped/u)
   assert.equal(lines.length, 1); assert.deepEqual(JSON.parse(lines[0].split('turn end ')[1]), { botId: 'b', replyLen: 13, trimmedLen: 13, calls: 0, followUps: 2, consentPresses: 0 })
 })
+test('gw65: a follow-up that worked is delivered together with the held round-1 answer (gw65-held-kept)', async () => {
+  const { driver } = await capDriver(['the real answer', 'closing line'], [11, 5])
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'task' }), { state: 'done', text: 'the real answer\n\nclosing line' })
+})
+test('gw65: Gemini\'s canned refusal with no seat call is delivered as a notice (state done), logged, sent once, never retried (gw65-refusal)', async () => {
+  const { page, driver, lines } = await capDriver(['私は大規模言語モデルとしてまだ学習中です。そのため、そのご質問にはお答えできません。'], [0])
+  const out = await driver.run({ botId: 'b', text: 'task' })
+  assert.deepEqual(out, { state: 'done', text: GEMINI_REFUSAL_NOTICE }); assert.match(out.text, /メンバーの返答ではありません/u)
+  assert.equal(page.sent.length, 1); assert.equal(lines.length, 1); assert.match(JSON.parse(lines[0].split('turn end ')[1]).refused, /学習中/u)
+})
+test('gw65: the same words after seat calls, or inside a long answer, are the member\'s answer (gw65-refusal-not)', async () => {
+  const a = await capDriver(['私は大規模言語モデルとしてまだ学習中です'], [3])
+  assert.equal((await a.driver.run({ botId: 'b', text: 't' })).state, 'done')
+  const b = await capDriver(['x'.repeat(300) + '私は大規模言語モデルとしてまだ学習中です'], [0])
+  assert.equal((await b.driver.run({ botId: 'b', text: 't' })).state, 'done')
+})
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 test('gw57: a tool that runs longer than the keep-alive interval pings the tab meanwhile, and stops pinging after (gw57-keepalive)', async () => {
   const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":1}}</mcp_call>', 'done']); let pings = 0; page.ping = () => { pings++ }
@@ -776,7 +793,7 @@ test('gw57: a tool that runs longer than the keep-alive interval pings the tab m
 })
 test('gw54: below the threshold or without callCount no follow-up is sent; there is no count limit while rounds stay at the threshold (gw54-cap-followup-end)', async () => {
   const a = await capDriver(['plain'], [9]); assert.deepEqual(await a.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: 'plain' }); assert.equal(a.page.sent.length, 1)
-  const b = await capDriver(['1', '2', '3', '4', '5', '6', '7'], [10, 10, 10, 10, 10, 10, 3]); assert.deepEqual(await b.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: '7' }); assert.equal(b.page.sent.length, 7) // 6 follow-ups, past the old limit of 4
+  const b = await capDriver(['1', '2', '3', '4', '5', '6', '7'], [10, 10, 10, 10, 10, 10, 3]); assert.deepEqual(await b.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: '6\n\n7' }); assert.equal(b.page.sent.length, 7) // 6 follow-ups, past the old limit of 4
   const page = fakePage(['x']); const { store } = await mk(page); assert.deepEqual(await createFrozenDriver({ acquire: async () => page, store, hubFor: async () => ({}) }).run({ botId: 'b', text: 't' }), { state: 'done', text: 'x' }); assert.equal(page.sent.length, 1)
 })
 test('gw48: send enters a generating thread: nothing is pasted while Stop is visible, the paste follows once it is idle (gw48-send-busy-entry)', async () => {

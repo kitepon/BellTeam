@@ -11,6 +11,11 @@ export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
 // Gemini Web ends a turn after a cap of tool calls (measured 2026-12-18: 11 on 4-neon, 22 on 4-carbon) and the page shows nothing; only the seat's call count can hint at it.
 // shortcut: the threshold is the smallest measured cap, and the count is a lower bound (aggregator calls that bypass seat-mcp and Google search are not counted); re-measure per model and replace.
 export const CAP_SUSPECT_CALLS = 10
+// gw65: Gemini Web's own canned refusal (live 2026-12-20 01:03:54 JST, turn 93240cb3: 5.9 s, 0 seat calls, the reply was this refusal) is Google's text, not the member's answer.
+// shortcut: one measured refusal text, matched on its stable clause and only for a short reply that made no seat call; add the other wordings when they are seen live.
+export const GEMINI_REFUSAL_NOTICE = '（Geminiがこの依頼への返答を断りました。Googleの定型の断り文で、メンバーの返答ではありません。言い方を変えて送り直してください。）'
+export const GEMINI_REFUSAL = /大規模言語モデルとして.{0,12}学習中/u
+export const GEMINI_REFUSAL_MAX_CHARS = 200
 export const KEEPALIVE_MS = 60_000 // the browser slot of a seat is stopped after 10 min without a CDP call: a long tool run pings the tab (gw57)
 // Runs fn while pinging the tab every ms, so a tool that runs for minutes does not let the slot stop under the turn.
 const withPing = async (page, ms, fn) => { const t = setInterval(() => page.ping?.(), ms); try { return await fn() } finally { clearInterval(t) } }
@@ -67,7 +72,7 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
         const preamble = async () => pseudoMcp ? buildPreamble({ launchContext, catalog: hub.catalog(), summary: await summary(botId) }) : [launchContext, await summary(botId)].filter(Boolean).join('\n\n')
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
         let sendImages = images
-        let repaired = false, sent = false, followUps = 0, held = null
+        let repaired = false, sent = false, followUps = 0, held = null, refused = false
         const allowedBefore = page.consentPresses?.() ?? 0
         for (;;) {
           if (stop.stopped) return { state: 'stopped' }
@@ -97,10 +102,12 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
             const used = callCount ? callCount(botId) - callsBefore : 0
             // A turn that used >= CAP_SUSPECT_CALLS calls may have been cut by Gemini's per-turn cap: continue in the same chat until a round stays below it (no count limit: stopping while work may be unfinished is a give-up guard) (README gw-wait-capped).
             if (!pseudoMcp && callCount && !stop.stopped && used >= CAP_SUSPECT_CALLS) { followUps++; held = reply; prompt = CAP_CONTINUE; sendImages = []; continue }
-            if (held !== null && used === 0) reply = held // the follow-up only answered 'finished': the delivered text is the last substantive reply
-            log('[gemini-web] turn end', JSON.stringify({ botId, replyLen: reply.length, trimmedLen: reply.trim().length, calls: used, followUps, consentPresses: (page.consentPresses?.() ?? 0) - allowedBefore }))
+            // The round-1 answer is the member's real reply: a follow-up that only said 'finished' (no calls) adds nothing, one that worked (gw65) is delivered after it.
+            if (held !== null) reply = used === 0 ? held : `${held}\n\n${reply}`
+            else if (!pseudoMcp && used === 0 && reply.trim().length <= GEMINI_REFUSAL_MAX_CHARS && GEMINI_REFUSAL.test(reply)) refused = true
+            log('[gemini-web] turn end', JSON.stringify({ botId, replyLen: reply.length, trimmedLen: reply.trim().length, calls: used, followUps, consentPresses: (page.consentPresses?.() ?? 0) - allowedBefore, ...(refused && { refused: reply.trim() }) }))
             await store.save(botId, { ...session, chatUrl: page.url?.() ?? url })
-            return { state: 'done', text: reply }
+            return { state: 'done', text: refused ? GEMINI_REFUSAL_NOTICE : reply } // the delivery succeeded and the turn ran: a notice, not a failed row; the refusal stays in the turn-end log
           }
           // supervised without an approval function: nothing of this reply runs (reads are fine, a change is not).
           if (runtimeMode === 'supervised' && !approve && calls.some(({ tool }) => hub.isMutating?.(tool))) throw fail('GEMINI_WEB_APPROVAL_UNAVAILABLE')
