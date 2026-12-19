@@ -76,7 +76,7 @@ updatesSchema.properties.components.items.properties.status = object({ line: tex
     outcome: enumeration(['running', 'succeeded', 'failed']), at: date, reason: nullable(object({ code: text, message: text })) })) })
 // Optional; present only on the browser-runtime row (docs/architecture/modules/runtime/browser-runtime-update.md). The row itself is absent when the install has no sidecar.
 updatesSchema.properties.components.items.properties.browserRuntime = nullable(object({
-  state: enumeration(['unknown', 'ready', 'degraded', 'unreachable', 'recovering', 'updating']), since: nullable(date), converged: { type: 'boolean' },
+  state: enumeration(['unknown', 'ready', 'degraded', 'unreachable', 'recovering', 'updating']), since: nullable(date), converged: { type: 'boolean' }, actionRequired: { type: 'boolean' },
   build: object({ version: text, chromium: nullable(text) }),
   slots: list(object({ slot: text, state: enumeration(['starting', 'ready', 'wedged', 'releasing', 'stuck']), clients: { type: 'integer', minimum: 0 } })),
   lastWedge: nullable(object({ slot: text, at: date, reason: text })), probe: nullable(object({ at: date, ok: { type: 'boolean' } })) }))
