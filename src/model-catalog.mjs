@@ -1,6 +1,7 @@
 // ハーネス固有の取得・モデルID・エフォートの変換はAitermが所有する。
 // BellTeamは編集時と設定変更時に実行環境の一覧を取得し、永続化・再試行はしない。
 import { AitermClient } from './aiterm-client.mjs'
+import { mcpDisconnectContext } from './mcp-request-context.mjs'
 import { harnessCliWait, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
 
 const HARNESSES = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', antigravity: 'antigravity-cli' }
@@ -17,10 +18,11 @@ export class LiveModelCatalog {
   // harnessCli: usage's window or a function returning it (a451, cli-not-installed.md N6); null reads every CLI as installed.
   // harnesses: members' harness list (array or function returning it), the only holder of the developer gate (gemini-web README section 6); null = no gemini-web.
   // geminiWeb: the geminiWebSeat port or a function returning it (gemini-web-seat.md "Models and settings"); the parent attaches it where it builds the seat.
-  constructor({ client = () => new AitermClient(), cwd = process.env.BELLTEAM_ROOT ?? process.cwd(), harnessCli = null, harnesses = null, geminiWeb = null } = {}) {
+  constructor({ client = () => new AitermClient(), cwd = process.env.BELLTEAM_ROOT ?? process.cwd(), harnessCli = null, harnesses = null, geminiWeb = null, log = line => process.stdout.write(`${line}\n`) } = {}) {
     this.harnesses = harnesses
     this.geminiWeb = geminiWeb
     this.client = client
+    this.log = log
     this.harnessCli = harnessCli
     this.cwd = cwd
   }
@@ -58,6 +60,8 @@ export class LiveModelCatalog {
     if (wait) throw new ModelCatalogError(HARNESS_NOT_INSTALLED, harness, wait.notice ?? '確かめています')
     // CLIの一覧取得で会話・配送用のMCP接続を待たせないよう、短命の接続を使う。
     const client = this.client()
+    const started = Date.now()
+    let failure
     try {
       // boundary-details.md (a04): Claudeの一覧は席と同じ枠ログインで取る。渡すのは枠名だけ。
       // shortcut: 有効枠でなく常に1st。両枠が同じ一覧を返す間だけ有効。枠で一覧が分かれたらHarnessAccounts.effectiveSlotを接続する。
@@ -76,11 +80,16 @@ export class LiveModelCatalog {
         harnessVersion: value.harness_version, defaultModel: value.default_model,
         fastUnavailable: value.fast_unavailable ?? null }
     } catch (error) {
+      failure = error
       if (error instanceof ModelCatalogError) throw error
       const code = error instanceof SyntaxError ? 'MODEL_CATALOG_INVALID'
         : error.message.includes('MODEL_CATALOG_INVALID') ? 'MODEL_CATALOG_INVALID' : 'MODEL_CATALOG_UNAVAILABLE'
       throw new ModelCatalogError(code, harness, error.message)
     } finally {
+      // One line per read in the kept Body journal, so a slow /api/models names the harness (bug 8c6fded6, 2026-12-19: 125 s, no log named it).
+      // The Aiterm child's stderr is inherited by the Body's own stderr.
+      const ended = Date.now(), exit = mcpDisconnectContext(failure)
+      this.log(`model-catalog harness=${harness} start=${new Date(started).toISOString()} end=${new Date(ended).toISOString()} ms=${ended - started} outcome=${failure ? `error code=${failure.code ?? 'UNKNOWN'} message=${JSON.stringify(String(failure.message).slice(0, 200))}${exit ? ` exit_code=${exit.exit_code} signal=${exit.signal} initiator=${exit.initiator}` : ''}` : 'ok'}`)
       await client.close()
     }
   }
