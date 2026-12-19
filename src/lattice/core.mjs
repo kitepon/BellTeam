@@ -71,10 +71,12 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   }
   const tokensOf = rows => Object.assign(new Map([...rows].map(([id, row]) => [id, row.source ?? null])), { complete: true })
   // Lattice's own answer to which tasks can start (K9 `next_ready`, a448; of the open read, or of `todo status` for an older Lattice). Only a verified store has one: for any other state no card is ready; a verified chart whose status read failed is a failed read.
+  // Oldest goal first (README L13, Lattice >= 0.133.0): each entry also carries Lattice's severity_rank and goal_created_at; a Map id -> order data, absent fields rank 2 / no date.
   const readyOf = (read, status) => {
     if (read?.state !== 'verified') return null
     if (!Array.isArray(status?.next_ready)) throw status instanceof Error ? status : Object.assign(new Error('read'), { code: 'LATTICE_CLI_BAD_JSON' })
-    return new Set(status.next_ready.map(task => `${task?.plan_key}/${task?.task_id}`))
+    return new Map(status.next_ready.map(task => [`${task?.plan_key}/${task?.task_id}`, { rank: Number.isInteger(task?.severity_rank) ? task.severity_rank : 2,
+      goal: typeof task?.goal_created_at === 'string' && !Number.isNaN(Date.parse(task.goal_created_at)) ? task.goal_created_at : null }]))
   }
   // A chart's name and creator are Lattice's (K1/K4); a caller that already listed passes its row.
   const metaOf = async (id, row) => {
@@ -314,7 +316,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       if (!ids.length && !waits.length) return empty
       const memos = await syncAll(ids, effect, rows, tokensOf(rows))
       const charts = ids.map((projectId, i) => ({ projectId, name: memos[i].content.name, createdBy: memos[i].content.createdBy, cards: memos[i].content.cards,
-        auditPending: memos[i].projection?.auditPending ?? [],
+        auditPending: memos[i].projection?.auditPending ?? [], focus: memos[i].projection?.focus ?? new Map(),
         news: memos[i].projection?.news ?? [], verified: memos[i].content.state === 'verified' && !memos[i].content.degraded?.length }))
       const laneOf = laneResolver(roster), live = roster.filter(member => !member.deleting)
       // Just before a send: the chart is read again (K2 token, a CLI read only if it moved). A card or audit_pending phase no longer open, or on a chart whose read failed (its memo is then the last good read), is not prompted.
@@ -337,7 +339,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
             return current ? [{ ...entry, auditPhase: current }] : []
           }
           const current = content.degraded?.length ? null : content.cards.find(item => item.id === entry.card.id && (item.state === 'in-progress' || item.state === 'ready'))
-          return current ? [{ ...entry, card: current }] : []
+          return current ? [{ ...entry, card: current, focus: memo.projection?.focus?.get(current.id) ?? entry.focus }] : []
         }))
       }
       const out = await nudgeSweep(charts, { waits, laneOf, log, effect, warned, promptedAt, again, fresh, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })

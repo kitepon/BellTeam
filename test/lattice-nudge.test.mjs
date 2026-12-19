@@ -42,10 +42,12 @@ test('nudge: in-progress and startable cards, ONE prompt per lane Bot that is no
   assert.ok(text.startsWith('Lattice: you are not running') && text.includes('Start at least one now.'))
   assert.ok(text.includes('your chart setup is wrong') && text.includes('do not just reply "waiting"') && text.includes('`todo retract`'), 'the head names the chart fault and the retract fix')
   assert.ok(text.includes('common rules SECTION waiting') && !text.includes('lattice todo predecessor add'), 'the head points to the common rules instead of repeating the CLI how-to (Tronie 2026-11-28)')
-  assert.ok(text.split('\nChart ')[0].trimEnd().split('\n').length === 2, 'the head is two lines')
+  assert.ok(text.split('\nChart ')[0].trimEnd().split('\n').length === 3, 'the head is two lines and the line naming the first task to start')
   assert.ok(!text.includes('such as apple') && !text.includes('done yourself'))
-  assert.ok(text.endsWith('\nChart alpha (bellteam MCP tool lattice, project alpha; never shell lattice):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`\n- p1/t2 「T2」: in progress'
-    + '\nChart beta (bellteam MCP tool lattice, project beta; never shell lattice):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`'))
+  // Startable tasks across the charts in focus order (equal keys keep chart order), the in-progress ones after them.
+  assert.ok(text.endsWith('\nChart alpha (bellteam MCP tool lattice, project alpha; never shell lattice):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`'
+    + '\nChart beta (bellteam MCP tool lattice, project beta; never shell lattice):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`'
+    + '\nChart alpha (bellteam MCP tool lattice, project alpha; never shell lattice):\n- p1/t2 「T2」: in progress'))
   assert.ok(!text.includes('t5') && !text.includes('t6') && !text.includes('t7') && !text.includes('t8'), 'stopped, waiting on prerequisites and finished cards are not prompted')
   assert.deepEqual(out, { charts: 3, prompted: 2, skipped: 1, failed: 0 })
 })
@@ -134,7 +136,7 @@ test('nudge: a task list over 4000 chars is ONE send per Bot, bounded, the rest 
   assert.deepEqual([out.prompted, out.failed], [1, 0])
   const text = sends[0].message
   assert.ok(text.length <= 4000)
-  const shown = text.split('「').length - 1
+  const shown = text.split('「').length - 2 // the line naming the first task to start shows one title too
   assert.ok(shown > 0 && shown < 40)
   assert.ok(text.endsWith(`... and ${40 - shown} more of your tasks are in progress or can start: see \`lattice status\` on each chart.`))
   const mixed = nudgeMessage([...cards.map(card => ({ projectId: 'a', card })), { projectId: 'b', card: cards[0], reassign: true }])
@@ -221,6 +223,10 @@ test('real Lattice: a predecessor on another chart holds the prompt until it is 
   assert.equal((await run('bot-b', 'beta', ['plan', 'create', '--json'], plan('p1', 'bot-b'))).exitCode, 0)
   assert.equal((await core.nudge({ projectIds: ['alpha', 'deleted-chart'] }, effect)).charts, 1)
   assert.deepEqual(sent.map(item => item.target), ['bot-a'], 'beta is ready but OFF; a deleted chart is ignored')
+  // f1 on the real Lattice (>= 0.133.0): the open read's next_ready carries the order data, and the message names the task to start first.
+  const open = JSON.parse((await cli.run({ id: 'alpha', args: ['todo', 'display', 'read', '--json', '--open'] })).stdout)
+  assert.deepEqual([open.next_ready.length, open.next_ready[0].severity_rank, typeof open.next_ready[0].goal_created_at], [1, 2, 'string'])
+  assert.ok(sent[0].message.includes('Start this one first (oldest goal first): p1/t1 「p1 one」 (chart alpha)'), sent[0].message)
   sent.length = 0
   await run('bot-a', 'alpha', ['todo', 'start', '--plan', 'p1', '--task', 't1'])
   const connect = await run('bot-b', 'beta', ['todo', 'dependency', 'connect', '--from-project', 'alpha', '--from-plan', 'p1', '--from-task', 't1', '--to-plan', 'p1', '--to-task', 't1', '--reason', 'waits on alpha'])
@@ -499,4 +505,52 @@ test('news: a schedule its own Bot removed advances the record silently; another
   self.fail = true
   await go([item('s3', 'gone', 'schedule_removed')])
   assert.equal(sent.length, 2, 'a failed list read is not self: told')
+})
+
+test('nudge oldest goal first (f1): startable tasks of every chart are sorted by (severity_rank, goal_created_at, plan, task) before the in-progress ones, and the first is named as the task to start', async () => {
+  const f = (rank, goal) => ({ rank, goal })
+  const x = rig({
+    charts: [
+      { projectId: 'alpha', cards: [card('t1', 'ready', 'bot-a'), card('t2', 'ready', 'bot-a'), card('t3', 'in-progress', 'bot-a')],
+        focus: new Map([['p1/t1', f(2, '2026-12-10T00:00:00Z')], ['p1/t2', f(2, '2026-12-01T00:00:00Z')]]) },
+      { projectId: 'beta', cards: [card('t1', 'ready', 'bot-a'), card('t4', 'ready', 'bot-a'), card('t5', 'ready', 'bot-a')],
+        focus: new Map([['p1/t1', f(1, '2026-12-18T00:00:00Z')], ['p1/t4', f(2, null)], ['p1/t5', f(2, '2026-12-01T00:00:00Z')]]) },
+    ],
+    turns: { 'bot-a': 'idle' },
+  })
+  await x.go()
+  const text = x.sent[0].message
+  const order = [...text.matchAll(/^- p1\/(t\d) 「[^」]*」: (in progress|can start)/gm)].map(match => match[1] + ':' + (match[2] === 'can start' ? 'ready' : 'working'))
+  // [FATAL]/[HIGH] bugs first (beta/t1), then the oldest goal (t2 and t5 share a date: task id), then newer, undated last; in-progress tasks follow.
+  assert.deepEqual(order, ['t1:ready', 't2:ready', 't5:ready', 't1:ready', 't4:ready', 't3:working'])
+  assert.ok(text.includes('Start this one first (oldest goal first): p1/t1 「T1」 (chart beta) -> `lattice todo start --plan p1 --task t1`'), text)
+  assert.ok(text.indexOf('Start this one first') < text.indexOf('Chart alpha'))
+  // A web seat gets plain words, never a command; a Bot with only in-progress tasks gets no "start" line; a read without order data ranks 2 and undated (plan, task).
+  assert.match(nudgeMessage([{ projectId: 'beta', card: card('t1', 'ready', 'bot-a'), focus: f(1, null) }], true), /Start this one first \(oldest goal first\): p1\/t1 「T1」 \(chart beta\) -> start it now/)
+  assert.equal(nudgeMessage([{ projectId: 'a', card: card('t2', 'in-progress', 'bot-a') }]).includes('Start this one first'), false)
+  assert.match(nudgeMessage([{ projectId: 'a', card: card('t9', 'ready', 'bot-a') }, { projectId: 'a', card: card('t2', 'ready', 'bot-a') }]), /first \(oldest goal first\): p1\/t2 /)
+})
+
+test('core.nudge f1: the order data of Lattice open read next_ready reaches the message; an older Lattice read without it still sends', async () => {
+  const plan = (key, tasks) => ({ plan: { plan_key: key, tasks: tasks.map(id => ({ task_id: id, title: id.toUpperCase(), lane: 'bot-a' })), hard_dependencies: [], joins: [] },
+    tasks: tasks.map(id => ({ task_id: id, status: 'pending' })), coordination: { mode: 'conversation', declared_by: { agent: 'bot-a' } }, activity: { first: { at: '2026-12-03T00:00:00Z', agent: 'bot-a' }, last_at: null, tasks: [] } })
+  const run = async nextReady => {
+    const sent = []
+    const read = { state: 'verified', next_ready: nextReady, store: { members: [plan('pnew', ['a']), plan('pold', ['b'])] } }
+    const cli = { list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok' }], sources: async ids => new Map(ids.map(id => [id, 'tok'])),
+      readNewsRecord: async () => ({}), writeNewsRecord: async () => {}, readOwnerRecord: async () => ({}), writeOwnerRecord: async () => {},
+      run: async () => ({ exitCode: 0, stdout: JSON.stringify(read), stderr: '' }) }
+    const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
+    const effect = async (method, params) => method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
+      : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : method === 'schedules.read' ? { schedules: [] } : (sent.push(params), { delivery: 'running' })
+    await core.nudge({ projectIds: ['alpha'] }, effect)
+    return sent[0]?.message
+  }
+  const dated = await run([{ plan_key: 'pnew', task_id: 'a', severity_rank: 2, goal_created_at: '2026-12-18T00:00:00Z' }, { plan_key: 'pold', task_id: 'b', severity_rank: 2, goal_created_at: '2026-11-01T00:00:00Z' }])
+  assert.ok(dated.includes('first (oldest goal first): pold/b '), dated)
+  assert.ok(dated.indexOf('pold/b 「B」: can start') < dated.indexOf('pnew/a 「A」: can start'), dated)
+  const bug = await run([{ plan_key: 'pnew', task_id: 'a', severity_rank: 0, goal_created_at: '2026-12-18T00:00:00Z' }, { plan_key: 'pold', task_id: 'b', severity_rank: 2, goal_created_at: '2026-11-01T00:00:00Z' }])
+  assert.ok(bug.includes('first (oldest goal first): pnew/a '), bug)
+  const older = await run([{ plan_key: 'pnew', task_id: 'a' }, { plan_key: 'pold', task_id: 'b' }])
+  assert.ok(older.includes('first (oldest goal first): pnew/a ') && older.indexOf('pnew/a 「A」: can start') < older.indexOf('pold/b 「B」: can start'), older)
 })

@@ -38,6 +38,13 @@ const newsLine = ({ card, news: { item, stateChanged, contentChanged } }, web) =
     + (card.state === 'ready' ? ` -> it can start now: ${act(web, `todo start --plan ${card.plan} --task ${card.taskId}`, 'start it now')}` : '')
 }
 
+// Oldest goal first (README L13): (severity_rank, goal_created_at with null last, plan, task) ascending; a task without Lattice's order data ranks 2 and undated.
+const focusOf = entry => entry.focus ?? { rank: 2, goal: null }
+const goalTime = entry => { const goal = focusOf(entry).goal; return goal === null ? Infinity : Date.parse(goal) }
+const byFocus = (a, b) => focusOf(a).rank - focusOf(b).rank || (goalTime(a) === goalTime(b) ? 0 : goalTime(a) < goalTime(b) ? -1 : 1)
+  || (a.card.plan === b.card.plan ? 0 : a.card.plan < b.card.plan ? -1 : 1) || (a.card.taskId === b.card.taskId ? 0 : a.card.taskId < b.card.taskId ? -1 : 1)
+const FIRST = 'Start this one first (oldest goal first): '
+
 const line = (card, web) => card.state === 'ready'
   ? `- ${card.plan}/${card.taskId} 「${card.title}」: can start -> ${act(web, `todo start --plan ${card.plan} --task ${card.taskId}`, 'start it now')}`
   : `- ${card.plan}/${card.taskId} 「${card.title}」: in progress`
@@ -76,11 +83,16 @@ export function nudgeMessage(entries, web = false) {
   return rest.length ? text + '\n\n' + taskMessage(rest, web, LIMIT - text.length - 2) : text
 }
 function taskMessage(entries, web, limit) {
-  const own = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase)
+  const plain = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase)
+  // The startable tasks across every chart in focus order, then the in-progress ones; the first startable one is named as the task to start.
+  const startable = plain.filter(entry => entry.card.state === 'ready').sort(byFocus)
+  const own = [...startable, ...plain.filter(entry => entry.card.state !== 'ready')]
+  const first = startable[0]
+  const firstLine = first ? `${FIRST}${first.card.plan}/${first.card.taskId} 「${first.card.title}」 (chart ${first.projectId}) -> ${act(web, `todo start --plan ${first.card.plan} --task ${first.card.taskId}`, 'start it now')}\n` : ''
   const other = entries.filter(entry => entry.reassign)
   const audits = entries.filter(entry => entry.auditPhase)
   const told = entries.filter(entry => entry.news)
-  const sections = [[web ? HEAD_WEB : HEAD, own], [web ? REASSIGN_WEB : REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
+  const sections = [[(web ? HEAD_WEB : HEAD) + firstLine, own], [web ? REASSIGN_WEB : REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
   let room = limit - more(entries.length, web).length - sections.map(([head]) => head).join('\n\n').length
   let text = '', left = 0
   for (const [head, part] of sections) {
@@ -111,7 +123,7 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
   let recordDirty = false, selfRemoved = null
   const flush = async () => { if (recordDirty) { recordDirty = false; await news.write(record).catch(error => log(`lattice-news-record ${error?.code ?? 'FAILED'}`)) } }
-  for (const { projectId, createdBy, cards } of charts) for (const card of cards) {
+  for (const { projectId, createdBy, cards, focus } of charts) for (const card of cards) {
     if (card.state !== 'in-progress' && card.state !== 'ready') continue
     const bot = laneOf(card.lane)
     if (bot === 'owner') continue
@@ -120,7 +132,7 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
     if (!target || target === 'owner') { orphans.add(projectId); continue }
     const key = bot ? null : `${projectId}\0${card.plan}\0${card.taskId}\0${card.lane ?? ''}\0${card.state}`
     if (key) { current.add(key); if (warned.get(key) === target) continue }
-    lanes.set(target, [...lanes.get(target) ?? [], { projectId, card, reassign: !bot, key }])
+    lanes.set(target, [...lanes.get(target) ?? [], { projectId, card, reassign: !bot, key, focus: focus?.get(`${card.plan}/${card.taskId}`) }])
   }
   for (const { projectId, createdBy, auditPending = [] } of charts) for (const phase of auditPending) {
     const target = laneOf(phase.owner) ?? laneOf(createdBy)
