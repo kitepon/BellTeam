@@ -10,13 +10,18 @@ export function createExecutionAssembly({ ports, loadFactory, onAdopt, backgroun
   let controller
   const hold = new UpdateHold({ path: join(dirname(ports.configurationStorage.root), 'execution-update-hold.json'),
     active: () => { try { return controller.project({ method: 'transport.queueItems', args: [] }) } catch { return [] } },
+    browserPath: join(dirname(ports.configurationStorage.root), 'execution-browser-hold.json'),
+    browserTurns: () => hold.activeDeliveries().filter(item => ports.bots.get(item.botId)?.harness === 'gemini-web'),
+    stopBrowserTurns: botIds => { const bots = botIds.map(id => ports.bots.get(id)).filter(Boolean); return bots.length ? controller.dispatch({ method: 'transport.interruptMany', args: [bots] }) : Promise.resolve() },
     report: error => ports.diagnostics?.record?.({ code: 'UPDATE_HOLD_RELEASE_FAILED', module: 'execution', diagnostic_log: String(error?.code ?? error?.message ?? '') }) })
   const gatedPorts = { ...ports, access: { ...ports.access, assertInput: () => hold.assertInput() } }
+  // H8: passed only to an engine that exports EXECUTION_BROWSER_HOLD_GATE (an older one rejects the unknown key).
+  const browserGatedAccess = { ...gatedPorts.access, assertBrowserInput: () => hold.assertBrowserInput() }
   // An older selected engine rejects unknown port keys; it keeps only the facade guard (update-hold.md).
   const gatedFactory = async (...args) => {
     const factory = await loadFactory(...args)
     return Object.freeze({ ...factory, createExecutionDispatcher: input => factory.createExecutionDispatcher(
-      factory.supportsUpdateHold === true ? { ...input, ports: { ...input.ports, access: gatedPorts.access } } : input) })
+      factory.supportsUpdateHold === true ? { ...input, ports: { ...input.ports, access: factory.supportsBrowserHold === true ? browserGatedAccess : gatedPorts.access } } : input) })
   }
   controller = createExecutionGeneration({ ports, loadFactory: gatedFactory, onAdopt, backgroundSummary, requestRestartSummary,
     currentVersionId, previousVersionId, exchangeMutex, onModuleRestartLimit, onState })
@@ -25,7 +30,10 @@ export function createExecutionAssembly({ ports, loadFactory, onAdopt, backgroun
   const lifecycle = Object.freeze({
     quiesce: input => hold.quiesce(input),
     // The controller started (and R-resume reconnected) before listen; a hold saved by the replaced box ends here.
-    afterListenReady: () => hold.release('startup'),
+    afterListenReady: () => hold.releaseStartup(),
+    // H7/H10: called only by the parent's Update Center browser-runtime job runner.
+    holdBrowser: input => hold.holdBrowser(input),
+    releaseBrowser: jobId => hold.releaseBrowser(jobId),
     onShutdownSignal: () => hold.onShutdownSignal(),
   })
   return Object.freeze({ controller, ...facade, lifecycle,
