@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T05:16:16Z",
-  "expiresAt": "2026-12-26T05:16:16Z",
+  "publishedAt": "2026-12-19T05:58:46Z",
+  "expiresAt": "2026-12-26T05:58:46Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
-      "versionId": "sha256:e6ec31e2bf14a550d1da2c644e4b1a561f137ba7eead5a06f912dcc757badb5e",
+      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
+      "versionId": "sha256:00c4f87a79f112e8c14e4536cbd79e1c693fd1ae9d3b698527f54b998b4367aa",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e6ec31e2bf14a550d1da2c644e4b1a561f137ba7eead5a06f912dcc757badb5e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:00c4f87a79f112e8c14e4536cbd79e1c693fd1ae9d3b698527f54b998b4367aa"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "show_image と read_evidence_image が、画像の枚数と大きさの上限なしで画像を渡せるようになります。",
-        "Body の再起動で途中のまま残った直接のやりとりの行が、「失敗（受信済み・完了は不明）」として終わるようになります。"
+        "アプリのチャートで、最古ゴールの木がオレンジで表示されます。",
+        "認証仲介の http の答えを、75 秒で切らずに待ちます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
-      "versionId": "sha256:e6ec31e2bf14a550d1da2c644e4b1a561f137ba7eead5a06f912dcc757badb5e",
+      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
+      "versionId": "sha256:00c4f87a79f112e8c14e4536cbd79e1c693fd1ae9d3b698527f54b998b4367aa",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e6ec31e2bf14a550d1da2c644e4b1a561f137ba7eead5a06f912dcc757badb5e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:00c4f87a79f112e8c14e4536cbd79e1c693fd1ae9d3b698527f54b998b4367aa"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,14 +745,14 @@
         "containerUpdate": 1
       },
       "changes": [
-        "show_image と read_evidence_image が、画像の枚数と大きさの上限なしで画像を渡せるようになります。",
-        "Body の再起動で途中のまま残った直接のやりとりの行が、「失敗（受信済み・完了は不明）」として終わるようになります。"
+        "アプリのチャートで、最古ゴールの木がオレンジで表示されます。",
+        "認証仲介の http の答えを、75 秒で切らずに待ちます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "7408c67997268e052dd8ad0a82275c5e901328b5",
-      "versionId": "bdec62e53de3842d34b92113f495a8aebf7c970f63dacf2181b4d2f0e1508272",
+      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
+      "versionId": "49ad3b32e9f4a5a90f826bdea9dc789f5989b6125b57012720c399f4b15c7639",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -760,16 +760,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T030128Z/lattice-7408c67997268e052dd8ad0a82275c5e901328b5-linux-amd64.tar.gz",
-          "bytes": 15523576,
-          "sha256": "bdec62e53de3842d34b92113f495a8aebf7c970f63dacf2181b4d2f0e1508272"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055807Z/lattice-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-amd64.tar.gz",
+          "bytes": 15524474,
+          "sha256": "49ad3b32e9f4a5a90f826bdea9dc789f5989b6125b57012720c399f4b15c7639"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T030128Z/lattice-7408c67997268e052dd8ad0a82275c5e901328b5-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10852,
-          "sha256": "c468da7e99e38607293d0339e09d1555e61c1cd1c293742c1a89fe66ce036d08"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055807Z/lattice-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10899,
+          "sha256": "dd5443a773f8cf504175300776dafc455adc039be312d50ba37ae45235d95231"
         },
-        "signerCommit": "7408c67997268e052dd8ad0a82275c5e901328b5"
+        "signerCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -781,14 +781,13 @@
         }
       },
       "changes": [
-        "フローラさんのチャートの「焦点」が、催促が最初に勧める一番古い目標と同じ目標を指すようになります。",
-        "goal_created_at が、工程表の改訂のあとも、目標の作成時刻のままになります。"
+        "チャートの「最古ゴール」が、木の右端のゴールとその木になります（Lattice 0.134.0）。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "7408c67997268e052dd8ad0a82275c5e901328b5",
-      "versionId": "36045282cff14d9c81b0d72f46ef2204b8fd20c9fff97109b9e2a02b6de92221",
+      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
+      "versionId": "49b4382aba13fb74827db65d5f161decca1a59c3b64d3e74545c5ea1928e50bb",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -796,16 +795,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T030128Z/lattice-7408c67997268e052dd8ad0a82275c5e901328b5-linux-arm64.tar.gz",
-          "bytes": 15523572,
-          "sha256": "36045282cff14d9c81b0d72f46ef2204b8fd20c9fff97109b9e2a02b6de92221"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055807Z/lattice-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-arm64.tar.gz",
+          "bytes": 15524486,
+          "sha256": "49b4382aba13fb74827db65d5f161decca1a59c3b64d3e74545c5ea1928e50bb"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T030128Z/lattice-7408c67997268e052dd8ad0a82275c5e901328b5-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10813,
-          "sha256": "db217e03e8b0ef7a51a234fcdd29af89cc256808cd8bdaf07316204096ddf5ee"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055807Z/lattice-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10993,
+          "sha256": "8e39376b83257c6168be2dd38b4d9142d94b685c3c5dcb560b20197162e45fc3"
         },
-        "signerCommit": "7408c67997268e052dd8ad0a82275c5e901328b5"
+        "signerCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -817,8 +816,7 @@
         }
       },
       "changes": [
-        "フローラさんのチャートの「焦点」が、催促が最初に勧める一番古い目標と同じ目標を指すようになります。",
-        "goal_created_at が、工程表の改訂のあとも、目標の作成時刻のままになります。"
+        "チャートの「最古ゴール」が、木の右端のゴールとその木になります（Lattice 0.134.0）。"
       ]
     },
     {
@@ -893,8 +891,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
-      "versionId": "8e1429116ff123ba55759e95982200e4345abafbae475b3a6fc4b21b38226169",
+      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
+      "versionId": "a6982a8d9c29fe6c30c161ff90bcb5b3dc18858f364c71ea41621316df0bda76",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -902,16 +900,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051518Z/auth-mediation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-amd64.tar.gz",
-          "bytes": 3758913,
-          "sha256": "8e1429116ff123ba55759e95982200e4345abafbae475b3a6fc4b21b38226169"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055816Z/auth-mediation-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-amd64.tar.gz",
+          "bytes": 3759531,
+          "sha256": "a6982a8d9c29fe6c30c161ff90bcb5b3dc18858f364c71ea41621316df0bda76"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051518Z/auth-mediation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11364,
-          "sha256": "3124ea6245fb250b53928a84daa04ebf979b43bae3bd36f7ea30b17c4269e525"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055816Z/auth-mediation-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11309,
+          "sha256": "8b219313c30e559126fb6ce0ddd9a69628d22b28232729284b939fee558c81d3"
         },
-        "signerCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a"
+        "signerCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -923,13 +921,14 @@
         }
       },
       "changes": [
-        "認証仲介の http が、画像の大きさの上限なしで画像を往復して扱えるようになります。"
+        "先頭が 0x00 の Ed25519 鍵でも、署名できるようになります。",
+        "http の答えを、固定の総時間で切らなくなります。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a",
-      "versionId": "763f120ab94e3d9b6d240678341f966de769845108c52afd9c0f1c147dff6336",
+      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
+      "versionId": "0c4f6f9271c945ed0d57b8a64d0cfc37654b13cd25855b71880fb3ee8fe51ff8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -937,16 +936,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051518Z/auth-mediation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-arm64.tar.gz",
-          "bytes": 3758912,
-          "sha256": "763f120ab94e3d9b6d240678341f966de769845108c52afd9c0f1c147dff6336"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055816Z/auth-mediation-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-arm64.tar.gz",
+          "bytes": 3759525,
+          "sha256": "0c4f6f9271c945ed0d57b8a64d0cfc37654b13cd25855b71880fb3ee8fe51ff8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T051518Z/auth-mediation-27b39c488c793d53f6f2fac4e81bc18b01596c7a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11262,
-          "sha256": "18dde52aa6c57b873d8dd6d26882f27959c08cc050488965f18c28eb49b9b3e9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055816Z/auth-mediation-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11223,
+          "sha256": "d1c9af2e565a05d4f678573f2b4e43901cc719a9db5438a4e120be4a05994e26"
         },
-        "signerCommit": "27b39c488c793d53f6f2fac4e81bc18b01596c7a"
+        "signerCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -958,7 +957,8 @@
         }
       },
       "changes": [
-        "認証仲介の http が、画像の大きさの上限なしで画像を往復して扱えるようになります。"
+        "先頭が 0x00 の Ed25519 鍵でも、署名できるようになります。",
+        "http の答えを、固定の総時間で切らなくなります。"
       ]
     }
   ],
