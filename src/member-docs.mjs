@@ -99,7 +99,7 @@ async function sha256(project, segments) {
   } finally { await fd.close() }
 }
 
-// A SHA256SUMS file: "<64 hex>  <name>" or "<64 hex> *<name>", names relative to the sums file's directory; each name goes through the same path checks.
+// A SHA256SUMS file (a leading "./" from `sha256sum ./*` is dropped; "./" elsewhere, "..", and secrets stay refused): "<64 hex>  <name>" or "<64 hex> *<name>", names relative to the sums file's directory; each name goes through the same path checks.
 export async function verifySha256sums(project, path) {
   const sums = evidenceSegments(path)
   const { content, truncated } = await readEvidenceText(project, path, EVIDENCE_TEXT_MAX)
@@ -112,7 +112,7 @@ export async function verifySha256sums(project, path) {
     if (!match) { results.push({ line, status: 'malformed' }); continue }
     const [, expected, name] = match
     try {
-      const actual = await sha256(project, evidenceSegments([...sums.slice(0, -1), name].join('/')))
+      const actual = await sha256(project, evidenceSegments([...sums.slice(0, -1), name.replace(/^(\.\/)+/u, '')].join('/')))
       results.push({ name, status: actual === expected.toLowerCase() ? 'ok' : 'mismatch', expected: expected.toLowerCase(), actual })
     } catch (error) {
       results.push({ name, status: error.code === 'ENOENT' ? 'missing' : 'refused', reason: error.code ?? error.message })

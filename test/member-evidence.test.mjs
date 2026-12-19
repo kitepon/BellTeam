@@ -20,7 +20,7 @@ async function fixture() {
   await writeFile(join(peer, 'docs/evidence/.env'), 'TOKEN=x')
   await writeFile(join(peer, 'docs/evidence/id_rsa.txt'), 'x')
   await writeFile(join(peer, 'docs/evidence/key.txt'), '-----BEGIN OPENSSH PRIVATE KEY-----\nabc')
-  await writeFile(join(peer, 'docs/evidence/SHA256SUMS'), [sha(image) + '  shot.png', sha('nope') + '  note.txt', '0'.repeat(64) + '  gone.txt', '0'.repeat(64) + '  ../../../etc/passwd', 'junk'].join('\n'))
+  await writeFile(join(peer, 'docs/evidence/SHA256SUMS'), [sha(image) + '  shot.png', sha('nope') + '  note.txt', '0'.repeat(64) + '  gone.txt', '0'.repeat(64) + '  ../../../etc/passwd', 'junk', sha('hello evidence') + '  ./note.txt', '0'.repeat(64) + '  ./../etc/passwd', '0'.repeat(64) + '  ./.env'].join('\n'))
   await writeFile(join(root, 'outside.txt'), 'outside')
   await symlink(join(root, 'outside.txt'), join(peer, 'docs/evidence/link.txt'))
   await symlink(root, join(peer, 'docs/evidence/dirlink'))
@@ -47,9 +47,9 @@ test('verify_sha256sums reports each line; traversal entry is refused, not read'
   const f = await fixture()
   try {
     const out = await f.run('verify_sha256sums', { botId: 'b', path: 'SHA256SUMS' })
-    assert.deepEqual(out.results.map(x => x.status), ['ok', 'mismatch', 'missing', 'refused', 'malformed'])
-    assert.equal(out.ok, 1)
-    assert.equal(out.failed, 4)
+    assert.deepEqual(out.results.map(x => x.status), ['ok', 'mismatch', 'missing', 'refused', 'malformed', 'ok', 'refused', 'refused'])
+    assert.equal(out.ok, 2)
+    assert.equal(out.failed, 6)
   } finally { await rm(f.root, { recursive: true, force: true }) }
 })
 
