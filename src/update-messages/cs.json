@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Běhové prostředí prohlížeče se obnovuje.",
   "status.browserRuntime.updating": "Běhové prostředí prohlížeče se vyměňuje.",
   "status.browserRuntime.unknown": "Stav běhového prostředí prohlížeče nelze ověřit.",
+  "status.browserRuntime.needsRestart": "Běhové prostředí prohlížeče běží, ale jeho verze se liší od hlavní aplikace. Restart ho sjednotí na stejnou verzi.",
   "impact.restartCompanion": "Restartuje pouze běhové prostředí prohlížeče. Jádro běží dál, ale automatizace prohlížeče, například Gemini, se na několik desítek sekund přeruší.",
   "impact.pause": "Konverzace a zpracování se dočasně přeruší.",
   "impact.switch": "Přepne se dotčená funkce. Jádro se nerestartuje.",

@@ -100,7 +100,7 @@ class ContainerUpdater(host.HostUpdater):
 
     def install(self, plan, directory):
         component = plan['target']['componentId']
-        host.check(component in {'container', 'container-memory'}, 'HOST_UPDATE_TARGET_UNAVAILABLE')
+        host.check(component in {'container', 'container-memory', 'browser-runtime'}, 'HOST_UPDATE_TARGET_UNAVAILABLE')
         root = Path(self.config['volumeRoot'])
         host.trusted(root, directory=True)
         for child in [root / 'tmp', Path(self.config['installRoot'])]:
@@ -109,6 +109,8 @@ class ContainerUpdater(host.HostUpdater):
         self.env.update(TMPDIR=str(root / 'tmp'), BELLTEAM_CONTAINER_UPDATE_WORKER='1')
         if component == 'container-memory':
             return host.execute_memory_limit(self, plan, directory)
+        if component == 'browser-runtime':
+            return host.execute_companion_restart(self, plan, directory)
         return host.execute_installer(self, plan, directory)
 
 

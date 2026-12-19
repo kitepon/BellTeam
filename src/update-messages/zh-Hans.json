@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "正在恢复浏览器运行环境。",
   "status.browserRuntime.updating": "正在替换浏览器运行环境。",
   "status.browserRuntime.unknown": "无法确认浏览器运行环境的状态。",
+  "status.browserRuntime.needsRestart": "浏览器运行环境正在运行，但版本与主程序不同。重启后将与主程序版本一致。",
   "impact.restartCompanion": "只重启浏览器运行环境，本体不会停止，但 Gemini 等浏览器自动化会中断数十秒。",
   "impact.pause": "对话和处理将暂时中断。",
   "impact.switch": "切换目标功能。主程序不会重启。",

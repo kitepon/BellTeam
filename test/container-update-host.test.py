@@ -38,6 +38,32 @@ class HostTest(unittest.TestCase):
         self.assertEqual(raised.exception.code,'HOST_UPDATE_ALREADY_CURRENT')
         self.updater.converged=lambda current:False
         self.assertEqual(self.plan()['target']['artifact']['reference'],self.current['imageRef'])
+    def test_companion_restart_job_is_admitted_and_reads_back(self):
+        # Centi c1: the host rejected the companion job record it had just written (read_job kind whitelist), so every restart was unreadable.
+        (self.prefix/'installation').mkdir(mode=0o700)
+        module.atomic(self.prefix/'installation/normal.json',{'name':'bellteam','services':{'bellteam':{},'bellteam-browser':{}}})
+        identifier='33333333-3333-4333-8333-333333333333'
+        view=self.updater.restart_companion({'requestId':identifier})
+        self.assertEqual((view['job']['kind'],view['state'],view['target']['componentId']),('companion','queued','browser-runtime'))
+        self.assertEqual(self.updater.job(identifier)['kind'],'companion')
+        with self.assertRaises(module.Failure) as raised:self.updater.restart_companion({'requestId':'44444444-4444-4444-8444-444444444444'})
+        self.assertEqual(raised.exception.code,'HOST_UPDATE_IN_PROGRESS')
+    def test_companion_restart_runs_through_the_worker_state_order(self):
+        # Enikk x1: execute_companion_restart moved verifying -> downloading, a backwards job transition (409) on every real run.
+        (self.prefix/'installation').mkdir(mode=0o700);root=self.prefix/'install';root.mkdir(mode=0o700)
+        pin={'image':'ghcr.io/kitepon/bellteam-browser@sha256:'+'d'*64,'mem_limit':'2g','shm_size':'1g'}
+        module.atomic(self.prefix/'installation/normal.json',{'name':'bellteam','services':{'bellteam':{},'bellteam-browser':{'image':pin['image']}}})
+        self.updater.config.update(installRoot=str(root),docker='docker');self.updater.env={}
+        identifier='33333333-3333-4333-8333-333333333333'
+        self.updater.restart_companion({'requestId':identifier})
+        plan=dict(planId=identifier,expected=dict(self.current));directory=self.prefix/'state/operations'/identifier;directory.mkdir(parents=True,exist_ok=True)
+        self.updater.progress(directory,'downloading')  # what worker() does before execute()
+        self.updater.inspect_current=lambda:dict(self.current)
+        self.updater.command=lambda args,**_:(b'e'*64 if 'ps' in args else (pin['image']+' healthy').encode())
+        with patch.object(module,'sidecar_pin',return_value=pin),patch.object(module.subprocess,'run',return_value=module.subprocess.CompletedProcess([],0)):
+            outcome=module.execute_companion_restart(self.updater,plan,directory)
+        self.assertEqual(outcome['verification'],'succeeded')
+        self.assertEqual([row['state'] for row in self.updater.read_job(identifier)['transitions']],['queued','downloading','verifying','swapping'])
     def test_converged_needs_this_updaters_config_for_the_body_and_a_running_module_installer(self):
         self.updater.config.update(workerImage=self.current['imageId'],docker='docker')
         ids=[];self.updater.command=lambda args,**_:('\n'.join(ids)+'\n').encode()

@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "正在恢復瀏覽器執行環境。",
   "status.browserRuntime.updating": "正在替換瀏覽器執行環境。",
   "status.browserRuntime.unknown": "無法確認瀏覽器執行環境的狀態。",
+  "status.browserRuntime.needsRestart": "瀏覽器執行環境正在執行，但版本與主程式不同。重新啟動後會與主程式版本一致。",
   "impact.restartCompanion": "只重新啟動瀏覽器執行環境，本體不會停止，但 Gemini 等瀏覽器自動化會中斷數十秒。",
   "impact.pause": "對話和處理將暫時中斷。",
   "impact.switch": "切換目標功能。主程式不會重新啟動。",

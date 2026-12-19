@@ -60,7 +60,7 @@ export function createControlApi(options) {
         if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
         return json(response, 200, await updateCenter.jobs({ runtime }))
       }
-      const jobMatch = url.pathname.match(/^\/api\/updates\/jobs\/(module|container)\/([^/]+)$/u)
+      const jobMatch = url.pathname.match(/^\/api\/updates\/jobs\/(module|container|companion)\/([^/]+)$/u)
       if (jobMatch) {
         if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
         return json(response, 200, await updateCenter.job(jobMatch[1], jobMatch[2]))

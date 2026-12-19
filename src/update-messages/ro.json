@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Mediul de execuție al browserului este în curs de restabilire.",
   "status.browserRuntime.updating": "Mediul de execuție al browserului este în curs de înlocuire.",
   "status.browserRuntime.unknown": "Starea mediului de execuție al browserului nu poate fi verificată.",
+  "status.browserRuntime.needsRestart": "Mediul de execuție al browserului funcționează, dar versiunea lui diferă de cea a aplicației principale. Repornirea îl aduce la aceeași versiune.",
   "impact.restartCompanion": "Repornește doar mediul de execuție al browserului. Nucleul rămâne activ, dar automatizarea browserului, cum ar fi Gemini, se întrerupe timp de câteva zeci de secunde.",
   "impact.pause": "Conversațiile și procesarea sunt întrerupte temporar.",
   "impact.switch": "Comută funcția vizată. Nucleul nu se repornește.",

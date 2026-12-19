@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Selaimen suoritusympäristöä palautetaan.",
   "status.browserRuntime.updating": "Selaimen suoritusympäristöä vaihdetaan.",
   "status.browserRuntime.unknown": "Selaimen suoritusympäristön tilaa ei voi tarkistaa.",
+  "status.browserRuntime.needsRestart": "Selaimen ajoympäristö toimii, mutta sen versio eroaa pääsovelluksesta. Uudelleenkäynnistys päivittää sen samaan versioon.",
   "impact.restartCompanion": "Käynnistää uudelleen vain selaimen suoritusympäristön. Ydin jatkaa toimintaansa, mutta selainautomaatio, kuten Gemini, keskeytyy noin puoleksi minuutiksi.",
   "impact.pause": "Keskustelu ja käsittely keskeytyvät hetkeksi.",
   "impact.switch": "Kyseinen ominaisuus vaihdetaan. Ydintä ei käynnistetä uudelleen.",

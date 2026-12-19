@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "L'ambiente di esecuzione del browser è in fase di ripristino.",
   "status.browserRuntime.updating": "L'ambiente di esecuzione del browser è in fase di sostituzione.",
   "status.browserRuntime.unknown": "Impossibile verificare lo stato dell'ambiente di esecuzione del browser.",
+  "status.browserRuntime.needsRestart": "L'ambiente di esecuzione del browser è in funzione, ma la sua versione è diversa da quella dell'app principale. Riavviandolo si allinea alla stessa versione.",
   "impact.restartCompanion": "Riavvia solo l'ambiente di esecuzione del browser. Il nucleo resta attivo, ma l'automazione del browser, come Gemini, si interrompe per alcune decine di secondi.",
   "impact.pause": "Conversazioni ed elaborazioni vengono sospese temporaneamente.",
   "impact.switch": "Cambia le funzioni interessate. Il nucleo non viene riavviato.",

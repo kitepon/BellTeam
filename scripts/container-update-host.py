@@ -214,7 +214,7 @@ class HostUpdater:
             value = read_json(path, self.uid)
             check(exact(value, 'schema,jobId,idempotencyKey,kind,target,state,reason,transitions,updatedAtNs')
                   and value['schema'] == 'bellteam.update-job.v1' and value['jobId'] == identifier
-                  and value['state'] in JOB_STATES and value['kind'] in {'container', 'module', 'runtime'}
+                  and value['state'] in JOB_STATES and value['kind'] in {'container', 'module', 'runtime', 'companion'}
                   and type(value['idempotencyKey']) is str and re.fullmatch(r'[\x20-\x7e]{1,128}', value['idempotencyKey'])
                   and exact(value['target'], 'catalogSha256,moduleId,versionId')
                   and type(value['transitions']) is list and 1 <= len(value['transitions']) <= 6
@@ -329,7 +329,7 @@ class HostUpdater:
         with locked(self.state / 'ledger.lock', wait=True):
             job = self.read_job(identifier)
             operation_path = self.state / 'operations' / identifier / 'operation.json'
-            if job['kind'] in {'container', 'runtime'}:  # parent may close only a step the worker never accepted
+            if job['kind'] in {'container', 'runtime', 'companion'}:  # parent may close only a step the worker never accepted
                 check(job['state'] == 'queued' and params['state'] == 'failed'
                       and not os.path.lexists(operation_path) and not os.path.lexists(operation_path.parent / 'claimed'),
                       'HOST_UPDATE_JOB_CONFLICT', 409)
@@ -1426,16 +1426,16 @@ def execute_companion_restart(updater, plan, directory):
     trusted(install_root, updater.uid, directory=True)
     normal = read_json(updater.prefix / 'installation/normal.json', updater.uid, CATALOG_LIMIT)
     check(normal.get('name') == config['projectName'] and type(normal.get('services')) is dict and SIDECAR_SERVICE in normal['services'], 'UPDATE_COMPONENT_NOT_INSTALLED')
-    updater.progress(directory, 'verifying')
-    check(updater.inspect_current() == plan['expected'], 'HOST_UPDATE_CURRENT_CHANGED')
     pin = sidecar_pin(updater, plan['expected']['imageId'])
     check(pin is not None, 'HOST_UPDATE_SIDECAR_UNAVAILABLE')
     docker = config['docker']
-    updater.progress(directory, 'downloading')
     service = normal['services'][SIDECAR_SERVICE]
+    # The worker already moved the job to 'downloading'; states only advance, so pull first, then verify, then swap.
     if service.get('image') != pin['image']:
         try: updater.command([docker, 'pull', pin['image']], timeout=900)
         except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
+    updater.progress(directory, 'verifying')
+    check(updater.inspect_current() == plan['expected'], 'HOST_UPDATE_CURRENT_CHANGED')
     service['image'], service['mem_limit'], service['shm_size'] = pin['image'], pin['mem_limit'], pin['shm_size']
     pin_sidecar_digest(service, pin['image'])
     inputs = updater.prefix / 'installation/operations' / plan['planId']

@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Browser-kørselsmiljøet bliver genoprettet.",
   "status.browserRuntime.updating": "Browser-kørselsmiljøet bliver udskiftet.",
   "status.browserRuntime.unknown": "Status for browser-kørselsmiljøet kan ikke kontrolleres.",
+  "status.browserRuntime.needsRestart": "Browserens kørselsmiljø kører, men dets version er forskellig fra hovedappen. En genstart bringer det til samme version.",
   "impact.restartCompanion": "Genstarter kun browser-kørselsmiljøet. Kernen kører videre, men browserautomatisering som Gemini holder pause i omkring et halvt minut.",
   "impact.pause": "Samtaler og behandling afbrydes midlertidigt.",
   "impact.switch": "Den berørte funktion skiftes. Kernen genstartes ikke.",

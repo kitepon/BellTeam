@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Die Browser-Laufzeit wird wiederhergestellt.",
   "status.browserRuntime.updating": "Die Browser-Laufzeit wird ausgetauscht.",
   "status.browserRuntime.unknown": "Der Status der Browser-Laufzeit kann nicht geprüft werden.",
+  "status.browserRuntime.needsRestart": "Die Browser-Laufzeit läuft, aber ihre Version weicht von der Haupt-App ab. Ein Neustart bringt sie auf dieselbe Version.",
   "impact.restartCompanion": "Startet nur die Browser-Laufzeit neu. Der Kern läuft weiter, doch die Browser-Automatisierung wie Gemini pausiert für einige Dutzend Sekunden.",
   "impact.pause": "Unterhaltungen und Verarbeitung werden vorübergehend unterbrochen.",
   "impact.switch": "Schaltet die betroffenen Funktionen um. Der Kern wird nicht neu gestartet.",

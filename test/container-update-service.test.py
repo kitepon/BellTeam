@@ -224,6 +224,18 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         restored = host.read_json(self.prefix / 'installation/normal.json', os.getuid())
         self.assertEqual(restored['services']['bellteam']['mem_limit'], '48g')
 
+    def test_bundled_install_dispatches_browser_runtime_to_the_companion_restart(self):
+        # Enikk x1: the bundled updater refused browser-runtime, so every restart_companion job failed in its worker.
+        (self.prefix / 'vol').mkdir(mode=0o700)
+        self.config.update(volumeRoot=str(self.prefix / 'vol'), installRoot=str(self.prefix / 'install'))
+        updater = service.ContainerUpdater(self.prefix, self.config, uid=os.getuid(), inspect=lambda: self.current)
+        plan = dict(target=dict(componentId='browser-runtime'), expected=self.current, planId='cccccccc-cccc-4ccc-8ccc-cccccccccccc')
+        with patch.object(host, 'trusted'), patch.object(host, 'execute_companion_restart', return_value='restarted') as restart:
+            self.assertEqual(updater.install(plan, self.prefix), 'restarted')
+        restart.assert_called_once_with(updater, plan, self.prefix)
+        with self.assertRaises(host.Failure):
+            updater.install(dict(plan, target=dict(componentId='module-x')), self.prefix)
+
     def test_apply_compose_memory_limits_synchronizes_memswap_limit(self):
         gib = 1024 ** 3
         # Raising mem_limit above old memswap_limit (production 20g / 22g -> 48g / 50g).

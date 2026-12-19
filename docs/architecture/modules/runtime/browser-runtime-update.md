@@ -53,7 +53,7 @@ flowchart LR
 | Situation | Trigger | Result |
 | --- | --- | --- |
 | Service absent in normal | plan or start for `browser-runtime` | refused `UPDATE_COMPONENT_NOT_INSTALLED`; no job; Body unaffected |
-| Installed equals pin, not `actionRequired` | plan | no action offered; the plan is refused as nothing to do |
+| Installed equals pin, not `actionRequired` | plan | accepted (Owner or an Owner-approved coordinator may want a clean runtime); the apps just do not show the button |
 | `actionRequired` (Degraded 10 min, or Unreachable) and installed equals pin | start restart | `queued`, hold, `downloading` and `verifying` no-ops, `swapping` force-recreate, probe, `ready`; hold released; sessions ended (drained first) |
 | Installed differs from the pin (unconverged) | start restart | as above plus pull of the pin by digest; `converged` true after `ready` |
 | Pull or verify fails | before `swapping` | `failed` with `HOST_UPDATE_SIDECAR_UNAVAILABLE`; running container untouched; hold released |
@@ -64,7 +64,7 @@ flowchart LR
 
 ## Verification the implementation train must show (not run here)
 
-Contract and 43 locale files accept `restart`/`companion` and reject unknown values; the planner offers `restart` only for `browser-runtime` while `actionRequired`; `restart_companion` touches only `bellteam-browser` and keeps `browser-profiles`; converge case ends with `converged` true; failed pull leaves the container; hold released on every end; Centi's rabbit run: real restart job `ready`, `/v1/status` digest equals the pin, Body `StartedAt` unchanged.
+Contract and 43 locale files accept `restart`/`companion` and reject unknown values; the planner accepts `restart` for `browser-runtime` whenever the service is installed (`actionRequired`, owned by the runtime monitor, only decides when the apps show the button); `restart_companion` touches only `bellteam-browser` and keeps `browser-profiles`; converge case ends with `converged` true; failed pull leaves the container; hold released on every end; Centi's rabbit run: real restart job `ready`, `/v1/status` digest equals the pin, Body `StartedAt` unchanged.
 
 ## Audit findings BR-01..06 and where this file settles them
 

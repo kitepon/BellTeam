@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Môi trường chạy trình duyệt đang được khôi phục.",
   "status.browserRuntime.updating": "Môi trường chạy trình duyệt đang được thay thế.",
   "status.browserRuntime.unknown": "Không thể kiểm tra trạng thái của môi trường chạy trình duyệt.",
+  "status.browserRuntime.needsRestart": "Môi trường chạy trình duyệt đang hoạt động nhưng phiên bản khác với ứng dụng chính. Khởi động lại sẽ đưa về cùng phiên bản.",
   "impact.restartCompanion": "Chỉ khởi động lại môi trường chạy trình duyệt. Lõi vẫn chạy, nhưng tự động hóa trình duyệt như Gemini sẽ tạm dừng vài chục giây.",
   "impact.pause": "Hội thoại và xử lý sẽ tạm dừng.",
   "impact.switch": "Tính năng liên quan sẽ được chuyển đổi. Lõi không khởi động lại.",

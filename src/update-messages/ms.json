@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Persekitaran pelaksanaan pelayar sedang dipulihkan.",
   "status.browserRuntime.updating": "Persekitaran pelaksanaan pelayar sedang diganti.",
   "status.browserRuntime.unknown": "Status persekitaran pelaksanaan pelayar tidak dapat disemak.",
+  "status.browserRuntime.needsRestart": "Runtime pelayar sedang berjalan, tetapi versinya berbeza daripada aplikasi utama. Memulakan semula akan menyamakan versinya.",
   "impact.restartCompanion": "Hanya memulakan semula persekitaran pelaksanaan pelayar. Teras terus berjalan, tetapi automasi pelayar seperti Gemini terhenti selama berpuluh saat.",
   "impact.pause": "Perbualan dan pemprosesan dijeda sementara.",
   "impact.switch": "Menukar ciri sasaran. Teras tidak dimulakan semula.",

@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Tarayıcı çalışma ortamı onarılıyor.",
   "status.browserRuntime.updating": "Tarayıcı çalışma ortamı değiştiriliyor.",
   "status.browserRuntime.unknown": "Tarayıcı çalışma ortamının durumu denetlenemiyor.",
+  "status.browserRuntime.needsRestart": "Tarayıcı çalışma ortamı çalışıyor ancak sürümü ana uygulamadan farklı. Yeniden başlatmak aynı sürüme getirir.",
   "impact.restartCompanion": "Yalnızca tarayıcı çalışma ortamını yeniden başlatır. Çekirdek çalışmaya devam eder, ancak Gemini gibi tarayıcı otomasyonu birkaç on saniye duraklar.",
   "impact.pause": "Görüşmeler ve işlemler geçici olarak durur.",
   "impact.switch": "İlgili özellik değiştirilir. Çekirdek yeniden başlatılmaz.",
