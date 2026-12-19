@@ -114,7 +114,7 @@ test('AX-tree uid snapshot, focus emulation, hover, drag, controlled fill, stale
   assert.deepEqual(waited, { ok: true, state: 'visible', matchedBy: 'Render complete' })
 })
 
-test('up-path-forbidden up-direct-input up-chooser-intercept up-chooser-timeout dl-collect-ok dl-timeout dl-transfer-fail end-to-end upload and download over real sidecar launcher', async t => {
+test('lv-upload-file-survives-submit up-path-forbidden up-direct-input up-chooser-intercept up-chooser-timeout dl-collect-ok dl-timeout dl-transfer-fail end-to-end upload and download over real sidecar launcher', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'sidecar-io-'))
   const uploadsDir = join(dir, 'uploads')
   const downloadsDir = join(dir, 'downloads')
@@ -264,20 +264,24 @@ setInterval(() => {}, 1000)
   assert.equal(chunk.eof, true)
   await assert.rejects(call('browser_read_download', { relativePath: '../../outside-secret.txt' }, 'bot-remote'), { code: 'BROWSER_FILE_PATH_FORBIDDEN' })
 
-  // 1. Direct <input type="file"> upload (e1) + automatic sidecar tmp cleanup.
+  // 1. Direct <input type="file"> upload (e1). The staged file stays: Chromium reads it when the form is submitted (live defect: unstaging here broke the submit with ERR_FILE_NOT_FOUND).
   const up1 = await call('browser_upload', { sessionId: sid, filePath: 'assets/frame.png', uid: 'e1' })
   assert.equal(up1.mode, 'direct_input')
   assert.equal(up1.page.text, 'PNG_REFERENCE_FRAME')
-  assert.deepEqual(await readdir(join(uploadsDir, 'seat-bot-bei')), [])
+  const staged1 = await readdir(join(uploadsDir, 'seat-bot-bei'))
+  assert.equal(staged1.length, 1)
+  assert.equal(await readFile(join(uploadsDir, 'seat-bot-bei', staged1[0]), 'utf8'), 'PNG_REFERENCE_FRAME') // still readable when the page submits its form
 
-  // 2. Intercepted FileChooser upload (e2) + automatic sidecar tmp cleanup.
+  // 2. Intercepted FileChooser upload (e2): the next upload on the slot replaces the previous staged file.
   await writeFile(join(beiProject, 'assets', 'frame2.png'), 'CHOOSER_FRAME_DATA')
   const up2 = await call('browser_upload', { sessionId: sid, filePath: 'assets/frame2.png', uid: 'e2' })
   assert.equal(up2.mode, 'file_chooser')
   assert.equal(up2.page.text, 'CHOOSER_FRAME_DATA')
-  assert.deepEqual(await readdir(join(uploadsDir, 'seat-bot-bei')), [])
+  const staged2 = await readdir(join(uploadsDir, 'seat-bot-bei'))
+  assert.equal(staged2.length, 1)
+  assert.notEqual(staged2[0], staged1[0])
 
-  // 3. Chooser timeout when button opens no dialog (e3), still cleans up sidecar tmp!
+  // 3. Chooser timeout when button opens no dialog (e3): nothing was attached, so its own staged file and the previous one are both gone.
   await assert.rejects(call('browser_upload', { sessionId: sid, filePath: 'assets/frame2.png', uid: 'e3' }), { code: 'BROWSER_UPLOAD_CHOOSER_TIMEOUT' })
   assert.deepEqual(await readdir(join(uploadsDir, 'seat-bot-bei')), [])
 

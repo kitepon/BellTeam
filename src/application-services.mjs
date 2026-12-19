@@ -739,6 +739,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   browser = createBrowserService({
     root,
     bots,
+    seatRunFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : undefined,
     sidecarEndpoint: environment.BELLTEAM_BROWSER_SIDECAR ?? '/run/bellteam-browser/sidecar.sock',
     externalClientFactory: seatRuntime ? createChromeOpsMcpClientFactory({ project: root, terminals: () => terminals }) : null,
     onHandoff: item => notifications.question({ id: item.sessionId, botId: item.botId }),

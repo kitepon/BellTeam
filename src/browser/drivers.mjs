@@ -74,7 +74,9 @@ function sidecarStageFile(endpoint, slot, { localPath = null, buffer = null, fil
   })
 }
 
-function sidecarTakeDownloadToFile(endpoint, slot, guid, destPath) {
+// Named protection: the bytes are held in Body memory on their way to the seat runner's stdin; one download must not exhaust it.
+const MAX_TAKE_DOWNLOAD_BYTES = 128 * 1024 * 1024
+function sidecarTakeDownload(endpoint, slot, guid) {
   return new Promise((resolve, reject) => {
     const path = `/v1/downloads/take?slot=${encodeURIComponent(slot)}&guid=${encodeURIComponent(guid)}`
     const req = httpRequest(sidecarHttpOpts(endpoint, 'GET', path), res => {
@@ -83,11 +85,14 @@ function sidecarTakeDownloadToFile(endpoint, slot, guid, destPath) {
         reject(browserError('BROWSER_DOWNLOAD_TRANSFER_FAILED', res.statusCode || 502, `Sidecar download transfer failed (${res.statusCode})`))
         return
       }
-      const out = createWriteStream(destPath, { mode: 0o600, flags: 'wx' })
-      pipeline(res, out).then(resolve, async err => {
-        await rm(destPath, { force: true }).catch(() => {})
-        reject(browserError('BROWSER_DOWNLOAD_TRANSFER_FAILED', 502, err.message || 'Failed writing downloaded file'))
+      const chunks = []
+      let size = 0
+      res.on('data', chunk => {
+        size += chunk.length
+        if (size > MAX_TAKE_DOWNLOAD_BYTES) { res.destroy(); reject(browserError('BROWSER_FILE_TOO_LARGE', 413, `Download exceeds ${MAX_TAKE_DOWNLOAD_BYTES} bytes`)) } else chunks.push(chunk)
       })
+      res.once('error', err => reject(browserError('BROWSER_DOWNLOAD_TRANSFER_FAILED', 502, err.message || 'Download stream failed')))
+      res.once('end', () => resolve(Buffer.concat(chunks)))
     })
     req.once('error', () => reject(browserError('BROWSER_DOWNLOAD_TRANSFER_FAILED', 502, 'Sidecar download stream unreachable')))
     req.end()
@@ -146,6 +151,8 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
 
   const targetSessions = new Map() // targetId -> cdpSessionId
   const targetUidMaps = new Map() // targetId -> Map<uid, { backendNodeId?, centerX?, centerY?, index? }>
+  const targetUidNumbers = new Map() // targetId -> { next, byNode: Map<backendNodeId, uid> }: a uid names one element for the life of the tab, so a removed element's uid is never handed to another
+  let lastStaged = null // the sidecar path of the last upload that was attached on this driver's slot
   const downloads = new Map() // guid -> { guid, frameId, suggestedFilename, url, state, totalBytes, receivedBytes, updatedAt }; frameId attributes it to a tab (shared/owner slots hold several seats' tabs)
   const downloadWaiters = new Set()
   const isolatedContexts = new Map() // targetId -> browserContextId: tabs of a cookie-less context, disposed with the tab (browser_ux_audit)
@@ -330,8 +337,9 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
           enriched.push({ ...(secret ? { ...cand, value: '', text: cand.name, type: 'password' } : cand), visible: Boolean(box), box })
         }
         const ordered = enriched.filter(e => e.visible).concat(enriched.filter(e => !e.visible)).slice(0, limit)
+        const numbers = targetUidNumbers.get(targetId) ?? { next: 1, byNode: new Map() }
         const interactive = ordered.map((item, i) => {
-          const uid = `e${i + 1}`
+          const uid = numbers.byNode.get(item.backendNodeId) ?? `e${numbers.next++}`
           uidMap.set(uid, {
             backendNodeId: item.backendNodeId,
             centerX: item.box?.centerX,
@@ -356,6 +364,8 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
           }
         })
         targetUidMaps.set(targetId, uidMap)
+        numbers.byNode = new Map([...uidMap].map(([uid, e]) => [e.backendNodeId, uid]))
+        targetUidNumbers.set(targetId, numbers)
         return {
           url: domSnap.url ?? '',
           title: domSnap.title ?? '',
@@ -584,6 +594,10 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
     async uploadFile(targetId, { uid, selector, text, localPath = null, buffer = null, fileName, bytes }) {
       const sid = await ensureAttached(targetId)
       const staged = await sidecarStageFile(sidecarEndpoint, profileSlot, { localPath, buffer, fileName, bytes })
+      // Chromium reads the file when the form is submitted, long after setFileInputFiles: an attached file stays until the next upload on this slot or the sidecar's age sweep.
+      if (lastStaged) await sidecarJsonRequest(sidecarEndpoint, 'POST', '/v1/files/unstage', { stagedPath: lastStaged }).catch(() => {})
+      lastStaged = null
+      let attached = false
       try {
         if (typeof uid === 'string' && uid.trim()) {
           const entry = await resolveUidEntry(sid, targetId, uid.trim())
@@ -594,6 +608,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
               && attrs.some((a, idx) => idx % 2 === 0 && a.toLowerCase() === 'type' && String(attrs[idx + 1] ?? '').toLowerCase() === 'file')
             if (isFileInput) {
               await sendCdp('DOM.setFileInputFiles', { files: [staged.stagedPath], backendNodeId: entry.backendNodeId }, sid)
+              attached = true
               return { ok: true, mode: 'direct_input', fileName, bytes }
             }
           }
@@ -608,6 +623,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
               && attrs.some((a, idx) => idx % 2 === 0 && a.toLowerCase() === 'type' && String(attrs[idx + 1] ?? '').toLowerCase() === 'file')
             if (isFileInput) {
               await sendCdp('DOM.setFileInputFiles', { files: [staged.stagedPath], nodeId: q.nodeId }, sid)
+              attached = true
               return { ok: true, mode: 'direct_input', fileName, bytes }
             }
           }
@@ -637,12 +653,14 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
             throw browserError('BROWSER_UPLOAD_CHOOSER_UNSUPPORTED', 422, 'File chooser opened without a backing DOM input node')
           }
           await sendCdp('DOM.setFileInputFiles', { files: [staged.stagedPath], backendNodeId: chooser.backendNodeId }, sid)
+          attached = true
           return { ok: true, mode: 'file_chooser', fileName, bytes }
         } finally {
           await sendCdp('Page.setInterceptFileChooserDialog', { enabled: false }, sid).catch(() => {})
         }
       } finally {
-        await sidecarJsonRequest(sidecarEndpoint, 'POST', '/v1/files/unstage', { stagedPath: staged.stagedPath }).catch(() => {})
+        if (attached) lastStaged = staged.stagedPath
+        else await sidecarJsonRequest(sidecarEndpoint, 'POST', '/v1/files/unstage', { stagedPath: staged.stagedPath }).catch(() => {})
       }
     },
 
@@ -691,7 +709,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
       }
       downloads.delete(found.guid)
       const allocated = await allocateDest(found.suggestedFilename || 'download.bin')
-      await sidecarTakeDownloadToFile(sidecarEndpoint, profileSlot, found.guid, allocated.destPath)
+      await allocated.write(await sidecarTakeDownload(sidecarEndpoint, profileSlot, found.guid))
       return {
         ok: true,
         guid: found.guid,
@@ -752,6 +770,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
     async closeTab(targetId) {
       targetSessions.delete(targetId)
       targetUidMaps.delete(targetId)
+      targetUidNumbers.delete(targetId)
       await sendCdp('Target.closeTarget', { targetId }).catch(() => {})
       const ctx = isolatedContexts.get(targetId)
       if (ctx) { isolatedContexts.delete(targetId); await sendCdp('Target.disposeBrowserContext', { browserContextId: ctx }).catch(() => {}) }
