@@ -284,6 +284,8 @@ Nie udało się też zakończyć obsługi powiadomień. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Zwrócono stan instalacji innego AI.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Uruchamianie…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Połączenia {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Najstarszy cel</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Drzewo najstarszego celu</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Nie udało się odczytać odpowiedzi BellTeam o ustawieniach przypomnień.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Wł.</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Wył.</value></data>

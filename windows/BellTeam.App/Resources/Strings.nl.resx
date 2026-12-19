@@ -284,6 +284,8 @@ Meldingen afsluiten is ook mislukt. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Installatiestatus van een andere AI ontvangen.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Starten…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Koppelingen {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Oudste doel</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Boom van het oudste doel</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Antwoord van BellTeam over herinneringen niet leesbaar.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Aan</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Uit</value></data>

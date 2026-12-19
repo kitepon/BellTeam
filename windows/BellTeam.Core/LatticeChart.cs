@@ -37,6 +37,8 @@ public sealed record LatticeSnapshot
     public LatticeCard[] Cards { get; init; } = [];
     /// <summary>a457: `cards` hold only open trees; Closed counts the finished tasks of closed trees, read on demand from the history route. Null (an older server) = 0.</summary>
     public LatticeHistoryInfo? History { get; init; }
+    /// <summary>The oldest goal's tree (orange frame; the goal also gets 最古ゴール). Null (no tree can move, or an older server) = nothing marked.</summary>
+    public LatticeFocus? Focus { get; init; }
     public LatticePhase[] Phases { get; init; } = [];
     public LatticeEdge[] Edges { get; init; } = [];
     /// <summary>The other chart's facts for each open `task` 接続 (a161): named by a connection `ref`, never a card; drawn as text, never on the canvas or tree.</summary>
@@ -46,6 +48,13 @@ public sealed record LatticeSnapshot
     public string OwnerAvatarVersion { get; init; } = "";
 }
 public sealed record LatticeHistoryInfo(int Closed);
+/// <summary>The oldest goal and its tree (wire snapshot.focus, passed through from Lattice). A Body before goalCardIds names the tree only; null values read as empty.</summary>
+public sealed record LatticeFocus
+{
+    public string? PlanKey { get; init; }
+    public string[]? GoalCardIds { get; init; }
+    public string[]? CardIds { get; init; }
+}
 /// <summary>One page of GET /api/lattice/charts/:id/history (a457): the finished cards of closed trees, newest first; Next is opaque, null on the last page. A State that is not verified / last_verified carries no cards.</summary>
 public sealed record LatticeHistoryPage
 {
@@ -372,6 +381,9 @@ public static class LatticeChart
             _ => info.Badge
         };
     }
+    /// <summary>"goal" for a card in focus.goalCardIds, "tree" for another focus.cardIds card, else null.</summary>
+    public static string? Oldest(LatticeSnapshot snapshot, string id)
+        => snapshot.Focus is not { } focus ? null : focus.GoalCardIds?.Contains(id) == true ? "goal" : focus.CardIds?.Contains(id) == true ? "tree" : null;
     public static string CardLabel(LatticeCard card, LatticePerson? member)
         => CoreStrings.LatticeChart_CardLabel_2(Title(card), StateInfo(card.State).Badge, NameOf(member), (OpenConnections(card).Any() ? CoreStrings.LatticeChart_CardLabel_1(OpenConnections(card).Count()) : ""));
     public static string Title(LatticeCard? card) => card?.Title is { Length: > 0 } title ? title : CoreStrings.LatticeChart_Title_1;

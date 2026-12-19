@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>ได้รับสถานะการติดตั้งของ AI อื่น</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>กำลังเริ่ม…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>การเชื่อมโยง {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ เป้าหมายที่เก่าที่สุด</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>ต้นไม้ของเป้าหมายที่เก่าที่สุด</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>อ่านผลการตั้งค่าการเตือนจาก BellTeam ไม่ได้</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>เปิด</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>ปิด</value></data>

@@ -284,6 +284,8 @@ Couldn't finish shutting down notifications either. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Received install status for a different AI.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Starting…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Connections {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Oldest goal</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Oldest goal’s tree</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Couldn't read reminder settings from BellTeam.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>On</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Off</value></data>

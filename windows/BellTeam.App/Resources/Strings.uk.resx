@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Отримано стан встановлення іншого ШІ.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Починаємо…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Зв’язки {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Найстаріша мета</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Дерево найстарішої мети</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Не вдалося прочитати відповідь BellTeam щодо налаштувань нагадувань.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Увімк.</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Вимк.</value></data>

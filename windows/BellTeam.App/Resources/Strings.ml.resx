@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>മറ്റൊരു AI-യുടെ ഇൻസ്റ്റലേഷൻ നില ലഭിച്ചു.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>തുടങ്ങുന്നു…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>ബന്ധം {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ ഏറ്റവും പഴയ ലക്ഷ്യം</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>ഏറ്റവും പഴയ ലക്ഷ്യത്തിന്റെ മരം</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>ഓർമ്മപ്പെടുത്തൽ ക്രമീകരണത്തിന് BellTeam നൽകിയ മറുപടി വായിക്കാനായില്ല.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>ഓൺ</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>ഓഫ്</value></data>

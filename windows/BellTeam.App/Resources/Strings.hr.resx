@@ -284,6 +284,8 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Vraćeno je stanje instalacije za drugi AI.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Pokretanje…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Veze {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Najstariji cilj</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Stablo najstarijeg cilja</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Odgovor servisa BellTeam o postavkama podsjetnika nije čitljiv.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Uklj.</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Isklj.</value></data>

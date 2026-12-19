@@ -284,6 +284,8 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Nhận được trạng thái cài đặt của AI khác.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Đang bắt đầu…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Kết nối {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Mục tiêu cũ nhất</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>Cây của mục tiêu cũ nhất</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Không đọc được phản hồi của BellTeam về cài đặt nhắc việc.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Bật</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Tắt</value></data>

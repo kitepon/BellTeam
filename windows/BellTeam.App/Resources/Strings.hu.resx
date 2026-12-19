@@ -284,6 +284,8 @@ Az értesítések leállítása is sikertelen. {0}</value></data>
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Egy másik AI telepítési állapota érkezett.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Indítás…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Kapcsolat {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ Legrégebbi cél</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>A legrégebbi cél fája</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>A BellTeam emlékeztető-beállításokra adott válasza nem olvasható.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Be</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Ki</value></data>

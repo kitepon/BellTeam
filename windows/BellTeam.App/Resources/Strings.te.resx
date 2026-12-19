@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>వేరే AI ఇన్‌స్టాలేషన్ స్థితి వచ్చింది.</value></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>మొదలవుతోంది…</value></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>అనుసంధానం {0}</value></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ అత్యంత పాత లక్ష్యం</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>అత్యంత పాత లక్ష్యం యొక్క చెట్టు</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>గుర్తుచూపు సెట్టింగ్‌లపై BellTeam స్పందనను చదవలేకపోయాం.</value></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>ఆన్</value></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>ఆఫ్</value></data>

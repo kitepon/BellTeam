@@ -42,7 +42,8 @@ internal sealed class LatticeTreeView : Canvas
         {
             var figure = new PathFigure { StartPoint = new Point(arc.X0, arc.Y0) };
             figure.Segments.Add(new BezierSegment(new Point(arc.Bulge, arc.Y0), new Point(arc.Bulge, arc.Y1), new Point(arc.X1, arc.Y1), true));
-            var path = new Path { Data = new PathGeometry([figure]), Stroke = Brush(arc.Waiting ? Violet : Muted, arc.Waiting ? (byte)0xE6 : (byte)0x40), StrokeThickness = arc.Waiting ? 2 : 1.2, IsHitTestVisible = false };
+            var inTree = LatticeChart.Oldest(next, arc.From) is not null && LatticeChart.Oldest(next, arc.To) is not null;
+            var path = new Path { Data = new PathGeometry([figure]), Stroke = inTree ? Brush(Orange, 0xE6) : Brush(arc.Waiting ? Violet : Muted, arc.Waiting ? (byte)0xE6 : (byte)0x40), StrokeThickness = inTree ? 3 : arc.Waiting ? 2 : 1.2, IsHitTestVisible = false };
             Children.Add(path);
             Path? head = null;
             // The arrow points left, into the later card's right edge.
@@ -52,7 +53,7 @@ internal sealed class LatticeTreeView : Canvas
         var ownerOf = LatticeChart.Owner(next);
         foreach (var node in Layout.Nodes)
         {
-            FrameworkElement box = node.Kind switch { "card" => CardBox(node, ownerOf(node.Card)), "phase" => PhaseBox(node), _ => RootBox(node) };
+            FrameworkElement box = node.Kind switch { "card" => CardBox(node, ownerOf(node.Card), LatticeChart.Oldest(next, node.Card!.Id)), "phase" => PhaseBox(node), _ => RootBox(node) };
             box.Width = node.Width; box.Height = node.Height; SetLeft(box, node.X); SetTop(box, node.Y); Children.Add(box);
         }
     }
@@ -76,7 +77,7 @@ internal sealed class LatticeTreeView : Canvas
         System.Windows.Automation.AutomationProperties.SetName(box, AppStrings.LatticeTreeView_PhaseBox_1(node.Label, LatticeChart.StateInfo(node.Tone).Badge, node.Done, node.Total));
         return box;
     }
-    private FrameworkElement CardBox(LatticeTreeNode node, LatticePerson? owner)
+    private FrameworkElement CardBox(LatticeTreeNode node, LatticePerson? owner, string? oldest)
     {
         var card = node.Card!; var accent = owner is { Known: true } ? Accent(owner.Color) : Violet;
         var dock = new DockPanel();
@@ -97,8 +98,8 @@ internal sealed class LatticeTreeView : Canvas
         };
         var grid = new Grid();
         if (card.State == "pending") { shell.BorderThickness = new Thickness(0); grid.Children.Add(new Rectangle { RadiusX = 10, RadiusY = 10, Stroke = Brush(Muted, 0x99), StrokeThickness = 1.2, StrokeDashArray = [4, 3], IsHitTestVisible = false }); }
-        grid.Children.Add(shell);
-        var button = Plain(grid, LatticeChart.CardLabel(card, owner)); button.Tag = card.Id; button.ToolTip = LatticeChart.Title(card);
+        grid.Children.Add(shell); MarkOldest(grid, oldest, 10, 9.5);
+        var button = Plain(grid, OldestName(oldest, LatticeChart.CardLabel(card, owner))); button.Tag = card.Id; button.ToolTip = LatticeChart.Title(card);
         button.Click += (_, _) => CardOpened?.Invoke(card.Id);
         System.Windows.Automation.AutomationProperties.SetAutomationId(button, "lattice-tree-card");
         cards[card.Id] = button;

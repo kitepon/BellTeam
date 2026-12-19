@@ -284,6 +284,8 @@
   <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>別のAIの導入状態が返されました。</value><comment> | sites: HarnessInstallRunner.cs:28 Apply: new BellApiException() | ja chars: 17</comment></data>
   <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>始めています…</value><comment> | sites: HarnessInstallRunner.cs:20 PressLabel: - | ja chars: 7</comment></data>
   <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>接続 {0}</value><comment>{0} = open;  | sites: LatticeBoard.cs:183 CardView: Text(10.5) ; LatticeWindow.cs:190 ListCard: Text(12) ; LatticeWindow.cs:643 RenderRail: Join() ; LatticeWindow.cs:691 RenderWaits: Text(12) | ja chars: 6</comment></data>
+  <data name="Lattice_OldestGoal" xml:space="preserve"><value>◆ 最古ゴール</value></data>
+  <data name="Lattice_OldestTree" xml:space="preserve"><value>最古ゴールの木</value></data>
   <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>BellTeamからの催促設定の応答を読み取れませんでした。</value><comment> | sites: LatticeReminders.cs:132 Confirm: new BellApiException() | ja chars: 30</comment></data>
   <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>オン</value><comment> | sites: LatticeReminders.cs:217 Draw: value.Text = ...;  | ja chars: 2</comment></data>
   <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>オフ</value><comment> | sites: LatticeReminders.cs:217 Draw: value.Text = ...;  ; SettingsPages.cs:413 FeaturesPageAsync: var (badgeText, tone) = ...;  | ja chars: 2</comment></data>
