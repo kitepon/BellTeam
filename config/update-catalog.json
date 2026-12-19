@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T12:15:15Z",
-  "expiresAt": "2026-12-26T12:15:15Z",
+  "publishedAt": "2026-12-19T13:32:09Z",
+  "expiresAt": "2026-12-26T13:32:09Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "5255a2972eda0814ef4d78ff20f8a9dc77749bde",
-      "versionId": "sha256:3adc6e7c63c04aa06eceae3c57d623ae62e54141472152151781cfcbbdcbdc4e",
+      "sourceCommit": "ae1a684aab55f26898254a7863703b7d6a30cd6d",
+      "versionId": "sha256:c675b3efb7ceb703a8f55a4118e1478746f640f4fbab3cc33cf32f6e1f750de2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3adc6e7c63c04aa06eceae3c57d623ae62e54141472152151781cfcbbdcbdc4e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c675b3efb7ceb703a8f55a4118e1478746f640f4fbab3cc33cf32f6e1f750de2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Google への自動ログインが、パスワード読み込み中の画面で古いアカウント選択を選び直さなくなり、Gemini Web の席が再びサインインできます。"
+        "Gemini Web のタブ作成が閉じたソケットを 20 秒待って固まる問題を直し、モデル一覧の取得で自動ログインを走らせないようにします。",
+        "ブラウザのサイドカーが、使われていないプロファイルを自動で片付けます（本体の入れ替えでサイドカーも作り直されます）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "5255a2972eda0814ef4d78ff20f8a9dc77749bde",
-      "versionId": "sha256:3adc6e7c63c04aa06eceae3c57d623ae62e54141472152151781cfcbbdcbdc4e",
+      "sourceCommit": "ae1a684aab55f26898254a7863703b7d6a30cd6d",
+      "versionId": "sha256:c675b3efb7ceb703a8f55a4118e1478746f640f4fbab3cc33cf32f6e1f750de2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3adc6e7c63c04aa06eceae3c57d623ae62e54141472152151781cfcbbdcbdc4e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c675b3efb7ceb703a8f55a4118e1478746f640f4fbab3cc33cf32f6e1f750de2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Google への自動ログインが、パスワード読み込み中の画面で古いアカウント選択を選び直さなくなり、Gemini Web の席が再びサインインできます。"
+        "Gemini Web のタブ作成が閉じたソケットを 20 秒待って固まる問題を直し、モデル一覧の取得で自動ログインを走らせないようにします。",
+        "ブラウザのサイドカーが、使われていないプロファイルを自動で片付けます（本体の入れ替えでサイドカーも作り直されます）。"
       ]
     },
     {
