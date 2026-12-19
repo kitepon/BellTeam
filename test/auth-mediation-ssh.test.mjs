@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createPublicKey, verify } from 'node:crypto'
+import { createPrivateKey, createPublicKey, randomBytes, verify } from 'node:crypto'
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
@@ -169,4 +169,25 @@ test('ssh agent: a list that leaves out a refused key still answers with the zer
   const { denied } = JSON.parse(r.stdout)
   assert.equal(denied[0], '000000050c00000000') // the SSH reply is unchanged: zero identities, not a failure
   assert.equal(denied[1].replace(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ /u, ''), 'auth agent: list refused ed [denied: This command is not permitted.; id 11111111-2222-3333-4444-555555555555]: listed without it\n')
+})
+
+// Root cause of a ~1/128 flake: the seed or public key of an ed25519 key can start with 0x00, and an integer helper that strips leading zeros made it 31 bytes ("Invalid JWK OKP key").
+test('ssh: an ed25519 key whose seed or public key starts with 0x00 parses and signs', () => {
+  const str = b => Buffer.concat([Buffer.from([b.length >>> 24, b.length >>> 16 & 255, b.length >>> 8 & 255, b.length & 255]), b])
+  const keyWith = leading => { // the OpenSSH container of an ed25519 key whose seed ('seed') or public key ('pub') starts with 0x00
+    for (;;) {
+      const seed = randomBytes(32); if (leading === 'seed') seed[0] = 0
+      const pub = createPublicKey(createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), seed]), format: 'der', type: 'pkcs8' })).export({ format: 'jwk' }).x
+      const raw = Buffer.from(pub, 'base64url'); if (leading === 'pub' && raw[0] !== 0) continue
+      const blob = Buffer.concat([str(Buffer.from('ssh-ed25519')), str(raw)]), check = Buffer.from([1, 2, 3, 4])
+      let priv = Buffer.concat([check, check, blob, str(Buffer.concat([seed, raw])), str(Buffer.from('t'))]); for (let i = 1; priv.length % 8; i++) priv = Buffer.concat([priv, Buffer.from([i])])
+      const file = Buffer.concat([Buffer.from('openssh-key-v1\0'), str(Buffer.from('none')), str(Buffer.from('none')), str(Buffer.alloc(0)), Buffer.from([0, 0, 0, 1]), str(blob), str(priv)])
+      return { ssh_key: '-----BEGIN OPENSSH PRIVATE KEY-----\n' + file.toString('base64') + '\n-----END OPENSSH PRIVATE KEY-----\n', raw, seed }
+    }
+  }
+  const data = Buffer.from('session-bytes-to-sign')
+  for (const leading of ['seed', 'pub']) {
+    const k = keyWith(leading); assert.equal(leading === 'seed' ? k.seed[0] : k.raw[0], 0)
+    assert.ok(check(sshIdentity(k), sshSign(k, data.toString('base64'), 0), data), leading)
+  }
 })

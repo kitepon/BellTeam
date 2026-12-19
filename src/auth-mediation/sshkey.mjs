@@ -28,7 +28,7 @@ export function parseOpenSshKey(text) {
   if (p.u32() !== p.u32()) throw refuse()
   const type = p.string().toString()
   let key
-  if (type === 'ssh-ed25519') { const pub = p.string(), seed = p.string().subarray(0, 32); key = createPrivateKey({ key: { kty: 'OKP', crv: 'Ed25519', d: url(seed), x: url(pub) }, format: 'jwk' }) }
+  if (type === 'ssh-ed25519') { const pub = p.string(), seed = p.string().subarray(0, 32); key = createPrivateKey({ key: { kty: 'OKP', crv: 'Ed25519', d: seed.toString('base64url'), x: pub.toString('base64url') }, format: 'jwk' }) }
   else if (type === 'ssh-rsa') {
     const n = p.string(), e = p.string(), d = p.string(); p.string(); const pp = p.string(), q = p.string()
     const big = b => BigInt('0x' + (unsigned(b).toString('hex') || '0')), hex = v => Buffer.from(v.toString(16).padStart(Math.ceil(v.toString(16).length / 2) * 2, '0'), 'hex')
