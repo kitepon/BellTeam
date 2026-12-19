@@ -8,6 +8,17 @@ namespace BellTeam.Tests;
 // The settings home live lines and badges (pure functions of what was loaded), the notification page four states, and the RULES text reader behind チームの決まり (Mac SettingsStatusTests).
 public sealed class SettingsStatusTests
 {
+    // gw06b/c/e: the Gemini Web row carries its state as login {state, notice} on the list; the row is Inline (no per-id status call, no login screen).
+    [Fact]
+    public void AnInlineLoginRowReadsItsStateFromTheListAndNeverFromAPerIdCall()
+    {
+        var rows = JsonSerializer.Deserialize<HarnessAuthenticationsResponse>("""{"harnesses":[{"id":"codex","name":"Codex","members":1},{"id":"gemini-web","name":"Gemini Web","members":2,"startWarning":null,"reloginSupported":false,"login":{"state":"login_required","notice":"ブラウザでログインしてください"}},{"id":"g2","name":"G2","members":0,"login":{"state":"ready","notice":null}},{"id":"g3","name":"G3","members":0,"login":{"state":"odd"}}]}""", BellApi.Json)!.Harnesses;
+        Assert.False(rows[0].Inline);
+        Assert.True(rows[1].Inline);
+        Assert.Equal("ブラウザでログインしてください", rows[1].Login!.Notice);
+        Assert.Equal([AuthenticationProgress.NeedsLogin, AuthenticationProgress.Done, AuthenticationProgress.Unknown], rows.Skip(1).Select(row => AuthenticationProgress.FromLogin(row.Login!)));
+    }
+
     private static AIAuthEntry Entry(string id, string name, AuthenticationProgress progress, string? slot = null) => new(id, name, slot, progress);
     private static FeatureSetting Setting(string json) { using var document = JsonDocument.Parse(json); return FeatureSetting.Read(document.RootElement); }
     private static FeatureSetting Feature(string id, string status, bool enabled) => Setting($$"""{"id":"{{id}}","title":"t","enabled":{{(enabled ? "true" : "false")}},"status":"{{status}}","fields":[]}""");
