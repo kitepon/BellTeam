@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "ブラウザ実行環境を立て直しています。",
   "status.browserRuntime.updating": "ブラウザ実行環境を入れ替えています。",
   "status.browserRuntime.unknown": "ブラウザ実行環境の状態を確認できません。",
+  "status.browserRuntime.needsRestart": "ブラウザ実行環境は動いていますが、本体と版が違います。再起動すると本体と同じ版になります。",
   "impact.restartCompanion": "ブラウザ実行環境だけを再起動します。本体は止まらず、Geminiなどのブラウザ操作は数十秒中断します。",
   "impact.pause": "会話と処理が一時中断します。",
   "impact.switch": "対象の機能を切り替えます。本体は再起動しません。",

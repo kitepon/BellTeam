@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "De browseruitvoeromgeving wordt hersteld.",
   "status.browserRuntime.updating": "De browseruitvoeromgeving wordt vervangen.",
   "status.browserRuntime.unknown": "De status van de browseruitvoeromgeving kan niet worden gecontroleerd.",
+  "status.browserRuntime.needsRestart": "De browserruntime draait, maar de versie wijkt af van de hoofdapp. Opnieuw opstarten brengt hem op dezelfde versie.",
   "impact.restartCompanion": "Herstart alleen de browseruitvoeromgeving. De kern blijft draaien, maar browserautomatisering zoals Gemini ligt ongeveer een halve minuut stil.",
   "impact.pause": "Gesprekken en verwerking worden tijdelijk onderbroken.",
   "impact.switch": "De betreffende functie wordt omgeschakeld. De kern wordt niet opnieuw gestart.",

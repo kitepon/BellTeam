@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "The browser runtime is being rebuilt.",
   "status.browserRuntime.updating": "The browser runtime is being swapped.",
   "status.browserRuntime.unknown": "Cannot check the state of the browser runtime.",
+  "status.browserRuntime.needsRestart": "The browser runtime is running, but its version differs from the main app. Restarting brings it to the same version.",
   "impact.restartCompanion": "Restarts only the browser runtime. The core keeps running, and browser automation such as Gemini pauses for tens of seconds.",
   "impact.pause": "Conversations and processing will pause for a moment.",
   "impact.switch": "Switches the target features. The core does not restart.",

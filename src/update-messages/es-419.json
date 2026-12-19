@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Se está recuperando el entorno de ejecución del navegador.",
   "status.browserRuntime.updating": "Se está reemplazando el entorno de ejecución del navegador.",
   "status.browserRuntime.unknown": "No se puede verificar el estado del entorno de ejecución del navegador.",
+  "status.browserRuntime.needsRestart": "El entorno de ejecución del navegador está funcionando, pero su versión es distinta a la de la app principal. Al reiniciarlo queda en la misma versión.",
   "impact.restartCompanion": "Reinicia solo el entorno de ejecución del navegador. El núcleo no se detiene, pero la automatización del navegador, como Gemini, se interrumpe por varias decenas de segundos.",
   "impact.pause": "La conversación y el procesamiento se pausarán un momento.",
   "impact.switch": "Cambia las funciones afectadas. BellTeam principal no se reinicia.",

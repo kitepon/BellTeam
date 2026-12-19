@@ -29,7 +29,8 @@ function browserRuntimeStatus(component, job) {
   // The monitor owns actionRequired (Trony ruling); the row never re-derives it.
   const state = component.browserRuntime.state, needs = component.browserRuntime.actionRequired
   const outcome = !job ? null : job.state === 'ready' ? 'succeeded' : job.state === 'failed' ? 'failed' : 'running'
-  const line = { ready: 'ブラウザ実行環境は正常に動いています。', degraded: 'ブラウザ実行環境の一部の枠が詰まっています。再起動で直せます。', unreachable: 'ブラウザ実行環境に接続できません。再起動で直せます。',
+  // ready but not converged (older sidecar image): the restart brings it to the release version, so it is not plainly 'normal'.
+  const line = needs && state === 'ready' ? 'ブラウザ実行環境は動いていますが、本体と版が違います。再起動すると本体と同じ版になります。' : { ready: 'ブラウザ実行環境は正常に動いています。', degraded: 'ブラウザ実行環境の一部の枠が詰まっています。再起動で直せます。', unreachable: 'ブラウザ実行環境に接続できません。再起動で直せます。',
     recovering: 'ブラウザ実行環境を立て直しています。', updating: 'ブラウザ実行環境を入れ替えています。', unknown: 'ブラウザ実行環境の状態を確認できません。' }[state]
   return { line, tone: ['recovering', 'updating'].includes(state) ? 'updating' : needs ? 'attention' : 'ok', actionRequired: needs, action: needs ? 'restart' : null,
     latestJob: job && { jobId: job.jobId, kind: job.kind, state: job.state, outcome, at: new Date(Number(BigInt(job.updatedAtNs) / 1000000n)).toISOString(), reason: job.reason } }

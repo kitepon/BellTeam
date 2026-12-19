@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "L'environnement d'exécution du navigateur est en cours de rétablissement.",
   "status.browserRuntime.updating": "L'environnement d'exécution du navigateur est en cours de remplacement.",
   "status.browserRuntime.unknown": "Impossible de vérifier l'état de l'environnement d'exécution du navigateur.",
+  "status.browserRuntime.needsRestart": "L'environnement d'exécution du navigateur fonctionne, mais sa version diffère de celle de l'application principale. Un redémarrage l'amène à la même version.",
   "impact.restartCompanion": "Redémarre seulement l'environnement d'exécution du navigateur. Le noyau reste actif, mais l'automatisation du navigateur, comme Gemini, est interrompue pendant quelques dizaines de secondes.",
   "impact.pause": "Les conversations et les traitements sont temporairement interrompus.",
   "impact.switch": "Bascule les fonctionnalités concernées. Le noyau n'est pas redémarré.",

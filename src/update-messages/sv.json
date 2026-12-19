@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Webbläsarens körmiljö återställs.",
   "status.browserRuntime.updating": "Webbläsarens körmiljö byts ut.",
   "status.browserRuntime.unknown": "Det går inte att kontrollera webbläsarens körmiljös status.",
+  "status.browserRuntime.needsRestart": "Webbläsarens körmiljö körs, men dess version skiljer sig från huvudappen. En omstart ger samma version.",
   "impact.restartCompanion": "Startar bara om webbläsarens körmiljö. Kärnan fortsätter köra, men webbläsarautomatisering som Gemini pausas i ungefär en halv minut.",
   "impact.pause": "Samtal och bearbetning pausas tillfälligt.",
   "impact.switch": "Byter den berörda funktionen. Kärnan startas inte om.",

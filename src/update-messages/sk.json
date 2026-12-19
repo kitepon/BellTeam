@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Prostredie na spúšťanie prehliadača sa obnovuje.",
   "status.browserRuntime.updating": "Prostredie na spúšťanie prehliadača sa vymieňa.",
   "status.browserRuntime.unknown": "Stav prostredia na spúšťanie prehliadača sa nedá overiť.",
+  "status.browserRuntime.needsRestart": "Prostredie prehliadača beží, ale jeho verzia sa líši od hlavnej aplikácie. Reštart ho zjednotí na rovnakú verziu.",
   "impact.restartCompanion": "Reštartuje iba prostredie na spúšťanie prehliadača. Jadro beží ďalej, ale automatizácia prehliadača, napríklad Gemini, sa na niekoľko desiatok sekúnd preruší.",
   "impact.pause": "Rozhovory a spracovanie sa dočasne prerušia.",
   "impact.switch": "Prepne príslušnú funkciu. Jadro sa nereštartuje.",

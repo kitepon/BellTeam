@@ -47,3 +47,10 @@ test('a companion job is read through the container client by kind companion', a
   const reader = createUpdateJobReader({ container: { job: async () => job }, module: { job: async () => { throw new Error('wrong client') } } })
   assert.equal((await reader.job('companion', jobId)).job.kind, 'companion')
 })
+
+test('ready but not converged says the restart brings it to the release version, not "normal"', async () => {
+  const center = createUpdateCenter({ browserRuntime: { snapshot: async () => ({ ...state, state: 'ready', converged: false, actionRequired: true }) } })
+  const row = (await center.snapshot()).components.find(item => item.id === 'browser-runtime')
+  assert.ok(!row.status.line.includes('正常'), row.status.line)
+  assert.deepEqual([row.status.tone, row.status.action], ['attention', 'restart'])
+})

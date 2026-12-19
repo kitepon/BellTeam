@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "O ambiente de execução do navegador está sendo recuperado.",
   "status.browserRuntime.updating": "O ambiente de execução do navegador está sendo substituído.",
   "status.browserRuntime.unknown": "Não é possível verificar o estado do ambiente de execução do navegador.",
+  "status.browserRuntime.needsRestart": "O ambiente de execução do navegador está funcionando, mas a versão dele é diferente da do app principal. Reiniciar deixa os dois na mesma versão.",
   "impact.restartCompanion": "Reinicia apenas o ambiente de execução do navegador. O núcleo continua ativo, mas a automação do navegador, como o Gemini, fica pausada por algumas dezenas de segundos.",
   "impact.pause": "As conversas e os processamentos são interrompidos temporariamente.",
   "impact.switch": "Troca os recursos afetados. O núcleo não é reiniciado.",

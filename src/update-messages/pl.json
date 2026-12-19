@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Środowisko uruchomieniowe przeglądarki jest przywracane.",
   "status.browserRuntime.updating": "Środowisko uruchomieniowe przeglądarki jest wymieniane.",
   "status.browserRuntime.unknown": "Nie można sprawdzić stanu środowiska uruchomieniowego przeglądarki.",
+  "status.browserRuntime.needsRestart": "Środowisko uruchomieniowe przeglądarki działa, ale jego wersja różni się od wersji głównej aplikacji. Ponowne uruchomienie ujednolici wersje.",
   "impact.restartCompanion": "Uruchamia ponownie tylko środowisko uruchomieniowe przeglądarki. Rdzeń działa dalej, ale automatyzacja przeglądarki, na przykład Gemini, zostanie przerwana na kilkadziesiąt sekund.",
   "impact.pause": "Rozmowy i przetwarzanie zostaną chwilowo wstrzymane.",
   "impact.switch": "Wybrana funkcja zostanie przełączona. Rdzeń nie jest uruchamiany ponownie.",

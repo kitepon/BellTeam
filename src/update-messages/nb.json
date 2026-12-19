@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Kjøremiljøet for nettleser gjenopprettes.",
   "status.browserRuntime.updating": "Kjøremiljøet for nettleser byttes ut.",
   "status.browserRuntime.unknown": "Kan ikke kontrollere tilstanden til kjøremiljøet for nettleser.",
+  "status.browserRuntime.needsRestart": "Nettleserens kjøremiljø kjører, men versjonen er en annen enn i hovedappen. En omstart gir samme versjon.",
   "impact.restartCompanion": "Starter bare kjøremiljøet for nettleser på nytt. Kjernen går videre, men nettleserautomatisering som Gemini pauser i omtrent et halvt minutt.",
   "impact.pause": "Samtaler og behandling settes midlertidig på pause.",
   "impact.switch": "Bytter den berørte funksjonen. Kjernen startes ikke på nytt.",

@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Lingkungan eksekusi browser sedang dipulihkan.",
   "status.browserRuntime.updating": "Lingkungan eksekusi browser sedang diganti.",
   "status.browserRuntime.unknown": "Status lingkungan eksekusi browser tidak dapat diperiksa.",
+  "status.browserRuntime.needsRestart": "Runtime browser berjalan, tetapi versinya berbeda dari aplikasi utama. Memulai ulang akan menyamakan versinya.",
   "impact.restartCompanion": "Hanya memulai ulang lingkungan eksekusi browser. Inti tetap berjalan, tetapi otomatisasi browser seperti Gemini terhenti selama puluhan detik.",
   "impact.pause": "Percakapan dan proses dijeda sementara.",
   "impact.switch": "Mengganti fitur yang dituju. Inti tidak dimulai ulang.",

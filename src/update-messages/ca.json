@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "S'està recuperant l'entorn d'execució del navegador.",
   "status.browserRuntime.updating": "S'està substituint l'entorn d'execució del navegador.",
   "status.browserRuntime.unknown": "No es pot comprovar l'estat de l'entorn d'execució del navegador.",
+  "status.browserRuntime.needsRestart": "L'entorn d'execució del navegador funciona, però la seva versió difereix de l'aplicació principal. Reiniciar-lo el deixa a la mateixa versió.",
   "impact.restartCompanion": "Reinicia només l'entorn d'execució del navegador. El nucli continua en marxa, però l'automatització del navegador, com Gemini, s'interromp durant unes desenes de segons.",
   "impact.pause": "La conversa i el processament s'aturaran temporalment.",
   "impact.switch": "Es canviarà la funció afectada. El nucli no es reiniciarà.",

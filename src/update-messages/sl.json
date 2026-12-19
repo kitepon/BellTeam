@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Izvajalno okolje brskalnika se obnavlja.",
   "status.browserRuntime.updating": "Izvajalno okolje brskalnika se zamenjuje.",
   "status.browserRuntime.unknown": "Stanja izvajalnega okolja brskalnika ni mogoče preveriti.",
+  "status.browserRuntime.needsRestart": "Izvajalno okolje brskalnika deluje, vendar se njegova različica razlikuje od glavne aplikacije. Ponovni zagon ga izenači z isto različico.",
   "impact.restartCompanion": "Znova zažene samo izvajalno okolje brskalnika. Jedro deluje naprej, vendar se avtomatizacija brskalnika, na primer Gemini, za nekaj deset sekund prekine.",
   "impact.pause": "Pogovori in obdelava se začasno prekinejo.",
   "impact.switch": "Preklopi ciljno funkcijo. Jedro se ne znova zažene.",

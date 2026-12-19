@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "A böngésző futtatókörnyezete helyreáll.",
   "status.browserRuntime.updating": "A böngésző futtatókörnyezetét cserélik.",
   "status.browserRuntime.unknown": "A böngésző futtatókörnyezetének állapota nem ellenőrizhető.",
+  "status.browserRuntime.needsRestart": "A böngésző futtatókörnyezete működik, de a verziója eltér a fő alkalmazásétól. Újraindítással ugyanarra a verzióra áll át.",
   "impact.restartCompanion": "Csak a böngésző futtatókörnyezetét indítja újra. A mag tovább fut, de a böngészőautomatizálás, például a Gemini, néhány tíz másodpercre megszakad.",
   "impact.pause": "A beszélgetések és a feldolgozás átmenetileg szünetel.",
   "impact.switch": "Átvált az érintett funkcióra. A törzs nem indul újra.",

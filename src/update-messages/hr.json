@@ -34,6 +34,7 @@
   "status.browserRuntime.recovering": "Okruženje za izvođenje preglednika se obnavlja.",
   "status.browserRuntime.updating": "Okruženje za izvođenje preglednika se zamjenjuje.",
   "status.browserRuntime.unknown": "Nije moguće provjeriti stanje okruženja za izvođenje preglednika.",
+  "status.browserRuntime.needsRestart": "Okruženje za izvođenje preglednika radi, ali njegova se verzija razlikuje od glavne aplikacije. Ponovno pokretanje izjednačuje verzije.",
   "impact.restartCompanion": "Ponovno pokreće samo okruženje za izvođenje preglednika. Jezgra nastavlja raditi, ali se automatizacija preglednika, primjerice Gemini, prekida na nekoliko desetaka sekundi.",
   "impact.pause": "Razgovor i obrada privremeno će se prekinuti.",
   "impact.switch": "Zamijenit će se dotična značajka. Jezgra se neće ponovno pokrenuti.",
