@@ -25,7 +25,7 @@ flowchart LR
   core --> local[アプリの私有領域の設定<br/>settings.json]
   shell --> account[AccountCard・AccountStore<br/>Play購入の確認・購入・QRの要求・返事の確認・サインアウト<br/>a540 契約1.36 §10 ローカル形式のA部]
   account --> approve[ApprovePanel（Playの購読を持つスマホ）<br/>QR読み取り・確認・自分のPlayの購入を直接送る]
-  account --> choice[ProviderChoice（設定のカードの中）<br/>初回サインインのAppleかGoogleを本人が選ぶ。ApprovePanelと役割カードの返答の両方が聞く]
+  account --> choice[ProviderChoice（設定の口座カードの中、承認パネルの直下。契約11.12：選択は押したボタンの隣）<br/>初回サインインのAppleかGoogleを本人が選ぶ。ApprovePanelと役割カードの返答の両方が聞く]
   shell --> sessions[HomeSessionsCard（契約1.75 §11.12 親の設定）<br/>サーバーの端末の一覧と1行ごとの終了]
   sessions -->|HomeSessionsAsync・EndHomeSessionAsync（既存のポート）| core
   approve -->|QR| scanner[Googleのコードスキャナー<br/>Play services]

@@ -28,6 +28,7 @@ public sealed class AccountCard : StackPanel
     private readonly bool firstScreen;   // the gate of the first run (Approval Box's first screen is the model); the card in the settings keeps its own layout
 
     private ApprovePanel? approve;
+    private readonly ProviderChoice providerChoice = new();   // contract 11.12: the sign-in choice sits in this card, next to the button that asks for it (never below the role card, off screen)
 
     // The account gate (first run) waits for this: true while this phone's purchase or an accepted period holds.
     public bool Entitled => owned || paid is not null;
@@ -222,7 +223,7 @@ public sealed class AccountCard : StackPanel
         Children.Add(Text(owned ? LocalFormText.Status(null) : paid is { } now ? LocalFormText.Status(now.Until) : LocalFormText.StatusUnpaid, 14, Secondary, null, new Thickness(0, 10, 0, 0)));   // an own Play purchase: its end is Play's, not read here
         if (notice is not null && request is null) Children.Add(Text(notice, 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 0)));
 
-        if (owned) { Children.Add(approve ??= new ApprovePanel(token)); Children.Add(Button(AndroidStrings.AccountCard_Manage, () => { ExternalLink.Launch(new Uri("https://play.google.com/store/account/subscriptions?package=dev.kitepon.bellbot")); return Task.CompletedTask; }, Look.Secondary)); }   // one panel for the card's life: a rebuilt one lost the asking question and the result line
+        if (owned) { Children.Add(approve ??= new ApprovePanel(token)); Children.Add(providerChoice); Children.Add(Button(AndroidStrings.AccountCard_Manage, () => { ExternalLink.Launch(new Uri("https://play.google.com/store/account/subscriptions?package=dev.kitepon.bellbot")); return Task.CompletedTask; }, Look.Secondary)); }   // one panel for the card's life: a rebuilt one lost the asking question and the result line
         else if (request is { } open) Children.Add(QrBlock(open.Qr, Bound(open)));
         else if (paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); paid = null; EntitledChanged?.Invoke(); Render(); return Task.CompletedTask; }, Look.Secondary));
         else
@@ -236,6 +237,7 @@ public sealed class AccountCard : StackPanel
         if (busy && request is null && attempt is { } signing) { Children.Add(Text(StoreAccountText.SigningInWeb, 13, Muted, null, new Thickness(0, 12, 0, 0))); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); Children.Add(stop); }
         if (!owned && request is null) Children.Add(Button(StoreAccountText.Refresh, async () => { await ReloadAsync(); if (failure is null) { notice = Entitled ? AndroidStrings.AccountCard_RecheckedYes : AndroidStrings.AccountCard_RecheckedNo; Render(); } }, Look.Secondary));
         if (failure is not null) Children.Add(Banner(failure));   // 1.73: the error sits under the pressed button, above the account-deletion item
+        if (!owned) Children.Add(providerChoice);   // the role card's replacement-code answer asks here too
         RenderDelete();
     }
 
