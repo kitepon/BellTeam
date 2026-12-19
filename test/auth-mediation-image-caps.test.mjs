@@ -5,7 +5,10 @@ import { connect, createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { relayAnswer } from '../src/auth-mediation-relay.mjs'
+import { EventEmitter } from 'node:events'
+import { relayAnswer, RELAY_MAX_FRAME_BYTES } from '../src/auth-mediation-relay.mjs'
+import { createAuthMediationChildChannel, createAuthMediationParentChannel } from '../src/auth-mediation-ipc.mjs'
+import { createAuthMediationDispatcher } from '../src/auth-mediation-dispatcher.mjs'
 import { createAuthMediationCallerSockets } from '../src/auth-mediation-caller-sockets.mjs'
 import { createAuthCore } from '../src/auth-mediation/core.mjs'
 import { createItemCache } from '../src/auth-mediation/items.mjs'
@@ -18,6 +21,7 @@ const image = bytes => Buffer.alloc(bytes, 7).toString('base64') // a "bytes"-lo
 const exchange = (path, text) => new Promise((resolve, reject) => { const c = connect(path), parts = []; c.on('error', reject); c.on('data', d => parts.push(d)); c.on('end', () => resolve(Buffer.concat(parts).toString())); c.on('connect', () => c.write(text)) })
 
 test('caps: derived from the contract, relay.py uses the same numbers', () => {
+  assert.equal(AUTH_LINE_MAX, RELAY_MAX_FRAME_BYTES) // the body-side relay frame derives the same way from SHOW_IMAGE_BODY_BYTES
   assert.ok(HTTP_REQUEST_BODY_MAX >= 27 * MiB && HTTP_RESPONSE_BODY_MAX >= 14 * MiB && AUTH_LINE_MAX >= 36 * MiB)
   const py = spawnSync('python3', ['-I', '-c', 'import importlib.util as u,sys; s=u.spec_from_file_location("r", sys.argv[1]); m=u.module_from_spec(s); s.loader.exec_module(m); print(m.MAX_REQUEST, m.MAX_REPLY)', RELAY], { encoding: 'utf8' })
   assert.equal(py.stdout.trim(), AUTH_LINE_MAX + ' ' + AUTH_REPLY_MAX)
@@ -40,6 +44,18 @@ test('http op: a call of 20 MiB of images goes in and a 10 MiB image comes back 
   assert.equal(r.outcome, 'granted'); assert.equal(r.truncated, false); assert.equal(seen[0], Buffer.byteLength(upstream))
   assert.equal(Buffer.from(r.body, 'base64').toString(), answer)
   assert.doesNotThrow(() => validateAuthMediationResult('http', r))
+})
+
+test('child IPC: the same call and answer cross the real parent and child channels (payloadLimit) into the real dispatcher and http op', async () => {
+  const [parentEnd, childEnd] = [new EventEmitter(), new EventEmitter()]
+  for (const [local, peer] of [[parentEnd, childEnd], [childEnd, parentEnd]]) { local.connected = true; local.send = (frame, callback) => queueMicrotask(() => { peer.emit('message', frame); callback() }); local.disconnect = () => { local.connected = false; local.emit('disconnect') } }
+  const { core, seen } = httpCore(), generation = 'builtin:caps-test'
+  const child = createAuthMediationChildChannel({ dispatcher: createAuthMediationDispatcher({ core }), event: childEnd, versionId: null })
+  const parent = createAuthMediationParentChannel(parentEnd, { generation, onEffect: async () => null })
+  await parent.control('initialize', { generation, mode: 'bootstrap' }); await parent.ready; await parent.control('resume', {})
+  const r = await parent.request('http', { name: 'bt', method: 'POST', path: '/show', via: 'caller-socket', unit: '/u', body: Buffer.from(upstream).toString('base64') })
+  assert.equal(r.outcome, 'granted'); assert.equal(seen[0], Buffer.byteLength(upstream)); assert.equal(Buffer.from(r.body, 'base64').toString(), answer)
+  await parent.control('quiesce', {}); await parent.control('exit', {}); child.close()
 })
 
 test('caller socket: a ~36 MiB line is read within LINE_MS (no per-chunk re-join) and a ~19 MiB reply comes back', async t => {

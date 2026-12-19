@@ -1,11 +1,13 @@
 import { ENTRY_STATUSES } from './auth-mediation/direct-entry.mjs'
 import { BROWSER_ITEM, BROWSER_ORIGIN } from './auth-mediation/browser-login.mjs'
+import { SHOW_IMAGE_BODY_BYTES } from './mcp-show-image.mjs'
+import { EVIDENCE_IMAGE_MAX } from './member-docs.mjs'
 export const AUTH_MEDIATION_PROTOCOL_VERSION = 1
-// Http body caps, derived from the show_image / read_evidence_image contract (10 MiB per image, 20 MiB images per call, full resolution), base64 applied at each hop:
-// upstream body (images as base64 in JSON) -> the http op's `body` (base64 again) -> the client line. The relay (relay.py, auth-mediation-relay.mjs) and the caller sockets take their line caps from here.
-const b64 = bytes => Math.ceil(bytes / 3) * 4, HEADROOM = 1 << 20 // 1 MiB for the JSON around the images (labels, field names, envelope)
-export const HTTP_IMAGE_MAX = 10 << 20, HTTP_CALL_IMAGES_MAX = 20 << 20
-export const HTTP_REQUEST_BODY_MAX = b64(HTTP_CALL_IMAGES_MAX) + HEADROOM, HTTP_RESPONSE_BODY_MAX = b64(HTTP_IMAGE_MAX) + HEADROOM // raw bytes: ~27.7 MiB in, ~14.3 MiB out
+// Http body caps, derived from the owners' contract constants: a full show_image call (SHOW_IMAGE_BODY_BYTES: 20 MiB of images as base64 in JSON plus 1 MiB) goes in, one read_evidence_image
+// image (EVIDENCE_IMAGE_MAX, 10 MiB, as base64 in JSON plus 1 MiB) comes out; base64 is applied again at each hop: the http op's `body`, then the client line.
+// The relay (relay.py; auth-mediation-relay.mjs RELAY_MAX_FRAME_BYTES is the same number), the caller sockets and the child IPC (payloadLimit) take their caps from here.
+const b64 = bytes => Math.ceil(bytes / 3) * 4, HEADROOM = 1 << 20
+export const HTTP_REQUEST_BODY_MAX = SHOW_IMAGE_BODY_BYTES, HTTP_RESPONSE_BODY_MAX = b64(EVIDENCE_IMAGE_MAX) + HEADROOM // raw bytes: ~27.7 MiB in, ~14.3 MiB out
 export const HTTP_REQUEST_B64_MAX = b64(HTTP_REQUEST_BODY_MAX), HTTP_RESPONSE_B64_MAX = b64(HTTP_RESPONSE_BODY_MAX) // the same bodies as base64 text in the child IPC
 export const AUTH_LINE_MAX = HTTP_REQUEST_B64_MAX + HEADROOM, AUTH_REPLY_MAX = HTTP_RESPONSE_B64_MAX + HEADROOM // one client line / one reply line (~37.9 / ~20.1 MiB)
 export const AUTH_MEDIATION_STATE_COMPATIBILITY = Object.freeze({ state: 'policy-v2' })
