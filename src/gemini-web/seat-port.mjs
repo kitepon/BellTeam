@@ -7,7 +7,7 @@ const NOTICE = 'Geminiにログインしていません。右ペインのブラ�
 
 // driver = createDriver(...) with page events; instructions(botId) -> launchContext text; login(botId) -> { ok } opens the owner login (browser-gemini-tab requestOwnerLogin).
 // waitLogin(botId) resolves when the Owner has logged in (polls the tab); it rejects when the tab is gone, which clears the wait so the next run tries again.
-export function createGeminiWebSeatPort({ driver, instructions, requestLogin = async () => ({ ok: true }), waitLogin = null, ensureGoogleLogin = null, retryAfterMs = 60_000, now = Date.now }) {
+export function createGeminiWebSeatPort({ driver, instructions, requestLogin = async () => ({ ok: true }), waitLogin = null, ensureGoogleLogin = null, retryAfterMs = 60_000, now = Date.now, listBudgetMs = 30_000 }) {
   // gw41/gw45/gw64: no hammering Google's login while a failed try is unresolved. Two marks (a models-tab try never blocks a seat's turn); each clears on a working login, on waitLogin settling, or after retryAfterMs, so nothing locks a seat out until restart.
   const triedAt = { models: null, turn: null }
   const clearTried = () => { triedAt.models = triedAt.turn = null }
@@ -54,13 +54,17 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
       } finally { signal?.removeEventListener('abort', onAbort) }
     },
     // The Owner profile is one, so the list is read in a reserved tab whatever botId is given (none from the catalog).
-    // gw63/gw64: one deadline (the driver's 30 s) and the request never waits on a login. Signed out: the Google auto-login starts in the background (its own mark, one at a time); this call answers AUTH_REQUIRED at once and the next call lists the models once it has worked. The Owner's login pane opens only when no auto-login runs or it failed.
+    // gw63/gw64: ONE budget (listBudgetMs, 30 s) over the whole call. Signed out: the models-tab Google auto-login runs (one at a time, own mark) inside that budget and the list is re-read at once when it worked, so the first call can already return the models. A login still running when the budget ends keeps running; a call that arrives while it runs waits for it and never touches the tab (driver.listModels would Page.navigate it off accounts.google.com). The Owner's pane opens when the auto-login failed, is off or is cooling down.
     async listModels() {
-      const result = await driver.listModels()
+      const end = Date.now() + listBudgetMs, left = () => Math.max(1, end - Date.now())
+      const within = promise => { let timer; return Promise.race([promise, new Promise(resolve => { timer = setTimeout(resolve, left(), 'budget') })]).finally(() => clearTimeout(timer)) }
+      if (modelsLogin && await within(modelsLogin) === 'budget') throw fail(GEMINI_WEB_AUTH_REQUIRED)
+      let result = await driver.listModels({ deadlineMs: left() })
       if (result.state === 'awaiting_login') {
-        modelsLogin ??= autoLogin(MODELS_TAB).then(ok => ok ? null : requestLogin({ botId: MODELS_TAB })).catch(() => {}).finally(() => { modelsLogin = null }) // autoLogin answers false at once when it is off or inside its cooldown: the Owner's pane opens then
-        throw fail(GEMINI_WEB_AUTH_REQUIRED)
+        modelsLogin ??= autoLogin(MODELS_TAB).then(ok => ok || requestLogin({ botId: MODELS_TAB }).then(() => false, () => false), () => false).finally(() => { modelsLogin = null })
+        if (await within(modelsLogin) === true) result = await driver.listModels({ deadlineMs: left() })
       }
+      if (result.state === 'awaiting_login') throw fail(GEMINI_WEB_AUTH_REQUIRED)
       triedAt.models = null
       return { models: result.models.map(({ id, label, efforts }) => ({ id, label, efforts })) }
     },
