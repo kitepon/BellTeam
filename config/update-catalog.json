@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T14:22:16Z",
-  "expiresAt": "2026-12-26T14:22:16Z",
+  "publishedAt": "2026-12-19T14:49:46Z",
+  "expiresAt": "2026-12-26T14:49:46Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "4d80142ad3095abca75f203b87c0038e897bef35",
-      "versionId": "aa2902e7394e7845a48441f3bd96bd7dad4a44e60cfe1827362938fac4afb558",
+      "sourceCommit": "f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2",
+      "versionId": "aa4117fbd6d6e5bce80b70ee0c410f1a1a74d32a4352f16bc55c908a4afa5920",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T112502Z/execution-4d80142ad3095abca75f203b87c0038e897bef35-linux-amd64.tar.gz",
-          "bytes": 4087740,
-          "sha256": "aa2902e7394e7845a48441f3bd96bd7dad4a44e60cfe1827362938fac4afb558"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T144128Z/execution-f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2-linux-amd64.tar.gz",
+          "bytes": 4088100,
+          "sha256": "aa4117fbd6d6e5bce80b70ee0c410f1a1a74d32a4352f16bc55c908a4afa5920"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T112502Z/execution-4d80142ad3095abca75f203b87c0038e897bef35-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10751,
-          "sha256": "5479815426269f2d1b0d19ef302bbe4579fd8ac3fd85db854f0a59a30550f430"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T144128Z/execution-f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10849,
+          "sha256": "95e03c3705869c77569766a16e4d53fef99ad9db21b34449f70f5bd148ce0b8a"
         },
-        "signerCommit": "4d80142ad3095abca75f203b87c0038e897bef35"
+        "signerCommit": "f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "モデル一覧の取得で、各ハーネスの読み取りごとに開始・終了・所要時間・結果を 1 行ずつ記録します。"
+        "ブラウザ実行環境の更新中は、Gemini Web の席の仕事を保留するようになります。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "4d80142ad3095abca75f203b87c0038e897bef35",
-      "versionId": "67b22764027ba3e36140f1c96f53237b8db13ce70727972abb97a406c869a485",
+      "sourceCommit": "f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2",
+      "versionId": "16cd663da8cdeb70f4edd36d1bb536010c12dcaf933eb90ec976da26cb705191",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T112502Z/execution-4d80142ad3095abca75f203b87c0038e897bef35-linux-arm64.tar.gz",
-          "bytes": 4087740,
-          "sha256": "67b22764027ba3e36140f1c96f53237b8db13ce70727972abb97a406c869a485"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T144128Z/execution-f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2-linux-arm64.tar.gz",
+          "bytes": 4088100,
+          "sha256": "16cd663da8cdeb70f4edd36d1bb536010c12dcaf933eb90ec976da26cb705191"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T112502Z/execution-4d80142ad3095abca75f203b87c0038e897bef35-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10708,
-          "sha256": "2035af7fcf979218e93bea9f3bc100e00c5eeb7b7403dd38af4b6b489863ae60"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T144128Z/execution-f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10786,
+          "sha256": "16b4e2e11f676ffb6ee13aa64913345edb6dc268434488a78f05e5ca629f42d1"
         },
-        "signerCommit": "4d80142ad3095abca75f203b87c0038e897bef35"
+        "signerCommit": "f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "モデル一覧の取得で、各ハーネスの読み取りごとに開始・終了・所要時間・結果を 1 行ずつ記録します。"
+        "ブラウザ実行環境の更新中は、Gemini Web の席の仕事を保留するようになります。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "780c86589a600982147919648134a20c75f67901",
-      "versionId": "sha256:041dbec2f2bb7408ddddded1210f5037088b05e292f3efaa5d86cd3065c68a8b",
+      "sourceCommit": "f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2",
+      "versionId": "sha256:a493aec931d4dd9c31dd6abea84aa000ea5d71025906b8aa72ae9681279113e4",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:041dbec2f2bb7408ddddded1210f5037088b05e292f3efaa5d86cd3065c68a8b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a493aec931d4dd9c31dd6abea84aa000ea5d71025906b8aa72ae9681279113e4"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web のモデル一覧を開いたとき、ログアウトしているタブを裏で自動的にログインし直し、最初の取得から一覧を返せるようにします。"
+        "更新画面に「ブラウザ実行環境」の行が加わり、詰まったときはアプリから再起動できます（本体は止まりません）。",
+        "ブラウザ実行環境の状態を監視し、本体の入れ替えでサイドカーも新しい版に作り直されます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "780c86589a600982147919648134a20c75f67901",
-      "versionId": "sha256:041dbec2f2bb7408ddddded1210f5037088b05e292f3efaa5d86cd3065c68a8b",
+      "sourceCommit": "f7e03807c5eabb9cd41dd288875c5c08c4fdaeb2",
+      "versionId": "sha256:a493aec931d4dd9c31dd6abea84aa000ea5d71025906b8aa72ae9681279113e4",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:041dbec2f2bb7408ddddded1210f5037088b05e292f3efaa5d86cd3065c68a8b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a493aec931d4dd9c31dd6abea84aa000ea5d71025906b8aa72ae9681279113e4"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web のモデル一覧を開いたとき、ログアウトしているタブを裏で自動的にログインし直し、最初の取得から一覧を返せるようにします。"
+        "更新画面に「ブラウザ実行環境」の行が加わり、詰まったときはアプリから再起動できます（本体は止まりません）。",
+        "ブラウザ実行環境の状態を監視し、本体の入れ替えでサイドカーも新しい版に作り直されます。"
       ]
     },
     {
