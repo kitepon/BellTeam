@@ -328,7 +328,7 @@ function rig(extra = {}) {
       const key = args.join(' ')
       cli.calls.push(key === READ ? `${key} ${id}` : key)
       if (key.startsWith('todo display history --json')) return cli.fail.has('history') ? { exitCode: cli.historyExit, stdout: '', stderr: 'boom' } : reply(cli.historyReply)
-      if (key === 'todo status --json') return cli.fail.has('status') ? { exitCode: 1, stdout: '', stderr: 'boom' } : reply({ schema: 'lattice.todo_status_result.v12', ...cli.focus?.[id] ?? { focus_plan_key: null }, next_ready: (cli.ready[id] ?? []).map(task => ({ plan_key: 'p1', task_id: task })) })
+      if (key === 'todo status --json') return cli.fail.has('status') ? { exitCode: 1, stdout: '', stderr: 'boom' } : reply({ schema: 'lattice.todo_status_result.v13', ...cli.focus?.[id] ?? { focus_plan_key: null }, next_ready: (cli.ready[id] ?? []).map(task => ({ plan_key: 'p1', task_id: task })) })
       if (key === READ) return cli.fail.has('read') ? { exitCode: 1, stdout: '', stderr: 'boom' } : cli.fail.has('json') ? { exitCode: 0, stdout: 'nope', stderr: '' } : reply(cli.reads[id])
       cli.runs.push({ id, args, env, input })
       // A store-creating command makes the chart, and Lattice records the creator from LATTICE_SEAT_ID (K5).

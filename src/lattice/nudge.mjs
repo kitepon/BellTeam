@@ -38,12 +38,16 @@ const newsLine = ({ card, news: { item, stateChanged, contentChanged } }, web) =
     + (card.state === 'ready' ? ` -> it can start now: ${act(web, `todo start --plan ${card.plan} --task ${card.taskId}`, 'start it now')}` : '')
 }
 
-// Oldest goal first (README L13): (severity_rank, goal_created_at with null last, plan, task) ascending; a task without Lattice's order data ranks 2 and undated.
+// Tree order (README L13, Lattice >= 0.136.0): (tree_severity_rank, tree_goal_created_at with null last, tree_rank, projectId, plan, task) ascending; tree_rank is chart-local, so across charts the first two decide.
+// A read without tree_rank (older Lattice) keeps the previous key (severity_rank, goal_created_at with null last, plan, task) and says so; a task without order data ranks 2 and undated.
 const focusOf = entry => entry.focus ?? { rank: 2, goal: null }
-const goalTime = entry => { const goal = focusOf(entry).goal; return goal === null ? Infinity : Date.parse(goal) }
-const byFocus = (a, b) => focusOf(a).rank - focusOf(b).rank || (goalTime(a) === goalTime(b) ? 0 : goalTime(a) < goalTime(b) ? -1 : 1)
-  || (a.card.plan === b.card.plan ? 0 : a.card.plan < b.card.plan ? -1 : 1) || (a.card.taskId === b.card.taskId ? 0 : a.card.taskId < b.card.taskId ? -1 : 1)
-const FIRST = 'Start this one first (oldest goal first): '
+const time = goal => goal === null ? Infinity : Date.parse(goal)
+const cmp = (a, b) => a === b ? 0 : a < b ? -1 : 1
+const byTree = (a, b) => { const x = a.focus.tree, y = b.focus.tree
+  return x.severity - y.severity || cmp(time(x.goal), time(y.goal)) || x.rank - y.rank || cmp(a.projectId, b.projectId) || cmp(a.card.plan, b.card.plan) || cmp(a.card.taskId, b.card.taskId) }
+const byFocus = (a, b) => focusOf(a).rank - focusOf(b).rank || cmp(time(focusOf(a).goal), time(focusOf(b).goal)) || cmp(a.card.plan, b.card.plan) || cmp(a.card.taskId, b.card.taskId)
+const FIRST = 'Start this one first (first tree in the shared order: severity, then oldest goal): '
+const FIRST_OLD = 'Start this one first (severity first, then oldest goal): '
 
 const line = (card, web) => card.state === 'ready'
   ? `- ${card.plan}/${card.taskId} 「${card.title}」: can start -> ${act(web, `todo start --plan ${card.plan} --task ${card.taskId}`, 'start it now')}`
@@ -85,10 +89,11 @@ export function nudgeMessage(entries, web = false) {
 function taskMessage(entries, web, limit) {
   const plain = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase)
   // The startable tasks across every chart in focus order, then the in-progress ones; the first startable one is named as the task to start.
-  const startable = plain.filter(entry => entry.card.state === 'ready').sort(byFocus)
+  const ready = plain.filter(entry => entry.card.state === 'ready'), treed = ready.every(entry => entry.focus?.tree)
+  const startable = ready.sort(treed ? byTree : byFocus)
   const own = [...startable, ...plain.filter(entry => entry.card.state !== 'ready')]
   const first = startable[0]
-  const firstLine = first ? `${FIRST}${first.card.plan}/${first.card.taskId} 「${first.card.title}」 (chart ${first.projectId}) -> ${act(web, `todo start --plan ${first.card.plan} --task ${first.card.taskId}`, 'start it now')}\n` : ''
+  const firstLine = first ? `${treed ? FIRST : FIRST_OLD}${first.card.plan}/${first.card.taskId} 「${first.card.title}」 (chart ${first.projectId}) -> ${act(web, `todo start --plan ${first.card.plan} --task ${first.card.taskId}`, 'start it now')}\n` : ''
   const other = entries.filter(entry => entry.reassign)
   const audits = entries.filter(entry => entry.auditPhase)
   const told = entries.filter(entry => entry.news)
