@@ -16,7 +16,7 @@ const raw = (id, extra = {}) => ({ id, title: '請求を同じにするか', con
   source: { client: 'claude-code', session_label: 'ブレッディ / billing', requester: 'ブレッディ', requester_bot_id: 'bot-823b56e9', via: 'connector' }, ...extra })
 
 // A fake Approval Box + a fake parent. calls records every effect; `server` answers /v1 paths.
-function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }, cards = [], me = ME, pairing = null, rowsText = null, bookText = null, toldText = null, answeredPageSize = Infinity, readChart = null, seatMessage = null, p1 = null, now = () => Date.parse('2026-11-15T03:00:00Z') } = {}) {
+function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }, cards = [], me = ME, pairing = null, rowsText = null, bookText = null, toldText = null, charts = null, answeredPageSize = Infinity, readChart = null, seatMessage = null, p1 = null, now = () => Date.parse('2026-11-15T03:00:00Z') } = {}) {
   const calls = [], writes = new Map(), files = new Map(), box = { decisions: new Map(decisions.map(d => [d.id, d])), me, hits: [], answers: [] }
   let stored = session && JSON.stringify(session)
   const client = {
@@ -56,6 +56,7 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
     if (method === 'seat.message') { if (!seatMessage) throw new Error('unexpected effect'); return seatMessage(params) }
     if (method.startsWith('decisions.')) { if (!p1) throw new Error('unexpected effect'); return p1[method.slice('decisions.'.length)](params) }
     if (method === 'members.list') return [{ id: 'bot-823b56e9', name: 'ブレッディ' }, { id: 'bot-7b140b27', name: 'トロニー' }]
+    if (method === 'lattice.charts' && charts) return charts
     if (method === 'lattice.charts') return [{ projectId: 'bellteam', name: 'BellTeam開発', createdBy: 'bot-7b140b27', coordinator: true }]
     if (method === 'lattice.chart') return chartEffect ? chartEffect(method, params) : { cards, edges: [] }
     if (method === 'lattice.link') return { schema: 'bellteam.lattice-link.v1', ...params, linked: true }
@@ -730,4 +731,14 @@ test('K-ASRN6V S4: history stays history: a resolving answer from before the led
   const h = harness({ decisions: [old], cards: [ownerCard], bookText: BOOK, seatMessage: sent().fn })
   await h.core.refresh({ since: 0 }, h.effect)
   assert.deepEqual(verbs(h), [])
+})
+
+test('t2: the owner scan reads cold charts ahead (bounded), so a restart does not take one read time per chart', async () => {
+  const ids = Array.from({ length: 12 }, (_, i) => `c${i}`)
+  let flying = 0, peak = 0, started = 0
+  const h = harness({ charts: ids.map(projectId => ({ projectId, name: projectId, createdBy: null, coordinator: false, epoch: 'e', version: 1 })),
+    readChart: async () => { started++; peak = Math.max(peak, ++flying); await new Promise(resolve => setTimeout(resolve, 20)); flying--; return { state: 'verified', cards: [], edges: [] } } })
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.equal(started, 12) // every chart read once in one scan
+  assert.ok(peak > 1 && peak <= 4, `peak in flight ${peak}`)
 })

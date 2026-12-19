@@ -16,7 +16,7 @@ import { approvalsError } from '../approval-box-extension-protocol.mjs'
 
 export const STATE_DIR = '/srv/bellteam/state/approval-box-extension'
 const fail = (code, status) => approvalsError(code, status)
-const ROW_KEEP_MS = 30 * 86_400_000, RING = 200, PER_TICK = 5, CATCH_UP_MS = 5 * 60_000, ROSTER_MS = 60_000, OWNER_SCAN_MS = 60_000
+const ROW_KEEP_MS = 30 * 86_400_000, RING = 200, PER_TICK = 5, CATCH_UP_MS = 5 * 60_000, ROSTER_MS = 60_000, OWNER_SCAN_MS = 60_000, READ_AHEAD = 3
 const fileOps = {
   read: async path => readFile(path, 'utf8').catch(error => (error.code === 'ENOENT' ? null : Promise.reject(error))),
   write: async (path, text) => { await mkdir(join(path, '..'), { recursive: true, mode: 0o700 }); const temp = `${path}.${process.pid}.${randomUUID()}.tmp`; await writeFile(temp, text, { mode: 0o600 }); await rename(temp, path) },
@@ -289,8 +289,9 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (relayFailure) throw relayFailure
   }
   // Reuse a failed projection within this tick so the filing scan cannot race ahead of a pending attachment.
+  let readTimes = [] // ms of each chart read started since the last owner scan, for diag
   const readChart = (effect, projectId, memo) => {
-    if (!memo.has(projectId)) memo.set(projectId, effect('lattice.chart', { projectId }))
+    if (!memo.has(projectId)) { const began = now(); memo.set(projectId, effect('lattice.chart', { projectId }).finally(() => readTimes.push(now() - began))) }
     return memo.get(projectId)
   }
   const link_ = async (effect, id, d, memo) => {
@@ -397,8 +398,12 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const expired = new Set(rows.filter(row => row.state === 'answered' && row.attached && now() - Date.parse(row.updatedAt) >= ROW_KEEP_MS))
     const unread = new Set()
     for (const id of cardCache.keys()) if (!charts.some(chart => chart.projectId === id)) cardCache.delete(id)
-    for (const chart of charts) { // O1
-      const stamp = chart.epoch === undefined ? null : `${chart.epoch}:${chart.version}`, kept = stamp && cardCache.get(chart.projectId)
+    const stampOf = chart => (chart.epoch === undefined ? null : `${chart.epoch}:${chart.version}`)
+    readTimes = []
+    for (const [at, chart] of charts.entries()) { // O1
+      // Read ahead: the facade reads charts in parallel, so the next cold ones start now and this loop awaits them in order (a serial scan took ~20 min for 215 charts after a restart, 2026-12-19).
+      for (const next of charts.slice(at + 1, at + 1 + READ_AHEAD)) if (!memo.has(next.projectId) && !(stampOf(next) && cardCache.get(next.projectId)?.stamp === stampOf(next)) && now() - scanStart <= scanBudgetMs) readChart(effect, next.projectId, memo).catch(() => {})
+      const stamp = stampOf(chart), kept = stamp && cardCache.get(chart.projectId)
       let cards = !memo.has(chart.projectId) && kept?.stamp === stamp ? kept.cards : null
       if (!cards && readCount > 0 && now() - scanStart > scanBudgetMs) { // a cold cache (after a child start) must not hold the engine tick for minutes: the rest waits for the next tick, its records are kept as unread
         unread.add(chart.projectId); deferred++
@@ -454,7 +459,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       }
     }
     if (deferred) lastOwnerScan = now() - OWNER_SCAN_MS // continue on the next tick, after the decisions in the queue have been served
-    if (deferred || now() - scanStart > 5_000) diag('owner_scan', { charts: charts.length, read: readCount, deferred, ms: now() - scanStart })
+    if (deferred || now() - scanStart > 5_000) diag('owner_scan', { charts: charts.length, read: readCount, deferred, ms: now() - scanStart, readMsMax: Math.max(0, ...readTimes), readMsAvg: readTimes.length ? Math.round(readTimes.reduce((a, b) => a + b, 0) / readTimes.length) : 0 })
     // O2/O3: a told record whose card is no longer an open startable Owner card, or that has a link row, is dropped
     const keptRows = rows.filter(row => !expired.has(row) || unread.has(row.projectId))
     if (keptRows.length !== rows.length) {
