@@ -36,7 +36,7 @@ export function createRuntimeMonitor({ endpoint = null, pin = null, fetchStatus 
   // The one contract for offering restart (Trony ruling 2026-12-19): Unreachable, or not converged, or Degraded for actionAfterMs (L1 self-recovery gets its time first). The Update Center row and GET /api/browser/runtime both read this.
   const actionRequired = () => state === 'unreachable' || (state !== 'absent' && !converged()) || (state === 'degraded' && now() - since >= actionAfterMs)
   const publish = () => {
-    const next = JSON.stringify([state, converged(), lastRecovery, (last?.slots ?? []).map(s => [s.slot, s.state])])
+    const next = JSON.stringify([state, converged(), actionRequired(), lastRecovery, (last?.slots ?? []).map(s => [s.slot, s.state])])
     if (next === fingerprint) return
     fingerprint = next
     for (const fn of watchers) try { fn({ all: false, topics: ['browser'], botIds: [], roomIds: [] }) } catch {}
