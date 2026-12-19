@@ -54,3 +54,20 @@ test('ready but not converged says the restart brings it to the release version,
   assert.ok(!row.status.line.includes('正常'), row.status.line)
   assert.deepEqual([row.status.tone, row.status.action], ['attention', 'restart'])
 })
+
+test('the hold is released by the server when nobody polls, and the operation carries a non-empty impact and the job', async () => {
+  const events = []
+  let phase = 'applying'
+  const job = { schema: 'bellteam.update-job.v1', jobId: '66666666-6666-4666-8666-666666666666', idempotencyKey: '66666666-6666-4666-8666-666666666666', kind: 'companion',
+    target: { catalogSha256: '0'.repeat(64), moduleId: 'browser-runtime', versionId: 'sha256:' + 'b'.repeat(64) }, state: 'queued', reason: null,
+    transitions: [{ state: 'queued', atNs: '1796800000000000000' }], updatedAtNs: '1796800000000000000' }
+  const client = { restartCompanion: async params => ({ admission: 'accepted', phase: 'preparing', execution: 'pending', verification: 'pending', error: null, jobId: params.requestId, job }),
+    operation: async () => ({ admission: 'accepted', phase, execution: 'succeeded', verification: 'succeeded', error: null, jobId: 'j' }) }
+  const provider = createBrowserRuntimeUpdate({ monitor: { snapshot: async () => state }, client, pollMs: 5, hold: { acquire: async () => events.push('hold'), release: async () => events.push('release') } })
+  const plan = await provider.plan({ action: 'restart' })
+  const started = await provider.start({ planId: plan.planId, requestId: '77777777-7777-4777-8777-777777777777' })
+  assert.ok(started.plan.impact.description.length > 0); assert.equal(started.jobs[0].kind, 'companion')
+  phase = 'completed'
+  await new Promise(resolve => setTimeout(resolve, 60))
+  assert.deepEqual(events, ['hold', 'release'])
+})

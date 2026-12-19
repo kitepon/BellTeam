@@ -1426,16 +1426,16 @@ def execute_companion_restart(updater, plan, directory):
     trusted(install_root, updater.uid, directory=True)
     normal = read_json(updater.prefix / 'installation/normal.json', updater.uid, CATALOG_LIMIT)
     check(normal.get('name') == config['projectName'] and type(normal.get('services')) is dict and SIDECAR_SERVICE in normal['services'], 'UPDATE_COMPONENT_NOT_INSTALLED')
-    updater.progress(directory, 'verifying')
-    check(updater.inspect_current() == plan['expected'], 'HOST_UPDATE_CURRENT_CHANGED')
     pin = sidecar_pin(updater, plan['expected']['imageId'])
     check(pin is not None, 'HOST_UPDATE_SIDECAR_UNAVAILABLE')
     docker = config['docker']
-    updater.progress(directory, 'downloading')
     service = normal['services'][SIDECAR_SERVICE]
+    # The worker already moved the job to 'downloading'; states only advance, so pull first, then verify, then swap.
     if service.get('image') != pin['image']:
         try: updater.command([docker, 'pull', pin['image']], timeout=900)
         except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
+    updater.progress(directory, 'verifying')
+    check(updater.inspect_current() == plan['expected'], 'HOST_UPDATE_CURRENT_CHANGED')
     service['image'], service['mem_limit'], service['shm_size'] = pin['image'], pin['mem_limit'], pin['shm_size']
     pin_sidecar_digest(service, pin['image'])
     inputs = updater.prefix / 'installation/operations' / plan['planId']
