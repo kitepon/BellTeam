@@ -191,3 +191,17 @@ flowchart LR
 ```
 
 実装：`src/aiterm-transport.mjs`の`noticeSenderOfFailure`。送信口はexecution内で既にある`continuation.messenger`（scheduler名義）を使い、新しいportは足さない。会話の履歴・配送状態は変えない（会話moduleの持ち物）。
+
+## 動いているターンで入力を受けない席は、失敗にせず同じIDを待たせる（bug-0a8125e875ae-r14 / bug-ad25bad2bdce-r6、2026-12-19）
+
+一次証拠（エマ、本体の診断と配送ログ、2026-12-19 00:00–00:03Z）: トロニーの席（Claude、1st-fallback）宛ての二通、eb5a95c1（scheduler）と82be0fc9（bot-9482c0a1）。どちらも`pty_send`が`AGENT_INPUT_NOT_READY ... 文字列は送信していません。state=busy reason=turn_running`で断られ、100〜123秒後に`failed`（`BOT_LAUNCH_FAILED` / `BOT_SEND_FAILED`）、続けて`unknown`になり、BugHub 3beb1932 / b740c850に積まれた。本文は席へ入っていない。
+
+原因: 送信の断りの回復（上の`turn_running`出口）は「走っているターンの席は閉じない」で正しいが、断りをそのまま投げていた。保存配送は、受付の呼び出しが投げた失敗を未開始と証明できず、同じIDを`unknown`で終わらせて再送せず、診断も「起動／送信の失敗」として積む。待てば終わるだけの断り（ターンが終われば入力を受ける）が、失敗として扱われていた。
+
+| 状態 × 出来事 | 次の状態 / 出口 |
+| --- | --- |
+| 生きた席、`state=busy`、`pty_send`が型なしの`BOT_INPUT_NOT_READY`（本文未送信、`agentResumeResult`なし、再送上限まで断られた） | 出口`turn_running`。`BOT_AWAITING_USER`（409、`not_started`、`awaitingReason: SEAT_TURN_RUNNING`、元の断りを`cause`に持つ）を投げる。保存配送は同じIDを`queued`に残し、その席のターン終了（キューの変化・Botの待機）か60秒の見直しでもう一度届ける。失敗の状態も診断の記録も無い |
+| 同じ席で、上の再送がAitermに受けられた | 通常の受付。待たない |
+| 型付き復帰拒否（`agentResumeResult`）、受付後の不明（`BOT_SEND_OUTCOME_UNKNOWN`）、動いていない席 | 変更なし（それぞれ従来の出口） |
+
+この待ちの出口は、ターンの終了と60秒ごとの見直しで、期限は無い（質問画面の待ちと同じ。`BOT_AWAITING_USER`の既存の仕組みを使い、新しい符号・保存・port・試験用の分岐は足さない）。席が本当に壊れて入力を受けなくなった場合は、`observe`が`busy`でなくなり、通常の回復（起こす／閉じて起こす）に入る。

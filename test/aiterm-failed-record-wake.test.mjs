@@ -211,9 +211,10 @@ test('観測できない時は何も閉じずに起こしてから届ける', as
   assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'agent_launch', 'pty_send', 'pty_read'])
 })
 
-test('動いているターンがある席は送り直し、受けなければ閉じずに元の失敗を返す', async t => {
+test('動いているターンがある席は送り直し、受けなければ閉じずに、同じIDを待たせる未開始の待ちを返す', async t => {
   const run = await deliver(t, { sends: Array(9).fill(notReady), observed: observation('agent_busy', 'busy') })
-  await assert.rejects(run.delivered, error => error.code === 'BOT_INPUT_NOT_READY')
+  await assert.rejects(run.delivered, error => error.code === 'BOT_AWAITING_USER' && error.effect === 'not_started'
+    && error.awaitingReason === 'SEAT_TURN_RUNNING' && error.cause?.code === 'BOT_INPUT_NOT_READY')
   assert.equal(run.names().filter(name => name === 'pty_send').length, 4)
   assert.equal(run.calls.some(([name]) => ['pty_close', 'agent_launch'].includes(name)), false)
 })
