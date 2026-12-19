@@ -89,6 +89,7 @@
     "test/auth-mediation-http-basic-refresh.test.mjs",
     "test/auth-mediation-http-stream.test.mjs",
     "test/auth-mediation-http.test.mjs",
+    "test/auth-mediation-image-caps.test.mjs",
     "test/auth-mediation-imap.test.mjs",
     "test/auth-mediation-ipc.test.mjs",
     "test/auth-mediation-keyuse-request-id.test.mjs",
