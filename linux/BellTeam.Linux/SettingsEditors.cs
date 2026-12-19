@@ -331,6 +331,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
     }
     private async Task<AIAuthEntry> ReadEntryAsync(HarnessAuthenticationApi auth, HarnessAuthenticationOption harness, string? slot, string name, bool signedOut, string? label, string? limitLine)
     {
+        if (harness.Login is { } inline) return new AIAuthEntry(harness.Id, name, slot, AuthenticationProgress.FromLogin(inline)) { AccountLabel = label, LimitLine = limitLine };
         var progress = AuthenticationProgress.From(null, loaded: true);
         if (HarnessCliInstall.Ready(harness.Install))
         {
