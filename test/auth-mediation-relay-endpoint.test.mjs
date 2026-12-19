@@ -123,3 +123,14 @@ test('closing a relay whose first start failed preserves a foreign endpoint path
   await relay.close()
   assert.equal(await readFile(path, 'utf8'), 'other owner data')
 })
+
+test('an op http answer waits for the http bound, not ANSWER_MS: a facade answering after answerMs is delivered for http and timed out for exec', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'auth-relay-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const slow = reply => () => new Promise(resolve => setTimeout(() => resolve(reply), 150))
+  const relay = createAuthMediationRelay({ root, facade: { hostSocket: slow({ outcome: 'granted' }), http: slow({ outcome: 'ok', status: 200 }) }, spawn: () => { throw new Error('no relay in this test') }, answerMs: 50, httpAnswerMs: 2000 })
+  await relay.start()
+  t.after(() => relay.close())
+  assert.deepEqual(JSON.parse(await ask(relay.path, JSON.stringify({ via: 'host-socket', peer: null, request: { op: 'http', cwd: '/h', method: 'GET', url: 'https://example.com/' } }) + '\n')), { outcome: 'ok', status: 200 })
+  assert.deepEqual(JSON.parse(await ask(relay.path, JSON.stringify({ via: 'host-socket', peer: null, request: { op: 'exec', command: ['d'], cwd: '/h' } }) + '\n')), { outcome: 'error', error: 'Timed out.' })
+})
