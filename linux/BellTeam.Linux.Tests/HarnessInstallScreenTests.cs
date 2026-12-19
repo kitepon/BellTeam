@@ -22,6 +22,7 @@ public sealed class HarnessInstallScreenTests
         public readonly List<string> Calls = [];
         public string Codex = Absent;
         public string CodexAuth = """{"harness":"codex","auth":{"status":"blocked"}}""";
+        public string? Inline; // an inline row (harness-accounts gw06b/c/e): carries login, has no per-id route
         public readonly Dictionary<string, string> Extra = [];
         private readonly HttpMessageInvoker inner = new(new FakeServer());
         private static HttpResponseMessage Json(string body, HttpStatusCode status = HttpStatusCode.OK) => new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
@@ -30,7 +31,7 @@ public sealed class HarnessInstallScreenTests
             var path = request.RequestUri!.AbsolutePath; Calls.Add(request.Method + " " + path);
             switch (path)
             {
-                case "/api/harness-auth": return Json("{\"harnesses\":[{\"id\":\"codex\",\"name\":\"Codex\",\"members\":2,\"install\":" + Codex + "},{\"id\":\"grok\",\"name\":\"Grok\",\"members\":0,\"install\":" + GrokInstalled + "}]}");
+                case "/api/harness-auth": return Json("{\"harnesses\":[{\"id\":\"codex\",\"name\":\"Codex\",\"members\":2,\"install\":" + Codex + "},{\"id\":\"grok\",\"name\":\"Grok\",\"members\":0,\"install\":" + GrokInstalled + "}" + (Inline is null ? "" : "," + Inline) + "]}");
                 case "/api/harness-auth/codex/install":
                     if (request.Method == HttpMethod.Post) Codex = Installing; else if (Codex == Installing) Codex = Present;
                     return Json("{\"harness\":\"codex\",\"install\":" + Codex + "}");
@@ -48,6 +49,20 @@ public sealed class HarnessInstallScreenTests
     private static IEnumerable<string?> Lines(Control root) => root.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text);
     private static Button Find(Control root, string name) => root.GetVisualDescendants().OfType<Button>().Single(button => button.Content as string == name || Avalonia.Automation.AutomationProperties.GetName(button) == name);
     private static async Task Until(Func<bool> done) { for (var i = 0; i < 100 && !done(); i++) { await Task.Delay(100); Dispatcher.UIThread.RunJobs(); } Assert.True(done()); }
+
+    // gw06b/c/e: the Gemini Web row states itself on the list; the per-id route is 404 by contract and is never called, nothing to install or open.
+    [Fact]
+    public Task AnInlineRowReadsItsStateFromTheListAndNeverCallsAPerIdRoute() => Ui.Run(async () =>
+    {
+        var server = new Server { Inline = """{"id":"gemini-web","name":"Gemini Web","members":1,"reloginSupported":false,"login":{"state":"login_required","notice":"ブラウザでログインしてください"}}""" };
+        using var workspace = await Connect(server);
+        var window = new SettingsWindow(workspace); window.Show();
+        await window.InitializeAsync(SettingsPage.Ai); Dispatcher.UIThread.RunJobs();
+        Assert.Contains(Lines(window), line => line == "ブラウザでログインしてください");
+        Assert.Contains(Lines(window), line => line == AuthenticationProgress.NeedsLogin.Badge);
+        Assert.DoesNotContain("GET /api/harness-auth/gemini-web", server.Calls);
+        window.Close();
+    });
 
     [Fact]
     public Task TheAiRowShowsTheServersWordsPressesInstallAndFollowsTheServerWhenItCanRun() => Ui.Run(async () =>

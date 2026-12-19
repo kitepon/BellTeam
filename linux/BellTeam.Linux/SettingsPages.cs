@@ -262,6 +262,14 @@ public sealed partial class SettingsWindow
         };
         AutomationProperties.SetName(action, slot is null ? harness.Name : harness.Name + " " + AccountText.SlotName(slot));
         var holder = new StackPanel { Margin = new Thickness(0, 10, 0, 0) }; holder.Children.Add(row); row.Margin = default;
+        if (harness.Login is { } inline)
+        {
+            // Inline row (harness-accounts gw06b/c/e): its state comes with the list; nothing to read, install or open.
+            var progress = AuthenticationProgress.FromLogin(inline);
+            state.Text = progress.Badge; state.Foreground = SettingsUi.ToneBrush(progress.Tone); action.IsVisible = false;
+            if (!string.IsNullOrEmpty(inline.Notice)) holder.Children.Add(Text(inline.Notice, 12, Orange, null, new Thickness(0, 2, 0, 0)));
+            return (holder, Task.CompletedTask);
+        }
         if (panel is not null) { panel.Margin = new Thickness(0, 4, 0, 0); panel.MoveTo(holder); }
         return (holder, ReadStateAsync());
     }

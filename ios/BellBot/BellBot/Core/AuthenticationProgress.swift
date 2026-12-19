@@ -30,6 +30,15 @@ enum AuthenticationProgress: Equatable {
         }
     }
 
+    /// gemini-web: the row's inline login. ready is done, login_required needs the Owner's browser login, anything else is unknown (never guessed).
+    init(login: HarnessLogin) {
+        switch login.state {
+        case .ready: self = .done
+        case .loginRequired: self = .needsLogin
+        case .unknown: self = .unknown
+        }
+    }
+
     var inProgress: Bool { [.waitingSite, .waitingCode, .confirming].contains(self) }
 
     var badge: String {

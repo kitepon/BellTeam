@@ -245,6 +245,23 @@ final class HarnessAuthenticationTests: XCTestCase {
         #"{"state":"\#(state)","version":null,"source":\#(source),"busy":\#(busy),"lastError":\#(lastError),"message":"文\#(state)","action":\#(action.map { "\"" + $0 + "\"" } ?? "null"),"label":\#(action == nil ? "null" : "\"最新版を入れる\"")}"#
     }
 
+    /// gw06b/c/e: the gemini-web row carries login inline; no per-id read, no CLI. Unknown states are unknown, never guessed.
+    func testGeminiWebRowStateComesFromItsInlineLogin() throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let option = { (login: String) in try decoder.decode(HarnessAuthenticationOption.self, from: Data(#"{"id":"gemini-web","name":"Gemini Web","members":2,"start_warning":null,"relogin_supported":false\#(login)}"#.utf8)) }
+        let ready = try XCTUnwrap(option(#","login":{"state":"ready","notice":null}"#).login)
+        XCTAssertEqual(AuthenticationProgress(login: ready), .done)
+        let required = try XCTUnwrap(option(#","login":{"state":"login_required","notice":"Gemini Webにログインしてください"}"#).login)
+        XCTAssertEqual(AuthenticationProgress(login: required), .needsLogin)
+        XCTAssertEqual(required.notice, "Gemini Webにログインしてください")
+        let future = try XCTUnwrap(option(#","login":{"state":"from-the-future","notice":null}"#).login)
+        XCTAssertEqual(AuthenticationProgress(login: future), .unknown)
+        XCTAssertEqual(future.$state, "from-the-future")
+        XCTAssertNil(try option("").login, "an older server has no login")
+        XCTAssertNil(try option(#","login":"garbled""#).login, "a body this app cannot read must not fail the list")
+    }
+
     func testInstallObjectDecodesAndOldServerAndUnreadableReadAsAbsent() throws {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase

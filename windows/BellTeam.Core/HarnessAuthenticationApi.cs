@@ -2,11 +2,14 @@ using System.Text.Json.Serialization;
 
 namespace BellTeam.Core;
 
-public sealed record HarnessAuthenticationOption(string Id, string Name, int Members, string? StartWarning, bool? ReloginSupported = null, HarnessCliInstall? Install = null)
+public sealed record HarnessAuthenticationOption(string Id, string Name, int Members, string? StartWarning, bool? ReloginSupported = null, HarnessCliInstall? Install = null, HarnessLogin? Login = null)
 {
+    /// <summary>The Gemini Web row (harness-accounts gw06b/c/e) carries its state inline: no CLI, no per-id route, no login screen.</summary>
+    public bool Inline => Login is not null;
     public string UsageText => Members > 0 ? CoreStrings.HarnessAccounts_SeatsCount_1(Members) : CoreStrings.HarnessAuthenticationApi_UsageText_2;
     public bool NeedsStartConfirmation(AuthenticationState? auth) => ReloginSupported != false && !string.IsNullOrEmpty(StartWarning) && auth?.Status != "blocked";
 }
+public sealed record HarnessLogin(string State, string? Notice = null);
 public sealed record HarnessAuthenticationsResponse { public required HarnessAuthenticationOption[] Harnesses { get; init; } }
 // Slot and account_label are sent for Claude by servers with accounts (harness-accounts contract); absent otherwise.
 // terminalId/reloginSupported answer a request made with ?terminalId= (the remote terminal's own CLI login); absent otherwise.

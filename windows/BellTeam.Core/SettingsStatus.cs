@@ -112,6 +112,9 @@ public sealed record AuthenticationProgress(AuthenticationStage Stage, string? R
         };
     }
 
+    // An inline row's own state (HarnessLogin); a state this app does not know is never shown as done.
+    public static AuthenticationProgress FromLogin(HarnessLogin login) => login.State switch { "ready" => Done, "login_required" => NeedsLogin, _ => Unknown };
+
     public bool InProgress => Stage is AuthenticationStage.WaitingSite or AuthenticationStage.WaitingCode or AuthenticationStage.Confirming;
 
     public string Badge => Stage switch
