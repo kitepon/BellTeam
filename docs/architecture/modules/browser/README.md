@@ -276,6 +276,8 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 
 ## Chromium サイドカー（任意の配布、モリー）
 
+> Target state (design d1, 2026-12-19): the sidecar becomes the managed component `browser-runtime`; see [Managed browser runtime](#managed-browser-runtime-browser-runtime-design-d1-2026-12-19). This section describes what runs today.
+
 **プロファイルのロックの回復**: プロファイル（`/srv/bellteam/state/browser-profiles/*`）はコンテナを作り直しても残るが、Docker のホスト名は変わる。前のコンテナのホスト名を指す `SingletonLock`・`SingletonSocket`・`SingletonCookie` が残ると、Chromium は起動してすぐ終了し、`CHROMIUM_PORT_DISCOVERY_FAILED`（配送では `BOT_DELIVERY_FAILED`）になる。`launcher.mjs` の `ensureProfileInstance` は、そのスロットを持つ生きたインスタンスが無い時だけ、`DevToolsActivePort` と合わせてこの3つを消してから Chromium を起動する（生きたインスタンスがあれば何も消さず、そのまま返す）。
 
 内蔵ブラウザの `builtin` は、別コンテナ `bellteam-browser`（Xvfb ＋ GUI Chromium）へ `POST /v1/profiles/ensure` して、そのプロファイルの CDP 入口を得る。入れない設置では `BROWSER_SIDECAR_UNAVAILABLE`（503）を返し、他の機能は変わらない。
@@ -287,3 +289,235 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 | 配布 | `distribution/server/compose.browser-sidecar.yaml` を `COMPOSE_FILE` へ足す（既定オフ）。画像 `ghcr.io/kitepon/bellteam-browser` は `publish-browser-sidecar.yml`（main の手動実行）。本体のサービスへは環境変数1つだけで、保存先は足さない（更新側の保存先検査は `bellteam` サービスだけを読む）。プロファイルは専用 volume `browser-profiles` |
 
 既知の限り：Chromium のサンドボックスは Docker 既定の seccomp で動かないため `--no-sandbox`（コンテナを境界とする）。同じ Compose ネットワーク上の他コンテナは制御口へ届く（本体とサイドカーだけの網）。
+
+## Managed browser runtime `browser-runtime` (design d1, 2026-12-19; revised after audit BR-01..06 and Trony's BR-06 ruling)
+
+Status: **design, not implemented**. Owner ruling 2026-12-19 (relayed by Trony): the browser must not be a separate box a coordinator resets by hand; BellTeam must see and manage its state. This section is the target state of the Chromium sidecar section above; the implementation train replaces that section's "optional distribution" wording and moves the tables below into the canonical stateful block (with Test IDs). Until then the tables are design tables: their headers avoid the State/Event pair on purpose (the CI gate allows one canonical table), and every row is already written one state to one state so the move needs no rewrite.
+
+### Facts that force the change (2026-12-19, primary)
+
+| Fact | Evidence |
+| --- | --- |
+| The sidecar is an opt-in compose add-on (`compose.browser-sidecar.yaml`) with a manual image workflow (`publish-browser-sidecar.yml`). The catalog has no sidecar row. | compose file header; update-catalog.md |
+| It already moves with the Body swap, but only through the Body image's pin: t2s (2026-12-18) reads `/app/scripts/browser-sidecar-service.json` (`{schema, image@sha256, mem_limit, shm_size}`) and moves `services.bellteam-browser` when the pin differs; the host marks the Body row unconverged (`HostUpdater.sidecar_converged`, `UPDATE_CONVERGE`) while the installed service differs from the pin. On 2026-12-19 the pin equalled the running image (8e35aaaf), so the swap recreated nothing: "Up 17 h" was correct behaviour, not a missed swap. | container-update-bundled.md "Browser sidecar moves with the Body swap (t2s)"; `container-update-host.py` `sidecar_pin` / `apply_sidecar` |
+| Nobody sees its state. `/healthz` answers `{ok, activeProfiles}`: no version, no per-slot state, no wedge record. The Body learned of the wedge only as a 20 s `Target.createTarget` timeout inside a model-list request. | `launcher.mjs` `onRequest`; MODEL_CATALOG_UNAVAILABLE |
+| The only recovery was a manual `docker restart` by the coordinator (12:36Z), which the Owner rejects. | Owner ruling |
+
+### Decision: (b) external module, controlled by BellTeam through contracted ports
+
+The control plane stays what it already is: the `browser` module is a normal module inside the Body (MCP, live view, drivers, gemini-tab, now also the runtime monitor). The question is only where Chromium runs. Compared:
+
+| Criterion | (a) Chromium inside the Body container (normal module) | (b) Chromium in a separate container that BellTeam owns (external module) |
+| --- | --- | --- |
+| Egress guard (w2b2, `entrypoint.sh`: deny 10/8, 172.16/12, 192.168/16, loopback, link-local, IPv6 rules) | iptables OUTPUT applies to the whole network namespace. The Body itself must reach other containers, so the guard cannot be applied without cutting the Body's own traffic. A per-process namespace is a container again. | Applied once for a container that only runs Chromium. Unchanged. |
+| Trust domain | Chromium runs `--no-sandbox` (Docker seccomp blocks the user-namespace sandbox). A renderer escape lands in the Body's uid with every state volume, Bot data and secret. | Read-only rootfs, cap_drop ALL, uid 1002, no secrets, one volume (profiles). Unchanged. |
+| Blast radius | 16 slots at 0.4 GB and up (logged-in Gemini pages more) inside the Body's cgroup: one leak or OOM kills Body processes. Today's 51-process leak would sit in the Body. | Own memory limit (16g); the Body survives a wedged or OOM-killed Chromium. |
+| Body deploys | Every Body swap kills every Chromium: in-flight Gemini turns, Owner login sessions, warm Google logins. | Slots survive Body swaps unless the pin changes (sweepTabs reclaims orphan tabs). A runtime restart is one Update Center operation behind the execution hold. |
+| Chromium security updates | Each Chromium CVE forces a Body image release and swap. | Phase 1: a new pin ships in the next Body image and t2s moves the sidecar with that Body swap. Phase 2 (below) can decouple it from Body releases. |
+| Image and install size | Chromium, Xvfb, fonts, GUI libraries in every Body image, also for installs without a browser (the reason the sidecar is opt-in). | Only installs with the component pull it. |
+
+(a) is rejected on structure: it dissolves the egress guard and the trust boundary (rows 1-2) and couples every Body deploy to every browser session (row 4). The module is **managed external**: what is missing is not the box but BellTeam's view of it and a recovery path it owns.
+
+### Version truth (BR-01): one source for the target digest
+
+Phase 1 (this design): **t2s stays the single source of truth.** The target digest is the pin in the Body image. There is no catalog row for the runtime and no second pin; the catalog schema does not change (every validator uses `exact()` field lists). `browser-runtime` in the Update Center is a **projection plus one operation**: the inventory row shows the running sidecar's `build.imageDigest` (from `/v1/status`) against the running Body's pin, and "converged" is the host's existing `sidecar_converged`. The operation `restart` recreates `bellteam-browser` at the **running Body's pin** (never another digest): if the installed image already equals the pin it is a plain force-recreate; if it differs (unconverged) the host pulls the pin by digest first, so one operator action also restores `converged`. A restart therefore cannot downgrade the sidecar: only a Body swap moves the pin, and it moves it forward.
+
+Phase 2 (only if the Owner wants runtime releases independent of Body releases): a catalog row becomes the digest source and t2s's pin read is removed in the same change by Molly, so the dual-pin conflict (`restart`/update vs the next converge) never exists. Not part of this train.
+
+### Boundaries (function diagram)
+
+```mermaid
+flowchart LR
+  Owner[Owner: update screen in the 4 native apps] -->|operation restart on browser-runtime| UC[Update Center: /api/updates, six job states]
+  Coord[Coordinator] -->|Owner Approval Box approval first, then the same operation| UC
+  UC -->|parent: holdBrowser, then host step| HU[host updater / container-updater: Docker socket, closed RPC]
+  BodySwap[Body swap job] -->|t2s: pin differs| HU
+  HU -->|recreate exact service bellteam-browser at the running Body's pin| RT[browser-runtime container: launcher, slots, watchdog]
+  subgraph Body[Body: browser module, control plane]
+    Mon[runtime-monitor: probe, state, last wedge]
+    Eng[engine, drivers, gemini-tab, MCP, live-ws]
+  end
+  Eng -->|ensure, release, files, downloads, CDP relay| RT
+  Mon -->|GET /v1/status every 15 s| RT
+  Mon -->|projection: row browser-runtime| UC
+  Mon -->|read-only: GET /api/browser/runtime, MCP browser_runtime_status| Coord
+  Eng -->|slot wedge: release and retry once| RT
+  RT -->|slot watchdog: release wedged slot, record lastWedge| RT
+```
+
+| Owner | Part |
+| --- | --- |
+| Ink (browser) | launcher `/v1/status` + slot watchdog + boot record; runtime-monitor; `GET /api/browser/runtime` and the read-only MCP `browser_runtime_status`; gemini-tab wedge recovery (merged in #4551); this design |
+| Molly (runtime / Update Center / container) | component row `browser-runtime` in the inventory and the `bellteam.updates.v1` contract (`src/update-center-contract.mjs`: component, kind, `restart` action, 43-locale messages `src/update-messages/*.json` i02); host operation `restart_companion` (recreate the exact service at the running Body's pin); job-ledger kind; compose default; publish workflow in the release train. Detail: [runtime/browser-runtime-update.md](../runtime/browser-runtime-update.md) (m3, Molly) |
+| Kiro (execution) | the scoped browser hold H7-H10 (`holdBrowser` / `releaseBrowser`, lease 180 s) |
+| Conversation owner (N102) | add `'browser'` to `knownTopics` in `src/http-events.mjs` (one line) |
+| Apple (Rapi), Windows (Anis), Linux/Android (Neon) | the row in the update screen: standard face shows "browser runtime: normal / needs attention", versions and slot details only in the closed "details" section (apple/update.md rule); the `restart` button only while `actionRequired` |
+| Trony / Eternity | rulings; audit (a1) after Gemini Web is live again |
+
+The browser Web app was retired 2026-11-22; Milk's Workspace panel has no Update Center screen and is not a surface of this design.
+
+### Contracted ports
+
+**P1 `browser-runtime` (Body to runtime; existing calls unchanged, one added).** `/v1/profiles/ensure|release`, files stage/unstage, `/v1/downloads/take`, CDP relay `/v1/cdp/<slot>`, `/healthz` stay. Added: `GET /v1/status` (project network only, like today's routes):
+
+```json
+{ "schema": "bellteam.browser-runtime.status.v1",
+  "build": { "version": "string", "imageDigest": "sha256:...", "chromium": "156.x" },
+  "boot": { "id": "uuid", "startedAt": "ISO", "previous": { "endedAt": "ISO|null", "reason": "self_exit:<code>|unknown" }, "l3Suppressed": false },
+  "limits": { "maxProfiles": 16, "idleProfileMs": 600000 },
+  "slots": [ { "slot": "gemini-bot-x", "state": "ready|starting|wedged|releasing|stuck", "pid": 123, "startedAt": "ISO",
+               "clients": 1, "lastCdpOkAt": "ISO", "lastWedge": { "at": "ISO", "reason": "cdp_unanswered" } | null } ],
+  "lastWedge": { "slot": "string", "at": "ISO", "reason": "string" } | null }
+```
+
+Closed enums only; no URLs, tab titles, page text or file names. The boot record is one file on the profiles volume named `.boot.json` (leading dot, so it can never be a slot name: `sanitizeSlot` requires `^[a-z0-9]`), written by temp file and rename. A hard kill leaves `previous.reason` as `unknown`. Build version and digest are baked at image build (no network). The digest in `build.imageDigest` is compared with the Body's pin; a difference is the existing "not converged" fact, never a second target.
+
+**P2 `browser-runtime-status` (browser module provides).** `GET /api/browser/runtime` (Owner-authenticated) and the read-only MCP tool `browser_runtime_status` (no arguments; coordinators and Bots read, nobody can restart through it) return the monitor's projection: `{ state, since, build, converged, job, slots[], lastWedge, lastRecovery, probe: { at, ok } }`; `state` is one of the Runtime states below. A change publishes one message on the notify stream, topic `browser`, deduplicated by fingerprint; publishing is **forbidden until `knownTopics` lists `browser`** (an unknown topic sets `all: true` and reloads every client). The same projection feeds the Update Center row. A failed status read shows as `Unreachable`, never as a fabricated `Ready`.
+
+**P3 Update Center component `browser-runtime` (confirmed by Molly in m3: [runtime/browser-runtime-update.md](../runtime/browser-runtime-update.md)).** Kind `companion` in `bellteam.updates.v1` (closed enums: add the component id, the kind, and the plan action `restart` next to `update|rollback`; 43 locales) **and in the job ledger** (`kind` in update-jobs.md, `moduleId: browser-runtime`, and `latestJob.kind`); `companion` never reuses `container`, because readers treat `container` as a Body swap. The inventory row: installed digest, pin of the running Body, `converged`, `actionRequired` = state is `Degraded` past 10 min or `Unreachable`. When everything is current the screen hides buttons (apple/update.md "すべて最新なら押すものは出さない"); the row is the one exception, and only while `actionRequired`. `restart` uses the six job states `queued, downloading, verifying, swapping, ready, failed`: the target is the running Body's pin: when the installed image equals it, downloading/verifying are no-ops; when it differs (unconverged) they pull and verify the pin by digest, so `converged` is restored too. `swapping` is the recreate (deadline 120 s), `ready` requires `/healthz` plus `/v1/status` `build.imageDigest` equal to the pin (probe 30 s). The host step is the new closed operation `restart_companion`: the exact service `bellteam-browser` (no free service, image, path, env or Docker argument), `browser-profiles` volume and stored limits kept. An install whose `normal.json` has no `bellteam-browser` service (created at install by the default compose) does not gain it from a Body swap or a restart: the component is `Absent` and a plan is refused `UPDATE_COMPONENT_NOT_INSTALLED`. One active operation at a time. There is no manual `docker restart` anywhere in the procedure.
+
+**Who may start `restart` (Trony ruling, BR-06).** Only the Update Center operation, by two starters on one path: (1) the Owner from the update screen; (2) a coordinator through the same `/api/updates` operation, only after an Owner Approval Box approval (same rule as a Body restart: it cuts every browser session). No extra token, no coordinator bypass. Automatic recovery L1-L3 needs no approval and is always shown in the status.
+
+### Hold, drain and refusal (BR-04)
+
+The restart is a hold-first operation and never waits for long work (Owner 2026-11-08, update-hold.md H1). The Body stays alive through it, so it does **not** use the Body-swap hold: execution has a second, scoped hold, [update-hold.md H7-H10](../execution/update-hold.md) (Kiro, 2026-12-19; stored in `execution-browser-hold.json`, independent of the Body-swap hold):
+
+1. The parent (Update Center job runner) calls `holdBrowser(jobId, 180 s)` **before** the host step and `releaseBrowser(jobId)` when the job reaches `ready` or `failed` (the one setter and the one clearer; a different jobId is refused `BROWSER_HOLD_BUSY`).
+2. While the hold exists, a delivery to a `gemini-web` seat, including a warm turn on a cached driver, is refused `BOT_UPDATE_HOLD` (503, `effect: not_started`): the durable row stays `queued` (no failed row, nothing filed) and drains on release. A `gemini-web` turn already running is stopped (`port.stop`), saved as an interrupted marker and ends accepted/unknown, never `BOT_DELIVERY_FAILED`.
+3. Only `gemini-web` seats are held: they are the seats whose turn needs this Chromium. The `builtin` browser tools are tool calls inside another harness's turn: after the hold is saved the browser module refuses new `browser_*` calls and live-ws opens with `BROWSER_RUNTIME_UPDATING` (503, no side effect, the turn sees a tool error and continues) and closes its drivers. Aiterm seats are not held (the broad H1 hold would stop every Bot for a browser restart).
+4. Host step recreates the service; the monitor probes until `Ready` (or the job fails). The parent releases the hold and drivers reconnect (`sweepTabs` on the new driver).
+
+Self-exit of the hold: release on every job end, lease expiry at 180 s (the job budget is 150 s: swapping 120 s + ready probe 30 s, so a healthy job always releases first), release at Body start for a crashed parent. A job that overruns 180 s releases the hold; a gemini-web turn started after that meets the recovering runtime and fails visibly at the browser (Kiro's row bh-lease: the accepted cost). During a Body swap that also moves the sidecar (t2s) nothing new is needed: the Body-swap hold covers it.
+
+### Data flow
+
+```mermaid
+flowchart TD
+  L[launcher: slots, watchdog, boot record] -->|GET /v1/status| Mon[runtime-monitor]
+  Eng[drivers: ensure, CDP errors TIMEOUT and CLOSED] -->|wedge hint| Mon
+  UCjobs[Update Center ledger: restart job state] --> Mon
+  Mon --> Proj[projection: state, converged, slots, lastWedge, lastRecovery]
+  Proj --> API[GET /api/browser/runtime and MCP browser_runtime_status]
+  Proj --> SSE[notify stream: topic browser, after knownTopics lists it]
+  Proj --> Inv[Update Center row browser-runtime in the native apps]
+  Proj --> Err[error text of MODEL_CATALOG_UNAVAILABLE and BROWSER_SIDECAR_*: runtime state appended]
+```
+
+Single owner of each fact: the launcher owns slot facts and the boot record; the monitor owns the Body's view (state, `lastRecovery`); the Update Center ledger owns job facts; the host owns the pin and `converged`. Nobody re-derives another's fact.
+
+### Self-recovery ladder (each rung bounded, each recorded)
+
+| Rung | Detects | Acts | Limit and record |
+| --- | --- | --- | --- |
+| L0 tab | tab closed, page busy, orphan after Body restart | `closeTab`, `sweepTabs` at driver creation | existing |
+| L1 slot (launcher, new) | a slot's Chromium does not answer the probe within 5 s, 3 probes 15 s apart. The probe is `Target.getTargets` over the slot's browser WebSocket (`entry.wsEndpoint`, from 127.0.0.2 as in `entrypoint.sh`), a command that needs the browser UI thread. The HTTP `/json/version` read the launcher uses at start is **not** the probe: its DevTools HTTP thread can answer while the UI thread is wedged. The launcher gets a minimal zero-dependency WebSocket client (text frames only, about 60 lines) inside `distribution/browser-sidecar/` and the Dockerfile copies it. The probe connection is not counted as a relay client | release the slot (SIGTERM, SIGKILL after 5 s); the next ensure starts it fresh; profile dir and Google login kept | record `lastWedge{slot,at,reason}`; a restarted slot is probed like any new slot; no retry loop |
+| L2 Body (gemini-tab) | `BROWSER_CDP_TIMEOUT` or `BROWSER_CDP_CLOSED` on init, probe or createTab | release the slot, retry once on a fresh Chromium (merged in #4551) | second failure rejects; monitor notes the hint |
+| L3 launcher self-exit | the launcher itself cannot serve: its ensure path fails 3 times in a row **on different slots for launcher-side reasons** (caller errors such as `INVALID_PROFILE_SLOT` and a corrupt single profile do not count), or 3 slots are `stuck` at once | write `boot.previous.reason = self_exit:<code>` and exit non-zero; the compose policy `unless-stopped` recreates the process | **bounded**: not before 60 s uptime, and not again within 10 min of a previous self-exit (`l3Suppressed` true, status stays `Degraded`, the restart operation is the way out). One stuck slot never restarts the container |
+| L4 operator | anything above failed or the Owner wants a clean runtime | Update Center `restart` (P3), after the hold; Owner, or coordinator with an Approval Box approval | job record |
+
+A slot whose SIGKILL has no effect 30 s after the release (kernel D-state) becomes `stuck`: it is recorded, its `ensure` answers `BROWSER_SLOT_STUCK` (503), its profile dir stays locked so no second Chromium shares it, and **every other slot keeps running**. Why self-exit for L3: a Docker healthcheck marks a container unhealthy but never restarts it, so an unresponsive launcher would stay wedged forever; exit is the self-exit the restart policy turns into a restart. Named protection for L1 and L3: a wedged slot holds memory and a profile dir that no other slot may use (two Chromium on one profile dir corrupt it).
+
+### State machines
+
+Runtime state, Body's view (the monitor owns it; one value at a time). `Absent` occurs when `BELLTEAM_BROWSER_SIDECAR` is unset: a non-compose development run, tests, or the `external` engine, or an install without the component.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Absent: no sidecar endpoint
+  [*] --> Unknown: Body start
+  Unknown --> Ready: first probe ok
+  Unknown --> Unreachable: 3 probes fail
+  Ready --> Degraded: slot wedged or stuck
+  Degraded --> Ready: all slots ready
+  Degraded --> Unreachable: 3 probes fail
+  Ready --> Unreachable: 3 probes fail
+  Unreachable --> Recovering: boot id changed
+  Unreachable --> Ready: probe ok
+  Recovering --> Ready: probe ok
+  Recovering --> Unreachable: 3 probes fail
+  Ready --> Updating: restart job admitted
+  Degraded --> Updating: restart job admitted
+  Unreachable --> Updating: restart job admitted
+  Updating --> Ready: job ready and digest equals the pin
+  Updating --> Degraded: job failed and slots not all ready
+  Updating --> Unreachable: job failed and probes fail
+```
+
+| Row | From | Trigger | To | Effect / exit | Test (named in the train) |
+| --- | --- | --- | --- | --- | --- |
+| rt-absent | Runtime.Absent | any browser call | Runtime.Absent | error: BROWSER_SIDECAR_UNAVAILABLE (503), no probe, nothing else changes | - |
+| rt-unknown-ok | Runtime.Unknown | first /v1/status answers, no slot wedged | Runtime.Ready | projection published | - |
+| rt-unknown-fail | Runtime.Unknown | 3 probes (15 s apart) fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE (503) for new work; the Body keeps serving every other module | - |
+| rt-ready-wedge | Runtime.Ready | status shows a slot wedged, releasing or stuck, or a CDP wedge hint from a driver | Runtime.Degraded | lastWedge recorded; the launcher's L1 already acts | - |
+| rt-ready-unreach | Runtime.Ready | 3 probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE for new work; open sessions end as today | - |
+| rt-ready-update | Runtime.Ready | restart job admitted | Runtime.Updating | holdBrowser called, new browser calls refused with BROWSER_RUNTIME_UPDATING | - |
+| rt-degraded-heal | Runtime.Degraded | every slot ready again | Runtime.Ready | lastRecovery{rung L1 or L2, at} recorded | - |
+| rt-degraded-stuck | Runtime.Degraded | same slot wedged or stuck for 10 min | Runtime.Degraded | timeout: actionRequired set, BROWSER_RUNTIME_DEGRADED in the row; the restart operation (Owner, or coordinator after approval) is offered; no automatic restart from the Body | - |
+| rt-degraded-unreach | Runtime.Degraded | 3 probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE | - |
+| rt-degraded-update | Runtime.Degraded | restart job admitted | Runtime.Updating | holdBrowser called, refusal as rt-ready-update | - |
+| rt-unreach-boot | Runtime.Unreachable | probe ok with a new boot.id | Runtime.Recovering | lastRecovery{rung L3 or unknown} recorded from boot.previous | - |
+| rt-unreach-ok | Runtime.Unreachable | probe ok, same boot.id | Runtime.Ready | transient network fault ended | - |
+| rt-unreach-wait | Runtime.Unreachable | probe fails again | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE; probes continue every 15 s; actionRequired set after 10 min | - |
+| rt-unreach-update | Runtime.Unreachable | restart job admitted | Runtime.Updating | holdBrowser called, refusal as rt-ready-update | - |
+| rt-recover-ok | Runtime.Recovering | probe ok | Runtime.Ready | drivers reconnect, sweepTabs on the new drivers (existing) | - |
+| rt-recover-fail | Runtime.Recovering | 3 probes fail | Runtime.Unreachable | timeout: BROWSER_RUNTIME_UNREACHABLE | - |
+| rt-update-ok | Runtime.Updating | job ready and build.imageDigest equals the pin | Runtime.Ready | releaseBrowser called, drivers reconnect | - |
+| rt-update-fail-degraded | Runtime.Updating | job failed (health or verify failure), slots not all ready | Runtime.Degraded | error: BROWSER_RUNTIME_UPDATE_FAILED shown from the job record; releaseBrowser called; no automatic retry | - |
+| rt-update-fail-unreach | Runtime.Updating | job failed and probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UPDATE_FAILED; releaseBrowser called; no automatic retry | - |
+
+Slot state (the launcher owns it; reported in P1):
+
+```mermaid
+stateDiagram-v2
+  [*] --> Absent
+  Absent --> Starting: ensure
+  Starting --> Ready: debugging port answers
+  Starting --> Absent: start fails or Chromium exits
+  Ready --> Wedged: 3 missed probes
+  Wedged --> Releasing: watchdog release
+  Ready --> Releasing: release, idle 10 min with 0 clients, eviction at max profiles
+  Releasing --> Absent: Chromium exited, SIGKILL after 5 s
+  Releasing --> Stuck: still alive 30 s after SIGKILL
+  Stuck --> Stuck: ensure refused, other slots unaffected
+  Stuck --> Absent: process exits, launcher restarted
+  Ready --> Absent: Chromium exits by itself
+```
+
+| Row | From | Trigger | To | Effect / exit | Test |
+| --- | --- | --- | --- | --- | --- |
+| rts-ensure | Slot.Absent | ensure | Slot.Starting | Xvfb + Chromium start, stale Singleton* removed (sc-ensure-launch) | existing |
+| rts-start-fail | Slot.Starting | no debugging port within the start limit, or exit | Slot.Absent | error: CHROMIUM_PORT_DISCOVERY_FAILED to the caller | existing |
+| rts-ready | Slot.Starting | port answers | Slot.Ready | lastCdpOkAt set | existing |
+| rts-self-exit | Slot.Ready | Chromium exits by itself | Slot.Absent | stop: next ensure starts it fresh | existing |
+| rts-probe-miss | Slot.Ready | probe unanswered 5 s | Slot.Ready | miss counted; an answer resets it | new |
+| rts-wedge | Slot.Ready | 3 consecutive misses | Slot.Wedged | lastWedge{slot,at,reason cdp_unanswered} recorded | new |
+| rts-wedge-release | Slot.Wedged | at once | Slot.Releasing | stop: SIGTERM, SIGKILL after 5 s; open CDP clients get a closed socket, so the Body fails fast with BROWSER_CDP_CLOSED | new |
+| rts-idle | Slot.Ready | 0 relay clients for idleProfileMs (non-owner) | Slot.Releasing | stop: sc-idle-reclaim (merged in #4551; ships with the next sidecar image) | merged |
+| rts-evict | Slot.Ready | max profiles reached, new ensure | Slot.Releasing | limit: a zero-client non-owner slot first (merged in #4551) | merged |
+| rts-released | Slot.Releasing | Chromium exited | Slot.Absent | stop: profile dir and login kept; the next ensure starts fresh | existing |
+| rts-kill-fail | Slot.Releasing | alive 30 s after SIGKILL | Slot.Stuck | error: BROWSER_SLOT_STUCK recorded; other slots untouched | new |
+| rts-stuck-ensure | Slot.Stuck | ensure for that slot | Slot.Stuck | error: BROWSER_SLOT_STUCK (503); profile dir stays locked | new |
+| rts-stuck-exit | Slot.Stuck | the launcher process exits (L3 with 3 stuck slots, or the restart operation) | Slot.Absent | stop: the recreated container starts with no instances | new |
+
+The owner slot is never idle-reclaimed; it is probed like any slot and may be wedge-released (`Slot.Ready` → `Slot.Releasing` by L1).
+
+### Status surface (what "BellTeam sees")
+
+Version (`build.version`, digest, Chromium) and `converged` against the Body's pin; health (Runtime state plus probe time); per slot: state, pid age, clients, `lastCdpOkAt`; last wedge (slot, time, reason); last recovery (rung, time); the running restart job. Standard face of the update screen: one line "normal / needs attention"; all technical values only in the closed "details" section. The text of `MODEL_CATALOG_UNAVAILABLE` and `BROWSER_SIDECAR_*` errors gets the Runtime state appended, so a seat's error tells "runtime wedged and recovering" apart from "Google login needed".
+
+### Restart and update rule
+
+Only Update Center operations restart the runtime (`restart` on `browser-runtime`), and only a Body swap moves its image (t2s). Automatic recovery (L1-L3) is the component's own declared behaviour and is always shown in the status. No document, runbook or tool tells anyone to run `docker restart bellteam-bellteam-browser-1`.
+
+### Implementation train (separate from the wedge-fix train #4551; nothing here holds it)
+
+1. Launcher: `/v1/status`, WebSocket probe + slot watchdog, stuck-slot isolation, bounded self-exit, `.boot.json`, version/digest baked at build (Ink).
+2. Body: runtime-monitor, `GET /api/browser/runtime`, `browser_runtime_status`, refusal during the hold, error text (Ink).
+3. Contract and host: `bellteam.updates.v1` component/kind/`restart` + locales; host operation `restart_companion`; job-ledger kind `companion`; sidecar service in the default compose created at install (Molly, m3).
+4. Execution: the scoped browser hold H7-H10 (Kiro). Conversation: `knownTopics` gets `browser` (N102).
+5. The row in the native apps (Rapi, Anis, Neon).
+6. Audit by Eternity after Gemini Web is live again.
+
+### Settled (m3 confirmed 2026-12-19)
+
+Starters of `restart` (Trony ruling above); hold-first drain with Kiro's scoped browser hold (H7-H10), lease 180 s = job budget (swapping 120 s + ready probe 30 s = 150 s; at the deadline the job fails and the parent releases the hold); version truth stays with t2s's pin (phase 1), restart targets the running Body's pin; the Update Center row is a projection; `companion` in the job ledger; `restart_companion`; compose default at install, `Absent` + `UPDATE_COMPONENT_NOT_INSTALLED` for installs without the service. Phase 2 (a catalog row owning the digest, `build.protocol` only if it needs one) is described last in Molly's file and is not part of this train.
