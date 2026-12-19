@@ -369,4 +369,41 @@ public sealed class UpdateCenterTests
         Assert.Equal(("ブラウザを再起動", "再起動"), (UpdateScreen.PlanWording(restart).Title, UpdateScreen.PlanWording(restart).Button));
         await Assert.ThrowsAsync<BellApiException>(() => center.PlanAsync("browser-runtime")); // a restart plan answers a plain update request: refused
     }
+
+    [Fact]
+    public void BrowserRuntimeRestartButtonFollowsActionRequiredAndShowsDetailsClosed()
+    {
+        Sta(() =>
+        {
+            var fixture = JsonNode.Parse(Fixture())!;
+            fixture["components"]!.AsArray().Add(RuntimeRow(true, RuntimeDetail()));
+            var plan = fixture["plans"]![0]!.DeepClone(); plan["expiresAt"] = DateTimeOffset.UtcNow.AddMinutes(10).ToString("O");
+            plan["componentId"] = "browser-runtime"; plan["targets"]![0]!["componentId"] = "browser-runtime"; plan["action"] = "restart"; plan["impact"]!["containerRestart"] = false; plan["impact"]!["description"] = "ブラウザの会話が切れてから戻ります。";
+            var calls = new List<string>();
+            using var workspace = Connected(async (request, token) =>
+            {
+                calls.Add(request.Method + " " + request.RequestUri!.AbsolutePath);
+                if (request.RequestUri.AbsolutePath != "/api/updates/plans") return null;
+                var input = JsonNode.Parse(await request.Content!.ReadAsStringAsync(token))!;
+                Assert.Equal(("browser-runtime", "restart"), (input["componentId"]!.GetValue<string>(), input["action"]!.GetValue<string>()));
+                return StubHandler.Json(new JsonObject { ["plan"] = plan.DeepClone() }.ToJsonString());
+            }, () => fixture.ToJsonString());
+            var content = new UpdateContent(workspace, TempStore()); content.RefreshAsync().GetAwaiter().GetResult();
+            // Details stay closed; the slot and wedge lines are in them, never on the standard face.
+            var expander = Assert.Single(Visible(content).OfType<Expander>()); Assert.False(expander.IsExpanded);
+            var lines = ((StackPanel)expander.Content).Children.OfType<TextBlock>().Select(item => item.Text).ToArray();
+            Assert.Contains(lines, line => line.StartsWith("スロット gemini-bot-x: wedged / 接続数: 1")); Assert.Contains(lines, line => line.StartsWith("最後の詰まり: gemini-bot-x") && line.EndsWith("cdp_unanswered"));
+            Assert.DoesNotContain(Texts(content), line => line.Contains("gemini-bot-x"));
+            // Only the container is an update candidate; the restart is a separate button.
+            Assert.Contains("BellTeam本体を更新できます", Texts(content));
+            Buttons(content).Single(item => Equals(item.Content, "再起動")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Contains("ブラウザを再起動", Texts(content)); Assert.Contains("ブラウザの会話が切れてから戻ります。", Texts(content));
+            Assert.Empty(Visible(content).OfType<CheckBox>()); // the Body is not restarted: no consent toggle
+            Assert.DoesNotContain("POST /api/updates/operations", calls); content.Dispose();
+
+            var row = fixture["components"]!.AsArray()[^1]!; row["status"]!["actionRequired"] = false; row["status"]!["action"] = null;
+            var quiet = new UpdateContent(workspace, TempStore()); quiet.RefreshAsync().GetAwaiter().GetResult();
+            Assert.DoesNotContain(Buttons(quiet), item => Equals(item.Content, "再起動")); quiet.Dispose();
+        });
+    }
 }

@@ -946,6 +946,9 @@ Jag vill sätta upp det här</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Giltig till: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Sparade åtgärdsresultat</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Mottagning: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Webbläsarmiljö: {0} / Version {1} / Chromium {2} / Matchar Body: {3} / Senaste kontroll: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Plats {0}: {1} / Klienter: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Senaste låsning: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Hämtningsfel: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>I drift: {0} / Publicerad: {1}</value></data>

@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Λήξη: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Αποθηκευμένα αποτελέσματα</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Αποδοχή: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Περιβάλλον προγράμματος περιήγησης: {0} / Έκδοση {1} / Chromium {2} / Ταιριάζει με το Body: {3} / Τελευταίος έλεγχος: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Θέση {0}: {1} / Πελάτες: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Τελευταίο κόλλημα: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Σφάλμα ανάκτησης: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Διακομιστής: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Σε χρήση: {0} / Δημοσιευμένη έκδοση: {1}</value></data>

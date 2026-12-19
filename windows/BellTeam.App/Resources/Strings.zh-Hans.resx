@@ -946,6 +946,9 @@
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>有效期至: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>已保留的操作结果</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / 受理: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>浏览器运行环境: {0} / 版本 {1} / Chromium {2} / 与本体一致: {3} / 最近检查: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>槽位 {0}: {1} / 连接数: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>最近卡死: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>获取失败: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>服务器: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>运行版: {0} / 发布版: {1}</value></data>

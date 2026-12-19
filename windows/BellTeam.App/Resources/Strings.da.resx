@@ -946,6 +946,9 @@ Jeg vil gerne sætte det op</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Udløber: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Gemte resultater</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Modtagelse: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Browsermiljø: {0} / Version {1} / Chromium {2} / Matcher Body: {3} / Seneste kontrol: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Plads {0}: {1} / Klienter: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Seneste fastlåsning: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Hentefejl: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>I drift: {0} / Udgivet: {1}</value></data>

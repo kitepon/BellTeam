@@ -946,6 +946,9 @@ Saya mahu sediakan ini</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Tamat tempoh: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Hasil operasi tersimpan</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Penerimaan: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Persekitaran pelayar: {0} / Versi {1} / Chromium {2} / Sepadan dengan Body: {3} / Semakan terakhir: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Slot {0}: {1} / Klien: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Tersekat terakhir: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Gagal mendapatkan data: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Pelayan: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Aktif: {0} / Terbitan: {1}</value></data>

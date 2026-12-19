@@ -958,6 +958,9 @@ internal static class AppStrings
     public static string UpdateContent_Details_15(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("UpdateContent_Details_15"), a0);
     public static string UpdateContent_Details_16 => Get("UpdateContent_Details_16");
     public static string UpdateContent_Details_19(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("UpdateContent_Details_19"), a0, a1);
+    public static string UpdateContent_Details_20(object? a0, object? a1, object? a2, object? a3, object? a4) => string.Format(CultureInfo.CurrentCulture, Get("UpdateContent_Details_20"), a0, a1, a2, a3, a4);
+    public static string UpdateContent_Details_21(object? a0, object? a1, object? a2) => string.Format(CultureInfo.CurrentCulture, Get("UpdateContent_Details_21"), a0, a1, a2);
+    public static string UpdateContent_Details_22(object? a0, object? a1, object? a2) => string.Format(CultureInfo.CurrentCulture, Get("UpdateContent_Details_22"), a0, a1, a2);
     public static string UpdateContent_Details_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("UpdateContent_Details_2"), a0);
     public static string UpdateContent_Details_3(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("UpdateContent_Details_3"), a0, a1);
     public static string UpdateContent_Details_4(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("UpdateContent_Details_4"), a0, a1);

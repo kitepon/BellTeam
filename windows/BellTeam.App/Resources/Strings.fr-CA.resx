@@ -946,6 +946,9 @@ Je veux configurer ça</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Expiration : {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Résultats conservés</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Réception : {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Environnement du navigateur: {0} / Version {1} / Chromium {2} / Conforme au Body: {3} / Dernier contrôle: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Emplacement {0}: {1} / Clients: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Dernier blocage: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Erreur de lecture : {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Serveur : {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>En service : {0} / Publiée : {1}</value></data>

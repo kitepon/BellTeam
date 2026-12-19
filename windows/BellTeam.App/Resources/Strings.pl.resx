@@ -946,6 +946,9 @@ Chcę to skonfigurować</value></data>
   <data name="UpdateContent_Details_15" xml:space="preserve"><value>Ważność do: {0}</value></data>
   <data name="UpdateContent_Details_16" xml:space="preserve"><value>Zapisane wyniki operacji</value></data>
   <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Przyjęcie: {1}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Środowisko przeglądarki: {0} / Wersja {1} / Chromium {2} / Zgodne z Body: {3} / Ostatnie sprawdzenie: {4}</value></data>
+  <data name="UpdateContent_Details_21" xml:space="preserve"><value>Slot {0}: {1} / Klienci: {2}</value></data>
+  <data name="UpdateContent_Details_22" xml:space="preserve"><value>Ostatnie zawieszenie: {0} / {1} / {2}</value></data>
   <data name="UpdateContent_Details_2" xml:space="preserve"><value>Błąd pobierania: {0}</value></data>
   <data name="UpdateContent_Details_3" xml:space="preserve"><value>Serwer: {0}{1}</value></data>
   <data name="UpdateContent_Details_4" xml:space="preserve"><value>Aktywna: {0} / Wydana: {1}</value></data>
