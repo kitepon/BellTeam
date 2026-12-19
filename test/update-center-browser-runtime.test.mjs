@@ -32,5 +32,7 @@ test('restart job holds the browser, runs the host operation once, and releases 
   assert.equal((await provider.operation(requestId)).phase, 'applying'); assert.deepEqual(events, ['hold', 'host'])
   phase = 'completed'; await provider.operation(requestId); await provider.operation(requestId)
   assert.deepEqual(events, ['hold', 'host', 'release'])
-  await assert.rejects(createBrowserRuntimeUpdate({ monitor: { snapshot: async () => ({ ...state, state: 'ready', actionRequired: false }) }, client }).plan({ action: 'restart' }), { code: 'UPDATE_NOT_REQUIRED' })
+  // restart is the operator path even when nothing requires it; only an absent sidecar refuses
+  await createBrowserRuntimeUpdate({ monitor: { snapshot: async () => ({ ...state, state: 'ready', actionRequired: false }) }, client }).plan({ action: 'restart' })
+  await assert.rejects(createBrowserRuntimeUpdate({ monitor: { snapshot: async () => null }, client }).plan({ action: 'restart' }), { code: 'UPDATE_COMPONENT_NOT_INSTALLED' })
 })
