@@ -11,7 +11,7 @@ import { createSecretMirror } from './secret-mirror.mjs'
 import { answeredAttachTarget, phaseClose, planLink, targetChart } from './link-plan.mjs'
 import { describeAction, keysOf, judgeReceipt, UNKNOWN_REISSUE_MS } from './operations.mjs'
 import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
-import { planRelay, relayAccepted, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
+import { planRelay, relayAccepted, RELAY_MAX_AGE_MS, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
 import { approvalsError } from '../approval-box-extension-protocol.mjs'
 
 export const STATE_DIR = '/srv/bellteam/state/approval-box-extension'
@@ -353,12 +353,17 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       const answered = await abx(effect, 'GET', path).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; return { status: 0 } })
       if (answered.status !== 200) break
       for (const item of answered.json.items) {
-        if (!cursor && Date.parse(item.answer?.answered_at) >= Date.parse(since) && !book.rows.some(row => row.decisionId === item.id)) {
+        const at = Date.parse(item.answer?.answered_at), label = [item.source?.session_label, item.answer?.option_id, item.answer?.text]
+        if (!cursor && at >= Date.parse(since) && !book.rows.some(row => row.decisionId === item.id)) {
           recoveryOnly.delete(item.id)
           dirty.add(item.id)
-        } else if (!linkedIds.has(item.id) && !dirty.has(item.id) && answeredAttachTarget(item.source?.session_label, item.answer?.option_id, item.answer?.text)) {
-          recoveryOnly.add(item.id)
-          dirty.add(item.id)
+        } else if (!linkedIds.has(item.id) && !dirty.has(item.id)) {
+          // K-ASRN6V 2026-12-19: an answer made while this module ran (relay window) whose link never landed (relay already booked, chart read stale or failed, restart) is a missed live answer, not history: it closes the task.
+          const missed = at >= Date.parse(since) && now() - at < RELAY_MAX_AGE_MS && answeredAttachTarget(...label, true)
+          if (missed || answeredAttachTarget(...label)) {
+            if (missed) recoveryOnly.delete(item.id); else recoveryOnly.add(item.id)
+            dirty.add(item.id)
+          }
         }
       }
       cursor = answered.json.next_cursor

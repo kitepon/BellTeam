@@ -691,3 +691,43 @@ test('http: a file over 11 MiB is 413 too_large and never reaches the facade', a
   await api(request, response, new URL('http://x/api/approvals/K-AAAA/attachments?name=a.pdf'))
   assert.equal(out.status, 413); assert.equal(reached, false)
 })
+
+// ---- K-ASRN6V (2026-12-19): an Owner answer seconds after filing must still close the labelled Owner-lane task
+const LABEL = 'Lattice bellteam plan-x/c5a-owner'
+const labelled = (extra = {}) => raw('K-FAST', { source: { client: 'claude-code', session_label: LABEL, requester: 'ブレッディ', requester_bot_id: 'bot-823b56e9', via: 'connector' }, ...extra })
+const ownerCard = { id: 'plan-x/c5a-owner', plan: 'plan-x', taskId: 'c5a-owner', state: 'ready', lane: 'approval-box', title: 'approve' }
+const verbs = h => [...h.writes.keys()].map(key => key.split(' ').slice(0, 2).join(' '))
+
+test('K-ASRN6V S1: first seen already answered (filed and answered between two ticks) closes the task', async () => {
+  const h = harness({ decisions: [labelled({ status: 'answered', version: 3, answer: { option_id: 'o1', answered_at: '2026-11-15T02:00:00Z' } })], cards: [ownerCard], bookText: BOOK, seatMessage: sent().fn })
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.deepEqual(verbs(h), ['todo start', 'todo done'])
+})
+
+test('K-ASRN6V S2: the relay is recorded, the chart did not show the card yet, the next catch-up still closes the task', async () => {
+  let visible = false, clock = Date.parse('2026-11-15T03:00:00Z')
+  const h = harness({ now: () => clock, decisions: [labelled({ status: 'answered', version: 3, answer: { option_id: 'o1', answered_at: '2026-11-15T02:00:00Z' } })], bookText: BOOK, seatMessage: sent().fn, readChart: async () => ({ state: 'verified', cards: visible ? [ownerCard] : [], edges: [] }) })
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.deepEqual(verbs(h), [])
+  visible = true; clock += 6 * 60_000
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.deepEqual(verbs(h), ['todo start', 'todo done'])
+})
+
+test('K-ASRN6V S3: the relay is recorded, the Lattice step failed, the Body restarted: the answered card is still closed', async () => {
+  let fail = true
+  const first = harness({ decisions: [labelled({ status: 'answered', version: 3, answer: { option_id: 'o1', answered_at: '2026-11-15T02:00:00Z' } })], bookText: BOOK, seatMessage: sent().fn, readChart: async () => { if (fail) throw new Error('lattice down'); return { state: 'verified', cards: [ownerCard], edges: [] } } })
+  await first.core.refresh({ since: 0 }, first.effect).catch(() => {})
+  assert.deepEqual(verbs(first), [])
+  fail = false
+  const second = harness({ decisions: [labelled({ status: 'answered', version: 3, answer: { option_id: 'o1', answered_at: '2026-11-15T02:00:00Z' } })], bookText: first.files.get('answers.json'), rowsText: first.files.get('links.json') ?? null, seatMessage: sent().fn, cards: [ownerCard] })
+  await second.core.refresh({ since: 0 }, second.effect)
+  assert.deepEqual(verbs(second), ['todo start', 'todo done'])
+})
+
+test('K-ASRN6V S4: history stays history: a resolving answer from before the ledger began is never replayed onto a task', async () => {
+  const old = labelled({ status: 'answered', version: 3, answer: { option_id: 'o1', answered_at: '2026-11-15T01:00:00Z' } })
+  const h = harness({ decisions: [old], cards: [ownerCard], bookText: BOOK, seatMessage: sent().fn })
+  await h.core.refresh({ since: 0 }, h.effect)
+  assert.deepEqual(verbs(h), [])
+})
