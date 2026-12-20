@@ -15,8 +15,8 @@ const loginRefusal = (notice, botId) => Object.assign(new Error(`${notice ?? NOT
 
 export class GeminiWebSeats {
   // port: {ready, watch, run, stop} or null; seatStream: conversation's {ingest} or null; jobsOf(botId): the running DeliveryJobs of that Bot.
-  constructor({ port = null, seatStream = null, assertBrowserInput = () => {}, emitQueue = () => {}, emitChange = () => {}, imageFiles, removeImages, jobsOf = () => [], onWork = () => {}, now = () => new Date().toISOString() } = {}) {
-    Object.assign(this, { port, seatStream, assertBrowserInput, emitQueue, emitChange, imageFiles, removeImages, jobsOf, onWork, now })
+  constructor({ port = null, imageTray = null, seatStream = null, assertBrowserInput = () => {}, emitQueue = () => {}, emitChange = () => {}, imageFiles, removeImages, jobsOf = () => [], onWork = () => {}, now = () => new Date().toISOString() } = {}) {
+    Object.assign(this, { port, imageTray, seatStream, assertBrowserInput, emitQueue, emitChange, imageFiles, removeImages, jobsOf, onWork, now })
     this.running = new Set() // botIds whose port.run is in flight: the one fact AitermTransport.runningState reads (this seat has no Aiterm observation)
     this.waits = new Map() // botId -> {code, action, terminalId: null, at}: the Owner has not logged in to Gemini yet
     this.tails = new Set() // botIds with a turn in flight (one turn at a time per Bot)
@@ -72,7 +72,7 @@ export class GeminiWebSeats {
     this.tails.add(bot.id)
     let end
     this.ends.set(bot.id, new Promise(resolve => { end = resolve }))
-    let temporary = []
+    let temporary = [], turnToken = null, completed = false
     try {
       check()
       this.gate(bot)
@@ -81,6 +81,8 @@ export class GeminiWebSeats {
       temporary = await this.imageFiles(images.filter(image => typeof image.data !== 'string'), files)
       const startedAt = this.now()
       job.inputMayHaveStarted = true
+      // IT-01: the tool-image tray of this main turn; a fork never opens one (forkInquiry).
+      turnToken = this.imageTray?.beginTurn(bot.id) ?? null
       const stream = this.stream(bot.id)
       this.running.add(bot.id); this.onWork(bot.id)
       // Accepted at the first event, and the port's `sent` event is the first one (the page is open and signed in, the text goes in next): a login lost before that is not counted as sent and the receipt queues it (README section 4). No timer: a cold page can take longer than any bound to find itself signed out.
@@ -111,6 +113,7 @@ export class GeminiWebSeats {
       const text = typeof result?.text === 'string' ? result.text : ''
       if (!transcript && onAnswer && !this.displays() && text.trim()) await onAnswer(text)
       await onStatus?.('delivered')
+      completed = true
       onTurnEnd?.({ startedAt, endedAt: this.now() })
       return transcript ? text : { delivery: 'delivered' }
     } finally {
@@ -118,7 +121,17 @@ export class GeminiWebSeats {
       this.tails.delete(bot.id)
       this.ends.delete(bot.id); end()
       if (this.refused.delete(bot.id)) this.emitQueue({ bot: { id: bot.id } })
+      if (turnToken !== null) await this.endTray(bot.id, turnToken, completed, transcript)
     }
+  }
+
+  // IT-01: only after tails/ends are cleared, so the follow-up the tray sends never meets SEAT_TURN_RUNNING. A flush failure never rejects a delivered turn.
+  // A transcript (Owner) turn returns its reply text to the caller, so the send waits one macrotask: the reply row precedes the attachment row. shortcut: setImmediate is ordering, not a guarantee; upgrade if the caller exposes its reply-row completion.
+  async endTray(botId, token, completed, transcript) {
+    const end = () => (completed ? this.imageTray.flushTurn(botId, token) : this.imageTray.discardTurn(botId, token))
+      .catch(error => process.stderr.write(`BellTeam gemini-web image tray: ${botId}: ${error?.code ?? error?.message}\n`))
+    if (completed && transcript) setImmediate(end)
+    else await end()
   }
 
   // fork.md "gemini-web": a disposable, stateless fork of the Bot's chat (ask_readonly). It touches none of tails/running/waits/streams/seatStream:
@@ -210,7 +223,7 @@ export class GeminiWebSeats {
   }
 
   // Deletion or an explicit close: the Bot's login notice and stream state go with it.
-  forget(botId) { this.clear(botId); this.streams.delete(botId) }
+  forget(botId) { this.clear(botId); this.streams.delete(botId); Promise.resolve(this.imageTray?.forget(botId)).catch(() => {}) }
 
   close() { this.unwatch?.() }
 }

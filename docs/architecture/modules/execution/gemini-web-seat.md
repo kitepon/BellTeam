@@ -86,6 +86,21 @@ Contract (agreed with Freesia, gemini-web owner):
 
 `submit` resolves `accepted` at the turn's first event, and the first event of a turn is the port's `{ kind: 'sent' }` (emitted by the driver once the page is open and signed in, just before the first text goes in; it is not a chat line, `lineOf` ignores it). There is no timer: a cold signed-out tab can take longer than any bound to find itself signed out, and a 3 s bound acknowledged such a turn first (BugHub bug-39f23a1d88ed-r20, 2026-12-15 15:29 JST). A `GEMINI_WEB_AUTH_REQUIRED` before that is not counted as sent and the receipt queues the same ID (the login wait above). After it the delivery **fails visibly** and is never queued again: tools may already have run (a resend would run `sendmessage` twice and put the prompt in the chat twice). The login notice is still shown, so the Owner logs in before the next message. This is the same as gemini-web README section 4 (`AwaitingLogin` is reachable only from `Acquiring`).
 
+## Image tray (IT-01, IT-04)
+
+Tool images of one main turn (show_image, read_evidence_image) leave as ONE follow-up message at the turn's end ([integration README "Seat image tray"](../integration/README.md)). Execution consumes the port `geminiWebImageTray` = `{beginTurn(botId) -> token, flushTurn(botId, token), discardTurn(botId, token), forget(botId)}`; this engine declares `EXECUTION_GEMINI_WEB_IMAGE_TRAY = true` (execution-dispatcher; the parent mounts the port only then, `supportsGeminiWebImageTray`).
+
+| Event in `GeminiWebSeats.turn` | Tray call |
+| --- | --- |
+| gate passed, before `port.run` (main only; `forkInquiry` never) | `token = beginTurn(botId)` |
+| `onStatus('delivered')` returned | `completed = true` |
+| `finally`: tails, ends and the refused re-drain cleared | `flushTurn(botId, token)` if completed, else `discardTurn` (stop, failure, login loss) |
+| Owner turn (`transcript`) | the flush is scheduled after the reply text is returned (one macrotask), so the reply row precedes the attachment row |
+| flush / discard rejects | one stderr line; a delivered turn is never rejected |
+| `forget(botId)` | `forget(botId)` on the tray |
+
+The order (seat freed first) keeps the follow-up from meeting `SEAT_TURN_RUNNING`, which would strand its receipt `queued`.
+
 ## Entry points other than a delivery (Endless K4)
 
 | Entry point | For a `gemini-web` seat |
