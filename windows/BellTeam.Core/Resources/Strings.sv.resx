@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>Gör inte</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>Skäl</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>Standard</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>Undantag</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Klon:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Du måste logga in.</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>inklippt bild.png</value></data>

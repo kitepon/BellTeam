@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>न करें</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>कारण</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>डिफ़ॉल्ट</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>अपवाद</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>प्रतिरूप:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>लॉगिन आवश्यक है।</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>चिपकाई गई छवि.png</value></data>

@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>ไม่ทำ</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>เหตุผล</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>ค่าเริ่มต้น</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>ข้อยกเว้น</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>ร่างแยก:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>ต้องเข้าสู่ระบบ</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>รูปที่วาง.png</value></data>

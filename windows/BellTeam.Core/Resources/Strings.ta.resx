@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>செய்யாதே</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>காரணம்</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>இயல்புநிலை</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>விதிவிலக்கு</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>பிரதி:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>உள்நுழைவு தேவை.</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>ஒட்டிய படம்.png</value></data>

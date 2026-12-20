@@ -1017,6 +1017,7 @@ internal static class CoreStrings
     public static string UserRules_Label_7 => Get("UserRules_Label_7");
     public static string UserRules_Label_8 => Get("UserRules_Label_8");
     public static string UserRules_Label_9 => Get("UserRules_Label_9");
+    public static string UserRules_Label_10 => Get("UserRules_Label_10");
     public static string WorkGraphModel_ChipText_1 => Get("WorkGraphModel_ChipText_1");
     public static string WorkGraphModel_RunAsync_1 => Get("WorkGraphModel_RunAsync_1");
     public static string Workspace_AttachClipboardImage_2 => Get("Workspace_AttachClipboardImage_2");

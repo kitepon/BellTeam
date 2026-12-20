@@ -80,7 +80,7 @@ internal static class SettingsUi
         return stack;
     }
 
-    public static Brush ToneBrush(SettingsTone tone) => tone switch { SettingsTone.Green => Solid("#1E7A3A"), SettingsTone.Violet => Violet, SettingsTone.Orange => Solid("#9A5B00"), _ => Muted };
+    public static Brush ToneBrush(SettingsTone tone) => tone switch { SettingsTone.Green => Solid("#1E7A3A"), SettingsTone.Violet => Violet, SettingsTone.Orange => Solid("#9A5B00"), SettingsTone.Red => Red, _ => Muted };
     // BellBadge: the one state badge of the settings, a tinted capsule; a state word is never a bare coloured word.
     public static Border Badge(string text, SettingsTone tone, string? glyph = null)
     {

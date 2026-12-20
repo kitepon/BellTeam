@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>ಮಾಡಬೇಡಿ</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>ಕಾರಣ</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>ಪೂರ್ವನಿಯೋಜಿತ</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>ವಿನಾಯಿತಿ</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>ಪ್ರತಿರೂಪ:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ.</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>ಅಂಟಿಸಿದ ಚಿತ್ರ.png</value></data>

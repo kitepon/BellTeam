@@ -89,7 +89,7 @@ public sealed partial class SettingsWindow
     }
 
     // ---- チームの決まり ----
-    // One card per rule (headline = PURPOSE or the first clause, the id never shown), and 編集する opens the full text (Mac UserRulesView).
+    // A visible SECTION heading, then one card per rule headed by its RULE id with every clause under its badge; 編集する opens the full text.
     private async Task RulesPageAsync(CancellationToken token)
     {
         var page = NewPage(SettingsPage.Rules);
@@ -108,19 +108,23 @@ public sealed partial class SettingsWindow
             var document = UserRulesDocument.Parse(text);
             if (document.IsEmpty) content.Children.Add(Text(AppStrings.SettingsPages_RulesPageAsync_3, 14, Secondary, null, new Thickness(0, 14, 0, 0)));
             foreach (var section in document.Sections)
+            {
+                content.Children.Add(Text("SECTION " + section.Topic, 16, Ink, FontWeights.Bold, new Thickness(0, 22, 0, 0)));
+                if (section.Note is { } note) content.Children.Add(Text(note, 13, Secondary, null, new Thickness(0, 4, 0, 0)));
                 foreach (var rule in section.Rules)
                 {
                     var card = new StackPanel();
-                    if (rule.Headline is { } headline) card.Children.Add(Text(headline.Text, 14, Ink, FontWeights.SemiBold));
-                    foreach (var clause in rule.Details)
+                    card.Children.Add(Text("RULE " + rule.Id, 14, Ink, FontWeights.SemiBold));
+                    foreach (var clause in rule.Clauses)
                     {
                         var line = new Grid { Margin = new Thickness(0, 8, 0, 0) }; line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); line.ColumnDefinitions.Add(new ColumnDefinition());
-                        var kind = SettingsUi.Badge(clause.Label, clause.Keyword is "NEVER" ? SettingsTone.Orange : clause.Keyword is "FACT" or "WHY" or "PURPOSE" ? SettingsTone.Violet : SettingsTone.Gray); kind.VerticalAlignment = VerticalAlignment.Top; kind.Margin = new Thickness(0, 0, 10, 0);
+                        var kind = SettingsUi.Badge(clause.Label, clause.Keyword is "NEVER" ? SettingsTone.Red : clause.Keyword is "EXCEPT" ? SettingsTone.Orange : clause.Keyword is "FACT" or "WHY" or "PURPOSE" ? SettingsTone.Violet : SettingsTone.Gray); kind.VerticalAlignment = VerticalAlignment.Top; kind.Margin = new Thickness(0, 0, 10, 0);
                         var body = Text(clause.Text, 14, Ink); Grid.SetColumn(body, 1);
                         line.Children.Add(kind); line.Children.Add(body); card.Children.Add(line);
                     }
-                    var holder = Card(card); holder.Margin = new Thickness(0, 14, 0, 0); content.Children.Add(holder);
+                    var holder = Card(card); holder.Margin = new Thickness(0, 10, 0, 0); content.Children.Add(holder);
                 }
+            }
             if (document.PlainLines.Count != 0) { var plain = Card(Text(string.Join("\n", document.PlainLines), 13, Ink)); plain.Margin = new Thickness(0, 14, 0, 0); content.Children.Add(plain); }
             edit.IsEnabled = true; edit.Click += (_, _) => OpenRulesEditor(text);
         }

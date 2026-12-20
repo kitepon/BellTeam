@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>不做</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>理由</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>默认</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>例外</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>分身：</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>需要登录。</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>粘贴的图片.png</value></data>

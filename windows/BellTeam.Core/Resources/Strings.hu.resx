@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>Ne tegye</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>Ok</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>Alapértelmezés</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>Kivétel</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Klón:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Bejelentkezés szükséges.</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>beillesztett-kép.png</value></data>

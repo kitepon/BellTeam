@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>Neprovádět</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>Důvod</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>Výchozí</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>Výjimka</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Dvojník:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Je nutné se přihlásit.</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>vložený-obrázek.png</value></data>

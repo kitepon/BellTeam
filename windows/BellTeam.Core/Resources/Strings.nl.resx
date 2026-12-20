@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>Niet doen</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>Reden</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>Standaard</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>Uitzondering</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Kloon:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Inloggen vereist.</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>Geplakte afbeelding.png</value></data>

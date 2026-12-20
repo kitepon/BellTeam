@@ -112,6 +112,24 @@ public sealed partial class SettingsWindow
             var originalRules = (await workspace.Planning.RulesAsync(token)).Text; token.ThrowIfCancellationRequested();
             rulesText = originalRules; rulesUnreadable = false; RefreshRows();
             content.Children.Clear();
+            // A visible SECTION heading, then one card per rule headed by its RULE id with every clause under its badge (same as Windows).
+            foreach (var section in UserRulesDocument.Parse(originalRules).Sections)
+            {
+                content.Children.Add(Text("SECTION " + section.Topic, 16, Ink, FontWeight.Bold, new Thickness(0, 22, 0, 0)));
+                if (section.Note is { } note) content.Children.Add(Text(note, 13, Secondary, null, new Thickness(0, 4, 0, 0)));
+                foreach (var rule in section.Rules)
+                {
+                    var card = new StackPanel(); card.Children.Add(Text("RULE " + rule.Id, 14, Ink, FontWeight.SemiBold));
+                    foreach (var clause in rule.Clauses)
+                    {
+                        var line = new Grid { Margin = new Thickness(0, 8, 0, 0), ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+                        var kind = Badge(clause.Label, clause.Keyword is "NEVER" ? SettingsTone.Red : clause.Keyword is "EXCEPT" ? SettingsTone.Orange : clause.Keyword is "FACT" or "WHY" or "PURPOSE" ? SettingsTone.Violet : SettingsTone.Gray); kind.VerticalAlignment = VerticalAlignment.Top; kind.Margin = new Thickness(0, 0, 10, 0);
+                        var body = Text(clause.Text, 14, Ink); Grid.SetColumn(body, 1);
+                        line.Children.Add(kind); line.Children.Add(body); card.Children.Add(line);
+                    }
+                    var holder = Card(card); holder.Margin = new Thickness(0, 10, 0, 0); content.Children.Add(holder);
+                }
+            }
             var rules = Field(LinuxStrings.SettingsPages_ProfilePageAsync_12, originalRules, multiline: true, minHeight: 240);
             content.Children.Add(FormSection(LinuxStrings.SettingsPages_ProfilePageAsync_12, new GroupCard(Row(rules.Element)), LinuxStrings.SettingsPages_ProfilePageAsync_14));
             var save = Capsule(LinuxStrings.EditorForm_SaveLabel_1, Violet, Brushes.White, 10, 14, new Thickness(18, 10)); save.HorizontalAlignment = HorizontalAlignment.Stretch; save.HorizontalContentAlignment = HorizontalAlignment.Center; save.Margin = new Thickness(0, 14, 0, 0); content.Children.Add(save);

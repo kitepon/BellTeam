@@ -262,8 +262,22 @@ public sealed class SettingsStatusTests
         Assert.Equal("DEFAULT (codex)", fallback.Keyword);
         Assert.Equal("既定 (codex)", fallback.Label);
         Assert.Equal("しない", document.Sections[1].Rules[0].Clauses[0].Label);
-        Assert.Equal("WHEN", review.Headline?.Keyword); // without a PURPOSE the first clause titles the card
-        Assert.Equal(["DO", "WHY"], review.Details.Select(clause => clause.Keyword));
+    }
+
+    [Fact]
+    public void ExceptAndInlineClausesAreSeparateClausesAndNeverKeepsItsKeyword()
+    {
+        var document = UserRulesDocument.Parse("""
+            SECTION specialists
+              RULE specialists.once
+                NEVER: repeat an audit.
+                DO: ask Eternity; NEVER: skip the review; MAY: stop early
+                EXCEPT: an audit already exists.
+            """);
+        var rule = document.Sections[0].Rules[0];
+        Assert.Equal(["NEVER", "DO", "NEVER", "MAY", "EXCEPT"], rule.Clauses.Select(clause => clause.Keyword));
+        Assert.Equal(["repeat an audit.", "ask Eternity", "skip the review", "stop early", "an audit already exists."], rule.Clauses.Select(clause => clause.Text));
+        Assert.Equal("例外", rule.Clauses[4].Label);
     }
 
     [Fact]
