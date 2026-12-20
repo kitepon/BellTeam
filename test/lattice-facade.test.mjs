@@ -7,7 +7,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve))
 const switches = state => ({ read: async () => state, effective: (store, id) => store.charts[id] ?? store.default, enabledOf: async ids => ids.filter(id => state.charts[id] ?? state.default) })
 const snap = (projectId, version) => ({ schema: 'bellteam.lattice-chart.v1', projectId, epoch: 'e', version })
 
-function fixture({ respond = () => null, now, nudgeMs, reminders } = {}) {
+function fixture({ respond = () => null, now, nudgeMs, reminders, onUnavailable } = {}) {
   const calls = [], timers = [], nudges = []
   let gate = null
   const controller = { request: async (method, params) => {
@@ -17,7 +17,7 @@ function fixture({ respond = () => null, now, nudgeMs, reminders } = {}) {
     if (value instanceof Error) throw value
     return value ?? (method === 'refresh' ? { snapshots: [], nextRefreshMs: 2000 } : { method, params })
   } }
-  const facade = createLatticeFacade({ controller, nudgeMs, reminders, ...(now && { now }),
+  const facade = createLatticeFacade({ controller, nudgeMs, reminders, onUnavailable, ...(now && { now }),
     // The nudge timer (60 s when enabled) and the seat answer timers are kept apart from the refresh loop's timers.
     setTimer: (run, ms) => { const timer = { run, ms }; (ms === NUDGE_MS ? nudges : ms === SEAT_ANSWER_MS ? [] : timers).push(timer); return timer }, clearTimer: timer => { if (timer) timer.cleared = true } })
   const fire = async () => { for (const timer of timers.splice(0)) if (!timer.cleared) timer.run(); await tick(); await tick() }
@@ -125,6 +125,30 @@ test('f20: at most MAX_WRITES writes are in flight; a freed place goes to the ol
   assert.deepEqual(f.sent.slice(6), ['nudge'])
   for (const end of f.finish.slice(3)) end()
   await Promise.all([...writes, nudge, late])
+})
+
+test('L20: ownerTask, link and unlink queued past the wait bound are still sent in lane order, with no diagnostic', async () => {
+  let clock = 0
+  const unavailable = []
+  const f = fixture({ now: () => clock, onUnavailable: info => unavailable.push(info) })
+  const release = f.hold()
+  const first = f.facade.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'note'] })
+  await tick()
+  const waiting = [f.facade.ownerTask({ projectId: 'alpha', args: ['todo', 'add'] }), f.facade.link({ projectId: 'alpha', plan: 'p', taskId: 't' }), f.facade.unlink({ projectId: 'alpha', plan: 'p', taskId: 't' })]
+  clock = QUEUE_WAIT_MS * 3
+  release()
+  await first
+  assert.deepEqual((await Promise.all(waiting)).map(value => value.method), ['ownerTask', 'link', 'unlink'])
+  assert.deepEqual(f.calls.map(([method]) => method).filter(method => method !== 'refresh'), ['run', 'link', 'ownerTask', 'unlink'], 'link and unlink keep their shared-lane order')
+  assert.deepEqual(unavailable, [])
+})
+
+test('L20: a real child failure on ownerTask is still reported to onUnavailable', async () => {
+  const unavailable = []
+  const f = fixture({ onUnavailable: info => unavailable.push(info), respond: () => Object.assign(new Error('x'), { code: 'LATTICE_CHILD_EXITED' }) })
+  await assert.rejects(f.facade.ownerTask({ projectId: 'alpha', args: ['todo', 'add'] }), { code: 'LATTICE_UNAVAILABLE', status: 503 })
+  assert.equal(unavailable.length, 1)
+  assert.equal(unavailable[0].method, 'ownerTask')
 })
 
 test('a write queued past the wait bound is never sent; the next write is sent at once', async () => {
