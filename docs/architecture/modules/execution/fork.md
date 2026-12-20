@@ -66,6 +66,23 @@ flowchart LR
 
 Guard (guards.named-protection): `FORK_UNAVAILABLE` protects the project folder from a fork that could write (overwriting existing state). Self-exit: nothing is held; the same call succeeds once the machine can enforce the ban (Aiterm >= 0.70.6 in the body and on the terminal, Linux/macOS). The asker can use `sendmessage` meanwhile.
 
+## gemini-web fork (GF-03)
+
+A `gemini-web` target is served by `GeminiWebSeats.forkInquiry` ([gemini-web-seat.md](gemini-web-seat.md)), not by Aiterm: no `agent_launch`, no `fork_from`, no `pty_close`. The page is the fork source (the browser's ephemeral fork tab, gemini-web README fork), so the stateless fork starts from a fresh chat of the Bot's own slot.
+
+| Step | Contract |
+| --- | --- |
+| before registering | `assertBrowserInput()` (update-hold H8) and `gate(bot)`; a login wait (`BOT_AWAITING_USER`) and a pre-`sent` `GEMINI_WEB_AUTH_REQUIRED` both refuse as 409 `effect: not_started`, never 503 |
+| register | `activity.forks.set(sessionName, {botId, forkId, row})` before `port.run({botId, sessionName, mode:'fork', signal})` (SK01/SK04 write ban) |
+| accept | the port's `sent` event -> `await onStatus('running')` -> resolve `{delivery:'running', forkId}` |
+| complete | `onAnswer(text)` -> `onStatus('delivered')` |
+| failure after sent | `onStatus('failed', {code:'FORK_FAILED', delivery_error:{code:'FORK_FAILED'}, reason: forkFailureReason(error)})` |
+| finally | `activity.forks.delete`, `trackCompletion` / `finishDelivery` |
+| isolation | never touches `tails`, `running`, `waits`, `streams` or `seatStream.ingest`; its abort controller lives in `forkRuns` |
+| stop | Owner `interruptMany` ignores forks. `reason === 'update'` (Body quiesce H11, browser-runtime hold H9) aborts the Bot's forks and awaits their cleanup (bounded 5 s) so Chromium is not torn down under a fork's CDP call |
+
+Tests: `test/gemini-web-seat.test.mjs` (fork cases).
+
 ## Tests
 
 `test/execution-fork.test.mjs`: local launch args and registry, accept/answer/close order, failure after accept, `READONLY_UNENFORCEABLE` mapping, text-only `FORK_*` refusal code, remote fork credential kind.

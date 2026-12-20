@@ -2624,8 +2624,8 @@ export class AitermTransport {
     conversationDelivery = null, membersLease = null, admissionCheck = null } = {}) {
     if (typeof forkId !== 'string' || !forkId || forkId.length > 200 || typeof envelope !== 'string' || !envelope.trim())
       throw Object.assign(new Error('FORK_INVALID'), { code: 'FORK_INVALID', effect: 'not_started', status: 400 })
-    // gw05 (gemini-web-seat.md): the gemini-web module serves no fork yet; the existing fork refusal.
-    if (this.geminiWebSeats.owns(bot) || await this.seatAcpEvidence(bot))
+    // gemini-web serves its own fork (GeminiWebSeats.forkInquiry); an ACP machine main still refuses.
+    if (!this.geminiWebSeats.owns(bot) && await this.seatAcpEvidence(bot))
       throw Object.assign(new Error('FORK_UNAVAILABLE: unsupported_harness'), { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started', status: 409 })
     // fork.md B7: from the conversation child the callbacks and the lifetime are the registered delivery's, as for notify.
     let finishDelivery = () => {}
@@ -2643,9 +2643,10 @@ export class AitermTransport {
     }
     try { check() } catch (error) { finishDelivery(); throw error }
     const main = this.session(bot)
-    const fallback = await this.currentFallback(bot, main)
+    const gemini = this.geminiWebSeats.owns(bot)
+    const fallback = gemini ? null : await this.currentFallback(bot, main)
     if (fallback) bot = fallbackBot(bot, fallback)
-    else if (codexAccountSession(bot.id, main)) bot = { ...bot, harness: 'codex', model: null, reasoningEffort: null }
+    else if (!gemini && codexAccountSession(bot.id, main)) bot = { ...bot, harness: 'codex', model: null, reasoningEffort: null }
     const harness = HARNESS.get(bot.harness)
     const forkPrefixMax = 64 - '-fork-'.length - 12
     const compact = main.length > forkPrefixMax
@@ -2658,6 +2659,19 @@ export class AitermTransport {
     if (this.activity.forks.has(sessionName)) {
       finishDelivery()
       throw Object.assign(new Error('FORK_INVALID: fork_id is running'), { code: 'FORK_INVALID', effect: 'not_started', status: 409 })
+    }
+    if (gemini) {
+      // Registered by the seat before port.run (SK01); its background's end clears the registry and the delivery.
+      try {
+        const result = await this.geminiWebSeats.forkInquiry(bot, envelope, { forkId, sessionName, row, forks: this.activity.forks, onStatus, onAnswer, onTurnEnd,
+          track: background => {
+            this.trackCompletion(background)
+            if (conversationDelivery) this.conversationAdmission.trackCompletion(conversationDelivery, background)
+            background.then(finishDelivery, finishDelivery)
+          } })
+        this.activity.emit({ bot })
+        return result
+      } catch (error) { finishDelivery(); throw error }
     }
     // Registered before the launch: the fork's MCP calls in its first turn resolve as this Bot's fork (SK01).
     this.activity.forks.set(sessionName, { botId: bot.id, forkId, row })
