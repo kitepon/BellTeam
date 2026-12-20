@@ -254,16 +254,18 @@ Gemini Web stops a turn at a tool-call cap (11 on 4-neon, 22 on 4-carbon) that i
 ```mermaid
 flowchart LR
   C[tools/call on seat-mcp handle] -- resolved Bot id, not fork, not owner --> K[calls map in createSeatMcp, +1 on arrival, failures included]
-  K -- seatMcp.callCount botId --> R[application-runtime: services.bindSeatMcpCallCount]
+  C -- fork: seat header = fork session name (GF-02) --> F[forkCalls map, keyed by session name, oldest key evicted past FORK_CALL_KEYS]
+  K -- seatMcp.callCount name --> R
+  F -- seatMcp.callCount name --> R[application-runtime: services.bindSeatMcpCallCount]
   R -- late-bound closure --> S[application-services: createGeminiWebSeat callCount]
   S --> D[gemini-web driver: count before send, after awaitReply]
 ```
 
 | Port | Provider | User | Input -> output | State owner | Failure |
 |---|---|---|---|---|---|
-| `callCount(botId)` | integration / seat-mcp (Molly) | gemini-web driver (Freesia) | Bot id -> non-negative integer, monotonic | `createSeatMcp` memory, reset by a body restart | unknown seat -> 0; never throws |
+| `callCount(name)` | integration / seat-mcp (Molly) | gemini-web driver (Freesia) | Bot id or fork session name (`<prefix>-fork-<12hex>`) -> non-negative integer, monotonic | `createSeatMcp` memory, reset by a body restart | unknown seat -> 0; never throws |
 
-Counted: every non-fork, non-owner `tools/call` resolved to that Bot, on arrival. Not counted (a lower bound): aggregator calls that bypass seat-mcp (RepoPeek) and Google search calls; forks. A restart resets the count, so the consumer treats a lower value than before as a reset.
+Counted: every non-fork, non-owner `tools/call` resolved to that Bot, on arrival. A fork `tools/call` counts under its own session name (the seat header), never under the Bot id, so a fork's count does not mix with the main seat's concurrent turn (GF-02); the fork map keeps at most `FORK_CALL_KEYS` names and drops the oldest. Not counted (a lower bound): aggregator calls that bypass seat-mcp (RepoPeek) and Google search calls. A restart resets the count, so the consumer treats a lower value than before as a reset.
 
 ## 席のMCPのセッションと道具一覧の更新（C5）
 
