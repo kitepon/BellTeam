@@ -936,7 +936,7 @@ test('g0e: send pastes { data, mime } images with their real type and extension,
   const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
   state.cards = []
   await page.send('hello', [{ data: 'QUJD', mime: 'image/jpeg' }, 'QUJD', { data: 'UVJT', mime: 'image/webp' }, { data: 'QUJD', mime: 'text/html' }]).catch(() => {}) // the fake composer never empties: the submit check may fail, which is not under test
-  assert.deepEqual(state.files, [{ name: 'image.jpg', type: 'image/jpeg' }, { name: 'image.png', type: 'image/png' }, { name: 'image.webp', type: 'image/webp' }, { name: 'image.png', type: 'image/png' }])
+  assert.deepEqual(state.files, [{ name: 'image-1.jpg', type: 'image/jpeg' }, { name: 'image-2.png', type: 'image/png' }, { name: 'image-3.webp', type: 'image/webp' }, { name: 'image-4.png', type: 'image/png' }])
 })
 test('gw50: a stop signal during open ends the turn as stopped and sends nothing (gw50-open-stop)', async () => {
   const page = fakePage(['x']); const { driver } = await mk(page)
@@ -1581,4 +1581,15 @@ test('gw70-ja-model-names: the live ja picker items (2026-12-20 17:01 JST) read 
   const live = ['check_small\n日々の暮らしをサポート\nNew\nヘリウム', '詳細な分析\n上限は 12月20日 8:31にリセットされます', 'コードと複雑な作業\n上限は 12月20日 8:31にリセットされます']
   assert.deepEqual(live.map(text => modelOf({ text }).id), ['helium', 'neon', 'carbon'])
   assert.equal(modelOf({ text: '未知の説明\n上限は 12月20日 8:31にリセットされます' }).label, '未知の説明') // not guessed: it is no model, so the picker list drops it
+})
+
+test('gw71-multi-image-paste: every pasted image has its own name, the base64 is decoded into a pre-sized array, and the Send poll grows with the image count', async () => {
+  const exprs = []
+  const cdp = { send: async (m, p) => { if (m === 'Runtime.evaluate') exprs.push(p.expression); return { result: { value: 'send' } } } }
+  const page = createGeminiPage({ cdp, pollMs: 1, replyTimeoutMs: 1, settleMs: 1 })
+  const ten = Array.from({ length: 10 }, () => ({ data: 'QUJD', mime: 'image/png' }))
+  await page.send('t', ten).catch(() => {}); await page.send('t', [ten[0]]).catch(() => {})
+  const paste = exprs.filter(e => e.includes('ClipboardEvent'))
+  assert.match(paste[0], /"name":"image-10\.png"/u); assert.match(paste[0], /i < 300;/u); assert.match(paste[1], /i < 50;/u)
+  assert.match(paste[0], /new Uint8Array\(raw\.length\)/u); assert.doesNotMatch(paste[0], /Uint8Array\.from\(atob/u)
 })
