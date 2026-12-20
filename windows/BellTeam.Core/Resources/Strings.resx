@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>しない</value><comment> | sites: UserRules.cs:20 Label: statement | ja chars: 3</comment></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>理由</value><comment> | sites: UserRules.cs:20 Label: statement | ja chars: 2</comment></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>既定</value><comment> | sites: UserRules.cs:20 Label: statement ; Workspace.cs:241 Profile: Empty() | ja chars: 2</comment></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>例外</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>分身：</value><comment> | sites: WorkGraphModel.cs:38 ChipText: - | ja chars: 3</comment></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>ログインが必要です。</value><comment> | sites: WorkGraphModel.cs:307 RunAsync: FailedMessage = ...;  | ja chars: 10</comment></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>貼り付けた画像.png</value><comment> | sites: Workspace.cs:710 AttachClipboardImage: new ImageAttachment() | ja chars: 11</comment></data>

@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>Jangan lakukan</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>Sebab</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>Lalai</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>Pengecualian</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Klon:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Log masuk diperlukan.</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>imej ditampal.png</value></data>

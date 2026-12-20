@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>하지 않음</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>이유</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>기본값</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>예외</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>분신:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>로그인이 필요합니다.</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>붙여넣은 이미지.png</value></data>

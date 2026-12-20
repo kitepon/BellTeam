@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>Não fazer</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>Motivo</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>Padrão</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>Exceção</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Clone:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>É necessário entrar.</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>imagem colada.png</value></data>

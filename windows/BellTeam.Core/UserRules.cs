@@ -3,10 +3,10 @@ using System.Text.RegularExpressions;
 namespace BellTeam.Core;
 
 // The user rules text (GET /api/user-rules) read for display (Mac UserRulesDocument). The text stays the source of truth: this only splits the RULES format.
-// shortcut: several clauses on one line stay one clause (the format does not say how they are separated); upgrade when it does.
+// Clauses on one line are separated by `; KEYWORD:` (e.g. `DO: x; NEVER: y`).
 public sealed class UserRulesDocument
 {
-    // The clause word as written, e.g. `DO`, `DEFAULT (codex)`. Value equality is deliberate: Details drops every clause equal to the headline, as the Mac does.
+    // The clause word as written, e.g. `DO`, `DEFAULT (codex)`. Every clause is shown with its keyword.
     public sealed record Clause(string Keyword, string Text)
     {
         public string Label
@@ -17,7 +17,7 @@ public sealed class UserRulesDocument
                 var label = word switch
                 {
                     "YOU" => CoreStrings.UserRules_Label_1, "PURPOSE" => CoreStrings.UserRules_Label_2, "FACT" => CoreStrings.UserRules_Label_3, "WHEN" => CoreStrings.UserRules_Label_4, "DO" => CoreStrings.UserRules_Label_5, "MAY" => CoreStrings.UserRules_Label_6,
-                    "NEVER" => CoreStrings.UserRules_Label_7, "WHY" => CoreStrings.UserRules_Label_8, "DEFAULT" => CoreStrings.UserRules_Label_9, _ => Keyword
+                    "NEVER" => CoreStrings.UserRules_Label_7, "EXCEPT" => CoreStrings.UserRules_Label_10, "WHY" => CoreStrings.UserRules_Label_8, "DEFAULT" => CoreStrings.UserRules_Label_9, _ => Keyword
                 };
                 var open = Keyword.IndexOf('(');
                 return word == "DEFAULT" && open >= 0 ? label + " " + Keyword[open..] : label;
@@ -29,9 +29,6 @@ public sealed class UserRulesDocument
     {
         public string Id { get; } = id;
         public List<Clause> Clauses { get; } = [];
-        // The clause that titles the rule's card: its PURPOSE, else its first clause. The id is never shown.
-        public Clause? Headline => Clauses.FirstOrDefault(clause => clause.Keyword == "PURPOSE") ?? Clauses.FirstOrDefault();
-        public IReadOnlyList<Clause> Details => Clauses.Where(clause => clause != Headline).ToArray();
     }
 
     public sealed class Section(string topic)
@@ -48,7 +45,9 @@ public sealed class UserRulesDocument
     public int RuleCount => Sections.Sum(section => section.Rules.Count);
     public bool IsEmpty => Sections.Count == 0 && PlainLines.Count == 0;
 
-    private static readonly Regex ClausePattern = new(@"^(PURPOSE|FACT|WHEN|DO|MAY|NEVER|WHY|DEFAULT(?: \([^)]*\))?|YOU ARE):\s*(.*)$", RegexOptions.CultureInvariant);
+    private const string Keywords = @"PURPOSE|FACT|WHEN|DO|MAY|NEVER|EXCEPT|WHY|DEFAULT(?: \([^)]*\))?|YOU ARE";
+    private static readonly Regex ClausePattern = new($@"^({Keywords}):\s*(.*)$", RegexOptions.CultureInvariant);
+    private static readonly Regex InlineClause = new($@";\s+(?=(?:{Keywords}):)", RegexOptions.CultureInvariant);
     // CRLF counts as one break so a Windows-saved text keeps its indented continuations.
     private static readonly Regex Breaks = new("\r\n|[\n\r\v\f\u0085\u2028\u2029]");
 
@@ -109,6 +108,11 @@ public sealed class UserRulesDocument
             }
             document.PlainLines.Add(line);
             inContinuation = false;
+        }
+        foreach (var rule in document.Sections.SelectMany(section => section.Rules))
+        {
+            var split = rule.Clauses.SelectMany(clause => InlineClause.Split(clause.Keyword + ": " + clause.Text).Select(part => ClausePattern.Match(part))).Select(match => new Clause(match.Groups[1].Value, match.Groups[2].Value)).ToArray();
+            rule.Clauses.Clear(); rule.Clauses.AddRange(split);
         }
         return document;
     }

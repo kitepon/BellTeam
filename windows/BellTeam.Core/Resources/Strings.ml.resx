@@ -1016,6 +1016,7 @@
   <data name="UserRules_Label_7" xml:space="preserve"><value>ചെയ്യരുത്</value></data>
   <data name="UserRules_Label_8" xml:space="preserve"><value>കാരണം</value></data>
   <data name="UserRules_Label_9" xml:space="preserve"><value>ഡിഫോൾട്ട്</value></data>
+  <data name="UserRules_Label_10" xml:space="preserve"><value>ഒഴിവാക്കൽ</value></data>
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>പകർപ്പ്:</value></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>ലോഗിൻ ആവശ്യമാണ്.</value></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>ഒട്ടിച്ച ചിത്രം.png</value></data>

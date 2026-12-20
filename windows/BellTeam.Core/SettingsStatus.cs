@@ -5,7 +5,7 @@ namespace BellTeam.Core;
 // Live state of every settings item as one line and one badge (Mac SettingsStatus.swift, docs/architecture/modules/apple/settings-user-flow.md §3).
 // Pure functions from what the screens already loaded; no network and no view code here.
 
-public enum SettingsTone { Gray, Green, Violet, Orange }
+public enum SettingsTone { Gray, Green, Violet, Orange, Red }
 
 public enum SettingsPage { Profile, Ai, Summary, Terminals, Exclusions, OnePassword, Notifications, Rules, RatchetRules, JobTitles, Features, Integrations, Advanced, Memory, Connection, Display, Billing, Update, About, Stop }
 
