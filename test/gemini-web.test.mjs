@@ -1576,3 +1576,9 @@ test('gw70-ja-model-names: localized Japanese Task model names map to the Englis
   assert.deepEqual(['説明文\nヘリウム', '説明文\n4 カーボン', '説明文\nネオン\n新機能', 'コード向け\n4 | ハイドロジェン'].map(text => modelOf({ text }).id), ['helium', '4-carbon', 'neon', '4-hydrogen'])
   assert.equal(modelOf({ text: '説明文\nXenon' }).id, 'xenon')
 })
+
+test('gw70-ja-model-names: the live ja picker items (2026-12-20 17:01 JST) read as helium (selected) and, with the quota used up, neon / carbon by their description', () => {
+  const live = ['check_small\n日々の暮らしをサポート\nNew\nヘリウム', '詳細な分析\n上限は 12月20日 8:31にリセットされます', 'コードと複雑な作業\n上限は 12月20日 8:31にリセットされます']
+  assert.deepEqual(live.map(text => modelOf({ text }).id), ['helium', 'neon', 'carbon'])
+  assert.equal(modelOf({ text: '未知の説明\n上限は 12月20日 8:31にリセットされます' }).label, '未知の説明') // not guessed: it is no model, so the picker list drops it
+})

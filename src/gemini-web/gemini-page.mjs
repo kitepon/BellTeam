@@ -20,17 +20,22 @@ export const SEL = {
 const MODEL_NAME = /^[A-Z][A-Za-z]*$/u
 // gw70: the Japanese UI shows the Task models by a localized name (live: ヘリウム). They are mapped to the English names the seat settings and the catalog use ('4-carbon'); an unmapped name is kept as shown.
 // shortcut: the table is the element names in katakana / kanji, not read off the live picker (signed-in ja items were not captured); the miss log now carries each item's text, add what it shows.
-const JA_MODEL = { ハイドロジェン: 'Hydrogen', 水素: 'Hydrogen', ヘリウム: 'Helium', リチウム: 'Lithium', カーボン: 'Carbon', 炭素: 'Carbon', ナイトロジェン: 'Nitrogen', 窒素: 'Nitrogen', オキシジェン: 'Oxygen', 酸素: 'Oxygen', ネオン: 'Neon' }
+const JA_MODEL = { ハイドロジェン: 'Hydrogen', ハイドロゲン: 'Hydrogen', 水素: 'Hydrogen', ヘリウム: 'Helium', リチウム: 'Lithium', カーボン: 'Carbon', 炭素: 'Carbon', ナイトロジェン: 'Nitrogen', 窒素: 'Nitrogen', オキシジェン: 'Oxygen', 酸素: 'Oxygen', ネオン: 'Neon' }
+// A model whose short-window quota is used up shows no name line: 'description\n上限は 12月20日 8:31にリセットされます' (live 2026-12-20 17:01 JST). Its description still says which model it is (the pairs seen with their names in gw13).
+// shortcut: only the two descriptions seen paired with a name more than once; the third (日々の暮らしをサポート) was Hydrogen and is Helium now, so it is not guessed.
+const QUOTA_NOTICE = /^上限は.*リセットされます$/u
+const JA_DESCRIPTION_MODEL = { 詳細な分析: 'Neon', コードと複雑な作業: 'Carbon' }
 const JA_MODEL_RE = new RegExp(`^(\\d+\\s+)?(${Object.keys(JA_MODEL).join('|')})$`, 'u')
 // shortcut: an English Auto item whose description is one capitalized word would read as a model; the live picker is Japanese, revisit if English shows it.
 const isModel = label => /^(?:\d+\s+)?[A-Z][A-Za-z]*$/u.test(label) && !/^auto$/iu.test(label)
 const bare = id => String(id).replace(/^\d+-/u, '') // a seat setting '4-carbon' still names 'carbon' (gw60)
 export const modelOf = ({ modeId, text, checked }) => {
-  const parts = String(text).split(/\s*\|\s*|\s*\n\s*/u).map(s => s.trim()).filter(p => p && !/^(?:New|新機能)$/iu.test(p)).map(p => p.replace(JA_MODEL_RE, (_, n = '', name) => n + JA_MODEL[name]))
+  const parts = String(text).split(/\s*\|\s*|\s*\n\s*/u).map(s => s.trim()).filter(p => p && !/^(?:New|新機能)$/iu.test(p) && !QUOTA_NOTICE.test(p)).map(p => p.replace(JA_MODEL_RE, (_, n = '', name) => n + JA_MODEL[name]))
   if (parts.length > 1 && /^[a-z][a-z_]*$/u.test(parts[0])) parts.shift() // the selected item starts with its icon's text (check_small)
   // The first part is the localized description (live innerText is 'desc\n4 Hydrogen', also seen as 'desc | 4 | Hydrogen'); a trailing New badge is not part of the name.
   // No part that starts with a digit (the Auto item, title first): the title is the name; the models read 'N Name' after their description.
   // gw60: live 2026-12-19 the names lost their version number ('description\nCarbon'): a model name is a last line of one capitalized word; the Auto item ends in its description, so its title (first line) is the name.
+  if (parts.length === 1 && JA_DESCRIPTION_MODEL[parts[0]] && QUOTA_NOTICE.test(String(text).split(/\s*\n\s*/u).at(-1))) parts.splice(0, 1, JA_DESCRIPTION_MODEL[parts[0]])
   const label = (parts.length > 1 && parts.some(p => /^\d/u.test(p)) ? parts.slice(1) : parts.length > 1 && MODEL_NAME.test(parts.at(-1)) ? parts.slice(-1) : parts.slice(0, 1)).join(' ').replace(/\s+(?:New|新機能)$/iu, '')
   return { id: label.toLowerCase().replace(/\s+/gu, '-'), label, efforts: [], modeId, checked }
 }
