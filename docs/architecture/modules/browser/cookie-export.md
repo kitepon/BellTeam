@@ -88,7 +88,9 @@ Evidence (F.A., live 2026-12-21 00:07-00:09 JST): export ok, 15 cookies, the fiv
 |---|---|---|
 | C1 The export drops the `accounts.google.com` host cookies (names such as `LSID`, `__Host-1PLSID`, `__Host-GAPS`) | **Code fact**: the allowlist keeps only `.google.com` / `google.com`. Whether Google needs them for the silent sign-in leg is **not proven** | F.A. observed none on that domain |
 | C2 The fork tab only opens the Gemini page, so no cookie exists that Google sets while visiting the consumer's host (service cookies such as `OSID`) | **Code fact**: `acquireFork` opens `gemini.google.com/app` and nothing navigates further. Need is **not proven** | F.A. observed none on that host |
-| C3 Session bound to device or egress IP | **Not proven, not disproven**. Needs the same replay from inside the browser sidecar's network; a seat has no access to the sidecar's cookies or network, so this is not something I can run | — |
+| C3 Session bound to egress IP / network | **Disproved for egress** by Emma's replay from inside the browser sidecar's network namespace (Body export of the then-current 15 cookies, `redirect: manual`, no values printed): the consumer's two hosts both answered 302 to `accounts.google.com/ServiceLogin`, same as from main-server. A device-bound session (cookies tied to the browser itself) is **not** excluded | Emma, 2026-12-20 |
+
+That replay used the pre-t3c3 export (the `host=` line was not yet read, so the 15 cookies are the same set): it shows the current set is rejected from the browser's own network, so C1 and C2 (missing cookies) or device binding remain; t3c3 tests C1/C2, and if both fail the answer is device binding and no export can work.
 
 Delta (all optional-by-input, so the file name, format and requestId handshake of §2 are unchanged):
 1. **Allowlist**: also keep cookies whose `domain` is exactly `accounts.google.com` (host cookies incl. `__Host-`). `urls` already lists that host.
