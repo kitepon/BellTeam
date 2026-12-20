@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-20T10:50:32Z",
-  "expiresAt": "2026-12-27T10:50:32Z",
+  "publishedAt": "2026-12-20T11:42:16Z",
+  "expiresAt": "2026-12-27T11:42:16Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "f661db1a84dac58af7c8fb926f4edc1e3fcc098d",
-      "versionId": "sha256:cfb9e048dadea0123d3fc5fbe7fd65d5e3647cd50718c6feb008f8a52c4570fd",
+      "sourceCommit": "2c75f68538ce31da20ab0835e531a8fd9755cddb",
+      "versionId": "sha256:2a994283f9b72d1304e02c0316d07c9fb64bbeeb1689dd7652728a50923ecc01",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cfb9e048dadea0123d3fc5fbe7fd65d5e3647cd50718c6feb008f8a52c4570fd"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2a994283f9b72d1304e02c0316d07c9fb64bbeeb1689dd7652728a50923ecc01"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの席が、1ターンの間に出した画像（show_image、read_evidence_image）を貯めて、ターンの終わりに1通でまとめて受け取れるようにしました。10枚を超える場合は分けて届け、複数の画像の貼り付けも安定させました。"
+        "Gemini Webの同意カードの自動許可で、ボタンの有無を1つの判定で見るようにしました。押せなかった回数は押した回数に数えず、ボタンのないカードは次の確認まで待ってから扱います。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "f661db1a84dac58af7c8fb926f4edc1e3fcc098d",
-      "versionId": "sha256:cfb9e048dadea0123d3fc5fbe7fd65d5e3647cd50718c6feb008f8a52c4570fd",
+      "sourceCommit": "2c75f68538ce31da20ab0835e531a8fd9755cddb",
+      "versionId": "sha256:2a994283f9b72d1304e02c0316d07c9fb64bbeeb1689dd7652728a50923ecc01",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cfb9e048dadea0123d3fc5fbe7fd65d5e3647cd50718c6feb008f8a52c4570fd"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2a994283f9b72d1304e02c0316d07c9fb64bbeeb1689dd7652728a50923ecc01"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの席が、1ターンの間に出した画像（show_image、read_evidence_image）を貯めて、ターンの終わりに1通でまとめて受け取れるようにしました。10枚を超える場合は分けて届け、複数の画像の貼り付けも安定させました。"
+        "Gemini Webの同意カードの自動許可で、ボタンの有無を1つの判定で見るようにしました。押せなかった回数は押した回数に数えず、ボタンのないカードは次の確認まで待ってから扱います。"
       ]
     },
     {
