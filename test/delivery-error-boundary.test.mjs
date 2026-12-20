@@ -20,6 +20,11 @@ test('delivery failure codes remain closed across pure callback and log validati
     for (const delivery_error of [null, {}, { code: 'UNKNOWN' }])
       assert.throws(() => conversationCallbackFailureFields({ ...error, delivery_error }))
   }
+  // GF-04: a pre-accept fork refusal keeps its own code and reason token instead of BOT_DELIVERY_FAILED.
+  const refusal = normalizeConversationCallbackError(Object.assign(new Error('x'), { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', status: 409 }))
+  assert.deepEqual(refusal, { code: 'FORK_UNAVAILABLE', status: 409, reason: 'unsupported_harness', delivery_error: { code: 'FORK_UNAVAILABLE' } })
+  assert.deepEqual(conversationCallbackFailureFields(refusal).delivery_error, { code: 'FORK_UNAVAILABLE' })
+  assert.throws(() => conversationCallbackFailureFields({ code: 'BOT_SEND_FAILED', reason: 'x' }))
   assert.deepEqual(deliveryFailureFields(Error('private')).delivery_error, { code: 'BOT_DELIVERY_FAILED' })
   assert.equal(deliveryError('failed', { code: 'UNKNOWN' }), null)
   assert.deepEqual(deliveryFailureFields(null), {})

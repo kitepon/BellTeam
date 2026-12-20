@@ -195,3 +195,94 @@ test('gt-wedge-recover acquire never kills its own slot during reconcile, and a 
   alwaysWedge = true
   await assert.rejects(tab.acquire({ botId: 'bot-a' }), { code: 'BROWSER_CDP_TIMEOUT' })
 })
+
+async function forkSetup(t, { seat = () => true } = {}) {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-gemini-fork-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const bots = new Map([['bot-a', { id: 'bot-a' }]])
+  bots.refresh = async () => {}
+  const made = [], released = []
+  const ctl = { wedgeCreate: 0 }
+  const browser = createBrowserService({ root, bots, driverFactory: async ({ profileSlot }) => {
+    const d = fakeDriver(), create = d.createTab
+    d.createTab = async url => {
+      if (ctl.wedgeCreate-- > 0) throw Object.assign(new Error('timeout'), { code: 'BROWSER_CDP_TIMEOUT' })
+      return create(url)
+    }
+    d.release = async () => { released.push(profileSlot) }
+    made.push(profileSlot)
+    return d
+  } })
+  await browser.initialize()
+  t.after(() => browser.close())
+  let clock = 0
+  const tab = createGeminiTab({ browser, developerAccessAllowed: true, reconcileMs: 1e9, idleMs: 1000, now: () => clock, seatExists: id => seat(id) })
+  return { tab, made, released, ctl, tick: ms => { clock = ms } }
+}
+
+test('gt-fork-open acquireFork on a cold slot leaves the main tab alone; close is idempotent, and closing the last page frees the slot so the next acquire / acquireFork starts clean', async t => {
+  const { tab, made, released } = await forkSetup(t)
+  const f1 = await tab.acquireFork({ botId: 'bot-a', forkId: 'f1' })
+  assert.deepEqual(made, ['gemini-bot-a'])
+  await f1.close(); await f1.close()
+  assert.deepEqual(released, ['gemini-bot-a'], 'last page closed: slot freed once, not wedged')
+  const main = await tab.acquire({ botId: 'bot-a' })
+  assert.deepEqual(made, ['gemini-bot-a', 'gemini-bot-a'])
+  const f2 = await tab.acquireFork({ botId: 'bot-a' , forkId: 'f2' })
+  assert.notEqual(f2.tabId, main.tabId)
+  await f2.close()
+  assert.deepEqual(released, ['gemini-bot-a'], 'a fork closing beside a live main tab never frees the slot')
+  assert.equal((await tab.acquire({ botId: 'bot-a' })).tabId, main.tabId)
+  await tab.release({ botId: 'bot-a' })
+  const f3 = await tab.acquireFork({ botId: 'bot-a', forkId: 'f3' })
+  assert.ok(f3.tabId)
+  await f3.close()
+})
+
+test('gt-fork-wedge a wedged createTab frees the slot only with no live main tab, no handoff and no sibling fork', async t => {
+  const { tab, released, ctl } = await forkSetup(t)
+  const main = await tab.acquire({ botId: 'bot-a' })
+  ctl.wedgeCreate = 1
+  await assert.rejects(tab.acquireFork({ botId: 'bot-a', forkId: 'f1' }), { code: 'BROWSER_CDP_TIMEOUT' })
+  assert.deepEqual(released, [], 'live main tab: no slot release')
+  await tab.requestOwnerLogin({ botId: 'bot-a' })
+  ctl.wedgeCreate = 1
+  await assert.rejects(tab.acquireFork({ botId: 'bot-a', forkId: 'f1' }), { code: 'BROWSER_CDP_TIMEOUT' })
+  assert.deepEqual(released, [], 'Owner handoff: no slot release')
+  await tab.release({ botId: 'bot-a' })
+  released.length = 0
+  const f1 = await tab.acquireFork({ botId: 'bot-a', forkId: 'f1' })
+  ctl.wedgeCreate = 1
+  await assert.rejects(tab.acquireFork({ botId: 'bot-a', forkId: 'f2' }), { code: 'BROWSER_CDP_TIMEOUT' })
+  assert.deepEqual(released, [], 'sibling fork: no slot release')
+  await f1.close(); released.length = 0
+  ctl.wedgeCreate = 1
+  assert.ok((await tab.acquireFork({ botId: 'bot-a', forkId: 'f3' })).tabId, 'nothing depends on the slot: released once and retried')
+  assert.deepEqual(released, ['gemini-bot-a'])
+  assert.ok(main.tabId)
+})
+
+test('gt-fork-idle an active fork holds the idle stop and its CDP calls count as use; release and seat deletion close every fork', async t => {
+  let alive = true
+  const { tab, released, tick } = await forkSetup(t, { seat: () => alive })
+  const main = await tab.acquire({ botId: 'bot-a' })
+  const f1 = await tab.acquireFork({ botId: 'bot-a', forkId: 'f1' })
+  tick(5000); await tab.reconcile()
+  assert.deepEqual(released, [], 'fork open: idle stop held')
+  await f1.close()
+  tick(5000); await tab.reconcile()
+  assert.deepEqual(released, ['gemini-bot-a'], 'no fork left: idle as before')
+  tick(6000)
+  const f2 = await tab.acquireFork({ botId: 'bot-a', forkId: 'f2' })
+  const f3 = await tab.acquireFork({ botId: 'bot-a', forkId: 'f3' })
+  alive = false; await tab.reconcile()
+  assert.equal(released.length, 2, 'seat gone: forks closed and the slot freed')
+  await f2.close(); await f3.close() // already closed: no-op
+  assert.equal(released.length, 2)
+  alive = true
+  const f4 = await tab.acquireFork({ botId: 'bot-a', forkId: 'f4' })
+  await f4.cdp.send('Runtime.evaluate', { expression: '1' })
+  await tab.release({ botId: 'bot-a' })
+  assert.equal(released.length, 3)
+  assert.ok(main.tabId)
+})

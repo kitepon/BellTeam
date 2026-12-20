@@ -36,6 +36,8 @@ export const SEAT_MCP_BODY_BYTES = MESSAGE_MAX_BYTES
 export const SEAT_TOOLS_DIGEST = createHash('sha256').update(JSON.stringify(bellTeamTools)).digest('hex')
 // SM07: idle sessions are closed on the next initialize.
 export const SEAT_SESSION_IDLE_MS = 6 * 60 * 60 * 1000
+// GF-02: how many fork session names keep a tool-call count (memory only).
+const FORK_CALL_KEYS = 256
 
 const INSTRUCTIONS = 'BellTeamのBot、プロフィール、アバター、予定、直接会話、ルーム、長期記憶、RAGはこのMCPで扱う。セキュリティの問題（SEC番号の所見）の一覧・詳細・登録・編集・完了・再開は、bughub_で始まる道具でBugHubへ記録する。'
 
@@ -225,7 +227,10 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
   // t1m: Bot id -> tools/call handled for that seat since this process started (Gemini Web caps a turn's tool calls, 11 on 4-neon / 22 on 4-carbon, invisibly); memory only, so a body restart resets it.
   // shortcut: a lower bound: aggregator calls that bypass seat-mcp (RepoPeek) and Google search are not counted; upgrade if the driver needs exact counts.
   const calls = new Map()
-  const createServer = ({ from, fork, executionSource, owner = false }) => {
+  // GF-02: fork session name -> tools/call count, so a gemini-web fork's driver reads its own count, never the main seat's concurrent turn.
+  // Bounded: the oldest fork key goes first (a finished fork is never read again).
+  const forkCalls = new Map()
+  const createServer = ({ from, fork, seatName, executionSource, owner = false }) => {
     // SM08: the session keeps only the capability advertisement; each call re-selects the current execution generation.
     const scoped = () => ({ ...tools, ...toolsForSource(executionSource), fork: Boolean(fork) })
     const server = new Server({ name: 'bellteam', version: '0.1.0' }, { capabilities: { tools: { listChanged: true },
@@ -239,8 +244,12 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
         const value = await runOwner(() => callOwnerSeatTool({ ...tools, name: call.params.name, arguments: call.params.arguments }))
         return { content: [{ type: 'text', text: JSON.stringify(value) }] }
       }
-      // Counted on arrival, failures included; a fork is not the seat's turn and the Owner seat has no Bot, so neither counts.
+      // Counted on arrival, failures included; a fork counts under its own session name, the Owner seat (no Bot) not at all.
       if (!fork) calls.set(from, (calls.get(from) ?? 0) + 1)
+      else if (typeof seatName === 'string') {
+        forkCalls.set(seatName, (forkCalls.get(seatName) ?? 0) + 1)
+        if (forkCalls.size > FORK_CALL_KEYS) forkCalls.delete(forkCalls.keys().next().value)
+      }
       if (fork && forkWritesProject(call.params.name, call.params.arguments)) throw new Error(`FORK_PROJECT_WRITE_REFUSED: ${call.params.name}`)
       let handoffMetadata = null
       const scopedTools = scoped()
@@ -314,7 +323,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
     }
     if (request.method !== 'POST') return reply(response, 405, { error: 'METHOD_NOT_ALLOWED' }, { allow: 'POST' })
     const body = await readBody(request, bodyLimit)
-    const server = createServer({ from, fork, executionSource, owner })
+    const server = createServer({ from, fork, seatName, executionSource, owner })
     if (isInitializeRequest(body)) {
       // SM01: a session per initialize.
       closeIdle()
@@ -332,8 +341,8 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
   }
   // 応答が流れている途中の中継は自分からは終わらない。本体を止める時にここで終え、セッションも閉じる（SM07）。
   handle.seen = name => seen.get(name) ?? null
-  // Port for the gemini-web driver: monotonic per Bot id, 0 for an unknown seat.
-  handle.callCount = botId => calls.get(botId) ?? 0
+  // Port for the gemini-web driver: monotonic per Bot id or fork session name, 0 for an unknown seat.
+  handle.callCount = name => calls.get(name) ?? forkCalls.get(name) ?? 0
   handle.close = () => {
     for (const end of relays) end()
     for (const [id, session] of sessions) { sessions.delete(id); session.transport.close().catch(() => {}) }

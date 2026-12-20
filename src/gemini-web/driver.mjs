@@ -47,20 +47,26 @@ const output = result => (typeof result === 'string' ? result : result?.text ?? 
 export const CONNECTOR_MENTION = '@Bellteam Mcp'
 // The connector takes a required seatId: each seat tells Gemini its own botId (README §3).
 export const seatCue = botId => `(seatId: ${botId})`
-export function createDriver({ acquire, store, hubFor, callCount = null, keepAliveMs = KEEPALIVE_MS, log = console.info, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
+// A fork (ask_readonly side session) tells the connector its own sessionName; the start context above it names the parent botId, which Gemini must not copy.
+export const FORK_SEAT_NOTE = 'This is a read-only side session. For every @Bellteam Mcp call use exactly the seatId above, not any other seatId or botId that appears in the context.'
+export function createDriver({ acquire, acquireFork = null, store, hubFor, callCount = null, keepAliveMs = KEEPALIVE_MS, log = console.info, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
   const stops = new Map()
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
     // model / reasoningEffort: an id from listModels and low|medium|high (null = leave as is); runtimeMode 'supervised' needs an approve function (none is wired yet: README section 3).
-    async run({ botId, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {}, onSent = () => {} }) {
+    async run({ botId, sessionName = null, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {}, onSent = () => {} }) {
+      // mode 'fork' (ask_readonly side session): sessionName is its identity for stop, call count and seatId; a fresh chat in its own tab; no SessionStore read or write, so the parent's chat and abort state are never touched.
+      const fork = mode === 'fork', actorId = fork ? sessionName : botId
+      const save = fork ? async () => {} : (id, state) => store.save(id, state)
       let finish; const stop = { stopped: false, page: null, close: null, abort: new AbortController(), done: new Promise(resolve => { finish = resolve }) } // abort ends a running tool (a bash that never ends) when the turn is stopped
-      stops.set(botId, stop)
-      let session = null
+      stops.set(actorId, stop)
+      let session = null, forked = null
       try {
-        session = await store.load(botId)
+        session = fork ? { chatUrl: null, chars: 0, turns: 0 } : await store.load(botId)
         const { hub, close = async () => {} } = pseudoMcp ? await hubFor(botId, mode, stop.abort.signal) : {}
         stop.close = close
-        const page = stop.page = await acquire(botId)
+        forked = fork ? await acquireFork({ botId, forkId: sessionName }) : null
+        const page = stop.page = forked ? forked.page : await acquire(botId)
         page.useSignal?.(stop.abort.signal) // a stop ends open / configure / send / awaitReply at once (README gw49)
         // A /new at the start of a line starts a blank chat (README §3). A Bot DM arrives under an envelope line, so the first line is not the message.
         const fresh = NEW.test(text)
@@ -86,7 +92,7 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
           }
           if (stop.stopped) return { state: 'stopped' }
           try { await page.stop?.() } catch { /* best effort: the blank chat below does not need the old one stopped */ }
-          session.chatUrl = null; session.chars = 0; await store.save(botId, session)
+          session.chatUrl = null; session.chars = 0; await save(botId, session)
           url = await page.open(null)
           if (await page.loginRequired()) return { state: 'awaiting_login' }
           try { await configure() } catch (ce) { if (ce?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && await page.loginRequired()) return { state: 'awaiting_login' }; throw ce }
@@ -111,8 +117,8 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
             if (stop.stopped) return { state: 'stopped' }
           }
           const last = parts.length > 1 ? `This is the last part, part ${parts.length} of ${parts.length}. The message is complete, so please answer it now.\n${parts.at(-1)}` : prompt
-          const callsBefore = callCount?.(botId) ?? 0
-          const r = await sendOne(connectorMention ? `${connectorMention} ${seatCue(botId)} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
+          const callsBefore = callCount?.(actorId) ?? 0
+          const r = await sendOne(connectorMention ? `${connectorMention} ${seatCue(actorId)}${fork ? ` ${FORK_SEAT_NOTE}` : ''} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
           if (r === ROLLOVER) continue turn
           if (r) return r
           let reply = await page.awaitReply()
@@ -122,14 +128,14 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
           const { calls, bare, invalid } = pseudoMcp ? parseMcpCalls(reply) : { calls: [], bare: false, invalid: 0 }
           if (!calls.length && !invalid) {
             if (bare && !repaired) { repaired = true; prompt = REPAIR_HINT; sendImages = []; continue }
-            const used = callCount ? callCount(botId) - callsBefore : 0
+            const used = callCount ? callCount(actorId) - callsBefore : 0
             // A turn that used >= CAP_SUSPECT_CALLS calls may have been cut by Gemini's per-turn cap: continue in the same chat until a round stays below it (no count limit: stopping while work may be unfinished is a give-up guard) (README gw-wait-capped).
             if (!pseudoMcp && callCount && !stop.stopped && used >= CAP_SUSPECT_CALLS) { followUps++; held = reply; prompt = CAP_CONTINUE; sendImages = []; continue }
             // The round-1 answer is the member's real reply: a follow-up that only said 'finished' (no calls) adds nothing, one that worked (gw65) is delivered after it.
             if (held !== null) reply = used === 0 ? held : `${held}\n\n${reply}`
             else if (!pseudoMcp && used === 0 && reply.trim().length <= GEMINI_REFUSAL_MAX_CHARS && GEMINI_REFUSAL.test(reply)) refused = true
             log('[gemini-web] turn end', JSON.stringify({ botId, replyLen: reply.length, trimmedLen: reply.trim().length, calls: used, followUps, consentPresses: (page.consentPresses?.() ?? 0) - allowedBefore, ...(refused && { refused: reply.trim() }) }))
-            await store.save(botId, { ...session, chatUrl: page.url?.() ?? url })
+            await save(botId, { ...session, chatUrl: page.url?.() ?? url })
             return { state: 'done', text: refused ? GEMINI_REFUSAL_NOTICE : reply } // the delivery succeeded and the turn ran: a notice, not a failed row; the refusal stays in the turn-end log
           }
           // supervised without an approval function: nothing of this reply runs (reads are fine, a change is not).
@@ -155,16 +161,16 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
             url = await page.open(null); await configure()
             prompt = `${await preamble()}\n\n${prompt}`
           }
-          await store.save(botId, { ...session, chatUrl: newChat ? null : page.url?.() ?? url })
+          await save(botId, { ...session, chatUrl: newChat ? null : page.url?.() ?? url })
         }
       } catch (e) {
         if (e?.code === 'GEMINI_WEB_STOPPED' && stop.stopped) return { state: 'stopped' }
         // gw62/gw69: a thread that stays busy or holds a dead consent card is abandoned (Stop pressed, saved chat dropped): the next turn starts a blank chat instead of reopening the same stuck one (live 2026-12-19: after a reply timeout every later delivery waited 10 min and failed 'thread still busy').
         if ((e?.code === GEMINI_WEB_REPLY_TIMEOUT || e?.code === GEMINI_WEB_CONNECTOR_CONSENT) && session) {
-          try { await stop.page?.stop?.(); await store.save(botId, { ...session, chatUrl: null, chars: 0 }) } catch { /* the original failure is the one to report */ }
+          try { await stop.page?.stop?.(); await save(botId, { ...session, chatUrl: null, chars: 0 }) } catch { /* the original failure is the one to report */ }
         }
         throw e
-      } finally { stop.page?.useSignal?.(null); stops.delete(botId); await stop.close?.(); finish() }
+      } finally { stop.page?.useSignal?.(null); if (stops.get(actorId) === stop) stops.delete(actorId); await stop.close?.(); try { await forked?.close?.() } catch { /* the fork tab is gone or closing already */ } finish() }
     },
     // -> { state: 'done', models } | { state: 'awaiting_login' }
     // Read on a request path (GET /api/models), so it never waits like a turn: the page wait is short and the whole read has a deadline (production hung >60 s here).
@@ -181,7 +187,7 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
       try { return await Promise.race([read, deadline]) } finally { clearTimeout(timer) }
     },
     // Stop: press Gemini's stop button; tool calls not yet started are dropped, running SeatFs commands are aborted, running MCP calls finish (README §4).
-    async stop(botId) { const s = stops.get(botId); if (s) { s.stopped = true; s.abort.abort(); await s.page?.stop() } },
+    async stop(stopKey) { const s = stops.get(stopKey); if (s) { s.stopped = true; s.abort.abort(); await s.page?.stop() } },
     // Parent-only explicit restart: stop the running turn, wait until it has ended (it must not save over this), then forget the chat.
     async reset(botId) {
       const s = stops.get(botId)

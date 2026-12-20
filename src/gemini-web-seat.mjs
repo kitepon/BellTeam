@@ -2,6 +2,7 @@
 // gemini-web module's port; execution keeps the delivery callbacks, the stop, the wait for the Owner's Google login and the seatStream relay.
 import { stoppedError } from './bot-execution-errors.mjs'
 import { sendText } from './execution-transport.mjs'
+import { forkFailureReason } from './aiterm-transport.mjs'
 
 export const GEMINI_WEB = 'gemini-web'
 export const GEMINI_WEB_LOGIN = 'GEMINI_WEB_LOGIN'
@@ -22,6 +23,7 @@ export class GeminiWebSeats {
     this.ends = new Map() // botId -> promise settled when that turn's finally has cleared tails/running (BR-N2: a drain after a stop must not meet SEAT_TURN_RUNNING)
     this.refused = new Set() // botIds that turned a delivery away while busy: the turn's end re-drains the queue
     this.streams = new Map() // botId -> {launch, n, cursor, tail}
+    this.forkRuns = new Map() // sessionName -> {botId, abort, ended}: running forks (fork.md "gemini-web"); never mixed with the main's tails/running/waits/streams
     this.unwatch = port?.watch?.(change => this.changed(change)) ?? null
   }
 
@@ -119,6 +121,52 @@ export class GeminiWebSeats {
     }
   }
 
+  // fork.md "gemini-web": a disposable, stateless fork of the Bot's chat (ask_readonly). It touches none of tails/running/waits/streams/seatStream:
+  // the main's turn, login wait and chat are the main's. `forks` is the transport's activity.forks (the fork seat registry SK01/SK04), `track(background)` its lifetime.
+  // Resolves { delivery: 'running', forkId } once the page sent the first input; refusals before that are not_started (409, never 503 for a login).
+  async forkInquiry(bot, envelope, { forkId, sessionName, row, forks, onStatus = null, onAnswer = null, onTurnEnd = null, track = () => {} }) {
+    if (!this.port) throw unavailable('Gemini Webの席はこの本体では使えません')
+    this.assertBrowserInput()
+    this.gate(bot)
+    const startedAt = this.now(), abort = new AbortController()
+    let sent, ended
+    const first = new Promise(resolve => { sent = resolve })
+    this.forkRuns.set(sessionName, { botId: bot.id, abort, ended: new Promise(resolve => { ended = resolve }) })
+    forks.set(sessionName, { botId: bot.id, forkId, row })
+    const cleanup = () => { this.forkRuns.delete(sessionName); forks.delete(sessionName); ended(); this.onWork(bot.id) }
+    const settled = this.port.run({ botId: bot.id, sessionName, text: envelope, mode: 'fork', ...settingsOf(bot), signal: abort.signal,
+      emit: event => { if (event?.kind === 'sent') sent() } }).then(result => ({ result }), error => ({ error }))
+    const early = await Promise.race([first.then(() => null), settled])
+    if (early?.error) {
+      cleanup()
+      if (early.error.code === 'GEMINI_WEB_AUTH_REQUIRED') throw loginRefusal(undefined, bot.id)
+      throw Object.assign(early.error, { effect: 'not_started', status: early.error.status ?? 409 })
+    }
+    try { await onStatus?.('running') } catch (error) { abort.abort(); await settled; cleanup(); throw error }
+    track((async () => {
+      try {
+        const { result, error } = await settled
+        if (error) throw error
+        if (typeof result?.text === 'string' && result.text.trim()) await onAnswer?.(result.text)
+        await onStatus?.('delivered')
+        onTurnEnd?.({ startedAt, endedAt: this.now() })
+      } catch (error) {
+        process.stderr.write(`BellTeam gemini-web fork: turn failed: ${sessionName}: ${error?.message}\n`)
+        await Promise.resolve(onStatus?.('failed', { code: 'FORK_FAILED', delivery_error: { code: 'FORK_FAILED' }, reason: forkFailureReason(error) })).catch(() => {})
+      } finally { cleanup() }
+    })())
+    this.onWork(bot.id)
+    return { delivery: 'running', forkId }
+  }
+
+  // update-hold.md H9/H11: Chromium must not go away under a fork's CDP call, so an update stop aborts the Bot's forks and waits (bounded) for their cleanup. An Owner stop leaves forks alone.
+  async stopForks(botId, ms = 5_000) {
+    const mine = [...this.forkRuns.values()].filter(run => run.botId === botId)
+    for (const run of mine) run.abort.abort()
+    let timer
+    try { await Promise.race([Promise.all(mine.map(run => run.ended)), new Promise(resolve => { timer = setTimeout(resolve, ms) })]) } finally { clearTimeout(timer) }
+  }
+
   // BR-N2 (update-hold.md H9): resolves when the Bot's turn has fully unwound, or after ms (a stuck turn must not hold a browser job).
   async unwound(botId, ms = 5_000) {
     let timer
@@ -131,7 +179,7 @@ export class GeminiWebSeats {
     const jobs = this.jobsOf(bot.id)
     for (const job of jobs) { if (reason === 'update') job.stopNotice = UPDATE_STOP_NOTICE; job.requestStop(Promise.resolve()) }
     try { await this.port?.stop(bot.id) } finally { for (const job of this.jobsOf(bot.id)) job.markStopped() }
-    if (reason === 'update') await this.settled(jobs)
+    if (reason === 'update') { await this.settled(jobs); await this.stopForks(bot.id) }
   }
 
   async settled(jobs, ms = 5_000) {

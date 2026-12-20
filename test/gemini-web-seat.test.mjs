@@ -265,13 +265,6 @@ test('login lost AFTER the first event: the turn fails visibly (never queued, ne
   assert.equal(f.transport.seatLaunch(bot.id).code, 'GEMINI_WEB_LOGIN')
 })
 
-test('fork inquiry to a gemini-web seat is refused FORK_UNAVAILABLE (existing contract), nothing started', async () => {
-  const f = fixture()
-  await assert.rejects(f.transport.forkInquiry(bot, 'question', { forkId: 'f1' }), { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started' })
-  assert.deepEqual(f.calls, [])
-  assert.deepEqual(f.aiterm, [])
-})
-
 test('model / effort / fast change of a gemini-web seat configures nothing in Aiterm; a wake launches nothing', async () => {
   const f = fixture()
   const result = await f.transport.reconfigureNow(bot, { ...bot, model: 'gemini-web', reasoningEffort: null, fastMode: true }, { reapply: true }, false)
@@ -367,3 +360,60 @@ test('a deliberate stop that aborts the run before port.stop resolves ends stopp
   assert.equal(filed.length, 1)
   assert.match(filed[0].diagnostic_log, /BROWSER_CDP_CLOSED/)
 })
+
+
+// execution/fork.md "gemini-web" (GF-03): a fork runs in the port with mode 'fork', never touching the main's turn state.
+const forkBot = { id: 'bot-gw', session: 'bot-gw', harness: 'gemini-web', project: '/tmp/bot-gw', projectRoot: '/tmp/bot-gw' }
+
+function forkFixture({ ready = { state: 'ready' }, run } = {}) {
+  const calls = [], stops = []
+  const client = new AitermClient()
+  client.client = { async callTool() { throw new Error('no Aiterm for a gemini-web seat') } }
+  const port = { ready: () => ready, watch: () => () => {}, run: async request => { calls.push(request); return run ? run(request) : { text: 'ok' } }, stop: async id => { stops.push(id) } }
+  const ingested = []
+  const transport = new AitermTransport({ client, geminiWebSeat: port, seatStream: { cursor: async () => null, ingest: async e => { ingested.push(e); return { status: 'stored' } } }, handoffContext: async () => '' })
+  return { transport, calls, stops, ingested }
+}
+const forkIdle = transport => new Promise(resolve => setImmediate(resolve)).then(() => transport.geminiWebSeats.forkRuns.size && Promise.all([...transport.geminiWebSeats.forkRuns.values()].map(run => run.ended)))
+
+test('a fork runs mode fork with its session name, resolves at sent and relays answer then delivered', async () => {
+  let release
+  const { transport, calls, ingested } = forkFixture({ run: async ({ emit }) => { emit({ kind: 'sent' }); await new Promise(resolve => { release = resolve }); return { text: 'forked answer' } } })
+  const statuses = [], answers = []
+  const result = await transport.forkInquiry(forkBot, 'ask', { forkId: 'f1', onStatus: s => statuses.push(s), onAnswer: t => answers.push(t) })
+  assert.equal(result.delivery, 'running'); assert.equal(result.forkId, 'f1')
+  assert.equal(calls[0].mode, 'fork'); assert.match(calls[0].sessionName, /-fork-[0-9a-f]{12}$/u)
+  assert.deepEqual(transport.forkSeat(calls[0].sessionName), { botId: forkBot.id, forkId: 'f1' })
+  assert.equal(transport.geminiWebSeats.tails.size + transport.geminiWebSeats.running.size + transport.geminiWebSeats.streams.size, 0)
+  release(); await forkIdle(transport)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(statuses, ['running', 'delivered']); assert.deepEqual(answers, ['forked answer'])
+  assert.equal(transport.forkSeat(calls[0].sessionName), null); assert.deepEqual(ingested, [])
+})
+
+test('a login wait before sent is a 409 not_started refusal and registers nothing', async () => {
+  const { transport } = forkFixture({ ready: { state: 'login_required' } })
+  await assert.rejects(transport.forkInquiry(forkBot, 'ask', { forkId: 'f2' }), error => error.code === 'BOT_AWAITING_USER' && error.status === 409 && error.effect === 'not_started')
+  const lost = forkFixture({ run: async () => { throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_AUTH_REQUIRED' }) } })
+  await assert.rejects(lost.transport.forkInquiry(forkBot, 'ask', { forkId: 'f3' }), error => error.status === 409 && error.effect === 'not_started')
+  assert.equal(lost.transport.activity.forks.size, 0)
+})
+
+test('a failure after sent reports FORK_FAILED and clears the registry', async () => {
+  const { transport } = forkFixture({ run: async ({ emit }) => { emit({ kind: 'sent' }); throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) } })
+  const failed = []
+  await transport.forkInquiry(forkBot, 'ask', { forkId: 'f4', onStatus: (s, detail) => { if (s === 'failed') failed.push(detail) } })
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(failed[0].code, 'FORK_FAILED'); assert.equal(failed[0].reason, 'GEMINI_WEB_SELECTOR_BROKEN')
+  assert.equal(transport.activity.forks.size, 0)
+})
+
+test('an Owner stop leaves a fork running; an update stop aborts it and waits for its cleanup', async () => {
+  const { transport } = forkFixture({ run: ({ emit, signal }) => { emit({ kind: 'sent' }); return new Promise((_, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('a'), { code: 'ABORT_ERR' })))) } })
+  await transport.forkInquiry(forkBot, 'ask', { forkId: 'f5', onStatus: () => {} })
+  await transport.interruptMany([forkBot])
+  assert.equal(transport.activity.forks.size, 1)
+  await transport.interruptMany([forkBot], { reason: 'update' })
+  assert.equal(transport.activity.forks.size, 0)
+})
+

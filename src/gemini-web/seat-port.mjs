@@ -36,15 +36,24 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     watch(listener) { listeners.add(listener); return () => listeners.delete(listener) },
     // The page adapter calls this when it sees the Owner has logged in (tab URL left accounts.google.com).
     loginDone: botId => { clearTried(botId); set(botId, false) },
-    async run({ botId, text, images = [], files = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', signal, emit = () => {} }) {
+    async run({ botId, sessionName = null, text, images = [], files = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', signal, emit = () => {} }) {
       if (signal?.aborted) throw fail('ABORT_ERR')
-      const onAbort = () => driver.stop(botId)
+      const fork = mode === 'fork'
+      if (fork && !sessionName) throw fail('GEMINI_WEB_FORK_NAME_REQUIRED')
+      const onAbort = () => driver.stop(fork ? sessionName : botId) // a fork's stop never reaches the parent's turn
       signal?.addEventListener('abort', onAbort, { once: true })
       try {
         const launchContext = await instructions(botId)
         const attached = await Promise.all(images.map(async image => (typeof image === 'string' ? { data: (await readFile(image)).toString('base64'), mime: 'image/png' } : image))) // g0e: { data, mime } passes through; the caller's temp file is not readable here
-        const go = () => driver.run({ botId, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) })
+        const go = () => driver.run({ botId, sessionName, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) })
         let result = await go()
+        // A fork never touches the parent's login state: no auto-login, no Owner login pane, no wait, no ready/login_required change.
+        if (fork) {
+          if (result.state === 'stopped') throw fail('ABORT_ERR')
+          if (result.state === 'awaiting_login') throw fail(GEMINI_WEB_AUTH_REQUIRED)
+          emit({ kind: 'text', text: result.text })
+          return { text: result.text }
+        }
         if (result.state === 'awaiting_login' && await autoLogin(botId)) result = await go()
         if (result.state !== 'awaiting_login') clearTried(botId)
         if (result.state === 'stopped') throw fail('ABORT_ERR')

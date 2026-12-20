@@ -95,9 +95,9 @@ Contract (agreed with Freesia, gemini-web owner):
 | `reconfigureNow`, model / effort / fast change on a `gemini-web` seat | No Aiterm `agent_configure`; nothing to apply to a process, the saved settings are read by the driver at its next turn. Answers `mode: 'configure'` with no call. A change of harness into `gemini-web` takes the restart path, whose `wakeNow` does not launch |
 | `interruptMany` (owner stop) | `port.stop`; the running turns end as stopped |
 | `stop` (explicit close) and member deletion (`allSessions`) | `port.stop`, the login notice and seatStream state of the Bot are dropped; no Aiterm `pty_close` (there is no session) |
-| `forkInquiry` | Refused `FORK_UNAVAILABLE` reason `unsupported_harness` (409, not_started), the existing fork refusal; the gemini-web module serves no fork yet |
+| `forkInquiry` | `GeminiWebSeats.forkInquiry` ([fork.md](fork.md) "gemini-web fork"): one stateless `port.run({mode:'fork', sessionName})` that never touches `tails`, `running`, `waits`, `streams` or `seatStream`; refused before `sent` as 409 not_started (`BOT_AWAITING_USER` on a login wait), the ACP machine refusal is unchanged |
 | `observe`, `runningBots` | A `gemini-web` seat has no Aiterm row, so it reads as not running; unchanged |
 
 ## Not in this task
 
-The harness list gate (members; the parent mounts the port in `application-services` through the loader flag `supportsGeminiWebSeat`, see runtime/execution-loader.md), the model list and AI-auth display (usage), client pickers, fork seats (refused above until the gemini-web module serves them), and live verification (gw10).
+The harness list gate (members; the parent mounts the port in `application-services` through the loader flag `supportsGeminiWebSeat`, see runtime/execution-loader.md), the model list and AI-auth display (usage), client pickers, and live verification (gw10).
