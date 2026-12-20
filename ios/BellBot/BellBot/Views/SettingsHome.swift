@@ -232,7 +232,7 @@ final class SettingsHomeState: ObservableObject {
             if let errorStatus = SettingsSummary.featureError(store.featureSettings.first { $0.id == "thinkingDisplay" }, page: .display) { return errorStatus }
             return nil
         case .rules: return SettingsSummary.rules(rulesText, unreadable: rulesUnreadable)
-        case .ratchet: return SettingsStatus(line: page.detail)
+        case .ratchet, .mcp: return SettingsStatus(line: page.detail)
         case .jobTitles:
             guard let count = jobTitleRequestCount, count > 0 else { return SettingsStatus(line: page.detail) }
             return SettingsStatus(line: String(localized: "\(count)件"), badge: String(localized: "承認待ち"), tone: .orange, needsAttention: true, attentionRoute: .page(.jobTitles))
