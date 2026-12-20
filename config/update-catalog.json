@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-20T04:36:17Z",
-  "expiresAt": "2026-12-27T04:36:17Z",
+  "publishedAt": "2026-12-20T05:41:31Z",
+  "expiresAt": "2026-12-27T05:41:31Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "565ae2677591ca3100608bf4b49f942ca4e7568e",
-      "versionId": "sha256:fe12af03747170d6de018b858a0bbc6a28738fcc99b04b8f8b14fb858e2da496",
+      "sourceCommit": "cbfaa52f49178a876a4bd2175234ee4fcc05e4a4",
+      "versionId": "sha256:39c6a537bc04b21acae8434f0cfefe4deaee559053cd9e3172a0ebe2bbcd5664",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fe12af03747170d6de018b858a0bbc6a28738fcc99b04b8f8b14fb858e2da496"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:39c6a537bc04b21acae8434f0cfefe4deaee559053cd9e3172a0ebe2bbcd5664"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの同意カードを、1ターンに10枚までしか自動で許可しない上限をなくしました。同じカードを押す回数の上限は、そのまま残ります。"
+        "Gemini Webで、前の本体入れ替えで残った効かない同意カードのある会話を、貼り付ける前に捨てて新しい会話へ移るようにしました。同意カードで失敗したときも、その会話を開き直し続けません。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "565ae2677591ca3100608bf4b49f942ca4e7568e",
-      "versionId": "sha256:fe12af03747170d6de018b858a0bbc6a28738fcc99b04b8f8b14fb858e2da496",
+      "sourceCommit": "cbfaa52f49178a876a4bd2175234ee4fcc05e4a4",
+      "versionId": "sha256:39c6a537bc04b21acae8434f0cfefe4deaee559053cd9e3172a0ebe2bbcd5664",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fe12af03747170d6de018b858a0bbc6a28738fcc99b04b8f8b14fb858e2da496"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:39c6a537bc04b21acae8434f0cfefe4deaee559053cd9e3172a0ebe2bbcd5664"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの同意カードを、1ターンに10枚までしか自動で許可しない上限をなくしました。同じカードを押す回数の上限は、そのまま残ります。"
+        "Gemini Webで、前の本体入れ替えで残った効かない同意カードのある会話を、貼り付ける前に捨てて新しい会話へ移るようにしました。同意カードで失敗したときも、その会話を開き直し続けません。"
       ]
     },
     {
