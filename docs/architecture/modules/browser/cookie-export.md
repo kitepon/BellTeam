@@ -9,7 +9,7 @@ Owner decision: the Google login for NotebookLM is taken automatically from the 
 | Item | Contract |
 |---|---|
 | Kind | Same-process facade, like `browser-gemini-tab`. **No HTTP route, no MCP tool, no seat-mcp entry, no WS message, no `/api/events` event.** Nothing a seat, the panel or an Owner session can call |
-| Factory | `createCookieExport({ geminiTab, developerAccessAllowed, inboxDir = '/srv/bellteam/shared/tools/notebooklm-mcp/state/inbox', pollMs = 30_000, refreshMs = 86_400_000, now, fs })`. `geminiTab` is the `browser-gemini-tab` facade (`acquireFork`) |
+| Factory | `createCookieExport({ geminiTab, developerAccessAllowed, inboxDir = '/srv/bellteam/shared/tools/notebooklm-mcp/state/inbox', pollMs = 30_000, now, fs })`. `geminiTab` is the `browser-gemini-tab` facade (`acquireFork`) |
 | Calls | `start()`, `stop()`, `exportGoogleSession() -> { ok:true, count, expiresAt } \| { ok:false, reason }`, `status()` (no values). `exportGoogleSession` is held by the wiring and tests only |
 | Source | Reserved tab id `gemini-web-models` (`MODELS_TAB`, `quolu@kitepon.dev`), slot `gemini-gemini-web-models`. Read through `geminiTab.acquireFork({ botId: 'gemini-web-models', forkId: 'cookie-export' })` (disposable page, main tab entry untouched, GF-01 wedge isolation and last-window rules apply). The fork is closed in `finally` on every path |
 | Read | One call on the fork handle: `Network.getCookies { urls: ['https://notebooklm.google.com/', 'https://notebook.google.com/', 'https://www.google.com/'] }` (allowed on the single-tab handle; only `Target.*` is refused). No navigation, no page script, no `Network.getAllCookies` |
@@ -34,14 +34,14 @@ Permissions: `inbox/` 0700 owned by the Body user (uid 1001), files 0600, as F.A
 
 ## 3. Trigger boundary (host-internal)
 
-Only two things start an export, both inside the Body process and neither reachable from a seat: (a) the Body's own poll timer (`pollMs`) sees `export-request` in `inboxDir`; (b) the same timer sees that `last-export.json` is missing or older than `refreshMs` (24 h; refresh before the 2–4 week cookie age) while `google-session.json` is absent. Access control is the directory permission of `inbox/` (CE-1), not a network port. Nothing is added to `browser-mcp`, `seat-mcp`, `http-api`, `/api/events` or the panel.
+Only one thing starts an export: the Body's own poll timer (`pollMs`) sees `export-request` in `inboxDir`. There is no autonomous or scheduled export (F.A. ruling: cookies would sit unread in `inbox/`, and CE-2 is unverified). The consumer asks only on EXPIRED or before `expiresAt`; it waits up to 120 s for a newer `last-export.json` (exit 3 on timeout, exit 4 on `login_required`). Access control is the directory permission of `inbox/` (CE-1), not a network port. Nothing is added to `browser-mcp`, `seat-mcp`, `http-api`, `/api/events` or the panel.
 
 ## 4. Function diagram (caller → callee : port)
 
 | From | To | Port / data |
 |---|---|---|
 | `application-services` wiring | `createCookieExport` | factory args; `start()` only when `developerAccessAllowed`; sole holder of `exportGoogleSession` |
-| poll timer | `exportGoogleSession` | in-process; reads `export-request`, `last-export.json` |
+| poll timer | `exportGoogleSession` | in-process; reads `export-request` |
 | `exportGoogleSession` | `geminiTab.acquireFork` | `browser-gemini-tab`; `{ tabId, cdp, close }` |
 | `exportGoogleSession` | fork `cdp.send('Network.getCookies')` | single-tab CDP handle |
 | `exportGoogleSession` | `inbox/` files | node fs, temp + rename |
@@ -68,27 +68,27 @@ States: `Disabled` (terminal for this process), `Idle` (timer armed), `Exporting
 |---|---|---|---|
 | (factory) | `developerAccessAllowed !== true` or `inboxDir` absent | Disabled | no timer, no CDP, no file |
 | (factory) | enabled | Idle | `start()` arms the poll timer |
-| Idle | tick: `export-request` present, or (`last-export.json` missing/older than `refreshMs` and no `google-session.json`) | Exporting | marker removed, one fork opened |
+| Idle | tick: `export-request` present | Exporting | marker removed, one fork opened |
 | Idle | tick: neither | Idle | nothing |
 | Exporting | tick or call during the flight | Exporting | joins (one fork) |
-| Exporting | `acquireFork` rejects | Idle | `slot_unavailable`; `last-export.json` written; no cookie file; the next tick retries only if the marker or the age rule still holds (marker already removed → age rule or a new request; self-exit: time) |
+| Exporting | `acquireFork` rejects | Idle | `slot_unavailable`; `last-export.json` written; no cookie file; the marker is already removed, so the consumer's wait times out (its exit 3) and it asks again with a new marker (self-exit: the consumer's next request) |
 | Exporting | `Network.getCookies` rejects | Idle | fork closed; `cdp_failed`; result file written |
 | Exporting | a required cookie missing or expired | Idle | fork closed; `login_required`; result file written; consumer raises the Owner card; the Owner signs in through the gemini handoff, then a new request exports again |
 | Exporting | cookies complete | Idle | fork closed; cookie file then result file written; `ok`, `count`, `expiresAt` |
 | Exporting | write or rename fails | Idle | fork closed; `write_failed`; temps removed; an earlier cookie file is untouched |
 | Idle / Exporting | `stop()` | Stopped | timer cleared; a flight finishes and closes its fork first |
 | Disabled / Stopped | any call | same | `{ ok:false, reason:'disabled' }` |
-| any | Body restart | (factory) | persisted: only the inbox files; the age rule decides the first export |
+| any | Body restart | (factory) | persisted: only the inbox files; a marker left across the restart is served on the first tick |
 | any | Chromium slot released or restarted | unchanged | the login lives in the profile dir; the next `acquireFork` starts the slot again |
 
-Self-exit proof: every failure returns to `Idle`; recovery is time (age rule) or a new request. Named protections only: secret exposure (no public surface, allowlist, no value in logs or results), wrong target (fixed reserved slot, fixed directory, never the upstream profile file), overwriting state (atomic temp + rename, directory never created).
+Self-exit proof: every failure returns to `Idle`; recovery is a new request. Named protections only: secret exposure (no public surface, allowlist, no value in logs or results), wrong target (fixed reserved slot, fixed directory, never the upstream profile file), overwriting state (atomic temp + rename, directory never created).
 
 ## 7. Stateful table rows (move into README at t3a with tests `ce-*` in `test/browser-cookie-export.test.mjs`)
 
 | Row ID | State | Event | Next State | Exit/Abort | Test ID |
 |---|---|---|---|---|---|
 | ce-disabled | CookieExport.Disabled | factory in a commercial build or without `inboxDir` | Stopped | stop: no timer, no CDP, no file | ce-disabled |
-| ce-request | CookieExport.Idle | export-request present or age rule | CookieExport.Exporting | none (marker removed, one fork) | ce-request |
+| ce-request | CookieExport.Idle | export-request present | CookieExport.Exporting | none (marker removed, one fork) | ce-request |
 | ce-ok | CookieExport.Exporting | the five required cookies present | CookieExport.Idle | none (cookie file, then result file) | ce-ok |
 | ce-login-required | CookieExport.Exporting | a required cookie missing or expired | CookieExport.Idle | error: login_required, no cookie file | ce-login-required |
 | ce-slot-unavailable | CookieExport.Exporting | acquireFork rejects | CookieExport.Idle | error: slot_unavailable | ce-slot-unavailable |
