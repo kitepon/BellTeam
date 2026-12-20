@@ -10,6 +10,7 @@
     "browser-settings",
     "ws-binary-upgrade",
     "browser-gemini-tab",
+    "browser-cookie-export",
     "browser-runtime-status"
   ],
   "uses": [
