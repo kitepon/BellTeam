@@ -910,7 +910,7 @@ export class AitermTransport {
         }
         // delivery-details.md (a67): a launch that met a hibernated record of the same name whose resume Aiterm refused
         // (it answered) closes that record and starts fresh once; reached by every wake, also when the record was not observed.
-        if (!execution && resumeRefusal(error)) {
+        if (!execution && (!selectedAcp || antigravity) && resumeRefusal(error)) { // Grok/Cursor machine seats keep 'no close/retry after a failed saved wake'
           // A stop or admission change seen before the close keeps the hibernated record (its conversation) untouched.
           this.membersAdmission.assertLease(membersLease)
           this.requireStopVersion(bot.id, version)

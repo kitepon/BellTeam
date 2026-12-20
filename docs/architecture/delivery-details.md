@@ -208,4 +208,4 @@ flowchart LR
 
 ## Hibernated seat after a settings change (BugHub b5159a79)
 
-`runtimeLaunches` records `{model, reasoningEffort, fastMode}` at launch, ACP resume and successful configure. At dispatch, a local seat whose saved settings differ and whose observed state is `hibernated` takes the wake route (like `hibernatedOtherHarness`) instead of a pty_send resume. ACP seats follow the same close-and-fresh fallback as others on a resume refusal.
+`runtimeLaunches` records `{model, reasoningEffort, fastMode}` at launch, ACP resume and successful configure. At dispatch, a local seat whose saved settings differ and whose observed state is `hibernated` takes the wake route (like `hibernatedOtherHarness`) instead of a pty_send resume. Antigravity (ACP) seats follow the same close-and-fresh fallback as others on a resume refusal; Grok/Cursor machine seats keep their no-retry contract.
