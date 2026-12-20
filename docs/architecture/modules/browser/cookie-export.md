@@ -1,108 +1,81 @@
-# browser-cookie-export (design, not yet implemented)
+# browser-cookie-export
 
-Owner: Ink (`bot-16925e6c`), module `browser`. Task: `bellteam/notebooklm-mcp-20261220/t2b-ink-cookie-export-design`. Audit: `t2c-eternity-reaudit`. Code (later): `t3a-ink-cookie-export-impl` → `src/browser/cookie-export.mjs`. Consumer: Soldier F.A.'s shared tool `notebooklm-mcp` (`bot-8e3cbaec`; contract: `bots/bot-8e3cbaec/docs/notebooklm-mcp-design.md` §6, aligned 2026-12-20).
+Owner: Ink (`bot-16925e6c`), module `browser`. Code: `src/browser/cookie-export.mjs`; tests: `test/browser-cookie-export.test.mjs` (`ce-*`); state table: README `CookieExport.*` rows. Tasks: `bellteam/notebooklm-mcp-20261220/t2b` (design), `t3a` (this implementation, Eternity `t2c` CONDITIONAL_PASS items NLM-R1, R3, R4 folded). Consumer: a shared tool's `sync-auth.sh` (Soldier F.A., `bot-8e3cbaec`).
 
-Owner decision: the Google login for NotebookLM is taken automatically from the signed-in built-in browser. No manual cookie copy. Developer builds only (`developerAccessAllowed === true`); commercial containers carry no path to it.
+Owner decision: a consumer tool takes its Google login automatically from the signed-in built-in browser, no manual cookie copy. Developer builds only (`developerAccessAllowed === true`); commercial containers have no path to it. The module names no consumer: the inbox directory is generic.
 
 ## 1. Public contract (in-process port `browser-cookie-export`)
 
 | Item | Contract |
 |---|---|
-| Kind | Same-process facade, like `browser-gemini-tab`. **No HTTP route, no MCP tool, no seat-mcp entry, no WS message, no `/api/events` event.** Nothing a seat, the panel or an Owner session can call |
-| Factory | `createCookieExport({ geminiTab, developerAccessAllowed, inboxDir = '/srv/bellteam/shared/tools/notebooklm-mcp/state/inbox', pollMs = 30_000, now, fs })`. `geminiTab` is the `browser-gemini-tab` facade (`acquireFork`) |
-| Calls | `start()`, `stop()`, `exportGoogleSession() -> { ok:true, count, expiresAt } \| { ok:false, reason }`, `status()` (no values). `exportGoogleSession` is held by the wiring and tests only |
-| Source | Reserved tab id `gemini-web-models` (`MODELS_TAB`, `quolu@kitepon.dev`), slot `gemini-gemini-web-models`. Read through `geminiTab.acquireFork({ botId: 'gemini-web-models', forkId: 'cookie-export' })` (disposable page, main tab entry untouched, GF-01 wedge isolation and last-window rules apply). The fork is closed in `finally` on every path |
-| Read | One call on the fork handle: `Network.getCookies { urls: ['https://notebooklm.google.com/', 'https://notebook.google.com/', 'https://www.google.com/'] }` (allowed on the single-tab handle; only `Target.*` is refused). No navigation, no page script, no `Network.getAllCookies` |
-| Allowlist (fixed in code) | Keep a cookie only if its `domain` is `.google.com`, `google.com`, `notebooklm.google.com`, `.notebooklm.google.com`, `notebook.google.com` or `.notebook.google.com`. All else is dropped before anything is written |
-| Signed-in test | The kept set holds non-empty, unexpired `SID`, `HSID`, `SSID`, `APISID`, `SAPISID` (upstream `REQUIRED_COOKIES`, `notebooklm_tools/core/auth.py:438`). Else `{ ok:false, reason:'login_required' }` and no cookie file is written |
-| `expiresAt` | Smallest `expires` (epoch seconds) among the five required cookies that are not session cookies; `null` if all are session cookies |
-| Gate | `developerAccessAllowed !== true` or `inboxDir` absent on disk → disabled facade (`exportGoogleSession` → `{ ok:false, reason:'disabled' }`, `start` no-op, no timer). The code never creates `inboxDir` (F.A.'s `setup.sh` does) |
-| Never | Print, log, return, notify or store a cookie name or value anywhere but the inbox file. Logs and `status()` carry only `reason`, `count`, `expiresAt` |
-| Failures | `disabled`, `login_required`, `slot_unavailable` (`GEMINI_TAB_UNAVAILABLE`, `BROWSER_SIDECAR_*`, `BROWSER_CDP_TIMEOUT/CLOSED` from `acquireFork`), `cdp_failed`, `write_failed`. A call during a flight joins it (one fork). No retry inside a call |
+| Kind | Same-process facade. **No HTTP route, no MCP tool, no seat-mcp entry, no WS message, no `/api/events` event.** Nothing a seat, the panel or an Owner session can call |
+| Factory | `createCookieExport({ geminiTab, sourceBotId, developerAccessAllowed, seatRun, inboxDir, pollMs = 30_000, now, log })`. `geminiTab` is the one `browser-gemini-tab` facade (`acquireFork`); `sourceBotId` is the reserved Gemini profile id the parent passes (`MODELS_TAB`); `seatRun` is the user-place runner (`createUserPlaceRunner()`, uid 1000), injectable in tests with `localRunFor()`; `inboxDir` defaults to `DEFAULT_COOKIE_INBOX` (`/srv/bellteam/shared/tools/internal-extras/cookie-inbox`), the parent may inject `BELLTEAM_COOKIE_EXPORT_INBOX` |
+| Calls | `start()` (poll timer, unref), `stop()` (timer cleared, flight finished first), `exportGoogleSession({requestId}) -> {ok:true,count,expiresAt} \| {ok:false,reason}`, `poll()`, `status()` (no values). Held by the parent wiring and tests only |
+| Trigger | Only the marker: `poll()` (every `pollMs`) consumes `export-request` in `inboxDir` and exports. **No autonomous or boot export.** A second trigger during a flight joins it (one fork) |
+| Source | `acquireFork({ botId: sourceBotId, forkId: 'cookie-export' })` (disposable page; main tab entry untouched; wedge isolation and last-window rules of `browser-gemini-tab` apply); the fork is closed in `finally` on every path |
+| Read | One call: `Network.getCookies { urls: [https://www.google.com/, https://accounts.google.com/, https://notebooklm.google.com/, https://notebook.google.com/] }`. No navigation, no page script |
+| Allowlist | Keep a cookie only if its `domain` is `.google.com`, `google.com`, `notebooklm.google.com`, `.notebooklm.google.com`, `notebook.google.com` or `.notebook.google.com` (so host-only `accounts.google.com` cookies are dropped) |
+| Signed-in test | `SID`, `HSID`, `SSID`, `APISID`, `SAPISID` each present with a non-empty value and unexpired: `cookie.session === true`, or `expires <= 0`, or `expires * 1000 > now()`. Else `login_required` |
+| `expiresAt` | Smallest `expires` (epoch seconds) among the five that are not session cookies; `null` if none |
+| Failures (reasons) | `disabled`, `login_required`, `slot_unavailable` (`acquireFork` rejects), `cdp_failed`, `write_failed`. Never thrown, no retry inside a call |
+| Never | A cookie name or value in a result, `last-export.json`, log or `status()`. The cookie bytes travel only on the runner child's stdin, never argv or env |
 
-## 2. Files in `inbox/` (fixed; matches F.A. §6)
+## 2. Inbox files (fixed names in `inboxDir`)
 
-| File | Writer → reader | Content | Secret |
-|---|---|---|---|
-| `google-session.json` | Body → `sync-auth.sh` | JSON array of the allowlisted CDP cookie objects exactly as `Network.getCookies` returned them (`name`, `value`, `domain`, `path`, `expires`, …). Accepted by upstream `parse_cookies_from_file` (JSON list; a name on several domains resolves to the `.google.com` value). The consumer imports it with `nlm login --manual --file` and **deletes it**; the Body never writes `state/nlm/profiles/default/cookies.json` | yes |
-| `last-export.json` | Body → `sync-auth.sh` | `{ schema:1, at (ISO), ok, reason, count, expiresAt }` — the in-process result made readable by the other process. This is how the consumer learns `login_required` and raises the Approval Box card | no |
-| `export-request` | `sync-auth.sh` → Body | empty marker. The Body removes it when it starts the export it asks for | no |
+| File | Writer → reader | Content |
+|---|---|---|
+| `export-request` | consumer → Body | marker; first line = requestId (characters `A-Za-z0-9._:-`, 128 max, others dropped). The Body deletes it when it starts the export |
+| `google-session.json` | Body → consumer | JSON array of the allowlisted CDP cookie objects as `Network.getCookies` returned them. The consumer imports it and deletes it; this module never writes the consumer's own profile files |
+| `last-export.json` | Body → consumer | `{ schema:1, requestId, at, ok, count, expiresAt }` or `{ schema:1, requestId, at, ok:false, reason }`. Written after the cookie file; a consumer correlates with its own requestId |
 
-Write protocol: temp file in `inbox/` created `wx` mode 0600, `rename` over the target (same directory, atomic); on any failure the temp is removed. Order: `google-session.json` first, then `last-export.json` (the result is the commit marker: `ok:true` means the cookie file is complete). On `login_required` or any failure no cookie file is written or changed; `last-export.json` is still written.
+All reads, deletes and writes run as the user place (uid 1000) through `seatRun` as one `bash` script each: inbox or marker that is a symlink is refused; a write is `mktemp` (O_EXCL, 0600) in the inbox, then `mv -fT` over the name (a symlink at the name is replaced, never written through); the temp is removed on any failure. **No compose bind mount, group or mode change is needed** (resolves design item CE-1): the Body process never touches the directory.
 
-Permissions: `inbox/` 0700 owned by the Body user (uid 1001), files 0600, as F.A. specified. **Open (CE-1):** F.A.'s consumer must read, delete and create `export-request` in a directory the Body's user owns at 0700. That only works if both run as one uid, which the Body (1001) and a seat/schedule user do not. Agree one group and mode (setgid dir 2770, files 0660, no other access) with Molly and F.A. at t3a rather than loosening files silently; the bind mount of `inbox/` alone into the Body is Molly's compose change.
-
-## 3. Trigger boundary (host-internal)
-
-Only one thing starts an export: the Body's own poll timer (`pollMs`) sees `export-request` in `inboxDir`. There is no autonomous or scheduled export (F.A. ruling: cookies would sit unread in `inbox/`, and CE-2 is unverified). The consumer asks only on EXPIRED or before `expiresAt`; it waits up to 120 s for a newer `last-export.json` (exit 3 on timeout, exit 4 on `login_required`). Access control is the directory permission of `inbox/` (CE-1), not a network port. Nothing is added to `browser-mcp`, `seat-mcp`, `http-api`, `/api/events` or the panel.
-
-## 4. Function diagram (caller → callee : port)
+## 3. Function diagram (caller → callee : port)
 
 | From | To | Port / data |
 |---|---|---|
-| `application-services` wiring | `createCookieExport` | factory args; `start()` only when `developerAccessAllowed`; sole holder of `exportGoogleSession` |
-| poll timer | `exportGoogleSession` | in-process; reads `export-request` |
-| `exportGoogleSession` | `geminiTab.acquireFork` | `browser-gemini-tab`; `{ tabId, cdp, close }` |
-| `exportGoogleSession` | fork `cdp.send('Network.getCookies')` | single-tab CDP handle |
-| `exportGoogleSession` | `inbox/` files | node fs, temp + rename |
-| `sync-auth.sh` (F.A.) | `export-request` (create), `last-export.json` and `google-session.json` (read), `google-session.json` (delete) | files only |
-| Owner (Quo) | Gemini login handoff of `gemini-web-models` | existing `requestOwnerLogin` (gemini-web owns it); the export never raises a handoff |
+| parent wiring (`application-services`, Molly) | `createCookieExport` | only when `developerAccessAllowed`; passes the shared `geminiTab`, `MODELS_TAB`, `createUserPlaceRunner()`, optional inbox env; `start()` after the browser service exists, `stop()` before `browser.close()` |
+| poll timer | `poll` → `exportGoogleSession` | in-process |
+| `poll`, `exportGoogleSession` | `seatRun('bash', …)` | user-place runner, stdin only |
+| `exportGoogleSession` | `geminiTab.acquireFork` → fork `cdp.send('Network.getCookies')` | `browser-gemini-tab`, single-tab handle |
+| consumer script | `export-request` (create), `last-export.json`, `google-session.json` (read, delete) | files in `inboxDir` |
+| Owner (Quo) | Gemini login handoff of the reserved profile | existing `requestOwnerLogin` (gemini-web owns it); this module never raises a handoff |
 
-Boundaries: browser owns `cookie-export.mjs` and the three files' content; F.A. owns the consumer and `state/`; Molly owns the parent compose mount; gemini-web owns the login of `gemini-web-models`; auth-mediation is not on this path (the cookie never leaves the Body → tool-state zone).
-
-## 5. Data-flow diagram
+## 4. Data-flow diagram
 
 | Data | From | Path | Rests at | Visible to |
 |---|---|---|---|---|
-| Google session cookies | Chromium of slot `gemini-gemini-web-models` | CDP `Network.getCookies` → allowlist in Node memory | Body memory during one export | the Body process |
-| Same cookies | Body memory | temp 0600 + rename | `inbox/google-session.json` until the consumer deletes it | Body user, tool user (CE-1) |
-| `ok, reason, count, expiresAt, at` | Body | temp + rename, after the cookie file | `inbox/last-export.json` | same (not secret) |
-| Request marker | consumer | create empty file | `inbox/export-request` until the Body starts the export | same |
-| Imported credentials | consumer | `nlm login --manual --file` | consumer's own profile dir | tool user |
+| Google session cookies | Chromium of the reserved Gemini slot | CDP `Network.getCookies` → allowlist in Node memory | Body memory for one export | Body process |
+| Same cookies | Body memory | child stdin → `mktemp` file → rename (uid 1000) | `inboxDir/google-session.json` 0600 until the consumer deletes it | user-place uid |
+| requestId, ok, reason, count, expiresAt, at | marker / export | stdin → temp → rename | `inboxDir/last-export.json` 0600 | user-place uid (no secret) |
 
-## 6. State-transition diagram (state × event → next state)
+## 5. State-transition diagram (state × event → next state)
 
-States: `Disabled` (terminal for this process), `Idle` (timer armed), `Exporting` (one flight), `Stopped` (terminal after `stop()`).
+States: `Disabled`, `Idle` (timer armed), `Exporting` (one flight), `Stopped`. Rows with Test IDs are in README (`CookieExport.*`).
 
 | State | Event | Next state | Effect / exit |
 |---|---|---|---|
-| (factory) | `developerAccessAllowed !== true` or `inboxDir` absent | Disabled | no timer, no CDP, no file |
+| (factory) | not `developerAccessAllowed`, or no geminiTab / sourceBotId / seatRun | Disabled | no timer, no CDP, no runner call, no file |
 | (factory) | enabled | Idle | `start()` arms the poll timer |
-| Idle | tick: `export-request` present | Exporting | marker removed, one fork opened |
-| Idle | tick: neither | Idle | nothing |
-| Exporting | tick or call during the flight | Exporting | joins (one fork) |
-| Exporting | `acquireFork` rejects | Idle | `slot_unavailable`; `last-export.json` written; no cookie file; the marker is already removed, so the consumer's wait times out (its exit 3) and it asks again with a new marker (self-exit: the consumer's next request) |
-| Exporting | `Network.getCookies` rejects | Idle | fork closed; `cdp_failed`; result file written |
-| Exporting | a required cookie missing or expired | Idle | fork closed; `login_required`; result file written; consumer raises the Owner card; the Owner signs in through the gemini handoff, then a new request exports again |
-| Exporting | cookies complete | Idle | fork closed; cookie file then result file written; `ok`, `count`, `expiresAt` |
-| Exporting | write or rename fails | Idle | fork closed; `write_failed`; temps removed; an earlier cookie file is untouched |
-| Idle / Exporting | `stop()` | Stopped | timer cleared; a flight finishes and closes its fork first |
+| Idle | tick, no marker (or inbox absent or symlinked) | Idle | nothing |
+| Idle | tick, marker present | Exporting | marker deleted, requestId read, one fork |
+| Exporting | tick or call during the flight | Exporting | joins |
+| Exporting | `acquireFork` rejects | Idle | `slot_unavailable` in `last-export.json`; the consumer's wait times out and it writes a new marker |
+| Exporting | `Network.getCookies` rejects | Idle | fork closed; `cdp_failed` |
+| Exporting | a required cookie missing, empty or expired | Idle | fork closed; `login_required`; no cookie file; the Owner signs in through gemini-web's handoff, then the consumer asks again |
+| Exporting | cookies complete | Idle | cookie file, then result file; fork closed |
+| Exporting | cookie write fails | Idle | fork closed; `write_failed`; temps removed |
+| Idle / Exporting | `stop()` | Stopped | timer cleared; a flight finishes and closes its fork |
 | Disabled / Stopped | any call | same | `{ ok:false, reason:'disabled' }` |
-| any | Body restart | (factory) | persisted: only the inbox files; a marker left across the restart is served on the first tick |
-| any | Chromium slot released or restarted | unchanged | the login lives in the profile dir; the next `acquireFork` starts the slot again |
+| any | Body restart | factory | a marker left meanwhile is served on the first tick; nothing else persists |
 
-Self-exit proof: every failure returns to `Idle`; recovery is a new request. Named protections only: secret exposure (no public surface, allowlist, no value in logs or results), wrong target (fixed reserved slot, fixed directory, never the upstream profile file), overwriting state (atomic temp + rename, directory never created).
+Self-exit: every failure returns to `Idle`; recovery is a new marker. Named protections only: secret exposure (no public surface, allowlist, no value in logs or results, stdin only, symlink refusal), wrong target (reserved profile, generic fixed inbox, never the consumer's profile), overwriting state (temp + rename).
 
-## 7. Stateful table rows (move into README at t3a with tests `ce-*` in `test/browser-cookie-export.test.mjs`)
-
-| Row ID | State | Event | Next State | Exit/Abort | Test ID |
-|---|---|---|---|---|---|
-| ce-disabled | CookieExport.Disabled | factory in a commercial build or without `inboxDir` | Stopped | stop: no timer, no CDP, no file | ce-disabled |
-| ce-request | CookieExport.Idle | export-request present | CookieExport.Exporting | none (marker removed, one fork) | ce-request |
-| ce-ok | CookieExport.Exporting | the five required cookies present | CookieExport.Idle | none (cookie file, then result file) | ce-ok |
-| ce-login-required | CookieExport.Exporting | a required cookie missing or expired | CookieExport.Idle | error: login_required, no cookie file | ce-login-required |
-| ce-slot-unavailable | CookieExport.Exporting | acquireFork rejects | CookieExport.Idle | error: slot_unavailable | ce-slot-unavailable |
-| ce-write-failed | CookieExport.Exporting | write or rename fails | CookieExport.Idle | error: write_failed, temps removed | ce-write-failed |
-| ce-busy | CookieExport.Exporting | second trigger during a flight | CookieExport.Exporting | none (joins, one fork) | ce-busy |
-| ce-stop | CookieExport.Idle | stop() | Stopped | stop: timer cleared, flight finished first | ce-stop |
-
-Tests (t3a, fake `geminiTab`, temp dir): allowlist drops other domains; no value in any result, log or `status()`; fork `close` called once on every path; JSON equals the filtered `getCookies` output; mode 0600 and no leftover temp; facade absent from `http-api`, `mcp`, `ws`; commercial flag never touches `geminiTab` or fs.
-
-## 8. Open items for the audit and later tasks
+## 6. Open items
 
 | ID | Item | Owner |
 |---|---|---|
-| CE-1 | uid/group of `inbox/` (see §2) and the single bind mount into the Body; commercial overlay has no mount | Molly, F.A. |
-| CE-2 | Browser and consumer both rotate one Google session; whether one invalidates the other is **not verified**. t3 smoke reads `nlm login --check` after two cycles; if bad, the consumer keeps its own rotation off and re-imports | Ink, F.A. |
-| CE-3 | `gemini-web-models` is signed in only after gemini-web's own autoLogin/handoff ran; the export reports `login_required` and never logs in | gemini-web owner |
-| CE-4 | `acquireFork` lives on branch `ink/gemini-fork-tab` (commit `affa4a52b4fe6f83b9e0d37746d2eb45404d2c88`), integration by Kiro (`f3-kiro-execution-fork-integrate`); t3a starts after it is on `main` | Kiro, Ink |
+| CE-2 | Browser and the consumer's HTTP rotation both rotate one Google session; whether one invalidates the other is **not verified**. The consumer's t3 runs two import/rotate cycles with a check each | F.A. |
+| CE-3 | The reserved profile is signed in only after gemini-web's own autoLogin/handoff ran; this module reports `login_required` and never logs in | gemini-web owner |
+| CE-5 | The parent wiring in `application-services` (hoist one `createGeminiTab` shared with the Gemini seat; start/stop the export) belongs to the integration module and is handed to Molly with the branch; the inbox directory must exist and be writable by uid 1000 (the consumer's `setup.sh`) | Molly, F.A. |
+| not verified | Real Chromium, real `createUserPlaceRunner` as uid 1000 and the sidecar; tests use a fake fork and `localRunFor()` | Molly/Centi live run |
