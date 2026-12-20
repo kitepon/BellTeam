@@ -49,10 +49,17 @@ struct OnboardingView: View {
                             } else if let auth = setup.auth {
                                 Text(authenticationText(auth)).foregroundStyle(BellTheme.muted)
                                 AuthenticationInstructions(auth: auth, code: $input,
-                                                           busy: busy || store.setupAuthNeedsRefresh || errorText != nil) { response, ui in
+                                                           busy: busy || store.setupAuthNeedsRefresh || errorText != nil, onRespond: { response, ui in
                                     input = ""
                                     perform { try await store.submitAuthResponse(response, for: ui) }
-                                }
+                                }, onTerminal: { text, submit, key in
+                                    // Not through perform(): that raises busy, which would disable the screen's field on every key.
+                                    Task {
+                                        do { try await store.submitTerminalInput(text: text, submit: submit, key: key) }
+                                        catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
+                                        catch { errorText = BellAPIError.operationFailureMessage(error) }
+                                    }
+                                })
                             }
                             Button("認証を確認して始める") { perform { try await store.startGuide() } }
                                 .buttonStyle(.bellPrimary)
@@ -75,7 +82,7 @@ struct OnboardingView: View {
         .task(id: store.setup?.auth?.status) {
             while store.setup?.auth?.status == .waiting, errorText == nil, !Task.isCancelled {
                 do {
-                    try await Task.sleep(for: .seconds(3))
+                    try await Task.sleep(for: .seconds(store.setup?.auth?.terminal?.alive == true ? 1 : 3))
                     guard scenePhase == .active, !busy else { continue }
                     try await store.refreshSetup()
                 } catch is CancellationError { return }

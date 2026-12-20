@@ -3,7 +3,7 @@ import SwiftUI
 /// AIの認証の段階。行の札・ボタンと認証画面の状態文を1か所で決める（docs/architecture/modules/apple/requests-and-auth.md 状態機械）。
 /// 完了の見た目は`done`だけ。`/api/accounts`の`loggedIn`は使わない（期限切れの旧資格情報でも真を返した）。
 enum AuthenticationProgress: Equatable {
-    case checking, unknown, waitingSite, waitingCode, sendingCode, confirming, done, failed(String?), needsLogin
+    case checking, unknown, waitingSite, waitingCode, sendingCode, confirming, inTerminal, done, failed(String?), needsLogin
     /// a451: the AI's CLI is not installed (not_installed / installing / failed). The server refuses its login calls, so none is read.
     case notInstalled(CLIInstall)
 
@@ -15,12 +15,14 @@ enum AuthenticationProgress: Equatable {
         if sending { self = .sendingCode; return }
         guard let auth else { self = loaded ? .unknown : .checking; return }
         // 未ログインのslotでは、公式認証が開いていてもstatusはblockedのまま（web/auth-flow.jsと同じ判定）。
-        let open = auth.sessionId != nil || auth.authUi?.binding != nil
+        let open = auth.sessionId != nil || auth.authUi?.binding != nil || auth.terminal?.alive == true
         switch auth.status {
         case .authenticated: self = signedOut ? .needsLogin : .done
         case .blocked where !open: self = .needsLogin
         case .failed: self = .failed(auth.message)
         case .waiting, .blocked:
+            // The live screen wins over the scraped stage (auth-unification D3); without it the old stages stay.
+            if auth.terminal?.alive == true { self = .inTerminal; return }
             switch auth.authUi?.stage {
             case .pasteCode: self = .waitingCode
             case .openUrl, .deviceCode, .select: self = .waitingSite
@@ -39,13 +41,13 @@ enum AuthenticationProgress: Equatable {
         }
     }
 
-    var inProgress: Bool { [.waitingSite, .waitingCode, .confirming].contains(self) }
+    var inProgress: Bool { [.waitingSite, .waitingCode, .confirming, .inTerminal].contains(self) }
 
     var badge: String {
         switch self {
         case .checking, .confirming, .sendingCode: String(localized: "確認中")
         case .unknown: String(localized: "確認できません")
-        case .waitingSite: String(localized: "認証の途中")
+        case .waitingSite, .inTerminal: String(localized: "認証の途中")
         case .waitingCode: String(localized: "コード待ち")
         case .done: String(localized: "認証済み")
         case .failed: String(localized: "失敗")
@@ -62,7 +64,7 @@ enum AuthenticationProgress: Equatable {
     var tone: SettingsTone {
         switch self {
         case .done: .green
-        case .waitingSite, .waitingCode, .confirming, .sendingCode: .violet
+        case .waitingSite, .waitingCode, .confirming, .sendingCode, .inTerminal: .violet
         case .notInstalled(let install): install.state == .installing ? .violet : .orange
         case .failed, .needsLogin, .unknown: .orange
         case .checking: .gray
@@ -76,7 +78,7 @@ enum AuthenticationProgress: Equatable {
         switch self {
         case .failed: String(localized: "認証し直す")
         case .needsLogin: String(localized: "認証する")
-        case .waitingSite, .waitingCode: String(localized: "続ける")
+        case .waitingSite, .waitingCode, .inTerminal: String(localized: "続ける")
         // 入れる操作は行の下の「最新版を入れる」（サーバーのaction）だけ。
         case .done, .confirming, .sendingCode, .checking, .unknown, .notInstalled: nil
         }
@@ -89,6 +91,7 @@ enum AuthenticationProgress: Equatable {
         case .waitingSite: String(localized: "まだ終わっていません。「公式サイトを開く」から公式サイトで認証してください。")
         case .waitingCode: String(localized: "まだ終わっていません。公式サイトに表示された認証コードを下に貼り付けて「認証コードを送る」を押してください。")
         case .sendingCode: String(localized: "認証コードを送っています。")
+        case .inTerminal: String(localized: "下の画面に公式の案内が出ています。案内に従って入力してください。")
         case .confirming: String(localized: "公式の応答を待っています。終わるまでこの画面で待ってください。")
         case .done: String(localized: "認証済みです。")
         case .failed(let reason): String(localized: "認証できませんでした。理由：\(reason.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "理由は返されませんでした。"))")
