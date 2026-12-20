@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -10,20 +11,20 @@ import { BotScheduler } from '../src/scheduler.mjs'
 const connect = { project: 'bellteam', plan: 'p', task: 't' }
 const ok = { ok: true, value: {} }
 
-function setup({ add = ok, lattice = {}, sendFails = 0 } = {}) {
+function setup({ add = ok, lattice = {}, sendFails = 0, run } = {}) {
   const calls = [], sent = [], logs = []
   let clock = Date.parse('2026-12-16T00:00:00Z'), failures = sendFails, release, killed = []
   const host = new ProcessWaitHost({
     file: join(mkdtempSync(join(tmpdir(), 'pw-')), 'pw.json'),
     registry: { get: id => id === 'bot-a' ? { id, project: '/proj' } : undefined },
     messenger: { sendmessage: async m => { if (failures-- > 0) throw new Error('down'); sent.push(m) } },
-    runLattice: async (from, project, args) => {
-      calls.push(args.slice(3, 4).concat(args.includes('--message') ? 'message' : []).join(':'))
+    runLattice: run ?? (async (from, project, args) => {
+      if (args[1] !== 'show') calls.push(args.slice(3, 4).concat(args.includes('--message') ? 'message' : []).join(':'))
       if (args[1] === 'show') return lattice.show ?? { ok: true, value: { result: { state: { status: 'in-progress' } } } }
       if (args[3] === 'add') return add
       if (false) return lattice.show ?? { ok: true, value: { result: { state: { status: 'in-progress' } } } }
       return lattice[args[3]] ?? ok
-    },
+    }),
     runCommand: ({ signal, onSpawn }) => new Promise(resolve => {
       onSpawn?.(4242)
       release = result => resolve({ code: 0, signal: null, stdout: 'a\nb', stderr: '', ...result })
@@ -167,4 +168,57 @@ test('defaultKillGroup tolerates ESRCH and EPERM but rethrows other errors', asy
     process.kill = () => { throw Object.assign(new Error('EINVAL'), { code: 'EINVAL' }) }
     await assert.rejects(defaultKillGroup(99999), { code: 'EINVAL' })
   } finally { process.kill = real }
+})
+
+
+const showOf = status => ({ ok: true, value: { result: { state: { status } } } })
+
+test('settle stays quiet when the connected task already ended; pending, in-progress, a failing show and connect_unknown still notify', async () => {
+  for (const [show, quiet] of [[showOf('done'), true], [showOf('retired'), true], [{ ok: false, reason: 'NOTE_TASK_NOT_FOUND' }, true],
+    [showOf('in-progress'), false], [showOf('pending'), false], [{ ok: false, reason: 'IPC_TIMEOUT' }, false]]) {
+    const s = setup({ lattice: { show } })
+    const { wait } = await start(s.host)
+    s.finish(); await tick(); await tick()
+    const r = s.host.records.get(wait.id)
+    assert.equal(r.status, 'closed', JSON.stringify(show)); assert.equal(s.sent.length, quiet ? 0 : 1, JSON.stringify(show))
+  }
+  const s = setup({ add: { ok: false, reason: 'T', outcome: 'unknown' }, lattice: { show: showOf('done') } })
+  await assert.rejects(start(s.host), { code: 'PROCESS_WAIT_CONNECT_UNKNOWN' }); await tick()
+  assert.equal(s.sent.length, 1)
+})
+
+test('NOTE_TASK_NOT_FOUND settles without touching the missing task; a notice retry does not show again', async () => {
+  let s = setup({ lattice: { show: { ok: false, reason: 'NOTE_TASK_NOT_FOUND' } } })
+  const { wait } = await start(s.host)
+  s.finish(); await tick(); await tick()
+  assert.deepEqual(s.calls, ['add']); assert.equal(s.host.records.get(wait.id).lastLatticeOutcome, 'NOTE_TASK_NOT_FOUND')
+  let shows = 0
+  let resolves = 0
+  s = setup({ run: async (from, project, args) => args[1] === 'show' ? (shows++, showOf('pending')) : args[3] === 'resolve' && !resolves++ ? { ok: false, reason: 'IPC_TIMEOUT' } : ok })
+  const second = await start(s.host)
+  s.finish(); await tick(); await tick(); await s.host.tick()
+  assert.equal(s.host.records.get(second.wait.id).status, 'closed'); assert.equal(shows, 1); assert.equal(s.sent.length, 1)
+})
+
+// The real CLI decides what resolve/remove answer on an ended task; the wrapper maps it to the runLattice shape.
+const latticeBin = '/app/src/lattice/node_modules/@quolu/lattice/bin/lattice.mjs'
+test('real Lattice: resolve on a done or retired task exits 0, so the wait closes without a notice', { skip: !existsSync(latticeBin) }, async () => {
+  const root = mkdtempSync(join(tmpdir(), 'pw-lattice-'))
+  const cli = (args, input) => {
+    if (input) { writeFileSync(join(root, 'in.json'), JSON.stringify(input)); args = [...args, '--input', join(root, 'in.json')] }
+    try { return { code: 0, json: JSON.parse(execFileSync('node', [latticeBin, ...args, '--json'], { env: { PATH: process.env.PATH, HOME: root, LATTICE_CHARTS_ROOT: join(root, 'charts'), LATTICE_PROJECT_ID: 'pwp', LATTICE_SEAT_ID: 'bot-a', LATTICE_DASHBOARD_AUTOSTART: '0' }, encoding: 'utf8', stdio: 'pipe' })) } }
+    catch (error) { return { code: error.status, json: JSON.parse(error.stdout || JSON.stringify({ code: String(error.stderr) })) } }
+  }
+  const task = (task_id) => ({ task_id, title: task_id, kind: 'task', lane: 'bot-a', phase_id: 'ph', design_memo: 'memo', purpose: `prove the settle of ended task ${task_id}`, done_condition: 'd' })
+  const created = cli(['plan', 'create'], { plan_key: 'p', phases: [{ phase_id: 'ph', title: 'ph' }], tasks: [task('d'), task('r')], hard_dependencies: [], joins: [], phase_accept_dependencies: [] })
+  assert.equal(created.code, 0, JSON.stringify(created.json))
+  const run = async (from, project, args) => { const { code, json } = cli(args); return { ok: code === 0, reason: json.code, value: { result: json } } }
+  for (const task of ['d', 'r']) {
+    const s = setup({ run: async (from, project, args) => run(from, project, args) })
+    assert.equal(cli(['todo', 'start', '--plan', 'p', '--task', task]).code, 0)
+    const { wait } = await s.host.startWait({ ownerId: 'bot-a', name: 'ci', command: 'true', checkAfterMinutes: 5, connect: { ...connect, plan: 'p', task } })
+    assert.equal(cli(task === 'd' ? ['todo', 'done', '--plan', 'p', '--task', task, '--message', 'x'] : ['todo', 'retire', '--plan', 'p', '--task', task, '--reason', 'x']).code, 0)
+    s.finish(); await tick(); await tick(); await tick()
+    assert.equal(s.host.records.get(wait.id).status, 'closed', task); assert.equal(s.host.records.get(wait.id).lastLatticeOutcome, 'ok'); assert.equal(s.sent.length, 0)
+  }
 })
