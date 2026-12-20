@@ -1149,4 +1149,39 @@
   <data name="AccessLogin_NoApplication" xml:space="preserve"><value>このサーバーはCloudflare Accessのログインを求めていません。</value></data>
   <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Accessのログインには https:// のサーバーアドレスが必要です。</value></data>
   <data name="AccessLogin_Failed" xml:space="preserve"><value>ログインが完了しませんでした。もう一度お試しください。</value></data>
+  <data name="SettingsMcp_Intro" xml:space="preserve"><value>有効なMCPの一覧です。商用標準は読むだけで、個人用は追加と削除ができます。変更は待機中の席と新しく起動する席へ自動で反映されます。ホスト側の実行ファイルの配置はここでは扱いません。</value></data>
+  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web の席はクラウドの @Bellteam Mcp を使うため、ここの個人用MCPは届きません。</value></data>
+  <data name="SettingsMcp_Loading" xml:space="preserve"><value>MCPの一覧を読み込んでいます…</value></data>
+  <data name="SettingsMcp_Denied" xml:space="preserve"><value>MCPの一覧を見られるのはオーナーだけです。</value></data>
+  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>このサーバーはMCPの一覧にまだ対応していません。</value></data>
+  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>MCPの一覧を読めませんでした: {0}</value></data>
+  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>商用標準（変更不可）</value></data>
+  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>個人用</value></data>
+  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>個人用のMCPはまだありません。</value></data>
+  <data name="SettingsMcp_Add" xml:space="preserve"><value>個人用MCPを追加</value></data>
+  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>閉じる</value></data>
+  <data name="SettingsMcp_Submit" xml:space="preserve"><value>追加</value></data>
+  <data name="SettingsMcp_Delete" xml:space="preserve"><value>削除</value></data>
+  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>削除を確定</value></data>
+  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID（英小文字・数字・_ -）</value></data>
+  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>名前</value></data>
+  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>コマンド</value></data>
+  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>引数（1行に1つ）</value></data>
+  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>環境変数（KEY=VALUE を1行ずつ）</value></data>
+  <data name="SettingsMcp_FieldUrl" xml:space="preserve"><value>URL（https://）</value></data>
+  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>ヘッダー（Name: value を1行ずつ）</value></data>
+  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>ホスト配置</value></data>
+  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>CLI直接登録</value></data>
+  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>外部連携の設定で管理</value></data>
+  <data name="SettingsMcp_Resync" xml:space="preserve"><value>再同期</value></data>
+  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>設定の反映に失敗しました: {0}</value></data>
+  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>設定の反映に失敗しました。</value></data>
+  <data name="SettingsMcp_Working" xml:space="preserve"><value>反映しています…</value></data>
+  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>「{0}」は形式が違います。</value></data>
+  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>このIDは商用標準で使われています。</value></data>
+  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>このIDはすでに使われています。</value></data>
+  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>このMCPは変更できません。</value></data>
+  <data name="SettingsMcp_Gone" xml:space="preserve"><value>このMCPは見つかりません（すでに削除されています）。</value></data>
+  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>入力を受け付けられませんでした: {0}</value></data>
+  <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCPの一覧と個人用の追加</value></data>
 </root>

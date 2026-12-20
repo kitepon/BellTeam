@@ -728,6 +728,7 @@ internal static class CoreStrings
     public static string SettingsStatus_Title_15 => Get("SettingsStatus_Title_15");
     public static string SettingsStatus_Title_16 => Get("SettingsStatus_Title_16");
     public static string SettingsStatus_Title_17 => Get("SettingsStatus_Title_17");
+    public static string SettingsStatus_Detail_Mcp => Get("SettingsStatus_Detail_Mcp");
     public static string SettingsStatus_Detail_RatchetRules => Get("SettingsStatus_Detail_RatchetRules");
     public static string SettingsStatus_Detail_Integrations => Get("SettingsStatus_Detail_Integrations");
     public static string SettingsStatus_Detail_Advanced => Get("SettingsStatus_Detail_Advanced");

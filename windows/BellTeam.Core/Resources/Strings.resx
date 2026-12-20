@@ -1141,4 +1141,5 @@ AIの種類: {7}
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>サードパーティ製モデル</value></data>
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>役職</value><comment> | sites: job-titles (c08) | ja chars: 2</comment></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>役職ごとの決まりと、変更の申請</value><comment> | sites: job-titles (c08) | ja chars: 15</comment></data>
+  <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCPの一覧と個人用の追加</value></data>
 </root>
