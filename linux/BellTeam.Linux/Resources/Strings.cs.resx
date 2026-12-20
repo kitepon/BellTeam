@@ -1119,7 +1119,7 @@ Chci to nastavit</value></data>
   <data name="Confirm_Restart" xml:space="preserve"><value>Dalším stisknutím zastavíte probíhající práci a restartujete</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Konverzace ani nastavení na tomto serveru se nesmažou. Pro další použití se musíte přihlásit.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Smazat „{0}“?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam používáte s vlastním serverem Docker a vlastní AI (účty Claude Code, Codex, Antigravity, Cursor, Grok apod.). Server i AI jsou zpoplatněny podle příslušných smluv.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Zadejte URL BellTeam v síti LAN. Externí připojení používá HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Akce se nezdařila. Zkontrolujte připojení, chvíli počkejte a zkuste to znovu.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Seznam blokací</value></data>

@@ -1119,7 +1119,7 @@ Quiero configurar esto</value></data>
   <data name="Confirm_Restart" xml:space="preserve"><value>Pulsa de nuevo para detener las tareas en curso y reiniciar</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Las conversaciones y los ajustes de este servidor no se borrarán. Para volver a usarlo, tendrás que iniciar sesión.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>¿Eliminar «{0}»?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam es una app que se usa con tu propio servidor Docker y tus propias cuentas de IA (como Claude Code, Codex, Antigravity, Cursor, Grok). El servidor y la IA se cobran según sus respectivos contratos.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Introduce la URL de BellTeam en la LAN. Las conexiones externas usan HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Algo ha fallado. Comprueba la conexión, espera un poco y vuelve a intentarlo.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Bloqueos</value></data>
