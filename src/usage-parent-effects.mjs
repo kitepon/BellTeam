@@ -14,6 +14,19 @@ const complete = async attempt => {
 }
 const unavailable = () => { throw usageError('USAGE_EFFECT_UNAVAILABLE') }
 
+// Auth effects run for the auth.* roots and for the unified onboarding roots (HarnessAuth is the one driver; Onboarding only calls it).
+const ONBOARDING_AUTH_ROOTS = ['onboarding.select', 'onboarding.status', 'onboarding.input', 'onboarding.start', 'onboarding.install']
+const authRoot = method => method.startsWith('auth.') || ONBOARDING_AUTH_ROOTS.includes(method)
+const INPUT_KEYS = ['Enter', 'Up', 'Down', 'Left', 'Right', 'Escape', 'Tab', 'Backspace', 'Ctrl+C', 'Space']
+// Live-PTY input: session_id plus exactly one of {text, submit?} or {key}; the fields are not valid for any other action.
+function liveInputValid(params) {
+  const typed = ['text', 'submit', 'key'].filter(key => Object.hasOwn(params, key))
+  if (params.action !== 'input') return !typed.length
+  if (typeof params.session_id !== 'string' || !params.session_id) return false
+  if (Object.hasOwn(params, 'key')) return typed.length === 1 && INPUT_KEYS.includes(params.key)
+  return Object.hasOwn(params, 'text') && typeof params.text === 'string' && (!Object.hasOwn(params, 'submit') || typeof params.submit === 'boolean')
+}
+
 const antigravityReloginPlatform = ['linux', 'darwin'].includes(process.platform)
 function supportsAntigravityRelogin(connection) {
   const server = connection?.getServerVersion?.()
@@ -82,11 +95,17 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         services.notify?.({ type: 'settings', featureId: 'memoryBudget' })
         break
       case 'auth.prepareAccount': {
-        if (params.harness !== 'claude' || !['1st', '2nd'].includes(params.slot) || !context.method.startsWith('auth.')) throw usageError('USAGE_EFFECT_INVALID')
+        if (params.harness !== 'claude' || !['1st', '2nd'].includes(params.slot) || !authRoot(context.method)) throw usageError('USAGE_EFFECT_INVALID')
         if (!services.accounts?.prepare) throw usageError('HARNESS_AUTH_ACCOUNTS_UNAVAILABLE')
         const prepared = await complete(services.accounts.prepare(params.harness, params.slot))
         // tokenFile only for a child that asked; an older child's result check accepts configurationRoot alone.
         result = { configurationRoot: prepared?.configurationRoot, ...(params.tokenFile === true && prepared?.tokenFile !== undefined ? { tokenFile: prepared.tokenFile } : {}) }
+        break
+      }
+      case 'auth.removeAccountLogin': {
+        if (params.harness !== 'claude' || !['1st', '2nd'].includes(params.slot) || !context.method.startsWith('auth.')) throw usageError('USAGE_EFFECT_INVALID')
+        if (!services.accounts?.removeLogin) throw usageError('HARNESS_AUTH_ACCOUNTS_UNAVAILABLE')
+        result = await complete(services.accounts.removeLogin(params.harness, params.slot))
         break
       }
       case 'auth.geminiWebReady': {
@@ -103,7 +122,7 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         break
       }
       case 'auth.listAccounts': {
-        if (context.kind !== 'root' || !['auth.start', 'auth.status', 'auth.input'].includes(context.method)) throw usageError('USAGE_EFFECT_INVALID')
+        if (context.kind !== 'root' || !['auth.start', 'auth.status', 'auth.input', ...ONBOARDING_AUTH_ROOTS].includes(context.method)) throw usageError('USAGE_EFFECT_INVALID')
         if (!services.accounts?.list) { result = { harnesses: [] }; break }
         let accounts
         try { accounts = await complete(services.accounts.list()) }
@@ -117,10 +136,10 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         break
       }
       case 'auth.call': {
-        const keys = ['harness', 'action', 'session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId']
-        const harness = params.harness === 'antigravity-cli' && context.method.startsWith('auth.') ? 'antigravity'
+        const keys = ['harness', 'action', 'session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId', 'text', 'submit', 'key']
+        const harness = params.harness === 'antigravity-cli' && authRoot(context.method) ? 'antigravity'
           : Object.keys(HARNESS).find(key => HARNESS[key] === params.harness)
-        if (!harness || Object.keys(params).some(key => !keys.includes(key))) throw usageError('USAGE_EFFECT_INVALID')
+        if (!harness || Object.keys(params).some(key => !keys.includes(key)) || !liveInputValid(params)) throw usageError('USAGE_EFFECT_INVALID')
         const { terminalId, ...auth } = params
         // Remote terminal (2026-12-08 ruling): the target is resolved here, from terminals, on EVERY call; usage never holds SSH data.
         let remote = null

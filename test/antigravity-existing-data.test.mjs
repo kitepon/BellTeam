@@ -229,12 +229,12 @@ for (const started of [false, true]) test(`Antigravityが残る保存領域で�
 
 test('古いusageの部品が送る形を、新しい本体が受け入れて答える', async () => {
   const context = { generation: 'g', rootId: '1', kind: 'root', method: 'onboarding.status', mode: null, actor: { kind: 'system', botId: null }, continuation: false }
-  // Antigravity is not an onboarding sign-in choice: the parent runs no Aiterm call for it there.
+  // Antigravity is an onboarding sign-in choice (live-PTY auth unification): the parent now answers it from onboarding roots with one Aiterm call.
   const params = { harness: 'antigravity-cli', action: 'status' }
   const aiterm = [], services = bodyServices('/unused', aiterm)
   const effects = createUsageParentEffects({ getServices: () => services, getFeatures: () => null, seatRuntime: null })
-  await assert.rejects(effects('auth.call', params, context), { code: 'USAGE_EFFECT_INVALID' })
-  assert.deepEqual(aiterm, [])
+  await effects('auth.call', params, context)
+  assert.equal(aiterm.length, 1)
   assert.equal(usageEffectValid('auth.call', { harness: 'gemini-cli', action: 'status' }, context), false)
   // A stored setup record that names Antigravity and lists five AIs is still read.
   const old = { phase: 'authenticate', harness: 'antigravity', harnesses: ['claude', 'codex', 'grok', 'cursor', 'antigravity'].map(id => ({ id, name: id })), guideBotId: 'bot-guide', complete: false, auth: null }

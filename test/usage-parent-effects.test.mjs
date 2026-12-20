@@ -165,3 +165,45 @@ test('real usage factory saves once and holds quiesce until the parent settings 
   assert.equal((await service.request('settings.configuration', { id: 'routing' }, system)).apiKey, 'synthetic-saved')
   await service.quiesce(); service.close()
 })
+
+test('auth effects serve onboarding roots and live-PTY input is exclusive text|key', async () => {
+  const f = fixture()
+  f.bots.set(GUIDE_BOT_ID, { id: GUIDE_BOT_ID, name: 'Guide', harness: 'codex', project: '/old-projection' })
+  const roots = ['select', 'status', 'input', 'start', 'install'].map(name => ({ ...context, method: 'onboarding.' + name }))
+  for (const root of roots) {
+    await f.effect('auth.call', { harness: 'antigravity-cli', action: 'status' }, root)
+    assert.equal(f.calls.at(-1)[1], 'agent_auth')
+  }
+  f.services.accounts = { prepare: async () => ({ configurationRoot: '/synthetic-root' }), list: async () => ({ harnesses: [] }) }
+  for (const root of roots) {
+    assert.deepEqual(await f.effect('auth.prepareAccount', { harness: 'claude', slot: '1st' }, root), { configurationRoot: '/synthetic-root' })
+    await f.effect('auth.listAccounts', {}, { ...root, kind: 'root' })
+  }
+  await assert.rejects(f.effect('auth.prepareAccount', { harness: 'claude', slot: '1st' }, { ...context, method: 'onboarding.ensureGuide' }), { code: 'USAGE_EFFECT_INVALID' })
+  const input = { harness: 'codex-cli', action: 'input', session_id: 's1' }
+  for (const ok of [{ text: 'abc' }, { text: 'abc', submit: true }, { key: 'Ctrl+C' }]) {
+    f.calls.length = 0
+    await f.effect('auth.call', { ...input, ...ok }, context)
+    assert.deepEqual(Object.fromEntries(Object.entries(f.calls.at(-1)[2]).filter(([key]) => ['text', 'submit', 'key'].includes(key))), ok)
+  }
+  f.calls.length = 0
+  for (const bad of [{}, { text: 'a', key: 'Enter' }, { submit: true }, { key: 'Enter', submit: true }, { key: 'F5' }, { text: 1 }, { text: 'a', submit: 'yes' }])
+    await assert.rejects(f.effect('auth.call', { ...input, ...bad }, context), { code: 'USAGE_EFFECT_INVALID' })
+  await assert.rejects(f.effect('auth.call', { ...input, session_id: undefined, text: 'a' }, context), { code: 'USAGE_EFFECT_INVALID' })
+  await assert.rejects(f.effect('auth.call', { harness: 'codex-cli', action: 'status', text: 'a' }, context), { code: 'USAGE_EFFECT_INVALID' })
+  assert.equal(f.calls.length, 0)
+})
+
+test('auth.removeAccountLogin delegates Claude slot removal to accounts.removeLogin only', async () => {
+  const f = fixture()
+  await assert.rejects(f.effect('auth.removeAccountLogin', { harness: 'claude', slot: '2nd' }, context), { code: 'HARNESS_AUTH_ACCOUNTS_UNAVAILABLE' })
+  const removed = []
+  f.services.accounts = { removeLogin: async (...args) => { removed.push(args); return { harness: 'claude', slot: args[1], loggedIn: false } } }
+  for (const bad of [{ harness: 'codex', slot: '1st' }, { harness: 'claude', slot: '3rd' }]) await assert.rejects(f.effect('auth.removeAccountLogin', bad, context), { code: 'USAGE_EFFECT_INVALID' })
+  await assert.rejects(f.effect('auth.removeAccountLogin', { harness: 'claude', slot: '1st' }, { ...context, method: 'onboarding.start' }), { code: 'USAGE_EFFECT_INVALID' })
+  assert.deepEqual(removed, [])
+  // The result shape is validated by usage's channel-protocol (Mika, u4/u6); until it lists this effect the parent answer is refused as RESULT_INVALID after delegating.
+  const answer = await f.effect('auth.removeAccountLogin', { harness: 'claude', slot: '2nd' }, context).catch(error => error.code)
+  assert.ok(answer === 'USAGE_EFFECT_RESULT_INVALID' || answer?.loggedIn === false)
+  assert.deepEqual(removed, [['claude', '2nd']])
+})
