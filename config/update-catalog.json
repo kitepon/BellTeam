@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-20T03:21:16Z",
-  "expiresAt": "2026-12-27T03:21:16Z",
+  "publishedAt": "2026-12-20T04:36:17Z",
+  "expiresAt": "2026-12-27T04:36:17Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "219b30f843dceb6a6c8d3584f467617b13437148",
-      "versionId": "sha256:ee7068f4f4138379427b2ddb9451d0aeb8786ea09d635318927b717a03873d3d",
+      "sourceCommit": "565ae2677591ca3100608bf4b49f942ca4e7568e",
+      "versionId": "sha256:fe12af03747170d6de018b858a0bbc6a28738fcc99b04b8f8b14fb858e2da496",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ee7068f4f4138379427b2ddb9451d0aeb8786ea09d635318927b717a03873d3d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fe12af03747170d6de018b858a0bbc6a28738fcc99b04b8f8b14fb858e2da496"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Approval Boxの依頼が、Latticeの順番待ちが長引いても捨てられず、誤った障害の記録も残らないようにしました。"
+        "Gemini Webの同意カードを、1ターンに10枚までしか自動で許可しない上限をなくしました。同じカードを押す回数の上限は、そのまま残ります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "219b30f843dceb6a6c8d3584f467617b13437148",
-      "versionId": "sha256:ee7068f4f4138379427b2ddb9451d0aeb8786ea09d635318927b717a03873d3d",
+      "sourceCommit": "565ae2677591ca3100608bf4b49f942ca4e7568e",
+      "versionId": "sha256:fe12af03747170d6de018b858a0bbc6a28738fcc99b04b8f8b14fb858e2da496",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ee7068f4f4138379427b2ddb9451d0aeb8786ea09d635318927b717a03873d3d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fe12af03747170d6de018b858a0bbc6a28738fcc99b04b8f8b14fb858e2da496"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Approval Boxの依頼が、Latticeの順番待ちが長引いても捨てられず、誤った障害の記録も残らないようにしました。"
+        "Gemini Webの同意カードを、1ターンに10枚までしか自動で許可しない上限をなくしました。同じカードを押す回数の上限は、そのまま残ります。"
       ]
     },
     {
