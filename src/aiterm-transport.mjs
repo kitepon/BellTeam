@@ -368,6 +368,8 @@ export class AitermTransport {
     this.now = now
     this.retainedImages = new Map()
     this.activity = new SeatActivity()
+    // current-work.md "Last turn end": botId -> epoch ms of the last transition out of working; a restart empties it (null = unknown).
+    this.lastEndedAt = new Map()
     // Harness of the seat this transport launched per Bot, for the current-work read (current-work.md A-1).
     this.seatHarnesses = new Map()
     this.activity.groupReleased = groupId => this.backgroundSummary?.forgetRequest?.(groupId)
@@ -393,7 +395,7 @@ export class AitermTransport {
       emitChange: () => this.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] }),
       imageFiles: (images, files) => this.imageFiles(images, files), removeImages: files => this.removeTemporaryImages(files),
       jobsOf: botId => [...this.activity.jobs].filter(job => job.bot.id === botId),
-      onWork: id => this.activity.emit({ bot: { id } }) })
+      onWork: id => { this.activity.emit({ bot: { id } }); this.#stampEnded(id) } })
     // t29 (remote-seat.md "Resume after the route came back"): SM10 last seat-MCP request (ms) and refusals per (session, route).
     this.seatMcpSeen = seatMcpSeen; this.routeResumes = new Map(); this.routeWakes = new Map(); this.routeReported = new Set()
     this.accountMoves = new Map()
@@ -428,7 +430,7 @@ export class AitermTransport {
     }) ?? null
     this.unconfirmedJobs = new Map() // job -> {botId, session, seq, retire}: accepted deliveries whose completion is unknown
     this.seatViewShadow = new SeatViewShadow()
-    this.workState = new CurrentWork({ now, activityPath, reportActivity: () => this.reportError({ code: 'RESTART_ACTIVITY_UNAVAILABLE', module: 'execution' }), notify: id => this.activity.emit({ bot: { id } }), observed: () => this.retireSettledUnconfirmed() })
+    this.workState = new CurrentWork({ now, activityPath, reportActivity: () => this.reportError({ code: 'RESTART_ACTIVITY_UNAVAILABLE', module: 'execution' }), notify: id => this.activity.emit({ bot: { id } }), ended: id => this.#stampEnded(id), observed: () => this.retireSettledUnconfirmed() })
     this.restarts = new Map()
     // Bots whose record this transport closed without hibernating; wakeNow need not observe them (see changeSession).
     this.plainClosed = new Set()
@@ -1252,7 +1254,7 @@ export class AitermTransport {
           if (job.receipt && job.conversationDelivery && job.nativeCompletion && !job.nativeTerminal)
             this.conversationAdmission?.confirmNativeClosure?.(job.conversationDelivery, job.receipt, closure)
           job.nativeClosure = structuredClone(closure.structuredContent)
-          const release = () => { this.activity.release(job); job.native?.release() }
+          const release = () => { this.activity.release(job); job.native?.release(); this.#jobEnded(job) }
           job.completion.then(release, release)
         }
         job.markStopped()
@@ -1383,7 +1385,7 @@ export class AitermTransport {
   async stop(bot, version = this.captureStopVersion(bot), { membersLease, expected = this.membersAdmission.capture(), allSessions = false } = {}) {
     // harness-accounts.md "Member DELETE": deletion does not wait for the running turn; it closes like an explicit restart.
     // gw05: no Aiterm session to close; the driver stops a running turn.
-    if (this.geminiWebSeats.owns(bot)) { await this.geminiWebSeats.stop(bot); this.geminiWebSeats.forget(bot.id); return { session_id: null, closed: false } }
+    if (this.geminiWebSeats.owns(bot)) { await this.geminiWebSeats.stop(bot); this.geminiWebSeats.forget(bot.id); if (allSessions) this.lastEndedAt.delete(bot.id); return { session_id: null, closed: false } }
     const retiring = allSessions ? this.retireSeatWork(bot) : null
     if (retiring) version = retiring.version
     // harness-accounts.md: a stop ends the member's interrupted turn, so no continuation is sent for it later.
@@ -1395,7 +1397,7 @@ export class AitermTransport {
       const result = await this.changeSession(bot, 'pty_close', { session_id: current })
       retiring?.closed(result, current)
       await this.removeRetainedImages(bot.id)
-      if (allSessions) await this.closeMemberSessions(bot, current)
+      if (allSessions) { await this.closeMemberSessions(bot, current); this.lastEndedAt.delete(bot.id) }
       return result
     }, { membersLease, expected })
   }
@@ -1930,7 +1932,7 @@ export class AitermTransport {
               // control-details.md "受付後の追跡失敗の自己退役": the next valid read showing no turn on this session retires it.
               this.unconfirmedJobs.set(job, { botId: bot.id, session: delivery.session, seq: this.workState.seq, retire: async () => {
                 if (job.conversationDelivery) this.conversationAdmission?.confirmNativeSettled?.(job.conversationDelivery, delivery.receipt)
-                this.activity.release(job); job.native.release()
+                this.activity.release(job); job.native.release(); this.#jobEnded(job)
                 if (!this.retainUntrackedImages(job, delivery, followed, parent)) await this.removeTemporaryImages(delivery?.imageFiles)
               } })
             }
@@ -2062,7 +2064,7 @@ export class AitermTransport {
         if ((!job.nativeUnconfirmed || job.nativeClosure) && !this.retainUntrackedImages(job, delivery, followed, parent))
           await this.removeTemporaryImages(delivery?.imageFiles)
       } finally {
-        if (!job.nativeUnconfirmed || job.nativeClosure) { this.activity.release(job); job.native.release() }
+        if (!job.nativeUnconfirmed || job.nativeClosure) { this.activity.release(job); job.native.release(); this.#jobEnded(job, acknowledged) }
       }
     }
     const finishActivity = () => this.workState.finishedActivity(bot.id, job.restartActivity)
@@ -2267,6 +2269,10 @@ export class AitermTransport {
   currentWorkBinding() { return null }
 
   currentTurn(botId, options) { return this.workState.turn(botId, options) }
+  // The lattice nudge's post-turn cooldown reads it. Never stamped by a fork or by a job that sent nothing.
+  lastTurnEndedAt(botId) { return this.lastEndedAt.get(botId) ?? null }
+  #stampEnded(botId) { if (this.runningState(botId) !== 'working') this.lastEndedAt.set(botId, Date.parse(this.now())) }
+  #jobEnded(job, acknowledged = false) { if (acknowledged || job.receipt || job.inputMayHaveStarted === true) this.#stampEnded(job.bot.id) }
   // a41: why an idle seat still works on its own ({kind, detail, since}) or null; the facade composes it into working.
   ownWork(botId) { return this.workState.own(botId) }
 
@@ -2542,7 +2548,7 @@ export class AitermTransport {
         // A failed waiter does not prove native completion; the existing seat observer ends this watch.
         if (!turnCompleted && !watch.stop.signal.aborted) await watch.ended
         watch.shown.endedAt = Date.parse(this.now())
-        this.activity.endWatch(watch)
+        this.activity.endWatch(watch); this.#stampEnded(bot.id)
       }
     })()
     this.activity.beginWatch(watch)

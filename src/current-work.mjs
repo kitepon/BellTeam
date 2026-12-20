@@ -71,8 +71,8 @@ export function ownWork(value, digest) {
 
 // UI state stays observation-based; restart references also use actual accepted native input.
 export class CurrentWork {
-  constructor({ now = () => new Date().toISOString(), monotonic = () => performance.now(), notify = () => {}, observed = () => {}, activityPath = null, reportActivity = () => {} } = {}) {
-    this.now = now; this.monotonic = monotonic; this.notify = notify; this.observed = () => { try { observed() } catch {} }
+  constructor({ now = () => new Date().toISOString(), monotonic = () => performance.now(), notify = () => {}, ended = () => {}, observed = () => {}, activityPath = null, reportActivity = () => {} } = {}) {
+    this.now = now; this.monotonic = monotonic; this.notify = notify; this.ended = botId => { try { ended(botId) } catch {} }; this.observed = () => { try { observed() } catch {} }
     this.activityPath = activityPath; this.reportActivity = () => { try { Promise.resolve(reportActivity()).catch(() => {}) } catch {} }; this.restartActivity = new Map(); this.activityQueue = Promise.resolve(); this.activityPending = 0
     this.records = new Map(); this.pending = new Map(); this.reads = new Map(); this.seq = 0; this.closed = false; this.timer = null
   }
@@ -146,10 +146,12 @@ export class CurrentWork {
     if (barrier) record.barrier = ++this.seq
     if (!keepLive) record.live = null
     const changed = record.state !== 'unknown' || record.launchId !== null || record.summaryStatus !== 'missing'
+    const left = record.state === 'working' || Boolean(record.own)
     record.state = 'unknown'; record.launchId = null; record.turnId = null; record.startedAt = null; record.observedMono = null; record.absentMono = null; record.own = null; record.ownMono = null
     this.clearSummary(record)
     if (this.pending.has(record.botId)) this.finish(this.pending.get(record.botId), failure('UNAVAILABLE', 503))
     if (changed) this.changed(record)
+    if (left) this.ended(record.botId)
   }
   // True once a read newer than the last invalidation (stop, new session) was taken, even an unread one: the unknown is then "not read", not a leftover of the reset.
   readAfterReset(botId) { const record = this.records.get(botId); return Boolean(record) && record.lastRead > record.barrier }
@@ -254,6 +256,7 @@ export class CurrentWork {
       const state = running ? 'working' : 'idle'
       if (!running) record.settledSeq = read.seq
       const changed = record.state !== state || record.launchId !== next.launchId || record.turnId !== next.turnId
+      const left = !running && (record.state === 'working' || Boolean(record.own))
       if (changed) {
         const started = running && typeof turn.started_at === 'string' && Number.isFinite(Date.parse(turn.started_at))
         this.clearSummary(record); Object.assign(record, next, { state, startedAt: started ? new Date(turn.started_at).toISOString() : null })
@@ -270,6 +273,7 @@ export class CurrentWork {
         } else this.startedActivity(target.botId, kind, target.sessionId, { session_id: target.sessionId, launch_id: row.launch_id })
       } else if (active?.sessionId === target.sessionId) this.finishedActivity(target.botId, active)
       if (changed) this.changed(record)
+      if (left) this.ended(record.botId)
       this.expire(record)
       const pending = this.pending.get(target.botId)
       if (pending && read.seq > pending.seq) this.commit(pending, record)
@@ -304,6 +308,7 @@ export class CurrentWork {
       record.settledSeq = record.barrier
       if (this.pending.has(record.botId)) this.finish(this.pending.get(record.botId), failure('UNAVAILABLE', 503))
       this.changed(record)
+      this.ended(record.botId)
     }
     this.observed()
     this.schedule()

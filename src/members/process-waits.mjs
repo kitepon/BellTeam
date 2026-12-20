@@ -220,6 +220,13 @@ export class ProcessWaitHost {
     this.busy.add(record.id)
     try {
       record.settleAttempts += 1
+      // Once only: a task its owner already closed needs no notice (a failed show fails open and notifies).
+      if (!record.told && record.reason !== 'connect_unknown' && record.connect && this.registry.get(record.ownerId)) {
+        const { project, plan, task } = record.connect
+        const shown = await this.runLattice(record.ownerId, project, ['todo', 'show', '--plan', plan, '--task', task])
+        if (shown.reason === 'NOTE_TASK_NOT_FOUND') Object.assign(record, { told: true, latticeDone: true, lastLatticeOutcome: 'NOTE_TASK_NOT_FOUND' })
+        else if (['done', 'retired'].includes(shown.value?.result?.state?.status)) record.told = true
+      }
       if (!record.latticeDone) {
         const { project, plan, task } = record.connect
         const base = ['todo', 'connect', 'condition', record.settleAction, '--plan', plan, '--task', task, '--to', `schedule:${record.id}`]

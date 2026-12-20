@@ -250,6 +250,14 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
       return ['working', 'idle'].includes(state) ? state : 'unknown'
     }
     if (method === 'turns.read') return { turns: Object.fromEntries(await Promise.all(params.botIds.map(async id => [id, await turnOf(id)]))) }
+    // Nudge cooldown (NC-01): when each seat's last turn ended (epoch ms), null when the port is missing, throws or answers a non-finite or negative value.
+    if (method === 'turns.lastEndedAt') {
+      const endedAtOf = async id => {
+        const value = await Promise.resolve().then(() => transport?.lastTurnEndedAt?.(id)).catch(() => null)
+        return Number.isFinite(value) && value >= 0 ? value : null
+      }
+      return { endedAt: Object.fromEntries(await Promise.all(params.botIds.map(async id => [id, await endedAtOf(id)]))) }
+    }
     // Claude cap (README L15, Owner 2026-11-28): the Claude seats and how many work now, from BellTeam's own facts; the cap is LATTICE_CLAUDE_CAP (default 5).
     if (method === 'claude.load') {
       const roster = (await bots.listForClient()).filter(item => item.deleting !== true)

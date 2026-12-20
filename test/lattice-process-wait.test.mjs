@@ -38,7 +38,7 @@ test('a live pw wait is never a dead schedule, even disabled with no next run; a
 const row = (over = {}) => ({ id: 'pw-1', name: 'build', enabled: true, nextRunAt: 'x', source: 'process_wait', waitState: 'needs_decision', ownerId: 'bot-a', leaseCount: 2, startedAt: new Date(Date.now() - 90_000).toISOString(), connect: { project: 'p', plan: 'pl', task: 't1' }, ...over })
 const rig = (opts = {}) => {
   const sent = [], logs = [], clock = { t: 1_000_000 }
-  const effect = async (method, params) => method === 'turns.read' ? { turns: opts.turns ?? {} } : method === 'claude.load' ? {} : (sent.push(params), { delivery: 'queued' })
+  const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'turns.read' ? { turns: opts.turns ?? {} } : method === 'claude.load' ? {} : (sent.push(params), { delivery: 'queued' })
   const again = new Map(), laneOf = id => id === 'bot-a' ? 'bot-a' : id === 'owner' ? 'owner' : null
   return { sent, logs, clock, run: waits => nudgeSweep([], { waits, laneOf, log: line => logs.push(line), effect, again, clock: () => clock.t, fresh: async entries => entries }) }
 }

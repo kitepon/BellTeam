@@ -225,6 +225,35 @@ flowchart LR
 
 Data flow: the three inputs are read in place (no copy, no new state). `currentWork` keeps `observedAt` of the last native observation, or the time of the judgment when the seat works only because BellTeam runs the turn and the native read has none. The DTO shape is unchanged (six keys + optional reason), so the integration contract needs no change. The body facade (execution-facade.mjs) now delegates `transport.runningState` to the engine's `transport.runningState` (the old formula stays only as the fallback for an older engine that does not supply the method), and `currentWork` keeps adding the reason: the native turn first, else the own work, else a followed turn; no change of result.
 
+## Last turn end (lastTurnEndedAt, 2026-12-20, contract: nudge-cooldown-and-pw-settle-20261220 S1)
+
+The Lattice nudge skips an idle Bot for 60 s after its turn ended (post-turn cooldown). Execution only supplies the fact; the cooldown and its window belong to `lattice`.
+
+```mermaid
+flowchart LR
+  Job["main delivery job released<br/>(sent, receipt, or inputMayHaveStarted)"] --> Stamp
+  Watch["SeatActivity.endWatch: followed / self-started turn"] --> Stamp
+  Native["CurrentWork: working or own work -> idle / unknown<br/>(endRead, completedTurn, unknown)"] --> Stamp
+  Gemini["GeminiWebSeats.turn finally: running.delete + onWork"] --> Stamp
+  Stamp["#stampEnded(botId): only when runningState is not working<br/>lastEndedAt.set(botId, now ms)"] --> Read["transport.lastTurnEndedAt(botId): ms | null"]
+  Read --> Facade["facade: try/catch -> null (older engine, mid-exchange)"] --> Lattice["lattice facade turns.lastEndedAt (S2)"]
+  Fork["forkInquiry"] -. "never stamps" .-> Stamp
+  Refused["job refused before any input"] -. "never stamps" .-> Stamp
+```
+
+| Event | Result |
+| --- | --- |
+| delivered main turn unwinds (job released) with ack, receipt or `inputMayHaveStarted` | stamp, if the seat no longer reads working |
+| job refused / unstarted (no input sent) | no stamp |
+| followed or self-started watch ends | stamp, if not working |
+| native read or Aiterm done moves working (or own work) to idle / unknown, stop included | stamp, if not working |
+| read-only fork | never stamped |
+| member deleted (stop with allSessions) | entry deleted |
+| engine handover | `metadata.lastTurnEndedAt` Map is carried; an older predecessor exports none and the successor starts empty |
+| process restart | empty = `null`; the cooldown fails open (prompts as before) |
+
+Port: `transport.lastTurnEndedAt(botId) -> number | null` (epoch ms). Failure: the facade returns `null` when the engine lacks the method, throws, or the controller is mid-exchange (`EXECUTION_NOT_ACCEPTING`). State owner: `AitermTransport.lastEndedAt` (in memory, no file). Self-exit: none needed, it is a recorded fact, not a guard.
+
 ## Summary workers and live refresh (2026-12-04, Owner Option B2)
 
 Inside the Owner's background-agent setting only (subscription CLI, no pay-as-you-go API). `src/background-summary-worker.mjs` owns the pool, `background-summary-runner.mjs` the CLI arguments and result reading, `team-background-summary.mjs` the queues and refresh.

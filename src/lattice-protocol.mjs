@@ -3,7 +3,7 @@ export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
 export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
 export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState'])
-export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved'])
+export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved'])
 // An Approval Box decision id (README L18-L19).
 export const LATTICE_DECISION_ID = /^K-[A-Z0-9]{4,16}$/u
 export const LATTICE_PROJECT_ID = /^[a-z0-9][a-z0-9-]{0,62}$/u
@@ -96,7 +96,7 @@ export function validateLatticeEffect(method, params) {
       || !params.tasks.every(task => latticeObject(task, ['projectId', 'plan', 'taskId']) && validId(task.projectId) && validRef(task.plan) && validRef(task.taskId))
     : method === 'processWaits.taskEnded' ? !latticeObject(params, ['ids']) || !Array.isArray(params.ids) || params.ids.length < 1 || params.ids.length > 200
       || new Set(params.ids).size !== params.ids.length || !params.ids.every(id => sendText(id, 128) && id.startsWith('pw-'))
-    : method === 'turns.read' ? !latticeObject(params, ['botIds']) || !Array.isArray(params.botIds) || params.botIds.length < 1 || params.botIds.length > 200
+    : method === 'turns.read' || method === 'turns.lastEndedAt' ? !latticeObject(params, ['botIds']) || !Array.isArray(params.botIds) || params.botIds.length < 1 || params.botIds.length > 200
       || new Set(params.botIds).size !== params.botIds.length || !params.botIds.every(id => sendText(id, 128))
     : !latticeObject(params, ['from', 'target', 'message']) || !sendText(params.from, 128) || !sendText(params.target, 128) || !sendText(params.message, 4000))
     throw latticeError('LATTICE_INVALID')
@@ -111,6 +111,9 @@ export function validateLatticeEffectResult(method, value) {
     && strOrNull(value.deliveryId) && (value.code === undefined || sendText(value.code, 128)))
   else if (method === 'turns.read') need(latticeObject(value, ['turns']) && plain(value.turns)
     && Object.values(value.turns).every(state => ['working', 'idle', 'unknown'].includes(state)))
+  // Epoch ms a Bot's last turn ended in this body process; null = unknown (README L15 post-turn cooldown).
+  else if (method === 'turns.lastEndedAt') need(latticeObject(value, ['endedAt']) && plain(value.endedAt)
+    && Object.values(value.endedAt).every(at => at === null || (typeof at === 'number' && Number.isFinite(at) && at >= 0)))
   // The body's reminder switches (README L25): the global default and the explicit per-chart values; a chart with no value follows the default.
   else if (method === 'reminders.read') need(latticeObject(value, ['default', 'charts']) && typeof value.default === 'boolean' && plain(value.charts)
     && Object.values(value.charts).every(on => typeof on === 'boolean'))

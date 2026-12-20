@@ -434,6 +434,14 @@ test('turns.read: runningState counts a command wait; a missing method falls bac
   assert.deepEqual(await createLatticeEffects({ bots: {}, transport: { currentTurn: () => ({ state: 'working' }) } })('turns.read', { botIds: ['w'] }), { turns: { w: 'working' } })
 })
 
+test('turns.lastEndedAt: finite non-negative epoch ms pass; a throw, a rejection, NaN, negative, a string or no port read null', async () => {
+  const bad = { lastTurnEndedAt: id => { if (id === 'thr') throw new Error('down'); return Promise.resolve(id === 'ok' ? 42 : null) } }
+  assert.deepEqual(await createLatticeEffects({ bots: {}, transport: bad })('turns.lastEndedAt', { botIds: ['ok', 'thr', 'none'] }), { endedAt: { ok: 42, thr: null, none: null } })
+  assert.deepEqual(await createLatticeEffects({ bots: {}, transport: { lastTurnEndedAt: id => ({ ok: 1_700_000_000_000, zero: 0, nan: NaN, neg: -5, str: '7', inf: Infinity })[id] } })('turns.lastEndedAt', { botIds: ['ok', 'zero', 'nan', 'neg', 'str', 'inf', 'missing'] }),
+    { endedAt: { ok: 1_700_000_000_000, zero: 0, nan: null, neg: null, str: null, inf: null, missing: null } })
+  assert.deepEqual(await createLatticeEffects({ bots: {} })('turns.lastEndedAt', { botIds: ['a'] }), { endedAt: { a: null } })
+})
+
 test('claude.load: the Claude seats that work now and the cap (LATTICE_CLAUDE_CAP, default 5); deleting and other harnesses are left out', async () => {
   const bots = { listForClient: async () => [{ id: 'c1', harness: 'claude' }, { id: 'c2', harness: 'claude' }, { id: 'c3', harness: 'claude', deleting: true }, { id: 'k1', harness: 'codex' }, { id: 'g1', harness: 'gemini-web' }, { id: 'g2', harness: 'gemini-web', deleting: true }] }
   const transport = { runningState: id => id === 'c1' || id === 'k1' ? 'working' : 'idle' }

@@ -123,6 +123,8 @@ function taskMessage(entries, web, limit) {
 // `promptedAt`: when each Bot was last prompted (fairness among Claude seats under the cap; shortcut: per child generation, a restart forgets it).
 // `again`: per Bot {sig, count, at} of its last accepted prompt; unchanged cards are re-prompted after 1, 5, 15 min (Owner-approved 2026-11-28; shortcut: per child generation).
 export const AGAIN_MIN = [1, 5, 15]
+// A Bot whose turn ended less than this ago is not swept: its async chart write or projection may not have landed yet (Trony 2026-12-20, NC-01..NC-04). Self-exits by elapsed time.
+export const POST_TURN_COOLDOWN_MS = 60_000
 export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
@@ -179,6 +181,10 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
   if (!lanes.size) { await flush(); return out }
   // Only 'working' proves the Bot is running (script/CI waits included, bellteam-running); unknown or a failed read is prompted.
   const turns = await effect('turns.read', { botIds: [...lanes.keys()] }).then(value => value.turns, () => ({}))
+  // An old body lacks the effect: no endedAt, no cooldown (fail open). A clock stepped back (ended > now) never cools down.
+  const endedAtOf = ids => effect('turns.lastEndedAt', { botIds: ids }).then(value => value.endedAt ?? {}, () => ({}))
+  const cooling = ended => typeof ended === 'number' && ended <= clock() && clock() - ended < POST_TURN_COOLDOWN_MS
+  const endedAt = await endedAtOf([...lanes.keys()])
   // Claude cap (README L15, Owner 2026-11-28 rate-limit order): a Claude seat is started only while fewer than `cap` Claude seats work; a failed read means no cap.
   let readFailed = false
   const read = await effect('claude.load', {}).catch(() => { readFailed = true; return null })
@@ -192,6 +198,7 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
   let capped = 0
   for (const [bot, entries] of order) {
     if (turns[bot] === 'working') { skip(bot, 'working-batch'); continue }
+    if (cooling(endedAt[bot])) { skip(bot, 'post-turn-cooldown'); continue }
     const sig = entries.map(entry => entry.wait ? `pw:${entry.wait.id}/${entry.wait.leaseCount}` : entry.auditPhase
       ? `${entry.projectId}/${entry.auditPhase.plan}/${entry.auditPhase.phaseId}/${entry.auditPhase.status}/${entry.auditPhase.auditRequired ? 'ar' : 'a'}`
       : `${entry.projectId}/${entry.card.plan}/${entry.card.taskId}/${entry.card.state}/${entry.newsKey ?? ''}/${entry.reassign ? 'r' : ''}`).sort().join('\n'), last = again.get(bot)
@@ -200,6 +207,8 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
     // The sends run one by one (a wake can take long), so the batch read above can be stale: a Bot that started a turn since then reads again just before its own send (a481, Mint 2026-11-21).
     const now = await effect('turns.read', { botIds: [bot] }).then(value => value.turns[bot], () => turns[bot])
     if (now === 'working') { skip(bot, 'working-recheck'); continue }
+    // A turn can end during an earlier slow send of this tick: read its end time again right before the send.
+    if (cooling((await endedAtOf([bot]))[bot] ?? endedAt[bot])) { skip(bot, 'post-turn-cooldown'); continue }
     // The batch read above is up to a whole tick old (sends run one by one): a card done since then is dropped, or its text renewed, just before the send (Hammering 2026-11-30 15:1x, three prompts for a done task).
     const open = await fresh(entries)
     if (!open.length) { skip(bot, 'no-open'); continue }
