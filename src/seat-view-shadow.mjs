@@ -49,7 +49,7 @@ export function genericSeatData(data, sessions) {
     const before = old.get(row.session_id), codex = baseHarness(row.harness) === 'codex-cli'
     // A Codex turn keeps its own fields once the generic one carries wait_process; before that Aiterm's row is the only source.
     const turn = !codex ? row.turn : raw.get(row.session_id).turn?.wait_process ? raw.get(row.session_id).turn : before?.turn ?? row.turn
-    return { ...before, session_id: row.session_id, harness: row.harness, launch_id: row.launch_id, turn, own_work: row.own_work ?? before?.own_work }
+    return { ...before, session_id: row.session_id, harness: row.harness, launch_id: row.launch_id, current_command: row.current_command, turn, own_work: row.own_work ?? before?.own_work }
   })
   for (const [id, seat] of old) if (id && !raw.has(id)) seats.push(seat)
   const unread = new Set([...(Array.isArray(data?.unread) ? data.unread : []), ...generic.unread])

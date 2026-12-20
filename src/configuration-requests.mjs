@@ -55,6 +55,8 @@ export class ConfigurationRequests {
       const reason = String(refusal?.publicMessage ?? refusal?.message ?? '').split('\n').slice(1).join('\n').trim()
       if (reason) error.reason = reason
       if (refusal?.configureRefusal) error.refusal = refusal.configureRefusal
+      // The race between observe and configure: the seat went dormant in between (configuration-requests.md "Hibernated seat").
+      if (refusal?.aitermErrorCode === 'AGENT_RESUME_REQUIRED' || /^(?:aiterm: )?AGENT_RESUME_REQUIRED:/u.test(String(refusal?.message ?? ''))) error.aitermErrorCode = 'AGENT_RESUME_REQUIRED'
       throw error
     }
     if (refusal) throw refusal

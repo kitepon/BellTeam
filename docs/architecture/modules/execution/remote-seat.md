@@ -391,6 +391,8 @@ flowchart LR
 | Unread first read | `listed` stays `null` until a valid read covers this session. The roster can display the last result for the current session immediately and leaves a never-observed seat offline until a poll observes it. Fresh operational checks may read exactly the unobserved members. A failed poll leaves the previous presence result intact. |
 | Unchanged | `pty_list` text parsing for local members; the members `/api/bots` field `online = running.has(id)`; released clients read it unchanged. |
 
+Live-only (BugHub b5159a79): the relayed terminal row's `current_command` is forwarded (`viewRows`, `genericSeatData`). `CurrentWork.live` is `true` only for a valid read whose single row has a string `current_command` outside `dormantSeats`; `false` when the row is absent or dormant; `null` when unread, `unknown()`, invalidated or after a session change. `runningBots({liveOnly})` requires `live === true` for remote seats (refreshing `null` ones); an unread seat is never confirmed live, so `agent_configure` never reaches a hibernated remote seat. `resumeLostRoutes` skips dormant rows.
+
 Implementation: `AitermTransport.runningBots` (src/aiterm-transport.mjs), `CurrentWork.listed` / `endRead` (src/current-work.mjs). Test: `test/remote-seat-running.test.mjs`.
 
 ## Capture (C7)

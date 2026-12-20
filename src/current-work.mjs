@@ -8,6 +8,8 @@ import { baseHarness } from './agent-launch-error.mjs'
 
 // READ_MS: a read in flight younger than this holds the 15 s expiry; the read itself settles the row (current-work.md "read hold").
 const NATIVE_MS = 15_000, SUMMARY_MS = 600_000, READ_MS = 60_000
+// pty_list current_command of a listed seat that is not running (Aiterm agent lifecycle/resume states and "vanished"); one source for liveness (remote-seat.md "Seat liveness").
+export const dormantSeats = new Set(['stopping', 'hibernated', 'resuming', 'failed', 'unknown', 'vanished'])
 const HARNESSES = new Set(['codex-cli', 'claude-code', 'grok-cli', 'cursor-cli', 'antigravity-machine'])
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(value)
 const launch = value => typeof value === 'string' && /^[0-9a-f]{32}$/u.test(value)
@@ -125,7 +127,7 @@ export class CurrentWork {
     if (!this.records.has(botId)) this.records.set(botId, {
       botId, sessionId: null, launchId: null, turnId: null, startedAt: null, revision: randomUUID(), state: 'unknown',
       observedAt: null, observedMono: null, summary: null, summaryStatus: 'missing', summaryUpdatedAt: null,
-      summaryMono: null, lastRead: 0, barrier: 0, completed: null, settledSeq: 0, absentMono: null, listed: null, own: null, ownMono: null,
+      summaryMono: null, lastRead: 0, barrier: 0, completed: null, settledSeq: 0, absentMono: null, listed: null, live: null, own: null, ownMono: null,
     })
     return this.records.get(botId)
   }
@@ -139,8 +141,10 @@ export class CurrentWork {
   clearSummary(record) {
     record.summary = null; record.summaryStatus = 'missing'; record.summaryUpdatedAt = null; record.summaryMono = null
   }
-  unknown(record, barrier = true) {
+  // keepLive: endRead settles the row's liveness itself; every other reset (stale read, stop, session change) forgets it.
+  unknown(record, barrier = true, keepLive = false) {
     if (barrier) record.barrier = ++this.seq
+    if (!keepLive) record.live = null
     const changed = record.state !== 'unknown' || record.launchId !== null || record.summaryStatus !== 'missing'
     record.state = 'unknown'; record.launchId = null; record.turnId = null; record.startedAt = null; record.observedMono = null; record.absentMono = null; record.own = null; record.ownMono = null
     this.clearSummary(record)
@@ -152,7 +156,7 @@ export class CurrentWork {
   invalidate(botId) { this.finishedActivity(botId, this.restartActivity.get(botId)); this.unknown(this.record(botId)); this.schedule() }
   sync(botId, sessionId, available = true) {
     const record = this.record(botId)
-    if (record.sessionId !== sessionId) { this.unknown(record); record.sessionId = sessionId; record.absent = false; record.settledSeq = 0; record.listed = null }
+    if (record.sessionId !== sessionId) { this.unknown(record); record.sessionId = sessionId; record.absent = false; record.settledSeq = 0; record.listed = null; record.live = null }
     if (!available || this.closed) this.unknown(record)
     this.expire(record)
     return record
@@ -220,8 +224,12 @@ export class CurrentWork {
       if (!target.current() || target.sessionId !== record.sessionId) { this.unknown(record); continue }
       // remote-seat.md "Seat liveness": unread names only sessions Aiterm holds, so they count as present.
       if (valid) record.listed = unread.has(target.sessionId) || rows.some(row => row?.session_id === target.sessionId)
-      if (unread.has(target.sessionId)) continue
+      // remote-seat.md "Seat liveness": an unread seat is never confirmed live.
+      if (unread.has(target.sessionId)) { record.live = null; continue }
       const matches = rows.filter(row => row?.session_id === target.sessionId)
+      // live: the row says the seat is running (current_command not dormant); absent or dormant = not live; no readable command = not confirmed.
+      record.live = !valid ? null : matches.length === 0 ? false
+        : matches.length === 1 && typeof matches[0]?.current_command === 'string' ? !dormantSeats.has(matches[0].current_command) : null
       // A valid read without this seat proves no turn can run (after_turn reads it as idle; the DTO stays unknown).
       const absent = valid && matches.length === 0
       if (record.absent !== absent) { record.absent = absent; try { this.notify(record.botId) } catch {} }
@@ -236,13 +244,13 @@ export class CurrentWork {
       const kind = baseHarness(row?.harness)
       if (!valid || !HARNESSES.has(kind) || kind !== (target.harness ?? 'codex-cli')
         || !launch(row?.launch_id) || !running && !idle) {
-        this.unknown(record)
+        this.unknown(record, true, true)
         // A fresh valid read without the row: the DTO reads idle until it ages (snapshot); any later unknown() clears it.
         if (absent) { record.observedAt = this.now(); record.absentMono = this.monotonic() }
         continue
       }
       const next = { sessionId: target.sessionId, launchId: row.launch_id, turnId: running ? turn.turn_id : null }
-      if (running && record.completed === point(next)) { this.unknown(record); continue }
+      if (running && record.completed === point(next)) { this.unknown(record, true, true); continue }
       const state = running ? 'working' : 'idle'
       if (!running) record.settledSeq = read.seq
       const changed = record.state !== state || record.launchId !== next.launchId || record.turnId !== next.turnId
@@ -273,6 +281,11 @@ export class CurrentWork {
   listed(botId, sessionId) {
     const record = this.records.get(botId)
     return record?.sessionId === sessionId ? record.listed ?? null : null
+  }
+  // Whether the latest valid read showed the seat running, not hibernated/resuming/failed (null = not confirmed). runningBots({liveOnly}) for remote seats.
+  live(botId, sessionId) {
+    const record = this.records.get(botId)
+    return record?.sessionId === sessionId ? record.live ?? null : null
   }
   // control-details.md "受付後の追跡失敗の自己退役": a valid read begun after `seq` (or Aiterm's done) found no turn on this session.
   settledAfter(botId, sessionId, seq) {

@@ -122,3 +122,17 @@ test('固定されていないBotは、席のBotからの設定変更を従来�
   await admin.update('bot-a', { model: 'haiku' }, { actorKind: 'bot' })
   assert.deepEqual(saved, [{ model: 'haiku' }])
 })
+
+test('AGENT_RESUME_REQUIRED は休止席への適用を保留にし、失敗を起票せず fastMode も戻さない', async () => {
+  const { bots, saved } = registry({ id: 'bot-a', harness: 'claude', fastMode: false })
+  const logs = []
+  const refusal = Object.assign(new Error('AGENT_RESUME_REQUIRED'), { effect: 'not_started', aitermErrorCode: 'AGENT_RESUME_REQUIRED' })
+  const transport = { async isRunning() { return true }, async reconfigure() { return { botId: 'bot-a', mode: 'deferred', reason: refusal.message } } }
+  const admin = new BotAdministration({ bots, rooms: {}, transport, writeLog: line => logs.push(line) })
+  await admin.update('bot-a', { fastMode: true })
+  await tick(); await tick()
+  assert.equal(bots.get('bot-a').fastMode, true)
+  assert.deepEqual(saved, [{ fastMode: true }])
+  assert.equal(logs.some(line => line.includes('SERVER_MODEL_CONFIGURATION_FAILED')), false)
+  assert.equal(admin.applications.size, 0)
+})

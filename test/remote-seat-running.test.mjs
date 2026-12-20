@@ -15,7 +15,7 @@ async function fixture(t) {
     calls.push(options?.meta ? 'turns' : 'list')
     if (options?.meta && state.pending) await state.pending
     const turns = { schema: 'aiterm.seat-turns.v1', unread: state.unread,
-      seats: state.seats.map(session_id => ({ session_id, launch_id: 'a'.repeat(32), harness: 'claude-code', turn: { state: 'idle' } })) }
+      seats: state.seats.map(session_id => ({ session_id, launch_id: 'a'.repeat(32), harness: 'claude-code', ...(state.commands?.[session_id] ? { current_command: state.commands[session_id] } : {}), turn: { state: 'idle' } })) }
     return { content: [{ type: 'text', text: state.local.map(id => `${id}\tclaude`).join('\n') }],
       ...(options?.meta && state.meta ? { _meta: { 'aiterm/seat_turns': turns } } : {}) }
   } }
@@ -50,4 +50,15 @@ test('an operational running check can read an unobserved remote seat and reuse 
   assert.deepEqual(calls, ['turns', 'turns'])
   assert.equal(await transport.isRunning(bots[2]), true)
   assert.deepEqual(calls, ['turns', 'turns'], 'the latest valid read covers this session')
+})
+
+test('liveOnly counts a remote seat only when its row proves a live command, never a hibernated or unread one', async t => {
+  const { transport, bots, state } = await fixture(t)
+  state.commands = { 'bot-a': 'claude' }
+  await transport.seatTurns(bots)
+  assert.deepEqual([...await transport.runningBots(bots, { liveOnly: true })].sort(), ['bot-a', 'bot-l'])
+  state.commands = { 'bot-a': 'hibernated' }
+  await transport.seatTurns(bots)
+  assert.deepEqual([...await transport.runningBots(bots)].sort(), ['bot-a', 'bot-b', 'bot-l'], 'the roster still lists the hibernated seat')
+  assert.deepEqual([...await transport.runningBots(bots, { liveOnly: true })], ['bot-l'], 'unread bot-b and hibernated bot-a are not live')
 })
