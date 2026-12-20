@@ -55,7 +55,7 @@ flowchart LR
 
 ## Host overlay (to place at `/srv/bellteam/shared/tools/harness-products.local.json`, Trony/Emma)
 
-The internal products that used to sit in `config/harness-products.json`. Same `product` replaces the commercial item in place (`rtk`: the internal E1 takes the commercial rtk slot, which is the last item, so on internal hosts rtk hooks now run after aiterm); `after` inserts after that product; otherwise appended. Without this file an internal host loses these entries (commercial hosts never had them).
+The internal products that used to sit in `config/harness-products.json`. Same `product` replaces the commercial item in place (`rtk`: the internal E1 takes the commercial rtk slot, right after throughline, so aiterm stays the last E2 item on commercial and internal hosts); `after` inserts after that product; otherwise appended. Without this file an internal host loses these entries (commercial hosts never had them).
 
 ```json
 [

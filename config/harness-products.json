@@ -1,7 +1,7 @@
 [
   { "product": "lattice", "file": "/app/config/lattice-harness-entries.json", "wrap": "mcp-lazy", "idleStop": "10m" },
   { "product": "throughline", "command": ["throughline", "harness-entries", "--json", "--home", "{home}"] },
+  { "product": "rtk", "file": "/app/config/rtk-harness-entries.json" },
   { "product": "approval-box", "file": "/srv/bellteam/state/approval-box-entries/harness-entries.json", "wrap": "mcp-lazy", "optional": true },
-  { "product": "aiterm", "command": ["aiterm-setup", "hook-entries", "--json", "--home", "{home}", "--state-root", "{stateRoot}", "--socket", "{socket}", "--steer-provider", "{steerProvider}", "--codex-binary", "{codexBinary}", "--clients", "claude,cursor,codex"] },
-  { "product": "rtk", "file": "/app/config/rtk-harness-entries.json" }
+  { "product": "aiterm", "command": ["aiterm-setup", "hook-entries", "--json", "--home", "{home}", "--state-root", "{stateRoot}", "--socket", "{socket}", "--steer-provider", "{steerProvider}", "--codex-binary", "{codexBinary}", "--clients", "claude,cursor,codex"] }
 ]

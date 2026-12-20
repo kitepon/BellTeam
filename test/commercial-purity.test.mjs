@@ -8,6 +8,6 @@ test('config/harness-products.json names no internal product, and an absent over
   const text = await readFile(new URL('../config/harness-products.json', import.meta.url), 'utf8')
   assert.doesNotMatch(text, /xarticle|typesafe|caveat|ratchet|notebooklm|internal-extras|shared\/tools/iu)
   const products = JSON.parse(text)
-  assert.deepEqual(products.map(item => item.product), ['lattice', 'throughline', 'approval-box', 'aiterm', 'rtk'])
+  assert.deepEqual(products.map(item => item.product), ['lattice', 'throughline', 'rtk', 'approval-box', 'aiterm'])
   assert.deepEqual(mergeProducts(products, null), products)
 })
