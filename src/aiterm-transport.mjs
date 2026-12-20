@@ -1983,9 +1983,10 @@ export class AitermTransport {
         return transcript ? answer : { delivery: 'delivered' }
       } catch (cause) {
         // Accepted, then failed before its end: the conversation side only sees the delivery stage, so name the step here.
+        // job.failure settles job.stopped (a BOT_STOPPED the driver raised before stop() marked the job, BugHub 7681ba25 r33), so it runs before the report reads it.
+        const error = await job.failure(cause)
         if (acknowledged && !job.waitFailure && !job.stopped)
           void reportExecutionFailure(this.reportError, bot.id, 'delivery_completion', cause, { jobId: job.id, groupId: info.groupId, step: job.step })
-        const error = await job.failure(cause)
         originalFailure = error
         // The receipt owns the retry for this pre-input wait. A failed status would be saved before it can hold the receipt.
         // A caller holding a durable receipt (durableReceipt) owns the same retry for a seat waiting on its user (BOT_AWAITING_USER): no failed status at all.
